@@ -169,3 +169,63 @@ Arguments:
 - `--base-ref` (option, str) — Git ref the change set is measured against; base entries and changelog are read from it (check only).
 - `--date` (option, str) — Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today).
 - `--dry-run` (flag) — Preview the assembled release without writing anything (assemble only).
+
+### `wdb doc patch`
+
+Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.
+
+Arguments:
+
+- `action` (positional, str) — The edit to make.
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--file` (option, str) — File to edit, relative to the root (replace/ensure-line/set-read-when/write/replace-file).
+- `--old` (option, str) — Text to find, first occurrence (replace). A literal \n stands for a newline.
+- `--old-file` (option, str) — File holding the text to find (replace, multi-line).
+- `--new` (option, str) — Replacement text (replace). A literal \n stands for a newline.
+- `--new-file` (option, str) — File holding the replacement text (replace, multi-line).
+- `--line` (option, str) — The line to add if it is missing (ensure-line).
+- `--after` (option, str) — Anchor text: insert after the first line containing it (ensure-line; default: end of file).
+- `--value` (option, str) — New text after `Read when:` (set-read-when).
+- `--text` (option, str) — File body (write/replace-file). A literal \n stands for a newline.
+- `--text-file` (option, str) — File holding the body (write/replace-file).
+- `--b64` (option, str) — Body as base64 instead of --text/--text-file (write/replace-file).
+- `--plan` (option, str) — JSON plan file for apply: a list of ops, or an object with an "ops" list.
+- `--bom` (flag) — Write a UTF-8 BOM (write; default: keep the file's own).
+- `--append` (flag) — Append the body instead of replacing the file (write).
+- `--dry-run` (flag) — Validate and report what would change; write nothing.
+
+### `wdb doc task`
+
+Shared task files in design/tasks/: list, show, new, update, done, index, check.
+
+Arguments:
+
+- `action` (positional, str) — What to do with the tree's task files.
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--id` (option, str) — Task id (file name without .md): show/new/update/done.
+- `--owner` (option, str) — Task owner (new), or the owner to list (list).
+- `--title` (option, str) — One-line title (new).
+- `--status` (option, str) — New status (update).
+- `--needs` (option, str) — Comma-separated task ids this waits on (new/update; 'none' clears).
+- `--done-when` (option, str) — The check that proves the task is finished (new).
+- `--resume` (option, str) — How a fresh session picks the task up (new).
+- `--section` (option, str) — Section title to replace, e.g. 'Open questions' (update; added when missing).
+- `--body` (option, str) — Body markdown (new), or the section's new body (update with --section).
+- `--body-file` (option, str) — File holding the body markdown (new/update).
+- `--changelog` (option, str) — With done: a markdown file to append the '- Finished task ...' bullet to.
+- `--dry-run` (flag) — Report what would change; write nothing (new/update/done/index).
+
+### `wdb doc tunable`
+
+The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.
+
+Arguments:
+
+- `action` (positional, str) — What to do with the tunables rows.
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--key` (option, str) — Tunable key or alias (get/set/add), or a key fragment to filter by (list).
+- `--set` (option, str) — The new Live cell text (set), or the new row's Live cell (add).
+- `--after` (option, str) — Existing key: the new row goes below its row (add).
+- `--system` (option, str) — Read only this system's file (default: all four tunables files).
+- `--verbose` (flag) — With get: every matching row with all its fields.
+- `--dry-run` (flag) — Report what would change; write nothing (set/add).
