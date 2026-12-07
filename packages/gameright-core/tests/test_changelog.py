@@ -486,7 +486,7 @@ class RealTreeLockstepTests(unittest.TestCase):
             "packages/gameright-core/pyproject.toml",
             "packages/godot-qa/pyproject.toml",
             "packages/godot-qa/src/godot_qa/__init__.py",
-            "packages/imglib/pyproject.toml",
+            "packages/gameright-img/pyproject.toml",
         ):
             self.assertIn(rel, lockstep)
         self.assertNotIn(None, lockstep.values())

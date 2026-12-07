@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gameright-img"
+version = "0.1.0"
+description = "GameRight img toolset: the img command surface (key / remap / matte / compare / info) over the imglib image library, folded into one distribution (GameRight reorganization, steps 4+6) — the gameright.img surface and the importable imglib library (chroma-plate keying, geometry, colour, comparison and inspection helpers; Pillow, numpy and OpenCV) ship together, the imglib import name unchanged."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "gameright-core",
+    "Pillow>=10",
+    "numpy>=1.24",
+    "opencv-python-headless>=4.8",
+]
+
+# The federated registry: gameright-core discovers this entry point
+# (group "gameright.commands") and calls register(registry) to add the
+# img group's commands — the same mechanism a third-party toolset
+# uses. The imglib library declares no entry point: it is import-only,
+# reached lazily by the surface, never by the registry.
+[project.entry-points."gameright.commands"]
+img = "gameright.img.definitions:register"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = true

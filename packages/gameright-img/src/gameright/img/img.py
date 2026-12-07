@@ -4,7 +4,12 @@ PR #8 extracted the demo's image library as the standalone package
 ``packages/imglib`` and deliberately built no commands over it —
 "extraction first; a thin ``gameright`` command surface is a separate
 decision". This module is that decision, taken when Vira directed
-completing the remaining tools work (2026-12-07). It is a front door,
+completing the remaining tools work (2026-12-07). The GameRight
+reorganization (steps 4+6) then folded the library into this
+toolset's own distribution, ``gameright-img``: the surface
+(``gameright.img``) and the library (the top-level ``imglib``
+import package, unchanged name) ship in one dist, and this module
+still reaches the library lazily, per command. It is a front door,
 not a reimplementation: the library does every pixel of the work and
 these commands only parse, call, and report, in the house contract
 (one RESULT line, stdout budget, plain-words failures).
@@ -25,13 +30,14 @@ The demo's usage is the spec: plate-remap took explicit paths
 ("No --root: explicit-path tool, exempt by design"), and so do these —
 paths are arguments, like ``gameright shot diff``/``crop``/``inspect``.
 
-DEPENDENCY HONESTY. wdbtools is stdlib-only and stays that way: this
-module imports nothing outside the standard library at module level.
-imglib and its deps (Pillow, numpy, OpenCV — the package's own,
-declared in its pyproject; deps.toml keeps that boundary) are imported
-lazily, per command, through ``_load_imglib``: an installed imglib
-wins; otherwise this checkout's ``packages/imglib/src`` is put on the
-path (the bridge-test convention in tests/test_imglib_package.py).
+DEPENDENCY HONESTY. This module imports nothing outside the standard
+library at module level. imglib and its deps (Pillow, numpy, OpenCV —
+declared in this distribution's own pyproject, beside the surface)
+are imported lazily, per command, through ``_load_imglib``: an
+installed imglib wins; otherwise this checkout's
+``packages/gameright-img/src`` — the src root this very module lives
+under, which carries the library beside the surface — is put on the
+path (the bridge-test convention in tests/test_gameright_img_package.py).
 When the package or a dep is absent the command FAILs in plain words
 naming what is missing and the install command — never a traceback,
 never a silent skip.
@@ -45,7 +51,7 @@ from pathlib import Path
 
 from gameright.core.found import Found
 
-INSTALL = "python3 -m pip install ./packages/imglib"
+INSTALL = "python3 -m pip install ./packages/gameright-img"
 _DEPS = (("OpenCV (cv2)", "cv2"), ("numpy", "numpy"), ("Pillow (PIL)", "PIL"))
 
 
@@ -54,8 +60,17 @@ class ImgError(Exception):
 
 
 def _package_src() -> Path:
-    """This checkout's imglib package source (packages/imglib/src)."""
-    return Path(__file__).resolve().parents[2] / "packages" / "imglib" / "src"
+    """This checkout's imglib package source.
+
+    The library is folded into this distribution: its source is the
+    ``src`` root this module itself lives under
+    (``packages/gameright-img/src``, carrying ``imglib`` beside
+    ``gameright/img``), so the fallback is derived from this file's
+    own depth in the folded layout — parents[2] of
+    ``src/gameright/img/img.py`` is that src root — never from the
+    old ``packages/imglib`` location.
+    """
+    return Path(__file__).resolve().parents[2]
 
 
 def _missing_names() -> list[str]:
@@ -73,10 +88,10 @@ def _load_imglib():
     """Import the imglib package, or raise ImgError in plain words.
 
     An installed package wins; failing that, this checkout's
-    ``packages/imglib/src`` goes on ``sys.path`` (the same convention
-    the package's bridge test uses). imglib's own ``__init__`` raises
-    SystemExit when OpenCV is absent, so that is caught too — the
-    caller must never see it.
+    ``packages/gameright-img/src`` goes on ``sys.path`` (the same
+    convention the package's bridge test uses). imglib's own
+    ``__init__`` raises SystemExit when OpenCV is absent, so that is
+    caught too — the caller must never see it.
     """
     try:
         return importlib.import_module("imglib")
@@ -92,8 +107,9 @@ def _load_imglib():
     missing = ", ".join(_missing_names()) or "imglib"
     raise ImgError(
         f"imglib is not available: missing {missing}. "
-        "The img commands run on the imglib package (packages/imglib), "
-        "whose dependencies are its own. "
+        "The img commands run on the imglib package, folded into the "
+        "gameright-img distribution (packages/gameright-img), whose "
+        "dependencies are its own. "
         f"Install it with: {INSTALL} (from the GameRight checkout)."
     )
 

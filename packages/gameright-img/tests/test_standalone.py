@@ -1,7 +1,10 @@
 """Standalone proof: imglib imports and works with ONLY the package on
 sys.path, from an unrelated working directory — no wdbtools, no demo
-tree, no sibling tools. Runs in a subprocess so nothing from this
-test process can leak onto its path.
+tree, no sibling tools. The library is folded into the gameright-img
+distribution beside the gameright.img surface, so the probe also
+pins the one-way edge: importing imglib must not pull the surface
+(or the registry) in with it. Runs in a subprocess so nothing from
+this test process can leak onto its path.
 """
 from __future__ import annotations
 
@@ -29,6 +32,8 @@ import imglib
 from imglib import band, color, compare, geom, glyphs, grid, imgio, key, look, matte, overlay, selftest
 
 assert "wdbtools" not in sys.modules, "wdbtools leaked onto the path"
+assert "gameright.img" not in sys.modules, "the img surface leaked into the library"
+assert "gameright.core" not in sys.modules, "the registry leaked into the library"
 assert Path(imglib.__file__).is_relative_to(Path(sys.argv[1])), imglib.__file__
 assert len(glyphs.FONT) >= 40, len(glyphs.FONT)
 
