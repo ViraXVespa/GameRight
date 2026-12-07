@@ -33,6 +33,16 @@ ships the `gameright` command (and its `gr` alias).
 - `gameright.core.changelog` — the changelog mechanics (entry check,
   next-version derivation, release assembly) that this repo — and
   the game repos that adopt the same scheme — run.
+- `gameright.core.found` — the shared lookup helpers every toolset
+  imports from core rather than from a sibling toolset: the `Found`
+  result type, the root/relative-path/walk helpers, the `git`
+  runner, and the routes.yaml subset parser (moved out of
+  `wdbtools.look` in step 4.0).
+- `gameright.core.session` — the run-log surface (`_logs/` index
+  rows, stamps, the legacy fallback) shared by `gameright look
+  summary` (the read side) and `gameright doc prune` (the write
+  side); it lives in core because both groups stand on it
+  (step 4.0).
 
 The built-in toolsets' definitions live in `wdbtools.definitions`
 (one module per phase group, in the root `gameright` distribution)

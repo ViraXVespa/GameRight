@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gamer
 from gameright.core import cli
 from wdbtools import gates
 from wdbtools.lint import build_blanks, build_move, build_requal, build_split, collapse_blanks
-from wdbtools.look import Found
+from gameright.core.found import Found
 
 
 def run_cli(argv, log_root):
@@ -387,7 +387,7 @@ class MoveTests(TreeCase):
         # the run report lands in the tree's _logs, readable by look summary
         logs = list((self.root / "_logs/move-cluster").glob("*-move-cluster.txt"))
         self.assertEqual(len(logs), 1)
-        from wdbtools.session import _index_rows
+        from gameright.core.session import _index_rows
 
         rows = _index_rows(self.root / "_logs/move-cluster")
         self.assertEqual(len(rows), 1)

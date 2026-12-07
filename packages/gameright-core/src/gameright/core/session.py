@@ -14,6 +14,12 @@ dropped. The demo summary's slice/query modes (``--match``,
 brief read is the command; the full log stays on disk and is only
 ever read in slices, never dumped.
 
+This module lives in gameright-core (reorganization step 4.0): the
+run-log surface is shared by ``gameright look summary`` (the read
+side) and ``gameright doc prune`` (the write side, ``wdbtools.prune``),
+and core is the one home both sides may import without a sideways
+toolset-to-toolset dependency.
+
 Run logs keep the demo's layout (its run_log_lib contract), read from
 ``<root>/_logs/``:
 
@@ -38,7 +44,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from .look import Found, _clip, _missing_root, _rel, _root
+from .found import Found, _clip, _missing_root, _rel, _root
 
 # Hard budget for the summary body itself, per the audit's redesign 3
 # (cap every job summary at ≤8 KB). The contract kit's stdout budget

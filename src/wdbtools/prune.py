@@ -12,7 +12,7 @@ read-only group; doc is the repo's writing group — the home of
 ``gameright doc patch`` — and a command that deletes belongs with the
 writers. It still works on the session/log surface: the run-log
 layout parsing (index rows, stamps, the legacy fallback) is shared
-with ``gameright look summary`` from ``wdbtools.session``, not duplicated,
+with ``gameright look summary`` from ``gameright.core.session``, not duplicated,
 and summary remains the read side of the same logs.
 
 Safety is the design centre, because this command deletes:
@@ -39,8 +39,8 @@ import re
 import time
 from pathlib import Path
 
-from .look import Found, _missing_root, _rel, _root
-from .session import INDEX_NAME, LEGACY_NAME, _index_rows
+from gameright.core.found import Found, _missing_root, _rel, _root
+from gameright.core.session import INDEX_NAME, LEGACY_NAME, _index_rows
 
 # Default total-size budget for a tree's _logs/: generous headroom for
 # run summaries (the sanctioned reads are ≤8 KB) while stopping the
