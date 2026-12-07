@@ -34,6 +34,26 @@ def about(ctx: Context) -> tuple[str, dict]:
 
 
 def register_all(registry: Registry) -> None:
+    registry.register(
+        Command(
+            name="context",
+            group="look",
+            help="Assemble a bounded context packet for an area, system, or keyword.",
+            handler="wdbtools.context:context",
+            args=(
+                Arg(
+                    "target",
+                    kind="positional",
+                    help="Area, system, or keyword to assemble context for.",
+                ),
+                Arg(
+                    "root",
+                    help="Tree to read routes, codemap, and docs from "
+                    "(default: this package's checkout).",
+                ),
+            ),
+        )
+    )
     for group, _purpose in registry.groups():
         args = ()
         if group == "look":
