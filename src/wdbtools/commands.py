@@ -1036,6 +1036,77 @@ def register_all(registry: Registry) -> None:
             args=(),
         )
     )
+    lint_root_arg = Arg(
+        "root",
+        help="Tree to work in (default: the target file's project, found by walking up to project.godot).",
+    )
+    registry.register(
+        Command(
+            name="split",
+            group="lint",
+            help="Split a GDScript into a facade plus cluster-folder helpers (a plan names what moves).",
+            handler="wdbtools.lint:split",
+            args=(
+                Arg("file", kind="positional", help="The .gd file to split, relative to the root."),
+                lint_root_arg,
+                Arg("plan", help="JSON plan file: {\"<facade stem>_<rest>\": [func/const/var names to move]}. Without it, the file's items are listed."),
+                Arg("list", kind="flag", help="List the file's items with sizes, calls and outside callers; write nothing."),
+                Arg("in-folder", kind="flag", help="The file is a helper in a facade-less cluster folder: new helpers go beside it."),
+                Arg("dry-run", kind="flag", help="Run the full checks and report what would be written; write nothing."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="move",
+            group="lint",
+            help="Move or rename a facade cluster (git mv) and rewrite every reference to it.",
+            handler="wdbtools.lint:move",
+            args=(
+                lint_root_arg,
+                Arg("stem", help="Facade stem to move (with --from-dir / --to-dir)."),
+                Arg("from-dir", help="Folder the cluster lives in now."),
+                Arg("to-dir", help="Folder to move the cluster (or --files) to."),
+                Arg("files", many=True, help="One file to move (repeat per file); with --to-dir."),
+                Arg("plan", help="JSON plan file: {to_dir: [facade/helper .gd paths]} for a batch (one rewrite pass)."),
+                Arg("map", help="JSON map file: {old_file: new_file} exact moves/renames; .uid sidecars follow."),
+                Arg("list-cluster", help="Print the facade + cluster-folder helpers for this facade path and exit."),
+                Arg("wrapper", kind="flag", help="Leave a one-line wrapper script at each old .gd path."),
+                Arg("no-git", kind="flag", help="Use plain renames instead of git mv."),
+                Arg("dry-run", kind="flag", help="Run the full checks (including the residual scan) and report; move nothing."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="requal",
+            group="lint",
+            help="Qualify names that moved to helper modules: bare uses become Mod.name.",
+            handler="wdbtools.lint:requal",
+            args=(
+                Arg("file", kind="positional", help="The .gd file to rewrite, relative to the root."),
+                lint_root_arg,
+                Arg("sym", many=True, help="NAME=Mod or NAME()=Mod (calls only): qualify NAME as Mod.NAME (repeatable; skips the auto lookup)."),
+                Arg("check", kind="flag", help="Report unqualified moved names and callers of removed names; edit nothing."),
+                Arg("all", kind="flag", help="Also rewrite matches inside comments and strings (default: list them, left as is)."),
+                Arg("dry-run", kind="flag", help="Report what would change; write nothing."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="blanks",
+            group="lint",
+            help="Collapse consecutive blank lines to one (BOM and line endings kept; strings and fences are content).",
+            handler="wdbtools.lint:blanks",
+            args=(
+                lint_root_arg,
+                Arg("path", many=True, help="File or folder to normalize (repeatable; default: the whole tree)."),
+                Arg("ext", default="md,py,gd", help="Comma-separated suffixes to include (default md,py,gd)."),
+                Arg("dry-run", kind="flag", help="Report what would change; write nothing."),
+            ),
+        )
+    )
     for group, _purpose in registry.groups():
         args = ()
         if group == "look":
