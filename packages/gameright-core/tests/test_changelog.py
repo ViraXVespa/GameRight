@@ -475,6 +475,48 @@ class StampDiscoveryTests(unittest.TestCase):
             lockstep = cl.version_lockstep(root)
             self.assertGreater(len(set(lockstep.values())), 1)
 
+    def test_assemble_stamps_the_metapackage_pins(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_full_repo(
+                Path(tmp), {"0.1.1-small-fix.md": ENTRY_PATCH_QUIET}
+            )
+            pyproject = root / "pyproject.toml"
+            text = pyproject.read_text(encoding="utf-8")
+            text = text.replace(
+                'version = "0.1.0"',
+                'version = "0.1.0"\n'
+                'dependencies = ["gameright-alpha==0.1.0", "gameright-beta==0.1.0"]',
+            )
+            pyproject.write_text(text, encoding="utf-8")
+            version, _ships, _count, _section = cl.assemble(root, "2026-12-07")
+            self.assertEqual(version, cl.Version(0, 1, 1))
+            pins = cl.metapackage_pins(root)
+            self.assertEqual(
+                pins,
+                {
+                    "gameright-alpha": cl.Version(0, 1, 1),
+                    "gameright-beta": cl.Version(0, 1, 1),
+                },
+            )
+            lockstep = cl.version_lockstep(root)
+            self.assertEqual(set(lockstep.values()), {cl.Version(0, 1, 1)})
+
+    def test_lockstep_reports_a_stale_pin(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_full_repo(Path(tmp))
+            pyproject = root / "pyproject.toml"
+            text = pyproject.read_text(encoding="utf-8")
+            text = text.replace(
+                'version = "0.1.0"',
+                'version = "0.1.0"\ndependencies = ["gameright-alpha==0.0.9"]',
+            )
+            pyproject.write_text(text, encoding="utf-8")
+            lockstep = cl.version_lockstep(root)
+            self.assertEqual(
+                lockstep["pyproject.toml#gameright-alpha"], cl.Version(0, 0, 9)
+            )
+            self.assertGreater(len(set(lockstep.values())), 1)
+
 
 class RealTreeLockstepTests(unittest.TestCase):
     def test_checkout_versions_agree(self):
@@ -493,6 +535,24 @@ class RealTreeLockstepTests(unittest.TestCase):
         ):
             self.assertIn(rel, lockstep)
         self.assertNotIn(None, lockstep.values())
+        self.assertEqual(len(set(lockstep.values())), 1, lockstep)
+
+    def test_checkout_metapackage_pins_agree(self):
+        root = Path(__file__).resolve().parents[3]
+        pins = cl.metapackage_pins(root)
+        # Every toolset the metapackage depends on is pinned, and
+        # every pin sits on the unified version.
+        self.assertEqual(
+            set(pins),
+            {
+                "gameright-core", "gameright-doc", "gameright-media",
+                "gameright-look", "gameright-prove", "gameright-img",
+                "gameright-godot", "gameright-godot-shot",
+            },
+        )
+        lockstep = cl.version_lockstep(root)
+        for name, pinned in pins.items():
+            self.assertEqual(lockstep[f"pyproject.toml#{name}"], pinned)
         self.assertEqual(len(set(lockstep.values())), 1, lockstep)
 
 

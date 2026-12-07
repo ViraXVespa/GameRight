@@ -134,7 +134,10 @@ class PackageLayout(unittest.TestCase):
             entry_points,
             {"ship": "wdbtools.definitions.ship:register"},
         )
-        self.assertIn("gameright-godot-shot", data["project"]["dependencies"])
+        self.assertIn(
+            f"gameright-godot-shot=={data['project']['version']}",
+            data["project"]["dependencies"],
+        )
 
     def test_no_old_protocol_spelling_left_in_the_package(self):
         # The rename is complete or it is not done: no live source or
