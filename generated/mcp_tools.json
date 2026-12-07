@@ -1163,6 +1163,147 @@
     }
   },
   {
+    "name": "wdb_img_about",
+    "description": "Describe the img phase group and list its commands.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "wdb_img_compare",
+    "description": "Pixel diff of two images with the imglib metrics (score, changed share, regions).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "before": {
+          "type": "string",
+          "description": "Before image."
+        },
+        "after": {
+          "type": "string",
+          "description": "After image."
+        },
+        "tol": {
+          "type": "integer",
+          "default": 0,
+          "description": "Per-channel delta that still counts as unchanged (default 0)."
+        },
+        "max_ratio": {
+          "type": "number",
+          "description": "Fail when the changed share of pixels exceeds this fraction (e.g. 0.02)."
+        },
+        "heatmap": {
+          "type": "string",
+          "description": "Also write a heatmap PNG of the differences here."
+        }
+      },
+      "required": [
+        "before",
+        "after"
+      ]
+    }
+  },
+  {
+    "name": "wdb_img_info",
+    "description": "Describe one image: size, alpha, content box, palette (imglib look.describe).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "png": {
+          "type": "string",
+          "description": "Image to describe."
+        },
+        "colors": {
+          "type": "integer",
+          "default": 6,
+          "description": "Palette colours to list (default 6)."
+        }
+      },
+      "required": [
+        "png"
+      ]
+    }
+  },
+  {
+    "name": "wdb_img_key",
+    "description": "Key one chroma plate to alpha with the imglib staged keyer (matte.key).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "src": {
+          "type": "string",
+          "description": "Plate picture to key (PNG/JPG)."
+        },
+        "out": {
+          "type": "string",
+          "description": "Output PNG (default: <src-stem>.keyed.png beside the source)."
+        },
+        "band": {
+          "type": "integer",
+          "description": "Edge-band width in px (default: the keyer's size-based pick)."
+        }
+      },
+      "required": [
+        "src"
+      ]
+    }
+  },
+  {
+    "name": "wdb_img_matte",
+    "description": "Inspect a keyed picture: alpha facts plus the plate-bleed halo check; bleed fails.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "png": {
+          "type": "string",
+          "description": "Keyed PNG to inspect."
+        }
+      },
+      "required": [
+        "png"
+      ]
+    }
+  },
+  {
+    "name": "wdb_img_remap",
+    "description": "Repaint a generated chroma plate to exact #FF00FF (the demo's plate-remap).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "src": {
+          "type": "string",
+          "description": "Plate picture to remap (PNG/JPG)."
+        },
+        "out": {
+          "type": "string",
+          "description": "Output PNG (default: <src-stem>.remap.png beside the source)."
+        },
+        "wand": {
+          "type": "number",
+          "default": 48.0,
+          "description": "Extra RGB distance to the nearest plate colour that still counts as plate (default 48)."
+        },
+        "tol": {
+          "type": "number",
+          "description": "Lab distance to the nearest plate colour that counts as plate (default: the library's)."
+        },
+        "edge": {
+          "type": "integer",
+          "default": 4,
+          "description": "Inward radius in px to hunt bleed (default 4)."
+        },
+        "mask": {
+          "type": "string",
+          "description": "Also write a debug mask PNG (magenta=plate, orange=bleed) here."
+        }
+      },
+      "required": [
+        "src"
+      ]
+    }
+  },
+  {
     "name": "wdb_ship_about",
     "description": "Describe the ship phase group and list its commands.",
     "inputSchema": {

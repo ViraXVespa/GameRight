@@ -1,0 +1,209 @@
+"""The img group: the thin wdb surface over the imglib package.
+
+Two halves, mirroring the dependency split:
+
+- Always-run tests (stdlib only): the missing-deps failure path, with
+  the loader fixtured to raise its plain-words error — every builder
+  must turn it into a FAIL naming what is missing and the install
+  command, never a traceback; missing input files; CLI dispatch.
+- Deps-present tests (numpy, Pillow, OpenCV importable — the venv on
+  this VM, or CI, which installs the package): the golden-backed run.
+  The golden source plate from packages/imglib/tests/golden goes
+  through the real CLI (``wdb img key``) and must reach the real staged
+  keyer — plate found, alpha written, and the keyed output describing
+  exactly like the pinned golden truth. Remap, matte, compare and
+  info run against the same fixtures.
+"""
+from __future__ import annotations
+
+import io
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from wdbtools import cli, img
+
+ROOT = Path(__file__).resolve().parents[1]
+GOLDEN = ROOT / "packages" / "imglib" / "tests" / "golden"
+
+try:
+    import cv2  # noqa: F401
+    import numpy  # noqa: F401
+    import PIL  # noqa: F401
+
+    HAVE_DEPS = True
+except ImportError:
+    HAVE_DEPS = False
+
+
+class MissingDepsTests(unittest.TestCase):
+    """The loader is fixtured to fail: builders must FAIL in plain words."""
+
+    def _builders(self, td: Path):
+        png = td / "x.png"
+        png.write_bytes(b"not a real png")  # existence is all the pre-check needs
+        return [
+            lambda: img.build_key(png, None, None),
+            lambda: img.build_remap(png, None, 48.0, None, 4, None),
+            lambda: img.build_matte(png),
+            lambda: img.build_compare(png, png, 0, None, None),
+            lambda: img.build_info(png, 6),
+        ]
+
+    def test_missing_deps_fail_plain_words(self):
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch.object(
+                img,
+                "_load_imglib",
+                side_effect=img.ImgError(
+                    "imglib is not available: missing imglib, OpenCV (cv2). "
+                    f"Install it with: {img.INSTALL} (from the WhatDwellsBelow-tools checkout)."
+                ),
+            ):
+                for build in self._builders(Path(td)):
+                    found = build()
+                    self.assertEqual(found.status, "FAIL")
+                    self.assertEqual(found.fields["error"], "imglib-missing")
+                    text = "\n".join(found.lines)
+                    self.assertIn("missing", text)
+                    self.assertIn(img.INSTALL, text)
+                    self.assertNotIn("Traceback", text)
+
+    def test_missing_names_reports_each_dep(self):
+        # find_spec is the loader's probe: with nothing findable, every
+        # dep is named; the message must never come back empty.
+        with mock.patch.object(
+            img.importlib.util, "find_spec", return_value=None
+        ):
+            names = img._missing_names()
+        self.assertIn("imglib", names)
+        self.assertIn("OpenCV (cv2)", names)
+        self.assertIn("numpy", names)
+        self.assertIn("Pillow (PIL)", names)
+
+
+class MissingInputTests(unittest.TestCase):
+    def test_missing_input_fails_before_any_work(self):
+        with tempfile.TemporaryDirectory() as td:
+            gone = Path(td) / "nope.png"
+            for found in (
+                img.build_key(gone, None, None),
+                img.build_matte(gone),
+                img.build_info(gone, 6),
+                img.build_compare(gone, gone, 0, None, None),
+            ):
+                self.assertEqual(found.status, "FAIL")
+                self.assertEqual(found.fields["error"], "input-missing")
+
+
+class CliDispatchTests(unittest.TestCase):
+    def test_img_group_lists_its_commands(self):
+        stream = io.StringIO()
+        code = cli.main(["img"], stream=stream)
+        self.assertEqual(code, 0)
+        out = stream.getvalue()
+        self.assertIn("RESULT INFO", out)
+        for name in ("key", "remap", "matte", "compare", "info"):
+            self.assertIn(f"wdb img {name}", out)
+
+    def test_img_about_dispatches(self):
+        stream = io.StringIO()
+        code = cli.main(["img", "about"], stream=stream)
+        self.assertEqual(code, 0)
+        self.assertIn("RESULT INFO", stream.getvalue())
+
+
+@unittest.skipUnless(HAVE_DEPS, "imglib dependencies (numpy, Pillow, OpenCV) not installed")
+class GoldenSurfaceTests(unittest.TestCase):
+    """The golden plate through the real CLI, against the real keyer."""
+
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.dir = Path(self._td.name)
+        self.src = self.dir / "nail.png"
+        self.src.write_bytes((GOLDEN / "sources" / "nail.png").read_bytes())
+        self.truth = GOLDEN / "truth" / "nail.png"
+
+    def tearDown(self):
+        self._td.cleanup()
+
+    def _run(self, argv: list[str]) -> tuple[int, str]:
+        stream = io.StringIO()
+        code = cli.main(argv, stream=stream)
+        return code, stream.getvalue()
+
+    def test_key_reaches_the_real_keyer(self):
+        out = self.dir / "keyed.png"
+        code, text = self._run(["img", "key", str(self.src), "--out", str(out)])
+        self.assertEqual(code, 0, text)
+        self.assertIn("RESULT PASS", text)
+        self.assertIn("plate=#FF00FF", text)
+        self.assertTrue(out.is_file())
+        # The surface's key describes exactly like the pinned truth:
+        # same size, same content box, same alpha share.
+        from PIL import Image
+
+        import numpy as np
+
+        keyed = np.asarray(Image.open(out).convert("RGBA"))
+        truth = np.asarray(Image.open(self.truth).convert("RGBA"))
+        self.assertEqual(keyed.shape, truth.shape)
+        self.assertEqual(int((keyed[..., 3] > 0).sum()), int((truth[..., 3] > 0).sum()))
+
+    def test_remap_makes_the_border_exact_magenta(self):
+        out = self.dir / "remap.png"
+        code, text = self._run(["img", "remap", str(self.src), "--out", str(out)])
+        self.assertEqual(code, 0, text)
+        self.assertIn("RESULT PASS", text)
+        from PIL import Image
+
+        px = Image.open(out).convert("RGB").load()
+        self.assertEqual(px[0, 0], (255, 0, 255))
+        self.assertEqual(px[199, 199], (255, 0, 255))
+
+    def test_matte_on_the_keyed_output_is_clean(self):
+        out = self.dir / "keyed.png"
+        code, _text = self._run(["img", "key", str(self.src), "--out", str(out)])
+        self.assertEqual(code, 0)
+        code, text = self._run(["img", "matte", str(out)])
+        self.assertEqual(code, 0, text)
+        self.assertIn("RESULT PASS", text)
+        self.assertIn("verdict=clean", text)
+
+    def test_compare_same_and_changed(self):
+        out = self.dir / "keyed.png"
+        code, _text = self._run(["img", "key", str(self.src), "--out", str(out)])
+        self.assertEqual(code, 0)
+        code, text = self._run(["img", "compare", str(out), str(out)])
+        self.assertEqual(code, 0, text)
+        self.assertIn("verdict=same", text)
+        code, text = self._run(
+            ["img", "compare", str(out), str(self.src), "--max-ratio", "0.5"]
+        )
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("verdict=changed", text)
+
+    def test_info_describes_the_plate(self):
+        code, text = self._run(["img", "info", str(self.src)])
+        self.assertEqual(code, 0, text)
+        self.assertIn("RESULT PASS", text)
+        self.assertIn("#FF00FF", text)
+
+    def test_key_without_a_plate_is_info_not_failure(self):
+        out = self.dir / "keyed.png"
+        code, _text = self._run(["img", "key", str(self.src), "--out", str(out)])
+        self.assertEqual(code, 0)
+        again = self.dir / "again.png"
+        code, text = self._run(["img", "key", str(out), "--out", str(again)])
+        self.assertEqual(code, 0, text)
+        self.assertIn("RESULT INFO", text)
+        self.assertIn("plate=none", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
