@@ -524,6 +524,16 @@ Arguments:
 - `--append` (flag) — Append the body instead of replacing the file (write).
 - `--dry-run` (flag) — Validate and report what would change; write nothing.
 
+### `wdb doc prune`
+
+Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.
+
+Arguments:
+
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--max-mb` (option, int, default 100) — Total-size budget for _logs/ in MB (default 100).
+- `--apply` (flag) — Actually delete. Without it, prune only reports what it would delete.
+
 ### `wdb doc task`
 
 Shared task files in design/tasks/: list, show, new, update, done, index, check.

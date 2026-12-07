@@ -8,7 +8,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from wdbtools import cli
-from wdbtools.session import MAX_SUMMARY_BYTES, build_summary, known_jobs, parse_index
+from wdbtools.session import (
+    MAX_SUMMARY_BYTES,
+    build_summary,
+    known_jobs,
+    parse_index,
+)
 
 NEWEST = (
     "root=. skipImport=False\n"

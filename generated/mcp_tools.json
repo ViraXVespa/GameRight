@@ -1425,6 +1425,29 @@
     }
   },
   {
+    "name": "wdb_doc_prune",
+    "description": "Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "max_mb": {
+          "type": "integer",
+          "default": 100,
+          "description": "Total-size budget for _logs/ in MB (default 100)."
+        },
+        "apply": {
+          "type": "boolean",
+          "default": false,
+          "description": "Actually delete. Without it, prune only reports what it would delete."
+        }
+      }
+    }
+  },
+  {
     "name": "wdb_doc_task",
     "description": "Shared task files in design/tasks/: list, show, new, update, done, index, check.",
     "inputSchema": {
