@@ -1,4 +1,4 @@
-"""``wdb look`` find commands: the demo's find.py, rebuilt on the registry.
+"""``gameright look`` find commands: the demo's find.py, rebuilt on the registry.
 
 The tools audit assigns find.py to the look group nearly whole — it is
 "the read-only lookup set every Godot project wants" — so this module
@@ -361,7 +361,7 @@ def func_lookup(root: Path, name: str, *, path: str | None = None, full: bool = 
                 + (f" in {path}." if path else f" under {root}."),
                 "Names are matched exactly, as func/const/var/signal/enum/class_name "
                 "in .gd files and def/class in .py files.",
-                "Try `wdb look scripts` for the function inventory, or check the spelling.",
+                "Try `gameright look scripts` for the function inventory, or check the spelling.",
             ],
             fields={"name": name, "found": 0},
         )
@@ -667,7 +667,7 @@ def route_card(
     lines.append(f"flows\t{flows.get(door) or 'none'}")
     if len(jobs) >= 2:
         lines.append(
-            f"read\tsurvey of several jobs: `wdb look route --digest --door {door}` "
+            f"read\tsurvey of several jobs: `gameright look route --digest --door {door}` "
             "(one line per doc); open a job doc only once its unit is chosen"
         )
     else:
@@ -845,7 +845,7 @@ def stat_paths(
         return Found(
             lines=[
                 f"No such path: {target} (under {root}).",
-                "Stat names what exists; check the path, or use `wdb look xref` "
+                "Stat names what exists; check the path, or use `gameright look xref` "
                 "to find where a name lives.",
             ],
             fields={"files": 0},

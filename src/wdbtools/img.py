@@ -1,8 +1,8 @@
-"""``wdb img``: the thin command surface over the imglib package.
+"""``gameright img``: the thin command surface over the imglib package.
 
 PR #8 extracted the demo's image library as the standalone package
 ``packages/imglib`` and deliberately built no commands over it —
-"extraction first; a thin ``wdb`` command surface is a separate
+"extraction first; a thin ``gameright`` command surface is a separate
 decision". This module is that decision, taken when Vira directed
 completing the remaining tools work (2026-12-07). It is a front door,
 not a reimplementation: the library does every pixel of the work and
@@ -23,7 +23,7 @@ these commands only parse, call, and report, in the house contract
 
 The demo's usage is the spec: plate-remap took explicit paths
 ("No --root: explicit-path tool, exempt by design"), and so do these —
-paths are arguments, like ``wdb shot diff``/``crop``/``inspect``.
+paths are arguments, like ``gameright shot diff``/``crop``/``inspect``.
 
 DEPENDENCY HONESTY. wdbtools is stdlib-only and stays that way: this
 module imports nothing outside the standard library at module level.

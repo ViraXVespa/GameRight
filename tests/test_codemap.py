@@ -490,7 +490,7 @@ class CliTests(TreeCase):
     def test_registry_shape(self):
         registry = load_registry()
         command = registry.get("doc", "code-map")
-        self.assertEqual(command.tool_name, "wdb_doc_code_map")
+        self.assertEqual(command.tool_name, "gameright_doc_code_map")
         actions = {arg.name: arg for arg in command.args}
         self.assertEqual(actions["action"].choices, ("check", "row", "patch", "sweep"))
 

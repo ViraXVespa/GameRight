@@ -1,4 +1,4 @@
-"""``wdb doc prune``: automatic log pruning — the demo's `clean`, reborn.
+"""``gameright doc prune``: automatic log pruning — the demo's `clean`, reborn.
 
 Vira's decision (2026-12-07): clean is ported as automatic pruning by
 TOTAL SIZE — measure ``_logs/`` as a whole, and when it exceeds the
@@ -9,10 +9,10 @@ are its age-based raw-log rules.
 Placement (Vira's ruling, 2026-12-07, revising this command's first
 landing): prune lives in the DOC group, not look. Look is the
 read-only group; doc is the repo's writing group — the home of
-``wdb doc patch`` — and a command that deletes belongs with the
+``gameright doc patch`` — and a command that deletes belongs with the
 writers. It still works on the session/log surface: the run-log
 layout parsing (index rows, stamps, the legacy fallback) is shared
-with ``wdb look summary`` from ``wdbtools.session``, not duplicated,
+with ``gameright look summary`` from ``wdbtools.session``, not duplicated,
 and summary remains the read side of the same logs.
 
 Safety is the design centre, because this command deletes:
@@ -21,7 +21,7 @@ Safety is the design centre, because this command deletes:
   not be a symlink and must resolve inside the root, symlinked files
   are never candidates, and every file is re-checked against its job
   folder before it is unlinked.
-- Each job's newest run is always kept, so `wdb look summary` always
+- Each job's newest run is always kept, so `gameright look summary` always
   has something to read; legacy summary.txt files are kept too.
 - index.txt is never deleted; after a prune it is rewritten keeping
   only the rows whose summary file still exists (comments and blank

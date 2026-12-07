@@ -1,4 +1,4 @@
-"""``wdb shot``: screenshots and image evidence, rebuilt from the demo.
+"""``gameright shot``: screenshots and image evidence, rebuilt from the demo.
 
 The tools audit assigns the shot group "shots + bake-check + perf
 visuals" — evidence production. This module is the screenshot and
@@ -298,7 +298,7 @@ def assess_run(
 def _write_run_log(root: Path, log_dir: Path, lines: list[str], status: str, fields: dict) -> Path:
     """Append one run to the demo-layout run log under log_dir's job folder.
 
-    The layout is the one ``wdb look summary`` reads: a stamped summary
+    The layout is the one ``gameright look summary`` reads: a stamped summary
     file plus a newest-first index.txt row, in ``<root>/_logs/shots/``
     by default (redirect with --log-dir, e.g. when the root is a
     read-only reference tree).
@@ -458,7 +458,7 @@ def capture(ctx) -> tuple[str, dict]:
         if not steps_path.is_absolute():
             steps_path = root / steps_path
         if not steps_path.is_file():
-            ctx.out.line(f"Steps file not found: {steps_path}. A shot flow is a JSON file of steps; see `wdb shot flows`.")
+            ctx.out.line(f"Steps file not found: {steps_path}. A shot flow is a JSON file of steps; see `gameright shot flows`.")
             return "INFO", {"found": 0}
         cfg.steps = str(steps_path)
         frames = getattr(ctx.args, "frames_dir", None)
@@ -473,7 +473,7 @@ def capture(ctx) -> tuple[str, dict]:
     ctx.out.extend(lines)
     if outcome.fields.get("found", 1):
         log_file = _write_run_log(root, log_dir, lines, outcome.status, outcome.fields)
-        ctx.out.line(f"run log: {_rel(root, log_file)} (read it back with `wdb look summary shots`)")
+        ctx.out.line(f"run log: {_rel(root, log_file)} (read it back with `gameright look summary shots`)")
     return outcome.status, outcome.fields
 
 
@@ -635,7 +635,7 @@ def flow(ctx) -> tuple[str, dict]:
     fields["frames"] = len(frames)
     if outcome.fields.get("found", 1):
         log_file = _write_run_log(root, log_dir, lines, outcome.status, fields)
-        ctx.out.line(f"run log: {_rel(root, log_file)} (read it back with `wdb look summary shots`)")
+        ctx.out.line(f"run log: {_rel(root, log_file)} (read it back with `gameright look summary shots`)")
     return outcome.status, fields
 
 
@@ -1917,7 +1917,7 @@ def build_ocr(pngs: list[Path], box_text: str = "", expect: str = "",
                 "Tesseract is not installed (looked at $WDB_TESSERACT, then PATH).",
                 "It is a declared, required dependency of these tools (deps.toml): "
                 "install it (apt: `sudo apt-get install tesseract-ocr`) and run "
-                "`wdb prove deps` to prove the setup. OCR does not skip silently.",
+                "`gameright prove deps` to prove the setup. OCR does not skip silently.",
             ],
             status="FAIL",
             fields={"found": 0, "regions": 0},
@@ -2367,7 +2367,7 @@ def movie(ctx) -> tuple[str, dict]:
         return blocked.status, blocked.fields
     if shutil.which("ffmpeg") is None:
         ctx.out.line("ffmpeg is not on PATH; the recorded frames cannot be encoded without it.")
-        ctx.out.line("It is a declared, required dependency (deps.toml); run `wdb prove deps`.")
+        ctx.out.line("It is a declared, required dependency (deps.toml); run `gameright prove deps`.")
         return "FAIL", {"found": 0}
     log_dir_arg = getattr(args, "log_dir", None)
     log_base = Path(str(log_dir_arg)).expanduser() if log_dir_arg else root / "_logs" / "movie"
@@ -2419,7 +2419,7 @@ def movie(ctx) -> tuple[str, dict]:
     ctx.out.extend(lines)
     fields = {"movie": name, "out": str(out), "frames": count, "found": 1}
     _write_run_log(root, log_base, lines, "PASS", fields)
-    ctx.out.line(f"run log: {_rel(root, log_base)} (read it back with `wdb look summary movie`)")
+    ctx.out.line(f"run log: {_rel(root, log_base)} (read it back with `gameright look summary movie`)")
     return "PASS", fields
 
 
@@ -2618,7 +2618,7 @@ def fullmap(ctx) -> tuple[str, dict]:
     fields = {"out": str(out_png), "tiles": facts["tiles"],
               "seam_bad_px": facts["seam_bad_px"], "found": 1}
     log_file = _write_run_log(root, log_dir, lines, "PASS", fields)
-    ctx.out.line(f"run log: {_rel(root, log_file)} (read it back with `wdb look summary shots`)")
+    ctx.out.line(f"run log: {_rel(root, log_file)} (read it back with `gameright look summary shots`)")
     return "PASS", fields
 
 

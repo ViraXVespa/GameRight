@@ -11,6 +11,10 @@ requires-python = ">=3.11"
 license = { text = "MIT" }
 dependencies = []
 
+[project.scripts]
+gameright = "gameright.core.cli:main"
+gr = "gameright.core.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 namespaces = true

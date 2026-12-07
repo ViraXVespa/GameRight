@@ -32,7 +32,7 @@ jobs:
         run: |
           git diff --name-status "$MERGE_SHA^1" "$MERGE_SHA" > "$RUNNER_TEMP/pr.diff"
           set +e
-          out=$(PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc changelog check \
+          out=$(PYTHONPATH=src:packages/gameright-core/src python3 -m gameright doc changelog check \
             --diff "$RUNNER_TEMP/pr.diff" --base-ref "$MERGE_SHA^1" 2>&1)
           status=$?
           set -e

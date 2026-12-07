@@ -24,7 +24,7 @@ class DispatchTests(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.log_root = self._tmp.name
 
-    def test_bare_wdb_lists_groups_and_ends_with_result(self):
+    def test_bare_gameright_lists_groups_and_ends_with_result(self):
         code, lines = run_cli([], self.log_root)
         self.assertEqual(code, 0)
         for group in GROUP_NAMES:
@@ -34,7 +34,7 @@ class DispatchTests(unittest.TestCase):
     def test_group_listing_shows_its_commands(self):
         code, lines = run_cli(["prove"], self.log_root)
         self.assertEqual(code, 0)
-        self.assertTrue(any("wdb prove about" in line for line in lines))
+        self.assertTrue(any("gameright prove about" in line for line in lines))
         self.assertTrue(lines[-1].startswith("RESULT INFO"))
 
     def test_every_groups_about_command_dispatches(self):
@@ -48,7 +48,7 @@ class DispatchTests(unittest.TestCase):
                 code, lines = run_cli([group, "about"], self.log_root)
                 self.assertEqual(code, 0)
                 self.assertTrue(
-                    any(f"wdb {group} about" in line for line in lines),
+                    any(f"gameright {group} about" in line for line in lines),
                     lines,
                 )
                 self.assertEqual(lines[-1], f"RESULT INFO group={group}")
@@ -56,7 +56,7 @@ class DispatchTests(unittest.TestCase):
     def test_flag_argument_reaches_the_handler(self):
         code, lines = run_cli(["look", "about", "--verbose"], self.log_root)
         self.assertEqual(code, 0)
-        self.assertTrue(any("wdbtools.commands:about" in line for line in lines))
+        self.assertTrue(any("wdbtools.definitions:about" in line for line in lines))
 
     def test_unknown_command_is_a_usage_error(self):
         with self.assertRaises(SystemExit) as caught:

@@ -3,7 +3,7 @@
 This repo uses the changelog scheme settled for the game repos
 (`protocol/changelog-mechanics.md` in WhatDwellsBelow), on its own
 independent semver. This file is the working summary; the tooling is
-`wdb doc changelog`.
+`gameright doc changelog`.
 
 ## Entries
 
@@ -78,7 +78,7 @@ largest tag is no longer the current line and the changelog record
 governs.
 
 ```
-PYTHONPATH=src python3 -m wdbtools doc changelog next
+PYTHONPATH=src:packages/gameright-core/src python3 -m gameright doc changelog next
 ```
 
 ## Checking a change
@@ -87,7 +87,7 @@ CI runs the check on every PR; run it locally the same way:
 
 ```
 git diff --name-status origin/main...HEAD > /tmp/change.diff
-PYTHONPATH=src python3 -m wdbtools doc changelog check \
+PYTHONPATH=src:packages/gameright-core/src python3 -m gameright doc changelog check \
     --diff /tmp/change.diff --base-ref origin/main
 ```
 
@@ -104,7 +104,7 @@ the audit naturally, because the entry rides in with the merge.
 Cutting a release is a deliberate PR, assembled with the tool:
 
 ```
-PYTHONPATH=src python3 -m wdbtools doc changelog assemble
+PYTHONPATH=src:packages/gameright-core/src python3 -m gameright doc changelog assemble
 ```
 
 Assemble derives the version, writes the pending entries into

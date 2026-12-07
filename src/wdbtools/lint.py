@@ -1,4 +1,4 @@
-"""``wdb lint``: the GDScript hygiene *writers* — split, move, requal, blanks.
+"""``gameright lint``: the GDScript hygiene *writers* — split, move, requal, blanks.
 
 The demo's ``lint.py`` mixed read-only reports (dupes, unused, hostify)
 with four commands that rewrite code. The reports are slated for the
@@ -12,14 +12,14 @@ mutate the tree — and ``doc`` writes documents, not code. These four
 commands restructure GDScript, so they get their own group rather than
 blurring either contract; moving them later is a registry edit.
 
-Safety (the bar is `wdb doc patch`'s, raised where the demo was lax):
+Safety (the bar is `gameright doc patch`'s, raised where the demo was lax):
 
 - Every refusal happens *before* a byte is written: plan errors, a
   destination that already exists, a move whose references would not
   resolve afterwards, a split whose result fails the in-memory requal
   check or loses lines. A refused op leaves every file byte-identical.
 - Writes are staged and rolled back: if a write fails midway, or if a
-  split's result fails the post-write Godot compile check (``wdb prove
+  split's result fails the post-write Godot compile check (``gameright prove
   gd-load`` on the written files), the originals are restored and new
   files removed — a failed op leaves the tree as it was. The demo
   reported those failures *after* writing; this port rolls back.
@@ -912,16 +912,16 @@ def build_split(root: Path, file_arg: str, opts: dict) -> Found:
     if not (root / "project.godot").is_file():
         lines.append("compile check skipped: no project.godot at the root")
     elif gates.godot_bin() is None:
-        lines.append("compile check skipped: no Godot binary found (see wdb prove deps)")
+        lines.append("compile check skipped: no Godot binary found (see gameright prove deps)")
     else:
         found = gates.gd_load(root, files=[_rel(root, p) for p in writes])
         if found.status == "FAIL":
             _restore(backups)
-            lines.append("compile (wdb prove gd-load): FAIL — rolled back, every file restored")
+            lines.append("compile (gameright prove gd-load): FAIL — rolled back, every file restored")
             lines += found.lines[:6]
             return _fail(lines, mode="plan", files=len(out), compile_fail=1, file=_rel(root, path))
         compile_state = "pass"
-        lines.append("compile (wdb prove gd-load): PASS")
+        lines.append("compile (gameright prove gd-load): PASS")
     return _pass(
         lines,
         mode="plan",
@@ -941,7 +941,7 @@ SCAN_ROOTS = ("scripts", "design", "scenes", "assets", "tools", ".grok", ".githu
 SCAN_FILES = ("project.godot", "AGENTS.md", "README.md", "BOT.md", "GROK-BOT.md", "export_presets.cfg")
 SCAN_SUFFIXES = {".gd", ".tscn", ".tres", ".gdshader", ".md", ".json", ".godot", ".cfg", ".txt", ".py", ".yml", ".yaml"}
 MOVE_SKIP_PREFIXES = (*(d + "/" for d in SKIP_PARTS), "design/changelog/", "_logs/")  # root-relative
-MOVE_SKIP_FILES = ("scripts/data/changelog.json",)  # the demo also skipped its own source file; wdb lives outside the tree
+MOVE_SKIP_FILES = ("scripts/data/changelog.json",)  # the demo also skipped its own source file; gameright lives outside the tree
 RELPATH = re.compile(r"""\b(?:preload|load|ResourceLoader\.load)\(\s*["'](?!res://|uid://|user://)([^"':%{}]+\.\w+)["']""")
 _BARE_LB = r"(?<![A-Za-z0-9_/.\-])"
 _BARE_LA = r"(?![A-Za-z0-9_])"
@@ -1100,7 +1100,7 @@ def _find_residuals(
 
 
 def _record_move_run(root: Path, report: list[str], status: str, note: str) -> str:
-    """Write the run report in the tree's _logs layout (read by `wdb look summary move-cluster`)."""
+    """Write the run report in the tree's _logs layout (read by `gameright look summary move-cluster`)."""
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     job_dir = root / "_logs" / "move-cluster"
     job_dir.mkdir(parents=True, exist_ok=True)

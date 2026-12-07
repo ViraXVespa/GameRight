@@ -1,12 +1,12 @@
-"""The wdb CLI: an argparse parser built from the command registry.
+"""The gameright CLI: an argparse parser built from the command registry.
 
 Nothing here names a command. Groups, commands, and arguments all come from
 ``registry.load_registry()``, so adding a definition adds the CLI surface —
 and, after regeneration, the MCP list and the catalog — with no edits here.
 
 Every invocation ends with the contract's RESULT line, including bare
-``wdb`` (group listing) and ``wdb <group>`` (command listing). Bad usage
-exits 2 via argparse, per the contract.
+``gameright`` (group listing) and ``gameright <group>`` (command listing).
+Bad usage exits 2 via argparse, per the contract.
 """
 from __future__ import annotations
 
@@ -58,10 +58,10 @@ def _add_arg(parser: argparse.ArgumentParser, arg: Arg) -> None:
 
 def build_parser(registry: Registry) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="wdb",
+        prog="gameright",
         description="GameRight tooling: one CLI, phase groups, defined once.",
     )
-    parser.add_argument("--version", action="version", version=f"wdb {__version__}")
+    parser.add_argument("--version", action="version", version=f"gameright {__version__}")
     group_sub = parser.add_subparsers(dest="group")
     for group, purpose in registry.groups():
         group_parser = group_sub.add_parser(group, help=purpose, description=purpose)
@@ -76,7 +76,7 @@ def build_parser(registry: Registry) -> argparse.ArgumentParser:
 
 
 def _list_groups(registry: Registry, out: contract.Reporter) -> int:
-    out.line("Phase groups (run `wdb <group>` to list a group's commands):")
+    out.line("Phase groups (run `gameright <group>` to list a group's commands):")
     for name, purpose in registry.groups():
         out.line(f"  {name:<6} {purpose}")
     return out.finish("INFO", commands=len(registry.commands()))
@@ -86,7 +86,7 @@ def _list_commands(registry: Registry, group: str, out: contract.Reporter) -> in
     purpose = dict(registry.groups())[group]
     out.line(f"{group} — {purpose}")
     for command in registry.commands(group):
-        out.line(f"  wdb {command.id:<18} {command.help}")
+        out.line(f"  gameright {command.id:<18} {command.help}")
     return out.finish("INFO", group=group)
 
 
