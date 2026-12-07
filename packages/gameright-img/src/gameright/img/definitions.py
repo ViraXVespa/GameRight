@@ -1,8 +1,12 @@
 """The img group's command definitions.
 
-One module per phase group, registered through the ``gameright.commands``
-entry point (see the root pyproject) — core discovers and merges them
-with every other installed provider; nothing here is imported by core."""
+This package registers through the ``gameright.commands`` entry point
+(see this package's pyproject) — core discovers and merges these
+definitions with every other installed provider; nothing here is
+imported by core. The handlers live in ``gameright.img.img``, the
+thin surface over the ``imglib`` library folded into this same
+distribution (the library itself registers nothing: it is
+import-only)."""
 
 from __future__ import annotations
 
@@ -18,7 +22,7 @@ def register(registry: Registry) -> None:
             name="key",
             group="img",
             help="Key one chroma plate to alpha with the imglib staged keyer (matte.key).",
-            handler="wdbtools.img:key_cmd",
+            handler="gameright.img.img:key_cmd",
             args=(
                 Arg("src", kind="positional", help="Plate picture to key (PNG/JPG)."),
                 Arg("out", help="Output PNG (default: <src-stem>.keyed.png beside the source)."),
@@ -31,7 +35,7 @@ def register(registry: Registry) -> None:
             name="remap",
             group="img",
             help="Repaint a generated chroma plate to exact #FF00FF (the demo's plate-remap).",
-            handler="wdbtools.img:remap_cmd",
+            handler="gameright.img.img:remap_cmd",
             args=(
                 Arg("src", kind="positional", help="Plate picture to remap (PNG/JPG)."),
                 Arg("out", help="Output PNG (default: <src-stem>.remap.png beside the source)."),
@@ -47,7 +51,7 @@ def register(registry: Registry) -> None:
             name="matte",
             group="img",
             help="Inspect a keyed picture: alpha facts plus the plate-bleed halo check; bleed fails.",
-            handler="wdbtools.img:matte_cmd",
+            handler="gameright.img.img:matte_cmd",
             args=(
                 Arg("png", kind="positional", help="Keyed PNG to inspect."),
             ),
@@ -58,7 +62,7 @@ def register(registry: Registry) -> None:
             name="compare",
             group="img",
             help="Pixel diff of two images with the imglib metrics (score, changed share, regions).",
-            handler="wdbtools.img:compare_cmd",
+            handler="gameright.img.img:compare_cmd",
             args=(
                 Arg("before", kind="positional", help="Before image."),
                 Arg("after", kind="positional", help="After image."),
@@ -73,7 +77,7 @@ def register(registry: Registry) -> None:
             name="info",
             group="img",
             help="Describe one image: size, alpha, content box, palette (imglib look.describe).",
-            handler="wdbtools.img:info_cmd",
+            handler="gameright.img.img:info_cmd",
             args=(
                 Arg("png", kind="positional", help="Image to describe."),
                 Arg("colors", type="int", default=6, help="Palette colours to list (default 6)."),

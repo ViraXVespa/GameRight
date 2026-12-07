@@ -37,10 +37,11 @@ described under "Direction".
 
 The rebuild is complete: all eight command groups have landed —
 look, prove, shot, ship, doc, media, lint, and img — behind the one
-`gameright` CLI (short alias `gr`), alongside two standalone packages
-under `packages/`: `imglib`, the shared image library (importable on
-its own, with its own tests including the golden keying regression),
-and `godot-qa`, the GDScript hygiene checkers. The current release is
+`gameright` CLI (short alias `gr`), alongside the standalone
+`godot-qa` package under `packages/` (the GDScript hygiene checkers)
+and the imglib image library, folded into the `gameright-img`
+toolset package (importable on its own, with its own tests including
+the golden keying regression). The current release is
 **0.1.0**, the GameRight restart (see `CHANGELOG.md`); the sections
 below the new 0.1.0 in the changelog are the former lineage's record,
 kept as history.
@@ -78,7 +79,7 @@ the same way the built-in ones do. The CLI is renamed with it:
 The built-in toolsets mostly still live in `src/wdbtools` (their
 definitions now one module per group in `wdbtools.definitions`,
 registered through the entry point like any provider's) — alongside
-`packages/imglib` and `packages/godot-qa`, all versioned together
+`packages/godot-qa`, all versioned together
 on the unified 0.1.0 line. The toolsets' split into their own
 subpackages is underway: the doc and media toolsets now ship as
 `packages/gameright-doc` and `packages/gameright-media`, the
@@ -87,7 +88,9 @@ look toolset's generic half ships as `packages/gameright-look`
 the root distribution until step 5), and the prove toolset's
 generic half ships as `packages/gameright-prove` (its Godot half —
 `prove script-cap`, the runtime gates, the godot-qa bridges —
-stays in the root distribution until step 5), and the root
+stays in the root distribution until step 5), and the img toolset
+ships as `packages/gameright-img` with the imglib library folded
+into the same distribution (the `imglib` import name kept), and the root
 distribution depends on them like any installed toolset.
 
 Install it — the CLI lives in gameright-core; the root distribution
@@ -145,8 +148,9 @@ is absent. Run it after installing, and run it first when a tool
 misbehaves on a new machine. CI installs the declared deps it can
 (ffmpeg, xvfb, fontconfig, tesseract-ocr, Pillow) before running the test suite, so
 dep-backed tests actually run there instead of skipping. CI also
-installs the imglib package from `packages/imglib` — its deps
-(numpy, OpenCV, Pillow) stay declared in the package's own
+installs the gameright-img package from `packages/gameright-img`
+— the imglib library's deps
+(numpy, OpenCV, Pillow) stay declared in that package's own
 pyproject, per the deps.toml boundary — and runs the package's own
 suite, so the OpenCV-backed tests run in CI too.
 
@@ -567,8 +571,8 @@ gameright media sfx --list --prefix p9_ --root ~/path/to/game-repo
 
 ### The img group: `gameright img <key|remap|matte|compare|info>`
 
-The thin command surface over the extracted `packages/imglib`
-package — the piece PR #8 deliberately left as a separate decision,
+The thin command surface over the imglib library, folded into the
+same `packages/gameright-img` distribution — the piece PR #8 deliberately left as a separate decision,
 taken when the remaining tools work was completed (2026-12-07). Like
 `media`, it fits no phase group (keying a sprite plate is neither
 evidence production nor docs nor shipping), so it is a small group of
@@ -592,13 +596,14 @@ report:
   content box, palette (`imglib.look.describe`).
 
 Paths are arguments (no `--root`), the way the demo's plate-remap
-took them. The dependency boundary holds: wdbtools stays stdlib-only
+took them. The dependency boundary holds: the surface module stays
+stdlib-only at import time
 and these commands import imglib lazily — an installed package wins,
-otherwise this checkout's `packages/imglib/src` is used. When the
+otherwise this checkout's `packages/gameright-img/src` is used. When the
 package or one of its deps (Pillow, numpy, OpenCV — the package's
 own, per deps.toml) is missing, the command FAILs in plain words
 naming what is missing and the install command
-(`python3 -m pip install ./packages/imglib`) — never a traceback,
+(`python3 -m pip install ./packages/gameright-img`) — never a traceback,
 never a silent skip.
 
 ```

@@ -23,6 +23,12 @@ SCAN_ROOTS = (
     # sites; its src dir joined the scan when the prove toolset's
     # generic half split out (step 4), for the same reason.
     ROOT / "packages" / "gameright-prove" / "src" / "gameright" / "prove",
+    # gameright-img holds the img surface and the folded imglib
+    # library; both src dirs joined the scan when the img toolset
+    # split out and the library folded in (steps 4+6), for the
+    # same reason.
+    ROOT / "packages" / "gameright-img" / "src" / "gameright" / "img",
+    ROOT / "packages" / "gameright-img" / "src" / "imglib",
 )
 
 MANIFEST = """
