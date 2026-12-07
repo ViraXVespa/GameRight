@@ -1,14 +1,14 @@
-"""``wdb prove`` static checks: the demo's check.py, rebuilt on the registry.
+"""``gameright prove`` static checks: the demo's check.py, rebuilt on the registry.
 
 The tools audit folds check.py + gate.py + lint.py into ONE verification
-surface, ``wdb prove``. This module is the first batch: the static check
+surface, ``gameright prove``. This module is the first batch: the static check
 half — no Godot runtime, no writers — rebuilt from check.py's set:
 
     contracts   the CLI contract (demo: tool-cli) — every registered
                 command's handler resolves, the CLI parser carries
                 every command, MCP tool names are unique, help exists
     catalogs    catalog vs definitions (demo: tool-docs) — a tree's
-                generated surfaces match the registry, and ``wdb ...``
+                generated surfaces match the registry, and ``gameright ...``
                 command references in its docs name real commands
     script-cap  duplicate .gd basenames, stray .gd outside scripts/,
                 and the per-file size cap (demo: script-cap)
@@ -350,11 +350,11 @@ def contracts_check(registry: Registry | None = None) -> Found:
 # catalogs — generated surfaces and doc references (demo: tool-docs)
 # --------------------------------------------------------------------------
 
-_WDB_REF_RE = re.compile(r"wdb\s+(look|prove|shot|ship|doc)\s+([a-z][a-z0-9-]*)")
+_GAMERIGHT_REF_RE = re.compile(r"gameright\s+(look|prove|shot|ship|doc)\s+([a-z][a-z0-9-]*)")
 
 
 def catalogs_check(root: Path, registry: Registry | None = None) -> Found:
-    """A tree's generated surfaces match the registry; its docs' ``wdb``
+    """A tree's generated surfaces match the registry; its docs' ``gameright``
     command references name real commands."""
     if not root.is_dir():
         return _missing_root(root, "catalogs")
@@ -383,24 +383,24 @@ def catalogs_check(root: Path, registry: Registry | None = None) -> Found:
             if not name.endswith(".md"):
                 continue
             text = (dirpath / name).read_text(encoding="utf-8-sig", errors="replace")
-            for match in _WDB_REF_RE.finditer(text):
+            for match in _GAMERIGHT_REF_RE.finditer(text):
                 refs += 1
                 if (match.group(1), match.group(2)) not in known:
                     bad_refs.add(
-                        f"{_rel(root, dirpath / name)}: `wdb {match.group(1)} "
+                        f"{_rel(root, dirpath / name)}: `gameright {match.group(1)} "
                         f"{match.group(2)}` is not a registered command"
                     )
     problems += sorted(bad_refs)
 
     lines = [
-        f"catalogs: {refs} wdb command references in docs, "
+        f"catalogs: {refs} gameright command references in docs, "
         f"{len(stale)} stale generated files"
     ]
     lines += notes
     lines += [f"FAIL\t{problem}" for problem in problems]
     if not problems:
         lines.append(
-            "generated surfaces are current and every wdb reference "
+            "generated surfaces are current and every gameright reference "
             "names a real command"
         )
     return Found(

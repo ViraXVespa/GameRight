@@ -1,4 +1,4 @@
-"""Tests for the media group: ``wdb media clip`` and ``wdb media sfx``.
+"""Tests for the media group: ``gameright media clip`` and ``gameright media sfx``.
 
 The sfx goldens are sha256 hashes of wavs rendered by the DEMO's own
 audio_lib/make_sfx (run against the frozen demo during the port), so
@@ -78,7 +78,7 @@ class TestRegistryExtensions(unittest.TestCase):
 
     def test_generated_schema_types(self):
         tools = {t["name"]: t for t in generate.mcp_tools(load_registry())}
-        clip = tools["wdb_media_clip"]["inputSchema"]["properties"]
+        clip = tools["gameright_media_clip"]["inputSchema"]["properties"]
         self.assertEqual(clip["start"]["type"], "number")
         self.assertEqual(clip["inputs"]["type"], "array")
         self.assertEqual(clip["box"]["type"], "array")

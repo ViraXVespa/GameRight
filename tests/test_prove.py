@@ -241,7 +241,7 @@ class ContractsTests(unittest.TestCase):
                 name="bogus",
                 group="prove",
                 help="",
-                handler="wdbtools.commands:about",
+                handler="wdbtools.definitions:about",
                 args=(Arg("verbose", kind="flag"),),
             )
         )
@@ -259,7 +259,7 @@ class CatalogsTests(unittest.TestCase):
         generate.write_all(self.root, self.registry)
 
     def test_current_surfaces_and_good_refs_pass(self):
-        write(self.root, "README.md", "Run `wdb look route` for a card.\n")
+        write(self.root, "README.md", "Run `gameright look route` for a card.\n")
         found = catalogs_check(self.root, self.registry)
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertGreaterEqual(found.fields["refs"], 1)
@@ -272,7 +272,7 @@ class CatalogsTests(unittest.TestCase):
         self.assertEqual(found.fields["stale"], 1)
 
     def test_dead_command_reference_fails(self):
-        write(self.root, "guide.md", "Then run `wdb look nosuch` to see it.\n")
+        write(self.root, "guide.md", "Then run `gameright look nosuch` to see it.\n")
         found = catalogs_check(self.root, self.registry)
         self.assertEqual(found.status, "FAIL")
         self.assertTrue(any("nosuch" in line for line in found.lines))
@@ -450,7 +450,7 @@ class DispatchTests(unittest.TestCase):
         self.assertEqual(code, 0)
         for name in ("contracts", "catalogs", "script-cap", "load-graph",
                      "docs-size", "selftests", "prove"):
-            self.assertTrue(any(f"wdb prove {name}" in line for line in lines), name)
+            self.assertTrue(any(f"gameright prove {name}" in line for line in lines), name)
 
     def test_script_cap_dispatches_and_passes(self):
         code, lines = self.run_cli(["prove", "script-cap", "--root", str(self.tree)])

@@ -1,4 +1,4 @@
-"""``wdb media sfx``: placeholder SFX wavs from a cue spec.
+"""``gameright media sfx``: placeholder SFX wavs from a cue spec.
 
 The audio half of the demo's media.py that stays in the tools repo
 (audit decision 13): ``media.py sfx`` rendered placeholder sound
@@ -226,7 +226,7 @@ def build_sfx(
         if differ:
             lines.append(
                 f"next: {len(differ)} cue(s) differ from {_rel(root, out_path)}; "
-                "if the spec change is intended, run `wdb media sfx` to rewrite, "
+                "if the spec change is intended, run `gameright media sfx` to rewrite, "
                 "else revert the spec."
             )
         else:

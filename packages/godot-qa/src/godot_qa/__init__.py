@@ -2,7 +2,7 @@
 
 Extracted from WhatDwellsBelow's demo tooling (tools/lib/lint) as the
 "godot-qa kit" the tools audit slated: read-only checkers that any
-Godot project can run, with no dependency on the wdb CLI or on the
+Godot project can run, with no dependency on the gameright CLI or on the
 project's own tooling. Standard library only.
 
     from godot_qa import checkers
