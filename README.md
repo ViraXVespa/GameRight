@@ -12,7 +12,10 @@ one token-efficient command surface that the game repos share.
 
 Foundation (0.1.0) plus the first real tools: `wdb look context`, the
 look group's find batch and session summary (below — the look group is
-complete), the changelog mechanics, and the ship group (below). Each tool
+complete), the prove group's static checks and Godot-runtime gates
+(below), the shot group (below), the changelog mechanics, the media
+group (`wdb media clip`, `wdb media sfx`), and the ship group
+(below). Each tool
 is rebuilt here and validated against the demo repo as the reference
 before the game repos depend on it; the rest of the demo's tooling
 still lives in the demo until its turn comes.
@@ -170,6 +173,167 @@ builds.
 Validated against the frozen demo: the hash is bit-identical, and
 notes publishes the demo's real label (1.0.0, 8 entries).
 
+### The shot group: `wdb shot <capture|flow|flows|diff|crop|inspect|gaps|bake-check>`
+
+The demo's shots.py and bake.py check, rebuilt as the evidence
+surface. `capture` and `flow` drive a game through the demo's shot
+protocol — the tool launches Godot with `--wdb-shot-*` user args and
+the game's own shot driver poses the camera, runs flow steps, and
+writes the PNGs — so any Godot project implementing the protocol can
+be shot. Runs land in a demo-layout run log (`_logs/shots/` by
+default), readable with `wdb look summary shots`; a fresh tree gets a
+Godot import pass first, and a pixel run with no display is wrapped
+in xvfb-run when one is available. `flows` surveys a tree's flows
+without taking pictures. `diff`, `crop`, and `inspect` are pure
+stdlib image work (the codec is `pngimg.py` — no Pillow): before/after
+pixel diffs with masks and a ratio limit, region crops enlarged, and
+named facts (describe / blank / contrast; a blank image fails).
+`gaps` reports UI states with no shot flow and flow problems from a
+tree's `tools/data/shot-flows/states.json`. `bake-check` verifies a
+game repo's committed bake PNGs against the stamps in its light
+sources — the check the game crashes without, done in words first.
+
+```
+PYTHONPATH=src python3 -m wdbtools shot capture --scene camp --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools shot flow camp-inventory --no-pixels --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools shot diff before.png after.png --max-ratio 0.02
+PYTHONPATH=src python3 -m wdbtools shot bake-check --root ~/path/to/game-repo
+```
+
+Not in this batch, by name: movie, ocr, textsize, review, show,
+tutorial, the full-map sweep stitch, multi-region zoom montages,
+gaps --changed and the publish-manifest checks, the bake
+inputs/leak/roof/soles analyses (game-side data), and the perf
+visuals (a real renderer and the game's own walks — the perf batch).
+Validated against the frozen demo: a camp capture at 1920x1080
+(2.07 MB, band good), a smoke flow's asserts passing headless, the
+hub bake stamp matching, gaps clean over 32 states and 49 flows —
+and one true positive: the demo's ground_wear bake does not match
+its stamp (the reference implementation under Pillow computes the
+same hash), so bake-check correctly reports it stale.
+
+### The prove static checks: `wdb prove <contracts|catalogs|script-cap|load-graph|docs-size|selftests|prove>`
+
+The first batch of the prove group: the demo's `check.py` static checks
+rebuilt as one verification surface. Each takes `--root <tree>` the
+same way (default: this package's checkout) and speaks the same RESULT
+grammar; a tree that legitimately lacks the thing being checked
+degrades to a plain-words INFO result with exit 0, and a real violation
+is FAIL with exit 1.
+
+```
+PYTHONPATH=src python3 -m wdbtools prove script-cap --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools prove prove --range origin/main...HEAD --root ~/path/to/game-repo
+```
+
+- `contracts` — the CLI contract (the demo's `tool-cli`): every
+  registered command's handler resolves, the CLI parser carries every
+  command, MCP tool names are unique. Checks this repo's own registry,
+  so it takes no `--root`.
+- `catalogs` — catalog vs definitions (the demo's `tool-docs`): a
+  tree's `generated/` surfaces match the registry, and every
+  `wdb <group> <name>` reference in its docs names a real command.
+- `script-cap` — duplicate `.gd` basenames (any casing), stray `.gd`
+  files outside `scripts/` (`tools/` and `addons/` excepted), and the
+  size cap (`--limit` bytes, default 10000). Vendored `addons/` code is
+  a legitimate home but is not capped or dupe-scanned — it is not the
+  project's code to rename.
+- `load-graph` — `design/routes.yaml` vs the design docs: every doc
+  routes names exists, and every design doc is routed (changelog, refs,
+  and tasks folders exempt).
+- `docs-size` — the doc size sweep: root, `design/`, `docs/`, and
+  skill docs at or over `--limit` bytes (default 8000), largest first;
+  `--all` lists everything. A listing, so its result is INFO.
+- `selftests` — run a target repo's own selftests: its `tests/`
+  unittest suite plus any standalone `--selftest` scripts. A missing
+  optional executable or module is a SKIP, never a FAIL; a sweep that
+  changes the working tree fails.
+- `prove` — diff-driven verification (the demo's `prove`): read the
+  change set from git (the working tree, or `--range`), select the
+  checks it needs — `.gd` → script-cap, design/docs → load-graph +
+  docs-size, `.py` → selftests (plus contracts/catalogs in a
+  tools-shaped tree) — run them, and report one verdict. `--gates`
+  adds the runtime gate below (gd-load) when scripts change.
+
+### The prove runtime gates: `wdb prove <gd-load|import|smoke|warnscan|build>`
+
+The prove group's second batch: the demo's `gate.py` Godot-runtime
+gates on the same surface. They need a Godot binary (`--godot`,
+`$GODOT_BIN`, a `godot` on PATH, or the pinned install) and a target
+tree with a `project.godot`; without either they degrade to INFO,
+like everything else here. Godot runs write the target's `.godot/`
+import cache — that is what a gate is.
+
+```
+PYTHONPATH=src python3 -m wdbtools prove gd-load --all --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools prove smoke --door hub --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools prove build --root ~/path/to/game-repo
+```
+
+- `gd-load` — load scripts inside the real project, autoloads present
+  (the demo's `gate.py gd-load`): changed + untracked `.gd` vs
+  `--base`, or `--files`, or `--all`. A parse or compile error fails.
+- `import` — headless editor import (the demo's `gate.py import`),
+  then a static load of every live script; `--import` alone parses
+  nothing, so the static pass is the point. `--no-static` skips it.
+- `smoke` — the phase smokes as ONE command (the demo's `gate.py
+  smokes` + `bot-smokes`, whose near-identical names the audit flags):
+  `--mode headless` is the bot/CI behaviour, `--mode display` the PC
+  one (real renderer, xvfb-run when no display is live). Phases come
+  from `--phases`, or from the target's own `routes.yaml` `smokes:`
+  mapping via `--door` / `--job`.
+- `warnscan` — warning sweep (the demo's `gate.py warnscan`): run the
+  project headless (import, plus a brief boot when it has a main
+  scene), parse warnings/errors/leaks into findings, and with
+  `--baseline` fail on any NEW finding; `--save-baseline` writes the
+  current set. Environment artifacts never enter a baseline.
+- `build` — the one batch gate (the demo's `gate.py build --batch`,
+  its generic core): import + script-cap + load-graph + gd-load, one
+  verdict; `--baseline` adds warnscan.
+
+Not ported: `gate.py release` — its release drive is the demo's own
+game content, not a generic gate. Still to come in the prove group:
+the lint writers — and the dupes/unused hygiene checks, which the
+audit slates for a later standalone godot-qa kit.
+
+### The media group: `wdb media clip` and `wdb media sfx`
+
+The two halves of the demo's `media.py` that stay in the tools repo
+(audit decision 13; the generative half is DepthDriver's). They fit
+none of the five phase groups — clip edits are not evidence
+production, sfx is not docs or shipping — so they form a small
+`media` group of their own, registered the same way as everything
+else.
+
+`wdb media clip OP IN...` is the demo's ffmpeg wrapper: `info`,
+`trim`, `join` (any xfade transition), `caption` (one caption or
+timed `--cue`s), `sbs`, `export` (X / GIF / portrait, with the X
+limits checked), `crop`, `zoom`, `fit`, `wipe`, `pip`, and `mark`.
+Inputs are paths as given; `--root` places the default output folder
+(`<root>/_logs/clip/`) and the `tools/data/movies.json` that named
+`--box` regions read. Not ported: the demo's compose layer (`spec`,
+`montage`, `ba`, `punch`, `callout`), the promo styling, and the
+portrait subject-tracking fills — those are their own batch.
+
+```
+PYTHONPATH=src python3 -m wdbtools media clip info clip.mp4
+PYTHONPATH=src python3 -m wdbtools media clip trim clip.mp4 --start 1.5 --end 6 --out short.mp4
+PYTHONPATH=src python3 -m wdbtools media clip sbs before.mp4 after.mp4 --out compare.mp4
+```
+
+`wdb media sfx` renders placeholder SFX wavs from a cue spec
+(`tools/data/sfx-cues.json` in the target tree: sine/noise/mix/cat
+synth graphs), byte-identical to the demo's output — the rendering
+formulas are pinned by sha256 goldens in the tests, and `--check`
+against the frozen demo passes all 21 of its cues. `--list`,
+`--only`, `--prefix`, and `--dry-run` work the way the demo's did.
+
+```
+PYTHONPATH=src python3 -m wdbtools media sfx --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools media sfx --check --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools media sfx --list --prefix p9_ --root ~/path/to/game-repo
+```
+
 ### `wdb doc changelog <check|next|assemble>`
 
 The repo's changelog mechanics — the same scheme as the game repos,
@@ -190,6 +354,72 @@ whether it ships, and `assemble` builds a release: entries into
 `CHANGELOG.md`, the version into the package version files, entry
 files deleted. When a release PR merges, CI places the tag. The full
 format and rules live in `changelog/README.md`.
+
+### The doc write batch: `wdb doc patch`, `wdb doc task`, `wdb doc tunable`
+
+The rest of the doc group — the demo's `docs.py`, rebuilt. Where
+`doc changelog` covers the release record, these three cover the
+day-to-day writing the demo routed through one entry: bounded doc
+edits, shared task files, and the tunables numbers layer. All three
+take `--root` like the rest of the CLI, speak the same RESULT
+grammar, and preserve a file's BOM and line endings on every write.
+
+```bash
+PYTHONPATH=src python3 -m wdbtools doc patch replace --file design/combat.md --old "x" --new "y" [--root <tree>] [--dry-run]
+PYTHONPATH=src python3 -m wdbtools doc task list [--owner build|web|bot] [--root <tree>]
+PYTHONPATH=src python3 -m wdbtools doc tunable get --key CAM_PITCH [--root <tree>]
+```
+
+**`doc patch`** is the sanctioned edit route: `replace` (first
+occurrence, idempotent — an already-applied edit is a skip),
+`ensure-line` (append, or after an `--after` anchor),
+`set-read-when`, `write` (create/overwrite from `--text`,
+`--text-file`, or `--b64`; `--append` to append), `replace-file`
+(whole-file rewrite of an existing file, with added/removed line
+counts), and `apply` (a JSON plan of those ops, validated up front
+before anything is written). Safety is inherited from the demo's
+invariants: an edit that would leave a `.py` file uncompilable — or
+push its `from __future__` import off the first statement — is
+refused before writing; `.gd` text is normalized to tab indentation;
+`write`/`replace-file` refuse an empty body (no blanking a file by
+accident); a target escaping `--root` or pointing into `.git` is
+refused; `--dry-run` validates and reports without writing. The
+demo's `patch changelog` / `next-label` are not carried over — the
+label system they served is superseded by `wdb doc changelog` — and
+its GDScript function surgery is code editing, not doc editing.
+
+**`doc task`** is the task-file lifecycle over a tree's
+`design/tasks/`: `list`, `show`, `new`, `update` (status / needs /
+one `## ` section), `done`, `index`, `check`. The format is the
+demo's — one `<id>.md` per open task, header fields (id, owner,
+status, done-when, resume, needs), a generated README index between
+markers — and so are the rules `check` enforces: kebab ids equal to
+the file name, owner in build/web/bot, status in open/active/blocked,
+filled done-when, needs naming open tasks only, blocked tasks naming
+what they wait on. `done` deletes the file (there is no archive),
+unblocks its dependants, and refreshes the index; the demo's
+automatic bullet into the game repo's legacy `design/changelog`
+files is now an opt-in, `done --changelog <file>`. The demo's
+resume/command lint (validated against that repo's routes and tool
+table) is game-repo wiring and is not ported; `check` validates the
+task format only, and `task compact` is slice tooling, left there.
+
+**`doc tunable`** is the numbers layer in `design/tunables*.md`:
+`get` (a row by key or alias — exact, then substring, then
+token-set), `set` (one row's Live cell; exactly one match or it
+refuses, naming the candidates), `add` (a row below an anchor key's
+row, other cells `-`), `list` (every row, filterable by `--key`
+fragment or `--system`), and `diff` (the same key defined twice with
+different Live values is drift and fails). The demo's code side —
+rewriting GDScript balance defaults, slider rows, and enemy stat
+ranges, and diffing docs against code — is not ported: those formats
+are the game repo's own balance system (the audit classifies them as
+game-repo data formats), so they stay with the game repos, and this
+command owns the doc layer every game repo shares.
+
+Validated against the frozen demo (read paths, read-only) and a
+scratch copy of its design tree (write paths): see the PR for the
+measurements.
 
 Every other command so far is the per-group `about`
 (`wdb look about`, `wdb prove about`, …), which describes its phase

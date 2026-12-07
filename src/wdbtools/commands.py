@@ -173,6 +173,168 @@ def register_all(registry: Registry) -> None:
             ),
         )
     )
+    prove_root = Arg(
+        "root",
+        help="Tree to check (default: this package's checkout).",
+    )
+    registry.register(
+        Command(
+            name="contracts",
+            group="prove",
+            help="Check the command contract: every registered handler resolves and the CLI parser carries every command.",
+            handler="wdbtools.prove:contracts",
+            args=(),
+        )
+    )
+    registry.register(
+        Command(
+            name="catalogs",
+            group="prove",
+            help="Check a tree's generated surfaces against the registry and its docs' wdb references against the command list.",
+            handler="wdbtools.prove:catalogs",
+            args=(prove_root,),
+        )
+    )
+    registry.register(
+        Command(
+            name="script-cap",
+            group="prove",
+            help="Check a Godot tree's scripts: duplicate .gd basenames, strays outside scripts/, and the size cap.",
+            handler="wdbtools.prove:script_cap_cmd",
+            args=(
+                prove_root,
+                Arg("limit", type="int", default=10000, help="Size cap in bytes; a script at or over it fails (default 10000)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="load-graph",
+            group="prove",
+            help="Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.",
+            handler="wdbtools.prove:load_graph_cmd",
+            args=(prove_root,),
+        )
+    )
+    registry.register(
+        Command(
+            name="docs-size",
+            group="prove",
+            help="Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.",
+            handler="wdbtools.prove:docs_size_cmd",
+            args=(
+                prove_root,
+                Arg("limit", type="int", default=8000, help="Size limit in bytes (default 8000)."),
+                Arg("all", kind="flag", help="List every doc, not only those at or over the limit."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="selftests",
+            group="prove",
+            help="Run a target repo's own selftests: its unittest suite and its --selftest scripts.",
+            handler="wdbtools.prove:selftests",
+            args=(
+                prove_root,
+                Arg("timeout", type="int", default=120, help="Seconds allowed per selftest (default 120)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="prove",
+            group="prove",
+            help="Diff-driven verification: pick the checks a change set needs, run them, one verdict.",
+            handler="wdbtools.prove:prove",
+            args=(
+                prove_root,
+                Arg("range", help="Git range to prove (e.g. origin/main...HEAD); default: the working tree."),
+                Arg("timeout", type="int", default=120, help="Seconds allowed per selftest when selftests are selected (default 120)."),
+                Arg("gates", kind="flag", help="Also run the Godot-runtime gate gd-load over the changed scripts."),
+            ),
+        )
+    )
+    godot_arg = Arg(
+        "godot",
+        help="Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).",
+    )
+    registry.register(
+        Command(
+            name="gd-load",
+            group="prove",
+            help="Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.",
+            handler="wdbtools.gates:gd_load_cmd",
+            args=(
+                prove_root,
+                Arg("files", help="Comma/space list of .gd paths to load (default: changed + untracked vs --base)."),
+                Arg("all", kind="flag", help="Load every live .gd in the project (addons/ excluded)."),
+                Arg("base", help="Git ref for the default changed set (default: HEAD)."),
+                Arg("timeout", type="int", default=180, help="Seconds allowed per Godot run (default 180)."),
+                godot_arg,
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="import",
+            group="prove",
+            help="Headless editor import of a Godot project, then a static load of every live script.",
+            handler="wdbtools.gates:import_cmd",
+            args=(
+                prove_root,
+                Arg("timeout", type="int", default=180, help="Seconds allowed per Godot run (default 180)."),
+                Arg("no-static", kind="flag", help="Skip the static load of every live script after the import."),
+                godot_arg,
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="smoke",
+            group="prove",
+            help="Run a Godot project's smoke phases: one surface, --mode headless (bot/CI) or display (PC).",
+            handler="wdbtools.gates:smoke_cmd",
+            args=(
+                prove_root,
+                Arg("phases", help="Phase numbers, comma list e.g. 1,2,6 (default: the routes.yaml smokes default)."),
+                Arg("door", help="Select phases from this routes.yaml door's smokes mapping."),
+                Arg("job", help="Select phases from this routes.yaml door.job's smokes mapping."),
+                Arg("mode", default="headless", choices=("headless", "display"), help="headless: no display (bot/CI). display: real renderer (PC; xvfb-run when no display is live)."),
+                Arg("timeout", type="int", default=120, help="Seconds allowed per phase (default 120)."),
+                godot_arg,
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="warnscan",
+            group="prove",
+            help="Warning sweep: run a Godot project headless, parse warnings/errors into findings, diff against a baseline.",
+            handler="wdbtools.gates:warnscan_cmd",
+            args=(
+                prove_root,
+                Arg("baseline", help="Baseline JSON to diff against: any NEW finding fails."),
+                Arg("save-baseline", help="Write the current findings as a baseline JSON here."),
+                Arg("timeout", type="int", default=120, help="Seconds allowed per Godot run (default 120)."),
+                godot_arg,
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="build",
+            group="prove",
+            help="The one batch gate: import + script-cap + load-graph + gd-load over a Godot project, one verdict.",
+            handler="wdbtools.gates:build_cmd",
+            args=(
+                prove_root,
+                Arg("timeout", type="int", default=180, help="Seconds allowed per Godot run (default 180)."),
+                Arg("baseline", help="Also run warnscan against this baseline JSON."),
+                godot_arg,
+            ),
+        )
+    )
     registry.register(
         Command(
             name="summary",
@@ -184,6 +346,230 @@ def register_all(registry: Registry) -> None:
                 root_arg,
                 Arg("run", type="int", default=1, help="Which run to summarize: 1 = newest (default), 2 = the one before."),
                 Arg("index", kind="flag", help="Print only the job's run index, not a run summary."),
+            ),
+        )
+    )
+    shot_root_arg = Arg(
+        "root",
+        help="Game repo tree to work on (default: this package's checkout).",
+    )
+    registry.register(
+        Command(
+            name="capture",
+            group="shot",
+            help="Capture a posed-camera postcard of one scene through the game's shot protocol.",
+            handler="wdbtools.shot:capture",
+            args=(
+                shot_root_arg,
+                Arg("scene", default="dungeon", choices=("dungeon", "camp", "hub", "title", "splash", "fs_gate"), help="Scene to shoot (default dungeon)."),
+                Arg("seed", type="int", default=42, help="Dungeon seed (default 42)."),
+                Arg("floor", type="int", default=1, help="Dungeon floor (default 1)."),
+                Arg("zoom", help="Camera zoom (default 1.0)."),
+                Arg("px", help="Player world X (default: spawn)."),
+                Arg("pz", help="Player world Z (default: spawn)."),
+                Arg("scale", type="int", default=100, help="PNG scale percent (default 100)."),
+                Arg("width", type="int", default=0, help="Window width px (0 keeps the project size)."),
+                Arg("height", type="int", default=0, help="Window height px (0 keeps the project size)."),
+                Arg("settle-ms", type="int", default=1000, help="Milliseconds to settle before the capture (default 1000)."),
+                Arg("hud", type="int", default=-1, help="1 = HUD on, 0 = off, -1 = the game's default."),
+                Arg("fixed-fps", type="int", default=0, help="Fixed engine frame delta, e.g. 60 (0 = real time)."),
+                Arg("aim-line", kind="flag", help="Draw the player's aim line (default off in shots)."),
+                Arg("no-pixels", kind="flag", help="Headless run: steps and asserts only, no PNGs."),
+                Arg("steps", help="Shot flow JSON to run instead of a single postcard."),
+                Arg("frames-dir", help="With --steps: where numbered frames go (default: the PNG's folder)."),
+                Arg("out", help="PNG path (default: <log-dir>/<scene>-s<seed>-f<floor>.png)."),
+                Arg("timeout", type="int", default=180, help="Godot timeout in seconds (default 180)."),
+                Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
+                Arg("log-dir", help="Run-log folder (default: <root>/_logs/shots)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="flow",
+            group="shot",
+            help="Run one scripted shot flow: scripted input, shots, and asserts in one Godot boot.",
+            handler="wdbtools.shot:flow",
+            args=(
+                Arg("flow", kind="positional", help="Flow name under tools/data/shot-flows/, or a flow JSON path."),
+                shot_root_arg,
+                Arg("no-pixels", kind="flag", help="Headless run: asserts only, no PNGs."),
+                Arg("timeout", type="int", default=300, help="Godot timeout in seconds (default 300)."),
+                Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
+                Arg("log-dir", help="Run-log folder (default: <root>/_logs/shots)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="flows",
+            group="shot",
+            help="Survey the shot flows in a tree: one line per flow, no pictures taken.",
+            handler="wdbtools.shot:flows",
+            args=(shot_root_arg,),
+        )
+    )
+    registry.register(
+        Command(
+            name="diff",
+            group="shot",
+            help="Before/after pixel diff of two PNGs, or two folders paired by file name.",
+            handler="wdbtools.shot:diff",
+            args=(
+                Arg("before", kind="positional", help="Before PNG, or a folder of PNGs."),
+                Arg("after", kind="positional", help="After PNG, or a folder of PNGs."),
+                Arg("tol", type="int", default=0, help="Per-channel delta that still counts as unchanged (default 0)."),
+                Arg("max-ratio", help="Fail when a frame changes more than this fraction of pixels (e.g. 0.02)."),
+                Arg("mask", help="Ignore rectangles in 1920x1080 reference pixels: X,Y,W,H separated by ';'."),
+                Arg("out", help="Folder for diff PNGs (dimmed before, changed pixels red); none are written without it."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="crop",
+            group="shot",
+            help="Crop one region of a PNG and enlarge it (nearest-neighbour).",
+            handler="wdbtools.shot:crop",
+            args=(
+                Arg("png", kind="positional", help="PNG to crop."),
+                Arg("box", required=True, help="Region to crop: X,Y,W,H in pixels."),
+                Arg("zoom", type="int", default=2, help="Whole-number enlargement (default 2, max 16)."),
+                Arg("out", help="Output PNG (default: <name>.crop.png beside the source)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="inspect",
+            group="shot",
+            help="Named image facts about one PNG: describe, blank, contrast.",
+            handler="wdbtools.shot:inspect",
+            args=(
+                Arg("png", kind="positional", help="PNG to inspect."),
+                Arg("check", default="all", choices=("all", "describe", "blank", "contrast"),
+                    help="Which facts to report (default all); a blank image fails."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="gaps",
+            group="shot",
+            help="UI states with no shot flow, and flow problems, from a tree's states.json.",
+            handler="wdbtools.shot:gaps",
+            args=(
+                shot_root_arg,
+                Arg("strict", kind="flag", help="Fail on uncovered states too (default: gaps are INFO)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="bake-check",
+            group="shot",
+            help="Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).",
+            handler="wdbtools.shot:bake_check",
+            args=(shot_root_arg,),
+        )
+    )
+    registry.register(
+        Command(
+            name="clip",
+            group="media",
+            help="ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark.",
+            handler="wdbtools.media_clip:clip",
+            args=(
+                Arg(
+                    "op",
+                    kind="positional",
+                    help="What to do.",
+                    choices=(
+                        "info", "trim", "join", "caption", "sbs", "export",
+                        "crop", "zoom", "fit", "wipe", "pip", "mark",
+                    ),
+                ),
+                Arg(
+                    "inputs",
+                    kind="positional",
+                    many=True,
+                    help="Input clip(s): one for most ops, two for sbs/wipe/pip, two or more for join.",
+                ),
+                Arg(
+                    "root",
+                    help="Tree the default output folder and tools/data/movies.json live in (default: this package's checkout).",
+                ),
+                Arg("out", help="Output path (default: <root>/_logs/clip/<op>.mp4)."),
+                Arg("start", type="float", default=0.0, help="trim / caption / zoom start seconds."),
+                Arg("end", type="float", default=0.0, help="trim / caption / zoom end seconds (0 = to the end)."),
+                Arg("fade", type="float", default=0.5, help="join: crossfade seconds."),
+                Arg("text", default="", help="caption text."),
+                Arg("pos", default="bottom", choices=("top", "bottom"), help="caption position."),
+                Arg(
+                    "cue",
+                    many=True,
+                    help="caption: timed cue START,END,TEXT (repeatable; END 0 = to the end).",
+                ),
+                Arg("labels", default="Before,After", help="sbs/wipe: the two labels, comma separated."),
+                Arg("font", default="", help="caption font file (default: fontconfig sans)."),
+                Arg(
+                    "kind",
+                    default="x",
+                    choices=("x", "gif", "portrait"),
+                    help="export target (portrait: 720x1280 box fit, blurred fill unless --fill is set).",
+                ),
+                Arg("width", type="int", default=0, help="export width (x: max 1280; gif: default 640)."),
+                Arg(
+                    "box",
+                    many=True,
+                    help="crop/zoom/mark: X,Y,W,H in px or fractions, or a region name from tools/data/movies.json (repeatable for mark).",
+                ),
+                Arg("to", default="", help="zoom: end box (the view eases from --box to --to)."),
+                Arg("movie", default="", help="Movie in tools/data/movies.json whose regions --box names."),
+                Arg("size", default="", help="crop/zoom/fit/export: x, x-square, x-portrait or WxH."),
+                Arg(
+                    "fill",
+                    default="pad",
+                    choices=("pad", "crop", "blur"),
+                    help="fit/export: pad, crop, or blurred fill (the tracked portrait fills are not ported).",
+                ),
+                Arg(
+                    "transition",
+                    default="fade",
+                    help="join: xfade transition.",
+                    choices=(
+                        "fade", "dissolve", "fadeblack", "fadewhite", "wipeleft",
+                        "wiperight", "wipeup", "wipedown", "slideleft", "slideright",
+                        "slideup", "slidedown", "smoothleft", "smoothright",
+                        "circleopen", "circleclose", "radial", "pixelize",
+                    ),
+                ),
+                Arg("stack", default="h", choices=("h", "v"), help="sbs: h side by side, v before over after."),
+                Arg("hold", type="float", default=0.6, help="wipe: seconds on before before the sweep."),
+                Arg("sweep", type="float", default=1.6, help="wipe: seconds per sweep."),
+                Arg("once", kind="flag", help="wipe: sweep once (no sweep back)."),
+                Arg("corner", default="tr", choices=("tl", "tr", "bl", "br"), help="pip corner."),
+                Arg("scale", type="float", default=0.33, help="pip inset width share."),
+                Arg("color", default="#ffd23f", help="mark colour."),
+                Arg("no-arrows", kind="flag", help="mark: boxes only, no arrows."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="sfx",
+            group="media",
+            help="Placeholder SFX wavs from a cue spec (sine/noise/mix/cat synth graphs).",
+            handler="wdbtools.media_sfx:sfx",
+            args=(
+                root_arg,
+                Arg("spec", default="tools/data/sfx-cues.json", help="Cue spec, relative to --root (default: tools/data/sfx-cues.json)."),
+                Arg("only", help="Cue names to include, comma or space separated (default: all cues)."),
+                Arg("prefix", default="", help="Only cues whose name starts with this, e.g. p2_."),
+                Arg("out-dir", default="assets/audio", help="Where wavs are written, relative to --root (default: assets/audio)."),
+                Arg("list", kind="flag", help="List the selected cue names and exit."),
+                Arg("check", kind="flag", help="Render to memory and compare with the written wavs; write nothing."),
+                Arg("dry-run", kind="flag", help="Report what would be written; write nothing."),
             ),
         )
     )
@@ -299,6 +685,90 @@ def register_all(registry: Registry) -> None:
                     kind="flag",
                     help="Preview the assembled release without writing anything (assemble only).",
                 ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="patch",
+            group="doc",
+            help="Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.",
+            handler="wdbtools.patch:patch",
+            args=(
+                Arg(
+                    "action",
+                    kind="positional",
+                    help="The edit to make.",
+                    choices=("replace", "ensure-line", "set-read-when", "write", "replace-file", "apply"),
+                ),
+                root_arg,
+                Arg("file", help="File to edit, relative to the root (replace/ensure-line/set-read-when/write/replace-file)."),
+                Arg("old", help="Text to find, first occurrence (replace). A literal \\n stands for a newline."),
+                Arg("old-file", help="File holding the text to find (replace, multi-line)."),
+                Arg("new", help="Replacement text (replace). A literal \\n stands for a newline."),
+                Arg("new-file", help="File holding the replacement text (replace, multi-line)."),
+                Arg("line", help="The line to add if it is missing (ensure-line)."),
+                Arg("after", help="Anchor text: insert after the first line containing it (ensure-line; default: end of file)."),
+                Arg("value", help="New text after `Read when:` (set-read-when)."),
+                Arg("text", help="File body (write/replace-file). A literal \\n stands for a newline."),
+                Arg("text-file", help="File holding the body (write/replace-file)."),
+                Arg("b64", help="Body as base64 instead of --text/--text-file (write/replace-file)."),
+                Arg("plan", help="JSON plan file for apply: a list of ops, or an object with an \"ops\" list."),
+                Arg("bom", kind="flag", help="Write a UTF-8 BOM (write; default: keep the file's own)."),
+                Arg("append", kind="flag", help="Append the body instead of replacing the file (write)."),
+                Arg("dry-run", kind="flag", help="Validate and report what would change; write nothing."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="task",
+            group="doc",
+            help="Shared task files in design/tasks/: list, show, new, update, done, index, check.",
+            handler="wdbtools.tasks:task",
+            args=(
+                Arg(
+                    "action",
+                    kind="positional",
+                    help="What to do with the tree's task files.",
+                    choices=("list", "show", "new", "update", "done", "index", "check"),
+                ),
+                root_arg,
+                Arg("id", help="Task id (file name without .md): show/new/update/done."),
+                Arg("owner", help="Task owner (new), or the owner to list (list).", choices=("build", "web", "bot")),
+                Arg("title", help="One-line title (new)."),
+                Arg("status", help="New status (update).", choices=("open", "active", "blocked")),
+                Arg("needs", help="Comma-separated task ids this waits on (new/update; 'none' clears)."),
+                Arg("done-when", help="The check that proves the task is finished (new)."),
+                Arg("resume", help="How a fresh session picks the task up (new)."),
+                Arg("section", help="Section title to replace, e.g. 'Open questions' (update; added when missing)."),
+                Arg("body", help="Body markdown (new), or the section's new body (update with --section)."),
+                Arg("body-file", help="File holding the body markdown (new/update)."),
+                Arg("changelog", help="With done: a markdown file to append the '- Finished task ...' bullet to."),
+                Arg("dry-run", kind="flag", help="Report what would change; write nothing (new/update/done/index)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="tunable",
+            group="doc",
+            help="The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.",
+            handler="wdbtools.tunables:tunable",
+            args=(
+                Arg(
+                    "action",
+                    kind="positional",
+                    help="What to do with the tunables rows.",
+                    choices=("get", "set", "add", "list", "diff"),
+                ),
+                root_arg,
+                Arg("key", help="Tunable key or alias (get/set/add), or a key fragment to filter by (list)."),
+                Arg("set", help="The new Live cell text (set), or the new row's Live cell (add)."),
+                Arg("after", help="Existing key: the new row goes below its row (add)."),
+                Arg("system", help="Read only this system's file (default: all four tunables files).", choices=("main", "combat", "world", "economy")),
+                Arg("verbose", kind="flag", help="With get: every matching row with all its fields."),
+                Arg("dry-run", kind="flag", help="Report what would change; write nothing (set/add)."),
             ),
         )
     )
