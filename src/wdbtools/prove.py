@@ -53,9 +53,10 @@ import sys
 import time
 from pathlib import Path
 
-from . import generate as _generate
+from gameright.core import generate as _generate
+from gameright.core.registry import Registry, load_registry
+
 from .look import Found, _git, _missing_root, _rel, _root, _walk, parse_routes
-from .registry import Registry, load_registry
 
 # The demo's Bot script floor (BOT.md, via bot_gate_lib.SHIP_BYTES): a
 # live script at or over this many bytes fails the cap.
@@ -279,7 +280,7 @@ def load_graph(root: Path) -> Found:
 def contracts_check(registry: Registry | None = None) -> Found:
     """Every registered command resolves, parses, and is uniquely named."""
     registry = registry if registry is not None else load_registry()
-    from . import cli as cli_module
+    from gameright.core import cli as cli_module
 
     commands = registry.commands()
     problems: list[str] = []
@@ -313,7 +314,7 @@ def contracts_check(registry: Registry | None = None) -> Found:
     if group_action is None or not group_action.choices:
         problems.append("the CLI parser has no group subparsers")
     else:
-        from .registry import GROUP_NAMES
+        from gameright.core.registry import GROUP_NAMES
 
         for group in GROUP_NAMES:
             group_parser = group_action.choices.get(group)

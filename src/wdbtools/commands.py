@@ -8,17 +8,7 @@ as the rebuild proceeds; nothing in this file is a port of a demo tool.
 """
 from __future__ import annotations
 
-from .registry import Arg, Command, Registry
-
-
-class Context:
-    """What a handler receives: parsed args, the reporter, the registry."""
-
-    def __init__(self, command: Command, args, out, registry: Registry) -> None:
-        self.command = command
-        self.args = args
-        self.out = out
-        self.registry = registry
+from gameright.core.registry import Arg, Command, Context, Registry
 
 
 def about(ctx: Context) -> tuple[str, dict]:
@@ -915,7 +905,7 @@ def register_all(registry: Registry) -> None:
             name="changelog",
             group="doc",
             help="Changelog mechanics: check entries, derive the next version, assemble a release.",
-            handler="wdbtools.changelog:changelog",
+            handler="gameright.core.changelog:changelog",
             args=(
                 Arg(
                     "action",
@@ -1063,7 +1053,7 @@ def register_all(registry: Registry) -> None:
             name="deps",
             group="prove",
             help="Check this machine against deps.toml: every external dep the tools need, found or missing.",
-            handler="wdbtools.deps:deps",
+            handler="gameright.core.deps:deps",
             args=(),
         )
     )

@@ -7,9 +7,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from wdbtools import changelog as cl
-from wdbtools import cli
+from gameright.core import changelog as cl
+from gameright.core import cli
 
 ENTRY_MINOR_SHIP = "bump: minor\nship: yes\n\nA new thing landed.\n"
 ENTRY_PATCH_QUIET = "bump: patch\nship: no\n\nA small internal fix.\n"
