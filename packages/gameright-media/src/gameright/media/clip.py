@@ -12,7 +12,7 @@ graphs, exactly as the demo's clip_base/clip_fx did.
 The compose layer (``spec``, ``montage``, ``ba``, ``punch``,
 ``callout``, the promo styling of wipe/ba, and the portrait
 subject-tracking fills ``--fill track|focus|box``) lives in the
-sibling modules media_promo / media_track / media_compose, which
+sibling modules promo / track / compose, which
 build on the primitives here; the ops are dispatched from
 ``build_clip`` below. ``encode_seq`` (PNG sequence -> MP4) is left
 out: it was clip_base surface for the shots movie code, and belongs
@@ -568,8 +568,8 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
         if op == "info":
             pass
         elif op == "spec":
-            from . import media_compose
-            rows = media_compose.spec(inputs[0], out, root)
+            from . import compose
+            rows = compose.spec(inputs[0], out, root)
             extra_lines.append("spec: %s" % json.dumps(rows))
         elif op == "trim":
             trim(inputs[0], float(get("start", 0.0)), float(get("end", 0.0)), out)
@@ -593,18 +593,18 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
             fill = str(get("fill", "pad"))
             tmp_fit: Path | None = None
             if fill in ("track", "focus", "box"):
-                from . import media_compose, media_track
+                from . import compose, track
                 first = info(src)
                 bx = [box_px(b, first["w"], first["h"], root, str(get("movie", "")))
                       for b in (get("box") or [])]
                 if fill == "box" and not bx:
                     raise ClipError("export --fill box needs --box")
-                reg = media_compose.focus_region([], first, root,
+                reg = compose.focus_region([], first, root,
                                                  box=bx[0] if bx else None,
                                                  movie=str(get("movie", "")))
                 size = size_of(size_spec) if size_spec else SIZES["x-portrait"]
                 tmp_fit = out.with_suffix(".fit.mp4")
-                media_track.portrait(src, reg, tmp_fit, size=size)
+                track.portrait(src, reg, tmp_fit, size=size)
                 src = tmp_fit
             elif kind == "portrait" or size_spec:
                 size = size_of(size_spec) if size_spec else SIZES["x-portrait"]
@@ -637,19 +637,19 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
             elif op == "fit":
                 fill = str(get("fill", "pad"))
                 if fill in ("track", "focus", "box"):
-                    from . import media_compose, media_track
+                    from . import compose, track
                     if fill == "box" and not boxes:
                         raise ClipError("fit --fill box needs --box")
-                    reg = media_compose.focus_region([], first, root,
+                    reg = compose.focus_region([], first, root,
                                                      box=boxes[0] if boxes else None)
-                    media_track.portrait(inputs[0], reg, out,
+                    track.portrait(inputs[0], reg, out,
                                          size=size if size[0] else SIZES["x-portrait"])
                 else:
                     fit(inputs[0], size if size[0] else SIZES["x"], out, fill)
             elif op == "wipe":
                 if str(get("style", "plain")) == "promo":
-                    from . import media_promo
-                    timings = media_promo.wipe(
+                    from . import promo
+                    timings = promo.wipe(
                         inputs[0], inputs[1], out,
                         _labels(str(get("labels", "Before,After"))),
                         _labels(str(get("subs", ""))),
@@ -670,8 +670,8 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
                      float(get("start", 0.0)), float(get("end", 0.0)),
                      str(get("color", "#ffd23f")))
             elif op == "ba":
-                from . import media_compose
-                pick = media_compose.ba(
+                from . import compose
+                pick = compose.ba(
                     inputs[0], inputs[1], out, boxes[0] if boxes else None,
                     str(get("layout", "auto")),
                     _labels(str(get("labels", "Before,After"))),
@@ -683,25 +683,25 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
                 extra_fields.update({"layout": pick["layout"], "share": pick["share"],
                                      "strength": pick["strength"]})
             elif op == "punch":
-                from . import media_compose
+                from . import compose
                 sweep = float(get("sweep", 1.6))
                 hold_v = float(get("hold", 0.6))
-                media_compose.punch(
+                compose.punch(
                     inputs[0], boxes[0], out,
                     float(get("start", 0.0)) or 0.5,
                     sweep if sweep != 1.6 else 0.4,
                     hold_v if hold_v != 0.6 else 1.2)
             elif op == "callout":
-                from . import media_compose
-                media_compose.callout(
+                from . import compose
+                compose.callout(
                     inputs[0], boxes[0], str(get("text", "")), out,
                     float(get("start", 0.0)), float(get("end", 0.0)),
                     str(get("color", "#ffd23f")), str(get("font", "")),
                     str(get("shape", "box")), bool(get("leader", False)))
             elif op == "montage":
-                from . import media_compose
+                from . import compose
                 labels = str(get("labels", "Before,After"))
-                media_compose.montage(
+                compose.montage(
                     inputs, out,
                     labels.split(",") if labels != "Before,After" else None,
                     float(get("fade", 0.5)),

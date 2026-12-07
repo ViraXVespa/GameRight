@@ -15,6 +15,10 @@ ROOT = Path(__file__).resolve().parents[3]
 SCAN_ROOTS = (
     ROOT / "src" / "wdbtools",
     ROOT / "packages" / "gameright-core" / "src" / "gameright" / "core",
+    # gameright-media holds the ffmpeg/ffprobe call sites; when the
+    # media toolset split out of src/wdbtools (step 4), its src dir
+    # joined the scan so the undeclared-call-site guarantee covers it.
+    ROOT / "packages" / "gameright-media" / "src" / "gameright" / "media",
 )
 
 MANIFEST = """

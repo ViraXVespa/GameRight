@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gamer
 
 from gameright.core import cli
 from wdbtools import pngimg, shot
-from wdbtools import media_clip
+from gameright.media import clip as media_clip
 
 
 def solid(w: int, h: int, rgba=(200, 30, 30, 255)) -> pngimg.Image:

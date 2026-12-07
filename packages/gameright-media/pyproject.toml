@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gameright-media"
+version = "0.1.0"
+description = "GameRight media toolset: the media group's commands (ffmpeg clip edits with the compose layer, placeholder SFX synth) over gameright-core's federated registry."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["gameright-core"]
+
+# The federated registry: gameright-core discovers this entry point
+# (group "gameright.commands") and calls register(registry) to add the
+# media group's commands — the same mechanism a third-party toolset uses.
+[project.entry-points."gameright.commands"]
+media = "gameright.media.definitions:register"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = true
