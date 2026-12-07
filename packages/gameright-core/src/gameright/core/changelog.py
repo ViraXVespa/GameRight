@@ -61,9 +61,10 @@ _HEADING_RE = re.compile(r"^## (\d+)\.(\d+)\.(\d+)\b", re.MULTILINE)
 
 CHANGELOG_REL = "CHANGELOG.md"
 UNRELEASED_REL = "changelog/unreleased"
-INIT_REL = "src/wdbtools/__init__.py"
-CORE_INIT_REL = "packages/gameright-core/src/gameright/core/__init__.py"
 PYPROJECT_REL = "pyproject.toml"
+
+_PYPROJECT_VERSION_RE = re.compile(r'(?m)^(version\s*=\s*")(\d+\.\d+\.\d+)(")')
+_INIT_VERSION_RE = re.compile(r'(__version__\s*=\s*")(\d+\.\d+\.\d+)(")')
 
 
 class EntryError(ValueError):
@@ -329,7 +330,7 @@ class ChangeSet:
     new_versions: list[Version] = field(default_factory=list)
     base_versions: list[Version] = field(default_factory=list)
     base: Version = Version(0, 0, 0)
-    version_file: Version | None = None  # __init__.__version__ in the new tree
+    version_file: Version | None = None  # root pyproject version in the new tree
     problems: list[str] = field(default_factory=list)  # parse problems, pre-gathered
 
 
@@ -476,11 +477,10 @@ def _git_show(root: Path, ref: str, rel: str) -> str | None:
 
 
 def _package_version(root: Path) -> Version | None:
-    init = root / INIT_REL
-    if not init.is_file():
+    pyproject = root / PYPROJECT_REL
+    if not pyproject.is_file():
         return None
-    match = re.search(r'__version__\s*=\s*"(\d+\.\d+\.\d+)"', init.read_text("utf-8"))
-    return parse_version(match.group(1)) if match else None
+    return read_version_file(pyproject)
 
 
 def gather_changeset(
@@ -621,27 +621,71 @@ def assemble(
     return version, ships, len(entries), section
 
 
+def discover_version_files(root: Path) -> list[Path]:
+    """Every file in the tree that carries the unified version.
+
+    Discovery-based, not a hard-coded list: the root ``pyproject.toml``
+    and every ``packages/*/pyproject.toml`` with a static ``version``,
+    plus every ``__init__.py`` under a ``src/`` tree that assigns
+    ``__version__``. The unified version line is only real if the
+    stamper's reach grows (and shrinks) with the tree — packages the
+    split adds, renames, or folds away are covered automatically,
+    with no path list to remember to update.
+    """
+    found: list[Path] = []
+    pyprojects = [root / PYPROJECT_REL]
+    packages = root / "packages"
+    if packages.is_dir():
+        pyprojects += sorted(packages.glob("*/pyproject.toml"))
+    for pyproject in pyprojects:
+        if pyproject.is_file() and _PYPROJECT_VERSION_RE.search(
+            pyproject.read_text(encoding="utf-8")
+        ):
+            found.append(pyproject)
+    src_roots = [root / "src"]
+    if packages.is_dir():
+        src_roots += sorted(packages.glob("*/src"))
+    for src in src_roots:
+        if src.is_dir():
+            for init in sorted(src.rglob("__init__.py")):
+                if _INIT_VERSION_RE.search(init.read_text(encoding="utf-8")):
+                    found.append(init)
+    return found
+
+
+def read_version_file(path: Path) -> Version | None:
+    """The version a version file currently carries, if it carries one."""
+    pattern = _INIT_VERSION_RE if path.name == "__init__.py" else _PYPROJECT_VERSION_RE
+    match = pattern.search(path.read_text(encoding="utf-8"))
+    return parse_version(match.group(2)) if match else None
+
+
+def version_lockstep(root: Path) -> dict[str, Version | None]:
+    """Every discovered version file (repo-relative) and its version.
+
+    The lockstep test asserts the values all agree; a file the
+    discovery finds but cannot read reports None, which disagrees
+    with everything — a desync surfaces as a test failure, never as
+    silent drift.
+    """
+    return {
+        path.relative_to(root).as_posix(): read_version_file(path)
+        for path in discover_version_files(root)
+    }
+
+
 def _stamp_version_files(root: Path, version: Version) -> None:
-    """Write the released version into the package version files.
+    """Write the released version into every discovered version file.
 
     This is the one place tooling writes a version, and it happens inside
     the release PR — reviewed like any other change — never after a merge.
     """
-    for rel in (INIT_REL, CORE_INIT_REL):
-        init = root / rel
-        if init.is_file():
-            text = init.read_text(encoding="utf-8")
-            text = re.sub(
-                r'(__version__\s*=\s*")[^"]+(")', rf"\g<1>{version}\g<2>", text
-            )
-            init.write_text(text, encoding="utf-8")
-    pyproject = root / PYPROJECT_REL
-    if pyproject.is_file():
-        text = pyproject.read_text(encoding="utf-8")
-        text = re.sub(
-            r'(?m)^(version\s*=\s*")[^"]+(")', rf"\g<1>{version}\g<2>", text
+    for path in discover_version_files(root):
+        pattern = (
+            _INIT_VERSION_RE if path.name == "__init__.py" else _PYPROJECT_VERSION_RE
         )
-        pyproject.write_text(text, encoding="utf-8")
+        text = pattern.sub(rf"\g<1>{version}\g<3>", path.read_text(encoding="utf-8"))
+        path.write_text(text, encoding="utf-8")
 
 
 # --- the handler ------------------------------------------------------------
