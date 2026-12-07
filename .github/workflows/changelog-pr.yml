@@ -43,7 +43,7 @@ jobs:
       - name: Install declared external deps (deps.toml)
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg xvfb fontconfig
+          sudo apt-get install -y ffmpeg xvfb fontconfig tesseract-ocr
           python3 -m pip install Pillow
       # imglib (packages/imglib) is a separate package whose deps are
       # declared in its own pyproject, not in deps.toml — that boundary
