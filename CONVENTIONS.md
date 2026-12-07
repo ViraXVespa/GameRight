@@ -1,0 +1,36 @@
+# Conventions — WhatDwellsBelow-tools
+
+Status: seed. These are the settled decisions the rebuild starts from;
+they grow as the tools land.
+
+## Command surface
+
+- One CLI, `wdb`, organized in phase groups (look / prove / shot / ship /
+  doc). Audiences differ in permissions, not in commands.
+- Every command is defined once. The CLI parser, the MCP tool list, and
+  the catalog docs are all generated from that single definition.
+- Commands end with a single machine-readable result line and keep stdout
+  short by default; detail goes to log files that a summary command reads
+  back in brief. Token efficiency is a design requirement, not a nicety:
+  a fresh agent session should be able to boot, find, and prove without
+  assembling context from hundreds of KB of routing docs.
+
+## Versioning
+
+- Plain semver, this repo's own changelog. No week numbers, no pins from
+  the game repos' release cadence.
+- Game repos pin the tools version they use; a tools release never
+  reaches into a game repo.
+
+## Boundaries
+
+- Game-specific stays here; universal gets extracted. When a tool proves
+  useful to any Godot game, it is a candidate for its own standalone
+  package repo, and this repo then consumes it like any other user.
+- DepthDriver: depended on as an external tool, never vendored here. The
+  generative half of the demo's old media pipeline is DepthDriver's
+  remit, not this repo's; clip and sfx tooling stays here.
+- The bug-report relay ships with the game builds and lives with the
+  game repos.
+- Context assembly (the demo's slice.py packet idea) is a first-class
+  command here, not a multi-step ritual.
