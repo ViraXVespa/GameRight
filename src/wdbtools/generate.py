@@ -26,17 +26,32 @@ MCP_FILE = "mcp_tools.json"
 CATALOG_FILE = "catalog.md"
 
 
+_JSON_TYPES = {"str": "string", "int": "integer", "float": "number"}
+
+
+def _typed(arg: Arg, value: object) -> object:
+    if arg.type == "int":
+        return int(value)  # type: ignore[arg-type]
+    if arg.type == "float":
+        return float(value)  # type: ignore[arg-type]
+    return value
+
+
 def _arg_schema(arg: Arg) -> dict:
     if arg.kind == "flag":
         schema: dict = {"type": "boolean", "default": False}
-    elif arg.type == "int":
-        schema = {"type": "integer"}
+    elif arg.many:
+        schema = {"type": "array", "items": {"type": _JSON_TYPES[arg.type]}}
     else:
-        schema = {"type": "string"}
+        schema = {"type": _JSON_TYPES[arg.type]}
     if arg.choices:
-        schema["enum"] = [int(c) if arg.type == "int" else c for c in arg.choices]
-    if arg.kind == "option" and arg.default is not None:
-        schema["default"] = int(arg.default) if arg.type == "int" else arg.default
+        enum = [_typed(arg, c) for c in arg.choices]
+        if arg.many:
+            schema["items"] = {"type": _JSON_TYPES[arg.type], "enum": enum}
+        else:
+            schema["enum"] = enum
+    if arg.kind == "option" and not arg.many and arg.default is not None:
+        schema["default"] = _typed(arg, arg.default)
     if arg.help:
         schema["description"] = arg.help
     return schema
@@ -74,6 +89,8 @@ def _arg_line(arg: Arg) -> str:
     kind = arg.kind if arg.kind != "option" else f"option, {arg.type}"
     if arg.kind == "positional":
         kind = f"positional, {arg.type}"
+    if arg.many:
+        kind += ", one or more" if arg.kind == "positional" else ", repeatable"
     if arg.required:
         kind += ", required"
     if arg.default is not None:

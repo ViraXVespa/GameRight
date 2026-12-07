@@ -262,6 +262,163 @@ Describe the shot phase group and list its commands.
 
 Arguments: none.
 
+### `wdb shot bake-check`
+
+Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+
+### `wdb shot capture`
+
+Capture a posed-camera postcard of one scene through the game's shot protocol.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--scene` (option, str, default dungeon) — Scene to shoot (default dungeon).
+- `--seed` (option, int, default 42) — Dungeon seed (default 42).
+- `--floor` (option, int, default 1) — Dungeon floor (default 1).
+- `--zoom` (option, str) — Camera zoom (default 1.0).
+- `--px` (option, str) — Player world X (default: spawn).
+- `--pz` (option, str) — Player world Z (default: spawn).
+- `--scale` (option, int, default 100) — PNG scale percent (default 100).
+- `--width` (option, int, default 0) — Window width px (0 keeps the project size).
+- `--height` (option, int, default 0) — Window height px (0 keeps the project size).
+- `--settle-ms` (option, int, default 1000) — Milliseconds to settle before the capture (default 1000).
+- `--hud` (option, int, default -1) — 1 = HUD on, 0 = off, -1 = the game's default.
+- `--fixed-fps` (option, int, default 0) — Fixed engine frame delta, e.g. 60 (0 = real time).
+- `--aim-line` (flag) — Draw the player's aim line (default off in shots).
+- `--no-pixels` (flag) — Headless run: steps and asserts only, no PNGs.
+- `--steps` (option, str) — Shot flow JSON to run instead of a single postcard.
+- `--frames-dir` (option, str) — With --steps: where numbered frames go (default: the PNG's folder).
+- `--out` (option, str) — PNG path (default: <log-dir>/<scene>-s<seed>-f<floor>.png).
+- `--timeout` (option, int, default 180) — Godot timeout in seconds (default 180).
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
+- `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/shots).
+
+### `wdb shot crop`
+
+Crop one region of a PNG and enlarge it (nearest-neighbour).
+
+Arguments:
+
+- `png` (positional, str) — PNG to crop.
+- `--box` (option, str, required) — Region to crop: X,Y,W,H in pixels.
+- `--zoom` (option, int, default 2) — Whole-number enlargement (default 2, max 16).
+- `--out` (option, str) — Output PNG (default: <name>.crop.png beside the source).
+
+### `wdb shot diff`
+
+Before/after pixel diff of two PNGs, or two folders paired by file name.
+
+Arguments:
+
+- `before` (positional, str) — Before PNG, or a folder of PNGs.
+- `after` (positional, str) — After PNG, or a folder of PNGs.
+- `--tol` (option, int, default 0) — Per-channel delta that still counts as unchanged (default 0).
+- `--max-ratio` (option, str) — Fail when a frame changes more than this fraction of pixels (e.g. 0.02).
+- `--mask` (option, str) — Ignore rectangles in 1920x1080 reference pixels: X,Y,W,H separated by ';'.
+- `--out` (option, str) — Folder for diff PNGs (dimmed before, changed pixels red); none are written without it.
+
+### `wdb shot flow`
+
+Run one scripted shot flow: scripted input, shots, and asserts in one Godot boot.
+
+Arguments:
+
+- `flow` (positional, str) — Flow name under tools/data/shot-flows/, or a flow JSON path.
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--no-pixels` (flag) — Headless run: asserts only, no PNGs.
+- `--timeout` (option, int, default 300) — Godot timeout in seconds (default 300).
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
+- `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/shots).
+
+### `wdb shot flows`
+
+Survey the shot flows in a tree: one line per flow, no pictures taken.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+
+### `wdb shot gaps`
+
+UI states with no shot flow, and flow problems, from a tree's states.json.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--strict` (flag) — Fail on uncovered states too (default: gaps are INFO).
+
+### `wdb shot inspect`
+
+Named image facts about one PNG: describe, blank, contrast.
+
+Arguments:
+
+- `png` (positional, str) — PNG to inspect.
+- `--check` (option, str, default all) — Which facts to report (default all); a blank image fails.
+
+## media — Media utilities: ffmpeg clip edits, placeholder SFX.
+
+### `wdb media about`
+
+Describe the media phase group and list its commands.
+
+Arguments: none.
+
+### `wdb media clip`
+
+ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark.
+
+Arguments:
+
+- `op` (positional, str) — What to do.
+- `inputs` (positional, str, one or more) — Input clip(s): one for most ops, two for sbs/wipe/pip, two or more for join.
+- `--root` (option, str) — Tree the default output folder and tools/data/movies.json live in (default: this package's checkout).
+- `--out` (option, str) — Output path (default: <root>/_logs/clip/<op>.mp4).
+- `--start` (option, float, default 0.0) — trim / caption / zoom start seconds.
+- `--end` (option, float, default 0.0) — trim / caption / zoom end seconds (0 = to the end).
+- `--fade` (option, float, default 0.5) — join: crossfade seconds.
+- `--text` (option, str, default ) — caption text.
+- `--pos` (option, str, default bottom) — caption position.
+- `--cue` (option, str, repeatable) — caption: timed cue START,END,TEXT (repeatable; END 0 = to the end).
+- `--labels` (option, str, default Before,After) — sbs/wipe: the two labels, comma separated.
+- `--font` (option, str, default ) — caption font file (default: fontconfig sans).
+- `--kind` (option, str, default x) — export target (portrait: 720x1280 box fit, blurred fill unless --fill is set).
+- `--width` (option, int, default 0) — export width (x: max 1280; gif: default 640).
+- `--box` (option, str, repeatable) — crop/zoom/mark: X,Y,W,H in px or fractions, or a region name from tools/data/movies.json (repeatable for mark).
+- `--to` (option, str, default ) — zoom: end box (the view eases from --box to --to).
+- `--movie` (option, str, default ) — Movie in tools/data/movies.json whose regions --box names.
+- `--size` (option, str, default ) — crop/zoom/fit/export: x, x-square, x-portrait or WxH.
+- `--fill` (option, str, default pad) — fit/export: pad, crop, or blurred fill (the tracked portrait fills are not ported).
+- `--transition` (option, str, default fade) — join: xfade transition.
+- `--stack` (option, str, default h) — sbs: h side by side, v before over after.
+- `--hold` (option, float, default 0.6) — wipe: seconds on before before the sweep.
+- `--sweep` (option, float, default 1.6) — wipe: seconds per sweep.
+- `--once` (flag) — wipe: sweep once (no sweep back).
+- `--corner` (option, str, default tr) — pip corner.
+- `--scale` (option, float, default 0.33) — pip inset width share.
+- `--color` (option, str, default #ffd23f) — mark colour.
+- `--no-arrows` (flag) — mark: boxes only, no arrows.
+
+### `wdb media sfx`
+
+Placeholder SFX wavs from a cue spec (sine/noise/mix/cat synth graphs).
+
+Arguments:
+
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--spec` (option, str, default tools/data/sfx-cues.json) — Cue spec, relative to --root (default: tools/data/sfx-cues.json).
+- `--only` (option, str) — Cue names to include, comma or space separated (default: all cues).
+- `--prefix` (option, str, default ) — Only cues whose name starts with this, e.g. p2_.
+- `--out-dir` (option, str, default assets/audio) — Where wavs are written, relative to --root (default: assets/audio).
+- `--list` (flag) — List the selected cue names and exit.
+- `--check` (flag) — Render to memory and compare with the written wavs; write nothing.
+- `--dry-run` (flag) — Report what would be written; write nothing.
+
 ## ship — Release: exports and publishing.
 
 ### `wdb ship about`
@@ -291,3 +448,63 @@ Arguments:
 - `--base-ref` (option, str) — Git ref the change set is measured against; base entries and changelog are read from it (check only).
 - `--date` (option, str) — Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today).
 - `--dry-run` (flag) — Preview the assembled release without writing anything (assemble only).
+
+### `wdb doc patch`
+
+Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.
+
+Arguments:
+
+- `action` (positional, str) — The edit to make.
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--file` (option, str) — File to edit, relative to the root (replace/ensure-line/set-read-when/write/replace-file).
+- `--old` (option, str) — Text to find, first occurrence (replace). A literal \n stands for a newline.
+- `--old-file` (option, str) — File holding the text to find (replace, multi-line).
+- `--new` (option, str) — Replacement text (replace). A literal \n stands for a newline.
+- `--new-file` (option, str) — File holding the replacement text (replace, multi-line).
+- `--line` (option, str) — The line to add if it is missing (ensure-line).
+- `--after` (option, str) — Anchor text: insert after the first line containing it (ensure-line; default: end of file).
+- `--value` (option, str) — New text after `Read when:` (set-read-when).
+- `--text` (option, str) — File body (write/replace-file). A literal \n stands for a newline.
+- `--text-file` (option, str) — File holding the body (write/replace-file).
+- `--b64` (option, str) — Body as base64 instead of --text/--text-file (write/replace-file).
+- `--plan` (option, str) — JSON plan file for apply: a list of ops, or an object with an "ops" list.
+- `--bom` (flag) — Write a UTF-8 BOM (write; default: keep the file's own).
+- `--append` (flag) — Append the body instead of replacing the file (write).
+- `--dry-run` (flag) — Validate and report what would change; write nothing.
+
+### `wdb doc task`
+
+Shared task files in design/tasks/: list, show, new, update, done, index, check.
+
+Arguments:
+
+- `action` (positional, str) — What to do with the tree's task files.
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--id` (option, str) — Task id (file name without .md): show/new/update/done.
+- `--owner` (option, str) — Task owner (new), or the owner to list (list).
+- `--title` (option, str) — One-line title (new).
+- `--status` (option, str) — New status (update).
+- `--needs` (option, str) — Comma-separated task ids this waits on (new/update; 'none' clears).
+- `--done-when` (option, str) — The check that proves the task is finished (new).
+- `--resume` (option, str) — How a fresh session picks the task up (new).
+- `--section` (option, str) — Section title to replace, e.g. 'Open questions' (update; added when missing).
+- `--body` (option, str) — Body markdown (new), or the section's new body (update with --section).
+- `--body-file` (option, str) — File holding the body markdown (new/update).
+- `--changelog` (option, str) — With done: a markdown file to append the '- Finished task ...' bullet to.
+- `--dry-run` (flag) — Report what would change; write nothing (new/update/done/index).
+
+### `wdb doc tunable`
+
+The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.
+
+Arguments:
+
+- `action` (positional, str) — What to do with the tunables rows.
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--key` (option, str) — Tunable key or alias (get/set/add), or a key fragment to filter by (list).
+- `--set` (option, str) — The new Live cell text (set), or the new row's Live cell (add).
+- `--after` (option, str) — Existing key: the new row goes below its row (add).
+- `--system` (option, str) — Read only this system's file (default: all four tunables files).
+- `--verbose` (flag) — With get: every matching row with all its fields.
+- `--dry-run` (flag) — Report what would change; write nothing (set/add).
