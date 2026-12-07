@@ -4,7 +4,7 @@ This module carries ``summary`` (the sanctioned brief read of a job's
 run log — the demo's BOT.md mandates ``session.py summary`` as the
 only sanctioned way to read run logs) plus the run-log layout parsing
 (index rows, stamps, the legacy fallback) that this read shares with
-its write-side counterpart, ``gameright doc prune`` (``wdbtools.prune`` —
+its write-side counterpart, ``gameright doc prune`` (``gameright.doc.prune`` —
 the demo's ``clean`` reborn as automatic log pruning, housed in the
 doc group because it deletes). The rest of session.py is NOT ported:
 dump/share are
@@ -16,7 +16,7 @@ ever read in slices, never dumped.
 
 This module lives in gameright-core (reorganization step 4.0): the
 run-log surface is shared by ``gameright look summary`` (the read
-side) and ``gameright doc prune`` (the write side, ``wdbtools.prune``),
+side) and ``gameright doc prune`` (the write side, ``gameright.doc.prune``),
 and core is the one home both sides may import without a sideways
 toolset-to-toolset dependency.
 

@@ -57,7 +57,7 @@ class DispatchTests(unittest.TestCase):
     def test_flag_argument_reaches_the_handler(self):
         code, lines = run_cli(["look", "about", "--verbose"], self.log_root)
         self.assertEqual(code, 0)
-        self.assertTrue(any("wdbtools.definitions:about" in line for line in lines))
+        self.assertTrue(any("gameright.core.definitions:about" in line for line in lines))
 
     def test_unknown_command_is_a_usage_error(self):
         # argparse prints its rejection to stderr before exiting; capture
