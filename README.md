@@ -52,13 +52,14 @@ get it. The required ones today:
 - **Godot 4** — the prove gates, `shot capture`/`flow`, and
   `ship export`. Found via `--godot`, `$GODOT_BIN`, PATH, or a pinned
   install under `~/.local/share/godot/`.
-- **Tesseract OCR** — `wdb shot ocr`. The command itself is a pending
-  shot batch; the dependency is declared and required now, so the
-  port lands on a ready, checked dependency instead of a silent skip.
+- **Tesseract OCR** — `wdb shot ocr` reads shot text with it and
+  rates the read; a missing Tesseract fails the command in plain
+  words, never a silent skip.
 
 Optional deps (only the named commands degrade): **xvfb-run** for
 display-mode runs on headless Linux, **fc-match** (fontconfig) for
-caption font lookup, and **Pillow** for `media clip mark`.
+caption font lookup, **Pillow** for `media clip mark`, and a desktop
+**viewer** (xdg-open / open) for `shot show`.
 
 Setup is finished when the check says so:
 
@@ -221,7 +222,7 @@ builds.
 Validated against the frozen demo: the hash is bit-identical, and
 notes publishes the demo's real label (1.0.0, 8 entries).
 
-### The shot group: `wdb shot <capture|flow|flows|diff|crop|inspect|gaps|bake-check>`
+### The shot group: `wdb shot <capture|flow|flows|diff|crop|zoom|inspect|gaps|bake-check|ocr|textsize|movie|fullmap|review|show|tutorial>`
 
 The demo's shots.py and bake.py check, rebuilt as the evidence
 surface. `capture` and `flow` drive a game through the demo's shot
@@ -237,30 +238,62 @@ stdlib image work (the codec is `pngimg.py` — no Pillow): before/after
 pixel diffs with masks and a ratio limit, region crops enlarged, and
 named facts (describe / blank / contrast; a blank image fails).
 `gaps` reports UI states with no shot flow and flow problems from a
-tree's `tools/data/shot-flows/states.json`. `bake-check` verifies a
+tree's `tools/data/shot-flows/states.json`; it also checks each
+flow's publish manifest (frames present, sha256 current, never under
+assets/) and, with `--changed <ref>`, lists states that are new
+since that git ref. `bake-check` verifies a
 game repo's committed bake PNGs against the stamps in its light
 sources — the check the game crashes without, done in words first.
+
+Batch 2 completes the group. `zoom` enlarges regions of a shot from
+its kept full-size original (`full/<name>`), several regions as one
+labeled montage. `ocr` reads a PNG or one box in it with the local
+Tesseract and rates the read ok/weak/fail from confidence, x-height
+(in a 1080 frame), WCAG contrast, and an optional expected-text
+match — all measured in pure Python on the stdlib codec. `textsize`
+reports on-screen text sizes per screen and viewport in CSS px from
+`tools/data/text-size.json`, with a `--gate` mode for CI. `movie`
+records a catalog movie (`tools/data/movies.json`: a scenario's
+setup plus an input timeline) through Godot's movie maker and cuts
+it between its marks with ffmpeg (`media_clip.encode_seq`).
+`fullmap` runs the game's sweep op and stitches the tiles into one
+map PNG, scoring the seams. `review` stages PNGs with a job file in
+a scratch folder and runs an external reviewer program over them —
+its report's VERDICT line is the result, and with no reviewer
+configured it fails in plain words rather than inventing one.
+`show` composes picture sheets into `_logs/prove-view/<ask>/` and
+opens the first. `tutorial` checks the How-to-Play manifest
+(`tools/data/tutorial_shots.json`) and, with `--run`, captures and
+stages every topic's frame.
 
 ```
 PYTHONPATH=src python3 -m wdbtools shot capture --scene camp --root ~/path/to/game-repo
 PYTHONPATH=src python3 -m wdbtools shot flow camp-inventory --no-pixels --root ~/path/to/game-repo
 PYTHONPATH=src python3 -m wdbtools shot diff before.png after.png --max-ratio 0.02
 PYTHONPATH=src python3 -m wdbtools shot bake-check --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools shot ocr frame.png --box 748,220,1224,94 --expect "WHAT DWELLS BELOW"
+PYTHONPATH=src python3 -m wdbtools shot textsize --from-dir _logs/textsize/run --gate --root ~/path/to/game-repo
 ```
 
-Not in this batch, by name: movie, ocr (its Tesseract dependency is
-now declared in deps.toml and installed in CI, so the port is
-unblocked), textsize, review, show,
-tutorial, the full-map sweep stitch, multi-region zoom montages,
-gaps --changed and the publish-manifest checks, the bake
-inputs/leak/roof/soles analyses (game-side data), and the perf
-visuals (a real renderer and the game's own walks — the perf batch).
+Not ported, by name and by the game-specific rulings: the bake
+inputs/leak/roof/soles analyses (they read the demo game's own hub
+bake data — its footprints file, layout spec, and actor scenes; the
+stamp check above is the reusable pattern), the perf visuals (the
+perf group's own batch: a real renderer and the game's own walks),
+and movie's `--refs` two-ref comparison (it stands on the media
+compose layer, a separate unported batch, and injects the target
+game's own debug shot tooling into ref worktrees by path).
 Validated against the frozen demo: a camp capture at 1920x1080
 (2.07 MB, band good), a smoke flow's asserts passing headless, the
 hub bake stamp matching, gaps clean over 32 states and 49 flows —
 and one true positive: the demo's ground_wear bake does not match
 its stamp (the reference implementation under Pillow computes the
-same hash), so bake-check correctly reports it stale.
+same hash), so bake-check correctly reports it stale. Batch 2 adds:
+gaps still clean with the publish checks on, the tutorial manifest
+checking clean (10 topics), the movie catalog listing and composing
+(10 movies), textsize re-reading the demo's own run (66 screens,
+nothing under floor, gate green), and a two-region zoom montage
+from a kept 1920x1080 original.
 
 ### The prove static checks: `wdb prove <contracts|catalogs|script-cap|load-graph|docs-size|selftests|prove>`
 

@@ -349,6 +349,23 @@ Arguments:
 
 - `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
 
+### `wdb shot fullmap`
+
+The whole dungeon floor in one PNG: the game's sweep op tiles the floor, this stitches the tiles and scores the seams.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--seed` (option, int, default 42) — Dungeon seed (default 42).
+- `--floor` (option, int, default 1) — Dungeon floor (default 1).
+- `--zoom` (option, str) — Camera zoom (default 1.0).
+- `--max-px` (option, int, default 8192) — Longest side of the stitched map (0 = full size; default 8192).
+- `--keep-tiles` (flag) — Keep the sweep tiles folder after stitching.
+- `--out` (option, str) — PNG path (default: <log-dir>/fullmap-s<seed>-f<floor>.png).
+- `--timeout` (option, int, default 900) — Godot timeout in seconds (default 900).
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
+- `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/shots).
+
 ### `wdb shot gaps`
 
 UI states with no shot flow, and flow problems, from a tree's states.json.
@@ -357,6 +374,8 @@ Arguments:
 
 - `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
 - `--strict` (flag) — Fail on uncovered states too (default: gaps are INFO).
+- `--changed` (option, str) — Also list states that are new since this git ref (e.g. origin/main); an uncovered new state fails.
+- `--advisory` (flag) — Report failures as INFO instead of failing.
 
 ### `wdb shot inspect`
 
@@ -366,6 +385,108 @@ Arguments:
 
 - `png` (positional, str) — PNG to inspect.
 - `--check` (option, str, default all) — Which facts to report (default all); a blank image fails.
+
+### `wdb shot movie`
+
+Record a catalog movie (tools/data/movies.json): scenario setup plus an input timeline, cut between its marks into an MP4.
+
+Arguments:
+
+- `--name` (option, str) — Movie name (omit, or pass --list, to list the catalog).
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--list` (flag) — List the catalog's movies, scenarios, views and sets.
+- `--dry-run` (flag) — Print the composed flow JSON; record nothing.
+- `--game` (option, str) — Game tree to record in (default: --root).
+- `--out` (option, str) — MP4 path (default: <log-dir>/<name>/<name>.mp4).
+- `--keep-raw` (flag) — Keep the raw movie-maker frames.
+- `--timeout` (option, int, default 1800) — Godot timeout in seconds (default 1800).
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
+- `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/movie).
+
+### `wdb shot ocr`
+
+Read a PNG (or one box in it) with the local Tesseract and rate the read ok/weak/fail (confidence, x-height, contrast, optional expected text).
+
+Arguments:
+
+- `pngs` (positional, str, one or more) — PNG file(s) to read.
+- `--box` (option, str) — Read only this region: X,Y,W,H in pixels.
+- `--expect` (option, str) — Expected text; the read is scored against it (word-list compare for phrases).
+- `--psm` (option, int, default 6) — Tesseract page segmentation mode (default 6).
+- `--min-conf` (option, str, default 70) — Fail when the mean word confidence is under this (default 70).
+
+### `wdb shot review`
+
+A second opinion on PNGs: stage them with a job file in a scratch folder and run an external reviewer program over them; its report.md verdict is the result.
+
+Arguments:
+
+- `pngs` (positional, str, one or more) — PNG file(s) to review.
+- `--question` (option, str, required) — The question the reviewer must answer from the pictures.
+- `--rubric` (option, str) — Extra judging notes for the reviewer.
+- `--reviewer` (option, str) — Reviewer command; it runs in the staged folder and must write report.md there ({dir} = the folder). Without one the review fails in plain words — no verdict is invented.
+- `--zoom` (option, str, repeatable) — Also stage an enlarged crop: N:X,Y,W,H (N = 1-based image number, box in the downsized shot).
+- `--out` (option, str) — Scratch folder (default: <root>/_logs/shot-review/<timestamp>).
+- `--timeout` (option, int, default 900) — Reviewer timeout in seconds (default 900).
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+
+### `wdb shot show`
+
+Stage picture sheets in one prove-view folder (one sheet per group) and open the first sheet.
+
+Arguments:
+
+- `items` (positional, str, one or more) — PNG paths, each optionally =description; frames under a shot-flow/<flow>/ folder group by flow.
+- `--groups` (option, str, repeatable) — A named group as NAME:PATH=desc;PATH=desc (repeatable).
+- `--ask` (option, str, default ask) — Folder name under _logs/prove-view/ (default ask).
+- `--no-open` (flag) — Stage only; do not open the first sheet.
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+
+### `wdb shot textsize`
+
+On-screen text sizes per screen and viewport in CSS px, from tools/data/text-size.json; --gate fails on under-floor text in gated viewports.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--flow` (option, str) — Flow names, comma-separated (default: the data file's list).
+- `--viewport` (option, str) — Viewport names, comma-separated (default: gated ones with --gate, else all).
+- `--gate` (flag) — Fail when a gated viewport has under-floor text or over-limit cover.
+- `--min` (option, str) — Override the data file's min_css floor.
+- `--out` (option, str) — Run folder (default: <root>/_logs/textsize/run).
+- `--from-dir` (option, str) — Read an existing run folder instead of capturing (--from).
+- `--compare` (option, str) — Older run folder: print (was X) next to each screen's min.
+- `--timeout` (option, int, default 300) — Per-flow Godot timeout in seconds (default 300).
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
+
+### `wdb shot tutorial`
+
+How-to-Play screenshots from tools/data/tutorial_shots.json: check the manifest, or --run to capture and stage every topic's frame.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--run` (flag) — Capture each topic's flow and stage the frames (default: check the manifest only).
+- `--out` (option, str) — Staging folder (default: <root>/_out/tutorial; never under assets/).
+- `--timeout` (option, int, default 600) — Per-flow Godot timeout in seconds (default 600).
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
+- `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/shots).
+
+### `wdb shot zoom`
+
+Enlarge regions of a shot, from its full-size original in full/ when one is kept; several regions become one labeled montage.
+
+Arguments:
+
+- `src` (positional, str) — PNG to zoom (the downsized shot).
+- `--box` (option, str, repeatable) — Region X,Y,W,H (repeatable).
+- `--center` (option, str, repeatable) — Region centre X,Y (repeatable); --size gives its size.
+- `--size` (option, str, default 64,64) — Centre region size W,H (default 64,64).
+- `--rect-norm` (option, str, repeatable) — Region as normalized corners X0,Y0,X1,Y1 (repeatable).
+- `--space` (option, str, default down) — Which pixel space regions are in (default down = the viewed PNG).
+- `--scale` (option, int, default 4) — Whole-number enlargement (default 4).
+- `--grid` (flag) — Draw a 1px grid line on every original pixel (needs --scale >= 4).
+- `--out` (option, str) — Output PNG (default: <name>-zoom.png beside the source).
 
 ## media — Media utilities: ffmpeg clip edits, placeholder SFX.
 
