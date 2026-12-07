@@ -7,6 +7,12 @@ they grow as the tools land.
 
 - One CLI, `wdb`, organized in phase groups (look / prove / shot / ship /
   doc). Audiences differ in permissions, not in commands.
+- One addition to the audit's five groups: a small `media` group holds
+  the non-generative media utilities that decision 13 keeps in this
+  repo — `wdb media clip` (ffmpeg edits) and `wdb media sfx`
+  (placeholder SFX). They fit no phase group (clip is not evidence
+  production, sfx is not docs or shipping), and a group of their own
+  keeps the phase groups meaning what they say.
 - Every command is defined once. The CLI parser, the MCP tool list, and
   the catalog docs are all generated from that single definition.
 - Commands end with a single machine-readable result line and keep stdout
