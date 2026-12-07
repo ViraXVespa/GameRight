@@ -12,9 +12,9 @@ one token-efficient command surface that the game repos share.
 
 Foundation (0.1.0) plus the first real tools: `wdb look context`, the
 look group's find batch and session summary (below — the look group is
-complete), the prove group's static checks (below), the changelog
-mechanics, and the media group (`wdb media clip`, `wdb media sfx`).
-Each tool
+complete), the prove group's static checks (below), the shot group
+(below), the changelog mechanics, and the media group (`wdb media
+clip`, `wdb media sfx`). Each tool
 is rebuilt here and validated against the demo repo as the reference
 before the game repos depend on it; the rest of the demo's tooling
 still lives in the demo until its turn comes.
@@ -123,6 +123,45 @@ summary's slice/query modes are not carried over either — the brief
 read is the command. Validated against the frozen demo: the newest
 prove run's summary is ~2.3 KB against its 27.7 KB log, and the
 240 KB prove log from the day before summarizes to ~3 KB.
+
+### The shot group: `wdb shot <capture|flow|flows|diff|crop|inspect|gaps|bake-check>`
+
+The demo's shots.py and bake.py check, rebuilt as the evidence
+surface. `capture` and `flow` drive a game through the demo's shot
+protocol — the tool launches Godot with `--wdb-shot-*` user args and
+the game's own shot driver poses the camera, runs flow steps, and
+writes the PNGs — so any Godot project implementing the protocol can
+be shot. Runs land in a demo-layout run log (`_logs/shots/` by
+default), readable with `wdb look summary shots`; a fresh tree gets a
+Godot import pass first, and a pixel run with no display is wrapped
+in xvfb-run when one is available. `flows` surveys a tree's flows
+without taking pictures. `diff`, `crop`, and `inspect` are pure
+stdlib image work (the codec is `pngimg.py` — no Pillow): before/after
+pixel diffs with masks and a ratio limit, region crops enlarged, and
+named facts (describe / blank / contrast; a blank image fails).
+`gaps` reports UI states with no shot flow and flow problems from a
+tree's `tools/data/shot-flows/states.json`. `bake-check` verifies a
+game repo's committed bake PNGs against the stamps in its light
+sources — the check the game crashes without, done in words first.
+
+```
+PYTHONPATH=src python3 -m wdbtools shot capture --scene camp --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools shot flow camp-inventory --no-pixels --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools shot diff before.png after.png --max-ratio 0.02
+PYTHONPATH=src python3 -m wdbtools shot bake-check --root ~/path/to/game-repo
+```
+
+Not in this batch, by name: movie, ocr, textsize, review, show,
+tutorial, the full-map sweep stitch, multi-region zoom montages,
+gaps --changed and the publish-manifest checks, the bake
+inputs/leak/roof/soles analyses (game-side data), and the perf
+visuals (a real renderer and the game's own walks — the perf batch).
+Validated against the frozen demo: a camp capture at 1920x1080
+(2.07 MB, band good), a smoke flow's asserts passing headless, the
+hub bake stamp matching, gaps clean over 32 states and 49 flows —
+and one true positive: the demo's ground_wear bake does not match
+its stamp (the reference implementation under Pillow computes the
+same hash), so bake-check correctly reports it stale.
 
 ### The prove static checks: `wdb prove <contracts|catalogs|script-cap|load-graph|docs-size|selftests|prove>`
 
