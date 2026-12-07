@@ -109,8 +109,9 @@ PYTHONPATH=src python3 -m wdbtools doc changelog assemble
 
 Assemble derives the version, writes the pending entries into
 `CHANGELOG.md` under a `## M.m.p — YYYY-MM-DD` heading, stamps that
-version into the package version files (`src/wdbtools/__init__.py` and
-`pyproject.toml`), and deletes the entry files. All of that rides in
+version into every version file in the tree — discovered, not listed:
+the root and `packages/*/` pyprojects, and every `__init__.py` that
+assigns `__version__` — and deletes the entry files. All of that rides in
 the release PR, reviewed like any other change — the version enters
 the tree *with* the release, never in a bot commit after it.
 
