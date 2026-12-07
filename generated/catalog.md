@@ -100,6 +100,17 @@ Arguments:
 - `--glob` (option, str) — With a folder target: glob of files inside it to stat, e.g. *.gd.
 - `--max` (option, int, default 40) — Max files listed for a folder or glob (default 40).
 
+### `wdb look summary`
+
+A job's last run in brief: verdict, failures, and tail from its run log.
+
+Arguments:
+
+- `job` (positional, str) — Job name: the folder under _logs/ to summarize.
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--run` (option, int, default 1) — Which run to summarize: 1 = newest (default), 2 = the one before.
+- `--index` (flag) — Print only the job's run index, not a run summary.
+
 ### `wdb look xref`
 
 Text search in a tree: a per-file index, or every hit when there are few.

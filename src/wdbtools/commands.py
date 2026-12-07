@@ -175,6 +175,20 @@ def register_all(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="summary",
+            group="look",
+            help="A job's last run in brief: verdict, failures, and tail from its run log.",
+            handler="wdbtools.session:summary",
+            args=(
+                Arg("job", kind="positional", help="Job name: the folder under _logs/ to summarize."),
+                root_arg,
+                Arg("run", type="int", default=1, help="Which run to summarize: 1 = newest (default), 2 = the one before."),
+                Arg("index", kind="flag", help="Print only the job's run index, not a run summary."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="changelog",
             group="doc",
             help="Changelog mechanics: check entries, derive the next version, assemble a release.",

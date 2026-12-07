@@ -11,7 +11,8 @@ one token-efficient command surface that the game repos share.
 ## Status
 
 Foundation (0.1.0) plus the first real tools: `wdb look context`, the
-look group's find batch (below), and the changelog mechanics. Each tool
+look group's find batch and session summary (below — the look group is
+complete), and the changelog mechanics. Each tool
 is rebuilt here and validated against the demo repo as the reference
 before the game repos depend on it; the rest of the demo's tooling
 still lives in the demo until its turn comes.
@@ -94,6 +95,32 @@ PYTHONPATH=src python3 -m wdbtools look route --job ui.pause --root ~/path/to/ga
 Every missing or unknown target — a name with no declaration, a door
 with no card, a root that does not exist — returns a plain-words INFO
 result with exit 0, never a stack trace or a hard failure.
+
+### `wdb look summary <job>`: a job's last run, in brief
+
+The demo's `session.py summary` — the sanctioned brief read of a job's
+run log, and the last piece of the look group. Run logs keep the demo's
+layout (`_logs/<job>/index.txt` plus one stamped summary file per run);
+the command extracts the brief — job, when, the run index, the verdict
+(the log's final RESULT line), the RESULT tally, the failure lines,
+and the tail — under a hard 8 KB cap, however large the raw log is.
+The full log stays on disk and is only ever read in slices.
+
+```
+PYTHONPATH=src python3 -m wdbtools look summary prove --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools look summary prove --run 2 --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools look summary prove --index --root ~/path/to/game-repo
+```
+
+`--run N` picks an older run (1 = newest), `--index` prints only the
+run index. A job or tree with no runs degrades to a plain-words INFO
+result, like the rest of the group. The rest of the demo's session.py
+is not ported: `dump`/`share` are superseded Grok-session archaeology,
+and `clean`, `py`, and `scratch-server` need their own call; the demo
+summary's slice/query modes are not carried over either — the brief
+read is the command. Validated against the frozen demo: the newest
+prove run's summary is ~2.3 KB against its 27.7 KB log, and the
+240 KB prove log from the day before summarizes to ~3 KB.
 
 ### `wdb doc changelog <check|next|assemble>`
 
