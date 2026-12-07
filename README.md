@@ -1,31 +1,77 @@
-# WhatDwellsBelow-tools
+# GameRight
 
-The rebuilt tooling for What Dwells Below.
+An organic, need-driven collection of tools for agentic game
+development.
 
-The demo's tools grew up inside the game repo (now
-[WhatDwellsBelow-demo](https://github.com/ViraXVespa/WhatDwellsBelow-demo)).
-This repo is their rebuild: the same jobs — looking things up, proving
-changes, taking shots, shipping builds, generating docs — reorganized into
-one token-efficient command surface that the game repos share.
+Every tool here exists because a real need arose while building a
+game with AI agents doing much of the work: looking things up without
+flooding a session's context, proving a change did what it claims,
+taking screenshots as evidence, shipping a build, keeping docs and
+changelogs honest. Nothing was designed up front as a suite — the
+collection grew tool by tool as the needs appeared, and it is
+expected to keep expanding the same way. A new tool earns its place
+by being needed, not by completing a taxonomy.
+
+The collection is organized so people can pick and choose which
+toolsets they take: the direction (see "Direction" below) is a set of
+subpackages split into **generic** tooling — useful to any project —
+and **Godot-specific** tooling, installable one toolset at a time or
+all together.
+
+## Where it came from
+
+This repo began as WhatDwellsBelow-tools, the rebuilt tooling for the
+game What Dwells Below. The game's demo grew its tools inside its own
+repo (now
+[WhatDwellsBelow-demo](https://github.com/ViraXVespa/WhatDwellsBelow-demo));
+this repo rebuilt them — the same jobs: looking things up, proving
+changes, taking shots, shipping builds, generating docs — as one
+token-efficient command surface, each tool validated against the
+frozen demo as the reference implementation. On 2026-12-07 the repo
+was renamed to GameRight (the old name redirects here) and its
+version line restarted at 0.1.0 — one unified line for the repo and
+its packages alike — as the first step of the reorganization
+described under "Direction".
 
 ## Status
 
-Foundation (0.1.0) plus the first real tools: `wdb look context`, the
-look group's find batch and session summary (below — the look group is
-complete), the prove group's static checks and Godot-runtime gates
-(below) plus `wdb prove deps` — the external-deps check that makes
-`deps.toml` a setup requirement (below) — the lint group (below),
-the shot group (below), the
-changelog mechanics and log pruning, the media group (`wdb media
-clip`, `wdb media sfx`), and the ship group (below). Each tool
-is rebuilt here and validated against the demo repo as the reference
-before the game repos depend on it; the rest of the demo's tooling
-still lives in the demo until its turn comes.
+The rebuild is complete: all eight command groups have landed —
+look, prove, shot, ship, doc, media, lint, and img — behind the one
+`wdb` CLI, alongside two standalone packages under `packages/`:
+`imglib`, the shared image library (importable on its own, with its
+own tests including the golden keying regression), and `godot-qa`,
+the GDScript hygiene checkers. The current release is **0.1.0**, the
+GameRight restart (see `CHANGELOG.md`); the sections below the new
+0.1.0 in the changelog are the former lineage's record, kept as
+history.
 
-The first extraction has also landed: `packages/imglib`, the shared
-image library, as a standalone package (see `packages/README.md`) —
-importable on its own, with its own tests including the golden keying
-regression.
+## Direction — pick-and-choose subpackages
+
+The reorganization now underway splits this repo into subpackages
+under `packages/`, so a user takes only the toolsets they need:
+
+- **`gameright-core`** — the shared machinery every toolset stands
+  on: the define-once registry, the contract kit, the CLI/MCP/catalog
+  generation, and the changelog mechanics. The CLI aggregates
+  whichever toolsets are installed, so the surface is exactly what
+  you took.
+- **Generic toolsets** — `gameright-look` (the generic find/context
+  commands), `gameright-doc`, `gameright-prove` (the generic checks),
+  `gameright-media`, and `gameright-img` (the image surface over
+  `imglib`, which stays associated with the img utilities).
+- **Godot-specific toolsets** — `gameright-godot` (the Godot gates,
+  the lint writers, the Godot half of look), `gameright-godot-shot`
+  (the shot protocol), and `gameright-godot-ship`, alongside the
+  existing `godot-qa` package.
+- A **`gameright` metapackage** installs everything at once.
+
+That is the target, not the current layout. Today the repo is still
+one package — `src/wdbtools`, exposing the `wdb` CLI — plus
+`packages/imglib` and `packages/godot-qa`, all versioned together on
+the unified 0.1.0 line. The split, the `gameright-*` package names,
+and the CLI's rename to `gameright` (with a `gr` alias) land in the
+reorganization's later steps; nothing about the current commands
+changes in this step.
 
 Run it from a checkout without installing:
 
@@ -764,6 +810,9 @@ definition. To add one:
   and stays with the game repos, not here.
 - Tools that prove universal to Godot games may be extracted later as
   standalone packages (first candidates: the image library and the
-  tool-contract kit). Game-specific tools stay here.
+  tool-contract kit). Game-specific tools stay here. *(Superseded in
+  part by the GameRight reorganization — see "Direction" above: the
+  whole collection is becoming pick-and-choose subpackages split
+  generic / Godot-specific, not only the universal extractions.)*
 
 See `CONVENTIONS.md` for the working conventions.

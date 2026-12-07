@@ -25,7 +25,7 @@ from imglib import imgio, geom, color, key, compare, look
 ## Install and dependencies
 
 ```
-pip install packages/imglib        # from the WhatDwellsBelow-tools repo
+pip install packages/imglib        # from the GameRight repo
 pip install -e packages/imglib     # editable, for development
 ```
 

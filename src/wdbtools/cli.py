@@ -60,7 +60,7 @@ def _add_arg(parser: argparse.ArgumentParser, arg: Arg) -> None:
 def build_parser(registry: Registry) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="wdb",
-        description="What Dwells Below tooling: one CLI, phase groups, defined once.",
+        description="GameRight tooling: one CLI, phase groups, defined once.",
     )
     parser.add_argument("--version", action="version", version=f"wdb {__version__}")
     group_sub = parser.add_subparsers(dest="group")

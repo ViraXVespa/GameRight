@@ -1,4 +1,4 @@
-# Conventions — WhatDwellsBelow-tools
+# Conventions — GameRight
 
 Status: seed. These are the settled decisions the rebuild starts from;
 they grow as the tools land.
@@ -47,10 +47,12 @@ they grow as the tools land.
 - Changelog mechanics are the settled scheme from the game repos,
   adapted in `changelog/README.md`: one entry file per change in
   `changelog/unreleased/` (bump + ship declarations, no exemptions),
-  the version derived from the latest tag plus pending bumps, CI
-  checking entries on PRs and auditing pushes to main, and the release
-  tag placed by CI on the release PR's merge commit. The tooling is
-  `wdb doc changelog`.
+  the version derived from the changelog's newest release plus pending
+  bumps (a version-line restart — the GameRight rename restarted this
+  repo at 0.1.0 — is declared with a `reset:` entry header, never
+  derived), CI checking entries on PRs and auditing pushes to main,
+  and the release tag placed by CI on the release PR's merge commit.
+  The tooling is `wdb doc changelog`.
 
 ## Boundaries
 

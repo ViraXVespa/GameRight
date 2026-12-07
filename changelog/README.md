@@ -28,6 +28,21 @@ PR as the change:
   ```
 
 - **bump** is `major`, `minor`, or `patch`.
+- **reset** (optional, rare) declares a version-line restart: an entry
+  carrying `reset: M.m.p` makes its release take exactly that version
+  instead of the derived one. It exists for renames and new lineages —
+  GameRight's 0.1.0 restart on the 2026-12-07 rename is the first
+  use — and every reset declaration in a release must agree. A restart
+  section may reuse a version number that already heads a section of
+  the superseded lineage's record lower in `CHANGELOG.md`; the new
+  section sits above it, and the restart entry's summary says why.
+  The release check honors a declaration among the entries pending at
+  the base; a restart whose entry was created and consumed by the
+  release change itself (the GameRight case) is recognized by its
+  shape — a new top version below the base, which no bump can
+  produce — and validated for internal consistency (top heading equal
+  to the stamped package version, the whole pending pool consumed)
+  instead of by derivation.
 - **Choosing a bump:** `patch` is the default. Routine work —
   fixes, docs, batch ports, incremental additions of the ordinary
   kind — declares `patch`. Minors and majors are incremented only
@@ -52,10 +67,15 @@ never fire again.
 ## The version is derived, not stamped
 
 No tooling writes the current version into the tree between releases.
-The next version is computed from the latest `v*` release tag — or,
-while no tag exists, the newest version in `CHANGELOG.md` (this repo
-released 0.1.0 in its changelog before any tag was placed) — raised by
-the largest bump among the pending entries:
+The next version is computed from the newest version heading in
+`CHANGELOG.md` — the reviewed, ordered record of releases; the `v*`
+tags are placed from it, and are the fallback only while the
+changelog has no version heading yet — raised by the largest bump
+among the pending entries (or set outright by a `reset:` declaration,
+above). Until the GameRight restart the largest `v*` tag was the
+base; a restart leaves the old lineage's tags in the tag set, so the
+largest tag is no longer the current line and the changelog record
+governs.
 
 ```
 PYTHONPATH=src python3 -m wdbtools doc changelog next

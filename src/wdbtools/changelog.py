@@ -10,13 +10,27 @@ independent semver:
   and whether it **ships** — whether it changes the tools' behavior for
   the game repos that consume them (``ship: yes``) or is repo-internal
   (``ship: no``). There are no exempt changes.
-- The version is **derived, never stamped**: latest ``v*`` tag (or, while
-  no tag exists, the newest version in ``CHANGELOG.md``) raised by the
-  largest pending bump.
+- The version is **derived, never stamped**: the newest version heading
+  in ``CHANGELOG.md`` (the reviewed, ordered record of releases; the
+  ``v*`` tags are placed from it, and are the fallback while the
+  changelog has no version heading yet) raised by the largest pending
+  bump.
 - A **release** assembles the pending entries into ``CHANGELOG.md``
   under the new version heading, writes the version into the package
   version files, and deletes the entry files. CI places the ``v<version>``
   tag on the release PR's merge commit.
+- A version-line **restart** (a rename / new lineage) is declared, not
+  derived: an entry carrying a ``reset: M.m.p`` header makes the release
+  take exactly that version. All reset declarations in a pool must
+  agree. The release check honors a declaration it can see (the entry
+  was pending at the base); a restart whose entry was created and
+  consumed by the release change itself is recognized by its shape —
+  a new top version below the base, which no bump can produce — and
+  validated for internal consistency instead. (GameRight's 0.1.0
+  restart of 2026-12-07 is the first use, of the second kind: the tag
+  set still carries the former lineage's tags, which is why the
+  derivation base is the changelog's newest heading, not the largest
+  tag.)
 
 Three actions:
 
@@ -75,6 +89,7 @@ class Entry:
     bump: str  # major | minor | patch
     ship: bool
     summary: str
+    reset: Version | None = None  # declared version-line restart target
 
 
 def parse_version(text: str) -> Version:
@@ -103,8 +118,8 @@ def largest_bump(bumps: list[str]) -> str | None:
 def parse_entry(name: str, text: str) -> Entry:
     """Parse one entry file's contents. Raises EntryError if malformed.
 
-    Format: ``key: value`` header lines (``bump`` and ``ship`` required),
-    a blank line, then the plain-words summary.
+    Format: ``key: value`` header lines (``bump`` and ``ship`` required;
+    ``reset`` optional), a blank line, then the plain-words summary.
     """
     match = ENTRY_RE.match(name)
     if not match:
@@ -122,7 +137,7 @@ def parse_entry(name: str, text: str) -> Entry:
             index += 1
             break
         key, sep, value = line.partition(":")
-        if not sep or key.strip() not in ("bump", "ship"):
+        if not sep or key.strip() not in ("bump", "ship", "reset"):
             break
         header[key.strip()] = value.strip()
         index += 1
@@ -133,6 +148,14 @@ def parse_entry(name: str, text: str) -> Entry:
     ship_raw = header.get("ship", "")
     if ship_raw not in ("yes", "no"):
         raise EntryError(f"{name}: header needs 'ship: yes|no'")
+    reset = None
+    if "reset" in header:
+        try:
+            reset = parse_version(header["reset"])
+        except EntryError:
+            raise EntryError(
+                f"{name}: header 'reset' must be a version (e.g. reset: 0.1.0)"
+            ) from None
     if not summary:
         raise EntryError(f"{name}: summary is empty")
     return Entry(
@@ -142,6 +165,7 @@ def parse_entry(name: str, text: str) -> Entry:
         bump=bump,
         ship=ship_raw == "yes",
         summary=summary,
+        reset=reset,
     )
 
 
@@ -214,10 +238,17 @@ def unreleased_bullets(text: str) -> list[str]:
 def base_from(tags: list[str], changelog_text: str) -> tuple[Version, str]:
     """The base version a derivation starts from.
 
-    The latest ``v*`` tag wins. While no tag exists yet, the newest
-    version heading in CHANGELOG.md is the base — this repo released
-    0.1.0 in its changelog before any tag was placed.
+    The newest version heading in CHANGELOG.md wins: the changelog is
+    the reviewed, ordered record of releases, and the release tags are
+    placed from it. (Before 2026-12-07 the largest ``v*`` tag won; the
+    GameRight restart inverted that — after a version-line restart the
+    tag set still carries the superseded lineage's tags, so the largest
+    tag is no longer the current line.) While the changelog has no
+    version heading yet, the latest ``v*`` tag is the base.
     """
+    versions = changelog_versions(changelog_text)
+    if versions:
+        return versions[0], "CHANGELOG.md"
     parsed: list[Version] = []
     for tag in tags:
         try:
@@ -226,18 +257,38 @@ def base_from(tags: list[str], changelog_text: str) -> tuple[Version, str]:
             continue
     if parsed:
         latest = max(parsed, key=lambda v: (v.major, v.minor, v.patch))
-        return latest, f"tag v{latest}"
-    versions = changelog_versions(changelog_text)
-    if versions:
-        return versions[0], "CHANGELOG.md (no tags yet)"
+        return latest, f"tag v{latest} (no changelog version yet)"
     raise EntryError("no base version: no v* tags and no version in CHANGELOG.md")
 
 
+def declared_reset(entries: list[Entry]) -> Version | None:
+    """The version-line restart target declared by a pool, if any.
+
+    An entry carrying a ``reset: M.m.p`` header declares that its
+    release restarts the version line at exactly that version instead
+    of deriving one. Every declaration in the pool must agree.
+    """
+    targets = {entry.reset for entry in entries if entry.reset is not None}
+    if len(targets) > 1:
+        raise EntryError(
+            "conflicting reset declarations: "
+            + ", ".join(sorted(str(target) for target in targets))
+        )
+    return targets.pop() if targets else None
+
+
 def next_version(base: Version, entries: list[Entry]) -> Version | None:
-    """Base raised by the largest pending bump; None when nothing pends."""
+    """The version a pool releases as; None when nothing pends.
+
+    A declared reset wins outright; otherwise the base raised by the
+    largest pending bump.
+    """
     bump = largest_bump([entry.bump for entry in entries])
     if bump is None:
         return None
+    reset = declared_reset(entries)
+    if reset is not None:
+        return reset
     return apply_bump(base, bump)
 
 
@@ -301,7 +352,8 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     A normal change set carries exactly one new (or corrected) entry and
     deletes none. A release change set deletes pending entries, changes
     CHANGELOG.md, and leaves no entries pending; its new top version must
-    be the base raised by the largest bump the consumed entries carried,
+    be the base raised by the largest bump the consumed entries carried —
+    or the restart target a consumed entry declares with ``reset:`` —
     and the package version file must match it.
     """
     problems = list(cs.problems)
@@ -312,7 +364,24 @@ def check_changeset(cs: ChangeSet) -> Verdict:
         if cs.pending:
             names = ", ".join(entry.name for entry in cs.pending)
             problems.append(f"a release leaves no entries pending, but found: {names}")
-        expected = next_version(cs.base, cs.removed)
+        derived = next_version(cs.base, cs.removed)
+        restart = declared_reset(cs.removed)
+        if (
+            restart is None
+            and derived is not None
+            and cs.new_versions
+            and (cs.new_versions[0].major, cs.new_versions[0].minor, cs.new_versions[0].patch)
+            < (cs.base.major, cs.base.minor, cs.base.patch)
+        ):
+            # A new top version below the base cannot come from any
+            # bump, so the release is a version-line restart whose
+            # declaring entry was created and consumed by this same
+            # change — invisible among the consumed entries, which are
+            # read from the base. The check validates the restart's
+            # internal consistency instead (top heading against the
+            # version file below; the whole pool consumed, above).
+            restart = cs.new_versions[0]
+        expected = restart if restart is not None else derived
         if expected is None:
             problems.append("release deletes no parseable entries")
         else:
@@ -322,7 +391,10 @@ def check_changeset(cs: ChangeSet) -> Verdict:
                     f"CHANGELOG.md's newest version is {got}; the consumed "
                     f"entries derive {expected}"
                 )
-            if expected in cs.base_versions:
+            # A restart restarts the version line, so its target may
+            # already head a section of the superseded lineage's record
+            # below the new one; only derived versions must be new.
+            if restart is None and expected in cs.base_versions:
                 problems.append(f"version {expected} is already in CHANGELOG.md")
             if cs.version_file is not None and cs.version_file != expected:
                 problems.append(
@@ -534,7 +606,7 @@ def assemble(
     base, _source = base_from(git_tags(root), changelog_text)
     version = next_version(base, entries)
     assert version is not None  # entries is non-empty
-    if version in changelog_versions(changelog_text):
+    if declared_reset(entries) is None and version in changelog_versions(changelog_text):
         raise EntryError(f"version {version} is already in CHANGELOG.md")
     section = render_section(version, entries, date_str)
     ships = any(entry.ship for entry in entries)
@@ -669,10 +741,10 @@ def changelog(ctx) -> tuple[str, dict]:
         }
     try:
         cs = gather_changeset(root, diff_text, str(base_ref) if base_ref else None)
+        verdict = check_changeset(cs)
     except EntryError as exc:
         ctx.out.line(str(exc))
         return "FAIL", {"action": "check"}
-    verdict = check_changeset(cs)
     if verdict.ok:
         ctx.out.line(f"change set ok ({verdict.mode})")
     if verdict.migrated:

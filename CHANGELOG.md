@@ -8,6 +8,199 @@ entries into this file under the new version's heading. The format
 and mechanics are documented in `changelog/README.md`; the tooling is
 `wdb doc changelog`.
 
+## 0.1.0 — 2026-12-07
+
+- The repo is renamed: WhatDwellsBelow-tools becomes **GameRight** (the
+  old name redirects to the new one). The README and conventions are
+  reframed to say what the collection is — an organic, need-driven set
+  of tools for agentic game development, grown tool by tool as needs
+  arose and expected to keep expanding — and to lay out the direction
+  now underway: pick-and-choose subpackages split into generic and
+  Godot-specific tooling. The split itself, the `gameright-*` package
+  names, and the CLI's rename to `gameright` / `gr` are later steps of
+  the reorganization; no command, package, or module is renamed in this
+  step, and the `wdb` CLI works exactly as before.
+
+  The version line restarts at **0.1.0** under one unified line: the
+  repo and its packages (`imglib`, `godot-qa` — already at 0.1.0) share
+  a single version from here, no longer tracked separately. This
+  release assembles every pending entry into the restart, so the work
+  recorded below (the godot-qa kit, the imglib command surface, the
+  lint writers, the media compose layer, shot batch 2, the bump policy,
+  and the Tesseract dependency declaration) ships as GameRight 0.1.0;
+  the 0.2.0 and original 0.1.0 sections further down the changelog are
+  the former lineage's record, kept as history.
+
+  The changelog mechanics gain the one adaptation a restart needs,
+  declared here rather than worked around silently: an entry may carry
+  a `reset: M.m.p` header making its release take exactly that version
+  (this entry is the first use), and the derivation base is now the
+  newest version heading in CHANGELOG.md — the reviewed, ordered
+  record of releases — instead of the largest `v*` tag, which after a
+  restart still names the superseded lineage. The release check
+  recognizes a restart whose declaring entry was created and consumed
+  by the release change itself by its shape — a new top version below
+  the base, which no bump can produce — and validates its consistency
+  in place of a derivation. Two derivation tests were re-pinned to
+  the new rule, and the restart paths are covered by new ones.
+
+- Tesseract OCR is now a declared, required dependency in deps.toml,
+  ahead of the `wdb shot ocr` port that needs it. The shot group's
+  first batch deferred ocr specifically on the missing Tesseract
+  binary; declaring the dep now — with the usual plain-words
+  needed-by and how-to-get-it prose — means the port lands on a
+  ready, checked dependency instead of another silent skip, the
+  same reasoning that made the other deps required rather than
+  optional. The tests workflow installs `tesseract-ocr` with the
+  other apt deps, so CI's `wdb prove deps` step finds it and passes
+  with the new entry. No code invokes tesseract yet: the manifest
+  guard only fails on invoked-but-undeclared programs, so a
+  declaration ahead of its call site needs no guard change. The
+  README's Setup list and the shot group's deferred-batch notes
+  (README and the shot module's docstring) now record that the
+  dependency is declared and installed and the ocr port is
+  unblocked.
+
+- Adds the bump-selection policy to the changelog mechanics doc:
+  patch is the default for routine work; a minor bump happens at a
+  Grok Build week start, and a major bump at release milestones.
+
+- The godot-qa kit lands as a standalone package (packages/godot-qa):
+  the demo lint suite's dupes and unused checkers, extracted with
+  their semantics unchanged — duplicate functions, blocks and clones
+  with the allow-file gate, and the dead-code reference graph with its
+  hold file and apply-ready judgment — behind a small checker registry
+  the rest of the hygiene suite slots into later. The package is
+  stdlib-only with zero dependencies, carries its own CLI
+  (`python -m godot_qa`, or the `godot-qa` console script) and its own
+  test suite, and was validated against a clean clone of the frozen
+  demo: dupes and unused agree with the demo's own tools exactly,
+  counts and rows alike. The writer half of the demo tools (apply,
+  docfix, split, move) deliberately did not come across — the kit
+  checks, it does not edit.
+
+  On the wdb side, two thin commands surface the kit: `wdb prove
+  dupes` and `wdb prove unused`. They import the package lazily, so
+  src/wdbtools stays stdlib-only; a checkout without the package
+  installed gets a plain-words INFO result naming the install instead
+  of a crash, and the package is declared as the optional `godot-qa`
+  entry in deps.toml. CI installs the package and runs its suite next
+  to imglib's. prove's diff-driven selection is unchanged — the two
+  sweeps are heavy, whole-tree checks and stay explicit commands.
+
+- The imglib package now has its thin `wdb` command surface: a new
+  `img` group with five commands — `wdb img key` (the staged chroma
+  keyer, the one the demo's sprite pipeline keyed with), `wdb img
+  remap` (repaint a generated plate to exact #FF00FF, the demo's
+  `media.py plate-remap`), `wdb img matte` (a keyed picture's alpha
+  facts plus the plate-bleed halo check), `wdb img compare` (pixel
+  diff with the library's metrics), and `wdb img info` (describe:
+  size, alpha, content box, palette). PR #8 extracted the library
+  with no commands over it — "a thin surface is a separate decision";
+  this is that decision, taken when the remaining tools work was
+  completed. The group is its own, on the media precedent: keying a
+  sprite plate fits no phase group. The dependency boundary holds —
+  wdbtools stays stdlib-only, the commands import imglib lazily (an
+  installed package wins, otherwise this checkout's
+  `packages/imglib/src`), and when the package or one of its deps is
+  missing the command fails in plain words naming what is missing
+  and the install command, never a traceback or a silent skip. The
+  golden keytest plate runs through the real CLI in the tests,
+  proving the surface reaches the real keyer.
+
+- The lint group is new: `wdb lint split`, `wdb lint move`,
+  `wdb lint requal`, and `wdb lint blanks` — the demo `lint.py`
+  writer commands, the last unported piece of the demo's lint
+  surface. They fit no phase group (prove verifies and never
+  mutates; doc writes documents, not code), so they have a group of
+  their own, on the media precedent; prove's purpose line no longer
+  claims "lint". The demo's read-only lint reports (dupes, unused,
+  hostify) stay slated for the later godot-qa kit.
+
+  Demo semantics are ported faithfully — split's facade-plus-helpers
+  planner (host-first instance funcs, delegates, cluster-folder
+  naming), requal's code/comment/string classification and
+  BAD-CALLER scan, move's single-pass reference rewrite with `.uid`
+  sidecars and wrappers, blanks' protected strings and fences — with
+  the write-order safeguards strengthened: every refusal now happens
+  before a byte is written (move's residual scan runs on the
+  in-memory post-move tree; split's requal and line-multiset checks
+  run in memory), writes are staged with rollback, and a split whose
+  result fails the post-write `gd-load` compile check is rolled
+  back, where the demo wrote first and reported after. `--dry-run`
+  runs the full check pipelines; no-op runs report `changed=0`.
+  Move's run report lands in the tree's `_logs/move-cluster/`,
+  readable by `wdb look summary move-cluster`. Two respellings
+  follow the codemap precedent: move's `--files` is repeatable (one
+  file per use) and blanks' paths are a repeatable `--path`.
+
+- The media group's clip compose layer is ported, completing the
+  demo media.py surface that stays in the tools repo. `wdb media
+  clip` gains five operations on top of the batch-1 primitives:
+  `punch` (ease into a box, hold, ease back out), `callout` (box or
+  ring outline plus a promo chip label with staggered fades and an
+  optional leader line), `montage` (crossfade-joined clips with chip
+  titles and an optional end card; per-segment titles, subtitles,
+  trims, seam joins and callouts when driven from a spec), `ba` (the
+  before/after recipe — it finds what changed, zooms in and
+  slider-wipes a small or subtle change, goes side by side for a
+  strong wide one, and reports its pick), and `spec` (the JSON edit
+  list: punch, callout — static or subject-tracked — hold,
+  lower-third, caption, ba and export steps run in order, every path
+  relative to the spec file). The promo styling lands with it:
+  `wipe --style promo` and `ba --style promo` render the chip-labelled
+  comparison with an eased grip divider and one sweep, and write the
+  `.comparison.json` recipe sidecar beside the output. The portrait
+  subject-tracking fills (`--fill track|focus|box`) now work on
+  `fit`, `export`, `montage` and spec exports, cropping each segment
+  to its tracked or callout region before chips and cards are drawn,
+  so a native portrait export never re-crops its own annotations.
+
+  The layer lives in three new modules mirroring the demo's own
+  dependency order — media_promo (chips, cards, the eased promo wipe,
+  comparison identity plates), media_track (track keyframes, chip
+  placement and collision, segment joins, portrait geometry) and
+  media_compose (punch, callout, montage, ba, spec) — over the
+  existing media_clip primitives; `zoom` learned the demo's ease-back
+  parameter, and the fx layer's change finder (`change_box`, deferred
+  with `ba` in batch 1) joins the primitives to serve it. Demo SystemExit/ValueError failures surface as the registry's
+  plain-words clip errors, and the one demo helper that reached into
+  the game's imglib (an oversized-chip resize) is a small local
+  premultiplied resize instead, so the tools repo stays
+  self-contained. Fidelity was checked the batch-1 way: the demo's
+  own modules and the port were run on identical synthetic clips and
+  punch, callout, montage, ba, the promo wipe and portrait all came
+  out byte-identical (sha256) under this machine's ffmpeg; the unit
+  tests drive the real CLI against tiny generated clips and pin the
+  structural facts (durations, dimensions, the ba pick, the recipe
+  sidecar) plus the pure geometry and track math.
+
+- The shot group is complete: batch 2 ports everything batch 1
+  deferred. New commands: `wdb shot zoom` (regions of a shot's kept
+  full-size original, several as one labeled montage), `wdb shot ocr`
+  (local Tesseract reads with an ok/weak/fail rating from confidence,
+  x-height, WCAG contrast and an optional expected-text match — the
+  measurements are pure Python on the stdlib PNG codec, and a missing
+  Tesseract fails in plain words, never a silent skip), `wdb shot
+  textsize` (on-screen text sizes per screen and viewport in CSS px,
+  with a CI gate mode), `wdb shot movie` (catalog movies recorded
+  through Godot's movie maker and cut between their marks; the PNG
+  sequence encoder it needs, `encode_seq`, joined media_clip as the
+  media port left it), `wdb shot fullmap` (the game's sweep tiles
+  stitched into one map with seam scores), `wdb shot review` (PNGs
+  staged with a job file for an external reviewer program whose
+  report verdict is the result — no reviewer configured is a plain
+  failure, never an invented verdict), `wdb shot show` (picture
+  sheets staged in one prove-view folder), and `wdb shot tutorial`
+  (the How-to-Play manifest check and frame staging). `wdb shot gaps`
+  gains the publish-manifest checks (frames present, sha256 current,
+  never under assets/) and `--changed <ref>` new-state listing with
+  `--advisory`. deps.toml gains an optional viewer entry for show's
+  sheet opener. Not ported, by the game-specific rulings: the bake
+  inputs/leak/roof/soles analyses and the perf visuals stay with the
+  game repos, and movie's `--refs` comparison stays with the media
+  compose batch it stands on.
+
 ## 0.2.0 — 2026-12-07
 
 - Changelog mechanics adopted — the same scheme as the game repos:
