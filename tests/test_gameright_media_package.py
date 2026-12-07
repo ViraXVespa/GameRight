@@ -69,7 +69,9 @@ class PackageLayout(unittest.TestCase):
             (ROOT / "pyproject.toml").read_text(encoding="utf-8")
         )["project"]["version"]
         self.assertEqual(data["project"]["version"], root_version)
-        self.assertEqual(data["project"]["dependencies"], ["gameright-core"])
+        self.assertEqual(
+            data["project"]["dependencies"], ["gameright-core", "Pillow>=10"]
+        )
         entry_points = data["project"]["entry-points"]["gameright.commands"]
         self.assertEqual(entry_points, {"media": "gameright.media.definitions:register"})
 

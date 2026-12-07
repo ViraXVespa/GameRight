@@ -14,6 +14,24 @@ from gameright.core.registry import GROUP_NAMES, Registry, load_registry
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
+def _full_surface() -> bool:
+    """Every built-in toolset installed (the full-install CI job).
+
+    A single-package install is a supported configuration with a
+    smaller registry (the step-7 independence legs run each
+    package's suite alone); tests that compare the registry against
+    the committed full-surface generated files skip there and run
+    in the full-install job.
+    """
+    groups = {c.group for c in load_registry().commands()}
+    return set(GROUP_NAMES) <= groups
+
+
+requires_full_surface = unittest.skipUnless(
+    _full_surface(), "needs every toolset installed (full-install job)"
+)
+
+
 class McpGenerationTests(unittest.TestCase):
     def setUp(self):
         self.registry = load_registry()
@@ -39,6 +57,7 @@ class McpGenerationTests(unittest.TestCase):
                 sorted(arg.name.replace("-", "_") for arg in command.args),
             )
 
+    @requires_full_surface
     def test_flag_argument_becomes_a_boolean_property(self):
         schema = self.by_name["gameright_look_about"]["inputSchema"]
         self.assertEqual(
@@ -66,6 +85,7 @@ class CatalogGenerationTests(unittest.TestCase):
             self.assertIn(f"### `gameright {command.id}`", self.catalog)
             self.assertIn(command.help, self.catalog)
 
+    @requires_full_surface
     def test_arguments_are_listed(self):
         self.assertIn("`--verbose` (flag)", self.catalog)
 
@@ -74,6 +94,7 @@ class CatalogGenerationTests(unittest.TestCase):
 
 
 class CurrencyTests(unittest.TestCase):
+    @requires_full_surface
     def test_committed_generated_files_are_current(self):
         self.assertEqual(generate.stale_files(REPO_ROOT, load_registry()), [])
 
