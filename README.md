@@ -12,9 +12,10 @@ one token-efficient command surface that the game repos share.
 
 Foundation (0.1.0) plus the first real tools: `wdb look context`, the
 look group's find batch and session summary (below — the look group is
-complete), the prove group's static checks (below), the changelog
-mechanics, and the media group (`wdb media clip`, `wdb media sfx`).
-Each tool
+complete), the prove group's static checks and `wdb prove deps` —
+the external-deps check that makes `deps.toml` a setup requirement
+(below) — the changelog mechanics, and the media group (`wdb media
+clip`, `wdb media sfx`). Each tool
 is rebuilt here and validated against the demo repo as the reference
 before the game repos depend on it; the rest of the demo's tooling
 still lives in the demo until its turn comes.
@@ -28,6 +29,40 @@ PYTHONPATH=src python3 -m wdbtools look about
 
 or install it (`pip install -e .`) and use the `wdb` command. Tests:
 `python3 -m unittest discover -s tests`.
+
+## Setup — external deps are required, not optional
+
+The tools shell out to external programs, and those programs are part
+of the setup, on the same footing as checking out the repo: without
+them you get silent test skips and confusing failures instead of
+working tools. They are declared once, in [`deps.toml`](deps.toml) —
+what each one is, which commands need it, how it is found, and how to
+get it. The required ones today:
+
+- **Python 3.11+** and **git** — the CLI itself, `look changed`, and
+  the changelog checks.
+- **ffmpeg** and **ffprobe** — `wdb media clip`; the media tests skip
+  without them.
+- **Godot 4** — the prove gates, `shot capture`/`flow`, and
+  `ship export`. Found via `--godot`, `$GODOT_BIN`, PATH, or a pinned
+  install under `~/.local/share/godot/`.
+
+Optional deps (only the named commands degrade): **xvfb-run** for
+display-mode runs on headless Linux, **fc-match** (fontconfig) for
+caption font lookup, and **Pillow** for `media clip mark`.
+
+Setup is finished when the check says so:
+
+```
+PYTHONPATH=src python3 -m wdbtools prove deps
+```
+
+It prints one line per declared dep — found (with version and where)
+or MISSING with how to get it — and **fails** while any required dep
+is absent. Run it after installing, and run it first when a tool
+misbehaves on a new machine. CI installs the declared deps it can
+(ffmpeg, xvfb, fontconfig, Pillow) before running the test suite, so
+dep-backed tests actually run there instead of skipping.
 
 ## Commands
 
@@ -295,6 +330,22 @@ Validated against the frozen demo (read paths, read-only) and a
 scratch copy of its design tree (write paths): see the PR for the
 measurements.
 
+### `wdb prove deps`: is this machine set up for the tools?
+
+The setup gate (see "Setup" above), in the prove group beside the
+static checks. It reads `deps.toml`, resolves every declared external dep
+against this machine — env var, then PATH, then a pinned home install
+for programs; the running interpreter for Python; an import for
+Python modules — and prints one plain-words line per dep: found, with
+version and where, or MISSING with what needs it and how to get it.
+Missing *optional* deps are reported but pass; a missing *required*
+dep is a FAIL (exit 1). No silent skips: if a dep-backed tool would
+degrade on this machine, this command says which dep and why first.
+
+```
+PYTHONPATH=src python3 -m wdbtools prove deps
+```
+
 Every other command so far is the per-group `about`
 (`wdb look about`, `wdb prove about`, …), which describes its phase
 group and lists the group's commands from the registry. The full,
@@ -328,6 +379,12 @@ definition. To add one:
    without its surfaces.
 4. **Test it**: handler behavior in `tests/`, in the style of the
    existing suites.
+5. **Declare its external deps.** If the handler shells out to a
+   program or imports a non-stdlib module, declare it in `deps.toml`
+   in the same change. A guard test scans `src/wdbtools` for
+   subprocess call sites and fails the suite while an invoked program
+   is undeclared — deps are a requirement (see "Setup"), never a
+   surprise on someone else's machine.
 
 ## Shape (settled)
 
