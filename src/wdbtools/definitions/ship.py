@@ -18,18 +18,6 @@ ship_root_arg = Arg(
 def register(registry: Registry) -> None:
     registry.register(
         Command(
-            name="hash",
-            group="ship",
-            help="Hash the game-affecting export inputs, so Pages can skip a Godot export when it matches.",
-            handler="wdbtools.ship:hash_command",
-            args=(
-                ship_root_arg,
-                Arg("out", help="Optional stamp file to write the hash into."),
-            ),
-        )
-    )
-    registry.register(
-        Command(
             name="mips",
             group="ship",
             help="Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx).",

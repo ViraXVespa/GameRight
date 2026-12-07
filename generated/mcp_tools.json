@@ -2050,23 +2050,6 @@
     }
   },
   {
-    "name": "gameright_ship_hash",
-    "description": "Hash the game-affecting export inputs, so Pages can skip a Godot export when it matches.",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "root": {
-          "type": "string",
-          "description": "Game tree to work on (default: this package's checkout)."
-        },
-        "out": {
-          "type": "string",
-          "description": "Optional stamp file to write the hash into."
-        }
-      }
-    }
-  },
-  {
     "name": "gameright_ship_mips",
     "description": "Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx).",
     "inputSchema": {
