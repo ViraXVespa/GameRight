@@ -1,0 +1,377 @@
+"""``wdb img``: the thin command surface over the imglib package.
+
+PR #8 extracted the demo's image library as the standalone package
+``packages/imglib`` and deliberately built no commands over it —
+"extraction first; a thin ``wdb`` command surface is a separate
+decision". This module is that decision, taken when Vira directed
+completing the remaining tools work (2026-12-07). It is a front door,
+not a reimplementation: the library does every pixel of the work and
+these commands only parse, call, and report, in the house contract
+(one RESULT line, stdout budget, plain-words failures).
+
+    key     key one chroma plate to alpha (imglib.matte, the staged
+            keyer the demo's sprite pipeline keyed with)
+    remap   repaint a generated plate to exact #FF00FF
+            (imglib.key.remap_plate — the demo's media.py plate-remap)
+    matte   inspect a keyed picture: alpha facts plus the plate-bleed
+            halo check (imglib.look)
+    compare pixel diff with the library's metrics (imglib.compare —
+            score, changed share, regions; NOT the shot group's
+            stdlib diff, which is game-shot evidence tooling)
+    info    describe an image: size, alpha, content box, palette
+            (imglib.look.describe)
+
+The demo's usage is the spec: plate-remap took explicit paths
+("No --root: explicit-path tool, exempt by design"), and so do these —
+paths are arguments, like ``wdb shot diff``/``crop``/``inspect``.
+
+DEPENDENCY HONESTY. wdbtools is stdlib-only and stays that way: this
+module imports nothing outside the standard library at module level.
+imglib and its deps (Pillow, numpy, OpenCV — the package's own,
+declared in its pyproject; deps.toml keeps that boundary) are imported
+lazily, per command, through ``_load_imglib``: an installed imglib
+wins; otherwise this checkout's ``packages/imglib/src`` is put on the
+path (the bridge-test convention in tests/test_imglib_package.py).
+When the package or a dep is absent the command FAILs in plain words
+naming what is missing and the install command — never a traceback,
+never a silent skip.
+"""
+from __future__ import annotations
+
+import importlib
+import importlib.util
+import sys
+from pathlib import Path
+
+from .look import Found
+
+INSTALL = "python3 -m pip install ./packages/imglib"
+_DEPS = (("OpenCV (cv2)", "cv2"), ("numpy", "numpy"), ("Pillow (PIL)", "PIL"))
+
+
+class ImgError(Exception):
+    """A plain-words failure the builders turn into a FAIL result."""
+
+
+def _package_src() -> Path:
+    """This checkout's imglib package source (packages/imglib/src)."""
+    return Path(__file__).resolve().parents[2] / "packages" / "imglib" / "src"
+
+
+def _missing_names() -> list[str]:
+    """What stands between this interpreter and a working imglib."""
+    missing = []
+    if importlib.util.find_spec("imglib") is None:
+        missing.append("imglib")
+    for label, module in _DEPS:
+        if importlib.util.find_spec(module) is None:
+            missing.append(label)
+    return missing
+
+
+def _load_imglib():
+    """Import the imglib package, or raise ImgError in plain words.
+
+    An installed package wins; failing that, this checkout's
+    ``packages/imglib/src`` goes on ``sys.path`` (the same convention
+    the package's bridge test uses). imglib's own ``__init__`` raises
+    SystemExit when OpenCV is absent, so that is caught too — the
+    caller must never see it.
+    """
+    try:
+        return importlib.import_module("imglib")
+    except (ImportError, SystemExit):
+        pass
+    src = _package_src()
+    if (src / "imglib").is_dir() and str(src) not in sys.path:
+        sys.path.insert(0, str(src))
+    try:
+        return importlib.import_module("imglib")
+    except (ImportError, SystemExit):
+        pass
+    missing = ", ".join(_missing_names()) or "imglib"
+    raise ImgError(
+        f"imglib is not available: missing {missing}. "
+        "The img commands run on the imglib package (packages/imglib), "
+        "whose dependencies are its own. "
+        f"Install it with: {INSTALL} (from the WhatDwellsBelow-tools checkout)."
+    )
+
+
+def _load_or_fail() -> tuple[object | None, Found | None]:
+    """(imglib, None) on success, (None, FAIL Found) when unavailable."""
+    try:
+        return _load_imglib(), None
+    except ImgError as exc:
+        return None, Found(
+            lines=[str(exc), "Nothing was read or written."],
+            status="FAIL",
+            fields={"error": "imglib-missing"},
+        )
+
+
+def _missing_input(path: Path) -> Found | None:
+    if path.is_file():
+        return None
+    return Found(
+        lines=[f"Input not found: {path}. Nothing was read or written."],
+        status="FAIL",
+        fields={"error": "input-missing", "input": str(path)},
+    )
+
+
+def _default_out(src: Path, suffix: str) -> Path:
+    return src.with_name(f"{src.stem}.{suffix}.png")
+
+
+# ---------------------------------------------------------------------------
+# builders — one per command; each returns a Found
+# ---------------------------------------------------------------------------
+
+
+def build_key(src: Path, out: Path | None, band: int | None) -> Found:
+    """Key one chroma plate to alpha with imglib.matte (the staged keyer)."""
+    gone = _missing_input(src)
+    if gone is not None:
+        return gone
+    _lib, fail = _load_or_fail()
+    if fail is not None:
+        return fail
+    imgio = importlib.import_module("imglib.imgio")
+    matte = importlib.import_module("imglib.matte")
+    dest = out if out is not None else _default_out(src, "keyed")
+    keyed, stats = matte.key(imgio.load(src), band=band)
+    imgio.save(keyed, dest)
+    if stats.get("plate") is None:
+        return Found(
+            lines=[
+                f"No plate colour on the border of {src.name}: nothing to key.",
+                f"Wrote the picture unchanged to {dest}.",
+            ],
+            status="INFO",
+            fields={"plate": "none", "out": str(dest)},
+        )
+    return Found(
+        lines=[
+            f"plate {stats['plate']} (spread {stats['spread']}, sigma {stats['sigma']}, band {stats['band']})",
+            f"pixels: foreground {stats['fg']}, edge band {stats['unknown']}, plate background {stats['bg']}",
+            f"wrote {dest}",
+        ],
+        status="PASS",
+        fields={
+            "plate": stats["plate"],
+            "fg": stats["fg"],
+            "unknown": stats["unknown"],
+            "bg": stats["bg"],
+            "out": str(dest),
+        },
+    )
+
+
+def build_remap(
+    src: Path,
+    out: Path | None,
+    wand: float,
+    tol: float | None,
+    edge: int,
+    mask: Path | None,
+) -> Found:
+    """Repaint a generated plate to exact #FF00FF (imglib.key.remap_plate)."""
+    gone = _missing_input(src)
+    if gone is not None:
+        return gone
+    _lib, fail = _load_or_fail()
+    if fail is not None:
+        return fail
+    imgio = importlib.import_module("imglib.imgio")
+    key = importlib.import_module("imglib.key")
+    kwargs: dict = {"wand_dist": wand, "edge": edge}
+    if tol is not None:
+        kwargs["tol"] = tol
+    remapped, debug, info = key.remap_plate(imgio.load(src), **kwargs)
+    dest = out if out is not None else _default_out(src, "remap")
+    imgio.save(remapped, dest)
+    lines = []
+    if mask is not None:
+        imgio.save(debug, mask)
+        lines.append(f"debug mask (magenta=plate, orange=bleed) wrote {mask}")
+    if not info["refs"]:
+        return Found(
+            lines=[
+                f"No plate colour sampled from the border of {src.name}: nothing to remap.",
+                f"Wrote the picture unchanged to {dest}.",
+                *lines,
+            ],
+            status="INFO",
+            fields={"plate": "none", "out": str(dest)},
+        )
+    return Found(
+        lines=[
+            f"plate {info['start_chroma']} -> #FF00FF, from {len(info['refs'])} border reference(s)",
+            f"plate pixels repainted {info['plate_pixels']}, bleed pixels kept as drawn {info['bleed_pixels']}",
+            f"wrote {dest}",
+            *lines,
+        ],
+        status="PASS",
+        fields={
+            "plate": info["start_chroma"],
+            "plate_pixels": info["plate_pixels"],
+            "bleed_pixels": info["bleed_pixels"],
+            "out": str(dest),
+        },
+    )
+
+
+def build_matte(png: Path) -> Found:
+    """Inspect a keyed picture: describe facts + the halo (bleed) verdict."""
+    gone = _missing_input(png)
+    if gone is not None:
+        return gone
+    _lib, fail = _load_or_fail()
+    if fail is not None:
+        return fail
+    imgio = importlib.import_module("imglib.imgio")
+    look = importlib.import_module("imglib.look")
+    im = imgio.load(png)
+    described = look.describe(im)
+    halo = look.halo(im)
+    clean = halo["plate_like_px"] == 0 and halo["halo_pct"] <= halo["interior_tint_pct"] + 2.0
+    return Found(
+        lines=[
+            *look.fmt_describe(described).splitlines(),
+            look.fmt_halo(halo),
+        ],
+        status="PASS" if clean else "FAIL",
+        fields={
+            "halo_pct": halo["halo_pct"],
+            "plate_like_px": halo["plate_like_px"],
+            "verdict": "clean" if clean else "check",
+        },
+    )
+
+
+def build_compare(
+    before: Path,
+    after: Path,
+    tol: int,
+    max_ratio: float | None,
+    heatmap: Path | None,
+) -> Found:
+    """Pixel diff with imglib.compare's metrics; --max-ratio is the fail gate."""
+    for path in (before, after):
+        gone = _missing_input(path)
+        if gone is not None:
+            return gone
+    _lib, fail = _load_or_fail()
+    if fail is not None:
+        return fail
+    imgio = importlib.import_module("imglib.imgio")
+    compare = importlib.import_module("imglib.compare")
+    a, b = imgio.load(before), imgio.load(after)
+    res = compare.diff(a, b, tol=tol)
+    lines = [
+        f"{res['status']}: {res['changed_px']} px changed "
+        f"({100.0 * res['ratio']:.2f}%), score {res['score']}, "
+        f"max delta {res.get('max_delta', 0)}, mean delta {res.get('mean_delta', 0)}"
+    ]
+    if res["status"] == "size":
+        lines[0] = f"size mismatch: before {res['before']}, after {res['after']}"
+    elif res.get("bbox"):
+        lines.append(f"changed box {res['bbox']}, {len(res['regions'])} region(s)")
+    if heatmap is not None and res["status"] != "size":
+        imgio.save(compare.heatmap(a, b, tol=tol), heatmap)
+        lines.append(f"heatmap wrote {heatmap}")
+    status = "PASS"
+    if res["status"] == "size":
+        status = "FAIL"
+    elif max_ratio is not None and res["ratio"] > max_ratio:
+        status = "FAIL"
+        lines.append(f"changed share {res['ratio']} is over the --max-ratio limit {max_ratio}")
+    return Found(
+        lines=lines,
+        status=status,
+        fields={
+            "verdict": res["status"],
+            "changed_px": res["changed_px"],
+            "ratio": res["ratio"],
+            "score": res["score"],
+        },
+    )
+
+
+def build_info(png: Path, colors: int) -> Found:
+    """Describe one image: size, alpha, content box, palette (imglib.look)."""
+    gone = _missing_input(png)
+    if gone is not None:
+        return gone
+    _lib, fail = _load_or_fail()
+    if fail is not None:
+        return fail
+    imgio = importlib.import_module("imglib.imgio")
+    look = importlib.import_module("imglib.look")
+    described = look.describe(imgio.load(png), n_colors=colors)
+    return Found(
+        lines=look.fmt_describe(described).splitlines(),
+        status="PASS",
+        fields={
+            "w": described["size"][0],
+            "h": described["size"][1],
+            "alpha_pct": described["alpha_pct"],
+        },
+    )
+
+
+# ---------------------------------------------------------------------------
+# handlers — thin ctx adapters over the builders
+# ---------------------------------------------------------------------------
+
+
+def _path(value: object) -> Path | None:
+    return Path(str(value)) if value else None
+
+
+def key_cmd(ctx) -> tuple[str, dict]:
+    found = build_key(
+        Path(str(ctx.args.src)),
+        _path(getattr(ctx.args, "out", None)),
+        getattr(ctx.args, "band", None),
+    )
+    ctx.out.extend(found.lines)
+    return found.status, found.fields
+
+
+def remap_cmd(ctx) -> tuple[str, dict]:
+    found = build_remap(
+        Path(str(ctx.args.src)),
+        _path(getattr(ctx.args, "out", None)),
+        float(ctx.args.wand),
+        getattr(ctx.args, "tol", None),
+        int(ctx.args.edge),
+        _path(getattr(ctx.args, "mask", None)),
+    )
+    ctx.out.extend(found.lines)
+    return found.status, found.fields
+
+
+def matte_cmd(ctx) -> tuple[str, dict]:
+    found = build_matte(Path(str(ctx.args.png)))
+    ctx.out.extend(found.lines)
+    return found.status, found.fields
+
+
+def compare_cmd(ctx) -> tuple[str, dict]:
+    found = build_compare(
+        Path(str(ctx.args.before)),
+        Path(str(ctx.args.after)),
+        int(ctx.args.tol),
+        getattr(ctx.args, "max_ratio", None),
+        _path(getattr(ctx.args, "heatmap", None)),
+    )
+    ctx.out.extend(found.lines)
+    return found.status, found.fields
+
+
+def info_cmd(ctx) -> tuple[str, dict]:
+    found = build_info(Path(str(ctx.args.png)), int(ctx.args.colors))
+    ctx.out.extend(found.lines)
+    return found.status, found.fields

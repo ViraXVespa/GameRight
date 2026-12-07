@@ -394,14 +394,36 @@ timed `--cue`s), `sbs`, `export` (X / GIF / portrait, with the X
 limits checked), `crop`, `zoom`, `fit`, `wipe`, `pip`, and `mark`.
 Inputs are paths as given; `--root` places the default output folder
 (`<root>/_logs/clip/`) and the `tools/data/movies.json` that named
-`--box` regions read. Not ported: the demo's compose layer (`spec`,
-`montage`, `ba`, `punch`, `callout`), the promo styling, and the
-portrait subject-tracking fills — those are their own batch.
+`--box` regions read.
+
+The compose layer sits on top of those primitives, in three modules
+mirroring the demo's own layering (`media_promo` for the promo
+styling, `media_track` for subject tracking and segment joins,
+`media_compose` for the recipes): `punch` (ease into a `--box`, hold,
+ease back out), `callout` (a box or `--shape ring` outline plus a
+promo chip label, optional `--leader` line, over `--start`/`--end`),
+`montage` (clips joined with `--fade`, chip titles from `--labels`,
+an optional `--end-card "TITLE|SUBLINE"`), `ba` (the before/after
+recipe: it finds what changed, zooms in and slider-wipes a small or
+subtle change, and goes side by side for a big one; `--layout`
+forces a choice), and `spec` (a JSON edit list — punch / callout /
+caption / hold / lower-third / ba / export steps, or a montage with
+per-segment titles, trims, joins and callouts — run in order, paths
+relative to the spec file). `wipe --style promo` (and `ba --style
+promo`) is the promo comparison: chip labels with `--subs`, an eased
+grip divider, one sweep, and a `.comparison.json` recipe sidecar
+next to the output. The portrait fills `--fill track|focus|box` on
+`fit`, `export`, `montage` and spec exports crop to the tracked or
+callout region per segment before any chips are drawn. The demo's
+`encode_seq` is not here — it belongs to the shot group's movie
+port.
 
 ```
 PYTHONPATH=src python3 -m wdbtools media clip info clip.mp4
 PYTHONPATH=src python3 -m wdbtools media clip trim clip.mp4 --start 1.5 --end 6 --out short.mp4
 PYTHONPATH=src python3 -m wdbtools media clip sbs before.mp4 after.mp4 --out compare.mp4
+PYTHONPATH=src python3 -m wdbtools media clip ba before.mp4 after.mp4 --out ba.mp4
+PYTHONPATH=src python3 -m wdbtools media clip spec edit.json --out promo.mp4
 ```
 
 `wdb media sfx` renders placeholder SFX wavs from a cue spec
@@ -415,6 +437,49 @@ against the frozen demo passes all 21 of its cues. `--list`,
 PYTHONPATH=src python3 -m wdbtools media sfx --root ~/path/to/game-repo
 PYTHONPATH=src python3 -m wdbtools media sfx --check --root ~/path/to/game-repo
 PYTHONPATH=src python3 -m wdbtools media sfx --list --prefix p9_ --root ~/path/to/game-repo
+```
+
+### The img group: `wdb img <key|remap|matte|compare|info>`
+
+The thin command surface over the extracted `packages/imglib`
+package — the piece PR #8 deliberately left as a separate decision,
+taken when the remaining tools work was completed (2026-12-07). Like
+`media`, it fits no phase group (keying a sprite plate is neither
+evidence production nor docs nor shipping), so it is a small group of
+its own. The library does the work; the commands parse, call, and
+report:
+
+- `key SRC [--out PNG] [--band N]` — key one chroma plate to alpha
+  with the staged keyer (`imglib.matte`), the one the demo's sprite
+  pipeline keyed with. A picture with no plate on its border is
+  written unchanged, as INFO.
+- `remap SRC [--out PNG] [--wand N] [--tol N] [--edge N] [--mask PNG]`
+  — repaint a generated plate to exact #FF00FF
+  (`imglib.key.remap_plate`, the demo's `media.py plate-remap`).
+- `matte PNG` — inspect a keyed picture: describe facts plus the
+  plate-bleed halo check; leftover bleed is a FAIL.
+- `compare BEFORE AFTER [--tol N] [--max-ratio R] [--heatmap PNG]` —
+  pixel diff with the library's metrics (score, changed share,
+  regions). `--max-ratio` is the fail gate. (The shot group's `diff`
+  is a different tool: stdlib-PNG game-shot evidence.)
+- `info PNG [--colors N]` — describe one image: size, alpha,
+  content box, palette (`imglib.look.describe`).
+
+Paths are arguments (no `--root`), the way the demo's plate-remap
+took them. The dependency boundary holds: wdbtools stays stdlib-only
+and these commands import imglib lazily — an installed package wins,
+otherwise this checkout's `packages/imglib/src` is used. When the
+package or one of its deps (Pillow, numpy, OpenCV — the package's
+own, per deps.toml) is missing, the command FAILs in plain words
+naming what is missing and the install command
+(`python3 -m pip install ./packages/imglib`) — never a traceback,
+never a silent skip.
+
+```
+PYTHONPATH=src python3 -m wdbtools img key plate.png
+PYTHONPATH=src python3 -m wdbtools img remap generated.png --out plate.png
+PYTHONPATH=src python3 -m wdbtools img matte sprite.keyed.png
+PYTHONPATH=src python3 -m wdbtools img compare before.png after.png --max-ratio 0.02
 ```
 
 ### `wdb doc changelog <check|next|assemble>`
