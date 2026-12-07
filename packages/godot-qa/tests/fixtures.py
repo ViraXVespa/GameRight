@@ -1,0 +1,123 @@
+"""Fixture Godot trees with known dupes / dead code planted, built in
+throwaway directories (the demo selftests' style: never live code)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+
+def write(root: Path, rel: str, text: str) -> None:
+    p = root / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8")
+
+
+def dupes_tree(root: Path) -> Path:
+    """Two exact-dupe funcs, a shape pair, an unrolled run, and a quiet file."""
+    write(root, "scripts/a.gd", """extends RefCounted
+
+static func shared_work(v: int) -> int:
+\tvar total := v + 1
+\ttotal = total * 2
+\ttotal = total - 3
+\treturn total
+
+static func shape_one(alpha: int) -> int:
+\tvar acc := alpha + 1
+\tacc = acc * 3
+\tacc = acc - 2
+\treturn acc
+""")
+    write(root, "scripts/b.gd", """extends RefCounted
+
+static func other_name(v: int) -> int:
+\tvar total := v + 1
+\ttotal = total * 2
+\ttotal = total - 3
+\treturn total
+
+static func shape_two(beta: int) -> int:
+\tvar sum := beta + 1
+\tsum = sum * 3
+\tsum = sum - 2
+\treturn sum
+""")
+    write(root, "scripts/run.gd", """extends Node
+
+func build() -> void:
+\tspawn(1)
+\tspawn(2)
+\tspawn(3)
+\tspawn(4)
+
+func spawn(n: int) -> void:
+\tpass
+""")
+    # A data table and a loop: the fix, not the smell — must stay quiet.
+    write(root, "scripts/quiet.gd", """extends RefCounted
+
+const TABLE := [
+\t{"name": "a", "hp": 1},
+\t{"name": "b", "hp": 2},
+\t{"name": "c", "hp": 3},
+]
+
+static func total_hp() -> int:
+\tvar t := 0
+\tfor row in TABLE:
+\t\tt += row["hp"]
+\treturn t
+""")
+    return root
+
+
+def unused_tree(root: Path) -> Path:
+    """A tiny project: a scene-rooted main, a helper with a dead func and a
+    dead const, a held func, a string-named func, and an orphan file."""
+    write(root, "project.godot", """[application]
+run/main_scene="res://scenes/main.tscn"
+""")
+    write(root, "scenes/main.tscn", """[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[node name="Main" type="Node"]
+script = ExtResource("1")
+[connection signal="pressed" from="." to="." method="_on_pressed"]
+""")
+    write(root, "scripts/main.gd", """extends Node
+const Helper := preload("res://scripts/helper.gd")
+const C := preload("res://scripts/c.gd")
+
+func _ready() -> void:
+\tHelper.used_fn()
+\tC.called_fn()
+
+func _on_pressed() -> void:
+\tHelper.used_fn()
+""")
+    write(root, "scripts/helper.gd", """extends RefCounted
+
+const NEVER_CONST := 7
+
+static func used_fn() -> void:
+\tpass
+
+static func dead_fn() -> void:
+\tvar x := 1
+\tprint(x)
+""")
+    write(root, "scripts/c.gd", """extends RefCounted
+
+static func called_fn() -> void:
+\tpass
+
+static func held_fn() -> void:
+\tpass
+""")
+    write(root, "scripts/orphan.gd", """extends RefCounted
+
+static func lonely_fn() -> void:
+\tpass
+""")
+    write(root, "tools/data/unused_hold.json",
+          json.dumps({"hold": [{"path": "scripts/c.gd", "name": "held_fn", "why": "fixture hold"}]}))
+    return root

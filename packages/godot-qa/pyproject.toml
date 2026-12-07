@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "godot-qa"
+version = "0.1.0"
+description = "Standalone GDScript hygiene checkers for Godot projects: duplicate-code detection (dupes) and reachability-based dead-code detection (unused), extracted from What Dwells Below's tooling."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+godot-qa = "godot_qa.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
