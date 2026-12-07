@@ -40,7 +40,7 @@ class McpGenerationTests(unittest.TestCase):
             )
 
     def test_flag_argument_becomes_a_boolean_property(self):
-        schema = self.by_name["wdb_look_about"]["inputSchema"]
+        schema = self.by_name["gameright_look_about"]["inputSchema"]
         self.assertEqual(
             schema["properties"]["verbose"],
             {
@@ -63,7 +63,7 @@ class CatalogGenerationTests(unittest.TestCase):
         for group in GROUP_NAMES:
             self.assertIn(f"## {group} ", self.catalog)
         for command in self.registry.commands():
-            self.assertIn(f"### `wdb {command.id}`", self.catalog)
+            self.assertIn(f"### `gameright {command.id}`", self.catalog)
             self.assertIn(command.help, self.catalog)
 
     def test_arguments_are_listed(self):
@@ -100,14 +100,14 @@ class CurrencyTests(unittest.TestCase):
         registry = Registry()
         with self.assertRaises(ValueError):
             registry.register(
-                Command("x", "dance", "help", "wdbtools.commands:about")
+                Command("x", "dance", "help", "wdbtools.definitions:about")
             )
         registry.register(
-            Command("about", "look", "help", "wdbtools.commands:about")
+            Command("about", "look", "help", "wdbtools.definitions:about")
         )
         with self.assertRaises(ValueError):
             registry.register(
-                Command("about", "look", "again", "wdbtools.commands:about")
+                Command("about", "look", "again", "wdbtools.definitions:about")
             )
 
 

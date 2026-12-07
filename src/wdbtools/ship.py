@@ -1,7 +1,7 @@
-"""``wdb ship``: release exports and publishing, rebuilt from release.py.
+"""``gameright ship``: release exports and publishing, rebuilt from release.py.
 
 The tools audit assigns the demo's release.py to the ship group minus
-the week ritual: ``wdb ship`` = release's web export / Pages. What is
+the week ritual: ``gameright ship`` = release's web export / Pages. What is
 NOT ported, deliberately:
 
 - week-start / week-pin / ci-archive — the Grok Build week system
@@ -9,7 +9,7 @@ NOT ported, deliberately:
   independently and has no weeks.
 - archives — archives stay with the demo repo (decision 10); the new
   game has no archive system.
-- release.py changelog — superseded by ``wdb doc changelog``.
+- release.py changelog — superseded by ``gameright doc changelog``.
 - graphs — the demo's published code graphs (the game.html group
   map, the tools.html route map, and their data bundles) are
   game-specific, not portable tooling (Vira's ruling, 2026-12-07).

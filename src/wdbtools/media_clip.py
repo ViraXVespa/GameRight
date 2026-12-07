@@ -1,4 +1,4 @@
-"""``wdb media clip``: ffmpeg clip edits for gameplay videos.
+"""``gameright media clip``: ffmpeg clip edits for gameplay videos.
 
 The video half of the demo's media.py that stays in the tools repo
 (audit decision 13): ``media.py clip`` was a thin ffmpeg wrapper —

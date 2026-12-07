@@ -1,4 +1,4 @@
-"""``wdb doc changelog``: the repo's changelog mechanics, as one command.
+"""``gameright doc changelog``: the repo's changelog mechanics, as one command.
 
 This repo adopts the changelog scheme settled for the game repos
 (``protocol/changelog-mechanics.md`` in WhatDwellsBelow), on its own
@@ -673,7 +673,7 @@ def _diff_text(root: Path, ctx) -> str | None:
 
 
 def changelog(ctx) -> tuple[str, dict]:
-    """Handler for ``wdb doc changelog``: check / next / assemble."""
+    """Handler for ``gameright doc changelog``: check / next / assemble."""
     action = str(getattr(ctx.args, "action", "") or "")
     root = _resolve_root(ctx)
     unreleased = root / UNRELEASED_REL

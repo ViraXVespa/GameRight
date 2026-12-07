@@ -103,9 +103,9 @@ What did **not** come across:
 This package establishes the repo's `packages/` layout for extracted
 standalone packages (see `packages/README.md`): one directory per
 package, each with its own `pyproject.toml`, README and tests,
-importable without the `wdb` CLI. Extraction came first, with no
-commands over the library; the thin `wdb` surface has since been
-built (the `img` group: `wdb img key|remap|matte|compare|info`,
+importable without the `gameright` CLI. Extraction came first, with no
+commands over the library; the thin `gameright` surface has since been
+built (the `img` group: `gameright img key|remap|matte|compare|info`,
 `src/wdbtools/img.py`). It imports this package lazily — an installed
 package wins, otherwise the checkout's `packages/imglib/src` — and
 fails in plain words when the package or a dep is missing. Nothing in

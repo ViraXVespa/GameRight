@@ -523,7 +523,7 @@ class LintCliTests(TreeCase):
         self.write("a.py", "x = 1\n\n\n\ny = 2\n")
         code, lines = run_cli(["lint"], self.root / "logs")
         self.assertEqual(code, 0)
-        self.assertTrue(any("wdb lint split" in l for l in lines))
+        self.assertTrue(any("gameright lint split" in l for l in lines))
         code, lines = run_cli(["lint", "blanks", "--root", str(self.root)], self.root / "logs")
         self.assertEqual(code, 0)
         self.assertTrue(lines[-1].startswith("RESULT PASS changed=1"))

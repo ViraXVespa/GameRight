@@ -1,4 +1,4 @@
-"""``wdb doc patch``: bounded, idempotent doc edits — the sanctioned edit route.
+"""``gameright doc patch``: bounded, idempotent doc edits — the sanctioned edit route.
 
 The tools audit calls the demo's ``docs.py patch`` *the* doc-editing
 route for web/chat sessions: small, named edits instead of raw file
@@ -30,7 +30,7 @@ Safety, all of it inherited from the demo's invariants:
 
 Two demo operations are not carried over: ``patch changelog`` and
 ``patch next-label`` belonged to the demo's own ``design/changelog``
-label system — this repo's changelog mechanics are `wdb doc changelog`
+label system — this repo's changelog mechanics are `gameright doc changelog`
 (PR #3), and the game repos' current scheme rides on that, not on
 labels. The demo's GDScript function surgery (replace-func /
 upsert-func) is code editing, not doc editing, and belongs to the
@@ -155,7 +155,7 @@ def _load_target(root: Path, rel: str) -> tuple[Path, docio.TextFile]:
     if not path.is_file():
         raise _Refused(
             f"{rel} does not exist under {root}. This operation edits an existing "
-            "file; use `wdb doc patch write` to create one."
+            "file; use `gameright doc patch write` to create one."
         )
     try:
         return path, docio.read_text(path)

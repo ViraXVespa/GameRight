@@ -1,6 +1,6 @@
 [
   {
-    "name": "wdb_look_about",
+    "name": "gameright_look_about",
     "description": "Describe the look phase group and list its commands.",
     "inputSchema": {
       "type": "object",
@@ -14,7 +14,7 @@
     }
   },
   {
-    "name": "wdb_look_changed",
+    "name": "gameright_look_changed",
     "description": "Git-changed paths with sizes; --since a commit, or --history to compare paths.",
     "inputSchema": {
       "type": "object",
@@ -49,7 +49,7 @@
     }
   },
   {
-    "name": "wdb_look_context",
+    "name": "gameright_look_context",
     "description": "Assemble a bounded context packet for an area, system, or keyword.",
     "inputSchema": {
       "type": "object",
@@ -69,7 +69,7 @@
     }
   },
   {
-    "name": "wdb_look_facade",
+    "name": "gameright_look_facade",
     "description": "List a facade script and its cluster-folder helpers, by size.",
     "inputSchema": {
       "type": "object",
@@ -89,7 +89,7 @@
     }
   },
   {
-    "name": "wdb_look_func",
+    "name": "gameright_look_func",
     "description": "Show one GDScript or Python declaration, and nothing around it.",
     "inputSchema": {
       "type": "object",
@@ -118,7 +118,7 @@
     }
   },
   {
-    "name": "wdb_look_route",
+    "name": "gameright_look_route",
     "description": "Print one routes.yaml door or job card; with neither, list the doors.",
     "inputSchema": {
       "type": "object",
@@ -149,7 +149,7 @@
     }
   },
   {
-    "name": "wdb_look_scenes",
+    "name": "gameright_look_scenes",
     "description": "List .tscn nodes and attached scripts without dumping scene files.",
     "inputSchema": {
       "type": "object",
@@ -171,7 +171,7 @@
     }
   },
   {
-    "name": "wdb_look_scripts",
+    "name": "gameright_look_scripts",
     "description": "Function inventory per .gd file: counts and the largest functions.",
     "inputSchema": {
       "type": "object",
@@ -203,7 +203,7 @@
     }
   },
   {
-    "name": "wdb_look_stat",
+    "name": "gameright_look_stat",
     "description": "Bytes, lines, BOM, EOL and indent for a path \u2014 no file-body dump.",
     "inputSchema": {
       "type": "object",
@@ -232,7 +232,7 @@
     }
   },
   {
-    "name": "wdb_look_summary",
+    "name": "gameright_look_summary",
     "description": "A job's last run in brief: verdict, failures, and tail from its run log.",
     "inputSchema": {
       "type": "object",
@@ -262,7 +262,7 @@
     }
   },
   {
-    "name": "wdb_look_xref",
+    "name": "gameright_look_xref",
     "description": "Text search in a tree: a per-file index, or every hit when there are few.",
     "inputSchema": {
       "type": "object",
@@ -299,7 +299,7 @@
     }
   },
   {
-    "name": "wdb_prove_about",
+    "name": "gameright_prove_about",
     "description": "Describe the prove phase group and list its commands.",
     "inputSchema": {
       "type": "object",
@@ -307,7 +307,7 @@
     }
   },
   {
-    "name": "wdb_prove_build",
+    "name": "gameright_prove_build",
     "description": "The one batch gate: import + script-cap + load-graph + gd-load over a Godot project, one verdict.",
     "inputSchema": {
       "type": "object",
@@ -333,8 +333,8 @@
     }
   },
   {
-    "name": "wdb_prove_catalogs",
-    "description": "Check a tree's generated surfaces against the registry and its docs' wdb references against the command list.",
+    "name": "gameright_prove_catalogs",
+    "description": "Check a tree's generated surfaces against the registry and its docs' gameright references against the command list.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -346,7 +346,7 @@
     }
   },
   {
-    "name": "wdb_prove_contracts",
+    "name": "gameright_prove_contracts",
     "description": "Check the command contract: every registered handler resolves and the CLI parser carries every command.",
     "inputSchema": {
       "type": "object",
@@ -354,7 +354,7 @@
     }
   },
   {
-    "name": "wdb_prove_deps",
+    "name": "gameright_prove_deps",
     "description": "Check this machine against deps.toml: every external dep the tools need, found or missing.",
     "inputSchema": {
       "type": "object",
@@ -362,7 +362,7 @@
     }
   },
   {
-    "name": "wdb_prove_docs_size",
+    "name": "gameright_prove_docs_size",
     "description": "Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.",
     "inputSchema": {
       "type": "object",
@@ -385,7 +385,7 @@
     }
   },
   {
-    "name": "wdb_prove_dupes",
+    "name": "gameright_prove_dupes",
     "description": "Duplicate-code sweep (godot-qa kit): duplicate functions, repeated blocks and literal-blind repeats; --gate checks them against the tree's allow file.",
     "inputSchema": {
       "type": "object",
@@ -443,7 +443,7 @@
     }
   },
   {
-    "name": "wdb_prove_gd_load",
+    "name": "gameright_prove_gd_load",
     "description": "Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.",
     "inputSchema": {
       "type": "object",
@@ -478,7 +478,7 @@
     }
   },
   {
-    "name": "wdb_prove_import",
+    "name": "gameright_prove_import",
     "description": "Headless editor import of a Godot project, then a static load of every live script.",
     "inputSchema": {
       "type": "object",
@@ -505,7 +505,7 @@
     }
   },
   {
-    "name": "wdb_prove_load_graph",
+    "name": "gameright_prove_load_graph",
     "description": "Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.",
     "inputSchema": {
       "type": "object",
@@ -518,7 +518,7 @@
     }
   },
   {
-    "name": "wdb_prove_prove",
+    "name": "gameright_prove_prove",
     "description": "Diff-driven verification: pick the checks a change set needs, run them, one verdict.",
     "inputSchema": {
       "type": "object",
@@ -545,7 +545,7 @@
     }
   },
   {
-    "name": "wdb_prove_script_cap",
+    "name": "gameright_prove_script_cap",
     "description": "Check a Godot tree's scripts: duplicate .gd basenames, strays outside scripts/, and the size cap.",
     "inputSchema": {
       "type": "object",
@@ -563,7 +563,7 @@
     }
   },
   {
-    "name": "wdb_prove_selftests",
+    "name": "gameright_prove_selftests",
     "description": "Run a target repo's own selftests: its unittest suite and its --selftest scripts.",
     "inputSchema": {
       "type": "object",
@@ -581,7 +581,7 @@
     }
   },
   {
-    "name": "wdb_prove_smoke",
+    "name": "gameright_prove_smoke",
     "description": "Run a Godot project's smoke phases: one surface, --mode headless (bot/CI) or display (PC).",
     "inputSchema": {
       "type": "object",
@@ -624,7 +624,7 @@
     }
   },
   {
-    "name": "wdb_prove_unused",
+    "name": "gameright_prove_unused",
     "description": "Dead-code sweep (godot-qa kit): unreachable files, funcs and vars by reference graph from the project's real roots (report only; nothing is deleted).",
     "inputSchema": {
       "type": "object",
@@ -642,7 +642,7 @@
     }
   },
   {
-    "name": "wdb_prove_warnscan",
+    "name": "gameright_prove_warnscan",
     "description": "Warning sweep: run a Godot project headless, parse warnings/errors into findings, diff against a baseline.",
     "inputSchema": {
       "type": "object",
@@ -672,7 +672,7 @@
     }
   },
   {
-    "name": "wdb_lint_about",
+    "name": "gameright_lint_about",
     "description": "Describe the lint phase group and list its commands.",
     "inputSchema": {
       "type": "object",
@@ -680,7 +680,7 @@
     }
   },
   {
-    "name": "wdb_lint_blanks",
+    "name": "gameright_lint_blanks",
     "description": "Collapse consecutive blank lines to one (BOM and line endings kept; strings and fences are content).",
     "inputSchema": {
       "type": "object",
@@ -710,7 +710,7 @@
     }
   },
   {
-    "name": "wdb_lint_move",
+    "name": "gameright_lint_move",
     "description": "Move or rename a facade cluster (git mv) and rewrite every reference to it.",
     "inputSchema": {
       "type": "object",
@@ -769,7 +769,7 @@
     }
   },
   {
-    "name": "wdb_lint_requal",
+    "name": "gameright_lint_requal",
     "description": "Qualify names that moved to helper modules: bare uses become Mod.name.",
     "inputSchema": {
       "type": "object",
@@ -811,7 +811,7 @@
     }
   },
   {
-    "name": "wdb_lint_split",
+    "name": "gameright_lint_split",
     "description": "Split a GDScript into a facade plus cluster-folder helpers (a plan names what moves).",
     "inputSchema": {
       "type": "object",
@@ -850,7 +850,7 @@
     }
   },
   {
-    "name": "wdb_shot_about",
+    "name": "gameright_shot_about",
     "description": "Describe the shot phase group and list its commands.",
     "inputSchema": {
       "type": "object",
@@ -858,7 +858,7 @@
     }
   },
   {
-    "name": "wdb_shot_bake_check",
+    "name": "gameright_shot_bake_check",
     "description": "Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).",
     "inputSchema": {
       "type": "object",
@@ -871,7 +871,7 @@
     }
   },
   {
-    "name": "wdb_shot_capture",
+    "name": "gameright_shot_capture",
     "description": "Capture a posed-camera postcard of one scene through the game's shot protocol.",
     "inputSchema": {
       "type": "object",
@@ -984,7 +984,7 @@
     }
   },
   {
-    "name": "wdb_shot_crop",
+    "name": "gameright_shot_crop",
     "description": "Crop one region of a PNG and enlarge it (nearest-neighbour).",
     "inputSchema": {
       "type": "object",
@@ -1014,7 +1014,7 @@
     }
   },
   {
-    "name": "wdb_shot_diff",
+    "name": "gameright_shot_diff",
     "description": "Before/after pixel diff of two PNGs, or two folders paired by file name.",
     "inputSchema": {
       "type": "object",
@@ -1052,7 +1052,7 @@
     }
   },
   {
-    "name": "wdb_shot_flow",
+    "name": "gameright_shot_flow",
     "description": "Run one scripted shot flow: scripted input, shots, and asserts in one Godot boot.",
     "inputSchema": {
       "type": "object",
@@ -1090,7 +1090,7 @@
     }
   },
   {
-    "name": "wdb_shot_flows",
+    "name": "gameright_shot_flows",
     "description": "Survey the shot flows in a tree: one line per flow, no pictures taken.",
     "inputSchema": {
       "type": "object",
@@ -1103,7 +1103,7 @@
     }
   },
   {
-    "name": "wdb_shot_fullmap",
+    "name": "gameright_shot_fullmap",
     "description": "The whole dungeon floor in one PNG: the game's sweep op tiles the floor, this stitches the tiles and scores the seams.",
     "inputSchema": {
       "type": "object",
@@ -1157,7 +1157,7 @@
     }
   },
   {
-    "name": "wdb_shot_gaps",
+    "name": "gameright_shot_gaps",
     "description": "UI states with no shot flow, and flow problems, from a tree's states.json.",
     "inputSchema": {
       "type": "object",
@@ -1184,7 +1184,7 @@
     }
   },
   {
-    "name": "wdb_shot_inspect",
+    "name": "gameright_shot_inspect",
     "description": "Named image facts about one PNG: describe, blank, contrast.",
     "inputSchema": {
       "type": "object",
@@ -1211,7 +1211,7 @@
     }
   },
   {
-    "name": "wdb_shot_movie",
+    "name": "gameright_shot_movie",
     "description": "Record a catalog movie (tools/data/movies.json): scenario setup plus an input timeline, cut between its marks into an MP4.",
     "inputSchema": {
       "type": "object",
@@ -1264,7 +1264,7 @@
     }
   },
   {
-    "name": "wdb_shot_ocr",
+    "name": "gameright_shot_ocr",
     "description": "Read a PNG (or one box in it) with the local Tesseract and rate the read ok/weak/fail (confidence, x-height, contrast, optional expected text).",
     "inputSchema": {
       "type": "object",
@@ -1301,7 +1301,7 @@
     }
   },
   {
-    "name": "wdb_shot_review",
+    "name": "gameright_shot_review",
     "description": "A second opinion on PNGs: stage them with a job file in a scratch folder and run an external reviewer program over them; its report.md verdict is the result.",
     "inputSchema": {
       "type": "object",
@@ -1353,7 +1353,7 @@
     }
   },
   {
-    "name": "wdb_shot_show",
+    "name": "gameright_shot_show",
     "description": "Stage picture sheets in one prove-view folder (one sheet per group) and open the first sheet.",
     "inputSchema": {
       "type": "object",
@@ -1393,7 +1393,7 @@
     }
   },
   {
-    "name": "wdb_shot_textsize",
+    "name": "gameright_shot_textsize",
     "description": "On-screen text sizes per screen and viewport in CSS px, from tools/data/text-size.json; --gate fails on under-floor text in gated viewports.",
     "inputSchema": {
       "type": "object",
@@ -1444,7 +1444,7 @@
     }
   },
   {
-    "name": "wdb_shot_tutorial",
+    "name": "gameright_shot_tutorial",
     "description": "How-to-Play screenshots from tools/data/tutorial_shots.json: check the manifest, or --run to capture and stage every topic's frame.",
     "inputSchema": {
       "type": "object",
@@ -1479,7 +1479,7 @@
     }
   },
   {
-    "name": "wdb_shot_zoom",
+    "name": "gameright_shot_zoom",
     "description": "Enlarge regions of a shot, from its full-size original in full/ when one is kept; several regions become one labeled montage.",
     "inputSchema": {
       "type": "object",
@@ -1544,7 +1544,7 @@
     }
   },
   {
-    "name": "wdb_media_about",
+    "name": "gameright_media_about",
     "description": "Describe the media phase group and list its commands.",
     "inputSchema": {
       "type": "object",
@@ -1552,7 +1552,7 @@
     }
   },
   {
-    "name": "wdb_media_clip",
+    "name": "gameright_media_clip",
     "description": "ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark, plus the compose layer (ba, punch, callout, montage, spec).",
     "inputSchema": {
       "type": "object",
@@ -1818,7 +1818,7 @@
     }
   },
   {
-    "name": "wdb_media_sfx",
+    "name": "gameright_media_sfx",
     "description": "Placeholder SFX wavs from a cue spec (sine/noise/mix/cat synth graphs).",
     "inputSchema": {
       "type": "object",
@@ -1865,7 +1865,7 @@
     }
   },
   {
-    "name": "wdb_img_about",
+    "name": "gameright_img_about",
     "description": "Describe the img phase group and list its commands.",
     "inputSchema": {
       "type": "object",
@@ -1873,7 +1873,7 @@
     }
   },
   {
-    "name": "wdb_img_compare",
+    "name": "gameright_img_compare",
     "description": "Pixel diff of two images with the imglib metrics (score, changed share, regions).",
     "inputSchema": {
       "type": "object",
@@ -1907,7 +1907,7 @@
     }
   },
   {
-    "name": "wdb_img_info",
+    "name": "gameright_img_info",
     "description": "Describe one image: size, alpha, content box, palette (imglib look.describe).",
     "inputSchema": {
       "type": "object",
@@ -1928,7 +1928,7 @@
     }
   },
   {
-    "name": "wdb_img_key",
+    "name": "gameright_img_key",
     "description": "Key one chroma plate to alpha with the imglib staged keyer (matte.key).",
     "inputSchema": {
       "type": "object",
@@ -1952,7 +1952,7 @@
     }
   },
   {
-    "name": "wdb_img_matte",
+    "name": "gameright_img_matte",
     "description": "Inspect a keyed picture: alpha facts plus the plate-bleed halo check; bleed fails.",
     "inputSchema": {
       "type": "object",
@@ -1968,7 +1968,7 @@
     }
   },
   {
-    "name": "wdb_img_remap",
+    "name": "gameright_img_remap",
     "description": "Repaint a generated chroma plate to exact #FF00FF (the demo's plate-remap).",
     "inputSchema": {
       "type": "object",
@@ -2006,7 +2006,7 @@
     }
   },
   {
-    "name": "wdb_ship_about",
+    "name": "gameright_ship_about",
     "description": "Describe the ship phase group and list its commands.",
     "inputSchema": {
       "type": "object",
@@ -2014,7 +2014,7 @@
     }
   },
   {
-    "name": "wdb_ship_export",
+    "name": "gameright_ship_export",
     "description": "Export the Web build: mips, import, Godot export, and the postexport stamp.",
     "inputSchema": {
       "type": "object",
@@ -2050,7 +2050,7 @@
     }
   },
   {
-    "name": "wdb_ship_hash",
+    "name": "gameright_ship_hash",
     "description": "Hash the game-affecting export inputs, so Pages can skip a Godot export when it matches.",
     "inputSchema": {
       "type": "object",
@@ -2067,7 +2067,7 @@
     }
   },
   {
-    "name": "wdb_ship_mips",
+    "name": "gameright_ship_mips",
     "description": "Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx).",
     "inputSchema": {
       "type": "object",
@@ -2085,7 +2085,7 @@
     }
   },
   {
-    "name": "wdb_ship_notes",
+    "name": "gameright_ship_notes",
     "description": "Publish the version/changelog JSON onto a Pages site as loose data files and a notes.js payload.",
     "inputSchema": {
       "type": "object",
@@ -2102,7 +2102,7 @@
     }
   },
   {
-    "name": "wdb_ship_postexport",
+    "name": "gameright_ship_postexport",
     "description": "Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, streamed music.",
     "inputSchema": {
       "type": "object",
@@ -2131,7 +2131,7 @@
     }
   },
   {
-    "name": "wdb_doc_about",
+    "name": "gameright_doc_about",
     "description": "Describe the doc phase group and list its commands.",
     "inputSchema": {
       "type": "object",
@@ -2139,7 +2139,7 @@
     }
   },
   {
-    "name": "wdb_doc_changelog",
+    "name": "gameright_doc_changelog",
     "description": "Changelog mechanics: check entries, derive the next version, assemble a release.",
     "inputSchema": {
       "type": "object",
@@ -2185,7 +2185,7 @@
     }
   },
   {
-    "name": "wdb_doc_code_map",
+    "name": "gameright_doc_code_map",
     "description": "The design/code-map.md table: check coverage, print a row, patch a row, sweep a system.",
     "inputSchema": {
       "type": "object",
@@ -2236,7 +2236,7 @@
     }
   },
   {
-    "name": "wdb_doc_patch",
+    "name": "gameright_doc_patch",
     "description": "Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.",
     "inputSchema": {
       "type": "object",
@@ -2327,7 +2327,7 @@
     }
   },
   {
-    "name": "wdb_doc_prune",
+    "name": "gameright_doc_prune",
     "description": "Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.",
     "inputSchema": {
       "type": "object",
@@ -2350,7 +2350,7 @@
     }
   },
   {
-    "name": "wdb_doc_task",
+    "name": "gameright_doc_task",
     "description": "Shared task files in design/tasks/: list, show, new, update, done, index, check.",
     "inputSchema": {
       "type": "object",
@@ -2438,7 +2438,7 @@
     }
   },
   {
-    "name": "wdb_doc_tunable",
+    "name": "gameright_doc_tunable",
     "description": "The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.",
     "inputSchema": {
       "type": "object",

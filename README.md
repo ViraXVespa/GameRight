@@ -37,13 +37,13 @@ described under "Direction".
 
 The rebuild is complete: all eight command groups have landed —
 look, prove, shot, ship, doc, media, lint, and img — behind the one
-`wdb` CLI, alongside two standalone packages under `packages/`:
-`imglib`, the shared image library (importable on its own, with its
-own tests including the golden keying regression), and `godot-qa`,
-the GDScript hygiene checkers. The current release is **0.1.0**, the
-GameRight restart (see `CHANGELOG.md`); the sections below the new
-0.1.0 in the changelog are the former lineage's record, kept as
-history.
+`gameright` CLI (short alias `gr`), alongside two standalone packages
+under `packages/`: `imglib`, the shared image library (importable on
+its own, with its own tests including the golden keying regression),
+and `godot-qa`, the GDScript hygiene checkers. The current release is
+**0.1.0**, the GameRight restart (see `CHANGELOG.md`); the sections
+below the new 0.1.0 in the changelog are the former lineage's record,
+kept as history.
 
 ## Direction — pick-and-choose subpackages
 
@@ -65,27 +65,40 @@ under `packages/`, so a user takes only the toolsets they need:
   existing `godot-qa` package.
 - A **`gameright` metapackage** installs everything at once.
 
-That is the target, not the current layout. The first extraction
-has landed: `packages/gameright-core` now holds the registry, the
+That is the target, not the current layout. Two steps toward it
+have landed: `packages/gameright-core` holds the registry, the
 contract kit, generation, the CLI framework, the deps machinery,
-and the changelog mechanics, and `src/wdbtools` (still exposing the
-`wdb` CLI) builds on it — alongside `packages/imglib` and
-`packages/godot-qa`, all versioned together on the unified 0.1.0
-line. The remaining toolset splits and the CLI's rename to
-`gameright` (with a `gr` alias) land in the reorganization's later
-steps; nothing about the current commands changes in this step.
+and the changelog mechanics; and the registry is now **federated**
+— core discovers its command providers through the
+`gameright.commands` entry-point group, so the CLI surface is
+whatever toolsets are installed, and a third-party toolset plugs in
+the same way the built-in ones do. The CLI is renamed with it:
+`gameright` (alias `gr`) ships in gameright-core, the MCP tools are
+`gameright_*`, and the old `wdb` name is gone entirely — no shim.
+The built-in toolsets still live in `src/wdbtools` (their
+definitions now one module per group in `wdbtools.definitions`,
+registered through the entry point like any provider's) — alongside
+`packages/imglib` and `packages/godot-qa`, all versioned together
+on the unified 0.1.0 line. The remaining step is the toolsets'
+split into their own subpackages.
 
-Run it from a checkout without installing:
+Install it — the CLI lives in gameright-core; the root distribution
+carries the built-in toolsets and their entry points:
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools          # list the phase groups
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look about
+pip install ./packages/gameright-core
+pip install .            # or pip install -e . when hacking on it
+
+gameright                # list the phase groups
+gameright look about
+gr prove contracts       # `gr` is the short alias
 ```
 
-or install it (`pip install ./packages/gameright-core`, then
-`pip install -e .`) and use the `wdb` command. Tests:
-`python3 -m unittest discover -s tests` plus each package's own
-suite under `packages/*/tests`.
+Installing only gameright-core gives a working CLI carrying core's
+own commands (`doc changelog`, `prove deps`); each installed
+toolset adds its groups. Tests (with the packages installed, as CI
+installs them): `python3 -m unittest discover -s tests` plus each
+package's own suite under `packages/*/tests`.
 
 ## Setup — external deps are required, not optional
 
@@ -98,12 +111,12 @@ get it. The required ones today:
 
 - **Python 3.11+** and **git** — the CLI itself, `look changed`, and
   the changelog checks.
-- **ffmpeg** and **ffprobe** — `wdb media clip`; the media tests skip
+- **ffmpeg** and **ffprobe** — `gameright media clip`; the media tests skip
   without them.
 - **Godot 4** — the prove gates, `shot capture`/`flow`, and
   `ship export`. Found via `--godot`, `$GODOT_BIN`, PATH, or a pinned
   install under `~/.local/share/godot/`.
-- **Tesseract OCR** — `wdb shot ocr` reads shot text with it and
+- **Tesseract OCR** — `gameright shot ocr` reads shot text with it and
   rates the read; a missing Tesseract fails the command in plain
   words, never a silent skip.
 
@@ -115,7 +128,7 @@ caption font lookup, **Pillow** for `media clip mark`, and a desktop
 Setup is finished when the check says so:
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove deps
+gameright prove deps
 ```
 
 It prints one line per declared dep — found (with version and where)
@@ -131,7 +144,7 @@ suite, so the OpenCV-backed tests run in CI too.
 
 ## Commands
 
-### `wdb look context <target> [--root <tree>]`
+### `gameright look context <target> [--root <tree>]`
 
 Assemble a bounded context packet for an area, system, or keyword — the
 rebuild of the demo's slice.py packet idea as one call instead of a
@@ -139,8 +152,8 @@ multi-step ritual. It replaces assembling ~152 KB of routing docs by
 hand with a packet of a few KB.
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look context registry
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look context combat --root ~/path/to/game-repo
+gameright look context registry
+gameright look context combat --root ~/path/to/game-repo
 ```
 
 `--root` is the tree to read from; it defaults to this package's own
@@ -161,16 +174,16 @@ truncation note. A target with no matches — or a root that does not
 exist — still returns a plain-words packet explaining what was searched
 and what was missing, with status INFO and exit 0.
 
-### The look find batch: `wdb look <xref|func|route|scenes|facade|stat|scripts|changed>`
+### The look find batch: `gameright look <xref|func|route|scenes|facade|stat|scripts|changed>`
 
 The demo's `find.py` — the read-only lookup set — rebuilt as registry
 commands, each taking `--root <tree>` the way `look context` does
 (default: this package's checkout). Point them at a game repo:
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look xref crystal --path design --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look func toggle --path scripts/ui/pause_menu.gd --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look route --job ui.pause --root ~/path/to/game-repo
+gameright look xref crystal --path design --root ~/path/to/game-repo
+gameright look func toggle --path scripts/ui/pause_menu.gd --root ~/path/to/game-repo
+gameright look route --job ui.pause --root ~/path/to/game-repo
 ```
 
 - `xref <pattern>` — text search. A few hits print directly; many hits
@@ -198,7 +211,7 @@ Every missing or unknown target — a name with no declaration, a door
 with no card, a root that does not exist — returns a plain-words INFO
 result with exit 0, never a stack trace or a hard failure.
 
-### `wdb look summary <job>`: a job's last run, in brief
+### `gameright look summary <job>`: a job's last run, in brief
 
 The demo's `session.py summary` — the sanctioned brief read of a job's
 run log, and the last piece of the look group. Run logs keep the demo's
@@ -209,9 +222,9 @@ and the tail — under a hard 8 KB cap, however large the raw log is.
 The full log stays on disk and is only ever read in slices.
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look summary prove --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look summary prove --run 2 --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look summary prove --index --root ~/path/to/game-repo
+gameright look summary prove --root ~/path/to/game-repo
+gameright look summary prove --run 2 --root ~/path/to/game-repo
+gameright look summary prove --index --root ~/path/to/game-repo
 ```
 
 `--run N` picks an older run (1 = newest), `--index` prints only the
@@ -219,13 +232,13 @@ run index. A job or tree with no runs degrades to a plain-words INFO
 result, like the rest of the group. The rest of the demo's session.py
 is not ported: `dump`/`share` are superseded Grok-session archaeology
 and `py`/`scratch-server` are dropped; `clean` returns as
-`wdb doc prune` (in the doc group, below). The demo summary's slice/query modes
+`gameright doc prune` (in the doc group, below). The demo summary's slice/query modes
 are not carried over either — the brief read is the command.
 Validated against the frozen demo: the newest prove run's summary is
 ~2.3 KB against its 27.7 KB log, and the 240 KB prove log from the
 day before summarizes to ~3 KB.
 
-### The ship group: `wdb ship <hash|mips|export|postexport|notes>`
+### The ship group: `gameright ship <hash|mips|export|postexport|notes>`
 
 The demo's `release.py` — web export and Pages — rebuilt as
 registry commands, minus the week ritual (week-start / week-pin /
@@ -234,8 +247,8 @@ with the demo repo). Everything is stdlib-only. Commands take
 `--root <tree>` and point at a game repo:
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools ship hash --root ~/path/to/game-repo --out /tmp/hash
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools ship export --root ~/path/to/game-repo
+gameright ship hash --root ~/path/to/game-repo --out /tmp/hash
+gameright ship export --root ~/path/to/game-repo
 ```
 
 - `hash` — the Pages skip hash: the same input set and digest as the
@@ -273,7 +286,7 @@ builds.
 Validated against the frozen demo: the hash is bit-identical, and
 notes publishes the demo's real label (1.0.0, 8 entries).
 
-### The shot group: `wdb shot <capture|flow|flows|diff|crop|zoom|inspect|gaps|bake-check|ocr|textsize|movie|fullmap|review|show|tutorial>`
+### The shot group: `gameright shot <capture|flow|flows|diff|crop|zoom|inspect|gaps|bake-check|ocr|textsize|movie|fullmap|review|show|tutorial>`
 
 The demo's shots.py and bake.py check, rebuilt as the evidence
 surface. `capture` and `flow` drive a game through the demo's shot
@@ -281,7 +294,7 @@ protocol — the tool launches Godot with `--wdb-shot-*` user args and
 the game's own shot driver poses the camera, runs flow steps, and
 writes the PNGs — so any Godot project implementing the protocol can
 be shot. Runs land in a demo-layout run log (`_logs/shots/` by
-default), readable with `wdb look summary shots`; a fresh tree gets a
+default), readable with `gameright look summary shots`; a fresh tree gets a
 Godot import pass first, and a pixel run with no display is wrapped
 in xvfb-run when one is available. `flows` surveys a tree's flows
 without taking pictures. `diff`, `crop`, and `inspect` are pure
@@ -318,12 +331,12 @@ opens the first. `tutorial` checks the How-to-Play manifest
 stages every topic's frame.
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools shot capture --scene camp --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools shot flow camp-inventory --no-pixels --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools shot diff before.png after.png --max-ratio 0.02
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools shot bake-check --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools shot ocr frame.png --box 748,220,1224,94 --expect "WHAT DWELLS BELOW"
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools shot textsize --from-dir _logs/textsize/run --gate --root ~/path/to/game-repo
+gameright shot capture --scene camp --root ~/path/to/game-repo
+gameright shot flow camp-inventory --no-pixels --root ~/path/to/game-repo
+gameright shot diff before.png after.png --max-ratio 0.02
+gameright shot bake-check --root ~/path/to/game-repo
+gameright shot ocr frame.png --box 748,220,1224,94 --expect "WHAT DWELLS BELOW"
+gameright shot textsize --from-dir _logs/textsize/run --gate --root ~/path/to/game-repo
 ```
 
 Not ported, by name and by the game-specific rulings: the bake
@@ -346,7 +359,7 @@ checking clean (10 topics), the movie catalog listing and composing
 nothing under floor, gate green), and a two-region zoom montage
 from a kept 1920x1080 original.
 
-### The prove static checks: `wdb prove <contracts|catalogs|script-cap|load-graph|docs-size|selftests|prove>`
+### The prove static checks: `gameright prove <contracts|catalogs|script-cap|load-graph|docs-size|selftests|prove>`
 
 The first batch of the prove group: the demo's `check.py` static checks
 rebuilt as one verification surface. Each takes `--root <tree>` the
@@ -356,8 +369,8 @@ degrades to a plain-words INFO result with exit 0, and a real violation
 is FAIL with exit 1.
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove script-cap --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove prove --range origin/main...HEAD --root ~/path/to/game-repo
+gameright prove script-cap --root ~/path/to/game-repo
+gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
 ```
 
 - `contracts` — the CLI contract (the demo's `tool-cli`): every
@@ -366,7 +379,7 @@ PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove prove --ran
   so it takes no `--root`.
 - `catalogs` — catalog vs definitions (the demo's `tool-docs`): a
   tree's `generated/` surfaces match the registry, and every
-  `wdb <group> <name>` reference in its docs names a real command.
+  `gameright <group> <name>` reference in its docs names a real command.
 - `script-cap` — duplicate `.gd` basenames (any casing), stray `.gd`
   files outside `scripts/` (`tools/` and `addons/` excepted), and the
   size cap (`--limit` bytes, default 10000). Vendored `addons/` code is
@@ -389,7 +402,7 @@ PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove prove --ran
   tools-shaped tree) — run them, and report one verdict. `--gates`
   adds the runtime gate below (gd-load) when scripts change.
 
-### The prove runtime gates: `wdb prove <gd-load|import|smoke|warnscan|build>`
+### The prove runtime gates: `gameright prove <gd-load|import|smoke|warnscan|build>`
 
 The prove group's second batch: the demo's `gate.py` Godot-runtime
 gates on the same surface. They need a Godot binary (`--godot`,
@@ -399,9 +412,9 @@ like everything else here. Godot runs write the target's `.godot/`
 import cache — that is what a gate is.
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove gd-load --all --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove smoke --door hub --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove build --root ~/path/to/game-repo
+gameright prove gd-load --all --root ~/path/to/game-repo
+gameright prove smoke --door hub --root ~/path/to/game-repo
+gameright prove build --root ~/path/to/game-repo
 ```
 
 - `gd-load` — load scripts inside the real project, autoloads present
@@ -430,7 +443,7 @@ game content, not a generic gate. Still to come: the dupes/unused
 hygiene checks, which the audit slates for a later standalone
 godot-qa kit. (The lint writers have landed — the next section.)
 
-### The lint group: `wdb lint <split|move|requal|blanks>`
+### The lint group: `gameright lint <split|move|requal|blanks>`
 
 The demo's `lint.py` writer commands — the code-hygiene tools that
 restructure GDScript — rebuilt as registry commands. They fit no
@@ -440,10 +453,10 @@ their own. The demo's read-only lint reports (dupes, unused,
 hostify) are not here: they are slated for the later godot-qa kit.
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools lint split scripts/graphics/light_stamp.gd --plan plan.json --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools lint move --stem gear_board --from-dir scripts/ui --to-dir scripts/ui/gear_board --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools lint requal scripts/x.gd --check --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools lint blanks --root ~/path/to/game-repo
+gameright lint split scripts/graphics/light_stamp.gd --plan plan.json --root ~/path/to/game-repo
+gameright lint move --stem gear_board --from-dir scripts/ui --to-dir scripts/ui/gear_board --root ~/path/to/game-repo
+gameright lint requal scripts/x.gd --check --root ~/path/to/game-repo
+gameright lint blanks --root ~/path/to/game-repo
 ```
 
 `--root` is the tree to work in; for `split` and `requal` it defaults
@@ -462,7 +475,7 @@ to the target file's project (found by walking up to project.godot).
   and bare paths, plus bare old basenames for renames). `.uid`
   sidecars follow; `--wrapper` leaves a one-line wrapper at each old
   path; the run report lands in the tree's `_logs/move-cluster/`,
-  readable by `wdb look summary move-cluster`.
+  readable by `gameright look summary move-cluster`.
 - `requal <file>` — qualify names that moved to helper modules:
   bare uses become `Mod.name` (code only; comment/string matches are
   listed, `--all` rewrites them too; `--sym NAME=Mod` skips the auto
@@ -482,7 +495,7 @@ or a split's result fails the post-write `gd-load` compile check,
 the originals are restored. `--dry-run` runs the full check
 pipeline and writes nothing; no-op runs report `changed=0`.
 
-### The media group: `wdb media clip` and `wdb media sfx`
+### The media group: `gameright media clip` and `gameright media sfx`
 
 The two halves of the demo's `media.py` that stay in the tools repo
 (audit decision 13; the generative half is DepthDriver's). They fit
@@ -491,7 +504,7 @@ production, sfx is not docs or shipping — so they form a small
 `media` group of their own, registered the same way as everything
 else.
 
-`wdb media clip OP IN...` is the demo's ffmpeg wrapper: `info`,
+`gameright media clip OP IN...` is the demo's ffmpeg wrapper: `info`,
 `trim`, `join` (any xfade transition), `caption` (one caption or
 timed `--cue`s), `sbs`, `export` (X / GIF / portrait, with the X
 limits checked), `crop`, `zoom`, `fit`, `wipe`, `pip`, and `mark`.
@@ -522,14 +535,14 @@ callout region per segment before any chips are drawn. The demo's
 port.
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools media clip info clip.mp4
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools media clip trim clip.mp4 --start 1.5 --end 6 --out short.mp4
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools media clip sbs before.mp4 after.mp4 --out compare.mp4
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools media clip ba before.mp4 after.mp4 --out ba.mp4
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools media clip spec edit.json --out promo.mp4
+gameright media clip info clip.mp4
+gameright media clip trim clip.mp4 --start 1.5 --end 6 --out short.mp4
+gameright media clip sbs before.mp4 after.mp4 --out compare.mp4
+gameright media clip ba before.mp4 after.mp4 --out ba.mp4
+gameright media clip spec edit.json --out promo.mp4
 ```
 
-`wdb media sfx` renders placeholder SFX wavs from a cue spec
+`gameright media sfx` renders placeholder SFX wavs from a cue spec
 (`tools/data/sfx-cues.json` in the target tree: sine/noise/mix/cat
 synth graphs), byte-identical to the demo's output — the rendering
 formulas are pinned by sha256 goldens in the tests, and `--check`
@@ -537,12 +550,12 @@ against the frozen demo passes all 21 of its cues. `--list`,
 `--only`, `--prefix`, and `--dry-run` work the way the demo's did.
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools media sfx --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools media sfx --check --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools media sfx --list --prefix p9_ --root ~/path/to/game-repo
+gameright media sfx --root ~/path/to/game-repo
+gameright media sfx --check --root ~/path/to/game-repo
+gameright media sfx --list --prefix p9_ --root ~/path/to/game-repo
 ```
 
-### The img group: `wdb img <key|remap|matte|compare|info>`
+### The img group: `gameright img <key|remap|matte|compare|info>`
 
 The thin command surface over the extracted `packages/imglib`
 package — the piece PR #8 deliberately left as a separate decision,
@@ -579,13 +592,13 @@ naming what is missing and the install command
 never a silent skip.
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools img key plate.png
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools img remap generated.png --out plate.png
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools img matte sprite.keyed.png
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools img compare before.png after.png --max-ratio 0.02
+gameright img key plate.png
+gameright img remap generated.png --out plate.png
+gameright img matte sprite.keyed.png
+gameright img compare before.png after.png --max-ratio 0.02
 ```
 
-### `wdb doc changelog <check|next|assemble>`
+### `gameright doc changelog <check|next|assemble>`
 
 The repo's changelog mechanics — the same scheme as the game repos,
 on this repo's own semver. Every change carries one entry file in
@@ -594,9 +607,9 @@ and whether it ships; the version is derived from the latest tag plus
 the pending bumps, never stamped between releases.
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc changelog next
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc changelog check --diff change.diff --base-ref origin/main
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc changelog assemble
+gameright doc changelog next
+gameright doc changelog check --diff change.diff --base-ref origin/main
+gameright doc changelog assemble
 ```
 
 `check` validates a change set's entry (CI runs it on PRs and as an
@@ -606,7 +619,7 @@ whether it ships, and `assemble` builds a release: entries into
 files deleted. When a release PR merges, CI places the tag. The full
 format and rules live in `changelog/README.md`.
 
-### `wdb doc prune`: automatic log pruning
+### `gameright doc prune`: automatic log pruning
 
 The demo's `session.py clean`, reborn the way the audit's redesign
 asked for it: instead of a weekly `--new-week` wipe ritual, pruning is
@@ -616,8 +629,8 @@ it deletes the **oldest runs first** — a run is a stamped summary
 plus its same-stamp companions — until the tree fits.
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc prune --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc prune --root ~/path/to/game-repo --max-mb 50 --apply
+gameright doc prune --root ~/path/to/game-repo
+gameright doc prune --root ~/path/to/game-repo --max-mb 50 --apply
 ```
 
 Safety is the design centre, because this command deletes:
@@ -629,7 +642,7 @@ Safety is the design centre, because this command deletes:
   `_logs/` is refused in plain words, symlinked files are never
   candidates, and every file is re-checked against its job folder
   before it is unlinked.
-- **Each job's newest run is always kept**, so `wdb look summary`
+- **Each job's newest run is always kept**, so `gameright look summary`
   always has something to read; legacy `summary.txt` files are kept
   too. `index.txt` is never deleted — after a prune it is rewritten
   keeping only the rows whose summary file still exists.
@@ -639,15 +652,15 @@ Safety is the design centre, because this command deletes:
 It lives in the doc group — the repo's writing group, home of the
 doc-patch library — because it deletes; the look group stays purely
 read-only (Vira's ruling, 2026-12-07). It still pairs with
-`wdb look summary`: prune keeps each job's newest run, and summary
+`gameright look summary`: prune keeps each job's newest run, and summary
 is how you read what remains. The write is explicit in its help
 and the `--apply` flag. Validated on a copy of the
 demo's real logs (prove, build-gate, gd-load-check, dupes;
 1,553,945 bytes): a 1 MB budget freed 546,606 bytes across 17 old
-runs, every job's newest run survived, and `wdb look summary` read
+runs, every job's newest run survived, and `gameright look summary` read
 the pruned jobs back correctly.
 
-### The doc write batch: `wdb doc patch`, `wdb doc task`, `wdb doc tunable`
+### The doc write batch: `gameright doc patch`, `gameright doc task`, `gameright doc tunable`
 
 The rest of the doc group — the demo's `docs.py`, rebuilt. Where
 `doc changelog` covers the release record, these three cover the
@@ -657,9 +670,9 @@ take `--root` like the rest of the CLI, speak the same RESULT
 grammar, and preserve a file's BOM and line endings on every write.
 
 ```bash
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc patch replace --file design/combat.md --old "x" --new "y" [--root <tree>] [--dry-run]
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc task list [--owner build|web|bot] [--root <tree>]
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc tunable get --key CAM_PITCH [--root <tree>]
+gameright doc patch replace --file design/combat.md --old "x" --new "y" [--root <tree>] [--dry-run]
+gameright doc task list [--owner build|web|bot] [--root <tree>]
+gameright doc tunable get --key CAM_PITCH [--root <tree>]
 ```
 
 **`doc patch`** is the sanctioned edit route: `replace` (first
@@ -677,7 +690,7 @@ refused before writing; `.gd` text is normalized to tab indentation;
 accident); a target escaping `--root` or pointing into `.git` is
 refused; `--dry-run` validates and reports without writing. The
 demo's `patch changelog` / `next-label` are not carried over — the
-label system they served is superseded by `wdb doc changelog` — and
+label system they served is superseded by `gameright doc changelog` — and
 its GDScript function surgery is code editing, not doc editing.
 
 **`doc task`** is the task-file lifecycle over a tree's
@@ -712,7 +725,7 @@ command owns the doc layer every game repo shares.
 Validated against the frozen demo (read paths, read-only) and a
 scratch copy of its design tree (write paths): see the PR for the
 measurements.
-### `wdb doc code-map <check|row|patch|sweep>`
+### `gameright doc code-map <check|row|patch|sweep>`
 
 The demo's `docs.py code-map`, ported on Vira's ruling that code-map
 and its load-graph tooling belong in the tools system. The target
@@ -722,10 +735,10 @@ of the last full-path tick before it, a tick ending in `/` covering
 its folder's children.
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc code-map check --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc code-map row --path scripts/foo/bar.gd --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc code-map patch --system Debug --add scripts/x.gd --root ~/path/to/game-repo
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc code-map sweep --system Dungeon --root ~/path/to/game-repo
+gameright doc code-map check --root ~/path/to/game-repo
+gameright doc code-map row --path scripts/foo/bar.gd --root ~/path/to/game-repo
+gameright doc code-map patch --system Debug --add scripts/x.gd --root ~/path/to/game-repo
+gameright doc code-map sweep --system Dungeon --root ~/path/to/game-repo
 ```
 
 `check` diffs the tree's live .gd files (`scripts/`, `tools/data/`)
@@ -743,7 +756,7 @@ demo's results including its folder-tick wart (a folder tick is
 checked with `is_file()`, so it reports missing — kept deliberately,
 not silently fixed).
 
-### `wdb prove deps`: is this machine set up for the tools?
+### `gameright prove deps`: is this machine set up for the tools?
 
 The setup gate (see "Setup" above), in the prove group beside the
 static checks. It reads `deps.toml`, resolves every declared external dep
@@ -756,11 +769,11 @@ dep is a FAIL (exit 1). No silent skips: if a dep-backed tool would
 degrade on this machine, this command says which dep and why first.
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove deps
+gameright prove deps
 ```
 
 Every other command so far is the per-group `about`
-(`wdb look about`, `wdb prove about`, …), which describes its phase
+(`gameright look about`, `gameright prove about`, …), which describes its phase
 group and lists the group's commands from the registry. The full,
 generated list lives in `generated/catalog.md`.
 
@@ -769,10 +782,13 @@ generated list lives in `generated/catalog.md`.
 A command is defined **once**; every surface is generated from that
 definition. To add one:
 
-1. **Define it** in the registry. Built-ins live in
-   `src/wdbtools/commands.py`; give the command a name, a phase group, a
-   one-line help, its arguments (`Arg`), and a handler path
-   (`"module:function"`).
+1. **Define it** in its toolset's definitions module. Built-ins live
+   in `src/wdbtools/definitions/<group>.py`, whose `register(registry)`
+   the root distribution plugs into core's federated registry through
+   the `gameright.commands` entry point (a third-party toolset does
+   exactly the same from its own distribution). Give the command a
+   name, a phase group, a one-line help, its arguments (`Arg`), and a
+   handler path (`"module:function"`).
 2. **Write the handler.** It receives a context (`ctx.args` parsed
    arguments, `ctx.out` the contract reporter, `ctx.registry`) and
    returns `(status, result_fields)`. Write body lines through
@@ -802,7 +818,7 @@ definition. To add one:
 
 ## Shape (settled)
 
-- **One `wdb` CLI** with phase groups, instead of the demo's many separate
+- **One `gameright` CLI** with phase groups, instead of the demo's many separate
   entry points.
 - **The MCP surface is generated** from the same command definitions as
   the CLI — one definition, two surfaces, nothing documented twice.

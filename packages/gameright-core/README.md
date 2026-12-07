@@ -2,11 +2,21 @@
 
 The core of [GameRight](../../README.md): the machinery every
 GameRight toolset stands on, extracted from the original `wdbtools`
-package (GameRight reorganization, step 2). Stdlib-only.
+package (GameRight reorganization, step 2; the federated registry and
+the CLI rename landed in step 3). Stdlib-only. This distribution
+ships the `gameright` command (and its `gr` alias).
 
-- `gameright.core.registry` — the define-once command registry: every
-  command is defined exactly once, and the CLI parser, the MCP tool
-  list, and the catalog are all generated from the definitions.
+- `gameright.core.registry` — the define-once, *federated* command
+  registry: every command is defined exactly once, and the CLI
+  parser, the MCP tool list, and the catalog are all generated from
+  the definitions. Core registers its own definitions
+  (`gameright.core.definitions`: `doc changelog`, `prove deps`) and
+  discovers every other provider through the `gameright.commands`
+  entry-point group — a toolset distribution declares a
+  `register(registry)` callable there, exactly as a third-party
+  toolset would; core never imports a toolset. Installing only this
+  package yields a CLI carrying core's own commands; each installed
+  toolset adds its groups.
 - `gameright.core.contract` — the tool contract kit: bounded stdout,
   the machine-readable `RESULT` line, and the exit-code convention
   every GameRight command talks to its caller with.
@@ -24,9 +34,11 @@ package (GameRight reorganization, step 2). Stdlib-only.
   next-version derivation, release assembly) that this repo — and
   the game repos that adopt the same scheme — run.
 
-The built-in command *definitions* still live in `wdbtools.commands`
-for now; the registry loads them lazily, and the federated-registry
-step of the reorganization moves definitions into the subpackages.
+The built-in toolsets' definitions live in `wdbtools.definitions`
+(one module per phase group, in the root `gameright` distribution)
+and reach the registry through the entry point, like any provider's;
+the reorganization's later steps move each group into its own
+subpackage, whose distribution will declare the same entry point.
 
 Install from a checkout of the GameRight repo:
 

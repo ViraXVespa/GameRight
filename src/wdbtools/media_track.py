@@ -1,4 +1,4 @@
-"""Scene-tracking and montage helpers for ``wdb media clip`` —
+"""Scene-tracking and montage helpers for ``gameright media clip`` —
 ported from the demo's clip_track.py.
 
   keys / track   a callout box over time: inline [[t, x, y, w, h], ...],
