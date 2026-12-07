@@ -315,6 +315,296 @@
     }
   },
   {
+    "name": "wdb_shot_bake_check",
+    "description": "Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Game repo tree to work on (default: this package's checkout)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_shot_capture",
+    "description": "Capture a posed-camera postcard of one scene through the game's shot protocol.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Game repo tree to work on (default: this package's checkout)."
+        },
+        "scene": {
+          "type": "string",
+          "enum": [
+            "dungeon",
+            "camp",
+            "hub",
+            "title",
+            "splash",
+            "fs_gate"
+          ],
+          "default": "dungeon",
+          "description": "Scene to shoot (default dungeon)."
+        },
+        "seed": {
+          "type": "integer",
+          "default": 42,
+          "description": "Dungeon seed (default 42)."
+        },
+        "floor": {
+          "type": "integer",
+          "default": 1,
+          "description": "Dungeon floor (default 1)."
+        },
+        "zoom": {
+          "type": "string",
+          "description": "Camera zoom (default 1.0)."
+        },
+        "px": {
+          "type": "string",
+          "description": "Player world X (default: spawn)."
+        },
+        "pz": {
+          "type": "string",
+          "description": "Player world Z (default: spawn)."
+        },
+        "scale": {
+          "type": "integer",
+          "default": 100,
+          "description": "PNG scale percent (default 100)."
+        },
+        "width": {
+          "type": "integer",
+          "default": 0,
+          "description": "Window width px (0 keeps the project size)."
+        },
+        "height": {
+          "type": "integer",
+          "default": 0,
+          "description": "Window height px (0 keeps the project size)."
+        },
+        "settle_ms": {
+          "type": "integer",
+          "default": 1000,
+          "description": "Milliseconds to settle before the capture (default 1000)."
+        },
+        "hud": {
+          "type": "integer",
+          "default": -1,
+          "description": "1 = HUD on, 0 = off, -1 = the game's default."
+        },
+        "fixed_fps": {
+          "type": "integer",
+          "default": 0,
+          "description": "Fixed engine frame delta, e.g. 60 (0 = real time)."
+        },
+        "aim_line": {
+          "type": "boolean",
+          "default": false,
+          "description": "Draw the player's aim line (default off in shots)."
+        },
+        "no_pixels": {
+          "type": "boolean",
+          "default": false,
+          "description": "Headless run: steps and asserts only, no PNGs."
+        },
+        "steps": {
+          "type": "string",
+          "description": "Shot flow JSON to run instead of a single postcard."
+        },
+        "frames_dir": {
+          "type": "string",
+          "description": "With --steps: where numbered frames go (default: the PNG's folder)."
+        },
+        "out": {
+          "type": "string",
+          "description": "PNG path (default: <log-dir>/<scene>-s<seed>-f<floor>.png)."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 180,
+          "description": "Godot timeout in seconds (default 180)."
+        },
+        "godot": {
+          "type": "string",
+          "description": "Godot binary (default: $GODOT_BIN, then PATH)."
+        },
+        "log_dir": {
+          "type": "string",
+          "description": "Run-log folder (default: <root>/_logs/shots)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_shot_crop",
+    "description": "Crop one region of a PNG and enlarge it (nearest-neighbour).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "png": {
+          "type": "string",
+          "description": "PNG to crop."
+        },
+        "box": {
+          "type": "string",
+          "description": "Region to crop: X,Y,W,H in pixels."
+        },
+        "zoom": {
+          "type": "integer",
+          "default": 2,
+          "description": "Whole-number enlargement (default 2, max 16)."
+        },
+        "out": {
+          "type": "string",
+          "description": "Output PNG (default: <name>.crop.png beside the source)."
+        }
+      },
+      "required": [
+        "png",
+        "box"
+      ]
+    }
+  },
+  {
+    "name": "wdb_shot_diff",
+    "description": "Before/after pixel diff of two PNGs, or two folders paired by file name.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "before": {
+          "type": "string",
+          "description": "Before PNG, or a folder of PNGs."
+        },
+        "after": {
+          "type": "string",
+          "description": "After PNG, or a folder of PNGs."
+        },
+        "tol": {
+          "type": "integer",
+          "default": 0,
+          "description": "Per-channel delta that still counts as unchanged (default 0)."
+        },
+        "max_ratio": {
+          "type": "string",
+          "description": "Fail when a frame changes more than this fraction of pixels (e.g. 0.02)."
+        },
+        "mask": {
+          "type": "string",
+          "description": "Ignore rectangles in 1920x1080 reference pixels: X,Y,W,H separated by ';'."
+        },
+        "out": {
+          "type": "string",
+          "description": "Folder for diff PNGs (dimmed before, changed pixels red); none are written without it."
+        }
+      },
+      "required": [
+        "before",
+        "after"
+      ]
+    }
+  },
+  {
+    "name": "wdb_shot_flow",
+    "description": "Run one scripted shot flow: scripted input, shots, and asserts in one Godot boot.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "flow": {
+          "type": "string",
+          "description": "Flow name under tools/data/shot-flows/, or a flow JSON path."
+        },
+        "root": {
+          "type": "string",
+          "description": "Game repo tree to work on (default: this package's checkout)."
+        },
+        "no_pixels": {
+          "type": "boolean",
+          "default": false,
+          "description": "Headless run: asserts only, no PNGs."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 300,
+          "description": "Godot timeout in seconds (default 300)."
+        },
+        "godot": {
+          "type": "string",
+          "description": "Godot binary (default: $GODOT_BIN, then PATH)."
+        },
+        "log_dir": {
+          "type": "string",
+          "description": "Run-log folder (default: <root>/_logs/shots)."
+        }
+      },
+      "required": [
+        "flow"
+      ]
+    }
+  },
+  {
+    "name": "wdb_shot_flows",
+    "description": "Survey the shot flows in a tree: one line per flow, no pictures taken.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Game repo tree to work on (default: this package's checkout)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_shot_gaps",
+    "description": "UI states with no shot flow, and flow problems, from a tree's states.json.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Game repo tree to work on (default: this package's checkout)."
+        },
+        "strict": {
+          "type": "boolean",
+          "default": false,
+          "description": "Fail on uncovered states too (default: gaps are INFO)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_shot_inspect",
+    "description": "Named image facts about one PNG: describe, blank, contrast.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "png": {
+          "type": "string",
+          "description": "PNG to inspect."
+        },
+        "check": {
+          "type": "string",
+          "enum": [
+            "all",
+            "describe",
+            "blank",
+            "contrast"
+          ],
+          "default": "all",
+          "description": "Which facts to report (default all); a blank image fails."
+        }
+      },
+      "required": [
+        "png"
+      ]
+    }
+  },
+  {
     "name": "wdb_ship_about",
     "description": "Describe the ship phase group and list its commands.",
     "inputSchema": {
