@@ -1,0 +1,363 @@
+"""Composed promo edits for ``wdb media clip`` — ported from the
+demo's clip_compose.py (media_promo / media_track hold its layers):
+
+  punch     punch-in: ease into a box, hold, ease back out (zoom with back)
+  callout   a box or ring (style) plus a promo chip label, optional
+            leader line, staggered fade over [start, end]
+  montage   clips joined with crossfades, each opening with its own
+            chip title (top-left, centred on portrait), optional end card
+  ba        before/after recipe: finds what changed; a small change
+            gets zoom + wipe, a big one side by side
+  spec      a JSON edit list: {"in": CLIP | "montage": [CLIPS],
+            "titles": [...], "steps": [{"op": punch|callout|caption|
+            ba|export, ...}]} run in order, each step's output feeding
+            the next (paths relative to the spec file)
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import tempfile
+from pathlib import Path
+
+from . import media_promo, media_track
+from .media_clip import (
+    H264, SIZES, ClipError, _font, _run, aspect_box, box_px, caption,
+    change_box, export as _export, fit, info, size_of, sbs,
+    wipe as _fx_wipe, zoom,
+)
+
+LAST_CHIP: list[float] = []  # the last static callout's chip rect (x, y, w, h): spec nudges later chips off it
+
+
+def punch(src: Path, box, out: Path, start: float = 0.5, dur: float = 0.4, hold: float = 1.2) -> Path:
+    i = info(src)
+    return zoom(src, (0, 0, i["w"], i["h"]), box, out, (0, 0), start, dur, back=hold)
+
+
+def callout(src: Path, box, text: str, out: Path, start: float = 0.0, end: float = 0.0, color: str = "#ffd23f", font: str = "",
+            shape: str = "box", leader: bool = False, avoid=()) -> Path:
+    """Box or ring outline + chip: the chip sits below the shape (above
+    it when it is in the lower half), kept inside the frame, offset by
+    a leader line when `leader`; the shape fades in first and the chip
+    0.2 s later (out in reverse)."""
+    Image, ImageColor, ImageDraw, _, _ = media_promo._pil()
+    i = info(src)
+    w, h = i["w"], i["h"]
+    end = end or i["sec"]
+    th = max(2, h // 180)
+    font = _font(font)
+    with tempfile.TemporaryDirectory() as td:
+        T = Path(td)
+        media_promo.chip(text, "", ImageColor.getrgb(color) + (255,), font, int(h * 0.6), T / "c.png")
+        c = Image.open(T / "c.png")
+        if c.width > w or c.height > h:
+            ratio = min(w / c.width, h / c.height)
+            c = media_promo.resize_rgba(c, (max(1, int(c.width * ratio)), max(1, int(c.height * ratio))))
+        img, lab = Image.new("RGBA", (w, h), (0, 0, 0, 0)), Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        x, y, bw, bh = [int(v) for v in box]
+        rgb = ImageColor.getrgb(color)
+        (d.ellipse if shape == "ring" else d.rectangle)([x, y, x + bw, y + bh], outline=rgb, width=th)
+        gap = h // 12 if leader else th
+        below = y + bh / 2 < h / 2
+        # keep out of the label/title corners and of chips already placed (media_track.place_chip)
+        cx, cy = media_track.place_chip(c.width, c.height, (x + (bw // 2 if leader else 0), y, bw, bh), w, h,
+                                        media_track.corners(w, h) + list(avoid), gap)
+        below = cy > y
+        LAST_CHIP[:] = [cx, cy, c.width, c.height]
+        if leader:
+            d.line([(x + bw // 2, y + bh if below else y), (cx + th, cy if below else cy + c.height)], fill=rgb, width=th)
+        lab.alpha_composite(c, (cx, cy))
+        img.save(T / "o.png")
+        lab.save(T / "l.png")
+        f = min(0.25, (end - start) / 5)
+        g = min(0.2, (end - start) / 5)
+        fade = "format=rgba,fade=t=in:st=%.3f:d=%.3f:alpha=1,fade=t=out:st=%.3f:d=%.3f:alpha=1"
+        fc = ("[1:v]%s[s];[2:v]%s[c];[0:v][s]overlay=0:0:shortest=1[a];[a][c]overlay=0:0:shortest=1,format=yuv420p[o]"
+              % (fade % (start, f, end - f, f), fade % (start + g, f, end - f - g, f)))
+        loop = ["-loop", "1", "-framerate", str(round(float(i["fps"])) or 30), "-t", "%.3f" % i["sec"]]
+        _run(["-i", str(src), *loop, "-i", str(T / "o.png"), *loop, "-i", str(T / "l.png"),
+              "-filter_complex", fc, "-map", "[o]", "-an", *H264, str(out)])
+    return out
+
+
+def focus_region(steps: list[dict], info: dict, root=None, base=Path("."), box=None, movie=""):
+    """One segment's source region; never union regions from unrelated
+    segments."""
+    if box is not None:
+        return box_px(box, info["w"], info["h"], root, movie)
+    boxes = []
+    for step in steps:
+        if "track" in step:
+            rows = media_track.keys(step["track"], info["w"], info["h"], root, step.get("movie", ""), base)
+            boxes.extend(row[1:] for row in rows)
+        elif "box" in step:
+            boxes.append(box_px(step["box"], info["w"], info["h"], root, step.get("movie", "")))
+    return _union(boxes) if boxes else [info["w"] * 0.25, 0, info["w"] * 0.5, info["h"]]
+
+
+def portrait_step(step: dict, info: dict, geometry, root=None, base=Path(".")) -> dict:
+    """Resolve source-coordinate boxes/tracks once, then move them to
+    the cropped canvas."""
+    step = dict(step)
+    if "box" in step:
+        step["box"] = media_track.portrait_box(box_px(step["box"], info["w"], info["h"], root, step.get("movie", "")), geometry)
+    if "track" in step:
+        step["track"] = [[row[0], *media_track.portrait_box(row[1:], geometry)] for row in
+                         media_track.keys(step["track"], info["w"], info["h"], root, step.get("movie", ""), base)]
+    return step
+
+
+def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float = 0.4, end: tuple[str, str] | None = None, font: str = "",
+            join: str = "fade", title_style: str = "chip", hold_end: float = 0.0, root: Path | None = None, base: Path = Path("."),
+            size=(0, 0), fill: str = "pad", box=None, movie: str = "") -> Path:
+    """Each clip at size (else first clip size), title over its first
+    1.6 s (portrait chip centred), joined by `join` (media_track.JOINS:
+    fade, cut, dip, whip); then the optional end card. A src may be a
+    dict {"clip": PATH, "title", "sub", "sub_size" (x h, default
+    0.045), "trim": [IN, OUT] s (cut before a camera handback), "join"
+    (how this segment joins the one before), "callouts": [callout
+    steps]}; its callouts run on that segment only and share one
+    `placed` list. fill track/focus/box crops EACH segment before chips
+    and remaps callout geometry; comparison recipes rebuild clean A/B
+    before native identity chips; segment box overrides the shared box;
+    named boxes use the segment movie or shared movie. Native end cards
+    are never cropped. hold_end freezes the last frame."""
+    segs_in = [s if isinstance(s, dict) else {"clip": s} for s in srcs]
+    srcs = [Path(s["clip"]) for s in segs_in]
+    a = info(srcs[0])
+    if fill in ("track", "focus", "box") and not size[0]:
+        size = SIZES["x-portrait"]
+    w, h = size if size[0] else (a["w"] - a["w"] % 2, a["h"] - a["h"] % 2)
+    font = _font(font)
+    titles = (titles or []) + [""] * len(srcs)
+    with tempfile.TemporaryDirectory() as td:
+        T = Path(td)
+        segs = []
+        for k, s in enumerate(srcs):
+            original = s
+            if segs_in[k].get("trim"):
+                a0, a1 = (float(v) for v in segs_in[k]["trim"])
+                _run(["-ss", "%.3f" % a0, "-i", str(s), "-t", "%.3f" % (a1 - a0), "-an", *H264, str(T / ("tr%d.mp4" % k))])
+                s = T / ("tr%d.mp4" % k)
+            source_info = info(s)
+            steps = segs_in[k].get("callouts", [])
+            identity_pad = 0
+            comparison = None
+            if fill in ("track", "focus", "box"):
+                explicit = segs_in[k].get("box", box)
+                if fill == "box" and explicit is None:
+                    raise ClipError("portrait fill box needs a segment box or --box")
+                region = focus_region(steps, source_info, root, base, explicit, segs_in[k].get("movie", movie))
+                geometry = media_track.portrait_geometry(region, source_info["w"], source_info["h"], (w, h))
+                comparison = segs_in[k].get("comparison")
+                sidecar = original.with_suffix(".comparison.json")
+                if comparison is None and sidecar.is_file():
+                    comparison = json.loads(sidecar.read_text(encoding="utf-8"))
+                    comparison = dict(comparison, **{key: str((sidecar.parent / comparison[key]).resolve())
+                                                     for key in ("before", "after")})
+                if comparison is not None:
+                    identity_pad = media_promo.identity_space(w, h)
+                if comparison is not None and segs_in[k].get("trim"):
+                    comparison = dict(comparison, trim=segs_in[k]["trim"])
+                fitted = media_track.portrait(original if comparison is not None else s, region, T / ("f%d.mp4" % k),
+                                              size=(w, h), comparison=comparison, base=base, defer_identity=comparison is not None)
+                steps = [portrait_step(st, source_info, geometry, root, base) for st in steps]
+            else:
+                fitted = fit(s, (w, h), T / ("f%d.mp4" % k), fill) if (source_info["w"], source_info["h"]) != (w, h) else s
+            seg_placed: list = [((0, h - identity_pad, w, identity_pad), 0, info(fitted)["sec"], object())] if identity_pad else []
+            for j, st in enumerate(steps):
+                fitted = _step(st, fitted, T / ("c%d_%d.mp4" % (k, j)), T, root, font, base, seg_placed)
+            title = segs_in[k].get("title", titles[k])
+            if title and title_style == "lower":
+                fitted = media_track.lower_third(fitted, title, T / ("l%d.mp4" % k), segs_in[k].get("sub", ""), 0.1, 2.2, font,
+                                                 float(segs_in[k].get("sub_size", media_track.SUB_K)), bottom_pad=identity_pad)
+                titles[k] = ""
+            elif title:
+                Image, *_ = media_promo._pil()
+                titles[k] = title
+                media_promo.chip(titles[k], segs_in[k].get("sub", ""), media_promo.COL[1], font, h, T / ("t%d.png" % k))
+                with Image.open(T / ("t%d.png" % k)) as chip_img:
+                    if chip_img.width > w * 0.92:
+                        media_promo.resize_rgba(chip_img, (int(w * 0.92), max(1, int(chip_img.height * w * 0.92 / chip_img.width)))).save(T / ("t%d.png" % k))
+                with Image.open(T / ("t%d.png" % k)) as chip_img:
+                    lx = (w - chip_img.width) // 2 if h > w else int(30 * h / 720)
+                ly = int(30 * h / 720)
+                fc = ("[1:v]format=rgba,fade=t=in:st=0.1:d=0.3:alpha=1,fade=t=out:st=1.6:d=0.3:alpha=1[l];[0:v][l]overlay=%d:%d:shortest=1,format=yuv420p[o]" % (lx, ly))
+                seg = T / ("s%d.mp4" % k)
+                _run(["-i", str(fitted), "-loop", "1", "-framerate", "30", "-t", "%.3f" % info(fitted)["sec"], "-i", str(T / ("t%d.png" % k)),
+                      "-filter_complex", fc, "-map", "[o]", "-an", *H264, str(seg)])
+                fitted = seg
+            if comparison is not None:
+                fitted = media_promo.identities(fitted, T / ("identity%d.mp4" % k), comparison)
+            segs.append(fitted)
+        body = T / "body.mp4"
+        media_track.join_each(segs, [segs_in[k].get("join", join) for k in range(1, len(segs))], fade, body) if len(segs) > 1 else shutil.copy2(segs[0], body)
+        if hold_end > 0:
+            media_track.hold_end(body, hold_end, T / "held.mp4")
+            body = T / "held.mp4"
+        if end:
+            media_promo.card(end[0], end[1], font, w, h, T / "e.png")
+            _run(["-sseof", "-0.2", "-i", str(body), "-frames:v", "1", str(T / "last.png")])
+            fc = ("[0:v]gblur=sigma=%.1f,eq=brightness=-0.18:saturation=0.8[eb];"
+                  "[1:v]format=rgba,fade=t=in:st=0.15:d=0.45:alpha=1[ec];[eb][ec]overlay=0:0,format=yuv420p[o]") % (14 * h / 720)
+            _run(["-loop", "1", "-framerate", "30", "-t", "1.8", "-i", str(T / "last.png"), "-loop", "1", "-framerate", "30", "-t", "1.8", "-i", str(T / "e.png"),
+                  "-filter_complex", fc, "-map", "[o]", "-an", "-t", "1.8", *H264, str(T / "end.mp4")])
+            media_track.join([body, T / "end.mp4"], join if join != "cut" else "fade", fade, out)
+        else:
+            shutil.copy2(body, out)
+    return out
+
+
+SMALL = 0.35  # ba: a change covering less than this share of the frame (padded box) is zoomed in on and wiped
+SUBTLE = 24.0  # ba: a change whose mean difference (0-255 levels, changed cells) is at most this is wiped however wide
+
+
+def ba(before: Path, after: Path, out: Path, box=None, layout: str = "auto", labels=("Before", "After"), zoom_in: float = 0.8,
+       max_zoom: float = 2.5, font: str = "", style: str = "plain", subs=("", ""), end=None) -> dict:
+    """Before/after recipe. auto: find the change; a small one (padded
+    box under SMALL of the frame) is zoomed in on (Ken Burns from the
+    full frame over zoom_in s, at most max_zoom) and slider-wiped; a
+    subtle one (strength at most SUBTLE, e.g. a shade change) is wiped
+    however wide, since side by side hides it; a strong wide one is
+    side by side."""
+    a = info(before)
+    found, share, strength = (box, -1.0, -1.0) if box else change_box(before, after)
+    pick = {"layout": layout, "share": round(share, 3), "strength": strength, "box": None}
+    zb = None
+    if found:
+        zb = aspect_box(found, a["w"] / a["h"], a["w"], a["h"], pad=0.35, min_w=a["w"] / max_zoom)
+        pick["box"] = [round(v) for v in zb]
+    if layout == "auto":
+        small = zb is not None and zb[2] * zb[3] <= SMALL * a["w"] * a["h"]
+        pick["layout"] = "wipe" if small or not found or strength <= SUBTLE else "sbs"
+        if pick["layout"] == "sbs" and style == "promo" and 2 * a["w"] > 1920:
+            pick["layout"], pick["why"] = "wipe", "promo: side by side would be %d wide" % (2 * a["w"])
+    if pick["layout"] != "wipe":
+        zb = None
+    with tempfile.TemporaryDirectory() as td:
+        legs = [before, after]
+        if zb and pick["layout"] == "wipe":
+            full = (0, 0, a["w"], a["h"])
+            legs = [zoom(p, full, zb, Path(td) / ("z%d.mp4" % k), (a["w"], a["h"]), 0.0, zoom_in) for k, p in enumerate(legs)]
+            pick["zoom"] = round(a["w"] / zb[2], 2)
+        if pick["layout"] == "wipe" and style == "promo":
+            pick["promo"] = media_promo.wipe(legs[0], legs[1], out, ("BEFORE", "AFTER"), subs if any(subs) else labels, hold=max(1.2, zoom_in + 0.3), end=end, font=font)
+            media_promo.recipe(out, before, after, labels=["BEFORE", "AFTER"], subs=list(subs if any(subs) else labels),
+                               hold=max(1.2, zoom_in + 0.3), end=list(end) if end else None, font=font,
+                               zoom=list(zb) if zb else None, zoom_in=zoom_in)
+        elif pick["layout"] == "wipe":
+            _fx_wipe(legs[0], legs[1], out, labels, hold=max(0.6, zoom_in + 0.3), font=font)
+        else:
+            sbs(legs[0], legs[1], out, labels, font, stack="v" if pick["layout"] == "stack" else "h")
+    return pick
+
+
+REGIONS: list[list[float]] = []  # callout / track regions of the current spec run (portrait --fill track|focus crops to them)
+
+
+def _union(boxes) -> list[float]:
+    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    return [x0, y0, max(b[0] + b[2] for b in boxes) - x0, max(b[1] + b[3] for b in boxes) - y0]
+
+
+def _step(s: dict, cur: Path, nxt: Path, T: Path, root, font: str, base: Path, placed: list) -> Path:
+    """One spec step from cur into nxt. placed: owned (chip rect, start,
+    end, owner) records; legacy 3-tuples accepted."""
+    op = s["op"]
+    i = info(cur)
+    rel = lambda p: p if Path(p).is_absolute() else base / p  # noqa: E731
+    box = box_px(s["box"], i["w"], i["h"], root, s.get("movie", "")) if "box" in s else None
+    st, en = float(s.get("start", 0.0)), float(s.get("end", 0.0)) or i["sec"]
+    avoid = [r for r, a, b, _ in media_track.chip_records(placed) if a < en and st < b]
+    if op == "punch":
+        punch(cur, box, nxt, s.get("start", 0.5), s.get("dur", 0.4), s.get("hold", 1.2))
+    elif op == "callout" and "track" in s:
+        rows = media_track.keys(s["track"], i["w"], i["h"], root, s.get("movie", ""), base)
+        media_track.tracked(cur, rows, s["text"], nxt, st, en, s.get("color", "#ffd23f"), font, [], placed)
+        REGIONS.append(_union([media_track.at(rows, r[0]) for r in rows]))
+    elif op == "callout":
+        callout(cur, box, s["text"], nxt, st, en, s.get("color", "#ffd23f"), font, s.get("style", "box"), bool(s.get("leader", False)), avoid)
+        REGIONS.append(list(box))
+        placed.append((tuple(LAST_CHIP), st, en, object()))
+    elif op == "hold":
+        media_track.hold(cur, float(s["at"]), float(s.get("dur", 1.0)), nxt)
+    elif op == "lower_third":
+        media_track.lower_third(cur, s["title"], nxt, s.get("sub", ""), s.get("start", 0.1), s.get("dur", 2.2), font,
+                                float(s.get("sub_size", media_track.SUB_K)))
+    elif op == "caption":
+        caption(cur, s.get("text", ""), nxt, s.get("start", 0.0), s.get("end", 0.0), s.get("pos", "bottom"), font)
+    elif op == "ba":
+        ba(cur, rel(s["after"]), nxt, box, s.get("layout", "auto"), tuple(s.get("labels", ("Before", "After"))), font=font,
+           style=s.get("style", "promo"), subs=tuple(s.get("subs", ("", ""))), end=tuple(s["end_card"]) if s.get("end_card") else None)
+    elif op == "export":
+        nxt = nxt.with_suffix(".gif" if s.get("for") == "gif" else ".mp4")
+        src = cur
+        if s.get("for") == "portrait" and s.get("fill") in ("track", "focus", "box"):
+            if s.get("fill") == "box" and "box" not in s:
+                raise ClipError("portrait fill box needs box")
+            reg = box_px(s["box"], i["w"], i["h"], root, s.get("movie", "")) if "box" in s else (
+                _union(REGIONS) if REGIONS else [i["w"] * 0.25, 0, i["w"] * 0.5, i["h"]])
+            src = media_track.portrait(cur, reg, T / "portrait_focus.mp4", s.get("title", ""), s.get("sub", ""), font, size_of(s.get("size", "x-portrait")))
+        elif s.get("for") == "portrait":
+            target = size_of(s.get("size", "x-portrait"))
+            src = fit(cur, target, T / "portrait_fit.mp4", s.get("fill", "blur"))
+        _export(src, s.get("for", "x"), nxt, s.get("width", 0))
+    else:
+        raise ClipError("spec step: unknown op %r" % op)
+    return nxt
+
+
+def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
+    """Run a JSON edit list; returns one row per step (op, sec). Every
+    path (clips, `after`, track .json files) is relative to the spec
+    file's folder. Montage keys: join (fade|cut|dip|whip; a segment's
+    own "join" overrides it at its seam), title_style (chip|lower),
+    hold_end (s), and dict segments (title, sub, sub_size, trim, join,
+    callouts, box). Final export {"for": "portrait", "fill":
+    "track"|"focus"|"box", "size": "720x900"} crops per segment BEFORE
+    callout/title chips, then draws a native end card. Comparison
+    producers keep a .comparison.json clean-source recipe; legacy
+    segments can supply comparison={before,after,labels,subs,hold,
+    sweep,hold_b,zoom,zoom_in}. Paths are relative to the sidecar/spec.
+    Both clean legs crop before identity chips; missing legs fail.
+    Opaque legacy baked inputs need an explicit recipe, not guessed
+    identity/timing. Non-montage annotation-only specs use the same
+    crop-first path."""
+    REGIONS.clear()
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError:
+        raise ClipError(f"spec {path} is not valid JSON") from None
+    rel = lambda p: p if Path(p).is_absolute() else path.parent / p  # noqa: E731
+    font = d.get("font", "")
+    rows, placed = [], []
+    steps = list(d.get("steps", []))
+    native = steps[-1] if steps and steps[-1].get("op") == "export" and steps[-1].get("for") == "portrait" and steps[-1].get("fill") in ("track", "focus", "box") else None
+    native_size = size_of(native.get("size", "x-portrait")) if native else (0, 0)
+    with tempfile.TemporaryDirectory() as td:
+        T = Path(td)
+        if "montage" in d:
+            segs = [dict(m, clip=str(rel(m["clip"]))) if isinstance(m, dict) else rel(m) for m in d["montage"]]
+            cur = montage(segs, T / "m.mp4", d.get("titles"), d.get("fade", 0.4), tuple(d["end_card"]) if d.get("end_card") else None, font,
+                          d.get("join", "fade"), d.get("title_style", "chip"), float(d.get("hold_end", 0.0)), root, path.parent,
+                          native_size, native["fill"] if native else "pad", native.get("box") if native else None, native.get("movie", "") if native else "")
+            rows.append({"op": "montage", "sec": info(cur)["sec"]})
+        else:
+            cur = rel(d["in"])
+        if native and "montage" not in d and all(s["op"] in ("callout", "caption", "lower_third") for s in steps[:-1]):
+            cur = montage([{"clip": cur, "callouts": steps[:-1], "title": native.get("title", ""), "sub": native.get("sub", "")}], T / "native.mp4", font=font, root=root, base=path.parent,
+                          size=native_size, fill=native["fill"], box=native.get("box"), movie=native.get("movie", ""))
+            steps = [native]
+        for k, s in enumerate(steps):
+            if native is s and ("montage" in d or cur == T / "native.mp4"):
+                s = dict(s, fill="pad")  # already composed at native size; never crop the chips or card again
+
+            try:
+                cur = _step(s, cur, T / ("s%d.mp4" % k), T, root, font, path.parent, placed)
+            except ClipError as e:
+                raise ClipError("spec step %d: %s" % (k, e)) from None
+            rows.append({"op": s["op"], "sec": info(cur)["sec"] if cur.suffix == ".mp4" else None})
+        shutil.copy2(cur, out)
+    return rows
