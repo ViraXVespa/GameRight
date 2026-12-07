@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,19 @@ version = "0.1.0"
 description = "GameRight img toolset: the img command surface (key / remap / matte / compare / info) over the imglib image library, folded into one distribution (GameRight reorganization, steps 4+6) — the gameright.img surface and the importable imglib library (chroma-plate keying, geometry, colour, comparison and inspection helpers; Pillow, numpy and OpenCV) ship together, the imglib import name unchanged."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Vira" }]
+keywords = ["gamedev", "game-development", "tooling", "cli", "automation"]
+classifiers = [
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Games/Entertainment",
+    "Topic :: Software Development :: Build Tools",
+]
+
 dependencies = [
     "gameright-core",
     "Pillow>=10",
@@ -23,6 +35,11 @@ dependencies = [
 # reached lazily by the surface, never by the registry.
 [project.entry-points."gameright.commands"]
 img = "gameright.img.definitions:register"
+
+[project.urls]
+Homepage = "https://github.com/ViraXVespa/GameRight"
+Repository = "https://github.com/ViraXVespa/GameRight"
+Issues = "https://github.com/ViraXVespa/GameRight/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

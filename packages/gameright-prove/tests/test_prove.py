@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / 
 
 from gameright.core import cli, generate
 from gameright.core.found import Found
-from gameright.core.registry import Arg, Command, Registry, load_registry
+from gameright.core.registry import GROUP_NAMES, Arg, Command, Registry, load_registry
 from gameright.prove.prove import (
     catalogs_check,
     contracts_check,
@@ -26,6 +26,24 @@ from gameright.prove.prove import (
     load_graph,
     prove_diff,
     selftests_run,
+)
+
+
+def _full_surface() -> bool:
+    """Every built-in toolset installed (the full-install CI job).
+
+    The catalogs tests below assert that references to other
+    groups' commands are checked — and can fail. With only this
+    package installed those groups do not exist for the check to
+    see, so the tests skip there (the step-7 independence legs)
+    and run in the full-install job.
+    """
+    groups = {c.group for c in load_registry().commands()}
+    return set(GROUP_NAMES) <= groups
+
+
+requires_full_surface = unittest.skipUnless(
+    _full_surface(), "needs every toolset installed (full-install job)"
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -277,12 +295,14 @@ class CatalogsTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["stale"], 1)
 
+    @requires_full_surface
     def test_dead_command_reference_fails(self):
         write(self.root, "guide.md", "Then run `gameright look nosuch` to see it.\n")
         found = catalogs_check(self.root, self.registry)
         self.assertEqual(found.status, "FAIL")
         self.assertTrue(any("nosuch" in line for line in found.lines))
 
+    @requires_full_surface
     def test_previously_unchecked_groups_are_checked(self):
         # The reference pattern's group set comes from the registry:
         # media / lint / img references count — and can fail — like

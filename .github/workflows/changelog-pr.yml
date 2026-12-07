@@ -73,11 +73,12 @@ jobs:
         run: python3 -m pip install ./packages/gameright-doc
       # gameright-media (packages/gameright-media) is the second
       # built-in toolset split into its own distribution (step 4) —
-      # stdlib-only over gameright-core (ffmpeg/ffprobe are external
-      # deps, installed above). Installing it puts the media group's
+      # over gameright-core plus Pillow (declared in its pyproject
+      # since step 7; ffmpeg/ffprobe are external deps, installed
+      # above). Installing it puts the media group's
       # `gameright.commands` entry point on the machine, and the root
       # distribution below declares it as a dependency.
-      - name: Install the gameright-media package (stdlib-only)
+      - name: Install the gameright-media package
         run: python3 -m pip install ./packages/gameright-media
       # gameright-look (packages/gameright-look) is the third built-in
       # toolset split into its own distribution (step 4) — stdlib-only
@@ -170,3 +171,144 @@ jobs:
         run: python3 -m unittest discover -s packages/gameright-prove/tests
       - name: Generated surfaces are current
         run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright.core.generate --check
+
+  # Step 7: the matrix is generated from the packages/ tree, never
+  # hand-listed — a new toolset directory joins every leg below by
+  # existing, which is the organic-growth premise made mechanical.
+  list-packages:
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.list.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PYEOF'
+          import json
+          from pathlib import Path
+          names = sorted(
+              p.name for p in Path("packages").iterdir()
+              if (p / "pyproject.toml").is_file()
+          )
+          print(f"packages={json.dumps(names)}")
+          PYEOF
+
+  # Build every distribution (root metapackage + each package) as
+  # sdist + wheel and check the metadata the way PyPI will. Nothing
+  # before step 7 ever built a wheel: this job is the difference
+  # between "PyPI-ready" as a claim and as a fact. Publication is a
+  # separate, later decision — this job builds and checks only.
+  build-wheels:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the build tooling
+        run: python3 -m pip install build twine
+      - name: Build every distribution into the wheelhouse
+        run: |
+          set -euo pipefail
+          mkdir -p wheelhouse
+          python3 -m build --outdir wheelhouse .
+          for pkg in packages/*/; do
+            python3 -m build --outdir wheelhouse "$pkg"
+          done
+          ls -1 wheelhouse
+      - name: Check the built metadata (twine check)
+        run: python3 -m twine check wheelhouse/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheelhouse
+          path: wheelhouse/
+
+  # Per-package independence: the pick-and-choose promise, tested.
+  # Each leg installs ONLY its package from the wheelhouse (pip
+  # resolves the package's declared deps — gameright-core for the
+  # toolsets, Pillow/numpy/OpenCV for gameright-img — from the
+  # wheelhouse first and the index for third-party deps) into a clean
+  # venv and runs that package's own suite from the checkout.
+  package-independence:
+    needs: [list-packages, build-wheels]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.list-packages.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheelhouse
+          path: wheelhouse
+      # Same external-deps story as the tests job: some suites drive
+      # ffmpeg/Godot/tesseract-backed behaviour and must not silently
+      # skip for want of a binary.
+      - name: Install declared external deps (deps.toml)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb fontconfig tesseract-ocr
+      - name: Install Godot (deps.toml)
+        env:
+          GODOT_VERSION: "4.7.2"
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          archive="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          install_dir="$HOME/.local/share/godot"
+          mkdir -p "$install_dir" "$RUNNER_TEMP/godot"
+          cd "$RUNNER_TEMP/godot"
+          curl -fsSLO "$base/$archive"
+          curl -fsSLO "$base/SHA512-SUMS.txt"
+          grep "  $archive\$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$archive"
+          install -m 0755 "Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$install_dir/"
+          echo "GODOT_BIN=$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Install only this package into a clean venv
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --find-links wheelhouse "${{ matrix.package }}"
+      - name: Run this package's suite alone
+        run: |
+          if [ -d "packages/${{ matrix.package }}/tests" ]; then
+            "$RUNNER_TEMP/venv/bin/python" -m unittest discover -s "packages/${{ matrix.package }}/tests"
+          fi
+
+  # The wheelhouse install test: the metapackage, installed from the
+  # built wheels with no index for the GameRight distributions
+  # themselves (third-party deps — Pillow/numpy/OpenCV — are installed
+  # from the index first; the GameRight set comes only from the
+  # wheelhouse), must yield the full federated registry.
+  wheelhouse:
+    needs: build-wheels
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheelhouse
+          path: wheelhouse
+      - name: Install the metapackage from the wheelhouse alone
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install Pillow numpy opencv-python-headless
+          "$RUNNER_TEMP/venv/bin/pip" install --no-index --find-links wheelhouse gameright
+      - name: Smoke the full registry from the installed metapackage
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" - <<'PYEOF'
+          from gameright.core.registry import load_registry
+          count = len(load_registry().commands())
+          assert count == 70, f"expected the full 70-command registry, got {count}"
+          print(f"registry OK: {count} commands")
+          PYEOF
+          for group in look prove doc media img ship shot lint; do
+            "$RUNNER_TEMP/venv/bin/gameright" "$group" about > /dev/null
+            echo "group OK: $group"
+          done
