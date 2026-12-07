@@ -1,8 +1,10 @@
 """The lint group's command definitions.
 
 One module per phase group, registered through the ``gameright.commands``
-entry point (see the root pyproject) — core discovers and merges them
-with every other installed provider; nothing here is imported by core."""
+entry point (see this package's pyproject) — core discovers and merges
+them with every other installed provider; nothing here is imported by
+core. The lint group lives in the Godot toolset (step 5): its
+post-write verification runs this package's gates."""
 
 from __future__ import annotations
 
@@ -21,7 +23,7 @@ def register(registry: Registry) -> None:
             name="split",
             group="lint",
             help="Split a GDScript into a facade plus cluster-folder helpers (a plan names what moves).",
-            handler="wdbtools.lint:split",
+            handler="gameright.godot.lint:split",
             args=(
                 Arg("file", kind="positional", help="The .gd file to split, relative to the root."),
                 lint_root_arg,
@@ -37,7 +39,7 @@ def register(registry: Registry) -> None:
             name="move",
             group="lint",
             help="Move or rename a facade cluster (git mv) and rewrite every reference to it.",
-            handler="wdbtools.lint:move",
+            handler="gameright.godot.lint:move",
             args=(
                 lint_root_arg,
                 Arg("stem", help="Facade stem to move (with --from-dir / --to-dir)."),
@@ -58,7 +60,7 @@ def register(registry: Registry) -> None:
             name="requal",
             group="lint",
             help="Qualify names that moved to helper modules: bare uses become Mod.name.",
-            handler="wdbtools.lint:requal",
+            handler="gameright.godot.lint:requal",
             args=(
                 Arg("file", kind="positional", help="The .gd file to rewrite, relative to the root."),
                 lint_root_arg,
@@ -74,7 +76,7 @@ def register(registry: Registry) -> None:
             name="blanks",
             group="lint",
             help="Collapse consecutive blank lines to one (BOM and line endings kept; strings and fences are content).",
-            handler="wdbtools.lint:blanks",
+            handler="gameright.godot.lint:blanks",
             args=(
                 lint_root_arg,
                 Arg("path", many=True, help="File or folder to normalize (repeatable; default: the whole tree)."),

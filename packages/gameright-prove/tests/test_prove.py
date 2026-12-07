@@ -55,9 +55,10 @@ def make_git_repo(root: Path) -> Path:
 def stub_godot_toolset(testcase, *, script_cap=None, gd_load=None) -> None:
     """Install a fake ``gameright.godot`` toolset in sys.modules.
 
-    The Godot toolset does not exist until step 5; the umbrella's
-    optional-import seam is exercised by standing in for it. The
-    stubs are removed again when the test ends."""
+    The umbrella's optional-import seam is exercised by standing in
+    for the real toolset (gameright-godot, landed in step 5) so the
+    umbrella's routing is tested without a Godot binary. The stubs
+    are removed again when the test ends."""
     pkg = types.ModuleType("gameright.godot")
     pkg.__path__ = []
     prove_mod = types.ModuleType("gameright.godot.prove")
@@ -71,6 +72,29 @@ def stub_godot_toolset(testcase, *, script_cap=None, gd_load=None) -> None:
     sys.modules["gameright.godot"] = pkg
     sys.modules["gameright.godot.prove"] = prove_mod
     sys.modules["gameright.godot.gates"] = gates_mod
+
+    def restore() -> None:
+        for name, module in saved.items():
+            if module is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = module
+
+    testcase.addCleanup(restore)
+
+
+def block_godot_toolset(testcase) -> None:
+    """Simulate a gameright-prove install without gameright-godot.
+
+    Since step 5 the real toolset is installed alongside in the full
+    test environment, so absence is simulated by shadowing its
+    modules with None (an import then raises ImportError, exactly
+    what the umbrella's seam treats as "not installed"). Restored
+    when the test ends."""
+    names = ("gameright.godot", "gameright.godot.prove", "gameright.godot.gates")
+    saved = {name: sys.modules.get(name) for name in names}
+    for name in names:
+        sys.modules[name] = None
 
     def restore() -> None:
         for name, module in saved.items():
@@ -398,10 +422,13 @@ class ProveDiffTests(unittest.TestCase):
         git(self.root, "commit", "-qm", "base")
 
     def test_gd_change_degrades_script_cap_without_the_godot_toolset(self):
-        # script-cap lives on the Godot side of the split; with no
-        # gameright-godot installed (the case until step 5) the
-        # umbrella selects it, cannot reach it, and says so in plain
-        # words instead of crashing or silently passing.
+        # script-cap lives on the Godot side of the split; with
+        # gameright-godot absent (simulated by blocking its modules —
+        # since step 5 it is installed alongside in the full test
+        # environment) the umbrella selects it, cannot reach it, and
+        # says so in plain words instead of crashing or silently
+        # passing.
+        block_godot_toolset(self)
         write(self.root, "scripts/deep/A.gd", "extends Node\n")
         found = prove_diff(self.root, timeout=60)
         self.assertEqual(found.status, "INFO", found.lines)
@@ -425,6 +452,7 @@ class ProveDiffTests(unittest.TestCase):
         self.assertTrue(any("check script-cap: FAIL" in line for line in found.lines))
 
     def test_gates_flag_degrades_gd_load_without_the_godot_toolset(self):
+        block_godot_toolset(self)
         write(self.root, "scripts/deep/A.gd", "extends Node\n")
         found = prove_diff(self.root, timeout=60, gates=True)
         self.assertEqual(found.status, "INFO", found.lines)

@@ -21,8 +21,8 @@ working CLI without this group.
   gameright-core's session module (the run-log machinery moved to
   core in step 4.0, since `doc prune` needs it as well).
 
-The look group is split until step 5: its Godot third — `look
-scenes`, `look facade`, `look scripts`, the .tscn/.gd-shaped
-lookups — stays in the root distribution's `wdbtools.look` and
-moves to the Godot toolset from there. Neither half imports the
+The look group is split across two distributions: its Godot third
+— `look scenes`, `look facade`, `look scripts`, the
+.tscn/.gd-shaped lookups — ships in the Godot toolset's
+`gameright.godot.look` since step 5. Neither half imports the
 other; both stand on gameright-core alone.

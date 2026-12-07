@@ -1,13 +1,13 @@
-"""The look group's Godot command definitions — what step 5 will move.
+"""The look group's Godot command definitions.
 
-The look group is split across two providers until step 5: the
-generic half (context, xref, func, route, stat, changed, summary,
-and the group's ``about``) is registered by the ``gameright-look``
-package through its own ``gameright.commands`` entry point, while
-this module keeps the Godot third (scenes, facade, scripts) in the
-root distribution, registered through the root's entry point (named
-``look-godot`` to leave ``look`` to gameright-look). Nothing here is
-imported by core."""
+The look group is split across two providers: the generic half
+(context, xref, func, route, stat, changed, summary, and the
+group's ``about``) is registered by the ``gameright-look`` package
+through its own ``gameright.commands`` entry point, while this
+module registers the Godot third (scenes, facade, scripts) from
+the Godot toolset, through this package's entry point (named
+``look-godot`` to leave ``look`` to gameright-look). Nothing here
+is imported by core."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def register(registry: Registry) -> None:
             name="scenes",
             group="look",
             help="List .tscn nodes and attached scripts without dumping scene files.",
-            handler="wdbtools.look:scenes",
+            handler="gameright.godot.look:scenes",
             args=(
                 root_arg,
                 Arg("path", help="Scene file or folder (default: scenes)."),
@@ -37,7 +37,7 @@ def register(registry: Registry) -> None:
             name="facade",
             group="look",
             help="List a facade script and its cluster-folder helpers, by size.",
-            handler="wdbtools.look:facade",
+            handler="gameright.godot.look:facade",
             args=(
                 Arg("target", kind="positional", help="Facade .gd path, or a cluster folder."),
                 root_arg,
@@ -49,7 +49,7 @@ def register(registry: Registry) -> None:
             name="scripts",
             group="look",
             help="Function inventory per .gd file: counts and the largest functions.",
-            handler="wdbtools.look:scripts",
+            handler="gameright.godot.look:scripts",
             args=(
                 root_arg,
                 Arg("path", help="One .gd file or folder (default: the live scripts/ and tools/data/ trees)."),

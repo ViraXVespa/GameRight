@@ -1,8 +1,8 @@
 """Look find-command tests, Godot third: scripts, scenes, facade.
 
 The generic half's tests moved to packages/gameright-look/tests in
-step 4, mirroring the split; these stay with the root distribution
-until step 5 moves the commands themselves.
+step 4, mirroring the split; these moved with the commands into the
+Godot toolset in step 5.
 """
 import sys
 import tempfile
@@ -10,9 +10,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gameright-core" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
-from wdbtools.look import (
+from gameright.godot.look import (
     facade_cluster,
     gd_funcs,
     scenes_list,

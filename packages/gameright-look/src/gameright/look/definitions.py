@@ -3,11 +3,11 @@
 This package registers through the ``gameright.commands`` entry point
 (see this package's pyproject) — core discovers and merges these
 definitions with every other installed provider; nothing here is
-imported by core. The look group is split across two providers until
-step 5: this package carries the generic half (context, xref, func,
-route, stat, changed, summary, and the group's ``about``), while the
-root distribution's ``wdbtools.definitions.look`` keeps the Godot
-third (scenes, facade, scripts)."""
+imported by core. The look group is split across two providers:
+this package carries the generic half (context, xref, func, route,
+stat, changed, summary, and the group's ``about``), while the Godot
+toolset's ``gameright.godot.definitions.look`` carries the Godot
+third (scenes, facade, scripts) since step 5."""
 
 from __future__ import annotations
 
