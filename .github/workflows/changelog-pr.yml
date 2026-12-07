@@ -49,7 +49,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg xvfb fontconfig
           python3 -m pip install Pillow
+      # imglib (packages/imglib) is a separate package whose deps are
+      # declared in its own pyproject, not in deps.toml — that boundary
+      # stands. But its tests are this repo's tests too: install the
+      # package itself (one place for the pins: its own metadata) so
+      # the bridge test in tests/ and the package's own suite below
+      # actually run instead of skipping for want of numpy/OpenCV.
+      - name: Install the imglib package (its own declared deps)
+        run: python3 -m pip install ./packages/imglib
       - name: Unit tests
         run: python3 -m unittest discover -s tests
+      - name: imglib package tests
+        run: python3 -m unittest discover -s packages/imglib/tests
       - name: Generated surfaces are current
         run: PYTHONPATH=src python3 -m wdbtools.generate --check
