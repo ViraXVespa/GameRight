@@ -132,6 +132,134 @@ Describe the prove phase group and list its commands.
 
 Arguments: none.
 
+### `wdb prove build`
+
+The one batch gate: import + script-cap + load-graph + gd-load over a Godot project, one verdict.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--timeout` (option, int, default 180) — Seconds allowed per Godot run (default 180).
+- `--baseline` (option, str) — Also run warnscan against this baseline JSON.
+- `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
+### `wdb prove catalogs`
+
+Check a tree's generated surfaces against the registry and its docs' wdb references against the command list.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+
+### `wdb prove contracts`
+
+Check the command contract: every registered handler resolves and the CLI parser carries every command.
+
+Arguments: none.
+
+### `wdb prove deps`
+
+Check this machine against deps.toml: every external dep the tools need, found or missing.
+
+Arguments: none.
+
+### `wdb prove docs-size`
+
+Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--limit` (option, int, default 8000) — Size limit in bytes (default 8000).
+- `--all` (flag) — List every doc, not only those at or over the limit.
+
+### `wdb prove gd-load`
+
+Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--files` (option, str) — Comma/space list of .gd paths to load (default: changed + untracked vs --base).
+- `--all` (flag) — Load every live .gd in the project (addons/ excluded).
+- `--base` (option, str) — Git ref for the default changed set (default: HEAD).
+- `--timeout` (option, int, default 180) — Seconds allowed per Godot run (default 180).
+- `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
+### `wdb prove import`
+
+Headless editor import of a Godot project, then a static load of every live script.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--timeout` (option, int, default 180) — Seconds allowed per Godot run (default 180).
+- `--no-static` (flag) — Skip the static load of every live script after the import.
+- `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
+### `wdb prove load-graph`
+
+Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+
+### `wdb prove prove`
+
+Diff-driven verification: pick the checks a change set needs, run them, one verdict.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--range` (option, str) — Git range to prove (e.g. origin/main...HEAD); default: the working tree.
+- `--timeout` (option, int, default 120) — Seconds allowed per selftest when selftests are selected (default 120).
+- `--gates` (flag) — Also run the Godot-runtime gate gd-load over the changed scripts.
+
+### `wdb prove script-cap`
+
+Check a Godot tree's scripts: duplicate .gd basenames, strays outside scripts/, and the size cap.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--limit` (option, int, default 10000) — Size cap in bytes; a script at or over it fails (default 10000).
+
+### `wdb prove selftests`
+
+Run a target repo's own selftests: its unittest suite and its --selftest scripts.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--timeout` (option, int, default 120) — Seconds allowed per selftest (default 120).
+
+### `wdb prove smoke`
+
+Run a Godot project's smoke phases: one surface, --mode headless (bot/CI) or display (PC).
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--phases` (option, str) — Phase numbers, comma list e.g. 1,2,6 (default: the routes.yaml smokes default).
+- `--door` (option, str) — Select phases from this routes.yaml door's smokes mapping.
+- `--job` (option, str) — Select phases from this routes.yaml door.job's smokes mapping.
+- `--mode` (option, str, default headless) — headless: no display (bot/CI). display: real renderer (PC; xvfb-run when no display is live).
+- `--timeout` (option, int, default 120) — Seconds allowed per phase (default 120).
+- `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
+### `wdb prove warnscan`
+
+Warning sweep: run a Godot project headless, parse warnings/errors into findings, diff against a baseline.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--baseline` (option, str) — Baseline JSON to diff against: any NEW finding fails.
+- `--save-baseline` (option, str) — Write the current findings as a baseline JSON here.
+- `--timeout` (option, int, default 120) — Seconds allowed per Godot run (default 120).
+- `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
 ## shot — Produce evidence: screenshots, bake checks, perf visuals.
 
 ### `wdb shot about`
@@ -139,6 +267,105 @@ Arguments: none.
 Describe the shot phase group and list its commands.
 
 Arguments: none.
+
+### `wdb shot bake-check`
+
+Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+
+### `wdb shot capture`
+
+Capture a posed-camera postcard of one scene through the game's shot protocol.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--scene` (option, str, default dungeon) — Scene to shoot (default dungeon).
+- `--seed` (option, int, default 42) — Dungeon seed (default 42).
+- `--floor` (option, int, default 1) — Dungeon floor (default 1).
+- `--zoom` (option, str) — Camera zoom (default 1.0).
+- `--px` (option, str) — Player world X (default: spawn).
+- `--pz` (option, str) — Player world Z (default: spawn).
+- `--scale` (option, int, default 100) — PNG scale percent (default 100).
+- `--width` (option, int, default 0) — Window width px (0 keeps the project size).
+- `--height` (option, int, default 0) — Window height px (0 keeps the project size).
+- `--settle-ms` (option, int, default 1000) — Milliseconds to settle before the capture (default 1000).
+- `--hud` (option, int, default -1) — 1 = HUD on, 0 = off, -1 = the game's default.
+- `--fixed-fps` (option, int, default 0) — Fixed engine frame delta, e.g. 60 (0 = real time).
+- `--aim-line` (flag) — Draw the player's aim line (default off in shots).
+- `--no-pixels` (flag) — Headless run: steps and asserts only, no PNGs.
+- `--steps` (option, str) — Shot flow JSON to run instead of a single postcard.
+- `--frames-dir` (option, str) — With --steps: where numbered frames go (default: the PNG's folder).
+- `--out` (option, str) — PNG path (default: <log-dir>/<scene>-s<seed>-f<floor>.png).
+- `--timeout` (option, int, default 180) — Godot timeout in seconds (default 180).
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
+- `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/shots).
+
+### `wdb shot crop`
+
+Crop one region of a PNG and enlarge it (nearest-neighbour).
+
+Arguments:
+
+- `png` (positional, str) — PNG to crop.
+- `--box` (option, str, required) — Region to crop: X,Y,W,H in pixels.
+- `--zoom` (option, int, default 2) — Whole-number enlargement (default 2, max 16).
+- `--out` (option, str) — Output PNG (default: <name>.crop.png beside the source).
+
+### `wdb shot diff`
+
+Before/after pixel diff of two PNGs, or two folders paired by file name.
+
+Arguments:
+
+- `before` (positional, str) — Before PNG, or a folder of PNGs.
+- `after` (positional, str) — After PNG, or a folder of PNGs.
+- `--tol` (option, int, default 0) — Per-channel delta that still counts as unchanged (default 0).
+- `--max-ratio` (option, str) — Fail when a frame changes more than this fraction of pixels (e.g. 0.02).
+- `--mask` (option, str) — Ignore rectangles in 1920x1080 reference pixels: X,Y,W,H separated by ';'.
+- `--out` (option, str) — Folder for diff PNGs (dimmed before, changed pixels red); none are written without it.
+
+### `wdb shot flow`
+
+Run one scripted shot flow: scripted input, shots, and asserts in one Godot boot.
+
+Arguments:
+
+- `flow` (positional, str) — Flow name under tools/data/shot-flows/, or a flow JSON path.
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--no-pixels` (flag) — Headless run: asserts only, no PNGs.
+- `--timeout` (option, int, default 300) — Godot timeout in seconds (default 300).
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
+- `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/shots).
+
+### `wdb shot flows`
+
+Survey the shot flows in a tree: one line per flow, no pictures taken.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+
+### `wdb shot gaps`
+
+UI states with no shot flow, and flow problems, from a tree's states.json.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--strict` (flag) — Fail on uncovered states too (default: gaps are INFO).
+
+### `wdb shot inspect`
+
+Named image facts about one PNG: describe, blank, contrast.
+
+Arguments:
+
+- `png` (positional, str) — PNG to inspect.
+- `--check` (option, str, default all) — Which facts to report (default all); a blank image fails.
 
 ## media — Media utilities: ffmpeg clip edits, placeholder SFX.
 
@@ -206,6 +433,57 @@ Describe the ship phase group and list its commands.
 
 Arguments: none.
 
+### `wdb ship export`
+
+Export the Web build: mips, import, Godot export, and the postexport stamp.
+
+Arguments:
+
+- `--root` (option, str) — Game tree to work on (default: this package's checkout).
+- `--out` (option, str) — Export folder (default: <root>/_out/web; a relative path is taken from --root).
+- `--godot` (option, str) — Godot executable (default: $GODOT_BIN, then `godot` on PATH).
+- `--preset` (option, str, default Web) — Export preset name (default: Web).
+- `--debug` (flag) — Export the 'Web Debug' preset instead; needs --out (a scratch folder).
+- `--timeout` (option, int, default 900) — Per-step timeout in seconds (default 900).
+
+### `wdb ship hash`
+
+Hash the game-affecting export inputs, so Pages can skip a Godot export when it matches.
+
+Arguments:
+
+- `--root` (option, str) — Game tree to work on (default: this package's checkout).
+- `--out` (option, str) — Optional stamp file to write the hash into.
+
+### `wdb ship mips`
+
+Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx).
+
+Arguments:
+
+- `--root` (option, str) — Game tree to work on (default: this package's checkout).
+- `--check` (flag) — Report only: FAIL if any import is waiting on the flip.
+
+### `wdb ship notes`
+
+Publish the version/changelog JSON onto a Pages site as loose data files and a notes.js payload.
+
+Arguments:
+
+- `--root` (option, str) — Game tree to work on (default: this package's checkout).
+- `--site` (option, str) — Site folder to write data/ into (default: <root>/site).
+
+### `wdb ship postexport`
+
+Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, streamed music.
+
+Arguments:
+
+- `target` (positional, str) — The export folder to stamp (the one holding index.html).
+- `--root` (option, str) — Game tree to work on (default: this package's checkout).
+- `--notes-only` (flag) — Only ensure the notes script tag in index.html.
+- `--music` (option, str) — Comma-separated streamed-music paths under --root (default: assets/audio/music_dungeon.mp3, assets/audio/music_hub.wav).
+
 ## doc — Docs and numbers: documentation, tunables, catalogs.
 
 ### `wdb doc about`
@@ -266,6 +544,16 @@ Arguments:
 - `--bom` (flag) — Write a UTF-8 BOM (write; default: keep the file's own).
 - `--append` (flag) — Append the body instead of replacing the file (write).
 - `--dry-run` (flag) — Validate and report what would change; write nothing.
+
+### `wdb doc prune`
+
+Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.
+
+Arguments:
+
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--max-mb` (option, int, default 100) — Total-size budget for _logs/ in MB (default 100).
+- `--apply` (flag) — Actually delete. Without it, prune only reports what it would delete.
 
 ### `wdb doc task`
 
