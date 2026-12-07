@@ -20,6 +20,11 @@ is rebuilt here and validated against the demo repo as the reference
 before the game repos depend on it; the rest of the demo's tooling
 still lives in the demo until its turn comes.
 
+The first extraction has also landed: `packages/imglib`, the shared
+image library, as a standalone package (see `packages/README.md`) —
+importable on its own, with its own tests including the golden keying
+regression.
+
 Run it from a checkout without installing:
 
 ```
