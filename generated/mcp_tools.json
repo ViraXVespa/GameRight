@@ -315,6 +315,275 @@
     }
   },
   {
+    "name": "wdb_media_about",
+    "description": "Describe the media phase group and list its commands.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "wdb_media_clip",
+    "description": "ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "info",
+            "trim",
+            "join",
+            "caption",
+            "sbs",
+            "export",
+            "crop",
+            "zoom",
+            "fit",
+            "wipe",
+            "pip",
+            "mark"
+          ],
+          "description": "What to do."
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Input clip(s): one for most ops, two for sbs/wipe/pip, two or more for join."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree the default output folder and tools/data/movies.json live in (default: this package's checkout)."
+        },
+        "out": {
+          "type": "string",
+          "description": "Output path (default: <root>/_logs/clip/<op>.mp4)."
+        },
+        "start": {
+          "type": "number",
+          "default": 0.0,
+          "description": "trim / caption / zoom start seconds."
+        },
+        "end": {
+          "type": "number",
+          "default": 0.0,
+          "description": "trim / caption / zoom end seconds (0 = to the end)."
+        },
+        "fade": {
+          "type": "number",
+          "default": 0.5,
+          "description": "join: crossfade seconds."
+        },
+        "text": {
+          "type": "string",
+          "default": "",
+          "description": "caption text."
+        },
+        "pos": {
+          "type": "string",
+          "enum": [
+            "top",
+            "bottom"
+          ],
+          "default": "bottom",
+          "description": "caption position."
+        },
+        "cue": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "caption: timed cue START,END,TEXT (repeatable; END 0 = to the end)."
+        },
+        "labels": {
+          "type": "string",
+          "default": "Before,After",
+          "description": "sbs/wipe: the two labels, comma separated."
+        },
+        "font": {
+          "type": "string",
+          "default": "",
+          "description": "caption font file (default: fontconfig sans)."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "x",
+            "gif",
+            "portrait"
+          ],
+          "default": "x",
+          "description": "export target (portrait: 720x1280 box fit, blurred fill unless --fill is set)."
+        },
+        "width": {
+          "type": "integer",
+          "default": 0,
+          "description": "export width (x: max 1280; gif: default 640)."
+        },
+        "box": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "crop/zoom/mark: X,Y,W,H in px or fractions, or a region name from tools/data/movies.json (repeatable for mark)."
+        },
+        "to": {
+          "type": "string",
+          "default": "",
+          "description": "zoom: end box (the view eases from --box to --to)."
+        },
+        "movie": {
+          "type": "string",
+          "default": "",
+          "description": "Movie in tools/data/movies.json whose regions --box names."
+        },
+        "size": {
+          "type": "string",
+          "default": "",
+          "description": "crop/zoom/fit/export: x, x-square, x-portrait or WxH."
+        },
+        "fill": {
+          "type": "string",
+          "enum": [
+            "pad",
+            "crop",
+            "blur"
+          ],
+          "default": "pad",
+          "description": "fit/export: pad, crop, or blurred fill (the tracked portrait fills are not ported)."
+        },
+        "transition": {
+          "type": "string",
+          "enum": [
+            "fade",
+            "dissolve",
+            "fadeblack",
+            "fadewhite",
+            "wipeleft",
+            "wiperight",
+            "wipeup",
+            "wipedown",
+            "slideleft",
+            "slideright",
+            "slideup",
+            "slidedown",
+            "smoothleft",
+            "smoothright",
+            "circleopen",
+            "circleclose",
+            "radial",
+            "pixelize"
+          ],
+          "default": "fade",
+          "description": "join: xfade transition."
+        },
+        "stack": {
+          "type": "string",
+          "enum": [
+            "h",
+            "v"
+          ],
+          "default": "h",
+          "description": "sbs: h side by side, v before over after."
+        },
+        "hold": {
+          "type": "number",
+          "default": 0.6,
+          "description": "wipe: seconds on before before the sweep."
+        },
+        "sweep": {
+          "type": "number",
+          "default": 1.6,
+          "description": "wipe: seconds per sweep."
+        },
+        "once": {
+          "type": "boolean",
+          "default": false,
+          "description": "wipe: sweep once (no sweep back)."
+        },
+        "corner": {
+          "type": "string",
+          "enum": [
+            "tl",
+            "tr",
+            "bl",
+            "br"
+          ],
+          "default": "tr",
+          "description": "pip corner."
+        },
+        "scale": {
+          "type": "number",
+          "default": 0.33,
+          "description": "pip inset width share."
+        },
+        "color": {
+          "type": "string",
+          "default": "#ffd23f",
+          "description": "mark colour."
+        },
+        "no_arrows": {
+          "type": "boolean",
+          "default": false,
+          "description": "mark: boxes only, no arrows."
+        }
+      },
+      "required": [
+        "op",
+        "inputs"
+      ]
+    }
+  },
+  {
+    "name": "wdb_media_sfx",
+    "description": "Placeholder SFX wavs from a cue spec (sine/noise/mix/cat synth graphs).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "spec": {
+          "type": "string",
+          "default": "tools/data/sfx-cues.json",
+          "description": "Cue spec, relative to --root (default: tools/data/sfx-cues.json)."
+        },
+        "only": {
+          "type": "string",
+          "description": "Cue names to include, comma or space separated (default: all cues)."
+        },
+        "prefix": {
+          "type": "string",
+          "default": "",
+          "description": "Only cues whose name starts with this, e.g. p2_."
+        },
+        "out_dir": {
+          "type": "string",
+          "default": "assets/audio",
+          "description": "Where wavs are written, relative to --root (default: assets/audio)."
+        },
+        "list": {
+          "type": "boolean",
+          "default": false,
+          "description": "List the selected cue names and exit."
+        },
+        "check": {
+          "type": "boolean",
+          "default": false,
+          "description": "Render to memory and compare with the written wavs; write nothing."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Report what would be written; write nothing."
+        }
+      }
+    }
+  },
+  {
     "name": "wdb_ship_about",
     "description": "Describe the ship phase group and list its commands.",
     "inputSchema": {

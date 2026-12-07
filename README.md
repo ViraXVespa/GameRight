@@ -12,7 +12,8 @@ one token-efficient command surface that the game repos share.
 
 Foundation (0.1.0) plus the first real tools: `wdb look context`, the
 look group's find batch and session summary (below — the look group is
-complete), and the changelog mechanics. Each tool
+complete), the changelog mechanics, and the media group (`wdb media
+clip`, `wdb media sfx`). Each tool
 is rebuilt here and validated against the demo repo as the reference
 before the game repos depend on it; the rest of the demo's tooling
 still lives in the demo until its turn comes.
@@ -121,6 +122,44 @@ summary's slice/query modes are not carried over either — the brief
 read is the command. Validated against the frozen demo: the newest
 prove run's summary is ~2.3 KB against its 27.7 KB log, and the
 240 KB prove log from the day before summarizes to ~3 KB.
+
+### The media group: `wdb media clip` and `wdb media sfx`
+
+The two halves of the demo's `media.py` that stay in the tools repo
+(audit decision 13; the generative half is DepthDriver's). They fit
+none of the five phase groups — clip edits are not evidence
+production, sfx is not docs or shipping — so they form a small
+`media` group of their own, registered the same way as everything
+else.
+
+`wdb media clip OP IN...` is the demo's ffmpeg wrapper: `info`,
+`trim`, `join` (any xfade transition), `caption` (one caption or
+timed `--cue`s), `sbs`, `export` (X / GIF / portrait, with the X
+limits checked), `crop`, `zoom`, `fit`, `wipe`, `pip`, and `mark`.
+Inputs are paths as given; `--root` places the default output folder
+(`<root>/_logs/clip/`) and the `tools/data/movies.json` that named
+`--box` regions read. Not ported: the demo's compose layer (`spec`,
+`montage`, `ba`, `punch`, `callout`), the promo styling, and the
+portrait subject-tracking fills — those are their own batch.
+
+```
+PYTHONPATH=src python3 -m wdbtools media clip info clip.mp4
+PYTHONPATH=src python3 -m wdbtools media clip trim clip.mp4 --start 1.5 --end 6 --out short.mp4
+PYTHONPATH=src python3 -m wdbtools media clip sbs before.mp4 after.mp4 --out compare.mp4
+```
+
+`wdb media sfx` renders placeholder SFX wavs from a cue spec
+(`tools/data/sfx-cues.json` in the target tree: sine/noise/mix/cat
+synth graphs), byte-identical to the demo's output — the rendering
+formulas are pinned by sha256 goldens in the tests, and `--check`
+against the frozen demo passes all 21 of its cues. `--list`,
+`--only`, `--prefix`, and `--dry-run` work the way the demo's did.
+
+```
+PYTHONPATH=src python3 -m wdbtools media sfx --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools media sfx --check --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools media sfx --list --prefix p9_ --root ~/path/to/game-repo
+```
 
 ### `wdb doc changelog <check|next|assemble>`
 
