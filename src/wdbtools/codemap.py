@@ -1,0 +1,821 @@
+"""``wdb doc code-map``: the design/code-map.md table — check, row, patch, sweep.
+
+The demo's ``docs.py code-map`` family (``tools/lib/docs/code_map.py`` +
+``code_map_lib.py``), rebuilt on the registry. The phase-0 audit filed
+code-map as a game-repo data format; Vira's ruling (2026-12-07) puts it
+— and its docs load-graph tooling — in the tools system, so it lives
+here beside the rest of the doc group.
+
+The format, exactly as the demo defines it (do not invent a new one):
+
+- A target tree carries ``design/code-map.md``: one markdown table,
+  ``| System | Live files |``, one row per system. The Live files cell
+  holds backtick-ticked paths mixed with prose notes.
+- A bare basename tick (`` `bar.gd` ``) inherits the folder of the last
+  full-path tick before it — that is how a facade's cluster helpers are
+  listed. A tick ending in ``/`` is a folder: every file under it is
+  covered by the row.
+- ``check`` diffs the tree's live .gd files (``scripts/`` and
+  ``tools/data/``, the demo's live set) against the rows: a script no
+  row covers is UNMAPPED, a listed file that does not exist is MISSING,
+  a script in two rows is a DUPLICATE. A file lives in exactly one row;
+  naming another row's file in prose (no backticks) is how rows refer
+  to each other without duplicating.
+- ``row`` prints the one row for a script path or a system name,
+  instead of reading the whole map (the demo's map runs ~21 KB).
+- ``patch`` mutates one row: add / remove / rename listed paths, with
+  the demo's tick-placement rules (a new file in a folder the row
+  already lists joins that folder's run as a bare basename; a second
+  same-folder file is joined with `` + ``, later ones with ``, ``).
+- ``sweep`` prints a per-system coverage checklist: every listed path
+  with exists yes/NO, the cluster-folder helpers beside each facade,
+  and the system's design doc when one exists. One demo wart is kept
+  on purpose: sweep checks every resolved tick with ``is_file()``, so
+  a folder tick reports exists: NO and fails the sweep (the demo's own
+  Combat sweep FAILs on exactly its two folder ticks). Recorded here
+  so a future fix is a deliberate behaviour change, not a port drift.
+
+Rebuilt, not copied: the demo's modules lean on its boot/agent_log/
+gd_lib/md_format_lib stack; here everything is stdlib-only, the
+row/tick core is ported function-for-function from ``code_map_lib``,
+and the write path keeps the demo's discipline — parse on LF-normalized
+text, rewrite only the one table-row line, write back through the doc
+group's shared ``docio`` helpers so the file's own BOM and EOL survive.
+CLI respelling, in the house style: the demo's repeatable ``--add`` /
+``--remove`` / ``--rename`` flags become comma-separated options (live
+paths never contain commas), and a missing ``--root`` degrades to a
+plain-words INFO instead of the demo's hard failure — a missing map in
+an existing tree still FAILs, as the demo's does.
+
+Overlap, deliberately kept separate: ``wdb look context`` extracts
+keyword-matching rows from a map to build its context packets (a read
+for a different job), and ``wdb prove load-graph`` (prove batch 1)
+checks that design docs are routed through routes.yaml doors — it
+never opens the code map. This module is the code map's owner: the
+only place rows are parsed for coverage or mutated.
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import NamedTuple
+
+from . import docio
+from .look import Found, _missing_root, _root
+
+MAP_REL = "design/code-map.md"
+
+# ---------------------------------------------------------------------------
+# the format core — ported from the demo's code_map_lib / md_format_lib
+# ---------------------------------------------------------------------------
+
+TICK_RE = re.compile(r"`([^`]+)`")
+ROW_RE = re.compile(r"^\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*$")
+FILE_SUFFIXES = (
+    ".gd",
+    ".tscn",
+    ".json",
+    ".py",
+    ".html",
+    ".cfg",
+    ".yml",
+    ".yaml",
+)
+
+
+class Row(NamedTuple):
+    system: str
+    live: str
+    listed: list[str]
+    index: int
+
+
+def posix(rel: str) -> str:
+    p = rel.replace("\\", "/").strip()
+    while p.startswith("./"):
+        p = p[2:]
+    return p.lstrip("/")
+
+
+def tick_wrap(token: str) -> str:
+    return f"`{posix(token)}`"
+
+
+def row_paths(live_cell: str) -> list[str]:
+    """Every path a cell names: full ticks, plus bare ticks resolved
+    against the last folder seen (and the bare token itself)."""
+    found: list[str] = []
+    last_dir = ""
+    for raw in TICK_RE.findall(live_cell):
+        token = posix(raw.strip())
+        if not token:
+            continue
+        if "/" in token:
+            last_dir = token.rsplit("/", 1)[0]
+            found.append(token)
+            continue
+        if last_dir:
+            found.append(f"{last_dir}/{token}")
+        found.append(token)
+    return found
+
+
+def matches(needle: str, listed: list[str]) -> bool:
+    """Does ``needle`` name one of the listed paths? Full path, path
+    suffix, basename, or bare stem (agents say "hub_bench"; the map
+    lists "hub_bench.gd")."""
+    n = posix(needle)
+    base = n.rsplit("/", 1)[-1]
+    for item in listed:
+        if item == n or item.endswith("/" + n):
+            return True
+        if base and (item == base or item.rsplit("/", 1)[-1] == base):
+            return True
+        stem = base.rsplit(".", 1)[0] if "." in base else base
+        item_base = item.rsplit("/", 1)[-1]
+        item_stem = item_base.rsplit(".", 1)[0]
+        if stem and (item_stem == stem or item_base == stem):
+            return True
+    return False
+
+
+def parse_rows(text: str) -> list[Row]:
+    """The table's rows, in file order. Only rows after the
+    ``| System | ... Live ... |`` header count; separator rows and any
+    other table are skipped. ``index`` is the line number in ``text``
+    (splitlines numbering) so patch can rewrite exactly that line."""
+    rows: list[Row] = []
+    seen_header = False
+    for index, line in enumerate(text.splitlines()):
+        m = ROW_RE.match(line)
+        if not m:
+            continue
+        left, right = m.group(1).strip(), m.group(2).strip()
+        if left.lower() == "system" and "live" in right.lower():
+            seen_header = True
+            continue
+        if not seen_header:
+            continue
+        if set(left.replace("-", "")) == set() or left.startswith("-"):
+            continue
+        rows.append(Row(left, right, row_paths(right), index))
+    return rows
+
+
+def find_system(rows: list[Row], needle: str) -> Row | None:
+    """One row by name: exact match, else a unique prefix, else a
+    unique substring. Anything ambiguous returns None."""
+    n = needle.strip().lower()
+    if not n:
+        return None
+    exact = [row for row in rows if row.system.lower() == n]
+    if len(exact) == 1:
+        return exact[0]
+    prefixes = [row for row in rows if row.system.lower().startswith(n)]
+    if len(prefixes) == 1:
+        return prefixes[0]
+    if len(exact) > 1:
+        return None
+    subs = [row for row in rows if n in row.system.lower()]
+    if len(subs) == 1:
+        return subs[0]
+    return None
+
+
+def system_choices(rows: list[Row], needle: str) -> list[str]:
+    """System names to offer when a needle matched nothing: the names
+    containing it, or every name when it matches none."""
+    n = needle.strip().lower()
+    names = [row.system for row in rows]
+    if not n:
+        return names
+    hits = [row.system for row in rows if n in row.system.lower()]
+    return hits or names
+
+
+def _parent(path: str) -> str:
+    p = posix(path)
+    if p.endswith("/"):
+        return p.rstrip("/")
+    if "/" not in p:
+        return ""
+    return p.rsplit("/", 1)[0]
+
+
+def _iter_ticks(live: str) -> list[tuple[re.Match, str, str]]:
+    """(match, token, resolved path) for each tick, left to right."""
+    out: list[tuple[re.Match, str, str]] = []
+    last_dir = ""
+    for m in TICK_RE.finditer(live):
+        token = posix(m.group(1).strip())
+        if not token:
+            continue
+        if "/" in token:
+            last_dir = token.rsplit("/", 1)[0]
+            resolved = token
+        elif last_dir:
+            resolved = f"{last_dir}/{token}"
+        else:
+            resolved = token
+        out.append((m, token, resolved))
+    return out
+
+
+def format_row(system: str, live: str) -> str:
+    return f"| {system} | {live} |"
+
+
+def add_path(live: str, path: str) -> tuple[str, str, str]:
+    """Return (new_live, as_token, action) where action is added|skip.
+
+    A path whose folder the row already lists is inserted after that
+    folder's last tick as a bare basename (`` + `` after a lone tick,
+    ``, `` after a run); any other path is appended as a full-path
+    tick after ``; ``.
+    """
+    needle = posix(path)
+    if not needle:
+        return live, "", "skip"
+    if matches(needle, row_paths(live)):
+        return live, needle, "skip"
+    base = needle.rsplit("/", 1)[-1]
+    parent = _parent(needle)
+    ticks = _iter_ticks(live)
+    last_same: re.Match | None = None
+    same_count = 0
+    for m, _token, resolved in ticks:
+        if parent and _parent(resolved) == parent:
+            last_same = m
+            same_count += 1
+    if last_same is not None and parent:
+        sep = " + " if same_count == 1 else ", "
+        token = base
+        insert = f"{sep}{tick_wrap(token)}"
+        new_live = live[: last_same.end()] + insert + live[last_same.end() :]
+        return new_live, token, "added"
+    token = needle
+    sep = "; " if live.strip() else ""
+    new_live = live.rstrip() + f"{sep}{tick_wrap(token)}"
+    return new_live, token, "added"
+
+
+def _drop_tick(live: str, m: re.Match) -> str:
+    pre = live[: m.start()]
+    post = live[m.end() :]
+    if pre.endswith(" + ") and post.startswith(", "):
+        nxt = TICK_RE.match(post[2:])
+        if nxt and "/" not in nxt.group(1).strip():
+            return pre + post[2:]
+        return pre[: -len(" + ")] + post
+    for sep in (", ", " + ", "; "):
+        if pre.endswith(sep):
+            return pre[: -len(sep)] + post
+    for sep in (" + ", ", ", "; "):
+        if post.startswith(sep):
+            return pre + post[len(sep) :]
+    return pre + post
+
+
+def remove_path(live: str, path: str) -> tuple[str, str, str]:
+    """Return (new_live, resolved, action) where action is removed|skip."""
+    needle = posix(path)
+    ticks = _iter_ticks(live)
+    for m, _token, resolved in ticks:
+        if matches(needle, [_token, resolved]):
+            return _drop_tick(live, m), resolved, "removed"
+    return live, needle, "skip"
+
+
+def _rename_token(old_token: str, old_resolved: str, new_path: str) -> str:
+    new_p = posix(new_path)
+    new_base = new_p.rsplit("/", 1)[-1]
+    new_dir = _parent(new_p)
+    old_dir = _parent(old_resolved)
+    if new_dir and new_dir != old_dir:
+        return new_p
+    if "/" in old_token:
+        return new_p if "/" in new_p else (
+            f"{old_dir}/{new_base}" if old_dir else new_base
+        )
+    return new_base
+
+
+def rename_path(live: str, old: str, new: str) -> tuple[str, str, str, str]:
+    """Return (new_live, old_resolved, new_token, action). The renamed
+    tick keeps its spelling shape: a bare basename stays bare (in the
+    same folder), a full path stays a full path."""
+    needle = posix(old)
+    new_p = posix(new)
+    ticks = _iter_ticks(live)
+    for m, token, resolved in ticks:
+        if matches(needle, [token, resolved]):
+            new_token = _rename_token(token, resolved, new_p)
+            new_live = live[: m.start()] + tick_wrap(new_token) + live[m.end() :]
+            return new_live, resolved, new_token, "renamed"
+    return live, needle, new_p, "skip"
+
+
+def file_is_mapped(rel: str, rows: list[Row]) -> bool:
+    """Covered by any row: listed (by any spelling matches() accepts)
+    or under a folder tick."""
+    n = posix(rel)
+    listed: list[str] = []
+    for row in rows:
+        listed.extend(row.listed)
+    if matches(n, listed):
+        return True
+    for item in listed:
+        p = posix(item)
+        if not p.endswith("/"):
+            continue
+        prefix = p if p.endswith("/") else p + "/"
+        if n.startswith(prefix) or n.startswith(p.rstrip("/") + "/"):
+            return True
+    return False
+
+
+def listed_file_paths(rows: list[Row]) -> list[str]:
+    """Resolved file paths the rows list: full ticks and bare ticks
+    that inherit a folder, with a known file suffix, deduped in row
+    order. (A bare tick before any full path names nothing checkable.)"""
+    seen: set[str] = set()
+    out: list[str] = []
+    for row in rows:
+        last_dir = ""
+        for raw in TICK_RE.findall(row.live):
+            token = posix(raw.strip())
+            if not token or token.endswith("/"):
+                continue
+            if "/" in token:
+                last_dir = token.rsplit("/", 1)[0]
+                resolved = token
+            elif last_dir:
+                resolved = f"{last_dir}/{token}"
+            else:
+                continue
+            if not any(resolved.endswith(suf) for suf in FILE_SUFFIXES):
+                continue
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            out.append(resolved)
+    return out
+
+
+def row_owners(rel: str, rows: list[Row]) -> list[str]:
+    """Systems whose row lists rel: a file tick (full, or bare
+    inheriting the last folder) or a folder tick above it."""
+    n = posix(rel)
+    out: list[str] = []
+    for row in rows:
+        dirs = [
+            posix(raw.strip())
+            for raw in TICK_RE.findall(row.live)
+            if posix(raw.strip()).endswith("/")
+        ]
+        if n in listed_file_paths([row]) or any(n.startswith(d) for d in dirs):
+            out.append(row.system)
+    return out
+
+
+def duplicate_rows(scripts: list[str], rows: list[Row]) -> dict[str, list[str]]:
+    """Scripts listed in more than one row (a file lives in exactly
+    one row). Mention another row's file without backticks."""
+    dup: dict[str, list[str]] = {}
+    for rel in scripts:
+        owners = row_owners(rel, rows)
+        if len(owners) > 1:
+            dup[posix(rel)] = owners
+    return dup
+
+
+# ---------------------------------------------------------------------------
+# the one-line rewrite — patch touches exactly one table row; docio
+# (above) owns getting the text in and out with BOM/EOL preserved
+# ---------------------------------------------------------------------------
+
+
+def _rewrite_row_line(text: str, index: int, new_line: str) -> str:
+    """Replace one line of LF text, keeping the file's trailing
+    newline exactly as it was."""
+    file_lines = text.splitlines(keepends=True)
+    old = file_lines[index]
+    ending = "\n" if old.endswith("\n") else ""
+    file_lines[index] = new_line.rstrip("\r\n") + ending
+    joined = "".join(file_lines)
+    if text.endswith("\n") and not joined.endswith("\n"):
+        joined += "\n"
+    return joined
+
+
+# ---------------------------------------------------------------------------
+# the live set — the demo's gd_lib.live_gd: scripts/ + tools/data/
+# ---------------------------------------------------------------------------
+
+LIVE_GD_DIRS = ("scripts", "tools/data")
+SKIP_PARTS = ("archives", ".archive_worktrees")
+
+
+def live_gd(root: Path) -> list[str]:
+    """Every live .gd under the demo's live dirs, repo-relative posix,
+    sorted. Archives and worktree checkouts are not live."""
+    found: list[str] = []
+    for sub in LIVE_GD_DIRS:
+        base = root / sub
+        if not base.is_dir():
+            continue
+        for path in base.rglob("*.gd"):
+            if not path.is_file():
+                continue
+            rel = path.relative_to(root)
+            if rel.parts[0] in SKIP_PARTS:
+                continue
+            found.append(rel.as_posix())
+    return sorted(found)
+
+
+# ---------------------------------------------------------------------------
+# builders — tree in, Found out (pure; the handler below is a thin adapter)
+# ---------------------------------------------------------------------------
+
+
+def _missing_map(root: Path, action: str) -> Found:
+    return Found(
+        lines=[
+            f"No code map at {MAP_REL} under {root}.",
+            "The code map is the tree's system table: design/code-map.md, "
+            "one row per system, live files as backtick-ticked paths.",
+            "Nothing was read or changed. Pass --root with a tree that "
+            "carries one (a game repo does).",
+        ],
+        status="FAIL",
+        fields={"action": action, "found": 0, "error": "missing-code-map"},
+    )
+
+
+def _load_rows(root: Path) -> tuple[list[Row], str] | None:
+    path = root / MAP_REL
+    if not path.is_file():
+        return None
+    text = docio.read_text(path).text
+    return parse_rows(text), text
+
+
+def build_check(root: Path) -> Found:
+    """Diff the tree's live .gd files against the map's ticks."""
+    if not root.is_dir():
+        return _missing_root(root, "a code-map check")
+    loaded = _load_rows(root)
+    if loaded is None:
+        return _missing_map(root, "check")
+    rows, _text = loaded
+    scripts = live_gd(root)
+    unmapped = [s for s in scripts if not file_is_mapped(s, rows)]
+    missing = [p for p in listed_file_paths(rows) if not (root / p).is_file()]
+    dupes = duplicate_rows(scripts, rows)
+    mapped = len(scripts) - len(unmapped)
+    lines = [
+        f"# code-map check: {MAP_REL}",
+        f"root: {root}",
+        f"rows: {len(rows)}  scripts: {len(scripts)}  mapped: {mapped}",
+        "measure: live .gd (scripts/, tools/data/) vs code-map ticks; "
+        "folder ticks cover their children; a script in two rows is a duplicate",
+    ]
+    lines += [f"UNMAPPED {s}" for s in unmapped]
+    lines += [f"MISSING {p}" for p in missing]
+    lines += [f"DUPLICATE {s} rows={' | '.join(owners)}" for s, owners in dupes.items()]
+    failed = bool(unmapped or missing or dupes)
+    if failed:
+        lines += [
+            "next: UNMAPPED -> `wdb doc code-map patch --system <System> --add <path>`; "
+            "MISSING -> `--remove <path>` (or `--rename old=new`) on its row; "
+            "DUPLICATE -> keep one row, `--remove` it from the others "
+            "(name it there without backticks)",
+        ]
+    return Found(
+        lines=lines,
+        status="FAIL" if failed else "PASS",
+        fields={
+            "action": "check",
+            "rows": len(rows),
+            "scripts": len(scripts),
+            "mapped": mapped,
+            "unmapped": len(unmapped),
+            "missing": len(missing),
+            "duplicate": len(dupes),
+            "found": 1,
+        },
+    )
+
+
+def _row_hits(rows: list[Row], needle: str) -> tuple[list[Row], list[str]]:
+    """Listed script paths win. Otherwise one system name, or the
+    ambiguous system names."""
+    hits = [r for r in rows if matches(needle, r.listed)]
+    if hits:
+        return hits, []
+    one = find_system(rows, needle)
+    if one is not None:
+        return [one], []
+    n = needle.strip().lower()
+    amb = [r.system for r in rows if n and n in r.system.lower()]
+    if len(amb) > 1:
+        return [], amb
+    return [], []
+
+
+def build_row(root: Path, needle: str) -> Found:
+    """The one row for a script path or a system name."""
+    if not root.is_dir():
+        return _missing_root(root, "a code-map row")
+    needle = posix(needle)
+    if not needle:
+        return Found(
+            lines=[
+                "Name a script path or a system name: "
+                "`wdb doc code-map row --path scripts/foo/bar.gd` (or --path Dungeon).",
+            ],
+            fields={"action": "row", "found": 0, "matches": 0},
+        )
+    loaded = _load_rows(root)
+    if loaded is None:
+        return _missing_map(root, "row")
+    rows, _text = loaded
+    hits, amb = _row_hits(rows, needle)
+    lines = [
+        f"# code-map row: {needle}",
+        f"root: {root}",
+        f"rows scanned: {len(rows)}  matches: {len(hits)}",
+        "measure: parse the design/code-map.md table only; the rest of the map stays unread",
+    ]
+    if amb:
+        lines += [
+            "NO_ROW",
+            f"{needle!r} matches more than one system: {', '.join(amb)}; "
+            "pass a script path or an exact system name.",
+            "systems: " + ", ".join(amb),
+        ]
+        return Found(
+            lines=lines,
+            status="FAIL",
+            fields={"action": "row", "found": 0, "matches": 0},
+        )
+    if not hits:
+        lines += [
+            "NO_ROW",
+            f"No code-map row lists {needle}. Pass a script path or a system "
+            "name (`wdb doc code-map check` lists UNMAPPED scripts).",
+        ]
+        return Found(
+            lines=lines,
+            status="FAIL",
+            fields={"action": "row", "found": 0, "matches": 0},
+        )
+    for r in hits:
+        lines += [f"system: {r.system}", f"live: {r.live}"]
+    if len(hits) > 1:
+        lines.append(
+            "note: more than one row lists this path — a file lives in exactly "
+            "one row; `wdb doc code-map check` reports it as a duplicate."
+        )
+    return Found(
+        lines=lines,
+        status="PASS",
+        fields={"action": "row", "found": 1, "matches": len(hits)},
+    )
+
+
+def _parse_rename(raw: str) -> tuple[str, str] | None:
+    old, _, new = raw.partition("=")
+    old, new = old.strip(), new.strip()
+    return (old, new) if old and new else None
+
+
+def build_patch(
+    root: Path,
+    system: str,
+    adds: list[str],
+    removes: list[str],
+    renames: list[str],
+    *,
+    dry_run: bool = False,
+) -> Found:
+    """Mutate one row: removes, then renames, then adds (the demo's
+    order). Writes only when the row actually changed and this is not
+    a dry run; the write restores the file's BOM and EOL."""
+    fields0: dict = {
+        "action": "patch",
+        "changed": 0,
+        "added": 0,
+        "removed": 0,
+        "renamed": 0,
+        "skipped": 0,
+        "failed": 0,
+        "dry_run": dry_run,
+    }
+    if not root.is_dir():
+        return _missing_root(root, "a code-map patch")
+    if not (adds or removes or renames):
+        return Found(
+            lines=[
+                "Nothing to do: pass at least one of --add, --remove, --rename.",
+                "Example: `wdb doc code-map patch --system Debug --add scripts/x.gd`.",
+            ],
+            status="FAIL",
+            fields={**fields0, "error": "no-ops"},
+        )
+    path = root / MAP_REL
+    if not path.is_file():
+        found = _missing_map(root, "patch")
+        found.fields = {**fields0, "found": 0, "error": "missing-code-map"}
+        return found
+    doc = docio.read_text(path)
+    text = doc.text
+    rows = parse_rows(text)
+    row = find_system(rows, system)
+    lines = [f"# code-map patch: {system}", f"root: {root}"]
+    if row is None:
+        choices = ", ".join(system_choices(rows, system))
+        lines += [
+            f"No system row matches {system!r}.",
+            f"systems: {choices}",
+        ]
+        return Found(
+            lines=lines,
+            status="FAIL",
+            fields={**fields0, "error": "unknown-system"},
+        )
+    lines.append(f"matched: {row.system}")
+    live = row.live
+    added = removed = renamed = skipped = failed = 0
+    for p in removes:
+        live, resolved, action = remove_path(live, p)
+        if action == "removed":
+            removed += 1
+            lines.append(f"removed: {resolved}")
+        else:
+            failed += 1
+            lines.append(f"skip: {posix(p)} (not listed in this row)")
+    for spec in renames:
+        parsed = _parse_rename(spec)
+        if parsed is None:
+            failed += 1
+            lines.append(f"skip: {spec} (bad rename: want old=new)")
+            continue
+        live, resolved, token, action = rename_path(live, *parsed)
+        if action == "renamed":
+            renamed += 1
+            lines.append(f"renamed: {resolved} -> {token}")
+        else:
+            failed += 1
+            lines.append(f"skip: {posix(parsed[0])} (not listed in this row)")
+    for p in adds:
+        live, token, action = add_path(live, p)
+        if action == "added":
+            added += 1
+            lines.append(f"added: {posix(p)} as {token}")
+        else:
+            skipped += 1
+            lines.append(f"skip: {posix(p)} (already listed)")
+    changed = int(live != row.live)
+    if changed and not dry_run:
+        new_text = _rewrite_row_line(text, row.index, format_row(row.system, live))
+        if not new_text.endswith("\n"):
+            new_text += "\n"  # the demo's write ensured a trailing newline
+        docio.write_text(path, new_text, eol=doc.eol, bom=doc.bom)
+    lines.append(f"live: {live}")
+    lines.append("measure: mutate one code-map row; the rest of the map stays unread")
+    if dry_run and changed:
+        lines.append("dry run: nothing was written")
+    return Found(
+        lines=lines,
+        status="FAIL" if failed else "PASS",
+        fields={
+            **fields0,
+            "system": row.system,
+            "changed": changed,
+            "added": added,
+            "removed": removed,
+            "renamed": renamed,
+            "skipped": skipped,
+            "failed": failed,
+        },
+    )
+
+
+def _sweep_resolved(live_cell: str) -> list[str]:
+    """Sweep's resolution: full ticks, and bare ticks resolved against
+    the last folder (a bare tick before any full path resolves to
+    nothing here — unlike row_paths, which also keeps the bare name
+    for matching). Deduped, order kept."""
+    resolved: list[str] = []
+    last_dir = ""
+    for raw in TICK_RE.findall(live_cell):
+        token = posix(raw.strip())
+        if not token:
+            continue
+        if "/" in token:
+            last_dir = token.rsplit("/", 1)[0]
+            resolved.append(token)
+        elif last_dir:
+            resolved.append(f"{last_dir}/{token}")
+    seen: set[str] = set()
+    uniq: list[str] = []
+    for p in resolved:
+        if p not in seen:
+            seen.add(p)
+            uniq.append(p)
+    return uniq
+
+
+def build_sweep(root: Path, system: str = "") -> Found:
+    """A coverage checklist for one system, or every system."""
+    if not root.is_dir():
+        return _missing_root(root, "a code-map sweep")
+    loaded = _load_rows(root)
+    if loaded is None:
+        return _missing_map(root, "sweep")
+    rows, _text = loaded
+    targets = [r for r in rows if not system or find_system([r], system)]
+    lines = [
+        f"# code-map sweep: {system or 'all systems'}",
+        f"root: {root}",
+    ]
+    if system and not targets:
+        lines += [
+            f"No system row matches {system!r}.",
+            "systems: " + ", ".join(system_choices(rows, system)),
+        ]
+        return Found(
+            lines=lines,
+            status="FAIL",
+            fields={"action": "sweep", "found": 0, "systems": 0, "error": "unknown-system"},
+        )
+    missing_total = 0
+    for r in targets:
+        lines.append(f"system: {r.system}")
+        uniq = _sweep_resolved(r.live)
+        for p in uniq:
+            exists = (root / p).is_file()
+            lines.append(f"  path: {p} exists: {'yes' if exists else 'NO'}")
+            if not exists:
+                missing_total += 1
+        for p in uniq:
+            if p.endswith(".gd"):
+                stem = Path(p).stem
+                folder = root / Path(p).parent / stem
+                if folder.is_dir():
+                    for helper in sorted(folder.glob("*.gd")):
+                        rel = helper.relative_to(root).as_posix()
+                        lines.append(f"  cluster: {rel}")
+        design = root / "design" / f"{r.system.lower().replace(' ', '-')}.md"
+        if design.is_file():
+            lines.append(f"  design: {design.relative_to(root).as_posix()}")
+        lines.append("")
+    return Found(
+        lines=lines,
+        status="FAIL" if missing_total else "PASS",
+        fields={
+            "action": "sweep",
+            "found": 1,
+            "systems": len(targets),
+            "missing": missing_total,
+        },
+    )
+
+
+# ---------------------------------------------------------------------------
+# handler — thin registry adapter
+# ---------------------------------------------------------------------------
+
+
+def _split_list(value: object) -> list[str]:
+    """A comma-separated option value -> its non-empty items."""
+    if not value:
+        return []
+    return [item.strip() for item in str(value).split(",") if item.strip()]
+
+
+def code_map(ctx) -> tuple[str, dict]:
+    action = str(getattr(ctx.args, "action", "") or "")
+    root = _root(ctx)
+    if action == "check":
+        found = build_check(root)
+    elif action == "row":
+        found = build_row(root, str(getattr(ctx.args, "path", "") or ""))
+    elif action == "patch":
+        found = build_patch(
+            root,
+            str(getattr(ctx.args, "system", "") or ""),
+            _split_list(getattr(ctx.args, "add", None)),
+            _split_list(getattr(ctx.args, "remove", None)),
+            _split_list(getattr(ctx.args, "rename", None)),
+            dry_run=bool(getattr(ctx.args, "dry_run", False)),
+        )
+    elif action == "sweep":
+        found = build_sweep(root, str(getattr(ctx.args, "system", "") or ""))
+    else:  # argparse choices make this unreachable; stay plain-words anyway
+        ctx.out.line(f"Unknown code-map action {action!r}: use check, row, patch, or sweep.")
+        return "FAIL", {"action": action}
+    ctx.out.extend(found.lines)
+    return found.status, found.fields

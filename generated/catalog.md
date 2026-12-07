@@ -506,6 +506,21 @@ Arguments:
 - `--date` (option, str) — Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today).
 - `--dry-run` (flag) — Preview the assembled release without writing anything (assemble only).
 
+### `wdb doc code-map`
+
+The design/code-map.md table: check coverage, print a row, patch a row, sweep a system.
+
+Arguments:
+
+- `action` (positional, str) — What to do: diff live scripts against the map (check), print one row (row), patch one row (patch), or print a coverage checklist (sweep).
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--path` (option, str) — Row only: a script path or a system name to print the row for.
+- `--system` (option, str) — Patch/sweep: the system row name (exact, else unique prefix or substring).
+- `--add` (option, str) — Patch: comma-separated live paths to add to the row (the demo's repeatable --add, respelled).
+- `--remove` (option, str) — Patch: comma-separated listed paths to remove from the row.
+- `--rename` (option, str) — Patch: comma-separated old=new path renames within the row.
+- `--dry-run` (flag) — Patch: print what would change; write nothing.
+
 ### `wdb doc patch`
 
 Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.
