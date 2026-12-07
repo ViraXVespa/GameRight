@@ -45,18 +45,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg xvfb fontconfig tesseract-ocr
           python3 -m pip install Pillow
-      # gameright-img (packages/gameright-img) carries the imglib
-      # library folded in; the library's deps are declared in that
-      # package's own pyproject, not in deps.toml — that boundary
-      # stands. But its tests are this repo's tests too: install the
-      # package itself (one place for the pins: its own metadata) so
-      # the bridge test in tests/ and the package's own suite below
-      # actually run instead of skipping for want of numpy/OpenCV.
-      # (This install also puts the img group's `gameright.commands`
-      # entry point on the machine, like the other toolset installs
-      # below; the root distribution declares it as a dependency.)
-      - name: Install the gameright-img package (the folded imglib library's declared deps)
-        run: python3 -m pip install ./packages/gameright-img
       # godot-qa (packages/godot-qa) is likewise a separate package —
       # stdlib-only, so installing it costs nothing — and `gameright
       # prove deps` below then finds the godot_qa module present, while
@@ -70,6 +58,18 @@ jobs:
       # actually run.
       - name: Install the gameright-core package (stdlib-only)
         run: python3 -m pip install ./packages/gameright-core
+      # gameright-img (packages/gameright-img) carries the imglib
+      # library folded in; the library's deps are declared in that
+      # package's own pyproject, not in deps.toml — that boundary
+      # stands. But its tests are this repo's tests too: install the
+      # package itself (one place for the pins: its own metadata) so
+      # the bridge test in tests/ and the package's own suite below
+      # actually run instead of skipping for want of numpy/OpenCV.
+      # (This install also puts the img group's `gameright.commands`
+      # entry point on the machine, like the other toolset installs
+      # below; the root distribution declares it as a dependency.)
+      - name: Install the gameright-img package (the folded imglib library's declared deps)
+        run: python3 -m pip install ./packages/gameright-img
       # gameright-doc (packages/gameright-doc) is the first built-in
       # toolset split into its own distribution (step 4) — stdlib-only
       # over gameright-core. Installing it puts the doc group's
