@@ -1,0 +1,57 @@
+name: Changelog (push audit)
+
+# Direct pushes to main skip the PR gate, so the same entry check runs
+# here as an audit over every push. A push whose changes arrive without
+# their entry fails this check and opens a tracking issue naming the
+# push; a follow-up PR adding the entry is the remedy. PR merges pass
+# naturally (the entry rides in with the merge), and a release merge
+# passes because the assembled changelog accounts for the entries it
+# consumed. See changelog/README.md.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Audit the push for its changelog entry
+        id: audit
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "New ref or unparseable range — nothing to audit."
+            exit 0
+          fi
+          PYTHONPATH=src python3 -m wdbtools doc changelog check \
+            --range "$BEFORE..$AFTER" --base-ref "$BEFORE"
+      - name: Open a tracking issue for a missing entry
+        if: failure() && steps.audit.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AFTER: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          title="Changelog entry missing for push $AFTER"
+          existing=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq 'length')
+          if [ "$existing" = "0" ]; then
+            gh issue create \
+              --title "$title" \
+              --body "The push \`$AFTER\` to main (by $ACTOR) changed things without a changelog entry arriving in the same push, so the push audit failed. Remedy: a small follow-up PR adding the missing entry file to \`changelog/unreleased/\` — it joins the unreleased pool and the derived version comes out exactly as it would have otherwise. See \`changelog/README.md\`."
+          else
+            echo "Tracking issue already open for this push."
+          fi
+          exit 1

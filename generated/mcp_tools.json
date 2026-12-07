@@ -64,5 +64,51 @@
       "type": "object",
       "properties": {}
     }
+  },
+  {
+    "name": "wdb_doc_changelog",
+    "description": "Changelog mechanics: check entries, derive the next version, assemble a release.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "check",
+            "next",
+            "assemble"
+          ],
+          "description": "What to do: check a change set, derive the next version, or assemble a release."
+        },
+        "root": {
+          "type": "string",
+          "description": "Repo tree to work on (default: this package's checkout)."
+        },
+        "diff": {
+          "type": "string",
+          "description": "File holding `git diff --name-status` output for the change set (check only)."
+        },
+        "range": {
+          "type": "string",
+          "description": "Git range to diff for the change set, e.g. origin/main...HEAD (check only)."
+        },
+        "base_ref": {
+          "type": "string",
+          "description": "Git ref the change set is measured against; base entries and changelog are read from it (check only)."
+        },
+        "date": {
+          "type": "string",
+          "description": "Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today)."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Preview the assembled release without writing anything (assemble only)."
+        }
+      },
+      "required": [
+        "action"
+      ]
+    }
   }
 ]

@@ -54,6 +54,47 @@ def register_all(registry: Registry) -> None:
             ),
         )
     )
+    registry.register(
+        Command(
+            name="changelog",
+            group="doc",
+            help="Changelog mechanics: check entries, derive the next version, assemble a release.",
+            handler="wdbtools.changelog:changelog",
+            args=(
+                Arg(
+                    "action",
+                    kind="positional",
+                    help="What to do: check a change set, derive the next version, or assemble a release.",
+                    choices=("check", "next", "assemble"),
+                ),
+                Arg(
+                    "root",
+                    help="Repo tree to work on (default: this package's checkout).",
+                ),
+                Arg(
+                    "diff",
+                    help="File holding `git diff --name-status` output for the change set (check only).",
+                ),
+                Arg(
+                    "range",
+                    help="Git range to diff for the change set, e.g. origin/main...HEAD (check only).",
+                ),
+                Arg(
+                    "base-ref",
+                    help="Git ref the change set is measured against; base entries and changelog are read from it (check only).",
+                ),
+                Arg(
+                    "date",
+                    help="Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today).",
+                ),
+                Arg(
+                    "dry-run",
+                    kind="flag",
+                    help="Preview the assembled release without writing anything (assemble only).",
+                ),
+            ),
+        )
+    )
     for group, _purpose in registry.groups():
         args = ()
         if group == "look":

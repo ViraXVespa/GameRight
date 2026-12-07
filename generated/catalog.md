@@ -53,3 +53,17 @@ Arguments: none.
 Describe the doc phase group and list its commands.
 
 Arguments: none.
+
+### `wdb doc changelog`
+
+Changelog mechanics: check entries, derive the next version, assemble a release.
+
+Arguments:
+
+- `action` (positional, str) — What to do: check a change set, derive the next version, or assemble a release.
+- `--root` (option, str) — Repo tree to work on (default: this package's checkout).
+- `--diff` (option, str) — File holding `git diff --name-status` output for the change set (check only).
+- `--range` (option, str) — Git range to diff for the change set, e.g. origin/main...HEAD (check only).
+- `--base-ref` (option, str) — Git ref the change set is measured against; base entries and changelog are read from it (check only).
+- `--date` (option, str) — Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today).
+- `--dry-run` (flag) — Preview the assembled release without writing anything (assemble only).

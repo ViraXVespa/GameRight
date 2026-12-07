@@ -1,0 +1,415 @@
+"""Changelog command tests: entries, derivation, change sets, assembly."""
+import io
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from wdbtools import changelog as cl
+from wdbtools import cli
+
+ENTRY_MINOR_SHIP = "bump: minor\nship: yes\n\nA new thing landed.\n"
+ENTRY_PATCH_QUIET = "bump: patch\nship: no\n\nA small internal fix.\n"
+
+CHANGELOG_TEXT = (
+    "# Changelog\n"
+    "\n"
+    "Plain semver, this repo's own cadence.\n"
+    "\n"
+    "## 0.1.0 — 2026-12-07\n"
+    "\n"
+    "Foundation scaffold.\n"
+)
+
+
+def entry(name: str, text: str) -> cl.Entry:
+    return cl.parse_entry(name, text)
+
+
+def make_repo(root: Path, entries: dict[str, str] | None = None) -> Path:
+    """A minimal tools-shaped tree: changelog, unreleased pool, versions."""
+    unreleased = root / "changelog" / "unreleased"
+    unreleased.mkdir(parents=True)
+    (unreleased / ".gitkeep").write_text("", encoding="utf-8")
+    (root / "CHANGELOG.md").write_text(CHANGELOG_TEXT, encoding="utf-8")
+    package = root / "src" / "wdbtools"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text(
+        '"""Tools."""\n\n__version__ = "0.1.0"\n', encoding="utf-8"
+    )
+    (root / "pyproject.toml").write_text(
+        '[project]\nname = "wdbtools"\nversion = "0.1.0"\n', encoding="utf-8"
+    )
+    for name, text in (entries or {}).items():
+        (unreleased / name).write_text(text, encoding="utf-8")
+    return root
+
+
+class ParseEntryTests(unittest.TestCase):
+    def test_valid_entry(self):
+        parsed = entry("0.2.0-context-command.md", ENTRY_MINOR_SHIP)
+        self.assertEqual(parsed.label, cl.Version(0, 2, 0))
+        self.assertEqual(parsed.slug, "context-command")
+        self.assertEqual(parsed.bump, "minor")
+        self.assertTrue(parsed.ship)
+        self.assertEqual(parsed.summary, "A new thing landed.")
+
+    def test_bad_filename(self):
+        with self.assertRaises(cl.EntryError):
+            entry("context-command.md", ENTRY_MINOR_SHIP)
+
+    def test_missing_bump(self):
+        with self.assertRaises(cl.EntryError):
+            entry("0.2.0-x.md", "ship: yes\n\nSummary.\n")
+
+    def test_missing_ship(self):
+        with self.assertRaises(cl.EntryError):
+            entry("0.2.0-x.md", "bump: patch\n\nSummary.\n")
+
+    def test_empty_summary(self):
+        with self.assertRaises(cl.EntryError):
+            entry("0.2.0-x.md", "bump: patch\nship: no\n\n")
+
+    def test_load_entries_skips_non_entries_and_reports_bad_ones(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            unreleased = Path(tmp)
+            (unreleased / "0.2.0-good.md").write_text(ENTRY_PATCH_QUIET, encoding="utf-8")
+            (unreleased / "0.2.0-bad.md").write_text("no header\n", encoding="utf-8")
+            (unreleased / ".gitkeep").write_text("", encoding="utf-8")
+            entries, problems = cl.load_entries(unreleased)
+            self.assertEqual([e.name for e in entries], ["0.2.0-good.md"])
+            self.assertEqual(len(problems), 1)
+            self.assertIn("0.2.0-bad.md", problems[0])
+
+
+class VersionTests(unittest.TestCase):
+    def test_apply_bump(self):
+        base = cl.Version(0, 1, 0)
+        self.assertEqual(cl.apply_bump(base, "patch"), cl.Version(0, 1, 1))
+        self.assertEqual(cl.apply_bump(base, "minor"), cl.Version(0, 2, 0))
+        self.assertEqual(cl.apply_bump(base, "major"), cl.Version(1, 0, 0))
+
+    def test_largest_bump_wins(self):
+        self.assertEqual(cl.largest_bump(["patch", "minor", "patch"]), "minor")
+        self.assertIsNone(cl.largest_bump([]))
+
+    def test_base_prefers_latest_tag_numerically(self):
+        base, source = cl.base_from(["v0.1.0", "v0.10.0", "v0.2.0"], CHANGELOG_TEXT)
+        self.assertEqual(base, cl.Version(0, 10, 0))
+        self.assertIn("tag", source)
+
+    def test_base_falls_back_to_changelog(self):
+        base, source = cl.base_from([], CHANGELOG_TEXT)
+        self.assertEqual(base, cl.Version(0, 1, 0))
+        self.assertIn("CHANGELOG", source)
+
+    def test_next_version(self):
+        entries = [
+            entry("0.1.1-a.md", ENTRY_PATCH_QUIET),
+            entry("0.2.0-b.md", ENTRY_MINOR_SHIP),
+        ]
+        self.assertEqual(cl.next_version(cl.Version(0, 1, 0), entries), cl.Version(0, 2, 0))
+        self.assertIsNone(cl.next_version(cl.Version(0, 1, 0), []))
+
+
+class DiffTests(unittest.TestCase):
+    def test_parse_diff_and_rename(self):
+        pairs = cl.parse_diff(
+            "M\tsrc/wdbtools/cli.py\n"
+            "A\tchangelog/unreleased/0.2.0-x.md\n"
+            "R100\told.md\tchangelog/unreleased/0.2.0-y.md\n"
+        )
+        self.assertIn(("M", "src/wdbtools/cli.py"), pairs)
+        self.assertIn(("A", "changelog/unreleased/0.2.0-x.md"), pairs)
+        self.assertIn(("D", "old.md"), pairs)
+        self.assertIn(("A", "changelog/unreleased/0.2.0-y.md"), pairs)
+
+
+def changeset(**overrides) -> cl.ChangeSet:
+    cs = cl.ChangeSet(base=cl.Version(0, 1, 0), base_versions=[cl.Version(0, 1, 0)])
+    for key, value in overrides.items():
+        setattr(cs, key, value)
+    return cs
+
+
+class CheckChangesetTests(unittest.TestCase):
+    def test_normal_change_ok(self):
+        new = entry("0.2.0-context-command.md", ENTRY_MINOR_SHIP)
+        verdict = cl.check_changeset(
+            changeset(touched=[new], added_names={new.name}, pending=[new])
+        )
+        self.assertTrue(verdict.ok, verdict.problems)
+        self.assertEqual(verdict.mode, "entry")
+        self.assertEqual(verdict.version, cl.Version(0, 2, 0))
+        self.assertTrue(verdict.ships)
+
+    def test_no_entry_fails(self):
+        verdict = cl.check_changeset(changeset())
+        self.assertFalse(verdict.ok)
+        self.assertTrue(any("no changelog entry" in p for p in verdict.problems))
+
+    def test_two_entries_fail(self):
+        a = entry("0.2.0-a.md", ENTRY_MINOR_SHIP)
+        b = entry("0.1.1-b.md", ENTRY_PATCH_QUIET)
+        verdict = cl.check_changeset(
+            changeset(touched=[a, b], added_names={a.name, b.name}, pending=[a, b])
+        )
+        self.assertFalse(verdict.ok)
+
+    def test_filename_collision_fails(self):
+        new = entry("0.2.0-context-command.md", ENTRY_MINOR_SHIP)
+        verdict = cl.check_changeset(
+            changeset(
+                touched=[new],
+                added_names={new.name},
+                pending=[new],
+                base_entry_names={new.name},
+            )
+        )
+        self.assertFalse(verdict.ok)
+        self.assertTrue(any("collides" in p for p in verdict.problems))
+
+    def test_correcting_a_pending_entry_is_not_a_collision(self):
+        fixed = entry("0.2.0-context-command.md", ENTRY_MINOR_SHIP)
+        verdict = cl.check_changeset(
+            changeset(
+                touched=[fixed],  # modified, not added
+                pending=[fixed],
+                base_entry_names={fixed.name},
+            )
+        )
+        self.assertTrue(verdict.ok, verdict.problems)
+
+    def test_release_ok(self):
+        consumed = entry("0.2.0-context-command.md", ENTRY_MINOR_SHIP)
+        verdict = cl.check_changeset(
+            changeset(
+                removed=[consumed],
+                changelog_changed=True,
+                new_versions=[cl.Version(0, 2, 0), cl.Version(0, 1, 0)],
+                version_file=cl.Version(0, 2, 0),
+            )
+        )
+        self.assertTrue(verdict.ok, verdict.problems)
+        self.assertEqual(verdict.mode, "release")
+        self.assertEqual(verdict.version, cl.Version(0, 2, 0))
+        self.assertTrue(verdict.ships)
+
+    def test_release_with_wrong_version_fails(self):
+        consumed = entry("0.2.0-context-command.md", ENTRY_MINOR_SHIP)
+        verdict = cl.check_changeset(
+            changeset(
+                removed=[consumed],
+                changelog_changed=True,
+                new_versions=[cl.Version(0, 3, 0), cl.Version(0, 1, 0)],
+                version_file=cl.Version(0, 3, 0),
+            )
+        )
+        self.assertFalse(verdict.ok)
+
+    def test_release_leaving_entries_pending_fails(self):
+        consumed = entry("0.2.0-a.md", ENTRY_MINOR_SHIP)
+        leftover = entry("0.2.0-b.md", ENTRY_PATCH_QUIET)
+        verdict = cl.check_changeset(
+            changeset(
+                removed=[consumed],
+                pending=[leftover],
+                changelog_changed=True,
+                new_versions=[cl.Version(0, 2, 0), cl.Version(0, 1, 0)],
+                version_file=cl.Version(0, 2, 0),
+            )
+        )
+        self.assertFalse(verdict.ok)
+
+    def test_deleted_entries_without_changelog_change_fail(self):
+        consumed = entry("0.2.0-a.md", ENTRY_MINOR_SHIP)
+        verdict = cl.check_changeset(changeset(removed=[consumed]))
+        self.assertFalse(verdict.ok)
+        self.assertEqual(verdict.mode, "invalid")
+
+
+class AssembleTests(unittest.TestCase):
+    def test_assemble_writes_section_deletes_entries_stamps_versions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(
+                Path(tmp),
+                {
+                    "0.2.0-context-command.md": ENTRY_MINOR_SHIP,
+                    "0.1.1-small-fix.md": ENTRY_PATCH_QUIET,
+                },
+            )
+            version, ships, count, _section = cl.assemble(root, "2026-12-07")
+            self.assertEqual(version, cl.Version(0, 2, 0))
+            self.assertTrue(ships)
+            self.assertEqual(count, 2)
+            text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+            self.assertLess(
+                text.index("## 0.2.0 — 2026-12-07"), text.index("## 0.1.0")
+            )
+            self.assertIn("- A new thing landed.", text)
+            unreleased = root / "changelog" / "unreleased"
+            self.assertEqual(
+                [p.name for p in unreleased.iterdir()], [".gitkeep"]
+            )
+            init_text = (root / "src" / "wdbtools" / "__init__.py").read_text("utf-8")
+            self.assertIn('__version__ = "0.2.0"', init_text)
+            self.assertIn(
+                'version = "0.2.0"', (root / "pyproject.toml").read_text("utf-8")
+            )
+
+    def test_assemble_dry_run_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.1.1-small-fix.md": ENTRY_PATCH_QUIET})
+            version, ships, _count, section = cl.assemble(
+                root, "2026-12-07", dry_run=True
+            )
+            self.assertEqual(version, cl.Version(0, 1, 1))
+            self.assertFalse(ships)
+            self.assertIn("## 0.1.1 — 2026-12-07", section)
+            self.assertTrue((root / "changelog" / "unreleased" / "0.1.1-small-fix.md").exists())
+            self.assertNotIn("0.1.1", (root / "CHANGELOG.md").read_text("utf-8"))
+
+    def test_assemble_with_nothing_pending_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp))
+            with self.assertRaises(cl.EntryError):
+                cl.assemble(root, "2026-12-07")
+
+
+class HandlerTests(unittest.TestCase):
+    def test_next_via_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.2.0-context-command.md": ENTRY_MINOR_SHIP})
+            stream = io.StringIO()
+            code = cli.main(
+                ["doc", "changelog", "next", "--root", str(root)], stream=stream
+            )
+            out = stream.getvalue()
+            self.assertEqual(code, 0)
+            self.assertIn("next version: 0.2.0", out)
+            self.assertIn("RESULT INFO", out)
+            self.assertIn("version=0.2.0", out)
+            self.assertIn("ships=yes", out)
+
+    def test_check_via_cli_with_diff(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(
+                Path(tmp),
+                {
+                    "0.2.0-context-command.md": ENTRY_MINOR_SHIP,
+                    "0.2.0-changelog-mechanics.md": "bump: minor\nship: no\n\nMechanics.\n",
+                },
+            )
+            diff = Path(tmp) / "change.diff"
+            diff.write_text(
+                "A\tchangelog/unreleased/0.2.0-changelog-mechanics.md\n"
+                "A\tsrc/wdbtools/changelog.py\n",
+                encoding="utf-8",
+            )
+            stream = io.StringIO()
+            code = cli.main(
+                [
+                    "doc", "changelog", "check",
+                    "--root", str(root), "--diff", str(diff),
+                ],
+                stream=stream,
+            )
+            out = stream.getvalue()
+            self.assertEqual(code, 0, out)
+            self.assertIn("mode=entry", out)
+
+    def test_check_local_mode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.2.0-context-command.md": ENTRY_MINOR_SHIP})
+            stream = io.StringIO()
+            code = cli.main(
+                ["doc", "changelog", "check", "--root", str(root)], stream=stream
+            )
+            self.assertEqual(code, 0)
+            self.assertIn("mode=local", stream.getvalue())
+
+
+LEGACY_CHANGELOG = (
+    "# Changelog\n"
+    "\n"
+    "## Unreleased\n"
+    "\n"
+    "- A new thing landed.\n"
+    "  It spans two lines.\n"
+    "\n"
+    "## 0.1.0 — 2026-12-07\n"
+    "\n"
+    "Foundation scaffold.\n"
+)
+
+
+class UnreleasedBulletsTests(unittest.TestCase):
+    def test_bullets_are_collected_and_normalized(self):
+        self.assertEqual(
+            cl.unreleased_bullets(LEGACY_CHANGELOG),
+            ["A new thing landed. It spans two lines."],
+        )
+
+    def test_no_section_no_bullets(self):
+        self.assertEqual(cl.unreleased_bullets(CHANGELOG_TEXT), [])
+
+
+class MigrationTests(unittest.TestCase):
+    def test_migrated_record_is_not_counted_as_a_new_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(
+                Path(tmp),
+                {
+                    # Summary matches the legacy bullet (normalized).
+                    "0.2.0-context-command.md": (
+                        "bump: minor\nship: yes\n\n"
+                        "A new thing landed.\nIt spans two lines.\n"
+                    ),
+                    "0.2.0-changelog-mechanics.md": (
+                        "bump: minor\nship: no\n\nMechanics.\n"
+                    ),
+                },
+            )
+            (root / "CHANGELOG.md").write_text(LEGACY_CHANGELOG, encoding="utf-8")
+            diff = (
+                "A\tchangelog/unreleased/0.2.0-context-command.md\n"
+                "A\tchangelog/unreleased/0.2.0-changelog-mechanics.md\n"
+                "M\tCHANGELOG.md\n"
+            )
+            cs = cl.gather_changeset(root, diff, None)
+            self.assertEqual(
+                [e.name for e in cs.migrated], ["0.2.0-context-command.md"]
+            )
+            verdict = cl.check_changeset(cs)
+            self.assertTrue(verdict.ok, verdict.problems)
+            self.assertEqual(verdict.migrated, 1)
+
+
+class GitBaseTests(unittest.TestCase):
+    def test_git_tags_feed_base_derivation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp))
+
+            def git(*args: str) -> None:
+                subprocess.run(
+                    ["git", "-C", str(root), *args], check=True, capture_output=True
+                )
+
+            git("init", "-q")
+            git("add", "-A")
+            git(
+                "-c", "user.email=test@example.com", "-c", "user.name=Test",
+                "commit", "-qm", "fixture",
+            )
+            git("tag", "v0.1.0")
+            git("tag", "v0.3.0")
+            tags = cl.git_tags(root)
+            base, _source = cl.base_from(tags, CHANGELOG_TEXT)
+            self.assertEqual(base, cl.Version(0, 3, 0))
+
+
+if __name__ == "__main__":
+    unittest.main()

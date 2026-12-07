@@ -1,0 +1,70 @@
+name: Release (tag on merge)
+
+# When a release PR merges, place the v<version> tag on its merge
+# commit and report whether the release ships (contains any ship: yes
+# entries). A tag is a ref, not a commit — CI writes no commits here.
+# Non-release PRs are reported as such and left alone. See
+# changelog/README.md.
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Detect the release and place its tag
+        env:
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          git diff --name-status "$MERGE_SHA^1" "$MERGE_SHA" > "$RUNNER_TEMP/pr.diff"
+          set +e
+          out=$(PYTHONPATH=src python3 -m wdbtools doc changelog check \
+            --diff "$RUNNER_TEMP/pr.diff" --base-ref "$MERGE_SHA^1" 2>&1)
+          status=$?
+          set -e
+          echo "$out"
+          result=$(echo "$out" | grep '^RESULT ' || true)
+          mode=$(echo "$result" | sed -n 's/.*mode=\([^ ]*\).*/\1/p')
+          if [ "$mode" != "release" ]; then
+            {
+              echo "## Release tag"
+              echo "PR #${{ github.event.pull_request.number }} is not a release PR (mode: ${mode:-unknown}); no tag placed."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$status" -ne 0 ]; then
+            echo "Release PR merged but its change set does not validate — no tag placed. See the check output above."
+            exit 1
+          fi
+          version=$(echo "$result" | sed -n 's/.*version=\([^ ]*\).*/\1/p')
+          ships=$(echo "$result" | sed -n 's/.*ships=\([^ ]*\).*/\1/p')
+          if git rev-parse "v$version" >/dev/null 2>&1; then
+            tag_note="Tag v$version already exists; left as is."
+          else
+            git tag "v$version" "$MERGE_SHA"
+            git push origin "v$version"
+            tag_note="Placed tag v$version on $MERGE_SHA."
+          fi
+          {
+            echo "## Release v$version"
+            echo "$tag_note"
+            if [ "$ships" = "yes" ]; then
+              echo "Ships: **yes** — this release contains ship: yes entries; the tools' behavior changed for consumers."
+            else
+              echo "Ships: **no** — every entry in this release is ship: no; nothing changed for the tools' consumers."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
