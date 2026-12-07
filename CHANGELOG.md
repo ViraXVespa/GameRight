@@ -2,16 +2,11 @@
 
 Plain semver, this repo's own cadence (see CONVENTIONS.md).
 
-## Unreleased
-
-- `wdb look context <target> [--root <tree>]`: assemble a bounded
-  context packet for an area, system, or keyword from a tree's routes,
-  codemap, generated catalog, root docs, design docs, and file names.
-  The slice.py packet idea as a single command: priority-ordered
-  sections, per-section caps, and a ~12 KB packet cap under the
-  contract's stdout budget, replacing ~152 KB of manual context
-  assembly. Missing sources and unknown targets degrade to a
-  plain-words INFO packet, never an error.
+Pending changes are not written here. Each change carries one entry
+file in `changelog/unreleased/`, and a release assembles the pending
+entries into this file under the new version's heading. The format
+and mechanics are documented in `changelog/README.md`; the tooling is
+`wdb doc changelog`.
 
 ## 0.1.0 — 2026-12-07
 

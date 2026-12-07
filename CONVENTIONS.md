@@ -21,6 +21,13 @@ they grow as the tools land.
   the game repos' release cadence.
 - Game repos pin the tools version they use; a tools release never
   reaches into a game repo.
+- Changelog mechanics are the settled scheme from the game repos,
+  adapted in `changelog/README.md`: one entry file per change in
+  `changelog/unreleased/` (bump + ship declarations, no exemptions),
+  the version derived from the latest tag plus pending bumps, CI
+  checking entries on PRs and auditing pushes to main, and the release
+  tag placed by CI on the release PR's merge commit. The tooling is
+  `wdb doc changelog`.
 
 ## Boundaries
 

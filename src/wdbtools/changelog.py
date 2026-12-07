@@ -1,0 +1,691 @@
+"""``wdb doc changelog``: the repo's changelog mechanics, as one command.
+
+This repo adopts the changelog scheme settled for the game repos
+(``protocol/changelog-mechanics.md`` in WhatDwellsBelow), on its own
+independent semver:
+
+- Every change carries exactly one **entry file** in
+  ``changelog/unreleased/``, named ``M.m.p-<slug>.md`` for the version it
+  will release as. The entry declares a **bump** (major / minor / patch)
+  and whether it **ships** — whether it changes the tools' behavior for
+  the game repos that consume them (``ship: yes``) or is repo-internal
+  (``ship: no``). There are no exempt changes.
+- The version is **derived, never stamped**: latest ``v*`` tag (or, while
+  no tag exists, the newest version in ``CHANGELOG.md``) raised by the
+  largest pending bump.
+- A **release** assembles the pending entries into ``CHANGELOG.md``
+  under the new version heading, writes the version into the package
+  version files, and deletes the entry files. CI places the ``v<version>``
+  tag on the release PR's merge commit.
+
+Three actions:
+
+- ``check`` — validate the pending entries, or (with ``--diff`` /
+  ``--range`` and ``--base-ref``, as CI runs it) one change set: exactly
+  one well-formed new entry, or a well-formed release.
+- ``next`` — print the derived next version and whether it ships.
+- ``assemble`` — build a release in the tree (``--dry-run`` previews).
+
+The pure functions (entry parsing, version arithmetic, change-set
+validation, section rendering) take plain data so they are testable
+without git; the thin git/file gathering lives in the handler helpers.
+"""
+from __future__ import annotations
+
+import re
+import subprocess
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+
+BUMPS = ("patch", "minor", "major")  # in rising order of weight
+_BUMP_WEIGHT = {name: i for i, name in enumerate(BUMPS)}
+
+ENTRY_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$")
+_VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
+_HEADING_RE = re.compile(r"^## (\d+)\.(\d+)\.(\d+)\b", re.MULTILINE)
+
+CHANGELOG_REL = "CHANGELOG.md"
+UNRELEASED_REL = "changelog/unreleased"
+INIT_REL = "src/wdbtools/__init__.py"
+PYPROJECT_REL = "pyproject.toml"
+
+
+class EntryError(ValueError):
+    """An entry file (or the pending pool) is malformed."""
+
+
+@dataclass(frozen=True)
+class Version:
+    major: int
+    minor: int
+    patch: int
+
+    def __str__(self) -> str:
+        return f"{self.major}.{self.minor}.{self.patch}"
+
+
+@dataclass(frozen=True)
+class Entry:
+    """One parsed entry file."""
+
+    name: str  # filename, e.g. "0.2.0-context-command.md"
+    label: Version  # the version in the filename — a label, not a promise
+    slug: str
+    bump: str  # major | minor | patch
+    ship: bool
+    summary: str
+
+
+def parse_version(text: str) -> Version:
+    match = _VERSION_RE.match(text.strip())
+    if not match:
+        raise EntryError(f"not a version: {text!r}")
+    return Version(*(int(part) for part in match.groups()))
+
+
+def apply_bump(version: Version, bump: str) -> Version:
+    if bump == "major":
+        return Version(version.major + 1, 0, 0)
+    if bump == "minor":
+        return Version(version.major, version.minor + 1, 0)
+    if bump == "patch":
+        return Version(version.major, version.minor, version.patch + 1)
+    raise EntryError(f"unknown bump {bump!r}; expected one of {BUMPS}")
+
+
+def largest_bump(bumps: list[str]) -> str | None:
+    if not bumps:
+        return None
+    return max(bumps, key=lambda b: _BUMP_WEIGHT[b])
+
+
+def parse_entry(name: str, text: str) -> Entry:
+    """Parse one entry file's contents. Raises EntryError if malformed.
+
+    Format: ``key: value`` header lines (``bump`` and ``ship`` required),
+    a blank line, then the plain-words summary.
+    """
+    match = ENTRY_RE.match(name)
+    if not match:
+        raise EntryError(
+            f"{name}: filename must be M.m.p-<slug>.md (e.g. 0.2.0-my-change.md)"
+        )
+    label = Version(*(int(part) for part in match.groups()[:3]))
+    slug = match.group(4)
+    lines = text.splitlines()
+    header: dict[str, str] = {}
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        if not line.strip():
+            index += 1
+            break
+        key, sep, value = line.partition(":")
+        if not sep or key.strip() not in ("bump", "ship"):
+            break
+        header[key.strip()] = value.strip()
+        index += 1
+    summary = "\n".join(lines[index:]).strip()
+    bump = header.get("bump", "")
+    if bump not in BUMPS:
+        raise EntryError(f"{name}: header needs 'bump: major|minor|patch'")
+    ship_raw = header.get("ship", "")
+    if ship_raw not in ("yes", "no"):
+        raise EntryError(f"{name}: header needs 'ship: yes|no'")
+    if not summary:
+        raise EntryError(f"{name}: summary is empty")
+    return Entry(
+        name=name,
+        label=label,
+        slug=slug,
+        bump=bump,
+        ship=ship_raw == "yes",
+        summary=summary,
+    )
+
+
+def load_entries(unreleased: Path) -> tuple[list[Entry], list[str]]:
+    """Parse every entry file in the unreleased folder.
+
+    Returns (entries, problems): files that are not entries (README,
+    .gitkeep) are skipped; files that look like entries but do not parse
+    come back as problem strings, never an exception.
+    """
+    entries: list[Entry] = []
+    problems: list[str] = []
+    if not unreleased.is_dir():
+        return entries, problems
+    for path in sorted(unreleased.iterdir()):
+        if path.suffix != ".md" or path.name == "README.md":
+            continue
+        try:
+            entries.append(parse_entry(path.name, path.read_text(encoding="utf-8")))
+        except EntryError as exc:
+            problems.append(str(exc))
+        except OSError as exc:
+            problems.append(f"{path.name}: unreadable ({exc})")
+    return entries, problems
+
+
+def changelog_versions(text: str) -> list[Version]:
+    """Version headings in a CHANGELOG.md, newest first (file order)."""
+    return [Version(*(int(p) for p in m.groups())) for m in _HEADING_RE.finditer(text)]
+
+
+def _normalize(text: str) -> str:
+    return " ".join(text.split())
+
+
+def unreleased_bullets(text: str) -> list[str]:
+    """The pending bullets of a legacy ``## Unreleased`` section.
+
+    Older changelogs kept pending changes as bullets in the changelog
+    itself. Those bullets are the records the entry files replace, so
+    the change-set check can recognize one moving into an entry file.
+    Returns whitespace-normalized bullet texts.
+    """
+    lines = text.splitlines()
+    bullets: list[str] = []
+    in_section = False
+    current: list[str] | None = None
+    for line in lines:
+        if line.startswith("## "):
+            if in_section:
+                break
+            in_section = line.strip().lower() == "## unreleased"
+            continue
+        if not in_section:
+            continue
+        if line.startswith("- "):
+            if current is not None:
+                bullets.append(_normalize(" ".join(current)))
+            current = [line[2:]]
+        elif current is not None and line.strip():
+            current.append(line.strip())
+        elif current is not None:
+            bullets.append(_normalize(" ".join(current)))
+            current = None
+    if current is not None:
+        bullets.append(_normalize(" ".join(current)))
+    return [b for b in bullets if b]
+
+
+def base_from(tags: list[str], changelog_text: str) -> tuple[Version, str]:
+    """The base version a derivation starts from.
+
+    The latest ``v*`` tag wins. While no tag exists yet, the newest
+    version heading in CHANGELOG.md is the base — this repo released
+    0.1.0 in its changelog before any tag was placed.
+    """
+    parsed: list[Version] = []
+    for tag in tags:
+        try:
+            parsed.append(parse_version(tag))
+        except EntryError:
+            continue
+    if parsed:
+        latest = max(parsed, key=lambda v: (v.major, v.minor, v.patch))
+        return latest, f"tag v{latest}"
+    versions = changelog_versions(changelog_text)
+    if versions:
+        return versions[0], "CHANGELOG.md (no tags yet)"
+    raise EntryError("no base version: no v* tags and no version in CHANGELOG.md")
+
+
+def next_version(base: Version, entries: list[Entry]) -> Version | None:
+    """Base raised by the largest pending bump; None when nothing pends."""
+    bump = largest_bump([entry.bump for entry in entries])
+    if bump is None:
+        return None
+    return apply_bump(base, bump)
+
+
+def parse_diff(text: str) -> list[tuple[str, str]]:
+    """Parse ``git diff --name-status`` output into (status, path) pairs.
+
+    Rename/copy lines (``R100 old new``) become a delete of the old path
+    plus an add of the new one — the only shape the checks care about.
+    """
+    pairs: list[tuple[str, str]] = []
+    for line in text.splitlines():
+        parts = line.split("\t")
+        if len(parts) < 2:
+            continue
+        status = parts[0].strip()
+        if not status:
+            continue
+        if status[0] in ("R", "C") and len(parts) >= 3:
+            pairs.append(("D", parts[1].strip()))
+            pairs.append(("A", parts[2].strip()))
+        else:
+            pairs.append((status[0], parts[-1].strip()))
+    return pairs
+
+
+@dataclass
+class ChangeSet:
+    """Everything the change-set check needs, gathered by the caller."""
+
+    touched: list[Entry] = field(default_factory=list)  # added/modified entries
+    added_names: set[str] = field(default_factory=set)  # filenames new in this change
+    migrated: list[Entry] = field(default_factory=list)  # legacy records moved, not new
+    removed: list[Entry] = field(default_factory=list)  # entries deleted (release)
+    pending: list[Entry] = field(default_factory=list)  # entries in the new tree
+    base_entry_names: set[str] = field(default_factory=set)
+    changelog_changed: bool = False
+    new_versions: list[Version] = field(default_factory=list)
+    base_versions: list[Version] = field(default_factory=list)
+    base: Version = Version(0, 0, 0)
+    version_file: Version | None = None  # __init__.__version__ in the new tree
+    problems: list[str] = field(default_factory=list)  # parse problems, pre-gathered
+
+
+@dataclass
+class Verdict:
+    ok: bool
+    mode: str  # "entry" | "release" | "invalid"
+    problems: list[str]
+    version: Version | None = None
+    ships: bool | None = None
+    migrated: int = 0
+
+
+def _is_entry_path(path: str) -> bool:
+    return path.startswith(UNRELEASED_REL + "/") and path.endswith(".md")
+
+
+def check_changeset(cs: ChangeSet) -> Verdict:
+    """Validate one change set against the scheme's rules.
+
+    A normal change set carries exactly one new (or corrected) entry and
+    deletes none. A release change set deletes pending entries, changes
+    CHANGELOG.md, and leaves no entries pending; its new top version must
+    be the base raised by the largest bump the consumed entries carried,
+    and the package version file must match it.
+    """
+    problems = list(cs.problems)
+    if cs.removed and cs.changelog_changed:
+        mode = "release"
+        if cs.touched:
+            problems.append("a release adds no new entry, but this change adds one")
+        if cs.pending:
+            names = ", ".join(entry.name for entry in cs.pending)
+            problems.append(f"a release leaves no entries pending, but found: {names}")
+        expected = next_version(cs.base, cs.removed)
+        if expected is None:
+            problems.append("release deletes no parseable entries")
+        else:
+            if not cs.new_versions or cs.new_versions[0] != expected:
+                got = str(cs.new_versions[0]) if cs.new_versions else "none"
+                problems.append(
+                    f"CHANGELOG.md's newest version is {got}; the consumed "
+                    f"entries derive {expected}"
+                )
+            if expected in cs.base_versions:
+                problems.append(f"version {expected} is already in CHANGELOG.md")
+            if cs.version_file is not None and cs.version_file != expected:
+                problems.append(
+                    f"package version is {cs.version_file}; the release derives {expected}"
+                )
+        ships = any(entry.ship for entry in cs.removed)
+        return Verdict(not problems, mode, problems, expected, ships, len(cs.migrated))
+    if cs.removed:
+        problems.append(
+            "entries were deleted but CHANGELOG.md did not change — "
+            "that is neither a change nor a release"
+        )
+        return Verdict(False, "invalid", problems)
+    mode = "entry"
+    if len(cs.touched) == 0:
+        problems.append("no changelog entry: every change adds exactly one "
+                        f"entry file in {UNRELEASED_REL}/")
+    elif len(cs.touched) > 1:
+        names = ", ".join(entry.name for entry in cs.touched)
+        problems.append(f"more than one changelog entry in one change: {names}")
+    for entry in cs.touched:
+        if entry.name in cs.added_names and entry.name in cs.base_entry_names:
+            problems.append(
+                f"{entry.name}: filename collides with an entry already pending"
+            )
+    version = next_version(cs.base, cs.pending)
+    ships = any(entry.ship for entry in cs.pending) if cs.pending else None
+    return Verdict(not problems, mode, problems, version, ships, len(cs.migrated))
+
+
+def render_section(version: Version, entries: list[Entry], date_str: str) -> str:
+    """The CHANGELOG.md section for a release, entries in filename order."""
+    lines = [f"## {version} — {date_str}", ""]
+    for entry in sorted(entries, key=lambda e: e.name):
+        summary_lines = entry.summary.splitlines()
+        lines.append(f"- {summary_lines[0]}")
+        for extra in summary_lines[1:]:
+            lines.append(f"  {extra}" if extra.strip() else "")
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def insert_section(changelog_text: str, section: str) -> str:
+    """Insert a release section before the newest existing version section."""
+    match = _HEADING_RE.search(changelog_text)
+    if match is None:
+        return changelog_text.rstrip() + "\n\n" + section
+    head = changelog_text[: match.start()]
+    tail = changelog_text[match.start():]
+    return head.rstrip() + "\n\n" + section + "\n" + tail
+
+
+# --- gathering (git + files); the handler's side of the module -------------
+
+
+def _git(root: Path, *args: str) -> str | None:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(root), *args],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout
+
+
+def git_tags(root: Path) -> list[str]:
+    out = _git(root, "tag", "--list", "v*")
+    return out.split() if out else []
+
+
+def _git_show(root: Path, ref: str, rel: str) -> str | None:
+    return _git(root, "show", f"{ref}:{rel}")
+
+
+def _package_version(root: Path) -> Version | None:
+    init = root / INIT_REL
+    if not init.is_file():
+        return None
+    match = re.search(r'__version__\s*=\s*"(\d+\.\d+\.\d+)"', init.read_text("utf-8"))
+    return parse_version(match.group(1)) if match else None
+
+
+def gather_changeset(
+    root: Path, diff_text: str, base_ref: str | None
+) -> ChangeSet:
+    """Build a ChangeSet from a name-status diff plus the tree at root.
+
+    With ``base_ref``, base-side data (pending entry names and contents,
+    the base CHANGELOG.md) is read from that git ref; without it, the
+    working tree stands in for the base, which still catches malformed
+    entries and missing-entry changes on a plain checkout.
+    """
+    pairs = parse_diff(diff_text)
+    unreleased = root / UNRELEASED_REL
+    pending, problems = load_entries(unreleased)
+    diff_added = {
+        path.rsplit("/", 1)[-1]
+        for status, path in pairs
+        if status == "A" and _is_entry_path(path)
+    }
+
+    base_names: set[str] = set()
+    base_entries: list[Entry] = []
+    base_changelog = ""
+    if base_ref:
+        listing = _git(root, "ls-tree", "--name-only", base_ref, UNRELEASED_REL + "/")
+        if listing:
+            base_names = {
+                line.strip().rsplit("/", 1)[-1]
+                for line in listing.splitlines()
+                if line.strip().endswith(".md") and "README" not in line
+            }
+        for name in sorted(base_names):
+            text = _git_show(root, base_ref, f"{UNRELEASED_REL}/{name}")
+            if text is None:
+                continue
+            try:
+                base_entries.append(parse_entry(name, text))
+            except EntryError as exc:
+                problems.append(f"(at base) {exc}")
+        base_changelog = _git_show(root, base_ref, CHANGELOG_REL) or ""
+    else:
+        # No base ref: the tree stands in for the base, minus what the
+        # diff itself adds (those names cannot "collide" with themselves).
+        base_names = {entry.name for entry in pending} - diff_added
+        base_entries = [e for e in pending if e.name in base_names]
+        changelog_path = root / CHANGELOG_REL
+        if changelog_path.is_file():
+            base_changelog = changelog_path.read_text(encoding="utf-8")
+
+    touched: list[Entry] = []
+    added_names: set[str] = set()
+    removed: list[Entry] = []
+    changelog_changed = False
+    pending_by_name = {entry.name: entry for entry in pending}
+    base_by_name = {entry.name: entry for entry in base_entries}
+    for status, path in pairs:
+        if path == CHANGELOG_REL and status in ("A", "M", "D"):
+            changelog_changed = True
+        if not _is_entry_path(path):
+            continue
+        name = path.rsplit("/", 1)[-1]
+        if status in ("A", "M") and name in pending_by_name:
+            touched.append(pending_by_name[name])
+            if status == "A":
+                added_names.add(name)
+        elif status == "D" and name in base_by_name:
+            removed.append(base_by_name[name])
+    # A name that is both at base and deleted was not also "touched".
+    removed_names = {entry.name for entry in removed}
+    touched = [entry for entry in touched if entry.name not in removed_names]
+
+    # Migration bridge: an added entry whose summary is one of the base
+    # changelog's own Unreleased bullets is an existing record moving
+    # into an entry file, not a new change's entry. This can only fire
+    # while a legacy Unreleased section exists at the base.
+    legacy = set(unreleased_bullets(base_changelog))
+    migrated: list[Entry] = []
+    if legacy:
+        kept: list[Entry] = []
+        for entry in touched:
+            if entry.name in added_names and _normalize(entry.summary) in legacy:
+                migrated.append(entry)
+            else:
+                kept.append(entry)
+        touched = kept
+
+    changelog_path = root / CHANGELOG_REL
+    new_text = changelog_path.read_text(encoding="utf-8") if changelog_path.is_file() else ""
+    base, _source = base_from(git_tags(root), base_changelog)
+    return ChangeSet(
+        touched=touched,
+        added_names=added_names,
+        migrated=migrated,
+        removed=removed,
+        pending=pending,
+        base_entry_names=base_names,
+        changelog_changed=changelog_changed,
+        new_versions=changelog_versions(new_text),
+        base_versions=changelog_versions(base_changelog),
+        base=base,
+        version_file=_package_version(root),
+        problems=problems,
+    )
+
+
+def assemble(
+    root: Path, date_str: str, *, dry_run: bool = False
+) -> tuple[Version, bool, int, str]:
+    """Assemble the pending entries into a release.
+
+    Returns (version, ships, entry_count, section_text). Raises EntryError
+    when there is nothing well-formed to release. With ``dry_run`` the
+    tree is left untouched.
+    """
+    unreleased = root / UNRELEASED_REL
+    entries, problems = load_entries(unreleased)
+    if problems:
+        raise EntryError("; ".join(problems))
+    if not entries:
+        raise EntryError(f"no pending entries in {UNRELEASED_REL}/")
+    changelog_path = root / CHANGELOG_REL
+    changelog_text = changelog_path.read_text(encoding="utf-8")
+    base, _source = base_from(git_tags(root), changelog_text)
+    version = next_version(base, entries)
+    assert version is not None  # entries is non-empty
+    if version in changelog_versions(changelog_text):
+        raise EntryError(f"version {version} is already in CHANGELOG.md")
+    section = render_section(version, entries, date_str)
+    ships = any(entry.ship for entry in entries)
+    if not dry_run:
+        changelog_path.write_text(
+            insert_section(changelog_text, section), encoding="utf-8"
+        )
+        for entry in entries:
+            (unreleased / entry.name).unlink()
+        _stamp_version_files(root, version)
+    return version, ships, len(entries), section
+
+
+def _stamp_version_files(root: Path, version: Version) -> None:
+    """Write the released version into the package version files.
+
+    This is the one place tooling writes a version, and it happens inside
+    the release PR — reviewed like any other change — never after a merge.
+    """
+    init = root / INIT_REL
+    if init.is_file():
+        text = init.read_text(encoding="utf-8")
+        text = re.sub(
+            r'(__version__\s*=\s*")[^"]+(")', rf"\g<1>{version}\g<2>", text
+        )
+        init.write_text(text, encoding="utf-8")
+    pyproject = root / PYPROJECT_REL
+    if pyproject.is_file():
+        text = pyproject.read_text(encoding="utf-8")
+        text = re.sub(
+            r'(?m)^(version\s*=\s*")[^"]+(")', rf"\g<1>{version}\g<2>", text
+        )
+        pyproject.write_text(text, encoding="utf-8")
+
+
+# --- the handler ------------------------------------------------------------
+
+
+def _resolve_root(ctx) -> Path:
+    root_arg = getattr(ctx.args, "root", None)
+    if root_arg:
+        return Path(str(root_arg)).expanduser()
+    return Path(__file__).resolve().parents[2]
+
+
+def _diff_text(root: Path, ctx) -> str | None:
+    diff_arg = getattr(ctx.args, "diff", None)
+    if diff_arg:
+        return Path(str(diff_arg)).read_text(encoding="utf-8")
+    range_arg = getattr(ctx.args, "range", None)
+    if range_arg:
+        return _git(root, "diff", "--name-status", str(range_arg))
+    return None
+
+
+def changelog(ctx) -> tuple[str, dict]:
+    """Handler for ``wdb doc changelog``: check / next / assemble."""
+    action = str(getattr(ctx.args, "action", "") or "")
+    root = _resolve_root(ctx)
+    unreleased = root / UNRELEASED_REL
+
+    if action == "next":
+        entries, problems = load_entries(unreleased)
+        changelog_path = root / CHANGELOG_REL
+        text = changelog_path.read_text(encoding="utf-8") if changelog_path.is_file() else ""
+        try:
+            base, source = base_from(git_tags(root), text)
+        except EntryError as exc:
+            ctx.out.line(str(exc))
+            return "FAIL", {"action": "next"}
+        version = next_version(base, entries)
+        ctx.out.line(f"base: {base} (from {source})")
+        ctx.out.line(f"pending entries: {len(entries)}")
+        for problem in problems:
+            ctx.out.line(f"problem: {problem}")
+        if version is None:
+            ctx.out.line("next version: none (nothing pending)")
+            return ("FAIL" if problems else "INFO"), {
+                "action": "next",
+                "base": str(base),
+                "version": "none",
+            }
+        ships = any(entry.ship for entry in entries)
+        ctx.out.line(f"next version: {version}")
+        ctx.out.line(f"ships: {'yes' if ships else 'no'}")
+        return ("FAIL" if problems else "INFO"), {
+            "action": "next",
+            "base": str(base),
+            "version": str(version),
+            "ships": "yes" if ships else "no",
+        }
+
+    if action == "assemble":
+        date_str = str(getattr(ctx.args, "date", "") or date.today().isoformat())
+        dry_run = bool(getattr(ctx.args, "dry_run", False))
+        try:
+            version, ships, count, section = assemble(root, date_str, dry_run=dry_run)
+        except EntryError as exc:
+            ctx.out.line(str(exc))
+            return "FAIL", {"action": "assemble"}
+        except OSError as exc:
+            ctx.out.line(f"assemble failed: {exc}")
+            return "FAIL", {"action": "assemble"}
+        ctx.out.extend(section.rstrip().splitlines())
+        if dry_run:
+            ctx.out.line("(dry run — nothing written)")
+        else:
+            ctx.out.line(
+                f"assembled {count} entr{'y' if count == 1 else 'ies'} into "
+                f"CHANGELOG.md as {version}; entry files deleted"
+            )
+        return "PASS", {
+            "action": "assemble",
+            "version": str(version),
+            "ships": "yes" if ships else "no",
+            "entries": count,
+        }
+
+    # action == "check"
+    diff_text = _diff_text(root, ctx)
+    base_ref = getattr(ctx.args, "base_ref", None)
+    if diff_text is None:
+        entries, problems = load_entries(unreleased)
+        for problem in problems:
+            ctx.out.line(f"problem: {problem}")
+        ctx.out.line(f"pending entries: {len(entries)} (all well-formed)"
+                     if not problems else f"pending entries: {len(entries)}")
+        return ("FAIL" if problems else "PASS"), {
+            "action": "check",
+            "mode": "local",
+            "entries": len(entries),
+        }
+    try:
+        cs = gather_changeset(root, diff_text, str(base_ref) if base_ref else None)
+    except EntryError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"action": "check"}
+    verdict = check_changeset(cs)
+    if verdict.ok:
+        ctx.out.line(f"change set ok ({verdict.mode})")
+    if verdict.migrated:
+        ctx.out.line(
+            f"note: {verdict.migrated} existing record(s) moved from the "
+            "changelog's Unreleased section into entry files (migration, "
+            "not new entries)"
+        )
+    for problem in verdict.problems:
+        ctx.out.line(f"problem: {problem}")
+    fields: dict = {"action": "check", "mode": verdict.mode}
+    if verdict.version is not None:
+        fields["version"] = str(verdict.version)
+    if verdict.ships is not None:
+        fields["ships"] = "yes" if verdict.ships else "no"
+    return ("PASS" if verdict.ok else "FAIL"), fields
