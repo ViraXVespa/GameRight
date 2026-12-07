@@ -596,6 +596,184 @@
     }
   },
   {
+    "name": "wdb_lint_about",
+    "description": "Describe the lint phase group and list its commands.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "wdb_lint_blanks",
+    "description": "Collapse consecutive blank lines to one (BOM and line endings kept; strings and fences are content).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to work in (default: the target file's project, found by walking up to project.godot)."
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "File or folder to normalize (repeatable; default: the whole tree)."
+        },
+        "ext": {
+          "type": "string",
+          "default": "md,py,gd",
+          "description": "Comma-separated suffixes to include (default md,py,gd)."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Report what would change; write nothing."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_lint_move",
+    "description": "Move or rename a facade cluster (git mv) and rewrite every reference to it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to work in (default: the target file's project, found by walking up to project.godot)."
+        },
+        "stem": {
+          "type": "string",
+          "description": "Facade stem to move (with --from-dir / --to-dir)."
+        },
+        "from_dir": {
+          "type": "string",
+          "description": "Folder the cluster lives in now."
+        },
+        "to_dir": {
+          "type": "string",
+          "description": "Folder to move the cluster (or --files) to."
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "One file to move (repeat per file); with --to-dir."
+        },
+        "plan": {
+          "type": "string",
+          "description": "JSON plan file: {to_dir: [facade/helper .gd paths]} for a batch (one rewrite pass)."
+        },
+        "map": {
+          "type": "string",
+          "description": "JSON map file: {old_file: new_file} exact moves/renames; .uid sidecars follow."
+        },
+        "list_cluster": {
+          "type": "string",
+          "description": "Print the facade + cluster-folder helpers for this facade path and exit."
+        },
+        "wrapper": {
+          "type": "boolean",
+          "default": false,
+          "description": "Leave a one-line wrapper script at each old .gd path."
+        },
+        "no_git": {
+          "type": "boolean",
+          "default": false,
+          "description": "Use plain renames instead of git mv."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run the full checks (including the residual scan) and report; move nothing."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_lint_requal",
+    "description": "Qualify names that moved to helper modules: bare uses become Mod.name.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string",
+          "description": "The .gd file to rewrite, relative to the root."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree to work in (default: the target file's project, found by walking up to project.godot)."
+        },
+        "sym": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "NAME=Mod or NAME()=Mod (calls only): qualify NAME as Mod.NAME (repeatable; skips the auto lookup)."
+        },
+        "check": {
+          "type": "boolean",
+          "default": false,
+          "description": "Report unqualified moved names and callers of removed names; edit nothing."
+        },
+        "all": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also rewrite matches inside comments and strings (default: list them, left as is)."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Report what would change; write nothing."
+        }
+      },
+      "required": [
+        "file"
+      ]
+    }
+  },
+  {
+    "name": "wdb_lint_split",
+    "description": "Split a GDScript into a facade plus cluster-folder helpers (a plan names what moves).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string",
+          "description": "The .gd file to split, relative to the root."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree to work in (default: the target file's project, found by walking up to project.godot)."
+        },
+        "plan": {
+          "type": "string",
+          "description": "JSON plan file: {\"<facade stem>_<rest>\": [func/const/var names to move]}. Without it, the file's items are listed."
+        },
+        "list": {
+          "type": "boolean",
+          "default": false,
+          "description": "List the file's items with sizes, calls and outside callers; write nothing."
+        },
+        "in_folder": {
+          "type": "boolean",
+          "default": false,
+          "description": "The file is a helper in a facade-less cluster folder: new helpers go beside it."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run the full checks and report what would be written; write nothing."
+        }
+      },
+      "required": [
+        "file"
+      ]
+    }
+  },
+  {
     "name": "wdb_shot_about",
     "description": "Describe the shot phase group and list its commands.",
     "inputSchema": {
