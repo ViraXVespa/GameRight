@@ -8,8 +8,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gameright-core" / "src"))
 
-from wdbtools import cli
+from gameright.core import cli
 from wdbtools.ship import (
     build_hash,
     build_mips,

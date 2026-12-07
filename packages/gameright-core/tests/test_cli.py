@@ -6,9 +6,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from wdbtools import cli
-from wdbtools.registry import GROUP_NAMES, load_registry
+from gameright.core import cli
+from gameright.core.registry import GROUP_NAMES, load_registry
 
 
 def run_cli(argv, log_root):

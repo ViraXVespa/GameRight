@@ -12,7 +12,7 @@ license = { text = "MIT" }
 dependencies = []
 
 [project.scripts]
-wdb = "wdbtools.cli:main"
+wdb = "gameright.core.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

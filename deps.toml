@@ -9,7 +9,8 @@
 # reports every entry as found or missing, in plain words, failing when
 # a required dep is absent. Setup (README, "Setup") means: install
 # everything marked required here, then run `wdb prove deps` to prove
-# it. A test in tests/test_deps.py scans src/wdbtools for subprocess
+# it. A test in packages/gameright-core/tests/test_deps.py scans the
+# tools' sources (src/wdbtools and gameright-core) for subprocess
 # call sites and fails if a program is invoked that is not declared
 # here — add the dep here in the same change that adds the call site.
 #

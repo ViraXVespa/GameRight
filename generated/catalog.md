@@ -1,6 +1,6 @@
 # Command catalog
 
-Generated from the command registry by `python -m wdbtools.generate`.
+Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
 ## look — Find things: lookups, summaries, route cards (read-only).

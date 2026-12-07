@@ -24,9 +24,11 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gameright-core" / "src"))
 
-from wdbtools import cli, generate, media_clip, media_compose, media_promo, media_sfx, media_track  # noqa: E402
-from wdbtools.registry import load_registry  # noqa: E402
+from gameright.core import cli, generate  # noqa: E402
+from wdbtools import media_clip, media_compose, media_promo, media_sfx, media_track  # noqa: E402
+from gameright.core.registry import load_registry  # noqa: E402
 
 HAVE_FFMPEG = shutil.which("ffmpeg") is not None and shutil.which("ffprobe") is not None
 try:

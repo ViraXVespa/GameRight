@@ -18,8 +18,7 @@ from pathlib import Path
 from typing import TextIO
 
 from . import __version__, contract
-from .commands import Context
-from .registry import Arg, Command, Registry, load_registry
+from .registry import Arg, Command, Context, Registry, load_registry
 
 _PY_TYPES = {"str": str, "int": int, "float": float}
 
