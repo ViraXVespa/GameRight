@@ -79,7 +79,7 @@ kind = "program"
 required = true
 find = ["tesseract"]
 version_args = ["--version"]
-needed_by = "wdb shot ocr — OCR of shot text (the port is a pending shot batch, declared ahead of it so the port lands on a ready dependency instead of a silent skip)"
+needed_by = "wdb shot ocr — OCR of shot text; a missing Tesseract fails the command in plain words, never a silent skip"
 get = "Install Tesseract OCR (apt: `sudo apt-get install tesseract-ocr`; Homebrew: `brew install tesseract`; Windows: the UB Mannheim installer from https://github.com/UB-Mannheim/tesseract/wiki) and keep it on PATH."
 
 [xvfb-run]
@@ -103,3 +103,10 @@ required = false
 module = "PIL"
 needed_by = "wdb media clip mark — draws its overlay with Pillow; the media test suite also uses it when present"
 get = "Install it into the Python running wdb: `python3 -m pip install Pillow`."
+
+[viewer]
+kind = "program"
+required = false
+find = ["xdg-open", "open"]
+needed_by = "wdb shot show — opens the first staged sheet (Windows uses the shell's file association instead)"
+get = "xdg-open ships with xdg-utils on Linux (apt: `sudo apt-get install xdg-utils`); open is built into macOS."

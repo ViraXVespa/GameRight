@@ -15,9 +15,9 @@ NOT ported — the demo's compose layer, which is its own batch:
 (clip_promo.py), and the portrait subject-tracking fills
 (``--fill track|focus|box``, clip_track.py). ``export --kind
 portrait`` here is the plain box fit (pad/crop/blur), not the tracked
-one. ``encode_seq`` (PNG sequence -> MP4) is also left out: it was
-clip_base surface for the shots movie code, and belongs to the shot
-group's port, not this one.
+one. ``encode_seq`` (PNG sequence -> MP4) was clip_base surface for
+the shots movie code; it lives below as a primitive because the shot
+group's movie port (shot batch 2) imports it from here.
 
 Inputs are paths as given (never resolved under --root); --root only
 places the default output folder (``<root>/_logs/clip/``) and the
@@ -89,6 +89,23 @@ def info(path: Path) -> dict:
         "mb": round(int(fm.get("size", 0)) / 1048576, 2),
         "codec": st.get("codec_name", ""),
     }
+
+
+def encode_seq(pattern: Path, fps: int, start: int, count: int, out: Path,
+               size: tuple[int, int] = (0, 0)) -> Path:
+    """PNG sequence (printf ``pattern``, first index ``start``, ``count``
+    frames) -> H.264 MP4, fitted into ``size`` when given.
+
+    Ported from the demo's clip_base.encode_seq for the shot group's
+    movie command (the media port left it to that port).
+    """
+    fit = ""
+    if size[0] > 0 and size[1] > 0:
+        fit = "scale=%d:%d:force_original_aspect_ratio=decrease:flags=lanczos," % size
+    _run(["-framerate", str(fps), "-start_number", str(start), "-i", str(pattern),
+          "-frames:v", str(count), "-vf", fit + "pad=ceil(iw/2)*2:ceil(ih/2)*2",
+          *H264, str(out)])
+    return out
 
 
 def trim(src: Path, start: float, end: float, out: Path) -> Path:
