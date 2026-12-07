@@ -384,6 +384,49 @@ PYTHONPATH=src python3 -m wdbtools media sfx --check --root ~/path/to/game-repo
 PYTHONPATH=src python3 -m wdbtools media sfx --list --prefix p9_ --root ~/path/to/game-repo
 ```
 
+### The img group: `wdb img <key|remap|matte|compare|info>`
+
+The thin command surface over the extracted `packages/imglib`
+package — the piece PR #8 deliberately left as a separate decision,
+taken when the remaining tools work was completed (2026-12-07). Like
+`media`, it fits no phase group (keying a sprite plate is neither
+evidence production nor docs nor shipping), so it is a small group of
+its own. The library does the work; the commands parse, call, and
+report:
+
+- `key SRC [--out PNG] [--band N]` — key one chroma plate to alpha
+  with the staged keyer (`imglib.matte`), the one the demo's sprite
+  pipeline keyed with. A picture with no plate on its border is
+  written unchanged, as INFO.
+- `remap SRC [--out PNG] [--wand N] [--tol N] [--edge N] [--mask PNG]`
+  — repaint a generated plate to exact #FF00FF
+  (`imglib.key.remap_plate`, the demo's `media.py plate-remap`).
+- `matte PNG` — inspect a keyed picture: describe facts plus the
+  plate-bleed halo check; leftover bleed is a FAIL.
+- `compare BEFORE AFTER [--tol N] [--max-ratio R] [--heatmap PNG]` —
+  pixel diff with the library's metrics (score, changed share,
+  regions). `--max-ratio` is the fail gate. (The shot group's `diff`
+  is a different tool: stdlib-PNG game-shot evidence.)
+- `info PNG [--colors N]` — describe one image: size, alpha,
+  content box, palette (`imglib.look.describe`).
+
+Paths are arguments (no `--root`), the way the demo's plate-remap
+took them. The dependency boundary holds: wdbtools stays stdlib-only
+and these commands import imglib lazily — an installed package wins,
+otherwise this checkout's `packages/imglib/src` is used. When the
+package or one of its deps (Pillow, numpy, OpenCV — the package's
+own, per deps.toml) is missing, the command FAILs in plain words
+naming what is missing and the install command
+(`python3 -m pip install ./packages/imglib`) — never a traceback,
+never a silent skip.
+
+```
+PYTHONPATH=src python3 -m wdbtools img key plate.png
+PYTHONPATH=src python3 -m wdbtools img remap generated.png --out plate.png
+PYTHONPATH=src python3 -m wdbtools img matte sprite.keyed.png
+PYTHONPATH=src python3 -m wdbtools img compare before.png after.png --max-ratio 0.02
+```
+
 ### `wdb doc changelog <check|next|assemble>`
 
 The repo's changelog mechanics — the same scheme as the game repos,
