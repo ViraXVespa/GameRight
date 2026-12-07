@@ -1,4 +1,4 @@
-"""Ship tests: graphs model + pages, hash, mips, postexport, notes, export."""
+"""Ship tests: hash, mips, postexport, notes, export."""
 import hashlib
 import io
 import json
@@ -11,32 +11,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from wdbtools import cli
 from wdbtools.ship import (
-    assign_group,
-    build_graphs,
     build_hash,
     build_mips,
     game_hash,
-    import_graph,
-    parse_gdhealth,
     parse_presets,
-    parse_tools_routes,
     publish_notes,
     run_export,
-    script_edges,
     stamp_export,
 )
-
-GDHEALTH_TOML = """
-# fixture config
-[discovery]
-include = ["**/*.gd"]
-exclude = ["addons/**"]
-
-[groups]
-combat = ["scripts/combat/**", "!scripts/combat/enemy/**"]
-enemies = ["scripts/combat/enemy/**"]
-ui = ["scripts/ui/**"]
-"""
 
 PROJECT_GODOT = """; fixture project
 config_version=5
@@ -49,68 +31,13 @@ App="*res://scripts/app.gd"
 config/name="Fixture"
 """
 
-APP_GD = """extends Node
 
-const Axe = preload("res://scripts/combat/axe.gd")
-
-func go():
-\tApp.ping()
-"""
-
-AXE_GD = """class_name Axe
-extends Node
-
-func swing():
-\tpass
-"""
-
-ENEMY_GD = """extends "res://scripts/combat/axe.gd"
-
-func hunt():
-\tvar axe = Axe.new()
-"""
-
-UI_GD = """extends Control
-
-func show_axe():
-\tvar data = load("res://scripts/combat/axe.gd")
-"""
-
-CODE_MAP = """# Tools code map
-
-| System | Live files |
-|---|---|
-| tools_build | `tools/release.py`, `tools/lib/build.py` |
-| tools_lookup | `tools/find.py` |
-"""
-
-
-def make_game_tree(root: Path) -> Path:
-    (root / "gdhealth.toml").write_text(GDHEALTH_TOML, encoding="utf-8")
+def make_hash_tree(root: Path) -> Path:
+    """A minimal tree with hashable export inputs."""
     (root / "project.godot").write_text(PROJECT_GODOT, encoding="utf-8")
-    files = {
-        "scripts/app.gd": APP_GD,
-        "scripts/combat/axe.gd": AXE_GD,
-        "scripts/combat/enemy/enemy.gd": ENEMY_GD,
-        "scripts/ui/panel.gd": UI_GD,
-        "addons/skip.gd": "extends Node\n",
-    }
-    for rel, text in files.items():
-        path = root / rel
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
-    tools = {
-        "tools/release.py": "import lib.build\n",
-        "tools/find.py": "import os\n",
-        "tools/lib/build.py": "import find\n",
-    }
-    for rel, text in tools.items():
-        path = root / rel
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
-    design = root / "design"
-    design.mkdir(parents=True, exist_ok=True)
-    (design / "tools-code-map.md").write_text(CODE_MAP, encoding="utf-8")
+    scripts = root / "scripts"
+    scripts.mkdir(parents=True, exist_ok=True)
+    (scripts / "app.gd").write_text("extends Node\n", encoding="utf-8")
     return root
 
 
@@ -121,92 +48,6 @@ class TreeCase(unittest.TestCase):
 
     def tearDown(self):
         self._tmp.cleanup()
-
-
-class GdhealthTests(unittest.TestCase):
-    def test_parse_and_assign(self):
-        include, exclude, groups = parse_gdhealth(GDHEALTH_TOML)
-        self.assertEqual(include, ["**/*.gd"])
-        self.assertEqual(exclude, ["addons/**"])
-        self.assertEqual(assign_group("scripts/combat/axe.gd", groups), "combat")
-        # The ! carve-out sends the enemy subtree to enemies, which is
-        # also the first alphabetical claimant once combat declines.
-        self.assertEqual(assign_group("scripts/combat/enemy/enemy.gd", groups), "enemies")
-        self.assertEqual(assign_group("scripts/ui/panel.gd", groups), "ui")
-        self.assertEqual(assign_group("scripts/other.gd", groups), "ungrouped")
-
-
-class EdgeTests(unittest.TestCase):
-    def test_kinds_and_dedup(self):
-        texts = {
-            "scripts/app.gd": APP_GD,
-            "scripts/combat/axe.gd": AXE_GD,
-            "scripts/combat/enemy/enemy.gd": ENEMY_GD,
-            "scripts/ui/panel.gd": UI_GD,
-        }
-        edges = script_edges(texts, {"App": "scripts/app.gd"})
-        kinds = {(e["from"], e["to"], e["kind"]) for e in edges}
-        self.assertIn(("scripts/app.gd", "scripts/combat/axe.gd", "preload"), kinds)
-        self.assertIn(
-            ("scripts/combat/enemy/enemy.gd", "scripts/combat/axe.gd", "extends"), kinds
-        )
-        self.assertIn(
-            ("scripts/combat/enemy/enemy.gd", "scripts/combat/axe.gd", "class"), kinds
-        )
-        self.assertIn(("scripts/ui/panel.gd", "scripts/combat/axe.gd", "load"), kinds)
-        # app.gd uses its own autoload name — no self edge.
-        self.assertNotIn(("scripts/app.gd", "scripts/app.gd", "autoload"), kinds)
-        # Each (from, to, kind) appears once even if referenced twice.
-        self.assertEqual(len(edges), len(kinds))
-
-
-class GraphsTests(TreeCase):
-    def test_bundle_written(self):
-        make_game_tree(self.root)
-        out = self.root / "bundle"
-        found = build_graphs(self.root, out)
-        self.assertEqual(found.status, "PASS")
-        self.assertEqual(found.fields["game_files"], 4)  # addons/ excluded
-        self.assertEqual(found.fields["groups"], 4)  # combat, enemies, ui, ungrouped(app)
-        payload = json.loads((out / "game" / "graph.json").read_text(encoding="utf-8"))
-        by_id = {f["id"]: f["group"] for f in payload["files"]}
-        self.assertEqual(by_id["scripts/combat/axe.gd"], "combat")
-        self.assertEqual(by_id["scripts/combat/enemy/enemy.gd"], "enemies")
-        game_html = (out / "game.html").read_text(encoding="utf-8")
-        self.assertIn("4 files · 4 groups ·", game_html)
-        self.assertIn("cross-group dependencies", game_html)
-        tools_html = (out / "tools.html").read_text(encoding="utf-8")
-        self.assertIn("Tools route map", tools_html)
-        tools_json = json.loads((out / "tools.json").read_text(encoding="utf-8"))
-        self.assertEqual(tools_json["release.py"], ["lib.build"])
-        self.assertTrue((out / "index.html").is_file())
-
-    def test_no_sources_is_info(self):
-        found = build_graphs(self.root, self.root / "bundle")
-        self.assertEqual(found.status, "INFO")
-        self.assertEqual(found.fields["found"], 0)
-
-    def test_missing_root_is_info(self):
-        found = build_graphs(self.root / "nope", self.root / "bundle")
-        self.assertEqual(found.status, "INFO")
-
-
-class RouteTests(TreeCase):
-    def test_problems_reported(self):
-        make_game_tree(self.root)
-        # An unrouted live file and a dupe claim.
-        (self.root / "tools" / "stray.py").write_text("import os\n", encoding="utf-8")
-        parsed = parse_tools_routes(self.root)
-        self.assertIsNotNone(parsed)
-        _routes, _route_of, problems = parsed
-        self.assertTrue(any("stray.py" in p for p in problems))
-
-    def test_import_graph_unique_resolution(self):
-        make_game_tree(self.root)
-        graph = import_graph(self.root / "tools")
-        self.assertEqual(graph["release.py"], ["lib/build.py"])
-        self.assertEqual(graph["lib/build.py"], ["find.py"])
-        self.assertEqual(graph["find.py"], [])  # os is stdlib, not in the tree
 
 
 class HashTests(TreeCase):
@@ -506,20 +347,11 @@ class CliTests(TreeCase):
     def test_ship_about_lists_commands(self):
         code, out = self.run_cli(["ship", "about"])
         self.assertEqual(code, 0)
-        for name in ("graphs", "hash", "mips", "export", "postexport", "notes"):
+        for name in ("hash", "mips", "export", "postexport", "notes"):
             self.assertIn(f"ship {name}", out)
 
-    def test_graphs_dispatch(self):
-        make_game_tree(self.root)
-        code, out = self.run_cli(
-            ["ship", "graphs", "--root", str(self.root), "--out", "bundle"]
-        )
-        self.assertEqual(code, 0)
-        self.assertTrue(out.splitlines()[-1].startswith("RESULT PASS"))
-        self.assertTrue((self.root / "bundle" / "game.html").is_file())
-
     def test_hash_dispatch(self):
-        make_game_tree(self.root)
+        make_hash_tree(self.root)
         code, out = self.run_cli(["ship", "hash", "--root", str(self.root)])
         self.assertEqual(code, 0)
         self.assertIn("game_hash=", out.splitlines()[-1])

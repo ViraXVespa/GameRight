@@ -122,31 +122,19 @@ read is the command. Validated against the frozen demo: the newest
 prove run's summary is ~2.3 KB against its 27.7 KB log, and the
 240 KB prove log from the day before summarizes to ~3 KB.
 
-### The ship group: `wdb ship <graphs|hash|mips|export|postexport|notes>`
+### The ship group: `wdb ship <hash|mips|export|postexport|notes>`
 
-The demo's `release.py` — web export, Pages, and graphs — rebuilt as
+The demo's `release.py` — web export and Pages — rebuilt as
 registry commands, minus the week ritual (week-start / week-pin /
 ci-archive stay with the game repos) and minus archives (they stay
-with the demo repo). Everything is stdlib-only; in particular the
-graphs no longer download gdhealth, py-code-visualizer, or jscpd —
-the group/route data is computed from the tree itself. Commands take
+with the demo repo). Everything is stdlib-only. Commands take
 `--root <tree>` and point at a game repo:
 
 ```
-PYTHONPATH=src python3 -m wdbtools ship graphs --root ~/path/to/game-repo
 PYTHONPATH=src python3 -m wdbtools ship hash --root ~/path/to/game-repo --out /tmp/hash
 PYTHONPATH=src python3 -m wdbtools ship export --root ~/path/to/game-repo
 ```
 
-- `graphs` — the published code graphs: `game.html` (the group map:
-  one node per gdhealth.toml group, arrows weighted by cross-group
-  dependency edges), `tools.html` (the route map from
-  `design/tools-code-map.md`), and the machine-readable bundles
-  behind them (`game/graph.json`, `tools.json`, `index.html`).
-  Dependency edges are preload / load / extends / class_name /
-  autoload references resolved stdlib-only. Output defaults to
-  `<root>/_out/graphs`. A tree missing a source skips that map with
-  a plain-words note; a tree with neither degrades to INFO.
 - `hash` — the Pages skip hash: the same input set and digest as the
   demo's pages-hash (verified bit-identical on the demo tree), so a
   Pages cache keyed on it means the same thing it always did.
@@ -168,19 +156,19 @@ PYTHONPATH=src python3 -m wdbtools ship export --root ~/path/to/game-repo
 - `notes` — copy `scripts/data/version.json` and `changelog.json`
   onto a site as loose `data/` files plus a `data/notes.js` payload.
 
-Not ported: the graphs' file-level pages (`game-full.html`,
-`tools-full.html`) and the tools health bundle, which the demo
-builds with the downloaded external tools; the maps and JSON
-bundles above carry the same underlying data. There is no itch.io
-pipeline here — that arrives when the new game produces builds.
+Not ported: the published code graphs (`game.html` / `tools.html`
+and their data bundles). Code graphs are game-specific, not
+portable tooling (Vira's ruling, 2026-12-07): each game repo owns
+its own graph generation — the frozen demo keeps its existing
+pipeline, and the new game will build its own when it needs one.
+That ruling also settles the graphs' file-level pages
+(`game-full.html`, `tools-full.html`) and the tools health bundle:
+game-side concerns, not a future batch of this repo. There is no
+itch.io pipeline here — that arrives when the new game produces
+builds.
 
-Validated against the frozen demo: the group assignment reproduces
-the published bundle's exactly (592 of 592 files in the same group),
-the hash is bit-identical, and notes publishes the demo's real
-label (1.0.0, 8 entries). The published bundle's edge weights also
-count gdhealth's folder/scene heuristic references, which the
-stdlib scan does not compute, so cross-group totals run lower
-(1,055 vs 1,384 on the local clone).
+Validated against the frozen demo: the hash is bit-identical, and
+notes publishes the demo's real label (1.0.0, 8 entries).
 
 ### `wdb doc changelog <check|next|assemble>`
 
