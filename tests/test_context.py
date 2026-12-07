@@ -1,0 +1,177 @@
+"""Context command tests: packet assembly, budgets, and degradation."""
+import io
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from wdbtools import cli
+from wdbtools.context import MAX_PACKET_BYTES, build_packet
+from wdbtools.registry import load_registry
+
+
+def make_tree(root: Path) -> Path:
+    """A small tree with one matching entry in every declared source."""
+    design = root / "design"
+    design.mkdir(parents=True)
+    (design / "routes.yaml").write_text(
+        "combat:\n"
+        "  melee:\n"
+        "    entry: combat/melee.gd\n"
+        "    summary: Melee combat resolution and hit rolls\n"
+        "inventory:\n"
+        "  bag:\n"
+        "    entry: inventory/bag.gd\n",
+        encoding="utf-8",
+    )
+    (design / "codemap.md").write_text(
+        "# Codemap\n"
+        "\n"
+        "| ID | Area | Notes |\n"
+        "| CM-combat-melee | combat | Melee combat resolution rows |\n"
+        "| CM-inventory-bag | inventory | Bag storage |\n",
+        encoding="utf-8",
+    )
+    (design / "combat.md").write_text(
+        "# Combat\n"
+        "\n"
+        "Melee combat resolves attacks with hit rolls and stamina.\n"
+        "\n"
+        "## Weapons\n"
+        "\n"
+        "Swords, axes, and spears.\n",
+        encoding="utf-8",
+    )
+    (root / "combat_guide.txt").write_text("field notes\n", encoding="utf-8")
+    return root
+
+
+def make_big_tree(root: Path) -> Path:
+    """A tree whose packet for 'combat' runs well past the stdout budget."""
+    design = root / "design"
+    design.mkdir(parents=True)
+    sections = []
+    for i in range(8):
+        sections.append(f"# Combat section {i}")
+        sections.extend(f"combat filler line {i} {j}" for j in range(9))
+    (design / "combat.md").write_text("\n".join(sections) + "\n", encoding="utf-8")
+    return root
+
+
+class PacketTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = make_tree(Path(self._tmp.name) / "tree")
+        self.registry = load_registry()
+
+    def test_packet_gathers_every_source_kind(self):
+        packet = build_packet(self.root, "combat", self.registry)
+        joined = "\n".join(packet.lines)
+        self.assertEqual(packet.lines[0], "# Context packet: combat")
+        # Routes: the matching entry, with its ancestors available.
+        self.assertIn("Melee combat resolution and hit rolls", joined)
+        # Codemap: the matching row.
+        self.assertIn("CM-combat-melee", joined)
+        # Docs: an excerpt from the design doc's matching section.
+        self.assertIn("hit rolls and stamina", joined)
+        # Files: the file whose name contains the keyword.
+        self.assertIn("combat_guide.txt", joined)
+        self.assertGreaterEqual(packet.matches, 4)
+
+    def test_sources_are_named_found_and_missing(self):
+        packet = build_packet(self.root, "combat", self.registry)
+        self.assertIn("design/routes.yaml", packet.found)
+        self.assertIn("design/codemap.md", packet.found)
+        self.assertIn("generated/catalog.md", packet.missing)
+        self.assertIn("README.md", packet.missing)
+        joined = "\n".join(packet.lines)
+        self.assertIn("sources read:", joined)
+        self.assertIn("sources missing:", joined)
+
+    def test_packet_stays_inside_the_size_cap(self):
+        big = make_big_tree(Path(self._tmp.name) / "big")
+        packet = build_packet(big, "combat", self.registry)
+        size = sum(len(line.encode("utf-8")) + 1 for line in packet.lines)
+        self.assertLessEqual(size, MAX_PACKET_BYTES)
+        self.assertGreater(len(packet.lines), 30)  # the fixture really is big
+
+    def test_unknown_target_degrades_to_plain_words(self):
+        packet = build_packet(self.root, "zzzqqq", self.registry)
+        self.assertEqual(packet.matches, 0)
+        joined = "\n".join(packet.lines)
+        self.assertIn('No matches for "zzzqqq"', joined)
+        self.assertIn("Searched:", joined)
+        self.assertIn("Missing sources:", joined)
+        self.assertIn("Try a single distinctive word", joined)
+
+    def test_missing_root_degrades_without_crashing(self):
+        packet = build_packet(
+            Path(self._tmp.name) / "does-not-exist", "combat", self.registry
+        )
+        self.assertEqual(packet.matches, 0)
+        joined = "\n".join(packet.lines)
+        self.assertIn("Root not found:", joined)
+        self.assertIn("No matches", joined)
+        self.assertIn("design/routes.yaml", packet.missing)
+
+    def test_empty_root_degrades_without_crashing(self):
+        empty = Path(self._tmp.name) / "empty"
+        empty.mkdir()
+        packet = build_packet(empty, "combat", self.registry)
+        self.assertEqual(packet.matches, 0)
+        self.assertEqual(packet.found, [])
+        self.assertIn("No matches", "\n".join(packet.lines))
+
+
+class CliBudgetTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = make_big_tree(Path(self._tmp.name) / "tree")
+        self.log_root = Path(self._tmp.name) / "_logs"
+
+    def run_cli(self, argv):
+        stream = io.StringIO()
+        code = cli.main(argv, stream=stream, log_root=self.log_root)
+        return code, stream.getvalue()
+
+    def test_oversized_packet_is_budgeted_and_overflow_is_kept(self):
+        code, output = self.run_cli(
+            ["look", "context", "combat", "--root", str(self.root)]
+        )
+        self.assertEqual(code, 0)
+        lines = output.splitlines()
+        self.assertTrue(lines[-1].startswith("RESULT INFO"))
+        self.assertIn("matches=", lines[-1])
+        note_index = next(
+            i for i, line in enumerate(lines) if "line(s) omitted" in line
+        )
+        kept = lines[:note_index]
+        # The contract budget: at most 30 body lines and 8192 body bytes
+        # reach stdout; the note and the RESULT line sit outside it.
+        self.assertLessEqual(len(kept), 30)
+        self.assertLessEqual(
+            sum(len(line.encode("utf-8")) + 1 for line in kept), 8192
+        )
+        # The detail file holds the full packet, omitted tail included.
+        details = list((self.log_root / "look-context").glob("*.txt"))
+        self.assertEqual(len(details), 1)
+        detail_lines = details[0].read_text(encoding="utf-8").splitlines()
+        self.assertGreater(len(detail_lines), 30)
+        self.assertIn("combat filler line 4 8", detail_lines)
+        self.assertNotIn("combat filler line 4 8", kept)
+
+    def test_unknown_target_via_cli_is_info_and_exit_zero(self):
+        code, output = self.run_cli(
+            ["look", "context", "zzzqqq", "--root", str(self.root)]
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("No matches", output)
+        self.assertTrue(output.splitlines()[-1].startswith("RESULT INFO"))
+
+
+if __name__ == "__main__":
+    unittest.main()

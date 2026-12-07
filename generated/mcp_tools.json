@@ -14,6 +14,26 @@
     }
   },
   {
+    "name": "wdb_look_context",
+    "description": "Assemble a bounded context packet for an area, system, or keyword.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Area, system, or keyword to assemble context for."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree to read routes, codemap, and docs from (default: this package's checkout)."
+        }
+      },
+      "required": [
+        "target"
+      ]
+    }
+  },
+  {
     "name": "wdb_prove_about",
     "description": "Describe the prove phase group and list its commands.",
     "inputSchema": {
