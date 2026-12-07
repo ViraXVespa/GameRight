@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m wdbtools.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-## look — Find things: lookups, summaries, route cards (read-only except prune).
+## look — Find things: lookups, summaries, route cards (read-only).
 
 ### `wdb look about`
 
@@ -54,16 +54,6 @@ Arguments:
 - `--root` (option, str) — Tree to look in (default: this package's checkout).
 - `--path` (option, str) — File to read the declaration from (default: search the tree for it).
 - `--full` (flag) — Print the whole declaration (default: first 20 lines).
-
-### `wdb look prune`
-
-Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply (the look group's one writing command).
-
-Arguments:
-
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
-- `--max-mb` (option, int, default 100) — Total-size budget for _logs/ in MB (default 100).
-- `--apply` (flag) — Actually delete. Without it, prune only reports what it would delete.
 
 ### `wdb look route`
 
@@ -179,3 +169,13 @@ Arguments:
 - `--base-ref` (option, str) — Git ref the change set is measured against; base entries and changelog are read from it (check only).
 - `--date` (option, str) — Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today).
 - `--dry-run` (flag) — Preview the assembled release without writing anything (assemble only).
+
+### `wdb doc prune`
+
+Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.
+
+Arguments:
+
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--max-mb` (option, int, default 100) — Total-size budget for _logs/ in MB (default 100).
+- `--apply` (flag) — Actually delete. Without it, prune only reports what it would delete.
