@@ -21,7 +21,7 @@ from . import __version__, contract
 from .commands import Context
 from .registry import Arg, Command, Registry, load_registry
 
-_PY_TYPES = {"str": str, "int": int}
+_PY_TYPES = {"str": str, "int": int, "float": float}
 
 
 def _add_arg(parser: argparse.ArgumentParser, arg: Arg) -> None:
@@ -30,9 +30,21 @@ def _add_arg(parser: argparse.ArgumentParser, arg: Arg) -> None:
     if arg.choices:
         choices = [py_type(c) for c in arg.choices]
     if arg.kind == "positional":
-        parser.add_argument(arg.name, type=py_type, help=arg.help, choices=choices)
+        extra = {"nargs": "+"} if arg.many else {}
+        parser.add_argument(arg.name, type=py_type, help=arg.help, choices=choices, **extra)
     elif arg.kind == "flag":
         parser.add_argument(f"--{arg.name}", action="store_true", help=arg.help)
+    elif arg.many:  # repeatable option: each use appends one value
+        parser.add_argument(
+            f"--{arg.name}",
+            dest=arg.name.replace("-", "_"),
+            type=py_type,
+            default=None,
+            required=arg.required,
+            help=arg.help,
+            choices=choices,
+            action="append",
+        )
     else:  # option
         parser.add_argument(
             f"--{arg.name}",
