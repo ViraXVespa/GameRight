@@ -232,6 +232,36 @@
     }
   },
   {
+    "name": "wdb_look_summary",
+    "description": "A job's last run in brief: verdict, failures, and tail from its run log.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "job": {
+          "type": "string",
+          "description": "Job name: the folder under _logs/ to summarize."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "run": {
+          "type": "integer",
+          "default": 1,
+          "description": "Which run to summarize: 1 = newest (default), 2 = the one before."
+        },
+        "index": {
+          "type": "boolean",
+          "default": false,
+          "description": "Print only the job's run index, not a run summary."
+        }
+      },
+      "required": [
+        "job"
+      ]
+    }
+  },
+  {
     "name": "wdb_look_xref",
     "description": "Text search in a tree: a per-file index, or every hit when there are few.",
     "inputSchema": {
