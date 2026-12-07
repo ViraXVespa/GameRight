@@ -42,12 +42,11 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
-import shutil
 import subprocess
 from pathlib import Path
 
+from gameright.core.deps import find_program
 from gameright.core.found import Found, _clip, _missing_root, _rel, _root
 
 # ---------------------------------------------------------------------------
@@ -515,14 +514,17 @@ def parse_presets(text: str) -> list[str]:
 
 
 def _find_godot(explicit: str | None) -> Path | None:
-    if explicit:
-        path = Path(explicit).expanduser()
-        return path if path.is_file() else None
-    env = os.environ.get("GODOT_BIN")
-    if env and Path(env).is_file():
-        return Path(env)
-    found = shutil.which("godot")
-    return Path(found) if found else None
+    """Resolve the Godot binary through gameright-core's one finder.
+
+    This module's own copy (explicit -> $GODOT_BIN -> PATH, with no
+    pinned-install fallback — so `ship export` found no Godot on a
+    machine where Godot lives only as the pinned home install) was
+    retired in the step-5 consolidation: the resolution is
+    ``gameright.core.deps.find_program`` over deps.toml's [godot]
+    entry, the same one the gates and shot's capture use. The name
+    stays as this module's seam over it.
+    """
+    return find_program("godot", explicit)
 
 
 def _run_step(argv: list[str], timeout: int) -> tuple[int, str]:
@@ -586,7 +588,7 @@ def run_export(
         return Found(
             lines=[
                 "No Godot executable found (looked at --godot, $GODOT_BIN, "
-                "and `godot` on PATH).",
+                "`godot` on PATH, and the pinned install).",
                 "Install Godot or pass --godot with the binary's path; "
                 "nothing was exported.",
             ],

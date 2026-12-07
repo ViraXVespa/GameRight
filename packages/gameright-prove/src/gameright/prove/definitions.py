@@ -3,13 +3,13 @@
 This package registers through the ``gameright.commands`` entry point
 (see this package's pyproject) — core discovers and merges these
 definitions with every other installed provider; nothing here is
-imported by core. The prove group is split across two providers
-until step 5: this package carries the generic half (contracts,
-catalogs, load-graph, docs-size, selftests, the prove umbrella, and
-the group's ``about``), while the root distribution's
-``wdbtools.definitions.prove`` keeps the Godot half (script-cap, the
-runtime gates, dupes, unused). The ``deps`` command is core's own
-definition, not this group's."""
+imported by core. The prove group is split across two providers:
+this package carries the generic half (contracts, catalogs,
+load-graph, docs-size, selftests, the prove umbrella, and the
+group's ``about``), while the Godot toolset's
+``gameright.godot.definitions.prove`` carries the Godot half
+(script-cap, the runtime gates, dupes, unused) since step 5. The
+``deps`` command is core's own definition, not this group's."""
 
 from __future__ import annotations
 

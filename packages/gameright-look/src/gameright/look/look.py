@@ -13,13 +13,12 @@ wants whatever its engine:
     changed  git-changed paths with sizes, or per-path change history
 
 The Godot third of the original module — scenes, facade, scripts, the
-.tscn/.gd-shaped lookups — stays in the root distribution's
-``wdbtools.look`` until step 5 moves it to the Godot toolset; the two
-halves share nothing but the helpers in ``gameright.core.found``
-(step 4.0), and the tiny ``_emit`` adapter is duplicated in both on
-purpose, so neither half imports the other. ``look context`` lives in
-the sibling ``context`` module; ``look summary``'s handler is core's
-session module.
+.tscn/.gd-shaped lookups — lives in the Godot toolset's
+``gameright.godot.look`` since step 5; the two halves share nothing
+but the helpers in ``gameright.core.found`` (step 4.0), and the tiny
+``_emit`` adapter is duplicated in both on purpose, so neither half
+imports the other. ``look context`` lives in the sibling ``context``
+module; ``look summary``'s handler is core's session module.
 
 Rebuilt, not copied: the demo's modules lean on its boot/agent_log/
 gd_lib stack and on PyYAML-shaped route loading; here everything is

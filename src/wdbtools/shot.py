@@ -59,6 +59,7 @@ from pathlib import Path
 from gameright.core import contract
 
 from . import pngimg
+from gameright.core.deps import find_program
 from gameright.core.found import Found, _clip, _missing_root, _rel, _root
 
 JOB = "shots"
@@ -144,13 +145,20 @@ class ShotConfig:
 
 
 def godot_binary(explicit: str = "") -> str:
-    """Resolve the Godot binary: --godot, $GODOT_BIN, then PATH."""
-    if explicit:
-        return explicit
-    env = os.environ.get("GODOT_BIN", "")
-    if env:
-        return env
-    return shutil.which("godot") or ""
+    """Resolve the Godot binary: --godot, $GODOT_BIN, PATH, pinned install.
+
+    The resolution is gameright-core's one finder
+    (``gameright.core.deps.find_program`` over deps.toml's [godot]
+    entry) since the step-5 consolidation: this module's own copy
+    had neither the pinned-install fallback nor an existence check
+    (a bogus --godot came back verbatim, for the preflight below to
+    catch; an unset everything came back ""). The finder returns
+    None for both, which maps to "" here — the preflight's
+    plain-words refusal is unchanged, and a machine whose Godot is
+    only the pinned home install now resolves.
+    """
+    found = find_program("godot", explicit or None)
+    return str(found) if found is not None else ""
 
 
 def _scene_flag(scene: str) -> str:
@@ -340,7 +348,7 @@ def _preflight(root: Path, godot_arg: str) -> tuple[str, Found | None]:
     ):
         return "", Found(
             lines=[
-                "No Godot binary found (looked at --godot, $GODOT_BIN, then PATH).",
+                "No Godot binary found (looked at --godot, $GODOT_BIN, PATH, and the pinned install).",
                 "Install Godot 4 or pass --godot with the binary's path.",
             ],
             fields={"root": str(root), "found": 0},

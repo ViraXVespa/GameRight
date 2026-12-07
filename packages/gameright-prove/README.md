@@ -24,11 +24,11 @@ working CLI without this group.
   are gameright-core's (the deps machinery lives in core, like the
   changelog mechanics behind `doc changelog`).
 
-The prove group is split until step 5: its Godot half — `prove
-script-cap`, the runtime gates (`gd-load`, `import`, `smoke`,
-`warnscan`, `build`), and the godot-qa bridges (`dupes`, `unused`)
-— stays in the root distribution's `wdbtools.prove` / `wdbtools.gates`
-and moves to the Godot toolset from there. The umbrella reaches the
+The prove group is split across two distributions: its Godot half
+— `prove script-cap`, the runtime gates (`gd-load`, `import`,
+`smoke`, `warnscan`, `build`), and the godot-qa bridges (`dupes`,
+`unused`) — ships in the Godot toolset's `gameright.godot.prove` /
+`gameright.godot.gates` since step 5. The umbrella reaches the
 Godot-side checks it selects (script-cap, and gd-load under
 `--gates`) through a lazy, optional import of `gameright.godot`:
 with the Godot toolset absent they degrade to a plain-words INFO,

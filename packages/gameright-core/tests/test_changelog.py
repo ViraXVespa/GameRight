@@ -484,8 +484,11 @@ class RealTreeLockstepTests(unittest.TestCase):
         # gameright-core's own pyproject among them (step-7 audit).
         for rel in (
             "packages/gameright-core/pyproject.toml",
-            "packages/godot-qa/pyproject.toml",
-            "packages/godot-qa/src/godot_qa/__init__.py",
+            # godot-qa folded into gameright-godot in step 5: its
+            # pyproject is gone; the import package's __init__ is
+            # discovered at its folded home.
+            "packages/gameright-godot/pyproject.toml",
+            "packages/gameright-godot/src/godot_qa/__init__.py",
             "packages/gameright-img/pyproject.toml",
         ):
             self.assertIn(rel, lockstep)

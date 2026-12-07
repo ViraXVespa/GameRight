@@ -37,11 +37,11 @@ described under "Direction".
 
 The rebuild is complete: all eight command groups have landed —
 look, prove, shot, ship, doc, media, lint, and img — behind the one
-`gameright` CLI (short alias `gr`), alongside the standalone
-`godot-qa` package under `packages/` (the GDScript hygiene checkers)
-and the imglib image library, folded into the `gameright-img`
-toolset package (importable on its own, with its own tests including
-the golden keying regression). The current release is
+`gameright` CLI (short alias `gr`), alongside the godot-qa package
+(the GDScript hygiene checkers), folded into the `gameright-godot`
+toolset package, and the imglib image library, folded into the
+`gameright-img` toolset package (importable on its own, with its
+own tests including the golden keying regression). The current release is
 **0.1.0**, the GameRight restart (see `CHANGELOG.md`); the sections
 below the new 0.1.0 in the changelog are the former lineage's record,
 kept as history.
@@ -61,9 +61,9 @@ under `packages/`, so a user takes only the toolsets they need:
   `gameright-media`, and `gameright-img` (the image surface over
   `imglib`, which stays associated with the img utilities).
 - **Godot-specific toolsets** — `gameright-godot` (the Godot gates,
-  the lint writers, the Godot half of look), `gameright-godot-shot`
-  (the shot protocol), and `gameright-godot-ship`, alongside the
-  existing `godot-qa` package.
+  the lint writers, the Godot half of look, with the `godot-qa`
+  hygiene kit folded in), `gameright-godot-shot` (the shot
+  protocol), and `gameright-godot-ship`.
 - A **`gameright` metapackage** installs everything at once.
 
 That is the target, not the current layout. Two steps toward it
@@ -78,19 +78,20 @@ the same way the built-in ones do. The CLI is renamed with it:
 `gameright_*`, and the old `wdb` name is gone entirely — no shim.
 The built-in toolsets mostly still live in `src/wdbtools` (their
 definitions now one module per group in `wdbtools.definitions`,
-registered through the entry point like any provider's) — alongside
-`packages/godot-qa`, all versioned together
-on the unified 0.1.0 line. The toolsets' split into their own
-subpackages is underway: the doc and media toolsets now ship as
-`packages/gameright-doc` and `packages/gameright-media`, the
+registered through the entry point like any provider's), all
+versioned together on the unified 0.1.0 line. The toolsets' split
+into their own subpackages is underway: the doc and media toolsets
+now ship as `packages/gameright-doc` and `packages/gameright-media`, the
 look toolset's generic half ships as `packages/gameright-look`
-(its Godot third — `look scenes` / `facade` / `scripts` — stays in
-the root distribution until step 5), and the prove toolset's
-generic half ships as `packages/gameright-prove` (its Godot half —
-`prove script-cap`, the runtime gates, the godot-qa bridges —
-stays in the root distribution until step 5), and the img toolset
-ships as `packages/gameright-img` with the imglib library folded
-into the same distribution (the `imglib` import name kept), and the root
+(its Godot third — `look scenes` / `facade` / `scripts` — ships in
+the Godot toolset), and the prove toolset's generic half ships as
+`packages/gameright-prove` (its Godot half — `prove script-cap`,
+the runtime gates, the godot-qa bridges — ships in the Godot
+toolset), and the img toolset ships as `packages/gameright-img`
+with the imglib library folded into the same distribution (the
+`imglib` import name kept), and the Godot toolset ships as
+`packages/gameright-godot` with the godot-qa kit folded into the
+same distribution (the `godot_qa` import name kept), and the root
 distribution depends on them like any installed toolset.
 
 Install it — the CLI lives in gameright-core; the root distribution

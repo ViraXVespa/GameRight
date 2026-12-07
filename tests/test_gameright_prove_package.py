@@ -8,10 +8,10 @@ on core alone, never back on the root distribution it was extracted
 from. (Its commands reach the registry only through the
 ``gameright.commands`` entry point — see gameright.prove.definitions
 — never by core importing it.) The prove group's Godot half
-(script-cap, the runtime gates, the godot-qa bridges) stays in
-wdbtools until step 5, so unlike the doc and media extractions this
-one splits a module instead of moving it: the checks below pin both
-halves of that seam.
+(script-cap, the runtime gates, the godot-qa bridges) split out with
+this half in step 4 and moved into the Godot toolset in step 5, so
+unlike the doc and media extractions this one splits a module
+instead of moving it: the checks below pin both halves of that seam.
 """
 from __future__ import annotations
 
@@ -60,8 +60,15 @@ with tempfile.TemporaryDirectory() as tmp:
     found = prove.docs_size(root)
     assert found.fields["over"] == 1, found.fields
 
-# The umbrella's Godot seam: no gameright-godot exists yet, so the
-# optional import resolves to None (degradation), never a crash.
+# The umbrella's Godot seam, both directions. Since step 5 the
+# toolset exists and is installed alongside in the full test
+# environment, so the seam resolves to the real functions...
+assert prove._godot_tool("gameright.godot.prove", "script_cap") is not None
+assert prove._godot_tool("gameright.godot.gates", "gd_load") is not None
+# ...and with the toolset's modules blocked (a prove+core-only
+# install), the same seam degrades to None, never a crash.
+for name in ("gameright.godot", "gameright.godot.prove", "gameright.godot.gates"):
+    sys.modules[name] = None
 assert prove._godot_tool("gameright.godot.prove", "script_cap") is None
 assert prove._godot_tool("gameright.godot.gates", "gd_load") is None
 
@@ -97,18 +104,25 @@ class PackageLayout(unittest.TestCase):
 
     def test_prove_module_split_at_the_seam(self):
         generic = (PKG / "src" / "gameright" / "prove" / "prove.py").read_text(encoding="utf-8")
-        residual = (ROOT / "src" / "wdbtools" / "prove.py").read_text(encoding="utf-8")
+        godot_pkg = ROOT / "packages" / "gameright-godot"
+        godot = (godot_pkg / "src" / "gameright" / "godot" / "prove.py").read_text(encoding="utf-8")
         for name in ("contracts_check", "catalogs_check", "docs_size",
                      "load_graph", "selftests_run", "prove_diff"):
             self.assertIn(f"def {name}", generic, name)
-            self.assertNotIn(f"def {name}", residual, name)
+            self.assertNotIn(f"def {name}", godot, name)
         for name in ("script_cap(", "dupes_check", "unused_check"):
-            self.assertIn(f"def {name}", residual, name)
+            self.assertIn(f"def {name}", godot, name)
             self.assertNotIn(f"def {name}", generic, name)
-        residual_defs = (ROOT / "src" / "wdbtools" / "definitions" / "prove.py").read_text(encoding="utf-8")
-        self.assertIn('handler="wdbtools.prove:script_cap_cmd"', residual_defs)
-        self.assertNotIn('name="contracts"', residual_defs)
-        self.assertNotIn('name="prove"', residual_defs)
+        godot_defs = (
+            godot_pkg / "src" / "gameright" / "godot" / "definitions" / "prove.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn('handler="gameright.godot.prove:script_cap_cmd"', godot_defs)
+        self.assertNotIn('name="contracts"', godot_defs)
+        self.assertNotIn('name="prove"', godot_defs)
+        # The Godot half moved, not copied: no prove module remains
+        # in the root distribution.
+        self.assertFalse((ROOT / "src" / "wdbtools" / "prove.py").exists())
+        self.assertFalse((ROOT / "src" / "wdbtools" / "definitions" / "prove.py").exists())
 
 
 class StandaloneProve(unittest.TestCase):
