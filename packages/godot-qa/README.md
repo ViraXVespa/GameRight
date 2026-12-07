@@ -24,7 +24,7 @@ print(report.result_line())
 ## Run it
 
 ```
-pip install packages/godot-qa            # from the WhatDwellsBelow-tools repo
+pip install packages/godot-qa            # from the GameRight repo
 python -m godot_qa dupes --root /path/to/project
 python -m godot_qa unused --root /path/to/project
 python -m godot_qa all --root /path/to/project

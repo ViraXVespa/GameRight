@@ -13,6 +13,7 @@ from wdbtools import cli
 
 ENTRY_MINOR_SHIP = "bump: minor\nship: yes\n\nA new thing landed.\n"
 ENTRY_PATCH_QUIET = "bump: patch\nship: no\n\nA small internal fix.\n"
+ENTRY_RESET = "bump: patch\nship: no\nreset: 0.1.0\n\nThe version line restarts.\n"
 
 CHANGELOG_TEXT = (
     "# Changelog\n"
@@ -73,6 +74,15 @@ class ParseEntryTests(unittest.TestCase):
         with self.assertRaises(cl.EntryError):
             entry("0.2.0-x.md", "bump: patch\nship: no\n\n")
 
+    def test_reset_header_parses(self):
+        parsed = entry("0.1.0-gameright-rename.md", ENTRY_RESET)
+        self.assertEqual(parsed.reset, cl.Version(0, 1, 0))
+        self.assertIsNone(entry("0.2.0-x.md", ENTRY_PATCH_QUIET).reset)
+
+    def test_reset_header_bad_version(self):
+        with self.assertRaises(cl.EntryError):
+            entry("0.1.0-x.md", "bump: patch\nship: no\nreset: soon\n\nRestart.\n")
+
     def test_load_entries_skips_non_entries_and_reports_bad_ones(self):
         with tempfile.TemporaryDirectory() as tmp:
             unreleased = Path(tmp)
@@ -96,8 +106,17 @@ class VersionTests(unittest.TestCase):
         self.assertEqual(cl.largest_bump(["patch", "minor", "patch"]), "minor")
         self.assertIsNone(cl.largest_bump([]))
 
-    def test_base_prefers_latest_tag_numerically(self):
+    def test_base_prefers_changelog_over_tags(self):
+        # The changelog is the ordered record of releases; the tag set
+        # can carry a superseded lineage's tags after a restart, so the
+        # largest tag no longer wins. (Pinned the other way before the
+        # GameRight restart, 2026-12-07.)
         base, source = cl.base_from(["v0.1.0", "v0.10.0", "v0.2.0"], CHANGELOG_TEXT)
+        self.assertEqual(base, cl.Version(0, 1, 0))
+        self.assertIn("CHANGELOG", source)
+
+    def test_base_uses_latest_tag_when_changelog_has_no_version(self):
+        base, source = cl.base_from(["v0.1.0", "v0.10.0"], "# Changelog\n\nNo releases yet.\n")
         self.assertEqual(base, cl.Version(0, 10, 0))
         self.assertIn("tag", source)
 
@@ -113,6 +132,23 @@ class VersionTests(unittest.TestCase):
         ]
         self.assertEqual(cl.next_version(cl.Version(0, 1, 0), entries), cl.Version(0, 2, 0))
         self.assertIsNone(cl.next_version(cl.Version(0, 1, 0), []))
+
+    def test_next_version_honors_declared_reset(self):
+        entries = [
+            entry("0.2.1-a.md", ENTRY_PATCH_QUIET),
+            entry("0.1.0-gameright-rename.md", ENTRY_RESET),
+        ]
+        self.assertEqual(
+            cl.next_version(cl.Version(0, 2, 0), entries), cl.Version(0, 1, 0)
+        )
+
+    def test_conflicting_resets_raise(self):
+        entries = [
+            entry("0.1.0-a.md", ENTRY_RESET),
+            entry("0.3.0-b.md", "bump: patch\nship: no\nreset: 0.3.0\n\nAnother.\n"),
+        ]
+        with self.assertRaises(cl.EntryError):
+            cl.declared_reset(entries)
 
 
 class DiffTests(unittest.TestCase):
@@ -198,6 +234,73 @@ class CheckChangesetTests(unittest.TestCase):
         self.assertEqual(verdict.version, cl.Version(0, 2, 0))
         self.assertTrue(verdict.ships)
 
+    def test_release_with_declared_reset_ok(self):
+        # A restart release: the target already heads a section of the
+        # superseded lineage's record (base_versions), and no bump of
+        # the base derives it — the consumed entry's reset declares it.
+        consumed = entry("0.1.0-gameright-rename.md", ENTRY_RESET)
+        other = entry("0.2.1-godot-qa-kit.md", ENTRY_PATCH_QUIET)
+        verdict = cl.check_changeset(
+            changeset(
+                base=cl.Version(0, 2, 0),
+                base_versions=[cl.Version(0, 2, 0), cl.Version(0, 1, 0)],
+                removed=[consumed, other],
+                changelog_changed=True,
+                new_versions=[
+                    cl.Version(0, 1, 0),
+                    cl.Version(0, 2, 0),
+                    cl.Version(0, 1, 0),
+                ],
+                version_file=cl.Version(0, 1, 0),
+            )
+        )
+        self.assertTrue(verdict.ok, verdict.problems)
+        self.assertEqual(verdict.mode, "release")
+        self.assertEqual(verdict.version, cl.Version(0, 1, 0))
+
+    def test_release_restart_created_and_consumed_in_one_change_ok(self):
+        # The restart's declaring entry never exists at the base — it
+        # was written for this release and consumed by it — so no
+        # consumed entry declares a reset. The check recognizes the
+        # restart by its shape: a new top version below the base, which
+        # no bump can produce, with the version file matching it.
+        consumed = entry("0.2.1-godot-qa-kit.md", ENTRY_PATCH_QUIET)
+        verdict = cl.check_changeset(
+            changeset(
+                base=cl.Version(0, 2, 0),
+                base_versions=[cl.Version(0, 2, 0), cl.Version(0, 1, 0)],
+                removed=[consumed],
+                changelog_changed=True,
+                new_versions=[
+                    cl.Version(0, 1, 0),
+                    cl.Version(0, 2, 0),
+                    cl.Version(0, 1, 0),
+                ],
+                version_file=cl.Version(0, 1, 0),
+            )
+        )
+        self.assertTrue(verdict.ok, verdict.problems)
+        self.assertEqual(verdict.mode, "release")
+        self.assertEqual(verdict.version, cl.Version(0, 1, 0))
+
+    def test_release_restart_with_mismatched_version_file_fails(self):
+        consumed = entry("0.2.1-godot-qa-kit.md", ENTRY_PATCH_QUIET)
+        verdict = cl.check_changeset(
+            changeset(
+                base=cl.Version(0, 2, 0),
+                base_versions=[cl.Version(0, 2, 0), cl.Version(0, 1, 0)],
+                removed=[consumed],
+                changelog_changed=True,
+                new_versions=[
+                    cl.Version(0, 1, 0),
+                    cl.Version(0, 2, 0),
+                    cl.Version(0, 1, 0),
+                ],
+                version_file=cl.Version(0, 2, 0),
+            )
+        )
+        self.assertFalse(verdict.ok)
+
     def test_release_with_wrong_version_fails(self):
         consumed = entry("0.2.0-context-command.md", ENTRY_MINOR_SHIP)
         verdict = cl.check_changeset(
@@ -259,6 +362,27 @@ class AssembleTests(unittest.TestCase):
             self.assertIn(
                 'version = "0.2.0"', (root / "pyproject.toml").read_text("utf-8")
             )
+
+    def test_assemble_with_declared_reset_restarts_the_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(
+                Path(tmp),
+                {
+                    "0.2.1-pending-work.md": ENTRY_PATCH_QUIET,
+                    "0.1.0-gameright-rename.md": ENTRY_RESET,
+                },
+            )
+            # The fixture changelog already heads a 0.1.0 section (the
+            # old lineage); a derived release would refuse the version
+            # as taken, but the declared reset restarts the line there.
+            version, _ships, count, _section = cl.assemble(root, "2026-12-07")
+            self.assertEqual(version, cl.Version(0, 1, 0))
+            self.assertEqual(count, 2)
+            text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+            self.assertEqual(text.count("## 0.1.0 — 2026-12-07"), 2)
+            self.assertIn("- The version line restarts.", text)
+            init_text = (root / "src" / "wdbtools" / "__init__.py").read_text("utf-8")
+            self.assertIn('__version__ = "0.1.0"', init_text)
 
     def test_assemble_dry_run_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -389,7 +513,11 @@ class MigrationTests(unittest.TestCase):
 
 
 class GitBaseTests(unittest.TestCase):
-    def test_git_tags_feed_base_derivation(self):
+    def test_changelog_record_governs_base_over_tags(self):
+        # A tag larger than the changelog's newest heading does not pull
+        # the base up: after a version-line restart the tag set still
+        # carries the superseded lineage's tags. (Before the GameRight
+        # restart this pinned the largest tag as the base.)
         with tempfile.TemporaryDirectory() as tmp:
             root = make_repo(Path(tmp))
 
@@ -408,7 +536,7 @@ class GitBaseTests(unittest.TestCase):
             git("tag", "v0.3.0")
             tags = cl.git_tags(root)
             base, _source = cl.base_from(tags, CHANGELOG_TEXT)
-            self.assertEqual(base, cl.Version(0, 3, 0))
+            self.assertEqual(base, cl.Version(0, 1, 0))
 
 
 if __name__ == "__main__":
