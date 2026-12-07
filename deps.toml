@@ -1,0 +1,97 @@
+# External dependencies — the tools' requirements, declared once.
+#
+# The wdb tools shell out to a handful of external programs and lean on
+# a couple of Python modules. Those are REQUIREMENTS of this repo, not
+# optional extras: a machine (or CI runner) without them gets silent
+# test skips and confusing failures instead of working tools.
+#
+# This file is the single declaration. `wdb prove deps` reads it and
+# reports every entry as found or missing, in plain words, failing when
+# a required dep is absent. Setup (README, "Setup") means: install
+# everything marked required here, then run `wdb prove deps` to prove
+# it. A test in tests/test_deps.py scans src/wdbtools for subprocess
+# call sites and fails if a program is invoked that is not declared
+# here — add the dep here in the same change that adds the call site.
+#
+# Entry fields:
+#   kind        "program" (found on PATH / via env / via home_glob),
+#               "python" (the interpreter itself), or "python-module"
+#               (an importable module).
+#   required    true: `wdb prove deps` FAILs while it is missing.
+#               false: reported, but the check still passes — only the
+#               named commands degrade.
+#   find        program only: PATH names tried, in order.
+#   env         program only, optional: an environment variable naming
+#               the binary, tried before PATH (the tools' own
+#               convention, e.g. GODOT_BIN).
+#   home_glob   program only, optional: a glob under the user's home
+#               directory tried after PATH (a pinned local install).
+#   version_args  program only: arguments that print a version line.
+#   module      python-module only: the import name.
+#   min_version dotted version floor, where one applies.
+#   needed_by   the commands that need this dep — keep it honest.
+#   get         how to get it, in plain words.
+
+[python]
+kind = "python"
+required = true
+min_version = "3.11"
+needed_by = "everything — the wdb CLI and its test suite are Python"
+get = "Install Python 3.11 or newer (pyproject.toml declares the same floor) and make sure `python3` runs it."
+
+[git]
+kind = "program"
+required = true
+find = ["git"]
+version_args = ["--version"]
+needed_by = "wdb look changed, wdb doc changelog (diff/range handling), and every changelog check"
+get = "Install git from your package manager or https://git-scm.com and keep it on PATH."
+
+[ffmpeg]
+kind = "program"
+required = true
+find = ["ffmpeg"]
+version_args = ["-version"]
+needed_by = "wdb media clip — every clip operation runs ffmpeg; the media tests skip without it"
+get = "Install ffmpeg (apt: `sudo apt-get install ffmpeg`; Windows/macOS: a static build from https://ffmpeg.org/download.html) and keep it on PATH."
+
+[ffprobe]
+kind = "program"
+required = true
+find = ["ffprobe"]
+version_args = ["-version"]
+needed_by = "wdb media clip — clip info reads media through ffprobe; the media tests skip without it"
+get = "ffprobe ships with ffmpeg — installing ffmpeg (above) provides it."
+
+[godot]
+kind = "program"
+required = true
+find = ["godot"]
+env = "GODOT_BIN"
+home_glob = ".local/share/godot/Godot_v*-stable_linux.x86_64"
+version_args = ["--version"]
+min_version = "4"
+needed_by = "wdb prove gates (gd-load, import, smoke, warnscan, build), wdb shot capture/flow, wdb ship export — the gates and shot tests skip without it"
+get = "Install Godot 4 (the game repos pin 4.7.2): download from https://godotengine.org/download, then either put `godot` on PATH or set GODOT_BIN to the binary."
+
+[xvfb-run]
+kind = "program"
+required = false
+find = ["xvfb-run"]
+needed_by = "display-mode runs on headless Linux: wdb prove smoke --mode display and wdb shot capture wrap the renderer in xvfb-run when there is no display"
+get = "Install the xvfb package (apt: `sudo apt-get install xvfb`). Not needed on a machine with a real display."
+
+[fc-match]
+kind = "program"
+required = false
+find = ["fc-match"]
+version_args = ["--version"]
+needed_by = "wdb media clip caption — resolves the default caption font through fontconfig when --font is not given"
+get = "Install fontconfig (apt: `sudo apt-get install fontconfig`). Only caption commands without an explicit --font need it."
+
+[pillow]
+kind = "python-module"
+required = false
+module = "PIL"
+needed_by = "wdb media clip mark — draws its overlay with Pillow; the media test suite also uses it when present"
+get = "Install it into the Python running wdb: `python3 -m pip install Pillow`."
