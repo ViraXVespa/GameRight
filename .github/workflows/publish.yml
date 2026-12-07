@@ -1,0 +1,167 @@
+name: Publish to PyPI
+
+# Publication is a deliberate, manual act — never a side effect.
+# This workflow runs ONLY when someone dispatches it by hand
+# (Actions → "Publish to PyPI" → Run workflow); nothing here fires
+# on push, tag, or pull request. It publishes from main only (the
+# plan job refuses any other ref) and authenticates to PyPI with
+# trusted publishing (OIDC): each project on PyPI names this repo,
+# this workflow, and the `pypi` environment as its publisher, so
+# there are no stored API tokens anywhere. See docs/publishing.md
+# for the one-time PyPI-side setup and the release flow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Distribution to publish"
+        type: choice
+        default: all
+        options:
+          - all
+          - gameright
+          - gameright-core
+          - gameright-doc
+          - gameright-media
+          - gameright-look
+          - gameright-prove
+          - gameright-img
+          - gameright-godot
+          - gameright-godot-shot
+
+permissions:
+  contents: read
+
+jobs:
+  # Derive the publish matrix from the tree (the root pyproject plus
+  # packages/*/pyproject.toml — the same source of truth as the
+  # changelog-pr workflow's list-packages job), enforce the
+  # main-only guard, and resolve the dispatch target against what
+  # actually exists.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      dists: ${{ steps.plan.outputs.dists }}
+    steps:
+      - name: Refuse non-main refs (publishing happens from main only)
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Publish runs from main only; this run is on $GITHUB_REF."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PYEOF'
+          import json
+          import os
+          import tomllib
+          from pathlib import Path
+
+          projects = [Path("pyproject.toml")]
+          projects += sorted(Path("packages").glob("*/pyproject.toml"))
+          dists = []
+          for project in projects:
+              data = tomllib.loads(project.read_text(encoding="utf-8"))
+              dists.append({
+                  "name": data["project"]["name"],
+                  "path": str(project.parent),
+              })
+          target = os.environ["TARGET"]
+          if target != "all":
+              dists = [d for d in dists if d["name"] == target]
+              if not dists:
+                  raise SystemExit(
+                      f"::error::target {target!r} matches no distribution in the tree"
+                  )
+          print(f"dists={json.dumps(dists)}")
+          print("Publishing:", ", ".join(d["name"] for d in dists))
+          PYEOF
+
+  # One job per distribution, so a failure strands nothing silently:
+  # each leg builds its own sdist + wheel the way the changelog-pr
+  # build-wheels job does, checks the metadata with twine, publishes
+  # through the official PyPI action under the `pypi` environment,
+  # and records its own outcome for the summary job.
+  publish:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dist: ${{ fromJSON(needs.plan.outputs.dists) }}
+    environment:
+      name: pypi
+      url: https://pypi.org/project/${{ matrix.dist.name }}/
+    permissions:
+      contents: read
+      id-token: write # trusted publishing (OIDC) — no stored tokens
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the build tooling
+        run: python3 -m pip install build twine
+      - name: Build the distribution (sdist + wheel)
+        run: python3 -m build --outdir dist-out "${{ matrix.dist.path }}"
+      - name: Check the built metadata (twine check)
+        run: python3 -m twine check dist-out/*
+      - name: Publish to PyPI (trusted publishing)
+        id: publish
+        # Pinned to the release/v1 branch head at the time of
+        # writing; PyPA maintains release/v1 as the stable line.
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
+        with:
+          packages-dir: dist-out/
+      - name: Record this distribution's outcome
+        if: always()
+        run: |
+          mkdir -p publish-results
+          printf '%s\t%s\n' "${{ matrix.dist.name }}" "${{ steps.publish.outcome }}" \
+            > "publish-results/${{ matrix.dist.name }}.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publish-result-${{ matrix.dist.name }}
+          path: publish-results/
+
+  # The run summary states plainly which distributions published
+  # and which did not, from the outcome files the publish legs
+  # recorded — never from the summary job's own guesswork.
+  summary:
+    needs: [plan, publish]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: publish-result-*
+          path: publish-results
+          merge-multiple: true
+      - name: Write the run summary
+        env:
+          TARGET: ${{ inputs.target }}
+          PUBLISH_RESULT: ${{ needs.publish.result }}
+        run: |
+          {
+            echo "## Publish to PyPI — ${TARGET}"
+            echo
+            if [ "$PUBLISH_RESULT" = "success" ]; then
+              echo "Every selected distribution published."
+            else
+              echo "**The publish job ended as: ${PUBLISH_RESULT}.**"
+              echo "Any distribution listed below as not \`success\` did NOT publish."
+            fi
+            echo
+            echo "| Distribution | Outcome |"
+            echo "| --- | --- |"
+            for f in publish-results/*.txt; do
+              [ -e "$f" ] || continue
+              name="$(cut -f1 "$f")"
+              outcome="$(cut -f2 "$f")"
+              echo "| ${name} | ${outcome} |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
