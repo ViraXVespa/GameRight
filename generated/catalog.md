@@ -161,15 +161,6 @@ Arguments:
 - `--debug` (flag) — Export the 'Web Debug' preset instead; needs --out (a scratch folder).
 - `--timeout` (option, int, default 900) — Per-step timeout in seconds (default 900).
 
-### `wdb ship graphs`
-
-Generate the published code graphs: game group map, tools route map, and their data bundles.
-
-Arguments:
-
-- `--root` (option, str) — Game tree to work on (default: this package's checkout).
-- `--out` (option, str) — Output folder for the bundle (default: <root>/_out/graphs; a relative path is taken from --root).
-
 ### `wdb ship hash`
 
 Hash the game-affecting export inputs, so Pages can skip a Godot export when it matches.

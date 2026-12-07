@@ -359,23 +359,6 @@
     }
   },
   {
-    "name": "wdb_ship_graphs",
-    "description": "Generate the published code graphs: game group map, tools route map, and their data bundles.",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "root": {
-          "type": "string",
-          "description": "Game tree to work on (default: this package's checkout)."
-        },
-        "out": {
-          "type": "string",
-          "description": "Output folder for the bundle (default: <root>/_out/graphs; a relative path is taken from --root)."
-        }
-      }
-    }
-  },
-  {
     "name": "wdb_ship_hash",
     "description": "Hash the game-affecting export inputs, so Pages can skip a Godot export when it matches.",
     "inputSchema": {

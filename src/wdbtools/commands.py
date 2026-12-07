@@ -193,22 +193,6 @@ def register_all(registry: Registry) -> None:
     )
     registry.register(
         Command(
-            name="graphs",
-            group="ship",
-            help="Generate the published code graphs: game group map, tools route map, and their data bundles.",
-            handler="wdbtools.ship:graphs",
-            args=(
-                ship_root_arg,
-                Arg(
-                    "out",
-                    help="Output folder for the bundle (default: <root>/_out/graphs; "
-                    "a relative path is taken from --root).",
-                ),
-            ),
-        )
-    )
-    registry.register(
-        Command(
             name="hash",
             group="ship",
             help="Hash the game-affecting export inputs, so Pages can skip a Godot export when it matches.",
