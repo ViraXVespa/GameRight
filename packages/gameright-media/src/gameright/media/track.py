@@ -23,8 +23,8 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from . import media_promo
-from .media_clip import H264, ClipError, _font, _run, aspect_box, info, join as _xfade_join, trim, zoom
+from . import promo
+from .clip import H264, ClipError, _font, _run, aspect_box, info, join as _xfade_join, trim, zoom
 
 # Label and title corners: ba/wipe labels and montage chip titles sit top-left and top-right.
 CORNERS = ((0.0, 0.0, 0.36, 0.2), (0.64, 0.0, 0.36, 0.2))
@@ -187,7 +187,7 @@ def tracked(src: Path, rows: list[list[float]], text: str, out: Path, start: flo
     (not label text); legacy 3-tuples are accepted. Other callouts avoid
     its live records.
     """
-    Image, ImageColor, ImageDraw, _, _ = media_promo._pil()
+    Image, ImageColor, ImageDraw, _, _ = promo._pil()
     i = info(src)
     w, h, fps = i["w"], i["h"], float(i["fps"]) or 30.0
     end = end or i["sec"]
@@ -195,11 +195,11 @@ def tracked(src: Path, rows: list[list[float]], text: str, out: Path, start: flo
     rgb = ImageColor.getrgb(color)
     with tempfile.TemporaryDirectory() as td:
         T = Path(td)
-        media_promo.chip(text, "", rgb + (255,), _font(font), int(h * 0.6), T / "c.png")
+        promo.chip(text, "", rgb + (255,), _font(font), int(h * 0.6), T / "c.png")
         c = Image.open(T / "c.png")
         if c.width > w or c.height > h:
             ratio = min(w / c.width, h / c.height)
-            c = media_promo.resize_rgba(c, (max(1, int(c.width * ratio)), max(1, int(c.height * ratio))))
+            c = promo.resize_rgba(c, (max(1, int(c.width * ratio)), max(1, int(c.height * ratio))))
         motion = ChipMotion(c.width, c.height, w, h)
         owner = object() if owner is None else owner
         prior = list(placed or [])
@@ -252,15 +252,15 @@ def strip_png(title: str, sub: str, w: int, h: int, font: str, path: Path, accen
     """Lower-third strip, bottom-centre (clear of the top BEFORE/AFTER
     chips): a dark plate sized to the text, accent bar on its left, title
     and optional subline (sub_k x h). Returns its (y, height)."""
-    Image, _, ImageDraw, _, _ = media_promo._pil()
+    Image, _, ImageDraw, _, _ = promo._pil()
     k = h / 720
-    f1, f2 = media_promo._f(font, int(46 * k)), media_promo._f(font, max(10, int(sub_k * h)), "Medium")
+    f1, f2 = promo._f(font, int(46 * k)), promo._f(font, max(10, int(sub_k * h)), "Medium")
     d = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
     t1 = d.textbbox((0, 0), title, font=f1)
     t2 = d.textbbox((0, 0), sub, font=f2) if sub else (0, 0, 0, 0)
     room = int(w * PLATE_W) - int(62 * k)  # the promo BEFORE/AFTER chips sit bottom-left/right: keep the plate between them
     while max(t1[2], t2[2]) > room and f1.size > 12:
-        f1, f2 = media_promo._f(font, f1.size - 2), media_promo._f(font, max(10, f2.size - 1), "Medium")
+        f1, f2 = promo._f(font, f1.size - 2), promo._f(font, max(10, f2.size - 1), "Medium")
         t1, t2 = d.textbbox((0, 0), title, font=f1), (d.textbbox((0, 0), sub, font=f2) if sub else (0, 0, 0, 0))
     pad = int(18 * k)
     bh = pad * 2 + (t1[3] - t1[1]) + ((t2[3] - t2[1]) + int(10 * k) if sub else 0)
@@ -357,7 +357,7 @@ def reframe(src: Path, region, out: Path, size, comparison=None, base=Path("."),
         base = sidecar.parent
     d = dict(comparison)
     expected = d.pop("source_sha256", None)
-    if expected and media_promo._digest(src) != expected:
+    if expected and promo._digest(src) != expected:
         raise ClipError("comparison recipe is stale for baked source: " + str(src))
     clean_hashes = d.pop("clean_sha256", None)
     before, after = [Path(d.pop(key)) for key in ("before", "after")]
@@ -365,7 +365,7 @@ def reframe(src: Path, region, out: Path, size, comparison=None, base=Path("."),
     for leg in legs:
         if not leg.is_file():
             raise ClipError("comparison clean source missing: " + str(leg))
-    if clean_hashes and [media_promo._digest(leg) for leg in legs] != clean_hashes:
+    if clean_hashes and [promo._digest(leg) for leg in legs] != clean_hashes:
         raise ClipError("comparison clean sources changed since baking")
     zoom_spec, zoom_in = d.pop("zoom", None), d.pop("zoom_in", 0.8)
     start, end = d.pop("trim", (0, None))
@@ -376,7 +376,7 @@ def reframe(src: Path, region, out: Path, size, comparison=None, base=Path("."),
                 i = info(leg)
                 leg = zoom(leg, (0, 0, i["w"], i["h"]), zoom_spec, T / ("z%d.mp4" % k), (i["w"], i["h"]), 0, zoom_in)
             legs[k] = portrait(leg, region, T / ("p%d.mp4" % k), size=size, comparison=False)
-        media_promo.wipe(legs[0], legs[1], T / "native.mp4", record=False, identity=identity, **d)
+        promo.wipe(legs[0], legs[1], T / "native.mp4", record=False, identity=identity, **d)
         if start or end is not None:
             trim(T / "native.mp4", start, end if end is not None else info(T / "native.mp4")["sec"], out)
         else:
@@ -392,7 +392,7 @@ def portrait(src: Path, region, out: Path, title: str = "", sub: str = "", font:
     portrait_box. Known comparisons rebuild clean A/B legs and redraw
     identity after cropping.
     """
-    Image, _, ImageDraw, _, _ = media_promo._pil()
+    Image, _, ImageDraw, _, _ = promo._pil()
     if comparison is not False and reframe(src, region, out, size, comparison, base, identity=not defer_identity):
         return out
     i = info(src)
@@ -402,12 +402,12 @@ def portrait(src: Path, region, out: Path, title: str = "", sub: str = "", font:
         T = Path(td)
         img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
-        f1, f2 = media_promo._f(_font(font), int(0.06 * H)), media_promo._f(_font(font), int(0.032 * H), "Medium")
+        f1, f2 = promo._f(_font(font), int(0.06 * H)), promo._f(_font(font), int(0.032 * H), "Medium")
         for txt, f, band_y in ((title, f1, top // 2), (sub, f2, top + ph + (H - top - ph) // 2)):
             if txt:
                 b = d.textbbox((0, 0), txt, font=f)
                 while b[2] - b[0] > W * 0.92 and f.size > 12:
-                    f = media_promo._f(_font(font), f.size - 4)
+                    f = promo._f(_font(font), f.size - 4)
                     b = d.textbbox((0, 0), txt, font=f)
                 d.text(((W - (b[2] - b[0])) // 2 - b[0], band_y - (b[3] - b[1]) // 2 - b[1]), txt, font=f, fill=(245, 245, 245, 255))
         img.save(T / "bands.png")

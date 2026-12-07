@@ -26,6 +26,12 @@ importable without the `gameright` CLI or the rest of this repo.
   through the same entry point. The first built-in toolset to split
   out (step 4); `doc changelog` is not here — the changelog
   mechanics are gameright-core's.
+- `gameright-media/` — the media toolset: the ffmpeg clip edits
+  (`media clip`, with its compose/promo/track layers) and the
+  placeholder SFX synth (`media sfx`), registered through the same
+  entry point. The second built-in toolset to split out (step 4);
+  the root distribution's shot group reaches its clip module lazily
+  for movie encodes.
 
 Future extractions land here the same way. A package here may later
 graduate to its own repo, at which point this repo consumes it like

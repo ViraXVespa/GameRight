@@ -1,0 +1,26 @@
+# gameright-media
+
+The media toolset of [GameRight](../../README.md): the gameplay-video
+and placeholder-audio commands, extracted from the original `wdbtools`
+package (GameRight reorganization, step 4). It stands on
+[gameright-core](../gameright-core) and registers its commands through
+core's federated `gameright.commands` entry point, exactly as a
+third-party toolset would; installing only gameright-core yields a
+working CLI without this group.
+
+- `gameright.media.clip` — `gameright media clip`: ffmpeg clip edits
+  (info, trim, crossfade join, caption, side-by-side, X/GIF export,
+  crop, zoom, fit, wipe, pip, mark), built on ffmpeg/ffprobe.
+- `gameright.media.compose` — the compose layer of `media clip`
+  (ba, punch, callout, montage, spec), standing on clip/promo/track.
+- `gameright.media.promo` — the promo styling of wipe/ba (chip
+  labels, eased grip divider, end cards).
+- `gameright.media.track` — portrait subject-tracking fills
+  (`--fill track|focus|box`) and segment joins.
+- `gameright.media.sfx` — `gameright media sfx`: placeholder SFX wavs
+  rendered from a cue spec (sine/noise/mix/cat synth graphs),
+  byte-pinned to the demo's goldens; stdlib-only.
+
+The root distribution's shot group drives `gameright.media.clip`
+lazily for its movie encode/readback; nothing else in the root
+distribution imports this package.

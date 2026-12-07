@@ -80,9 +80,9 @@ definitions now one module per group in `wdbtools.definitions`,
 registered through the entry point like any provider's) — alongside
 `packages/imglib` and `packages/godot-qa`, all versioned together
 on the unified 0.1.0 line. The toolsets' split into their own
-subpackages is underway: the doc toolset now ships as
-`packages/gameright-doc`, and the root distribution depends on it
-like any installed toolset.
+subpackages is underway: the doc and media toolsets now ship as
+`packages/gameright-doc` and `packages/gameright-media`, and the
+root distribution depends on them like any installed toolset.
 
 Install it — the CLI lives in gameright-core; the root distribution
 carries the built-in toolsets and their entry points:
@@ -321,7 +321,8 @@ reports on-screen text sizes per screen and viewport in CSS px from
 `tools/data/text-size.json`, with a `--gate` mode for CI. `movie`
 records a catalog movie (`tools/data/movies.json`: a scenario's
 setup plus an input timeline) through Godot's movie maker and cuts
-it between its marks with ffmpeg (`media_clip.encode_seq`).
+it between its marks with ffmpeg (`gameright.media.clip`'s
+`encode_seq`).
 `fullmap` runs the game's sweep op and stitches the tiles into one
 map PNG, scoring the seams. `review` stages PNGs with a job file in
 a scratch folder and runs an external reviewer program over them —
@@ -515,9 +516,10 @@ Inputs are paths as given; `--root` places the default output folder
 `--box` regions read.
 
 The compose layer sits on top of those primitives, in three modules
-mirroring the demo's own layering (`media_promo` for the promo
-styling, `media_track` for subject tracking and segment joins,
-`media_compose` for the recipes): `punch` (ease into a `--box`, hold,
+mirroring the demo's own layering (`gameright.media.promo` for the
+promo styling, `gameright.media.track` for subject tracking and
+segment joins, `gameright.media.compose` for the recipes): `punch`
+(ease into a `--box`, hold,
 ease back out), `callout` (a box or `--shape ring` outline plus a
 promo chip label, optional `--leader` line, over `--start`/`--end`),
 `montage` (clips joined with `--fade`, chip titles from `--labels`,

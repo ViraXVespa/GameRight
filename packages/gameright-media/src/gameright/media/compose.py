@@ -1,5 +1,5 @@
 """Composed promo edits for ``gameright media clip`` — ported from the
-demo's clip_compose.py (media_promo / media_track hold its layers):
+demo's clip_compose.py (promo / track hold its layers):
 
   punch     punch-in: ease into a box, hold, ease back out (zoom with back)
   callout   a box or ring (style) plus a promo chip label, optional
@@ -20,8 +20,8 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from . import media_promo, media_track
-from .media_clip import (
+from . import promo, track
+from .clip import (
     H264, SIZES, ClipError, _font, _run, aspect_box, box_px, caption,
     change_box, export as _export, fit, info, size_of, sbs,
     wipe as _fx_wipe, zoom,
@@ -41,7 +41,7 @@ def callout(src: Path, box, text: str, out: Path, start: float = 0.0, end: float
     it when it is in the lower half), kept inside the frame, offset by
     a leader line when `leader`; the shape fades in first and the chip
     0.2 s later (out in reverse)."""
-    Image, ImageColor, ImageDraw, _, _ = media_promo._pil()
+    Image, ImageColor, ImageDraw, _, _ = promo._pil()
     i = info(src)
     w, h = i["w"], i["h"]
     end = end or i["sec"]
@@ -49,11 +49,11 @@ def callout(src: Path, box, text: str, out: Path, start: float = 0.0, end: float
     font = _font(font)
     with tempfile.TemporaryDirectory() as td:
         T = Path(td)
-        media_promo.chip(text, "", ImageColor.getrgb(color) + (255,), font, int(h * 0.6), T / "c.png")
+        promo.chip(text, "", ImageColor.getrgb(color) + (255,), font, int(h * 0.6), T / "c.png")
         c = Image.open(T / "c.png")
         if c.width > w or c.height > h:
             ratio = min(w / c.width, h / c.height)
-            c = media_promo.resize_rgba(c, (max(1, int(c.width * ratio)), max(1, int(c.height * ratio))))
+            c = promo.resize_rgba(c, (max(1, int(c.width * ratio)), max(1, int(c.height * ratio))))
         img, lab = Image.new("RGBA", (w, h), (0, 0, 0, 0)), Image.new("RGBA", (w, h), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
         x, y, bw, bh = [int(v) for v in box]
@@ -61,9 +61,9 @@ def callout(src: Path, box, text: str, out: Path, start: float = 0.0, end: float
         (d.ellipse if shape == "ring" else d.rectangle)([x, y, x + bw, y + bh], outline=rgb, width=th)
         gap = h // 12 if leader else th
         below = y + bh / 2 < h / 2
-        # keep out of the label/title corners and of chips already placed (media_track.place_chip)
-        cx, cy = media_track.place_chip(c.width, c.height, (x + (bw // 2 if leader else 0), y, bw, bh), w, h,
-                                        media_track.corners(w, h) + list(avoid), gap)
+        # keep out of the label/title corners and of chips already placed (track.place_chip)
+        cx, cy = track.place_chip(c.width, c.height, (x + (bw // 2 if leader else 0), y, bw, bh), w, h,
+                                        track.corners(w, h) + list(avoid), gap)
         below = cy > y
         LAST_CHIP[:] = [cx, cy, c.width, c.height]
         if leader:
@@ -90,7 +90,7 @@ def focus_region(steps: list[dict], info: dict, root=None, base=Path("."), box=N
     boxes = []
     for step in steps:
         if "track" in step:
-            rows = media_track.keys(step["track"], info["w"], info["h"], root, step.get("movie", ""), base)
+            rows = track.keys(step["track"], info["w"], info["h"], root, step.get("movie", ""), base)
             boxes.extend(row[1:] for row in rows)
         elif "box" in step:
             boxes.append(box_px(step["box"], info["w"], info["h"], root, step.get("movie", "")))
@@ -102,10 +102,10 @@ def portrait_step(step: dict, info: dict, geometry, root=None, base=Path(".")) -
     the cropped canvas."""
     step = dict(step)
     if "box" in step:
-        step["box"] = media_track.portrait_box(box_px(step["box"], info["w"], info["h"], root, step.get("movie", "")), geometry)
+        step["box"] = track.portrait_box(box_px(step["box"], info["w"], info["h"], root, step.get("movie", "")), geometry)
     if "track" in step:
-        step["track"] = [[row[0], *media_track.portrait_box(row[1:], geometry)] for row in
-                         media_track.keys(step["track"], info["w"], info["h"], root, step.get("movie", ""), base)]
+        step["track"] = [[row[0], *track.portrait_box(row[1:], geometry)] for row in
+                         track.keys(step["track"], info["w"], info["h"], root, step.get("movie", ""), base)]
     return step
 
 
@@ -113,7 +113,7 @@ def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float 
             join: str = "fade", title_style: str = "chip", hold_end: float = 0.0, root: Path | None = None, base: Path = Path("."),
             size=(0, 0), fill: str = "pad", box=None, movie: str = "") -> Path:
     """Each clip at size (else first clip size), title over its first
-    1.6 s (portrait chip centred), joined by `join` (media_track.JOINS:
+    1.6 s (portrait chip centred), joined by `join` (track.JOINS:
     fade, cut, dip, whip); then the optional end card. A src may be a
     dict {"clip": PATH, "title", "sub", "sub_size" (x h, default
     0.045), "trim": [IN, OUT] s (cut before a camera handback), "join"
@@ -150,7 +150,7 @@ def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float 
                 if fill == "box" and explicit is None:
                     raise ClipError("portrait fill box needs a segment box or --box")
                 region = focus_region(steps, source_info, root, base, explicit, segs_in[k].get("movie", movie))
-                geometry = media_track.portrait_geometry(region, source_info["w"], source_info["h"], (w, h))
+                geometry = track.portrait_geometry(region, source_info["w"], source_info["h"], (w, h))
                 comparison = segs_in[k].get("comparison")
                 sidecar = original.with_suffix(".comparison.json")
                 if comparison is None and sidecar.is_file():
@@ -158,10 +158,10 @@ def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float 
                     comparison = dict(comparison, **{key: str((sidecar.parent / comparison[key]).resolve())
                                                      for key in ("before", "after")})
                 if comparison is not None:
-                    identity_pad = media_promo.identity_space(w, h)
+                    identity_pad = promo.identity_space(w, h)
                 if comparison is not None and segs_in[k].get("trim"):
                     comparison = dict(comparison, trim=segs_in[k]["trim"])
-                fitted = media_track.portrait(original if comparison is not None else s, region, T / ("f%d.mp4" % k),
+                fitted = track.portrait(original if comparison is not None else s, region, T / ("f%d.mp4" % k),
                                               size=(w, h), comparison=comparison, base=base, defer_identity=comparison is not None)
                 steps = [portrait_step(st, source_info, geometry, root, base) for st in steps]
             else:
@@ -171,16 +171,16 @@ def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float 
                 fitted = _step(st, fitted, T / ("c%d_%d.mp4" % (k, j)), T, root, font, base, seg_placed)
             title = segs_in[k].get("title", titles[k])
             if title and title_style == "lower":
-                fitted = media_track.lower_third(fitted, title, T / ("l%d.mp4" % k), segs_in[k].get("sub", ""), 0.1, 2.2, font,
-                                                 float(segs_in[k].get("sub_size", media_track.SUB_K)), bottom_pad=identity_pad)
+                fitted = track.lower_third(fitted, title, T / ("l%d.mp4" % k), segs_in[k].get("sub", ""), 0.1, 2.2, font,
+                                                 float(segs_in[k].get("sub_size", track.SUB_K)), bottom_pad=identity_pad)
                 titles[k] = ""
             elif title:
-                Image, *_ = media_promo._pil()
+                Image, *_ = promo._pil()
                 titles[k] = title
-                media_promo.chip(titles[k], segs_in[k].get("sub", ""), media_promo.COL[1], font, h, T / ("t%d.png" % k))
+                promo.chip(titles[k], segs_in[k].get("sub", ""), promo.COL[1], font, h, T / ("t%d.png" % k))
                 with Image.open(T / ("t%d.png" % k)) as chip_img:
                     if chip_img.width > w * 0.92:
-                        media_promo.resize_rgba(chip_img, (int(w * 0.92), max(1, int(chip_img.height * w * 0.92 / chip_img.width)))).save(T / ("t%d.png" % k))
+                        promo.resize_rgba(chip_img, (int(w * 0.92), max(1, int(chip_img.height * w * 0.92 / chip_img.width)))).save(T / ("t%d.png" % k))
                 with Image.open(T / ("t%d.png" % k)) as chip_img:
                     lx = (w - chip_img.width) // 2 if h > w else int(30 * h / 720)
                 ly = int(30 * h / 720)
@@ -190,21 +190,21 @@ def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float 
                       "-filter_complex", fc, "-map", "[o]", "-an", *H264, str(seg)])
                 fitted = seg
             if comparison is not None:
-                fitted = media_promo.identities(fitted, T / ("identity%d.mp4" % k), comparison)
+                fitted = promo.identities(fitted, T / ("identity%d.mp4" % k), comparison)
             segs.append(fitted)
         body = T / "body.mp4"
-        media_track.join_each(segs, [segs_in[k].get("join", join) for k in range(1, len(segs))], fade, body) if len(segs) > 1 else shutil.copy2(segs[0], body)
+        track.join_each(segs, [segs_in[k].get("join", join) for k in range(1, len(segs))], fade, body) if len(segs) > 1 else shutil.copy2(segs[0], body)
         if hold_end > 0:
-            media_track.hold_end(body, hold_end, T / "held.mp4")
+            track.hold_end(body, hold_end, T / "held.mp4")
             body = T / "held.mp4"
         if end:
-            media_promo.card(end[0], end[1], font, w, h, T / "e.png")
+            promo.card(end[0], end[1], font, w, h, T / "e.png")
             _run(["-sseof", "-0.2", "-i", str(body), "-frames:v", "1", str(T / "last.png")])
             fc = ("[0:v]gblur=sigma=%.1f,eq=brightness=-0.18:saturation=0.8[eb];"
                   "[1:v]format=rgba,fade=t=in:st=0.15:d=0.45:alpha=1[ec];[eb][ec]overlay=0:0,format=yuv420p[o]") % (14 * h / 720)
             _run(["-loop", "1", "-framerate", "30", "-t", "1.8", "-i", str(T / "last.png"), "-loop", "1", "-framerate", "30", "-t", "1.8", "-i", str(T / "e.png"),
                   "-filter_complex", fc, "-map", "[o]", "-an", "-t", "1.8", *H264, str(T / "end.mp4")])
-            media_track.join([body, T / "end.mp4"], join if join != "cut" else "fade", fade, out)
+            track.join([body, T / "end.mp4"], join if join != "cut" else "fade", fade, out)
         else:
             shutil.copy2(body, out)
     return out
@@ -243,8 +243,8 @@ def ba(before: Path, after: Path, out: Path, box=None, layout: str = "auto", lab
             legs = [zoom(p, full, zb, Path(td) / ("z%d.mp4" % k), (a["w"], a["h"]), 0.0, zoom_in) for k, p in enumerate(legs)]
             pick["zoom"] = round(a["w"] / zb[2], 2)
         if pick["layout"] == "wipe" and style == "promo":
-            pick["promo"] = media_promo.wipe(legs[0], legs[1], out, ("BEFORE", "AFTER"), subs if any(subs) else labels, hold=max(1.2, zoom_in + 0.3), end=end, font=font)
-            media_promo.recipe(out, before, after, labels=["BEFORE", "AFTER"], subs=list(subs if any(subs) else labels),
+            pick["promo"] = promo.wipe(legs[0], legs[1], out, ("BEFORE", "AFTER"), subs if any(subs) else labels, hold=max(1.2, zoom_in + 0.3), end=end, font=font)
+            promo.recipe(out, before, after, labels=["BEFORE", "AFTER"], subs=list(subs if any(subs) else labels),
                                hold=max(1.2, zoom_in + 0.3), end=list(end) if end else None, font=font,
                                zoom=list(zb) if zb else None, zoom_in=zoom_in)
         elif pick["layout"] == "wipe":
@@ -270,22 +270,22 @@ def _step(s: dict, cur: Path, nxt: Path, T: Path, root, font: str, base: Path, p
     rel = lambda p: p if Path(p).is_absolute() else base / p  # noqa: E731
     box = box_px(s["box"], i["w"], i["h"], root, s.get("movie", "")) if "box" in s else None
     st, en = float(s.get("start", 0.0)), float(s.get("end", 0.0)) or i["sec"]
-    avoid = [r for r, a, b, _ in media_track.chip_records(placed) if a < en and st < b]
+    avoid = [r for r, a, b, _ in track.chip_records(placed) if a < en and st < b]
     if op == "punch":
         punch(cur, box, nxt, s.get("start", 0.5), s.get("dur", 0.4), s.get("hold", 1.2))
     elif op == "callout" and "track" in s:
-        rows = media_track.keys(s["track"], i["w"], i["h"], root, s.get("movie", ""), base)
-        media_track.tracked(cur, rows, s["text"], nxt, st, en, s.get("color", "#ffd23f"), font, [], placed)
-        REGIONS.append(_union([media_track.at(rows, r[0]) for r in rows]))
+        rows = track.keys(s["track"], i["w"], i["h"], root, s.get("movie", ""), base)
+        track.tracked(cur, rows, s["text"], nxt, st, en, s.get("color", "#ffd23f"), font, [], placed)
+        REGIONS.append(_union([track.at(rows, r[0]) for r in rows]))
     elif op == "callout":
         callout(cur, box, s["text"], nxt, st, en, s.get("color", "#ffd23f"), font, s.get("style", "box"), bool(s.get("leader", False)), avoid)
         REGIONS.append(list(box))
         placed.append((tuple(LAST_CHIP), st, en, object()))
     elif op == "hold":
-        media_track.hold(cur, float(s["at"]), float(s.get("dur", 1.0)), nxt)
+        track.hold(cur, float(s["at"]), float(s.get("dur", 1.0)), nxt)
     elif op == "lower_third":
-        media_track.lower_third(cur, s["title"], nxt, s.get("sub", ""), s.get("start", 0.1), s.get("dur", 2.2), font,
-                                float(s.get("sub_size", media_track.SUB_K)))
+        track.lower_third(cur, s["title"], nxt, s.get("sub", ""), s.get("start", 0.1), s.get("dur", 2.2), font,
+                                float(s.get("sub_size", track.SUB_K)))
     elif op == "caption":
         caption(cur, s.get("text", ""), nxt, s.get("start", 0.0), s.get("end", 0.0), s.get("pos", "bottom"), font)
     elif op == "ba":
@@ -299,7 +299,7 @@ def _step(s: dict, cur: Path, nxt: Path, T: Path, root, font: str, base: Path, p
                 raise ClipError("portrait fill box needs box")
             reg = box_px(s["box"], i["w"], i["h"], root, s.get("movie", "")) if "box" in s else (
                 _union(REGIONS) if REGIONS else [i["w"] * 0.25, 0, i["w"] * 0.5, i["h"]])
-            src = media_track.portrait(cur, reg, T / "portrait_focus.mp4", s.get("title", ""), s.get("sub", ""), font, size_of(s.get("size", "x-portrait")))
+            src = track.portrait(cur, reg, T / "portrait_focus.mp4", s.get("title", ""), s.get("sub", ""), font, size_of(s.get("size", "x-portrait")))
         elif s.get("for") == "portrait":
             target = size_of(s.get("size", "x-portrait"))
             src = fit(cur, target, T / "portrait_fit.mp4", s.get("fill", "blur"))
