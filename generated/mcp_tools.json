@@ -14,6 +14,41 @@
     }
   },
   {
+    "name": "wdb_look_changed",
+    "description": "Git-changed paths with sizes; --since a commit, or --history to compare paths.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "scope": {
+          "type": "string",
+          "description": "Comma- or space-separated path prefixes to keep (default: everything)."
+        },
+        "since": {
+          "type": "string",
+          "description": "List committed paths that differ from this commit to HEAD instead of the worktree."
+        },
+        "history": {
+          "type": "string",
+          "description": "Comma- or space-separated paths: latest commits for each, and which changed last."
+        },
+        "per_path": {
+          "type": "integer",
+          "default": 5,
+          "description": "With --history: commits listed per path (default 5)."
+        },
+        "head": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also print the HEAD sha and the recent log."
+        }
+      }
+    }
+  },
+  {
     "name": "wdb_look_context",
     "description": "Assemble a bounded context packet for an area, system, or keyword.",
     "inputSchema": {
@@ -30,6 +65,206 @@
       },
       "required": [
         "target"
+      ]
+    }
+  },
+  {
+    "name": "wdb_look_facade",
+    "description": "List a facade script and its cluster-folder helpers, by size.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Facade .gd path, or a cluster folder."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        }
+      },
+      "required": [
+        "target"
+      ]
+    }
+  },
+  {
+    "name": "wdb_look_func",
+    "description": "Show one GDScript or Python declaration, and nothing around it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Declaration name to find."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "path": {
+          "type": "string",
+          "description": "File to read the declaration from (default: search the tree for it)."
+        },
+        "full": {
+          "type": "boolean",
+          "default": false,
+          "description": "Print the whole declaration (default: first 20 lines)."
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  },
+  {
+    "name": "wdb_look_route",
+    "description": "Print one routes.yaml door or job card; with neither, list the doors.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "door": {
+          "type": "string",
+          "description": "Door name (print its card)."
+        },
+        "job": {
+          "type": "string",
+          "description": "Job id, door.job (print its card)."
+        },
+        "digest": {
+          "type": "boolean",
+          "default": false,
+          "description": "With --door: one line per doc; with --job: that doc's headings with line numbers."
+        },
+        "gates": {
+          "type": "boolean",
+          "default": false,
+          "description": "Print the full gate triggers (default: gate names only)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_look_scenes",
+    "description": "List .tscn nodes and attached scripts without dumping scene files.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "path": {
+          "type": "string",
+          "description": "Scene file or folder (default: scenes)."
+        },
+        "max_nodes": {
+          "type": "integer",
+          "default": 200,
+          "description": "Max nodes listed across all scenes (default 200)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_look_scripts",
+    "description": "Function inventory per .gd file: counts and the largest functions.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "path": {
+          "type": "string",
+          "description": "One .gd file or folder (default: the live scripts/ and tools/data/ trees)."
+        },
+        "top_funcs": {
+          "type": "integer",
+          "default": 6,
+          "description": "Largest functions to list per file (default 6)."
+        },
+        "names": {
+          "type": "boolean",
+          "default": false,
+          "description": "Print function names only, no line ranges or sizes."
+        },
+        "all_names": {
+          "type": "boolean",
+          "default": false,
+          "description": "Every function name in source order (implies --names)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_look_stat",
+    "description": "Bytes, lines, BOM, EOL and indent for a path \u2014 no file-body dump.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "File to stat, or a folder with --glob."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "glob": {
+          "type": "string",
+          "description": "With a folder target: glob of files inside it to stat, e.g. *.gd."
+        },
+        "max": {
+          "type": "integer",
+          "default": 40,
+          "description": "Max files listed for a folder or glob (default 40)."
+        }
+      },
+      "required": [
+        "target"
+      ]
+    }
+  },
+  {
+    "name": "wdb_look_xref",
+    "description": "Text search in a tree: a per-file index, or every hit when there are few.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pattern": {
+          "type": "string",
+          "description": "Text to find (case-insensitive)."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "path": {
+          "type": "string",
+          "description": "One file or folder to search instead of the default source folders."
+        },
+        "include": {
+          "type": "string",
+          "description": "Filename glob to limit the search, e.g. *.gd (default: all files)."
+        },
+        "regex": {
+          "type": "boolean",
+          "default": false,
+          "description": "Treat the pattern as a regular expression."
+        },
+        "expand": {
+          "type": "string",
+          "description": "List every hit in this one file instead of the index."
+        }
+      },
+      "required": [
+        "pattern"
       ]
     }
   },
