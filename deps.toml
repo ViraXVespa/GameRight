@@ -103,3 +103,10 @@ required = false
 module = "PIL"
 needed_by = "wdb media clip mark — draws its overlay with Pillow; the media test suite also uses it when present"
 get = "Install it into the Python running wdb: `python3 -m pip install Pillow`."
+
+[godot-qa]
+kind = "python-module"
+required = false
+module = "godot_qa"
+needed_by = "wdb prove dupes / prove unused — the GDScript hygiene checkers live in the standalone godot-qa package (packages/godot-qa); without it the two commands print a plain-words note instead of checking"
+get = "Install it into the Python running wdb: `python3 -m pip install ./packages/godot-qa` (from this repo)."
