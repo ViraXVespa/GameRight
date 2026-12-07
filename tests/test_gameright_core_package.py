@@ -14,6 +14,7 @@ from __future__ import annotations
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -73,7 +74,13 @@ class PackageLayout(unittest.TestCase):
     def test_pyproject_is_stdlib_only(self):
         text = (PKG / "pyproject.toml").read_text(encoding="utf-8")
         self.assertIn('name = "gameright-core"', text)
-        self.assertIn('version = "0.1.0"', text)
+        # The unified version line: core's version is whatever the
+        # root's is — never a literal pinned here (agreement across
+        # every version file is the lockstep test in core's suite).
+        root_version = tomllib.loads(
+            (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        )["project"]["version"]
+        self.assertEqual(tomllib.loads(text)["project"]["version"], root_version)
         self.assertIn("dependencies = []", text)
 
     def test_modules_moved_not_copied(self):
