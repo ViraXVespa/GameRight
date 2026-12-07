@@ -20,6 +20,7 @@ GROUPS: tuple[tuple[str, str], ...] = (
     ("prove", "Verify changes: gates, checks, lint, smokes."),
     ("shot", "Produce evidence: screenshots, bake checks, perf visuals."),
     ("media", "Media utilities: ffmpeg clip edits, placeholder SFX."),
+    ("img", "Image operations on the imglib package: chroma keying, matte checks, image diffs."),
     ("ship", "Release: exports and publishing."),
     ("doc", "Docs and numbers: documentation, tunables, catalogs."),
 )
