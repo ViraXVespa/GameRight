@@ -247,6 +247,36 @@ command owns the doc layer every game repo shares.
 Validated against the frozen demo (read paths, read-only) and a
 scratch copy of its design tree (write paths): see the PR for the
 measurements.
+### `wdb doc code-map <check|row|patch|sweep>`
+
+The demo's `docs.py code-map`, ported on Vira's ruling that code-map
+and its load-graph tooling belong in the tools system. The target
+tree's `design/code-map.md` is one table — one row per system, live
+files as backtick-ticked paths, a bare basename inheriting the folder
+of the last full-path tick before it, a tick ending in `/` covering
+its folder's children.
+
+```
+PYTHONPATH=src python3 -m wdbtools doc code-map check --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools doc code-map row --path scripts/foo/bar.gd --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools doc code-map patch --system Debug --add scripts/x.gd --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools doc code-map sweep --system Dungeon --root ~/path/to/game-repo
+```
+
+`check` diffs the tree's live .gd files (`scripts/`, `tools/data/`)
+against the rows — UNMAPPED / MISSING / DUPLICATE, with the fix named
+for each; `row` prints the one row for a script path or system name
+instead of reading the whole ~21 KB map; `patch` mutates one row
+(`--add` / `--remove` / `--rename old=new`, comma-separated where the
+demo repeated flags; `--dry-run` writes nothing) with the demo's
+tick-placement rules and its BOM/EOL-preserving write discipline;
+`sweep` prints a per-system coverage checklist. Validated against the
+frozen demo: check reproduces the demo tool's verdict exactly
+(593 scripts, all mapped), a patch applied by both tools to scratch
+copies of the demo's map is byte-identical, and sweep reproduces the
+demo's results including its folder-tick wart (a folder tick is
+checked with `is_file()`, so it reports missing — kept deliberately,
+not silently fixed).
 
 Every other command so far is the per-group `about`
 (`wdb look about`, `wdb prove about`, …), which describes its phase
