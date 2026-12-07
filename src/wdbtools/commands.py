@@ -190,9 +190,9 @@ def register_all(registry: Registry) -> None:
     registry.register(
         Command(
             name="prune",
-            group="look",
-            help="Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply (the look group's one writing command).",
-            handler="wdbtools.session:prune",
+            group="doc",
+            help="Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.",
+            handler="wdbtools.prune:prune",
             args=(
                 root_arg,
                 Arg("max-mb", type="int", default=100, help="Total-size budget for _logs/ in MB (default 100)."),
