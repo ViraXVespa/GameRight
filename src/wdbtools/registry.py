@@ -1,0 +1,117 @@
+"""The command registry: every wdb command is defined exactly once, here.
+
+A definition carries the command's name, phase group, one-line help, its
+arguments, and a handler path (``"module:function"``, resolved lazily at
+dispatch time). The CLI parser, the MCP tool list, and the catalog document
+are all generated from these definitions — see ``generate.py`` — so the
+three surfaces can never drift apart.
+
+Handlers are referenced by path, not imported, so importing this module (as
+the generators do) never pulls in handler dependencies.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+# Phase groups, in display order: (name, one-line purpose). From the tools
+# audit's reorganization sketch — group by workflow phase, not by audience.
+GROUPS: tuple[tuple[str, str], ...] = (
+    ("look", "Find things: lookups, summaries, route cards (read-only)."),
+    ("prove", "Verify changes: gates, checks, lint, smokes."),
+    ("shot", "Produce evidence: screenshots, bake checks, perf visuals."),
+    ("ship", "Release: exports and publishing."),
+    ("doc", "Docs and numbers: documentation, tunables, catalogs."),
+)
+
+GROUP_NAMES: tuple[str, ...] = tuple(name for name, _ in GROUPS)
+
+ARG_KINDS = ("positional", "option", "flag")
+ARG_TYPES = ("str", "int")
+
+
+@dataclass(frozen=True)
+class Arg:
+    """One command argument.
+
+    ``name`` is the bare word for a positional (``target``) or the long
+    option name without dashes for an option/flag (``root`` -> ``--root``).
+    """
+
+    name: str
+    kind: str = "option"
+    type: str = "str"
+    required: bool = False
+    default: object = None
+    help: str = ""
+    choices: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.kind not in ARG_KINDS:
+            raise ValueError(f"arg {self.name!r}: kind must be one of {ARG_KINDS}")
+        if self.kind == "flag" and self.type != "str":
+            raise ValueError(f"arg {self.name!r}: flags are booleans; type must be 'str'")
+        if self.type not in ARG_TYPES:
+            raise ValueError(f"arg {self.name!r}: type must be one of {ARG_TYPES}")
+
+
+@dataclass(frozen=True)
+class Command:
+    """One command definition: the single source for every surface."""
+
+    name: str
+    group: str
+    help: str
+    handler: str  # "module:function", resolved at dispatch time
+    args: tuple[Arg, ...] = field(default_factory=tuple)
+
+    @property
+    def id(self) -> str:
+        return f"{self.group} {self.name}"
+
+    @property
+    def tool_name(self) -> str:
+        """The generated MCP tool name for this command."""
+        return f"wdb_{self.group}_{self.name}".replace("-", "_")
+
+
+class Registry:
+    """An ordered, validated collection of command definitions."""
+
+    def __init__(self) -> None:
+        self._commands: dict[tuple[str, str], Command] = {}
+
+    def register(self, command: Command) -> Command:
+        if command.group not in GROUP_NAMES:
+            raise ValueError(
+                f"command {command.name!r}: unknown group {command.group!r}; "
+                f"expected one of {GROUP_NAMES}"
+            )
+        key = (command.group, command.name)
+        if key in self._commands:
+            raise ValueError(f"duplicate command definition: {command.id}")
+        self._commands[key] = command
+        return command
+
+    def get(self, group: str, name: str) -> Command:
+        try:
+            return self._commands[(group, name)]
+        except KeyError:
+            raise KeyError(f"no such command: {group} {name}") from None
+
+    def commands(self, group: str | None = None) -> list[Command]:
+        """All commands, in group order then name order — deterministic."""
+        order = {name: i for i, name in enumerate(GROUP_NAMES)}
+        result = [c for c in self._commands.values() if group is None or c.group == group]
+        return sorted(result, key=lambda c: (order[c.group], c.name))
+
+    def groups(self) -> list[tuple[str, str]]:
+        return list(GROUPS)
+
+
+def load_registry() -> Registry:
+    """Build the registry with every built-in command defined."""
+    from . import commands
+
+    registry = Registry()
+    commands.register_all(registry)
+    return registry
