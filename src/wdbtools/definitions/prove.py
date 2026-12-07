@@ -1,14 +1,18 @@
-"""The prove group's command definitions (the deps command is core's own).
+"""The prove group's Godot command definitions — what step 5 will move.
 
-One module per phase group, registered through the ``gameright.commands``
-entry point (see the root pyproject) — core discovers and merges them
-with every other installed provider; nothing here is imported by core."""
+The prove group is split across two providers until step 5: the
+generic half (contracts, catalogs, load-graph, docs-size, selftests,
+the prove umbrella, and the group's ``about``) is registered by the
+``gameright-prove`` package through its own ``gameright.commands``
+entry point, while this module keeps the Godot half (script-cap, the
+runtime gates, dupes, unused) in the root distribution, registered
+through the root's entry point (named ``prove-godot`` to leave
+``prove`` to gameright-prove). The ``deps`` command is core's own
+definition. Nothing here is imported by core."""
 
 from __future__ import annotations
 
 from gameright.core.registry import Arg, Command, Registry
-
-from gameright.core.definitions import register_about
 
 prove_root = Arg(
     "root",
@@ -22,24 +26,6 @@ godot_arg = Arg(
 def register(registry: Registry) -> None:
     registry.register(
         Command(
-            name="contracts",
-            group="prove",
-            help="Check the command contract: every registered handler resolves and the CLI parser carries every command.",
-            handler="wdbtools.prove:contracts",
-            args=(),
-        )
-    )
-    registry.register(
-        Command(
-            name="catalogs",
-            group="prove",
-            help="Check a tree's generated surfaces against the registry and its docs' gameright references against the command list.",
-            handler="wdbtools.prove:catalogs",
-            args=(prove_root,),
-        )
-    )
-    registry.register(
-        Command(
             name="script-cap",
             group="prove",
             help="Check a Godot tree's scripts: duplicate .gd basenames, strays outside scripts/, and the size cap.",
@@ -47,54 +33,6 @@ def register(registry: Registry) -> None:
             args=(
                 prove_root,
                 Arg("limit", type="int", default=10000, help="Size cap in bytes; a script at or over it fails (default 10000)."),
-            ),
-        )
-    )
-    registry.register(
-        Command(
-            name="load-graph",
-            group="prove",
-            help="Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.",
-            handler="wdbtools.prove:load_graph_cmd",
-            args=(prove_root,),
-        )
-    )
-    registry.register(
-        Command(
-            name="docs-size",
-            group="prove",
-            help="Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.",
-            handler="wdbtools.prove:docs_size_cmd",
-            args=(
-                prove_root,
-                Arg("limit", type="int", default=8000, help="Size limit in bytes (default 8000)."),
-                Arg("all", kind="flag", help="List every doc, not only those at or over the limit."),
-            ),
-        )
-    )
-    registry.register(
-        Command(
-            name="selftests",
-            group="prove",
-            help="Run a target repo's own selftests: its unittest suite and its --selftest scripts.",
-            handler="wdbtools.prove:selftests",
-            args=(
-                prove_root,
-                Arg("timeout", type="int", default=120, help="Seconds allowed per selftest (default 120)."),
-            ),
-        )
-    )
-    registry.register(
-        Command(
-            name="prove",
-            group="prove",
-            help="Diff-driven verification: pick the checks a change set needs, run them, one verdict.",
-            handler="wdbtools.prove:prove",
-            args=(
-                prove_root,
-                Arg("range", help="Git range to prove (e.g. origin/main...HEAD); default: the working tree."),
-                Arg("timeout", type="int", default=120, help="Seconds allowed per selftest when selftests are selected (default 120)."),
-                Arg("gates", kind="flag", help="Also run the Godot-runtime gate gd-load over the changed scripts."),
             ),
         )
     )
@@ -205,5 +143,3 @@ def register(registry: Registry) -> None:
             ),
         )
     )
-
-    register_about(registry, "prove")

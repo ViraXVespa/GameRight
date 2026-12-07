@@ -1,0 +1,93 @@
+"""The prove group's generic command definitions.
+
+This package registers through the ``gameright.commands`` entry point
+(see this package's pyproject) — core discovers and merges these
+definitions with every other installed provider; nothing here is
+imported by core. The prove group is split across two providers
+until step 5: this package carries the generic half (contracts,
+catalogs, load-graph, docs-size, selftests, the prove umbrella, and
+the group's ``about``), while the root distribution's
+``wdbtools.definitions.prove`` keeps the Godot half (script-cap, the
+runtime gates, dupes, unused). The ``deps`` command is core's own
+definition, not this group's."""
+
+from __future__ import annotations
+
+from gameright.core.registry import Arg, Command, Registry
+
+from gameright.core.definitions import register_about
+
+prove_root = Arg(
+    "root",
+    help="Tree to check (default: this package's checkout).",
+)
+
+def register(registry: Registry) -> None:
+    registry.register(
+        Command(
+            name="contracts",
+            group="prove",
+            help="Check the command contract: every registered handler resolves and the CLI parser carries every command.",
+            handler="gameright.prove.prove:contracts",
+            args=(),
+        )
+    )
+    registry.register(
+        Command(
+            name="catalogs",
+            group="prove",
+            help="Check a tree's generated surfaces against the registry and its docs' gameright references against the command list.",
+            handler="gameright.prove.prove:catalogs",
+            args=(prove_root,),
+        )
+    )
+    registry.register(
+        Command(
+            name="load-graph",
+            group="prove",
+            help="Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.",
+            handler="gameright.prove.prove:load_graph_cmd",
+            args=(prove_root,),
+        )
+    )
+    registry.register(
+        Command(
+            name="docs-size",
+            group="prove",
+            help="Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.",
+            handler="gameright.prove.prove:docs_size_cmd",
+            args=(
+                prove_root,
+                Arg("limit", type="int", default=8000, help="Size limit in bytes (default 8000)."),
+                Arg("all", kind="flag", help="List every doc, not only those at or over the limit."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="selftests",
+            group="prove",
+            help="Run a target repo's own selftests: its unittest suite and its --selftest scripts.",
+            handler="gameright.prove.prove:selftests",
+            args=(
+                prove_root,
+                Arg("timeout", type="int", default=120, help="Seconds allowed per selftest (default 120)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="prove",
+            group="prove",
+            help="Diff-driven verification: pick the checks a change set needs, run them, one verdict.",
+            handler="gameright.prove.prove:prove",
+            args=(
+                prove_root,
+                Arg("range", help="Git range to prove (e.g. origin/main...HEAD); default: the working tree."),
+                Arg("timeout", type="int", default=120, help="Seconds allowed per selftest when selftests are selected (default 120)."),
+                Arg("gates", kind="flag", help="Also run the Godot-runtime gate gd-load over the changed scripts."),
+            ),
+        )
+    )
+
+    register_about(registry, "prove")
