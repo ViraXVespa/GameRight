@@ -307,6 +307,121 @@
     }
   },
   {
+    "name": "wdb_prove_catalogs",
+    "description": "Check a tree's generated surfaces against the registry and its docs' wdb references against the command list.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_prove_contracts",
+    "description": "Check the command contract: every registered handler resolves and the CLI parser carries every command.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "wdb_prove_docs_size",
+    "description": "Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        },
+        "limit": {
+          "type": "integer",
+          "default": 8000,
+          "description": "Size limit in bytes (default 8000)."
+        },
+        "all": {
+          "type": "boolean",
+          "default": false,
+          "description": "List every doc, not only those at or over the limit."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_prove_load_graph",
+    "description": "Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_prove_prove",
+    "description": "Diff-driven verification: pick the checks a change set needs, run them, one verdict.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        },
+        "range": {
+          "type": "string",
+          "description": "Git range to prove (e.g. origin/main...HEAD); default: the working tree."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 120,
+          "description": "Seconds allowed per selftest when selftests are selected (default 120)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_prove_script_cap",
+    "description": "Check a Godot tree's scripts: duplicate .gd basenames, strays outside scripts/, and the size cap.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        },
+        "limit": {
+          "type": "integer",
+          "default": 10000,
+          "description": "Size cap in bytes; a script at or over it fails (default 10000)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_prove_selftests",
+    "description": "Run a target repo's own selftests: its unittest suite and its --selftest scripts.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 120,
+          "description": "Seconds allowed per selftest (default 120)."
+        }
+      }
+    }
+  },
+  {
     "name": "wdb_shot_about",
     "description": "Describe the shot phase group and list its commands.",
     "inputSchema": {
