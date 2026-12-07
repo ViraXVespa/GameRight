@@ -23,9 +23,16 @@ The Godot-runtime gates (gd-load, import, smoke, warnscan, build)
 live in gates.py, the prove group's second batch; ``prove --gates``
 adds gd-load to the selection below when scripts change. Still
 deferred, deliberately: lint.py's writer commands (split, move,
-requal, hostify) and lint's dupes/unused hygiene checks — the audit
-slates dupes/unused for the later standalone godot-qa kit, to be
-exercised first by the new game's own refactors.
+requal, hostify).
+
+The dupes/unused hygiene checks live in the standalone godot-qa kit
+(packages/godot-qa), as the audit slated; the ``dupes`` and
+``unused`` commands below are thin surfaces over it. The kit is a
+separate package with its own pyproject (the imglib boundary), so
+prove.py imports it lazily, inside the builders: this module stays
+stdlib-only, and a checkout without the package installed gets a
+plain-words INFO result naming the install, never a crash — the same
+shape as the gates' missing-Godot result.
 
 Rebuilt, not copied: the demo's modules lean on its boot/agent_log stack,
 and several of its checks are married to that repo's own routing
@@ -690,6 +697,69 @@ def prove_diff(
 
 
 # --------------------------------------------------------------------------
+# godot-qa kit surface — dupes / unused (packages/godot-qa)
+# --------------------------------------------------------------------------
+
+
+def _godot_qa_missing(what: str) -> Found:
+    return Found(
+        lines=[
+            f"{what} needs the godot-qa package (packages/godot-qa), which "
+            "is not installed for this Python.",
+            "Install it with: python3 -m pip install ./packages/godot-qa "
+            "(from the tools repo), or run the checker standalone: "
+            "python -m godot_qa.",
+        ],
+        fields={"godot_qa": "missing"},
+    )
+
+
+def dupes_check(
+    root: Path,
+    *,
+    lang: str = "all",
+    min_lines: int = 4,
+    min_block: int = 8,
+    min_run: int = 4,
+    min_clone: int = 6,
+    gate: bool = False,
+    gate_score: int = 12,
+    top: int = 40,
+) -> Found:
+    """Duplicate-code sweep over a tree, via the godot-qa kit's dupes checker."""
+    if not root.is_dir():
+        return _missing_root(root, "a tree to sweep for duplicates")
+    try:
+        from godot_qa import dupes as _dupes
+    except ImportError:
+        return _godot_qa_missing("prove dupes")
+    rep = _dupes.run(
+        root,
+        lang=lang,
+        min_lines=min_lines,
+        min_block=min_block,
+        min_run=min_run,
+        min_clone=min_clone,
+        gate=gate,
+        gate_score=gate_score,
+        top=top,
+    )
+    return Found(lines=rep.lines, status=rep.status, fields=rep.fields)
+
+
+def unused_check(root: Path, *, limit: int = 24) -> Found:
+    """Dead-code sweep over a tree, via the godot-qa kit's unused checker."""
+    if not root.is_dir():
+        return _missing_root(root, "a tree to sweep for dead code")
+    try:
+        from godot_qa import unused as _unused
+    except ImportError:
+        return _godot_qa_missing("prove unused")
+    rep = _unused.run(root, limit=limit)
+    return Found(lines=rep.lines, status=rep.status, fields=rep.fields)
+
+
+# --------------------------------------------------------------------------
 # handlers — thin registry adapters
 # --------------------------------------------------------------------------
 
@@ -741,5 +811,32 @@ def prove(ctx) -> tuple[str, dict]:
             timeout=int(getattr(ctx.args, "timeout", 120) or 120),
             registry=ctx.registry,
             gates=bool(getattr(ctx.args, "gates", False)),
+        ),
+    )
+
+
+def dupes_cmd(ctx) -> tuple[str, dict]:
+    return _emit(
+        ctx,
+        dupes_check(
+            _root(ctx),
+            lang=str(getattr(ctx.args, "lang", "all") or "all"),
+            min_lines=int(getattr(ctx.args, "min_lines", 4) or 4),
+            min_block=int(getattr(ctx.args, "min_block", 8) or 8),
+            min_run=int(getattr(ctx.args, "min_run", 4) or 4),
+            min_clone=int(getattr(ctx.args, "min_clone", 6) or 6),
+            gate=bool(getattr(ctx.args, "gate", False)),
+            gate_score=int(getattr(ctx.args, "gate_score", 12) or 12),
+            top=int(getattr(ctx.args, "top", 40) or 40),
+        ),
+    )
+
+
+def unused_cmd(ctx) -> tuple[str, dict]:
+    return _emit(
+        ctx,
+        unused_check(
+            _root(ctx),
+            limit=int(getattr(ctx.args, "limit", 24) or 24),
         ),
     )

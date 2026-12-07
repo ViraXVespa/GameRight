@@ -385,6 +385,64 @@
     }
   },
   {
+    "name": "wdb_prove_dupes",
+    "description": "Duplicate-code sweep (godot-qa kit): duplicate functions, repeated blocks and literal-blind repeats; --gate checks them against the tree's allow file.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        },
+        "lang": {
+          "type": "string",
+          "enum": [
+            "gd",
+            "py",
+            "all"
+          ],
+          "default": "all",
+          "description": "Which sources to scan: gd, py or all (default all)."
+        },
+        "min_lines": {
+          "type": "integer",
+          "default": 4,
+          "description": "Min function body lines for exact/shape/near groups (default 4)."
+        },
+        "min_block": {
+          "type": "integer",
+          "default": 8,
+          "description": "Min consecutive repeated code lines for block clones (default 8)."
+        },
+        "min_run": {
+          "type": "integer",
+          "default": 4,
+          "description": "Min adjacent literal-only call repeats for a run (default 4)."
+        },
+        "min_clone": {
+          "type": "integer",
+          "default": 6,
+          "description": "Min consecutive loose lines for a clone (default 6)."
+        },
+        "gate": {
+          "type": "boolean",
+          "default": false,
+          "description": "FAIL on a gated row not in the tree's dupes allow file (or a stale entry)."
+        },
+        "gate_score": {
+          "type": "integer",
+          "default": 12,
+          "description": "Non-run rows at or above this score are gated (default 12)."
+        },
+        "top": {
+          "type": "integer",
+          "default": 40,
+          "description": "Ranked rows printed after the summary (default 40)."
+        }
+      }
+    }
+  },
+  {
     "name": "wdb_prove_gd_load",
     "description": "Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.",
     "inputSchema": {
@@ -561,6 +619,24 @@
         "godot": {
           "type": "string",
           "description": "Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_prove_unused",
+    "description": "Dead-code sweep (godot-qa kit): unreachable files, funcs and vars by reference graph from the project's real roots (report only; nothing is deleted).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        },
+        "limit": {
+          "type": "integer",
+          "default": 24,
+          "description": "Max finding rows printed; the counts always cover all (default 24)."
         }
       }
     }

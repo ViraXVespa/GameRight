@@ -337,6 +337,37 @@ def register_all(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="dupes",
+            group="prove",
+            help="Duplicate-code sweep (godot-qa kit): duplicate functions, repeated blocks and literal-blind repeats; --gate checks them against the tree's allow file.",
+            handler="wdbtools.prove:dupes_cmd",
+            args=(
+                prove_root,
+                Arg("lang", default="all", choices=("gd", "py", "all"), help="Which sources to scan: gd, py or all (default all)."),
+                Arg("min-lines", type="int", default=4, help="Min function body lines for exact/shape/near groups (default 4)."),
+                Arg("min-block", type="int", default=8, help="Min consecutive repeated code lines for block clones (default 8)."),
+                Arg("min-run", type="int", default=4, help="Min adjacent literal-only call repeats for a run (default 4)."),
+                Arg("min-clone", type="int", default=6, help="Min consecutive loose lines for a clone (default 6)."),
+                Arg("gate", kind="flag", help="FAIL on a gated row not in the tree's dupes allow file (or a stale entry)."),
+                Arg("gate-score", type="int", default=12, help="Non-run rows at or above this score are gated (default 12)."),
+                Arg("top", type="int", default=40, help="Ranked rows printed after the summary (default 40)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="unused",
+            group="prove",
+            help="Dead-code sweep (godot-qa kit): unreachable files, funcs and vars by reference graph from the project's real roots (report only; nothing is deleted).",
+            handler="wdbtools.prove:unused_cmd",
+            args=(
+                prove_root,
+                Arg("limit", type="int", default=24, help="Max finding rows printed; the counts always cover all (default 24)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="summary",
             group="look",
             help="A job's last run in brief: verdict, failures, and tail from its run log.",
