@@ -622,7 +622,7 @@ def register_all(registry: Registry) -> None:
         Command(
             name="clip",
             group="media",
-            help="ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark.",
+            help="ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark, plus the compose layer (ba, punch, callout, montage, spec).",
             handler="wdbtools.media_clip:clip",
             args=(
                 Arg(
@@ -632,13 +632,14 @@ def register_all(registry: Registry) -> None:
                     choices=(
                         "info", "trim", "join", "caption", "sbs", "export",
                         "crop", "zoom", "fit", "wipe", "pip", "mark",
+                        "ba", "punch", "callout", "montage", "spec",
                     ),
                 ),
                 Arg(
                     "inputs",
                     kind="positional",
                     many=True,
-                    help="Input clip(s): one for most ops, two for sbs/wipe/pip, two or more for join.",
+                    help="Input clip(s): one for most ops, two for sbs/wipe/pip/ba, two or more for join/montage; spec takes the JSON edit list.",
                 ),
                 Arg(
                     "root",
@@ -675,8 +676,8 @@ def register_all(registry: Registry) -> None:
                 Arg(
                     "fill",
                     default="pad",
-                    choices=("pad", "crop", "blur"),
-                    help="fit/export: pad, crop, or blurred fill (the tracked portrait fills are not ported).",
+                    choices=("pad", "crop", "blur", "track", "focus", "box"),
+                    help="fit/export/montage: pad, crop, or blurred fill, or a portrait subject-tracking fill (track/focus crop to the callout regions, box needs --box).",
                 ),
                 Arg(
                     "transition",
@@ -695,8 +696,14 @@ def register_all(registry: Registry) -> None:
                 Arg("once", kind="flag", help="wipe: sweep once (no sweep back)."),
                 Arg("corner", default="tr", choices=("tl", "tr", "bl", "br"), help="pip corner."),
                 Arg("scale", type="float", default=0.33, help="pip inset width share."),
-                Arg("color", default="#ffd23f", help="mark colour."),
+                Arg("color", default="#ffd23f", help="mark/callout colour."),
                 Arg("no-arrows", kind="flag", help="mark: boxes only, no arrows."),
+                Arg("shape", default="box", choices=("box", "ring"), help="callout outline shape."),
+                Arg("leader", kind="flag", help="callout: chip offset with a leader line."),
+                Arg("layout", default="auto", choices=("auto", "wipe", "sbs", "stack"), help="ba layout (auto: zoom + wipe for a small or subtle change, side by side for a big one)."),
+                Arg("style", default="plain", choices=("plain", "promo"), help="wipe/ba: promo = chip labels, eased grip divider, one sweep."),
+                Arg("subs", default="", help="wipe/ba --style promo: chip sublines, comma separated (e.g. Week 8,Week 9)."),
+                Arg("end-card", default="", help="wipe/ba --style promo and montage: end card TITLE|SUBLINE after the comparison/montage."),
             ),
         )
     )
@@ -715,6 +722,73 @@ def register_all(registry: Registry) -> None:
                 Arg("list", kind="flag", help="List the selected cue names and exit."),
                 Arg("check", kind="flag", help="Render to memory and compare with the written wavs; write nothing."),
                 Arg("dry-run", kind="flag", help="Report what would be written; write nothing."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="key",
+            group="img",
+            help="Key one chroma plate to alpha with the imglib staged keyer (matte.key).",
+            handler="wdbtools.img:key_cmd",
+            args=(
+                Arg("src", kind="positional", help="Plate picture to key (PNG/JPG)."),
+                Arg("out", help="Output PNG (default: <src-stem>.keyed.png beside the source)."),
+                Arg("band", type="int", help="Edge-band width in px (default: the keyer's size-based pick)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="remap",
+            group="img",
+            help="Repaint a generated chroma plate to exact #FF00FF (the demo's plate-remap).",
+            handler="wdbtools.img:remap_cmd",
+            args=(
+                Arg("src", kind="positional", help="Plate picture to remap (PNG/JPG)."),
+                Arg("out", help="Output PNG (default: <src-stem>.remap.png beside the source)."),
+                Arg("wand", type="float", default=48.0, help="Extra RGB distance to the nearest plate colour that still counts as plate (default 48)."),
+                Arg("tol", type="float", help="Lab distance to the nearest plate colour that counts as plate (default: the library's)."),
+                Arg("edge", type="int", default=4, help="Inward radius in px to hunt bleed (default 4)."),
+                Arg("mask", help="Also write a debug mask PNG (magenta=plate, orange=bleed) here."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="matte",
+            group="img",
+            help="Inspect a keyed picture: alpha facts plus the plate-bleed halo check; bleed fails.",
+            handler="wdbtools.img:matte_cmd",
+            args=(
+                Arg("png", kind="positional", help="Keyed PNG to inspect."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="compare",
+            group="img",
+            help="Pixel diff of two images with the imglib metrics (score, changed share, regions).",
+            handler="wdbtools.img:compare_cmd",
+            args=(
+                Arg("before", kind="positional", help="Before image."),
+                Arg("after", kind="positional", help="After image."),
+                Arg("tol", type="int", default=0, help="Per-channel delta that still counts as unchanged (default 0)."),
+                Arg("max-ratio", type="float", help="Fail when the changed share of pixels exceeds this fraction (e.g. 0.02)."),
+                Arg("heatmap", help="Also write a heatmap PNG of the differences here."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="info",
+            group="img",
+            help="Describe one image: size, alpha, content box, palette (imglib look.describe).",
+            handler="wdbtools.img:info_cmd",
+            args=(
+                Arg("png", kind="positional", help="Image to describe."),
+                Arg("colors", type="int", default=6, help="Palette colours to list (default 6)."),
             ),
         )
     )
