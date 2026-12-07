@@ -1,4 +1,4 @@
-"""The tool-contract kit: how every wdb command talks to its caller.
+"""The tool-contract kit: how every gameright command talks to its caller.
 
 The contract, carried over from the demo's tools and kept deliberately small:
 

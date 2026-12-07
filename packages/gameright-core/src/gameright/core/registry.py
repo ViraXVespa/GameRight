@@ -1,10 +1,16 @@
-"""The command registry: every wdb command is defined exactly once, here.
+"""The command registry: every GameRight command is defined exactly once.
 
 A definition carries the command's name, phase group, one-line help, its
 arguments, and a handler path (``"module:function"``, resolved lazily at
 dispatch time). The CLI parser, the MCP tool list, and the catalog document
 are all generated from these definitions — see ``generate.py`` — so the
 three surfaces can never drift apart.
+
+The registry is *federated*: core registers its own definitions (see
+``definitions.py``) and then discovers every other provider through the
+``gameright.commands`` entry-point group — each installed toolset
+distribution declares a ``register(registry)`` callable there, exactly
+the way a third-party toolset would. Core never imports a toolset.
 
 Handlers are referenced by path, not imported, so importing this module (as
 the generators do) never pulls in handler dependencies.
@@ -77,7 +83,7 @@ class Command:
     @property
     def tool_name(self) -> str:
         """The generated MCP tool name for this command."""
-        return f"wdb_{self.group}_{self.name}".replace("-", "_")
+        return f"gameright_{self.group}_{self.name}".replace("-", "_")
 
 
 class Registry:
@@ -124,17 +130,43 @@ class Context:
         self.registry = registry
 
 
-def load_registry() -> Registry:
-    """Build the registry with every built-in command defined.
+#: The entry-point group command providers register through. A toolset
+#: distribution declares, in its pyproject:
+#:
+#:     [project.entry-points."gameright.commands"]
+#:     look = "my_package.definitions.look:register"
+#:
+#: naming a callable that takes the registry and registers its commands.
+ENTRY_POINT_GROUP = "gameright.commands"
 
-    Transitional: the built-in definitions still live in
-    ``wdbtools.commands`` (the GameRight reorganization's federated
-    step moves them into the subpackages, which will register through
-    entry points instead). Imported lazily, like the handlers, so
-    importing this module never pulls the definitions in.
+
+def _provider_registrars() -> list:
+    """Every discovered provider's ``register`` callable, in name order.
+
+    Discovery is importlib.metadata over the *installed* distributions —
+    whatever toolsets are installed are the surface. A provider whose
+    module cannot be imported is a broken install, so its error
+    propagates rather than silently shrinking the surface.
     """
-    from wdbtools import commands
+    from importlib.metadata import entry_points
+
+    providers = entry_points(group=ENTRY_POINT_GROUP)
+    return [ep.load() for ep in sorted(providers, key=lambda ep: ep.name)]
+
+
+def load_registry() -> Registry:
+    """Build the registry: core's own definitions plus every provider.
+
+    Core's own commands (``doc changelog``, ``prove deps``) register
+    first; then each ``gameright.commands`` entry point registers its
+    toolset's commands. Duplicate command ids across providers are a
+    hard error (``Registry.register`` raises), so two toolsets can
+    never silently shadow each other.
+    """
+    from . import definitions
 
     registry = Registry()
-    commands.register_all(registry)
+    definitions.register(registry)
+    for register in _provider_registrars():
+        register(registry)
     return registry

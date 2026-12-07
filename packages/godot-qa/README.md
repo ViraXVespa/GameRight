@@ -56,9 +56,9 @@ file at `tools/data/dupes_allow.json`, the unused hold file at
 not code: pass a `DupesConfig` / `UnusedConfig` to the checkers'
 `run()` (see the dataclasses in `dupes.py` and `unused.py`).
 
-## The wdb surface
+## The gameright surface
 
-`wdb prove dupes` and `wdb prove unused` (in this repo's
+`gameright prove dupes` and `gameright prove unused` (in this repo's
 `src/wdbtools`) are thin surfaces over this package: they import it
 lazily, so the tools package stays stdlib-only, and a checkout
 without godot-qa installed gets a plain-words INFO result naming the
@@ -129,6 +129,6 @@ What the extraction changed, deliberately:
 ## Layout
 
 One of this repo's `packages/` extractions (see `packages/README.md`):
-own `pyproject.toml`, README and tests, importable without the `wdb`
-CLI. The checker registry in `checkers.py` is where the rest of the
+own `pyproject.toml`, README and tests, importable without the
+`gameright` CLI. The checker registry in `checkers.py` is where the rest of the
 hygiene suite lands when it is extracted.

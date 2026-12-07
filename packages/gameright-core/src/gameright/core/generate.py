@@ -114,7 +114,7 @@ def catalog_md(registry: Registry) -> str:
         lines.append(f"## {group} — {purpose}")
         lines.append("")
         for command in registry.commands(group):
-            lines.append(f"### `wdb {command.id}`")
+            lines.append(f"### `gameright {command.id}`")
             lines.append("")
             lines.append(command.help)
             lines.append("")
@@ -176,7 +176,7 @@ def repo_root() -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="wdb-generate",
+        prog="gameright-generate",
         description="Regenerate the MCP tool list and catalog from the registry.",
     )
     parser.add_argument(

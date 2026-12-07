@@ -5,24 +5,24 @@ they grow as the tools land.
 
 ## Command surface
 
-- One CLI, `wdb`, organized in phase groups (look / prove / shot / ship /
+- One CLI, `gameright` (alias `gr`), organized in phase groups (look / prove / shot / ship /
   doc). Audiences differ in permissions, not in commands.
 - One addition to the audit's five groups: a small `media` group holds
   the non-generative media utilities that decision 13 keeps in this
-  repo — `wdb media clip` (ffmpeg edits) and `wdb media sfx`
+  repo — `gameright media clip` (ffmpeg edits) and `gameright media sfx`
   (placeholder SFX). They fit no phase group (clip is not evidence
   production, sfx is not docs or shipping), and a group of their own
   keeps the phase groups meaning what they say.
 - A second addition, on the same logic: a small `img` group is the
   thin command surface over the extracted `packages/imglib` package
-  (`wdb img key|remap|matte|compare|info`). PR #8 extracted the
+  (`gameright img key|remap|matte|compare|info`). PR #8 extracted the
   library with no commands over it; the surface was built when the
   remaining tools work was completed (2026-12-07). The commands are a
   front door only — the package does the work, wdbtools stays
   stdlib-only, and a missing package or dep is a plain-words FAIL,
   never a silent skip.
 - A third addition, on the same reasoning: a `lint` group holds the
-  GDScript hygiene *writers* — `wdb lint split`, `move`, `requal`,
+  GDScript hygiene *writers* — `gameright lint split`, `move`, `requal`,
   and `blanks`, the demo `lint.py` commands that restructure code.
   They fit no phase group either: prove is a read-only verification
   surface and doc writes documents, not code, so a group of their
@@ -32,6 +32,12 @@ they grow as the tools land.
   group — the audit slates them for the later godot-qa kit.
 - Every command is defined once. The CLI parser, the MCP tool list, and
   the catalog docs are all generated from that single definition.
+- The registry is federated: gameright-core registers its own commands
+  (`doc changelog`, `prove deps`) and discovers every toolset through
+  the `gameright.commands` entry-point group — a toolset distribution
+  declares a `register(registry)` callable there, and core never
+  imports a toolset. Duplicate command ids across providers are a
+  hard error, so toolsets cannot shadow each other.
 - Commands end with a single machine-readable result line and keep stdout
   short by default; detail goes to log files that a summary command reads
   back in brief. Token efficiency is a design requirement, not a nicety:
@@ -52,7 +58,7 @@ they grow as the tools land.
   repo at 0.1.0 — is declared with a `reset:` entry header, never
   derived), CI checking entries on PRs and auditing pushes to main,
   and the release tag placed by CI on the release PR's merge commit.
-  The tooling is `wdb doc changelog`.
+  The tooling is `gameright doc changelog`.
 
 ## Boundaries
 

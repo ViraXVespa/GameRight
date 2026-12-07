@@ -1,4 +1,4 @@
-"""The img group: the thin wdb surface over the imglib package.
+"""The img group: the thin gameright surface over the imglib package.
 
 Two halves, mirroring the dependency split:
 
@@ -9,7 +9,7 @@ Two halves, mirroring the dependency split:
 - Deps-present tests (numpy, Pillow, OpenCV importable — the venv on
   this VM, or CI, which installs the package): the golden-backed run.
   The golden source plate from packages/imglib/tests/golden goes
-  through the real CLI (``wdb img key``) and must reach the real staged
+  through the real CLI (``gameright img key``) and must reach the real staged
   keyer — plate found, alpha written, and the keyed output describing
   exactly like the pinned golden truth. Remap, matte, compare and
   info run against the same fixtures.
@@ -110,7 +110,7 @@ class CliDispatchTests(unittest.TestCase):
         out = stream.getvalue()
         self.assertIn("RESULT INFO", out)
         for name in ("key", "remap", "matte", "compare", "info"):
-            self.assertIn(f"wdb img {name}", out)
+            self.assertIn(f"gameright img {name}", out)
 
     def test_img_about_dispatches(self):
         stream = io.StringIO()

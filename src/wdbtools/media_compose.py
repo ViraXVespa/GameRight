@@ -1,4 +1,4 @@
-"""Composed promo edits for ``wdb media clip`` — ported from the
+"""Composed promo edits for ``gameright media clip`` — ported from the
 demo's clip_compose.py (media_promo / media_track hold its layers):
 
   punch     punch-in: ease into a box, hold, ease back out (zoom with back)

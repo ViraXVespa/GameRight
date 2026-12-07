@@ -4,7 +4,7 @@ The package is a standalone extraction (the imglib pattern): its own
 suite lives under packages/godot-qa/tests and runs in CI. These tests
 pin the repo-side contract from here: the package layout stays where
 the prove surface and the deps declaration expect it, the checker
-registry carries exactly the two shipped checkers, and the wdb prove
+registry carries exactly the two shipped checkers, and the gameright prove
 dupes/unused handlers degrade to a plain-words INFO result — never a
 crash — when the package is not importable.
 
