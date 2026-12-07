@@ -7,8 +7,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gameright-core" / "src"))
 
-from wdbtools import cli, generate
+from gameright.core import cli, generate
 from wdbtools.prove import (
     catalogs_check,
     contracts_check,
@@ -19,7 +20,7 @@ from wdbtools.prove import (
     script_cap,
     selftests_run,
 )
-from wdbtools.registry import Arg, Command, Registry, load_registry
+from gameright.core.registry import Arg, Command, Registry, load_registry
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -226,7 +227,7 @@ class ContractsTests(unittest.TestCase):
                 name="bogus",
                 group="prove",
                 help="A command whose handler is data, not a function.",
-                handler="wdbtools.contract:STATUSES",
+                handler="gameright.core.contract:STATUSES",
             )
         )
         found = contracts_check(registry)

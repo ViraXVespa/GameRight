@@ -26,7 +26,7 @@ jobs:
           BASE_REF: origin/${{ github.base_ref }}
         run: |
           git diff --name-status "$BASE_REF...HEAD" > "$RUNNER_TEMP/change.diff"
-          PYTHONPATH=src python3 -m wdbtools doc changelog check \
+          PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc changelog check \
             --diff "$RUNNER_TEMP/change.diff" --base-ref "$BASE_REF"
 
   tests:
@@ -59,6 +59,13 @@ jobs:
       # bridge test and the package's own suite actually run.
       - name: Install the godot-qa package (stdlib-only)
         run: python3 -m pip install ./packages/godot-qa
+      # gameright-core (packages/gameright-core) is the foundation
+      # package the wdbtools package now builds on — stdlib-only, so
+      # installing it costs nothing — and the CLI imports it on every
+      # run, while the bridge test and the package's own suite below
+      # actually run.
+      - name: Install the gameright-core package (stdlib-only)
+        run: python3 -m pip install ./packages/gameright-core
       # Godot is a declared dep too (deps.toml): fetch the pinned
       # release from the Godot project's official GitHub releases,
       # verify the archive against the release's own SHA512 checksums
@@ -85,12 +92,14 @@ jobs:
           echo "GODOT_BIN=$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
           "$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --version
       - name: Prove the declared deps are present
-        run: PYTHONPATH=src python3 -m wdbtools prove deps
+        run: PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove deps
       - name: Unit tests
         run: python3 -m unittest discover -s tests
       - name: imglib package tests
         run: python3 -m unittest discover -s packages/imglib/tests
       - name: godot-qa package tests
         run: python3 -m unittest discover -s packages/godot-qa/tests
+      - name: gameright-core package tests
+        run: python3 -m unittest discover -s packages/gameright-core/tests
       - name: Generated surfaces are current
-        run: PYTHONPATH=src python3 -m wdbtools.generate --check
+        run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright.core.generate --check

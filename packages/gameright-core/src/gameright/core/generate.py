@@ -7,8 +7,8 @@ surfaces into ``generated/``:
 - ``mcp_tools.json`` — the MCP ``tools/list`` entries for every command.
 - ``catalog.md`` — the human/agent-readable command catalog.
 
-Both are committed. ``python -m wdbtools.generate`` rewrites them;
-``python -m wdbtools.generate --check`` exits 1 (RESULT FAIL) if either is
+Both are committed. ``python -m gameright.core.generate`` rewrites them;
+``python -m gameright.core.generate --check`` exits 1 (RESULT FAIL) if either is
 stale, so a definition change can never land without its surfaces. Output
 is deterministic: no timestamps, stable ordering from the registry.
 """
@@ -106,7 +106,7 @@ def catalog_md(registry: Registry) -> str:
     lines = [
         "# Command catalog",
         "",
-        "Generated from the command registry by `python -m wdbtools.generate`.",
+        "Generated from the command registry by `python -m gameright.core.generate`.",
         "Do not edit by hand; change the definition and regenerate.",
         "",
     ]
@@ -159,7 +159,19 @@ def write_all(root: Path, registry: Registry) -> list[str]:
 
 
 def repo_root() -> Path:
-    return Path(__file__).resolve().parents[2]
+    """The checkout holding this package.
+
+    Core lives at ``packages/gameright-core`` in the checkout, so the
+    root is found by walking up to the nearest ancestor carrying the
+    repo's markers (``deps.toml`` + ``generated/``), not by counting
+    parents — the count changed when this module moved out of
+    ``src/wdbtools``.
+    """
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "deps.toml").is_file() and (parent / "generated").is_dir():
+            return parent
+    return here.parents[2]
 
 
 def main(argv: list[str] | None = None) -> int:

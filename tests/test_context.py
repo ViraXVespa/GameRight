@@ -6,10 +6,11 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gameright-core" / "src"))
 
-from wdbtools import cli
+from gameright.core import cli
 from wdbtools.context import MAX_PACKET_BYTES, build_packet
-from wdbtools.registry import load_registry
+from gameright.core.registry import load_registry
 
 
 def make_tree(root: Path) -> Path:

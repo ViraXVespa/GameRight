@@ -114,9 +114,26 @@ class Registry:
         return list(GROUPS)
 
 
+class Context:
+    """What a handler receives: parsed args, the reporter, the registry."""
+
+    def __init__(self, command: Command, args, out, registry: Registry) -> None:
+        self.command = command
+        self.args = args
+        self.out = out
+        self.registry = registry
+
+
 def load_registry() -> Registry:
-    """Build the registry with every built-in command defined."""
-    from . import commands
+    """Build the registry with every built-in command defined.
+
+    Transitional: the built-in definitions still live in
+    ``wdbtools.commands`` (the GameRight reorganization's federated
+    step moves them into the subpackages, which will register through
+    entry points instead). Imported lazily, like the handlers, so
+    importing this module never pulls the definitions in.
+    """
+    from wdbtools import commands
 
     registry = Registry()
     commands.register_all(registry)

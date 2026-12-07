@@ -6,11 +6,12 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from wdbtools import __version__, generate
-from wdbtools.registry import GROUP_NAMES, Registry, load_registry
+from gameright.core import __version__, generate
+from gameright.core.registry import GROUP_NAMES, Registry, load_registry
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 class McpGenerationTests(unittest.TestCase):
@@ -94,7 +95,7 @@ class CurrencyTests(unittest.TestCase):
             )
 
     def test_registry_rejects_unknown_group_and_duplicates(self):
-        from wdbtools.registry import Command
+        from gameright.core.registry import Command
 
         registry = Registry()
         with self.assertRaises(ValueError):
