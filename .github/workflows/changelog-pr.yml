@@ -37,13 +37,9 @@ jobs:
         with:
           python-version: "3.12"
       # External deps are a repo requirement (deps.toml), not optional
-      # extras: install the ones CI can before running the suite, so
-      # dep-backed tests (media clip's ffmpeg/ffprobe work above all)
-      # actually run instead of silently skipping. Godot is the one
-      # declared dep not installed here — there is no existing fetch
-      # pattern for it in these workflows, so the gates/shot tests
-      # that need a binary still skip in CI; `wdb prove deps` reports
-      # it as missing on any machine that has not installed it.
+      # extras: install them before running the suite, so dep-backed
+      # tests (media clip's ffmpeg/ffprobe work, the prove gates'
+      # Godot work) actually run instead of silently skipping.
       - name: Install declared external deps (deps.toml)
         run: |
           sudo apt-get update
@@ -57,6 +53,33 @@ jobs:
       # actually run instead of skipping for want of numpy/OpenCV.
       - name: Install the imglib package (its own declared deps)
         run: python3 -m pip install ./packages/imglib
+      # Godot is a declared dep too (deps.toml): fetch the pinned
+      # release from the Godot project's official GitHub releases,
+      # verify the archive against the release's own SHA512 checksums
+      # before unpacking it, and install the binary at the pinned
+      # layout the tools discover (~/.local/share/godot/), with
+      # GODOT_BIN naming it explicitly for the steps that follow.
+      # No workflow in this repo caches downloads, so the archive is
+      # fetched fresh each run (~60 MB, a few seconds).
+      - name: Install Godot (deps.toml)
+        env:
+          GODOT_VERSION: "4.7.2"
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          archive="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          install_dir="$HOME/.local/share/godot"
+          mkdir -p "$install_dir" "$RUNNER_TEMP/godot"
+          cd "$RUNNER_TEMP/godot"
+          curl -fsSLO "$base/$archive"
+          curl -fsSLO "$base/SHA512-SUMS.txt"
+          grep "  $archive\$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$archive"
+          install -m 0755 "Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$install_dir/"
+          echo "GODOT_BIN=$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+          "$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --version
+      - name: Prove the declared deps are present
+        run: PYTHONPATH=src python3 -m wdbtools prove deps
       - name: Unit tests
         run: python3 -m unittest discover -s tests
       - name: imglib package tests
