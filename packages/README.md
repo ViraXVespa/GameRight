@@ -32,6 +32,14 @@ importable without the `gameright` CLI or the rest of this repo.
   entry point. The second built-in toolset to split out (step 4);
   the root distribution's shot group reaches its clip module lazily
   for movie encodes.
+- `gameright-look/` — the look toolset's generic half: the
+  engine-free find commands (`look xref` / `func` / `route` /
+  `stat` / `changed`), `look context`, and the definition of `look
+  summary` (whose handler is core's session module), registered
+  through the same entry point. The third built-in toolset to split
+  out (step 4) — and the first to split a single module: the look
+  group's Godot third (`look scenes` / `facade` / `scripts`) stays
+  in the root distribution until step 5.
 
 Future extractions land here the same way. A package here may later
 graduate to its own repo, at which point this repo consumes it like

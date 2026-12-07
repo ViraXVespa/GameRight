@@ -82,7 +82,10 @@ registered through the entry point like any provider's) — alongside
 on the unified 0.1.0 line. The toolsets' split into their own
 subpackages is underway: the doc and media toolsets now ship as
 `packages/gameright-doc` and `packages/gameright-media`, and the
-root distribution depends on them like any installed toolset.
+look toolset's generic half ships as `packages/gameright-look`
+(its Godot third — `look scenes` / `facade` / `scripts` — stays in
+the root distribution until step 5), and the root distribution
+depends on them like any installed toolset.
 
 Install it — the CLI lives in gameright-core; the root distribution
 carries the built-in toolsets and their entry points:
