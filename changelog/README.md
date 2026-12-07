@@ -28,6 +28,14 @@ PR as the change:
   ```
 
 - **bump** is `major`, `minor`, or `patch`.
+- **Choosing a bump:** `patch` is the default. Routine work —
+  fixes, docs, batch ports, incremental additions of the ordinary
+  kind — declares `patch`. Minors and majors are incremented only
+  on demand: a minor bump happens at a Grok Build week start; a
+  major bump happens at release milestones. Since the derived
+  version takes the largest pending bump, one stray minor pulls
+  the whole release up with it — the larger bumps are deliberate
+  acts, not habits.
 - **ship** says whether the change affects the tools' behavior for the
   game repos that consume them: `ship: yes` for tool behavior,
   `ship: no` for repo-internal changes (docs, CI, release machinery).
