@@ -1,0 +1,122 @@
+"""Generation tests: both derived surfaces match the registry, always."""
+import sys
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from wdbtools import __version__, generate
+from wdbtools.registry import GROUP_NAMES, Registry, load_registry
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+class McpGenerationTests(unittest.TestCase):
+    def setUp(self):
+        self.registry = load_registry()
+        self.tools = generate.mcp_tools(self.registry)
+        self.by_name = {tool["name"]: tool for tool in self.tools}
+
+    def test_one_tool_per_command(self):
+        commands = self.registry.commands()
+        self.assertEqual(len(self.tools), len(commands))
+        self.assertEqual(
+            sorted(self.by_name),
+            sorted(command.tool_name for command in commands),
+        )
+
+    def test_tool_descriptions_and_schemas_come_from_the_definition(self):
+        for command in self.registry.commands():
+            tool = self.by_name[command.tool_name]
+            self.assertEqual(tool["description"], command.help)
+            schema = tool["inputSchema"]
+            self.assertEqual(schema["type"], "object")
+            self.assertEqual(
+                sorted(schema["properties"]),
+                sorted(arg.name.replace("-", "_") for arg in command.args),
+            )
+
+    def test_flag_argument_becomes_a_boolean_property(self):
+        schema = self.by_name["wdb_look_about"]["inputSchema"]
+        self.assertEqual(
+            schema["properties"]["verbose"],
+            {
+                "type": "boolean",
+                "default": False,
+                "description": "Also show each command's handler path.",
+            },
+        )
+
+    def test_generation_is_deterministic(self):
+        self.assertEqual(generate.mcp_tools(load_registry()), self.tools)
+
+
+class CatalogGenerationTests(unittest.TestCase):
+    def setUp(self):
+        self.registry = load_registry()
+        self.catalog = generate.catalog_md(self.registry)
+
+    def test_every_group_and_command_appears(self):
+        for group in GROUP_NAMES:
+            self.assertIn(f"## {group} ", self.catalog)
+        for command in self.registry.commands():
+            self.assertIn(f"### `wdb {command.id}`", self.catalog)
+            self.assertIn(command.help, self.catalog)
+
+    def test_arguments_are_listed(self):
+        self.assertIn("`--verbose` (flag)", self.catalog)
+
+    def test_generation_is_deterministic(self):
+        self.assertEqual(generate.catalog_md(load_registry()), self.catalog)
+
+
+class CurrencyTests(unittest.TestCase):
+    def test_committed_generated_files_are_current(self):
+        self.assertEqual(generate.stale_files(REPO_ROOT, load_registry()), [])
+
+    def test_check_detects_a_missing_or_stale_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertEqual(
+                sorted(generate.stale_files(root, load_registry())),
+                [generate.CATALOG_FILE, generate.MCP_FILE],
+            )
+            generate.write_all(root, load_registry())
+            self.assertEqual(generate.stale_files(root, load_registry()), [])
+            (root / "generated" / generate.CATALOG_FILE).write_text(
+                "hand edit\n", encoding="utf-8"
+            )
+            self.assertEqual(
+                generate.stale_files(root, load_registry()),
+                [generate.CATALOG_FILE],
+            )
+
+    def test_registry_rejects_unknown_group_and_duplicates(self):
+        from wdbtools.registry import Command
+
+        registry = Registry()
+        with self.assertRaises(ValueError):
+            registry.register(
+                Command("x", "dance", "help", "wdbtools.commands:about")
+            )
+        registry.register(
+            Command("about", "look", "help", "wdbtools.commands:about")
+        )
+        with self.assertRaises(ValueError):
+            registry.register(
+                Command("about", "look", "again", "wdbtools.commands:about")
+            )
+
+
+class VersionTests(unittest.TestCase):
+    def test_pyproject_version_matches_package_version(self):
+        data = tomllib.loads(
+            (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        )
+        self.assertEqual(data["project"]["version"], __version__)
+
+
+if __name__ == "__main__":
+    unittest.main()
