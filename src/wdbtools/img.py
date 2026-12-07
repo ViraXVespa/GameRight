@@ -94,7 +94,7 @@ def _load_imglib():
         f"imglib is not available: missing {missing}. "
         "The img commands run on the imglib package (packages/imglib), "
         "whose dependencies are its own. "
-        f"Install it with: {INSTALL} (from the WhatDwellsBelow-tools checkout)."
+        f"Install it with: {INSTALL} (from the GameRight checkout)."
     )
 
 

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wdbtools"
-version = "0.2.0"
-description = "What Dwells Below tooling: one wdb CLI for look / prove / shot / ship / doc."
+version = "0.1.0"
+description = "GameRight: an organic, need-driven collection of tools for agentic game development. Currently one wdb CLI for look / prove / shot / ship / doc / media / lint / img; pick-and-choose subpackages are the direction."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

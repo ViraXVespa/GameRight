@@ -61,7 +61,7 @@ class MissingDepsTests(unittest.TestCase):
                 "_load_imglib",
                 side_effect=img.ImgError(
                     "imglib is not available: missing imglib, OpenCV (cv2). "
-                    f"Install it with: {img.INSTALL} (from the WhatDwellsBelow-tools checkout)."
+                    f"Install it with: {img.INSTALL} (from the GameRight checkout)."
                 ),
             ):
                 for build in self._builders(Path(td)):
