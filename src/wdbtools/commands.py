@@ -412,6 +412,29 @@ def register_all(registry: Registry) -> None:
             ),
         )
     )
+    registry.register(
+        Command(
+            name="code-map",
+            group="doc",
+            help="The design/code-map.md table: check coverage, print a row, patch a row, sweep a system.",
+            handler="wdbtools.codemap:code_map",
+            args=(
+                Arg(
+                    "action",
+                    kind="positional",
+                    help="What to do: diff live scripts against the map (check), print one row (row), patch one row (patch), or print a coverage checklist (sweep).",
+                    choices=("check", "row", "patch", "sweep"),
+                ),
+                root_arg,
+                Arg("path", help="Row only: a script path or a system name to print the row for."),
+                Arg("system", help="Patch/sweep: the system row name (exact, else unique prefix or substring)."),
+                Arg("add", help="Patch: comma-separated live paths to add to the row (the demo's repeatable --add, respelled)."),
+                Arg("remove", help="Patch: comma-separated listed paths to remove from the row."),
+                Arg("rename", help="Patch: comma-separated old=new path renames within the row."),
+                Arg("dry-run", kind="flag", help="Patch: print what would change; write nothing."),
+            ),
+        )
+    )
     for group, _purpose in registry.groups():
         args = ()
         if group == "look":
