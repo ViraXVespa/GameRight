@@ -1,0 +1,133 @@
+"""The extracted gameright-prove package (packages/gameright-prove).
+
+Layout checks are stdlib-only and always run. The behavioural check
+runs the prove toolset's generic half in a subprocess with only
+gameright-prove and gameright-core on the path: the generic commands
+must import and work without wdbtools — a toolset distribution stands
+on core alone, never back on the root distribution it was extracted
+from. (Its commands reach the registry only through the
+``gameright.commands`` entry point — see gameright.prove.definitions
+— never by core importing it.) The prove group's Godot half
+(script-cap, the runtime gates, the godot-qa bridges) stays in
+wdbtools until step 5, so unlike the doc and media extractions this
+one splits a module instead of moving it: the checks below pin both
+halves of that seam.
+"""
+from __future__ import annotations
+
+import subprocess
+import sys
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PKG = ROOT / "packages" / "gameright-prove"
+CORE = ROOT / "packages" / "gameright-core"
+MODULES = ("__init__", "definitions", "prove")
+
+STANDALONE_SCRIPT = r"""
+import sys
+import tempfile
+from pathlib import Path
+
+from gameright.core import definitions as core_definitions
+from gameright.core.registry import Registry
+from gameright.prove import definitions, prove
+
+assert "wdbtools" not in sys.modules, "gameright-prove imported wdbtools at import time"
+
+registry = Registry()
+core_definitions.register(registry)
+definitions.register(registry)
+ids = sorted(c.id for c in registry.commands())
+assert ids == [
+    "doc changelog", "prove about", "prove catalogs", "prove contracts",
+    "prove deps", "prove docs-size", "prove load-graph", "prove prove",
+    "prove selftests",
+], ids
+
+# The contract check passes over the partial registry: every handler
+# here resolves from core + this package alone.
+found = prove.contracts_check(registry)
+assert found.status == "PASS", found.lines
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    (root / "design").mkdir()
+    (root / "design" / "big.md").write_text("x" * 9_000, encoding="utf-8")
+    found = prove.docs_size(root)
+    assert found.fields["over"] == 1, found.fields
+
+# The umbrella's Godot seam: no gameright-godot exists yet, so the
+# optional import resolves to None (degradation), never a crash.
+assert prove._godot_tool("gameright.godot.prove", "script_cap") is None
+assert prove._godot_tool("gameright.godot.gates", "gd_load") is None
+
+print("STANDALONE OK")
+"""
+
+
+class PackageLayout(unittest.TestCase):
+    def test_package_files_exist(self):
+        for rel in ("pyproject.toml", "README.md", "src/gameright/prove/__init__.py"):
+            self.assertTrue((PKG / rel).is_file(), rel)
+        for mod in MODULES:
+            self.assertTrue((PKG / "src" / "gameright" / "prove" / f"{mod}.py").is_file(), mod)
+
+    def test_namespace_package_has_no_init(self):
+        # gameright is a PEP 420 namespace so toolsets can install
+        # side by side under it; only gameright.prove is a package.
+        self.assertFalse((PKG / "src" / "gameright" / "__init__.py").exists())
+
+    def test_pyproject_declares_the_entry_point_and_core_dep(self):
+        data = tomllib.loads((PKG / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertEqual(data["project"]["name"], "gameright-prove")
+        # The unified version line: this package's version is whatever
+        # the root's is (agreement across every version file is the
+        # lockstep test in core's suite).
+        root_version = tomllib.loads(
+            (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        )["project"]["version"]
+        self.assertEqual(data["project"]["version"], root_version)
+        self.assertEqual(data["project"]["dependencies"], ["gameright-core"])
+        entry_points = data["project"]["entry-points"]["gameright.commands"]
+        self.assertEqual(entry_points, {"prove": "gameright.prove.definitions:register"})
+
+    def test_prove_module_split_at_the_seam(self):
+        generic = (PKG / "src" / "gameright" / "prove" / "prove.py").read_text(encoding="utf-8")
+        residual = (ROOT / "src" / "wdbtools" / "prove.py").read_text(encoding="utf-8")
+        for name in ("contracts_check", "catalogs_check", "docs_size",
+                     "load_graph", "selftests_run", "prove_diff"):
+            self.assertIn(f"def {name}", generic, name)
+            self.assertNotIn(f"def {name}", residual, name)
+        for name in ("script_cap(", "dupes_check", "unused_check"):
+            self.assertIn(f"def {name}", residual, name)
+            self.assertNotIn(f"def {name}", generic, name)
+        residual_defs = (ROOT / "src" / "wdbtools" / "definitions" / "prove.py").read_text(encoding="utf-8")
+        self.assertIn('handler="wdbtools.prove:script_cap_cmd"', residual_defs)
+        self.assertNotIn('name="contracts"', residual_defs)
+        self.assertNotIn('name="prove"', residual_defs)
+
+
+class StandaloneProve(unittest.TestCase):
+    def test_prove_toolset_runs_without_wdbtools(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = subprocess.run(
+                [sys.executable, "-c", STANDALONE_SCRIPT],
+                env={
+                    "PYTHONPATH": f"{PKG / 'src'}:{CORE / 'src'}",
+                    "PATH": "/usr/bin:/bin",
+                },
+                cwd=tmp,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("STANDALONE OK", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
