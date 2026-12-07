@@ -17,7 +17,8 @@ from dataclasses import dataclass, field
 # audit's reorganization sketch — group by workflow phase, not by audience.
 GROUPS: tuple[tuple[str, str], ...] = (
     ("look", "Find things: lookups, summaries, route cards (read-only)."),
-    ("prove", "Verify changes: gates, checks, lint, smokes."),
+    ("prove", "Verify changes: gates, checks, smokes."),
+    ("lint", "Code hygiene writers: split, move, requal, blanks — they rewrite GDScript."),
     ("shot", "Produce evidence: screenshots, bake checks, perf visuals."),
     ("media", "Media utilities: ffmpeg clip edits, placeholder SFX."),
     ("ship", "Release: exports and publishing."),

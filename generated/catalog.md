@@ -124,7 +124,7 @@ Arguments:
 - `--regex` (flag) — Treat the pattern as a regular expression.
 - `--expand` (option, str) — List every hit in this one file instead of the index.
 
-## prove — Verify changes: gates, checks, lint, smokes.
+## prove — Verify changes: gates, checks, smokes.
 
 ### `wdb prove about`
 
@@ -259,6 +259,69 @@ Arguments:
 - `--save-baseline` (option, str) — Write the current findings as a baseline JSON here.
 - `--timeout` (option, int, default 120) — Seconds allowed per Godot run (default 120).
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
+## lint — Code hygiene writers: split, move, requal, blanks — they rewrite GDScript.
+
+### `wdb lint about`
+
+Describe the lint phase group and list its commands.
+
+Arguments: none.
+
+### `wdb lint blanks`
+
+Collapse consecutive blank lines to one (BOM and line endings kept; strings and fences are content).
+
+Arguments:
+
+- `--root` (option, str) — Tree to work in (default: the target file's project, found by walking up to project.godot).
+- `--path` (option, str, repeatable) — File or folder to normalize (repeatable; default: the whole tree).
+- `--ext` (option, str, default md,py,gd) — Comma-separated suffixes to include (default md,py,gd).
+- `--dry-run` (flag) — Report what would change; write nothing.
+
+### `wdb lint move`
+
+Move or rename a facade cluster (git mv) and rewrite every reference to it.
+
+Arguments:
+
+- `--root` (option, str) — Tree to work in (default: the target file's project, found by walking up to project.godot).
+- `--stem` (option, str) — Facade stem to move (with --from-dir / --to-dir).
+- `--from-dir` (option, str) — Folder the cluster lives in now.
+- `--to-dir` (option, str) — Folder to move the cluster (or --files) to.
+- `--files` (option, str, repeatable) — One file to move (repeat per file); with --to-dir.
+- `--plan` (option, str) — JSON plan file: {to_dir: [facade/helper .gd paths]} for a batch (one rewrite pass).
+- `--map` (option, str) — JSON map file: {old_file: new_file} exact moves/renames; .uid sidecars follow.
+- `--list-cluster` (option, str) — Print the facade + cluster-folder helpers for this facade path and exit.
+- `--wrapper` (flag) — Leave a one-line wrapper script at each old .gd path.
+- `--no-git` (flag) — Use plain renames instead of git mv.
+- `--dry-run` (flag) — Run the full checks (including the residual scan) and report; move nothing.
+
+### `wdb lint requal`
+
+Qualify names that moved to helper modules: bare uses become Mod.name.
+
+Arguments:
+
+- `file` (positional, str) — The .gd file to rewrite, relative to the root.
+- `--root` (option, str) — Tree to work in (default: the target file's project, found by walking up to project.godot).
+- `--sym` (option, str, repeatable) — NAME=Mod or NAME()=Mod (calls only): qualify NAME as Mod.NAME (repeatable; skips the auto lookup).
+- `--check` (flag) — Report unqualified moved names and callers of removed names; edit nothing.
+- `--all` (flag) — Also rewrite matches inside comments and strings (default: list them, left as is).
+- `--dry-run` (flag) — Report what would change; write nothing.
+
+### `wdb lint split`
+
+Split a GDScript into a facade plus cluster-folder helpers (a plan names what moves).
+
+Arguments:
+
+- `file` (positional, str) — The .gd file to split, relative to the root.
+- `--root` (option, str) — Tree to work in (default: the target file's project, found by walking up to project.godot).
+- `--plan` (option, str) — JSON plan file: {"<facade stem>_<rest>": [func/const/var names to move]}. Without it, the file's items are listed.
+- `--list` (flag) — List the file's items with sizes, calls and outside callers; write nothing.
+- `--in-folder` (flag) — The file is a helper in a facade-less cluster folder: new helpers go beside it.
+- `--dry-run` (flag) — Run the full checks and report what would be written; write nothing.
 
 ## shot — Produce evidence: screenshots, bake checks, perf visuals.
 
