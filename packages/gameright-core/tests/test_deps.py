@@ -19,6 +19,10 @@ SCAN_ROOTS = (
     # media toolset split out of src/wdbtools (step 4), its src dir
     # joined the scan so the undeclared-call-site guarantee covers it.
     ROOT / "packages" / "gameright-media" / "src" / "gameright" / "media",
+    # gameright-prove holds the selftests runner's subprocess call
+    # sites; its src dir joined the scan when the prove toolset's
+    # generic half split out (step 4), for the same reason.
+    ROOT / "packages" / "gameright-prove" / "src" / "gameright" / "prove",
 )
 
 MANIFEST = """

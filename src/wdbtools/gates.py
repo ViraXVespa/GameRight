@@ -803,7 +803,13 @@ def build_gate(
     if exe is None:
         return _no_godot("build")
 
-    from .prove import load_graph, script_cap
+    # load-graph is a generic check: it lives in the gameright-prove
+    # package since step 4 (this distribution depends on it, like any
+    # consumer of an installed toolset). script-cap is this group's
+    # own Godot half, still beside this module until step 5.
+    from gameright.prove.prove import load_graph
+
+    from .prove import script_cap
 
     steps: list[tuple[str, Found]] = [
         ("import", godot_import(root, timeout=timeout, godot=str(exe), static=True)),
