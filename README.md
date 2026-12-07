@@ -361,14 +361,36 @@ timed `--cue`s), `sbs`, `export` (X / GIF / portrait, with the X
 limits checked), `crop`, `zoom`, `fit`, `wipe`, `pip`, and `mark`.
 Inputs are paths as given; `--root` places the default output folder
 (`<root>/_logs/clip/`) and the `tools/data/movies.json` that named
-`--box` regions read. Not ported: the demo's compose layer (`spec`,
-`montage`, `ba`, `punch`, `callout`), the promo styling, and the
-portrait subject-tracking fills — those are their own batch.
+`--box` regions read.
+
+The compose layer sits on top of those primitives, in three modules
+mirroring the demo's own layering (`media_promo` for the promo
+styling, `media_track` for subject tracking and segment joins,
+`media_compose` for the recipes): `punch` (ease into a `--box`, hold,
+ease back out), `callout` (a box or `--shape ring` outline plus a
+promo chip label, optional `--leader` line, over `--start`/`--end`),
+`montage` (clips joined with `--fade`, chip titles from `--labels`,
+an optional `--end-card "TITLE|SUBLINE"`), `ba` (the before/after
+recipe: it finds what changed, zooms in and slider-wipes a small or
+subtle change, and goes side by side for a big one; `--layout`
+forces a choice), and `spec` (a JSON edit list — punch / callout /
+caption / hold / lower-third / ba / export steps, or a montage with
+per-segment titles, trims, joins and callouts — run in order, paths
+relative to the spec file). `wipe --style promo` (and `ba --style
+promo`) is the promo comparison: chip labels with `--subs`, an eased
+grip divider, one sweep, and a `.comparison.json` recipe sidecar
+next to the output. The portrait fills `--fill track|focus|box` on
+`fit`, `export`, `montage` and spec exports crop to the tracked or
+callout region per segment before any chips are drawn. The demo's
+`encode_seq` is not here — it belongs to the shot group's movie
+port.
 
 ```
 PYTHONPATH=src python3 -m wdbtools media clip info clip.mp4
 PYTHONPATH=src python3 -m wdbtools media clip trim clip.mp4 --start 1.5 --end 6 --out short.mp4
 PYTHONPATH=src python3 -m wdbtools media clip sbs before.mp4 after.mp4 --out compare.mp4
+PYTHONPATH=src python3 -m wdbtools media clip ba before.mp4 after.mp4 --out ba.mp4
+PYTHONPATH=src python3 -m wdbtools media clip spec edit.json --out promo.mp4
 ```
 
 `wdb media sfx` renders placeholder SFX wavs from a cue spec
