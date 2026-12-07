@@ -40,6 +40,15 @@ importable without the `gameright` CLI or the rest of this repo.
   out (step 4) — and the first to split a single module: the look
   group's Godot third (`look scenes` / `facade` / `scripts`) stays
   in the root distribution until step 5.
+- `gameright-prove/` — the prove toolset's generic half: the
+  engine-free static checks (`prove contracts` / `catalogs` /
+  `load-graph` / `docs-size` / `selftests`) and the diff-driven
+  `prove` umbrella, registered through the same entry point. The
+  fourth built-in toolset to split out (step 4) — the second to
+  split a single module: the prove group's Godot half (`prove
+  script-cap`, the runtime gates, the godot-qa bridges) stays in
+  the root distribution until step 5, and the umbrella reaches it
+  through an optional import of the future Godot toolset.
 
 Future extractions land here the same way. A package here may later
 graduate to its own repo, at which point this repo consumes it like
