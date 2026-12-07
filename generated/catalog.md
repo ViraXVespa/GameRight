@@ -427,6 +427,57 @@ Describe the ship phase group and list its commands.
 
 Arguments: none.
 
+### `wdb ship export`
+
+Export the Web build: mips, import, Godot export, and the postexport stamp.
+
+Arguments:
+
+- `--root` (option, str) — Game tree to work on (default: this package's checkout).
+- `--out` (option, str) — Export folder (default: <root>/_out/web; a relative path is taken from --root).
+- `--godot` (option, str) — Godot executable (default: $GODOT_BIN, then `godot` on PATH).
+- `--preset` (option, str, default Web) — Export preset name (default: Web).
+- `--debug` (flag) — Export the 'Web Debug' preset instead; needs --out (a scratch folder).
+- `--timeout` (option, int, default 900) — Per-step timeout in seconds (default 900).
+
+### `wdb ship hash`
+
+Hash the game-affecting export inputs, so Pages can skip a Godot export when it matches.
+
+Arguments:
+
+- `--root` (option, str) — Game tree to work on (default: this package's checkout).
+- `--out` (option, str) — Optional stamp file to write the hash into.
+
+### `wdb ship mips`
+
+Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx).
+
+Arguments:
+
+- `--root` (option, str) — Game tree to work on (default: this package's checkout).
+- `--check` (flag) — Report only: FAIL if any import is waiting on the flip.
+
+### `wdb ship notes`
+
+Publish the version/changelog JSON onto a Pages site as loose data files and a notes.js payload.
+
+Arguments:
+
+- `--root` (option, str) — Game tree to work on (default: this package's checkout).
+- `--site` (option, str) — Site folder to write data/ into (default: <root>/site).
+
+### `wdb ship postexport`
+
+Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, streamed music.
+
+Arguments:
+
+- `target` (positional, str) — The export folder to stamp (the one holding index.html).
+- `--root` (option, str) — Game tree to work on (default: this package's checkout).
+- `--notes-only` (flag) — Only ensure the notes script tag in index.html.
+- `--music` (option, str) — Comma-separated streamed-music paths under --root (default: assets/audio/music_dungeon.mp3, assets/audio/music_hub.wav).
+
 ## doc — Docs and numbers: documentation, tunables, catalogs.
 
 ### `wdb doc about`

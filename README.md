@@ -13,8 +13,9 @@ one token-efficient command surface that the game repos share.
 Foundation (0.1.0) plus the first real tools: `wdb look context`, the
 look group's find batch and session summary (below — the look group is
 complete), the prove group's static checks and Godot-runtime gates
-(below), the shot group (below), the changelog mechanics, and the
-media group (`wdb media clip`, `wdb media sfx`). Each tool
+(below), the shot group (below), the changelog mechanics, the media
+group (`wdb media clip`, `wdb media sfx`), and the ship group
+(below). Each tool
 is rebuilt here and validated against the demo repo as the reference
 before the game repos depend on it; the rest of the demo's tooling
 still lives in the demo until its turn comes.
@@ -123,6 +124,54 @@ summary's slice/query modes are not carried over either — the brief
 read is the command. Validated against the frozen demo: the newest
 prove run's summary is ~2.3 KB against its 27.7 KB log, and the
 240 KB prove log from the day before summarizes to ~3 KB.
+
+### The ship group: `wdb ship <hash|mips|export|postexport|notes>`
+
+The demo's `release.py` — web export and Pages — rebuilt as
+registry commands, minus the week ritual (week-start / week-pin /
+ci-archive stay with the game repos) and minus archives (they stay
+with the demo repo). Everything is stdlib-only. Commands take
+`--root <tree>` and point at a game repo:
+
+```
+PYTHONPATH=src python3 -m wdbtools ship hash --root ~/path/to/game-repo --out /tmp/hash
+PYTHONPATH=src python3 -m wdbtools ship export --root ~/path/to/game-repo
+```
+
+- `hash` — the Pages skip hash: the same input set and digest as the
+  demo's pages-hash (verified bit-identical on the demo tree), so a
+  Pages cache keyed on it means the same thing it always did.
+- `mips` — enable `mipmaps/generate` on texture imports under
+  `assets/sprites|tiles|props|fx` (UI imports untouched); `--check`
+  reports only and FAILs while any import is waiting on the flip.
+- `export` — the Web export pipeline: mips flip, Godot import,
+  `--export-release` (or the Web Debug preset with `--debug --out`),
+  then the postexport stamp. The `.import` files the flip changed
+  and the stripped godot_ai autoload line are restored afterwards,
+  exactly as the demo's export-web restores them. No Godot binary,
+  no presets, or no project degrades to a plain-words INFO.
+- `postexport <dir>` — stamp an export: build id from the binary
+  (sha256 of index.pck/.wasm/.js), cache-busted shell URLs, the
+  service-worker cache renamed to the build id, the notes script
+  ensured, and the streamed music copied in. Missing streamed music
+  is a FAIL, not a silent ship. `--notes-only` only ensures the
+  notes script (the Pages cache-reuse path).
+- `notes` — copy `scripts/data/version.json` and `changelog.json`
+  onto a site as loose `data/` files plus a `data/notes.js` payload.
+
+Not ported: the published code graphs (`game.html` / `tools.html`
+and their data bundles). Code graphs are game-specific, not
+portable tooling (Vira's ruling, 2026-12-07): each game repo owns
+its own graph generation — the frozen demo keeps its existing
+pipeline, and the new game will build its own when it needs one.
+That ruling also settles the graphs' file-level pages
+(`game-full.html`, `tools-full.html`) and the tools health bundle:
+game-side concerns, not a future batch of this repo. There is no
+itch.io pipeline here — that arrives when the new game produces
+builds.
+
+Validated against the frozen demo: the hash is bit-identical, and
+notes publishes the demo's real label (1.0.0, 8 entries).
 
 ### The shot group: `wdb shot <capture|flow|flows|diff|crop|inspect|gaps|bake-check>`
 
