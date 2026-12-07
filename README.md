@@ -52,6 +52,9 @@ get it. The required ones today:
 - **Godot 4** — the prove gates, `shot capture`/`flow`, and
   `ship export`. Found via `--godot`, `$GODOT_BIN`, PATH, or a pinned
   install under `~/.local/share/godot/`.
+- **Tesseract OCR** — `wdb shot ocr`. The command itself is a pending
+  shot batch; the dependency is declared and required now, so the
+  port lands on a ready, checked dependency instead of a silent skip.
 
 Optional deps (only the named commands degrade): **xvfb-run** for
 display-mode runs on headless Linux, **fc-match** (fontconfig) for
@@ -67,7 +70,7 @@ It prints one line per declared dep — found (with version and where)
 or MISSING with how to get it — and **fails** while any required dep
 is absent. Run it after installing, and run it first when a tool
 misbehaves on a new machine. CI installs the declared deps it can
-(ffmpeg, xvfb, fontconfig, Pillow) before running the test suite, so
+(ffmpeg, xvfb, fontconfig, tesseract-ocr, Pillow) before running the test suite, so
 dep-backed tests actually run there instead of skipping. CI also
 installs the imglib package from `packages/imglib` — its deps
 (numpy, OpenCV, Pillow) stay declared in the package's own
@@ -245,7 +248,9 @@ PYTHONPATH=src python3 -m wdbtools shot diff before.png after.png --max-ratio 0.
 PYTHONPATH=src python3 -m wdbtools shot bake-check --root ~/path/to/game-repo
 ```
 
-Not in this batch, by name: movie, ocr, textsize, review, show,
+Not in this batch, by name: movie, ocr (its Tesseract dependency is
+now declared in deps.toml and installed in CI, so the port is
+unblocked), textsize, review, show,
 tutorial, the full-map sweep stitch, multi-region zoom montages,
 gaps --changed and the publish-manifest checks, the bake
 inputs/leak/roof/soles analyses (game-side data), and the perf

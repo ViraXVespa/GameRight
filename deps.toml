@@ -74,6 +74,14 @@ min_version = "4"
 needed_by = "wdb prove gates (gd-load, import, smoke, warnscan, build), wdb shot capture/flow, wdb ship export — the gates and shot tests skip without it"
 get = "Install Godot 4 (the game repos pin 4.7.2): download from https://godotengine.org/download, then either put `godot` on PATH or set GODOT_BIN to the binary."
 
+[tesseract]
+kind = "program"
+required = true
+find = ["tesseract"]
+version_args = ["--version"]
+needed_by = "wdb shot ocr — OCR of shot text (the port is a pending shot batch, declared ahead of it so the port lands on a ready dependency instead of a silent skip)"
+get = "Install Tesseract OCR (apt: `sudo apt-get install tesseract-ocr`; Homebrew: `brew install tesseract`; Windows: the UB Mannheim installer from https://github.com/UB-Mannheim/tesseract/wiki) and keep it on PATH."
+
 [xvfb-run]
 kind = "program"
 required = false
