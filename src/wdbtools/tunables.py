@@ -40,7 +40,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import docio
-from .look import Found, _missing_root, _root
+from gameright.core.found import Found, _missing_root, _root
 
 FILES = ("tunables.md", "tunables-combat.md", "tunables-world.md", "tunables-economy.md")
 SYSTEM_FILES = {

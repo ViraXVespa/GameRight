@@ -61,7 +61,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from . import docio
-from .look import Found, _missing_root, _root
+from gameright.core.found import Found, _missing_root, _root
 
 MAP_REL = "design/code-map.md"
 

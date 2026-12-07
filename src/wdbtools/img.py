@@ -43,7 +43,7 @@ import importlib.util
 import sys
 from pathlib import Path
 
-from .look import Found
+from gameright.core.found import Found
 
 INSTALL = "python3 -m pip install ./packages/imglib"
 _DEPS = (("OpenCV (cv2)", "cv2"), ("numpy", "numpy"), ("Pillow (PIL)", "PIL"))

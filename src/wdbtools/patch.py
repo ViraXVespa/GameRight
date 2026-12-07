@@ -46,7 +46,7 @@ import re
 from pathlib import Path
 
 from . import docio
-from .look import Found, _missing_root, _rel, _root
+from gameright.core.found import Found, _missing_root, _rel, _root
 
 ACTIONS = ("replace", "ensure-line", "set-read-when", "write", "replace-file", "apply")
 _WRITE_OPS = ("replace", "ensure-line", "set-read-when", "write", "replace-file")

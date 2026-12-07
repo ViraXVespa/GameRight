@@ -10,13 +10,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gameright-core" / "src"))
 
 from gameright.core import cli
+from gameright.core.found import parse_routes
 from wdbtools.look import (
     changed_list,
     decl_span,
     facade_cluster,
     func_lookup,
     gd_funcs,
-    parse_routes,
     route_card,
     scenes_list,
     scripts_inventory,

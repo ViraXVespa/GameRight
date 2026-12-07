@@ -42,7 +42,7 @@ import re
 from pathlib import Path
 
 from . import docio
-from .look import Found, _missing_root, _root
+from gameright.core.found import Found, _missing_root, _root
 
 TASKS_REL = "design/tasks"
 README = "README.md"

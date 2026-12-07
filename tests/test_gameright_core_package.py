@@ -19,16 +19,26 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "packages" / "gameright-core"
-MODULES = ("__init__", "changelog", "cli", "contract", "deps", "generate", "registry")
-MOVED_FROM_WDBTOOLS = ("changelog", "cli", "contract", "deps", "generate", "registry")
+MODULES = (
+    "__init__", "changelog", "cli", "contract", "deps", "found",
+    "generate", "registry", "session",
+)
+MOVED_FROM_WDBTOOLS = (
+    "changelog", "cli", "contract", "deps", "generate", "registry", "session",
+)
 
 STANDALONE_SCRIPT = r"""
 import sys
 
-from gameright.core import contract, deps, generate
+from gameright.core import contract, deps, found, generate, session
 from gameright.core.registry import Command, Registry
 
 assert "wdbtools" not in sys.modules, "core imported wdbtools at import time"
+
+assert found.parse_routes("a:\n  b: 1\n") == {"a": {"b": "1"}}
+assert session.parse_index("20261207-062007\tFAIL\tf.txt\tnote\n") == [
+    ("20261207-062007", "FAIL", "f.txt", "note")
+]
 
 registry = Registry()
 registry.register(

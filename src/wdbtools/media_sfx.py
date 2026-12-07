@@ -31,7 +31,7 @@ import struct
 import wave
 from pathlib import Path
 
-from .look import Found, _rel, _root
+from gameright.core.found import Found, _rel, _root
 
 SR = 22050
 DEFAULT_SPEC = "tools/data/sfx-cues.json"

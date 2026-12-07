@@ -50,7 +50,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from .look import Found, _clip, _missing_root, _rel, _root
+from gameright.core.found import Found, _clip, _missing_root, _rel, _root
 
 # ---------------------------------------------------------------------------
 # hash — the Pages skip hash (the demo's pages-hash)

@@ -156,7 +156,7 @@ def register(registry: Registry) -> None:
             name="summary",
             group="look",
             help="A job's last run in brief: verdict, failures, and tail from its run log.",
-            handler="wdbtools.session:summary",
+            handler="gameright.core.session:summary",
             args=(
                 Arg("job", kind="positional", help="Job name: the folder under _logs/ to summarize."),
                 root_arg,

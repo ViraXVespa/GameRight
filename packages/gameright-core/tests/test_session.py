@@ -6,10 +6,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gameright-core" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core import cli
-from wdbtools.session import (
+from gameright.core.session import (
     MAX_SUMMARY_BYTES,
     build_summary,
     known_jobs,
@@ -66,7 +66,7 @@ class ParseIndexTests(unittest.TestCase):
         self.assertEqual(rows[1], ("short", "", "", ""))
 
     def test_stamp_when_formats_and_survives_garbage(self):
-        from wdbtools.session import _stamp_when
+        from gameright.core.session import _stamp_when
 
         self.assertEqual(_stamp_when("20261207-062007"), "2026-12-07 06:20:07")
         self.assertEqual(_stamp_when("not-a-stamp"), "")

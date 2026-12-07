@@ -61,7 +61,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .look import Found, _git, _missing_root, _rel, _root, _walk, parse_routes
+from gameright.core.found import Found, _git, _missing_root, _rel, _root, _walk, parse_routes
 
 # The demo pins Godot 4.7.2 (godot_lib.VERSION); the fallback install
 # path below is that pin's name, this VM's layout.
