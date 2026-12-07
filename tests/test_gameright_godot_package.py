@@ -151,10 +151,7 @@ class PackageLayout(unittest.TestCase):
         entry_points = data["project"]["entry-points"]["gameright.commands"]
         self.assertEqual(
             entry_points,
-            {
-                "shot": "wdbtools.definitions.shot:register",
-                "ship": "wdbtools.definitions.ship:register",
-            },
+            {"ship": "wdbtools.definitions.ship:register"},
         )
         self.assertIn("gameright-godot", data["project"]["dependencies"])
 

@@ -35,6 +35,11 @@ SCAN_ROOTS = (
     # (step 5), for the same reason.
     ROOT / "packages" / "gameright-godot" / "src" / "gameright" / "godot",
     ROOT / "packages" / "gameright-godot" / "src" / "godot_qa",
+    # gameright-godot-shot holds the shot group's subprocess call
+    # sites (the Godot launch, tesseract, the reviewer, the viewer);
+    # its src dir joined the scan when the shot toolset split out
+    # (step 5), for the same reason.
+    ROOT / "packages" / "gameright-godot-shot" / "src" / "gameright" / "godot_shot",
 )
 
 MANIFEST = """

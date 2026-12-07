@@ -9,20 +9,20 @@ import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gameright-core" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 from gameright.core import cli
-from wdbtools import pngimg
-from wdbtools.shot import (
-    ShotConfig,
-    assess_run,
+from gameright.godot_shot import pngimg
+from gameright.godot_shot.flows import (
     bake_stamp,
     build_bake_check,
-    build_crop,
-    build_diff,
     build_flows,
     build_gaps,
-    build_inspect,
+)
+from gameright.godot_shot.images import build_crop, build_diff, build_inspect
+from gameright.godot_shot.protocol import (
+    ShotConfig,
+    assess_run,
     capture_argv,
     png_band,
     scan_output,
@@ -394,20 +394,20 @@ class CapturePlumbingTests(unittest.TestCase):
         )
         self.assertEqual(argv[0], "/opt/godot")
         self.assertIn("--path", argv)
-        self.assertIn("--wdb-shot", argv)
-        self.assertIn("--wdb-shot-scene=camp", argv)  # hub maps to camp
-        self.assertIn("--wdb-shot-seed=7", argv)
-        self.assertIn("--wdb-shot-aim=0", argv)  # aim line off unless asked
+        self.assertIn("--gameright-shot", argv)
+        self.assertIn("--gameright-shot-scene=camp", argv)  # hub maps to camp
+        self.assertIn("--gameright-shot-seed=7", argv)
+        self.assertIn("--gameright-shot-aim=0", argv)  # aim line off unless asked
 
     def test_no_pixels_goes_headless(self):
         argv = capture_argv(
             "godot", Path("/game"), Path("/out/p.png"), ShotConfig(no_pixels=True)
         )
         self.assertIn("--headless", argv)
-        self.assertIn("--wdb-shot-nopix=1", argv)
+        self.assertIn("--gameright-shot-nopix=1", argv)
 
     def test_needs_import(self):
-        from wdbtools.shot import _needs_import
+        from gameright.godot_shot.driver import _needs_import
 
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

@@ -18,6 +18,19 @@ importable without the `gameright` CLI or the rest of this repo.
   reached lazily by the prove bridges and importing nothing back.
   The Godot toolset to split out (step 5), combined with the
   kit's fold.
+- `gameright-godot-shot/` — the Godot shot toolset: the shot group
+  (`shot capture` / `flow` / `flows` / `diff` / `crop` / `zoom` /
+  `inspect` / `gaps` / `bake-check` / `ocr` / `textsize` /
+  `movie` / `fullmap` / `review` / `show` / `tutorial`),
+  decomposed from the root distribution's shot monolith into
+  protocol / driver / flows / record / images modules, registered
+  through the same entry point — with the group's own stdlib PNG
+  codec (`gameright.godot_shot.pngimg`) and image operations
+  riding inside the same distribution: the shot group stands on
+  its own minimal PNG machinery, never on imglib, by design. The
+  shot toolset to split out (step 5). Its README records the
+  `--gameright-shot-*` protocol flag rename, the trade it made,
+  and the retest it owes the new game repo.
 - `gameright-core/` — GameRight core: the define-once federated
   command registry, the tool contract kit, CLI/MCP/catalog
   generation, the CLI framework (this package ships the `gameright`
@@ -36,7 +49,7 @@ importable without the `gameright` CLI or the rest of this repo.
   (`media clip`, with its compose/promo/track layers) and the
   placeholder SFX synth (`media sfx`), registered through the same
   entry point. The second built-in toolset to split out (step 4);
-  the root distribution's shot group reaches its clip module lazily
+  the gameright-godot-shot package reaches its clip module lazily
   for movie encodes.
 - `gameright-look/` — the look toolset's generic half: the
   engine-free find commands (`look xref` / `func` / `route` /
