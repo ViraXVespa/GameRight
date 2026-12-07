@@ -903,7 +903,7 @@
   },
   {
     "name": "wdb_media_clip",
-    "description": "ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark.",
+    "description": "ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark, plus the compose layer (ba, punch, callout, montage, spec).",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -921,7 +921,12 @@
             "fit",
             "wipe",
             "pip",
-            "mark"
+            "mark",
+            "ba",
+            "punch",
+            "callout",
+            "montage",
+            "spec"
           ],
           "description": "What to do."
         },
@@ -930,7 +935,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Input clip(s): one for most ops, two for sbs/wipe/pip, two or more for join."
+          "description": "Input clip(s): one for most ops, two for sbs/wipe/pip/ba, two or more for join/montage; spec takes the JSON edit list."
         },
         "root": {
           "type": "string",
@@ -1028,10 +1033,13 @@
           "enum": [
             "pad",
             "crop",
-            "blur"
+            "blur",
+            "track",
+            "focus",
+            "box"
           ],
           "default": "pad",
-          "description": "fit/export: pad, crop, or blurred fill (the tracked portrait fills are not ported)."
+          "description": "fit/export/montage: pad, crop, or blurred fill, or a portrait subject-tracking fill (track/focus crop to the callout regions, box needs --box)."
         },
         "transition": {
           "type": "string",
@@ -1101,12 +1109,56 @@
         "color": {
           "type": "string",
           "default": "#ffd23f",
-          "description": "mark colour."
+          "description": "mark/callout colour."
         },
         "no_arrows": {
           "type": "boolean",
           "default": false,
           "description": "mark: boxes only, no arrows."
+        },
+        "shape": {
+          "type": "string",
+          "enum": [
+            "box",
+            "ring"
+          ],
+          "default": "box",
+          "description": "callout outline shape."
+        },
+        "leader": {
+          "type": "boolean",
+          "default": false,
+          "description": "callout: chip offset with a leader line."
+        },
+        "layout": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "wipe",
+            "sbs",
+            "stack"
+          ],
+          "default": "auto",
+          "description": "ba layout (auto: zoom + wipe for a small or subtle change, side by side for a big one)."
+        },
+        "style": {
+          "type": "string",
+          "enum": [
+            "plain",
+            "promo"
+          ],
+          "default": "plain",
+          "description": "wipe/ba: promo = chip labels, eased grip divider, one sweep."
+        },
+        "subs": {
+          "type": "string",
+          "default": "",
+          "description": "wipe/ba --style promo: chip sublines, comma separated (e.g. Week 8,Week 9)."
+        },
+        "end_card": {
+          "type": "string",
+          "default": "",
+          "description": "wipe/ba --style promo and montage: end card TITLE|SUBLINE after the comparison/montage."
         }
       },
       "required": [

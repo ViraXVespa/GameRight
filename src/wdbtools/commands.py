@@ -477,7 +477,7 @@ def register_all(registry: Registry) -> None:
         Command(
             name="clip",
             group="media",
-            help="ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark.",
+            help="ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark, plus the compose layer (ba, punch, callout, montage, spec).",
             handler="wdbtools.media_clip:clip",
             args=(
                 Arg(
@@ -487,13 +487,14 @@ def register_all(registry: Registry) -> None:
                     choices=(
                         "info", "trim", "join", "caption", "sbs", "export",
                         "crop", "zoom", "fit", "wipe", "pip", "mark",
+                        "ba", "punch", "callout", "montage", "spec",
                     ),
                 ),
                 Arg(
                     "inputs",
                     kind="positional",
                     many=True,
-                    help="Input clip(s): one for most ops, two for sbs/wipe/pip, two or more for join.",
+                    help="Input clip(s): one for most ops, two for sbs/wipe/pip/ba, two or more for join/montage; spec takes the JSON edit list.",
                 ),
                 Arg(
                     "root",
@@ -530,8 +531,8 @@ def register_all(registry: Registry) -> None:
                 Arg(
                     "fill",
                     default="pad",
-                    choices=("pad", "crop", "blur"),
-                    help="fit/export: pad, crop, or blurred fill (the tracked portrait fills are not ported).",
+                    choices=("pad", "crop", "blur", "track", "focus", "box"),
+                    help="fit/export/montage: pad, crop, or blurred fill, or a portrait subject-tracking fill (track/focus crop to the callout regions, box needs --box).",
                 ),
                 Arg(
                     "transition",
@@ -550,8 +551,14 @@ def register_all(registry: Registry) -> None:
                 Arg("once", kind="flag", help="wipe: sweep once (no sweep back)."),
                 Arg("corner", default="tr", choices=("tl", "tr", "bl", "br"), help="pip corner."),
                 Arg("scale", type="float", default=0.33, help="pip inset width share."),
-                Arg("color", default="#ffd23f", help="mark colour."),
+                Arg("color", default="#ffd23f", help="mark/callout colour."),
                 Arg("no-arrows", kind="flag", help="mark: boxes only, no arrows."),
+                Arg("shape", default="box", choices=("box", "ring"), help="callout outline shape."),
+                Arg("leader", kind="flag", help="callout: chip offset with a leader line."),
+                Arg("layout", default="auto", choices=("auto", "wipe", "sbs", "stack"), help="ba layout (auto: zoom + wipe for a small or subtle change, side by side for a big one)."),
+                Arg("style", default="plain", choices=("plain", "promo"), help="wipe/ba: promo = chip labels, eased grip divider, one sweep."),
+                Arg("subs", default="", help="wipe/ba --style promo: chip sublines, comma separated (e.g. Week 8,Week 9)."),
+                Arg("end-card", default="", help="wipe/ba --style promo and montage: end card TITLE|SUBLINE after the comparison/montage."),
             ),
         )
     )

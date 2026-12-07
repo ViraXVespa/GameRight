@@ -25,7 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from wdbtools import cli, generate, media_clip, media_sfx  # noqa: E402
+from wdbtools import cli, generate, media_clip, media_compose, media_promo, media_sfx, media_track  # noqa: E402
 from wdbtools.registry import load_registry  # noqa: E402
 
 HAVE_FFMPEG = shutil.which("ffmpeg") is not None and shutil.which("ffprobe") is not None
@@ -319,6 +319,241 @@ class TestClipCommand(unittest.TestCase):
                                "--out", str(self.out("nope.mp4")))
         self.assertEqual(code, 1)
         self.assertIn("is not START,END,TEXT", text)
+
+
+def _static_clip(path: Path, size: str = "160x120", dur: float = 3.0,
+                 extra: str = "") -> Path:
+    vf = f"drawbox=x=96:y=66:w=40:h=30:color=0xff4040@1:t=fill{extra}"
+    subprocess.run(
+        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+         "-f", "lavfi", "-i", f"color=c=0x182028:size={size}:rate=10:duration={dur}",
+         "-vf", vf, "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
+         str(path)],
+        check=True, capture_output=True, text=True,
+    )
+    return path
+
+
+def _frame_pixel(clip: Path, t: float, xy: tuple[int, int], tmp: Path) -> tuple[int, int, int]:
+    from PIL import Image
+
+    png = tmp / "frame.png"
+    subprocess.run(
+        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(clip),
+         "-ss", str(t), "-frames:v", "1", str(png)],
+        check=True, capture_output=True, text=True,
+    )
+    with Image.open(png) as img:
+        return img.convert("RGB").getpixel(xy)
+
+
+@unittest.skipUnless(HAVE_FFMPEG, "ffmpeg/ffprobe not on PATH")
+class TestClipComposeCommand(unittest.TestCase):
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.root = Path(self._td.name)
+        self.logs = self.root / "_cli-logs"
+        self.a = _static_clip(self.root / "a.mp4")          # bg + red block at 96,66,40x30
+        self.plain = _static_clip(self.root / "plain.mp4", extra=":enable='eq(0,1)'")
+        self.ba_a = _static_clip(self.root / "ba_a.mp4", size="320x240", dur=2.0,
+                                 extra=":enable='eq(0,1)'")
+        self.ba_b = _static_clip(self.root / "ba_b.mp4", size="320x240", dur=2.0)
+        big = self.root / "ba_big.mp4"
+        subprocess.run(
+            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi",
+             "-i", "color=c=0x802020:size=320x240:rate=10:duration=2",
+             "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(big)],
+            check=True, capture_output=True, text=True)
+        self.ba_big = big
+
+    def tearDown(self):
+        self._td.cleanup()
+
+    def clip(self, *argv: str) -> tuple[int, str]:
+        return run_cli(["media", "clip", *argv], self.logs)
+
+    def out(self, name: str) -> Path:
+        return self.root / name
+
+    @unittest.skipUnless(HAVE_PIL, "Pillow not installed")
+    def test_punch_zooms_in_and_back_out(self):
+        target = self.out("punch.mp4")
+        code, text = self.clip("punch", str(self.a), "--box", "96,66,40,30",
+                               "--out", str(target))
+        self.assertEqual(code, 0, text)
+        centre = (80, 60)  # outside the block in the full frame, inside it once zoomed
+        before = _frame_pixel(target, 0.2, centre, self.root)
+        during = _frame_pixel(target, 1.5, centre, self.root)
+        after = _frame_pixel(target, 2.9, centre, self.root)
+        self.assertLess(before[0], 80)          # background
+        self.assertGreater(during[0], 150)      # the red block, magnified
+        self.assertLess(after[0], 80)           # eased back out
+
+    @unittest.skipUnless(HAVE_PIL, "Pillow not installed")
+    def test_callout_outline_only_inside_its_window(self):
+        target = self.out("callout.mp4")
+        code, text = self.clip("callout", str(self.plain), "--box", "40,30,60,40",
+                               "--text", "LOOK", "--start", "1", "--end", "2.5",
+                               "--out", str(target))
+        self.assertEqual(code, 0, text)
+        edge = (70, 30)  # top edge midpoint of the box
+        early = _frame_pixel(target, 0.3, edge, self.root)
+        shown = _frame_pixel(target, 1.5, edge, self.root)
+        self.assertLess(early[0], 80)
+        self.assertGreater(shown[0], 180)       # the gold outline
+        self.assertGreater(shown[1], 150)
+
+    def test_montage_duration_includes_fades_and_end_card(self):
+        one = _static_clip(self.root / "m1.mp4", dur=1.5)
+        two = _static_clip(self.root / "m2.mp4", dur=1.5)
+        target = self.out("montage.mp4")
+        code, text = self.clip("montage", str(one), str(two), "--labels", "First,Second",
+                               "--end-card", "Thanks|bye", "--out", str(target))
+        self.assertEqual(code, 0, text)
+        sec = media_clip.info(target)["sec"]    # 1.5+1.5-0.5 join + 1.8 card - 0.5 join
+        self.assertTrue(3.5 <= sec <= 4.1, sec)
+
+    def test_ba_small_change_zooms_and_wipes(self):
+        target = self.out("ba.mp4")
+        code, text = self.clip("ba", str(self.ba_a), str(self.ba_b), "--out", str(target))
+        self.assertEqual(code, 0, text)
+        self.assertIn("layout=wipe", text)
+        pick = json.loads(text.split("ba pick: ", 1)[1].splitlines()[0])
+        bx, by, bw, bh = pick["box"]            # the found box covers the drawn block
+        self.assertLessEqual(bx, 96)
+        self.assertLessEqual(by, 66)
+        self.assertGreaterEqual(bx + bw, 136)
+        self.assertGreaterEqual(by + bh, 96)
+
+    def test_ba_big_change_goes_side_by_side(self):
+        target = self.out("ba_sbs.mp4")
+        code, text = self.clip("ba", str(self.ba_a), str(self.ba_big), "--out", str(target))
+        self.assertEqual(code, 0, text)
+        self.assertIn("layout=sbs", text)
+        got = media_clip.info(target)
+        self.assertEqual((got["w"], got["h"]), (640, 240))
+
+    def test_wipe_promo_writes_recipe_sidecar(self):
+        target = self.out("promo.mp4")
+        code, text = self.clip("wipe", str(self.ba_a), str(self.ba_b), "--style", "promo",
+                               "--subs", "Week 8,Week 9", "--out", str(target))
+        self.assertEqual(code, 0, text)
+        self.assertIn("promo:", text)
+        sidecar = self.root / "promo.comparison.json"
+        self.assertTrue(sidecar.is_file())
+        recipe = json.loads(sidecar.read_text(encoding="utf-8"))
+        self.assertEqual(recipe["labels"], ["Before", "After"])
+        self.assertEqual(recipe["subs"], ["Week 8", "Week 9"])
+
+    def test_fit_fill_box_crops_to_portrait(self):
+        target = self.out("fitbox.mp4")
+        code, text = self.clip("fit", str(self.a), "--fill", "box", "--box", "40,30,60,40",
+                               "--size", "120x150", "--out", str(target))
+        self.assertEqual(code, 0, text)
+        got = media_clip.info(target)
+        self.assertEqual((got["w"], got["h"]), (120, 150))
+
+    def test_spec_runs_steps_in_order(self):
+        spec = {"in": "a.mp4", "steps": [
+            {"op": "punch", "box": "96,66,40,30", "start": 0.5, "dur": 0.4, "hold": 1.0},
+            {"op": "callout", "box": "96,66,40,30", "text": "LOOK", "start": 1.0, "end": 2.5},
+            {"op": "export", "for": "x"},
+        ]}
+        sp = self.root / "edit.json"
+        sp.write_text(json.dumps(spec), encoding="utf-8")
+        target = self.out("spec.mp4")
+        code, text = self.clip("spec", str(sp), "--out", str(target))
+        self.assertEqual(code, 0, text)
+        rows = json.loads(text.split("spec: ", 1)[1].splitlines()[0])
+        self.assertEqual([r["op"] for r in rows], ["punch", "callout", "export"])
+
+    def test_spec_native_portrait_track_export(self):
+        spec = {"in": "a.mp4", "steps": [
+            {"op": "callout", "box": "96,66,40,30", "text": "LOOK", "start": 0.5, "end": 2.5},
+            {"op": "export", "for": "portrait", "fill": "track", "size": "120x150"},
+        ]}
+        sp = self.root / "native.json"
+        sp.write_text(json.dumps(spec), encoding="utf-8")
+        target = self.out("native.mp4")
+        code, text = self.clip("spec", str(sp), "--out", str(target))
+        self.assertEqual(code, 0, text)
+        got = media_clip.info(target)
+        self.assertEqual((got["w"], got["h"]), (120, 150))
+
+    def test_spec_montage_dict_segments_with_callouts(self):
+        one = _static_clip(self.root / "s1.mp4", dur=1.5)
+        two = _static_clip(self.root / "s2.mp4", dur=1.5)
+        spec = {"montage": [
+                    {"clip": "s1.mp4", "title": "One", "callouts": [
+                        {"op": "callout", "box": "40,30,60,40", "text": "LOOK",
+                         "start": 0.2, "end": 1.2}]},
+                    "s2.mp4"],
+                "join": "cut"}
+        sp = self.root / "mont.json"
+        sp.write_text(json.dumps(spec), encoding="utf-8")
+        target = self.out("mont.mp4")
+        code, text = self.clip("spec", str(sp), "--out", str(target))
+        self.assertEqual(code, 0, text)
+        self.assertAlmostEqual(media_clip.info(target)["sec"], 3.0, delta=0.3)
+
+
+class TestComposePure(unittest.TestCase):
+    def test_track_at_interpolates_between_keys(self):
+        rows = [[0.0, 0, 0, 10, 10], [2.0, 20, 4, 10, 10]]
+        self.assertEqual(media_track.at(rows, 1.0), [10.0, 2.0, 10.0, 10.0])
+        self.assertEqual(media_track.at(rows, -1.0), [0, 0, 10, 10])
+        self.assertEqual(media_track.at(rows, 9.0), [20, 4, 10, 10])
+
+    def test_place_chip_avoids_the_label_corners(self):
+        avoid = media_track.corners(320, 240)
+        x, y = media_track.place_chip(80, 24, (130, 100, 60, 40), 320, 240, avoid, 4)
+        for ax, ay, aw, ah in avoid:
+            self.assertFalse(x < ax + aw and ax < x + 80 and y < ay + ah and ay < y + 24)
+
+    def test_chip_windows_are_half_open(self):
+        placed = [((0, 0, 10, 10), 0.0, 2.0, object())]
+        self.assertEqual(len(media_track.live_chips(placed, 1.0)), 1)
+        self.assertEqual(len(media_track.live_chips(placed, 2.0)), 0)
+        self.assertEqual(list(media_track.chip_records(placed))[0][1:], (0.0, 2.0, placed[0][3]))
+
+    def test_portrait_geometry_maps_the_region_to_the_canvas(self):
+        geo = media_track.portrait_geometry([40, 0, 80, 120], 160, 120, (120, 150))
+        self.assertEqual(geo, ((26, 0, 106, 120), (0, 8, 120, 134)))
+        region = media_track.portrait_box([40, 0, 80, 120], geo)
+        self.assertEqual([round(v, 3) for v in region], [15.849, 8.0, 90.566, 134.0])
+        inner = media_track.portrait_box([80, 60, 40, 30], geo)
+        self.assertEqual([round(v, 3) for v in inner], [61.132, 75.0, 45.283, 33.5])
+
+    def test_ease_round_trips_through_t_at(self):
+        for f in (0.0, 0.37, 0.5, 1.0):
+            self.assertAlmostEqual(media_promo._t_at(media_promo._ease(f), 0.0, 1.0), f, delta=0.02)
+
+    def test_join_kinds(self):
+        self.assertEqual(set(media_track.JOINS), {"fade", "cut", "dip", "whip"})
+
+    def test_keys_from_movies_json_and_frame_file(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            data_dir = root / "tools" / "data"
+            data_dir.mkdir(parents=True)
+            (data_dir / "movies.json").write_text(json.dumps(
+                {"movies": {"a.mp4": {"tracks": {"hero": [[0, 0.1, 0.1, 0.2, 0.2],
+                                                          [2, 0.3, 0.1, 0.2, 0.2]]}}}}),
+                encoding="utf-8")
+            rows = media_track.keys("hero", 200, 100, root, "a.mp4")
+            self.assertEqual(rows, [[0.0, 20.0, 10.0, 40.0, 20.0],
+                                    [2.0, 60.0, 10.0, 40.0, 20.0]])
+            with self.assertRaises(media_clip.ClipError):
+                media_track.keys("ghost", 200, 100, root, "a.mp4")
+            (root / "track.json").write_text(json.dumps(
+                [{"t": 0, "box": [10, 10, 20, 20]}, {"t": 1, "box": [30, 10, 20, 20]}]),
+                encoding="utf-8")
+            rows = media_track.keys("track.json", 200, 100, base=root)
+            self.assertEqual(rows, [[0.0, 10, 10, 20, 20], [1.0, 30, 10, 20, 20]])
+
+    def test_focus_region_defaults_to_the_centre_half(self):
+        info = {"w": 160, "h": 120}
+        self.assertEqual(media_compose.focus_region([], info), [40.0, 0, 80.0, 120])
 
 
 if __name__ == "__main__":
