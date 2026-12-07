@@ -1,0 +1,42 @@
+name: Changelog (PR check)
+
+# Every PR carries exactly one changelog entry — or, for a release PR,
+# a well-formed assembled release. See changelog/README.md. This check
+# validates; it never writes to the repo.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  changelog-entry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the change set's changelog entry
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: |
+          git diff --name-status "$BASE_REF...HEAD" > "$RUNNER_TEMP/change.diff"
+          PYTHONPATH=src python3 -m wdbtools doc changelog check \
+            --diff "$RUNNER_TEMP/change.diff" --base-ref "$BASE_REF"
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests
+      - name: Generated surfaces are current
+        run: PYTHONPATH=src python3 -m wdbtools.generate --check
