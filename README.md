@@ -75,12 +75,14 @@ whatever toolsets are installed, and a third-party toolset plugs in
 the same way the built-in ones do. The CLI is renamed with it:
 `gameright` (alias `gr`) ships in gameright-core, the MCP tools are
 `gameright_*`, and the old `wdb` name is gone entirely — no shim.
-The built-in toolsets still live in `src/wdbtools` (their
+The built-in toolsets mostly still live in `src/wdbtools` (their
 definitions now one module per group in `wdbtools.definitions`,
 registered through the entry point like any provider's) — alongside
 `packages/imglib` and `packages/godot-qa`, all versioned together
-on the unified 0.1.0 line. The remaining step is the toolsets'
-split into their own subpackages.
+on the unified 0.1.0 line. The toolsets' split into their own
+subpackages is underway: the doc toolset now ships as
+`packages/gameright-doc`, and the root distribution depends on it
+like any installed toolset.
 
 Install it — the CLI lives in gameright-core; the root distribution
 carries the built-in toolsets and their entry points:
@@ -782,11 +784,14 @@ generated list lives in `generated/catalog.md`.
 A command is defined **once**; every surface is generated from that
 definition. To add one:
 
-1. **Define it** in its toolset's definitions module. Built-ins live
-   in `src/wdbtools/definitions/<group>.py`, whose `register(registry)`
-   the root distribution plugs into core's federated registry through
-   the `gameright.commands` entry point (a third-party toolset does
-   exactly the same from its own distribution). Give the command a
+1. **Define it** in its toolset's definitions module. Built-ins still
+   in the root distribution live in `src/wdbtools/definitions/<group>.py`,
+   whose `register(registry)` the root distribution plugs into core's
+   federated registry through the `gameright.commands` entry point;
+   a toolset in its own subpackage does exactly the same from there
+   (the doc group's definitions live in `gameright.doc.definitions`,
+   in `packages/gameright-doc`), and a third-party toolset does the
+   same from its own distribution. Give the command a
    name, a phase group, a one-line help, its arguments (`Arg`), and a
    handler path (`"module:function"`).
 2. **Write the handler.** It receives a context (`ctx.args` parsed

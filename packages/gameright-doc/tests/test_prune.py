@@ -8,10 +8,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gameright-core" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 from gameright.core import cli
-from wdbtools.prune import _logs_total, build_prune
+from gameright.doc.prune import _logs_total, build_prune
 from gameright.core.session import build_summary
 
 

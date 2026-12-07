@@ -12,12 +12,12 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gameright-core" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 from gameright.core import cli
-from wdbtools.patch import build_patch
-from wdbtools.tasks import build_task
-from wdbtools.tunables import build_tunable
+from gameright.doc.patch import build_patch
+from gameright.doc.tasks import build_task
+from gameright.doc.tunables import build_tunable
 
 DOC = "# Doc\n\nRead when: old text\n\nhello world\nsecond line\n"
 CRLF_DOC = "# Doc\r\n\r\nhello world\r\n"

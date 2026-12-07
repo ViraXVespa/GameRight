@@ -1,14 +1,14 @@
 """The doc group's command definitions (the changelog command is core's own).
 
-One module per phase group, registered through the ``gameright.commands``
-entry point (see the root pyproject) — core discovers and merges them
-with every other installed provider; nothing here is imported by core."""
+This package registers through the ``gameright.commands`` entry point
+(see this package's pyproject) — core discovers and merges these
+definitions with every other installed provider; nothing here is
+imported by core."""
 
 from __future__ import annotations
 
+from gameright.core.definitions import register_about
 from gameright.core.registry import Arg, Command, Registry
-
-from . import register_about
 
 root_arg = Arg(
     "root",
@@ -21,7 +21,7 @@ def register(registry: Registry) -> None:
             name="prune",
             group="doc",
             help="Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.",
-            handler="wdbtools.prune:prune",
+            handler="gameright.doc.prune:prune",
             args=(
                 root_arg,
                 Arg("max-mb", type="int", default=100, help="Total-size budget for _logs/ in MB (default 100)."),
@@ -34,7 +34,7 @@ def register(registry: Registry) -> None:
             name="patch",
             group="doc",
             help="Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.",
-            handler="wdbtools.patch:patch",
+            handler="gameright.doc.patch:patch",
             args=(
                 Arg(
                     "action",
@@ -66,7 +66,7 @@ def register(registry: Registry) -> None:
             name="task",
             group="doc",
             help="Shared task files in design/tasks/: list, show, new, update, done, index, check.",
-            handler="wdbtools.tasks:task",
+            handler="gameright.doc.tasks:task",
             args=(
                 Arg(
                     "action",
@@ -95,7 +95,7 @@ def register(registry: Registry) -> None:
             name="tunable",
             group="doc",
             help="The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.",
-            handler="wdbtools.tunables:tunable",
+            handler="gameright.doc.tunables:tunable",
             args=(
                 Arg(
                     "action",
@@ -118,7 +118,7 @@ def register(registry: Registry) -> None:
             name="code-map",
             group="doc",
             help="The design/code-map.md table: check coverage, print a row, patch a row, sweep a system.",
-            handler="wdbtools.codemap:code_map",
+            handler="gameright.doc.codemap:code_map",
             args=(
                 Arg(
                     "action",
