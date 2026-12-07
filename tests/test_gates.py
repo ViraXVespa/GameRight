@@ -1,0 +1,303 @@
+"""Prove runtime-gate tests: pure logic, degradation, dispatch, and —
+when a Godot binary is available — real headless runs on fixture
+projects (the demo's own gate selftests use the same pattern)."""
+import io
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from wdbtools import cli
+from wdbtools.gates import (
+    _baseline_rows,
+    _smoke_fatal,
+    build_gate,
+    gd_load,
+    godot_bin,
+    godot_import,
+    parse_warn_log,
+    smoke_fatal_lines,
+    smoke_phases_for,
+    smokes,
+    warnscan,
+)
+
+GODOT = godot_bin()
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def write(root: Path, rel: str, text: str) -> Path:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def make_project(root: Path, *, main: bool = False) -> Path:
+    body = 'config_version=5\n[application]\nconfig/name="t"\n'
+    if main:
+        body += 'run/main_scene="res://main.tscn"\n'
+    body += '[autoload]\nAuto="*res://auto.gd"\n'
+    write(root, "project.godot", body)
+    write(root, "auto.gd", "extends Node\nvar val := 1\n")
+    write(root, "good.gd", "extends Node\nfunc f() -> int:\n\treturn Auto.val\n")
+    return root
+
+
+MAIN_GD = """extends Node
+
+func _ready() -> void:
+\tvar args := OS.get_cmdline_user_args()
+\tif "--wdb-phase1-smoke" in args:
+\t\tprint("P1: boot_ok=true")
+\t\tget_tree().quit(0)
+\telif "--wdb-phase2-smoke" in args:
+\t\tprinterr("P2: boot_ok=false")
+\t\tget_tree().quit(0)
+"""
+
+MAIN_TSCN = """[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://main.gd" id="1"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1")
+"""
+
+
+class GodotBinTests(unittest.TestCase):
+    def test_explicit_missing_is_none(self):
+        self.assertIsNone(godot_bin("/no/such/godot"))
+
+    def test_explicit_file_wins(self):
+        with tempfile.TemporaryDirectory() as td:
+            exe = write(Path(td), "godot", "")
+            self.assertEqual(godot_bin(str(exe)), exe)
+
+    def test_env_var(self):
+        with tempfile.TemporaryDirectory() as td:
+            exe = write(Path(td), "godot", "")
+            with mock.patch.dict(os.environ, {"GODOT_BIN": str(exe)}):
+                self.assertEqual(godot_bin(), exe)
+
+
+class WarnParseTests(unittest.TestCase):
+    LOG = "\n".join(
+        [
+            "Godot Engine v4.7.2.stable.official",
+            "WARNING: unused local 'x' in function",
+            "   at: GDScript::reload (res://scripts/a.gd:12)",
+            "WARNING: unused local 'x' in function",
+            "   at: GDScript::reload (res://scripts/a.gd:12)",
+            "SCRIPT ERROR: Invalid access to property 'y'",
+            "   at: f (res://scripts/b.gd:3)",
+            "Leaked instance: Node:1234",
+            "WARNING: Could not set V-Sync mode",
+            "P5: extract_ok=true",
+        ]
+    )
+
+    def test_kinds_and_dedupe(self):
+        findings = parse_warn_log(self.LOG)
+        kinds = {f.kind for f in findings}
+        self.assertIn("warning", kinds)
+        self.assertIn("script-error", kinds)
+        self.assertIn("leak", kinds)
+        self.assertIn("env-artifact", kinds)
+        dupes = [f for f in findings if f.kind == "warning" and "unused" in f.msg]
+        self.assertEqual(len(dupes), 1)
+        self.assertEqual(dupes[0].count, 2)
+        self.assertEqual(dupes[0].site, "res://scripts/a.gd:12")
+
+    def test_benign_lines_are_not_findings(self):
+        findings = parse_warn_log(self.LOG)
+        self.assertFalse(any("extract_ok" in f.msg for f in findings))
+        self.assertFalse(any("Godot Engine" in f.msg for f in findings))
+
+    def test_baseline_rows_drop_env_artifacts(self):
+        rows = _baseline_rows(parse_warn_log(self.LOG))
+        self.assertFalse(any(r["kind"] == "env-artifact" for r in rows))
+        self.assertTrue(any(r["kind"] == "warning" for r in rows))
+
+
+class SmokeLogicTests(unittest.TestCase):
+    # The demo bot_smokes selftest's own red/green line sets.
+    RED = [
+        "SCRIPT ERROR: x",
+        "P5: extract_ok=false",
+        "P5: campfire hp 1->2 ok=false",
+        "P3: genF2 ok=false gate=true",
+        "P6: bleed_chip closed=true leak=false fresh_ok=false",
+    ]
+    GREEN = [
+        "P5: extract_ok=true",
+        "P5: prompt_no_a=false",
+        "SHOT: ok=false err=host_gone",
+        "P6: leak=false",
+    ]
+
+    def test_fatal_classification(self):
+        self.assertTrue(all(_smoke_fatal(line) for line in self.RED))
+        self.assertFalse(any(_smoke_fatal(line) for line in self.GREEN))
+
+    def test_fatal_lines_carry_at(self):
+        text = "SCRIPT ERROR: boom\n   at: f (res://a.gd:3)\nP5: x_ok=false"
+        self.assertEqual(
+            smoke_fatal_lines(text),
+            ["  SCRIPT ERROR: boom", "    at: f (res://a.gd:3)", "  P5: x_ok=false"],
+        )
+
+    def test_phases_for_job_wins_over_door(self):
+        routes = {"smokes": {"default": "1", "ui": "7", "ui.pause": "5,6"}}
+        self.assertEqual(smoke_phases_for(routes, job="ui.pause"), [5, 6])
+        self.assertEqual(smoke_phases_for(routes, door="ui"), [7])
+        self.assertEqual(smoke_phases_for(routes), [1])
+        self.assertEqual(smoke_phases_for({}, door="ui"), [1])
+
+
+class DegradationTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def test_missing_root_is_info(self):
+        gone = self.root / "nope"
+        for found in (
+            gd_load(gone),
+            godot_import(gone),
+            smokes(gone, phases=[1]),
+            warnscan(gone),
+            build_gate(gone),
+        ):
+            self.assertEqual(found.status, "INFO")
+
+    def test_non_project_is_info(self):
+        for found in (
+            gd_load(self.root),
+            godot_import(self.root),
+            smokes(self.root, phases=[1]),
+            warnscan(self.root),
+            build_gate(self.root),
+        ):
+            self.assertEqual(found.status, "INFO")
+            self.assertEqual(found.fields.get("godot"), "missing")
+
+    def test_project_without_godot_is_info(self):
+        make_project(self.root)
+        found = gd_load(self.root, files=["good.gd"], godot="/no/such/godot")
+        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.fields.get("godot"), "missing")
+
+    def test_smoke_door_without_routes_is_info(self):
+        make_project(self.root)
+        found = smokes(self.root, door="ui", godot="/no/such/godot")
+        # Godot is checked before routes; use the real binary if present
+        # to reach the routes branch, else the INFO is the godot one.
+        self.assertEqual(found.status, "INFO")
+
+    def test_dispatch_smoke_on_non_project(self):
+        stream = io.StringIO()
+        rc = cli.main(
+            ["prove", "smoke", "--root", str(self.root), "--phases", "1"],
+            stream=stream,
+            log_root=self.root / "_logs",
+        )
+        self.assertEqual(rc, 0)
+        self.assertIn("RESULT INFO", stream.getvalue())
+
+
+@unittest.skipUnless(GODOT, "no Godot binary on this machine")
+class RealGodotTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def test_gd_load_good_and_broken(self):
+        make_project(self.root)
+        write(self.root, "broken.gd", "extends Node\nfunc f() -> int:\n\tvar x := 1)\n\treturn x\n")
+        ok = gd_load(self.root, files=["good.gd"], timeout=120)
+        self.assertEqual(ok.status, "PASS", ok.lines)
+        bad = gd_load(self.root, files=["good.gd", "broken.gd"], timeout=120)
+        self.assertEqual(bad.status, "FAIL")
+        self.assertEqual(bad.fields["failed"], 1)
+        self.assertTrue(any("broken.gd" in line for line in bad.lines))
+        self.assertFalse(any(line.startswith("FAIL\tgood.gd") for line in bad.lines))
+
+    def test_gd_load_all_and_changed(self):
+        make_project(self.root)
+        found = gd_load(self.root, all_files=True, timeout=120)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertGreaterEqual(found.fields["files"], 2)
+
+    def test_import_catches_parse_error(self):
+        make_project(self.root)
+        write(self.root, "scripts/bad.gd", "extends Node\nfunc f() -> void:\n\tvar x :=\n")
+        (self.root / "scripts").mkdir(exist_ok=True)
+        found = godot_import(self.root, timeout=120)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["clean"], "false")
+
+    def test_import_clean_project_passes(self):
+        make_project(self.root)
+        found = godot_import(self.root, timeout=120)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["clean"], "true")
+
+    def test_smoke_phases_pass_and_fail(self):
+        make_project(self.root, main=True)
+        write(self.root, "main.gd", MAIN_GD)
+        write(self.root, "main.tscn", MAIN_TSCN)
+        ok = smokes(self.root, phases=[1], timeout=120)
+        self.assertEqual(ok.status, "PASS", ok.lines)
+        bad = smokes(self.root, phases=[2], timeout=120)
+        self.assertEqual(bad.status, "FAIL")
+        self.assertTrue(any("ok=false" in line for line in bad.lines))
+
+    def test_warnscan_baseline_roundtrip(self):
+        make_project(self.root, main=True)
+        write(
+            self.root,
+            "main.gd",
+            "extends Node\n\nfunc _ready() -> void:\n"
+            '\tpush_warning("fixture warning")\n\tget_tree().quit(0)\n',
+        )
+        write(self.root, "main.tscn", MAIN_TSCN)
+        baseline = self.root / "baseline.json"
+        first = warnscan(self.root, save_baseline=str(baseline), timeout=120)
+        self.assertTrue(baseline.is_file(), first.lines)
+        rows = json.loads(baseline.read_text(encoding="utf-8"))
+        self.assertTrue(any(r["kind"] == "warning" for r in rows), rows)
+        # A warning alone is not hard: no baseline -> PASS; with the
+        # baseline -> still PASS (nothing new).
+        self.assertEqual(first.status, "PASS", first.lines)
+        second = warnscan(self.root, baseline=str(baseline), timeout=120)
+        self.assertEqual(second.status, "PASS", second.lines)
+        self.assertEqual(second.fields["new"], 0)
+
+    def test_warnscan_new_finding_fails(self):
+        make_project(self.root, main=True)
+        write(self.root, "main.gd", "extends Node\n\nfunc _ready() -> void:\n\tget_tree().quit(0)\n")
+        write(self.root, "main.tscn", MAIN_TSCN)
+        baseline = self.root / "baseline.json"
+        warnscan(self.root, save_baseline=str(baseline), timeout=120)
+        write(
+            self.root,
+            "main.gd",
+            "extends Node\n\nfunc _ready() -> void:\n"
+            '\tpush_error("fixture boom")\n\tget_tree().quit(0)\n',
+        )
+        found = warnscan(self.root, baseline=str(baseline), timeout=120)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertGreaterEqual(found.fields["new"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

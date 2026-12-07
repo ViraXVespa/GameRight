@@ -1,0 +1,929 @@
+"""``wdb prove`` Godot-runtime gates: the demo's gate.py, rebuilt.
+
+Batch 2 of the prove group (batch 1, the static checks, is prove.py).
+The tools audit folds gate.py into the same ONE verification surface as
+check.py, so these commands speak the same RESULT grammar, take the
+same ``--root``, and degrade the same way: a tree that is not a Godot
+project, or a machine with no Godot binary, is a plain-words INFO with
+exit 0 — never a crash and never a fake PASS.
+
+    gd-load   load scripts inside the real project (autoloads present),
+              so a parse or compile error fails (demo: gate.py gd-load)
+    import    headless editor import, then a static load of every live
+              script — ``--import`` alone parses nothing (demo: import)
+    smoke     the phase smokes, ONE command with a mode (demo: gate.py
+              smokes + bot-smokes — see the note below)
+    warnscan  warning sweep: parse a real Godot run's output into
+              findings, optionally diffed against a saved baseline
+              (demo: gate.py warnscan, its log parser + baseline idea)
+    build     the one batch gate: import + script-cap + load-graph +
+              gd-load (+ warnscan when a baseline is given), one verdict
+              (demo: gate.py build --batch, its generic core)
+
+One smoke surface, not two: the demo grew ``smokes`` (PC, per
+door/job) and ``bot-smokes`` (headless, per phase) into near-identical
+commands a fresh session picks between wrongly (the audit names this a
+sharp edge). Here there is only ``wdb prove smoke``: ``--mode
+headless`` is the bot-smokes behaviour (the CI/Bot path, and the only
+mode that runs on a box without a display), ``--mode display`` is the
+PC behaviour (real renderer, via xvfb-run when no display is live).
+Phase selection is identical in both modes: ``--phases``, or the
+target repo's own routes.yaml ``smokes:`` mapping via ``--door`` /
+``--job`` — phases and their flags (``--wdb-phaseN-smoke``) are the
+target game's data and convention, read through ``--root``, never
+baked into this tool.
+
+Not ported, deliberately: gate.py's ``release`` smoke. It is married to
+the demo's own release drive (a game-side autoload, its REL: protocol,
+its scripts/debug/ layout) — game content, not a generic gate; the
+audit's sketch keeps game-side machinery with the game repos. It stays
+a named deferral until a game repo asks for it in its own terms.
+Also not here: lint.py's writers (split/move/requal) and dupes/unused
+(the audit slates dupes/unused for the later standalone godot-qa kit).
+
+Godot runs write the project's ``.godot/`` import cache inside the
+target tree — that is what a gate is; the demo's gates do the same.
+Everything else (loader script, file lists) is written to a temp dir,
+never into the target. Godot discovery: ``--godot``, then $GODOT_BIN,
+then a ``godot`` on PATH, then the pinned 4.7.2 install under
+~/.local/share/godot (this VM's layout, per TOOLS.md).
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .look import Found, _git, _missing_root, _rel, _root, _walk, parse_routes
+
+# The demo pins Godot 4.7.2 (godot_lib.VERSION); the fallback install
+# path below is that pin's name, this VM's layout.
+GODOT_PIN_VERSION = "4.7.2"
+GODOT_PIN_NAME = f"Godot_v{GODOT_PIN_VERSION}-stable_linux.x86_64"
+
+DEFAULT_GATE_TIMEOUT = 180
+DEFAULT_SMOKE_TIMEOUT = 120
+
+COMPILE_RE = re.compile(r"Parse Error|Compile Error|Failed to compile|Failed to load script")
+HARD_RE = re.compile(r"SCRIPT ERROR:|Parse Error|Compile Error|ERROR: Failed|Lambda capture at index")
+
+
+# --------------------------------------------------------------------------
+# Godot discovery and running
+# --------------------------------------------------------------------------
+
+
+def godot_bin(explicit: str | None = None) -> Path | None:
+    """Find a Godot binary: --godot, $GODOT_BIN, PATH, the pinned install."""
+    if explicit:
+        path = Path(str(explicit)).expanduser()
+        return path if path.is_file() else None
+    env = os.environ.get("GODOT_BIN", "").strip()
+    if env:
+        path = Path(env).expanduser()
+        if path.is_file():
+            return path
+    on_path = shutil.which("godot")
+    if on_path:
+        return Path(on_path)
+    pinned = Path.home() / ".local" / "share" / "godot" / GODOT_PIN_NAME
+    if pinned.is_file():
+        return pinned
+    return None
+
+
+def _no_godot(what: str) -> Found:
+    return Found(
+        lines=[
+            "No Godot binary found (--godot, $GODOT_BIN, a godot on PATH, "
+            f"or the pinned {GODOT_PIN_VERSION} install).",
+            f"Nothing was run for {what}; a machine without Godot is not "
+            "a failure of the tree.",
+        ],
+        fields={"godot": "missing"},
+    )
+
+
+def _not_a_project(root: Path, what: str) -> Found:
+    return Found(
+        lines=[
+            f"No project.godot under {root}.",
+            f"{what} gates a Godot project; this tree has none to run.",
+        ],
+        fields={"godot": "missing"},
+    )
+
+
+@dataclass
+class GodotRun:
+    exit_code: int | None  # None on timeout
+    timed_out: bool
+    ms: int
+    out: str
+    err: str
+
+    @property
+    def status(self) -> str:
+        if self.timed_out:
+            return "TIMEOUT"
+        return f"EXIT={self.exit_code}"
+
+    @property
+    def text(self) -> str:
+        return self.out + "\n" + self.err
+
+
+def _run_godot(
+    exe: Path, root: Path, argv: list[str], timeout: int
+) -> GodotRun:
+    """Run Godot once, capturing output; a timeout kills only this run."""
+    start = time.time()
+    try:
+        proc = subprocess.run(
+            [str(exe), *argv],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            stdin=subprocess.DEVNULL,
+        )
+        return GodotRun(
+            proc.returncode, False, int((time.time() - start) * 1000),
+            proc.stdout, proc.stderr,
+        )
+    except subprocess.TimeoutExpired as exc:
+        out = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        err = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+        return GodotRun(None, True, int((time.time() - start) * 1000), out, err)
+    except OSError as exc:
+        return GodotRun(None, False, int((time.time() - start) * 1000), "", str(exc))
+
+
+def _error_lines(text: str, limit: int = 8) -> list[str]:
+    """Error/warning lines with their `at:` continuation, demo-style."""
+    out: list[str] = []
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith(("SCRIPT ERROR", "ERROR", "WARNING", "Unicode parsing error")):
+            entry = line.strip()
+            if i + 1 < len(lines) and lines[i + 1].strip().startswith("at:"):
+                entry += " " + lines[i + 1].strip()
+            if entry not in out:
+                out.append(entry[:200])
+        if len(out) >= limit:
+            break
+    return out
+
+
+# --------------------------------------------------------------------------
+# gd-load — load scripts inside the real project
+# --------------------------------------------------------------------------
+
+_LOADER_GD = """extends SceneTree
+func _initialize() -> void:
+\tvar f := FileAccess.open(OS.get_cmdline_user_args()[0], FileAccess.READ)
+\twhile not f.eof_reached():
+\t\tvar p := f.get_line().strip_edges()
+\t\tif p == "":
+\t\t\tcontinue
+\t\tvar s = ResourceLoader.load(p, "GDScript", ResourceLoader.CACHE_MODE_REPLACE)
+\t\tvar ok: bool = s is GDScript and (s.can_instantiate() or s.is_abstract())
+\t\tprint("GDLOAD %s %s" % ["ok" if ok else "FAIL", p])
+\tquit(0)
+"""
+
+
+def _live_gd(root: Path) -> list[str]:
+    """Every .gd the project owns: all of them except vendored addons/."""
+    out = []
+    for dirpath, filenames in _walk(root):
+        for name in filenames:
+            if name.endswith(".gd"):
+                rel = _rel(root, dirpath / name)
+                if not rel.startswith("addons/"):
+                    out.append(rel)
+    return sorted(out)
+
+
+def _changed_gd(root: Path, base: str | None) -> list[str] | None:
+    """Changed + untracked .gd paths vs a git ref (None: git unreadable)."""
+    paths: set[str] = set()
+    code, out = _git(root, "diff", "--name-only", base or "HEAD")
+    if code != 0:
+        return None
+    paths |= {line for line in out.splitlines() if line.strip()}
+    code, out = _git(root, "ls-files", "--others", "--exclude-standard")
+    if code == 0:
+        paths |= {line for line in out.splitlines() if line.strip()}
+    return sorted(p for p in paths if p.endswith(".gd"))
+
+
+def _load_scripts(
+    exe: Path, root: Path, files: list[str], timeout: int
+) -> tuple[dict[str, str], GodotRun]:
+    """Load each res:// path in the project; {path: ok|FAIL} + the run."""
+    with tempfile.TemporaryDirectory(prefix="wdb-gdload-") as td:
+        tmp = Path(td)
+        listing = tmp / "files.txt"
+        loader = tmp / "loader.gd"
+        listing.write_text("".join(f"res://{name}\n" for name in files), encoding="utf-8")
+        loader.write_text(_LOADER_GD, encoding="utf-8")
+        run = _run_godot(
+            exe,
+            root,
+            [
+                "--headless", "--audio-driver", "Dummy", "--path", str(root),
+                "--script", str(loader), "--", str(listing),
+            ],
+            timeout,
+        )
+    seen: dict[str, str] = {}
+    for line in run.out.splitlines():
+        if line.startswith("GDLOAD "):
+            _, status, path = line.split(" ", 2)
+            seen[path] = status
+    return seen, run
+
+
+def gd_load(
+    root: Path,
+    *,
+    files: list[str] | None = None,
+    all_files: bool = False,
+    base: str | None = None,
+    timeout: int = DEFAULT_GATE_TIMEOUT,
+    godot: str | None = None,
+) -> Found:
+    """Load the selected .gd files in the project; compile errors fail."""
+    if not root.is_dir():
+        return _missing_root(root, "scripts to load")
+    if not (root / "project.godot").is_file():
+        return _not_a_project(root, "gd-load")
+    exe = godot_bin(godot)
+    if exe is None:
+        return _no_godot("gd-load")
+
+    missing: list[str] = []
+    if files:
+        wanted = [name.replace("\\", "/").lstrip("./") for name in files]
+        selected = [name for name in wanted if (root / name).is_file()]
+        missing = [name for name in wanted if name not in selected]
+    elif all_files:
+        selected = _live_gd(root)
+    else:
+        changed = _changed_gd(root, base)
+        if changed is None:
+            return Found(
+                lines=[
+                    f"git could not read the change set in {root}.",
+                    "Pass --files, --all, or a --base git understands.",
+                ],
+                fields={"files": 0},
+            )
+        selected = [name for name in changed if (root / name).is_file()]
+
+    if not selected and not missing:
+        return Found(
+            lines=["gd-load: no .gd files selected to load."],
+            status="PASS",
+            fields={"files": 0, "failed": 0, "godot": str(exe)},
+        )
+
+    lines: list[str] = []
+    if not (root / ".godot" / "imported").is_dir():
+        lines.append("no .godot/imported — importing the project first")
+        _run_godot(
+            exe, root,
+            ["--headless", "--editor", "--import", "--path", str(root), "--quit"],
+            timeout,
+        )
+
+    seen, run = _load_scripts(exe, root, selected, timeout)
+    bad = [name for name in selected if seen.get(f"res://{name}") != "ok"]
+    errors = _error_lines(run.text)
+    lines.append(
+        f"gd-load: {len(selected)} script(s), {len(bad)} failed, godot {run.status}"
+    )
+    for name in bad:
+        note = "" if f"res://{name}" in seen else " (never reported: the run ended first)"
+        lines.append(f"FAIL\t{name}{note}")
+        lines += [f"    {e}" for e in errors if name in e][:4]
+    lines += [f"MISSING\t{name} (named with --files, not in the tree)" for name in missing]
+    if not bad and not missing:
+        lines.append(f"ok: {len(selected)} script(s) load and compile with autoloads present")
+    other = [e for e in errors if not any(name in e for name in bad)]
+    if other:
+        lines.append(f"other Godot error lines: {len(other)} (first shown)")
+        lines += [f"    {e}" for e in other[:4]]
+    failed = len(bad) + len(missing)
+    return Found(
+        lines=lines,
+        status="FAIL" if failed else "PASS",
+        fields={
+            "files": len(selected),
+            "failed": failed,
+            "godot": str(exe),
+            "status_godot": run.status,
+        },
+    )
+
+
+# --------------------------------------------------------------------------
+# import — headless editor import + static load of every live script
+# --------------------------------------------------------------------------
+
+
+def godot_import(
+    root: Path,
+    *,
+    timeout: int = DEFAULT_GATE_TIMEOUT,
+    godot: str | None = None,
+    static: bool = True,
+) -> Found:
+    """Editor import, then (unless --no-static) load every live script."""
+    if not root.is_dir():
+        return _missing_root(root, "a project to import")
+    if not (root / "project.godot").is_file():
+        return _not_a_project(root, "import")
+    exe = godot_bin(godot)
+    if exe is None:
+        return _no_godot("import")
+
+    run = _run_godot(
+        exe, root,
+        ["--headless", "--editor", "--import", "--path", str(root), "--quit"],
+        timeout,
+    )
+    hits = _error_lines(run.text, limit=30)
+    hard = [h for h in hits if HARD_RE.search(h)]
+    lines = [
+        f"import: godot {run.status} ms={run.ms} "
+        f"errBytes={len(run.err.encode('utf-8'))}"
+    ]
+    static_failed = 0
+    static_files = 0
+    if static:
+        live = _live_gd(root)
+        static_files = len(live)
+        if live:
+            seen, _ = _load_scripts(exe, root, live, timeout)
+            bad = [n for n in live if seen.get(f"res://{n}") != "ok"]
+            static_failed = len(bad)
+            lines.append(
+                f"static load: {static_files} script(s), {static_failed} failed"
+            )
+            lines += [f"FAIL\t{name}" for name in bad[:10]]
+        else:
+            lines.append("static load: no live scripts")
+    lines += hits[:10] if hits else ["(no SCRIPT ERROR / WARNING highlights)"]
+    clean = run.exit_code == 0 and not run.timed_out and not hard and not static_failed
+    return Found(
+        lines=lines,
+        status="PASS" if clean else "FAIL",
+        fields={
+            "clean": str(clean).lower(),
+            "godot": str(exe),
+            "status_godot": run.status,
+            "static_files": static_files,
+            "static_failed": static_failed,
+        },
+    )
+
+
+# --------------------------------------------------------------------------
+# warnscan — parse a run's output into findings; baselines
+# --------------------------------------------------------------------------
+
+# (kind, regex on "TAG msg"). First match wins. Ported from the demo's
+# bot_warnscan_lib KIND_RULES, trimmed to what a generic run produces.
+_KIND_RULES: list[tuple[str, re.Pattern]] = [
+    ("env-artifact", re.compile(r"Could not set V-Sync mode")),
+    ("env-artifact", re.compile(
+        r"res://addons/godot_ai/\S*' resulted in error 'File not found'"
+        r"|Failed loading resource: res://addons/godot_ai/"
+        r"|Failed to instantiate an autoload, can't load from path: res://addons/godot_ai/"
+    )),
+    ("leak", re.compile(r"leaked at exit|Cannot get path of node as it is not in a scene tree|RID allocations .* leaked|RIDs? of type .* leaked|resources? still in use")),
+    ("script-error", re.compile(r"^SCRIPT ERROR|^USER SCRIPT")),
+    ("shader", re.compile(r"^SHADER|(?i:shader)")),
+    ("deprecated", re.compile(r"(?i)\bdeprecated\b")),
+    ("load-failure", re.compile(r"Failed to load|Resource file not found|Cannot open file|Parse Error")),
+    ("engine-condition", re.compile(r'Condition ".*" is true')),
+    ("warning", re.compile(r"^(USER )?WARNING")),
+    ("error", re.compile(r"^(USER )?ERROR")),
+]
+
+_SIGNATURES: list[tuple[str, re.Pattern]] = [
+    ("leak", re.compile(r"^(Leaked instance:|Resource still in use:|Orphan StringName:|StringName: \d+ unclaimed|.*Pages in use exist at exit)")),
+    ("crash", re.compile(r"handle_crash|Program crashed|Segmentation fault")),
+    ("deprecated", re.compile(r"(?i)\bdeprecated\b")),
+    ("load-failure", re.compile(r"^WARNSCAN: load_failed=|Failed to load|Parse Error|Compile Error")),
+    ("engine-condition", re.compile(r'Condition ".*" is true')),
+]
+
+_PREFIX_RE = re.compile(r"^(?P<tag>(?:USER |SHADER )?(?:SCRIPT )?(?:ERROR|WARNING)):\s?(?P<msg>.*)$")
+_RES_REF_RE = re.compile(r"(res://[^\s:()]+:\d+)")
+_CPP_AT_RE = re.compile(r"^\s*at:\s*(?:.*?\()?([\w./-]+\.(?:cpp|h|mm|c):\d+)")
+_BENIGN_RE = re.compile(r"^(P\d+|LOAD|MAP|WARNSCAN|Godot Engine v)\b")
+
+# Kinds that fail a warnscan even with no baseline to diff against.
+_HARD_KINDS = ("script-error", "load-failure", "crash", "error")
+
+
+def _norm(text: str) -> str:
+    text = re.sub(r"0x[0-9a-fA-F]+", "0x", text)
+    text = re.sub(r":\d{6,}\b", ":ID", text)
+    text = re.sub(r"\b\d+(?:\.\d+)?\b", "N", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+@dataclass
+class WarnFinding:
+    kind: str
+    msg: str
+    norm: str
+    site: str
+    count: int = 0
+
+    @property
+    def key(self) -> tuple[str, str, str]:
+        return (self.kind, self.norm, self.site)
+
+    def row(self) -> dict:
+        return {"kind": self.kind, "norm": self.norm, "site": self.site}
+
+
+def _classify(tag: str, msg: str) -> str:
+    text = f"{tag} {msg}"
+    for kind, rx in _KIND_RULES:
+        if rx.search(text):
+            return kind
+    return "error"
+
+
+def parse_warn_log(text: str) -> list[WarnFinding]:
+    """De-duplicated findings from Godot stdout/stderr text.
+
+    A finding is a WARNING/ERROR/SCRIPT ERROR line (with the ``at:``
+    site that follows it) or a non-prefixed signature line (leaks,
+    crashes). Harness banner lines are never findings.
+    """
+    found: dict[tuple[str, str, str], WarnFinding] = {}
+    lines = text.splitlines()
+    for i, raw in enumerate(lines):
+        line = raw.strip()
+        if not line or _BENIGN_RE.match(line):
+            continue
+        match = _PREFIX_RE.match(line)
+        if match:
+            tag, msg = match.group("tag"), match.group("msg").strip()
+            site = ""
+            ref = _RES_REF_RE.search(msg)
+            if ref:
+                site = ref.group(1)
+            for nxt in lines[i + 1 : i + 4]:
+                cpp = _CPP_AT_RE.match(nxt)
+                if cpp:
+                    site = site or cpp.group(1)
+                    break
+                if nxt.strip().startswith("at:") and "res://" in nxt:
+                    ref = _RES_REF_RE.search(nxt)
+                    if ref:
+                        site = site or ref.group(1)
+                    break
+            kind = _classify(tag, msg)
+            norm = _norm(f"{tag}: {msg}")
+        else:
+            kind = next((k for k, rx in _SIGNATURES if rx.search(line)), None)
+            if kind is None:
+                continue
+            msg, site, norm = line, "", _norm(line)
+        finding = WarnFinding(kind=kind, msg=msg, norm=norm, site=site)
+        if finding.key in found:
+            found[finding.key].count += 1
+        else:
+            finding.count = 1
+            found[finding.key] = finding
+    return sorted(found.values(), key=lambda f: (f.kind, f.norm, f.site))
+
+
+def _baseline_rows(findings: list[WarnFinding]) -> list[dict]:
+    """Baseline rows: everything except env artifacts (demo: non-leak
+    rows are the diffable set; env artifacts are this machine, not the
+    tree, so they never enter a baseline)."""
+    return [f.row() for f in findings if f.kind != "env-artifact"]
+
+
+def warnscan(
+    root: Path,
+    *,
+    baseline: str | None = None,
+    save_baseline: str | None = None,
+    timeout: int = DEFAULT_SMOKE_TIMEOUT,
+    godot: str | None = None,
+) -> Found:
+    """Run the project headless, parse its output, diff vs a baseline."""
+    if not root.is_dir():
+        return _missing_root(root, "a project to scan")
+    if not (root / "project.godot").is_file():
+        return _not_a_project(root, "warnscan")
+    exe = godot_bin(godot)
+    if exe is None:
+        return _no_godot("warnscan")
+
+    runs: list[tuple[str, GodotRun]] = []
+    imp = _run_godot(
+        exe, root,
+        ["--headless", "--editor", "--import", "--path", str(root), "--quit"],
+        timeout,
+    )
+    runs.append(("import", imp))
+    project_text = (root / "project.godot").read_text(encoding="utf-8", errors="replace")
+    if re.search(r"run/main_scene\s*=", project_text):
+        boot = _run_godot(
+            exe, root,
+            ["--headless", "--audio-driver", "Dummy", "--path", str(root),
+             "--quit-after", "30"],
+            timeout,
+        )
+        runs.append(("boot", boot))
+
+    findings = parse_warn_log("\n".join(run.text for _, run in runs))
+    rows = _baseline_rows(findings)
+    by_kind: dict[str, int] = {}
+    for finding in findings:
+        by_kind[finding.kind] = by_kind.get(finding.kind, 0) + 1
+
+    lines = [
+        "warnscan: " + ", ".join(f"{name} {run.status}" for name, run in runs),
+        f"findings: {len(findings)} distinct "
+        f"({sum(f.count for f in findings)} lines) — "
+        + (", ".join(f"{k}={v}" for k, v in sorted(by_kind.items())) or "none"),
+    ]
+    for finding in findings[:15]:
+        lines.append(
+            f"{finding.kind}\t{finding.msg[:140]}"
+            + (f"\t({finding.site})" if finding.site else "")
+            + (f"\tx{finding.count}" if finding.count > 1 else "")
+        )
+
+    new_rows: list[dict] = []
+    if save_baseline:
+        target = Path(save_baseline).expanduser()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+        lines.append(f"baseline saved: {target} ({len(rows)} findings)")
+    if baseline:
+        base_path = Path(baseline).expanduser()
+        if not base_path.is_file():
+            return Found(
+                lines=lines + [f"baseline not found: {base_path}"],
+                status="FAIL",
+                fields={"findings": len(findings), "new": 0},
+            )
+        base_keys = {
+            (str(r.get("kind")), str(r.get("norm")), str(r.get("site")))
+            for r in json.loads(base_path.read_text(encoding="utf-8"))
+        }
+        new_rows = [r for r in rows if (r["kind"], r["norm"], r["site"]) not in base_keys]
+        lines.append(f"baseline diff: {len(new_rows)} new finding(s)")
+        lines += [
+            f"NEW\t{r['kind']}\t{r['norm'][:140]}" + (f"\t({r['site']})" if r["site"] else "")
+            for r in new_rows[:10]
+        ]
+        failed = bool(new_rows)
+    else:
+        hard = [f for f in findings if f.kind in _HARD_KINDS]
+        failed = bool(hard)
+        if hard:
+            lines.append(f"{len(hard)} hard finding(s) fail the scan (no baseline given)")
+    return Found(
+        lines=lines,
+        status="FAIL" if failed else "PASS",
+        fields={
+            "findings": len(findings),
+            "new": len(new_rows),
+            "godot": str(exe),
+        },
+    )
+
+
+# --------------------------------------------------------------------------
+# smoke — ONE surface; headless (bot) and display (PC) are modes
+# --------------------------------------------------------------------------
+
+_FATAL_SIGNS = ("SCRIPT ERROR", "Lambda capture at index", "SMOKE FAIL")
+_FALSE_OK_RE = re.compile(r"^P\d+: .*?(?:^|[^A-Za-z0-9])ok=false\b")
+
+
+def _smoke_fatal(line: str) -> bool:
+    return any(sign in line for sign in _FATAL_SIGNS) or bool(_FALSE_OK_RE.search(line))
+
+
+def smoke_fatal_lines(text: str, limit: int = 4) -> list[str]:
+    """First distinct failing lines, with their `at:` continuations."""
+    out: list[str] = []
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if _smoke_fatal(line):
+            entry = "  " + line.strip()
+            if entry not in out:
+                out.append(entry)
+                if i + 1 < len(lines) and lines[i + 1].strip().startswith("at:"):
+                    out.append("    " + lines[i + 1].strip())
+            if sum(1 for o in out if not o.startswith("    ")) >= limit:
+                break
+    return out
+
+
+def smoke_phases_for(routes: dict, door: str = "", job: str = "") -> list[int]:
+    """Phases for a door/job from routes data: job key, door key, default."""
+    raw = routes.get("smokes") if isinstance(routes, dict) else None
+    if not isinstance(raw, dict):
+        raw = {}
+    door = door or job.split(".", 1)[0]
+    value = None
+    for key in (job, door, "default"):
+        if key and raw.get(key):
+            value = raw[key]
+            break
+    return [
+        int(x) for x in str(value or "1").replace(" ", "").split(",") if x.isdigit()
+    ]
+
+
+def _smoke_argv(
+    exe: Path, root: Path, phase: int, mode: str
+) -> tuple[list[str], dict]:
+    """(argv, extra env) for one phase run in the given mode."""
+    if mode == "display":
+        argv = [
+            str(exe), "--audio-driver", "Dummy", "--path", str(root),
+            "--", f"--wdb-phase{phase}-smoke",
+        ]
+        env: dict = {}
+        if not os.environ.get("DISPLAY") and shutil.which("xvfb-run"):
+            argv = ["xvfb-run", "-a", *argv]
+        return argv, env
+    return (
+        [
+            str(exe), "--headless", "--display-driver", "headless",
+            "--audio-driver", "Dummy", "--path", str(root),
+            "--", f"--wdb-phase{phase}-smoke",
+        ],
+        {},
+    )
+
+
+def _run_smoke_phase(
+    exe: Path, root: Path, phase: int, mode: str, timeout: int
+) -> tuple[bool, GodotRun]:
+    argv, _env = _smoke_argv(exe, root, phase, mode)
+    start = time.time()
+    try:
+        proc = subprocess.run(
+            argv, cwd=root, capture_output=True, text=True,
+            timeout=timeout, stdin=subprocess.DEVNULL,
+        )
+        run = GodotRun(proc.returncode, False, int((time.time() - start) * 1000),
+                       proc.stdout, proc.stderr)
+    except subprocess.TimeoutExpired as exc:
+        out = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        err = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+        run = GodotRun(None, True, int((time.time() - start) * 1000), out, err)
+    bad = (
+        run.timed_out
+        or run.exit_code != 0
+        or any(_smoke_fatal(line) for line in run.text.splitlines())
+    )
+    return bad, run
+
+
+def smokes(
+    root: Path,
+    *,
+    phases: list[int] | None = None,
+    door: str = "",
+    job: str = "",
+    mode: str = "headless",
+    timeout: int = DEFAULT_SMOKE_TIMEOUT,
+    godot: str | None = None,
+) -> Found:
+    """Run the selected smoke phases; one verdict per phase and overall."""
+    if not root.is_dir():
+        return _missing_root(root, "a project to smoke")
+    if not (root / "project.godot").is_file():
+        return _not_a_project(root, "smoke")
+    exe = godot_bin(godot)
+    if exe is None:
+        return _no_godot("smoke")
+
+    selected = list(phases or [])
+    if door or job:
+        routes_path = root / "design" / "routes.yaml"
+        if not routes_path.is_file():
+            return Found(
+                lines=[
+                    f"No routes file at design/routes.yaml under {root}.",
+                    "Phase selection by --door/--job reads the target "
+                    "repo's routes.yaml smokes: mapping; pass --phases "
+                    "to select phases directly.",
+                ],
+                fields={"phases": ""},
+            )
+        routes = parse_routes(routes_path.read_text(encoding="utf-8-sig", errors="replace"))
+        doors = routes.get("doors") if isinstance(routes.get("doors"), dict) else {}
+        if door and door not in doors:
+            return Found(
+                lines=[f"unknown door {door!r}. doors: {', '.join(sorted(doors))}"],
+                status="FAIL",
+                fields={"phases": ""},
+            )
+        selected = smoke_phases_for(routes, door=door, job=job)
+    if not selected:
+        routes_path = root / "design" / "routes.yaml"
+        if routes_path.is_file():
+            routes = parse_routes(routes_path.read_text(encoding="utf-8-sig", errors="replace"))
+            selected = smoke_phases_for(routes)
+    if not selected or any(n < 1 for n in selected):
+        return Found(
+            lines=[
+                "No smoke phases selected: pass --phases, or --door/--job "
+                "against a routes.yaml with a smokes: mapping.",
+            ],
+            fields={"phases": ""},
+        )
+
+    lines = [f"smoke ({mode}): phases {','.join(str(n) for n in selected)}"]
+    failed = 0
+    for phase in selected:
+        bad, run = _run_smoke_phase(exe, root, phase, mode, timeout)
+        lines.append(f"P{phase}={'FAIL' if bad else 'PASS'}\texit={run.exit_code} ms={run.ms}")
+        if bad:
+            failed += 1
+            lines += smoke_fatal_lines(run.text)
+    return Found(
+        lines=lines,
+        status="FAIL" if failed else "PASS",
+        fields={
+            "phases": ",".join(str(n) for n in selected),
+            "failed": failed,
+            "mode": mode,
+            "godot": str(exe),
+        },
+    )
+
+
+# --------------------------------------------------------------------------
+# build — the one batch gate, composing the others
+# --------------------------------------------------------------------------
+
+
+def build_gate(
+    root: Path,
+    *,
+    timeout: int = DEFAULT_GATE_TIMEOUT,
+    godot: str | None = None,
+    baseline: str | None = None,
+) -> Found:
+    """import (+static) -> script-cap -> load-graph -> gd-load --all
+    (-> warnscan when a baseline is given). One verdict."""
+    if not root.is_dir():
+        return _missing_root(root, "a project to gate")
+    if not (root / "project.godot").is_file():
+        return _not_a_project(root, "build")
+    exe = godot_bin(godot)
+    if exe is None:
+        return _no_godot("build")
+
+    from .prove import load_graph, script_cap
+
+    steps: list[tuple[str, Found]] = [
+        ("import", godot_import(root, timeout=timeout, godot=str(exe), static=True)),
+        ("script-cap", script_cap(root)),
+        ("load-graph", load_graph(root)),
+        ("gd-load", gd_load(root, all_files=True, timeout=timeout, godot=str(exe))),
+    ]
+    if baseline:
+        steps.append(
+            ("warnscan", warnscan(root, baseline=baseline, timeout=timeout, godot=str(exe)))
+        )
+
+    lines = [f"build gate: {len(steps)} step(s)"]
+    failed = 0
+    for name, found in steps:
+        lines.append(f"step {name}: {found.status}")
+        if found.status == "FAIL":
+            failed += 1
+            lines += ["  " + line for line in found.lines]
+    return Found(
+        lines=lines,
+        status="FAIL" if failed else "PASS",
+        fields={"steps": len(steps), "failed": failed, "godot": str(exe)},
+    )
+
+
+# --------------------------------------------------------------------------
+# handlers — thin registry adapters
+# --------------------------------------------------------------------------
+
+
+def _emit(ctx, found: Found) -> tuple[str, dict]:
+    ctx.out.extend(found.lines)
+    return found.status, found.fields
+
+
+def _split(value) -> list[str]:
+    if not value:
+        return []
+    return [part for part in re.split(r"[,\s]+", str(value)) if part]
+
+
+def gd_load_cmd(ctx) -> tuple[str, dict]:
+    files = _split(getattr(ctx.args, "files", None)) or None
+    return _emit(
+        ctx,
+        gd_load(
+            _root(ctx),
+            files=files,
+            all_files=bool(getattr(ctx.args, "all", False)),
+            base=getattr(ctx.args, "base", None),
+            timeout=int(getattr(ctx.args, "timeout", DEFAULT_GATE_TIMEOUT) or DEFAULT_GATE_TIMEOUT),
+            godot=getattr(ctx.args, "godot", None),
+        ),
+    )
+
+
+def import_cmd(ctx) -> tuple[str, dict]:
+    return _emit(
+        ctx,
+        godot_import(
+            _root(ctx),
+            timeout=int(getattr(ctx.args, "timeout", DEFAULT_GATE_TIMEOUT) or DEFAULT_GATE_TIMEOUT),
+            godot=getattr(ctx.args, "godot", None),
+            static=not bool(getattr(ctx.args, "no_static", False)),
+        ),
+    )
+
+
+def smoke_cmd(ctx) -> tuple[str, dict]:
+    raw = _split(getattr(ctx.args, "phases", None))
+    phases: list[int] = []
+    for token in raw:
+        if not token.isdigit():
+            return _emit(
+                ctx,
+                Found(
+                    lines=[
+                        f"bad phase {token!r} in --phases (comma list of "
+                        "phase numbers, e.g. 1,2,6)."
+                    ],
+                    status="FAIL",
+                    fields={"phases": ""},
+                ),
+            )
+        phases.append(int(token))
+    return _emit(
+        ctx,
+        smokes(
+            _root(ctx),
+            phases=phases or None,
+            door=str(getattr(ctx.args, "door", "") or ""),
+            job=str(getattr(ctx.args, "job", "") or ""),
+            mode=str(getattr(ctx.args, "mode", "headless") or "headless"),
+            timeout=int(getattr(ctx.args, "timeout", DEFAULT_SMOKE_TIMEOUT) or DEFAULT_SMOKE_TIMEOUT),
+            godot=getattr(ctx.args, "godot", None),
+        ),
+    )
+
+
+def warnscan_cmd(ctx) -> tuple[str, dict]:
+    return _emit(
+        ctx,
+        warnscan(
+            _root(ctx),
+            baseline=getattr(ctx.args, "baseline", None),
+            save_baseline=getattr(ctx.args, "save_baseline", None),
+            timeout=int(getattr(ctx.args, "timeout", DEFAULT_SMOKE_TIMEOUT) or DEFAULT_SMOKE_TIMEOUT),
+            godot=getattr(ctx.args, "godot", None),
+        ),
+    )
+
+
+def build_cmd(ctx) -> tuple[str, dict]:
+    return _emit(
+        ctx,
+        build_gate(
+            _root(ctx),
+            timeout=int(getattr(ctx.args, "timeout", DEFAULT_GATE_TIMEOUT) or DEFAULT_GATE_TIMEOUT),
+            godot=getattr(ctx.args, "godot", None),
+            baseline=getattr(ctx.args, "baseline", None),
+        ),
+    )
