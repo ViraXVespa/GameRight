@@ -13,9 +13,9 @@ one token-efficient command surface that the game repos share.
 Foundation (0.1.0) plus the first real tools: `wdb look context`, the
 look group's find batch and session summary (below — the look group is
 complete), the prove group's static checks and Godot-runtime gates
-(below), the shot group (below), the changelog mechanics, the media
-group (`wdb media clip`, `wdb media sfx`), and the ship group
-(below). Each tool
+(below), the shot group (below), the changelog mechanics and log
+pruning, the media group (`wdb media clip`, `wdb media sfx`), and the
+ship group (below). Each tool
 is rebuilt here and validated against the demo repo as the reference
 before the game repos depend on it; the rest of the demo's tooling
 still lives in the demo until its turn comes.
@@ -118,12 +118,13 @@ PYTHONPATH=src python3 -m wdbtools look summary prove --index --root ~/path/to/g
 `--run N` picks an older run (1 = newest), `--index` prints only the
 run index. A job or tree with no runs degrades to a plain-words INFO
 result, like the rest of the group. The rest of the demo's session.py
-is not ported: `dump`/`share` are superseded Grok-session archaeology,
-and `clean`, `py`, and `scratch-server` need their own call; the demo
-summary's slice/query modes are not carried over either — the brief
-read is the command. Validated against the frozen demo: the newest
-prove run's summary is ~2.3 KB against its 27.7 KB log, and the
-240 KB prove log from the day before summarizes to ~3 KB.
+is not ported: `dump`/`share` are superseded Grok-session archaeology
+and `py`/`scratch-server` are dropped; `clean` returns as
+`wdb doc prune` (in the doc group, below). The demo summary's slice/query modes
+are not carried over either — the brief read is the command.
+Validated against the frozen demo: the newest prove run's summary is
+~2.3 KB against its 27.7 KB log, and the 240 KB prove log from the
+day before summarizes to ~3 KB.
 
 ### The ship group: `wdb ship <hash|mips|export|postexport|notes>`
 
@@ -354,6 +355,47 @@ whether it ships, and `assemble` builds a release: entries into
 `CHANGELOG.md`, the version into the package version files, entry
 files deleted. When a release PR merges, CI places the tag. The full
 format and rules live in `changelog/README.md`.
+
+### `wdb doc prune`: automatic log pruning
+
+The demo's `session.py clean`, reborn the way the audit's redesign
+asked for it: instead of a weekly `--new-week` wipe ritual, pruning is
+by **total size**. The command measures a tree's whole `_logs/`, and
+when it exceeds the budget (default 100 MB, `--max-mb N` to change)
+it deletes the **oldest runs first** — a run is a stamped summary
+plus its same-stamp companions — until the tree fits.
+
+```
+PYTHONPATH=src python3 -m wdbtools doc prune --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools doc prune --root ~/path/to/game-repo --max-mb 50 --apply
+```
+
+Safety is the design centre, because this command deletes:
+
+- **Dry-run by default.** Without `--apply` it only reports what it
+  would delete (each file with its size and age). Deletion never
+  happens on a plain run.
+- **Nothing outside `<root>/_logs/` is ever touched.** A symlinked
+  `_logs/` is refused in plain words, symlinked files are never
+  candidates, and every file is re-checked against its job folder
+  before it is unlinked.
+- **Each job's newest run is always kept**, so `wdb look summary`
+  always has something to read; legacy `summary.txt` files are kept
+  too. `index.txt` is never deleted — after a prune it is rewritten
+  keeping only the rows whose summary file still exists.
+- A tree with no `_logs/`, or one already under budget, degrades to a
+  plain-words INFO result with exit 0, like the rest of the group.
+
+It lives in the doc group — the repo's writing group, home of the
+doc-patch library — because it deletes; the look group stays purely
+read-only (Vira's ruling, 2026-12-07). It still pairs with
+`wdb look summary`: prune keeps each job's newest run, and summary
+is how you read what remains. The write is explicit in its help
+and the `--apply` flag. Validated on a copy of the
+demo's real logs (prove, build-gate, gd-load-check, dupes;
+1,553,945 bytes): a 1 MB budget freed 546,606 bytes across 17 old
+runs, every job's newest run survived, and `wdb look summary` read
+the pruned jobs back correctly.
 
 ### The doc write batch: `wdb doc patch`, `wdb doc task`, `wdb doc tunable`
 

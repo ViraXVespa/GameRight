@@ -649,6 +649,19 @@ def register_all(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="prune",
+            group="doc",
+            help="Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.",
+            handler="wdbtools.prune:prune",
+            args=(
+                root_arg,
+                Arg("max-mb", type="int", default=100, help="Total-size budget for _logs/ in MB (default 100)."),
+                Arg("apply", kind="flag", help="Actually delete. Without it, prune only reports what it would delete."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="changelog",
             group="doc",
             help="Changelog mechanics: check entries, derive the next version, assemble a release.",
