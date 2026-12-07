@@ -227,7 +227,7 @@ class ContractsTests(unittest.TestCase):
                 name="bogus",
                 group="prove",
                 help="A command whose handler is data, not a function.",
-                handler="wdbtools.contract:STATUSES",
+                handler="gameright.core.contract:STATUSES",
             )
         )
         found = contracts_check(registry)
