@@ -65,6 +65,11 @@ PYPROJECT_REL = "pyproject.toml"
 
 _PYPROJECT_VERSION_RE = re.compile(r'(?m)^(version\s*=\s*")(\d+\.\d+\.\d+)(")')
 _INIT_VERSION_RE = re.compile(r'(__version__\s*=\s*")(\d+\.\d+\.\d+)(")')
+# The root metapackage's exact pins on the toolset distributions
+# ("gameright-core==0.1.0"): part of the unified version line, so the
+# stamper rewrites them with the release version and the lockstep
+# check holds them to it. Matched only in the root pyproject.
+_PIN_RE = re.compile(r'("(gameright(?:-[a-z0-9]+)*)==)(\d+\.\d+\.\d+)(")')
 
 
 class EntryError(ValueError):
@@ -660,18 +665,43 @@ def read_version_file(path: Path) -> Version | None:
     return parse_version(match.group(2)) if match else None
 
 
+def metapackage_pins(root: Path) -> dict[str, Version | None]:
+    """The root metapackage's exact pins: dist name -> pinned version.
+
+    The metapackage is a pure dependency list over the toolset
+    distributions at the unified version (exact ``==`` pins — matched
+    versions are the supported configuration). The pins are part of
+    the version line: the stamper rewrites them at release time, and
+    the lockstep check below folds them in under
+    ``pyproject.toml#<dist>`` keys.
+    """
+    pyproject = root / PYPROJECT_REL
+    if not pyproject.is_file():
+        return {}
+    text = pyproject.read_text(encoding="utf-8")
+    return {
+        match.group(2): parse_version(match.group(3))
+        for match in _PIN_RE.finditer(text)
+    }
+
+
 def version_lockstep(root: Path) -> dict[str, Version | None]:
     """Every discovered version file (repo-relative) and its version.
 
     The lockstep test asserts the values all agree; a file the
     discovery finds but cannot read reports None, which disagrees
     with everything — a desync surfaces as a test failure, never as
-    silent drift.
+    silent drift. The root metapackage's exact pins ride along under
+    ``pyproject.toml#<dist>`` keys: a pin left behind by a release is
+    the same desync as a stale version string.
     """
-    return {
+    lockstep = {
         path.relative_to(root).as_posix(): read_version_file(path)
         for path in discover_version_files(root)
     }
+    for name, pinned in metapackage_pins(root).items():
+        lockstep[f"{PYPROJECT_REL}#{name}"] = pinned
+    return lockstep
 
 
 def _stamp_version_files(root: Path, version: Version) -> None:
@@ -685,6 +715,11 @@ def _stamp_version_files(root: Path, version: Version) -> None:
             _INIT_VERSION_RE if path.name == "__init__.py" else _PYPROJECT_VERSION_RE
         )
         text = pattern.sub(rf"\g<1>{version}\g<3>", path.read_text(encoding="utf-8"))
+        if path == root / PYPROJECT_REL:
+            # The metapackage's exact pins are version carriers too:
+            # a release that stamps the dists but not the pins would
+            # publish an umbrella pointing at the previous line.
+            text = _PIN_RE.sub(rf"\g<1>{version}\g<4>", text)
         path.write_text(text, encoding="utf-8")
 
 

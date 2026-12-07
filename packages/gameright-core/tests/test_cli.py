@@ -19,6 +19,23 @@ def run_cli(argv, log_root):
     return code, stream.getvalue().splitlines()
 
 
+def _full_surface() -> bool:
+    """Every built-in toolset installed (the full-install CI job).
+
+    A single-package install is a supported configuration with a
+    smaller registry (the step-7 independence legs run each
+    package's suite alone); tests that assert against the whole
+    federated surface skip there and run in the full-install job.
+    """
+    groups = {c.group for c in load_registry().commands()}
+    return set(GROUP_NAMES) <= groups
+
+
+requires_full_surface = unittest.skipUnless(
+    _full_surface(), "needs every toolset installed (full-install job)"
+)
+
+
 class DispatchTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -32,12 +49,14 @@ class DispatchTests(unittest.TestCase):
             self.assertTrue(any(group in line for line in lines), group)
         self.assertTrue(lines[-1].startswith("RESULT INFO"))
 
+    @requires_full_surface
     def test_group_listing_shows_its_commands(self):
         code, lines = run_cli(["prove"], self.log_root)
         self.assertEqual(code, 0)
         self.assertTrue(any("gameright prove about" in line for line in lines))
         self.assertTrue(lines[-1].startswith("RESULT INFO"))
 
+    @requires_full_surface
     def test_every_groups_about_command_dispatches(self):
         registry = load_registry()
         self.assertEqual(
@@ -54,6 +73,7 @@ class DispatchTests(unittest.TestCase):
                 )
                 self.assertEqual(lines[-1], f"RESULT INFO group={group}")
 
+    @requires_full_surface
     def test_flag_argument_reaches_the_handler(self):
         code, lines = run_cli(["look", "about", "--verbose"], self.log_root)
         self.assertEqual(code, 0)

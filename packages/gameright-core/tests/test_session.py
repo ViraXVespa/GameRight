@@ -9,11 +9,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core import cli
+from gameright.core.registry import load_registry
 from gameright.core.session import (
     MAX_SUMMARY_BYTES,
     build_summary,
     known_jobs,
     parse_index,
+)
+
+def _look_installed() -> bool:
+    """The CLI dispatch tests below drive `look summary`, a
+    gameright-look command: they need that toolset installed (the
+    full-install CI job). In a core-only install — a supported
+    configuration, exercised by the step-7 independence legs — the
+    session builders above are still tested directly; only the
+    dispatch through another toolset's command skips."""
+    return any(c.group == "look" for c in load_registry().commands())
+
+
+requires_look = unittest.skipUnless(
+    _look_installed(), "needs the gameright-look toolset installed"
 )
 
 NEWEST = (
@@ -177,6 +192,7 @@ class CliTests(TreeCase):
         code = cli.main(argv, stream=stream, log_root=Path(self._tmp.name) / "wdb-logs")
         return code, stream.getvalue()
 
+    @requires_look
     def test_summary_dispatches_and_ends_with_result(self):
         code, out = self.run_cli(["look", "summary", "demo", "--root", str(self.root)])
         self.assertEqual(code, 0)
@@ -185,6 +201,7 @@ class CliTests(TreeCase):
         self.assertIn("verdict=FAIL", last)
         self.assertIn("# summary: demo", out)
 
+    @requires_look
     def test_missing_job_via_cli_is_info_exit_zero(self):
         code, out = self.run_cli(["look", "summary", "nope", "--root", str(self.root)])
         self.assertEqual(code, 0)

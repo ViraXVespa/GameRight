@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,19 @@ version = "0.1.0"
 description = "GameRight Godot toolset: the Godot-shaped halves of the look and prove groups (look scenes / facade / scripts; prove script-cap, the runtime gates, and the godot-qa bridges), the lint GDScript hygiene writers, and the godot_qa hygiene kit folded into the same distribution (GameRight reorganization, step 5) — the gameright.godot toolset and the importable godot_qa library (dupes / unused checkers, stdlib-only) ship together, the godot_qa import name unchanged."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Vira" }]
+keywords = ["gamedev", "game-development", "tooling", "cli", "automation"]
+classifiers = [
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Games/Entertainment",
+    "Topic :: Software Development :: Build Tools",
+]
+
 dependencies = ["gameright-core", "gameright-doc", "gameright-prove"]
 
 # The federated registry: gameright-core discovers these entry points
@@ -30,6 +42,11 @@ lint = "gameright.godot.definitions.lint:register"
 # surface).
 [project.scripts]
 godot-qa = "godot_qa.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ViraXVespa/GameRight"
+Repository = "https://github.com/ViraXVespa/GameRight"
+Issues = "https://github.com/ViraXVespa/GameRight/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

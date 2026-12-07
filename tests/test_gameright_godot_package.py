@@ -153,7 +153,10 @@ class PackageLayout(unittest.TestCase):
             entry_points,
             {"ship": "wdbtools.definitions.ship:register"},
         )
-        self.assertIn("gameright-godot", data["project"]["dependencies"])
+        self.assertIn(
+            f"gameright-godot=={data['project']['version']}",
+            data["project"]["dependencies"],
+        )
 
 
 class StandaloneGodot(unittest.TestCase):
