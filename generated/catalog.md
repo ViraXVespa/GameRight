@@ -132,6 +132,66 @@ Describe the prove phase group and list its commands.
 
 Arguments: none.
 
+### `wdb prove catalogs`
+
+Check a tree's generated surfaces against the registry and its docs' wdb references against the command list.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+
+### `wdb prove contracts`
+
+Check the command contract: every registered handler resolves and the CLI parser carries every command.
+
+Arguments: none.
+
+### `wdb prove docs-size`
+
+Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--limit` (option, int, default 8000) — Size limit in bytes (default 8000).
+- `--all` (flag) — List every doc, not only those at or over the limit.
+
+### `wdb prove load-graph`
+
+Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+
+### `wdb prove prove`
+
+Diff-driven verification: pick the checks a change set needs, run them, one verdict.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--range` (option, str) — Git range to prove (e.g. origin/main...HEAD); default: the working tree.
+- `--timeout` (option, int, default 120) — Seconds allowed per selftest when selftests are selected (default 120).
+
+### `wdb prove script-cap`
+
+Check a Godot tree's scripts: duplicate .gd basenames, strays outside scripts/, and the size cap.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--limit` (option, int, default 10000) — Size cap in bytes; a script at or over it fails (default 10000).
+
+### `wdb prove selftests`
+
+Run a target repo's own selftests: its unittest suite and its --selftest scripts.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--timeout` (option, int, default 120) — Seconds allowed per selftest (default 120).
+
 ## shot — Produce evidence: screenshots, bake checks, perf visuals.
 
 ### `wdb shot about`
@@ -239,6 +299,64 @@ Arguments:
 - `png` (positional, str) — PNG to inspect.
 - `--check` (option, str, default all) — Which facts to report (default all); a blank image fails.
 
+## media — Media utilities: ffmpeg clip edits, placeholder SFX.
+
+### `wdb media about`
+
+Describe the media phase group and list its commands.
+
+Arguments: none.
+
+### `wdb media clip`
+
+ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark.
+
+Arguments:
+
+- `op` (positional, str) — What to do.
+- `inputs` (positional, str, one or more) — Input clip(s): one for most ops, two for sbs/wipe/pip, two or more for join.
+- `--root` (option, str) — Tree the default output folder and tools/data/movies.json live in (default: this package's checkout).
+- `--out` (option, str) — Output path (default: <root>/_logs/clip/<op>.mp4).
+- `--start` (option, float, default 0.0) — trim / caption / zoom start seconds.
+- `--end` (option, float, default 0.0) — trim / caption / zoom end seconds (0 = to the end).
+- `--fade` (option, float, default 0.5) — join: crossfade seconds.
+- `--text` (option, str, default ) — caption text.
+- `--pos` (option, str, default bottom) — caption position.
+- `--cue` (option, str, repeatable) — caption: timed cue START,END,TEXT (repeatable; END 0 = to the end).
+- `--labels` (option, str, default Before,After) — sbs/wipe: the two labels, comma separated.
+- `--font` (option, str, default ) — caption font file (default: fontconfig sans).
+- `--kind` (option, str, default x) — export target (portrait: 720x1280 box fit, blurred fill unless --fill is set).
+- `--width` (option, int, default 0) — export width (x: max 1280; gif: default 640).
+- `--box` (option, str, repeatable) — crop/zoom/mark: X,Y,W,H in px or fractions, or a region name from tools/data/movies.json (repeatable for mark).
+- `--to` (option, str, default ) — zoom: end box (the view eases from --box to --to).
+- `--movie` (option, str, default ) — Movie in tools/data/movies.json whose regions --box names.
+- `--size` (option, str, default ) — crop/zoom/fit/export: x, x-square, x-portrait or WxH.
+- `--fill` (option, str, default pad) — fit/export: pad, crop, or blurred fill (the tracked portrait fills are not ported).
+- `--transition` (option, str, default fade) — join: xfade transition.
+- `--stack` (option, str, default h) — sbs: h side by side, v before over after.
+- `--hold` (option, float, default 0.6) — wipe: seconds on before before the sweep.
+- `--sweep` (option, float, default 1.6) — wipe: seconds per sweep.
+- `--once` (flag) — wipe: sweep once (no sweep back).
+- `--corner` (option, str, default tr) — pip corner.
+- `--scale` (option, float, default 0.33) — pip inset width share.
+- `--color` (option, str, default #ffd23f) — mark colour.
+- `--no-arrows` (flag) — mark: boxes only, no arrows.
+
+### `wdb media sfx`
+
+Placeholder SFX wavs from a cue spec (sine/noise/mix/cat synth graphs).
+
+Arguments:
+
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--spec` (option, str, default tools/data/sfx-cues.json) — Cue spec, relative to --root (default: tools/data/sfx-cues.json).
+- `--only` (option, str) — Cue names to include, comma or space separated (default: all cues).
+- `--prefix` (option, str, default ) — Only cues whose name starts with this, e.g. p2_.
+- `--out-dir` (option, str, default assets/audio) — Where wavs are written, relative to --root (default: assets/audio).
+- `--list` (flag) — List the selected cue names and exit.
+- `--check` (flag) — Render to memory and compare with the written wavs; write nothing.
+- `--dry-run` (flag) — Report what would be written; write nothing.
+
 ## ship — Release: exports and publishing.
 
 ### `wdb ship about`
@@ -268,3 +386,63 @@ Arguments:
 - `--base-ref` (option, str) — Git ref the change set is measured against; base entries and changelog are read from it (check only).
 - `--date` (option, str) — Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today).
 - `--dry-run` (flag) — Preview the assembled release without writing anything (assemble only).
+
+### `wdb doc patch`
+
+Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.
+
+Arguments:
+
+- `action` (positional, str) — The edit to make.
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--file` (option, str) — File to edit, relative to the root (replace/ensure-line/set-read-when/write/replace-file).
+- `--old` (option, str) — Text to find, first occurrence (replace). A literal \n stands for a newline.
+- `--old-file` (option, str) — File holding the text to find (replace, multi-line).
+- `--new` (option, str) — Replacement text (replace). A literal \n stands for a newline.
+- `--new-file` (option, str) — File holding the replacement text (replace, multi-line).
+- `--line` (option, str) — The line to add if it is missing (ensure-line).
+- `--after` (option, str) — Anchor text: insert after the first line containing it (ensure-line; default: end of file).
+- `--value` (option, str) — New text after `Read when:` (set-read-when).
+- `--text` (option, str) — File body (write/replace-file). A literal \n stands for a newline.
+- `--text-file` (option, str) — File holding the body (write/replace-file).
+- `--b64` (option, str) — Body as base64 instead of --text/--text-file (write/replace-file).
+- `--plan` (option, str) — JSON plan file for apply: a list of ops, or an object with an "ops" list.
+- `--bom` (flag) — Write a UTF-8 BOM (write; default: keep the file's own).
+- `--append` (flag) — Append the body instead of replacing the file (write).
+- `--dry-run` (flag) — Validate and report what would change; write nothing.
+
+### `wdb doc task`
+
+Shared task files in design/tasks/: list, show, new, update, done, index, check.
+
+Arguments:
+
+- `action` (positional, str) — What to do with the tree's task files.
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--id` (option, str) — Task id (file name without .md): show/new/update/done.
+- `--owner` (option, str) — Task owner (new), or the owner to list (list).
+- `--title` (option, str) — One-line title (new).
+- `--status` (option, str) — New status (update).
+- `--needs` (option, str) — Comma-separated task ids this waits on (new/update; 'none' clears).
+- `--done-when` (option, str) — The check that proves the task is finished (new).
+- `--resume` (option, str) — How a fresh session picks the task up (new).
+- `--section` (option, str) — Section title to replace, e.g. 'Open questions' (update; added when missing).
+- `--body` (option, str) — Body markdown (new), or the section's new body (update with --section).
+- `--body-file` (option, str) — File holding the body markdown (new/update).
+- `--changelog` (option, str) — With done: a markdown file to append the '- Finished task ...' bullet to.
+- `--dry-run` (flag) — Report what would change; write nothing (new/update/done/index).
+
+### `wdb doc tunable`
+
+The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.
+
+Arguments:
+
+- `action` (positional, str) — What to do with the tunables rows.
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--key` (option, str) — Tunable key or alias (get/set/add), or a key fragment to filter by (list).
+- `--set` (option, str) — The new Live cell text (set), or the new row's Live cell (add).
+- `--after` (option, str) — Existing key: the new row goes below its row (add).
+- `--system` (option, str) — Read only this system's file (default: all four tunables files).
+- `--verbose` (flag) — With get: every matching row with all its fields.
+- `--dry-run` (flag) — Report what would change; write nothing (set/add).

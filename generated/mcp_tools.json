@@ -307,6 +307,121 @@
     }
   },
   {
+    "name": "wdb_prove_catalogs",
+    "description": "Check a tree's generated surfaces against the registry and its docs' wdb references against the command list.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_prove_contracts",
+    "description": "Check the command contract: every registered handler resolves and the CLI parser carries every command.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "wdb_prove_docs_size",
+    "description": "Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        },
+        "limit": {
+          "type": "integer",
+          "default": 8000,
+          "description": "Size limit in bytes (default 8000)."
+        },
+        "all": {
+          "type": "boolean",
+          "default": false,
+          "description": "List every doc, not only those at or over the limit."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_prove_load_graph",
+    "description": "Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_prove_prove",
+    "description": "Diff-driven verification: pick the checks a change set needs, run them, one verdict.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        },
+        "range": {
+          "type": "string",
+          "description": "Git range to prove (e.g. origin/main...HEAD); default: the working tree."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 120,
+          "description": "Seconds allowed per selftest when selftests are selected (default 120)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_prove_script_cap",
+    "description": "Check a Godot tree's scripts: duplicate .gd basenames, strays outside scripts/, and the size cap.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        },
+        "limit": {
+          "type": "integer",
+          "default": 10000,
+          "description": "Size cap in bytes; a script at or over it fails (default 10000)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_prove_selftests",
+    "description": "Run a target repo's own selftests: its unittest suite and its --selftest scripts.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 120,
+          "description": "Seconds allowed per selftest (default 120)."
+        }
+      }
+    }
+  },
+  {
     "name": "wdb_shot_about",
     "description": "Describe the shot phase group and list its commands.",
     "inputSchema": {
@@ -605,6 +720,275 @@
     }
   },
   {
+    "name": "wdb_media_about",
+    "description": "Describe the media phase group and list its commands.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "wdb_media_clip",
+    "description": "ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "info",
+            "trim",
+            "join",
+            "caption",
+            "sbs",
+            "export",
+            "crop",
+            "zoom",
+            "fit",
+            "wipe",
+            "pip",
+            "mark"
+          ],
+          "description": "What to do."
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Input clip(s): one for most ops, two for sbs/wipe/pip, two or more for join."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree the default output folder and tools/data/movies.json live in (default: this package's checkout)."
+        },
+        "out": {
+          "type": "string",
+          "description": "Output path (default: <root>/_logs/clip/<op>.mp4)."
+        },
+        "start": {
+          "type": "number",
+          "default": 0.0,
+          "description": "trim / caption / zoom start seconds."
+        },
+        "end": {
+          "type": "number",
+          "default": 0.0,
+          "description": "trim / caption / zoom end seconds (0 = to the end)."
+        },
+        "fade": {
+          "type": "number",
+          "default": 0.5,
+          "description": "join: crossfade seconds."
+        },
+        "text": {
+          "type": "string",
+          "default": "",
+          "description": "caption text."
+        },
+        "pos": {
+          "type": "string",
+          "enum": [
+            "top",
+            "bottom"
+          ],
+          "default": "bottom",
+          "description": "caption position."
+        },
+        "cue": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "caption: timed cue START,END,TEXT (repeatable; END 0 = to the end)."
+        },
+        "labels": {
+          "type": "string",
+          "default": "Before,After",
+          "description": "sbs/wipe: the two labels, comma separated."
+        },
+        "font": {
+          "type": "string",
+          "default": "",
+          "description": "caption font file (default: fontconfig sans)."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "x",
+            "gif",
+            "portrait"
+          ],
+          "default": "x",
+          "description": "export target (portrait: 720x1280 box fit, blurred fill unless --fill is set)."
+        },
+        "width": {
+          "type": "integer",
+          "default": 0,
+          "description": "export width (x: max 1280; gif: default 640)."
+        },
+        "box": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "crop/zoom/mark: X,Y,W,H in px or fractions, or a region name from tools/data/movies.json (repeatable for mark)."
+        },
+        "to": {
+          "type": "string",
+          "default": "",
+          "description": "zoom: end box (the view eases from --box to --to)."
+        },
+        "movie": {
+          "type": "string",
+          "default": "",
+          "description": "Movie in tools/data/movies.json whose regions --box names."
+        },
+        "size": {
+          "type": "string",
+          "default": "",
+          "description": "crop/zoom/fit/export: x, x-square, x-portrait or WxH."
+        },
+        "fill": {
+          "type": "string",
+          "enum": [
+            "pad",
+            "crop",
+            "blur"
+          ],
+          "default": "pad",
+          "description": "fit/export: pad, crop, or blurred fill (the tracked portrait fills are not ported)."
+        },
+        "transition": {
+          "type": "string",
+          "enum": [
+            "fade",
+            "dissolve",
+            "fadeblack",
+            "fadewhite",
+            "wipeleft",
+            "wiperight",
+            "wipeup",
+            "wipedown",
+            "slideleft",
+            "slideright",
+            "slideup",
+            "slidedown",
+            "smoothleft",
+            "smoothright",
+            "circleopen",
+            "circleclose",
+            "radial",
+            "pixelize"
+          ],
+          "default": "fade",
+          "description": "join: xfade transition."
+        },
+        "stack": {
+          "type": "string",
+          "enum": [
+            "h",
+            "v"
+          ],
+          "default": "h",
+          "description": "sbs: h side by side, v before over after."
+        },
+        "hold": {
+          "type": "number",
+          "default": 0.6,
+          "description": "wipe: seconds on before before the sweep."
+        },
+        "sweep": {
+          "type": "number",
+          "default": 1.6,
+          "description": "wipe: seconds per sweep."
+        },
+        "once": {
+          "type": "boolean",
+          "default": false,
+          "description": "wipe: sweep once (no sweep back)."
+        },
+        "corner": {
+          "type": "string",
+          "enum": [
+            "tl",
+            "tr",
+            "bl",
+            "br"
+          ],
+          "default": "tr",
+          "description": "pip corner."
+        },
+        "scale": {
+          "type": "number",
+          "default": 0.33,
+          "description": "pip inset width share."
+        },
+        "color": {
+          "type": "string",
+          "default": "#ffd23f",
+          "description": "mark colour."
+        },
+        "no_arrows": {
+          "type": "boolean",
+          "default": false,
+          "description": "mark: boxes only, no arrows."
+        }
+      },
+      "required": [
+        "op",
+        "inputs"
+      ]
+    }
+  },
+  {
+    "name": "wdb_media_sfx",
+    "description": "Placeholder SFX wavs from a cue spec (sine/noise/mix/cat synth graphs).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "spec": {
+          "type": "string",
+          "default": "tools/data/sfx-cues.json",
+          "description": "Cue spec, relative to --root (default: tools/data/sfx-cues.json)."
+        },
+        "only": {
+          "type": "string",
+          "description": "Cue names to include, comma or space separated (default: all cues)."
+        },
+        "prefix": {
+          "type": "string",
+          "default": "",
+          "description": "Only cues whose name starts with this, e.g. p2_."
+        },
+        "out_dir": {
+          "type": "string",
+          "default": "assets/audio",
+          "description": "Where wavs are written, relative to --root (default: assets/audio)."
+        },
+        "list": {
+          "type": "boolean",
+          "default": false,
+          "description": "List the selected cue names and exit."
+        },
+        "check": {
+          "type": "boolean",
+          "default": false,
+          "description": "Render to memory and compare with the written wavs; write nothing."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Report what would be written; write nothing."
+        }
+      }
+    }
+  },
+  {
     "name": "wdb_ship_about",
     "description": "Describe the ship phase group and list its commands.",
     "inputSchema": {
@@ -659,6 +1043,244 @@
           "type": "boolean",
           "default": false,
           "description": "Preview the assembled release without writing anything (assemble only)."
+        }
+      },
+      "required": [
+        "action"
+      ]
+    }
+  },
+  {
+    "name": "wdb_doc_patch",
+    "description": "Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "replace",
+            "ensure-line",
+            "set-read-when",
+            "write",
+            "replace-file",
+            "apply"
+          ],
+          "description": "The edit to make."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "file": {
+          "type": "string",
+          "description": "File to edit, relative to the root (replace/ensure-line/set-read-when/write/replace-file)."
+        },
+        "old": {
+          "type": "string",
+          "description": "Text to find, first occurrence (replace). A literal \\n stands for a newline."
+        },
+        "old_file": {
+          "type": "string",
+          "description": "File holding the text to find (replace, multi-line)."
+        },
+        "new": {
+          "type": "string",
+          "description": "Replacement text (replace). A literal \\n stands for a newline."
+        },
+        "new_file": {
+          "type": "string",
+          "description": "File holding the replacement text (replace, multi-line)."
+        },
+        "line": {
+          "type": "string",
+          "description": "The line to add if it is missing (ensure-line)."
+        },
+        "after": {
+          "type": "string",
+          "description": "Anchor text: insert after the first line containing it (ensure-line; default: end of file)."
+        },
+        "value": {
+          "type": "string",
+          "description": "New text after `Read when:` (set-read-when)."
+        },
+        "text": {
+          "type": "string",
+          "description": "File body (write/replace-file). A literal \\n stands for a newline."
+        },
+        "text_file": {
+          "type": "string",
+          "description": "File holding the body (write/replace-file)."
+        },
+        "b64": {
+          "type": "string",
+          "description": "Body as base64 instead of --text/--text-file (write/replace-file)."
+        },
+        "plan": {
+          "type": "string",
+          "description": "JSON plan file for apply: a list of ops, or an object with an \"ops\" list."
+        },
+        "bom": {
+          "type": "boolean",
+          "default": false,
+          "description": "Write a UTF-8 BOM (write; default: keep the file's own)."
+        },
+        "append": {
+          "type": "boolean",
+          "default": false,
+          "description": "Append the body instead of replacing the file (write)."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Validate and report what would change; write nothing."
+        }
+      },
+      "required": [
+        "action"
+      ]
+    }
+  },
+  {
+    "name": "wdb_doc_task",
+    "description": "Shared task files in design/tasks/: list, show, new, update, done, index, check.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "list",
+            "show",
+            "new",
+            "update",
+            "done",
+            "index",
+            "check"
+          ],
+          "description": "What to do with the tree's task files."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "id": {
+          "type": "string",
+          "description": "Task id (file name without .md): show/new/update/done."
+        },
+        "owner": {
+          "type": "string",
+          "enum": [
+            "build",
+            "web",
+            "bot"
+          ],
+          "description": "Task owner (new), or the owner to list (list)."
+        },
+        "title": {
+          "type": "string",
+          "description": "One-line title (new)."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "active",
+            "blocked"
+          ],
+          "description": "New status (update)."
+        },
+        "needs": {
+          "type": "string",
+          "description": "Comma-separated task ids this waits on (new/update; 'none' clears)."
+        },
+        "done_when": {
+          "type": "string",
+          "description": "The check that proves the task is finished (new)."
+        },
+        "resume": {
+          "type": "string",
+          "description": "How a fresh session picks the task up (new)."
+        },
+        "section": {
+          "type": "string",
+          "description": "Section title to replace, e.g. 'Open questions' (update; added when missing)."
+        },
+        "body": {
+          "type": "string",
+          "description": "Body markdown (new), or the section's new body (update with --section)."
+        },
+        "body_file": {
+          "type": "string",
+          "description": "File holding the body markdown (new/update)."
+        },
+        "changelog": {
+          "type": "string",
+          "description": "With done: a markdown file to append the '- Finished task ...' bullet to."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Report what would change; write nothing (new/update/done/index)."
+        }
+      },
+      "required": [
+        "action"
+      ]
+    }
+  },
+  {
+    "name": "wdb_doc_tunable",
+    "description": "The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "get",
+            "set",
+            "add",
+            "list",
+            "diff"
+          ],
+          "description": "What to do with the tunables rows."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "key": {
+          "type": "string",
+          "description": "Tunable key or alias (get/set/add), or a key fragment to filter by (list)."
+        },
+        "set": {
+          "type": "string",
+          "description": "The new Live cell text (set), or the new row's Live cell (add)."
+        },
+        "after": {
+          "type": "string",
+          "description": "Existing key: the new row goes below its row (add)."
+        },
+        "system": {
+          "type": "string",
+          "enum": [
+            "main",
+            "combat",
+            "world",
+            "economy"
+          ],
+          "description": "Read only this system's file (default: all four tunables files)."
+        },
+        "verbose": {
+          "type": "boolean",
+          "default": false,
+          "description": "With get: every matching row with all its fields."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Report what would change; write nothing (set/add)."
         }
       },
       "required": [
