@@ -124,7 +124,7 @@ Arguments:
 - `--regex` (flag) — Treat the pattern as a regular expression.
 - `--expand` (option, str) — List every hit in this one file instead of the index.
 
-## prove — Verify changes: gates, checks, lint, smokes.
+## prove — Verify changes: gates, checks, smokes.
 
 ### `wdb prove about`
 
@@ -285,6 +285,69 @@ Arguments:
 - `--timeout` (option, int, default 120) — Seconds allowed per Godot run (default 120).
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
 
+## lint — Code hygiene writers: split, move, requal, blanks — they rewrite GDScript.
+
+### `wdb lint about`
+
+Describe the lint phase group and list its commands.
+
+Arguments: none.
+
+### `wdb lint blanks`
+
+Collapse consecutive blank lines to one (BOM and line endings kept; strings and fences are content).
+
+Arguments:
+
+- `--root` (option, str) — Tree to work in (default: the target file's project, found by walking up to project.godot).
+- `--path` (option, str, repeatable) — File or folder to normalize (repeatable; default: the whole tree).
+- `--ext` (option, str, default md,py,gd) — Comma-separated suffixes to include (default md,py,gd).
+- `--dry-run` (flag) — Report what would change; write nothing.
+
+### `wdb lint move`
+
+Move or rename a facade cluster (git mv) and rewrite every reference to it.
+
+Arguments:
+
+- `--root` (option, str) — Tree to work in (default: the target file's project, found by walking up to project.godot).
+- `--stem` (option, str) — Facade stem to move (with --from-dir / --to-dir).
+- `--from-dir` (option, str) — Folder the cluster lives in now.
+- `--to-dir` (option, str) — Folder to move the cluster (or --files) to.
+- `--files` (option, str, repeatable) — One file to move (repeat per file); with --to-dir.
+- `--plan` (option, str) — JSON plan file: {to_dir: [facade/helper .gd paths]} for a batch (one rewrite pass).
+- `--map` (option, str) — JSON map file: {old_file: new_file} exact moves/renames; .uid sidecars follow.
+- `--list-cluster` (option, str) — Print the facade + cluster-folder helpers for this facade path and exit.
+- `--wrapper` (flag) — Leave a one-line wrapper script at each old .gd path.
+- `--no-git` (flag) — Use plain renames instead of git mv.
+- `--dry-run` (flag) — Run the full checks (including the residual scan) and report; move nothing.
+
+### `wdb lint requal`
+
+Qualify names that moved to helper modules: bare uses become Mod.name.
+
+Arguments:
+
+- `file` (positional, str) — The .gd file to rewrite, relative to the root.
+- `--root` (option, str) — Tree to work in (default: the target file's project, found by walking up to project.godot).
+- `--sym` (option, str, repeatable) — NAME=Mod or NAME()=Mod (calls only): qualify NAME as Mod.NAME (repeatable; skips the auto lookup).
+- `--check` (flag) — Report unqualified moved names and callers of removed names; edit nothing.
+- `--all` (flag) — Also rewrite matches inside comments and strings (default: list them, left as is).
+- `--dry-run` (flag) — Report what would change; write nothing.
+
+### `wdb lint split`
+
+Split a GDScript into a facade plus cluster-folder helpers (a plan names what moves).
+
+Arguments:
+
+- `file` (positional, str) — The .gd file to split, relative to the root.
+- `--root` (option, str) — Tree to work in (default: the target file's project, found by walking up to project.godot).
+- `--plan` (option, str) — JSON plan file: {"<facade stem>_<rest>": [func/const/var names to move]}. Without it, the file's items are listed.
+- `--list` (flag) — List the file's items with sizes, calls and outside callers; write nothing.
+- `--in-folder` (flag) — The file is a helper in a facade-less cluster folder: new helpers go beside it.
+- `--dry-run` (flag) — Run the full checks and report what would be written; write nothing.
+
 ## shot — Produce evidence: screenshots, bake checks, perf visuals.
 
 ### `wdb shot about`
@@ -374,6 +437,23 @@ Arguments:
 
 - `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
 
+### `wdb shot fullmap`
+
+The whole dungeon floor in one PNG: the game's sweep op tiles the floor, this stitches the tiles and scores the seams.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--seed` (option, int, default 42) — Dungeon seed (default 42).
+- `--floor` (option, int, default 1) — Dungeon floor (default 1).
+- `--zoom` (option, str) — Camera zoom (default 1.0).
+- `--max-px` (option, int, default 8192) — Longest side of the stitched map (0 = full size; default 8192).
+- `--keep-tiles` (flag) — Keep the sweep tiles folder after stitching.
+- `--out` (option, str) — PNG path (default: <log-dir>/fullmap-s<seed>-f<floor>.png).
+- `--timeout` (option, int, default 900) — Godot timeout in seconds (default 900).
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
+- `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/shots).
+
 ### `wdb shot gaps`
 
 UI states with no shot flow, and flow problems, from a tree's states.json.
@@ -382,6 +462,8 @@ Arguments:
 
 - `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
 - `--strict` (flag) — Fail on uncovered states too (default: gaps are INFO).
+- `--changed` (option, str) — Also list states that are new since this git ref (e.g. origin/main); an uncovered new state fails.
+- `--advisory` (flag) — Report failures as INFO instead of failing.
 
 ### `wdb shot inspect`
 
@@ -391,6 +473,108 @@ Arguments:
 
 - `png` (positional, str) — PNG to inspect.
 - `--check` (option, str, default all) — Which facts to report (default all); a blank image fails.
+
+### `wdb shot movie`
+
+Record a catalog movie (tools/data/movies.json): scenario setup plus an input timeline, cut between its marks into an MP4.
+
+Arguments:
+
+- `--name` (option, str) — Movie name (omit, or pass --list, to list the catalog).
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--list` (flag) — List the catalog's movies, scenarios, views and sets.
+- `--dry-run` (flag) — Print the composed flow JSON; record nothing.
+- `--game` (option, str) — Game tree to record in (default: --root).
+- `--out` (option, str) — MP4 path (default: <log-dir>/<name>/<name>.mp4).
+- `--keep-raw` (flag) — Keep the raw movie-maker frames.
+- `--timeout` (option, int, default 1800) — Godot timeout in seconds (default 1800).
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
+- `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/movie).
+
+### `wdb shot ocr`
+
+Read a PNG (or one box in it) with the local Tesseract and rate the read ok/weak/fail (confidence, x-height, contrast, optional expected text).
+
+Arguments:
+
+- `pngs` (positional, str, one or more) — PNG file(s) to read.
+- `--box` (option, str) — Read only this region: X,Y,W,H in pixels.
+- `--expect` (option, str) — Expected text; the read is scored against it (word-list compare for phrases).
+- `--psm` (option, int, default 6) — Tesseract page segmentation mode (default 6).
+- `--min-conf` (option, str, default 70) — Fail when the mean word confidence is under this (default 70).
+
+### `wdb shot review`
+
+A second opinion on PNGs: stage them with a job file in a scratch folder and run an external reviewer program over them; its report.md verdict is the result.
+
+Arguments:
+
+- `pngs` (positional, str, one or more) — PNG file(s) to review.
+- `--question` (option, str, required) — The question the reviewer must answer from the pictures.
+- `--rubric` (option, str) — Extra judging notes for the reviewer.
+- `--reviewer` (option, str) — Reviewer command; it runs in the staged folder and must write report.md there ({dir} = the folder). Without one the review fails in plain words — no verdict is invented.
+- `--zoom` (option, str, repeatable) — Also stage an enlarged crop: N:X,Y,W,H (N = 1-based image number, box in the downsized shot).
+- `--out` (option, str) — Scratch folder (default: <root>/_logs/shot-review/<timestamp>).
+- `--timeout` (option, int, default 900) — Reviewer timeout in seconds (default 900).
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+
+### `wdb shot show`
+
+Stage picture sheets in one prove-view folder (one sheet per group) and open the first sheet.
+
+Arguments:
+
+- `items` (positional, str, one or more) — PNG paths, each optionally =description; frames under a shot-flow/<flow>/ folder group by flow.
+- `--groups` (option, str, repeatable) — A named group as NAME:PATH=desc;PATH=desc (repeatable).
+- `--ask` (option, str, default ask) — Folder name under _logs/prove-view/ (default ask).
+- `--no-open` (flag) — Stage only; do not open the first sheet.
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+
+### `wdb shot textsize`
+
+On-screen text sizes per screen and viewport in CSS px, from tools/data/text-size.json; --gate fails on under-floor text in gated viewports.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--flow` (option, str) — Flow names, comma-separated (default: the data file's list).
+- `--viewport` (option, str) — Viewport names, comma-separated (default: gated ones with --gate, else all).
+- `--gate` (flag) — Fail when a gated viewport has under-floor text or over-limit cover.
+- `--min` (option, str) — Override the data file's min_css floor.
+- `--out` (option, str) — Run folder (default: <root>/_logs/textsize/run).
+- `--from-dir` (option, str) — Read an existing run folder instead of capturing (--from).
+- `--compare` (option, str) — Older run folder: print (was X) next to each screen's min.
+- `--timeout` (option, int, default 300) — Per-flow Godot timeout in seconds (default 300).
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
+
+### `wdb shot tutorial`
+
+How-to-Play screenshots from tools/data/tutorial_shots.json: check the manifest, or --run to capture and stage every topic's frame.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--run` (flag) — Capture each topic's flow and stage the frames (default: check the manifest only).
+- `--out` (option, str) — Staging folder (default: <root>/_out/tutorial; never under assets/).
+- `--timeout` (option, int, default 600) — Per-flow Godot timeout in seconds (default 600).
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
+- `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/shots).
+
+### `wdb shot zoom`
+
+Enlarge regions of a shot, from its full-size original in full/ when one is kept; several regions become one labeled montage.
+
+Arguments:
+
+- `src` (positional, str) — PNG to zoom (the downsized shot).
+- `--box` (option, str, repeatable) — Region X,Y,W,H (repeatable).
+- `--center` (option, str, repeatable) — Region centre X,Y (repeatable); --size gives its size.
+- `--size` (option, str, default 64,64) — Centre region size W,H (default 64,64).
+- `--rect-norm` (option, str, repeatable) — Region as normalized corners X0,Y0,X1,Y1 (repeatable).
+- `--space` (option, str, default down) — Which pixel space regions are in (default down = the viewed PNG).
+- `--scale` (option, int, default 4) — Whole-number enlargement (default 4).
+- `--grid` (flag) — Draw a 1px grid line on every original pixel (needs --scale >= 4).
+- `--out` (option, str) — Output PNG (default: <name>-zoom.png beside the source).
 
 ## media — Media utilities: ffmpeg clip edits, placeholder SFX.
 
@@ -402,12 +586,12 @@ Arguments: none.
 
 ### `wdb media clip`
 
-ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark.
+ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark, plus the compose layer (ba, punch, callout, montage, spec).
 
 Arguments:
 
 - `op` (positional, str) — What to do.
-- `inputs` (positional, str, one or more) — Input clip(s): one for most ops, two for sbs/wipe/pip, two or more for join.
+- `inputs` (positional, str, one or more) — Input clip(s): one for most ops, two for sbs/wipe/pip/ba, two or more for join/montage; spec takes the JSON edit list.
 - `--root` (option, str) — Tree the default output folder and tools/data/movies.json live in (default: this package's checkout).
 - `--out` (option, str) — Output path (default: <root>/_logs/clip/<op>.mp4).
 - `--start` (option, float, default 0.0) — trim / caption / zoom start seconds.
@@ -424,7 +608,7 @@ Arguments:
 - `--to` (option, str, default ) — zoom: end box (the view eases from --box to --to).
 - `--movie` (option, str, default ) — Movie in tools/data/movies.json whose regions --box names.
 - `--size` (option, str, default ) — crop/zoom/fit/export: x, x-square, x-portrait or WxH.
-- `--fill` (option, str, default pad) — fit/export: pad, crop, or blurred fill (the tracked portrait fills are not ported).
+- `--fill` (option, str, default pad) — fit/export/montage: pad, crop, or blurred fill, or a portrait subject-tracking fill (track/focus crop to the callout regions, box needs --box).
 - `--transition` (option, str, default fade) — join: xfade transition.
 - `--stack` (option, str, default h) — sbs: h side by side, v before over after.
 - `--hold` (option, float, default 0.6) — wipe: seconds on before before the sweep.
@@ -432,8 +616,14 @@ Arguments:
 - `--once` (flag) — wipe: sweep once (no sweep back).
 - `--corner` (option, str, default tr) — pip corner.
 - `--scale` (option, float, default 0.33) — pip inset width share.
-- `--color` (option, str, default #ffd23f) — mark colour.
+- `--color` (option, str, default #ffd23f) — mark/callout colour.
 - `--no-arrows` (flag) — mark: boxes only, no arrows.
+- `--shape` (option, str, default box) — callout outline shape.
+- `--leader` (flag) — callout: chip offset with a leader line.
+- `--layout` (option, str, default auto) — ba layout (auto: zoom + wipe for a small or subtle change, side by side for a big one).
+- `--style` (option, str, default plain) — wipe/ba: promo = chip labels, eased grip divider, one sweep.
+- `--subs` (option, str, default ) — wipe/ba --style promo: chip sublines, comma separated (e.g. Week 8,Week 9).
+- `--end-card` (option, str, default ) — wipe/ba --style promo and montage: end card TITLE|SUBLINE after the comparison/montage.
 
 ### `wdb media sfx`
 
@@ -449,6 +639,66 @@ Arguments:
 - `--list` (flag) — List the selected cue names and exit.
 - `--check` (flag) — Render to memory and compare with the written wavs; write nothing.
 - `--dry-run` (flag) — Report what would be written; write nothing.
+
+## img — Image operations on the imglib package: chroma keying, matte checks, image diffs.
+
+### `wdb img about`
+
+Describe the img phase group and list its commands.
+
+Arguments: none.
+
+### `wdb img compare`
+
+Pixel diff of two images with the imglib metrics (score, changed share, regions).
+
+Arguments:
+
+- `before` (positional, str) — Before image.
+- `after` (positional, str) — After image.
+- `--tol` (option, int, default 0) — Per-channel delta that still counts as unchanged (default 0).
+- `--max-ratio` (option, float) — Fail when the changed share of pixels exceeds this fraction (e.g. 0.02).
+- `--heatmap` (option, str) — Also write a heatmap PNG of the differences here.
+
+### `wdb img info`
+
+Describe one image: size, alpha, content box, palette (imglib look.describe).
+
+Arguments:
+
+- `png` (positional, str) — Image to describe.
+- `--colors` (option, int, default 6) — Palette colours to list (default 6).
+
+### `wdb img key`
+
+Key one chroma plate to alpha with the imglib staged keyer (matte.key).
+
+Arguments:
+
+- `src` (positional, str) — Plate picture to key (PNG/JPG).
+- `--out` (option, str) — Output PNG (default: <src-stem>.keyed.png beside the source).
+- `--band` (option, int) — Edge-band width in px (default: the keyer's size-based pick).
+
+### `wdb img matte`
+
+Inspect a keyed picture: alpha facts plus the plate-bleed halo check; bleed fails.
+
+Arguments:
+
+- `png` (positional, str) — Keyed PNG to inspect.
+
+### `wdb img remap`
+
+Repaint a generated chroma plate to exact #FF00FF (the demo's plate-remap).
+
+Arguments:
+
+- `src` (positional, str) — Plate picture to remap (PNG/JPG).
+- `--out` (option, str) — Output PNG (default: <src-stem>.remap.png beside the source).
+- `--wand` (option, float, default 48.0) — Extra RGB distance to the nearest plate colour that still counts as plate (default 48).
+- `--tol` (option, float) — Lab distance to the nearest plate colour that counts as plate (default: the library's).
+- `--edge` (option, int, default 4) — Inward radius in px to hunt bleed (default 4).
+- `--mask` (option, str) — Also write a debug mask PNG (magenta=plate, orange=bleed) here.
 
 ## ship — Release: exports and publishing.
 

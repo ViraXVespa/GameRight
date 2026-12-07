@@ -9,15 +9,14 @@ the registry contract (one RESULT line, stdout budget, plain-words
 failures). ffmpeg/ffprobe do the work; this module builds the filter
 graphs, exactly as the demo's clip_base/clip_fx did.
 
-NOT ported — the demo's compose layer, which is its own batch:
-``spec`` (JSON edit lists), ``montage``, ``ba``, ``punch`` and
-``callout`` (clip_compose.py), the promo styling of wipe/ba
-(clip_promo.py), and the portrait subject-tracking fills
-(``--fill track|focus|box``, clip_track.py). ``export --kind
-portrait`` here is the plain box fit (pad/crop/blur), not the tracked
-one. ``encode_seq`` (PNG sequence -> MP4) is also left out: it was
-clip_base surface for the shots movie code, and belongs to the shot
-group's port, not this one.
+The compose layer (``spec``, ``montage``, ``ba``, ``punch``,
+``callout``, the promo styling of wipe/ba, and the portrait
+subject-tracking fills ``--fill track|focus|box``) lives in the
+sibling modules media_promo / media_track / media_compose, which
+build on the primitives here; the ops are dispatched from
+``build_clip`` below. ``encode_seq`` (PNG sequence -> MP4) is left
+out: it was clip_base surface for the shots movie code, and belongs
+to the shot group's port, not this one.
 
 Inputs are paths as given (never resolved under --root); --root only
 places the default output folder (``<root>/_logs/clip/``) and the
@@ -43,8 +42,9 @@ TRANSITIONS = (
     "smoothleft", "smoothright", "circleopen", "circleclose", "radial", "pixelize",
 )
 SIZES = {"x": (1280, 720), "x-square": (720, 720), "x-portrait": (720, 1280)}
-OPS = ("info", "trim", "join", "caption", "sbs", "export", "crop", "zoom", "fit", "wipe", "pip", "mark")
-_TWO_INPUT = ("sbs", "wipe", "pip")
+OPS = ("info", "trim", "join", "caption", "sbs", "export", "crop", "zoom", "fit", "wipe", "pip", "mark",
+       "ba", "punch", "callout", "montage", "spec")
+_TWO_INPUT = ("sbs", "wipe", "pip", "ba")
 
 
 class ClipError(Exception):
@@ -89,6 +89,23 @@ def info(path: Path) -> dict:
         "mb": round(int(fm.get("size", 0)) / 1048576, 2),
         "codec": st.get("codec_name", ""),
     }
+
+
+def encode_seq(pattern: Path, fps: int, start: int, count: int, out: Path,
+               size: tuple[int, int] = (0, 0)) -> Path:
+    """PNG sequence (printf ``pattern``, first index ``start``, ``count``
+    frames) -> H.264 MP4, fitted into ``size`` when given.
+
+    Ported from the demo's clip_base.encode_seq for the shot group's
+    movie command (the media port left it to that port).
+    """
+    fit = ""
+    if size[0] > 0 and size[1] > 0:
+        fit = "scale=%d:%d:force_original_aspect_ratio=decrease:flags=lanczos," % size
+    _run(["-framerate", str(fps), "-start_number", str(start), "-i", str(pattern),
+          "-frames:v", str(count), "-vf", fit + "pad=ceil(iw/2)*2:ceil(ih/2)*2",
+          *H264, str(out)])
+    return out
 
 
 def trim(src: Path, start: float, end: float, out: Path) -> Path:
@@ -281,15 +298,19 @@ def _ease(start: float, dur: float) -> str:
 
 
 def zoom(src: Path, box_a, box_b, out: Path, size: tuple[int, int] = (0, 0),
-         start: float = 0.0, dur: float = 0.0) -> Path:
+         start: float = 0.0, dur: float = 0.0, back: float = -1.0) -> Path:
     """Ken Burns: the view moves from box_a to box_b over [start, start+dur]
-    (dur 0 = the whole clip), eased. Works at twice the output size, then
-    scales down, so the pan does not step a pixel at a time."""
+    (dur 0 = the whole clip), eased in and out; back >= 0 (punch-in) holds
+    that many seconds on box_b, then eases back to box_a over dur.
+    Works at twice the output size, then scales down, so the pan does not
+    step a pixel at a time."""
     i = info(src)
     ow, oh = size if size[0] else (i["w"], i["h"])
     a = aspect_box(box_a, ow / oh, i["w"], i["h"])
     b = aspect_box(box_b, ow / oh, i["w"], i["h"])
     e = _ease(start, dur or i["sec"])
+    if back >= 0:
+        e = "(%s-%s)" % (e, _ease(start + dur + back, dur))
     lerp = lambda k: "(%.2f+(%.2f)*%s)" % (a[k], b[k] - a[k], e)  # noqa: E731
     s = "(%d/%s)" % (2 * ow, lerp(2))
     vf = ("scale=w='trunc(%d*%s/2)*2':h='trunc(%d*%s/2)*2':eval=frame:flags=bicubic,"
@@ -409,6 +430,69 @@ def mark(src: Path, boxes: list, out: Path, arrows: bool = True, start: float = 
     return out
 
 
+def _frame(src: Path, t: float, dst: Path):
+    """One frame of src at t seconds, as a greyscale PIL image."""
+    try:
+        from PIL import Image
+    except ImportError:
+        raise ClipError("change detection needs Pillow (the PIL package)") from None
+    _run(["-ss", "%.3f" % t, "-i", str(src), "-frames:v", "1", str(dst)])
+    return Image.open(dst).convert("L")
+
+
+def change_box(before: Path, after: Path, samples: int = 6, floor: float = 3.0):
+    """Where after differs from before: the 32x18 grid cells whose mean
+    difference beats the noise (3x the median cell, between `floor` and
+    2.5x that) in at least half the sampled frames, so a subtle shade
+    change counts; the box spans the biggest connected patch and any
+    patch at least a quarter its size (stray noise cells drop out). Also
+    returns the mean difference over the changed cells (0-255). Returns
+    (box in before-clip pixels or None, share of the frame changed,
+    strength). Ported from the demo's clip_fx.change_box."""
+    try:
+        from PIL import Image, ImageChops
+    except ImportError:
+        raise ClipError("change detection needs Pillow (the PIL package)") from None
+    a, b = info(before), info(after)
+    dur = min(a["sec"], b["sec"])
+    gw, gh = 32, 18
+    hits = [0] * (gw * gh)
+    level = [0.0] * (gw * gh)
+    with tempfile.TemporaryDirectory() as td:
+        for k in range(samples):
+            t = dur * (k + 0.5) / samples
+            x = _frame(before, t, Path(td) / ("a%d.png" % k))
+            y = _frame(after, t, Path(td) / ("b%d.png" % k)).resize(x.size)
+            g = list(ImageChops.difference(x, y).convert("L").resize((gw, gh), Image.BOX).getdata())
+            cut = max(floor, 3.0 * min(sorted(g)[len(g) // 2], 2.5 * floor / 3.0))
+            for n, v in enumerate(g):
+                hits[n] += 1 if v > cut else 0
+                level[n] += v / samples
+    on = {(n % gw, n // gw) for n, c in enumerate(hits) if c * 2 >= samples}
+    if not on:
+        return None, 0.0, 0.0
+    strength = round(sum(level[x + y * gw] for x, y in on) / len(on), 1)
+    share = len(on) / float(gw * gh)
+    patches: list[list] = []
+    while on:
+        todo, patch = [on.pop()], []
+        while todo:
+            c = todo.pop()
+            patch.append(c)
+            for d in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+                q = (c[0] + d[0], c[1] + d[1])
+                if q in on:
+                    on.discard(q)
+                    todo.append(q)
+        patches.append(patch)
+    big = max(len(p) for p in patches)
+    cells = [c for p in patches if len(p) * 4 >= big for c in p]
+    cw, ch = a["w"] / gw, a["h"] / gh
+    x0, y0 = min(c[0] for c in cells), min(c[1] for c in cells)
+    x1, y1 = max(c[0] for c in cells) + 1, max(c[1] for c in cells) + 1
+    return (x0 * cw, y0 * ch, (x1 - x0) * cw, (y1 - y0) * ch), share, strength
+
+
 # ---------------------------------------------------------------------------
 # the command
 # ---------------------------------------------------------------------------
@@ -432,6 +516,13 @@ def _labels(text: str) -> tuple[str, str]:
     return parts[0], parts[1]
 
 
+def _end_card(text: str) -> tuple[str, str] | None:
+    if not text:
+        return None
+    parts = text.split("|") + [""]
+    return parts[0], parts[1]
+
+
 def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
     """Run one clip op. ``opts`` is the parsed-args namespace (duck-typed)."""
     if shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None:
@@ -441,7 +532,7 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
             fields={"op": op, "problems": 1, "found": 0},
         )
     need = 2 if op in _TWO_INPUT else 1
-    many = op == "join"
+    many = op in ("join", "montage")
     if len(inputs) < need or (not many and len(inputs) != need):
         want = "%d+" % need if many else str(need)
         return Found(
@@ -471,9 +562,15 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
         out.parent.mkdir(parents=True, exist_ok=True)
 
     problems: list[str] = []
+    extra_lines: list[str] = []
+    extra_fields: dict = {}
     try:
         if op == "info":
             pass
+        elif op == "spec":
+            from . import media_compose
+            rows = media_compose.spec(inputs[0], out, root)
+            extra_lines.append("spec: %s" % json.dumps(rows))
         elif op == "trim":
             trim(inputs[0], float(get("start", 0.0)), float(get("end", 0.0)), out)
         elif op == "join":
@@ -493,10 +590,24 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
             src = inputs[0]
             kind = str(get("kind", "x"))
             size_spec = str(get("size", "") or "")
+            fill = str(get("fill", "pad"))
             tmp_fit: Path | None = None
-            if kind == "portrait" or size_spec:
+            if fill in ("track", "focus", "box"):
+                from . import media_compose, media_track
+                first = info(src)
+                bx = [box_px(b, first["w"], first["h"], root, str(get("movie", "")))
+                      for b in (get("box") or [])]
+                if fill == "box" and not bx:
+                    raise ClipError("export --fill box needs --box")
+                reg = media_compose.focus_region([], first, root,
+                                                 box=bx[0] if bx else None,
+                                                 movie=str(get("movie", "")))
                 size = size_of(size_spec) if size_spec else SIZES["x-portrait"]
-                fill = str(get("fill", "pad"))
+                tmp_fit = out.with_suffix(".fit.mp4")
+                media_track.portrait(src, reg, tmp_fit, size=size)
+                src = tmp_fit
+            elif kind == "portrait" or size_spec:
+                size = size_of(size_spec) if size_spec else SIZES["x-portrait"]
                 if kind == "portrait" and fill == "pad":
                     fill = "blur"  # the demo's portrait default
                 tmp_fit = out.with_suffix(".fit.mp4")
@@ -505,12 +616,13 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
             _, problems = export(src, kind, out, int(get("width", 0)))
             if tmp_fit is not None and tmp_fit.is_file():
                 tmp_fit.unlink()
-        elif op in ("crop", "zoom", "fit", "wipe", "pip", "mark"):
+        elif op in ("crop", "zoom", "fit", "wipe", "pip", "mark",
+                    "ba", "punch", "callout", "montage"):
             first = info(inputs[0])
             boxes = [box_px(b, first["w"], first["h"], root, str(get("movie", "")))
                      for b in (get("box") or [])]
             size = size_of(str(get("size"))) if get("size") else (0, 0)
-            if op in ("crop", "zoom", "mark") and not boxes:
+            if op in ("crop", "zoom", "mark", "punch", "callout") and not boxes:
                 raise ClipError(f"clip {op} needs --box")
             if op == "crop":
                 crop(inputs[0], boxes[0], out, size)
@@ -523,11 +635,32 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
                 zoom(inputs[0], boxes[0], box_b, out, size, start,
                      max(0.0, end - start))
             elif op == "fit":
-                fit(inputs[0], size if size[0] else SIZES["x"], out, str(get("fill", "pad")))
+                fill = str(get("fill", "pad"))
+                if fill in ("track", "focus", "box"):
+                    from . import media_compose, media_track
+                    if fill == "box" and not boxes:
+                        raise ClipError("fit --fill box needs --box")
+                    reg = media_compose.focus_region([], first, root,
+                                                     box=boxes[0] if boxes else None)
+                    media_track.portrait(inputs[0], reg, out,
+                                         size=size if size[0] else SIZES["x-portrait"])
+                else:
+                    fit(inputs[0], size if size[0] else SIZES["x"], out, fill)
             elif op == "wipe":
-                wipe(inputs[0], inputs[1], out, _labels(str(get("labels", "Before,After"))),
-                     float(get("hold", 0.6)), float(get("sweep", 1.6)),
-                     not bool(get("once", False)), font=str(get("font", "")))
+                if str(get("style", "plain")) == "promo":
+                    from . import media_promo
+                    timings = media_promo.wipe(
+                        inputs[0], inputs[1], out,
+                        _labels(str(get("labels", "Before,After"))),
+                        _labels(str(get("subs", ""))),
+                        max(float(get("hold", 0.6)), 1.2), float(get("sweep", 1.6)),
+                        end=_end_card(str(get("end_card", ""))),
+                        font=str(get("font", "")))
+                    extra_lines.append("promo: %s" % json.dumps(timings))
+                else:
+                    wipe(inputs[0], inputs[1], out, _labels(str(get("labels", "Before,After"))),
+                         float(get("hold", 0.6)), float(get("sweep", 1.6)),
+                         not bool(get("once", False)), font=str(get("font", "")))
             elif op == "pip":
                 pip(inputs[0], inputs[1], out, str(get("corner", "tr")),
                     float(get("scale", 0.33)), float(get("start", 0.0)),
@@ -536,6 +669,46 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
                 mark(inputs[0], boxes, out, not bool(get("no_arrows", False)),
                      float(get("start", 0.0)), float(get("end", 0.0)),
                      str(get("color", "#ffd23f")))
+            elif op == "ba":
+                from . import media_compose
+                pick = media_compose.ba(
+                    inputs[0], inputs[1], out, boxes[0] if boxes else None,
+                    str(get("layout", "auto")),
+                    _labels(str(get("labels", "Before,After"))),
+                    font=str(get("font", "")),
+                    style=str(get("style", "plain")),
+                    subs=_labels(str(get("subs", ""))),
+                    end=_end_card(str(get("end_card", ""))))
+                extra_lines.append("ba pick: %s" % json.dumps(pick))
+                extra_fields.update({"layout": pick["layout"], "share": pick["share"],
+                                     "strength": pick["strength"]})
+            elif op == "punch":
+                from . import media_compose
+                sweep = float(get("sweep", 1.6))
+                hold_v = float(get("hold", 0.6))
+                media_compose.punch(
+                    inputs[0], boxes[0], out,
+                    float(get("start", 0.0)) or 0.5,
+                    sweep if sweep != 1.6 else 0.4,
+                    hold_v if hold_v != 0.6 else 1.2)
+            elif op == "callout":
+                from . import media_compose
+                media_compose.callout(
+                    inputs[0], boxes[0], str(get("text", "")), out,
+                    float(get("start", 0.0)), float(get("end", 0.0)),
+                    str(get("color", "#ffd23f")), str(get("font", "")),
+                    str(get("shape", "box")), bool(get("leader", False)))
+            elif op == "montage":
+                from . import media_compose
+                labels = str(get("labels", "Before,After"))
+                media_compose.montage(
+                    inputs, out,
+                    labels.split(",") if labels != "Before,After" else None,
+                    float(get("fade", 0.5)),
+                    _end_card(str(get("end_card", ""))),
+                    str(get("font", "")),
+                    root=root, size=size, fill=str(get("fill", "pad")),
+                    box=boxes[0] if boxes else None, movie=str(get("movie", "")))
     except ClipError as exc:
         return Found(
             lines=[f"clip {op}: {exc}"],
@@ -553,6 +726,7 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
             fields={"op": op, "problems": 1, "found": 0},
         )
     lines = [f"clip {op}", f"{_rel(root, target)} {json.dumps(got)}"]
+    lines.extend(extra_lines)
     lines.extend(problems)
     return Found(
         lines=lines,
@@ -560,6 +734,7 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
         fields={
             "op": op, "out": _rel(root, target), "w": got["w"], "h": got["h"],
             "sec": got["sec"], "mb": got["mb"], "problems": len(problems), "found": 1,
+            **extra_fields,
         },
     )
 
