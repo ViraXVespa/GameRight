@@ -493,6 +493,15 @@ def register_all(registry: Registry) -> None:
             ),
         )
     )
+    registry.register(
+        Command(
+            name="deps",
+            group="prove",
+            help="Check this machine against deps.toml: every external dep the tools need, found or missing.",
+            handler="wdbtools.deps:deps",
+            args=(),
+        )
+    )
     for group, _purpose in registry.groups():
         args = ()
         if group == "look":

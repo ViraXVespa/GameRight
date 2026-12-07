@@ -328,6 +328,14 @@
     }
   },
   {
+    "name": "wdb_prove_deps",
+    "description": "Check this machine against deps.toml: every external dep the tools need, found or missing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
     "name": "wdb_prove_docs_size",
     "description": "Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.",
     "inputSchema": {
