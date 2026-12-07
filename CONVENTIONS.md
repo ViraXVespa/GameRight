@@ -13,6 +13,23 @@ they grow as the tools land.
   (placeholder SFX). They fit no phase group (clip is not evidence
   production, sfx is not docs or shipping), and a group of their own
   keeps the phase groups meaning what they say.
+- A second addition, on the same logic: a small `img` group is the
+  thin command surface over the extracted `packages/imglib` package
+  (`wdb img key|remap|matte|compare|info`). PR #8 extracted the
+  library with no commands over it; the surface was built when the
+  remaining tools work was completed (2026-12-07). The commands are a
+  front door only — the package does the work, wdbtools stays
+  stdlib-only, and a missing package or dep is a plain-words FAIL,
+  never a silent skip.
+- A third addition, on the same reasoning: a `lint` group holds the
+  GDScript hygiene *writers* — `wdb lint split`, `move`, `requal`,
+  and `blanks`, the demo `lint.py` commands that restructure code.
+  They fit no phase group either: prove is a read-only verification
+  surface and doc writes documents, not code, so a group of their
+  own keeps those contracts sharp. (Prove's purpose line no longer
+  claims "lint"; its static checks are checks, not lint.) The demo's
+  read-only lint reports (dupes, unused, hostify) are not in this
+  group — the audit slates them for the later godot-qa kit.
 - Every command is defined once. The CLI parser, the MCP tool list, and
   the catalog docs are all generated from that single definition.
 - Commands end with a single machine-readable result line and keep stdout
