@@ -377,12 +377,12 @@ Arguments: none.
 
 ### `wdb media clip`
 
-ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark.
+ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark, plus the compose layer (ba, punch, callout, montage, spec).
 
 Arguments:
 
 - `op` (positional, str) — What to do.
-- `inputs` (positional, str, one or more) — Input clip(s): one for most ops, two for sbs/wipe/pip, two or more for join.
+- `inputs` (positional, str, one or more) — Input clip(s): one for most ops, two for sbs/wipe/pip/ba, two or more for join/montage; spec takes the JSON edit list.
 - `--root` (option, str) — Tree the default output folder and tools/data/movies.json live in (default: this package's checkout).
 - `--out` (option, str) — Output path (default: <root>/_logs/clip/<op>.mp4).
 - `--start` (option, float, default 0.0) — trim / caption / zoom start seconds.
@@ -399,7 +399,7 @@ Arguments:
 - `--to` (option, str, default ) — zoom: end box (the view eases from --box to --to).
 - `--movie` (option, str, default ) — Movie in tools/data/movies.json whose regions --box names.
 - `--size` (option, str, default ) — crop/zoom/fit/export: x, x-square, x-portrait or WxH.
-- `--fill` (option, str, default pad) — fit/export: pad, crop, or blurred fill (the tracked portrait fills are not ported).
+- `--fill` (option, str, default pad) — fit/export/montage: pad, crop, or blurred fill, or a portrait subject-tracking fill (track/focus crop to the callout regions, box needs --box).
 - `--transition` (option, str, default fade) — join: xfade transition.
 - `--stack` (option, str, default h) — sbs: h side by side, v before over after.
 - `--hold` (option, float, default 0.6) — wipe: seconds on before before the sweep.
@@ -407,8 +407,14 @@ Arguments:
 - `--once` (flag) — wipe: sweep once (no sweep back).
 - `--corner` (option, str, default tr) — pip corner.
 - `--scale` (option, float, default 0.33) — pip inset width share.
-- `--color` (option, str, default #ffd23f) — mark colour.
+- `--color` (option, str, default #ffd23f) — mark/callout colour.
 - `--no-arrows` (flag) — mark: boxes only, no arrows.
+- `--shape` (option, str, default box) — callout outline shape.
+- `--leader` (flag) — callout: chip offset with a leader line.
+- `--layout` (option, str, default auto) — ba layout (auto: zoom + wipe for a small or subtle change, side by side for a big one).
+- `--style` (option, str, default plain) — wipe/ba: promo = chip labels, eased grip divider, one sweep.
+- `--subs` (option, str, default ) — wipe/ba --style promo: chip sublines, comma separated (e.g. Week 8,Week 9).
+- `--end-card` (option, str, default ) — wipe/ba --style promo and montage: end card TITLE|SUBLINE after the comparison/montage.
 
 ### `wdb media sfx`
 
