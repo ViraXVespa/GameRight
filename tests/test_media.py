@@ -1,0 +1,325 @@
+"""Tests for the media group: ``wdb media clip`` and ``wdb media sfx``.
+
+The sfx goldens are sha256 hashes of wavs rendered by the DEMO's own
+audio_lib/make_sfx (run against the frozen demo during the port), so
+the byte-identity the demo's committed assets depend on is pinned,
+not just asserted. The demo itself is also the live check target:
+``sfx --check`` against the frozen demo tree passes 21/21 cues (that
+run is manual evidence in the PR, not a unit test — the suite never
+reads outside its own fixtures).
+
+Clip tests drive the real CLI against tiny lavfi-generated clips and
+are skipped when ffmpeg/ffprobe are not on PATH.
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from wdbtools import cli, generate, media_clip, media_sfx  # noqa: E402
+from wdbtools.registry import load_registry  # noqa: E402
+
+HAVE_FFMPEG = shutil.which("ffmpeg") is not None and shutil.which("ffprobe") is not None
+try:
+    import PIL  # noqa: F401
+
+    HAVE_PIL = True
+except ImportError:
+    HAVE_PIL = False
+
+SPEC = {
+    "cues": [
+        {"name": "p1_blip", "scale": 32000,
+         "graph": ["mix", ["sine", 440, 0.05, 0.3, True, 1.0], ["noise", 0.04, 0.2, 0.0]]},
+        {"name": "p1_thud", "scale": 16000,
+         "graph": ["cat", ["sine", 220, 0.03, 0.25, True, 0.7], ["sine", 330, 0.02, 0.25, False, 1.0]]},
+        {"name": "p2_chime", "scale": 32000, "graph": ["sine", 660, 0.04, 0.3, True, 1.0]},
+    ]
+}
+
+
+def run_cli(argv: list[str], log_root: Path) -> tuple[int, str]:
+    stream = io.StringIO()
+    code = cli.main(argv, stream=stream, log_root=log_root)
+    return code, stream.getvalue()
+
+
+class TestRegistryExtensions(unittest.TestCase):
+    def test_media_group_and_commands_exist(self):
+        registry = load_registry()
+        self.assertIn("media", dict(registry.groups()))
+        self.assertEqual(
+            [c.name for c in registry.commands("media")],
+            ["about", "clip", "sfx"],
+        )
+
+    def test_float_and_many_parse(self):
+        parser = cli.build_parser(load_registry())
+        args = parser.parse_args(
+            ["media", "clip", "trim", "a.mp4",
+             "--start", "0.5", "--fade", "0.25",
+             "--box", "1,2,3,4", "--box", "5,6,7,8"]
+        )
+        self.assertEqual(args.start, 0.5)
+        self.assertIsInstance(args.start, float)
+        self.assertEqual(args.inputs, ["a.mp4"])
+        self.assertEqual(args.box, ["1,2,3,4", "5,6,7,8"])
+
+    def test_generated_schema_types(self):
+        tools = {t["name"]: t for t in generate.mcp_tools(load_registry())}
+        clip = tools["wdb_media_clip"]["inputSchema"]["properties"]
+        self.assertEqual(clip["start"]["type"], "number")
+        self.assertEqual(clip["inputs"]["type"], "array")
+        self.assertEqual(clip["box"]["type"], "array")
+        self.assertEqual(clip["op"]["enum"][0], "info")
+
+
+class TestSfxSynth(unittest.TestCase):
+    def test_golden_mix_graph(self):
+        data = media_sfx.wav_bytes(media_sfx.render(SPEC["cues"][0]["graph"]), 32000)
+        self.assertEqual(
+            hashlib.sha256(data).hexdigest(),
+            "c2d679df6dbfcc33634a9454ec9ca563f3d3b658488f5498197d5eb0268fa23b",
+        )
+
+    def test_golden_cat_graph(self):
+        data = media_sfx.wav_bytes(media_sfx.render(SPEC["cues"][1]["graph"]), 16000)
+        self.assertEqual(
+            hashlib.sha256(data).hexdigest(),
+            "2247716db4b1a3f4e80cf4f0bfff3adfc3307ca2ca1d9407a9ed24bf713e26b6",
+        )
+
+    def test_render_lengths_and_unknown_node(self):
+        self.assertEqual(len(media_sfx.sine(440, 0.1)), 2205)
+        self.assertEqual(len(media_sfx.noise(0.1, seed=0.0)), 2205)
+        with self.assertRaises(ValueError):
+            media_sfx.render(["bogus", 1])
+
+    def test_split_and_select(self):
+        self.assertEqual(media_sfx.split_names("a, b  c"), ["a", "b", "c"])
+        self.assertEqual(media_sfx.split_names(None), [])
+        cues = media_sfx.select_cues(SPEC["cues"], [], "p1_")
+        self.assertEqual([c["name"] for c in cues], ["p1_blip", "p1_thud"])
+        cues = media_sfx.select_cues(SPEC["cues"], ["p2_chime"], "")
+        self.assertEqual([c["name"] for c in cues], ["p2_chime"])
+
+
+class TestSfxCommand(unittest.TestCase):
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.root = Path(self._td.name)
+        spec_dir = self.root / "tools" / "data"
+        spec_dir.mkdir(parents=True)
+        (spec_dir / "sfx-cues.json").write_text(json.dumps(SPEC), encoding="utf-8")
+
+    def tearDown(self):
+        self._td.cleanup()
+
+    def build(self, **kw):
+        return media_sfx.build_sfx(self.root, **kw)
+
+    def test_write_then_check_passes(self):
+        found = self.build()
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["written"], 3)
+        for cue in SPEC["cues"]:
+            self.assertTrue((self.root / "assets" / "audio" / f"{cue['name']}.wav").is_file())
+        checked = self.build(check=True)
+        self.assertEqual(checked.status, "PASS")
+        self.assertEqual(checked.fields["differ"], 0)
+
+    def test_check_detects_a_changed_wav(self):
+        self.build()
+        wav = self.root / "assets" / "audio" / "p1_blip.wav"
+        data = bytearray(wav.read_bytes())
+        data[-1] ^= 0xFF
+        wav.write_bytes(bytes(data))
+        checked = self.build(check=True)
+        self.assertEqual(checked.status, "FAIL")
+        self.assertEqual(checked.fields["differ"], 1)
+        self.assertIn("differs p1_blip.wav", checked.lines)
+
+    def test_check_missing_wavs_differ(self):
+        checked = self.build(check=True)
+        self.assertEqual(checked.status, "FAIL")
+        self.assertEqual(checked.fields["differ"], 3)
+
+    def test_list_only_prefix(self):
+        found = self.build(list_only=True, prefix="p1_")
+        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.lines, ["p1_blip", "p1_thud"])
+
+    def test_dry_run_writes_nothing(self):
+        found = self.build(dry_run=True)
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["written"], 0)
+        self.assertFalse((self.root / "assets").exists())
+
+    def test_unknown_cue_fails_plainly(self):
+        found = self.build(only="nope")
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("Unknown cue(s): nope.", found.lines[0])
+
+    def test_missing_spec_fails_plainly(self):
+        found = media_sfx.build_sfx(self.root, spec="tools/data/absent.json")
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("no cue spec at", found.lines[0])
+
+    def test_malformed_spec_fails_plainly(self):
+        (self.root / "tools" / "data" / "bad.json").write_text("{nope", encoding="utf-8")
+        found = media_sfx.build_sfx(self.root, spec="tools/data/bad.json")
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("not valid JSON", found.lines[0])
+
+
+@unittest.skipUnless(HAVE_FFMPEG, "ffmpeg/ffprobe not on PATH")
+class TestClipCommand(unittest.TestCase):
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.root = Path(self._td.name)
+        self.logs = self.root / "_cli-logs"
+        for name, src in (("a", "testsrc2"), ("b", "smptebars")):
+            subprocess.run(
+                ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                 "-f", "lavfi", "-i", f"{src}=size=160x120:rate=10:duration=1",
+                 "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
+                 str(self.root / f"{name}.mp4")],
+                check=True, capture_output=True, text=True,
+            )
+        self.a = self.root / "a.mp4"
+        self.b = self.root / "b.mp4"
+
+    def tearDown(self):
+        self._td.cleanup()
+
+    def clip(self, *argv: str) -> tuple[int, str]:
+        return run_cli(["media", "clip", *argv], self.logs)
+
+    def out(self, name: str) -> Path:
+        return self.root / name
+
+    def test_info(self):
+        code, text = self.clip("info", str(self.a))
+        self.assertEqual(code, 0)
+        self.assertIn("RESULT PASS", text)
+        self.assertIn('"w": 160', text)
+
+    def test_trim(self):
+        target = self.out("t.mp4")
+        code, text = self.clip("trim", str(self.a), "--start", "0.2", "--end", "0.7",
+                               "--out", str(target))
+        self.assertEqual(code, 0, text)
+        self.assertAlmostEqual(media_clip.info(target)["sec"], 0.5, delta=0.15)
+
+    def test_join_crossfade_duration(self):
+        target = self.out("j.mp4")
+        code, text = self.clip("join", str(self.a), str(self.b), "--fade", "0.3",
+                               "--out", str(target))
+        self.assertEqual(code, 0, text)
+        self.assertAlmostEqual(media_clip.info(target)["sec"], 1.7, delta=0.15)
+
+    def test_caption_text_and_cues(self):
+        target = self.out("c.mp4")
+        code, text = self.clip("caption", str(self.a), "--text", "Roof: shadows",
+                               "--out", str(target))
+        self.assertEqual(code, 0, text)
+        self.assertTrue(target.is_file())
+        target2 = self.out("c2.mp4")
+        code, text = self.clip("caption", str(self.a),
+                               "--cue", "0,0.5,First", "--cue", "0.5,0,Second",
+                               "--out", str(target2))
+        self.assertEqual(code, 0, text)
+        self.assertTrue(target2.is_file())
+
+    def test_sbs_doubles_width(self):
+        target = self.out("s.mp4")
+        code, text = self.clip("sbs", str(self.a), str(self.b), "--out", str(target))
+        self.assertEqual(code, 0, text)
+        self.assertEqual(media_clip.info(target)["w"], 320)
+
+    def test_export_x_and_gif(self):
+        target = self.out("x.mp4")
+        code, text = self.clip("export", str(self.a), "--kind", "x", "--out", str(target))
+        self.assertEqual(code, 0, text)
+        got = media_clip.info(target)
+        self.assertLessEqual(got["w"], 1280)
+        self.assertEqual(got["codec"], "h264")
+        gif = self.out("g.gif")
+        code, text = self.clip("export", str(self.a), "--kind", "gif", "--width", "80",
+                               "--out", str(gif))
+        self.assertEqual(code, 0, text)
+        self.assertEqual(media_clip.info(gif)["w"], 80)
+
+    def test_crop_and_fit_sizes(self):
+        target = self.out("crop.mp4")
+        code, text = self.clip("crop", str(self.a), "--box", "10,10,80,60",
+                               "--size", "80x60", "--out", str(target))
+        self.assertEqual(code, 0, text)
+        got = media_clip.info(target)
+        self.assertEqual((got["w"], got["h"]), (80, 60))
+        target2 = self.out("fit.mp4")
+        code, text = self.clip("fit", str(self.a), "--size", "320x240", "--fill", "blur",
+                               "--out", str(target2))
+        self.assertEqual(code, 0, text)
+        got = media_clip.info(target2)
+        self.assertEqual((got["w"], got["h"]), (320, 240))
+
+    def test_zoom_wipe_pip_produce_output(self):
+        for argv, name in (
+            (("zoom", str(self.a), "--box", "0,0,160,120", "--to", "40,30,80,60"), "zoom.mp4"),
+            (("wipe", str(self.a), str(self.b), "--hold", "0.2", "--sweep", "0.4", "--once"), "wipe.mp4"),
+            (("pip", str(self.a), str(self.b), "--scale", "0.5"), "pip.mp4"),
+        ):
+            target = self.out(name)
+            code, text = self.clip(*argv, "--out", str(target))
+            self.assertEqual(code, 0, f"{name}: {text}")
+            self.assertTrue(target.is_file())
+
+    @unittest.skipUnless(HAVE_PIL, "Pillow not installed")
+    def test_mark_produces_output(self):
+        target = self.out("mark.mp4")
+        code, text = self.clip("mark", str(self.a), "--box", "20,20,60,40",
+                               "--out", str(target))
+        self.assertEqual(code, 0, text)
+        self.assertTrue(target.is_file())
+
+    def test_default_out_lands_under_root_logs(self):
+        code, text = self.clip("trim", str(self.a), "--root", str(self.root),
+                               "--start", "0.1", "--end", "0.6")
+        self.assertEqual(code, 0, text)
+        self.assertTrue((self.root / "_logs" / "clip" / "trim.mp4").is_file())
+
+    def test_missing_input_fails_plainly(self):
+        code, text = self.clip("info", str(self.root / "absent.mp4"))
+        self.assertEqual(code, 1)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("Input not found", text)
+
+    def test_wrong_input_count_fails_plainly(self):
+        code, text = self.clip("sbs", str(self.a))
+        self.assertEqual(code, 1)
+        self.assertIn("takes 2 input(s)", text)
+
+    def test_crop_without_box_fails_plainly(self):
+        code, text = self.clip("crop", str(self.a), "--out", str(self.out("nope.mp4")))
+        self.assertEqual(code, 1)
+        self.assertIn("needs --box", text)
+
+    def test_bad_cue_fails_plainly(self):
+        code, text = self.clip("caption", str(self.a), "--cue", "soon,First",
+                               "--out", str(self.out("nope.mp4")))
+        self.assertEqual(code, 1)
+        self.assertIn("is not START,END,TEXT", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
