@@ -91,6 +91,23 @@ def info(path: Path) -> dict:
     }
 
 
+def encode_seq(pattern: Path, fps: int, start: int, count: int, out: Path,
+               size: tuple[int, int] = (0, 0)) -> Path:
+    """PNG sequence (printf ``pattern``, first index ``start``, ``count``
+    frames) -> H.264 MP4, fitted into ``size`` when given.
+
+    Ported from the demo's clip_base.encode_seq for the shot group's
+    movie command (the media port left it to that port).
+    """
+    fit = ""
+    if size[0] > 0 and size[1] > 0:
+        fit = "scale=%d:%d:force_original_aspect_ratio=decrease:flags=lanczos," % size
+    _run(["-framerate", str(fps), "-start_number", str(start), "-i", str(pattern),
+          "-frames:v", str(count), "-vf", fit + "pad=ceil(iw/2)*2:ceil(ih/2)*2",
+          *H264, str(out)])
+    return out
+
+
 def trim(src: Path, start: float, end: float, out: Path) -> Path:
     _run(["-i", str(src), "-ss", "%.3f" % start,
           *(["-to", "%.3f" % end] if end > 0 else []), "-an", *H264, str(out)])
