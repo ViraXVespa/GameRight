@@ -357,6 +357,19 @@ def build_packet(root, target: str, registry) -> Packet:
     return packet
 
 
+def _default_root() -> Path:
+    """The checkout holding this code: walk up from this file to the
+    nearest ancestor carrying a .git entry — the pattern core's
+    ``found._root`` uses. (This handler used to count parents; the
+    count silently changed meaning when the module moved out of
+    ``src/wdbtools`` into this package.)"""
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / ".git").exists():
+            return parent
+    return here.parents[2]
+
+
 def context(ctx) -> tuple[str, dict]:
     """Handler for ``gameright look context``: build the packet and print it."""
     target = str(getattr(ctx.args, "target", "") or "")
@@ -364,7 +377,7 @@ def context(ctx) -> tuple[str, dict]:
     if root_arg:
         root = Path(str(root_arg)).expanduser()
     else:
-        root = Path(__file__).resolve().parents[2]
+        root = _default_root()
     packet = build_packet(root, target, ctx.registry)
     ctx.out.extend(packet.lines)
     missing = ",".join(packet.missing) if packet.missing else "none"
