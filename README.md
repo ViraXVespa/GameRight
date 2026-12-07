@@ -10,11 +10,11 @@ one token-efficient command surface that the game repos share.
 
 ## Status
 
-Foundation scaffold (0.1.0). The `wdb` CLI skeleton runs — five phase
-groups, the command registry, the generators, and the contract kit — but
-no real tool has been ported yet. Tooling still lives in the demo repo
-until each tool is rebuilt here and validated against the demo as the
-reference.
+Foundation (0.1.0) plus the first real tools: `wdb look context`, the
+look group's find batch (below), and the changelog mechanics. Each tool
+is rebuilt here and validated against the demo repo as the reference
+before the game repos depend on it; the rest of the demo's tooling
+still lives in the demo until its turn comes.
 
 Run it from a checkout without installing:
 
@@ -57,6 +57,43 @@ full packet to the `_logs/look-context/` detail file named in the
 truncation note. A target with no matches — or a root that does not
 exist — still returns a plain-words packet explaining what was searched
 and what was missing, with status INFO and exit 0.
+
+### The look find batch: `wdb look <xref|func|route|scenes|facade|stat|scripts|changed>`
+
+The demo's `find.py` — the read-only lookup set — rebuilt as registry
+commands, each taking `--root <tree>` the way `look context` does
+(default: this package's checkout). Point them at a game repo:
+
+```
+PYTHONPATH=src python3 -m wdbtools look xref crystal --path design --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools look func toggle --path scripts/ui/pause_menu.gd --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools look route --job ui.pause --root ~/path/to/game-repo
+```
+
+- `xref <pattern>` — text search. A few hits print directly; many hits
+  print a per-file index (most hits first) and `--expand FILE` lists one
+  file's hits. `--path`, `--include GLOB`, and `--regex` narrow it.
+- `func <name>` — one GDScript or Python declaration and nothing around
+  it; without `--path` the tree is searched and multiple declarations
+  are listed for a pick. `--full` prints past the 20-line preview.
+- `route` — one `design/routes.yaml` door or job card (`--door`,
+  `--job door.job`, `--digest`, `--gates`); with neither, the door list.
+- `scenes` — `.tscn` nodes and attached scripts from scene headers,
+  never a scene-body dump. `--path`, `--max-nodes`.
+- `facade <path>` — a facade script and its cluster-folder helpers
+  (`<stem>/` plus loose `<stem>_*.gd`), by size.
+- `stat <path>` — bytes, lines, BOM, EOL, and indent counts; a folder
+  needs `--glob`.
+- `scripts` — function inventory per `.gd` file (largest first);
+  `--names` / `--all-names` for names only.
+- `changed` — git-changed paths with sizes; `--since REV` for a commit
+  range, `--history PATHS` for per-path history and which changed last,
+  `--head` for the HEAD sha and log. (The demo's `--prior-week` mode is
+  not carried over: the week system stays with the game repos.)
+
+Every missing or unknown target — a name with no declaration, a door
+with no card, a root that does not exist — returns a plain-words INFO
+result with exit 0, never a stack trace or a hard failure.
 
 ### `wdb doc changelog <check|next|assemble>`
 
