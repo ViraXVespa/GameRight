@@ -173,6 +173,22 @@ Arguments:
 - `--limit` (option, int, default 8000) — Size limit in bytes (default 8000).
 - `--all` (flag) — List every doc, not only those at or over the limit.
 
+### `wdb prove dupes`
+
+Duplicate-code sweep (godot-qa kit): duplicate functions, repeated blocks and literal-blind repeats; --gate checks them against the tree's allow file.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--lang` (option, str, default all) — Which sources to scan: gd, py or all (default all).
+- `--min-lines` (option, int, default 4) — Min function body lines for exact/shape/near groups (default 4).
+- `--min-block` (option, int, default 8) — Min consecutive repeated code lines for block clones (default 8).
+- `--min-run` (option, int, default 4) — Min adjacent literal-only call repeats for a run (default 4).
+- `--min-clone` (option, int, default 6) — Min consecutive loose lines for a clone (default 6).
+- `--gate` (flag) — FAIL on a gated row not in the tree's dupes allow file (or a stale entry).
+- `--gate-score` (option, int, default 12) — Non-run rows at or above this score are gated (default 12).
+- `--top` (option, int, default 40) — Ranked rows printed after the summary (default 40).
+
 ### `wdb prove gd-load`
 
 Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.
@@ -247,6 +263,15 @@ Arguments:
 - `--mode` (option, str, default headless) — headless: no display (bot/CI). display: real renderer (PC; xvfb-run when no display is live).
 - `--timeout` (option, int, default 120) — Seconds allowed per phase (default 120).
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
+### `wdb prove unused`
+
+Dead-code sweep (godot-qa kit): unreachable files, funcs and vars by reference graph from the project's real roots (report only; nothing is deleted).
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--limit` (option, int, default 24) — Max finding rows printed; the counts always cover all (default 24).
 
 ### `wdb prove warnscan`
 

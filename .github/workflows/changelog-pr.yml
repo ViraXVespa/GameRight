@@ -53,6 +53,12 @@ jobs:
       # actually run instead of skipping for want of numpy/OpenCV.
       - name: Install the imglib package (its own declared deps)
         run: python3 -m pip install ./packages/imglib
+      # godot-qa (packages/godot-qa) is likewise a separate package —
+      # stdlib-only, so installing it costs nothing — and `wdb prove
+      # deps` below then finds the godot_qa module present, while the
+      # bridge test and the package's own suite actually run.
+      - name: Install the godot-qa package (stdlib-only)
+        run: python3 -m pip install ./packages/godot-qa
       # Godot is a declared dep too (deps.toml): fetch the pinned
       # release from the Godot project's official GitHub releases,
       # verify the archive against the release's own SHA512 checksums
@@ -84,5 +90,7 @@ jobs:
         run: python3 -m unittest discover -s tests
       - name: imglib package tests
         run: python3 -m unittest discover -s packages/imglib/tests
+      - name: godot-qa package tests
+        run: python3 -m unittest discover -s packages/godot-qa/tests
       - name: Generated surfaces are current
         run: PYTHONPATH=src python3 -m wdbtools.generate --check
