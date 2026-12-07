@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 # Phase groups, in display order: (name, one-line purpose). From the tools
 # audit's reorganization sketch — group by workflow phase, not by audience.
 GROUPS: tuple[tuple[str, str], ...] = (
-    ("look", "Find things: lookups, summaries, route cards (read-only)."),
+    ("look", "Find things: lookups, summaries, route cards (read-only except prune)."),
     ("prove", "Verify changes: gates, checks, lint, smokes."),
     ("shot", "Produce evidence: screenshots, bake checks, perf visuals."),
     ("ship", "Release: exports and publishing."),

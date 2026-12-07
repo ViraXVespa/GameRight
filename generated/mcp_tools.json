@@ -118,6 +118,29 @@
     }
   },
   {
+    "name": "wdb_look_prune",
+    "description": "Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply (the look group's one writing command).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "max_mb": {
+          "type": "integer",
+          "default": 100,
+          "description": "Total-size budget for _logs/ in MB (default 100)."
+        },
+        "apply": {
+          "type": "boolean",
+          "default": false,
+          "description": "Actually delete. Without it, prune only reports what it would delete."
+        }
+      }
+    }
+  },
+  {
     "name": "wdb_look_route",
     "description": "Print one routes.yaml door or job card; with neither, list the doors.",
     "inputSchema": {
