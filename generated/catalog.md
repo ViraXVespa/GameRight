@@ -157,6 +157,12 @@ Check the command contract: every registered handler resolves and the CLI parser
 
 Arguments: none.
 
+### `wdb prove deps`
+
+Check this machine against deps.toml: every external dep the tools need, found or missing.
+
+Arguments: none.
+
 ### `wdb prove docs-size`
 
 Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.

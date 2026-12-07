@@ -36,6 +36,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # External deps are a repo requirement (deps.toml), not optional
+      # extras: install the ones CI can before running the suite, so
+      # dep-backed tests (media clip's ffmpeg/ffprobe work above all)
+      # actually run instead of silently skipping. Godot is the one
+      # declared dep not installed here — there is no existing fetch
+      # pattern for it in these workflows, so the gates/shot tests
+      # that need a binary still skip in CI; `wdb prove deps` reports
+      # it as missing on any machine that has not installed it.
+      - name: Install declared external deps (deps.toml)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb fontconfig
+          python3 -m pip install Pillow
       - name: Unit tests
         run: python3 -m unittest discover -s tests
       - name: Generated surfaces are current
