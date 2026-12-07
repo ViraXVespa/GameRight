@@ -1,0 +1,758 @@
+"""The record and sweep modes: textsize measurement runs, catalog
+movies, the fullmap sweep, and the tutorial captures. Each drives
+Godot through the driver module and assembles its evidence —
+tables, MP4s, the stitched map, staged frames — afterwards."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+from pathlib import Path
+
+from gameright.core.found import Found, _missing_root, _rel, _root
+
+from . import pngimg
+from .driver import (
+    _ensure_imported,
+    _log_dir,
+    _preflight,
+    _run_godot,
+    _write_run_log,
+)
+from .flows import _cfg_from_flow, _flows_by_name, load_flow
+from .imgops import _downscale_exact, _paste, crop_region
+from .parse import _float
+from .protocol import FLOW_DIR
+
+TEXTSIZE_DATA = "tools/data/text-size.json"
+
+
+def textsize_screen_rows(fdir: Path, dpr: float, skip: list[str]) -> dict[str, list[dict]]:
+    """{state: rows sorted smallest first} from a flow's texts dumps."""
+    out: dict[str, list[dict]] = {}
+    for path in sorted(fdir.glob("[0-9]*.texts.json")):
+        state = path.name.split("-", 1)[1][: -len(".texts.json")]
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        rows = [
+            dict(r, css=round(float(r.get("px", 0)) / dpr, 1))
+            for r in raw
+            if r.get("px") is not None
+            and not any(re.search(p, str(r.get("path", ""))) for p in skip)
+        ]
+        out[state] = sorted(rows, key=lambda r: r["css"])
+    return out
+
+
+def textsize_summarize(root_dir: Path, cfg: dict) -> dict:
+    """{viewport: {flow/state: {min, text, n, under, ...}}} for a run folder."""
+    rep: dict = {}
+    allow = cfg.get("allow", {})
+    for vp, spec in cfg["viewports"].items():
+        dpr = float(spec[2])
+        vp_dir = root_dir / vp
+        if not vp_dir.is_dir():
+            continue
+        for fdir in sorted(vp_dir.glob("*")):
+            if not fdir.is_dir():
+                continue
+            for state, rows in textsize_screen_rows(fdir, dpr, cfg.get("skip", [])).items():
+                key = f"{fdir.name}/{state}"
+                floor = min([float(v) for k, v in allow.items() if re.search(k, key)]
+                            or [cfg["min_css"]])
+                for r in rows:
+                    r["floor"] = min(
+                        [float(v) for k, v in allow.items()
+                         if re.search(k, "%s %s" % (key, r.get("path", "")))] or [floor]
+                    )
+                if rows:
+                    rep.setdefault(vp, {})[key] = {
+                        "min": rows[0]["css"],
+                        "text": rows[0]["text"][:40].replace("\n", " "),
+                        "path": rows[0].get("path", "")[-60:],
+                        "n": len(rows),
+                        "floor": min(r["floor"] for r in rows),
+                        "allow": min(r["floor"] for r in rows) < cfg["min_css"],
+                        "under": sum(1 for r in rows if r["css"] < r["floor"]),
+                    }
+    return rep
+
+
+def textsize_cover_share(doc: dict) -> float:
+    """Share of the viewport under the union of the cover rects."""
+    w, h = int(doc["vp"][0]), int(doc["vp"][1])
+    grid = bytearray(w * h)
+    covered = 0
+    for rect in doc["rects"]:
+        x, y, rw, rh = (int(v) for v in rect[:4])
+        for yy in range(max(0, y), min(h, y + rh)):
+            base = yy * w
+            for xx in range(max(0, x), min(w, x + rw)):
+                if not grid[base + xx]:
+                    grid[base + xx] = 1
+                    covered += 1
+    return round(covered / (w * h), 3) if w * h else 0.0
+
+
+def textsize_covers(root_dir: Path, cfg: dict, vps: list[str]) -> dict:
+    """{viewport: {flow/state: share}} for the screens cfg names."""
+    out: dict = {}
+    for vp in vps:
+        for key in cfg.get("cover", {}):
+            flow, state = key.split("/", 1)
+            hits = sorted((root_dir / vp / flow).glob("[0-9]*-%s.cover.json" % state))
+            if hits:
+                try:
+                    doc = json.loads(hits[-1].read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    continue
+                out.setdefault(vp, {})[key] = textsize_cover_share(doc)
+    return out
+
+
+def textsize_table(rep: dict, old: dict | None, vps: list[str]) -> list[str]:
+    lines = []
+    for vp in vps:
+        for key, r in sorted(rep.get(vp, {}).items(), key=lambda kv: kv[1]["min"]):
+            was = (old or {}).get(vp, {}).get(key)
+            lines.append(
+                "%-8s %-44s min %5.1f%s  under=%d%s  \"%s\"" % (
+                    vp, key, r["min"],
+                    ("  (was %.1f)" % was["min"]) if was else "",
+                    r["under"],
+                    ("  floor=%g" % r["floor"]) if r.get("allow") else "",
+                    r["text"],
+                )
+            )
+    return lines
+
+
+def build_textsize(root: Path, cfg: dict, rep: dict, cov: dict, *,
+                   vps: list[str], gate: bool, run_errors: list[str],
+                   old: dict | None = None) -> Found:
+    """The verdict over a summarized run (pure)."""
+    lines = [f"# shot textsize: min_css={cfg['min_css']:g} viewports={','.join(vps)}"]
+    lines += textsize_table(rep, old, vps)
+    gated = [v for v in vps if v in cfg.get("gate", [])]
+    under = sum(r["under"] for v in gated for r in rep.get(v, {}).values())
+    over = [
+        "%s %s cover %.3f > %.3f" % (v, k, c, cfg["cover"][k])
+        for v in gated for k, c in cov.get(v, {}).items() if c > cfg["cover"][k]
+    ]
+    for v in vps:
+        for k, c in cov.get(v, {}).items():
+            lines.append("%-8s %-44s cover %.3f%s" % (
+                v, k, c, ("  (max %.3f)" % cfg["cover"][k]) if v in gated else ""))
+    lines += over
+    lines += [f"run error: {e}" for e in run_errors]
+    if run_errors or (gate and (under or over)):
+        status = "FAIL"
+    elif under or over:
+        status = "INFO"
+    else:
+        status = "PASS"
+    screens = sum(len(v) for v in rep.values())
+    pool = gated or vps
+    smallest = min((r["min"] for v in pool for r in rep.get(v, {}).values()), default=None)
+    return Found(
+        lines=lines, status=status,
+        fields={"screens": screens, "under": under, "over_cover": len(over),
+                "smallest": smallest if smallest is not None else -1, "found": 1},
+    )
+
+
+def textsize(ctx) -> tuple[str, dict]:
+    args = ctx.args
+    root = _root(ctx)
+    if not root.is_dir():
+        found = _missing_root(root, "the textsize check")
+        ctx.out.extend(found.lines)
+        return found.status, found.fields
+    cfg_path = root / TEXTSIZE_DATA
+    if not cfg_path.is_file():
+        ctx.out.line(f"No {_rel(root, cfg_path)} under this root.")
+        ctx.out.line("Textsize reads its screens, viewports and floors from that file; "
+                     "a tree without it has no text-size contract to check.")
+        return "INFO", {"found": 0}
+    try:
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        ctx.out.line(f"{_rel(root, cfg_path)} is not readable JSON.")
+        return "INFO", {"found": 0}
+    min_override, err = _float(getattr(args, "min", ""), 0.0)
+    if err:
+        ctx.out.line(f"Bad --min: {err}.")
+        return "INFO", {"found": 0}
+    if min_override > 0:
+        cfg["min_css"] = min_override
+    gate = bool(getattr(args, "gate", False))
+    vps = [v for v in str(getattr(args, "viewport", "") or "").split(",") if v] or (
+        list(cfg.get("gate", [])) if gate else list(cfg["viewports"]))
+    flows = [f for f in str(getattr(args, "flow", "") or "").split(",") if f] or list(cfg.get("flows", []))
+    known = _flows_by_name(root)
+    unknown = [v for v in vps if v not in cfg["viewports"]] + [f for f in flows if f not in known]
+    if unknown:
+        ctx.out.line("Unknown viewport or flow: " + ", ".join(unknown) + ".")
+        return "INFO", {"found": 0}
+    src = str(getattr(args, "from_dir", "") or "")
+    out_arg = getattr(args, "out", None)
+    out = (Path(src).expanduser() if src else
+           Path(str(out_arg)).expanduser() if out_arg else _log_dir(ctx, root) / ".." / "textsize" / "run")
+    out = Path(os.path.normpath(out))
+    run_errors: list[str] = []
+    if not src:
+        binary, blocked = _preflight(root, str(getattr(args, "godot", "") or ""))
+        if blocked is not None:
+            ctx.out.extend(blocked.lines)
+            return blocked.status, blocked.fields
+        timeout = int(getattr(args, "timeout", 300) or 300)
+        _ensure_imported(root, binary, timeout)
+        for vp in vps:
+            w, h, dpr = cfg["viewports"][vp]
+            for name in flows:
+                fdir = out / vp / name
+                shutil.rmtree(fdir, ignore_errors=True)
+                fdir.mkdir(parents=True, exist_ok=True)
+                flow_path = root / FLOW_DIR / f"{name}.json"
+                cfg_run = _cfg_from_flow(known[name])
+                cfg_run.width, cfg_run.height = int(w * float(dpr)), int(h * float(dpr))
+                cfg_run.texts = True
+                cfg_run.dpr = float(dpr)
+                cfg_run.steps = str(flow_path)
+                cfg_run.frames_dir = str(fdir)
+                outcome = _run_godot(root, binary, fdir / "last.png", cfg_run, timeout)
+                if outcome.status != "PASS":
+                    run_errors.append(f"{vp} {name}: {outcome.status}")
+    rep = textsize_summarize(out, cfg)
+    cov = textsize_covers(out, cfg, vps)
+    compare = str(getattr(args, "compare", "") or "")
+    old = textsize_summarize(Path(compare).expanduser(), cfg) if compare else None
+    found = build_textsize(root, cfg, rep, cov, vps=vps, gate=gate,
+                           run_errors=run_errors, old=old)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "report.json").write_text(
+        json.dumps({"min_css": cfg["min_css"], "screens": rep, "cover": cov}, indent=1) + "\n",
+        encoding="utf-8",
+    )
+    ctx.out.extend(found.lines)
+    ctx.out.line(f"report: {out / 'report.json'}")
+    return found.status, found.fields
+
+
+MOVIE_DATA = "tools/data/movies.json"
+
+
+MOVIE_HEADER = ("scene", "hud", "zoom", "settle_ms", "seed", "floor", "px", "pz")
+
+
+_MARK_RE = re.compile(r"SHOT: mark name=(\S+) frame=(\d+)")
+
+
+def movie_state_flow(flow: dict, state: str) -> dict | None:
+    """The flow cut after its top-level shot named `state`: earlier
+    shots and their text asserts are dropped, setup steps stay."""
+    steps = flow.get("steps", [])
+    idx = next((i for i, s in enumerate(steps)
+                if isinstance(s, dict) and s.get("op") == "shot" and s.get("name") == state), -1)
+    if idx < 0:
+        return None
+    keep = [s for s in steps[:idx]
+            if not (isinstance(s, dict) and s.get("op") in ("shot", "assert_texts"))]
+    keep.append(steps[idx])
+    return {**{k: v for k, v in flow.items() if k != "steps"}, "steps": keep}
+
+
+def movie_scenario_flow(root: Path, sc: dict, flows: dict[str, dict]) -> tuple[dict, str]:
+    """Header keys + setup steps of a scenario; ({}, error) on trouble."""
+    if sc.get("flow"):
+        base = flows.get(str(sc["flow"]))
+        if base is None:
+            return {}, f"scenario flow {sc['flow']!r} is not in {FLOW_DIR}"
+        cut = movie_state_flow(base, str(sc.get("state", "")))
+        if cut is None:
+            return {}, f"flow {sc['flow']} has no state {sc.get('state')!r}"
+        return ({**{k: cut[k] for k in MOVIE_HEADER if k in cut},
+                 "steps": cut["steps"][:-1] + list(sc.get("steps", []))}, "")
+    return ({**{k: sc[k] for k in MOVIE_HEADER if k in sc},
+             "steps": list(sc.get("steps", []))}, "")
+
+
+def movie_compose(data: dict, name: str, root: Path, flows: dict[str, dict]) -> tuple[dict, str]:
+    """One shot flow for a movie: scenario setup, mark start, timeline,
+    mark end, a closing still. ({}, error) on trouble."""
+    mv = data.get("movies", {}).get(name)
+    if mv is None:
+        have = ", ".join(sorted(data.get("movies", {})))
+        return {}, f"no movie {name!r} (have: {have})"
+    sc = data.get("scenarios", {}).get(mv.get("scenario", ""))
+    if sc is None:
+        return {}, f"movie {name}: no scenario {mv.get('scenario')!r}"
+    base, err = movie_scenario_flow(root, sc, flows)
+    if err:
+        return {}, f"movie {name}: {err}"
+    head = {**{k: v for k, v in base.items() if k != "steps"},
+            **{k: mv[k] for k in MOVIE_HEADER if k in mv}}
+    fps = int(mv.get("fps", 30))
+    return ({
+        "about": f"movie {name}: {mv.get('about', '')}",
+        **head,
+        "width": int(mv.get("width", 1280)),
+        "height": int(mv.get("height", 720)),
+        "fixed_fps": fps,
+        "steps": base["steps"] + [{"op": "mark", "name": "start"}]
+        + list(mv.get("timeline", []))
+        + [{"op": "mark", "name": "end"}, {"op": "shot", "name": "end"}],
+    }, "")
+
+
+def movie_marks(lines: list[str]) -> dict[str, int]:
+    """{mark name: frame} from a shot run's SHOT: mark lines."""
+    out: dict[str, int] = {}
+    for ln in lines:
+        m = _MARK_RE.search(ln)
+        if m:
+            out[m.group(1)] = int(m.group(2))
+    return out
+
+
+def movie_cut(raw: Path, at: dict[str, int], fps: int, out: Path,
+              size: tuple[int, int] = (0, 0)) -> tuple[int, int, str]:
+    """Encode raw/f%08d.png from the start mark to the end mark;
+    (first frame, count, error)."""
+    from gameright.media import clip as media_clip
+
+    have = sorted(int(p.stem[1:]) for p in raw.glob("f[0-9]*.png") if p.stem[1:].isdigit())
+    if not have:
+        return 0, 0, f"movie maker wrote no frames in {raw}"
+    first = max(have[0], min(at.get("start", have[0]), have[-1]))
+    last = max(first, min(at.get("end", have[-1]), have[-1]))
+    try:
+        media_clip.encode_seq(raw / "f%08d.png", fps, first, last - first + 1, out, size)
+    except media_clip.ClipError as exc:
+        return 0, 0, str(exc)
+    return first, last - first + 1, ""
+
+
+def build_movie_list(data: dict) -> list[str]:
+    lines = []
+    for n, m in data.get("movies", {}).items():
+        lines.append(f"movie {n} | {m.get('scenario')} | {m.get('about', '')}")
+    for n, s in data.get("scenarios", {}).items():
+        lines.append(f"scenario {n} | {s.get('about', '') or '%s@%s' % (s.get('flow'), s.get('state'))}")
+    for n, v in data.get("views", {}).items():
+        lines.append(f"view {n} | {v.get('about', '')}")
+    for n, v in data.get("sets", {}).items():
+        lines.append(f"set {n} | {', '.join(v)}")
+    return lines
+
+
+def movie(ctx) -> tuple[str, dict]:
+    args = ctx.args
+    root = _root(ctx)
+    if not root.is_dir():
+        found = _missing_root(root, "the movie catalog")
+        ctx.out.extend(found.lines)
+        return found.status, found.fields
+    data_path = root / MOVIE_DATA
+    if not data_path.is_file():
+        ctx.out.line(f"No {_rel(root, data_path)} under this root.")
+        ctx.out.line("Movies are catalogued in tools/data/movies.json "
+                     "(movies, scenarios, views, sets); this tree has none.")
+        return "INFO", {"found": 0}
+    try:
+        data = json.loads(data_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        ctx.out.line(f"{_rel(root, data_path)} is not readable JSON.")
+        return "INFO", {"found": 0}
+    name = str(getattr(args, "name", "") or "")
+    if bool(getattr(args, "list", False)) or not name:
+        lines = build_movie_list(data)
+        ctx.out.line(f"# shot movie: {len(data.get('movies', {}))} movie(s) in {_rel(root, data_path)}")
+        ctx.out.extend(lines)
+        return "PASS", {"movies": len(data.get("movies", {})), "found": 1}
+    flows = _flows_by_name(root)
+    flow, err = movie_compose(data, name, root, flows)
+    if err:
+        ctx.out.line(f"Cannot compose movie: {err}.")
+        return "INFO", {"found": 0}
+    if bool(getattr(args, "dry_run", False)):
+        ctx.out.line(f"# shot movie {name}: composed flow (dry run, nothing recorded)")
+        for ln in json.dumps(flow, indent=1).splitlines():
+            ctx.out.line(ln)
+        return "INFO", {"movie": name, "steps": len(flow["steps"]), "found": 1}
+    game_arg = str(getattr(args, "game", "") or "")
+    game = Path(game_arg).expanduser() if game_arg else root
+    binary, blocked = _preflight(game, str(getattr(args, "godot", "") or ""))
+    if blocked is not None:
+        ctx.out.extend(blocked.lines)
+        return blocked.status, blocked.fields
+    if shutil.which("ffmpeg") is None:
+        ctx.out.line("ffmpeg is not on PATH; the recorded frames cannot be encoded without it.")
+        ctx.out.line("It is a declared, required dependency (deps.toml); run `gameright prove deps`.")
+        return "FAIL", {"found": 0}
+    log_dir_arg = getattr(args, "log_dir", None)
+    log_base = Path(str(log_dir_arg)).expanduser() if log_dir_arg else root / "_logs" / "movie"
+    out_arg = getattr(args, "out", None)
+    out = Path(str(out_arg)).expanduser() if out_arg else log_base / name / f"{name}.mp4"
+    if not out.is_absolute():
+        out = root / out
+    work = out.parent
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "movie-flow.json").write_text(json.dumps(flow, indent=1) + "\n", encoding="utf-8")
+    raw = work / "raw"
+    shutil.rmtree(raw, ignore_errors=True)
+    raw.mkdir(parents=True)
+    cfg = _cfg_from_flow(flow)
+    cfg.steps = str(work / "movie-flow.json")
+    cfg.frames_dir = str(work)
+    cfg.movie = str(raw / "f.png")
+    timeout = int(getattr(args, "timeout", 1800) or 1800)
+    _ensure_imported(game, binary, timeout)
+    outcome = _run_godot(game, binary, work / "end.png", cfg, timeout)
+    at = movie_marks(outcome.output.splitlines())
+    lines = [f"# shot movie: {name} scenario={data['movies'][name].get('scenario')} game={game}"]
+    lines += outcome.lines
+    if outcome.status != "PASS" or "end" not in at:
+        lines.append("the recording did not reach its end mark; no clip was cut.")
+        ctx.out.extend(lines)
+        fields = dict(outcome.fields)
+        fields["movie"] = name
+        _write_run_log(root, log_base, lines, "FAIL", fields)
+        return "FAIL", fields
+    first, count, cut_err = movie_cut(
+        raw, at, int(flow["fixed_fps"]), out, (int(flow["width"]), int(flow["height"])))
+    if cut_err:
+        lines.append(f"cut failed: {cut_err}")
+        ctx.out.extend(lines)
+        return "FAIL", {"movie": name, "found": 1}
+    if not bool(getattr(args, "keep_raw", False)):
+        shutil.rmtree(raw, ignore_errors=True)
+    info_line = ""
+    try:
+        from gameright.media import clip as media_clip
+
+        got = media_clip.info(out)
+        info_line = f"clip: {_rel(root, out)} {got['w']}x{got['h']} fps={got['fps']} sec={got['sec']} mb={got['mb']}"
+    except Exception as exc:  # ffprobe trouble is reported, not fatal
+        info_line = f"clip: {_rel(root, out)} (ffprobe could not read it back: {exc})"
+    lines.append(f"frames {first}..{first + count - 1} ({count}) -> {out}")
+    lines.append(info_line)
+    ctx.out.extend(lines)
+    fields = {"movie": name, "out": str(out), "frames": count, "found": 1}
+    _write_run_log(root, log_base, lines, "PASS", fields)
+    ctx.out.line(f"run log: {_rel(root, log_base)} (read it back with `gameright look summary movie`)")
+    return "PASS", fields
+
+
+def stitch_full_map(tiles_dir: Path, png: Path, max_px: int, keep: bool) -> dict:
+    """Stitch a sweep's tiles into one map PNG (the demo's stitch).
+
+    Reads tiles_dir/sweep.json (ppu, sinp, tile size, crop margins,
+    floor extent, per-tile world positions) and tiles_dir/tiles/*.png.
+    Returns the run's facts, including seam quality between neighbours.
+    Raises ValueError with a plain message on a bad sweep.
+    """
+    meta_path = tiles_dir / "sweep.json"
+    if not meta_path.is_file():
+        raise ValueError(f"no sweep.json in {tiles_dir}: the game's sweep op did not run")
+    import math
+
+    d = json.loads(meta_path.read_text(encoding="utf-8"))
+    ppu, sp = d["ppu"], d["sinp"]
+    tw, th, mx, my = d["tile_w"], d["tile_h"], d["crop_x"], d["crop_y"]
+    cw, ch = math.ceil(d["w"] * ppu), math.ceil(d["h"] * sp * ppu)
+    f = 1
+    while max_px > 0 and max(cw, ch) // f > max_px:
+        f *= 2
+    out_w, out_h = -(-cw // f), -(-ch // f)
+    canvas = bytearray(bytes((10, 10, 10, 255)) * (out_w * out_h))
+    place: dict[tuple[int, int], tuple[int, int, Path]] = {}
+    resid = 0.0
+    for t in d["tiles"]:
+        fx = (t["px"] - d["x0"]) * ppu - t["ux"]
+        fy = (t["pz"] - d["z0"]) * sp * ppu - t["uy"]
+        resid = max(resid, abs(fx - round(fx)), abs(fy - round(fy)))
+        ox, oy = round(fx), round(fy)
+        tile_path = tiles_dir / "tiles" / t["file"]
+        place[(t["r"], t["c"])] = (ox, oy, tile_path)
+        left = 0 if t["c"] == 0 else mx
+        right = tw if t["c"] == d["cols"] - 1 else tw - mx
+        top = 0 if t["r"] == 0 else my
+        bot = th if t["r"] == d["rows"] - 1 else th - my
+        try:
+            tile = pngimg.read(tile_path)
+        except pngimg.PngError as exc:
+            raise ValueError(f"tile {t['file']} is not readable: {exc}") from exc
+        piece = crop_region(tile, (left, top, right - left, bot - top))
+        if f > 1:
+            piece = _downscale_exact(piece, f)
+        _paste(canvas, out_w, piece, (ox + left) // f, (oy + top) // f, alpha=False)
+    # Seam quality: mean |delta| over the overlap strip of each
+    # neighbour pair, and how many pixels moved by more than 24.
+    means: list[float] = []
+    bad_px = 0
+    cache: dict[Path, pngimg.Image] = {}
+
+    def tile_at(p: Path) -> pngimg.Image:
+        if p not in cache:
+            cache[p] = pngimg.read(p)
+        return cache[p]
+
+    for (r, c), (ox, oy, fa) in place.items():
+        for dr, dc in ((0, 1), (1, 0)):
+            nb = place.get((r + dr, c + dc))
+            if nb is None:
+                continue
+            x0, y0 = max(ox, nb[0]), max(oy, nb[1])
+            x1, y1 = min(ox, nb[0]) + tw, min(oy, nb[1]) + th
+            if dc:
+                x0, x1 = max(x0, ox + tw - mx - 32), min(x1, ox + tw - mx + 32)
+            else:
+                y0, y1 = max(y0, oy + th - my - 32), min(y1, oy + th - my + 32)
+            if x1 <= x0 or y1 <= y0:
+                continue
+            ia, ib = tile_at(fa), tile_at(nb[2])
+            total = 0
+            count = 0
+            pair_bad = 0
+            for yy in range(y0, y1):
+                for xx in range(x0, x1):
+                    pa = ia.pixel(xx - ox, yy - oy)
+                    pb = ib.pixel(xx - nb[0], yy - nb[1])
+                    delta = max(abs(pa[k] - pb[k]) for k in range(3))
+                    total += delta
+                    count += 1
+                    if delta > 24:
+                        pair_bad += 1
+            if count:
+                means.append(total / count)
+                bad_px += pair_bad
+    png.parent.mkdir(parents=True, exist_ok=True)
+    pngimg.write(png, pngimg.Image(out_w, out_h, bytes(canvas)))
+    if not keep:
+        shutil.rmtree(tiles_dir, ignore_errors=True)
+    return {
+        "tiles": len(d["tiles"]), "full": (cw, ch), "out": (out_w, out_h),
+        "ppu": ppu, "reduce": f, "offset_resid": round(resid, 3),
+        "seam_pairs": len(means),
+        "seam_mean_diff": round(sum(means) / max(1, len(means)), 3),
+        "seam_worst_pair": round(max(means, default=0.0), 3),
+        "seam_pairs_over_4": sum(1 for m in means if m > 4),
+        "seam_bad_px": bad_px,
+    }
+
+
+def fullmap(ctx) -> tuple[str, dict]:
+    args = ctx.args
+    root = _root(ctx)
+    binary, blocked = _preflight(root, str(getattr(args, "godot", "") or ""))
+    if blocked is not None:
+        ctx.out.extend(blocked.lines)
+        return blocked.status, blocked.fields
+    seed = max(1, int(getattr(args, "seed", 42) or 42))
+    floor_n = max(1, int(getattr(args, "floor", 1) or 1))
+    zoom_v, zoom_err = _float(getattr(args, "zoom", ""), 1.0)
+    if zoom_err:
+        ctx.out.line(f"Bad --zoom: {zoom_err}.")
+        return "INFO", {"found": 0}
+    max_px = int(getattr(args, "max_px", 8192) or 0)
+    keep = bool(getattr(args, "keep_tiles", False))
+    log_dir = _log_dir(ctx, root)
+    stem = f"fullmap-s{seed}-f{floor_n}"
+    out_arg = getattr(args, "out", None)
+    out_png = Path(str(out_arg)).expanduser() if out_arg else log_dir / f"{stem}.png"
+    if not out_png.is_absolute():
+        out_png = root / out_png
+    tiles = out_png.parent / f"{stem}-tiles"
+    tiles.mkdir(parents=True, exist_ok=True)
+    flow = {
+        "name": "full-map", "scene": "dungeon", "seed": seed, "floor": floor_n,
+        "zoom": zoom_v, "hud": 0, "settle_ms": 0, "fixed_fps": 60,
+        "steps": [{"op": "sweep"}],
+    }
+    flow_path = tiles / "full-map-flow.json"
+    flow_path.write_text(json.dumps(flow, indent=1) + "\n", encoding="utf-8")
+    cfg = _cfg_from_flow(flow)
+    cfg.steps = str(flow_path)
+    cfg.frames_dir = str(tiles)
+    timeout = max(int(getattr(args, "timeout", 900) or 900), 900)
+    _ensure_imported(root, binary, timeout)
+    outcome = _run_godot(root, binary, tiles / "last.png", cfg, timeout)
+    lines = [f"# shot fullmap: seed={seed} floor={floor_n}"]
+    lines += outcome.lines
+    if outcome.status != "PASS":
+        ctx.out.extend(lines)
+        return outcome.status, dict(outcome.fields)
+    try:
+        facts = stitch_full_map(tiles, out_png, max_px, keep)
+    except (ValueError, KeyError, json.JSONDecodeError) as exc:
+        lines.append(f"stitch failed: {exc}")
+        ctx.out.extend(lines)
+        return "FAIL", {"found": 1}
+    lines.append(
+        f"map: {_rel(root, out_png)} size={facts['out'][0]}x{facts['out'][1]} "
+        f"(full {facts['full'][0]}x{facts['full'][1]}, reduce {facts['reduce']}x, "
+        f"tiles={facts['tiles']}, ppu={facts['ppu']})"
+    )
+    lines.append(
+        f"seams: pairs={facts['seam_pairs']} mean_diff={facts['seam_mean_diff']} "
+        f"worst={facts['seam_worst_pair']} over_4={facts['seam_pairs_over_4']} "
+        f"bad_px={facts['seam_bad_px']} offset_resid={facts['offset_resid']}"
+    )
+    ctx.out.extend(lines)
+    fields = {"out": str(out_png), "tiles": facts["tiles"],
+              "seam_bad_px": facts["seam_bad_px"], "found": 1}
+    log_file = _write_run_log(root, log_dir, lines, "PASS", fields)
+    ctx.out.line(f"run log: {_rel(root, log_file)} (read it back with `gameright look summary shots`)")
+    return "PASS", fields
+
+
+TUTORIAL_DATA = "tools/data/tutorial_shots.json"
+
+
+TUTORIAL_ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
+
+
+def _flow_shot_names(flow: dict) -> set[str]:
+    """Every shot name a flow produces, including inside repeats."""
+    names: set[str] = set()
+
+    def walk(steps: list) -> None:
+        for step in steps:
+            if isinstance(step, dict):
+                if step.get("op") == "shot" and step.get("name"):
+                    names.add(str(step["name"]))
+                if isinstance(step.get("steps"), list):
+                    walk(step["steps"])
+
+    walk(flow.get("steps", []) if isinstance(flow, dict) else [])
+    return names
+
+
+def tutorial_problems(root: Path, data: dict) -> list[str]:
+    """Manifest mistakes, checked without running the game."""
+    problems: list[str] = []
+    dest = str(data.get("dest", ""))
+    if not dest or dest.startswith(("/", "\\")) or ".." in Path(dest).parts:
+        problems.append(f"dest {dest!r} must be a folder inside the tree")
+    topics = data.get("topics")
+    if not isinstance(topics, dict) or not topics:
+        problems.append("topics is empty")
+        return problems
+    for tid, spec in sorted(topics.items()):
+        if not TUTORIAL_ID_RE.match(tid):
+            problems.append(f"{tid}: id must be lower_snake")
+            continue
+        if not isinstance(spec, dict):
+            problems.append(f"{tid}: topic must name a flow and a shot")
+            continue
+        flow_name, shot = str(spec.get("flow", "")), str(spec.get("shot", ""))
+        path = root / FLOW_DIR / f"{flow_name}.json"
+        flow = load_flow(path)
+        if flow is None:
+            problems.append(f"{tid}: no flow {flow_name} in {FLOW_DIR}")
+        elif shot not in _flow_shot_names(flow):
+            problems.append(f"{tid}: flow {flow_name} has no shot {shot!r}")
+    return problems
+
+
+def tutorial(ctx) -> tuple[str, dict]:
+    args = ctx.args
+    root = _root(ctx)
+    if not root.is_dir():
+        found = _missing_root(root, "the tutorial manifest")
+        ctx.out.extend(found.lines)
+        return found.status, found.fields
+    data_path = root / TUTORIAL_DATA
+    if not data_path.is_file():
+        ctx.out.line(f"No {_rel(root, data_path)} under this root.")
+        ctx.out.line("Tutorial shots are driven by that manifest "
+                     "(a dest folder and one flow+shot per topic); this tree has none.")
+        return "INFO", {"found": 0}
+    try:
+        data = json.loads(data_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        ctx.out.line(f"{_rel(root, data_path)} is not readable JSON.")
+        return "INFO", {"found": 0}
+    problems = tutorial_problems(root, data)
+    topics = data.get("topics", {}) if isinstance(data.get("topics"), dict) else {}
+    if problems or not bool(getattr(args, "run", False)):
+        lines = [f"# shot tutorial: {len(topics)} topic(s), problems={len(problems)}"]
+        lines += [f"  {p}" for p in problems]
+        if not problems:
+            lines.append("manifest checks pass; --run captures the frames.")
+        ctx.out.extend(lines)
+        return ("FAIL" if problems else "PASS"), {
+            "topics": len(topics), "problems": len(problems), "found": 1}
+    out_arg = getattr(args, "out", None)
+    out = Path(str(out_arg)).expanduser() if out_arg else root / "_out" / "tutorial"
+    if not out.is_absolute():
+        out = root / out
+    try:
+        rel_out = out.resolve().relative_to(root.resolve())
+    except ValueError:
+        rel_out = None
+    if rel_out is not None and rel_out.parts and rel_out.parts[0] == "assets":
+        ctx.out.line(f"Refused: {out} is under assets/ — tooling never writes there.")
+        return "FAIL", {"found": 1}
+    binary, blocked = _preflight(root, str(getattr(args, "godot", "") or ""))
+    if blocked is not None:
+        ctx.out.extend(blocked.lines)
+        return blocked.status, blocked.fields
+    timeout = int(getattr(args, "timeout", 600) or 600)
+    _ensure_imported(root, binary, timeout)
+    log_dir = _log_dir(ctx, root)
+    by_flow: dict[str, list[str]] = {}
+    for tid, spec in topics.items():
+        by_flow.setdefault(str(spec.get("flow", "")), []).append(tid)
+    run_problems: list[str] = []
+    frames_for: dict[str, Path] = {}
+    for flow_name, ids in sorted(by_flow.items()):
+        flow_path = root / FLOW_DIR / f"{flow_name}.json"
+        fdir = log_dir / flow_name
+        fdir.mkdir(parents=True, exist_ok=True)
+        cfg = _cfg_from_flow(load_flow(flow_path) or {})
+        cfg.steps = str(flow_path)
+        cfg.frames_dir = str(fdir)
+        outcome = _run_godot(root, binary, fdir / "last.png", cfg, timeout)
+        if outcome.status != "PASS":
+            run_problems.append(f"flow {flow_name} did not run clean ({outcome.status})")
+            continue
+        for tid in ids:
+            shot = str(topics[tid].get("shot", ""))
+            hits = sorted(fdir.glob(f"*-{shot}.png")) or sorted(fdir.glob(f"{shot}.png"))
+            if hits:
+                frames_for[tid] = hits[0]
+            else:
+                run_problems.append(f"{tid}: flow {flow_name} wrote no frame for shot {shot!r}")
+    if run_problems:
+        lines = ["# shot tutorial: the run did not produce every frame"]
+        lines += [f"  {p}" for p in run_problems]
+        ctx.out.extend(lines)
+        return "FAIL", {"topics": len(topics), "problems": len(run_problems), "found": 1}
+    out.mkdir(parents=True, exist_ok=True)
+    staged: dict[str, dict] = {}
+    for tid in sorted(topics):
+        src_frame = frames_for[tid]
+        target = out / f"{tid}.png"
+        shutil.copy2(src_frame, target)
+        staged[tid] = {
+            "file": target.name, "flow": str(topics[tid].get("flow", "")),
+            "shot": str(topics[tid].get("shot", "")),
+            "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+        }
+    (out / "tutorial_shots.json").write_text(
+        json.dumps({"dest": data.get("dest", ""), "topics": staged}, indent=1) + "\n",
+        encoding="utf-8",
+    )
+    lines = [f"# shot tutorial: staged {len(staged)} frame(s) in {out}"]
+    lines += [f"  {tid}: {s['file']} (flow {s['flow']}, shot {s['shot']})"
+              for tid, s in sorted(staged.items())]
+    lines.append(f"staged manifest: {out / 'tutorial_shots.json'} "
+                 f"(copy it to {data.get('dest', '')} when it looks right)")
+    ctx.out.extend(lines)
+    return "PASS", {"topics": len(staged), "problems": 0, "found": 1}

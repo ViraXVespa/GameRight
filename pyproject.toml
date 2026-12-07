@@ -5,18 +5,17 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gameright"
 version = "0.1.0"
-description = "GameRight: an organic, need-driven collection of tools for agentic game development. This distribution carries the built-in toolsets that have not split out yet (shot / ship), which plug into gameright-core's federated registry through the gameright.commands entry point; the gameright / gr CLI itself ships in gameright-core, and the doc and media toolsets ship as gameright-doc and gameright-media, as do the look toolset's generic half (gameright-look), the prove group's generic half (gameright-prove), the img toolset with the imglib library folded in (gameright-img), and the Godot toolset with the godot_qa kit folded in (gameright-godot: the look group's Godot third, the prove group's Godot half, and the lint writers)."
+description = "GameRight: an organic, need-driven collection of tools for agentic game development. This distribution carries the built-in toolsets that have not split out yet (ship), which plug into gameright-core's federated registry through the gameright.commands entry point; the gameright / gr CLI itself ships in gameright-core, and the doc and media toolsets ship as gameright-doc and gameright-media, as do the look toolset's generic half (gameright-look), the prove group's generic half (gameright-prove), the img toolset with the imglib library folded in (gameright-img), the Godot toolset with the godot_qa kit folded in (gameright-godot: the look group's Godot third, the prove group's Godot half, and the lint writers), and the Godot shot toolset (gameright-godot-shot: the shot group, decomposed from its monolith, its stdlib PNG codec riding inside)."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-dependencies = ["gameright-core", "gameright-doc", "gameright-media", "gameright-look", "gameright-prove", "gameright-img", "gameright-godot"]
+dependencies = ["gameright-core", "gameright-doc", "gameright-media", "gameright-look", "gameright-prove", "gameright-img", "gameright-godot", "gameright-godot-shot"]
 
 # The federated registry: gameright-core discovers these entry points
 # (group "gameright.commands") and calls each register(registry) to
 # build the CLI/MCP/catalog surface from whatever is installed. This is
 # the same mechanism a third-party toolset uses — no hardcoded list.
 [project.entry-points."gameright.commands"]
-shot = "wdbtools.definitions.shot:register"
 ship = "wdbtools.definitions.ship:register"
 
 [tool.setuptools.packages.find]

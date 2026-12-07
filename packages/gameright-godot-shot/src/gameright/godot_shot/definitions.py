@@ -1,7 +1,7 @@
 """The shot group's command definitions.
 
 One module per phase group, registered through the ``gameright.commands``
-entry point (see the root pyproject) — core discovers and merges them
+entry point (see this package's pyproject) — core discovers and merges them
 with every other installed provider; nothing here is imported by core."""
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ def register(registry: Registry) -> None:
             name="capture",
             group="shot",
             help="Capture a posed-camera postcard of one scene through the game's shot protocol.",
-            handler="wdbtools.shot:capture",
+            handler="gameright.godot_shot.driver:capture",
             args=(
                 shot_root_arg,
                 Arg("scene", default="dungeon", choices=("dungeon", "camp", "hub", "title", "splash", "fs_gate"), help="Scene to shoot (default dungeon)."),
@@ -52,7 +52,7 @@ def register(registry: Registry) -> None:
             name="flow",
             group="shot",
             help="Run one scripted shot flow: scripted input, shots, and asserts in one Godot boot.",
-            handler="wdbtools.shot:flow",
+            handler="gameright.godot_shot.driver:flow",
             args=(
                 Arg("flow", kind="positional", help="Flow name under tools/data/shot-flows/, or a flow JSON path."),
                 shot_root_arg,
@@ -68,7 +68,7 @@ def register(registry: Registry) -> None:
             name="flows",
             group="shot",
             help="Survey the shot flows in a tree: one line per flow, no pictures taken.",
-            handler="wdbtools.shot:flows",
+            handler="gameright.godot_shot.flows:flows",
             args=(shot_root_arg,),
         )
     )
@@ -77,7 +77,7 @@ def register(registry: Registry) -> None:
             name="diff",
             group="shot",
             help="Before/after pixel diff of two PNGs, or two folders paired by file name.",
-            handler="wdbtools.shot:diff",
+            handler="gameright.godot_shot.images:diff",
             args=(
                 Arg("before", kind="positional", help="Before PNG, or a folder of PNGs."),
                 Arg("after", kind="positional", help="After PNG, or a folder of PNGs."),
@@ -93,7 +93,7 @@ def register(registry: Registry) -> None:
             name="crop",
             group="shot",
             help="Crop one region of a PNG and enlarge it (nearest-neighbour).",
-            handler="wdbtools.shot:crop",
+            handler="gameright.godot_shot.images:crop",
             args=(
                 Arg("png", kind="positional", help="PNG to crop."),
                 Arg("box", required=True, help="Region to crop: X,Y,W,H in pixels."),
@@ -107,7 +107,7 @@ def register(registry: Registry) -> None:
             name="inspect",
             group="shot",
             help="Named image facts about one PNG: describe, blank, contrast.",
-            handler="wdbtools.shot:inspect",
+            handler="gameright.godot_shot.images:inspect",
             args=(
                 Arg("png", kind="positional", help="PNG to inspect."),
                 Arg("check", default="all", choices=("all", "describe", "blank", "contrast"),
@@ -120,7 +120,7 @@ def register(registry: Registry) -> None:
             name="gaps",
             group="shot",
             help="UI states with no shot flow, and flow problems, from a tree's states.json.",
-            handler="wdbtools.shot:gaps",
+            handler="gameright.godot_shot.flows:gaps",
             args=(
                 shot_root_arg,
                 Arg("strict", kind="flag", help="Fail on uncovered states too (default: gaps are INFO)."),
@@ -134,7 +134,7 @@ def register(registry: Registry) -> None:
             name="zoom",
             group="shot",
             help="Enlarge regions of a shot, from its full-size original in full/ when one is kept; several regions become one labeled montage.",
-            handler="wdbtools.shot:zoom",
+            handler="gameright.godot_shot.images:zoom",
             args=(
                 Arg("src", kind="positional", help="PNG to zoom (the downsized shot)."),
                 Arg("box", many=True, help="Region X,Y,W,H (repeatable)."),
@@ -153,7 +153,7 @@ def register(registry: Registry) -> None:
             name="ocr",
             group="shot",
             help="Read a PNG (or one box in it) with the local Tesseract and rate the read ok/weak/fail (confidence, x-height, contrast, optional expected text).",
-            handler="wdbtools.shot:ocr",
+            handler="gameright.godot_shot.images:ocr",
             args=(
                 Arg("pngs", kind="positional", many=True, help="PNG file(s) to read."),
                 Arg("box", help="Read only this region: X,Y,W,H in pixels."),
@@ -168,7 +168,7 @@ def register(registry: Registry) -> None:
             name="textsize",
             group="shot",
             help="On-screen text sizes per screen and viewport in CSS px, from tools/data/text-size.json; --gate fails on under-floor text in gated viewports.",
-            handler="wdbtools.shot:textsize",
+            handler="gameright.godot_shot.record:textsize",
             args=(
                 shot_root_arg,
                 Arg("flow", help="Flow names, comma-separated (default: the data file's list)."),
@@ -188,7 +188,7 @@ def register(registry: Registry) -> None:
             name="movie",
             group="shot",
             help="Record a catalog movie (tools/data/movies.json): scenario setup plus an input timeline, cut between its marks into an MP4.",
-            handler="wdbtools.shot:movie",
+            handler="gameright.godot_shot.record:movie",
             args=(
                 Arg("name", help="Movie name (omit, or pass --list, to list the catalog)."),
                 shot_root_arg,
@@ -208,7 +208,7 @@ def register(registry: Registry) -> None:
             name="fullmap",
             group="shot",
             help="The whole dungeon floor in one PNG: the game's sweep op tiles the floor, this stitches the tiles and scores the seams.",
-            handler="wdbtools.shot:fullmap",
+            handler="gameright.godot_shot.record:fullmap",
             args=(
                 shot_root_arg,
                 Arg("seed", type="int", default=42, help="Dungeon seed (default 42)."),
@@ -228,7 +228,7 @@ def register(registry: Registry) -> None:
             name="review",
             group="shot",
             help="A second opinion on PNGs: stage them with a job file in a scratch folder and run an external reviewer program over them; its report.md verdict is the result.",
-            handler="wdbtools.shot:review",
+            handler="gameright.godot_shot.images:review",
             args=(
                 Arg("pngs", kind="positional", many=True, help="PNG file(s) to review."),
                 Arg("question", required=True, help="The question the reviewer must answer from the pictures."),
@@ -246,7 +246,7 @@ def register(registry: Registry) -> None:
             name="show",
             group="shot",
             help="Stage picture sheets in one prove-view folder (one sheet per group) and open the first sheet.",
-            handler="wdbtools.shot:show",
+            handler="gameright.godot_shot.images:show",
             args=(
                 Arg("items", kind="positional", many=True, help="PNG paths, each optionally =description; frames under a shot-flow/<flow>/ folder group by flow."),
                 Arg("groups", many=True, help="A named group as NAME:PATH=desc;PATH=desc (repeatable)."),
@@ -261,7 +261,7 @@ def register(registry: Registry) -> None:
             name="tutorial",
             group="shot",
             help="How-to-Play screenshots from tools/data/tutorial_shots.json: check the manifest, or --run to capture and stage every topic's frame.",
-            handler="wdbtools.shot:tutorial",
+            handler="gameright.godot_shot.record:tutorial",
             args=(
                 shot_root_arg,
                 Arg("run", kind="flag", help="Capture each topic's flow and stage the frames (default: check the manifest only)."),
@@ -277,7 +277,7 @@ def register(registry: Registry) -> None:
             name="bake-check",
             group="shot",
             help="Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).",
-            handler="wdbtools.shot:bake_check",
+            handler="gameright.godot_shot.flows:bake_check",
             args=(shot_root_arg,),
         )
     )
