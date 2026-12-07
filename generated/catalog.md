@@ -13,6 +13,15 @@ Arguments:
 
 - `--verbose` (flag) — Also show each command's handler path.
 
+### `wdb look context`
+
+Assemble a bounded context packet for an area, system, or keyword.
+
+Arguments:
+
+- `target` (positional, str) — Area, system, or keyword to assemble context for.
+- `--root` (option, str) — Tree to read routes, codemap, and docs from (default: this package's checkout).
+
 ## prove — Verify changes: gates, checks, lint, smokes.
 
 ### `wdb prove about`

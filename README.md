@@ -26,6 +26,43 @@ PYTHONPATH=src python3 -m wdbtools look about
 or install it (`pip install -e .`) and use the `wdb` command. Tests:
 `python3 -m unittest discover -s tests`.
 
+## Commands
+
+### `wdb look context <target> [--root <tree>]`
+
+Assemble a bounded context packet for an area, system, or keyword — the
+rebuild of the demo's slice.py packet idea as one call instead of a
+multi-step ritual. It replaces assembling ~152 KB of routing docs by
+hand with a packet of a few KB.
+
+```
+PYTHONPATH=src python3 -m wdbtools look context registry
+PYTHONPATH=src python3 -m wdbtools look context combat --root ~/path/to/game-repo
+```
+
+`--root` is the tree to read from; it defaults to this package's own
+checkout. Point it at a game repo to assemble context from that repo's
+routes, codemap, and design docs. The declared sources are
+`design/routes.yaml`, `design/codemap.md` (or `design/code-map.md`),
+`generated/catalog.md`, `README.md`, `CONVENTIONS.md`, and every other
+Markdown file under `design/`; a source that is absent is named in the
+packet header, never an error.
+
+The packet lists, in priority order: matching commands from the live
+registry, matching route entries (with their parent keys), matching
+codemap rows, matching doc sections, and file names containing the
+target. Per-section caps and a ~12 KB overall cap keep the packet small;
+the contract budget then shows the best of it on stdout and writes the
+full packet to the `_logs/look-context/` detail file named in the
+truncation note. A target with no matches — or a root that does not
+exist — still returns a plain-words packet explaining what was searched
+and what was missing, with status INFO and exit 0.
+
+Every other command so far is the per-group `about`
+(`wdb look about`, `wdb prove about`, …), which describes its phase
+group and lists the group's commands from the registry. The full,
+generated list lives in `generated/catalog.md`.
+
 ## Adding a command
 
 A command is defined **once**; every surface is generated from that
