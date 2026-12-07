@@ -1,4 +1,4 @@
-"""``wdb doc task``: shared task files in a tree's ``design/tasks/``.
+"""``gameright doc task``: shared task files in a tree's ``design/tasks/``.
 
 The demo's ``docs.py task`` is how Web, Build, and Bot sessions hand
 work to each other across sittings: one open task is one
@@ -29,7 +29,7 @@ Two demo behaviors are deliberately not carried over. The demo's
 opt-in — ``done --changelog <file>`` appends the same
 ``- Finished task <id>: <title>.`` bullet to any markdown file named —
 because this repo's changelog mechanics are entry files
-(`wdb doc changelog`), and a game repo chooses its own record. And the
+(`gameright doc changelog`), and a game repo chooses its own record. And the
 demo's resume/command lint (which validated a Build task's launch line
 against that repo's routes.yaml and tool table) is game-repo wiring,
 not task format; ``check`` here validates the format only.
@@ -230,7 +230,7 @@ def task_problems(root: Path) -> list[str]:
         if t.get("owner") not in OWNERS:
             out.append(f"{where}: `owner:` must be one of {', '.join(OWNERS)}")
         if t.get("status") not in STATUSES:
-            out.append(f"{where}: `status:` must be one of {', '.join(STATUSES)} (a done task is deleted: `wdb doc task done --id {tid}`)")
+            out.append(f"{where}: `status:` must be one of {', '.join(STATUSES)} (a done task is deleted: `gameright doc task done --id {tid}`)")
         if not t.get("done-when") or FILL in t.get("done-when", ""):
             out.append(f"{where}: `done-when:` is empty or unfilled")
         needs = split_needs(t.get("needs", ""))
@@ -251,7 +251,7 @@ def task_problems(root: Path) -> list[str]:
         else:
             want = "\n".join([BEGIN] + index_lines(tasks) + [END])
             if text[i:j + len(END)] != want:
-                out.append(f"{TASKS_REL}/README.md index is stale: run `wdb doc task index`")
+                out.append(f"{TASKS_REL}/README.md index is stale: run `gameright doc task index`")
     return out
 
 

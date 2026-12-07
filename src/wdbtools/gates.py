@@ -1,4 +1,4 @@
-"""``wdb prove`` Godot-runtime gates: the demo's gate.py, rebuilt.
+"""``gameright prove`` Godot-runtime gates: the demo's gate.py, rebuilt.
 
 Batch 2 of the prove group (batch 1, the static checks, is prove.py).
 The tools audit folds gate.py into the same ONE verification surface as
@@ -23,7 +23,7 @@ exit 0 — never a crash and never a fake PASS.
 One smoke surface, not two: the demo grew ``smokes`` (PC, per
 door/job) and ``bot-smokes`` (headless, per phase) into near-identical
 commands a fresh session picks between wrongly (the audit names this a
-sharp edge). Here there is only ``wdb prove smoke``: ``--mode
+sharp edge). Here there is only ``gameright prove smoke``: ``--mode
 headless`` is the bot-smokes behaviour (the CI/Bot path, and the only
 mode that runs on a box without a display), ``--mode display`` is the
 PC behaviour (real renderer, via xvfb-run when no display is live).

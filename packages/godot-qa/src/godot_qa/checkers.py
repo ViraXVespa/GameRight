@@ -5,7 +5,7 @@ suite. dupes and unused are the first two checkers; later hygiene
 checkers (the demo lint family's read-only remainder) slot in by
 adding one entry here and one module with a `run()` — the CLI, the
 `python -m godot_qa` entry and any host surface (such as
-`wdb prove`) all read this registry, so a new checker appears
+`gameright prove`) all read this registry, so a new checker appears
 everywhere at once.
 """
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Promo styling for ``wdb media clip`` — ported from the demo's
+"""Promo styling for ``gameright media clip`` — ported from the demo's
 clip_promo.py.
 
 The promo before/after wipe (used by ``clip wipe|ba --style promo``):

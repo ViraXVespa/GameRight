@@ -1,4 +1,4 @@
-"""``wdb doc tunable``: the numbers layer in ``design/tunables*.md``.
+"""``gameright doc tunable``: the numbers layer in ``design/tunables*.md``.
 
 A game tree's tunables docs are curated markdown tables — one row per
 number, a Key cell and a Live cell — and the demo's rule was absolute:
@@ -293,7 +293,7 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
 
     # get / set / add all name a key.
     if not key:
-        raise _Refused(f"tunable {action}: pass --key (example: `wdb doc tunable {action} --key move_speed`).")
+        raise _Refused(f"tunable {action}: pass --key (example: `gameright doc tunable {action} --key move_speed`).")
 
     if action == "get":
         found, exists = _find(root, key, system)
@@ -363,7 +363,7 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
         before = docio.read_text(path)
         lines = insert_row(before.text.split("\n"), hit, f"`{key}`", str(value))
         report = [
-            f"{_rel(root, path)}: new row `{key}` = {value} after line {hit.index + 1} [{hit.section}]; other cells are `-` — fill them with `wdb doc patch replace`",
+            f"{_rel(root, path)}: new row `{key}` = {value} after line {hit.index + 1} [{hit.section}]; other cells are `-` — fill them with `gameright doc patch replace`",
         ]
         if dry:
             report.append("dry run: nothing written")

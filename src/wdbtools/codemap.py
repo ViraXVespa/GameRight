@@ -1,4 +1,4 @@
-"""``wdb doc code-map``: the design/code-map.md table — check, row, patch, sweep.
+"""``gameright doc code-map``: the design/code-map.md table — check, row, patch, sweep.
 
 The demo's ``docs.py code-map`` family (``tools/lib/docs/code_map.py`` +
 ``code_map_lib.py``), rebuilt on the registry. The phase-0 audit filed
@@ -47,9 +47,9 @@ paths never contain commas), and a missing ``--root`` degrades to a
 plain-words INFO instead of the demo's hard failure — a missing map in
 an existing tree still FAILs, as the demo's does.
 
-Overlap, deliberately kept separate: ``wdb look context`` extracts
+Overlap, deliberately kept separate: ``gameright look context`` extracts
 keyword-matching rows from a map to build its context packets (a read
-for a different job), and ``wdb prove load-graph`` (prove batch 1)
+for a different job), and ``gameright prove load-graph`` (prove batch 1)
 checks that design docs are routed through routes.yaml doors — it
 never opens the code map. This module is the code map's owner: the
 only place rows are parsed for coverage or mutated.
@@ -487,7 +487,7 @@ def build_check(root: Path) -> Found:
     failed = bool(unmapped or missing or dupes)
     if failed:
         lines += [
-            "next: UNMAPPED -> `wdb doc code-map patch --system <System> --add <path>`; "
+            "next: UNMAPPED -> `gameright doc code-map patch --system <System> --add <path>`; "
             "MISSING -> `--remove <path>` (or `--rename old=new`) on its row; "
             "DUPLICATE -> keep one row, `--remove` it from the others "
             "(name it there without backticks)",
@@ -533,7 +533,7 @@ def build_row(root: Path, needle: str) -> Found:
         return Found(
             lines=[
                 "Name a script path or a system name: "
-                "`wdb doc code-map row --path scripts/foo/bar.gd` (or --path Dungeon).",
+                "`gameright doc code-map row --path scripts/foo/bar.gd` (or --path Dungeon).",
             ],
             fields={"action": "row", "found": 0, "matches": 0},
         )
@@ -564,7 +564,7 @@ def build_row(root: Path, needle: str) -> Found:
         lines += [
             "NO_ROW",
             f"No code-map row lists {needle}. Pass a script path or a system "
-            "name (`wdb doc code-map check` lists UNMAPPED scripts).",
+            "name (`gameright doc code-map check` lists UNMAPPED scripts).",
         ]
         return Found(
             lines=lines,
@@ -576,7 +576,7 @@ def build_row(root: Path, needle: str) -> Found:
     if len(hits) > 1:
         lines.append(
             "note: more than one row lists this path — a file lives in exactly "
-            "one row; `wdb doc code-map check` reports it as a duplicate."
+            "one row; `gameright doc code-map check` reports it as a duplicate."
         )
     return Found(
         lines=lines,
@@ -619,7 +619,7 @@ def build_patch(
         return Found(
             lines=[
                 "Nothing to do: pass at least one of --add, --remove, --rename.",
-                "Example: `wdb doc code-map patch --system Debug --add scripts/x.gd`.",
+                "Example: `gameright doc code-map patch --system Debug --add scripts/x.gd`.",
             ],
             status="FAIL",
             fields={**fields0, "error": "no-ops"},

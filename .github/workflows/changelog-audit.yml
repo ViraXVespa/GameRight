@@ -36,7 +36,7 @@ jobs:
             echo "New ref or unparseable range — nothing to audit."
             exit 0
           fi
-          PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc changelog check \
+          PYTHONPATH=src:packages/gameright-core/src python3 -m gameright doc changelog check \
             --range "$BEFORE..$AFTER" --base-ref "$BEFORE"
       - name: Open a tracking issue for a missing entry
         if: failure() && steps.audit.outcome == 'failure'
