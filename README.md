@@ -53,13 +53,14 @@ get it. The required ones today:
 - **Godot 4** — the prove gates, `shot capture`/`flow`, and
   `ship export`. Found via `--godot`, `$GODOT_BIN`, PATH, or a pinned
   install under `~/.local/share/godot/`.
-- **Tesseract OCR** — `wdb shot ocr`. The command itself is a pending
-  shot batch; the dependency is declared and required now, so the
-  port lands on a ready, checked dependency instead of a silent skip.
+- **Tesseract OCR** — `wdb shot ocr` reads shot text with it and
+  rates the read; a missing Tesseract fails the command in plain
+  words, never a silent skip.
 
 Optional deps (only the named commands degrade): **xvfb-run** for
 display-mode runs on headless Linux, **fc-match** (fontconfig) for
-caption font lookup, and **Pillow** for `media clip mark`.
+caption font lookup, **Pillow** for `media clip mark`, and a desktop
+**viewer** (xdg-open / open) for `shot show`.
 
 Setup is finished when the check says so:
 
@@ -222,7 +223,7 @@ builds.
 Validated against the frozen demo: the hash is bit-identical, and
 notes publishes the demo's real label (1.0.0, 8 entries).
 
-### The shot group: `wdb shot <capture|flow|flows|diff|crop|inspect|gaps|bake-check>`
+### The shot group: `wdb shot <capture|flow|flows|diff|crop|zoom|inspect|gaps|bake-check|ocr|textsize|movie|fullmap|review|show|tutorial>`
 
 The demo's shots.py and bake.py check, rebuilt as the evidence
 surface. `capture` and `flow` drive a game through the demo's shot
@@ -238,30 +239,62 @@ stdlib image work (the codec is `pngimg.py` — no Pillow): before/after
 pixel diffs with masks and a ratio limit, region crops enlarged, and
 named facts (describe / blank / contrast; a blank image fails).
 `gaps` reports UI states with no shot flow and flow problems from a
-tree's `tools/data/shot-flows/states.json`. `bake-check` verifies a
+tree's `tools/data/shot-flows/states.json`; it also checks each
+flow's publish manifest (frames present, sha256 current, never under
+assets/) and, with `--changed <ref>`, lists states that are new
+since that git ref. `bake-check` verifies a
 game repo's committed bake PNGs against the stamps in its light
 sources — the check the game crashes without, done in words first.
+
+Batch 2 completes the group. `zoom` enlarges regions of a shot from
+its kept full-size original (`full/<name>`), several regions as one
+labeled montage. `ocr` reads a PNG or one box in it with the local
+Tesseract and rates the read ok/weak/fail from confidence, x-height
+(in a 1080 frame), WCAG contrast, and an optional expected-text
+match — all measured in pure Python on the stdlib codec. `textsize`
+reports on-screen text sizes per screen and viewport in CSS px from
+`tools/data/text-size.json`, with a `--gate` mode for CI. `movie`
+records a catalog movie (`tools/data/movies.json`: a scenario's
+setup plus an input timeline) through Godot's movie maker and cuts
+it between its marks with ffmpeg (`media_clip.encode_seq`).
+`fullmap` runs the game's sweep op and stitches the tiles into one
+map PNG, scoring the seams. `review` stages PNGs with a job file in
+a scratch folder and runs an external reviewer program over them —
+its report's VERDICT line is the result, and with no reviewer
+configured it fails in plain words rather than inventing one.
+`show` composes picture sheets into `_logs/prove-view/<ask>/` and
+opens the first. `tutorial` checks the How-to-Play manifest
+(`tools/data/tutorial_shots.json`) and, with `--run`, captures and
+stages every topic's frame.
 
 ```
 PYTHONPATH=src python3 -m wdbtools shot capture --scene camp --root ~/path/to/game-repo
 PYTHONPATH=src python3 -m wdbtools shot flow camp-inventory --no-pixels --root ~/path/to/game-repo
 PYTHONPATH=src python3 -m wdbtools shot diff before.png after.png --max-ratio 0.02
 PYTHONPATH=src python3 -m wdbtools shot bake-check --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools shot ocr frame.png --box 748,220,1224,94 --expect "WHAT DWELLS BELOW"
+PYTHONPATH=src python3 -m wdbtools shot textsize --from-dir _logs/textsize/run --gate --root ~/path/to/game-repo
 ```
 
-Not in this batch, by name: movie, ocr (its Tesseract dependency is
-now declared in deps.toml and installed in CI, so the port is
-unblocked), textsize, review, show,
-tutorial, the full-map sweep stitch, multi-region zoom montages,
-gaps --changed and the publish-manifest checks, the bake
-inputs/leak/roof/soles analyses (game-side data), and the perf
-visuals (a real renderer and the game's own walks — the perf batch).
+Not ported, by name and by the game-specific rulings: the bake
+inputs/leak/roof/soles analyses (they read the demo game's own hub
+bake data — its footprints file, layout spec, and actor scenes; the
+stamp check above is the reusable pattern), the perf visuals (the
+perf group's own batch: a real renderer and the game's own walks),
+and movie's `--refs` two-ref comparison (it stands on the media
+compose layer, a separate unported batch, and injects the target
+game's own debug shot tooling into ref worktrees by path).
 Validated against the frozen demo: a camp capture at 1920x1080
 (2.07 MB, band good), a smoke flow's asserts passing headless, the
 hub bake stamp matching, gaps clean over 32 states and 49 flows —
 and one true positive: the demo's ground_wear bake does not match
 its stamp (the reference implementation under Pillow computes the
-same hash), so bake-check correctly reports it stale.
+same hash), so bake-check correctly reports it stale. Batch 2 adds:
+gaps still clean with the publish checks on, the tutorial manifest
+checking clean (10 topics), the movie catalog listing and composing
+(10 movies), textsize re-reading the demo's own run (66 screens,
+nothing under floor, gate green), and a two-region zoom montage
+from a kept 1920x1080 original.
 
 ### The prove static checks: `wdb prove <contracts|catalogs|script-cap|load-graph|docs-size|selftests|prove>`
 
@@ -414,14 +447,36 @@ timed `--cue`s), `sbs`, `export` (X / GIF / portrait, with the X
 limits checked), `crop`, `zoom`, `fit`, `wipe`, `pip`, and `mark`.
 Inputs are paths as given; `--root` places the default output folder
 (`<root>/_logs/clip/`) and the `tools/data/movies.json` that named
-`--box` regions read. Not ported: the demo's compose layer (`spec`,
-`montage`, `ba`, `punch`, `callout`), the promo styling, and the
-portrait subject-tracking fills — those are their own batch.
+`--box` regions read.
+
+The compose layer sits on top of those primitives, in three modules
+mirroring the demo's own layering (`media_promo` for the promo
+styling, `media_track` for subject tracking and segment joins,
+`media_compose` for the recipes): `punch` (ease into a `--box`, hold,
+ease back out), `callout` (a box or `--shape ring` outline plus a
+promo chip label, optional `--leader` line, over `--start`/`--end`),
+`montage` (clips joined with `--fade`, chip titles from `--labels`,
+an optional `--end-card "TITLE|SUBLINE"`), `ba` (the before/after
+recipe: it finds what changed, zooms in and slider-wipes a small or
+subtle change, and goes side by side for a big one; `--layout`
+forces a choice), and `spec` (a JSON edit list — punch / callout /
+caption / hold / lower-third / ba / export steps, or a montage with
+per-segment titles, trims, joins and callouts — run in order, paths
+relative to the spec file). `wipe --style promo` (and `ba --style
+promo`) is the promo comparison: chip labels with `--subs`, an eased
+grip divider, one sweep, and a `.comparison.json` recipe sidecar
+next to the output. The portrait fills `--fill track|focus|box` on
+`fit`, `export`, `montage` and spec exports crop to the tracked or
+callout region per segment before any chips are drawn. The demo's
+`encode_seq` is not here — it belongs to the shot group's movie
+port.
 
 ```
 PYTHONPATH=src python3 -m wdbtools media clip info clip.mp4
 PYTHONPATH=src python3 -m wdbtools media clip trim clip.mp4 --start 1.5 --end 6 --out short.mp4
 PYTHONPATH=src python3 -m wdbtools media clip sbs before.mp4 after.mp4 --out compare.mp4
+PYTHONPATH=src python3 -m wdbtools media clip ba before.mp4 after.mp4 --out ba.mp4
+PYTHONPATH=src python3 -m wdbtools media clip spec edit.json --out promo.mp4
 ```
 
 `wdb media sfx` renders placeholder SFX wavs from a cue spec
@@ -435,6 +490,49 @@ against the frozen demo passes all 21 of its cues. `--list`,
 PYTHONPATH=src python3 -m wdbtools media sfx --root ~/path/to/game-repo
 PYTHONPATH=src python3 -m wdbtools media sfx --check --root ~/path/to/game-repo
 PYTHONPATH=src python3 -m wdbtools media sfx --list --prefix p9_ --root ~/path/to/game-repo
+```
+
+### The img group: `wdb img <key|remap|matte|compare|info>`
+
+The thin command surface over the extracted `packages/imglib`
+package — the piece PR #8 deliberately left as a separate decision,
+taken when the remaining tools work was completed (2026-12-07). Like
+`media`, it fits no phase group (keying a sprite plate is neither
+evidence production nor docs nor shipping), so it is a small group of
+its own. The library does the work; the commands parse, call, and
+report:
+
+- `key SRC [--out PNG] [--band N]` — key one chroma plate to alpha
+  with the staged keyer (`imglib.matte`), the one the demo's sprite
+  pipeline keyed with. A picture with no plate on its border is
+  written unchanged, as INFO.
+- `remap SRC [--out PNG] [--wand N] [--tol N] [--edge N] [--mask PNG]`
+  — repaint a generated plate to exact #FF00FF
+  (`imglib.key.remap_plate`, the demo's `media.py plate-remap`).
+- `matte PNG` — inspect a keyed picture: describe facts plus the
+  plate-bleed halo check; leftover bleed is a FAIL.
+- `compare BEFORE AFTER [--tol N] [--max-ratio R] [--heatmap PNG]` —
+  pixel diff with the library's metrics (score, changed share,
+  regions). `--max-ratio` is the fail gate. (The shot group's `diff`
+  is a different tool: stdlib-PNG game-shot evidence.)
+- `info PNG [--colors N]` — describe one image: size, alpha,
+  content box, palette (`imglib.look.describe`).
+
+Paths are arguments (no `--root`), the way the demo's plate-remap
+took them. The dependency boundary holds: wdbtools stays stdlib-only
+and these commands import imglib lazily — an installed package wins,
+otherwise this checkout's `packages/imglib/src` is used. When the
+package or one of its deps (Pillow, numpy, OpenCV — the package's
+own, per deps.toml) is missing, the command FAILs in plain words
+naming what is missing and the install command
+(`python3 -m pip install ./packages/imglib`) — never a traceback,
+never a silent skip.
+
+```
+PYTHONPATH=src python3 -m wdbtools img key plate.png
+PYTHONPATH=src python3 -m wdbtools img remap generated.png --out plate.png
+PYTHONPATH=src python3 -m wdbtools img matte sprite.keyed.png
+PYTHONPATH=src python3 -m wdbtools img compare before.png after.png --max-ratio 0.02
 ```
 
 ### `wdb doc changelog <check|next|assemble>`

@@ -461,6 +461,151 @@ def register_all(registry: Registry) -> None:
             args=(
                 shot_root_arg,
                 Arg("strict", kind="flag", help="Fail on uncovered states too (default: gaps are INFO)."),
+                Arg("changed", help="Also list states that are new since this git ref (e.g. origin/main); an uncovered new state fails."),
+                Arg("advisory", kind="flag", help="Report failures as INFO instead of failing."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="zoom",
+            group="shot",
+            help="Enlarge regions of a shot, from its full-size original in full/ when one is kept; several regions become one labeled montage.",
+            handler="wdbtools.shot:zoom",
+            args=(
+                Arg("src", kind="positional", help="PNG to zoom (the downsized shot)."),
+                Arg("box", many=True, help="Region X,Y,W,H (repeatable)."),
+                Arg("center", many=True, help="Region centre X,Y (repeatable); --size gives its size."),
+                Arg("size", default="64,64", help="Centre region size W,H (default 64,64)."),
+                Arg("rect-norm", many=True, help="Region as normalized corners X0,Y0,X1,Y1 (repeatable)."),
+                Arg("space", default="down", choices=("down", "full"), help="Which pixel space regions are in (default down = the viewed PNG)."),
+                Arg("scale", type="int", default=4, help="Whole-number enlargement (default 4)."),
+                Arg("grid", kind="flag", help="Draw a 1px grid line on every original pixel (needs --scale >= 4)."),
+                Arg("out", help="Output PNG (default: <name>-zoom.png beside the source)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="ocr",
+            group="shot",
+            help="Read a PNG (or one box in it) with the local Tesseract and rate the read ok/weak/fail (confidence, x-height, contrast, optional expected text).",
+            handler="wdbtools.shot:ocr",
+            args=(
+                Arg("pngs", kind="positional", many=True, help="PNG file(s) to read."),
+                Arg("box", help="Read only this region: X,Y,W,H in pixels."),
+                Arg("expect", help="Expected text; the read is scored against it (word-list compare for phrases)."),
+                Arg("psm", type="int", default=6, help="Tesseract page segmentation mode (default 6)."),
+                Arg("min-conf", default="70", help="Fail when the mean word confidence is under this (default 70)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="textsize",
+            group="shot",
+            help="On-screen text sizes per screen and viewport in CSS px, from tools/data/text-size.json; --gate fails on under-floor text in gated viewports.",
+            handler="wdbtools.shot:textsize",
+            args=(
+                shot_root_arg,
+                Arg("flow", help="Flow names, comma-separated (default: the data file's list)."),
+                Arg("viewport", help="Viewport names, comma-separated (default: gated ones with --gate, else all)."),
+                Arg("gate", kind="flag", help="Fail when a gated viewport has under-floor text or over-limit cover."),
+                Arg("min", help="Override the data file's min_css floor."),
+                Arg("out", help="Run folder (default: <root>/_logs/textsize/run)."),
+                Arg("from-dir", help="Read an existing run folder instead of capturing (--from)."),
+                Arg("compare", help="Older run folder: print (was X) next to each screen's min."),
+                Arg("timeout", type="int", default=300, help="Per-flow Godot timeout in seconds (default 300)."),
+                Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="movie",
+            group="shot",
+            help="Record a catalog movie (tools/data/movies.json): scenario setup plus an input timeline, cut between its marks into an MP4.",
+            handler="wdbtools.shot:movie",
+            args=(
+                Arg("name", help="Movie name (omit, or pass --list, to list the catalog)."),
+                shot_root_arg,
+                Arg("list", kind="flag", help="List the catalog's movies, scenarios, views and sets."),
+                Arg("dry-run", kind="flag", help="Print the composed flow JSON; record nothing."),
+                Arg("game", help="Game tree to record in (default: --root)."),
+                Arg("out", help="MP4 path (default: <log-dir>/<name>/<name>.mp4)."),
+                Arg("keep-raw", kind="flag", help="Keep the raw movie-maker frames."),
+                Arg("timeout", type="int", default=1800, help="Godot timeout in seconds (default 1800)."),
+                Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
+                Arg("log-dir", help="Run-log folder (default: <root>/_logs/movie)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="fullmap",
+            group="shot",
+            help="The whole dungeon floor in one PNG: the game's sweep op tiles the floor, this stitches the tiles and scores the seams.",
+            handler="wdbtools.shot:fullmap",
+            args=(
+                shot_root_arg,
+                Arg("seed", type="int", default=42, help="Dungeon seed (default 42)."),
+                Arg("floor", type="int", default=1, help="Dungeon floor (default 1)."),
+                Arg("zoom", help="Camera zoom (default 1.0)."),
+                Arg("max-px", type="int", default=8192, help="Longest side of the stitched map (0 = full size; default 8192)."),
+                Arg("keep-tiles", kind="flag", help="Keep the sweep tiles folder after stitching."),
+                Arg("out", help="PNG path (default: <log-dir>/fullmap-s<seed>-f<floor>.png)."),
+                Arg("timeout", type="int", default=900, help="Godot timeout in seconds (default 900)."),
+                Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
+                Arg("log-dir", help="Run-log folder (default: <root>/_logs/shots)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="review",
+            group="shot",
+            help="A second opinion on PNGs: stage them with a job file in a scratch folder and run an external reviewer program over them; its report.md verdict is the result.",
+            handler="wdbtools.shot:review",
+            args=(
+                Arg("pngs", kind="positional", many=True, help="PNG file(s) to review."),
+                Arg("question", required=True, help="The question the reviewer must answer from the pictures."),
+                Arg("rubric", help="Extra judging notes for the reviewer."),
+                Arg("reviewer", help="Reviewer command; it runs in the staged folder and must write report.md there ({dir} = the folder). Without one the review fails in plain words — no verdict is invented."),
+                Arg("zoom", many=True, help="Also stage an enlarged crop: N:X,Y,W,H (N = 1-based image number, box in the downsized shot)."),
+                Arg("out", help="Scratch folder (default: <root>/_logs/shot-review/<timestamp>)."),
+                Arg("timeout", type="int", default=900, help="Reviewer timeout in seconds (default 900)."),
+                shot_root_arg,
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="show",
+            group="shot",
+            help="Stage picture sheets in one prove-view folder (one sheet per group) and open the first sheet.",
+            handler="wdbtools.shot:show",
+            args=(
+                Arg("items", kind="positional", many=True, help="PNG paths, each optionally =description; frames under a shot-flow/<flow>/ folder group by flow."),
+                Arg("groups", many=True, help="A named group as NAME:PATH=desc;PATH=desc (repeatable)."),
+                Arg("ask", default="ask", help="Folder name under _logs/prove-view/ (default ask)."),
+                Arg("no-open", kind="flag", help="Stage only; do not open the first sheet."),
+                shot_root_arg,
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="tutorial",
+            group="shot",
+            help="How-to-Play screenshots from tools/data/tutorial_shots.json: check the manifest, or --run to capture and stage every topic's frame.",
+            handler="wdbtools.shot:tutorial",
+            args=(
+                shot_root_arg,
+                Arg("run", kind="flag", help="Capture each topic's flow and stage the frames (default: check the manifest only)."),
+                Arg("out", help="Staging folder (default: <root>/_out/tutorial; never under assets/)."),
+                Arg("timeout", type="int", default=600, help="Per-flow Godot timeout in seconds (default 600)."),
+                Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
+                Arg("log-dir", help="Run-log folder (default: <root>/_logs/shots)."),
             ),
         )
     )
@@ -477,7 +622,7 @@ def register_all(registry: Registry) -> None:
         Command(
             name="clip",
             group="media",
-            help="ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark.",
+            help="ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark, plus the compose layer (ba, punch, callout, montage, spec).",
             handler="wdbtools.media_clip:clip",
             args=(
                 Arg(
@@ -487,13 +632,14 @@ def register_all(registry: Registry) -> None:
                     choices=(
                         "info", "trim", "join", "caption", "sbs", "export",
                         "crop", "zoom", "fit", "wipe", "pip", "mark",
+                        "ba", "punch", "callout", "montage", "spec",
                     ),
                 ),
                 Arg(
                     "inputs",
                     kind="positional",
                     many=True,
-                    help="Input clip(s): one for most ops, two for sbs/wipe/pip, two or more for join.",
+                    help="Input clip(s): one for most ops, two for sbs/wipe/pip/ba, two or more for join/montage; spec takes the JSON edit list.",
                 ),
                 Arg(
                     "root",
@@ -530,8 +676,8 @@ def register_all(registry: Registry) -> None:
                 Arg(
                     "fill",
                     default="pad",
-                    choices=("pad", "crop", "blur"),
-                    help="fit/export: pad, crop, or blurred fill (the tracked portrait fills are not ported).",
+                    choices=("pad", "crop", "blur", "track", "focus", "box"),
+                    help="fit/export/montage: pad, crop, or blurred fill, or a portrait subject-tracking fill (track/focus crop to the callout regions, box needs --box).",
                 ),
                 Arg(
                     "transition",
@@ -550,8 +696,14 @@ def register_all(registry: Registry) -> None:
                 Arg("once", kind="flag", help="wipe: sweep once (no sweep back)."),
                 Arg("corner", default="tr", choices=("tl", "tr", "bl", "br"), help="pip corner."),
                 Arg("scale", type="float", default=0.33, help="pip inset width share."),
-                Arg("color", default="#ffd23f", help="mark colour."),
+                Arg("color", default="#ffd23f", help="mark/callout colour."),
                 Arg("no-arrows", kind="flag", help="mark: boxes only, no arrows."),
+                Arg("shape", default="box", choices=("box", "ring"), help="callout outline shape."),
+                Arg("leader", kind="flag", help="callout: chip offset with a leader line."),
+                Arg("layout", default="auto", choices=("auto", "wipe", "sbs", "stack"), help="ba layout (auto: zoom + wipe for a small or subtle change, side by side for a big one)."),
+                Arg("style", default="plain", choices=("plain", "promo"), help="wipe/ba: promo = chip labels, eased grip divider, one sweep."),
+                Arg("subs", default="", help="wipe/ba --style promo: chip sublines, comma separated (e.g. Week 8,Week 9)."),
+                Arg("end-card", default="", help="wipe/ba --style promo and montage: end card TITLE|SUBLINE after the comparison/montage."),
             ),
         )
     )
@@ -570,6 +722,73 @@ def register_all(registry: Registry) -> None:
                 Arg("list", kind="flag", help="List the selected cue names and exit."),
                 Arg("check", kind="flag", help="Render to memory and compare with the written wavs; write nothing."),
                 Arg("dry-run", kind="flag", help="Report what would be written; write nothing."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="key",
+            group="img",
+            help="Key one chroma plate to alpha with the imglib staged keyer (matte.key).",
+            handler="wdbtools.img:key_cmd",
+            args=(
+                Arg("src", kind="positional", help="Plate picture to key (PNG/JPG)."),
+                Arg("out", help="Output PNG (default: <src-stem>.keyed.png beside the source)."),
+                Arg("band", type="int", help="Edge-band width in px (default: the keyer's size-based pick)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="remap",
+            group="img",
+            help="Repaint a generated chroma plate to exact #FF00FF (the demo's plate-remap).",
+            handler="wdbtools.img:remap_cmd",
+            args=(
+                Arg("src", kind="positional", help="Plate picture to remap (PNG/JPG)."),
+                Arg("out", help="Output PNG (default: <src-stem>.remap.png beside the source)."),
+                Arg("wand", type="float", default=48.0, help="Extra RGB distance to the nearest plate colour that still counts as plate (default 48)."),
+                Arg("tol", type="float", help="Lab distance to the nearest plate colour that counts as plate (default: the library's)."),
+                Arg("edge", type="int", default=4, help="Inward radius in px to hunt bleed (default 4)."),
+                Arg("mask", help="Also write a debug mask PNG (magenta=plate, orange=bleed) here."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="matte",
+            group="img",
+            help="Inspect a keyed picture: alpha facts plus the plate-bleed halo check; bleed fails.",
+            handler="wdbtools.img:matte_cmd",
+            args=(
+                Arg("png", kind="positional", help="Keyed PNG to inspect."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="compare",
+            group="img",
+            help="Pixel diff of two images with the imglib metrics (score, changed share, regions).",
+            handler="wdbtools.img:compare_cmd",
+            args=(
+                Arg("before", kind="positional", help="Before image."),
+                Arg("after", kind="positional", help="After image."),
+                Arg("tol", type="int", default=0, help="Per-channel delta that still counts as unchanged (default 0)."),
+                Arg("max-ratio", type="float", help="Fail when the changed share of pixels exceeds this fraction (e.g. 0.02)."),
+                Arg("heatmap", help="Also write a heatmap PNG of the differences here."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="info",
+            group="img",
+            help="Describe one image: size, alpha, content box, palette (imglib look.describe).",
+            handler="wdbtools.img:info_cmd",
+            args=(
+                Arg("png", kind="positional", help="Image to describe."),
+                Arg("colors", type="int", default=6, help="Palette colours to list (default 6)."),
             ),
         )
     )
