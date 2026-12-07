@@ -309,6 +309,90 @@ def register_all(registry: Registry) -> None:
             ),
         )
     )
+    registry.register(
+        Command(
+            name="patch",
+            group="doc",
+            help="Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.",
+            handler="wdbtools.patch:patch",
+            args=(
+                Arg(
+                    "action",
+                    kind="positional",
+                    help="The edit to make.",
+                    choices=("replace", "ensure-line", "set-read-when", "write", "replace-file", "apply"),
+                ),
+                root_arg,
+                Arg("file", help="File to edit, relative to the root (replace/ensure-line/set-read-when/write/replace-file)."),
+                Arg("old", help="Text to find, first occurrence (replace). A literal \\n stands for a newline."),
+                Arg("old-file", help="File holding the text to find (replace, multi-line)."),
+                Arg("new", help="Replacement text (replace). A literal \\n stands for a newline."),
+                Arg("new-file", help="File holding the replacement text (replace, multi-line)."),
+                Arg("line", help="The line to add if it is missing (ensure-line)."),
+                Arg("after", help="Anchor text: insert after the first line containing it (ensure-line; default: end of file)."),
+                Arg("value", help="New text after `Read when:` (set-read-when)."),
+                Arg("text", help="File body (write/replace-file). A literal \\n stands for a newline."),
+                Arg("text-file", help="File holding the body (write/replace-file)."),
+                Arg("b64", help="Body as base64 instead of --text/--text-file (write/replace-file)."),
+                Arg("plan", help="JSON plan file for apply: a list of ops, or an object with an \"ops\" list."),
+                Arg("bom", kind="flag", help="Write a UTF-8 BOM (write; default: keep the file's own)."),
+                Arg("append", kind="flag", help="Append the body instead of replacing the file (write)."),
+                Arg("dry-run", kind="flag", help="Validate and report what would change; write nothing."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="task",
+            group="doc",
+            help="Shared task files in design/tasks/: list, show, new, update, done, index, check.",
+            handler="wdbtools.tasks:task",
+            args=(
+                Arg(
+                    "action",
+                    kind="positional",
+                    help="What to do with the tree's task files.",
+                    choices=("list", "show", "new", "update", "done", "index", "check"),
+                ),
+                root_arg,
+                Arg("id", help="Task id (file name without .md): show/new/update/done."),
+                Arg("owner", help="Task owner (new), or the owner to list (list).", choices=("build", "web", "bot")),
+                Arg("title", help="One-line title (new)."),
+                Arg("status", help="New status (update).", choices=("open", "active", "blocked")),
+                Arg("needs", help="Comma-separated task ids this waits on (new/update; 'none' clears)."),
+                Arg("done-when", help="The check that proves the task is finished (new)."),
+                Arg("resume", help="How a fresh session picks the task up (new)."),
+                Arg("section", help="Section title to replace, e.g. 'Open questions' (update; added when missing)."),
+                Arg("body", help="Body markdown (new), or the section's new body (update with --section)."),
+                Arg("body-file", help="File holding the body markdown (new/update)."),
+                Arg("changelog", help="With done: a markdown file to append the '- Finished task ...' bullet to."),
+                Arg("dry-run", kind="flag", help="Report what would change; write nothing (new/update/done/index)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="tunable",
+            group="doc",
+            help="The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.",
+            handler="wdbtools.tunables:tunable",
+            args=(
+                Arg(
+                    "action",
+                    kind="positional",
+                    help="What to do with the tunables rows.",
+                    choices=("get", "set", "add", "list", "diff"),
+                ),
+                root_arg,
+                Arg("key", help="Tunable key or alias (get/set/add), or a key fragment to filter by (list)."),
+                Arg("set", help="The new Live cell text (set), or the new row's Live cell (add)."),
+                Arg("after", help="Existing key: the new row goes below its row (add)."),
+                Arg("system", help="Read only this system's file (default: all four tunables files).", choices=("main", "combat", "world", "economy")),
+                Arg("verbose", kind="flag", help="With get: every matching row with all its fields."),
+                Arg("dry-run", kind="flag", help="Report what would change; write nothing (set/add)."),
+            ),
+        )
+    )
     for group, _purpose in registry.groups():
         args = ()
         if group == "look":
