@@ -24,7 +24,8 @@ a plain-words INFO result with exit 0 — except where the check *is*
 the verdict (a stale bake, a diff over its limit), which is FAIL.
 
 Deliberately not in this batch, by name: movie (Godot movie-maker
-clips), ocr (needs a Tesseract binary), textsize (reads flow text
+clips), ocr (its Tesseract binary is now a declared, required dep
+in deps.toml — the port itself is a later shot batch), textsize (reads flow text
 artifacts; its own batch), review (an isolated-session second opinion
 — agent workflows own that now), show and tutorial (desktop staging
 rituals, game-specific), the full-map sweep stitch, shot zoom's
