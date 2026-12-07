@@ -100,14 +100,14 @@ class CurrencyTests(unittest.TestCase):
         registry = Registry()
         with self.assertRaises(ValueError):
             registry.register(
-                Command("x", "dance", "help", "wdbtools.definitions:about")
+                Command("x", "dance", "help", "gameright.core.definitions:about")
             )
         registry.register(
-            Command("about", "look", "help", "wdbtools.definitions:about")
+            Command("about", "look", "help", "gameright.core.definitions:about")
         )
         with self.assertRaises(ValueError):
             registry.register(
-                Command("about", "look", "again", "wdbtools.definitions:about")
+                Command("about", "look", "again", "gameright.core.definitions:about")
             )
 
 

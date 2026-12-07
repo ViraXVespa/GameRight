@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from gameright.core.registry import Arg, Command, Registry
 
-from . import register_about
+from gameright.core.definitions import register_about
 
 prove_root = Arg(
     "root",

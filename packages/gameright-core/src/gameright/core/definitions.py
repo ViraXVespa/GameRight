@@ -6,10 +6,47 @@ commands are core's own — their handlers live in this package
 (``changelog`` and ``deps``), they are the load-bearing mechanics every
 consumer repo needs, and they must work with nothing but gameright-core
 installed. Core registers them itself, before any discovered provider.
+
+This module also carries the one handler every group shares:
+``about``, which describes its group and lists the group's commands
+*from the registry*, so what the user sees at runtime is the same data
+the MCP list and the catalog are generated from. It lives in core —
+not in any one toolset — because every toolset needs it; a provider
+registers its group's ``about`` through ``register_about`` below.
 """
 from __future__ import annotations
 
-from .registry import Arg, Command, Registry
+from .registry import Arg, Command, Context, Registry
+
+
+def about(ctx: Context) -> tuple[str, dict]:
+    """Describe this command's phase group and list its commands."""
+    group_help = dict(ctx.registry.groups())[ctx.command.group]
+    ctx.out.line(f"{ctx.command.group} — {group_help}")
+    for cmd in ctx.registry.commands(ctx.command.group):
+        line = f"  gameright {cmd.id:<18} {cmd.help}"
+        if getattr(ctx.args, "verbose", False):
+            line += f"  [{cmd.handler}]"
+        ctx.out.line(line)
+    return "INFO", {"group": ctx.command.group}
+
+
+def register_about(registry: Registry, group: str) -> None:
+    """Register a group's ``about`` command (every group carries one)."""
+    args = ()
+    if group == "look":
+        # One flag, so the definition system has an argument to carry
+        # through the CLI parser and both generated surfaces.
+        args = (Arg("verbose", kind="flag", help="Also show each command's handler path."),)
+    registry.register(
+        Command(
+            name="about",
+            group=group,
+            help=f"Describe the {group} phase group and list its commands.",
+            handler="gameright.core.definitions:about",
+            args=args,
+        )
+    )
 
 
 def register(registry: Registry) -> None:

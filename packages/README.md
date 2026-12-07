@@ -20,6 +20,12 @@ importable without the `gameright` CLI or the rest of this repo.
   into its registry through the `gameright.commands` entry point,
   and the GameRight reorganization's later steps extract the
   built-in toolsets beside it.
+- `gameright-doc/` — the doc toolset: the document-writing commands
+  (`doc patch` / `task` / `tunable` / `code-map` / `prune`) and
+  their shared BOM/EOL-preserving text-I/O module, registered
+  through the same entry point. The first built-in toolset to split
+  out (step 4); `doc changelog` is not here — the changelog
+  mechanics are gameright-core's.
 
 Future extractions land here the same way. A package here may later
 graduate to its own repo, at which point this repo consumes it like

@@ -66,6 +66,13 @@ jobs:
       # actually run.
       - name: Install the gameright-core package (stdlib-only)
         run: python3 -m pip install ./packages/gameright-core
+      # gameright-doc (packages/gameright-doc) is the first built-in
+      # toolset split into its own distribution (step 4) — stdlib-only
+      # over gameright-core. Installing it puts the doc group's
+      # `gameright.commands` entry point on the machine, and the root
+      # distribution below declares it as a dependency.
+      - name: Install the gameright-doc package (stdlib-only)
+        run: python3 -m pip install ./packages/gameright-doc
       # The gameright distribution (repo root) carries the built-in
       # toolsets. Installing it is what puts their `gameright.commands`
       # entry points on the machine: core's federated registry
@@ -108,5 +115,7 @@ jobs:
         run: python3 -m unittest discover -s packages/godot-qa/tests
       - name: gameright-core package tests
         run: python3 -m unittest discover -s packages/gameright-core/tests
+      - name: gameright-doc package tests
+        run: python3 -m unittest discover -s packages/gameright-doc/tests
       - name: Generated surfaces are current
         run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright.core.generate --check
