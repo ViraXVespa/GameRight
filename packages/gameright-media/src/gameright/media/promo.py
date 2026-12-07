@@ -22,7 +22,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from .media_clip import H264, ClipError, _font, _run, info
+from .clip import H264, ClipError, _font, _run, info
 
 INK = (20, 18, 24, 215)
 COL = ((200, 200, 205, 255), (255, 206, 92, 255))

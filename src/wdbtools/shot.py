@@ -2298,7 +2298,7 @@ def movie_cut(raw: Path, at: dict[str, int], fps: int, out: Path,
               size: tuple[int, int] = (0, 0)) -> tuple[int, int, str]:
     """Encode raw/f%08d.png from the start mark to the end mark;
     (first frame, count, error)."""
-    from . import media_clip
+    from gameright.media import clip as media_clip
 
     have = sorted(int(p.stem[1:]) for p in raw.glob("f[0-9]*.png") if p.stem[1:].isdigit())
     if not have:
@@ -2408,7 +2408,7 @@ def movie(ctx) -> tuple[str, dict]:
         shutil.rmtree(raw, ignore_errors=True)
     info_line = ""
     try:
-        from . import media_clip
+        from gameright.media import clip as media_clip
 
         got = media_clip.info(out)
         info_line = f"clip: {_rel(root, out)} {got['w']}x{got['h']} fps={got['fps']} sec={got['sec']} mb={got['mb']}"
