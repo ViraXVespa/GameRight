@@ -12,7 +12,8 @@ one token-efficient command surface that the game repos share.
 
 Foundation (0.1.0) plus the first real tools: `wdb look context`, the
 look group's find batch and session summary (below — the look group is
-complete), the prove group's static checks (below), and the changelog
+complete), the prove group's static checks and Godot-runtime gates
+(below), and the changelog
 mechanics. Each tool
 is rebuilt here and validated against the demo repo as the reference
 before the game repos depend on it; the rest of the demo's tooling
@@ -163,11 +164,49 @@ PYTHONPATH=src python3 -m wdbtools prove prove --range origin/main...HEAD --root
   change set from git (the working tree, or `--range`), select the
   checks it needs — `.gd` → script-cap, design/docs → load-graph +
   docs-size, `.py` → selftests (plus contracts/catalogs in a
-  tools-shaped tree) — run them, and report one verdict.
+  tools-shaped tree) — run them, and report one verdict. `--gates`
+  adds the runtime gate below (gd-load) when scripts change.
 
-Still to come in the prove group: the Godot-runtime gates (gd-load,
-smokes) and the lint writers — and the dupes/unused hygiene checks,
-which the audit slates for a later standalone godot-qa kit.
+### The prove runtime gates: `wdb prove <gd-load|import|smoke|warnscan|build>`
+
+The prove group's second batch: the demo's `gate.py` Godot-runtime
+gates on the same surface. They need a Godot binary (`--godot`,
+`$GODOT_BIN`, a `godot` on PATH, or the pinned install) and a target
+tree with a `project.godot`; without either they degrade to INFO,
+like everything else here. Godot runs write the target's `.godot/`
+import cache — that is what a gate is.
+
+```
+PYTHONPATH=src python3 -m wdbtools prove gd-load --all --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools prove smoke --door hub --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools prove build --root ~/path/to/game-repo
+```
+
+- `gd-load` — load scripts inside the real project, autoloads present
+  (the demo's `gate.py gd-load`): changed + untracked `.gd` vs
+  `--base`, or `--files`, or `--all`. A parse or compile error fails.
+- `import` — headless editor import (the demo's `gate.py import`),
+  then a static load of every live script; `--import` alone parses
+  nothing, so the static pass is the point. `--no-static` skips it.
+- `smoke` — the phase smokes as ONE command (the demo's `gate.py
+  smokes` + `bot-smokes`, whose near-identical names the audit flags):
+  `--mode headless` is the bot/CI behaviour, `--mode display` the PC
+  one (real renderer, xvfb-run when no display is live). Phases come
+  from `--phases`, or from the target's own `routes.yaml` `smokes:`
+  mapping via `--door` / `--job`.
+- `warnscan` — warning sweep (the demo's `gate.py warnscan`): run the
+  project headless (import, plus a brief boot when it has a main
+  scene), parse warnings/errors/leaks into findings, and with
+  `--baseline` fail on any NEW finding; `--save-baseline` writes the
+  current set. Environment artifacts never enter a baseline.
+- `build` — the one batch gate (the demo's `gate.py build --batch`,
+  its generic core): import + script-cap + load-graph + gd-load, one
+  verdict; `--baseline` adds warnscan.
+
+Not ported: `gate.py release` — its release drive is the demo's own
+game content, not a generic gate. Still to come in the prove group:
+the lint writers — and the dupes/unused hygiene checks, which the
+audit slates for a later standalone godot-qa kit.
 
 ### `wdb doc changelog <check|next|assemble>`
 

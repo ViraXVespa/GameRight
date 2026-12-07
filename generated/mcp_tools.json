@@ -307,6 +307,32 @@
     }
   },
   {
+    "name": "wdb_prove_build",
+    "description": "The one batch gate: import + script-cap + load-graph + gd-load over a Godot project, one verdict.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 180,
+          "description": "Seconds allowed per Godot run (default 180)."
+        },
+        "baseline": {
+          "type": "string",
+          "description": "Also run warnscan against this baseline JSON."
+        },
+        "godot": {
+          "type": "string",
+          "description": "Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install)."
+        }
+      }
+    }
+  },
+  {
     "name": "wdb_prove_catalogs",
     "description": "Check a tree's generated surfaces against the registry and its docs' wdb references against the command list.",
     "inputSchema": {
@@ -351,6 +377,68 @@
     }
   },
   {
+    "name": "wdb_prove_gd_load",
+    "description": "Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        },
+        "files": {
+          "type": "string",
+          "description": "Comma/space list of .gd paths to load (default: changed + untracked vs --base)."
+        },
+        "all": {
+          "type": "boolean",
+          "default": false,
+          "description": "Load every live .gd in the project (addons/ excluded)."
+        },
+        "base": {
+          "type": "string",
+          "description": "Git ref for the default changed set (default: HEAD)."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 180,
+          "description": "Seconds allowed per Godot run (default 180)."
+        },
+        "godot": {
+          "type": "string",
+          "description": "Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_prove_import",
+    "description": "Headless editor import of a Godot project, then a static load of every live script.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 180,
+          "description": "Seconds allowed per Godot run (default 180)."
+        },
+        "no_static": {
+          "type": "boolean",
+          "default": false,
+          "description": "Skip the static load of every live script after the import."
+        },
+        "godot": {
+          "type": "string",
+          "description": "Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install)."
+        }
+      }
+    }
+  },
+  {
     "name": "wdb_prove_load_graph",
     "description": "Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.",
     "inputSchema": {
@@ -381,6 +469,11 @@
           "type": "integer",
           "default": 120,
           "description": "Seconds allowed per selftest when selftests are selected (default 120)."
+        },
+        "gates": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also run the Godot-runtime gate gd-load over the changed scripts."
         }
       }
     }
@@ -417,6 +510,79 @@
           "type": "integer",
           "default": 120,
           "description": "Seconds allowed per selftest (default 120)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_prove_smoke",
+    "description": "Run a Godot project's smoke phases: one surface, --mode headless (bot/CI) or display (PC).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        },
+        "phases": {
+          "type": "string",
+          "description": "Phase numbers, comma list e.g. 1,2,6 (default: the routes.yaml smokes default)."
+        },
+        "door": {
+          "type": "string",
+          "description": "Select phases from this routes.yaml door's smokes mapping."
+        },
+        "job": {
+          "type": "string",
+          "description": "Select phases from this routes.yaml door.job's smokes mapping."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "headless",
+            "display"
+          ],
+          "default": "headless",
+          "description": "headless: no display (bot/CI). display: real renderer (PC; xvfb-run when no display is live)."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 120,
+          "description": "Seconds allowed per phase (default 120)."
+        },
+        "godot": {
+          "type": "string",
+          "description": "Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_prove_warnscan",
+    "description": "Warning sweep: run a Godot project headless, parse warnings/errors into findings, diff against a baseline.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        },
+        "baseline": {
+          "type": "string",
+          "description": "Baseline JSON to diff against: any NEW finding fails."
+        },
+        "save_baseline": {
+          "type": "string",
+          "description": "Write the current findings as a baseline JSON here."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 120,
+          "description": "Seconds allowed per Godot run (default 120)."
+        },
+        "godot": {
+          "type": "string",
+          "description": "Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install)."
         }
       }
     }
