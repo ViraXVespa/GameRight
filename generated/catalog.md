@@ -721,15 +721,6 @@ Arguments:
 - `--debug` (flag) — Export the 'Web Debug' preset instead; needs --out (a scratch folder).
 - `--timeout` (option, int, default 900) — Per-step timeout in seconds (default 900).
 
-### `gameright ship hash`
-
-Hash the game-affecting export inputs, so Pages can skip a Godot export when it matches.
-
-Arguments:
-
-- `--root` (option, str) — Game tree to work on (default: this package's checkout).
-- `--out` (option, str) — Optional stamp file to write the hash into.
-
 ### `gameright ship mips`
 
 Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx).

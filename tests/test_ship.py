@@ -1,4 +1,4 @@
-"""Ship tests: hash, mips, postexport, notes, export."""
+"""Ship tests: mips, postexport, notes, export."""
 import hashlib
 import io
 import json
@@ -12,35 +12,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gamer
 
 from gameright.core import cli
 from wdbtools.ship import (
-    build_hash,
     build_mips,
-    game_hash,
     parse_presets,
     publish_notes,
     run_export,
     stamp_export,
 )
-
-PROJECT_GODOT = """; fixture project
-config_version=5
-
-[autoload]
-
-App="*res://scripts/app.gd"
-
-[application]
-config/name="Fixture"
-"""
-
-
-def make_hash_tree(root: Path) -> Path:
-    """A minimal tree with hashable export inputs."""
-    (root / "project.godot").write_text(PROJECT_GODOT, encoding="utf-8")
-    scripts = root / "scripts"
-    scripts.mkdir(parents=True, exist_ok=True)
-    (scripts / "app.gd").write_text("extends Node\n", encoding="utf-8")
-    return root
-
 
 class TreeCase(unittest.TestCase):
     def setUp(self):
@@ -49,37 +26,6 @@ class TreeCase(unittest.TestCase):
 
     def tearDown(self):
         self._tmp.cleanup()
-
-
-class HashTests(TreeCase):
-    def _tree(self) -> Path:
-        (self.root / "scripts" / "data").mkdir(parents=True)
-        (self.root / "scripts" / "a.gd").write_text("extends Node\n", encoding="utf-8")
-        (self.root / "project.godot").write_text(PROJECT_GODOT, encoding="utf-8")
-        (self.root / "scripts" / "data" / "version.json").write_text(
-            '{"label": "0.1.0"}', encoding="utf-8"
-        )
-        return self.root
-
-    def test_stable_and_sensitive(self):
-        self._tree()
-        digest1, count1 = game_hash(self.root)
-        digest2, _ = game_hash(self.root)
-        self.assertEqual(digest1, digest2)
-        self.assertEqual(count1, 2)
-        # The baked notes file never moves the hash.
-        (self.root / "scripts" / "data" / "version.json").write_text(
-            '{"label": "9.9.9"}', encoding="utf-8"
-        )
-        self.assertEqual(game_hash(self.root)[0], digest1)
-        # A game file does.
-        (self.root / "scripts" / "a.gd").write_text("extends Node2\n", encoding="utf-8")
-        self.assertNotEqual(game_hash(self.root)[0], digest1)
-
-    def test_empty_tree(self):
-        found = build_hash(self.root, None)
-        self.assertEqual(found.fields["files"], 0)
-        self.assertEqual(found.fields["found"], 0)
 
 
 TEXTURE_OFF = """[remap]
@@ -348,14 +294,8 @@ class CliTests(TreeCase):
     def test_ship_about_lists_commands(self):
         code, out = self.run_cli(["ship", "about"])
         self.assertEqual(code, 0)
-        for name in ("hash", "mips", "export", "postexport", "notes"):
+        for name in ("mips", "export", "postexport", "notes"):
             self.assertIn(f"ship {name}", out)
-
-    def test_hash_dispatch(self):
-        make_hash_tree(self.root)
-        code, out = self.run_cli(["ship", "hash", "--root", str(self.root)])
-        self.assertEqual(code, 0)
-        self.assertIn("game_hash=", out.splitlines()[-1])
 
 
 if __name__ == "__main__":
