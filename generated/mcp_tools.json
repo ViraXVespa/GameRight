@@ -849,6 +849,60 @@
     }
   },
   {
+    "name": "wdb_shot_fullmap",
+    "description": "The whole dungeon floor in one PNG: the game's sweep op tiles the floor, this stitches the tiles and scores the seams.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Game repo tree to work on (default: this package's checkout)."
+        },
+        "seed": {
+          "type": "integer",
+          "default": 42,
+          "description": "Dungeon seed (default 42)."
+        },
+        "floor": {
+          "type": "integer",
+          "default": 1,
+          "description": "Dungeon floor (default 1)."
+        },
+        "zoom": {
+          "type": "string",
+          "description": "Camera zoom (default 1.0)."
+        },
+        "max_px": {
+          "type": "integer",
+          "default": 8192,
+          "description": "Longest side of the stitched map (0 = full size; default 8192)."
+        },
+        "keep_tiles": {
+          "type": "boolean",
+          "default": false,
+          "description": "Keep the sweep tiles folder after stitching."
+        },
+        "out": {
+          "type": "string",
+          "description": "PNG path (default: <log-dir>/fullmap-s<seed>-f<floor>.png)."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 900,
+          "description": "Godot timeout in seconds (default 900)."
+        },
+        "godot": {
+          "type": "string",
+          "description": "Godot binary (default: $GODOT_BIN, then PATH)."
+        },
+        "log_dir": {
+          "type": "string",
+          "description": "Run-log folder (default: <root>/_logs/shots)."
+        }
+      }
+    }
+  },
+  {
     "name": "wdb_shot_gaps",
     "description": "UI states with no shot flow, and flow problems, from a tree's states.json.",
     "inputSchema": {
@@ -862,6 +916,15 @@
           "type": "boolean",
           "default": false,
           "description": "Fail on uncovered states too (default: gaps are INFO)."
+        },
+        "changed": {
+          "type": "string",
+          "description": "Also list states that are new since this git ref (e.g. origin/main); an uncovered new state fails."
+        },
+        "advisory": {
+          "type": "boolean",
+          "default": false,
+          "description": "Report failures as INFO instead of failing."
         }
       }
     }
@@ -890,6 +953,339 @@
       },
       "required": [
         "png"
+      ]
+    }
+  },
+  {
+    "name": "wdb_shot_movie",
+    "description": "Record a catalog movie (tools/data/movies.json): scenario setup plus an input timeline, cut between its marks into an MP4.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Movie name (omit, or pass --list, to list the catalog)."
+        },
+        "root": {
+          "type": "string",
+          "description": "Game repo tree to work on (default: this package's checkout)."
+        },
+        "list": {
+          "type": "boolean",
+          "default": false,
+          "description": "List the catalog's movies, scenarios, views and sets."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Print the composed flow JSON; record nothing."
+        },
+        "game": {
+          "type": "string",
+          "description": "Game tree to record in (default: --root)."
+        },
+        "out": {
+          "type": "string",
+          "description": "MP4 path (default: <log-dir>/<name>/<name>.mp4)."
+        },
+        "keep_raw": {
+          "type": "boolean",
+          "default": false,
+          "description": "Keep the raw movie-maker frames."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 1800,
+          "description": "Godot timeout in seconds (default 1800)."
+        },
+        "godot": {
+          "type": "string",
+          "description": "Godot binary (default: $GODOT_BIN, then PATH)."
+        },
+        "log_dir": {
+          "type": "string",
+          "description": "Run-log folder (default: <root>/_logs/movie)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_shot_ocr",
+    "description": "Read a PNG (or one box in it) with the local Tesseract and rate the read ok/weak/fail (confidence, x-height, contrast, optional expected text).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pngs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "PNG file(s) to read."
+        },
+        "box": {
+          "type": "string",
+          "description": "Read only this region: X,Y,W,H in pixels."
+        },
+        "expect": {
+          "type": "string",
+          "description": "Expected text; the read is scored against it (word-list compare for phrases)."
+        },
+        "psm": {
+          "type": "integer",
+          "default": 6,
+          "description": "Tesseract page segmentation mode (default 6)."
+        },
+        "min_conf": {
+          "type": "string",
+          "default": "70",
+          "description": "Fail when the mean word confidence is under this (default 70)."
+        }
+      },
+      "required": [
+        "pngs"
+      ]
+    }
+  },
+  {
+    "name": "wdb_shot_review",
+    "description": "A second opinion on PNGs: stage them with a job file in a scratch folder and run an external reviewer program over them; its report.md verdict is the result.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pngs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "PNG file(s) to review."
+        },
+        "question": {
+          "type": "string",
+          "description": "The question the reviewer must answer from the pictures."
+        },
+        "rubric": {
+          "type": "string",
+          "description": "Extra judging notes for the reviewer."
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "Reviewer command; it runs in the staged folder and must write report.md there ({dir} = the folder). Without one the review fails in plain words \u2014 no verdict is invented."
+        },
+        "zoom": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Also stage an enlarged crop: N:X,Y,W,H (N = 1-based image number, box in the downsized shot)."
+        },
+        "out": {
+          "type": "string",
+          "description": "Scratch folder (default: <root>/_logs/shot-review/<timestamp>)."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 900,
+          "description": "Reviewer timeout in seconds (default 900)."
+        },
+        "root": {
+          "type": "string",
+          "description": "Game repo tree to work on (default: this package's checkout)."
+        }
+      },
+      "required": [
+        "pngs",
+        "question"
+      ]
+    }
+  },
+  {
+    "name": "wdb_shot_show",
+    "description": "Stage picture sheets in one prove-view folder (one sheet per group) and open the first sheet.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "PNG paths, each optionally =description; frames under a shot-flow/<flow>/ folder group by flow."
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A named group as NAME:PATH=desc;PATH=desc (repeatable)."
+        },
+        "ask": {
+          "type": "string",
+          "default": "ask",
+          "description": "Folder name under _logs/prove-view/ (default ask)."
+        },
+        "no_open": {
+          "type": "boolean",
+          "default": false,
+          "description": "Stage only; do not open the first sheet."
+        },
+        "root": {
+          "type": "string",
+          "description": "Game repo tree to work on (default: this package's checkout)."
+        }
+      },
+      "required": [
+        "items"
+      ]
+    }
+  },
+  {
+    "name": "wdb_shot_textsize",
+    "description": "On-screen text sizes per screen and viewport in CSS px, from tools/data/text-size.json; --gate fails on under-floor text in gated viewports.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Game repo tree to work on (default: this package's checkout)."
+        },
+        "flow": {
+          "type": "string",
+          "description": "Flow names, comma-separated (default: the data file's list)."
+        },
+        "viewport": {
+          "type": "string",
+          "description": "Viewport names, comma-separated (default: gated ones with --gate, else all)."
+        },
+        "gate": {
+          "type": "boolean",
+          "default": false,
+          "description": "Fail when a gated viewport has under-floor text or over-limit cover."
+        },
+        "min": {
+          "type": "string",
+          "description": "Override the data file's min_css floor."
+        },
+        "out": {
+          "type": "string",
+          "description": "Run folder (default: <root>/_logs/textsize/run)."
+        },
+        "from_dir": {
+          "type": "string",
+          "description": "Read an existing run folder instead of capturing (--from)."
+        },
+        "compare": {
+          "type": "string",
+          "description": "Older run folder: print (was X) next to each screen's min."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 300,
+          "description": "Per-flow Godot timeout in seconds (default 300)."
+        },
+        "godot": {
+          "type": "string",
+          "description": "Godot binary (default: $GODOT_BIN, then PATH)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_shot_tutorial",
+    "description": "How-to-Play screenshots from tools/data/tutorial_shots.json: check the manifest, or --run to capture and stage every topic's frame.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Game repo tree to work on (default: this package's checkout)."
+        },
+        "run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Capture each topic's flow and stage the frames (default: check the manifest only)."
+        },
+        "out": {
+          "type": "string",
+          "description": "Staging folder (default: <root>/_out/tutorial; never under assets/)."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 600,
+          "description": "Per-flow Godot timeout in seconds (default 600)."
+        },
+        "godot": {
+          "type": "string",
+          "description": "Godot binary (default: $GODOT_BIN, then PATH)."
+        },
+        "log_dir": {
+          "type": "string",
+          "description": "Run-log folder (default: <root>/_logs/shots)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_shot_zoom",
+    "description": "Enlarge regions of a shot, from its full-size original in full/ when one is kept; several regions become one labeled montage.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "src": {
+          "type": "string",
+          "description": "PNG to zoom (the downsized shot)."
+        },
+        "box": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Region X,Y,W,H (repeatable)."
+        },
+        "center": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Region centre X,Y (repeatable); --size gives its size."
+        },
+        "size": {
+          "type": "string",
+          "default": "64,64",
+          "description": "Centre region size W,H (default 64,64)."
+        },
+        "rect_norm": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Region as normalized corners X0,Y0,X1,Y1 (repeatable)."
+        },
+        "space": {
+          "type": "string",
+          "enum": [
+            "down",
+            "full"
+          ],
+          "default": "down",
+          "description": "Which pixel space regions are in (default down = the viewed PNG)."
+        },
+        "scale": {
+          "type": "integer",
+          "default": 4,
+          "description": "Whole-number enlargement (default 4)."
+        },
+        "grid": {
+          "type": "boolean",
+          "default": false,
+          "description": "Draw a 1px grid line on every original pixel (needs --scale >= 4)."
+        },
+        "out": {
+          "type": "string",
+          "description": "Output PNG (default: <name>-zoom.png beside the source)."
+        }
+      },
+      "required": [
+        "src"
       ]
     }
   },

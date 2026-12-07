@@ -1,0 +1,658 @@
+"""Tests for the shot group's batch 2: zoom, ocr, textsize, movie,
+fullmap, review, show, tutorial, and the gaps publish/--changed pass.
+
+Same shape as test_shot.py: the pure builders are tested directly on
+synthetic fixtures, the OCR measurements run against a fake tesseract
+(and the real one when installed), and CLI dispatch goes through
+cli.main. Godot runs are not faked here — the run-side handlers share
+batch 1's machinery, which test_shot.py covers.
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from wdbtools import cli, pngimg, shot
+from wdbtools import media_clip
+
+
+def solid(w: int, h: int, rgba=(200, 30, 30, 255)) -> pngimg.Image:
+    return pngimg.Image(w, h, bytes(rgba) * (w * h))
+
+
+def write_png(path: Path, image: pngimg.Image) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pngimg.write(path, image)
+    return path
+
+
+class ZoomTests(unittest.TestCase):
+    def test_to_full_exact_double(self):
+        box, clamped = shot.zoom_to_full((1, 1, 3, 3), (4, 4), (8, 8))
+        self.assertEqual(box, (2, 2, 6, 6))
+        self.assertFalse(clamped)
+
+    def test_to_full_rounds_outward_on_odd_sizes(self):
+        box, _ = shot.zoom_to_full((4, 4, 5, 5), (5, 5), (8, 8))
+        self.assertEqual(box, (6, 6, 8, 8))
+
+    def test_to_full_clamps_and_says_so(self):
+        box, clamped = shot.zoom_to_full((-1, -1, 2, 2), (8, 8), (8, 8))
+        self.assertEqual(box, (0, 0, 2, 2))
+        self.assertTrue(clamped)
+
+    def test_regions_box_center_norm(self):
+        regs, err = shot.zoom_regions(
+            ["10,10,20,20"], ["50,50"], "10,10", ["0,0,0.5,0.5"],
+            "down", (100, 100), (100, 100))
+        self.assertEqual(err, "")
+        boxes = [b for _label, b in regs]
+        self.assertEqual(boxes, [(10, 10, 30, 30), (45, 45, 55, 55), (0, 0, 50, 50)])
+
+    def test_regions_reject_bad_numbers(self):
+        _regs, err = shot.zoom_regions(["1,2,3"], [], "64,64", [], "down", (10, 10), (10, 10))
+        self.assertIn("needs 4", err)
+
+    def test_resolve_original_rules(self):
+        with tempfile.TemporaryDirectory() as td:
+            src = write_png(Path(td) / "shot.png", solid(4, 4))
+            self.assertIsNone(shot.zoom_resolve(src)[0])
+            full = write_png(Path(td) / "full" / "shot.png", solid(8, 8))
+            got, _note = shot.zoom_resolve(src)
+            self.assertEqual(got, full)
+            stale = os.stat(src).st_mtime - 200
+            os.utime(full, (stale, stale))
+            got, note = shot.zoom_resolve(src)
+            self.assertIsNone(got)
+            self.assertIn("stale", note)
+            write_png(full, solid(8, 4))
+            now = os.stat(src).st_mtime
+            os.utime(full, (now, now))
+            got, note = shot.zoom_resolve(src)
+            self.assertIsNone(got)
+            self.assertIn("does not match", note)
+
+    def test_build_zoom_without_original(self):
+        with tempfile.TemporaryDirectory() as td:
+            src = write_png(Path(td) / "s.png", solid(16, 16))
+            found = shot.build_zoom(
+                src, boxes=["0,0,8,8"], centers=[], size_text="64,64", norms=[],
+                space="down", scale=2, grid=False, out=None)
+            self.assertEqual(found.status, "PASS")
+            self.assertEqual(found.fields["original"], 0)
+            out = Path(td) / "s-zoom.png"
+            self.assertTrue(out.is_file())
+            self.assertEqual(pngimg.png_size(out), (16, 16))
+
+    def test_build_zoom_montage_for_several_regions(self):
+        with tempfile.TemporaryDirectory() as td:
+            src = write_png(Path(td) / "s.png", solid(32, 32))
+            out = Path(td) / "z.png"
+            found = shot.build_zoom(
+                src, boxes=["0,0,8,8", "16,16,8,8"], centers=[], size_text="64,64",
+                norms=[], space="down", scale=1, grid=False, out=out)
+            self.assertEqual(found.status, "PASS")
+            self.assertEqual(found.fields["regions"], 2)
+            self.assertGreater(pngimg.png_size(out)[0], 8)
+
+
+class MontageTests(unittest.TestCase):
+    def test_montage_geometry(self):
+        sheet = shot.montage([solid(10, 10), solid(10, 10)], ["a", "b"])
+        self.assertEqual((sheet.width, sheet.height), (44, 40))
+
+    def test_grid_shape(self):
+        self.assertEqual(shot.grid_shape(2, 10, 20), (2, 1))
+        self.assertEqual(shot.grid_shape(2, 20, 10), (1, 2))
+        self.assertEqual(shot.grid_shape(9, 10, 10), (3, 3))
+        self.assertEqual(shot.grid_shape(1, 10, 10), (1, 1))
+
+    def test_compose_group_fits_smallest(self):
+        sheet = shot.compose_group([solid(20, 10), solid(20, 10)], ["x", "y"])
+        self.assertEqual((sheet.width, sheet.height), (36, 72))
+
+
+FAKE_TESSERACT = """#!/usr/bin/env python3
+import sys
+rows = [
+    "level\\tpage_num\\tblock_num\\tpar_num\\tline_num\\tword_num\\tleft\\ttop\\twidth\\theight\\tconf\\ttext",
+    "5\\t1\\t1\\t1\\t1\\t1\\t20\\t20\\t120\\t80\\t95\\tHello",
+    "5\\t1\\t1\\t1\\t1\\t2\\t160\\t20\\t120\\t80\\t93\\tworld",
+]
+print("\\n".join(rows))
+"""
+
+
+class OcrTests(unittest.TestCase):
+    def test_rate(self):
+        self.assertEqual(shot.ocr_rate(90, 10, 5, 3), "ok")
+        self.assertEqual(shot.ocr_rate(70, 10, 5, 3), "weak")
+        self.assertEqual(shot.ocr_rate(90, 10, 5, 3, 0.5), "fail")
+        self.assertEqual(shot.ocr_rate(90, 10, 5, 0), "fail")
+
+    def test_x_height(self):
+        words = [{"text": "Hello", "height": 20}]
+        self.assertEqual(shot.ocr_x_height(words, 1080), 11.0)
+        words = [{"text": "OK", "height": 20}]
+        self.assertEqual(shot.ocr_x_height(words, 1080), 14.0)
+
+    def test_contrast_black_on_white(self):
+        px = bytearray(bytes((255, 255, 255, 255)) * (20 * 10))
+        for y in range(2, 7):
+            for x in range(2, 12):
+                o = (y * 20 + x) * 4
+                px[o : o + 4] = bytes((0, 0, 0, 255))
+        image = pngimg.Image(20, 10, bytes(px))
+        words = [{"left": 2, "top": 2, "width": 10, "height": 5}]
+        self.assertGreater(shot.ocr_contrast(image, words), 10)
+
+    def _word_image(self) -> pngimg.Image:
+        px = bytearray(bytes((255, 255, 255, 255)) * (200 * 60))
+        for (x0, y0, w, h) in ((10, 10, 60, 40), (80, 10, 60, 40)):
+            for y in range(y0, y0 + h):
+                for x in range(x0, x0 + w):
+                    o = (y * 200 + x) * 4
+                    px[o : o + 4] = bytes((0, 0, 0, 255))
+        return pngimg.Image(200, 60, bytes(px))
+
+    def test_analyse_with_fake_tesseract(self):
+        with tempfile.TemporaryDirectory() as td:
+            exe = Path(td) / "faketesseract"
+            exe.write_text(FAKE_TESSERACT, encoding="utf-8")
+            exe.chmod(0o755)
+            png = write_png(Path(td) / "t.png", self._word_image())
+            row = shot.ocr_analyse(str(exe), png, None, "Hello world", 6)
+            self.assertEqual(row["text"], "Hello world")
+            self.assertEqual(row["conf"], 94.0)
+            self.assertEqual(row["match"], 1.0)
+            self.assertEqual(row["read"], "ok")
+
+    def test_box_outside_image_is_a_plain_error(self):
+        with tempfile.TemporaryDirectory() as td:
+            png = write_png(Path(td) / "t.png", solid(10, 10))
+            with self.assertRaises(ValueError):
+                shot.ocr_analyse("unused", png, (5, 5, 20, 20), "", 6)
+
+    def test_missing_tesseract_fails_in_words(self):
+        with tempfile.TemporaryDirectory() as td:
+            png = write_png(Path(td) / "t.png", solid(10, 10))
+            with mock.patch.object(shot, "tesseract_exe", return_value=""):
+                found = shot.build_ocr([png])
+            self.assertEqual(found.status, "FAIL")
+            self.assertTrue(any("not installed" in ln for ln in found.lines))
+            self.assertTrue(any("never" in ln or "not skip" in ln or "does not skip" in ln
+                                for ln in found.lines))
+
+    @unittest.skipUnless(shutil.which("tesseract"), "tesseract not installed")
+    def test_real_tesseract_reads_rendered_text(self):
+        try:
+            from PIL import Image, ImageDraw, ImageFont
+        except ImportError:
+            self.skipTest("Pillow not available to render the fixture")
+        with tempfile.TemporaryDirectory() as td:
+            img = Image.new("RGB", (900, 140), "white")
+            draw = ImageDraw.Draw(img)
+            try:
+                font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 56)
+            except OSError:
+                font = ImageFont.load_default(size=56)
+            draw.text((30, 40), "Report bug to the guild", fill="black", font=font)
+            png = Path(td) / "text.png"
+            img.save(png)
+            try:
+                row = shot.ocr_analyse(shot.tesseract_exe(), png, None,
+                                       "Report bug to the guild", 6)
+            except RuntimeError as exc:
+                if "timed out" in str(exc):
+                    self.skipTest("tesseract starved under load; the fake-"
+                                  "tesseract test covers the pipeline")
+                raise
+            self.assertGreaterEqual(row["match"], 0.8, row)
+            self.assertIn(row["read"], ("ok", "weak"), row)
+            self.assertGreater(row["conf"], 50, row)
+
+
+class TextsizeTests(unittest.TestCase):
+    CFG = {
+        "min_css": 12, "viewports": {"css": [400, 800, 1.0]},
+        "gate": ["css"], "skip": [], "allow": {}, "cover": {"flow1/main": 0.5},
+    }
+
+    def _run_dir(self, td: str) -> Path:
+        run = Path(td) / "run" / "css" / "flow1"
+        run.mkdir(parents=True)
+        (run / "01-main.texts.json").write_text(json.dumps([
+            {"text": "Play", "px": 16, "path": "/root/Play"},
+            {"text": "Tiny", "px": 8, "path": "/root/Tiny"},
+        ]), encoding="utf-8")
+        (run / "01-main.cover.json").write_text(json.dumps(
+            {"vp": [400, 800], "rects": [[0, 0, 200, 112]]}), encoding="utf-8")
+        return Path(td) / "run"
+
+    def test_cover_share(self):
+        self.assertEqual(
+            shot.textsize_cover_share({"vp": [100, 50], "rects": [[0, 0, 10, 10], [5, 5, 10, 10]]}),
+            0.035)
+        self.assertEqual(
+            shot.textsize_cover_share({"vp": [400, 800], "rects": [[0, 0, 200, 112]]}), 0.07)
+
+    def test_summarize_and_gate(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run_dir(td)
+            rep = shot.textsize_summarize(run, self.CFG)
+            row = rep["css"]["flow1/main"]
+            self.assertEqual(row["min"], 8.0)
+            self.assertEqual(row["under"], 1)
+            cov = shot.textsize_covers(run, self.CFG, ["css"])
+            self.assertEqual(cov["css"]["flow1/main"], 0.07)
+            gated = shot.build_textsize(Path(td), self.CFG, rep, cov,
+                                        vps=["css"], gate=True, run_errors=[])
+            self.assertEqual(gated.status, "FAIL")
+            self.assertEqual(gated.fields["under"], 1)
+            noted = shot.build_textsize(Path(td), self.CFG, rep, cov,
+                                        vps=["css"], gate=False, run_errors=[])
+            self.assertEqual(noted.status, "INFO")
+
+    def test_skip_regex_drops_rows(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run_dir(td)
+            cfg = dict(self.CFG, skip=["Tiny"])
+            rows = shot.textsize_screen_rows(run / "css" / "flow1", 1.0, cfg["skip"])
+            self.assertEqual([r["text"] for r in rows["main"]], ["Play"])
+
+
+class MovieTests(unittest.TestCase):
+    DATA = {
+        "movies": {"intro": {"scenario": "at-camp", "about": "walk in",
+                             "timeline": [{"op": "key", "name": "up"}]}},
+        "scenarios": {"at-camp": {"flow": "enter", "state": "camp",
+                                  "steps": [{"op": "wait", "ms": 100}]}},
+        "views": {}, "sets": {},
+    }
+    FLOWS = {"enter": {"scene": "camp", "steps": [
+        {"op": "shot", "name": "intro"},
+        {"op": "assert_texts", "has": ["x"]},
+        {"op": "key", "name": "w"},
+        {"op": "shot", "name": "camp"},
+        {"op": "key", "name": "s"},
+    ]}}
+
+    def test_state_flow_cut(self):
+        cut = shot.movie_state_flow(self.FLOWS["enter"], "camp")
+        ops = [(s.get("op"), s.get("name")) for s in cut["steps"]]
+        self.assertEqual(ops, [("key", "w"), ("shot", "camp")])
+        self.assertIsNone(shot.movie_state_flow(self.FLOWS["enter"], "nope"))
+
+    def test_compose(self):
+        flow, err = shot.movie_compose(self.DATA, "intro", Path("/x"), self.FLOWS)
+        self.assertEqual(err, "")
+        ops = [s.get("op") for s in flow["steps"]]
+        self.assertEqual(ops, ["key", "wait", "mark", "key", "mark", "shot"])
+        self.assertEqual(flow["scene"], "camp")
+        self.assertEqual(flow["fixed_fps"], 30)
+        self.assertEqual((flow["width"], flow["height"]), (1280, 720))
+
+    def test_compose_unknown_movie(self):
+        _flow, err = shot.movie_compose(self.DATA, "nope", Path("/x"), self.FLOWS)
+        self.assertIn("no movie", err)
+
+    def test_marks(self):
+        at = shot.movie_marks(["SHOT: mark name=start frame=12", "noise",
+                               "SHOT: mark name=end frame=99"])
+        self.assertEqual(at, {"start": 12, "end": 99})
+
+    def test_list_lines(self):
+        lines = shot.build_movie_list(self.DATA)
+        self.assertTrue(any(ln.startswith("movie intro") for ln in lines))
+        self.assertTrue(any(ln.startswith("scenario at-camp") for ln in lines))
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg not installed")
+    def test_encode_seq_and_cut(self):
+        with tempfile.TemporaryDirectory() as td:
+            raw = Path(td) / "raw"
+            raw.mkdir()
+            for i in range(3):
+                write_png(raw / f"f{i:08d}.png", solid(16, 16, (i * 60, 0, 0, 255)))
+            out = Path(td) / "clip.mp4"
+            media_clip.encode_seq(raw / "f%08d.png", 30, 0, 3, out)
+            self.assertGreater(out.stat().st_size, 0)
+            out2 = Path(td) / "clip2.mp4"
+            first, count, err = shot.movie_cut(raw, {"start": 0, "end": 2}, 30, out2)
+            self.assertEqual((first, count, err), (0, 3, ""))
+            self.assertTrue(out2.is_file())
+
+
+class FullmapTests(unittest.TestCase):
+    def _sweep(self, td: str) -> Path:
+        tiles = Path(td) / "tiles"
+        (tiles / "tiles").mkdir(parents=True)
+
+        def canvas_px(x, y):
+            return (x * 8 % 256, y * 8 % 256, 128, 255)
+
+        def tile_image(ox):
+            px = bytearray()
+            for y in range(16):
+                for x in range(16):
+                    px += bytes(canvas_px(ox + x, y))
+            return pngimg.Image(16, 16, bytes(px))
+
+        write_png(tiles / "tiles" / "t0.png", tile_image(0))
+        write_png(tiles / "tiles" / "t1.png", tile_image(12))
+        meta = {
+            "ppu": 1, "sinp": 1, "tile_w": 16, "tile_h": 16,
+            "crop_x": 4, "crop_y": 0, "w": 28, "h": 16, "x0": 0, "z0": 0,
+            "cols": 2, "rows": 1,
+            "tiles": [
+                {"px": 0, "pz": 0, "ux": 0, "uy": 0, "r": 0, "c": 0, "file": "t0.png"},
+                {"px": 12, "pz": 0, "ux": 0, "uy": 0, "r": 0, "c": 1, "file": "t1.png"},
+            ],
+        }
+        (tiles / "sweep.json").write_text(json.dumps(meta), encoding="utf-8")
+        return tiles
+
+    def test_stitch(self):
+        with tempfile.TemporaryDirectory() as td:
+            tiles = self._sweep(td)
+            out = Path(td) / "map.png"
+            facts = shot.stitch_full_map(tiles, out, 8192, keep=True)
+            self.assertEqual(facts["out"], (28, 16))
+            self.assertEqual(facts["tiles"], 2)
+            self.assertEqual(facts["seam_bad_px"], 0)
+            self.assertEqual(facts["seam_mean_diff"], 0)
+            image = pngimg.read(out)
+            self.assertEqual(image.pixel(20, 4), (160, 32, 128, 255))
+
+    def test_stitch_reduces(self):
+        with tempfile.TemporaryDirectory() as td:
+            tiles = self._sweep(td)
+            out = Path(td) / "map.png"
+            facts = shot.stitch_full_map(tiles, out, 10, keep=True)
+            self.assertEqual(facts["reduce"], 4)
+            self.assertEqual(facts["out"], (7, 4))
+
+    def test_stitch_without_sweep_is_a_plain_error(self):
+        with tempfile.TemporaryDirectory() as td:
+            with self.assertRaises(ValueError):
+                shot.stitch_full_map(Path(td), Path(td) / "m.png", 8192, keep=True)
+
+
+FAKE_REVIEWER = """#!/usr/bin/env python3
+from pathlib import Path
+Path("report.md").write_text("Looks right.\\n\\nVERDICT: PASS\\n")
+"""
+
+
+class ReviewTests(unittest.TestCase):
+    def test_turn_budget(self):
+        self.assertEqual(shot.review_turn_budget(1, 0), 8)
+        self.assertEqual(shot.review_turn_budget(4, 0), 10)
+        self.assertEqual(shot.review_turn_budget(4, 2), 14)
+        self.assertEqual(shot.review_turn_budget(30, 0), 16)
+        self.assertEqual(shot.review_turn_budget(1, 0, requested=12), 12)
+
+    def test_job_text_contract(self):
+        text = shot.review_job_text("Is it red?", "", ["01-a.png"], "somewhere")
+        self.assertIn("VERDICT: PASS", text)
+        self.assertIn("report.md", text)
+        self.assertIn("Is it red?", text)
+
+    def test_run_review_with_fake_reviewer(self):
+        with tempfile.TemporaryDirectory() as td:
+            png = write_png(Path(td) / "a.png", solid(8, 8))
+            script = Path(td) / "reviewer.py"
+            script.write_text(FAKE_REVIEWER, encoding="utf-8")
+            found = shot.run_review(
+                [png], Path(td) / "stage", f"{sys.executable} {script}", [],
+                "Is it red?", "", 60)
+            self.assertEqual(found.status, "PASS")
+            self.assertEqual(found.fields["verdict"], "PASS")
+
+    def test_run_review_without_reviewer_fails_in_words(self):
+        with tempfile.TemporaryDirectory() as td:
+            png = write_png(Path(td) / "a.png", solid(8, 8))
+            found = shot.run_review([png], Path(td) / "stage", "", [], "Q?", "", 60)
+            self.assertEqual(found.status, "FAIL")
+            self.assertTrue(any("No reviewer" in ln for ln in found.lines))
+
+    def test_run_review_failed_reviewer(self):
+        with tempfile.TemporaryDirectory() as td:
+            png = write_png(Path(td) / "a.png", solid(8, 8))
+            found = shot.run_review(
+                [png], Path(td) / "stage", f"{sys.executable} -c \"import sys; sys.exit(3)\"",
+                [], "Q?", "", 60)
+            self.assertEqual(found.status, "FAIL")
+
+
+class ShowTests(unittest.TestCase):
+    def test_split_item(self):
+        self.assertEqual(shot.show_split_item("a/b.png"), ("a/b.png", ""))
+        self.assertEqual(shot.show_split_item("a/b.png=The gate"), ("a/b.png", "The gate"))
+        self.assertEqual(shot.show_split_item("weird=name"), ("weird=name", ""))
+
+    def test_sanitize(self):
+        self.assertEqual(shot.show_sanitize("My Ask!"), "My-Ask")
+        self.assertEqual(shot.show_sanitize("..."), "sheet")
+
+    def test_parse_groups_flow_grouping(self):
+        groups = shot.show_parse_groups(
+            ["_logs/shot-flow/gate/01-a.png", "_logs/shot-flow/gate/02-b.png",
+             "other/c.png"], [])
+        names = [n for n, _m in groups]
+        self.assertEqual(names, ["gate", "other"])
+        self.assertEqual(len(groups[0][1]), 2)
+
+    def test_build_show_stages_sheets(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            a = write_png(root / "pics" / "a.png", solid(10, 10))
+            b = write_png(root / "pics" / "b.png", solid(10, 10, (0, 200, 0, 255)))
+            groups = shot.show_parse_groups([str(a), str(b)], [])
+            found = shot.build_show(root, groups, "ask", open_first=False)
+            self.assertEqual(found.status, "PASS")
+            self.assertEqual(found.fields["sheets"], 1)
+            folder = root / "_logs" / "prove-view" / "ask"
+            self.assertEqual(len(list(folder.glob("*.png"))), 1)
+
+    def test_build_show_missing_file_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            groups = shot.show_parse_groups([str(Path(td) / "nope.png")], [])
+            found = shot.build_show(Path(td), groups, "ask", open_first=False)
+            self.assertEqual(found.status, "FAIL")
+
+
+class TutorialTests(unittest.TestCase):
+    def _root(self, td: str) -> Path:
+        root = Path(td)
+        flow = root / "tools" / "data" / "shot-flows" / "intro.json"
+        flow.parent.mkdir(parents=True)
+        flow.write_text(json.dumps({"steps": [
+            {"op": "repeat", "steps": [{"op": "shot", "name": "gate"}]},
+        ]}), encoding="utf-8")
+        return root
+
+    def test_problems_clean_manifest(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._root(td)
+            data = {"dest": "assets/ui/tutorial",
+                    "topics": {"gate": {"flow": "intro", "shot": "gate"}}}
+            self.assertEqual(shot.tutorial_problems(root, data), [])
+
+    def test_problems_flag_bad_topics(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._root(td)
+            data = {"dest": "assets/ui/tutorial", "topics": {
+                "Gate": {"flow": "intro", "shot": "gate"},
+                "lost": {"flow": "intro", "shot": "nope"},
+                "gone": {"flow": "nope", "shot": "gate"},
+            }}
+            problems = shot.tutorial_problems(root, data)
+            self.assertEqual(len(problems), 3)
+
+
+class GapsPublishChangedTests(unittest.TestCase):
+    def _root(self, td: str, publish=None) -> Path:
+        root = Path(td)
+        flows = root / "tools" / "data" / "shot-flows"
+        flows.mkdir(parents=True)
+        (flows / "states.json").write_text(json.dumps({"sources": []}), encoding="utf-8")
+        flow = {"steps": [{"op": "shot", "name": "a"}, {"op": "assert", "target": "x"}]}
+        if publish:
+            flow["publish"] = publish
+        (flows / "pub.json").write_text(json.dumps(flow), encoding="utf-8")
+        return root
+
+    def test_publish_manifest_missing_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._root(td, {"dir": "docs/shots", "prefix": ""})
+            found = shot.build_gaps(root)
+            self.assertEqual(found.status, "FAIL")
+            self.assertTrue(any("publish manifest" in ln for ln in found.lines))
+
+    def test_publish_manifest_sha_checked(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._root(td, {"dir": "docs/shots", "prefix": ""})
+            shots_dir = root / "docs" / "shots"
+            shots_dir.mkdir(parents=True)
+            frame = shots_dir / "a.png"
+            write_png(frame, solid(4, 4))
+            digest = hashlib.sha256(frame.read_bytes()).hexdigest()
+            (shots_dir / "shots.json").write_text(json.dumps(
+                {"frames": [{"file": "a.png", "sha256": digest}]}), encoding="utf-8")
+            found = shot.build_gaps(root)
+            self.assertEqual(found.fields["problems"], 0)
+            write_png(frame, solid(4, 4, (1, 2, 3, 255)))
+            found = shot.build_gaps(root)
+            self.assertTrue(any("sha mismatch" in ln for ln in found.lines))
+
+    def test_publish_under_assets_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._root(td, {"dir": "assets/shots", "prefix": ""})
+            found = shot.build_gaps(root)
+            self.assertTrue(any("under assets/" in ln for ln in found.lines))
+
+    @unittest.skipUnless(shutil.which("git"), "git not installed")
+    def test_changed_flags_new_uncovered_state(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            flows = root / "tools" / "data" / "shot-flows"
+            flows.mkdir(parents=True)
+            (flows / "states.json").write_text(json.dumps({"sources": [
+                {"glob": "scripts/*.gd", "regex": "ui_mode\\(\"(\\w+)\"\\)", "prefix": "ui:"},
+            ]}), encoding="utf-8")
+            (flows / "camp.json").write_text(json.dumps({
+                "covers": ["ui:camp"],
+                "steps": [{"op": "shot", "name": "a"}, {"op": "assert", "target": "x"}],
+            }), encoding="utf-8")
+            src = root / "scripts"
+            src.mkdir()
+            ui = src / "ui.gd"
+            ui.write_text('ui_mode("camp")\n', encoding="utf-8")
+            env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t",
+                       GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+            subprocess.run(["git", "init", "-q", str(root)], check=True, env=env)
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True, env=env)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "one"], check=True, env=env)
+            ui.write_text('ui_mode("camp")\nui_mode("pause")\n', encoding="utf-8")
+            found = shot.build_gaps(root, changed="HEAD")
+            self.assertEqual(found.fields["new_gaps"], 1)
+            self.assertEqual(found.status, "FAIL")
+            soft = shot.build_gaps(root, changed="HEAD", advisory=True)
+            self.assertEqual(soft.status, "INFO")
+            bogus = shot.build_gaps(root, changed="no-such-ref")
+            self.assertTrue(any("not a readable git ref" in ln for ln in bogus.lines))
+
+
+class CaptureArgvTests(unittest.TestCase):
+    def test_movie_texts_dpr_args(self):
+        cfg = shot.ShotConfig(movie="/tmp/raw/f.png", texts=True, dpr=1.5)
+        argv = shot.capture_argv(Path("/game"), "godot", Path("/tmp/o.png"), cfg)
+        self.assertIn("--write-movie", argv)
+        self.assertLess(argv.index("--write-movie"), argv.index("--path"))
+        self.assertIn("--wdb-shot-texts=1", argv)
+        self.assertIn("--wdb-dpr=1.5", argv)
+
+
+class CliDispatch2Tests(unittest.TestCase):
+    def run_cli(self, argv):
+        stream = io.StringIO()
+        code = cli.main(argv, stream=stream)
+        return code, stream.getvalue()
+
+    def test_zoom_dispatch(self):
+        with tempfile.TemporaryDirectory() as td:
+            png = write_png(Path(td) / "s.png", solid(16, 16))
+            code, out = self.run_cli(["shot", "zoom", str(png), "--box", "0,0,8,8"])
+            self.assertEqual(code, 0)
+            self.assertIn("RESULT PASS", out)
+
+    def test_movie_list_dispatch(self):
+        with tempfile.TemporaryDirectory() as td:
+            data = Path(td) / "tools" / "data" / "movies.json"
+            data.parent.mkdir(parents=True)
+            data.write_text(json.dumps(MovieTests.DATA), encoding="utf-8")
+            code, out = self.run_cli(["shot", "movie", "--root", td, "--list"])
+            self.assertEqual(code, 0)
+            self.assertIn("movie intro", out)
+
+    def test_tutorial_check_dispatch(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = TutorialTests()._root(td)
+            manifest = root / "tools" / "data" / "tutorial_shots.json"
+            manifest.write_text(json.dumps(
+                {"dest": "assets/ui/tutorial",
+                 "topics": {"gate": {"flow": "intro", "shot": "gate"}}}), encoding="utf-8")
+            code, out = self.run_cli(["shot", "tutorial", "--root", td])
+            self.assertEqual(code, 0)
+            self.assertIn("RESULT PASS", out)
+
+    def test_textsize_from_dispatch(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "game"
+            cfg_path = root / "tools" / "data" / "text-size.json"
+            cfg_path.parent.mkdir(parents=True)
+            cfg_path.write_text(json.dumps(TextsizeTests.CFG), encoding="utf-8")
+            run = TextsizeTests()._run_dir(str(Path(td) / "work"))
+            code, out = self.run_cli(
+                ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
+            self.assertEqual(code, 0)
+            self.assertIn("flow1/main", out)
+
+    def test_review_without_reviewer_dispatch(self):
+        with tempfile.TemporaryDirectory() as td:
+            png = write_png(Path(td) / "a.png", solid(8, 8))
+            code, out = self.run_cli(
+                ["shot", "review", str(png), "--question", "Is it red?",
+                 "--out", str(Path(td) / "stage")])
+            self.assertIn("RESULT FAIL", out)
+            self.assertIn("No reviewer", out)
+
+    def test_show_dispatch(self):
+        with tempfile.TemporaryDirectory() as td:
+            png = write_png(Path(td) / "pics" / "a.png", solid(10, 10))
+            code, out = self.run_cli(
+                ["shot", "show", str(png), "--root", td, "--no-open"])
+            self.assertEqual(code, 0)
+            self.assertIn("RESULT PASS", out)
+            self.assertTrue((Path(td) / "_logs" / "prove-view" / "ask").is_dir())
+
+    def test_gaps_changed_bad_ref_dispatch(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = GapsPublishChangedTests()._root(td)
+            code, out = self.run_cli(
+                ["shot", "gaps", "--root", str(root), "--changed", "origin/main"])
+            self.assertEqual(code, 0)
+            self.assertIn("RESULT", out)
+
+
+if __name__ == "__main__":
+    unittest.main()
