@@ -404,6 +404,95 @@ class AssembleTests(unittest.TestCase):
                 cl.assemble(root, "2026-12-07")
 
 
+def make_full_repo(root: Path, entries: dict[str, str] | None = None) -> Path:
+    """make_repo plus subpackages: the shape the unified line must cover.
+
+    alpha carries a pyproject and a ``__version__``; beta a pyproject
+    only; gamma is a decoy — a dynamic-version pyproject and an
+    ``__init__`` with no ``__version__`` — and must not be discovered.
+    """
+    make_repo(root, entries)
+    alpha = root / "packages" / "alpha"
+    (alpha / "src" / "alpha").mkdir(parents=True)
+    (alpha / "pyproject.toml").write_text(
+        '[project]\nname = "alpha"\nversion = "0.1.0"\n', encoding="utf-8"
+    )
+    (alpha / "src" / "alpha" / "__init__.py").write_text(
+        '__version__ = "0.1.0"\n', encoding="utf-8"
+    )
+    beta = root / "packages" / "beta"
+    beta.mkdir(parents=True)
+    (beta / "pyproject.toml").write_text(
+        '[project]\nname = "beta"\nversion = "0.1.0"\n', encoding="utf-8"
+    )
+    gamma = root / "packages" / "gamma"
+    (gamma / "src" / "gamma").mkdir(parents=True)
+    (gamma / "pyproject.toml").write_text(
+        '[project]\nname = "gamma"\ndynamic = ["version"]\n', encoding="utf-8"
+    )
+    (gamma / "src" / "gamma" / "__init__.py").write_text(
+        '"""No version here."""\n', encoding="utf-8"
+    )
+    return root
+
+
+class StampDiscoveryTests(unittest.TestCase):
+    def test_discovery_finds_every_version_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_full_repo(Path(tmp))
+            found = {
+                p.relative_to(root).as_posix()
+                for p in cl.discover_version_files(root)
+            }
+            self.assertEqual(
+                found,
+                {
+                    "pyproject.toml",
+                    "src/wdbtools/__init__.py",
+                    "packages/alpha/pyproject.toml",
+                    "packages/alpha/src/alpha/__init__.py",
+                    "packages/beta/pyproject.toml",
+                },
+            )
+
+    def test_assemble_stamps_every_discovered_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_full_repo(
+                Path(tmp), {"0.1.1-small-fix.md": ENTRY_PATCH_QUIET}
+            )
+            version, _ships, _count, _section = cl.assemble(root, "2026-12-07")
+            self.assertEqual(version, cl.Version(0, 1, 1))
+            lockstep = cl.version_lockstep(root)
+            self.assertEqual(set(lockstep.values()), {cl.Version(0, 1, 1)})
+
+    def test_lockstep_reports_a_desync(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_full_repo(Path(tmp))
+            stray = root / "packages" / "beta" / "pyproject.toml"
+            stray.write_text(
+                '[project]\nname = "beta"\nversion = "0.9.9"\n', encoding="utf-8"
+            )
+            lockstep = cl.version_lockstep(root)
+            self.assertGreater(len(set(lockstep.values())), 1)
+
+
+class RealTreeLockstepTests(unittest.TestCase):
+    def test_checkout_versions_agree(self):
+        root = Path(__file__).resolve().parents[3]
+        lockstep = cl.version_lockstep(root)
+        # The version files the old hard-coded stamp list missed —
+        # gameright-core's own pyproject among them (step-7 audit).
+        for rel in (
+            "packages/gameright-core/pyproject.toml",
+            "packages/godot-qa/pyproject.toml",
+            "packages/godot-qa/src/godot_qa/__init__.py",
+            "packages/imglib/pyproject.toml",
+        ):
+            self.assertIn(rel, lockstep)
+        self.assertNotIn(None, lockstep.values())
+        self.assertEqual(len(set(lockstep.values())), 1, lockstep)
+
+
 class HandlerTests(unittest.TestCase):
     def test_next_via_cli(self):
         with tempfile.TemporaryDirectory() as tmp:
