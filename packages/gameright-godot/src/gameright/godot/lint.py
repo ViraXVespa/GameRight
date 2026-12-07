@@ -1,9 +1,14 @@
 """``gameright lint``: the GDScript hygiene *writers* — split, move, requal, blanks.
 
 The demo's ``lint.py`` mixed read-only reports (dupes, unused, hostify)
-with four commands that rewrite code. The reports are slated for the
-later standalone godot-qa kit; the writers are the last unported piece
-of the demo's lint surface, and they live here, in a group of their own.
+with four commands that rewrite code. The reports live in the godot-qa
+kit (folded into this distribution as the ``godot_qa`` import
+package); the writers are the last unported piece of the demo's lint
+surface, and they live here, in a group of their own. This module
+moved from the root distribution's ``wdbtools`` into the Godot
+toolset in step 5 of the reorganization — inside this package,
+because its post-write verification runs the gates' gd-load, which
+is here too.
 
 Placement: a new ``lint`` group, following the media precedent (a group
 of their own when none of the phase groups fit). ``prove`` is a

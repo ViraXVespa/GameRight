@@ -5,11 +5,19 @@ Standalone packages extracted from the tools (CONVENTIONS.md:
 self-contained — its own `pyproject.toml`, README, and tests — and
 importable without the `gameright` CLI or the rest of this repo.
 
-- `godot-qa/` — the GDScript hygiene kit: the dupes and unused
-  checkers, stdlib-only, behind a checker registry the rest of the
-  hygiene suite slots into. Surfaced thinly as `gameright prove
-  dupes` / `gameright prove unused` (lazy import; the tools package
-  stays stdlib-only).
+- `gameright-godot/` — the Godot toolset: the look group's Godot
+  third (`look scenes` / `facade` / `scripts`), the prove group's
+  Godot half (`prove script-cap`, the runtime gates `gd-load` /
+  `import` / `smoke` / `warnscan` / `build`, and the godot-qa
+  bridges `dupes` / `unused`), and the lint group's GDScript
+  hygiene writers, registered through the same entry point — with
+  the godot-qa hygiene kit folded into the same distribution: the
+  dupes and unused checkers ride beside the toolset as the
+  top-level `godot_qa` import package (stdlib-only, behind a
+  checker registry the rest of the hygiene suite slots into),
+  reached lazily by the prove bridges and importing nothing back.
+  The Godot toolset to split out (step 5), combined with the
+  kit's fold.
 - `gameright-core/` — GameRight core: the define-once federated
   command registry, the tool contract kit, CLI/MCP/catalog
   generation, the CLI framework (this package ships the `gameright`
@@ -36,17 +44,17 @@ importable without the `gameright` CLI or the rest of this repo.
   summary` (whose handler is core's session module), registered
   through the same entry point. The third built-in toolset to split
   out (step 4) — and the first to split a single module: the look
-  group's Godot third (`look scenes` / `facade` / `scripts`) stays
-  in the root distribution until step 5.
+  group's Godot third (`look scenes` / `facade` / `scripts`) ships
+  in `gameright-godot` (step 5).
 - `gameright-prove/` — the prove toolset's generic half: the
   engine-free static checks (`prove contracts` / `catalogs` /
   `load-graph` / `docs-size` / `selftests`) and the diff-driven
   `prove` umbrella, registered through the same entry point. The
   fourth built-in toolset to split out (step 4) — the second to
   split a single module: the prove group's Godot half (`prove
-  script-cap`, the runtime gates, the godot-qa bridges) stays in
-  the root distribution until step 5, and the umbrella reaches it
-  through an optional import of the future Godot toolset.
+  script-cap`, the runtime gates, the godot-qa bridges) ships in
+  `gameright-godot` (step 5), and the umbrella reaches it through
+  an optional import of the Godot toolset.
 - `gameright-img/` — the img toolset (`img key` / `remap` /
   `matte` / `compare` / `info`) with the imglib image library
   folded into the same distribution: the surface registers through

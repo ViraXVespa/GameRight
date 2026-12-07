@@ -17,18 +17,18 @@ tree, with no Godot runtime:
     prove       diff-driven: pick the checks a change set needs, run
                 them, one verdict (demo: prove)
 
-The prove group's Godot half stays in the root distribution until
-step 5 moves it to the Godot toolset: ``script-cap`` and the
-godot-qa bridges (``dupes`` / ``unused``) in ``wdbtools.prove``, and
+The prove group's Godot half lives in the Godot toolset
+(``gameright.godot``, step 5): ``script-cap`` and the godot-qa
+bridges (``dupes`` / ``unused``) in ``gameright.godot.prove``, and
 the Godot-runtime gates (gd-load, import, smoke, warnscan, build)
-in ``wdbtools.gates``. The umbrella below still *selects* script-cap
-(and gd-load, under ``--gates``) for .gd changes, but both checks
-live on the Godot side, so it reaches them through a lazy, optional
-import of ``gameright.godot`` — with the Godot toolset absent they
-degrade to a plain-words INFO result, the same shape as the
-godot-qa bridges' missing-package result. This package stands on
-gameright-core alone; the Godot checks must not become a hard
-dependency of it.
+in ``gameright.godot.gates``. The umbrella below still *selects*
+script-cap (and gd-load, under ``--gates``) for .gd changes, but
+both checks live on the Godot side, so it reaches them through a
+lazy, optional import of ``gameright.godot`` — with the Godot
+toolset absent they degrade to a plain-words INFO result, the same
+shape as the godot-qa bridges' missing-package result. This package
+stands on gameright-core alone; the Godot checks must not become a
+hard dependency of it.
 
 Rebuilt, not copied: the demo's modules lean on its boot/agent_log stack,
 and several of its checks are married to that repo's own routing
@@ -513,11 +513,11 @@ def _godot_tool(module_name: str, func_name: str):
     toolset, or None when that toolset is not installed.
 
     The prove group's Godot half (script-cap in ``gameright.godot``'s
-    prove module, the runtime gates in its gates module) moves there
-    in step 5; until then — and on any install without the Godot
-    toolset — this returns None and the caller degrades to a
-    plain-words INFO. Lazy and optional on purpose: the Godot checks
-    must not become a hard dependency of this package."""
+    prove module, the runtime gates in its gates module) lives in
+    the Godot toolset since step 5; on any install without it this
+    returns None and the caller degrades to a plain-words INFO.
+    Lazy and optional on purpose: the Godot checks must not become
+    a hard dependency of this package."""
     try:
         module = importlib.import_module(module_name)
     except ImportError:

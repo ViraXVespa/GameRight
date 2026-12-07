@@ -8,9 +8,10 @@ on core alone, never back on the root distribution it was extracted
 from. (Its commands reach the registry only through the
 ``gameright.commands`` entry point — see gameright.look.definitions
 — never by core importing it.) The look group's Godot third (scenes,
-facade, scripts) stays in wdbtools until step 5, so unlike the doc
-and media extractions this one splits a module instead of moving it:
-the checks below pin both halves of that seam.
+facade, scripts) split out with this half in step 4 and moved into
+the Godot toolset in step 5, so unlike the doc and media extractions
+this one splits a module instead of moving it: the checks below pin
+both halves of that seam.
 """
 from __future__ import annotations
 
@@ -91,16 +92,23 @@ class PackageLayout(unittest.TestCase):
 
     def test_look_module_split_at_the_seam(self):
         generic = (PKG / "src" / "gameright" / "look" / "look.py").read_text(encoding="utf-8")
-        residual = (ROOT / "src" / "wdbtools" / "look.py").read_text(encoding="utf-8")
+        godot_pkg = ROOT / "packages" / "gameright-godot"
+        godot = (godot_pkg / "src" / "gameright" / "godot" / "look.py").read_text(encoding="utf-8")
         for name in ("xref_search", "func_lookup", "route_card", "stat_paths", "changed_list"):
             self.assertIn(f"def {name}", generic, name)
-            self.assertNotIn(f"def {name}", residual, name)
+            self.assertNotIn(f"def {name}", godot, name)
         for name in ("scenes_list", "facade_cluster", "scripts_inventory", "gd_funcs"):
-            self.assertIn(f"def {name}", residual, name)
+            self.assertIn(f"def {name}", godot, name)
             self.assertNotIn(f"def {name}", generic, name)
-        residual_defs = (ROOT / "src" / "wdbtools" / "definitions" / "look.py").read_text(encoding="utf-8")
-        self.assertIn('handler="wdbtools.look:scenes"', residual_defs)
-        self.assertNotIn('name="xref"', residual_defs)
+        godot_defs = (
+            godot_pkg / "src" / "gameright" / "godot" / "definitions" / "look.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn('handler="gameright.godot.look:scenes"', godot_defs)
+        self.assertNotIn('name="xref"', godot_defs)
+        # The Godot third moved, not copied: no look module remains
+        # in the root distribution.
+        self.assertFalse((ROOT / "src" / "wdbtools" / "look.py").exists())
+        self.assertFalse((ROOT / "src" / "wdbtools" / "definitions" / "look.py").exists())
 
 
 class StandaloneLook(unittest.TestCase):

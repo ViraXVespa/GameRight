@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gameright-godot"
+version = "0.1.0"
+description = "GameRight Godot toolset: the Godot-shaped halves of the look and prove groups (look scenes / facade / scripts; prove script-cap, the runtime gates, and the godot-qa bridges), the lint GDScript hygiene writers, and the godot_qa hygiene kit folded into the same distribution (GameRight reorganization, step 5) — the gameright.godot toolset and the importable godot_qa library (dupes / unused checkers, stdlib-only) ship together, the godot_qa import name unchanged."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["gameright-core", "gameright-doc", "gameright-prove"]
+
+# The federated registry: gameright-core discovers these entry points
+# (group "gameright.commands") and calls each register(registry) to
+# build the CLI/MCP/catalog surface from whatever is installed. This
+# package carries three providers because it carries three groups'
+# Godot slices — the same provider names the root distribution used
+# for them until step 5 (look-godot / prove-godot / lint). The
+# godot_qa library declares no entry point: it is import-only,
+# reached lazily by the prove bridges, never by the registry.
+[project.entry-points."gameright.commands"]
+look-godot = "gameright.godot.definitions.look:register"
+prove-godot = "gameright.godot.definitions.prove:register"
+lint = "gameright.godot.definitions.lint:register"
+
+# The folded godot_qa kit keeps its standalone command line (the
+# imglib fold kept the library import-only because imglib never had
+# one; godot-qa did, and a fold changes the packaging, not the kit's
+# surface).
+[project.scripts]
+godot-qa = "godot_qa.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = true

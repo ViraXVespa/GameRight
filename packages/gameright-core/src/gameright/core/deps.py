@@ -10,6 +10,12 @@ repo root, and this module is the reader:
 - ``check_all`` resolves every entry against a host (PATH, env vars, a
   pinned home install, the running interpreter) and reports found /
   missing, with a version where one is cheap to probe.
+- ``find_program`` is the one resolver the tools call at run time:
+  given a dep's name (and an optional caller-named explicit path), it
+  returns the binary to run, driven by the same manifest entry
+  ``check_all`` reports on — so what `prove deps` finds is what the
+  gates actually run. It replaces the per-toolset Godot discovery
+  copies that had diverged by step 5 (see the function).
 - The ``deps`` handler is the ``gameright prove deps`` command: plain-words
   lines per dep, FAIL while any *required* dep is missing.
 
@@ -189,6 +195,74 @@ def _resolve_program(dep: Dep, environ, which, exists, glob_home) -> tuple[str, 
             if exists(match):
                 return match, "pinned install"
     return "", ""
+
+
+def find_program(
+    name: str,
+    explicit: str | None = None,
+    *,
+    manifest: list[Dep] | None = None,
+    environ=None,
+    which=None,
+    exists=None,
+    glob_home=None,
+    home=None,
+) -> Path | None:
+    """Resolve the program dep ``name`` to the binary to run, or None.
+
+    THE shared finder (step 5 consolidation). Before this, Godot
+    discovery existed three times and had diverged: the prove gates'
+    copy was the full one (explicit -> $GODOT_BIN -> PATH -> the
+    pinned 4.7.2 home install, existence-checked), ship's export copy
+    had no pinned-install fallback (so `ship export` found no Godot
+    on a machine where Godot lives only as the pinned home install),
+    and shot's copy had neither the fallback nor an existence check
+    (a bogus --godot came back verbatim and only a later preflight
+    caught it). All three call sites now resolve through here, driven
+    by the dep's deps.toml entry — its env var, its PATH names, its
+    home glob — so the manifest is the single declaration of how a
+    program is found, and `prove deps` reports on exactly the
+    resolution the tools perform.
+
+    Order: an explicit caller-named path first — it wins when it
+    names a real file, and resolves to None when it does not (never
+    a silent fall-through to a different binary than the caller
+    asked for); then the manifest order (env, PATH, pinned home
+    install), where a candidate must exist *and be executable* —
+    the deps check's bar, which the gates' old is-file check did
+    not apply to the env/pinned steps.
+
+    The manifest is the declaration, so this reads it (the checkout's
+    deps.toml, via ``load_manifest``). Without a readable manifest —
+    a bare installed distribution with no checkout around it — the
+    finder degrades to the explicit path plus a PATH lookup by the
+    dep's own name: the env var and the pinned install are
+    manifest-only knowledge and cannot be honoured without it.
+    """
+    if explicit:
+        path = Path(str(explicit)).expanduser()
+        return path if path.is_file() else None
+    dep: Dep | None = None
+    if manifest is None:
+        try:
+            manifest = load_manifest()
+        except (OSError, ValueError):
+            manifest = None
+    if manifest is not None:
+        dep = next((d for d in manifest if d.name == name), None)
+    if dep is None:
+        dep = Dep(name=name, kind="program", required=False, find=(name,))
+    found, _how = _resolve_program(
+        dep,
+        os.environ if environ is None else environ,
+        which or shutil.which,
+        exists or _default_exists,
+        glob_home
+        or (lambda pattern: sorted(
+            str(p) for p in (Path.home() if home is None else home).glob(pattern)
+        )),
+    )
+    return Path(found) if found else None
 
 
 def check_dep(
