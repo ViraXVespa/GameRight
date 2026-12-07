@@ -375,5 +375,243 @@
         "action"
       ]
     }
+  },
+  {
+    "name": "wdb_doc_patch",
+    "description": "Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "replace",
+            "ensure-line",
+            "set-read-when",
+            "write",
+            "replace-file",
+            "apply"
+          ],
+          "description": "The edit to make."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "file": {
+          "type": "string",
+          "description": "File to edit, relative to the root (replace/ensure-line/set-read-when/write/replace-file)."
+        },
+        "old": {
+          "type": "string",
+          "description": "Text to find, first occurrence (replace). A literal \\n stands for a newline."
+        },
+        "old_file": {
+          "type": "string",
+          "description": "File holding the text to find (replace, multi-line)."
+        },
+        "new": {
+          "type": "string",
+          "description": "Replacement text (replace). A literal \\n stands for a newline."
+        },
+        "new_file": {
+          "type": "string",
+          "description": "File holding the replacement text (replace, multi-line)."
+        },
+        "line": {
+          "type": "string",
+          "description": "The line to add if it is missing (ensure-line)."
+        },
+        "after": {
+          "type": "string",
+          "description": "Anchor text: insert after the first line containing it (ensure-line; default: end of file)."
+        },
+        "value": {
+          "type": "string",
+          "description": "New text after `Read when:` (set-read-when)."
+        },
+        "text": {
+          "type": "string",
+          "description": "File body (write/replace-file). A literal \\n stands for a newline."
+        },
+        "text_file": {
+          "type": "string",
+          "description": "File holding the body (write/replace-file)."
+        },
+        "b64": {
+          "type": "string",
+          "description": "Body as base64 instead of --text/--text-file (write/replace-file)."
+        },
+        "plan": {
+          "type": "string",
+          "description": "JSON plan file for apply: a list of ops, or an object with an \"ops\" list."
+        },
+        "bom": {
+          "type": "boolean",
+          "default": false,
+          "description": "Write a UTF-8 BOM (write; default: keep the file's own)."
+        },
+        "append": {
+          "type": "boolean",
+          "default": false,
+          "description": "Append the body instead of replacing the file (write)."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Validate and report what would change; write nothing."
+        }
+      },
+      "required": [
+        "action"
+      ]
+    }
+  },
+  {
+    "name": "wdb_doc_task",
+    "description": "Shared task files in design/tasks/: list, show, new, update, done, index, check.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "list",
+            "show",
+            "new",
+            "update",
+            "done",
+            "index",
+            "check"
+          ],
+          "description": "What to do with the tree's task files."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "id": {
+          "type": "string",
+          "description": "Task id (file name without .md): show/new/update/done."
+        },
+        "owner": {
+          "type": "string",
+          "enum": [
+            "build",
+            "web",
+            "bot"
+          ],
+          "description": "Task owner (new), or the owner to list (list)."
+        },
+        "title": {
+          "type": "string",
+          "description": "One-line title (new)."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "active",
+            "blocked"
+          ],
+          "description": "New status (update)."
+        },
+        "needs": {
+          "type": "string",
+          "description": "Comma-separated task ids this waits on (new/update; 'none' clears)."
+        },
+        "done_when": {
+          "type": "string",
+          "description": "The check that proves the task is finished (new)."
+        },
+        "resume": {
+          "type": "string",
+          "description": "How a fresh session picks the task up (new)."
+        },
+        "section": {
+          "type": "string",
+          "description": "Section title to replace, e.g. 'Open questions' (update; added when missing)."
+        },
+        "body": {
+          "type": "string",
+          "description": "Body markdown (new), or the section's new body (update with --section)."
+        },
+        "body_file": {
+          "type": "string",
+          "description": "File holding the body markdown (new/update)."
+        },
+        "changelog": {
+          "type": "string",
+          "description": "With done: a markdown file to append the '- Finished task ...' bullet to."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Report what would change; write nothing (new/update/done/index)."
+        }
+      },
+      "required": [
+        "action"
+      ]
+    }
+  },
+  {
+    "name": "wdb_doc_tunable",
+    "description": "The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "get",
+            "set",
+            "add",
+            "list",
+            "diff"
+          ],
+          "description": "What to do with the tunables rows."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "key": {
+          "type": "string",
+          "description": "Tunable key or alias (get/set/add), or a key fragment to filter by (list)."
+        },
+        "set": {
+          "type": "string",
+          "description": "The new Live cell text (set), or the new row's Live cell (add)."
+        },
+        "after": {
+          "type": "string",
+          "description": "Existing key: the new row goes below its row (add)."
+        },
+        "system": {
+          "type": "string",
+          "enum": [
+            "main",
+            "combat",
+            "world",
+            "economy"
+          ],
+          "description": "Read only this system's file (default: all four tunables files)."
+        },
+        "verbose": {
+          "type": "boolean",
+          "default": false,
+          "description": "With get: every matching row with all its fields."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Report what would change; write nothing (set/add)."
+        }
+      },
+      "required": [
+        "action"
+      ]
+    }
   }
 ]
