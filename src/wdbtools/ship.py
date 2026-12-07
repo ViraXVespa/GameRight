@@ -21,8 +21,6 @@ NOT ported, deliberately:
 
 The batch, mirroring the demo's Pages pipeline (pages.yml):
 
-    hash        the pages-hash: a stable hash of the game-affecting
-                export inputs, so Pages can skip a Godot export
     mips        enable texture mipmaps on 3D world imports (the
                 pre-export flip the export step depends on)
     export      the Web export itself: mips, import, export,
@@ -51,100 +49,6 @@ import subprocess
 from pathlib import Path
 
 from gameright.core.found import Found, _clip, _missing_root, _rel, _root
-
-# ---------------------------------------------------------------------------
-# hash — the Pages skip hash (the demo's pages-hash)
-# ---------------------------------------------------------------------------
-
-# The exact input set and digest the demo's pages-hash uses, so a hash
-# from this command means the same thing as the demo's: changing any of
-# these files, or anything under scripts/, scenes/, or assets/, changes
-# the export; the baked notes files never do.
-HASH_FILES = (
-    "export_presets.cfg",
-    "project.godot",
-    "tools/release.py",
-    "tools/lib/boot.py",
-    "tools/lib/release/web_postexport.py",
-    "tools/data/web_shell.html",
-    "tools/lib/release/enable_texture_mips.py",
-    "tools/lib/release/export_web.py",
-    "tools/lib/release/publish_notes_site.py",
-)
-HASH_DIRS = ("scripts", "scenes", "assets")
-HASH_NOTES_SKIP = {"scripts/data/version.json", "scripts/data/changelog.json"}
-HASH_SKIP_PARTS = {".git", "_logs", "site", "docs", "_pages", ".godot"}
-
-
-def _hash_files(root: Path) -> list[Path]:
-    out: list[Path] = []
-    for rel in HASH_FILES:
-        path = root / rel
-        if path.is_file():
-            out.append(path)
-    for folder in HASH_DIRS:
-        base = root / folder
-        if not base.is_dir():
-            continue
-        for path in base.rglob("*"):
-            if not path.is_file():
-                continue
-            if any(part in HASH_SKIP_PARTS for part in path.parts):
-                continue
-            if path.relative_to(root).as_posix() in HASH_NOTES_SKIP:
-                continue
-            out.append(path)
-    out.sort(key=lambda p: p.relative_to(root).as_posix())
-    return out
-
-
-def game_hash(root: Path) -> tuple[str, int]:
-    """(sha256 hexdigest, file count) over the game-affecting inputs."""
-    digest = hashlib.sha256()
-    files = _hash_files(root)
-    for path in files:
-        rel = path.relative_to(root).as_posix()
-        digest.update(rel.encode("utf-8"))
-        digest.update(b"\0")
-        digest.update(path.read_bytes())
-        digest.update(b"\0")
-    return digest.hexdigest(), len(files)
-
-
-def build_hash(root: Path, out_file: Path | None) -> Found:
-    if not root.is_dir():
-        return _missing_root(root, "the game hash")
-    digest, count = game_hash(root)
-    lines = [f"game_hash={digest} files={count}"]
-    if count == 0:
-        lines.append(
-            "No game-affecting inputs found: this tree has none of "
-            "export_presets.cfg, project.godot, scripts/, scenes/, assets/."
-        )
-        return Found(lines=lines, fields={"game_hash": digest, "files": 0, "found": 0})
-    if out_file is not None:
-        out_file.parent.mkdir(parents=True, exist_ok=True)
-        out_file.write_text(digest + "\n", encoding="utf-8")
-        lines.append(f"hash written to {out_file}")
-    lines.append(
-        "Pages compares this hash with the cached export's: equal means "
-        "the export on the site is still the build of this tree."
-    )
-    return Found(
-        lines=lines,
-        status="PASS",
-        fields={"game_hash": digest, "files": count, "found": 1},
-    )
-
-
-def hash_command(ctx) -> tuple[str, dict]:
-    root = _root(ctx)
-    out_arg = getattr(ctx.args, "out", None)
-    out_file = Path(str(out_arg)).expanduser() if out_arg else None
-    found = build_hash(root, out_file)
-    ctx.out.extend(found.lines)
-    return found.status, found.fields
-
 
 # ---------------------------------------------------------------------------
 # mips — enable texture mipmaps (the demo's mips)
