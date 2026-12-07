@@ -19,6 +19,7 @@ GROUPS: tuple[tuple[str, str], ...] = (
     ("look", "Find things: lookups, summaries, route cards (read-only)."),
     ("prove", "Verify changes: gates, checks, lint, smokes."),
     ("shot", "Produce evidence: screenshots, bake checks, perf visuals."),
+    ("media", "Media utilities: ffmpeg clip edits, placeholder SFX."),
     ("ship", "Release: exports and publishing."),
     ("doc", "Docs and numbers: documentation, tunables, catalogs."),
 )
@@ -26,7 +27,7 @@ GROUPS: tuple[tuple[str, str], ...] = (
 GROUP_NAMES: tuple[str, ...] = tuple(name for name, _ in GROUPS)
 
 ARG_KINDS = ("positional", "option", "flag")
-ARG_TYPES = ("str", "int")
+ARG_TYPES = ("str", "int", "float")
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,7 @@ class Arg:
     default: object = None
     help: str = ""
     choices: tuple[str, ...] = ()
+    many: bool = False  # positional: one or more values; option: repeatable
 
     def __post_init__(self) -> None:
         if self.kind not in ARG_KINDS:
@@ -52,6 +54,8 @@ class Arg:
             raise ValueError(f"arg {self.name!r}: flags are booleans; type must be 'str'")
         if self.type not in ARG_TYPES:
             raise ValueError(f"arg {self.name!r}: type must be one of {ARG_TYPES}")
+        if self.many and self.kind == "flag":
+            raise ValueError(f"arg {self.name!r}: flags cannot be many")
 
 
 @dataclass(frozen=True)
