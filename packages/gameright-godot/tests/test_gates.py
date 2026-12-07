@@ -12,10 +12,11 @@ from unittest import mock
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gameright-core" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-prove" / "src"))
 
 from gameright.core import cli
-from wdbtools.gates import (
+from gameright.godot.gates import (
     _baseline_rows,
     _smoke_fatal,
     build_gate,
@@ -84,6 +85,13 @@ class GodotBinTests(unittest.TestCase):
     def test_env_var(self):
         with tempfile.TemporaryDirectory() as td:
             exe = write(Path(td), "godot", "")
+            # The consolidated finder is gameright-core's deps
+            # resolver (step 5): its env step applies the deps
+            # check's bar — the candidate must exist *and be
+            # executable* — where this module's retired copy asked
+            # only is-file. The fixture binary is made executable to
+            # meet the shared bar.
+            exe.chmod(0o755)
             with mock.patch.dict(os.environ, {"GODOT_BIN": str(exe)}):
                 self.assertEqual(godot_bin(), exe)
 

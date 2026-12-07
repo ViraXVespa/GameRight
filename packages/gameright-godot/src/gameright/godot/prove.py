@@ -1,28 +1,30 @@
-"""``gameright prove`` — the Godot half that stays in the root for step 5.
+"""``gameright prove`` — the Godot half, in the Godot toolset.
 
 The generic static checks (contracts, catalogs, load-graph,
 docs-size, selftests, and the diff-driven prove umbrella) moved to
 the gameright-prove package in step 4 (``gameright.prove.prove``).
-What remains here is the prove group's Godot-shaped half, which
-step 5 moves to the Godot toolset:
+This module is the prove group's Godot-shaped half, moved from the
+root distribution's ``wdbtools`` into the Godot toolset in step 5:
 
     script-cap  duplicate .gd basenames, stray .gd outside scripts/,
                 and the per-file size cap (demo: script-cap)
     dupes / unused
-                thin surfaces over the standalone godot-qa kit
-                (packages/godot-qa), as the audit slated. The kit is
-                a separate package with its own pyproject (the imglib
-                boundary), so this module imports it lazily, inside
-                the builders: the module stays stdlib-only, and a
-                checkout without the package installed gets a
+                thin surfaces over the godot-qa kit, as the audit
+                slated. The kit is folded into this same
+                distribution (the ``godot_qa`` import package rides
+                beside this toolset, per Vira's fold ruling), and
+                this module imports it lazily, inside the builders:
+                the module stays stdlib-only at import time, and an
+                install without the kit importable gets a
                 plain-words INFO result naming the install, never a
                 crash.
 
 The Godot-runtime gates (gd-load, import, smoke, warnscan, build)
-live in gates.py, beside this module until step 5; the umbrella in
-gameright-prove selects script-cap from here only once step 5 lands
-it in ``gameright.godot`` — until then its selection degrades to a
-plain-words INFO there (the generic package stands on core alone).
+live in gates.py, beside this module; the umbrella in
+gameright-prove selects script-cap and gd-load from this package
+through its lazy optional import — with the Godot toolset absent
+its selections degrade to a plain-words INFO there (the generic
+package stands on core alone).
 """
 from __future__ import annotations
 
@@ -124,9 +126,10 @@ def script_cap(root: Path, *, limit: int = SCRIPT_CAP_BYTES) -> Found:
 def _godot_qa_missing(what: str) -> Found:
     return Found(
         lines=[
-            f"{what} needs the godot-qa package (packages/godot-qa), which "
-            "is not installed for this Python.",
-            "Install it with: python3 -m pip install ./packages/godot-qa "
+            f"{what} needs the godot_qa kit (folded into the "
+            "gameright-godot package), which is not importable for "
+            "this Python.",
+            "Install it with: python3 -m pip install ./packages/gameright-godot "
             "(from the tools repo), or run the checker standalone: "
             "python -m godot_qa.",
         ],

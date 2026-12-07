@@ -45,12 +45,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg xvfb fontconfig tesseract-ocr
           python3 -m pip install Pillow
-      # godot-qa (packages/godot-qa) is likewise a separate package —
-      # stdlib-only, so installing it costs nothing — and `gameright
-      # prove deps` below then finds the godot_qa module present, while
-      # the bridge test and the package's own suite actually run.
-      - name: Install the godot-qa package (stdlib-only)
-        run: python3 -m pip install ./packages/godot-qa
       # gameright-core (packages/gameright-core) is the foundation
       # package the built-in toolsets now stand on — stdlib-only, so
       # installing it costs nothing — and the CLI imports it on every
@@ -90,8 +84,8 @@ jobs:
       # over gameright-core. Installing it puts the look group's
       # generic commands' `gameright.commands` entry point on the
       # machine, and the root distribution below declares it as a
-      # dependency. (The look group's Godot third stays in the root
-      # distribution until step 5.)
+      # dependency. (The look group's Godot third ships in the
+      # gameright-godot package, installed below.)
       - name: Install the gameright-look package (stdlib-only)
         run: python3 -m pip install ./packages/gameright-look
       # gameright-prove (packages/gameright-prove) is the fourth
@@ -99,10 +93,20 @@ jobs:
       # stdlib-only over gameright-core. Installing it puts the prove
       # group's generic commands' `gameright.commands` entry point on
       # the machine, and the root distribution below declares it as a
-      # dependency. (The prove group's Godot half stays in the root
-      # distribution until step 5.)
+      # dependency. (The prove group's Godot half ships in the
+      # gameright-godot package, installed below.)
       - name: Install the gameright-prove package (stdlib-only)
         run: python3 -m pip install ./packages/gameright-prove
+      # gameright-godot (packages/gameright-godot) is the Godot
+      # toolset split (step 5) — stdlib-only over gameright-core,
+      # gameright-doc and gameright-prove (all installed above, since
+      # pip must find those declared deps already present). It also
+      # carries the godot_qa kit folded in, so installing it is what
+      # makes `gameright prove deps` below find the godot_qa module
+      # present, while the bridge test and the package's own suite
+      # (the kit's included) actually run.
+      - name: Install the gameright-godot package (stdlib-only)
+        run: python3 -m pip install ./packages/gameright-godot
       # The gameright distribution (repo root) carries the built-in
       # toolsets. Installing it is what puts their `gameright.commands`
       # entry points on the machine: core's federated registry
@@ -141,8 +145,8 @@ jobs:
         run: python3 -m unittest discover -s tests
       - name: gameright-img package tests
         run: python3 -m unittest discover -s packages/gameright-img/tests
-      - name: godot-qa package tests
-        run: python3 -m unittest discover -s packages/godot-qa/tests
+      - name: gameright-godot package tests
+        run: python3 -m unittest discover -s packages/gameright-godot/tests
       - name: gameright-core package tests
         run: python3 -m unittest discover -s packages/gameright-core/tests
       - name: gameright-doc package tests

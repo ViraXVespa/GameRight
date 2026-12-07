@@ -44,9 +44,13 @@ Also not here: lint.py's writers (split/move/requal) and dupes/unused
 Godot runs write the project's ``.godot/`` import cache inside the
 target tree — that is what a gate is; the demo's gates do the same.
 Everything else (loader script, file lists) is written to a temp dir,
-never into the target. Godot discovery: ``--godot``, then $GODOT_BIN,
-then a ``godot`` on PATH, then the pinned 4.7.2 install under
-~/.local/share/godot (this VM's layout, per TOOLS.md).
+never into the target. Godot discovery is gameright-core's one
+deps-driven finder (``gameright.core.deps.find_program`` over
+deps.toml's [godot] entry): ``--godot``, then $GODOT_BIN, then a
+``godot`` on PATH, then the pinned install under ~/.local/share/godot
+— the same resolution `gameright prove deps` reports on. This module
+moved from the root distribution's ``wdbtools`` into the Godot
+toolset in step 5 of the reorganization, unchanged in behaviour.
 """
 from __future__ import annotations
 
@@ -61,12 +65,8 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from gameright.core.deps import find_program
 from gameright.core.found import Found, _git, _missing_root, _rel, _root, _walk, parse_routes
-
-# The demo pins Godot 4.7.2 (godot_lib.VERSION); the fallback install
-# path below is that pin's name, this VM's layout.
-GODOT_PIN_VERSION = "4.7.2"
-GODOT_PIN_NAME = f"Godot_v{GODOT_PIN_VERSION}-stable_linux.x86_64"
 
 DEFAULT_GATE_TIMEOUT = 180
 DEFAULT_SMOKE_TIMEOUT = 120
@@ -81,29 +81,23 @@ HARD_RE = re.compile(r"SCRIPT ERROR:|Parse Error|Compile Error|ERROR: Failed|Lam
 
 
 def godot_bin(explicit: str | None = None) -> Path | None:
-    """Find a Godot binary: --godot, $GODOT_BIN, PATH, the pinned install."""
-    if explicit:
-        path = Path(str(explicit)).expanduser()
-        return path if path.is_file() else None
-    env = os.environ.get("GODOT_BIN", "").strip()
-    if env:
-        path = Path(env).expanduser()
-        if path.is_file():
-            return path
-    on_path = shutil.which("godot")
-    if on_path:
-        return Path(on_path)
-    pinned = Path.home() / ".local" / "share" / "godot" / GODOT_PIN_NAME
-    if pinned.is_file():
-        return pinned
-    return None
+    """Find a Godot binary: --godot, $GODOT_BIN, PATH, the pinned install.
+
+    The resolution itself is gameright-core's one finder
+    (``gameright.core.deps.find_program``, driven by deps.toml's
+    [godot] entry) since the step-5 consolidation retired this
+    module's own copy — the gates, ship's export, and shot's capture
+    had each grown one, and they had diverged. This wrapper keeps
+    the gates' long-standing name and signature over it.
+    """
+    return find_program("godot", explicit)
 
 
 def _no_godot(what: str) -> Found:
     return Found(
         lines=[
             "No Godot binary found (--godot, $GODOT_BIN, a godot on PATH, "
-            f"or the pinned {GODOT_PIN_VERSION} install).",
+            "or the pinned install under ~/.local/share/godot).",
             f"Nothing was run for {what}; a machine without Godot is not "
             "a failure of the tree.",
         ],
@@ -806,7 +800,7 @@ def build_gate(
     # load-graph is a generic check: it lives in the gameright-prove
     # package since step 4 (this distribution depends on it, like any
     # consumer of an installed toolset). script-cap is this group's
-    # own Godot half, still beside this module until step 5.
+    # own Godot half, in the sibling prove module of this package.
     from gameright.prove.prove import load_graph
 
     from .prove import script_cap

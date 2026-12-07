@@ -29,6 +29,12 @@ SCAN_ROOTS = (
     # same reason.
     ROOT / "packages" / "gameright-img" / "src" / "gameright" / "img",
     ROOT / "packages" / "gameright-img" / "src" / "imglib",
+    # gameright-godot holds the gates' and lint's subprocess call
+    # sites, and the folded godot_qa kit; both src dirs joined the
+    # scan when the Godot toolset split out and the kit folded in
+    # (step 5), for the same reason.
+    ROOT / "packages" / "gameright-godot" / "src" / "gameright" / "godot",
+    ROOT / "packages" / "gameright-godot" / "src" / "godot_qa",
 )
 
 MANIFEST = """
@@ -182,6 +188,71 @@ class CheckTests(unittest.TestCase):
         git = {s.dep.name: s for s in deps.check_all(manifest, **fake_seams())}["git"]
         self.assertFalse(git.found)
         self.assertIn("below", git.problem)
+
+
+class FindProgramTests(unittest.TestCase):
+    """The one run-time finder (step 5 consolidation): the gates,
+    ship's export, and shot's capture all resolve Godot through it,
+    driven by the same manifest entry check_all reports on."""
+
+    def setUp(self):
+        self.manifest = deps.parse_manifest(MANIFEST)
+
+    def find(self, name="godot", explicit=None, **overrides):
+        seams = dict(
+            environ={"GODOT_BIN": "/opt/godot"},
+            which=lambda n: {"git": "/usr/bin/git"}.get(n),
+            exists=lambda path: path == "/opt/godot",
+            glob_home=lambda pattern: [],
+        )
+        seams.update(overrides)
+        return deps.find_program(name, explicit, manifest=self.manifest, **seams)
+
+    def test_explicit_file_wins(self):
+        import tempfile
+
+        with tempfile.NamedTemporaryFile() as handle:
+            self.assertEqual(
+                self.find(explicit=handle.name), Path(handle.name)
+            )
+
+    def test_explicit_missing_resolves_to_none_not_a_fallback(self):
+        # The caller named a binary; a different one must not be
+        # silently substituted (the gates' long-standing contract).
+        self.assertIsNone(self.find(explicit="/no/such/godot"))
+
+    def test_env_var_is_the_first_manifest_step(self):
+        self.assertEqual(self.find(), Path("/opt/godot"))
+
+    def test_path_is_the_second_step(self):
+        found = self.find(
+            environ={},
+            which=lambda n: "/usr/bin/godot" if n == "godot" else None,
+        )
+        self.assertEqual(found, Path("/usr/bin/godot"))
+
+    def test_pinned_home_install_is_the_last_step(self):
+        pinned = "/home/u/.local/share/godot/Godot_v4.7.2-stable_linux.x86_64"
+        found = self.find(
+            environ={},
+            exists=lambda path: path.startswith("/home/u/"),
+            glob_home=lambda pattern: [pinned],
+        )
+        self.assertEqual(found, Path(pinned))
+
+    def test_nothing_found_is_none(self):
+        self.assertIsNone(self.find(environ={}, exists=lambda path: False))
+
+    def test_undeclared_name_degrades_to_a_path_lookup_by_name(self):
+        found = deps.find_program(
+            "git",
+            manifest=[],
+            environ={},
+            which=lambda n: "/usr/bin/git",
+            exists=lambda path: False,
+            glob_home=lambda pattern: [],
+        )
+        self.assertEqual(found, Path("/usr/bin/git"))
 
 
 class HandlerTests(unittest.TestCase):

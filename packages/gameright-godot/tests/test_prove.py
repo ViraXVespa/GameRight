@@ -1,11 +1,10 @@
-"""Prove static-check tests for the half that stays in the root
-distribution until step 5: script-cap and the group's dispatch
-surface.
+"""Prove tests for the Godot half: script-cap and the group's
+dispatch surface, in the Godot toolset since step 5.
 
 The generic half's tests (contracts, catalogs, load-graph, docs-size,
 selftests, the prove umbrella) live in packages/gameright-prove/tests,
 mirroring the step-4 split; the gates' tests are in test_gates.py and
-the godot-qa bridges' in test_godot_qa_package.py."""
+the godot-qa bridges' in the root suite's gameright-godot bridge test."""
 import io
 import sys
 import tempfile
@@ -13,10 +12,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gameright-core" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 from gameright.core import cli
-from wdbtools.prove import script_cap
+from gameright.godot.prove import script_cap
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 

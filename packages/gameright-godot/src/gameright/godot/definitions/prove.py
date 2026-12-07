@@ -1,14 +1,14 @@
-"""The prove group's Godot command definitions — what step 5 will move.
+"""The prove group's Godot command definitions.
 
-The prove group is split across two providers until step 5: the
-generic half (contracts, catalogs, load-graph, docs-size, selftests,
-the prove umbrella, and the group's ``about``) is registered by the
+The prove group is split across two providers: the generic half
+(contracts, catalogs, load-graph, docs-size, selftests, the prove
+umbrella, and the group's ``about``) is registered by the
 ``gameright-prove`` package through its own ``gameright.commands``
-entry point, while this module keeps the Godot half (script-cap, the
-runtime gates, dupes, unused) in the root distribution, registered
-through the root's entry point (named ``prove-godot`` to leave
-``prove`` to gameright-prove). The ``deps`` command is core's own
-definition. Nothing here is imported by core."""
+entry point, while this module registers the Godot half
+(script-cap, the runtime gates, dupes, unused) from the Godot
+toolset, through this package's entry point (named ``prove-godot``
+to leave ``prove`` to gameright-prove). The ``deps`` command is
+core's own definition. Nothing here is imported by core."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def register(registry: Registry) -> None:
             name="script-cap",
             group="prove",
             help="Check a Godot tree's scripts: duplicate .gd basenames, strays outside scripts/, and the size cap.",
-            handler="wdbtools.prove:script_cap_cmd",
+            handler="gameright.godot.prove:script_cap_cmd",
             args=(
                 prove_root,
                 Arg("limit", type="int", default=10000, help="Size cap in bytes; a script at or over it fails (default 10000)."),
@@ -41,7 +41,7 @@ def register(registry: Registry) -> None:
             name="gd-load",
             group="prove",
             help="Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.",
-            handler="wdbtools.gates:gd_load_cmd",
+            handler="gameright.godot.gates:gd_load_cmd",
             args=(
                 prove_root,
                 Arg("files", help="Comma/space list of .gd paths to load (default: changed + untracked vs --base)."),
@@ -57,7 +57,7 @@ def register(registry: Registry) -> None:
             name="import",
             group="prove",
             help="Headless editor import of a Godot project, then a static load of every live script.",
-            handler="wdbtools.gates:import_cmd",
+            handler="gameright.godot.gates:import_cmd",
             args=(
                 prove_root,
                 Arg("timeout", type="int", default=180, help="Seconds allowed per Godot run (default 180)."),
@@ -71,7 +71,7 @@ def register(registry: Registry) -> None:
             name="smoke",
             group="prove",
             help="Run a Godot project's smoke phases: one surface, --mode headless (bot/CI) or display (PC).",
-            handler="wdbtools.gates:smoke_cmd",
+            handler="gameright.godot.gates:smoke_cmd",
             args=(
                 prove_root,
                 Arg("phases", help="Phase numbers, comma list e.g. 1,2,6 (default: the routes.yaml smokes default)."),
@@ -88,7 +88,7 @@ def register(registry: Registry) -> None:
             name="warnscan",
             group="prove",
             help="Warning sweep: run a Godot project headless, parse warnings/errors into findings, diff against a baseline.",
-            handler="wdbtools.gates:warnscan_cmd",
+            handler="gameright.godot.gates:warnscan_cmd",
             args=(
                 prove_root,
                 Arg("baseline", help="Baseline JSON to diff against: any NEW finding fails."),
@@ -103,7 +103,7 @@ def register(registry: Registry) -> None:
             name="build",
             group="prove",
             help="The one batch gate: import + script-cap + load-graph + gd-load over a Godot project, one verdict.",
-            handler="wdbtools.gates:build_cmd",
+            handler="gameright.godot.gates:build_cmd",
             args=(
                 prove_root,
                 Arg("timeout", type="int", default=180, help="Seconds allowed per Godot run (default 180)."),
@@ -117,7 +117,7 @@ def register(registry: Registry) -> None:
             name="dupes",
             group="prove",
             help="Duplicate-code sweep (godot-qa kit): duplicate functions, repeated blocks and literal-blind repeats; --gate checks them against the tree's allow file.",
-            handler="wdbtools.prove:dupes_cmd",
+            handler="gameright.godot.prove:dupes_cmd",
             args=(
                 prove_root,
                 Arg("lang", default="all", choices=("gd", "py", "all"), help="Which sources to scan: gd, py or all (default all)."),
@@ -136,7 +136,7 @@ def register(registry: Registry) -> None:
             name="unused",
             group="prove",
             help="Dead-code sweep (godot-qa kit): unreachable files, funcs and vars by reference graph from the project's real roots (report only; nothing is deleted).",
-            handler="wdbtools.prove:unused_cmd",
+            handler="gameright.godot.prove:unused_cmd",
             args=(
                 prove_root,
                 Arg("limit", type="int", default=24, help="Max finding rows printed; the counts always cover all (default 24)."),
