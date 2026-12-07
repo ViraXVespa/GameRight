@@ -241,7 +241,7 @@ class ContractsTests(unittest.TestCase):
                 name="bogus",
                 group="prove",
                 help="",
-                handler="wdbtools.definitions:about",
+                handler="gameright.core.definitions:about",
                 args=(Arg("verbose", kind="flag"),),
             )
         )

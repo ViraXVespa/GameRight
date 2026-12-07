@@ -44,11 +44,15 @@ ships the `gameright` command (and its `gr` alias).
   side); it lives in core because both groups stand on it
   (step 4.0).
 
-The built-in toolsets' definitions live in `wdbtools.definitions`
-(one module per phase group, in the root `gameright` distribution)
-and reach the registry through the entry point, like any provider's;
-the reorganization's later steps move each group into its own
-subpackage, whose distribution will declare the same entry point.
+The built-in toolsets' definitions live in their toolset's
+definitions module and reach the registry through the entry point,
+like any provider's: the toolsets still in the root `gameright`
+distribution keep theirs in `wdbtools.definitions` (one module per
+phase group), and each group the reorganization moves into its own
+subpackage declares the same entry point from there — the doc
+group's, in `gameright.doc.definitions` (the `gameright-doc`
+distribution), is the first to land. The shared `about` handler
+every group registers lives in `gameright.core.definitions`.
 
 Install from a checkout of the GameRight repo:
 

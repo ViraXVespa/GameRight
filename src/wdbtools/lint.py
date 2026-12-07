@@ -49,7 +49,8 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-from . import docio, gates
+from . import gates
+from gameright.doc import docio
 from gameright.core.found import Found, _missing_root, _rel
 
 
