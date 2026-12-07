@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gamer
 
 from gameright.core import cli
 from wdbtools.prune import _logs_total, build_prune
-from wdbtools.session import build_summary
+from gameright.core.session import build_summary
 
 
 def _sized(path: Path, size: int, text: str = "") -> Path:

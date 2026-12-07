@@ -50,7 +50,7 @@ from datetime import datetime
 from pathlib import Path
 
 from . import docio, gates
-from .look import Found, _missing_root, _rel
+from gameright.core.found import Found, _missing_root, _rel
 
 
 class Refused(Exception):

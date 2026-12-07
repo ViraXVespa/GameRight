@@ -1,4 +1,5 @@
 """CLI tests: the parser is built from the registry and dispatch works."""
+import contextlib
 import io
 import sys
 import tempfile
@@ -59,19 +60,26 @@ class DispatchTests(unittest.TestCase):
         self.assertTrue(any("wdbtools.definitions:about" in line for line in lines))
 
     def test_unknown_command_is_a_usage_error(self):
-        with self.assertRaises(SystemExit) as caught:
-            run_cli(["look", "nope"], self.log_root)
+        # argparse prints its rejection to stderr before exiting; capture
+        # it so a green suite's log carries no stray error lines.
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as caught:
+                run_cli(["look", "nope"], self.log_root)
         self.assertEqual(caught.exception.code, 2)
 
     def test_unknown_group_is_a_usage_error(self):
-        with self.assertRaises(SystemExit) as caught:
-            run_cli(["dance"], self.log_root)
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as caught:
+                run_cli(["dance"], self.log_root)
         self.assertEqual(caught.exception.code, 2)
 
     def test_version_flag(self):
         stream = io.StringIO()
-        with self.assertRaises(SystemExit) as caught:
-            cli.main(["--version"], stream=stream, log_root=Path(self.log_root))
+        # argparse's --version writes to the real stdout, not the CLI's
+        # stream; capture it for the same log-cleanliness reason.
+        with contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit) as caught:
+                cli.main(["--version"], stream=stream, log_root=Path(self.log_root))
         self.assertEqual(caught.exception.code, 0)
 
 

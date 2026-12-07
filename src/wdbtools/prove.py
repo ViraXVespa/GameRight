@@ -56,7 +56,7 @@ from pathlib import Path
 from gameright.core import generate as _generate
 from gameright.core.registry import Registry, load_registry
 
-from .look import Found, _git, _missing_root, _rel, _root, _walk, parse_routes
+from gameright.core.found import Found, _git, _missing_root, _rel, _root, _walk, parse_routes
 
 # The demo's Bot script floor (BOT.md, via bot_gate_lib.SHIP_BYTES): a
 # live script at or over this many bytes fails the cap.

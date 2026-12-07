@@ -59,7 +59,7 @@ from pathlib import Path
 from gameright.core import contract
 
 from . import pngimg
-from .look import Found, _clip, _missing_root, _rel, _root
+from gameright.core.found import Found, _clip, _missing_root, _rel, _root
 
 JOB = "shots"
 WARN_BYTES = 2048
