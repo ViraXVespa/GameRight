@@ -68,7 +68,11 @@ or MISSING with how to get it — and **fails** while any required dep
 is absent. Run it after installing, and run it first when a tool
 misbehaves on a new machine. CI installs the declared deps it can
 (ffmpeg, xvfb, fontconfig, Pillow) before running the test suite, so
-dep-backed tests actually run there instead of skipping.
+dep-backed tests actually run there instead of skipping. CI also
+installs the imglib package from `packages/imglib` — its deps
+(numpy, OpenCV, Pillow) stay declared in the package's own
+pyproject, per the deps.toml boundary — and runs the package's own
+suite, so the OpenCV-backed tests run in CI too.
 
 ## Commands
 

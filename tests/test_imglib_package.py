@@ -3,9 +3,11 @@
 Layout checks are stdlib-only and always run. The behavioural check —
 imglib's own self-test, run against the package with only the package
 on the path — needs imglib's dependencies (numpy, Pillow, OpenCV),
-which the tools repo itself does not require, so it skips where they
-are not installed. The package's full suite lives in
-packages/imglib/tests (see its README).
+which the tools repo itself does not require. CI installs the package
+(`pip install ./packages/imglib`), so the check runs there; on a
+machine without the package's deps installed it skips. The package's
+full suite lives in packages/imglib/tests (see its README) and CI
+runs it as its own step.
 """
 from __future__ import annotations
 
