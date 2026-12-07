@@ -5,8 +5,6 @@ Standalone packages extracted from the tools (CONVENTIONS.md:
 self-contained — its own `pyproject.toml`, README, and tests — and
 importable without the `gameright` CLI or the rest of this repo.
 
-- `imglib/` — the shared image library (keying, geometry, colour,
-  comparison, inspection). The first extraction.
 - `godot-qa/` — the GDScript hygiene kit: the dupes and unused
   checkers, stdlib-only, behind a checker registry the rest of the
   hygiene suite slots into. Surfaced thinly as `gameright prove
@@ -49,6 +47,15 @@ importable without the `gameright` CLI or the rest of this repo.
   script-cap`, the runtime gates, the godot-qa bridges) stays in
   the root distribution until step 5, and the umbrella reaches it
   through an optional import of the future Godot toolset.
+- `gameright-img/` — the img toolset (`img key` / `remap` /
+  `matte` / `compare` / `info`) with the imglib image library
+  folded into the same distribution: the surface registers through
+  the same entry point, and the library rides beside it as the
+  top-level `imglib` import package (keying, geometry, colour,
+  comparison, inspection — the repo's first extraction, formerly
+  the standalone `packages/imglib` dist), reached lazily by the
+  surface and importing nothing back. The fifth built-in toolset
+  to split out (step 4), combined with the library's fold (step 6).
 
 Future extractions land here the same way. A package here may later
 graduate to its own repo, at which point this repo consumes it like

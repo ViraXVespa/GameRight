@@ -14,12 +14,13 @@ they grow as the tools land.
   production, sfx is not docs or shipping), and a group of their own
   keeps the phase groups meaning what they say.
 - A second addition, on the same logic: a small `img` group is the
-  thin command surface over the extracted `packages/imglib` package
+  thin command surface over the imglib library, folded into the
+  same `packages/gameright-img` distribution
   (`gameright img key|remap|matte|compare|info`). PR #8 extracted the
   library with no commands over it; the surface was built when the
   remaining tools work was completed (2026-12-07). The commands are a
-  front door only — the package does the work, wdbtools stays
-  stdlib-only, and a missing package or dep is a plain-words FAIL,
+  front door only — the library does the work, the surface module
+  stays stdlib-only at import time, and a missing package or dep is a plain-words FAIL,
   never a silent skip.
 - A third addition, on the same reasoning: a `lint` group holds the
   GDScript hygiene *writers* — `gameright lint split`, `move`, `requal`,

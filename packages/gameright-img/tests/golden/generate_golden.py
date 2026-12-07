@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regenerate the golden set: source plates + truth mattes.
 
-    PYTHONPATH=packages/imglib/src python3 packages/imglib/tests/golden/generate_golden.py
+    PYTHONPATH=packages/gameright-img/src python3 packages/gameright-img/tests/golden/generate_golden.py
 
 The demo's keytest made its truth mattes by keying the real plates once
 (`media.py keytest --make-truth`) and pinning the results; this is the

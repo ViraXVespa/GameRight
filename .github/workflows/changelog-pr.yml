@@ -45,14 +45,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg xvfb fontconfig tesseract-ocr
           python3 -m pip install Pillow
-      # imglib (packages/imglib) is a separate package whose deps are
-      # declared in its own pyproject, not in deps.toml — that boundary
+      # gameright-img (packages/gameright-img) carries the imglib
+      # library folded in; the library's deps are declared in that
+      # package's own pyproject, not in deps.toml — that boundary
       # stands. But its tests are this repo's tests too: install the
       # package itself (one place for the pins: its own metadata) so
       # the bridge test in tests/ and the package's own suite below
       # actually run instead of skipping for want of numpy/OpenCV.
-      - name: Install the imglib package (its own declared deps)
-        run: python3 -m pip install ./packages/imglib
+      # (This install also puts the img group's `gameright.commands`
+      # entry point on the machine, like the other toolset installs
+      # below; the root distribution declares it as a dependency.)
+      - name: Install the gameright-img package (the folded imglib library's declared deps)
+        run: python3 -m pip install ./packages/gameright-img
       # godot-qa (packages/godot-qa) is likewise a separate package —
       # stdlib-only, so installing it costs nothing — and `gameright
       # prove deps` below then finds the godot_qa module present, while
@@ -135,8 +139,8 @@ jobs:
         run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps
       - name: Unit tests
         run: python3 -m unittest discover -s tests
-      - name: imglib package tests
-        run: python3 -m unittest discover -s packages/imglib/tests
+      - name: gameright-img package tests
+        run: python3 -m unittest discover -s packages/gameright-img/tests
       - name: godot-qa package tests
         run: python3 -m unittest discover -s packages/godot-qa/tests
       - name: gameright-core package tests
