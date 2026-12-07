@@ -76,10 +76,10 @@ whatever toolsets are installed, and a third-party toolset plugs in
 the same way the built-in ones do. The CLI is renamed with it:
 `gameright` (alias `gr`) ships in gameright-core, the MCP tools are
 `gameright_*`, and the old `wdb` name is gone entirely — no shim.
-The built-in toolsets mostly still live in `src/wdbtools` (their
-definitions now one module per group in `wdbtools.definitions`,
-registered through the entry point like any provider's), all
-versioned together on the unified 0.1.0 line. The toolsets' split
+One built-in toolset (ship) still lives in `src/wdbtools` (its
+definitions in `wdbtools.definitions`, registered through the
+entry point like any provider's), all versioned together on the
+unified 0.1.0 line. The toolsets' split
 into their own subpackages is underway: the doc and media toolsets
 now ship as `packages/gameright-doc` and `packages/gameright-media`, the
 look toolset's generic half ships as `packages/gameright-look`
@@ -91,7 +91,9 @@ toolset), and the img toolset ships as `packages/gameright-img`
 with the imglib library folded into the same distribution (the
 `imglib` import name kept), and the Godot toolset ships as
 `packages/gameright-godot` with the godot-qa kit folded into the
-same distribution (the `godot_qa` import name kept), and the root
+same distribution (the `godot_qa` import name kept), and the shot
+toolset ships as `packages/gameright-godot-shot`, decomposed from
+its monolith with its stdlib PNG codec riding inside, and the root
 distribution depends on them like any installed toolset.
 
 Install it — the CLI lives in gameright-core; the root distribution
@@ -299,7 +301,7 @@ label (1.0.0, 8 entries).
 
 The demo's shots.py and bake.py check, rebuilt as the evidence
 surface. `capture` and `flow` drive a game through the demo's shot
-protocol — the tool launches Godot with `--wdb-shot-*` user args and
+protocol — the tool launches Godot with `--gameright-shot-*` user args and
 the game's own shot driver poses the camera, runs flow steps, and
 writes the PNGs — so any Godot project implementing the protocol can
 be shot. Runs land in a demo-layout run log (`_logs/shots/` by

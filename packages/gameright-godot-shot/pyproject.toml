@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gameright-godot-shot"
+version = "0.1.0"
+description = "GameRight Godot shot toolset: the shot group — screenshots and image evidence for Godot projects (capture / flow through the --gameright-shot-* protocol, the flow survey and gap analysis, bake checks, textsize / movie / fullmap / tutorial evidence modes, and the post-capture PNG commands) — decomposed from the root distribution's shot monolith (GameRight reorganization, step 5). The group's stdlib PNG codec (pngimg) and image operations ship inside the package: the shot group stands on them, never on imglib, by design."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["gameright-core"]
+
+# The federated registry: gameright-core discovers this entry point
+# (group "gameright.commands") and calls register(registry) to build
+# the CLI/MCP/catalog surface from whatever is installed. This is
+# the same mechanism a third-party toolset uses — no hardcoded list.
+# The movie mode reaches gameright-media's clip module lazily (the
+# godot_qa pattern), so gameright-media is not a declared dependency:
+# without it the group works, and only a movie encode cannot run.
+[project.entry-points."gameright.commands"]
+shot = "gameright.godot_shot.definitions:register"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = true

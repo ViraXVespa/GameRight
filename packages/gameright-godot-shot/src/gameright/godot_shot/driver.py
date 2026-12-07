@@ -1,0 +1,297 @@
+"""Driving Godot: preflight, the import-on-demand pass, the run
+itself (with its run log), and the capture / flow command handlers
+on top of that machinery."""
+from __future__ import annotations
+
+import shutil
+import subprocess
+from datetime import datetime
+from pathlib import Path
+
+from gameright.core import contract
+from gameright.core.found import Found, _missing_root, _rel, _root
+
+from .flows import _count_ops, flow_files, load_flow
+from .parse import _float
+from .protocol import (
+    FLOW_DIR,
+    FLOW_KEYS,
+    RunOutcome,
+    ShotConfig,
+    _display_wrap,
+    assess_run,
+    capture_argv,
+    godot_binary,
+)
+
+JOB = "shots"
+
+
+def _write_run_log(root: Path, log_dir: Path, lines: list[str], status: str, fields: dict) -> Path:
+    """Append one run to the demo-layout run log under log_dir's job folder.
+
+    The layout is the one ``gameright look summary`` reads: a stamped summary
+    file plus a newest-first index.txt row, in ``<root>/_logs/shots/``
+    by default (redirect with --log-dir, e.g. when the root is a
+    read-only reference tree).
+    """
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    name = f"{stamp}-{JOB}.txt"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    body = "\n".join(lines + [contract.format_result(status, **fields)]) + "\n"
+    (log_dir / name).write_text(body, encoding="utf-8")
+    index = log_dir / "index.txt"
+    note = " ".join(f"{k}={v}" for k, v in fields.items() if k in ("band", "errors", "frames"))
+    row = f"{stamp}\t{status}\t{name}\t{note}\n"
+    old = ""
+    if index.is_file():
+        old = index.read_text(encoding="utf-8", errors="replace")
+    head, _, rest = old.partition("\n")
+    if head.startswith("#"):
+        index.write_text(head + "\n" + row + rest, encoding="utf-8")
+    else:
+        index.write_text(row + old, encoding="utf-8")
+    return log_dir / name
+
+
+def _preflight(root: Path, godot_arg: str) -> tuple[str, Found | None]:
+    """(binary, None) when a run can start, else ("", the INFO result)."""
+    if not root.is_dir():
+        return "", _missing_root(root, "a shot run")
+    if not (root / "project.godot").is_file():
+        return "", Found(
+            lines=[
+                f"No project.godot under {root}.",
+                "Shot runs launch a Godot project; pass --root with a game repo tree.",
+            ],
+            fields={"root": str(root), "found": 0},
+        )
+    binary = godot_binary(godot_arg)
+    if not binary or ("/" in binary and not Path(binary).is_file()) or (
+        "/" not in binary and shutil.which(binary) is None
+    ):
+        return "", Found(
+            lines=[
+                "No Godot binary found (looked at --godot, $GODOT_BIN, PATH, and the pinned install).",
+                "Install Godot 4 or pass --godot with the binary's path.",
+            ],
+            fields={"root": str(root), "found": 0},
+        )
+    return binary, None
+
+
+def _needs_import(root: Path) -> bool:
+    """True when the tree has never been imported (no .godot/imported)."""
+    return not (root / ".godot" / "imported").is_dir()
+
+
+def _ensure_imported(root: Path, binary: str, timeout: int) -> str:
+    """Run a Godot import pass on a fresh tree; returns a note line.
+
+    A shot run on an unimported tree dies mid-boot (the engine imports
+    and restarts under the shot driver), so capture and flow import
+    first — the same order the demo's gate applies. Returns "" when
+    the tree was already imported or the pass ran clean, else a
+    plain-words line about what happened.
+    """
+    if not _needs_import(root):
+        return ""
+    try:
+        proc = subprocess.run(
+            [binary, "--headless", "--path", str(root), "--import"],
+            capture_output=True, text=True, errors="replace", timeout=max(30, timeout),
+        )
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        return f"import pass did not complete ({exc}); the shot run may fail."
+    if proc.returncode != 0:
+        return f"import pass exited {proc.returncode}; the shot run may fail."
+    return "first boot on this tree: ran a Godot import pass first."
+
+
+def _run_godot(
+    root: Path,
+    binary: str,
+    out_png: Path,
+    cfg: ShotConfig,
+    timeout: int,
+) -> RunOutcome:
+    argv = _display_wrap(capture_argv(binary, root, out_png, cfg), cfg.no_pixels)
+    try:
+        proc = subprocess.run(
+            argv, capture_output=True, text=True, errors="replace",
+            timeout=max(10, timeout),
+        )
+        output = (proc.stdout or "") + (proc.stderr or "")
+        return assess_run(root=root, out_png=out_png, returncode=proc.returncode, output=output)
+    except subprocess.TimeoutExpired as exc:
+        output = ""
+        if exc.output:
+            output += exc.output.decode("utf-8", "replace") if isinstance(exc.output, bytes) else exc.output
+        if exc.stderr:
+            output += exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else exc.stderr
+        return assess_run(root=root, out_png=out_png, returncode=None, output=output, timed_out=True)
+    except OSError as exc:
+        return RunOutcome(
+            lines=[f"Godot could not be started: {exc}"],
+            status="INFO",
+            fields={"found": 0},
+        )
+
+
+def _log_dir(ctx, root: Path) -> Path:
+    arg = getattr(ctx.args, "log_dir", None)
+    if arg:
+        return Path(str(arg)).expanduser()
+    return root / "_logs" / JOB
+
+
+def _cfg_from_args(args, zoom_default: float = 1.0) -> tuple[ShotConfig, str]:
+    zoom, err = _float(getattr(args, "zoom", ""), zoom_default)
+    cfg = ShotConfig(
+        scene=str(getattr(args, "scene", "dungeon") or "dungeon"),
+        seed=int(getattr(args, "seed", 42) or 42),
+        floor=int(getattr(args, "floor", 1) or 1),
+        zoom=zoom,
+        px=str(getattr(args, "px", "") or ""),
+        pz=str(getattr(args, "pz", "") or ""),
+        scale=int(getattr(args, "scale", 100) or 100),
+        width=int(getattr(args, "width", 0) or 0),
+        height=int(getattr(args, "height", 0) or 0),
+        settle_ms=int(getattr(args, "settle_ms", 1000) or 0),
+        hud=int(getattr(args, "hud", -1) if getattr(args, "hud", None) is not None else -1),
+        fixed_fps=int(getattr(args, "fixed_fps", 0) or 0),
+        aim_line=bool(getattr(args, "aim_line", False)),
+        no_pixels=bool(getattr(args, "no_pixels", False)),
+    )
+    return cfg, err
+
+
+def capture(ctx) -> tuple[str, dict]:
+    root = _root(ctx)
+    binary, blocked = _preflight(root, str(getattr(ctx.args, "godot", "") or ""))
+    if blocked is not None:
+        ctx.out.extend(blocked.lines)
+        return blocked.status, blocked.fields
+    cfg, zoom_err = _cfg_from_args(ctx.args)
+    if zoom_err:
+        ctx.out.line(f"Bad --zoom: {zoom_err}.")
+        return "INFO", {"found": 0}
+    log_dir = _log_dir(ctx, root)
+    out_arg = getattr(ctx.args, "out", None)
+    if out_arg:
+        out_png = Path(str(out_arg)).expanduser()
+        if not out_png.is_absolute():
+            out_png = root / out_png
+    else:
+        out_png = log_dir / f"{cfg.scene}-s{max(1, cfg.seed)}-f{max(1, cfg.floor)}.png"
+    steps = str(getattr(ctx.args, "steps", "") or "")
+    if steps:
+        steps_path = Path(steps).expanduser()
+        if not steps_path.is_absolute():
+            steps_path = root / steps_path
+        if not steps_path.is_file():
+            ctx.out.line(f"Steps file not found: {steps_path}. A shot flow is a JSON file of steps; see `gameright shot flows`.")
+            return "INFO", {"found": 0}
+        cfg.steps = str(steps_path)
+        frames = getattr(ctx.args, "frames_dir", None)
+        cfg.frames_dir = str(Path(str(frames)).expanduser()) if frames else str(out_png.parent)
+    timeout = int(getattr(ctx.args, "timeout", 180) or 180)
+    import_note = _ensure_imported(root, binary, timeout)
+    outcome = _run_godot(root, binary, out_png, cfg, timeout)
+    lines = [f"# shot capture: scene={cfg.scene} seed={cfg.seed} floor={cfg.floor}"]
+    if import_note:
+        lines.append(import_note)
+    lines += outcome.lines
+    ctx.out.extend(lines)
+    if outcome.fields.get("found", 1):
+        log_file = _write_run_log(root, log_dir, lines, outcome.status, outcome.fields)
+        ctx.out.line(f"run log: {_rel(root, log_file)} (read it back with `gameright look summary shots`)")
+    return outcome.status, outcome.fields
+
+
+def flow(ctx) -> tuple[str, dict]:
+    root = _root(ctx)
+    name = str(getattr(ctx.args, "flow", "") or "")
+    binary, blocked = _preflight(root, str(getattr(ctx.args, "godot", "") or ""))
+    if blocked is not None:
+        ctx.out.extend(blocked.lines)
+        return blocked.status, blocked.fields
+    # Resolve the flow: a path, or a name under tools/data/shot-flows/.
+    candidate = Path(name).expanduser()
+    if not candidate.is_absolute():
+        candidate = root / candidate
+    if candidate.is_file():
+        flow_path = candidate
+    else:
+        flow_path = root / FLOW_DIR / (name if name.endswith(".json") else f"{name}.json")
+    if not flow_path.is_file():
+        known = [p.stem for p in flow_files(root)]
+        ctx.out.line(f"Shot flow not found: {name}.")
+        ctx.out.line("Flows here: " + (", ".join(known[:12]) if known else "(none)"))
+        return "INFO", {"found": 0, "flows": len(known)}
+    data = load_flow(flow_path)
+    if data is None:
+        ctx.out.line(f"Shot flow {flow_path.name} is not readable JSON.")
+        return "INFO", {"found": 0}
+    cfg = ShotConfig(no_pixels=bool(getattr(ctx.args, "no_pixels", False)))
+    for key in FLOW_KEYS:
+        if key not in data:
+            continue
+        value = data[key]
+        if key == "scene":
+            cfg.scene = str(value)
+        elif key == "hud":
+            cfg.hud = 1 if value else 0
+        elif key == "zoom":
+            cfg.zoom, _ = _float(value, cfg.zoom)
+        elif key == "settle_ms":
+            cfg.settle_ms = int(value)
+        elif key == "seed":
+            cfg.seed = int(value)
+        elif key == "floor":
+            cfg.floor = int(value)
+        elif key == "px":
+            cfg.px = str(value)
+        elif key == "pz":
+            cfg.pz = str(value)
+        elif key == "width":
+            cfg.width = int(value)
+        elif key == "height":
+            cfg.height = int(value)
+        elif key == "fixed_fps":
+            cfg.fixed_fps = int(value)
+    cfg.steps = str(flow_path)
+    log_dir = _log_dir(ctx, root)
+    frames_dir = log_dir / flow_path.stem
+    cfg.frames_dir = str(frames_dir)
+    out_png = frames_dir / "last.png"
+    timeout = int(getattr(ctx.args, "timeout", 300) or 300)
+    import_note = _ensure_imported(root, binary, timeout)
+    outcome = _run_godot(root, binary, out_png, cfg, timeout)
+    if cfg.no_pixels and outcome.fields.get("band") == "fail" and not outcome.fields.get("errors"):
+        # Asserts-only run: no PNG is expected, so the missing last
+        # frame is not a failure — the verdict rides on errors and the
+        # process exit code, which assess_run already folded in. Undo
+        # only the band's contribution.
+        if outcome.fields.get("rc") == 0:
+            outcome.status = "PASS"
+            outcome.lines.append("no-pixels run: no frames expected; verdict from asserts and errors.")
+    frames = sorted(p.name for p in frames_dir.glob("*.png") if p.name != "last.png")
+    lines = [
+        f"# shot flow: {flow_path.stem} scene={cfg.scene} seed={cfg.seed} floor={cfg.floor} "
+        f"shots={_count_ops(data.get('steps', []), 'shot')}",
+    ]
+    if import_note:
+        lines.append(import_note)
+    lines += outcome.lines + [
+        f"frames: {len(frames)} in {_rel(root, frames_dir)}/"
+        + (f" ({', '.join(frames[:8])}" + (f", +{len(frames) - 8} more" if len(frames) > 8 else "") + ")" if frames else ""),
+    ]
+    ctx.out.extend(lines)
+    fields = dict(outcome.fields)
+    fields["flow"] = flow_path.stem
+    fields["frames"] = len(frames)
+    if outcome.fields.get("found", 1):
+        log_file = _write_run_log(root, log_dir, lines, outcome.status, fields)
+        ctx.out.line(f"run log: {_rel(root, log_file)} (read it back with `gameright look summary shots`)")
+    return outcome.status, fields

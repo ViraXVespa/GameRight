@@ -107,6 +107,15 @@ jobs:
       # (the kit's included) actually run.
       - name: Install the gameright-godot package (stdlib-only)
         run: python3 -m pip install ./packages/gameright-godot
+      # gameright-godot-shot (packages/gameright-godot-shot) is the
+      # Godot shot toolset split (step 5) — stdlib-only over
+      # gameright-core (its movie encode reaches gameright-media's
+      # clip module lazily, and gameright-media is installed above).
+      # Installing it puts the shot group's `gameright.commands`
+      # entry point on the machine, and the root distribution below
+      # declares it as a dependency.
+      - name: Install the gameright-godot-shot package (stdlib-only)
+        run: python3 -m pip install ./packages/gameright-godot-shot
       # The gameright distribution (repo root) carries the built-in
       # toolsets. Installing it is what puts their `gameright.commands`
       # entry points on the machine: core's federated registry
@@ -147,6 +156,8 @@ jobs:
         run: python3 -m unittest discover -s packages/gameright-img/tests
       - name: gameright-godot package tests
         run: python3 -m unittest discover -s packages/gameright-godot/tests
+      - name: gameright-godot-shot package tests
+        run: python3 -m unittest discover -s packages/gameright-godot-shot/tests
       - name: gameright-core package tests
         run: python3 -m unittest discover -s packages/gameright-core/tests
       - name: gameright-doc package tests

@@ -1,0 +1,442 @@
+"""Shot flow files and the project survey: loading and listing a
+tree's flow JSON, the gap analysis over its states.json, and the
+bake check (committed bake PNGs against the stamps in their light
+sources). None of this launches Godot — it reads the project."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
+
+from gameright.core.found import Found, _clip, _missing_root, _rel, _root
+
+from . import pngimg
+from .parse import _float
+from .protocol import FLOW_DIR, FLOW_KEYS, ShotConfig
+
+def flow_files(root: Path) -> list[Path]:
+    folder = root / FLOW_DIR
+    if not folder.is_dir():
+        return []
+    return sorted(p for p in folder.glob("*.json") if p.name != "states.json")
+
+
+def _count_ops(steps: object, op: str) -> int:
+    if not isinstance(steps, list):
+        return 0
+    total = 0
+    for step in steps:
+        if isinstance(step, dict):
+            total += 1 if step.get("op") == op else 0
+            total += _count_ops(step.get("steps"), op)
+    return total
+
+
+def load_flow(path: Path) -> dict | None:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def build_flows(root: Path) -> Found:
+    """The flow survey: one line per flow, no pictures taken."""
+    if not root.is_dir():
+        return _missing_root(root, "the shot flow survey")
+    files = flow_files(root)
+    if not files:
+        return Found(
+            lines=[
+                f"No shot flows under {_rel(root, root / FLOW_DIR)}/.",
+                "Flows are JSON files of scripted steps (scene, input, shots, asserts); "
+                "a game repo carries them in tools/data/shot-flows/.",
+            ],
+            fields={"root": str(root), "found": 0, "flows": 0},
+        )
+    lines = [f"# shot flows under {_rel(root, root / FLOW_DIR)}/ ({len(files)})"]
+    bad = 0
+    for path in files:
+        data = load_flow(path)
+        if data is None:
+            bad += 1
+            lines.append(f"  {path.stem}: (unreadable JSON)")
+            continue
+        steps = data.get("steps", [])
+        about = _clip(str(data.get("about", "")), 90)
+        lines.append(
+            f"  {path.stem}: shots={_count_ops(steps, 'shot')} "
+            f"asserts={_count_ops(steps, 'assert') + _count_ops(steps, 'assert_texts')} "
+            f"covers={len(data.get('covers', []))} smoke={bool(data.get('smoke'))}"
+            + (f" — {about}" if about else "")
+        )
+    return Found(
+        lines=lines,
+        status="PASS" if not bad else "INFO",
+        fields={"flows": len(files), "unreadable": bad, "found": 1},
+    )
+
+
+def flows(ctx) -> tuple[str, dict]:
+    found = build_flows(_root(ctx))
+    ctx.out.extend(found.lines)
+    return found.status, found.fields
+
+
+def _derived_cover(steps: object) -> set[str]:
+    cover: set[str] = set()
+    if not isinstance(steps, list):
+        return cover
+    for step in steps:
+        if not isinstance(step, dict):
+            continue
+        if step.get("op") == "interact" and step.get("kind"):
+            cover.add("interact:" + str(step["kind"]))
+        if (
+            step.get("op") == "assert"
+            and str(step.get("target", "")).endswith("ui.mode")
+            and "equals" in step
+        ):
+            cover.add("ui:" + str(step["equals"]))
+        cover |= _derived_cover(step.get("steps"))
+    return cover
+
+
+def find_states(root: Path, cfg: dict) -> dict[str, str]:
+    """state id -> source file, from the states.json regex sources."""
+    states: dict[str, str] = {}
+    for src in cfg.get("sources", []):
+        try:
+            rx = re.compile(str(src.get("regex", "")))
+        except re.error:
+            continue
+        prefix = str(src.get("prefix", ""))
+        for path in sorted(root.glob(str(src.get("glob", "")))):
+            if not path.is_file():
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            for match in rx.finditer(text):
+                states.setdefault(prefix + match.group(1), _rel(root, path))
+    return states
+
+
+def _publish_problems(root: Path, data: dict, label: str) -> list[str]:
+    """A flow's publish manifest, checked (the demo's gaps publish pass).
+
+    Published frames live outside assets/ (they are docs of what the
+    game looks like, not game art); the manifest's sha256 must match
+    the file on disk, or the published picture is not what it claims.
+    """
+    problems: list[str] = []
+    pub = data.get("publish")
+    if not isinstance(pub, dict):
+        return problems
+    raw = str(pub.get("dir", ""))
+    if not raw:
+        return problems
+    assets = (root / "assets").resolve()
+    where = (root / raw).resolve()
+    if str(where) == str(assets) or str(where).startswith(str(assets) + os.sep):
+        problems.append(
+            f"{label}: publish.dir {raw} is under assets/ — publish into the tree, not the asset folder")
+        return problems
+    man = where / (str(pub.get("prefix", "")) + "shots.json")
+    if not man.is_file():
+        problems.append(f"{label}: publish manifest {_rel(root, man)} is missing (run the flow's publish step)")
+        return problems
+    try:
+        doc = json.loads(man.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        problems.append(f"{label}: publish manifest {_rel(root, man)} is not readable JSON")
+        return problems
+    for row in doc.get("frames", []) if isinstance(doc, dict) else []:
+        name = str(row.get("file", "")) if isinstance(row, dict) else ""
+        f = where / name
+        if not f.is_file():
+            problems.append(f"{label}: published frame {name} is missing")
+        elif row.get("sha256") and hashlib.sha256(f.read_bytes()).hexdigest() != row["sha256"]:
+            problems.append(f"{label}: published frame {name} changed since publish (sha mismatch)")
+    return problems
+
+
+def _glob_re(pat: str) -> re.Pattern:
+    """A states.json glob as a regex over repo-relative paths."""
+    out, i = "", 0
+    while i < len(pat):
+        if pat.startswith("**/", i):
+            out += "(?:.*/)?"
+            i += 3
+        elif pat[i] == "*":
+            out += "[^/]*"
+            i += 1
+        elif pat[i] == "?":
+            out += "[^/]"
+            i += 1
+        else:
+            out += re.escape(pat[i])
+            i += 1
+    return re.compile("^" + out + "$")
+
+
+def find_states_at_ref(root: Path, cfg: dict, ref: str) -> tuple[dict[str, str], bool]:
+    """find_states as of a git ref, read from the object store
+    (ls-tree + show), never a checkout. ({}, False) when the ref or
+    the repo cannot be read."""
+    try:
+        listed = subprocess.run(
+            ["git", "-C", str(root), "ls-tree", "-r", "--name-only", ref],
+            capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return {}, False
+    if listed.returncode != 0:
+        return {}, False
+    names = listed.stdout.splitlines()
+    states: dict[str, str] = {}
+    for src in cfg.get("sources", []):
+        try:
+            rx = re.compile(str(src.get("regex", "")))
+        except re.error:
+            continue
+        prefix = str(src.get("prefix", ""))
+        grx = _glob_re(str(src.get("glob", "")))
+        for name in names:
+            if not grx.match(name):
+                continue
+            try:
+                got = subprocess.run(
+                    ["git", "-C", str(root), "show", f"{ref}:{name}"],
+                    capture_output=True, text=True, timeout=60)
+            except (OSError, subprocess.TimeoutExpired):
+                continue
+            if got.returncode != 0:
+                continue
+            for match in rx.finditer(got.stdout):
+                states.setdefault(prefix + match.group(1), name)
+    return states, True
+
+
+def build_gaps(root: Path, strict: bool = False, changed: str = "",
+               advisory: bool = False) -> Found:
+    if not root.is_dir():
+        return _missing_root(root, "the shot-gap check")
+    cfg_path = root / FLOW_DIR / "states.json"
+    if not cfg_path.is_file():
+        return Found(
+            lines=[
+                f"No {_rel(root, cfg_path)} under this root.",
+                "The gap check reads its UI-state sources from that file; "
+                "a tree without shot flows has no states to check.",
+            ],
+            fields={"root": str(root), "found": 0},
+        )
+    try:
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return Found(lines=[f"{_rel(root, cfg_path)} is not readable JSON."], fields={"found": 0})
+    states = find_states(root, cfg)
+    ignore = cfg.get("ignore", {}) if isinstance(cfg.get("ignore"), dict) else {}
+    covered: set[str] = set()
+    problems: list[str] = []
+    flow_count = 0
+    for path in flow_files(root):
+        data = load_flow(path)
+        if data is None:
+            problems.append(f"{path.stem}: unreadable JSON")
+            continue
+        flow_count += 1
+        steps = data.get("steps", [])
+        if _count_ops(steps, "shot") == 0:
+            problems.append(f"{path.stem}: no shot step")
+        if _count_ops(steps, "assert") + _count_ops(steps, "assert_texts") == 0:
+            problems.append(f"{path.stem}: no assert (a shot of the wrong state would pass)")
+        for entry in data.get("covers", []) or []:
+            if entry not in states:
+                problems.append(f"{path.stem}: covers {entry} but no such state in the sources")
+            covered.add(str(entry))
+        covered |= _derived_cover(steps)
+        by = str(data.get("covered_by") or "")
+        if by and not (root / FLOW_DIR / f"{by}.json").is_file():
+            problems.append(f"{path.stem}: covered_by {by} but no such flow")
+        problems += _publish_problems(root, data, path.stem)
+    gaps = sorted(s for s in states if s not in covered and s not in ignore)
+    lines = [
+        f"# shot gaps: states={len(states)} covered={len(states) - len(gaps) - sum(1 for s in states if s in ignore and s not in covered)} "
+        f"ignored={len([s for s in ignore if s in states])} flows={flow_count}",
+    ]
+    for state in gaps:
+        lines.append(f"  gap {state} (from {states[state]})")
+    for problem in problems:
+        lines.append(f"  problem {problem}")
+    new_count = 0
+    new_gaps = 0
+    if changed:
+        before, ok = find_states_at_ref(root, cfg, changed)
+        if not ok:
+            lines.append(f"  changed: {changed!r} is not a readable git ref in this tree; "
+                         "the new-state check did not run.")
+        else:
+            fresh = sorted(s for s in states if s not in before)
+            new_count = len(fresh)
+            for state in fresh:
+                if state in covered:
+                    lines.append(f"  new {state} [covered]")
+                elif state in ignore:
+                    lines.append(f"  new {state} [ignored]")
+                else:
+                    new_gaps += 1
+                    lines.append(f"  new {state} [NOT COVERED]")
+            lines.append(f"  changed since {changed}: {new_count} new state(s), {new_gaps} uncovered")
+    if not gaps and not problems and not new_gaps:
+        lines.append("  every state has a flow, and every flow shoots and asserts.")
+    if problems or new_gaps or (strict and gaps):
+        status = "FAIL"
+    elif gaps:
+        status = "INFO"
+    else:
+        status = "PASS"
+    if advisory and status == "FAIL":
+        status = "INFO"
+    return Found(
+        lines=lines,
+        status=status,
+        fields={
+            "states": len(states),
+            "gaps": len(gaps),
+            "problems": len(problems),
+            "flows": flow_count,
+            "new": new_count,
+            "new_gaps": new_gaps,
+            "found": 1,
+        },
+    )
+
+
+def gaps(ctx) -> tuple[str, dict]:
+    found = build_gaps(
+        _root(ctx),
+        strict=bool(getattr(ctx.args, "strict", False)),
+        changed=str(getattr(ctx.args, "changed", "") or ""),
+        advisory=bool(getattr(ctx.args, "advisory", False)),
+    )
+    ctx.out.extend(found.lines)
+    return found.status, found.fields
+
+
+BAKE_PAIRS = (
+    ("assets/baked/hub_light.png", "scripts/graphics/light_rt/hub_bake.gd", "HUB_BAKE_STAMP"),
+    ("assets/baked/ground_wear.png", "scripts/graphics/ground_shader.gd", "GROUND_WEAR_STAMP"),
+)
+
+
+def bake_stamp(image: pngimg.Image) -> str:
+    """First 16 hex of SHA-256 over the RGBA pixels — the game's stamp."""
+    return hashlib.sha256(image.pixels).hexdigest()[:16]
+
+
+def build_bake_check(root: Path) -> Found:
+    if not root.is_dir():
+        return _missing_root(root, "the bake check")
+    lines: list[str] = []
+    checked = 0
+    failed = 0
+    for png_rel, src_rel, const in BAKE_PAIRS:
+        png, src = root / png_rel, root / src_rel
+        if not src.is_file() and not png.is_file():
+            continue
+        checked += 1
+        want = ""
+        if src.is_file():
+            match = re.search(rf'const {const} := "([0-9a-f]*)"', src.read_text(encoding="utf-8", errors="replace"))
+            want = match.group(1) if match else ""
+        if not want:
+            lines.append(f"FAIL {src_rel}: no `const {const}` stamp line (or it is empty)")
+            failed += 1
+            continue
+        if not png.is_file():
+            lines.append(f"FAIL {png_rel} is missing: the game crashes on a missing bake")
+            failed += 1
+            continue
+        try:
+            image = pngimg.read(png)
+        except pngimg.PngError as exc:
+            lines.append(f"FAIL {png_rel} is not readable: {exc}")
+            failed += 1
+            continue
+        got = bake_stamp(image)
+        if min(image.width, image.height) < 16:
+            lines.append(f"FAIL {png_rel} is {image.width}x{image.height} (under 16px)")
+            failed += 1
+        elif got != want:
+            lines.append(
+                f"FAIL {png_rel} stamp {got} != {const} {want}: the bake is stale — "
+                "rebake it and paste the new stamp into the source"
+            )
+            failed += 1
+        else:
+            lines.append(f"ok   {png_rel} {image.width}x{image.height} stamp={got} matches {const}")
+    if not checked:
+        return Found(
+            lines=[
+                "No bake pairs under this root (no hub_light / ground_wear bakes or stamp sources).",
+                "The bake check verifies a game repo's committed bake PNGs against the "
+                "stamps in its light sources; this tree carries neither.",
+            ],
+            fields={"root": str(root), "found": 0, "checked": 0},
+        )
+    lines.insert(0, f"# shot bake-check: {checked} bake(s)")
+    return Found(
+        lines=lines,
+        status="FAIL" if failed else "PASS",
+        fields={"checked": checked, "failed": failed, "found": 1},
+    )
+
+
+def bake_check(ctx) -> tuple[str, dict]:
+    found = build_bake_check(_root(ctx))
+    ctx.out.extend(found.lines)
+    return found.status, found.fields
+
+
+def _flows_by_name(root: Path) -> dict[str, dict]:
+    """Flow name -> flow data, for every flow file in the tree."""
+    out: dict[str, dict] = {}
+    for path in flow_files(root):
+        data = load_flow(path)
+        if data is not None:
+            out[str(data.get("name") or path.stem)] = data
+    return out
+
+
+def _cfg_from_flow(data: dict) -> ShotConfig:
+    """A ShotConfig from a flow's header keys (the flow() subset)."""
+    cfg = ShotConfig()
+    for key in FLOW_KEYS:
+        if key not in data:
+            continue
+        value = data[key]
+        if key == "scene":
+            cfg.scene = str(value)
+        elif key == "hud":
+            cfg.hud = 1 if value else 0
+        elif key == "zoom":
+            cfg.zoom, _ = _float(value, cfg.zoom)
+        elif key == "settle_ms":
+            cfg.settle_ms = int(value)
+        elif key == "seed":
+            cfg.seed = int(value)
+        elif key == "floor":
+            cfg.floor = int(value)
+        elif key == "px":
+            cfg.px = str(value)
+        elif key == "pz":
+            cfg.pz = str(value)
+        elif key == "width":
+            cfg.width = int(value)
+        elif key == "height":
+            cfg.height = int(value)
+        elif key == "fixed_fps":
+            cfg.fixed_fps = int(value)
+    return cfg
