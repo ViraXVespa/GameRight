@@ -19,11 +19,13 @@ half — no Godot runtime, no writers — rebuilt from check.py's set:
     prove       diff-driven: pick the checks a change set needs, run
                 them, one verdict (demo: prove)
 
-Deferred to the next prove batch, deliberately: gate.py's Godot-runtime
-gates (gd-load, import, smokes, bot-smokes, warnscan), lint.py's writer
-commands (split, move, requal, hostify), and lint's dupes/unused hygiene
-checks — the audit slates dupes/unused for the later standalone godot-qa
-kit, to be exercised first by the new game's own refactors.
+The Godot-runtime gates (gd-load, import, smoke, warnscan, build)
+live in gates.py, the prove group's second batch; ``prove --gates``
+adds gd-load to the selection below when scripts change. Still
+deferred, deliberately: lint.py's writer commands (split, move,
+requal, hostify) and lint's dupes/unused hygiene checks — the audit
+slates dupes/unused for the later standalone godot-qa kit, to be
+exercised first by the new game's own refactors.
 
 Rebuilt, not copied: the demo's modules lean on its boot/agent_log stack,
 and several of its checks are married to that repo's own routing
@@ -595,6 +597,7 @@ def prove_diff(
     range_spec: str | None = None,
     timeout: int = 120,
     registry: Registry | None = None,
+    gates: bool = False,
 ) -> Found:
     """Select the checks a change set needs, run them, one verdict."""
     if not root.is_dir():
@@ -635,6 +638,13 @@ def prove_diff(
 
     if has_gd:
         run("script-cap", script_cap(root))
+        if gates:
+            from .gates import gd_load
+
+            run(
+                "gd-load",
+                gd_load(root, base=range_spec, timeout=timeout),
+            )
     if has_docs:
         run("load-graph", load_graph(root))
         run("docs-size", docs_size(root))
@@ -650,9 +660,10 @@ def prove_diff(
             lines=[
                 f"prove: {len(changed)} changed path(s) in the {scope}; "
                 "no checks selected for them.",
-                "Checks are selected by what changed: .gd -> script-cap, "
-                "design/docs -> load-graph + docs-size, .py -> selftests "
-                "(+ contracts/catalogs in a tools-shaped tree).",
+                "Checks are selected by what changed: .gd -> script-cap "
+                "(+ gd-load with --gates), design/docs -> load-graph + "
+                "docs-size, .py -> selftests (+ contracts/catalogs in a "
+                "tools-shaped tree).",
             ],
             fields={"changed": len(changed), "checks": 0},
         )
@@ -729,5 +740,6 @@ def prove(ctx) -> tuple[str, dict]:
             range_spec=getattr(ctx.args, "range", None),
             timeout=int(getattr(ctx.args, "timeout", 120) or 120),
             registry=ctx.registry,
+            gates=bool(getattr(ctx.args, "gates", False)),
         ),
     )
