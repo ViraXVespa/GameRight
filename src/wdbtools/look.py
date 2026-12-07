@@ -15,39 +15,38 @@ rebuilds all eight of its lookups as registry commands:
 
 Rebuilt, not copied: the demo's modules lean on its boot/agent_log/gd_lib
 stack and on PyYAML-shaped route loading; here everything is stdlib-only
-(routes.yaml is read by the small subset parser below), every command
-takes ``--root`` the way ``look context`` does, and every missing or
-unknown target degrades to a plain-words INFO result with exit 0 instead
+(routes.yaml is read by the small subset parser in core's ``found``
+module), every command takes ``--root`` the way ``look context`` does,
+and every missing or unknown target degrades to a plain-words INFO
+result with exit 0 instead
 of the demo's hard failures. One demo mode is deliberately dropped:
 ``changed --prior-week`` belongs to the game repos' Grok Build week
 system, which this repo does not inherit (CONVENTIONS.md).
 
 The builders are pure (tree in, lines out) so they are testable without
 the CLI; the handlers at the bottom are thin registry adapters.
+
+The shared lookup helpers (``Found``, the root/relative-path/walk
+helpers, the ``git`` runner, the routes parser) live in
+``gameright.core.found`` since reorganization step 4.0 — every toolset
+imports them from core, never from here.
 """
 from __future__ import annotations
 
 import fnmatch
 import re
-import subprocess
-from dataclasses import dataclass, field
 from pathlib import Path
 
-# Directories no lookup ever descends into: VCS internals, generated or
-# cached output, and run logs. The demo skipped its archives the same way.
-PRUNE_DIRS = {
-    ".git",
-    ".godot",
-    "__pycache__",
-    "_cache",
-    "_logs",
-    "_out",
-    ".archive_worktrees",
-    "archives",
-    "node_modules",
-}
-
-MAX_LINE_CHARS = 200
+from gameright.core.found import (
+    Found,
+    _clip,
+    _git,
+    _missing_root,
+    _rel,
+    _root,
+    _walk,
+    parse_routes,
+)
 
 # xref: at or below this many hits they print directly; above it the
 # answer is a per-file index and --expand drills into one file.
@@ -58,56 +57,6 @@ XREF_SCAN_HITS = 3000
 XREF_DEFAULT_PATHS = ("scripts", "scenes", "tools", "design", "data")
 
 FUNC_PREVIEW_LINES = 20
-
-
-@dataclass
-class Found:
-    """One lookup's printable lines plus its result fields."""
-
-    lines: list[str] = field(default_factory=list)
-    status: str = "INFO"
-    fields: dict = field(default_factory=dict)
-
-
-def _clip(text: str, limit: int = MAX_LINE_CHARS) -> str:
-    text = text.rstrip()
-    if len(text) <= limit:
-        return text
-    return text[: limit - 3] + "..."
-
-
-def _root(ctx) -> Path:
-    arg = getattr(ctx.args, "root", None)
-    if arg:
-        return Path(str(arg)).expanduser()
-    return Path(__file__).resolve().parents[2]
-
-
-def _rel(root: Path, path: Path) -> str:
-    try:
-        return path.resolve().relative_to(root.resolve()).as_posix()
-    except ValueError:
-        return str(path)
-
-
-def _walk(root: Path):
-    """(dirpath, filenames) under root, pruned and deterministically sorted."""
-    import os
-
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(name for name in dirnames if name not in PRUNE_DIRS)
-        yield Path(dirpath), sorted(filenames)
-
-
-def _missing_root(root: Path, what: str) -> Found:
-    return Found(
-        lines=[
-            f"Root not found: {root} is not a directory.",
-            f"Nothing was searched for {what}. Pass --root with the tree to look in.",
-        ],
-        status="INFO",
-        fields={"root": str(root), "found": 0},
-    )
 
 
 # --------------------------------------------------------------------------
@@ -475,50 +424,6 @@ def scripts_inventory(
 # --------------------------------------------------------------------------
 
 
-def _yaml_scalar(raw: str) -> str:
-    raw = raw.strip()
-    if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "\"'":
-        return raw[1:-1]
-    return raw
-
-
-def parse_routes(text: str) -> dict:
-    """Parse the routes.yaml subset the cards need: nested string maps.
-
-    routes.yaml is written in a regular block style (two-space indents,
-    scalar values, ``{}`` / ``[]`` for empties, no anchors), so a small
-    indentation parser covers it without a YAML dependency. Inline maps
-    like ``{a: 1}`` are kept as their literal text — the cards never
-    need their insides.
-    """
-    root_node: dict = {}
-    stack: list[tuple[int, dict]] = [(-1, root_node)]
-    for raw in text.splitlines():
-        if not raw.strip() or raw.lstrip().startswith("#"):
-            continue
-        indent = len(raw) - len(raw.lstrip(" "))
-        stripped = raw.strip()
-        if stripped.startswith("- "):
-            continue  # block lists: not part of any card
-        key, sep, value = stripped.partition(":")
-        if not sep:
-            continue
-        key = _yaml_scalar(key)
-        value = value.strip()
-        while stack and stack[-1][0] >= indent:
-            stack.pop()
-        parent = stack[-1][1]
-        if value in ("", "|", ">"):
-            child: dict = {}
-            parent[key] = child
-            stack.append((indent, child))
-        elif value == "{}":
-            parent[key] = {}
-        else:
-            parent[key] = _yaml_scalar(value)
-    return root_node
-
-
 def _doc_digest(root: Path, rel_path: str, headings: bool) -> list[str]:
     """One doc's Status / Read when lines, and (optionally) its headings."""
     target = root / rel_path
@@ -874,17 +779,6 @@ def stat_paths(
 # --------------------------------------------------------------------------
 # changed — git state, sized
 # --------------------------------------------------------------------------
-
-
-def _git(root: Path, *argv: str) -> tuple[int, str]:
-    try:
-        proc = subprocess.run(
-            ["git", "-C", str(root), *argv],
-            capture_output=True, text=True, timeout=60,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return 1, ""
-    return proc.returncode, proc.stdout
 
 
 def _split_scope(scope: str | None) -> list[str]:

@@ -32,7 +32,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from .look import Found, _rel, _root
+from gameright.core.found import Found, _rel, _root
 
 X_MAX = {"w": 1280, "h": 720, "sec": 140.0, "mb": 512.0, "gif_mb": 15.0}
 H264 = ["-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
