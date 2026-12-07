@@ -1,8 +1,9 @@
 """The media group's command definitions.
 
-One module per phase group, registered through the ``gameright.commands``
-entry point (see the root pyproject) — core discovers and merges them
-with every other installed provider; nothing here is imported by core."""
+This package registers through the ``gameright.commands`` entry point
+(see this package's pyproject) — core discovers and merges these
+definitions with every other installed provider; nothing here is
+imported by core."""
 
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ def register(registry: Registry) -> None:
             name="clip",
             group="media",
             help="ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark, plus the compose layer (ba, punch, callout, montage, spec).",
-            handler="wdbtools.media_clip:clip",
+            handler="gameright.media.clip:clip",
             args=(
                 Arg(
                     "op",
@@ -110,7 +111,7 @@ def register(registry: Registry) -> None:
             name="sfx",
             group="media",
             help="Placeholder SFX wavs from a cue spec (sine/noise/mix/cat synth graphs).",
-            handler="wdbtools.media_sfx:sfx",
+            handler="gameright.media.sfx:sfx",
             args=(
                 root_arg,
                 Arg("spec", default="tools/data/sfx-cues.json", help="Cue spec, relative to --root (default: tools/data/sfx-cues.json)."),
