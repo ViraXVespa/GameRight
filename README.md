@@ -10,10 +10,50 @@ one token-efficient command surface that the game repos share.
 
 ## Status
 
-Skeleton. The tools rebuild has not started; it follows the tools audit
-and the settled plan in the split's plan of action. Tooling still lives in
-the demo repo until each tool is rebuilt here and validated against the
-demo as the reference.
+Foundation scaffold (0.1.0). The `wdb` CLI skeleton runs — five phase
+groups, the command registry, the generators, and the contract kit — but
+no real tool has been ported yet. Tooling still lives in the demo repo
+until each tool is rebuilt here and validated against the demo as the
+reference.
+
+Run it from a checkout without installing:
+
+```
+PYTHONPATH=src python3 -m wdbtools          # list the phase groups
+PYTHONPATH=src python3 -m wdbtools look about
+```
+
+or install it (`pip install -e .`) and use the `wdb` command. Tests:
+`python3 -m unittest discover -s tests`.
+
+## Adding a command
+
+A command is defined **once**; every surface is generated from that
+definition. To add one:
+
+1. **Define it** in the registry. Built-ins live in
+   `src/wdbtools/commands.py`; give the command a name, a phase group, a
+   one-line help, its arguments (`Arg`), and a handler path
+   (`"module:function"`).
+2. **Write the handler.** It receives a context (`ctx.args` parsed
+   arguments, `ctx.out` the contract reporter, `ctx.registry`) and
+   returns `(status, result_fields)`. Write body lines through
+   `ctx.out.line(...)` — the contract kit (`src/wdbtools/contract.py`)
+   enforces the stdout budget, sends overflow to a log file, prints the
+   `RESULT` line last, and maps the status to the exit code.
+3. **Regenerate** the derived surfaces and commit them with your change:
+
+   ```
+   PYTHONPATH=src python3 -m wdbtools.generate
+   ```
+
+   This rewrites `generated/mcp_tools.json` (the MCP tool list) and
+   `generated/catalog.md` (the command catalog).
+   `python3 -m wdbtools.generate --check` fails if they are stale, and
+   the test suite checks the same thing — a definition can never land
+   without its surfaces.
+4. **Test it**: handler behavior in `tests/`, in the style of the
+   existing suites.
 
 ## Shape (settled)
 

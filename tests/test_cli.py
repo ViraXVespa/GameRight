@@ -1,0 +1,97 @@
+"""CLI tests: the parser is built from the registry and dispatch works."""
+import io
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from wdbtools import cli
+from wdbtools.registry import GROUP_NAMES, load_registry
+
+
+def run_cli(argv, log_root):
+    stream = io.StringIO()
+    code = cli.main(argv, stream=stream, log_root=Path(log_root))
+    return code, stream.getvalue().splitlines()
+
+
+class DispatchTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.log_root = self._tmp.name
+
+    def test_bare_wdb_lists_groups_and_ends_with_result(self):
+        code, lines = run_cli([], self.log_root)
+        self.assertEqual(code, 0)
+        for group in GROUP_NAMES:
+            self.assertTrue(any(group in line for line in lines), group)
+        self.assertTrue(lines[-1].startswith("RESULT INFO"))
+
+    def test_group_listing_shows_its_commands(self):
+        code, lines = run_cli(["prove"], self.log_root)
+        self.assertEqual(code, 0)
+        self.assertTrue(any("wdb prove about" in line for line in lines))
+        self.assertTrue(lines[-1].startswith("RESULT INFO"))
+
+    def test_every_groups_about_command_dispatches(self):
+        registry = load_registry()
+        self.assertEqual(
+            sorted(c.group for c in registry.commands() if c.name == "about"),
+            sorted(GROUP_NAMES),
+        )
+        for group in GROUP_NAMES:
+            with self.subTest(group=group):
+                code, lines = run_cli([group, "about"], self.log_root)
+                self.assertEqual(code, 0)
+                self.assertTrue(
+                    any(f"wdb {group} about" in line for line in lines),
+                    lines,
+                )
+                self.assertEqual(lines[-1], f"RESULT INFO group={group}")
+
+    def test_flag_argument_reaches_the_handler(self):
+        code, lines = run_cli(["look", "about", "--verbose"], self.log_root)
+        self.assertEqual(code, 0)
+        self.assertTrue(any("wdbtools.commands:about" in line for line in lines))
+
+    def test_unknown_command_is_a_usage_error(self):
+        with self.assertRaises(SystemExit) as caught:
+            run_cli(["look", "nope"], self.log_root)
+        self.assertEqual(caught.exception.code, 2)
+
+    def test_unknown_group_is_a_usage_error(self):
+        with self.assertRaises(SystemExit) as caught:
+            run_cli(["dance"], self.log_root)
+        self.assertEqual(caught.exception.code, 2)
+
+    def test_version_flag(self):
+        stream = io.StringIO()
+        with self.assertRaises(SystemExit) as caught:
+            cli.main(["--version"], stream=stream, log_root=Path(self.log_root))
+        self.assertEqual(caught.exception.code, 0)
+
+
+class ParserShapeTests(unittest.TestCase):
+    def test_parser_knows_every_registered_command(self):
+        registry = load_registry()
+        parser = cli.build_parser(registry)
+        # argparse has no public introspection for subparsers; walk the
+        # private action tree — acceptable in a test of our own parser.
+        group_action = next(
+            a for a in parser._actions if a.dest == "group"
+        )
+        self.assertEqual(sorted(group_action.choices), sorted(GROUP_NAMES))
+        for group in GROUP_NAMES:
+            group_parser = group_action.choices[group]
+            command_action = next(
+                a for a in group_parser._actions if a.dest == "command"
+            )
+            expected = sorted(c.name for c in registry.commands(group))
+            self.assertEqual(sorted(command_action.choices), expected)
+
+
+if __name__ == "__main__":
+    unittest.main()
