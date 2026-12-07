@@ -251,6 +251,87 @@ def register_all(registry: Registry) -> None:
                 prove_root,
                 Arg("range", help="Git range to prove (e.g. origin/main...HEAD); default: the working tree."),
                 Arg("timeout", type="int", default=120, help="Seconds allowed per selftest when selftests are selected (default 120)."),
+                Arg("gates", kind="flag", help="Also run the Godot-runtime gate gd-load over the changed scripts."),
+            ),
+        )
+    )
+    godot_arg = Arg(
+        "godot",
+        help="Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).",
+    )
+    registry.register(
+        Command(
+            name="gd-load",
+            group="prove",
+            help="Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.",
+            handler="wdbtools.gates:gd_load_cmd",
+            args=(
+                prove_root,
+                Arg("files", help="Comma/space list of .gd paths to load (default: changed + untracked vs --base)."),
+                Arg("all", kind="flag", help="Load every live .gd in the project (addons/ excluded)."),
+                Arg("base", help="Git ref for the default changed set (default: HEAD)."),
+                Arg("timeout", type="int", default=180, help="Seconds allowed per Godot run (default 180)."),
+                godot_arg,
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="import",
+            group="prove",
+            help="Headless editor import of a Godot project, then a static load of every live script.",
+            handler="wdbtools.gates:import_cmd",
+            args=(
+                prove_root,
+                Arg("timeout", type="int", default=180, help="Seconds allowed per Godot run (default 180)."),
+                Arg("no-static", kind="flag", help="Skip the static load of every live script after the import."),
+                godot_arg,
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="smoke",
+            group="prove",
+            help="Run a Godot project's smoke phases: one surface, --mode headless (bot/CI) or display (PC).",
+            handler="wdbtools.gates:smoke_cmd",
+            args=(
+                prove_root,
+                Arg("phases", help="Phase numbers, comma list e.g. 1,2,6 (default: the routes.yaml smokes default)."),
+                Arg("door", help="Select phases from this routes.yaml door's smokes mapping."),
+                Arg("job", help="Select phases from this routes.yaml door.job's smokes mapping."),
+                Arg("mode", default="headless", choices=("headless", "display"), help="headless: no display (bot/CI). display: real renderer (PC; xvfb-run when no display is live)."),
+                Arg("timeout", type="int", default=120, help="Seconds allowed per phase (default 120)."),
+                godot_arg,
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="warnscan",
+            group="prove",
+            help="Warning sweep: run a Godot project headless, parse warnings/errors into findings, diff against a baseline.",
+            handler="wdbtools.gates:warnscan_cmd",
+            args=(
+                prove_root,
+                Arg("baseline", help="Baseline JSON to diff against: any NEW finding fails."),
+                Arg("save-baseline", help="Write the current findings as a baseline JSON here."),
+                Arg("timeout", type="int", default=120, help="Seconds allowed per Godot run (default 120)."),
+                godot_arg,
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="build",
+            group="prove",
+            help="The one batch gate: import + script-cap + load-graph + gd-load over a Godot project, one verdict.",
+            handler="wdbtools.gates:build_cmd",
+            args=(
+                prove_root,
+                Arg("timeout", type="int", default=180, help="Seconds allowed per Godot run (default 180)."),
+                Arg("baseline", help="Also run warnscan against this baseline JSON."),
+                godot_arg,
             ),
         )
     )
