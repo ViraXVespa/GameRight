@@ -5,7 +5,7 @@ Do not edit by hand; change the definition and regenerate.
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
-### `wdb look about`
+### `gameright look about`
 
 Describe the look phase group and list its commands.
 
@@ -13,7 +13,7 @@ Arguments:
 
 - `--verbose` (flag) — Also show each command's handler path.
 
-### `wdb look changed`
+### `gameright look changed`
 
 Git-changed paths with sizes; --since a commit, or --history to compare paths.
 
@@ -26,7 +26,7 @@ Arguments:
 - `--per-path` (option, int, default 5) — With --history: commits listed per path (default 5).
 - `--head` (flag) — Also print the HEAD sha and the recent log.
 
-### `wdb look context`
+### `gameright look context`
 
 Assemble a bounded context packet for an area, system, or keyword.
 
@@ -35,7 +35,7 @@ Arguments:
 - `target` (positional, str) — Area, system, or keyword to assemble context for.
 - `--root` (option, str) — Tree to read routes, codemap, and docs from (default: this package's checkout).
 
-### `wdb look facade`
+### `gameright look facade`
 
 List a facade script and its cluster-folder helpers, by size.
 
@@ -44,7 +44,7 @@ Arguments:
 - `target` (positional, str) — Facade .gd path, or a cluster folder.
 - `--root` (option, str) — Tree to look in (default: this package's checkout).
 
-### `wdb look func`
+### `gameright look func`
 
 Show one GDScript or Python declaration, and nothing around it.
 
@@ -55,7 +55,7 @@ Arguments:
 - `--path` (option, str) — File to read the declaration from (default: search the tree for it).
 - `--full` (flag) — Print the whole declaration (default: first 20 lines).
 
-### `wdb look route`
+### `gameright look route`
 
 Print one routes.yaml door or job card; with neither, list the doors.
 
@@ -67,7 +67,7 @@ Arguments:
 - `--digest` (flag) — With --door: one line per doc; with --job: that doc's headings with line numbers.
 - `--gates` (flag) — Print the full gate triggers (default: gate names only).
 
-### `wdb look scenes`
+### `gameright look scenes`
 
 List .tscn nodes and attached scripts without dumping scene files.
 
@@ -77,7 +77,7 @@ Arguments:
 - `--path` (option, str) — Scene file or folder (default: scenes).
 - `--max-nodes` (option, int, default 200) — Max nodes listed across all scenes (default 200).
 
-### `wdb look scripts`
+### `gameright look scripts`
 
 Function inventory per .gd file: counts and the largest functions.
 
@@ -89,7 +89,7 @@ Arguments:
 - `--names` (flag) — Print function names only, no line ranges or sizes.
 - `--all-names` (flag) — Every function name in source order (implies --names).
 
-### `wdb look stat`
+### `gameright look stat`
 
 Bytes, lines, BOM, EOL and indent for a path — no file-body dump.
 
@@ -100,7 +100,7 @@ Arguments:
 - `--glob` (option, str) — With a folder target: glob of files inside it to stat, e.g. *.gd.
 - `--max` (option, int, default 40) — Max files listed for a folder or glob (default 40).
 
-### `wdb look summary`
+### `gameright look summary`
 
 A job's last run in brief: verdict, failures, and tail from its run log.
 
@@ -111,7 +111,7 @@ Arguments:
 - `--run` (option, int, default 1) — Which run to summarize: 1 = newest (default), 2 = the one before.
 - `--index` (flag) — Print only the job's run index, not a run summary.
 
-### `wdb look xref`
+### `gameright look xref`
 
 Text search in a tree: a per-file index, or every hit when there are few.
 
@@ -126,13 +126,13 @@ Arguments:
 
 ## prove — Verify changes: gates, checks, smokes.
 
-### `wdb prove about`
+### `gameright prove about`
 
 Describe the prove phase group and list its commands.
 
 Arguments: none.
 
-### `wdb prove build`
+### `gameright prove build`
 
 The one batch gate: import + script-cap + load-graph + gd-load over a Godot project, one verdict.
 
@@ -143,27 +143,27 @@ Arguments:
 - `--baseline` (option, str) — Also run warnscan against this baseline JSON.
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
 
-### `wdb prove catalogs`
+### `gameright prove catalogs`
 
-Check a tree's generated surfaces against the registry and its docs' wdb references against the command list.
+Check a tree's generated surfaces against the registry and its docs' gameright references against the command list.
 
 Arguments:
 
 - `--root` (option, str) — Tree to check (default: this package's checkout).
 
-### `wdb prove contracts`
+### `gameright prove contracts`
 
 Check the command contract: every registered handler resolves and the CLI parser carries every command.
 
 Arguments: none.
 
-### `wdb prove deps`
+### `gameright prove deps`
 
 Check this machine against deps.toml: every external dep the tools need, found or missing.
 
 Arguments: none.
 
-### `wdb prove docs-size`
+### `gameright prove docs-size`
 
 Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.
 
@@ -173,7 +173,7 @@ Arguments:
 - `--limit` (option, int, default 8000) — Size limit in bytes (default 8000).
 - `--all` (flag) — List every doc, not only those at or over the limit.
 
-### `wdb prove dupes`
+### `gameright prove dupes`
 
 Duplicate-code sweep (godot-qa kit): duplicate functions, repeated blocks and literal-blind repeats; --gate checks them against the tree's allow file.
 
@@ -189,7 +189,7 @@ Arguments:
 - `--gate-score` (option, int, default 12) — Non-run rows at or above this score are gated (default 12).
 - `--top` (option, int, default 40) — Ranked rows printed after the summary (default 40).
 
-### `wdb prove gd-load`
+### `gameright prove gd-load`
 
 Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.
 
@@ -202,7 +202,7 @@ Arguments:
 - `--timeout` (option, int, default 180) — Seconds allowed per Godot run (default 180).
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
 
-### `wdb prove import`
+### `gameright prove import`
 
 Headless editor import of a Godot project, then a static load of every live script.
 
@@ -213,7 +213,7 @@ Arguments:
 - `--no-static` (flag) — Skip the static load of every live script after the import.
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
 
-### `wdb prove load-graph`
+### `gameright prove load-graph`
 
 Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.
 
@@ -221,7 +221,7 @@ Arguments:
 
 - `--root` (option, str) — Tree to check (default: this package's checkout).
 
-### `wdb prove prove`
+### `gameright prove prove`
 
 Diff-driven verification: pick the checks a change set needs, run them, one verdict.
 
@@ -232,7 +232,7 @@ Arguments:
 - `--timeout` (option, int, default 120) — Seconds allowed per selftest when selftests are selected (default 120).
 - `--gates` (flag) — Also run the Godot-runtime gate gd-load over the changed scripts.
 
-### `wdb prove script-cap`
+### `gameright prove script-cap`
 
 Check a Godot tree's scripts: duplicate .gd basenames, strays outside scripts/, and the size cap.
 
@@ -241,7 +241,7 @@ Arguments:
 - `--root` (option, str) — Tree to check (default: this package's checkout).
 - `--limit` (option, int, default 10000) — Size cap in bytes; a script at or over it fails (default 10000).
 
-### `wdb prove selftests`
+### `gameright prove selftests`
 
 Run a target repo's own selftests: its unittest suite and its --selftest scripts.
 
@@ -250,7 +250,7 @@ Arguments:
 - `--root` (option, str) — Tree to check (default: this package's checkout).
 - `--timeout` (option, int, default 120) — Seconds allowed per selftest (default 120).
 
-### `wdb prove smoke`
+### `gameright prove smoke`
 
 Run a Godot project's smoke phases: one surface, --mode headless (bot/CI) or display (PC).
 
@@ -264,7 +264,7 @@ Arguments:
 - `--timeout` (option, int, default 120) — Seconds allowed per phase (default 120).
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
 
-### `wdb prove unused`
+### `gameright prove unused`
 
 Dead-code sweep (godot-qa kit): unreachable files, funcs and vars by reference graph from the project's real roots (report only; nothing is deleted).
 
@@ -273,7 +273,7 @@ Arguments:
 - `--root` (option, str) — Tree to check (default: this package's checkout).
 - `--limit` (option, int, default 24) — Max finding rows printed; the counts always cover all (default 24).
 
-### `wdb prove warnscan`
+### `gameright prove warnscan`
 
 Warning sweep: run a Godot project headless, parse warnings/errors into findings, diff against a baseline.
 
@@ -287,13 +287,13 @@ Arguments:
 
 ## lint — Code hygiene writers: split, move, requal, blanks — they rewrite GDScript.
 
-### `wdb lint about`
+### `gameright lint about`
 
 Describe the lint phase group and list its commands.
 
 Arguments: none.
 
-### `wdb lint blanks`
+### `gameright lint blanks`
 
 Collapse consecutive blank lines to one (BOM and line endings kept; strings and fences are content).
 
@@ -304,7 +304,7 @@ Arguments:
 - `--ext` (option, str, default md,py,gd) — Comma-separated suffixes to include (default md,py,gd).
 - `--dry-run` (flag) — Report what would change; write nothing.
 
-### `wdb lint move`
+### `gameright lint move`
 
 Move or rename a facade cluster (git mv) and rewrite every reference to it.
 
@@ -322,7 +322,7 @@ Arguments:
 - `--no-git` (flag) — Use plain renames instead of git mv.
 - `--dry-run` (flag) — Run the full checks (including the residual scan) and report; move nothing.
 
-### `wdb lint requal`
+### `gameright lint requal`
 
 Qualify names that moved to helper modules: bare uses become Mod.name.
 
@@ -335,7 +335,7 @@ Arguments:
 - `--all` (flag) — Also rewrite matches inside comments and strings (default: list them, left as is).
 - `--dry-run` (flag) — Report what would change; write nothing.
 
-### `wdb lint split`
+### `gameright lint split`
 
 Split a GDScript into a facade plus cluster-folder helpers (a plan names what moves).
 
@@ -350,13 +350,13 @@ Arguments:
 
 ## shot — Produce evidence: screenshots, bake checks, perf visuals.
 
-### `wdb shot about`
+### `gameright shot about`
 
 Describe the shot phase group and list its commands.
 
 Arguments: none.
 
-### `wdb shot bake-check`
+### `gameright shot bake-check`
 
 Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).
 
@@ -364,7 +364,7 @@ Arguments:
 
 - `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
 
-### `wdb shot capture`
+### `gameright shot capture`
 
 Capture a posed-camera postcard of one scene through the game's shot protocol.
 
@@ -392,7 +392,7 @@ Arguments:
 - `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
 - `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/shots).
 
-### `wdb shot crop`
+### `gameright shot crop`
 
 Crop one region of a PNG and enlarge it (nearest-neighbour).
 
@@ -403,7 +403,7 @@ Arguments:
 - `--zoom` (option, int, default 2) — Whole-number enlargement (default 2, max 16).
 - `--out` (option, str) — Output PNG (default: <name>.crop.png beside the source).
 
-### `wdb shot diff`
+### `gameright shot diff`
 
 Before/after pixel diff of two PNGs, or two folders paired by file name.
 
@@ -416,7 +416,7 @@ Arguments:
 - `--mask` (option, str) — Ignore rectangles in 1920x1080 reference pixels: X,Y,W,H separated by ';'.
 - `--out` (option, str) — Folder for diff PNGs (dimmed before, changed pixels red); none are written without it.
 
-### `wdb shot flow`
+### `gameright shot flow`
 
 Run one scripted shot flow: scripted input, shots, and asserts in one Godot boot.
 
@@ -429,7 +429,7 @@ Arguments:
 - `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
 - `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/shots).
 
-### `wdb shot flows`
+### `gameright shot flows`
 
 Survey the shot flows in a tree: one line per flow, no pictures taken.
 
@@ -437,7 +437,7 @@ Arguments:
 
 - `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
 
-### `wdb shot fullmap`
+### `gameright shot fullmap`
 
 The whole dungeon floor in one PNG: the game's sweep op tiles the floor, this stitches the tiles and scores the seams.
 
@@ -454,7 +454,7 @@ Arguments:
 - `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
 - `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/shots).
 
-### `wdb shot gaps`
+### `gameright shot gaps`
 
 UI states with no shot flow, and flow problems, from a tree's states.json.
 
@@ -465,7 +465,7 @@ Arguments:
 - `--changed` (option, str) — Also list states that are new since this git ref (e.g. origin/main); an uncovered new state fails.
 - `--advisory` (flag) — Report failures as INFO instead of failing.
 
-### `wdb shot inspect`
+### `gameright shot inspect`
 
 Named image facts about one PNG: describe, blank, contrast.
 
@@ -474,7 +474,7 @@ Arguments:
 - `png` (positional, str) — PNG to inspect.
 - `--check` (option, str, default all) — Which facts to report (default all); a blank image fails.
 
-### `wdb shot movie`
+### `gameright shot movie`
 
 Record a catalog movie (tools/data/movies.json): scenario setup plus an input timeline, cut between its marks into an MP4.
 
@@ -491,7 +491,7 @@ Arguments:
 - `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
 - `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/movie).
 
-### `wdb shot ocr`
+### `gameright shot ocr`
 
 Read a PNG (or one box in it) with the local Tesseract and rate the read ok/weak/fail (confidence, x-height, contrast, optional expected text).
 
@@ -503,7 +503,7 @@ Arguments:
 - `--psm` (option, int, default 6) — Tesseract page segmentation mode (default 6).
 - `--min-conf` (option, str, default 70) — Fail when the mean word confidence is under this (default 70).
 
-### `wdb shot review`
+### `gameright shot review`
 
 A second opinion on PNGs: stage them with a job file in a scratch folder and run an external reviewer program over them; its report.md verdict is the result.
 
@@ -518,7 +518,7 @@ Arguments:
 - `--timeout` (option, int, default 900) — Reviewer timeout in seconds (default 900).
 - `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
 
-### `wdb shot show`
+### `gameright shot show`
 
 Stage picture sheets in one prove-view folder (one sheet per group) and open the first sheet.
 
@@ -530,7 +530,7 @@ Arguments:
 - `--no-open` (flag) — Stage only; do not open the first sheet.
 - `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
 
-### `wdb shot textsize`
+### `gameright shot textsize`
 
 On-screen text sizes per screen and viewport in CSS px, from tools/data/text-size.json; --gate fails on under-floor text in gated viewports.
 
@@ -547,7 +547,7 @@ Arguments:
 - `--timeout` (option, int, default 300) — Per-flow Godot timeout in seconds (default 300).
 - `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
 
-### `wdb shot tutorial`
+### `gameright shot tutorial`
 
 How-to-Play screenshots from tools/data/tutorial_shots.json: check the manifest, or --run to capture and stage every topic's frame.
 
@@ -560,7 +560,7 @@ Arguments:
 - `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
 - `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/shots).
 
-### `wdb shot zoom`
+### `gameright shot zoom`
 
 Enlarge regions of a shot, from its full-size original in full/ when one is kept; several regions become one labeled montage.
 
@@ -578,13 +578,13 @@ Arguments:
 
 ## media — Media utilities: ffmpeg clip edits, placeholder SFX.
 
-### `wdb media about`
+### `gameright media about`
 
 Describe the media phase group and list its commands.
 
 Arguments: none.
 
-### `wdb media clip`
+### `gameright media clip`
 
 ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark, plus the compose layer (ba, punch, callout, montage, spec).
 
@@ -625,7 +625,7 @@ Arguments:
 - `--subs` (option, str, default ) — wipe/ba --style promo: chip sublines, comma separated (e.g. Week 8,Week 9).
 - `--end-card` (option, str, default ) — wipe/ba --style promo and montage: end card TITLE|SUBLINE after the comparison/montage.
 
-### `wdb media sfx`
+### `gameright media sfx`
 
 Placeholder SFX wavs from a cue spec (sine/noise/mix/cat synth graphs).
 
@@ -642,13 +642,13 @@ Arguments:
 
 ## img — Image operations on the imglib package: chroma keying, matte checks, image diffs.
 
-### `wdb img about`
+### `gameright img about`
 
 Describe the img phase group and list its commands.
 
 Arguments: none.
 
-### `wdb img compare`
+### `gameright img compare`
 
 Pixel diff of two images with the imglib metrics (score, changed share, regions).
 
@@ -660,7 +660,7 @@ Arguments:
 - `--max-ratio` (option, float) — Fail when the changed share of pixels exceeds this fraction (e.g. 0.02).
 - `--heatmap` (option, str) — Also write a heatmap PNG of the differences here.
 
-### `wdb img info`
+### `gameright img info`
 
 Describe one image: size, alpha, content box, palette (imglib look.describe).
 
@@ -669,7 +669,7 @@ Arguments:
 - `png` (positional, str) — Image to describe.
 - `--colors` (option, int, default 6) — Palette colours to list (default 6).
 
-### `wdb img key`
+### `gameright img key`
 
 Key one chroma plate to alpha with the imglib staged keyer (matte.key).
 
@@ -679,7 +679,7 @@ Arguments:
 - `--out` (option, str) — Output PNG (default: <src-stem>.keyed.png beside the source).
 - `--band` (option, int) — Edge-band width in px (default: the keyer's size-based pick).
 
-### `wdb img matte`
+### `gameright img matte`
 
 Inspect a keyed picture: alpha facts plus the plate-bleed halo check; bleed fails.
 
@@ -687,7 +687,7 @@ Arguments:
 
 - `png` (positional, str) — Keyed PNG to inspect.
 
-### `wdb img remap`
+### `gameright img remap`
 
 Repaint a generated chroma plate to exact #FF00FF (the demo's plate-remap).
 
@@ -702,13 +702,13 @@ Arguments:
 
 ## ship — Release: exports and publishing.
 
-### `wdb ship about`
+### `gameright ship about`
 
 Describe the ship phase group and list its commands.
 
 Arguments: none.
 
-### `wdb ship export`
+### `gameright ship export`
 
 Export the Web build: mips, import, Godot export, and the postexport stamp.
 
@@ -721,7 +721,7 @@ Arguments:
 - `--debug` (flag) — Export the 'Web Debug' preset instead; needs --out (a scratch folder).
 - `--timeout` (option, int, default 900) — Per-step timeout in seconds (default 900).
 
-### `wdb ship hash`
+### `gameright ship hash`
 
 Hash the game-affecting export inputs, so Pages can skip a Godot export when it matches.
 
@@ -730,7 +730,7 @@ Arguments:
 - `--root` (option, str) — Game tree to work on (default: this package's checkout).
 - `--out` (option, str) — Optional stamp file to write the hash into.
 
-### `wdb ship mips`
+### `gameright ship mips`
 
 Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx).
 
@@ -739,7 +739,7 @@ Arguments:
 - `--root` (option, str) — Game tree to work on (default: this package's checkout).
 - `--check` (flag) — Report only: FAIL if any import is waiting on the flip.
 
-### `wdb ship notes`
+### `gameright ship notes`
 
 Publish the version/changelog JSON onto a Pages site as loose data files and a notes.js payload.
 
@@ -748,7 +748,7 @@ Arguments:
 - `--root` (option, str) — Game tree to work on (default: this package's checkout).
 - `--site` (option, str) — Site folder to write data/ into (default: <root>/site).
 
-### `wdb ship postexport`
+### `gameright ship postexport`
 
 Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, streamed music.
 
@@ -761,13 +761,13 @@ Arguments:
 
 ## doc — Docs and numbers: documentation, tunables, catalogs.
 
-### `wdb doc about`
+### `gameright doc about`
 
 Describe the doc phase group and list its commands.
 
 Arguments: none.
 
-### `wdb doc changelog`
+### `gameright doc changelog`
 
 Changelog mechanics: check entries, derive the next version, assemble a release.
 
@@ -781,7 +781,7 @@ Arguments:
 - `--date` (option, str) — Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today).
 - `--dry-run` (flag) — Preview the assembled release without writing anything (assemble only).
 
-### `wdb doc code-map`
+### `gameright doc code-map`
 
 The design/code-map.md table: check coverage, print a row, patch a row, sweep a system.
 
@@ -796,7 +796,7 @@ Arguments:
 - `--rename` (option, str) — Patch: comma-separated old=new path renames within the row.
 - `--dry-run` (flag) — Patch: print what would change; write nothing.
 
-### `wdb doc patch`
+### `gameright doc patch`
 
 Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.
 
@@ -820,7 +820,7 @@ Arguments:
 - `--append` (flag) — Append the body instead of replacing the file (write).
 - `--dry-run` (flag) — Validate and report what would change; write nothing.
 
-### `wdb doc prune`
+### `gameright doc prune`
 
 Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.
 
@@ -830,7 +830,7 @@ Arguments:
 - `--max-mb` (option, int, default 100) — Total-size budget for _logs/ in MB (default 100).
 - `--apply` (flag) — Actually delete. Without it, prune only reports what it would delete.
 
-### `wdb doc task`
+### `gameright doc task`
 
 Shared task files in design/tasks/: list, show, new, update, done, index, check.
 
@@ -851,7 +851,7 @@ Arguments:
 - `--changelog` (option, str) — With done: a markdown file to append the '- Finished task ...' bullet to.
 - `--dry-run` (flag) — Report what would change; write nothing (new/update/done/index).
 
-### `wdb doc tunable`
+### `gameright doc tunable`
 
 The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.
 

@@ -1,4 +1,4 @@
-"""``wdb look context``: assemble a bounded context packet for a target.
+"""``gameright look context``: assemble a bounded context packet for a target.
 
 This is the rebuild of the demo's slice.py packet idea as a first-class
 command (CONVENTIONS.md): instead of a multi-step ritual that pasted
@@ -108,7 +108,7 @@ def _command_lines(registry, keywords: list[str]) -> list[str]:
             scored.append((-hits, index, command))
     scored.sort(key=lambda item: (item[0], item[1]))
     return [
-        _clip(f"  wdb {command.id} — {command.help}")
+        _clip(f"  gameright {command.id} — {command.help}")
         for _hits, _index, command in scored[:MAX_COMMANDS]
     ]
 
@@ -358,7 +358,7 @@ def build_packet(root, target: str, registry) -> Packet:
 
 
 def context(ctx) -> tuple[str, dict]:
-    """Handler for ``wdb look context``: build the packet and print it."""
+    """Handler for ``gameright look context``: build the packet and print it."""
     target = str(getattr(ctx.args, "target", "") or "")
     root_arg = getattr(ctx.args, "root", None)
     if root_arg:

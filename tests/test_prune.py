@@ -1,6 +1,6 @@
 """Doc prune tests: the size budget, oldest-first order, the newest-run
 and legacy keeps, index rewrites, the symlink refusals, dry-run vs
---apply, degradation, and CLI dispatch as `wdb doc prune`."""
+--apply, degradation, and CLI dispatch as `gameright doc prune`."""
 import io
 import sys
 import tempfile

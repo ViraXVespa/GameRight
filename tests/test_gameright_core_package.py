@@ -5,10 +5,9 @@ runs core's machinery in a subprocess with only the package on the
 path: the registry, contract, generation, deps, and changelog modules
 must import and work without wdbtools — core is the foundation every
 toolset stands on, so it may not reach back into the tools package at
-import time. (Building the *built-in* registry still loads the
-definitions from wdbtools.commands; that transitional coupling is
-documented in gameright.core.registry.load_registry and is covered by
-the package's own suite in packages/gameright-core/tests.)
+import time. (Toolset definitions reach the registry only through the
+``gameright.commands`` entry point — see
+gameright.core.registry.load_registry — never by core importing them.)
 """
 from __future__ import annotations
 
@@ -36,9 +35,9 @@ registry.register(
     Command("about", "look", "Describe the group.", "some.module:about")
 )
 tools = generate.mcp_tools(registry)
-assert [tool["name"] for tool in tools] == ["wdb_look_about"], tools
+assert [tool["name"] for tool in tools] == ["gameright_look_about"], tools
 catalog = generate.catalog_md(registry)
-assert "wdb look about" in catalog or "look" in catalog
+assert "gameright look about" in catalog or "look" in catalog
 
 assert contract.format_result("PASS", files=2) == "RESULT PASS files=2"
 

@@ -1,6 +1,6 @@
-"""External dependencies: the manifest, and the ``wdb prove deps`` check.
+"""External dependencies: the manifest, and the ``gameright prove deps`` check.
 
-The wdb tools shell out to external programs (git, ffmpeg, Godot, ...)
+The gameright tools shell out to external programs (git, ffmpeg, Godot, ...)
 and lean on a few Python modules. Those are requirements of this repo,
 not optional extras — a machine without them gets silent test skips and
 confusing failures. They are declared once, in ``deps.toml`` at the
@@ -10,7 +10,7 @@ repo root, and this module is the reader:
 - ``check_all`` resolves every entry against a host (PATH, env vars, a
   pinned home install, the running interpreter) and reports found /
   missing, with a version where one is cheap to probe.
-- The ``deps`` handler is the ``wdb prove deps`` command: plain-words
+- The ``deps`` handler is the ``gameright prove deps`` command: plain-words
   lines per dep, FAIL while any *required* dep is missing.
 
 The resolution functions take their host seams (``which``, ``exists``,
@@ -252,7 +252,7 @@ def check_all(deps: list[Dep], **seams) -> list[DepStatus]:
 
 
 def deps(ctx) -> tuple[str, dict]:
-    """``wdb prove deps``: report the declared deps against this machine."""
+    """``gameright prove deps``: report the declared deps against this machine."""
     try:
         manifest = load_manifest()
     except (OSError, ValueError) as exc:

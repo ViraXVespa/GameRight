@@ -1,10 +1,10 @@
-"""``wdb look summary``: a job's last run, in brief.
+"""``gameright look summary``: a job's last run, in brief.
 
 This module carries ``summary`` (the sanctioned brief read of a job's
 run log — the demo's BOT.md mandates ``session.py summary`` as the
 only sanctioned way to read run logs) plus the run-log layout parsing
 (index rows, stamps, the legacy fallback) that this read shares with
-its write-side counterpart, ``wdb doc prune`` (``wdbtools.prune`` —
+its write-side counterpart, ``gameright doc prune`` (``wdbtools.prune`` —
 the demo's ``clean`` reborn as automatic log pruning, housed in the
 doc group because it deletes). The rest of session.py is NOT ported:
 dump/share are
@@ -190,7 +190,7 @@ def build_summary(
         jobs = known_jobs(root)
         return Found(
             lines=[
-                "Name a job to summarize: `wdb look summary <job>`.",
+                "Name a job to summarize: `gameright look summary <job>`.",
                 "Jobs with a summary: " + (", ".join(jobs) if jobs else "(none yet)"),
             ],
             fields={"found": 0, "jobs": len(jobs)},
