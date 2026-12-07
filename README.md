@@ -250,7 +250,7 @@ Validated against the frozen demo: the newest prove run's summary is
 ~2.3 KB against its 27.7 KB log, and the 240 KB prove log from the
 day before summarizes to ~3 KB.
 
-### The ship group: `gameright ship <hash|mips|export|postexport|notes>`
+### The ship group: `gameright ship <mips|export|postexport|notes>`
 
 The demo's `release.py` — web export and Pages — rebuilt as
 registry commands, minus the week ritual (week-start / week-pin /
@@ -259,13 +259,9 @@ with the demo repo). Everything is stdlib-only. Commands take
 `--root <tree>` and point at a game repo:
 
 ```
-gameright ship hash --root ~/path/to/game-repo --out /tmp/hash
 gameright ship export --root ~/path/to/game-repo
 ```
 
-- `hash` — the Pages skip hash: the same input set and digest as the
-  demo's pages-hash (verified bit-identical on the demo tree), so a
-  Pages cache keyed on it means the same thing it always did.
 - `mips` — enable `mipmaps/generate` on texture imports under
   `assets/sprites|tiles|props|fx` (UI imports untouched); `--check`
   reports only and FAILs while any import is waiting on the flip.
@@ -295,8 +291,8 @@ game-side concerns, not a future batch of this repo. There is no
 itch.io pipeline here — that arrives when the new game produces
 builds.
 
-Validated against the frozen demo: the hash is bit-identical, and
-notes publishes the demo's real label (1.0.0, 8 entries).
+Validated against the frozen demo: notes publishes the demo's real
+label (1.0.0, 8 entries).
 
 ### The shot group: `gameright shot <capture|flow|flows|diff|crop|zoom|inspect|gaps|bake-check|ocr|textsize|movie|fullmap|review|show|tutorial>`
 
