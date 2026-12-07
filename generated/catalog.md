@@ -200,6 +200,105 @@ Describe the shot phase group and list its commands.
 
 Arguments: none.
 
+### `wdb shot bake-check`
+
+Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+
+### `wdb shot capture`
+
+Capture a posed-camera postcard of one scene through the game's shot protocol.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--scene` (option, str, default dungeon) — Scene to shoot (default dungeon).
+- `--seed` (option, int, default 42) — Dungeon seed (default 42).
+- `--floor` (option, int, default 1) — Dungeon floor (default 1).
+- `--zoom` (option, str) — Camera zoom (default 1.0).
+- `--px` (option, str) — Player world X (default: spawn).
+- `--pz` (option, str) — Player world Z (default: spawn).
+- `--scale` (option, int, default 100) — PNG scale percent (default 100).
+- `--width` (option, int, default 0) — Window width px (0 keeps the project size).
+- `--height` (option, int, default 0) — Window height px (0 keeps the project size).
+- `--settle-ms` (option, int, default 1000) — Milliseconds to settle before the capture (default 1000).
+- `--hud` (option, int, default -1) — 1 = HUD on, 0 = off, -1 = the game's default.
+- `--fixed-fps` (option, int, default 0) — Fixed engine frame delta, e.g. 60 (0 = real time).
+- `--aim-line` (flag) — Draw the player's aim line (default off in shots).
+- `--no-pixels` (flag) — Headless run: steps and asserts only, no PNGs.
+- `--steps` (option, str) — Shot flow JSON to run instead of a single postcard.
+- `--frames-dir` (option, str) — With --steps: where numbered frames go (default: the PNG's folder).
+- `--out` (option, str) — PNG path (default: <log-dir>/<scene>-s<seed>-f<floor>.png).
+- `--timeout` (option, int, default 180) — Godot timeout in seconds (default 180).
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
+- `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/shots).
+
+### `wdb shot crop`
+
+Crop one region of a PNG and enlarge it (nearest-neighbour).
+
+Arguments:
+
+- `png` (positional, str) — PNG to crop.
+- `--box` (option, str, required) — Region to crop: X,Y,W,H in pixels.
+- `--zoom` (option, int, default 2) — Whole-number enlargement (default 2, max 16).
+- `--out` (option, str) — Output PNG (default: <name>.crop.png beside the source).
+
+### `wdb shot diff`
+
+Before/after pixel diff of two PNGs, or two folders paired by file name.
+
+Arguments:
+
+- `before` (positional, str) — Before PNG, or a folder of PNGs.
+- `after` (positional, str) — After PNG, or a folder of PNGs.
+- `--tol` (option, int, default 0) — Per-channel delta that still counts as unchanged (default 0).
+- `--max-ratio` (option, str) — Fail when a frame changes more than this fraction of pixels (e.g. 0.02).
+- `--mask` (option, str) — Ignore rectangles in 1920x1080 reference pixels: X,Y,W,H separated by ';'.
+- `--out` (option, str) — Folder for diff PNGs (dimmed before, changed pixels red); none are written without it.
+
+### `wdb shot flow`
+
+Run one scripted shot flow: scripted input, shots, and asserts in one Godot boot.
+
+Arguments:
+
+- `flow` (positional, str) — Flow name under tools/data/shot-flows/, or a flow JSON path.
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--no-pixels` (flag) — Headless run: asserts only, no PNGs.
+- `--timeout` (option, int, default 300) — Godot timeout in seconds (default 300).
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
+- `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/shots).
+
+### `wdb shot flows`
+
+Survey the shot flows in a tree: one line per flow, no pictures taken.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+
+### `wdb shot gaps`
+
+UI states with no shot flow, and flow problems, from a tree's states.json.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--strict` (flag) — Fail on uncovered states too (default: gaps are INFO).
+
+### `wdb shot inspect`
+
+Named image facts about one PNG: describe, blank, contrast.
+
+Arguments:
+
+- `png` (positional, str) — PNG to inspect.
+- `--check` (option, str, default all) — Which facts to report (default all); a blank image fails.
+
 ## media — Media utilities: ffmpeg clip edits, placeholder SFX.
 
 ### `wdb media about`

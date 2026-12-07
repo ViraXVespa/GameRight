@@ -1,0 +1,467 @@
+"""Shot group tests: the PNG codec, the pure builders, capture plumbing."""
+import io
+import json
+import struct
+import sys
+import tempfile
+import unittest
+import zlib
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from wdbtools import cli, pngimg
+from wdbtools.shot import (
+    ShotConfig,
+    assess_run,
+    bake_stamp,
+    build_bake_check,
+    build_crop,
+    build_diff,
+    build_flows,
+    build_gaps,
+    build_inspect,
+    capture_argv,
+    png_band,
+    scan_output,
+)
+
+
+def solid(width, height, color):
+    return pngimg.Image(width, height, bytes(color) * (width * height))
+
+
+def two_tone(width=8, height=8):
+    px = bytearray()
+    for y in range(height):
+        for x in range(width):
+            px.extend((200, 30, 30, 255) if x < width // 2 else (30, 30, 200, 255))
+    return pngimg.Image(width, height, bytes(px))
+
+
+def filtered_png(width, height, rows_rgba, ftype):
+    """Encode with a chosen row filter, to exercise the decoder's unfilter."""
+    stride = width * 4
+    raw = bytearray()
+    prev = bytes(stride)
+    for y in range(height):
+        row = rows_rgba[y * stride : (y + 1) * stride]
+        raw.append(ftype)
+        if ftype == 0:
+            raw.extend(row)
+        elif ftype == 1:
+            for i, b in enumerate(row):
+                left = row[i - 4] if i >= 4 else 0
+                raw.append((b - left) & 0xFF)
+        elif ftype == 2:
+            for i, b in enumerate(row):
+                raw.append((b - prev[i]) & 0xFF)
+        elif ftype == 3:
+            for i, b in enumerate(row):
+                left = row[i - 4] if i >= 4 else 0
+                raw.append((b - ((left + prev[i]) >> 1)) & 0xFF)
+        elif ftype == 4:
+            for i, b in enumerate(row):
+                a = row[i - 4] if i >= 4 else 0
+                b_ = prev[i]
+                c = prev[i - 4] if i >= 4 else 0
+                p = a + b_ - c
+                pa, pb, pc = abs(p - a), abs(p - b_), abs(p - c)
+                pred = a if (pa <= pb and pa <= pc) else (b_ if pb <= pc else c)
+                raw.append((b - pred) & 0xFF)
+        prev = bytes(row)
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+
+    def chunk(kind, payload):
+        return struct.pack(">I", len(payload)) + kind + payload + struct.pack(
+            ">I", zlib.crc32(kind + payload) & 0xFFFFFFFF
+        )
+
+    return (
+        pngimg.SIGNATURE
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", zlib.compress(bytes(raw)))
+        + chunk(b"IEND", b"")
+    )
+
+
+class PngCodecTests(unittest.TestCase):
+    def test_round_trip_rgba(self):
+        img = two_tone(7, 5)
+        back = pngimg.decode(pngimg.encode(img))
+        self.assertEqual(back.size, (7, 5))
+        self.assertEqual(back.pixels, img.pixels)
+
+    def test_each_filter_decodes(self):
+        img = two_tone(9, 6)
+        for ftype in (0, 1, 2, 3, 4):
+            back = pngimg.decode(filtered_png(9, 6, img.pixels, ftype))
+            self.assertEqual(back.pixels, img.pixels, f"filter {ftype}")
+
+    def test_gray_rgb_palette_and_alpha_expand(self):
+        def make(ctype, rows, depth=8, extra=b""):
+            ihdr = struct.pack(">IIBBBBB", 2, 1, depth, ctype, 0, 0, 0)
+
+            def chunk(kind, payload):
+                return struct.pack(">I", len(payload)) + kind + payload + struct.pack(
+                    ">I", zlib.crc32(kind + payload) & 0xFFFFFFFF
+                )
+
+            return (
+                pngimg.SIGNATURE
+                + chunk(b"IHDR", ihdr)
+                + extra
+                + chunk(b"IDAT", zlib.compress(rows))
+                + chunk(b"IEND", b"")
+            )
+
+        gray = pngimg.decode(make(0, b"\x00\x10\x80"))
+        self.assertEqual(gray.pixel(1, 0), (128, 128, 128, 255))
+        rgb = pngimg.decode(make(2, b"\x00\x01\x02\x03\x04\x05\x06"))
+        self.assertEqual(rgb.pixel(0, 0), (1, 2, 3, 255))
+        ga = pngimg.decode(make(4, b"\x00\x40\xff\x80\x00"))
+        self.assertEqual(ga.pixel(0, 0), (64, 64, 64, 255))
+        self.assertEqual(ga.pixel(1, 0), (128, 128, 128, 0))
+
+        def chunk(kind, payload):
+            return struct.pack(">I", len(payload)) + kind + payload + struct.pack(
+                ">I", zlib.crc32(kind + payload) & 0xFFFFFFFF
+            )
+
+        pal = pngimg.decode(
+            make(3, b"\x00\x00\x01", extra=chunk(b"PLTE", bytes((255, 0, 0, 0, 255, 0))))
+        )
+        self.assertEqual(pal.pixel(0, 0), (255, 0, 0, 255))
+        self.assertEqual(pal.pixel(1, 0), (0, 255, 0, 255))
+
+    def test_16bit_keeps_high_byte(self):
+        ihdr = struct.pack(">IIBBBBB", 1, 1, 16, 2, 0, 0, 0)
+
+        def chunk(kind, payload):
+            return struct.pack(">I", len(payload)) + kind + payload + struct.pack(
+                ">I", zlib.crc32(kind + payload) & 0xFFFFFFFF
+            )
+
+        data = (
+            pngimg.SIGNATURE
+            + chunk(b"IHDR", ihdr)
+            + chunk(b"IDAT", zlib.compress(b"\x00" + bytes((0x12, 0xFF, 0x80, 0x00, 0x00, 0x99))))
+            + chunk(b"IEND", b"")
+        )
+        self.assertEqual(pngimg.decode(data).pixel(0, 0), (0x12, 0x80, 0x00, 255))
+
+    def test_bad_bytes_raise_plain_error(self):
+        with self.assertRaises(pngimg.PngError):
+            pngimg.decode(b"not a png at all")
+        with self.assertRaises(pngimg.PngError):
+            pngimg.png_size(Path("/nonexistent/x.png"))
+
+
+class DiffTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _pair(self, a_img, b_img):
+        a, b = self.dir / "a.png", self.dir / "b.png"
+        pngimg.write(a, a_img)
+        pngimg.write(b, b_img)
+        return a, b
+
+    def test_identical_is_pass(self):
+        a, b = self._pair(two_tone(), two_tone())
+        found = build_diff(a, b)
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["same"], 1)
+
+    def test_changed_within_no_limit_is_info_and_writes_heatmap(self):
+        mod = bytearray(two_tone().pixels)
+        mod[0] = 0  # one pixel's red channel
+        a, b = self._pair(two_tone(), pngimg.Image(8, 8, bytes(mod)))
+        out = self.dir / "diffs"
+        found = build_diff(a, b, out_dir=out)
+        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.fields["changed"], 1)
+        heat = pngimg.read(out / "b.diff.png")
+        self.assertEqual(heat.pixel(0, 0), (255, 0, 0, 255))
+
+    def test_over_max_ratio_fails_and_tol_forgives(self):
+        mod = bytearray(two_tone().pixels)
+        for i in range(0, len(mod), 4):
+            mod[i] = 90
+        a, b = self._pair(two_tone(), pngimg.Image(8, 8, bytes(mod)))
+        self.assertEqual(build_diff(a, b, max_ratio=0.5).status, "FAIL")
+        self.assertEqual(build_diff(a, b, tol=200).status, "PASS")
+
+    def test_mask_ignores_its_rectangle(self):
+        mod = bytearray(two_tone().pixels)
+        mod[0] = 0
+        a, b = self._pair(two_tone(), pngimg.Image(8, 8, bytes(mod)))
+        # The changed pixel is at 0,0 of an 8x8 frame; a mask in
+        # 1920x1080 reference px covering the whole frame hides it.
+        found = build_diff(a, b, masks=[(0, 0, 1920, 1080)])
+        self.assertEqual(found.status, "PASS")
+
+    def test_size_mismatch_fails_and_dirs_pair_by_name(self):
+        a, b = self._pair(two_tone(8, 8), two_tone(4, 4))
+        self.assertEqual(build_diff(a, b).status, "FAIL")
+        da, db = self.dir / "da", self.dir / "db"
+        pngimg.write(da / "x.png", two_tone())
+        pngimg.write(db / "x.png", two_tone())
+        pngimg.write(db / "y.png", two_tone())
+        found = build_diff(da, db)
+        self.assertEqual(found.status, "FAIL")  # y.png only on one side
+        self.assertEqual(found.fields["bad"], 1)
+
+    def test_missing_path_is_info(self):
+        found = build_diff(self.dir / "nope.png", self.dir / "also-nope.png")
+        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.fields["found"], 0)
+
+
+class CropTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+        self.png = self.dir / "shot.png"
+        pngimg.write(self.png, two_tone(8, 8))
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_crop_and_zoom(self):
+        out = self.dir / "c.png"
+        found = build_crop(self.png, "0,0,4,4", zoom=2, out=out)
+        self.assertEqual(found.status, "PASS")
+        img = pngimg.read(out)
+        self.assertEqual(img.size, (8, 8))
+        self.assertEqual(img.pixel(7, 7), (200, 30, 30, 255))
+
+    def test_box_clamps_and_bad_box_is_info(self):
+        found = build_crop(self.png, "6,6,10,10", zoom=1, out=self.dir / "c.png")
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("clamped", "\n".join(found.lines))
+        self.assertEqual(build_crop(self.png, "banana").status, "INFO")
+        self.assertEqual(build_crop(self.png, "100,100,4,4").status, "INFO")
+        self.assertEqual(build_crop(self.dir / "nope.png", "0,0,2,2").status, "INFO")
+
+
+class InspectTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_describe_two_tone(self):
+        png = self.dir / "t.png"
+        pngimg.write(png, two_tone(16, 16))
+        found = build_inspect(png)
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["blank"], 0)
+        body = "\n".join(found.lines)
+        # Content = pixels differing from the top-left (background) pixel,
+        # so the box is the blue half, not the whole frame.
+        self.assertIn("content-box=[8, 0, 8, 16]", body)
+        self.assertIn("contrast:", body)
+
+    def test_blank_fails(self):
+        png = self.dir / "blank.png"
+        pngimg.write(png, solid(16, 16, (10, 10, 10, 255)))
+        found = build_inspect(png)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["blank"], 1)
+        # Asking only for describe does not fail on blankness.
+        self.assertEqual(build_inspect(png, "describe").status, "PASS")
+
+    def test_missing_is_info(self):
+        self.assertEqual(build_inspect(self.dir / "nope.png").status, "INFO")
+
+
+def make_game_tree(root: Path) -> Path:
+    (root / "tools/data/shot-flows").mkdir(parents=True)
+    (root / "scripts/ui").mkdir(parents=True)
+    (root / "scripts/ui/progress_ui.gd").write_text(
+        'func open():\n\tmode = "shop"\n\tmode = "gear"\n', encoding="utf-8"
+    )
+    (root / "tools/data/shot-flows/states.json").write_text(
+        json.dumps(
+            {
+                "sources": [
+                    {"glob": "scripts/ui/**/*.gd", "regex": 'mode\\s*=\\s*"(\\w+)"', "prefix": "ui:"}
+                ],
+                "ignore": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+    (root / "tools/data/shot-flows/pause.json").write_text(
+        json.dumps(
+            {
+                "name": "pause",
+                "about": "pause pages",
+                "covers": ["ui:shop"],
+                "steps": [
+                    {"op": "assert", "target": "host.ui.mode", "equals": "shop"},
+                    {"op": "shot", "name": "shop"},
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    return root
+
+
+class GapsTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_game_tree(Path(self._tmp.name))
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_gap_is_info_and_strict_fails(self):
+        found = build_gaps(self.root)  # ui:gear has no flow
+        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.fields["gaps"], 1)
+        self.assertEqual(build_gaps(self.root, strict=True).status, "FAIL")
+
+    def test_flow_problems_fail(self):
+        (self.root / "tools/data/shot-flows/broken.json").write_text(
+            json.dumps({"name": "broken", "covers": ["ui:nope"], "steps": []}),
+            encoding="utf-8",
+        )
+        found = build_gaps(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertGreaterEqual(found.fields["problems"], 3)  # no shot, no assert, bad cover
+
+    def test_no_states_file_is_info(self):
+        empty = Path(self._tmp.name) / "elsewhere"
+        empty.mkdir()
+        self.assertEqual(build_gaps(empty).status, "INFO")
+
+    def test_flows_survey(self):
+        found = build_flows(self.root)
+        self.assertEqual(found.fields["flows"], 1)
+        self.assertIn("pause: shots=1 asserts=1 covers=1", "\n".join(found.lines))
+
+
+class BakeCheckTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        png_path = self.root / "assets/baked/hub_light.png"
+        self.img = two_tone(32, 32)
+        pngimg.write(png_path, self.img)
+        src = self.root / "scripts/graphics/light_rt/hub_bake.gd"
+        src.parent.mkdir(parents=True)
+        src.write_text(f'const HUB_BAKE_STAMP := "{bake_stamp(self.img)}"\n', encoding="utf-8")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_matching_stamp_passes(self):
+        found = build_bake_check(self.root)
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["checked"], 1)
+
+    def test_stale_stamp_fails(self):
+        src = self.root / "scripts/graphics/light_rt/hub_bake.gd"
+        src.write_text('const HUB_BAKE_STAMP := "0123456789abcdef"\n', encoding="utf-8")
+        self.assertEqual(build_bake_check(self.root).status, "FAIL")
+
+    def test_missing_png_fails_and_empty_tree_is_info(self):
+        (self.root / "assets/baked/hub_light.png").unlink()
+        self.assertEqual(build_bake_check(self.root).status, "FAIL")
+        empty = Path(self._tmp.name) / "bare"
+        empty.mkdir()
+        found = build_bake_check(empty)
+        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.fields["checked"], 0)
+
+
+class CapturePlumbingTests(unittest.TestCase):
+    def test_argv_carries_the_protocol(self):
+        argv = capture_argv(
+            "/opt/godot", Path("/game"), Path("/out/p.png"),
+            ShotConfig(scene="hub", seed=7, floor=2),
+        )
+        self.assertEqual(argv[0], "/opt/godot")
+        self.assertIn("--path", argv)
+        self.assertIn("--wdb-shot", argv)
+        self.assertIn("--wdb-shot-scene=camp", argv)  # hub maps to camp
+        self.assertIn("--wdb-shot-seed=7", argv)
+        self.assertIn("--wdb-shot-aim=0", argv)  # aim line off unless asked
+
+    def test_no_pixels_goes_headless(self):
+        argv = capture_argv(
+            "godot", Path("/game"), Path("/out/p.png"), ShotConfig(no_pixels=True)
+        )
+        self.assertIn("--headless", argv)
+        self.assertIn("--wdb-shot-nopix=1", argv)
+
+    def test_needs_import(self):
+        from wdbtools.shot import _needs_import
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            self.assertTrue(_needs_import(root))
+            (root / ".godot" / "imported").mkdir(parents=True)
+            self.assertFalse(_needs_import(root))
+
+    def test_band_and_scan(self):
+        self.assertEqual(png_band(0, 0, 0), "fail")
+        self.assertEqual(png_band(100, 10, 10), "warn")
+        self.assertEqual(png_band(5000, 10, 10), "good")
+        shots, errors = scan_output("SHOT: ok\nSCRIPT ERROR: boom\nnoise\n")
+        self.assertEqual(len(shots), 1)
+        self.assertEqual(len(errors), 1)
+
+    def test_assess_run_verdicts(self):
+        with tempfile.TemporaryDirectory() as td:
+            png = Path(td) / "p.png"
+            # Deterministic noise, so the PNG stays over the warn band.
+            import random
+
+            px = bytearray(random.Random(7).randbytes(64 * 64 * 4))
+            for i in range(3, len(px), 4):
+                px[i] = 255
+            pngimg.write(png, pngimg.Image(64, 64, bytes(px)))
+            ok = assess_run(root=Path(td), out_png=png, returncode=0, output="SHOT: done\n")
+            self.assertEqual(ok.status, "PASS")
+            self.assertEqual(ok.fields["band"], "good")
+            bad = assess_run(
+                root=Path(td), out_png=png, returncode=0, output="SCRIPT ERROR: x\n"
+            )
+            self.assertEqual(bad.status, "FAIL")
+            gone = assess_run(
+                root=Path(td), out_png=Path(td) / "nope.png", returncode=0, output=""
+            )
+            self.assertEqual(gone.status, "FAIL")
+            slow = assess_run(
+                root=Path(td), out_png=png, returncode=None, output="", timed_out=True
+            )
+            self.assertEqual(slow.status, "FAIL")
+
+
+class CliDispatchTests(unittest.TestCase):
+    def test_shot_commands_dispatch(self):
+        with tempfile.TemporaryDirectory() as td:
+            png = Path(td) / "t.png"
+            pngimg.write(png, two_tone(8, 8))
+            stream = io.StringIO()
+            code = cli.main(["shot", "inspect", str(png)], stream=stream)
+            self.assertEqual(code, 0)
+            self.assertIn("RESULT PASS", stream.getvalue())
+            stream = io.StringIO()
+            code = cli.main(["shot", "bake-check", "--root", td], stream=stream)
+            self.assertEqual(code, 0)
+            self.assertIn("RESULT INFO", stream.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

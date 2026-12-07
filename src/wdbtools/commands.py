@@ -268,6 +268,130 @@ def register_all(registry: Registry) -> None:
             ),
         )
     )
+    shot_root_arg = Arg(
+        "root",
+        help="Game repo tree to work on (default: this package's checkout).",
+    )
+    registry.register(
+        Command(
+            name="capture",
+            group="shot",
+            help="Capture a posed-camera postcard of one scene through the game's shot protocol.",
+            handler="wdbtools.shot:capture",
+            args=(
+                shot_root_arg,
+                Arg("scene", default="dungeon", choices=("dungeon", "camp", "hub", "title", "splash", "fs_gate"), help="Scene to shoot (default dungeon)."),
+                Arg("seed", type="int", default=42, help="Dungeon seed (default 42)."),
+                Arg("floor", type="int", default=1, help="Dungeon floor (default 1)."),
+                Arg("zoom", help="Camera zoom (default 1.0)."),
+                Arg("px", help="Player world X (default: spawn)."),
+                Arg("pz", help="Player world Z (default: spawn)."),
+                Arg("scale", type="int", default=100, help="PNG scale percent (default 100)."),
+                Arg("width", type="int", default=0, help="Window width px (0 keeps the project size)."),
+                Arg("height", type="int", default=0, help="Window height px (0 keeps the project size)."),
+                Arg("settle-ms", type="int", default=1000, help="Milliseconds to settle before the capture (default 1000)."),
+                Arg("hud", type="int", default=-1, help="1 = HUD on, 0 = off, -1 = the game's default."),
+                Arg("fixed-fps", type="int", default=0, help="Fixed engine frame delta, e.g. 60 (0 = real time)."),
+                Arg("aim-line", kind="flag", help="Draw the player's aim line (default off in shots)."),
+                Arg("no-pixels", kind="flag", help="Headless run: steps and asserts only, no PNGs."),
+                Arg("steps", help="Shot flow JSON to run instead of a single postcard."),
+                Arg("frames-dir", help="With --steps: where numbered frames go (default: the PNG's folder)."),
+                Arg("out", help="PNG path (default: <log-dir>/<scene>-s<seed>-f<floor>.png)."),
+                Arg("timeout", type="int", default=180, help="Godot timeout in seconds (default 180)."),
+                Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
+                Arg("log-dir", help="Run-log folder (default: <root>/_logs/shots)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="flow",
+            group="shot",
+            help="Run one scripted shot flow: scripted input, shots, and asserts in one Godot boot.",
+            handler="wdbtools.shot:flow",
+            args=(
+                Arg("flow", kind="positional", help="Flow name under tools/data/shot-flows/, or a flow JSON path."),
+                shot_root_arg,
+                Arg("no-pixels", kind="flag", help="Headless run: asserts only, no PNGs."),
+                Arg("timeout", type="int", default=300, help="Godot timeout in seconds (default 300)."),
+                Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
+                Arg("log-dir", help="Run-log folder (default: <root>/_logs/shots)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="flows",
+            group="shot",
+            help="Survey the shot flows in a tree: one line per flow, no pictures taken.",
+            handler="wdbtools.shot:flows",
+            args=(shot_root_arg,),
+        )
+    )
+    registry.register(
+        Command(
+            name="diff",
+            group="shot",
+            help="Before/after pixel diff of two PNGs, or two folders paired by file name.",
+            handler="wdbtools.shot:diff",
+            args=(
+                Arg("before", kind="positional", help="Before PNG, or a folder of PNGs."),
+                Arg("after", kind="positional", help="After PNG, or a folder of PNGs."),
+                Arg("tol", type="int", default=0, help="Per-channel delta that still counts as unchanged (default 0)."),
+                Arg("max-ratio", help="Fail when a frame changes more than this fraction of pixels (e.g. 0.02)."),
+                Arg("mask", help="Ignore rectangles in 1920x1080 reference pixels: X,Y,W,H separated by ';'."),
+                Arg("out", help="Folder for diff PNGs (dimmed before, changed pixels red); none are written without it."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="crop",
+            group="shot",
+            help="Crop one region of a PNG and enlarge it (nearest-neighbour).",
+            handler="wdbtools.shot:crop",
+            args=(
+                Arg("png", kind="positional", help="PNG to crop."),
+                Arg("box", required=True, help="Region to crop: X,Y,W,H in pixels."),
+                Arg("zoom", type="int", default=2, help="Whole-number enlargement (default 2, max 16)."),
+                Arg("out", help="Output PNG (default: <name>.crop.png beside the source)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="inspect",
+            group="shot",
+            help="Named image facts about one PNG: describe, blank, contrast.",
+            handler="wdbtools.shot:inspect",
+            args=(
+                Arg("png", kind="positional", help="PNG to inspect."),
+                Arg("check", default="all", choices=("all", "describe", "blank", "contrast"),
+                    help="Which facts to report (default all); a blank image fails."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="gaps",
+            group="shot",
+            help="UI states with no shot flow, and flow problems, from a tree's states.json.",
+            handler="wdbtools.shot:gaps",
+            args=(
+                shot_root_arg,
+                Arg("strict", kind="flag", help="Fail on uncovered states too (default: gaps are INFO)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="bake-check",
+            group="shot",
+            help="Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).",
+            handler="wdbtools.shot:bake_check",
+            args=(shot_root_arg,),
+        )
+    )
     registry.register(
         Command(
             name="clip",
