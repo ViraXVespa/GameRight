@@ -132,6 +132,66 @@ Describe the prove phase group and list its commands.
 
 Arguments: none.
 
+### `wdb prove catalogs`
+
+Check a tree's generated surfaces against the registry and its docs' wdb references against the command list.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+
+### `wdb prove contracts`
+
+Check the command contract: every registered handler resolves and the CLI parser carries every command.
+
+Arguments: none.
+
+### `wdb prove docs-size`
+
+Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--limit` (option, int, default 8000) — Size limit in bytes (default 8000).
+- `--all` (flag) — List every doc, not only those at or over the limit.
+
+### `wdb prove load-graph`
+
+Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+
+### `wdb prove prove`
+
+Diff-driven verification: pick the checks a change set needs, run them, one verdict.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--range` (option, str) — Git range to prove (e.g. origin/main...HEAD); default: the working tree.
+- `--timeout` (option, int, default 120) — Seconds allowed per selftest when selftests are selected (default 120).
+
+### `wdb prove script-cap`
+
+Check a Godot tree's scripts: duplicate .gd basenames, strays outside scripts/, and the size cap.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--limit` (option, int, default 10000) — Size cap in bytes; a script at or over it fails (default 10000).
+
+### `wdb prove selftests`
+
+Run a target repo's own selftests: its unittest suite and its --selftest scripts.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--timeout` (option, int, default 120) — Seconds allowed per selftest (default 120).
+
 ## shot — Produce evidence: screenshots, bake checks, perf visuals.
 
 ### `wdb shot about`

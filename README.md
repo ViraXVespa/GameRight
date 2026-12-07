@@ -12,7 +12,8 @@ one token-efficient command surface that the game repos share.
 
 Foundation (0.1.0) plus the first real tools: `wdb look context`, the
 look group's find batch and session summary (below — the look group is
-complete), and the changelog mechanics. Each tool
+complete), the prove group's static checks (below), and the changelog
+mechanics. Each tool
 is rebuilt here and validated against the demo repo as the reference
 before the game repos depend on it; the rest of the demo's tooling
 still lives in the demo until its turn comes.
@@ -121,6 +122,52 @@ summary's slice/query modes are not carried over either — the brief
 read is the command. Validated against the frozen demo: the newest
 prove run's summary is ~2.3 KB against its 27.7 KB log, and the
 240 KB prove log from the day before summarizes to ~3 KB.
+
+### The prove static checks: `wdb prove <contracts|catalogs|script-cap|load-graph|docs-size|selftests|prove>`
+
+The first batch of the prove group: the demo's `check.py` static checks
+rebuilt as one verification surface. Each takes `--root <tree>` the
+same way (default: this package's checkout) and speaks the same RESULT
+grammar; a tree that legitimately lacks the thing being checked
+degrades to a plain-words INFO result with exit 0, and a real violation
+is FAIL with exit 1.
+
+```
+PYTHONPATH=src python3 -m wdbtools prove script-cap --root ~/path/to/game-repo
+PYTHONPATH=src python3 -m wdbtools prove prove --range origin/main...HEAD --root ~/path/to/game-repo
+```
+
+- `contracts` — the CLI contract (the demo's `tool-cli`): every
+  registered command's handler resolves, the CLI parser carries every
+  command, MCP tool names are unique. Checks this repo's own registry,
+  so it takes no `--root`.
+- `catalogs` — catalog vs definitions (the demo's `tool-docs`): a
+  tree's `generated/` surfaces match the registry, and every
+  `wdb <group> <name>` reference in its docs names a real command.
+- `script-cap` — duplicate `.gd` basenames (any casing), stray `.gd`
+  files outside `scripts/` (`tools/` and `addons/` excepted), and the
+  size cap (`--limit` bytes, default 10000). Vendored `addons/` code is
+  a legitimate home but is not capped or dupe-scanned — it is not the
+  project's code to rename.
+- `load-graph` — `design/routes.yaml` vs the design docs: every doc
+  routes names exists, and every design doc is routed (changelog, refs,
+  and tasks folders exempt).
+- `docs-size` — the doc size sweep: root, `design/`, `docs/`, and
+  skill docs at or over `--limit` bytes (default 8000), largest first;
+  `--all` lists everything. A listing, so its result is INFO.
+- `selftests` — run a target repo's own selftests: its `tests/`
+  unittest suite plus any standalone `--selftest` scripts. A missing
+  optional executable or module is a SKIP, never a FAIL; a sweep that
+  changes the working tree fails.
+- `prove` — diff-driven verification (the demo's `prove`): read the
+  change set from git (the working tree, or `--range`), select the
+  checks it needs — `.gd` → script-cap, design/docs → load-graph +
+  docs-size, `.py` → selftests (plus contracts/catalogs in a
+  tools-shaped tree) — run them, and report one verdict.
+
+Still to come in the prove group: the Godot-runtime gates (gd-load,
+smokes) and the lint writers — and the dupes/unused hygiene checks,
+which the audit slates for a later standalone godot-qa kit.
 
 ### `wdb doc changelog <check|next|assemble>`
 
