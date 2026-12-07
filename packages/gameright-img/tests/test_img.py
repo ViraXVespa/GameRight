@@ -8,7 +8,7 @@ Two halves, mirroring the dependency split:
   command, never a traceback; missing input files; CLI dispatch.
 - Deps-present tests (numpy, Pillow, OpenCV importable — the venv on
   this VM, or CI, which installs the package): the golden-backed run.
-  The golden source plate from packages/imglib/tests/golden goes
+  The golden source plate from this package's tests/golden goes
   through the real CLI (``gameright img key``) and must reach the real staged
   keyer — plate found, alpha written, and the keyed output describing
   exactly like the pinned golden truth. Remap, matte, compare and
@@ -24,13 +24,12 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gameright-core" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 from gameright.core import cli
-from wdbtools import img
+from gameright.img import img
 
-ROOT = Path(__file__).resolve().parents[1]
-GOLDEN = ROOT / "packages" / "imglib" / "tests" / "golden"
+GOLDEN = Path(__file__).resolve().parent / "golden"
 
 try:
     import cv2  # noqa: F401
@@ -86,6 +85,18 @@ class MissingDepsTests(unittest.TestCase):
         self.assertIn("OpenCV (cv2)", names)
         self.assertIn("numpy", names)
         self.assertIn("Pillow (PIL)", names)
+
+
+class PackageSrcTests(unittest.TestCase):
+    def test_package_src_points_at_the_folded_library(self):
+        # The loader's checkout fallback: since the fold (steps 4+6)
+        # the library lives in this distribution's own src root,
+        # beside the surface — the fallback must resolve there, not
+        # at the old packages/imglib location (the audit's landmine:
+        # a parents[N] count that silently rots when a module moves).
+        src = img._package_src()
+        self.assertEqual(src, Path(__file__).resolve().parents[1] / "src")
+        self.assertTrue((src / "imglib" / "__init__.py").is_file())
 
 
 class MissingInputTests(unittest.TestCase):

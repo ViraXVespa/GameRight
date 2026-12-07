@@ -21,7 +21,7 @@ try:
 except ImportError as exc:  # pragma: no cover
     raise SystemExit(
         "error: imglib needs OpenCV (cv2). Install: python -m pip install opencv-python-headless "
-        "(or install the package with its dependencies: python -m pip install imglib)"
+        "(or install the package with its dependencies: python -m pip install gameright-img)"
     ) from exc
 HAVE_CV2 = True
 
@@ -30,5 +30,5 @@ def require_cv2(what: str) -> None:
     if not HAVE_CV2:
         raise SystemExit(
             f"error: {what} needs OpenCV (cv2). Install: python -m pip install opencv-python-headless "
-            "(or install the package with its dependencies: python -m pip install imglib)"
+            "(or install the package with its dependencies: python -m pip install gameright-img)"
         )
