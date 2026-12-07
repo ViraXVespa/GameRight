@@ -323,6 +323,140 @@
     }
   },
   {
+    "name": "wdb_ship_export",
+    "description": "Export the Web build: mips, import, Godot export, and the postexport stamp.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Game tree to work on (default: this package's checkout)."
+        },
+        "out": {
+          "type": "string",
+          "description": "Export folder (default: <root>/_out/web; a relative path is taken from --root)."
+        },
+        "godot": {
+          "type": "string",
+          "description": "Godot executable (default: $GODOT_BIN, then `godot` on PATH)."
+        },
+        "preset": {
+          "type": "string",
+          "default": "Web",
+          "description": "Export preset name (default: Web)."
+        },
+        "debug": {
+          "type": "boolean",
+          "default": false,
+          "description": "Export the 'Web Debug' preset instead; needs --out (a scratch folder)."
+        },
+        "timeout": {
+          "type": "integer",
+          "default": 900,
+          "description": "Per-step timeout in seconds (default 900)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_ship_graphs",
+    "description": "Generate the published code graphs: game group map, tools route map, and their data bundles.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Game tree to work on (default: this package's checkout)."
+        },
+        "out": {
+          "type": "string",
+          "description": "Output folder for the bundle (default: <root>/_out/graphs; a relative path is taken from --root)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_ship_hash",
+    "description": "Hash the game-affecting export inputs, so Pages can skip a Godot export when it matches.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Game tree to work on (default: this package's checkout)."
+        },
+        "out": {
+          "type": "string",
+          "description": "Optional stamp file to write the hash into."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_ship_mips",
+    "description": "Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Game tree to work on (default: this package's checkout)."
+        },
+        "check": {
+          "type": "boolean",
+          "default": false,
+          "description": "Report only: FAIL if any import is waiting on the flip."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_ship_notes",
+    "description": "Publish the version/changelog JSON onto a Pages site as loose data files and a notes.js payload.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Game tree to work on (default: this package's checkout)."
+        },
+        "site": {
+          "type": "string",
+          "description": "Site folder to write data/ into (default: <root>/site)."
+        }
+      }
+    }
+  },
+  {
+    "name": "wdb_ship_postexport",
+    "description": "Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, streamed music.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "The export folder to stamp (the one holding index.html)."
+        },
+        "root": {
+          "type": "string",
+          "description": "Game tree to work on (default: this package's checkout)."
+        },
+        "notes_only": {
+          "type": "boolean",
+          "default": false,
+          "description": "Only ensure the notes script tag in index.html."
+        },
+        "music": {
+          "type": "string",
+          "description": "Comma-separated streamed-music paths under --root (default: assets/audio/music_dungeon.mp3, assets/audio/music_hub.wav)."
+        }
+      },
+      "required": [
+        "target"
+      ]
+    }
+  },
+  {
     "name": "wdb_doc_about",
     "description": "Describe the doc phase group and list its commands.",
     "inputSchema": {
