@@ -425,6 +425,66 @@ Arguments:
 - `--check` (flag) — Render to memory and compare with the written wavs; write nothing.
 - `--dry-run` (flag) — Report what would be written; write nothing.
 
+## img — Image operations on the imglib package: chroma keying, matte checks, image diffs.
+
+### `wdb img about`
+
+Describe the img phase group and list its commands.
+
+Arguments: none.
+
+### `wdb img compare`
+
+Pixel diff of two images with the imglib metrics (score, changed share, regions).
+
+Arguments:
+
+- `before` (positional, str) — Before image.
+- `after` (positional, str) — After image.
+- `--tol` (option, int, default 0) — Per-channel delta that still counts as unchanged (default 0).
+- `--max-ratio` (option, float) — Fail when the changed share of pixels exceeds this fraction (e.g. 0.02).
+- `--heatmap` (option, str) — Also write a heatmap PNG of the differences here.
+
+### `wdb img info`
+
+Describe one image: size, alpha, content box, palette (imglib look.describe).
+
+Arguments:
+
+- `png` (positional, str) — Image to describe.
+- `--colors` (option, int, default 6) — Palette colours to list (default 6).
+
+### `wdb img key`
+
+Key one chroma plate to alpha with the imglib staged keyer (matte.key).
+
+Arguments:
+
+- `src` (positional, str) — Plate picture to key (PNG/JPG).
+- `--out` (option, str) — Output PNG (default: <src-stem>.keyed.png beside the source).
+- `--band` (option, int) — Edge-band width in px (default: the keyer's size-based pick).
+
+### `wdb img matte`
+
+Inspect a keyed picture: alpha facts plus the plate-bleed halo check; bleed fails.
+
+Arguments:
+
+- `png` (positional, str) — Keyed PNG to inspect.
+
+### `wdb img remap`
+
+Repaint a generated chroma plate to exact #FF00FF (the demo's plate-remap).
+
+Arguments:
+
+- `src` (positional, str) — Plate picture to remap (PNG/JPG).
+- `--out` (option, str) — Output PNG (default: <src-stem>.remap.png beside the source).
+- `--wand` (option, float, default 48.0) — Extra RGB distance to the nearest plate colour that still counts as plate (default 48).
+- `--tol` (option, float) — Lab distance to the nearest plate colour that counts as plate (default: the library's).
+- `--edge` (option, int, default 4) — Inward radius in px to hunt bleed (default 4).
+- `--mask` (option, str) — Also write a debug mask PNG (magenta=plate, orange=bleed) here.
+
 ## ship — Release: exports and publishing.
 
 ### `wdb ship about`
