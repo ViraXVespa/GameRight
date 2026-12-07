@@ -1,0 +1,578 @@
+"""Doc group tests: patch safety, task lifecycle, tunables rows, CLI dispatch.
+
+The write paths are the point: every refusal case asserts the target
+file is byte-for-byte unchanged afterwards — a patch tool that writes
+on a refused edit is worse than no patch tool.
+"""
+import io
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from wdbtools import cli
+from wdbtools.patch import build_patch
+from wdbtools.tasks import build_task
+from wdbtools.tunables import build_tunable
+
+DOC = "# Doc\n\nRead when: old text\n\nhello world\nsecond line\n"
+CRLF_DOC = "# Doc\r\n\r\nhello world\r\n"
+
+TUNABLES = (
+    "# Tunables\n\n## Camera\n\n"
+    "| Key | Live | Note |\n|-----|------|------|\n"
+    "| `CAM_PITCH` | -58 | pitch |\n"
+    "| `ZOOM_MIN` / `ZOOM_MAX` | 1.0 / 4.0 | zoom |\n\n"
+    "## Motion\n\n"
+    "| Key | Live | Note |\n|-----|------|------|\n"
+    "| `move_speed` | 4.2 | walk |\n"
+)
+TUNABLES_COMBAT = (
+    "# Combat tunables\n\n## Weapons\n\n"
+    "| Key | Live | Note |\n|-----|------|------|\n"
+    "| `axe_damage` | 12 | axe |\n"
+)
+
+TASKS_README = (
+    "# Tasks\n\n<!-- tasks:begin -->\n(no open tasks)\n<!-- tasks:end -->\n"
+)
+
+
+class TreeCase(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def write(self, rel: str, text: str, *, bom: bool = False) -> Path:
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = text.encode("utf-8")
+        path.write_bytes((b"\xef\xbb\xbf" if bom else b"") + data)
+        return path
+
+    def read(self, rel: str) -> bytes:
+        return (self.root / rel).read_bytes()
+
+
+class PatchCase(TreeCase):
+    def patch(self, action, **opts):
+        opts.setdefault("file", "design/a.md")
+        return build_patch(self.root, action, opts)
+
+
+class ReplaceTests(PatchCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/a.md", DOC)
+
+    def test_replace_first_occurrence(self):
+        found = self.patch("replace", old="hello world", new="hello WDB")
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["changed"], 1)
+        self.assertIn("hello WDB", self.read("design/a.md").decode())
+
+    def test_replace_is_idempotent(self):
+        self.patch("replace", old="hello world", new="hello WDB")
+        again = self.patch("replace", old="hello world", new="hello WDB")
+        self.assertEqual(again.fields["changed"], 0)
+        self.assertIn("already applied", again.lines[0])
+
+    def test_replace_miss_refuses_and_writes_nothing(self):
+        before = self.read("design/a.md")
+        found = self.patch("replace", old="not there", new="replacement-zzz")
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("patch miss", found.lines[0])
+        self.assertEqual(self.read("design/a.md"), before)
+
+    def test_replace_missing_file_refuses(self):
+        found = build_patch(self.root, "replace", {"file": "design/nope.md", "old": "a", "new": "b"})
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("does not exist", found.lines[0])
+
+    def test_replace_preserves_crlf(self):
+        self.write("design/a.md", CRLF_DOC)
+        self.patch("replace", old="hello world", new="hello WDB")
+        data = self.read("design/a.md")
+        self.assertIn(b"hello WDB\r\n", data)
+        self.assertNotIn(b"\n", data.replace(b"\r\n", b""))
+
+    def test_replace_preserves_bom(self):
+        self.write("design/a.md", DOC, bom=True)
+        self.patch("replace", old="hello world", new="hello WDB")
+        self.assertTrue(self.read("design/a.md").startswith(b"\xef\xbb\xbf"))
+
+    def test_replace_with_file_arguments(self):
+        self.write("parts/old.txt", "second line\n")
+        self.write("parts/new.txt", "SECOND\n")
+        found = self.patch("replace", old_file="parts/old.txt", new_file="parts/new.txt")
+        self.assertEqual(found.fields["changed"], 1)
+        self.assertIn("SECOND", self.read("design/a.md").decode())
+
+    def test_replace_dry_run_writes_nothing(self):
+        before = self.read("design/a.md")
+        found = self.patch("replace", old="hello world", new="hello WDB", dry_run=True)
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("would write", found.lines[0])
+        self.assertEqual(self.read("design/a.md"), before)
+
+    def test_inline_newline_escape(self):
+        found = self.patch("replace", old="hello world", new="one\\ntwo")
+        self.assertEqual(found.fields["changed"], 1)
+        self.assertIn("one\ntwo", self.read("design/a.md").decode())
+
+
+class EnsureLineTests(PatchCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/a.md", DOC)
+
+    def test_appends_when_missing(self):
+        found = self.patch("ensure-line", line="brand new line")
+        self.assertEqual(found.fields["changed"], 1)
+        self.assertTrue(self.read("design/a.md").decode().endswith("brand new line\n"))
+
+    def test_skip_when_present(self):
+        found = self.patch("ensure-line", line="second line")
+        self.assertEqual(found.fields["changed"], 0)
+
+    def test_after_anchor(self):
+        self.patch("ensure-line", line="inserted", after="hello world")
+        lines = self.read("design/a.md").decode().split("\n")
+        self.assertEqual(lines[lines.index("hello world") + 1], "inserted")
+
+    def test_missing_anchor_refuses(self):
+        before = self.read("design/a.md")
+        found = self.patch("ensure-line", line="x", after="no such anchor")
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(self.read("design/a.md"), before)
+
+
+class SetReadWhenTests(PatchCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/a.md", DOC)
+
+    def test_sets_the_line(self):
+        found = self.patch("set-read-when", value="new text")
+        self.assertEqual(found.fields["changed"], 1)
+        self.assertIn("Read when: new text", self.read("design/a.md").decode())
+
+    def test_missing_line_refuses(self):
+        self.write("design/a.md", "# Doc\n\nno header line\n")
+        found = self.patch("set-read-when", value="x")
+        self.assertEqual(found.status, "FAIL")
+
+
+class WriteTests(PatchCase):
+    def test_write_creates_file_and_parents(self):
+        found = build_patch(self.root, "write", {"file": "design/deep/new.md", "text": "# New\n"})
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(self.read("design/deep/new.md"), b"# New\n")
+
+    def test_write_bom_flag(self):
+        build_patch(self.root, "write", {"file": "design/b.md", "text": "x\n", "bom": True})
+        self.assertTrue(self.read("design/b.md").startswith(b"\xef\xbb\xbf"))
+
+    def test_write_append(self):
+        self.write("design/a.md", DOC)
+        build_patch(self.root, "write", {"file": "design/a.md", "text": "tail\n", "append": True})
+        self.assertTrue(self.read("design/a.md").decode().endswith("tail\n"))
+
+    def test_write_refuses_empty_body(self):
+        found = build_patch(self.root, "write", {"file": "design/a.md", "text": "  \n"})
+        self.assertEqual(found.status, "FAIL")
+        self.assertFalse((self.root / "design/a.md").exists())
+
+    def test_write_refuses_escape_and_git(self):
+        for target in ("../evil.md", "design/../../evil.md", ".git/config"):
+            found = build_patch(self.root, "write", {"file": target, "text": "nope\n"})
+            self.assertEqual(found.status, "FAIL", target)
+        self.assertFalse((self.root.parent / "evil.md").exists())
+
+    def test_write_b64(self):
+        import base64
+
+        body = base64.b64encode("# Via b64\n".encode()).decode()
+        found = build_patch(self.root, "write", {"file": "design/b.md", "b64": body})
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(self.read("design/b.md"), b"# Via b64\n")
+
+    def test_write_bad_b64_refuses(self):
+        found = build_patch(self.root, "write", {"file": "design/b.md", "b64": "!!!"})
+        self.assertEqual(found.status, "FAIL")
+
+
+class ReplaceFileTests(PatchCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/a.md", CRLF_DOC)
+
+    def test_rewrites_keeping_crlf_and_counts(self):
+        found = self.patch("replace-file", text="one\ntwo\nthree\n")
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["added"], 3)
+        data = self.read("design/a.md")
+        self.assertIn(b"two\r\n", data)
+
+    def test_refuses_missing_file(self):
+        found = build_patch(self.root, "replace-file", {"file": "design/nope.md", "text": "x\n"})
+        self.assertEqual(found.status, "FAIL")
+
+    def test_refuses_empty_body_and_writes_nothing(self):
+        before = self.read("design/a.md")
+        found = self.patch("replace-file", text="")
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(self.read("design/a.md"), before)
+
+
+class SafetyGuardTests(PatchCase):
+    def test_python_syntax_break_refused(self):
+        self.write("design/tool.py", "def ok():\n    return 1\n")
+        before = self.read("design/tool.py")
+        found = build_patch(
+            self.root, "replace",
+            {"file": "design/tool.py", "old": "return 1", "new": "return ("},
+        )
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("broken", found.lines[0])
+        self.assertEqual(self.read("design/tool.py"), before)
+
+    def test_python_future_import_guard(self):
+        self.write("design/tool.py", '"""Doc."""\n\nfrom __future__ import annotations\n\nX = 1\n')
+        before = self.read("design/tool.py")
+        found = build_patch(
+            self.root, "replace",
+            {"file": "design/tool.py", "old": '"""Doc."""', "new": '"""Doc."""\n\nY = 2'},
+        )
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(self.read("design/tool.py"), before)
+
+    def test_gd_text_gets_tabs(self):
+        self.write("design/s.gd", "func f():\n    pass\n")
+        build_patch(
+            self.root, "replace",
+            {"file": "design/s.gd", "old": "pass", "new": "pass\n    return"},
+        )
+        self.assertIn("\treturn", self.read("design/s.gd").decode())
+
+
+class ApplyTests(PatchCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/a.md", DOC)
+
+    def plan(self, ops) -> Path:
+        return self.write("plan.json", json.dumps(ops))
+
+    def test_apply_runs_all_ops(self):
+        plan = self.plan([
+            {"op": "replace", "file": "design/a.md", "old": "hello world", "new": "hello WDB"},
+            {"op": "ensure-line", "file": "design/a.md", "line": "added by plan"},
+        ])
+        found = build_patch(self.root, "apply", {"plan": "plan.json"})
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["changed"], 2)
+        text = self.read("design/a.md").decode()
+        self.assertIn("hello WDB", text)
+        self.assertIn("added by plan", text)
+
+    def test_apply_validates_before_writing(self):
+        before = self.read("design/a.md")
+        plan = self.plan([
+            {"op": "replace", "file": "design/a.md", "old": "hello world", "new": "hello WDB"},
+            {"op": "replace", "file": "design/missing.md", "old": "a", "new": "b"},
+        ])
+        found = build_patch(self.root, "apply", {"plan": "plan.json"})
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("plan op 2", found.lines[0])
+        self.assertEqual(self.read("design/a.md"), before)
+
+    def test_apply_unknown_op_refused(self):
+        plan = self.plan([{"op": "explode", "file": "design/a.md"}])
+        found = build_patch(self.root, "apply", {"plan": "plan.json"})
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("unknown op", found.lines[0])
+
+    def test_apply_bad_json_refused(self):
+        self.write("plan.json", "{not json")
+        found = build_patch(self.root, "apply", {"plan": "plan.json"})
+        self.assertEqual(found.status, "FAIL")
+
+
+class TaskCase(TreeCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/tasks/README.md", TASKS_README)
+
+    def task(self, action, **opts):
+        return build_task(self.root, action, opts)
+
+    def new_task(self, tid="first-task", **kw):
+        opts = {
+            "id": tid, "owner": "web", "title": "First task",
+            "done_when": "the tests pass", "resume": "read the task file",
+        }
+        opts.update(kw)
+        return self.task("new", **opts)
+
+
+class TaskTests(TaskCase):
+    def test_new_writes_file_and_index(self):
+        found = self.new_task()
+        self.assertEqual(found.status, "PASS")
+        text = self.read("design/tasks/first-task.md").decode()
+        self.assertIn("id: first-task", text)
+        self.assertIn("status: open", text)
+        readme = self.read("design/tasks/README.md").decode()
+        self.assertIn("first-task | web | open | First task | -", readme)
+
+    def test_new_with_needs_is_blocked(self):
+        self.new_task()
+        found = self.new_task("second-task", needs="first-task")
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("status: blocked", self.read("design/tasks/second-task.md").decode())
+
+    def test_new_rejects_bad_id_duplicate_and_unknown_needs(self):
+        self.assertEqual(self.new_task("Bad ID").status, "FAIL")
+        self.new_task()
+        self.assertEqual(self.new_task().status, "FAIL")
+        self.assertEqual(self.new_task("third-task", needs="ghost").status, "FAIL")
+        self.assertFalse((self.root / "design/tasks/third-task.md").exists())
+
+    def test_new_requires_owner_title_done_when_resume(self):
+        found = self.task("new", id="x-task", owner="web")
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("--title", found.lines[0])
+
+    def test_list_and_show(self):
+        self.new_task()
+        listed = self.task("list")
+        self.assertEqual(listed.fields["count"], 1)
+        self.assertEqual(self.task("list", owner="bot").fields["count"], 0)
+        shown = self.task("show", id="first-task")
+        self.assertEqual(shown.status, "PASS")
+        self.assertIn("file: design/tasks/first-task.md", shown.lines[-1])
+        self.assertEqual(self.task("show", id="ghost").status, "FAIL")
+
+    def test_update_status_needs_and_section(self):
+        self.new_task()
+        self.new_task("second-task")
+        found = self.task("update", id="second-task", needs="first-task", status="blocked")
+        self.assertEqual(found.status, "PASS")
+        text = self.read("design/tasks/second-task.md").decode()
+        self.assertIn("status: blocked", text)
+        self.assertIn("needs: first-task", text)
+        self.task("update", id="second-task", section="Open questions", body="none yet")
+        self.assertIn("## Open questions", self.read("design/tasks/second-task.md").decode())
+
+    def test_update_rejects_self_needs_and_empty_section(self):
+        self.new_task()
+        self.assertEqual(self.task("update", id="first-task", needs="first-task").status, "FAIL")
+        self.assertEqual(self.task("update", id="first-task", section="Notes").status, "FAIL")
+        self.assertEqual(self.task("update", id="first-task").status, "FAIL")
+
+    def test_done_deletes_and_unblocks(self):
+        self.new_task()
+        self.new_task("second-task", needs="first-task")
+        found = self.task("done", id="first-task")
+        self.assertEqual(found.status, "PASS")
+        self.assertFalse((self.root / "design/tasks/first-task.md").exists())
+        text = self.read("design/tasks/second-task.md").decode()
+        self.assertIn("needs: none", text)
+        self.assertIn("status: open", text)
+        readme = self.read("design/tasks/README.md").decode()
+        self.assertNotIn("first-task", readme)
+
+    def test_done_with_changelog_bullet(self):
+        self.new_task()
+        self.write("design/changelog/0.2.0.md", "## 0.2.0\n\n- Something else.\n")
+        self.task("done", id="first-task", changelog="design/changelog/0.2.0.md")
+        entry = self.read("design/changelog/0.2.0.md").decode()
+        self.assertIn("- Finished task first-task: First task.", entry)
+        self.assertLess(entry.index("Something else"), entry.index("Finished task"))
+
+    def test_done_unknown_task_refused(self):
+        self.assertEqual(self.task("done", id="ghost").status, "FAIL")
+
+    def test_check_clean_tree(self):
+        self.new_task()
+        found = self.task("check")
+        self.assertEqual(found.status, "PASS")
+
+    def test_check_catches_problems(self):
+        self.new_task()
+        # Break three rules by hand: bad owner, stale index, blocked w/o needs.
+        path = self.root / "design/tasks/first-task.md"
+        text = path.read_text(encoding="utf-8").replace("owner: web", "owner: nobody")
+        path.write_text(text, encoding="utf-8")
+        self.write("design/tasks/stuck.md", "# Stuck\n\nid: stuck\nowner: bot\nstatus: blocked\ndone-when: x\n")
+        found = self.task("check")
+        self.assertEqual(found.status, "FAIL")
+        joined = "\n".join(found.lines)
+        self.assertIn("owner:", joined)
+        self.assertIn("blocked with no", joined)
+        self.assertIn("stale", joined)
+
+    def test_check_missing_folder_fails_but_list_degrades(self):
+        bare = Path(tempfile.mkdtemp())
+        self.assertEqual(build_task(bare, "check", {}).status, "FAIL")
+        listed = build_task(bare, "list", {})
+        self.assertEqual(listed.status, "INFO")
+        self.assertEqual(listed.fields["count"], 0)
+
+    def test_index_action_refreshes(self):
+        self.new_task()
+        readme = self.root / "design/tasks/README.md"
+        readme.write_text(TASKS_README, encoding="utf-8")  # stale again
+        found = self.task("index")
+        self.assertEqual(found.fields["changed"], 1)
+        self.assertIn("first-task", readme.read_text(encoding="utf-8"))
+
+
+class TunableCase(TreeCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/tunables.md", TUNABLES)
+        self.write("design/tunables-combat.md", TUNABLES_COMBAT)
+
+    def tunable(self, action, **opts):
+        return build_tunable(self.root, action, opts)
+
+
+class TunableTests(TunableCase):
+    def test_get_exact_and_alias(self):
+        found = self.tunable("get", key="CAM_PITCH")
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("`CAM_PITCH` = -58", found.lines[1])
+        alias = self.tunable("get", key="ZOOM_MAX")
+        self.assertEqual(alias.fields["matches"], 1)
+
+    def test_get_verbose_shows_aliases(self):
+        found = self.tunable("get", key="move_speed", verbose=True)
+        self.assertIn("aliases:", "\n".join(found.lines))
+
+    def test_get_miss_fails_plainly(self):
+        found = self.tunable("get", key="no_such_key")
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["matches"], 0)
+
+    def test_get_missing_main_file_fails(self):
+        bare = Path(tempfile.mkdtemp())
+        found = build_tunable(bare, "get", {"key": "x"})
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("no design/tunables.md", found.lines[0])
+
+    def test_set_changes_one_cell(self):
+        found = self.tunable("set", key="CAM_PITCH", set="-60")
+        self.assertEqual(found.fields["changed"], 1)
+        self.assertIn("| `CAM_PITCH` | -60 | pitch |", self.read("design/tunables.md").decode())
+
+    def test_set_same_value_skips(self):
+        found = self.tunable("set", key="CAM_PITCH", set="-58")
+        self.assertEqual(found.fields["changed"], 0)
+
+    def test_set_ambiguous_refuses_and_writes_nothing(self):
+        # "ZOOM" substring-matches the combined row's aliases only once;
+        # add a true duplicate in combat to make a key ambiguous.
+        self.write("design/tunables-combat.md", TUNABLES_COMBAT + "\n## Copy\n\n| Key | Live | Note |\n|-----|------|------|\n| `CAM_PITCH` | -50 | copy |\n")
+        before = self.read("design/tunables.md")
+        found = self.tunable("set", key="CAM_PITCH", set="0")
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("exactly one row", found.lines[0])
+        self.assertEqual(self.read("design/tunables.md"), before)
+
+    def test_set_preserves_bom_and_crlf(self):
+        self.write("design/tunables.md", TUNABLES.replace("\n", "\r\n"), bom=True)
+        self.tunable("set", key="CAM_PITCH", set="-60")
+        data = self.read("design/tunables.md")
+        self.assertTrue(data.startswith(b"\xef\xbb\xbf"))
+        self.assertIn(b"| -60 | pitch |\r\n", data)
+
+    def test_set_dry_run_writes_nothing(self):
+        before = self.read("design/tunables.md")
+        found = self.tunable("set", key="CAM_PITCH", set="-60", dry_run=True)
+        self.assertEqual(found.fields["changed"], 1)
+        self.assertEqual(self.read("design/tunables.md"), before)
+
+    def test_add_inserts_row_after_anchor(self):
+        found = self.tunable("add", key="CAM_ROLL", after="CAM_PITCH", set="0.1")
+        self.assertEqual(found.fields["changed"], 1)
+        text = self.read("design/tunables.md").decode()
+        row = "| `CAM_ROLL` | 0.1 | - |"
+        self.assertIn(row, text)
+        self.assertLess(text.index("CAM_PITCH"), text.index("CAM_ROLL"))
+        self.assertLess(text.index("CAM_ROLL"), text.index("ZOOM_MIN"))
+
+    def test_add_existing_key_skips(self):
+        found = self.tunable("add", key="CAM_PITCH", after="move_speed", set="1")
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["changed"], 0)
+
+    def test_add_unknown_anchor_refuses(self):
+        found = self.tunable("add", key="NEW", after="ghost", set="1")
+        self.assertEqual(found.status, "FAIL")
+
+    def test_list_counts_and_filters(self):
+        found = self.tunable("list")
+        self.assertEqual(found.fields["total"], 4)
+        filtered = self.tunable("list", key="zoom")
+        self.assertEqual(filtered.fields["rows"], 1)
+        combat = self.tunable("list", system="combat")
+        self.assertEqual(combat.fields["total"], 1)
+
+    def test_diff_clean(self):
+        found = self.tunable("diff")
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["conflicts"], 0)
+
+    def test_diff_flags_conflicting_duplicate(self):
+        self.write("design/tunables-combat.md", TUNABLES_COMBAT + "\n## Copy\n\n| Key | Live | Note |\n|-----|------|------|\n| `move_speed` | 9.9 | drifted |\n")
+        found = self.tunable("diff")
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("drift", found.lines[1])
+        # Same value twice is a consistent duplicate, not drift.
+        self.write("design/tunables-combat.md", TUNABLES_COMBAT + "\n## Copy\n\n| Key | Live | Note |\n|-----|------|------|\n| `move_speed` | 4.2 | same |\n")
+        self.assertEqual(self.tunable("diff").status, "PASS")
+
+
+class CliDispatchTests(TreeCase):
+    def run_cli(self, argv):
+        stream = io.StringIO()
+        code = cli.main(argv, stream=stream, log_root=self.root / "_logs")
+        return code, stream.getvalue()
+
+    def test_patch_via_cli(self):
+        self.write("design/a.md", DOC)
+        code, out = self.run_cli(
+            ["doc", "patch", "replace", "--root", str(self.root),
+             "--file", "design/a.md", "--old", "hello world", "--new", "hello WDB"]
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("RESULT PASS", out)
+
+    def test_task_via_cli(self):
+        self.write("design/tasks/README.md", TASKS_README)
+        code, out = self.run_cli(
+            ["doc", "task", "new", "--root", str(self.root), "--id", "cli-task",
+             "--owner", "bot", "--title", "CLI", "--done-when", "done", "--resume", "read it"]
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("RESULT PASS", out)
+
+    def test_tunable_via_cli_and_failure_exit(self):
+        self.write("design/tunables.md", TUNABLES)
+        code, out = self.run_cli(["doc", "tunable", "get", "--root", str(self.root), "--key", "CAM_PITCH"])
+        self.assertEqual(code, 0)
+        code, out = self.run_cli(["doc", "tunable", "get", "--root", str(self.root), "--key", "ghost"])
+        self.assertEqual(code, 1)
+        self.assertIn("RESULT FAIL", out)
+
+
+if __name__ == "__main__":
+    unittest.main()

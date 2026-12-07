@@ -143,6 +143,72 @@ whether it ships, and `assemble` builds a release: entries into
 files deleted. When a release PR merges, CI places the tag. The full
 format and rules live in `changelog/README.md`.
 
+### The doc write batch: `wdb doc patch`, `wdb doc task`, `wdb doc tunable`
+
+The rest of the doc group — the demo's `docs.py`, rebuilt. Where
+`doc changelog` covers the release record, these three cover the
+day-to-day writing the demo routed through one entry: bounded doc
+edits, shared task files, and the tunables numbers layer. All three
+take `--root` like the rest of the CLI, speak the same RESULT
+grammar, and preserve a file's BOM and line endings on every write.
+
+```bash
+PYTHONPATH=src python3 -m wdbtools doc patch replace --file design/combat.md --old "x" --new "y" [--root <tree>] [--dry-run]
+PYTHONPATH=src python3 -m wdbtools doc task list [--owner build|web|bot] [--root <tree>]
+PYTHONPATH=src python3 -m wdbtools doc tunable get --key CAM_PITCH [--root <tree>]
+```
+
+**`doc patch`** is the sanctioned edit route: `replace` (first
+occurrence, idempotent — an already-applied edit is a skip),
+`ensure-line` (append, or after an `--after` anchor),
+`set-read-when`, `write` (create/overwrite from `--text`,
+`--text-file`, or `--b64`; `--append` to append), `replace-file`
+(whole-file rewrite of an existing file, with added/removed line
+counts), and `apply` (a JSON plan of those ops, validated up front
+before anything is written). Safety is inherited from the demo's
+invariants: an edit that would leave a `.py` file uncompilable — or
+push its `from __future__` import off the first statement — is
+refused before writing; `.gd` text is normalized to tab indentation;
+`write`/`replace-file` refuse an empty body (no blanking a file by
+accident); a target escaping `--root` or pointing into `.git` is
+refused; `--dry-run` validates and reports without writing. The
+demo's `patch changelog` / `next-label` are not carried over — the
+label system they served is superseded by `wdb doc changelog` — and
+its GDScript function surgery is code editing, not doc editing.
+
+**`doc task`** is the task-file lifecycle over a tree's
+`design/tasks/`: `list`, `show`, `new`, `update` (status / needs /
+one `## ` section), `done`, `index`, `check`. The format is the
+demo's — one `<id>.md` per open task, header fields (id, owner,
+status, done-when, resume, needs), a generated README index between
+markers — and so are the rules `check` enforces: kebab ids equal to
+the file name, owner in build/web/bot, status in open/active/blocked,
+filled done-when, needs naming open tasks only, blocked tasks naming
+what they wait on. `done` deletes the file (there is no archive),
+unblocks its dependants, and refreshes the index; the demo's
+automatic bullet into the game repo's legacy `design/changelog`
+files is now an opt-in, `done --changelog <file>`. The demo's
+resume/command lint (validated against that repo's routes and tool
+table) is game-repo wiring and is not ported; `check` validates the
+task format only, and `task compact` is slice tooling, left there.
+
+**`doc tunable`** is the numbers layer in `design/tunables*.md`:
+`get` (a row by key or alias — exact, then substring, then
+token-set), `set` (one row's Live cell; exactly one match or it
+refuses, naming the candidates), `add` (a row below an anchor key's
+row, other cells `-`), `list` (every row, filterable by `--key`
+fragment or `--system`), and `diff` (the same key defined twice with
+different Live values is drift and fails). The demo's code side —
+rewriting GDScript balance defaults, slider rows, and enemy stat
+ranges, and diffing docs against code — is not ported: those formats
+are the game repo's own balance system (the audit classifies them as
+game-repo data formats), so they stay with the game repos, and this
+command owns the doc layer every game repo shares.
+
+Validated against the frozen demo (read paths, read-only) and a
+scratch copy of its design tree (write paths): see the PR for the
+measurements.
+
 Every other command so far is the per-group `about`
 (`wdb look about`, `wdb prove about`, …), which describes its phase
 group and lists the group's commands from the registry. The full,
