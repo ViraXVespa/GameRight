@@ -1,14 +1,18 @@
 """``wdb look summary``: a job's last run, in brief.
 
-This is the one piece of the demo's session.py that the tools audit
-assigns to the look group: the sanctioned brief read of a job's run log
-(the demo's BOT.md mandates ``session.py summary`` as the only
-sanctioned way to read run logs). The rest of session.py is NOT ported:
-dump/share are superseded Grok-session archaeology, and clean, py, and
-scratch-server need their own call. The demo summary's slice/query
-modes (``--match``, ``--section``, ``--jsonl``, ``--files``) are not
-ported either — the brief read is the command; the full log stays on
-disk and is only ever read in slices, never dumped.
+This module carries ``summary`` (the sanctioned brief read of a job's
+run log — the demo's BOT.md mandates ``session.py summary`` as the
+only sanctioned way to read run logs) plus the run-log layout parsing
+(index rows, stamps, the legacy fallback) that this read shares with
+its write-side counterpart, ``wdb doc prune`` (``wdbtools.prune`` —
+the demo's ``clean`` reborn as automatic log pruning, housed in the
+doc group because it deletes). The rest of session.py is NOT ported:
+dump/share are
+superseded Grok-session archaeology, and py and scratch-server are
+dropped. The demo summary's slice/query modes (``--match``,
+``--section``, ``--jsonl``, ``--files``) are not ported either — the
+brief read is the command; the full log stays on disk and is only
+ever read in slices, never dumped.
 
 Run logs keep the demo's layout (its run_log_lib contract), read from
 ``<root>/_logs/``:
@@ -331,6 +335,7 @@ def build_summary(
             "found": 1,
         },
     )
+
 
 
 # --------------------------------------------------------------------------

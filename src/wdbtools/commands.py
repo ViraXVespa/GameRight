@@ -251,6 +251,87 @@ def register_all(registry: Registry) -> None:
                 prove_root,
                 Arg("range", help="Git range to prove (e.g. origin/main...HEAD); default: the working tree."),
                 Arg("timeout", type="int", default=120, help="Seconds allowed per selftest when selftests are selected (default 120)."),
+                Arg("gates", kind="flag", help="Also run the Godot-runtime gate gd-load over the changed scripts."),
+            ),
+        )
+    )
+    godot_arg = Arg(
+        "godot",
+        help="Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).",
+    )
+    registry.register(
+        Command(
+            name="gd-load",
+            group="prove",
+            help="Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.",
+            handler="wdbtools.gates:gd_load_cmd",
+            args=(
+                prove_root,
+                Arg("files", help="Comma/space list of .gd paths to load (default: changed + untracked vs --base)."),
+                Arg("all", kind="flag", help="Load every live .gd in the project (addons/ excluded)."),
+                Arg("base", help="Git ref for the default changed set (default: HEAD)."),
+                Arg("timeout", type="int", default=180, help="Seconds allowed per Godot run (default 180)."),
+                godot_arg,
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="import",
+            group="prove",
+            help="Headless editor import of a Godot project, then a static load of every live script.",
+            handler="wdbtools.gates:import_cmd",
+            args=(
+                prove_root,
+                Arg("timeout", type="int", default=180, help="Seconds allowed per Godot run (default 180)."),
+                Arg("no-static", kind="flag", help="Skip the static load of every live script after the import."),
+                godot_arg,
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="smoke",
+            group="prove",
+            help="Run a Godot project's smoke phases: one surface, --mode headless (bot/CI) or display (PC).",
+            handler="wdbtools.gates:smoke_cmd",
+            args=(
+                prove_root,
+                Arg("phases", help="Phase numbers, comma list e.g. 1,2,6 (default: the routes.yaml smokes default)."),
+                Arg("door", help="Select phases from this routes.yaml door's smokes mapping."),
+                Arg("job", help="Select phases from this routes.yaml door.job's smokes mapping."),
+                Arg("mode", default="headless", choices=("headless", "display"), help="headless: no display (bot/CI). display: real renderer (PC; xvfb-run when no display is live)."),
+                Arg("timeout", type="int", default=120, help="Seconds allowed per phase (default 120)."),
+                godot_arg,
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="warnscan",
+            group="prove",
+            help="Warning sweep: run a Godot project headless, parse warnings/errors into findings, diff against a baseline.",
+            handler="wdbtools.gates:warnscan_cmd",
+            args=(
+                prove_root,
+                Arg("baseline", help="Baseline JSON to diff against: any NEW finding fails."),
+                Arg("save-baseline", help="Write the current findings as a baseline JSON here."),
+                Arg("timeout", type="int", default=120, help="Seconds allowed per Godot run (default 120)."),
+                godot_arg,
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="build",
+            group="prove",
+            help="The one batch gate: import + script-cap + load-graph + gd-load over a Godot project, one verdict.",
+            handler="wdbtools.gates:build_cmd",
+            args=(
+                prove_root,
+                Arg("timeout", type="int", default=180, help="Seconds allowed per Godot run (default 180)."),
+                Arg("baseline", help="Also run warnscan against this baseline JSON."),
+                godot_arg,
             ),
         )
     )
@@ -266,6 +347,130 @@ def register_all(registry: Registry) -> None:
                 Arg("run", type="int", default=1, help="Which run to summarize: 1 = newest (default), 2 = the one before."),
                 Arg("index", kind="flag", help="Print only the job's run index, not a run summary."),
             ),
+        )
+    )
+    shot_root_arg = Arg(
+        "root",
+        help="Game repo tree to work on (default: this package's checkout).",
+    )
+    registry.register(
+        Command(
+            name="capture",
+            group="shot",
+            help="Capture a posed-camera postcard of one scene through the game's shot protocol.",
+            handler="wdbtools.shot:capture",
+            args=(
+                shot_root_arg,
+                Arg("scene", default="dungeon", choices=("dungeon", "camp", "hub", "title", "splash", "fs_gate"), help="Scene to shoot (default dungeon)."),
+                Arg("seed", type="int", default=42, help="Dungeon seed (default 42)."),
+                Arg("floor", type="int", default=1, help="Dungeon floor (default 1)."),
+                Arg("zoom", help="Camera zoom (default 1.0)."),
+                Arg("px", help="Player world X (default: spawn)."),
+                Arg("pz", help="Player world Z (default: spawn)."),
+                Arg("scale", type="int", default=100, help="PNG scale percent (default 100)."),
+                Arg("width", type="int", default=0, help="Window width px (0 keeps the project size)."),
+                Arg("height", type="int", default=0, help="Window height px (0 keeps the project size)."),
+                Arg("settle-ms", type="int", default=1000, help="Milliseconds to settle before the capture (default 1000)."),
+                Arg("hud", type="int", default=-1, help="1 = HUD on, 0 = off, -1 = the game's default."),
+                Arg("fixed-fps", type="int", default=0, help="Fixed engine frame delta, e.g. 60 (0 = real time)."),
+                Arg("aim-line", kind="flag", help="Draw the player's aim line (default off in shots)."),
+                Arg("no-pixels", kind="flag", help="Headless run: steps and asserts only, no PNGs."),
+                Arg("steps", help="Shot flow JSON to run instead of a single postcard."),
+                Arg("frames-dir", help="With --steps: where numbered frames go (default: the PNG's folder)."),
+                Arg("out", help="PNG path (default: <log-dir>/<scene>-s<seed>-f<floor>.png)."),
+                Arg("timeout", type="int", default=180, help="Godot timeout in seconds (default 180)."),
+                Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
+                Arg("log-dir", help="Run-log folder (default: <root>/_logs/shots)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="flow",
+            group="shot",
+            help="Run one scripted shot flow: scripted input, shots, and asserts in one Godot boot.",
+            handler="wdbtools.shot:flow",
+            args=(
+                Arg("flow", kind="positional", help="Flow name under tools/data/shot-flows/, or a flow JSON path."),
+                shot_root_arg,
+                Arg("no-pixels", kind="flag", help="Headless run: asserts only, no PNGs."),
+                Arg("timeout", type="int", default=300, help="Godot timeout in seconds (default 300)."),
+                Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
+                Arg("log-dir", help="Run-log folder (default: <root>/_logs/shots)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="flows",
+            group="shot",
+            help="Survey the shot flows in a tree: one line per flow, no pictures taken.",
+            handler="wdbtools.shot:flows",
+            args=(shot_root_arg,),
+        )
+    )
+    registry.register(
+        Command(
+            name="diff",
+            group="shot",
+            help="Before/after pixel diff of two PNGs, or two folders paired by file name.",
+            handler="wdbtools.shot:diff",
+            args=(
+                Arg("before", kind="positional", help="Before PNG, or a folder of PNGs."),
+                Arg("after", kind="positional", help="After PNG, or a folder of PNGs."),
+                Arg("tol", type="int", default=0, help="Per-channel delta that still counts as unchanged (default 0)."),
+                Arg("max-ratio", help="Fail when a frame changes more than this fraction of pixels (e.g. 0.02)."),
+                Arg("mask", help="Ignore rectangles in 1920x1080 reference pixels: X,Y,W,H separated by ';'."),
+                Arg("out", help="Folder for diff PNGs (dimmed before, changed pixels red); none are written without it."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="crop",
+            group="shot",
+            help="Crop one region of a PNG and enlarge it (nearest-neighbour).",
+            handler="wdbtools.shot:crop",
+            args=(
+                Arg("png", kind="positional", help="PNG to crop."),
+                Arg("box", required=True, help="Region to crop: X,Y,W,H in pixels."),
+                Arg("zoom", type="int", default=2, help="Whole-number enlargement (default 2, max 16)."),
+                Arg("out", help="Output PNG (default: <name>.crop.png beside the source)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="inspect",
+            group="shot",
+            help="Named image facts about one PNG: describe, blank, contrast.",
+            handler="wdbtools.shot:inspect",
+            args=(
+                Arg("png", kind="positional", help="PNG to inspect."),
+                Arg("check", default="all", choices=("all", "describe", "blank", "contrast"),
+                    help="Which facts to report (default all); a blank image fails."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="gaps",
+            group="shot",
+            help="UI states with no shot flow, and flow problems, from a tree's states.json.",
+            handler="wdbtools.shot:gaps",
+            args=(
+                shot_root_arg,
+                Arg("strict", kind="flag", help="Fail on uncovered states too (default: gaps are INFO)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="bake-check",
+            group="shot",
+            help="Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).",
+            handler="wdbtools.shot:bake_check",
+            args=(shot_root_arg,),
         )
     )
     registry.register(
@@ -365,6 +570,93 @@ def register_all(registry: Registry) -> None:
                 Arg("list", kind="flag", help="List the selected cue names and exit."),
                 Arg("check", kind="flag", help="Render to memory and compare with the written wavs; write nothing."),
                 Arg("dry-run", kind="flag", help="Report what would be written; write nothing."),
+            ),
+        )
+    )
+    ship_root_arg = Arg(
+        "root",
+        help="Game tree to work on (default: this package's checkout).",
+    )
+    registry.register(
+        Command(
+            name="hash",
+            group="ship",
+            help="Hash the game-affecting export inputs, so Pages can skip a Godot export when it matches.",
+            handler="wdbtools.ship:hash_command",
+            args=(
+                ship_root_arg,
+                Arg("out", help="Optional stamp file to write the hash into."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="mips",
+            group="ship",
+            help="Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx).",
+            handler="wdbtools.ship:mips_command",
+            args=(
+                ship_root_arg,
+                Arg("check", kind="flag", help="Report only: FAIL if any import is waiting on the flip."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="export",
+            group="ship",
+            help="Export the Web build: mips, import, Godot export, and the postexport stamp.",
+            handler="wdbtools.ship:export_command",
+            args=(
+                ship_root_arg,
+                Arg("out", help="Export folder (default: <root>/_out/web; a relative path is taken from --root)."),
+                Arg("godot", help="Godot executable (default: $GODOT_BIN, then `godot` on PATH)."),
+                Arg("preset", default="Web", help="Export preset name (default: Web)."),
+                Arg("debug", kind="flag", help="Export the 'Web Debug' preset instead; needs --out (a scratch folder)."),
+                Arg("timeout", type="int", default=900, help="Per-step timeout in seconds (default 900)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="postexport",
+            group="ship",
+            help="Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, streamed music.",
+            handler="wdbtools.ship:postexport_command",
+            args=(
+                Arg("target", kind="positional", help="The export folder to stamp (the one holding index.html)."),
+                ship_root_arg,
+                Arg("notes-only", kind="flag", help="Only ensure the notes script tag in index.html."),
+                Arg(
+                    "music",
+                    help="Comma-separated streamed-music paths under --root "
+                    "(default: assets/audio/music_dungeon.mp3, assets/audio/music_hub.wav).",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="notes",
+            group="ship",
+            help="Publish the version/changelog JSON onto a Pages site as loose data files and a notes.js payload.",
+            handler="wdbtools.ship:notes_command",
+            args=(
+                ship_root_arg,
+                Arg("site", help="Site folder to write data/ into (default: <root>/site)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="prune",
+            group="doc",
+            help="Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.",
+            handler="wdbtools.prune:prune",
+            args=(
+                root_arg,
+                Arg("max-mb", type="int", default=100, help="Total-size budget for _logs/ in MB (default 100)."),
+                Arg("apply", kind="flag", help="Actually delete. Without it, prune only reports what it would delete."),
             ),
         )
     )
