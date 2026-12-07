@@ -132,6 +132,17 @@ Describe the prove phase group and list its commands.
 
 Arguments: none.
 
+### `wdb prove build`
+
+The one batch gate: import + script-cap + load-graph + gd-load over a Godot project, one verdict.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--timeout` (option, int, default 180) — Seconds allowed per Godot run (default 180).
+- `--baseline` (option, str) — Also run warnscan against this baseline JSON.
+- `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
 ### `wdb prove catalogs`
 
 Check a tree's generated surfaces against the registry and its docs' wdb references against the command list.
@@ -156,6 +167,30 @@ Arguments:
 - `--limit` (option, int, default 8000) — Size limit in bytes (default 8000).
 - `--all` (flag) — List every doc, not only those at or over the limit.
 
+### `wdb prove gd-load`
+
+Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--files` (option, str) — Comma/space list of .gd paths to load (default: changed + untracked vs --base).
+- `--all` (flag) — Load every live .gd in the project (addons/ excluded).
+- `--base` (option, str) — Git ref for the default changed set (default: HEAD).
+- `--timeout` (option, int, default 180) — Seconds allowed per Godot run (default 180).
+- `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
+### `wdb prove import`
+
+Headless editor import of a Godot project, then a static load of every live script.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--timeout` (option, int, default 180) — Seconds allowed per Godot run (default 180).
+- `--no-static` (flag) — Skip the static load of every live script after the import.
+- `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
 ### `wdb prove load-graph`
 
 Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.
@@ -173,6 +208,7 @@ Arguments:
 - `--root` (option, str) — Tree to check (default: this package's checkout).
 - `--range` (option, str) — Git range to prove (e.g. origin/main...HEAD); default: the working tree.
 - `--timeout` (option, int, default 120) — Seconds allowed per selftest when selftests are selected (default 120).
+- `--gates` (flag) — Also run the Godot-runtime gate gd-load over the changed scripts.
 
 ### `wdb prove script-cap`
 
@@ -191,6 +227,32 @@ Arguments:
 
 - `--root` (option, str) — Tree to check (default: this package's checkout).
 - `--timeout` (option, int, default 120) — Seconds allowed per selftest (default 120).
+
+### `wdb prove smoke`
+
+Run a Godot project's smoke phases: one surface, --mode headless (bot/CI) or display (PC).
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--phases` (option, str) — Phase numbers, comma list e.g. 1,2,6 (default: the routes.yaml smokes default).
+- `--door` (option, str) — Select phases from this routes.yaml door's smokes mapping.
+- `--job` (option, str) — Select phases from this routes.yaml door.job's smokes mapping.
+- `--mode` (option, str, default headless) — headless: no display (bot/CI). display: real renderer (PC; xvfb-run when no display is live).
+- `--timeout` (option, int, default 120) — Seconds allowed per phase (default 120).
+- `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
+### `wdb prove warnscan`
+
+Warning sweep: run a Godot project headless, parse warnings/errors into findings, diff against a baseline.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--baseline` (option, str) — Baseline JSON to diff against: any NEW finding fails.
+- `--save-baseline` (option, str) — Write the current findings as a baseline JSON here.
+- `--timeout` (option, int, default 120) — Seconds allowed per Godot run (default 120).
+- `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
 
 ## shot — Produce evidence: screenshots, bake checks, perf visuals.
 
