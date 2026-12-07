@@ -1,6 +1,6 @@
 """Allow `python -m wdbtools` as an alternative to the `wdb` script."""
 import sys
 
-from .cli import main
+from gameright.core.cli import main
 
 sys.exit(main())

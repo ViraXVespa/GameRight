@@ -56,7 +56,9 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from . import contract, pngimg
+from gameright.core import contract
+
+from . import pngimg
 from .look import Found, _clip, _missing_root, _rel, _root
 
 JOB = "shots"

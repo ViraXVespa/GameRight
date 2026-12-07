@@ -62,6 +62,7 @@ _HEADING_RE = re.compile(r"^## (\d+)\.(\d+)\.(\d+)\b", re.MULTILINE)
 CHANGELOG_REL = "CHANGELOG.md"
 UNRELEASED_REL = "changelog/unreleased"
 INIT_REL = "src/wdbtools/__init__.py"
+CORE_INIT_REL = "packages/gameright-core/src/gameright/core/__init__.py"
 PYPROJECT_REL = "pyproject.toml"
 
 
@@ -626,13 +627,14 @@ def _stamp_version_files(root: Path, version: Version) -> None:
     This is the one place tooling writes a version, and it happens inside
     the release PR — reviewed like any other change — never after a merge.
     """
-    init = root / INIT_REL
-    if init.is_file():
-        text = init.read_text(encoding="utf-8")
-        text = re.sub(
-            r'(__version__\s*=\s*")[^"]+(")', rf"\g<1>{version}\g<2>", text
-        )
-        init.write_text(text, encoding="utf-8")
+    for rel in (INIT_REL, CORE_INIT_REL):
+        init = root / rel
+        if init.is_file():
+            text = init.read_text(encoding="utf-8")
+            text = re.sub(
+                r'(__version__\s*=\s*")[^"]+(")', rf"\g<1>{version}\g<2>", text
+            )
+            init.write_text(text, encoding="utf-8")
     pyproject = root / PYPROJECT_REL
     if pyproject.is_file():
         text = pyproject.read_text(encoding="utf-8")
@@ -649,7 +651,15 @@ def _resolve_root(ctx) -> Path:
     root_arg = getattr(ctx.args, "root", None)
     if root_arg:
         return Path(str(root_arg)).expanduser()
-    return Path(__file__).resolve().parents[2]
+    # Default: the checkout holding this package — the nearest
+    # ancestor of this file carrying the changelog layout. Core lives
+    # at packages/gameright-core in the checkout, so walk up instead
+    # of counting parents (the count changed in the core extraction).
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / CHANGELOG_REL).is_file() and (parent / "changelog").is_dir():
+            return parent
+    return here.parents[2]
 
 
 def _diff_text(root: Path, ctx) -> str | None:

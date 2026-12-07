@@ -9,8 +9,8 @@ The contract, carried over from the demo's tools and kept deliberately small:
 - Exit codes: 0 = ok (PASS or INFO), 1 = findings (FAIL), 2 = usage error
   (argparse already exits 2 on bad arguments; handlers never return it).
 
-This module is a standalone-package candidate: it depends on nothing in the
-rest of wdbtools and knows nothing about any game.
+This module lives in gameright-core: it depends on nothing in the
+rest of the tools and knows nothing about any game.
 """
 from __future__ import annotations
 

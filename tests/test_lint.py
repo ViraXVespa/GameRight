@@ -15,8 +15,10 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gameright-core" / "src"))
 
-from wdbtools import cli, gates
+from gameright.core import cli
+from wdbtools import gates
 from wdbtools.lint import build_blanks, build_move, build_requal, build_split, collapse_blanks
 from wdbtools.look import Found
 

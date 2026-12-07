@@ -64,8 +64,17 @@ class DepStatus:
 
 
 def manifest_path() -> Path:
-    """deps.toml at the root of this package's checkout."""
-    return Path(__file__).resolve().parents[2] / MANIFEST_NAME
+    """deps.toml at the root of this package's checkout.
+
+    Found by walking up from this file: core lives at
+    ``packages/gameright-core`` in the checkout, and the manifest
+    stays at the checkout root.
+    """
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / MANIFEST_NAME).is_file():
+            return parent / MANIFEST_NAME
+    return here.parents[2] / MANIFEST_NAME
 
 
 def parse_manifest(text: str) -> list[Dep]:

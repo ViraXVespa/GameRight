@@ -12,7 +12,13 @@ importable without the `wdb` CLI or the rest of this repo.
   hygiene suite slots into. Surfaced thinly as `wdb prove dupes` /
   `wdb prove unused` (lazy import; the tools package stays
   stdlib-only).
+- `gameright-core/` — GameRight core: the define-once command
+  registry, the tool contract kit, CLI/MCP/catalog generation, the
+  CLI framework, the external-deps machinery, and the changelog
+  mechanics. The foundation every toolset stands on; the `wdbtools`
+  package consumes it, and the GameRight reorganization's later
+  steps extract the toolsets beside it.
 
-Future extractions land here the same way (the tool-contract kit is
-next in the audit's order). A package here may later graduate to its
-own repo, at which point this repo consumes it like any other user.
+Future extractions land here the same way. A package here may later
+graduate to its own repo, at which point this repo consumes it like
+any other user.

@@ -65,23 +65,27 @@ under `packages/`, so a user takes only the toolsets they need:
   existing `godot-qa` package.
 - A **`gameright` metapackage** installs everything at once.
 
-That is the target, not the current layout. Today the repo is still
-one package — `src/wdbtools`, exposing the `wdb` CLI — plus
-`packages/imglib` and `packages/godot-qa`, all versioned together on
-the unified 0.1.0 line. The split, the `gameright-*` package names,
-and the CLI's rename to `gameright` (with a `gr` alias) land in the
-reorganization's later steps; nothing about the current commands
-changes in this step.
+That is the target, not the current layout. The first extraction
+has landed: `packages/gameright-core` now holds the registry, the
+contract kit, generation, the CLI framework, the deps machinery,
+and the changelog mechanics, and `src/wdbtools` (still exposing the
+`wdb` CLI) builds on it — alongside `packages/imglib` and
+`packages/godot-qa`, all versioned together on the unified 0.1.0
+line. The remaining toolset splits and the CLI's rename to
+`gameright` (with a `gr` alias) land in the reorganization's later
+steps; nothing about the current commands changes in this step.
 
 Run it from a checkout without installing:
 
 ```
-PYTHONPATH=src python3 -m wdbtools          # list the phase groups
-PYTHONPATH=src python3 -m wdbtools look about
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools          # list the phase groups
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look about
 ```
 
-or install it (`pip install -e .`) and use the `wdb` command. Tests:
-`python3 -m unittest discover -s tests`.
+or install it (`pip install ./packages/gameright-core`, then
+`pip install -e .`) and use the `wdb` command. Tests:
+`python3 -m unittest discover -s tests` plus each package's own
+suite under `packages/*/tests`.
 
 ## Setup — external deps are required, not optional
 
@@ -111,7 +115,7 @@ caption font lookup, **Pillow** for `media clip mark`, and a desktop
 Setup is finished when the check says so:
 
 ```
-PYTHONPATH=src python3 -m wdbtools prove deps
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove deps
 ```
 
 It prints one line per declared dep — found (with version and where)
@@ -135,8 +139,8 @@ multi-step ritual. It replaces assembling ~152 KB of routing docs by
 hand with a packet of a few KB.
 
 ```
-PYTHONPATH=src python3 -m wdbtools look context registry
-PYTHONPATH=src python3 -m wdbtools look context combat --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look context registry
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look context combat --root ~/path/to/game-repo
 ```
 
 `--root` is the tree to read from; it defaults to this package's own
@@ -164,9 +168,9 @@ commands, each taking `--root <tree>` the way `look context` does
 (default: this package's checkout). Point them at a game repo:
 
 ```
-PYTHONPATH=src python3 -m wdbtools look xref crystal --path design --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools look func toggle --path scripts/ui/pause_menu.gd --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools look route --job ui.pause --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look xref crystal --path design --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look func toggle --path scripts/ui/pause_menu.gd --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look route --job ui.pause --root ~/path/to/game-repo
 ```
 
 - `xref <pattern>` — text search. A few hits print directly; many hits
@@ -205,9 +209,9 @@ and the tail — under a hard 8 KB cap, however large the raw log is.
 The full log stays on disk and is only ever read in slices.
 
 ```
-PYTHONPATH=src python3 -m wdbtools look summary prove --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools look summary prove --run 2 --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools look summary prove --index --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look summary prove --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look summary prove --run 2 --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools look summary prove --index --root ~/path/to/game-repo
 ```
 
 `--run N` picks an older run (1 = newest), `--index` prints only the
@@ -230,8 +234,8 @@ with the demo repo). Everything is stdlib-only. Commands take
 `--root <tree>` and point at a game repo:
 
 ```
-PYTHONPATH=src python3 -m wdbtools ship hash --root ~/path/to/game-repo --out /tmp/hash
-PYTHONPATH=src python3 -m wdbtools ship export --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools ship hash --root ~/path/to/game-repo --out /tmp/hash
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools ship export --root ~/path/to/game-repo
 ```
 
 - `hash` — the Pages skip hash: the same input set and digest as the
@@ -314,12 +318,12 @@ opens the first. `tutorial` checks the How-to-Play manifest
 stages every topic's frame.
 
 ```
-PYTHONPATH=src python3 -m wdbtools shot capture --scene camp --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools shot flow camp-inventory --no-pixels --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools shot diff before.png after.png --max-ratio 0.02
-PYTHONPATH=src python3 -m wdbtools shot bake-check --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools shot ocr frame.png --box 748,220,1224,94 --expect "WHAT DWELLS BELOW"
-PYTHONPATH=src python3 -m wdbtools shot textsize --from-dir _logs/textsize/run --gate --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools shot capture --scene camp --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools shot flow camp-inventory --no-pixels --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools shot diff before.png after.png --max-ratio 0.02
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools shot bake-check --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools shot ocr frame.png --box 748,220,1224,94 --expect "WHAT DWELLS BELOW"
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools shot textsize --from-dir _logs/textsize/run --gate --root ~/path/to/game-repo
 ```
 
 Not ported, by name and by the game-specific rulings: the bake
@@ -352,8 +356,8 @@ degrades to a plain-words INFO result with exit 0, and a real violation
 is FAIL with exit 1.
 
 ```
-PYTHONPATH=src python3 -m wdbtools prove script-cap --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools prove prove --range origin/main...HEAD --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove script-cap --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove prove --range origin/main...HEAD --root ~/path/to/game-repo
 ```
 
 - `contracts` — the CLI contract (the demo's `tool-cli`): every
@@ -395,9 +399,9 @@ like everything else here. Godot runs write the target's `.godot/`
 import cache — that is what a gate is.
 
 ```
-PYTHONPATH=src python3 -m wdbtools prove gd-load --all --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools prove smoke --door hub --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools prove build --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove gd-load --all --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove smoke --door hub --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove build --root ~/path/to/game-repo
 ```
 
 - `gd-load` — load scripts inside the real project, autoloads present
@@ -436,10 +440,10 @@ their own. The demo's read-only lint reports (dupes, unused,
 hostify) are not here: they are slated for the later godot-qa kit.
 
 ```
-PYTHONPATH=src python3 -m wdbtools lint split scripts/graphics/light_stamp.gd --plan plan.json --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools lint move --stem gear_board --from-dir scripts/ui --to-dir scripts/ui/gear_board --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools lint requal scripts/x.gd --check --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools lint blanks --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools lint split scripts/graphics/light_stamp.gd --plan plan.json --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools lint move --stem gear_board --from-dir scripts/ui --to-dir scripts/ui/gear_board --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools lint requal scripts/x.gd --check --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools lint blanks --root ~/path/to/game-repo
 ```
 
 `--root` is the tree to work in; for `split` and `requal` it defaults
@@ -518,11 +522,11 @@ callout region per segment before any chips are drawn. The demo's
 port.
 
 ```
-PYTHONPATH=src python3 -m wdbtools media clip info clip.mp4
-PYTHONPATH=src python3 -m wdbtools media clip trim clip.mp4 --start 1.5 --end 6 --out short.mp4
-PYTHONPATH=src python3 -m wdbtools media clip sbs before.mp4 after.mp4 --out compare.mp4
-PYTHONPATH=src python3 -m wdbtools media clip ba before.mp4 after.mp4 --out ba.mp4
-PYTHONPATH=src python3 -m wdbtools media clip spec edit.json --out promo.mp4
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools media clip info clip.mp4
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools media clip trim clip.mp4 --start 1.5 --end 6 --out short.mp4
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools media clip sbs before.mp4 after.mp4 --out compare.mp4
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools media clip ba before.mp4 after.mp4 --out ba.mp4
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools media clip spec edit.json --out promo.mp4
 ```
 
 `wdb media sfx` renders placeholder SFX wavs from a cue spec
@@ -533,9 +537,9 @@ against the frozen demo passes all 21 of its cues. `--list`,
 `--only`, `--prefix`, and `--dry-run` work the way the demo's did.
 
 ```
-PYTHONPATH=src python3 -m wdbtools media sfx --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools media sfx --check --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools media sfx --list --prefix p9_ --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools media sfx --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools media sfx --check --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools media sfx --list --prefix p9_ --root ~/path/to/game-repo
 ```
 
 ### The img group: `wdb img <key|remap|matte|compare|info>`
@@ -575,10 +579,10 @@ naming what is missing and the install command
 never a silent skip.
 
 ```
-PYTHONPATH=src python3 -m wdbtools img key plate.png
-PYTHONPATH=src python3 -m wdbtools img remap generated.png --out plate.png
-PYTHONPATH=src python3 -m wdbtools img matte sprite.keyed.png
-PYTHONPATH=src python3 -m wdbtools img compare before.png after.png --max-ratio 0.02
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools img key plate.png
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools img remap generated.png --out plate.png
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools img matte sprite.keyed.png
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools img compare before.png after.png --max-ratio 0.02
 ```
 
 ### `wdb doc changelog <check|next|assemble>`
@@ -590,9 +594,9 @@ and whether it ships; the version is derived from the latest tag plus
 the pending bumps, never stamped between releases.
 
 ```
-PYTHONPATH=src python3 -m wdbtools doc changelog next
-PYTHONPATH=src python3 -m wdbtools doc changelog check --diff change.diff --base-ref origin/main
-PYTHONPATH=src python3 -m wdbtools doc changelog assemble
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc changelog next
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc changelog check --diff change.diff --base-ref origin/main
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc changelog assemble
 ```
 
 `check` validates a change set's entry (CI runs it on PRs and as an
@@ -612,8 +616,8 @@ it deletes the **oldest runs first** — a run is a stamped summary
 plus its same-stamp companions — until the tree fits.
 
 ```
-PYTHONPATH=src python3 -m wdbtools doc prune --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools doc prune --root ~/path/to/game-repo --max-mb 50 --apply
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc prune --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc prune --root ~/path/to/game-repo --max-mb 50 --apply
 ```
 
 Safety is the design centre, because this command deletes:
@@ -653,9 +657,9 @@ take `--root` like the rest of the CLI, speak the same RESULT
 grammar, and preserve a file's BOM and line endings on every write.
 
 ```bash
-PYTHONPATH=src python3 -m wdbtools doc patch replace --file design/combat.md --old "x" --new "y" [--root <tree>] [--dry-run]
-PYTHONPATH=src python3 -m wdbtools doc task list [--owner build|web|bot] [--root <tree>]
-PYTHONPATH=src python3 -m wdbtools doc tunable get --key CAM_PITCH [--root <tree>]
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc patch replace --file design/combat.md --old "x" --new "y" [--root <tree>] [--dry-run]
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc task list [--owner build|web|bot] [--root <tree>]
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc tunable get --key CAM_PITCH [--root <tree>]
 ```
 
 **`doc patch`** is the sanctioned edit route: `replace` (first
@@ -718,10 +722,10 @@ of the last full-path tick before it, a tick ending in `/` covering
 its folder's children.
 
 ```
-PYTHONPATH=src python3 -m wdbtools doc code-map check --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools doc code-map row --path scripts/foo/bar.gd --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools doc code-map patch --system Debug --add scripts/x.gd --root ~/path/to/game-repo
-PYTHONPATH=src python3 -m wdbtools doc code-map sweep --system Dungeon --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc code-map check --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc code-map row --path scripts/foo/bar.gd --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc code-map patch --system Debug --add scripts/x.gd --root ~/path/to/game-repo
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools doc code-map sweep --system Dungeon --root ~/path/to/game-repo
 ```
 
 `check` diffs the tree's live .gd files (`scripts/`, `tools/data/`)
@@ -752,7 +756,7 @@ dep is a FAIL (exit 1). No silent skips: if a dep-backed tool would
 degrade on this machine, this command says which dep and why first.
 
 ```
-PYTHONPATH=src python3 -m wdbtools prove deps
+PYTHONPATH=src:packages/gameright-core/src python3 -m wdbtools prove deps
 ```
 
 Every other command so far is the per-group `about`
@@ -772,25 +776,26 @@ definition. To add one:
 2. **Write the handler.** It receives a context (`ctx.args` parsed
    arguments, `ctx.out` the contract reporter, `ctx.registry`) and
    returns `(status, result_fields)`. Write body lines through
-   `ctx.out.line(...)` — the contract kit (`src/wdbtools/contract.py`)
+   `ctx.out.line(...)` — the contract kit
+   (`packages/gameright-core/src/gameright/core/contract.py`)
    enforces the stdout budget, sends overflow to a log file, prints the
    `RESULT` line last, and maps the status to the exit code.
 3. **Regenerate** the derived surfaces and commit them with your change:
 
    ```
-   PYTHONPATH=src python3 -m wdbtools.generate
+   PYTHONPATH=src:packages/gameright-core/src python3 -m gameright.core.generate
    ```
 
    This rewrites `generated/mcp_tools.json` (the MCP tool list) and
    `generated/catalog.md` (the command catalog).
-   `python3 -m wdbtools.generate --check` fails if they are stale, and
+   `python3 -m gameright.core.generate --check` fails if they are stale, and
    the test suite checks the same thing — a definition can never land
    without its surfaces.
 4. **Test it**: handler behavior in `tests/`, in the style of the
    existing suites.
 5. **Declare its external deps.** If the handler shells out to a
    program or imports a non-stdlib module, declare it in `deps.toml`
-   in the same change. A guard test scans `src/wdbtools` for
+   in the same change. A guard test scans the tools' sources for
    subprocess call sites and fails the suite while an invoked program
    is undeclared — deps are a requirement (see "Setup"), never a
    surprise on someone else's machine.

@@ -21,7 +21,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from wdbtools import cli, pngimg, shot
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gameright-core" / "src"))
+
+from gameright.core import cli
+from wdbtools import pngimg, shot
 from wdbtools import media_clip
 
 

@@ -7,11 +7,15 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from wdbtools import cli, deps
+from gameright.core import cli, deps
 
-ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "src" / "wdbtools"
+ROOT = Path(__file__).resolve().parents[3]
+SCAN_ROOTS = (
+    ROOT / "src" / "wdbtools",
+    ROOT / "packages" / "gameright-core" / "src" / "gameright" / "core",
+)
 
 MANIFEST = """
 [git]
@@ -198,7 +202,8 @@ def invoked_programs() -> set[str]:
     — see the deps PR for that limit.
     """
     found: set[str] = set()
-    for path in sorted(SRC.glob("*.py")):
+    paths = [p for root in SCAN_ROOTS for p in sorted(root.glob("*.py"))]
+    for path in paths:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call) or not node.args:
@@ -231,7 +236,7 @@ class GuardTests(unittest.TestCase):
         undeclared = invoked_programs() - declared
         self.assertEqual(
             undeclared, set(),
-            "programs invoked in src/wdbtools but not declared in "
+            "programs invoked in the tools' sources but not declared in "
             f"deps.toml: {sorted(undeclared)} — declare them there",
         )
 
