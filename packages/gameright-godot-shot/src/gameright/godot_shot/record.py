@@ -21,9 +21,9 @@ from .driver import (
     _run_godot,
     _write_run_log,
 )
-from .flows import _cfg_from_flow, _flows_by_name, load_flow
+from .flows import _cfg_from_flow, _flows_by_name, flow_header_error, load_flow
 from .imgops import _downscale_exact, _paste, crop_region
-from .parse import _float
+from .parse import _float, _int
 from .protocol import FLOW_DIR
 
 TEXTSIZE_DATA = "tools/data/text-size.json"
@@ -115,11 +115,13 @@ def _is_number(value) -> bool:
 
 
 def textsize_config_error(cfg: dict) -> str:
-    """'' when the config carries the two things every textsize path
-    leans on — a "viewports" object of [width, height, dpr] specs and
-    a numeric "min_css" floor — else the plain-words problem with the
-    first gap. Checked up front so a config missing them refuses
-    instead of crashing mid-run."""
+    """'' when the config carries everything the textsize paths lean
+    on — a "viewports" object of [width, height, dpr] specs, a
+    numeric "min_css" floor, an "allow" object of numeric floors
+    keyed by usable patterns, a "skip" list of usable patterns, and
+    "flows"/"gate" lists of names — else the plain-words problem
+    with the first gap. Checked up front so a config missing or
+    mistyping them refuses instead of crashing mid-run."""
     vps = cfg.get("viewports")
     if vps is None:
         return ('no "viewports": textsize needs a "viewports" object '
@@ -141,23 +143,67 @@ def textsize_config_error(cfg: dict) -> str:
     if not _is_number(min_css):
         return (f'"min_css" is {min_css!r}, not a number: the smallest '
                 'text size textsize may pass, in CSS pixels')
+    allow = cfg.get("allow", {})
+    if not isinstance(allow, dict):
+        return ('"allow" is not an object: it maps each screen pattern '
+                'to the smallest text size allowed there, as a number')
+    for pattern, floor in allow.items():
+        if not _is_number(floor):
+            return (f'"allow" entry {pattern!r} is {floor!r}, not a number: '
+                    'the smallest text size allowed on the screens the '
+                    'pattern matches, in CSS pixels')
+        try:
+            re.compile(str(pattern))
+        except re.error:
+            return (f'"allow" key {pattern!r} is not a usable pattern: '
+                    'allow keys are matched against "flow/state" screen '
+                    'names as regular expressions')
+    skip = cfg.get("skip", [])
+    if (not isinstance(skip, list)
+            or any(not isinstance(p, str) for p in skip)):
+        return ('"skip" is not a list of patterns: it lists the text '
+                'paths textsize ignores, each one a regular expression')
+    for pattern in skip:
+        try:
+            re.compile(pattern)
+        except re.error:
+            return (f'"skip" entry {pattern!r} is not a usable pattern: '
+                    'skip entries are matched against text paths as '
+                    'regular expressions')
+    for section, what in (("flows", "the flows textsize runs"),
+                          ("gate", "the viewports the gate verdict applies to")):
+        entries = cfg.get(section, [])
+        if (not isinstance(entries, list)
+                or any(not isinstance(e, str) for e in entries)):
+            return (f'"{section}" is not a list of names: it lists {what}')
     return ""
 
 
 def textsize_cover_error(cfg: dict) -> str:
-    """'' when every cover key is in "flow/state" form, else the
-    plain-words problem with the first bad key. Cover entries map
+    """'' when "cover" is an object whose every key is in
+    "flow/state" form and every value a numeric share, else the
+    plain-words problem with the first gap. Cover entries map
     "flow/state" to the largest share of the screen that screen's
     text may cover; a key without the slash names no screen, so
-    its limit could never be applied — refuse it up front instead
-    of crashing (or silently matching nothing) mid-run."""
-    for key in cfg.get("cover", {}):
+    its limit could never be applied, and a non-numeric share
+    could never be compared — refuse both up front instead of
+    crashing (or silently matching nothing) mid-run."""
+    cover = cfg.get("cover", {})
+    if not isinstance(cover, dict):
+        return ('"cover" is not an object: it maps each "flow/state" to '
+                'the largest share of the screen that screen\'s text '
+                'may cover, as a number')
+    for key, share in cover.items():
         flow, sep, state = str(key).partition("/")
         if not sep or not flow or not state:
             return (f"cover key {key!r} is not \"flow/state\": cover entries are "
                     "\"flow/state\": share — a flow name, a slash, then a state "
                     "name, mapped to the largest share of the screen that "
                     "screen's text may cover")
+        if not _is_number(share):
+            return (f"cover entry {key!r} is {share!r}, not a number: "
+                    "the largest share of the screen that screen's text "
+                    "may cover, as a number such as 0.25")
     return ""
 
 
@@ -304,6 +350,11 @@ def textsize(ctx) -> tuple[str, dict]:
     out = Path(os.path.normpath(out))
     run_errors: list[str] = []
     if not src:
+        for name in flows:
+            header_err = flow_header_error(known[name])
+            if header_err:
+                ctx.out.line(f"Bad flow in {FLOW_DIR}/{name}.json: {header_err}.")
+                return "INFO", {"found": 0}
         binary, blocked = _preflight(root, str(getattr(args, "godot", "") or ""))
         if blocked is not None:
             ctx.out.extend(blocked.lines)
@@ -440,9 +491,15 @@ def movie_catalog_error(data: dict) -> str:
     """'' when every catalog section present carries the shape its
     readers walk — "movies"/"scenarios"/"views" are objects whose
     entries are objects, "sets" is an object whose entries are lists
-    of names — else the plain-words problem with the first gap.
-    Checked at the load so a wrong-typed section refuses instead of
-    crashing the list or the compose further down."""
+    of names, and the fields the compose path consumes carry their
+    types (a movie's fps/width/height and the header numbers a
+    movie or scenario may set are whole numbers; a movie's
+    "timeline" and a scenario's "steps" are lists) — else the
+    plain-words problem with the first gap. Checked at the load so
+    a wrong-typed section or field refuses instead of crashing the
+    list or the compose further down. The whole-number check is
+    int()'s own acceptance (see parse._int): numeric strings
+    parse, as they always have through the compose."""
     for section in ("movies", "scenarios", "views"):
         if section not in data:
             continue
@@ -462,6 +519,28 @@ def movie_catalog_error(data: dict) -> str:
             if (not isinstance(entry, list)
                     or any(not isinstance(v, str) for v in entry)):
                 return f'"sets" entry {name!r} is not a list of view names'
+    for name, entry in data.get("movies", {}).items():
+        for key in ("fps", "width", "height", "settle_ms", "seed", "floor"):
+            if key not in entry:
+                continue
+            _num, err = _int(entry[key], 0)
+            if entry[key] is None or err:
+                return (f'"movies" entry {name!r}: "{key}" is '
+                        f'{entry[key]!r}, not a whole number')
+        if "timeline" in entry and not isinstance(entry["timeline"], list):
+            return (f'"movies" entry {name!r}: "timeline" is not a list: '
+                    "it is the movie's steps, in order")
+    for name, entry in data.get("scenarios", {}).items():
+        for key in ("settle_ms", "seed", "floor"):
+            if key not in entry:
+                continue
+            _num, err = _int(entry[key], 0)
+            if entry[key] is None or err:
+                return (f'"scenarios" entry {name!r}: "{key}" is '
+                        f'{entry[key]!r}, not a whole number')
+        if "steps" in entry and not isinstance(entry["steps"], list):
+            return (f'"scenarios" entry {name!r}: "steps" is not a list: '
+                    "it is the scenario's setup steps, in order")
     return ""
 
 
@@ -516,6 +595,13 @@ def movie(ctx) -> tuple[str, dict]:
     flow, err = movie_compose(data, name, root, flows)
     if err:
         ctx.out.line(f"Cannot compose movie: {err}.")
+        return "INFO", {"found": 0}
+    header_err = flow_header_error(flow)
+    if header_err:
+        # The catalog's own fields are checked at the load; a bad
+        # number can still ride in from the flow a scenario cuts,
+        # whose header the composed flow inherits.
+        ctx.out.line(f"Cannot compose movie: composed flow header {header_err}.")
         return "INFO", {"found": 0}
     if bool(getattr(args, "dry_run", False)):
         ctx.out.line(f"# shot movie {name}: composed flow (dry run, nothing recorded)")
@@ -812,8 +898,12 @@ def tutorial_problems(root: Path, data: dict) -> list[str]:
         flow = load_flow(path)
         if flow is None:
             problems.append(f"{tid}: no flow {flow_name} in {FLOW_DIR}")
-        elif shot not in _flow_shot_names(flow):
-            problems.append(f"{tid}: flow {flow_name} has no shot {shot!r}")
+        else:
+            header_err = flow_header_error(flow)
+            if header_err:
+                problems.append(f"{tid}: flow {flow_name} header {header_err}")
+            elif shot not in _flow_shot_names(flow):
+                problems.append(f"{tid}: flow {flow_name} has no shot {shot!r}")
     return problems
 
 
