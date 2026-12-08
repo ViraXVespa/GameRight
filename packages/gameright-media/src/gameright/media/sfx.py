@@ -121,8 +121,19 @@ def wav_bytes(samples: list[float], scale: int = 32000) -> bytes:
 
 
 def write_wav(path: Path, samples: list[float], scale: int = 32000) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(wav_bytes(samples, scale))
+    """Write one wav, creating parent folders.
+
+    A destination whose parent cannot be created — the path runs
+    through an existing file, or into a place the process may not
+    write — raises ValueError in plain words naming the path and
+    the OS reason, instead of escaping as a raw OSError traceback:
+    the output folder is user-supplied, so its failures are user
+    errors, not crashes."""
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(wav_bytes(samples, scale))
+    except OSError as exc:
+        raise ValueError(f"cannot write {path}: {exc.strerror or exc}") from exc
 
 
 # ---------------------------------------------------------------------------
@@ -317,6 +328,25 @@ def build_sfx(
     out_path = Path(out_dir)
     if not out_path.is_absolute():
         out_path = root / out_path
+    # --out-dir is documented as relative to --root, and cue names
+    # already refuse to escape the tree; the directory itself did
+    # not — "../../escaped" wrote its wavs outside the root and
+    # reported PASS. Hold the resolved directory to the same
+    # containment: inside the root (or the root itself) is fine,
+    # anything else refuses before a byte is written or read.
+    root_resolved = root.resolve()
+    out_resolved = out_path.resolve()
+    if out_resolved != root_resolved and root_resolved not in out_resolved.parents:
+        return Found(
+            lines=[
+                f"--out-dir {out_dir} resolves to {out_resolved}, outside "
+                f"the tree at {root_resolved}. The output folder stays "
+                "inside --root; nothing was written.",
+            ],
+            status="FAIL",
+            fields={"cues": len(all_cues), "found": 0},
+        )
+    out_path = out_resolved
 
     if list_only:
         lines = [cue["name"] for cue in cues]
@@ -365,7 +395,14 @@ def build_sfx(
                 fields={"cues": len(cues), "written": written, "found": 0},
             )
         if not dry_run:
-            write_wav(path, samples, cue["scale"])
+            try:
+                write_wav(path, samples, cue["scale"])
+            except ValueError as exc:
+                return Found(
+                    lines=[f"Cue {cue['name']!r} cannot be written: {exc}. Nothing further was written."],
+                    status="FAIL",
+                    fields={"cues": len(cues), "written": written, "found": 0},
+                )
             written += 1
         if i < MAX_LISTED:
             lines.append(f"sfx {_rel(root, path)}" + (" (dry-run)" if dry_run else ""))

@@ -38,6 +38,22 @@ def _bad_png_out(target: Path) -> Found | None:
     return None
 
 
+def _write_or_fail(target: Path, image: pngimg.Image) -> Found | None:
+    """None when the PNG landed at ``target``, else a refusal Found.
+
+    The write half of ``_bad_png_out``: a destination that passes
+    the folder check can still be unwritable — its parent path runs
+    through an existing file, or the folder cannot be created —
+    and that failure used to escape the PNG writer as a raw
+    traceback with no RESULT line. pngimg.write now names it in
+    plain words (PngError); this turns it into the group's shape."""
+    try:
+        pngimg.write(target, image)
+    except pngimg.PngError as exc:
+        return Found(lines=[f"Not written: {exc}."], fields={"found": 0})
+    return None
+
+
 def _masked(x: int, y: int, masks: list[tuple[int, int, int, int]], scale: float) -> bool:
     for mx, my, mw, mh in masks:
         if mx * scale <= x < (mx + mw) * scale and my * scale <= y < (my + mh) * scale:
@@ -196,11 +212,17 @@ def build_diff(
             lines=["Give two PNG files or two folders of PNGs — one of each does not pair up."],
             fields={"found": 0},
         )
-    if before.is_dir():
-        rows = compare_dirs(before, after, tol, masks, out_dir)
-    else:
-        out_png = (out_dir / (after.stem + ".diff.png")) if out_dir else None
-        rows = [compare_pair(before, after, tol, masks, out_png)]
+    try:
+        if before.is_dir():
+            rows = compare_dirs(before, after, tol, masks, out_dir)
+        else:
+            out_png = (out_dir / (after.stem + ".diff.png")) if out_dir else None
+            rows = [compare_pair(before, after, tol, masks, out_png)]
+    except pngimg.PngError as exc:
+        return Found(
+            lines=[f"The diff PNG was not written: {exc}."],
+            fields={"found": 0},
+        )
     bad = [r for r in rows if r["status"] in ("size", "missing", "added", "removed", "unreadable")]
     over = [r for r in rows if max_ratio is not None and r["ratio"] > max_ratio]
     changed_rows = [r for r in rows if r["status"] == "changed"]
@@ -304,7 +326,9 @@ def build_crop(png: Path, box_text: str, zoom: int = 2, out: Path | None = None)
     bad = _bad_png_out(target)
     if bad is not None:
         return bad
-    pngimg.write(target, pngimg.Image(out_w, out_h, bytes(out_px)))
+    bad = _write_or_fail(target, pngimg.Image(out_w, out_h, bytes(out_px)))
+    if bad is not None:
+        return bad
     lines = [
         f"# shot crop: {png.name} box={cx0},{cy0},{cw},{ch}" + (" (clamped to the image)" if clamped else ""),
         f"out: {target} size={out_w}x{out_h} zoom={zoom} bytes={target.stat().st_size}",
@@ -319,10 +343,14 @@ def build_crop(png: Path, box_text: str, zoom: int = 2, out: Path | None = None)
 def crop(ctx) -> tuple[str, dict]:
     args = ctx.args
     out_arg = getattr(args, "out", None)
+    zoom_arg = getattr(args, "zoom", None)
     found = build_crop(
         Path(str(args.png)).expanduser(),
         str(getattr(args, "box", "") or ""),
-        zoom=int(getattr(args, "zoom", 2) or 2),
+        # No "or 2": an explicit --zoom 0 is a value the builder
+        # must refuse (outside 1-16), not a missing option to
+        # default — defaulting it silently ran a different command.
+        zoom=int(zoom_arg) if zoom_arg is not None else 2,
         out=Path(str(out_arg)).expanduser() if out_arg else None,
     )
     ctx.out.extend(found.lines)
@@ -547,6 +575,12 @@ def build_zoom(src: Path, *, boxes: list[str], centers: list[str], size_text: st
                out: Path | None) -> Found:
     if not src.is_file():
         return Found(lines=[f"Not found: {src}. Zoom reads one PNG file."], fields={"found": 0})
+    if scale < 1:
+        return Found(
+            lines=[f"--scale {scale} is not a positive whole number. "
+                   "Scale is an enlargement factor (default 4)."],
+            fields={"found": 0},
+        )
     if out is not None:
         bad = _bad_png_out(out)
         if bad is not None:
@@ -577,7 +611,9 @@ def build_zoom(src: Path, *, boxes: list[str], centers: list[str], size_text: st
     bad = _bad_png_out(target)
     if bad is not None:
         return bad
-    pngimg.write(target, sheet)
+    bad = _write_or_fail(target, sheet)
+    if bad is not None:
+        return bad
     lines = [
         f"# shot zoom: source={orig or src} ({note}{'' if orig else '; zoomed the downsized PNG'}) "
         f"{image.width}x{image.height}, viewed {down.width}x{down.height}, space={space}",
@@ -593,6 +629,7 @@ def build_zoom(src: Path, *, boxes: list[str], centers: list[str], size_text: st
 def zoom(ctx) -> tuple[str, dict]:
     args = ctx.args
     out_arg = getattr(args, "out", None)
+    scale_arg = getattr(args, "scale", None)
     found = build_zoom(
         Path(str(args.src)).expanduser(),
         boxes=[str(v) for v in (getattr(args, "box", None) or [])],
@@ -600,7 +637,10 @@ def zoom(ctx) -> tuple[str, dict]:
         size_text=str(getattr(args, "size", "64,64") or "64,64"),
         norms=[str(v) for v in (getattr(args, "rect_norm", None) or [])],
         space=str(getattr(args, "space", "down") or "down"),
-        scale=int(getattr(args, "scale", 4) or 4),
+        # No "or 4": an explicit --scale 0 is a value the builder
+        # must refuse (not positive), not a missing option to
+        # default — defaulting it silently ran a different command.
+        scale=int(scale_arg) if scale_arg is not None else 4,
         grid=bool(getattr(args, "grid", False)),
         out=Path(str(out_arg)).expanduser() if out_arg else None,
     )
@@ -830,7 +870,7 @@ def ocr(ctx) -> tuple[str, dict]:
         [Path(str(p)).expanduser() for p in (getattr(args, "pngs", None) or [])],
         box_text=str(getattr(args, "box", "") or ""),
         expect=str(getattr(args, "expect", "") or ""),
-        psm=int(getattr(args, "psm", 6) or 6),
+        psm=int(getattr(args, "psm", 6)) if getattr(args, "psm", None) is not None else 6,
         min_conf=min_conf,
     )
     ctx.out.extend(found.lines)
@@ -924,7 +964,11 @@ def run_review(pngs: list[Path], out_dir: Path, reviewer: str, zoom_specs: list[
         if not png.is_file():
             return Found(lines=[f"Not a file: {png}. Review reads PNG files."],
                          status="FAIL", fields={"found": 0})
-    files, err = stage_review(pngs, out_dir, zoom_specs, question, rubric)
+    try:
+        files, err = stage_review(pngs, out_dir, zoom_specs, question, rubric)
+    except (OSError, pngimg.PngError) as exc:
+        return Found(lines=[f"Could not stage the review: {exc}."], status="FAIL",
+                     fields={"found": 0})
     if err:
         return Found(lines=[f"Could not stage the review: {err}."], status="FAIL",
                      fields={"found": 0})
@@ -1072,7 +1116,13 @@ def build_show(root: Path, groups: list[tuple[str, list[tuple[Path, str]]]],
             fields={"found": 0},
         )
     folder = root / "_logs" / "prove-view" / show_sanitize(ask)
-    folder.mkdir(parents=True, exist_ok=True)
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        return Found(
+            lines=[f"Could not create the staging folder {folder}: {exc.strerror or exc}."],
+            status="FAIL", fields={"found": 0},
+        )
     for old in folder.glob("*.png"):
         old.unlink()
     lines = [f"# shot show: {len(groups)} sheet(s) in {folder}"]

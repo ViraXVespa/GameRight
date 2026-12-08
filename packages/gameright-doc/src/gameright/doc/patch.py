@@ -390,7 +390,7 @@ def op_apply(root: Path, plan_text: str, *, dry_run: bool) -> Found:
                 found = op_write(root, str(op["file"]), str(op["text"]), dry_run=dry_run)
             else:
                 found = op_replace_file(root, str(op["file"]), str(op["text"]), dry_run=dry_run)
-        except _Refused as exc:
+        except (_Refused, docio.WriteError) as exc:
             lines.append(f"op {i} ({kind}): {exc}")
             lines.append(f"ops 1-{i - 1} were already applied; the plan stopped here.")
             return _fail(lines, ops=len(ops), applied=i - 1, changed=changed, dry_run=dry_run)
@@ -439,7 +439,7 @@ def build_patch(root: Path, action: str, opts: dict) -> Found:
             except (OSError, UnicodeDecodeError):
                 raise _Refused(f"plan file {plan_arg} is not readable UTF-8 text.") from None
             return op_apply(root, plan_text, dry_run=bool(opts.get("dry_run")))
-    except _Refused as exc:
+    except (_Refused, docio.WriteError) as exc:
         return _fail([str(exc)], action=action, changed=0)
     return _fail([f"unknown patch action {action!r} (one of {', '.join(ACTIONS)})."], action=action, changed=0)
 
