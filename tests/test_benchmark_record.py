@@ -33,6 +33,17 @@ def _load_record():
     return module
 
 
+def _setup_argv(tier: str, input_tokens: int, output_tokens: int) -> list:
+    return [
+        "add", "--kind", "setup", "--subject", "test-subject",
+        "--tier", tier, "--agent-id", "agent-1", "--model", "test-model",
+        "--input-tokens", str(input_tokens),
+        "--output-tokens", str(output_tokens),
+        "--tool-calls", "5", "--gameright-version", "0.1.1",
+        "--prompt-sha256", "abc123",
+    ]
+
+
 def _run_argv(arm: str, env_cli: str, env_mcp: str, run: int = 1) -> list:
     return [
         "add", "--kind", "run", "--subject", "test-subject",
@@ -119,6 +130,19 @@ class BenchmarkRecordTests(unittest.TestCase):
         self._add(["render"])
         text = self.summary.read_text(encoding="utf-8")
         self.assertNotIn("MCP-unavailable", text)
+
+    def test_summary_reports_input_output_split(self):
+        # The headline keeps the total; the input/output split rides
+        # beside it — in the setup-cost line and in the per-arm rows,
+        # over the same successful-run population as the total median.
+        self._add(_setup_argv("simple", 1000, 200))
+        self._add(_run_argv("without", "absent", "absent", run=1))
+        self._add(["render"])
+        text = self.summary.read_text(encoding="utf-8")
+        self.assertIn("simple: 1,200 (input 1,000 · output 200)", text)
+        self.assertIn("Median input tokens (successful runs)", text)
+        self.assertIn("Median output tokens (successful runs)", text)
+        self.assertIn("| without | 1 | 1 | 110 | 100 | 10 |", text)
 
     def test_negative_token_counts_refused(self):
         for field in ("--input-tokens", "--output-tokens"):

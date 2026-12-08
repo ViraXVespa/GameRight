@@ -6,17 +6,17 @@ Rendered by `runner/record.py render` from `results.jsonl`. Do not edit by hand 
 
 ## open-rpg-guard
 
-Setup cost (one-time per project, median total tokens): simple: 5,893,236 · full: 10,927,167
+Setup cost (one-time per project, median tokens): simple: 5,893,236 (input 5,875,966 · output 17,270) · full: 10,927,167 (input 10,767,423 · output 159,744)
 
 Setup wall-clock (median seconds): simple: 280 · full: 1,221
 
 ### Prompt A — direct
 
-| Arm | Runs | Succeeded | Median total tokens (successful runs) | Median duration, s (successful runs) |
-| --- | --- | --- | --- | --- |
-| without | 3 | 3 | 5,328,041 | 170 |
-| with-simple † | 3 | 3 | 5,367,620 | 231 |
-| with-full † | 3 | 3 | 4,450,808 | 223 |
+| Arm | Runs | Succeeded | Median total tokens (successful runs) | Median input tokens (successful runs) | Median output tokens (successful runs) | Median duration, s (successful runs) |
+| --- | --- | --- | --- | --- | --- | --- |
+| without | 3 | 3 | 5,328,041 | 5,316,701 | 14,179 | 170 |
+| with-simple † | 3 | 3 | 5,367,620 | 5,352,756 | 16,160 | 231 |
+| with-full † | 3 | 3 | 4,450,808 | 4,436,115 | 15,826 | 223 |
 
 MCP-unavailable runs († — the runtime that ran them cannot attach MCP servers to agent sessions, so these with-arm runs measure the CLI surface only):
 
@@ -34,11 +34,11 @@ MCP-unavailable runs († — the runtime that ran them cannot attach MCP server
 
 ### Prompt B — loose
 
-| Arm | Runs | Succeeded | Median total tokens (successful runs) | Median duration, s (successful runs) |
-| --- | --- | --- | --- | --- |
-| without | 3 | 3 | 3,123,913 | 161 |
-| with-simple † | 3 | 3 | 3,367,173 | 150 |
-| with-full † | 3 | 3 | 4,466,798 | 140 |
+| Arm | Runs | Succeeded | Median total tokens (successful runs) | Median input tokens (successful runs) | Median output tokens (successful runs) | Median duration, s (successful runs) |
+| --- | --- | --- | --- | --- | --- | --- |
+| without | 3 | 3 | 3,123,913 | 3,113,261 | 10,652 | 161 |
+| with-simple † | 3 | 3 | 3,367,173 | 3,354,002 | 12,341 | 150 |
+| with-full † | 3 | 3 | 4,466,798 | 4,454,845 | 11,953 | 140 |
 
 Drift observed (an observation, not a score — drifted runs that pass still pass):
 
