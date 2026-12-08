@@ -21,19 +21,39 @@ from .imgops import compose_group, crop_region, montage, scale_exact
 from .parse import _box, _float, _floats, _masks
 
 def _bad_png_out(target: Path) -> Found | None:
-    """An INFO Found when a PNG output path is a folder, else None.
+    """A FAIL Found when a PNG output path cannot be written, else None.
 
     Commands taking an explicit --out file path (crop, zoom,
-    fullmap) died inside the PNG writer as a raw IsADirectoryError
-    traceback with no RESULT line when the path was a folder — an
-    easy mistake, passing the folder instead of a file in it.
-    Refuse up front instead, the way a bad --box already refuses.
+    fullmap, capture) write PNG bytes and only PNG bytes, so the
+    path must name a .png file. A folder there died inside the PNG
+    writer as a raw IsADirectoryError traceback with no RESULT line
+    when the path was a folder — an easy mistake, passing the
+    folder instead of a file in it — so it refuses up front, the
+    way a bad --box already refuses. Any other suffix, or none,
+    was silently filled with PNG data under a PASS (round-16 audit
+    F2), contradicting the name the user pointed at; it refuses
+    the same way, the img group's output-extension refusal being
+    the model. And the verdict is FAIL (round-16 audit F1): these
+    refusals answered INFO + exit 0 through rounds 11-15 by
+    deliberate leave, now overruled — an operation that produces
+    no output because the request cannot be satisfied is a
+    refusal, and refusals in this tool are FAIL + exit 1.
     """
     if target.is_dir():
         return Found(
             lines=[f"Output is a folder, not a PNG file: {target}. "
                    "Give a file path ending in .png. Nothing was written."],
-            fields={"found": 0},
+            status="FAIL",
+            fields={"found": 0, "error": "output-is-folder"},
+        )
+    if target.suffix.lower() != ".png":
+        return Found(
+            lines=[f"Output path ends in {target.suffix or '(no extension)'}, "
+                   f"not .png: {target}. These commands write PNG data "
+                   "whatever the file is called. Give a file path ending "
+                   "in .png. Nothing was written."],
+            status="FAIL",
+            fields={"found": 0, "error": "output-extension"},
         )
     return None
 
@@ -46,11 +66,15 @@ def _write_or_fail(target: Path, image: pngimg.Image) -> Found | None:
     through an existing file, or the folder cannot be created —
     and that failure used to escape the PNG writer as a raw
     traceback with no RESULT line. pngimg.write now names it in
-    plain words (PngError); this turns it into the group's shape."""
+    plain words (PngError); this turns it into the group's shape.
+    The verdict is FAIL (round-16 audit F1): like ``_bad_png_out``,
+    this refusal answered INFO + exit 0 by deliberate leave
+    through round 15, now overruled — nothing was produced, so
+    the run did not succeed."""
     try:
         pngimg.write(target, image)
     except pngimg.PngError as exc:
-        return Found(lines=[f"Not written: {exc}."], fields={"found": 0})
+        return Found(lines=[f"Not written: {exc}."], status="FAIL", fields={"found": 0})
     return None
 
 
@@ -320,8 +344,16 @@ def build_crop(png: Path, box_text: str, zoom: int = 2, out: Path | None = None)
     cx0, cy0 = max(0, x), max(0, y)
     cx1, cy1 = min(image.width, x + w), min(image.height, y + h)
     if cx1 <= cx0 or cy1 <= cy0:
+        # Round-16 audit F1: a box that parses but does not overlap
+        # produces nothing, so it is a refusal (FAIL + exit 1) like
+        # every other refusal in the group. It answered INFO
+        # through round 15 by deliberate leave (round 13: "the
+        # input file is fine, there is just nothing to crop"), now
+        # overruled — a driver chaining on the exit code proceeded
+        # as if an image had been produced.
         return Found(
             lines=[f"Box {box_text} does not overlap the {image.width}x{image.height} image."],
+            status="FAIL",
             fields={"found": 0},
         )
     clamped = (cx0, cy0, cx1 - cx0, cy1 - cy0) != (x, y, w, h)
