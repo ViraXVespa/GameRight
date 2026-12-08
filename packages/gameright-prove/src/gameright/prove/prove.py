@@ -86,6 +86,17 @@ def _doc_files(root: Path) -> list[Path]:
 
 def docs_size(root: Path, *, limit: int = DOCS_SIZE_BYTES, list_all: bool = False) -> Found:
     """List docs at or over the size limit, largest first (a sweep)."""
+    if limit < 0:
+        return Found(
+            lines=[
+                f"--limit must be 0 or more, got {limit}: a negative "
+                "limit names no byte size — every doc is at or over "
+                "it, so the sweep would report the whole tree as "
+                "over. Nothing was swept."
+            ],
+            status="FAIL",
+            fields={"error": "negative-limit", "limit": limit},
+        )
     if not root.is_dir():
         return _missing_root(root, "docs to size")
     files = _doc_files(root)
@@ -505,8 +516,31 @@ def _git_status(root: Path) -> str | None:
     return out if code == 0 else None
 
 
+def _negative_timeout(timeout: int) -> Found | None:
+    """The refusal for a negative --timeout, or None when it is sane.
+
+    A negative timeout expires before anything runs, so every check
+    would report a timeout that never happened — the same silent
+    acceptance the negative thresholds had (round-14 audit F1 sweep).
+    """
+    if timeout >= 0:
+        return None
+    return Found(
+        lines=[
+            f"--timeout must be 0 or more, got {timeout}: a negative "
+            "timeout expires before anything runs, so every check "
+            "would report a timeout that never happened. "
+            "Nothing was run."
+        ],
+        status="FAIL",
+        fields={"error": "negative-timeout", "timeout": timeout},
+    )
+
+
 def selftests_run(root: Path, *, timeout: int = 120) -> Found:
     """Run the target's unittest suite and its --selftest scripts."""
+    if (bad := _negative_timeout(timeout)) is not None:
+        return bad
     if not root.is_dir():
         return _missing_root(root, "selftests")
     before = _git_status(root)
@@ -625,6 +659,8 @@ def prove_diff(
     gates: bool = False,
 ) -> Found:
     """Select the checks a change set needs, run them, one verdict."""
+    if (bad := _negative_timeout(timeout)) is not None:
+        return bad
     if not root.is_dir():
         return _missing_root(root, "a change set")
     code, _ = _git(root, "rev-parse", "--git-dir")
