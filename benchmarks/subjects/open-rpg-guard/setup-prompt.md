@@ -1,0 +1,43 @@
+# Setup: the canonical adoption prompt, verbatim
+
+The benchmark does not write its own setup prompt. The setup agent for
+each tier receives **exactly the canonical copy/paste "Try it in your
+game!" prompt** that ships with GameRight's adoption guide — in the
+README and on the `docs/adopting` page — **at the pinned GameRight
+version** (see `subject.md`), plus the target repo path. Nothing more:
+no hub-side coaching, no extra context, no hints from this suite. The
+measured setup is the one a real user gets.
+
+The tier (simple / full) is the choice the canonical prompt itself
+offers, selected for the tier being measured — the selection is made the
+way the published prompt expresses it, and the tier is recorded on the
+setup row.
+
+## Procedure
+
+1. Take the canonical prompt text from the published guide at the pinned
+   version, verbatim. Compute its SHA-256.
+2. Dispatch a fresh agent session whose instructions are that prompt
+   text plus the path of a pristine clone of the subject (prepared with
+   `runner.py clone`). The session starts in an environment without
+   GameRight installed; the agent installs GameRight from PyPI and
+   configures the project, per the prompt.
+3. When the session completes, sum its usage by `agent_id` (see the
+   suite README's measurement source) and record the setup row with
+   `record.py add --kind setup`, including `--tier`, `--gameright-version`
+   (the version actually installed — read it from the environment, e.g.
+   `gameright --version`, do not assume it), and `--prompt-sha256`.
+   Keep the full prompt text with the setup record in the benchmark work
+   area.
+4. Snapshot the configured tree as the tier's golden starting state with
+   `runner.py snapshot-setup`, and verify it against `setup-manifest.md`.
+
+## Dependency
+
+Setup trials wait for the GameRight release that carries the canonical
+prompt and adoption guide (0.1.1). Before that publish, there is no
+canonical prompt to measure, and inventing one here would measure this
+suite's prompt instead of the product's — so the setup phase is
+specified, not rehearsed, until then. If a later release revises the
+prompt, trials run the revised text and the per-row hash is what keeps
+the change visible.

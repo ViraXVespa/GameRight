@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""Record benchmark results and render the summary.
+
+The results record is results/results.jsonl — one JSON object per line,
+two record kinds:
+
+  setup  {"kind": "setup", "subject", "tier" (simple|full), "agent_id",
+          "model", "input_tokens", "output_tokens", "total_tokens",
+          "tool_calls", "turns", "gameright_version", "prompt_sha256",
+          "date", "notes"}
+  run    {"kind": "run", "subject", "arm" (without|with-simple|with-full),
+          "run", "prompt" ("a" = direct | "b" = loose), "agent_id",
+          "model", "input_tokens", "output_tokens", "total_tokens",
+          "tool_calls", "turns", "success", "gameright_version",
+          "prompt_sha256" (the hash of the prompt text that ran),
+          "env_cli" ("absent"|"present"), "env_mcp" ("absent"|"verified")
+          — the per-arm environment verified before the run (see
+          ../README.md, Environment control),
+          "drift" ("none" or a short description of out-of-scope work),
+          "date", "notes"}
+
+Token numbers are facts the hub reads from Muse's per-agent usage
+records (agent.agent_message_token_usage summed by agent_id — see
+../README.md) and passes in here; this script never invents or fetches
+them. total_tokens is input + output unless given explicitly.
+
+Usage:
+  record.py add --kind setup --subject S --tier simple --agent-id A \
+      --model M --input-tokens N --output-tokens N --tool-calls N \
+      --turns N --gameright-version V --prompt-sha256 H [--date D] [--notes T]
+  record.py add --kind run --subject S --arm without --run 1 --prompt a \
+      --agent-id A --model M --input-tokens N --output-tokens N \
+      --tool-calls N --turns N --success yes|no --gameright-version V \
+      --prompt-sha256 H --env-cli absent|present \
+      --env-mcp absent|verified \
+      [--drift "none"|"<description>"] [--date D] [--notes T]
+  record.py render     regenerate results/SUMMARY.md from the record
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+import sys
+from datetime import date as date_cls
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+RESULTS = HERE.parent / "results" / "results.jsonl"
+SUMMARY = HERE.parent / "results" / "SUMMARY.md"
+
+ARMS = ("without", "with-simple", "with-full")
+TIERS = ("simple", "full")
+PROMPTS = ("a", "b")
+PROMPT_LABELS = {"a": "Prompt A — direct", "b": "Prompt B — loose"}
+ARM_OF_TIER = {"simple": "with-simple", "full": "with-full"}
+MIN_RUNS_FOR_HEADLINE = 3
+
+
+def load_rows() -> list[dict]:
+    if not RESULTS.is_file():
+        return []
+    rows = []
+    for line in RESULTS.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line:
+            rows.append(json.loads(line))
+    return rows
+
+
+def cmd_add(args) -> int:
+    total = args.total_tokens
+    if total is None:
+        total = args.input_tokens + args.output_tokens
+    row = {
+        "kind": args.kind,
+        "subject": args.subject,
+        "agent_id": args.agent_id,
+        "model": args.model,
+        "input_tokens": args.input_tokens,
+        "output_tokens": args.output_tokens,
+        "total_tokens": total,
+        "tool_calls": args.tool_calls,
+        "turns": args.turns,
+        "gameright_version": args.gameright_version,
+        "date": args.date or date_cls.today().isoformat(),
+        "notes": args.notes or "",
+    }
+    if args.kind == "setup":
+        row["tier"] = args.tier
+        row["prompt_sha256"] = args.prompt_sha256
+    else:
+        row["arm"] = args.arm
+        row["run"] = args.run
+        row["prompt"] = args.prompt
+        row["success"] = args.success == "yes"
+        row["prompt_sha256"] = args.prompt_sha256
+        row["env_cli"] = args.env_cli
+        row["env_mcp"] = args.env_mcp
+        row["drift"] = args.drift or "none"
+    RESULTS.parent.mkdir(parents=True, exist_ok=True)
+    with RESULTS.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row, sort_keys=True) + "\n")
+    print(f"record: appended {args.kind} row for {args.subject} "
+          f"(total_tokens={total})")
+    return 0
+
+
+def median_total(rows: list[dict]) -> float | None:
+    if not rows:
+        return None
+    return statistics.median(r["total_tokens"] for r in rows)
+
+
+def fmt(value) -> str:
+    if value is None:
+        return "—"
+    if isinstance(value, float) and value == int(value):
+        value = int(value)
+    return f"{value:,}" if isinstance(value, int) else f"{value:,.1f}"
+
+
+def render_subject(subject: str, rows: list[dict]) -> list[str]:
+    lines = [f"## {subject}", ""]
+    setups = [r for r in rows if r["kind"] == "setup" and r["subject"] == subject]
+    runs = [r for r in rows if r["kind"] == "run" and r["subject"] == subject]
+    if not setups and not runs:
+        lines += ["No runs yet.", ""]
+        return lines
+
+    setup_cost = {
+        tier: median_total([r for r in setups if r.get("tier") == tier])
+        for tier in TIERS
+    }
+    if setups:
+        lines += [
+            "Setup cost (one-time per project, median total tokens): "
+            + " · ".join(f"{tier}: {fmt(setup_cost[tier])}" for tier in TIERS),
+            "",
+        ]
+
+    # The matrix: every prompt is reported separately, never blended —
+    # whether the harness advantage holds under loose prompting, and
+    # whether drift differs by arm, is the comparison of interest.
+    for prompt in PROMPTS:
+        prompt_runs = [r for r in runs if r.get("prompt") == prompt]
+        lines += [f"### {PROMPT_LABELS[prompt]}", ""]
+        if not prompt_runs:
+            lines += ["No runs yet for this prompt.", ""]
+            continue
+
+        arm_stats = {}
+        for arm in ARMS:
+            arm_runs = [r for r in prompt_runs if r["arm"] == arm]
+            ok = [r for r in arm_runs if r["success"]]
+            arm_stats[arm] = {
+                "n": len(arm_runs),
+                "ok": len(ok),
+                "median": median_total(ok),
+            }
+
+        lines += [
+            "| Arm | Runs | Succeeded | Median total tokens (successful runs) |",
+            "| --- | --- | --- | --- |",
+        ]
+        for arm in ARMS:
+            s = arm_stats[arm]
+            lines.append(
+                f"| {arm} | {s['n']} | {s['ok']} | {fmt(s['median'])} |"
+            )
+        lines.append("")
+
+        drifted = [r for r in prompt_runs
+                   if r.get("drift") and r["drift"] != "none"]
+        if drifted:
+            lines.append("Drift observed (an observation, not a score — "
+                         "drifted runs that pass still pass):")
+            lines.append("")
+            for r in drifted:
+                lines.append(f"- {r['arm']} run {r['run']}: {r['drift']}")
+            lines.append("")
+
+        counts = [arm_stats[a]["n"] for a in ARMS]
+        if min(counts) < MIN_RUNS_FOR_HEADLINE:
+            lines += [
+                f"_Preliminary: fewer than {MIN_RUNS_FOR_HEADLINE} runs in "
+                "some arm — medians are not headline numbers yet._",
+                "",
+            ]
+
+        without = arm_stats["without"]["median"]
+        lines += [
+            "| Tier | Savings per job vs WITHOUT (this prompt) "
+            "| Break-even repetitions |",
+            "| --- | --- | --- |",
+        ]
+        for tier in TIERS:
+            tier_median = arm_stats[ARM_OF_TIER[tier]]["median"]
+            savings = None
+            if without is not None and tier_median is not None:
+                savings = without - tier_median
+            if setup_cost[tier] is None:
+                payback = "— (no setup measured)"
+            elif savings is None:
+                payback = "— (no job medians yet)"
+            elif savings <= 0:
+                payback = "no payback at current savings"
+            else:
+                payback = f"{setup_cost[tier] / savings:.1f}"
+            lines.append(f"| {tier} | {fmt(savings)} | {payback} |")
+        lines.append("")
+
+    lines += [
+        "Break-even is an estimate, not a promise: setup cost ÷ savings per "
+        "job, assuming savings stay roughly constant per similar job. See "
+        "the suite README for the protocol and confounds.",
+        "",
+    ]
+    return lines
+
+
+def cmd_render(_args) -> int:
+    rows = load_rows()
+    subjects = sorted({r["subject"] for r in rows} | {"open-rpg-guard"})
+    out = [
+        "# Benchmark results",
+        "",
+        "Rendered by `runner/record.py render` from `results.jsonl`. "
+        "Do not edit by hand — record rows and re-render.",
+        "",
+    ]
+    if not rows:
+        out += [
+            "**No runs yet.** The suite is specified and its checks are "
+            "calibrated; the first paired trials run after the GameRight "
+            "release carrying the canonical adoption prompt (0.1.1) is "
+            "published, since the measured setup is that published prompt.",
+            "",
+            "The hypothesis under test (not a conclusion): full adoption "
+            "costs more up front than simple adoption and saves more per "
+            "job. Each subject runs a two-prompt matrix (a direct prompt "
+            "and a loose one, same job, same check); the tables report, "
+            "per prompt and tier: setup cost, per-job cost, savings per "
+            "job vs WITHOUT, break-even repetitions, and drift observed.",
+            "",
+        ]
+    for subject in subjects:
+        out += render_subject(subject, rows)
+    SUMMARY.write_text("\n".join(out), encoding="utf-8")
+    print(f"record: rendered {SUMMARY} from {len(rows)} row(s)")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser("add")
+    p.add_argument("--kind", required=True, choices=("setup", "run"))
+    p.add_argument("--subject", required=True)
+    p.add_argument("--tier", choices=TIERS)
+    p.add_argument("--arm", choices=ARMS)
+    p.add_argument("--run", type=int)
+    p.add_argument("--prompt", choices=PROMPTS)
+    p.add_argument("--agent-id", required=True)
+    p.add_argument("--model", required=True)
+    p.add_argument("--input-tokens", type=int, required=True)
+    p.add_argument("--output-tokens", type=int, required=True)
+    p.add_argument("--total-tokens", type=int, default=None)
+    p.add_argument("--tool-calls", type=int, required=True)
+    p.add_argument("--turns", type=int, required=True)
+    p.add_argument("--success", choices=("yes", "no"))
+    p.add_argument("--gameright-version", required=True)
+    p.add_argument("--prompt-sha256")
+    p.add_argument("--env-cli", choices=("absent", "present"))
+    p.add_argument("--env-mcp", choices=("absent", "verified"))
+    p.add_argument("--drift",
+                   help='run rows: "none" or a short description of '
+                        'out-of-scope work observed')
+    p.add_argument("--date")
+    p.add_argument("--notes")
+    p.set_defaults(fn=cmd_add)
+
+    p = sub.add_parser("render")
+    p.set_defaults(fn=cmd_render)
+
+    args = parser.parse_args()
+    if args.command == "add":
+        if args.kind == "setup" and (not args.tier or not args.prompt_sha256):
+            parser.error("setup rows require --tier and --prompt-sha256")
+        if args.kind == "run":
+            if (not args.arm or args.run is None or not args.prompt
+                    or not args.success or not args.prompt_sha256
+                    or not args.env_cli or not args.env_mcp):
+                parser.error("run rows require --arm, --run, --prompt, "
+                             "--success, --prompt-sha256, --env-cli and "
+                             "--env-mcp")
+            # The recorded environment must match the arm's contract
+            # (README: Environment control). A contradicting row is a
+            # contaminated or invalid run — re-run it, don't record it.
+            expected = (("absent", "absent") if args.arm == "without"
+                        else ("present", "verified"))
+            if (args.env_cli, args.env_mcp) != expected:
+                parser.error(
+                    f"environment mismatch for arm {args.arm}: expected "
+                    f"env_cli={expected[0]}, env_mcp={expected[1]}, got "
+                    f"env_cli={args.env_cli}, env_mcp={args.env_mcp} — "
+                    "this run is invalid and must be re-run, not recorded")
+    return args.fn(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
