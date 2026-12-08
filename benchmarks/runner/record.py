@@ -13,6 +13,9 @@ two record kinds:
           "model", "input_tokens", "output_tokens", "total_tokens",
           "tool_calls", "turns", "success", "gameright_version",
           "prompt_sha256" (the hash of the prompt text that ran),
+          "env_cli" ("absent"|"present"), "env_mcp" ("absent"|"verified")
+          — the per-arm environment verified before the run (see
+          ../README.md, Environment control),
           "drift" ("none" or a short description of out-of-scope work),
           "date", "notes"}
 
@@ -28,7 +31,9 @@ Usage:
   record.py add --kind run --subject S --arm without --run 1 --prompt a \
       --agent-id A --model M --input-tokens N --output-tokens N \
       --tool-calls N --turns N --success yes|no --gameright-version V \
-      --prompt-sha256 H [--drift "none"|"<description>"] [--date D] [--notes T]
+      --prompt-sha256 H --env-cli absent|present \
+      --env-mcp absent|verified \
+      [--drift "none"|"<description>"] [--date D] [--notes T]
   record.py render     regenerate results/SUMMARY.md from the record
 """
 
@@ -91,6 +96,8 @@ def cmd_add(args) -> int:
         row["prompt"] = args.prompt
         row["success"] = args.success == "yes"
         row["prompt_sha256"] = args.prompt_sha256
+        row["env_cli"] = args.env_cli
+        row["env_mcp"] = args.env_mcp
         row["drift"] = args.drift or "none"
     RESULTS.parent.mkdir(parents=True, exist_ok=True)
     with RESULTS.open("a", encoding="utf-8") as fh:
@@ -266,6 +273,8 @@ def main() -> int:
     p.add_argument("--success", choices=("yes", "no"))
     p.add_argument("--gameright-version", required=True)
     p.add_argument("--prompt-sha256")
+    p.add_argument("--env-cli", choices=("absent", "present"))
+    p.add_argument("--env-mcp", choices=("absent", "verified"))
     p.add_argument("--drift",
                    help='run rows: "none" or a short description of '
                         'out-of-scope work observed')
@@ -280,12 +289,24 @@ def main() -> int:
     if args.command == "add":
         if args.kind == "setup" and (not args.tier or not args.prompt_sha256):
             parser.error("setup rows require --tier and --prompt-sha256")
-        if args.kind == "run" and (not args.arm or args.run is None
-                                   or not args.prompt
-                                   or not args.success
-                                   or not args.prompt_sha256):
-            parser.error("run rows require --arm, --run, --prompt, "
-                         "--success and --prompt-sha256")
+        if args.kind == "run":
+            if (not args.arm or args.run is None or not args.prompt
+                    or not args.success or not args.prompt_sha256
+                    or not args.env_cli or not args.env_mcp):
+                parser.error("run rows require --arm, --run, --prompt, "
+                             "--success, --prompt-sha256, --env-cli and "
+                             "--env-mcp")
+            # The recorded environment must match the arm's contract
+            # (README: Environment control). A contradicting row is a
+            # contaminated or invalid run — re-run it, don't record it.
+            expected = (("absent", "absent") if args.arm == "without"
+                        else ("present", "verified"))
+            if (args.env_cli, args.env_mcp) != expected:
+                parser.error(
+                    f"environment mismatch for arm {args.arm}: expected "
+                    f"env_cli={expected[0]}, env_mcp={expected[1]}, got "
+                    f"env_cli={args.env_cli}, env_mcp={args.env_mcp} — "
+                    "this run is invalid and must be re-run, not recorded")
     return args.fn(args)
 
 

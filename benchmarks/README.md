@@ -53,12 +53,14 @@ All three arms start from the same pinned clone of the subject repo
 else's game is never committed into this repo).
 
 - WITHOUT starts from the pristine clone. The agent may use shell, grep,
-  sed, and file reads/writes — but **not** `gameright` commands. The trial
-  environment must not have `gameright` on PATH for this arm.
+  sed, and file reads/writes — but **not** `gameright` commands, on
+  either surface: no CLI on PATH and no GameRight MCP server (see
+  Environment control).
 - WITH-SIMPLE and WITH-FULL start from a golden snapshot produced by the
   setup phase for that tier (below). The agent may use everything,
-  including `gameright`. GameRight is installed **from PyPI at the
-  published version**, the way a real user installs it — never from a dev
+  including `gameright` — CLI and MCP surface both (see Environment
+  control). GameRight is installed **from PyPI at the published
+  version**, the way a real user installs it — never from a dev
   checkout. The version expected for a subject is pinned in its subject
   record; the version actually installed is recorded in every result row.
 
@@ -100,6 +102,34 @@ stays with the mechanical check — a drifted run that passes still
 passes — but the drift stays visible in the data (the summary lists
 drifted runs per prompt) rather than being silently averaged in. Drift
 matters most under prompt B; it is recorded for A runs too.
+
+## Environment control (verified per run, recorded per row)
+
+The harness has two surfaces — the `gameright` CLI and the generated MCP
+surface — and the arms differ on both. This is verified before every
+run, and the verified state is recorded in the run row's provenance
+(`env_cli`, `env_mcp`); `record.py` refuses a row whose recorded
+environment contradicts its arm.
+
+| | WITHOUT | WITH-SIMPLE / WITH-FULL |
+| --- | --- | --- |
+| `gameright` CLI | **absent** — not on PATH (cleanest: not installed in the run environment at all) | **present** — installed from PyPI at the pinned version |
+| GameRight MCP surface | **absent** — no GameRight MCP server configured or connected | **enabled and verified** — the MCP surface as shipped at the pinned version, connected |
+
+Pre-run checklist:
+
+- WITHOUT: assert the CLI is not on PATH and no GameRight MCP server is
+  configured in the run environment. Both absences, every run.
+- WITH arms: assert the CLI answers (`gameright --version`) **and** the
+  MCP tools actually list/connect (an MCP `tools/list` against the
+  GameRight server returns the registry's tools) — before the job
+  prompt is given. **A run where the MCP surface silently failed to
+  connect is invalid: it is re-run, not recorded.** The with-arm agent
+  may then use CLI and MCP as it chooses; the protocol measures the
+  harness as actually shipped, both surfaces on.
+
+`runner.py check-env --arm <arm>` performs the CLI half of the check
+and prints the MCP half as the manual assertion it is.
 
 ## The setup phase (a measured cost, per tier)
 
@@ -144,14 +174,18 @@ empty.
    (`record.py add --kind setup ...`), then snapshot the tree as the
    tier's golden state.
 3. **Job runs.** For each cell of the matrix (prompt A and prompt B ×
-   the three arms): prepare the arm's starting state (the runner's
-   default destination is the fixed run-tree path the prompts name),
-   dispatch a fresh agent with that prompt verbatim, let it finish,
-   then run the subject's check (`checks/check.sh <tree>`) for the
-   binary success verdict. Record the row (`record.py add --kind run
-   ...`) with the usage summed by `agent_id`, which prompt ran and its
-   SHA-256, and the run's drift observation (`--drift none` or a short
-   description of any out-of-scope work).
+   the three arms): verify the arm's environment (Environment control —
+   `runner.py check-env` plus the MCP assertion), prepare the arm's
+   starting state (the runner's default destination is the fixed
+   run-tree path the prompts name), dispatch a fresh agent with that
+   prompt verbatim, let it finish, then run the subject's check
+   (`checks/check.sh <tree>`) for the binary success verdict. Record the
+   row (`record.py add --kind run ...`) with the usage summed by
+   `agent_id`, which prompt ran and its SHA-256, the verified
+   environment (`--env-cli`, `--env-mcp`), and the run's drift
+   observation (`--drift none` or a short description of any
+   out-of-scope work). A with-arm run whose MCP surface failed to
+   connect is invalid — re-run it; do not record it.
 4. **Report.** `record.py render` regenerates `results/SUMMARY.md` from
    `results/results.jsonl`. The hub commits updated results; numbers are
    never edited by hand.
@@ -200,8 +234,10 @@ not pretend to automate the rest.
   and its cost is charged openly through the payback estimate rather
   than hidden.
 - **Environment parity matters**: same machine class, same model, same
-  harness for every arm of a trial batch. The WITHOUT arm must genuinely
-  lack `gameright` on PATH; a contaminated arm invalidates the batch.
+  harness for every arm of a trial batch — and the per-arm surface
+  control above is part of parity, verified per run, not assumed. A
+  contaminated WITHOUT arm (either surface reachable) or a with-arm run
+  on a silently-dead MCP surface invalidates the run.
 - **Subject seams are recorded, not smoothed over.** Each subject record
   names the places where the subject and the harness do not fit cleanly
   (layout assumptions, parser limits), because those seams are part of
