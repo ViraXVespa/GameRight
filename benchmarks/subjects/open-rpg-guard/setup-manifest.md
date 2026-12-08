@@ -43,3 +43,26 @@ Tier-specific:
   (`runner.py snapshot-setup --arena-path ...`), and the game must still
   import and boot clean (above). A full setup that breaks the game is a
   failed setup, not a benchmark input.
+- [ ] **Full script and design organization** (the adoption guide's
+      full tier, per the project owner's ruling of 2026-12-08: a
+      partial configuration is not a full configuration). First-party
+      scripts live under `scripts/` — the layout the tools verify
+      against — and design docs in their `design/` homes. A snapshot
+      whose scripts still sit in a foreign layout (`src/` or any other)
+      is a partial configuration and fails this yardstick, however
+      complete its docs, routes, and code map are; leaving the layout
+      as a recorded open decision is the partial outcome, not a way
+      past this item.
+- [ ] `gameright doc code-map check` passes **non-vacuously**: its
+      live-file universe (`.gd` files under `scripts/` +
+      `tools/data/`) actually contains the project's scripts. Verified
+      from the tree, not from the PASS alone — the code map's rows
+      name `scripts/` paths for the project's own scripts (contrast
+      the shared item above, whose example path sits in the pristine
+      layout because the simple tier keeps it).
+- [ ] `gameright prove script-cap` runs against the real layout with
+      no layout strays: no script is reported stray for living outside
+      `scripts/`. (Oversize and duplicate-basename findings are
+      findings; layout strays are a yardstick failure.)
+- [ ] `gameright look xref` resolves a real function with default
+      paths — no `--path` override pointing at a former layout.
