@@ -131,6 +131,23 @@ Pre-run checklist:
 `runner.py check-env --arm <arm>` performs the CLI half of the check
 and prints the MCP half as the manual assertion it is.
 
+**When the runtime cannot attach MCP at all.** Some agent runtimes
+cannot attach an MCP server to a session — there is no mechanism, so
+the GameRight MCP surface cannot be connected there no matter what
+the checklist says. A with-arm run in such a runtime records
+`env_mcp: "unavailable"` instead of `"verified"`: the run exercises
+the CLI surface only (the same generated registry the MCP surface
+serves), and the summary flags every such run (†) — the MCP-enabled
+comparison for those cells is still owed, to be run in a runtime that
+can attach the server. "verified" remains the standard the suite
+prefers; "unavailable" exists so a runtime limitation is recorded as
+provenance rather than papered over — a with-arm row claiming
+"verified" from a runtime that cannot attach MCP would be a false
+record, and a silently-dead surface in a runtime that *can* attach
+remains invalid, not "unavailable". WITHOUT rows still require
+"absent": a harness runtime that cannot attach MCP is not a verified
+absence, and `record.py` refuses the combination.
+
 ## The setup phase (a measured cost, per tier)
 
 Adoption is real work, so the benchmark charges for it. For each tier, a
