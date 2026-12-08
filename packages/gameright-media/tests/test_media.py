@@ -427,6 +427,22 @@ class TestClipCommand(unittest.TestCase):
         self.assertIn("must be 0 or more", text)
         self.assertFalse(target.exists())
 
+    def test_trim_reversed_range_refused(self):
+        # Round-18 audit F2: a reversed range reached ffmpeg, whose
+        # refusal was its own raw wording ("Error opening output
+        # files: Invalid argument"); caption/zoom refuse the same
+        # shape at load in plain words, and now trim does too. The
+        # happy path is test_trim above; end 0 (to the end) stays
+        # sanctioned.
+        target = self.out("t.mp4")
+        code, text = self.clip("trim", str(self.a), "--start", "0.7", "--end", "0.2",
+                               "--out", str(target))
+        self.assertEqual(code, 1)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("trim ends at 0.2 but starts at 0.7", text)
+        self.assertNotIn("ffmpeg failed", text)
+        self.assertFalse(target.exists())
+
     def test_info_on_a_text_file_named_png_fails(self):
         # Round-13 audit F9: ffprobe invents a 0x0 "video" stream
         # for a text file named .png, and info PASSed w=0 h=0.
@@ -580,6 +596,51 @@ class TestClipCommand(unittest.TestCase):
                                "--out", str(target))
         self.assertEqual(code, 0, text)
         self.assertAlmostEqual(clip.info(target)["sec"], 1.7, delta=0.15)
+
+    def test_join_fade_zero_refused(self):
+        # Round-18 audit F1: --fade 0 built an xfade of duration 0,
+        # which ends the output at the first cut's offset — the
+        # join PASSed at ~1 s with the second 1 s clip silently
+        # dropped. Join has no concat path (every join crossfades;
+        # the hard cut is the montage "cut" join), so a fade of 0
+        # or less refuses plainly instead.
+        target = self.out("j0.mp4")
+        code, text = self.clip("join", str(self.a), str(self.b), "--fade", "0",
+                               "--out", str(target))
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("not a positive number of seconds", text)
+        self.assertNotIn("ffmpeg failed", text)
+        self.assertFalse(target.exists())
+
+    def test_join_fade_negative_refused(self):
+        # Round-18 audit F1: a negative fade died as raw ffmpeg text
+        # ("Numerical result out of range"); it refuses in the same
+        # plain words as zero.
+        target = self.out("jn.mp4")
+        code, text = self.clip("join", str(self.a), str(self.b), "--fade", "-0.5",
+                               "--out", str(target))
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("not a positive number of seconds", text)
+        self.assertNotIn("ffmpeg failed", text)
+        self.assertFalse(target.exists())
+
+    def test_montage_fade_zero_refused(self):
+        # Round-18 audit F1, the montage surface: the CLI montage's
+        # seams are styled "fade", so --fade 0 spent the same broken
+        # xfade and dropped the second clip under a PASS. The
+        # control is test_montage_two_inputs_still_runs (the
+        # default fade) — and a spec montage whose seams are all
+        # "cut" never spends the fade at all (see the spec tests).
+        target = self.out("m0.mp4")
+        code, text = self.clip("montage", str(self.a), str(self.b), "--fade", "0",
+                               "--out", str(target))
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("not a positive number of seconds", text)
+        self.assertNotIn("ffmpeg failed", text)
+        self.assertFalse(target.exists())
 
     def test_join_single_input_refused(self):
         # Round-14 audit F2: join (and montage) accepted one input
@@ -1097,6 +1158,35 @@ class TestClipComposeCommand(unittest.TestCase):
         self._assert_spec_refused(
             '{"montage": ["a.mp4"], "fade": "lots"}',
             "is not usable", "\"fade\" is 'lots', not a number")
+
+    def test_spec_montage_fade_zero_refused(self):
+        # Round-18 audit F1: a spec fade of 0 on the default "fade"
+        # seams built the same broken xfade as the CLI's --fade 0
+        # and dropped every clip after the first under a PASS; the
+        # load refuses it where the type is refused.
+        self._assert_spec_refused(
+            '{"montage": ["a.mp4", "b.mp4"], "fade": 0}',
+            "is not usable", "\"fade\" is 0, not a positive number of seconds")
+
+    def test_spec_montage_fade_negative_refused(self):
+        self._assert_spec_refused(
+            '{"montage": ["a.mp4", "b.mp4"], "fade": -0.5}',
+            "is not usable", "\"fade\" is -0.5, not a positive number of seconds")
+
+    def test_spec_montage_fade_zero_cut_join_still_runs(self):
+        # The control beside the refusals above: with every seam
+        # styled "cut" (and no end card) the fade is never spent,
+        # so fade 0 is dead config, not a broken crossfade — the
+        # montage runs and both clips survive whole.
+        _static_clip(self.root / "s1.mp4", dur=1.5)
+        _static_clip(self.root / "s2.mp4", dur=1.5)
+        spec = {"montage": ["s1.mp4", "s2.mp4"], "join": "cut", "fade": 0}
+        sp = self.root / "cutfade.json"
+        sp.write_text(json.dumps(spec), encoding="utf-8")
+        target = self.out("cutfade.mp4")
+        code, text = self.clip("spec", str(sp), "--out", str(target))
+        self.assertEqual(code, 0, text)
+        self.assertAlmostEqual(clip.info(target)["sec"], 3.0, delta=0.2)
 
     def test_spec_montage_titles_not_a_list_of_text_refused(self):
         self._assert_spec_refused(
