@@ -163,6 +163,44 @@ def _load_image_or_fail(imgio, path: Path):
         )
 
 
+def _bad_out(dest: Path, what: str = "Output") -> Found | None:
+    """A FAIL Found when an output path cannot be saved to, else None.
+
+    The output side of these commands was the unguarded one: a
+    destination that is a folder, or whose extension names no format
+    PIL can save, died inside PIL's save as a raw traceback with no
+    RESULT line — after the work was done. Refuse up front instead,
+    in the group's plain shape (the way a missing input already
+    does). Callers reach this only after ``_load_or_fail`` has proven
+    the deps importable, so the lazy PIL import here cannot itself be
+    the failure.
+    """
+    if dest.is_dir():
+        return Found(
+            lines=[
+                f"{what} path is a folder: {dest}. Give a file path "
+                "with an image extension (e.g. .png). Nothing was written."
+            ],
+            status="FAIL",
+            fields={"error": "output-is-folder", "out": str(dest)},
+        )
+    from PIL import Image
+
+    fmt = Image.registered_extensions().get(dest.suffix.lower())
+    if fmt is None or fmt not in Image.SAVE:
+        return Found(
+            lines=[
+                f"{what} path {dest} ends in "
+                f"{dest.suffix or '(no extension)'}, not an image format "
+                "PIL can save. Give a file path with a known image "
+                "extension (e.g. .png). Nothing was written."
+            ],
+            status="FAIL",
+            fields={"error": "output-extension", "out": str(dest)},
+        )
+    return None
+
+
 def _default_out(src: Path, suffix: str) -> Path:
     return src.with_name(f"{src.stem}.{suffix}.png")
 
@@ -183,6 +221,9 @@ def build_key(src: Path, out: Path | None, band: int | None) -> Found:
     imgio = importlib.import_module("imglib.imgio")
     matte = importlib.import_module("imglib.matte")
     dest = out if out is not None else _default_out(src, "keyed")
+    bad = _bad_out(dest)
+    if bad is not None:
+        return bad
     image, fail = _load_image_or_fail(imgio, src)
     if fail is not None:
         return fail
@@ -234,11 +275,18 @@ def build_remap(
     kwargs: dict = {"wand_dist": wand, "edge": edge}
     if tol is not None:
         kwargs["tol"] = tol
+    dest = out if out is not None else _default_out(src, "remap")
+    bad = _bad_out(dest)
+    if bad is not None:
+        return bad
+    if mask is not None:
+        bad = _bad_out(mask, "Mask")
+        if bad is not None:
+            return bad
     image, fail = _load_image_or_fail(imgio, src)
     if fail is not None:
         return fail
     remapped, debug, info = key.remap_plate(image, **kwargs)
-    dest = out if out is not None else _default_out(src, "remap")
     imgio.save(remapped, dest)
     lines = []
     if mask is not None:
@@ -334,6 +382,10 @@ def build_compare(
         return fail
     imgio = importlib.import_module("imglib.imgio")
     compare = importlib.import_module("imglib.compare")
+    if heatmap is not None:
+        bad = _bad_out(heatmap, "Heatmap")
+        if bad is not None:
+            return bad
     a, fail = _load_image_or_fail(imgio, before)
     if fail is not None:
         return fail

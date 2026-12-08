@@ -15,7 +15,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 from gameright.core import cli
-from gameright.godot.prove import script_cap
+from gameright.godot.prove import dupes_check, script_cap, unused_check
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fixtures  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -112,6 +115,62 @@ class DispatchTests(unittest.TestCase):
         code, lines = self.run_cli(["prove", "script-cap", "--root", str(self.tree)])
         self.assertEqual(code, 1)
         self.assertTrue(lines[-1].startswith("RESULT FAIL"))
+
+
+class NegativeDisplayLimitTests(unittest.TestCase):
+    """Round-11 audit F5: a negative --top/--limit sliced from the
+    end and invented elided rows ("... 101 more rows" over a 3-row
+    result). Both display limits now refuse plainly, the way the
+    img/shot diff commands refuse a negative --tol/--max-ratio;
+    honest values are the control (their elision counts are real).
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.base = Path(self._tmp.name)
+
+    def run_cli(self, argv):
+        stream = io.StringIO()
+        code = cli.main(argv, stream=stream, log_root=self.base)
+        return code, stream.getvalue()
+
+    def test_dupes_negative_top_refused(self):
+        tree = fixtures.dupes_tree(self.base / "dupes")
+        found = dupes_check(tree, top=-100)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "negative-top")
+        code, text = self.run_cli(
+            ["prove", "dupes", "--top", "-100", "--root", str(tree)])
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("--top must be 0 or more", text)
+        self.assertNotIn("more rows", text)
+
+    def test_dupes_honest_top_counts_real_elision(self):
+        tree = fixtures.dupes_tree(self.base / "dupes")
+        found = dupes_check(tree, top=1)
+        body = "\n".join(found.lines)
+        total = found.fields["findings"]
+        self.assertIn(f"... {total - 1} more rows", body)
+
+    def test_unused_negative_limit_refused(self):
+        tree = fixtures.unused_tree(self.base / "unused")
+        found = unused_check(tree, limit=-1)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "negative-limit")
+        code, text = self.run_cli(
+            ["prove", "unused", "--limit", "-1", "--root", str(tree)])
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("--limit must be 0 or more", text)
+        self.assertNotIn("more rows", text)
+
+    def test_unused_honest_limit_runs(self):
+        tree = fixtures.unused_tree(self.base / "unused")
+        found = unused_check(tree, limit=1)
+        self.assertNotEqual(found.fields.get("error"), "negative-limit")
+        self.assertIn("... ", "\n".join(found.lines))
 
 
 if __name__ == "__main__":

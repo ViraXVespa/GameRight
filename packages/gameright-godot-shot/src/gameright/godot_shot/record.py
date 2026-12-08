@@ -22,6 +22,7 @@ from .driver import (
     _write_run_log,
 )
 from .flows import _cfg_from_flow, _flows_by_name, flow_header_error, load_flow
+from .images import _bad_png_out
 from .imgops import _downscale_exact, _paste, crop_region
 from .parse import _float, _int
 from .protocol import FLOW_DIR
@@ -832,6 +833,10 @@ def fullmap(ctx) -> tuple[str, dict]:
     out_png = Path(str(out_arg)).expanduser() if out_arg else log_dir / f"{stem}.png"
     if not out_png.is_absolute():
         out_png = root / out_png
+    bad_out = _bad_png_out(out_png)
+    if bad_out is not None:
+        ctx.out.extend(bad_out.lines)
+        return bad_out.status, bad_out.fields
     tiles = out_png.parent / f"{stem}-tiles"
     tiles.mkdir(parents=True, exist_ok=True)
     flow = {
