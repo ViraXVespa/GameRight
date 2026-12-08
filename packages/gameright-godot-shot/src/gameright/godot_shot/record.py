@@ -324,20 +324,28 @@ def textsize(ctx) -> tuple[str, dict]:
                      "object in that file; a bare value has no text-size "
                      "contract to check.")
         return "FAIL", {"found": 1, "unreadable": 1}
+    # Refusals below (a bad --min, a config or cover that fails
+    # validation, an unknown viewport or flow, a named flow whose
+    # header is bad) are FAIL, like this command's unreadable-config
+    # refusal above and every sibling shot refusal: the user named
+    # the thing and it cannot be used, so a driver chaining on the
+    # exit code must not proceed as if a check had run. Only the
+    # absent-config answer above stays INFO — nothing was named
+    # against state that does not exist. (Round-17 audit F1.)
     min_override, err = _float(getattr(args, "min", ""), 0.0)
     if err:
         ctx.out.line(f"Bad --min: {err}.")
-        return "INFO", {"found": 0}
+        return "FAIL", {"found": 0}
     if min_override > 0:
         cfg["min_css"] = min_override
     cfg_err = textsize_config_error(cfg)
     if cfg_err:
         ctx.out.line(f"Bad config in {_rel(root, cfg_path)}: {cfg_err}.")
-        return "INFO", {"found": 0}
+        return "FAIL", {"found": 0}
     cover_err = textsize_cover_error(cfg)
     if cover_err:
         ctx.out.line(f"Bad cover in {_rel(root, cfg_path)}: {cover_err}.")
-        return "INFO", {"found": 0}
+        return "FAIL", {"found": 0}
     gate = bool(getattr(args, "gate", False))
     vps = [v for v in str(getattr(args, "viewport", "") or "").split(",") if v] or (
         list(cfg.get("gate", [])) if gate else list(cfg["viewports"]))
@@ -346,7 +354,7 @@ def textsize(ctx) -> tuple[str, dict]:
     unknown = [v for v in vps if v not in cfg["viewports"]] + [f for f in flows if f not in known]
     if unknown:
         ctx.out.line("Unknown viewport or flow: " + ", ".join(unknown) + ".")
-        return "INFO", {"found": 0}
+        return "FAIL", {"found": 0}
     src = str(getattr(args, "from_dir", "") or "")
     out_arg = getattr(args, "out", None)
     out = (Path(src).expanduser() if src else
@@ -358,7 +366,7 @@ def textsize(ctx) -> tuple[str, dict]:
             header_err = flow_header_error(known[name])
             if header_err:
                 ctx.out.line(f"Bad flow in {FLOW_DIR}/{name}.json: {header_err}.")
-                return "INFO", {"found": 0}
+                return "FAIL", {"found": 0}
         binary, blocked = _preflight(root, str(getattr(args, "godot", "") or ""))
         if blocked is not None:
             ctx.out.extend(blocked.lines)
@@ -619,15 +627,19 @@ def movie(ctx) -> tuple[str, dict]:
     flows = _flows_by_name(root)
     flow, err = movie_compose(data, name, root, flows)
     if err:
+        # A named movie that cannot be composed is a refusal, not a
+        # survey answer: FAIL, like this command's bad-catalog
+        # refusal above and `shot flow` on a missing flow.
+        # (Round-17 audit F1.)
         ctx.out.line(f"Cannot compose movie: {err}.")
-        return "INFO", {"found": 0}
+        return "FAIL", {"found": 0}
     header_err = flow_header_error(flow)
     if header_err:
         # The catalog's own fields are checked at the load; a bad
         # number can still ride in from the flow a scenario cuts,
         # whose header the composed flow inherits.
         ctx.out.line(f"Cannot compose movie: composed flow header {header_err}.")
-        return "INFO", {"found": 0}
+        return "FAIL", {"found": 0}
     if bool(getattr(args, "dry_run", False)):
         ctx.out.line(f"# shot movie {name}: composed flow (dry run, nothing recorded)")
         for ln in json.dumps(flow, indent=1).splitlines():
@@ -839,8 +851,10 @@ def fullmap(ctx) -> tuple[str, dict]:
     floor_n = int(floor_arg) if floor_arg is not None else 1
     zoom_v, zoom_err = _float(getattr(args, "zoom", ""), 1.0)
     if zoom_err:
+        # A bad --zoom is a refusal: FAIL, like this command's bad
+        # --seed/--floor refusals above. (Round-17 audit F1.)
         ctx.out.line(f"Bad --zoom: {zoom_err}.")
-        return "INFO", {"found": 0}
+        return "FAIL", {"found": 0}
     max_px = int(getattr(args, "max_px", 8192) or 0)
     keep = bool(getattr(args, "keep_tiles", False))
     log_dir = _log_dir(ctx, root)
@@ -857,8 +871,11 @@ def fullmap(ctx) -> tuple[str, dict]:
     try:
         tiles.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
+        # An output folder that cannot be created is a write
+        # refusal: FAIL, like the img group's unwritable-out
+        # refusals. (Round-17 audit F1.)
         ctx.out.line(f"Could not create the tiles folder {tiles}: {exc.strerror or exc}.")
-        return "INFO", {"found": 0}
+        return "FAIL", {"found": 0}
     flow = {
         "name": "full-map", "scene": "dungeon", "seed": seed, "floor": floor_n,
         "zoom": zoom_v, "hud": 0, "settle_ms": 0, "fixed_fps": 60,
