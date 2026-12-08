@@ -232,6 +232,14 @@ def _default_out(src: Path, suffix: str) -> Path:
 
 def build_key(src: Path, out: Path | None, band: int | None) -> Found:
     """Key one chroma plate to alpha with imglib.matte (the staged keyer)."""
+    if band is not None and band < 0:
+        return Found(
+            lines=[f"--band must be 0 or more, got {band}: a negative "
+                   "band width keys with no edge band at all. "
+                   "Nothing was keyed."],
+            status="FAIL",
+            fields={"error": "negative-band", "band": band},
+        )
     gone = _missing_input(src)
     if gone is not None:
         return gone
@@ -286,6 +294,30 @@ def build_remap(
     mask: Path | None,
 ) -> Found:
     """Repaint a generated plate to exact #FF00FF (imglib.key.remap_plate)."""
+    if wand < 0:
+        return Found(
+            lines=[f"--wand must be 0 or more, got {wand}: a negative "
+                   "RGB distance matches no plate colour by distance. "
+                   "Nothing was remapped."],
+            status="FAIL",
+            fields={"error": "negative-wand", "wand": wand},
+        )
+    if tol is not None and tol < 0:
+        return Found(
+            lines=[f"--tol must be 0 or more, got {tol}: a negative "
+                   "Lab distance matches no plate colour. "
+                   "Nothing was remapped."],
+            status="FAIL",
+            fields={"error": "negative-tol", "tol": tol},
+        )
+    if edge < 0:
+        return Found(
+            lines=[f"--edge must be 0 or more, got {edge}: a negative "
+                   "radius hunts no bleed at all. "
+                   "Nothing was remapped."],
+            status="FAIL",
+            fields={"error": "negative-edge", "edge": edge},
+        )
     gone = _missing_input(src)
     if gone is not None:
         return gone
@@ -453,6 +485,14 @@ def build_compare(
 
 def build_info(png: Path, colors: int) -> Found:
     """Describe one image: size, alpha, content box, palette (imglib.look)."""
+    if colors < 0:
+        return Found(
+            lines=[f"--colors must be 0 or more, got {colors}: a negative "
+                   "count names no palette to list. "
+                   "Nothing was described."],
+            status="FAIL",
+            fields={"error": "negative-colors", "colors": colors},
+        )
     gone = _missing_input(png)
     if gone is not None:
         return gone

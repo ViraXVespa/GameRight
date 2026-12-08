@@ -198,32 +198,68 @@ def _files_for(root: Path, system: str) -> tuple[list[str], str]:
     return list(FILES), FILES[0]
 
 
-def _find(root: Path, key: str, system: str) -> tuple[list[tuple[Path, Hit]], bool]:
-    """((path, hit) for every row matching key, whether the main file exists)."""
+def _read_docs(
+    root: Path, names: list[str]
+) -> tuple[list[tuple[Path, str]], list[tuple[Path, str]]]:
+    """((path, text) for every named doc that reads, (path, detail)
+    for every one that exists but cannot be read as UTF-8 text).
+
+    A tunables file that is present but unreadable — bad bytes, or a
+    folder sitting at the file's path — must never be silently read
+    as an empty table: one stray byte used to wipe a whole valid
+    table from list's view and make diff report "no drift" over data
+    it never read (round-19 audit F1). Absent files are not in
+    either list; absence keeps the guide's INFO posture, and
+    ``doc code-map check`` FAILing plainly on an unreadable map is
+    the model for the unreadable side."""
+    docs: list[tuple[Path, str]] = []
+    unreadable: list[tuple[Path, str]] = []
+    for name in names:
+        path = root / "design" / name
+        if path.is_file():
+            try:
+                docs.append((path, docio.read_text(path).text))
+            except (OSError, UnicodeDecodeError) as exc:
+                unreadable.append((path, str(exc)))
+        elif path.exists():
+            unreadable.append((path, "it is a folder, not a file"))
+    return docs, unreadable
+
+
+def _unreadable_found(root: Path, unreadable: list[tuple[Path, str]], **fields: object) -> Found:
+    lines = [
+        f"{_rel(root, path)} is not readable UTF-8 text: {detail}"
+        for path, detail in unreadable
+    ]
+    lines.append(
+        "A tunables doc is a hand-authored markdown file; re-save it as UTF-8 and try again. "
+        "Its rows were not read, so no verdict was issued over them."
+    )
+    return _fail(lines, error="unreadable-tunables", **fields)
+
+
+def _find(
+    root: Path, key: str, system: str
+) -> tuple[list[tuple[Path, Hit]], bool, list[tuple[Path, str]]]:
+    """((path, hit) for every row matching key, whether the main file
+    exists, the present-but-unreadable docs)."""
     names, anchor = _files_for(root, system)
+    docs, unreadable = _read_docs(root, names)
     found: list[tuple[Path, Hit]] = []
-    for name in names:
-        path = root / "design" / name
-        if path.is_file():
-            try:
-                text = docio.read_text(path).text
-            except (OSError, UnicodeDecodeError):
-                continue
-            found += [(path, h) for h in find_hits(parse_hits(text), key)]
-    return found, (root / "design" / anchor).is_file()
+    for path, text in docs:
+        found += [(path, h) for h in find_hits(parse_hits(text), key)]
+    return found, (root / "design" / anchor).is_file(), unreadable
 
 
-def _all_rows(root: Path, system: str) -> tuple[list[tuple[Path, Hit]], bool]:
+def _all_rows(
+    root: Path, system: str
+) -> tuple[list[tuple[Path, Hit]], bool, list[tuple[Path, str]]]:
     names, anchor = _files_for(root, system)
+    docs, unreadable = _read_docs(root, names)
     rows: list[tuple[Path, Hit]] = []
-    for name in names:
-        path = root / "design" / name
-        if path.is_file():
-            try:
-                rows += [(path, h) for h in parse_hits(docio.read_text(path).text)]
-            except (OSError, UnicodeDecodeError):
-                continue
-    return rows, (root / "design" / anchor).is_file()
+    for path, text in docs:
+        rows += [(path, h) for h in parse_hits(text)]
+    return rows, (root / "design" / anchor).is_file(), unreadable
 
 
 def _no_tunables(root: Path, system: str, **fields: object) -> Found:
@@ -268,7 +304,9 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     dry = bool(opts.get("dry_run"))
 
     if action == "list":
-        rows, exists = _all_rows(root, system)
+        rows, exists, unreadable = _all_rows(root, system)
+        if unreadable:
+            return _unreadable_found(root, unreadable, rows=len(rows), total=len(rows))
         if not exists:
             return _no_tunables(root, system, rows=0, total=0)
         shown = rows
@@ -283,7 +321,9 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
         return _pass(lines, rows=len(shown), total=len(rows))
 
     if action == "diff":
-        rows, exists = _all_rows(root, system)
+        rows, exists, unreadable = _all_rows(root, system)
+        if unreadable:
+            return _unreadable_found(root, unreadable, rows=len(rows), conflicts=0)
         if not exists:
             return _no_tunables(root, system, rows=0, conflicts=0)
         by_key: dict[str, list[tuple[Path, Hit]]] = {}
@@ -309,7 +349,9 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
         raise _Refused(f"tunable {action}: pass --key (example: `gameright doc tunable {action} --key move_speed`).")
 
     if action == "get":
-        found, exists = _find(root, key, system)
+        found, exists, unreadable = _find(root, key, system)
+        if unreadable:
+            return _unreadable_found(root, unreadable, matches=len(found))
         if not exists:
             return _no_tunables(root, system, matches=0)
         if not found:
@@ -331,7 +373,13 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
         if value is None:
             raise _Refused("tunable set: pass --set with the new Live cell text.")
         value = str(value)
-        found, exists = _find(root, key, system)
+        found, exists, unreadable = _find(root, key, system)
+        if unreadable:
+            path, detail = unreadable[0]
+            raise _Refused(
+                f"{_rel(root, path)} is not readable UTF-8 text: {detail} "
+                "Its rows cannot be counted, so no match is safe to patch. Nothing was written."
+            )
         if not exists:
             raise _Refused(f"no design/{_files_for(root, system)[1]} under {root} — this tree has no tunables doc layer.")
         if len(found) != 1:
@@ -363,13 +411,25 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
             raise _Refused("tunable add: pass --set with the new row's Live cell text.")
         if not after_key:
             raise _Refused("tunable add: pass --after with the key of the row to insert below.")
-        existing, exists = _find(root, key, system)
+        existing, exists, unreadable = _find(root, key, system)
+        if unreadable:
+            path, detail = unreadable[0]
+            raise _Refused(
+                f"{_rel(root, path)} is not readable UTF-8 text: {detail} "
+                "Its rows cannot be counted, so no match is safe to patch. Nothing was written."
+            )
         if not exists:
             raise _Refused(f"no design/{_files_for(root, system)[1]} under {root} — this tree has no tunables doc layer.")
         if existing:
             where = ", ".join(f"{_rel(root, p)}:{_h.index + 1}" for p, _h in existing)
             return _pass([f"skip: a row for {key!r} already exists ({where})"], matches=len(existing), changed=0, dry_run=dry)
-        anchors, _ = _find(root, after_key, system)
+        anchors, _, anchor_unreadable = _find(root, after_key, system)
+        if anchor_unreadable:
+            path, detail = anchor_unreadable[0]
+            raise _Refused(
+                f"{_rel(root, path)} is not readable UTF-8 text: {detail} "
+                "Its rows cannot be counted, so no anchor is safe to use. Nothing was written."
+            )
         if len(anchors) != 1:
             raise _Refused(f"tunable add needs exactly one anchor row for {after_key!r}; found {len(anchors)}.")
         path, hit = anchors[0]
