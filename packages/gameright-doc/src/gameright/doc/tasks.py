@@ -112,7 +112,10 @@ def _read_task_file(root: Path, tid: str) -> tuple[Path, docio.TextFile]:
     path = root / TASKS_REL / f"{tid}.md"
     if not path.is_file():
         raise _Refused(f"no task {tid}; open tasks: {', '.join(load_tasks(root)) or 'none'}.")
-    return path, docio.read_text(path)
+    try:
+        return path, docio.read_text(path)
+    except (OSError, UnicodeDecodeError):
+        raise _Refused(f"task {tid} is not readable UTF-8 text; refusing to edit it.") from None
 
 
 def set_head(root: Path, path: Path, key: str, value: str) -> bool:
@@ -186,7 +189,10 @@ def write_index(root: Path, *, dry_run: bool = False) -> bool:
         if not dry_run:
             docio.write_text(path, f"# Tasks\n\n{block}\n")
         return True
-    before = docio.read_text(path)
+    try:
+        before = docio.read_text(path)
+    except (OSError, UnicodeDecodeError):
+        raise _Refused(f"{TASKS_REL}/{README} is not readable UTF-8 text; refusing to edit it.") from None
     i, j = before.text.find(BEGIN), before.text.find(END)
     if i < 0 or j < i:
         return False
@@ -281,7 +287,10 @@ def _body_arg(opts: dict, root: Path) -> str:
             path = cand
         if not path.is_file():
             raise _Refused(f"--body-file {body_file} is not a file.")
-        return docio.read_text(path).text
+        try:
+            return docio.read_text(path).text
+        except (OSError, UnicodeDecodeError):
+            raise _Refused(f"--body-file {body_file} is not readable UTF-8 text.") from None
     body = str(opts.get("body") or "")
     if "\\n" in body and "\n" not in body:
         return body.replace("\\n", "\n")
@@ -434,11 +443,18 @@ def _dispatch(root: Path, action: str, opts: dict, dry: bool) -> Found:
             if cpath is None:
                 raise _Refused(f"refused: changelog {changelog_rel} is outside the tree (or under .git).")
         if not dry:
+            cbefore = docio.TextFile(text="")
+            if cpath is not None and cpath.is_file():
+                try:
+                    cbefore = docio.read_text(cpath)
+                except (OSError, UnicodeDecodeError):
+                    raise _Refused(
+                        f"changelog {changelog_rel} is not readable UTF-8 text; refusing to edit it."
+                    ) from None
             path.unlink()
             if cpath is not None:
-                before = docio.read_text(cpath) if cpath.is_file() else docio.TextFile(text="")
                 bullet = f"- Finished task {tid}: {title}."
-                docio.write_text(cpath, _add_bullet(before.text, bullet), eol=before.eol, bom=before.bom)
+                docio.write_text(cpath, _add_bullet(cbefore.text, bullet), eol=cbefore.eol, bom=cbefore.bom)
             write_index(root)
         return _pass(lines, id=tid, changed=0 if dry else 1, dry_run=dry)
 
