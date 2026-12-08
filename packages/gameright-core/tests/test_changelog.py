@@ -26,6 +26,24 @@ CHANGELOG_TEXT = (
     "Foundation scaffold.\n"
 )
 
+# A Keep-a-Changelog-shaped file: bracketed version headings under an
+# Unreleased section (issue #65's subject shape).
+BRACKETED_CHANGELOG = (
+    "# Changelog\n"
+    "\n"
+    "All notable changes to this project are documented here.\n"
+    "\n"
+    "## [Unreleased]\n"
+    "\n"
+    "## [0.3.0] - 2026-11-20\n"
+    "\n"
+    "The cockpit update.\n"
+    "\n"
+    "## [0.2.0] - 2026-10-01\n"
+    "\n"
+    "Earlier.\n"
+)
+
 
 def entry(name: str, text: str) -> cl.Entry:
     return cl.parse_entry(name, text)
@@ -125,6 +143,73 @@ class VersionTests(unittest.TestCase):
         base, source = cl.base_from([], CHANGELOG_TEXT)
         self.assertEqual(base, cl.Version(0, 1, 0))
         self.assertIn("CHANGELOG", source)
+
+    def test_base_recognizes_v_prefixed_heading(self):
+        text = "# Changelog\n\n## v0.3.4 — 2026-11-20\n\nNotes.\n"
+        base, source = cl.base_from([], text)
+        self.assertEqual(base, cl.Version(0, 3, 4))
+        self.assertIn("CHANGELOG", source)
+
+    def test_base_recognizes_bracketed_headings(self):
+        for heading in (
+            "## [0.3.4] - 2026-11-20",
+            "## [v0.3.4] - 2026-11-20",
+            "## [0.3.4]",
+        ):
+            base, source = cl.base_from([], f"# Changelog\n\n{heading}\n\nNotes.\n")
+            self.assertEqual(base, cl.Version(0, 3, 4), heading)
+            self.assertIn("CHANGELOG", source, heading)
+
+    def test_base_mixed_shapes_newest_by_position_wins(self):
+        # Position decides, not shape: a foreign heading above
+        # GameRight's own shape is the newest record, and the other
+        # way around derives from the plain heading on top.
+        foreign_first = (
+            "# Changelog\n\n"
+            "## [0.4.0] - 2026-11-20\n\nNewer.\n\n"
+            "## 0.3.0 — 2026-10-01\n\nOlder.\n"
+        )
+        base, _source = cl.base_from([], foreign_first)
+        self.assertEqual(base, cl.Version(0, 4, 0))
+        plain_first = (
+            "# Changelog\n\n"
+            "## 0.4.0 — 2026-11-20\n\nNewer.\n\n"
+            "## [0.3.0] - 2026-10-01\n\nOlder.\n"
+        )
+        base, _source = cl.base_from([], plain_first)
+        self.assertEqual(base, cl.Version(0, 4, 0))
+
+    def test_base_refuses_unparseable_version_headings(self):
+        # Headings that announce a version but parse under no
+        # recognized shape: derivation refuses, naming the heading,
+        # instead of silently adopting the git tag as the base.
+        # (Issue #65 — the silent fallback bit the benchmark setup,
+        # which needed a hand-made local tag as the remedy.)
+        for heading in ("## 1.2", "## v2", "## [1.2]", "## [1.2.3"):
+            text = f"# Changelog\n\n{heading}\n\nNotes.\n"
+            with self.assertRaises(cl.EntryError, msg=heading) as caught:
+                cl.base_from(["v0.1.0"], text)
+            self.assertIn(heading, str(caught.exception))
+            self.assertIn("does not parse as one", str(caught.exception))
+
+    def test_base_unparseable_heading_below_a_parseable_one_does_not_refuse(self):
+        # The refusal fires only when NO heading parses; a broken old
+        # heading under a readable newest one does not block it.
+        text = (
+            "# Changelog\n\n"
+            "## 0.3.0 — 2026-11-20\n\nNewer.\n\n"
+            "## 0.2\n\nA broken old heading.\n"
+        )
+        base, _source = cl.base_from([], text)
+        self.assertEqual(base, cl.Version(0, 3, 0))
+
+    def test_base_non_version_headings_still_fall_back_to_tag(self):
+        # No version-looking headings at all — an Unreleased section
+        # is not one — keeps the fresh-repo tag fallback.
+        text = "# Changelog\n\n## [Unreleased]\n\nNothing released yet.\n"
+        base, source = cl.base_from(["v0.2.0"], text)
+        self.assertEqual(base, cl.Version(0, 2, 0))
+        self.assertIn("tag", source)
 
     def test_next_version(self):
         entries = [
@@ -433,6 +518,42 @@ class AssembleTests(unittest.TestCase):
             self.assertEqual(version, cl.Version(0, 1, 1))
             self.assertIn("## 0.1.1 — 2026-02-28", section)
 
+    def test_assemble_on_bracketed_changelog_inserts_at_the_top(self):
+        # Issue #65's placement symptom: on a Keep-a-Changelog file
+        # the first assemble used to append the new section at the
+        # end of the file, below the old record, because no heading
+        # was recognized. Bracketed headings are recognized now, so
+        # the section lands before the newest one — and the foreign
+        # headings stay exactly as written (recognition is read-only).
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.3.1-small-fix.md": ENTRY_PATCH_QUIET})
+            (root / "CHANGELOG.md").write_text(
+                BRACKETED_CHANGELOG, encoding="utf-8"
+            )
+            version, _ships, _count, _section = cl.assemble(root, "2026-12-08")
+            self.assertEqual(version, cl.Version(0, 3, 1))
+            text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+            self.assertLess(
+                text.index("## 0.3.1 — 2026-12-08"), text.index("## [0.3.0]")
+            )
+            self.assertIn("## [0.3.0] - 2026-11-20", text)
+            self.assertIn("## [Unreleased]", text)
+
+    def test_assemble_refuses_unparseable_headings_and_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.1.1-small-fix.md": ENTRY_PATCH_QUIET})
+            broken = "# Changelog\n\n## 1.2\n\nNotes.\n"
+            (root / "CHANGELOG.md").write_text(broken, encoding="utf-8")
+            with self.assertRaises(cl.EntryError) as caught:
+                cl.assemble(root, "2026-12-08")
+            self.assertIn("## 1.2", str(caught.exception))
+            self.assertEqual(
+                (root / "CHANGELOG.md").read_text(encoding="utf-8"), broken
+            )
+            self.assertTrue(
+                (root / "changelog" / "unreleased" / "0.1.1-small-fix.md").exists()
+            )
+
 
 def make_full_repo(root: Path, entries: dict[str, str] | None = None) -> Path:
     """make_repo plus subpackages: the shape the unified line must cover.
@@ -586,6 +707,19 @@ class RealTreeLockstepTests(unittest.TestCase):
         self.assertEqual(len(set(lockstep.values())), 1, lockstep)
 
 
+class RealTreeDerivationTests(unittest.TestCase):
+    def test_own_changelog_derives_the_current_line(self):
+        # Regression pin (issue #65): GameRight's own CHANGELOG.md
+        # derives exactly the base it derived before the heading-shape
+        # widening — the 0.1.1 line, from the changelog, not the tags.
+        # A release that moves the top heading updates this pin.
+        root = Path(__file__).resolve().parents[3]
+        text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+        base, source = cl.base_from([], text)
+        self.assertEqual(base, cl.Version(0, 1, 1))
+        self.assertIn("CHANGELOG", source)
+
+
 class HandlerTests(unittest.TestCase):
     def test_next_via_cli(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -599,7 +733,92 @@ class HandlerTests(unittest.TestCase):
             self.assertIn("next version: 0.2.0", out)
             self.assertIn("RESULT INFO", out)
             self.assertIn("version=0.2.0", out)
+            self.assertIn("base_from=changelog", out)
             self.assertIn("ships=yes", out)
+
+    def test_next_via_cli_on_bracketed_changelog(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.3.1-small-fix.md": ENTRY_PATCH_QUIET})
+            (root / "CHANGELOG.md").write_text(
+                BRACKETED_CHANGELOG, encoding="utf-8"
+            )
+            stream = io.StringIO()
+            code = cli.main(
+                ["doc", "changelog", "next", "--root", str(root)], stream=stream
+            )
+            out = stream.getvalue()
+            self.assertEqual(code, 0, out)
+            self.assertIn("base: 0.3.0 (from CHANGELOG.md)", out)
+            self.assertIn("base_from=changelog", out)
+            self.assertIn("next version: 0.3.1", out)
+
+    def test_next_via_cli_tag_fallback_names_the_tag_in_result(self):
+        # A headingless changelog on a tagged repo: the base comes
+        # from the tag, and the RESULT line says so (base_from=tag) —
+        # the fallback used to be visible only in a body line.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.2.1-small-fix.md": ENTRY_PATCH_QUIET})
+            (root / "CHANGELOG.md").write_text(
+                "# Changelog\n\nNo releases yet.\n", encoding="utf-8"
+            )
+
+            def git(*args: str) -> None:
+                subprocess.run(
+                    ["git", "-C", str(root), *args], check=True, capture_output=True
+                )
+
+            git("init", "-q")
+            git("add", "-A")
+            git(
+                "-c", "user.email=test@example.com", "-c", "user.name=Test",
+                "commit", "-qm", "fixture",
+            )
+            git("tag", "v0.2.0")
+            stream = io.StringIO()
+            code = cli.main(
+                ["doc", "changelog", "next", "--root", str(root)], stream=stream
+            )
+            out = stream.getvalue()
+            self.assertEqual(code, 0, out)
+            self.assertIn("base_from=tag", out)
+            self.assertIn("next version: 0.2.1", out)
+
+    def test_next_via_cli_refuses_unparseable_headings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.1.1-small-fix.md": ENTRY_PATCH_QUIET})
+            (root / "CHANGELOG.md").write_text(
+                "# Changelog\n\n## 1.2\n\nNotes.\n", encoding="utf-8"
+            )
+            stream = io.StringIO()
+            code = cli.main(
+                ["doc", "changelog", "next", "--root", str(root)], stream=stream
+            )
+            out = stream.getvalue()
+            self.assertEqual(code, 1)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("RESULT FAIL", out)
+            self.assertIn("## 1.2", out)
+
+    def test_check_diff_with_unparseable_changelog_headings_fails_plainly(self):
+        # The refusal is inherited by check: the change-set gather
+        # derives its base from the tree's changelog, so a tree whose
+        # headings announce versions none of them parse FAILs plainly
+        # instead of checking against a silently tag-derived base.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.2.0-context-command.md": ENTRY_MINOR_SHIP})
+            (root / "CHANGELOG.md").write_text(
+                "# Changelog\n\n## 1.2\n\nNotes.\n", encoding="utf-8"
+            )
+            diff = Path(tmp) / "change.diff"
+            diff.write_text(
+                "A\tchangelog/unreleased/0.2.0-context-command.md\n",
+                encoding="utf-8",
+            )
+            code, out = self._check_with_diff(root, diff)
+            self.assertEqual(code, 1)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("RESULT FAIL", out)
+            self.assertIn("does not parse as one", out)
 
     def test_check_via_cli_with_diff(self):
         with tempfile.TemporaryDirectory() as tmp:
