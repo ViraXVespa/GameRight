@@ -553,6 +553,33 @@ class BlanksTests(TreeCase):
         self.assertEqual(found.fields["changed"], 1)
         self.assertEqual(self.read("a.py"), "x = 1\n\ny = 2\n")
 
+    def test_blanks_named_out_of_tree_file_fails_and_writes_nothing(self):
+        # Round-12 audit F3: an explicitly named, EXISTING file
+        # outside the tree (/etc/hostname in the audit) returned
+        # PASS scanned=0 — the file was silently skipped, while a
+        # missing path and a relative escape FAIL plainly. A named
+        # path the command will not scan must FAIL the same way.
+        self.write("a.py", "x = 1\n\n\n\ny = 2\n")
+        outside = self.root.parent / "outside.py"
+        outside.write_text("x = 1\n\n\n\ny = 2\n", encoding="utf-8")
+        before = self.snapshot()
+        found = build_blanks(self.root, {"path": [str(outside)]})
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["changed"], 0)
+        self.assertEqual(found.fields["scanned"], 0)
+        self.assertIn("named path is not in the tree", "\n".join(found.lines))
+        self.assertEqual(self.snapshot(), before)
+        # The out-of-tree file itself is untouched too.
+        self.assertEqual(outside.read_text(encoding="utf-8"), "x = 1\n\n\n\ny = 2\n")
+
+    def test_blanks_named_out_of_tree_directory_fails(self):
+        # Round-12 audit F3, the directory half: a named directory
+        # outside the tree was likewise scanned as zero files.
+        found = build_blanks(self.root, {"path": [str(self.root.parent)]})
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["scanned"], 0)
+        self.assertIn("named path is not in the tree", "\n".join(found.lines))
+
     def test_blanks_keeps_bom_and_crlf(self):
         self.write_bytes("c.gd", b"\xef\xbb\xbfextends Node\r\n\r\n\r\nfunc f() -> void:\r\n\tpass\r\n")
         found = build_blanks(self.root, {"path": ["c.gd"]})

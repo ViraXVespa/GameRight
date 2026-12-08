@@ -265,6 +265,20 @@ class DiffTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL")
         self.assertIn("a.png: not a PNG file", found.lines[1])
 
+    def test_heatmap_out_through_a_file_refused_not_traceback(self):
+        # Round-12 audit F1: the diff heatmap's destination parent
+        # ran through an existing file, so the PNG writer's mkdir
+        # died as a raw FileExistsError traceback with no RESULT.
+        blocker = self.dir / "blocker"
+        blocker.write_bytes(b"a file, not a folder")
+        mod = bytearray(two_tone().pixels)
+        mod[0] = 0
+        a, b = self._pair(two_tone(), pngimg.Image(8, 8, bytes(mod)))
+        found = build_diff(a, b, out_dir=blocker / "diffs")
+        self.assertEqual(found.fields["found"], 0)
+        self.assertIn("cannot write", "\n".join(found.lines))
+        self.assertNotIn("Traceback", "\n".join(found.lines))
+
 
 class CropTests(unittest.TestCase):
     def setUp(self):
@@ -302,6 +316,43 @@ class CropTests(unittest.TestCase):
         out = self.dir / "ok.png"
         self.assertEqual(build_crop(self.png, "0,0,4,4", zoom=2, out=out).status, "PASS")
         self.assertTrue(out.is_file())
+
+    def test_png_write_through_a_file_raises_plain_words(self):
+        # Round-12 audit F1, the shared writer: a destination whose
+        # parent cannot be created raises PngError naming the path
+        # and the OS reason, not a raw OSError.
+        blocker = self.dir / "blocker"
+        blocker.write_bytes(b"a file, not a folder")
+        with self.assertRaises(pngimg.PngError) as caught:
+            pngimg.write(blocker / "out.png", two_tone())
+        self.assertIn("cannot write", str(caught.exception))
+        self.assertIn(str(blocker / "out.png"), str(caught.exception))
+
+    def test_out_through_a_file_refused_not_traceback(self):
+        # Round-12 audit F1: --out under an existing file passed the
+        # folder check and died in the writer's mkdir.
+        blocker = self.dir / "blocker"
+        blocker.write_bytes(b"a file, not a folder")
+        found = build_crop(self.png, "0,0,4,4", zoom=2, out=blocker / "c.png")
+        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.fields["found"], 0)
+        self.assertIn("cannot write", "\n".join(found.lines))
+        self.assertNotIn("Traceback", "\n".join(found.lines))
+        # Control: a creatable missing parent still crops.
+        out = self.dir / "new" / "c.png"
+        self.assertEqual(build_crop(self.png, "0,0,4,4", zoom=2, out=out).status, "PASS")
+        self.assertTrue(out.is_file())
+
+    def test_zoom_zero_refused_by_the_builder(self):
+        # Round-12 audit F4 (builder half): zoom 0 is outside the
+        # stated 1-16 range and must refuse, like 100 does — the
+        # handler half (an explicit --zoom 0 reaching the builder
+        # instead of being defaulted to 2) is covered in test_shot2.
+        found = build_crop(self.png, "0,0,4,4", zoom=0, out=self.dir / "c.png")
+        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.fields["found"], 0)
+        self.assertIn("--zoom 0 is outside 1-16", "\n".join(found.lines))
+        self.assertFalse((self.dir / "c.png").exists())
 
 
 class InspectTests(unittest.TestCase):

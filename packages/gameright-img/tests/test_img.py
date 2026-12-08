@@ -16,6 +16,7 @@ Two halves, mirroring the dependency split:
 """
 from __future__ import annotations
 
+import importlib
 import io
 import sys
 import tempfile
@@ -417,6 +418,77 @@ class UnusableOutputTests(unittest.TestCase):
         self.assertEqual(code, 0, text)
         self.assertIn("RESULT PASS", text)
         self.assertTrue(heat.is_file())
+
+
+@unittest.skipUnless(HAVE_DEPS, "imglib dependencies (numpy, Pillow, OpenCV) not installed")
+class UncreatableOutputTests(unittest.TestCase):
+    """Round-12 audit F1: a destination whose PARENT cannot be
+    created — the path runs through an existing file, or into a
+    place like /proc — passed the folder/extension checks and then
+    died in the save's mkdir as a raw FileExistsError /
+    NotADirectoryError traceback with no RESULT line. The save now
+    refuses plainly (error=output-unwritable) and writes nothing; a
+    creatable missing parent is the control."""
+
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.dir = Path(self._td.name)
+        self.src = self.dir / "nail.png"
+        self.src.write_bytes((GOLDEN / "sources" / "nail.png").read_bytes())
+        # An existing file used as a path component: nothing under
+        # it can ever be created.
+        self.blocker = self.dir / "blocker"
+        self.blocker.write_bytes(b"a file, not a folder")
+
+    def tearDown(self):
+        self._td.cleanup()
+
+    def _run(self, argv: list[str]) -> tuple[int, str]:
+        stream = io.StringIO()
+        code = cli.main(argv, stream=stream)
+        return code, stream.getvalue()
+
+    def _assert_unwritable(self, argv: list[str]):
+        code, text = self._run(argv)
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("error=output-unwritable", text)
+        self.assertIn("cannot write", text)
+        self.assertIn("Nothing was written", text)
+        self.assertNotIn("Traceback", text)
+        self.assertNotIn("FileExistsError", text)
+        self.assertNotIn("NotADirectoryError", text)
+
+    def test_imgio_save_raises_plain_words(self):
+        imgio = importlib.import_module("imglib.imgio")
+        image = imgio.load(self.src)
+        with self.assertRaises(ValueError) as caught:
+            imgio.save(image, self.blocker / "out.png")
+        self.assertIn("cannot write", str(caught.exception))
+        self.assertIn(str(self.blocker / "out.png"), str(caught.exception))
+
+    def test_key_out_through_a_file_refused(self):
+        self._assert_unwritable(
+            ["img", "key", str(self.src), "--out", str(self.blocker / "out.png")]
+        )
+
+    def test_remap_out_through_a_file_refused(self):
+        self._assert_unwritable(
+            ["img", "remap", str(self.src), "--out", str(self.blocker / "out.png")]
+        )
+
+    def test_compare_heatmap_through_a_file_refused(self):
+        self._assert_unwritable(
+            ["img", "compare", str(self.src), str(self.src),
+             "--heatmap", str(self.blocker / "heat.png")]
+        )
+
+    def test_creatable_missing_parent_still_writes(self):
+        out = self.dir / "new" / "deep" / "out.png"
+        code, text = self._run(["img", "key", str(self.src), "--out", str(out)])
+        self.assertNotIn("RESULT FAIL", text)
+        self.assertNotIn("Traceback", text)
+        self.assertTrue(out.is_file())
 
 
 if __name__ == "__main__":

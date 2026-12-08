@@ -600,8 +600,18 @@ def warnscan(
     new_rows: list[dict] = []
     if save_baseline:
         target = Path(save_baseline).expanduser()
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+        except OSError as exc:
+            return Found(
+                lines=lines + [
+                    f"baseline could not be saved to {target}: "
+                    f"{exc.strerror or exc}"
+                ],
+                status="FAIL",
+                fields={"findings": len(findings), "new": 0},
+            )
         lines.append(f"baseline saved: {target} ({len(rows)} findings)")
     if baseline:
         base_path = Path(baseline).expanduser()

@@ -304,7 +304,7 @@ def build_task(root: Path, action: str, opts: dict) -> Found:
     dry = bool(opts.get("dry_run"))
     try:
         return _dispatch(root, action, opts, dry)
-    except _Refused as exc:
+    except (_Refused, docio.WriteError) as exc:
         return _fail([str(exc)], action=action, changed=0)
 
 

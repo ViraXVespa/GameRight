@@ -122,6 +122,39 @@ class ZoomTests(unittest.TestCase):
             self.assertIn("Output is a folder, not a PNG file",
                           "\n".join(found.lines))
 
+    def test_build_zoom_out_through_a_file_refused_not_traceback(self):
+        # Round-12 audit F1, the zoom half: --out under an existing
+        # file passed the folder check and died in the writer's
+        # mkdir as a raw FileExistsError traceback.
+        with tempfile.TemporaryDirectory() as td:
+            src = write_png(Path(td) / "s.png", solid(16, 16))
+            blocker = Path(td) / "blocker"
+            blocker.write_bytes(b"a file, not a folder")
+            found = images.build_zoom(
+                src, boxes=["0,0,8,8"], centers=[], size_text="64,64", norms=[],
+                space="down", scale=2, grid=False, out=blocker / "z.png")
+            self.assertEqual(found.status, "INFO")
+            self.assertEqual(found.fields["found"], 0)
+            self.assertIn("cannot write", "\n".join(found.lines))
+            self.assertNotIn("Traceback", "\n".join(found.lines))
+
+    def test_build_zoom_nonpositive_scale_refused(self):
+        # Round-12 audit F4: --scale 0 was silently defaulted by the
+        # handler and --scale -2 silently clamped to 1 by the tile
+        # renderer; both rendered a different command under PASS.
+        with tempfile.TemporaryDirectory() as td:
+            src = write_png(Path(td) / "s.png", solid(16, 16))
+            for scale in (0, -2):
+                found = images.build_zoom(
+                    src, boxes=["0,0,8,8"], centers=[], size_text="64,64",
+                    norms=[], space="down", scale=scale, grid=False,
+                    out=Path(td) / "z.png")
+                self.assertEqual(found.status, "INFO", scale)
+                self.assertEqual(found.fields["found"], 0)
+                self.assertIn("not a positive whole number",
+                              "\n".join(found.lines))
+                self.assertFalse((Path(td) / "z.png").exists())
+
 
 class MontageTests(unittest.TestCase):
     def test_montage_geometry(self):
@@ -1005,6 +1038,42 @@ class CliDispatch2Tests(unittest.TestCase):
             code, out = self.run_cli(["shot", "zoom", str(png), "--box", "0,0,8,8"])
             self.assertEqual(code, 0)
             self.assertIn("RESULT PASS", out)
+
+    def test_crop_zoom_zero_dispatch_refuses_not_defaults(self):
+        # Round-12 audit F4, the handler half: --zoom 0 was read
+        # through "or 2", so the explicit 0 never reached the
+        # builder's 1-16 refusal and the crop ran at zoom 2.
+        with tempfile.TemporaryDirectory() as td:
+            png = write_png(Path(td) / "s.png", solid(16, 16))
+            target = Path(td) / "c.png"
+            code, out = self.run_cli(
+                ["shot", "crop", str(png), "--box", "0,0,8,8",
+                 "--zoom", "0", "--out", str(target)])
+            self.assertIn("--zoom 0 is outside 1-16", out)
+            self.assertIn("RESULT INFO", out)
+            self.assertNotIn("Traceback", out)
+            self.assertFalse(target.exists())
+            # Control: the default (no --zoom) still crops at 2.
+            code, out = self.run_cli(
+                ["shot", "crop", str(png), "--box", "0,0,8,8",
+                 "--out", str(target)])
+            self.assertEqual(code, 0)
+            self.assertIn("RESULT PASS", out)
+            self.assertTrue(target.is_file())
+
+    def test_zoom_scale_zero_dispatch_refuses_not_defaults(self):
+        # Round-12 audit F4, the handler half: --scale 0 was read
+        # through "or 4" and rendered at scale 4 under PASS.
+        with tempfile.TemporaryDirectory() as td:
+            png = write_png(Path(td) / "s.png", solid(16, 16))
+            target = Path(td) / "z.png"
+            code, out = self.run_cli(
+                ["shot", "zoom", str(png), "--box", "0,0,8,8",
+                 "--scale", "0", "--out", str(target)])
+            self.assertIn("not a positive whole number", out)
+            self.assertIn("RESULT INFO", out)
+            self.assertNotIn("Traceback", out)
+            self.assertFalse(target.exists())
 
     def _textsize_project(self, td: str, cover: dict) -> tuple[Path, Path]:
         root = Path(td) / "proj"

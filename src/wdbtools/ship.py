@@ -460,18 +460,29 @@ def publish_notes(root: Path, site: Path) -> Found:
         if note
     ]
     data_dir = site / "data"
-    data_dir.mkdir(parents=True, exist_ok=True)
-    (data_dir / "version.json").write_text(
-        json.dumps(version, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-    (data_dir / "changelog.json").write_text(
-        json.dumps(changelog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-    payload = {"version": version, "changelog": changelog}
-    (data_dir / "notes.js").write_text(
-        "window.__wdbNotes = %s;\n" % json.dumps(payload, ensure_ascii=False),
-        encoding="utf-8",
-    )
+    try:
+        data_dir.mkdir(parents=True, exist_ok=True)
+        (data_dir / "version.json").write_text(
+            json.dumps(version, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        (data_dir / "changelog.json").write_text(
+            json.dumps(changelog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        payload = {"version": version, "changelog": changelog}
+        (data_dir / "notes.js").write_text(
+            "window.__wdbNotes = %s;\n" % json.dumps(payload, ensure_ascii=False),
+            encoding="utf-8",
+        )
+    except OSError as exc:
+        return Found(
+            lines=[
+                f"notes could not be published to {data_dir}: "
+                f"{exc.strerror or exc}. The site path must be a folder "
+                "this process can create and write in.",
+            ],
+            status="FAIL",
+            fields={"found": 0, "site": str(site)},
+        )
     label = str(version.get("label") or "")
     entries = changelog.get("entries")
     entry_count = len(entries) if isinstance(entries, list) else 0
@@ -647,25 +658,33 @@ def run_export(
             stripped, n = _MCP_AUTOLOAD.subn("", project_original)
             if n:
                 project_path.write_text(stripped, encoding="utf-8")
-            out_dir.mkdir(parents=True, exist_ok=True)
-            mode = "--export-debug" if debug else "--export-release"
-            code, tail = _run_step(
-                [
-                    str(exe),
-                    "--headless",
-                    "--path",
-                    str(root),
-                    mode,
-                    wanted,
-                    str(out_dir / "index.html"),
-                ],
-                timeout,
-            )
-            lines.append(
-                f"step godot-export exit={code}" + (f" ({_clip(tail)})" if tail else "")
-            )
-            if code != 0:
-                failed_step = "godot-export"
+            try:
+                out_dir.mkdir(parents=True, exist_ok=True)
+            except OSError as exc:
+                lines.append(
+                    f"step prepare-output failed: cannot create {out_dir} "
+                    f"({exc.strerror or exc})"
+                )
+                failed_step = "prepare-output"
+            if not failed_step:
+                mode = "--export-debug" if debug else "--export-release"
+                code, tail = _run_step(
+                    [
+                        str(exe),
+                        "--headless",
+                        "--path",
+                        str(root),
+                        mode,
+                        wanted,
+                        str(out_dir / "index.html"),
+                    ],
+                    timeout,
+                )
+                lines.append(
+                    f"step godot-export exit={code}" + (f" ({_clip(tail)})" if tail else "")
+                )
+                if code != 0:
+                    failed_step = "godot-export"
     finally:
         restored = restore()
     lines.append(f"import sidecars restored={restored}")
