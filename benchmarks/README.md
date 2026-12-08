@@ -179,6 +179,26 @@ canonical prompt and adoption guide (0.1.1). Until it is published, the
 suite is complete but unrun — which is why the results record starts
 empty.
 
+**The full tier's definition tightened after the first trials
+(2026-12-08).** The recorded full-tier setup of the open-rpg-guard
+subject authored the design surfaces (routes, code map) but
+deliberately left the game's scripts in `src/` — the layout the game
+shipped with — recording the move as an open decision in its
+`SETUP_NOTES.md`. On that tree `doc code-map check` passed vacuously
+(its live-file universe, `scripts/` + `tools/data/`, held no game
+scripts) and `prove script-cap` reported every script as a stray. The
+project owner's ruling of 2026-12-08: full script and design
+organization is part of the full configuration — a partial
+configuration is not a full configuration. The adoption guide's full
+tier and this suite's setup yardstick
+(`subjects/open-rpg-guard/setup-manifest.md`) now define full
+accordingly. The 2026-12-08 full-tier rows predate the ruling: their
+setup is a partial configuration by the current definition, and the
+with-full numbers stand as measured, under this note — they are the
+cost and payoff of that partial configuration, and a full-tier trial
+under the tightened definition is a new measurement, not a correction
+to these rows.
+
 ## Running trials (the procedure)
 
 1. **Prepare.** `runner/runner.py clone` fetches the subject at its pinned
