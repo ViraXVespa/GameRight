@@ -134,6 +134,92 @@ class ManifestTests(unittest.TestCase):
             )
 
 
+class ManifestPathTests(unittest.TestCase):
+    """Where manifest_path() finds the manifest: a checkout's own
+    deps.toml wins; a bare installed distribution (no checkout around
+    the installed file) falls back to the copy bundled in the package
+    — the resolution that makes `prove deps` work for installed users
+    at all (it previously always ended manifest=unreadable for them).
+    """
+
+    def setUp(self):
+        import tempfile
+
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.base = Path(self._tmp.name)
+        self._real_file = deps.__file__
+        self.addCleanup(setattr, deps, "__file__", self._real_file)
+
+    def fake_installed_file(self, site: Path) -> Path:
+        """A deps.py path in a fake installed layout under ``site``."""
+        core = site / "gameright" / "core"
+        core.mkdir(parents=True)
+        return core / "deps.py"
+
+    def point_module_at(self, fake_file: Path):
+        deps.__file__ = str(fake_file)
+
+    def test_installed_layout_resolves_the_bundled_copy(self):
+        site = self.base / "venv" / "lib" / "site-packages"
+        fake = self.fake_installed_file(site)
+        bundle = fake.parent / "data" / deps.MANIFEST_NAME
+        bundle.parent.mkdir()
+        bundle.write_text(MANIFEST, encoding="utf-8")
+        self.point_module_at(fake)
+        self.assertEqual(deps.manifest_path(), bundle)
+        # And the resolution is usable end to end: the manifest loads.
+        names = {d.name for d in deps.load_manifest()}
+        self.assertIn("godot", names)
+
+    def test_checkout_manifest_wins_over_the_bundle(self):
+        checkout = self.base / "checkout"
+        site = checkout / "venv" / "lib" / "site-packages"
+        fake = self.fake_installed_file(site)
+        bundle = fake.parent / "data" / deps.MANIFEST_NAME
+        bundle.parent.mkdir()
+        bundle.write_text(MANIFEST, encoding="utf-8")
+        own = checkout / deps.MANIFEST_NAME
+        own.write_text(MANIFEST, encoding="utf-8")
+        self.point_module_at(fake)
+        self.assertEqual(deps.manifest_path(), own)
+
+    def test_missing_bundle_keeps_the_historical_answer(self):
+        # A broken install (no checkout manifest, no bundle) still
+        # resolves to the walk-up path, so the failure names the
+        # expected site-packages/deps.toml rather than a new place.
+        site = self.base / "venv" / "lib" / "site-packages"
+        fake = self.fake_installed_file(site)
+        self.point_module_at(fake)
+        self.assertEqual(deps.manifest_path(), site / deps.MANIFEST_NAME)
+
+    def test_bundled_copy_is_identical_to_the_checkout_manifest(self):
+        # The bundle is a copy of the one declaration, not a second
+        # declaration: the two must never drift. In a single-package
+        # context (no checkout around the tests) there is nothing to
+        # compare against, so skip with the reason stated.
+        checkout_manifest = ROOT / deps.MANIFEST_NAME
+        if not checkout_manifest.is_file():
+            self.skipTest(
+                "no checkout manifest beside the tests "
+                "(single-package context)"
+            )
+        bundled = (
+            Path(deps.__file__).resolve().parent / "data" / deps.MANIFEST_NAME
+        )
+        self.assertTrue(
+            bundled.is_file(),
+            "the bundled manifest copy is missing from the package",
+        )
+        self.assertEqual(
+            bundled.read_bytes(),
+            checkout_manifest.read_bytes(),
+            "packages/gameright-core/src/gameright/core/data/deps.toml "
+            "has drifted from the repo-root deps.toml — copy the "
+            "declaration over; the bundle must stay identical",
+        )
+
+
 class CheckTests(unittest.TestCase):
     def setUp(self):
         self.manifest = deps.parse_manifest(MANIFEST)
