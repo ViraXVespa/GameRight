@@ -582,9 +582,23 @@ def warnscan(
                 status="FAIL",
                 fields={"findings": len(findings), "new": 0},
             )
+        try:
+            base_data = json.loads(base_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            return Found(
+                lines=lines + [f"baseline is not readable JSON: {base_path}"],
+                status="FAIL",
+                fields={"findings": len(findings), "new": 0},
+            )
+        if not isinstance(base_data, list) or not all(isinstance(r, dict) for r in base_data):
+            return Found(
+                lines=lines + [f"baseline is not a list of findings: {base_path}"],
+                status="FAIL",
+                fields={"findings": len(findings), "new": 0},
+            )
         base_keys = {
             (str(r.get("kind")), str(r.get("norm")), str(r.get("site")))
-            for r in json.loads(base_path.read_text(encoding="utf-8"))
+            for r in base_data
         }
         new_rows = [r for r in rows if (r["kind"], r["norm"], r["site"]) not in base_keys]
         lines.append(f"baseline diff: {len(new_rows)} new finding(s)")
