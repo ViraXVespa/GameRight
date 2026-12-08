@@ -508,7 +508,9 @@ def gather_changeset(
     With ``base_ref``, base-side data (pending entry names and contents,
     the base CHANGELOG.md) is read from that git ref; without it, the
     working tree stands in for the base, which still catches malformed
-    entries and missing-entry changes on a plain checkout.
+    entries and missing-entry changes on a plain checkout. A base_ref
+    git cannot resolve raises EntryError: an unreadable ref must not
+    silently stand in as an empty base.
     """
     pairs = parse_diff(diff_text)
     unreleased = root / UNRELEASED_REL
@@ -523,6 +525,14 @@ def gather_changeset(
     base_entries: list[Entry] = []
     base_changelog = ""
     if base_ref:
+        if _git(root, "rev-parse", "--verify", "--quiet", f"{base_ref}^{{commit}}") is None:
+            # An unreadable base ref would silently empty the base
+            # side (no base entries, no base changelog) and change the
+            # verdict's inputs; refuse instead, like an unreadable
+            # --range.
+            raise EntryError(
+                f"git could not read the base ref {base_ref!r} in {root}."
+            )
         listing = _git(root, "ls-tree", "--name-only", base_ref, UNRELEASED_REL + "/")
         if listing:
             base_names = {
@@ -784,7 +794,16 @@ def _diff_text(root: Path, ctx) -> str | None:
             raise EntryError(f"diff file {path} is not readable: {exc}") from None
     range_arg = getattr(ctx.args, "range", None)
     if range_arg:
-        return _git(root, "diff", "--name-status", str(range_arg))
+        diff = _git(root, "diff", "--name-status", str(range_arg))
+        if diff is None:
+            # An explicitly given range git cannot read must not be
+            # folded into "no change set given": the caller would run
+            # the weaker local check and could report PASS for a check
+            # that never ran.
+            raise EntryError(
+                f"git could not read the range {str(range_arg)!r} in {root}."
+            )
+        return diff
     return None
 
 

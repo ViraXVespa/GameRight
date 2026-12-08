@@ -338,6 +338,15 @@ def _number_field_error(d: dict, key: str, where: str) -> str:
 
 _STEP_NUMBER_FIELDS = ("start", "end", "at", "dur", "sub_size")
 
+_STEP_OP_NUMBER_FIELDS = {"export": ("width",)}
+
+_STEP_TEXT_FIELDS = {
+    "caption": ("text",),
+    "lower_third": ("title", "sub"),
+}
+
+_EXPORT_KINDS = ("x", "gif", "portrait")  # the clip command's --kind choices
+
 _STEP_REQUIRED_KEYS = {
     "callout": ("text",),
     "hold": ("at",),
@@ -348,10 +357,35 @@ _STEP_REQUIRED_KEYS = {
 
 def _step_number_error(s: dict, where: str) -> str:
     """The first wrong-typed numeric field of a spec step, or ''."""
-    for key in _STEP_NUMBER_FIELDS:
+    fields = _STEP_NUMBER_FIELDS + _STEP_OP_NUMBER_FIELDS.get(s.get("op"), ())
+    for key in fields:
         err = _number_field_error(s, key, where)
         if err:
             return err
+    return ""
+
+
+def _step_text_error(s: dict, where: str) -> str:
+    """The first wrong-typed text field of a spec step, or ''.
+
+    The runner hands these to the text layout bare — a caption's text
+    to the subtitle writer, a lower-third's title/sub to PIL — so a
+    non-string died as a TypeError/AttributeError mid-run; the load
+    refuses it here instead. An export step's kind is held to the same
+    choices the clip command's --kind flag allows: the spec spells the
+    key "for" (a stray "kind" key is read as the same intent), and an
+    unknown value silently produced the default MP4 export."""
+    head = f"{where} " if where else ""
+    for key in _STEP_TEXT_FIELDS.get(s.get("op"), ()):
+        if key in s and not isinstance(s[key], str):
+            return f"{head}\"{key}\" is {s[key]!r}, not text"
+    if s.get("op") == "export":
+        for key in ("for", "kind"):
+            if key in s and s[key] not in _EXPORT_KINDS:
+                return (
+                    f"{head}(export) \"{key}\" is {s[key]!r}, "
+                    f"not one of {', '.join(_EXPORT_KINDS)}"
+                )
     return ""
 
 
@@ -390,8 +424,11 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
     crop-first path. The spec file is user-maintained: unreadable JSON,
     or a document of the wrong shape (not an object, no "in" and no
     "montage", "steps"/"montage" not lists of the right entries, a
-    numeric step field — start/end/at/dur/sub_size, hold_end — not a
-    number; a numeric string is read as the number it names; a step
+    numeric step field — start/end/at/dur/sub_size, hold_end, an
+    export step's width — not a number; a numeric string is read as
+    the number it names; a text step field — a caption's text, a
+    lower-third's title/sub — not text; an export step's kind outside
+    x/gif/portrait; a step
     missing a key its op reads bare — op itself, a callout's text, a
     hold's at, a lower_third's title, a ba's after — or a montage
     segment without a clip), refuses with a ClipError naming the file
@@ -418,7 +455,11 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
     # string is normalized to the float it names (see
     # _number_field_error).
     for k, s in enumerate(d.get("steps", [])):
-        err = _step_presence_error(s, f"step {k}") or _step_number_error(s, f"step {k}")
+        err = (
+            _step_presence_error(s, f"step {k}")
+            or _step_number_error(s, f"step {k}")
+            or _step_text_error(s, f"step {k}")
+        )
         if err:
             raise ClipError(f"spec {path} is not usable: {err}")
     err = _number_field_error(d, "hold_end", "")
@@ -434,7 +475,11 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
             raise ClipError(f"spec {path} is not usable: {err}")
         for s in m.get("callouts", []):
             if isinstance(s, dict):
-                err = _step_presence_error(s, "a montage segment callout") or _step_number_error(s, "a montage segment callout")
+                err = (
+                    _step_presence_error(s, "a montage segment callout")
+                    or _step_number_error(s, "a montage segment callout")
+                    or _step_text_error(s, "a montage segment callout")
+                )
                 if err:
                     raise ClipError(f"spec {path} is not usable: {err}")
     rel = lambda p: p if Path(p).is_absolute() else path.parent / p  # noqa: E731
