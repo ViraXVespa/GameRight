@@ -49,6 +49,26 @@ class MetapackageTests(unittest.TestCase):
         }
         self.assertEqual(set(pinned), on_disk)
 
+    def test_every_dist_description_fits_pypis_summary_limit(self):
+        # PyPI rejects an upload whose `summary` (the pyproject
+        # `description`) exceeds 512 characters, with an HTTP 400 at
+        # upload time — a rule `twine check` does not enforce. The
+        # root metapackage's first live publish failed on exactly
+        # this (its description ran ~850 characters), so the limit
+        # is policed here, over every dist enumerated from the tree.
+        pyprojects = [ROOT / "pyproject.toml"] + sorted(
+            (ROOT / "packages").glob("*/pyproject.toml")
+        )
+        for pyproject in pyprojects:
+            project = _project(pyproject)
+            self.assertLessEqual(
+                len(project["description"]),
+                512,
+                f"{project['name']}: description is "
+                f"{len(project['description'])} characters; "
+                "PyPI's summary limit is 512",
+            )
+
     def test_every_dist_declares_the_mit_license_spdx_style(self):
         pyprojects = [ROOT / "pyproject.toml"] + sorted(
             (ROOT / "packages").glob("*/pyproject.toml")
