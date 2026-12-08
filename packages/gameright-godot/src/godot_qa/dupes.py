@@ -285,9 +285,11 @@ def run(root: Path, *, lang: str = "all", min_lines: int = 4, min_block: int = 8
     Without gate this is the demo's finder mode: status INFO, every row
     reported. With gate, rows are checked against the allow file
     (dupes_gate.check): PASS when every gated row is listed with a
-    reason and no entry is stale, FAIL otherwise.
+    reason and no entry is stale, FAIL otherwise — including when the
+    allow file itself cannot be used, which FAILs naming the file
+    instead of raising.
     """
-    from .model import Report
+    from .model import DataFileError, Report
 
     rows = find(root, lang, min_lines, min_block, min_run, min_clone, config)
     counts = {k: sum(1 for r in rows if r["kind"] == k) for k in KINDS}
@@ -297,7 +299,12 @@ def run(root: Path, *, lang: str = "all", min_lines: int = 4, min_block: int = 8
     fields: dict = {"findings": len(rows), **counts}
     status = "INFO"
     if gate:
-        g = dupes_gate.check(root, rows, gate_score, config.allow_rel)
+        try:
+            g = dupes_gate.check(root, rows, gate_score, config.allow_rel)
+        except DataFileError as e:
+            lines.append(str(e))
+            return Report(checker="dupes", status="FAIL", counts=counts, rows=rows,
+                          lines=lines, fields=fields)
         bad = len(g["new"]) + len(g["stale"]) + len(g["nowhy"])
         status = "FAIL" if bad else "PASS"
         fields.update({"gated": len(g["gated"]), "kept": len(g["kept"]), "new": len(g["new"]),

@@ -558,5 +558,68 @@ class TestComposePure(unittest.TestCase):
         self.assertEqual(compose.focus_region([], info), [40.0, 0, 80.0, 120])
 
 
+class MoviesJsonRefusals(unittest.TestCase):
+    """Malformed or mis-shaped user JSON refuses as ClipError naming
+    the file, never a traceback out of region()/keys() (audit F5)."""
+
+    def make_root(self, td: str, movies_text: str) -> Path:
+        root = Path(td)
+        data_dir = root / "tools" / "data"
+        data_dir.mkdir(parents=True)
+        (data_dir / "movies.json").write_text(movies_text, encoding="utf-8")
+        return root
+
+    def test_region_happy_path(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self.make_root(td, json.dumps(
+                {"movies": {"a.mp4": {"regions": {"intro": [0.1, 0.2, 0.3, 0.4]}}}}))
+            self.assertEqual(clip.region(root, "intro"), [0.1, 0.2, 0.3, 0.4])
+
+    def test_region_malformed_movies_json(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self.make_root(td, "not json {")
+            with self.assertRaises(clip.ClipError) as cm:
+                clip.region(root, "intro")
+            self.assertIn("is not usable", str(cm.exception))
+
+    def test_region_movies_json_without_movies(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self.make_root(td, '{"films": {}}')
+            with self.assertRaises(clip.ClipError) as cm:
+                clip.region(root, "intro")
+            self.assertIn('no "movies" object', str(cm.exception))
+
+    def test_keys_malformed_movies_json(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self.make_root(td, "not json {")
+            with self.assertRaises(clip.ClipError) as cm:
+                track.keys("hero", 200, 100, root, "a.mp4")
+            self.assertIn("is not usable", str(cm.exception))
+
+    def test_keys_movies_json_without_movies(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self.make_root(td, '{"films": {}}')
+            with self.assertRaises(clip.ClipError) as cm:
+                track.keys("hero", 200, 100, root, "a.mp4")
+            self.assertIn('no "movies" object', str(cm.exception))
+
+    def test_keys_malformed_frame_file(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "track.json").write_text("not json {", encoding="utf-8")
+            with self.assertRaises(clip.ClipError) as cm:
+                track.keys("track.json", 200, 100, base=root)
+            self.assertIn("is not usable", str(cm.exception))
+
+    def test_keys_frame_rows_missing_t_or_box(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "track.json").write_text(
+                '[{"t": 0}, {"box": [1, 2, 3, 4]}]', encoding="utf-8")
+            with self.assertRaises(clip.ClipError) as cm:
+                track.keys("track.json", 200, 100, base=root)
+            self.assertIn('"t" and "box"', str(cm.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

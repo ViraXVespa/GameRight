@@ -517,10 +517,16 @@ def run(root: Path, *, limit: int = 24, config: UnusedConfig = DEFAULT_CONFIG):
     a writer and the kit does not delete). `verified` rows are the
     demo's apply_ready set — high-confidence removals, reported, never
     applied — and `refused` rows carry why each other candidate is held.
+    A hold file that cannot be used FAILs the report naming the file
+    instead of raising.
     """
-    from .model import Report
+    from .model import DataFileError, Report
 
-    res = sweep(root, config)
+    try:
+        res = sweep(root, config)
+    except DataFileError as e:
+        return Report(checker="unused", status="FAIL", counts={}, rows=[],
+                      lines=[str(e)], fields={})
     rows_by_kind, legacy = res["rows"], res["legacy"]
     counts = {k: len(rows_by_kind.get(k, [])) for k in REPORT}
     counts.update({k: len(legacy.get(k, [])) for k in LEGACY})
