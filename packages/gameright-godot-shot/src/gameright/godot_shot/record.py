@@ -98,6 +98,23 @@ def textsize_cover_share(doc: dict) -> float:
     return round(covered / (w * h), 3) if w * h else 0.0
 
 
+def textsize_cover_error(cfg: dict) -> str:
+    """'' when every cover key is in "flow/state" form, else the
+    plain-words problem with the first bad key. Cover entries map
+    "flow/state" to the largest share of the screen that screen's
+    text may cover; a key without the slash names no screen, so
+    its limit could never be applied — refuse it up front instead
+    of crashing (or silently matching nothing) mid-run."""
+    for key in cfg.get("cover", {}):
+        flow, sep, state = str(key).partition("/")
+        if not sep or not flow or not state:
+            return (f"cover key {key!r} is not \"flow/state\": cover entries are "
+                    "\"flow/state\": share — a flow name, a slash, then a state "
+                    "name, mapped to the largest share of the screen that "
+                    "screen's text may cover")
+    return ""
+
+
 def textsize_covers(root_dir: Path, cfg: dict, vps: list[str]) -> dict:
     """{viewport: {flow/state: share}} for the screens cfg names."""
     out: dict = {}
@@ -189,6 +206,10 @@ def textsize(ctx) -> tuple[str, dict]:
         return "INFO", {"found": 0}
     if min_override > 0:
         cfg["min_css"] = min_override
+    cover_err = textsize_cover_error(cfg)
+    if cover_err:
+        ctx.out.line(f"Bad cover in {_rel(root, cfg_path)}: {cover_err}.")
+        return "INFO", {"found": 0}
     gate = bool(getattr(args, "gate", False))
     vps = [v for v in str(getattr(args, "viewport", "") or "").split(",") if v] or (
         list(cfg.get("gate", [])) if gate else list(cfg["viewports"]))
