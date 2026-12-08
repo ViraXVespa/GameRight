@@ -224,6 +224,36 @@ class LoadGraphTests(unittest.TestCase):
         bare.mkdir()
         self.assertEqual(load_graph(bare).status, "INFO")
 
+    def test_broken_routes_in_a_docless_tree_fail(self):
+        # Round-13 audit F1: a routes.yaml that does not parse was
+        # read as an empty mapping, so a tree with no docs at all
+        # passed problems=0 over a file that was never read.
+        bare = self.root / "docless"
+        (bare / "design").mkdir(parents=True)
+        (bare / "design" / "routes.yaml").write_text(
+            "doors: [a, b\n", encoding="utf-8")
+        found = load_graph(bare)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["problems"], 1)
+        self.assertTrue(any("routes.yaml" in line for line in found.lines))
+
+    def test_binary_routes_fail(self):
+        bare = self.root / "binary"
+        (bare / "design").mkdir(parents=True)
+        (bare / "design" / "routes.yaml").write_bytes(b"\xff\xfe\x00\x01")
+        found = load_graph(bare)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["problems"], 1)
+
+    def test_routes_directory_fails_not_info(self):
+        # Round-13 audit F12 (load-graph half): a routes.yaml that
+        # is a directory is present but unreadable, not absent.
+        bare = self.root / "dirfile"
+        (bare / "design" / "routes.yaml").mkdir(parents=True)
+        found = load_graph(bare)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["problems"], 1)
+
     def _routes_with_jobs(self, jobs_block: str) -> Path:
         # A minimal tree (one door, one doc) so the jobs shape is the
         # only thing that can move the verdict.
@@ -361,6 +391,44 @@ class CatalogsTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL")
         self.assertTrue(any("nosuch" in line for line in found.lines))
 
+    @requires_full_surface
+    def test_retired_command_in_release_history_passes(self):
+        # Round-13 audit F2: CHANGELOG.md's assembled release
+        # sections are history, not current state — a command named
+        # there because its retirement was recorded must not fail
+        # the check (GameRight's own tree failed on exactly this).
+        write(
+            self.root,
+            "CHANGELOG.md",
+            "# Changelog\n\n"
+            "## [0.1.1] - 2026-12-01\n\n"
+            "- Retired `gameright ship hash`; use `gameright prove contracts`.\n",
+        )
+        found = catalogs_check(self.root, self.registry)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    @requires_full_surface
+    def test_retired_command_in_a_live_doc_still_fails(self):
+        # The F2 fix keeps its teeth: the same dead reference in a
+        # current doc is genuinely stale and still fails.
+        write(self.root, "guide.md", "Run `gameright ship hash` first.\n")
+        found = catalogs_check(self.root, self.registry)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("ship hash" in line for line in found.lines))
+
+    @requires_full_surface
+    def test_retired_command_in_an_unreleased_entry_still_fails(self):
+        # Unreleased changelog entries are current material being
+        # written now, so they are scanned in full like live docs.
+        write(
+            self.root,
+            "changelog/unreleased/0.1.2-note.md",
+            "bump: patch\nship: no\n\nMentions `gameright ship hash`.\n",
+        )
+        found = catalogs_check(self.root, self.registry)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("ship hash" in line for line in found.lines))
+
     def test_tree_without_generated_dir_passes_with_a_note(self):
         bare = self.root / "bare"
         bare.mkdir()
@@ -371,6 +439,17 @@ class CatalogsTests(unittest.TestCase):
 
     def test_missing_root_degrades_to_info(self):
         self.assertEqual(catalogs_check(self.root / "gone", self.registry).status, "INFO")
+
+    @requires_full_surface
+    def test_gameright_own_tree_passes_catalogs(self):
+        # Round-13 audit F2's acceptance shape: the check run on
+        # GameRight's own tree — whose CHANGELOG.md records retired
+        # commands in its release history — passes.
+        repo = Path(__file__).resolve().parents[3]
+        if not (repo / "CHANGELOG.md").is_file():
+            self.skipTest("not running inside the GameRight tree")
+        found = catalogs_check(repo, self.registry)
+        self.assertEqual(found.status, "PASS", found.lines)
 
 
 SELFTEST_OK = (

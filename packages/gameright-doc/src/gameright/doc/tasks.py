@@ -108,6 +108,58 @@ def load_tasks(root: Path) -> dict[str, dict[str, str]]:
     return tasks
 
 
+def _task_shape_problem(tid: str, head: dict[str, str]) -> str:
+    """Why a parsed header is not a task's own shape, or '' when it is.
+
+    design/tasks/ holds one task per file, but any .md file can land
+    there — notes, a stray doc, binary junk. load_tasks reads them
+    all (check's job is to report them), so the actions that present,
+    mutate, or DELETE a file must first prove the target parses as a
+    task: an `id:` naming the file, a known owner and status, and a
+    filled done-when — the same core shape task_problems lints."""
+    problems: list[str] = []
+    if head.get("id") != tid:
+        if "id" in head:
+            problems.append(f"its `id:` says {head['id']!r}, not the file name")
+        else:
+            problems.append("it has no `id:` header")
+    if head.get("owner") not in OWNERS:
+        problems.append("it has no valid `owner:` header")
+    if head.get("status") not in STATUSES:
+        problems.append("it has no valid `status:` header")
+    if not head.get("done-when") or FILL in head.get("done-when", ""):
+        problems.append("it has no filled `done-when:` header")
+    return "; ".join(problems)
+
+
+def _require_task(root: Path, tid: str) -> dict[str, str]:
+    """The named task, proven to be one — or a plain-words refusal.
+
+    show/update/done act on exactly one file; done deletes it. A
+    target that is not a task file is refused before anything is
+    read for editing, stamped, or unlinked."""
+    tasks = load_tasks(root)
+    if tid not in tasks:
+        raise _Refused(
+            f"no task {tid or '(none named)'}; open tasks: "
+            f"{', '.join(tasks) or 'none'}."
+        )
+    try:
+        docio.read_text(root / TASKS_REL / f"{tid}.md")
+    except (OSError, UnicodeDecodeError):
+        raise _Refused(
+            f"task {tid} is not readable UTF-8 text; refusing to act on it."
+        ) from None
+    problem = _task_shape_problem(tid, tasks[tid])
+    if problem:
+        raise _Refused(
+            f"{TASKS_REL}/{tid}.md is not a task file ({problem}); "
+            "refusing to act on it. `gameright doc task check` lists "
+            "what a task file needs."
+        )
+    return tasks[tid]
+
+
 def _read_task_file(root: Path, tid: str) -> tuple[Path, docio.TextFile]:
     path = root / TASKS_REL / f"{tid}.md"
     if not path.is_file():
@@ -345,9 +397,12 @@ def _dispatch(root: Path, action: str, opts: dict, dry: bool) -> Found:
             return _fail(lines, tasks=len(load_tasks(root)), problems=len(problems))
         return _pass([f"tasks ok: {len(load_tasks(root))} open task(s), index current"], tasks=len(load_tasks(root)), problems=0)
 
-    # Everything below names one task.
-    if action in ("show", "update", "done") and tid not in load_tasks(root):
-        raise _Refused(f"no task {tid or '(none named)'}; open tasks: {', '.join(load_tasks(root)) or 'none'}.")
+    # Everything below names one task. show presents it, update
+    # mutates it, done deletes it — all three first prove the file
+    # is a task (a notes file or binary junk in the folder is not,
+    # and done must never unlink what it has not validated).
+    if action in ("show", "update", "done"):
+        _require_task(root, tid)
 
     if action == "show":
         t = load_tasks(root)[tid]

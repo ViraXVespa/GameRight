@@ -190,12 +190,14 @@ def build_diff(
         return Found(
             lines=[f"--tol must be 0 or more, got {tol}: a negative "
                    "tolerance counts every pixel as changed."],
+            status="FAIL",
             fields={"found": 0},
         )
     if max_ratio is not None and max_ratio < 0:
         return Found(
             lines=[f"--max-ratio must be 0 or more, got {max_ratio}: "
                    "a negative limit fails even identical frames."],
+            status="FAIL",
             fields={"found": 0},
         )
     if not before.exists() or not after.exists():
@@ -264,7 +266,7 @@ def diff(ctx) -> tuple[str, dict]:
     max_ratio, ratio_err = _float(raw_ratio, -1.0)
     if mask_err or ratio_err:
         ctx.out.line(f"Bad argument: {mask_err or ratio_err}.")
-        return "INFO", {"found": 0}
+        return "FAIL", {"found": 0}
     out_arg = getattr(args, "out", None)
     found = build_diff(
         Path(str(args.before)).expanduser(),
@@ -290,10 +292,11 @@ def build_crop(png: Path, box_text: str, zoom: int = 2, out: Path | None = None)
             return bad
     box, err = _box(box_text)
     if err:
-        return Found(lines=[f"Bad --box: {err}."], fields={"found": 0})
+        return Found(lines=[f"Bad --box: {err}."], status="FAIL", fields={"found": 0})
     if not 1 <= zoom <= 16:
         return Found(
             lines=[f"--zoom {zoom} is outside 1-16. Zoom is a whole-number enlargement."],
+            status="FAIL",
             fields={"found": 0},
         )
     try:
@@ -579,6 +582,7 @@ def build_zoom(src: Path, *, boxes: list[str], centers: list[str], size_text: st
         return Found(
             lines=[f"--scale {scale} is not a positive whole number. "
                    "Scale is an enlargement factor (default 4)."],
+            status="FAIL",
             fields={"found": 0},
         )
     if out is not None:
@@ -598,10 +602,11 @@ def build_zoom(src: Path, *, boxes: list[str], centers: list[str], size_text: st
             orig, note = None, "NO original: the original in full/ is not readable"
     regs, err = zoom_regions(boxes, centers, size_text, norms, space, down.size, image.size)
     if err:
-        return Found(lines=[f"Bad region: {err}."], fields={"found": 0})
+        return Found(lines=[f"Bad region: {err}."], status="FAIL", fields={"found": 0})
     if not regs:
         return Found(
             lines=["Give at least one region: --box X,Y,W,H, --center X,Y (with --size), or --rect-norm X0,Y0,X1,Y1."],
+            status="FAIL",
             fields={"found": 0},
         )
     tiles = [zoom_tile(image, box, scale, grid) for _label, box in regs]
@@ -831,7 +836,7 @@ def build_ocr(pngs: list[Path], box_text: str = "", expect: str = "",
     if box_text:
         box, err = _box(box_text)
         if err:
-            return Found(lines=[f"Bad --box: {err}."], fields={"found": 0})
+            return Found(lines=[f"Bad --box: {err}."], status="FAIL", fields={"found": 0})
     exe = tesseract_exe()
     if not exe:
         return Found(
