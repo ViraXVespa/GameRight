@@ -236,6 +236,8 @@ def build_gaps(root: Path, strict: bool = False, changed: str = "",
         cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return Found(lines=[f"{_rel(root, cfg_path)} is not readable JSON."], fields={"found": 0})
+    if not isinstance(cfg, dict):
+        return Found(lines=[f"{_rel(root, cfg_path)} is not a JSON object."], fields={"found": 0})
     states = find_states(root, cfg)
     ignore = cfg.get("ignore", {}) if isinstance(cfg.get("ignore"), dict) else {}
     covered: set[str] = set()
