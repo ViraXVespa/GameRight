@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-doc" / "
 
 from gameright.core import cli
 from gameright.godot import gates
-from gameright.godot.lint import build_blanks, build_move, build_requal, build_split, collapse_blanks
+from gameright.godot.lint import build_blanks, build_move, build_requal, build_split, collapse_blanks, live_gd
 from gameright.core.found import Found
 
 
@@ -89,6 +89,25 @@ HELPER = (
     "static func walk() -> void:\n"
     "\tpass\n"
 )
+
+
+class LiveGdRootsTests(TreeCase):
+    """Issue #64: the lint group's live set is the same code-roots
+    universe the checks verdict over — a tree that declares its
+    roots (design/routes.yaml code_roots) has its real code seen."""
+
+    def test_default_roots_without_a_declaration(self):
+        self.write("scripts/a.gd", "extends Node\n")
+        self.write("src/b.gd", "extends Node\n")
+        rels = [p.relative_to(self.root).as_posix() for p in live_gd(self.root)]
+        self.assertEqual(rels, ["scripts/a.gd"])
+
+    def test_declared_src_roots_are_the_live_set(self):
+        self.write("design/routes.yaml", "code_roots: [src]\n")
+        self.write("scripts/a.gd", "extends Node\n")
+        self.write("src/b.gd", "extends Node\n")
+        rels = [p.relative_to(self.root).as_posix() for p in live_gd(self.root)]
+        self.assertEqual(rels, ["src/b.gd"])
 
 
 class RequalTests(TreeCase):

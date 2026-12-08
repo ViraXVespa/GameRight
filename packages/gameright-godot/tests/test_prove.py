@@ -83,6 +83,53 @@ class ScriptCapTests(unittest.TestCase):
     def test_missing_root_degrades_to_info(self):
         self.assertEqual(script_cap(self.root / "gone").status, "INFO")
 
+    def test_all_vendored_tree_is_info_not_a_vacuous_pass(self):
+        # Issue #64: a tree whose only scripts are vendored has
+        # nothing of its own to cap; PASS here examined nothing.
+        write(self.root, "addons/plugin/a.gd", "extends Node\n")
+        write(self.root, "addons/plugin/b.gd", "extends Node\n")
+        found = script_cap(self.root)
+        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.fields["checked"], 0)
+        self.assertEqual(found.fields["vendored"], 2)
+
+    def test_declared_src_roots_pass_with_no_strays(self):
+        write(self.root, "design/routes.yaml", "code_roots: [src]\n")
+        write(self.root, "src/a.gd", "extends Node\n")
+        write(self.root, "src/deep/b.gd", "extends Node\n")
+        found = script_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["checked"], 2)
+        self.assertEqual(found.fields["stray"], 0)
+        self.assertEqual(found.fields["roots"], "src")
+
+    def test_src_tree_without_a_declaration_reports_strays(self):
+        # The pre-#64 behaviour, kept as the undeclared default: a
+        # src/ layout is outside the demo's roots, so its scripts
+        # are strays until the tree declares its roots.
+        write(self.root, "src/a.gd", "extends Node\n")
+        found = script_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["stray"], 1)
+
+    def test_declared_roots_still_catch_strays_and_oversize(self):
+        write(self.root, "design/routes.yaml", "code_roots: [src]\n")
+        write(self.root, "src/big.gd", "#" * 10_000)
+        write(self.root, "scenes/door.gd", "extends Node\n")
+        found = script_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["over"], 1)
+        self.assertEqual(found.fields["stray"], 1)
+        self.assertTrue(any("scenes/door.gd" in line for line in found.lines))
+
+    def test_broken_declaration_fails_plainly(self):
+        write(self.root, "design/routes.yaml", "code_roots: src\n")
+        write(self.root, "src/a.gd", "extends Node\n")
+        found = script_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "code-roots-unreadable")
+        self.assertEqual(found.fields["checked"], 0)
+
 
 class DispatchTests(unittest.TestCase):
     def setUp(self):
