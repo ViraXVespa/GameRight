@@ -1,0 +1,571 @@
+# Adding GameRight to an existing game project
+
+Part of [GameRight](../README.md). This page is for a game
+repo that already exists — its own layout, changelog, history,
+and habits already in place. It says how to add GameRight
+incrementally, what state GameRight keeps in a project file by
+file, and what each step costs and pays. ([game-setup.md](game-setup.md)
+is the companion page written from the new-project angle: what
+a game repo that adopts GameRight from day one looks like.)
+
+Every command, file, and expected result on this page was
+verified against the real CLI on a small existing-shaped Godot
+project (its own `CHANGELOG.md`, code under `scripts/`, no
+GameRight state at all). Where a step's behaviour surprised the
+verifier, the page says so rather than smoothing it over.
+
+## Try it in your game — paste this to your agent
+
+Adoption is normally agent work. Paste this prompt to the
+agent that works in your game repo; it points the agent at
+this guide and holds it to the simple tier unless you say
+otherwise. (A human can follow the same steps by hand — the
+rest of this page is the guide the prompt points at.)
+
+<!-- try-it-prompt:start -->
+```text
+Set up GameRight in this game repo.
+
+1. Install it: `pip install gameright` (all toolsets). If this
+   project is not a Godot project, install only the generic
+   toolsets instead: `pip install gameright-core gameright-look
+   gameright-prove gameright-doc gameright-media gameright-img`.
+2. Read GameRight's adoption guide and follow it:
+   https://github.com/ViraXVespa/GameRight/blob/main/docs/adopting.md
+   Do the SIMPLE setup: the minimum viable steps first, then its
+   numbered steps in order. Pass `--root` pointing at this repo
+   to every GameRight command. Do not restructure this repo,
+   rename its layout, or reformat its existing changelog or docs.
+3. FULL setup is opt-in only: if — and only if — I say "full",
+   also do the guide's full-tier section, which restructures this
+   repo into GameRight's layout. Without my explicit say-so, stop
+   at simple.
+4. Run the guide's closing checks and report back: what you set
+   up, the check results, anything a step needs from me, and
+   anything that did not work.
+```
+<!-- try-it-prompt:end -->
+
+## The two tiers
+
+- **Simple** (steps 1–5 below; the default): no restructuring.
+  Your layout, changelog history, and habits stay as they are;
+  GameRight state is added file by file, each step independently
+  useful, in the order given.
+- **Full** (the last section; opt-in only): the agent may
+  restructure the repo into GameRight's layout — all design
+  docs under the `design/` surfaces, the entry-based changelog
+  discipline adopted wholesale and enforced in CI, a code map
+  covering every script, the shot protocol implemented in the
+  game. It is the invasive option, and it is never the default:
+  it happens only on the project owner's explicit say-so.
+
+Simple upgrades to full later with nothing to undo — every
+file simple adoption creates is a file full adoption uses.
+
+## Three rules that apply at every step
+
+1. **Always pass `--root`.** A tree command's default root is
+   the checkout holding the *installed GameRight code*, not
+   your working directory and not your repo. Verified: run
+   inside a game repo without `--root`, `gameright look xref`
+   searched the Python environment's own files (1,725 of them)
+   and found nothing. Every example below runs from the repo's
+   root and passes `--root .`; substitute your repo's path from
+   anywhere else.
+2. **Read the `RESULT` line.** Every command ends with one
+   machine-readable `RESULT` line; `PASS` exits 0, `INFO` exits
+   0 (nothing to check, or nothing found — the lines above it
+   say which), `FAIL` exits 1 with the problem named in plain
+   words.
+3. **Missing state degrades in plain words — with two
+   exceptions.** A command whose surface a tree lacks reports
+   `INFO` and changes nothing. The exceptions, both `FAIL` by
+   design: `gameright doc code-map check` on a tree with no
+   code map (a missing map in an existing tree is a finding,
+   not an absence), and `gameright media sfx` with no cue spec
+   (it is a generator; with no spec there is nothing to
+   generate). Both name the missing file.
+
+## Step 1 (simple): install, and pass the deps gate
+
+Install per [install.md](install.md) — the metapackage
+(`pip install gameright`) or only the toolsets you need — and
+pin the version your project uses; a tools release never
+reaches into a game repo. GameRight is installed tooling: the
+game repo carries no copy of it.
+
+Then finish the machine setup ([setup.md](setup.md)):
+
+```
+gameright prove deps
+```
+
+`prove deps` reads GameRight's **own** dependency manifest —
+declared once in GameRight's `deps.toml`, bundled inside the
+installed `gameright-core` package; your project does not
+author one. It prints one line per external program (Python,
+git, ffmpeg/ffprobe, Godot 4, Tesseract, and the optional
+ones), found with its version and location or `MISSING` with
+how to get it, and fails while any required program is absent.
+Setup is finished when it says `RESULT PASS`.
+
+One seam bites here, named plainly: the manifest is
+monorepo-shaped — Godot, Tesseract, and ffmpeg are `required`
+for the whole toolset family, so a generic-only install on a
+non-Godot project still fails the gate over Godot. No generic
+command shells out to Godot; it is a manifest-scoping
+limitation, recorded with the other portable-path seams in
+[non-godot.md](non-godot.md).
+
+**Payoff:** a working CLI and a machine provably set up.
+**Cost:** one install, plus any missing programs the gate
+names.
+
+## Step 2 (simple): lookup and prove, on the repo as it stands
+
+This is the minimum viable adoption, and it needs **zero**
+GameRight state in the repo — no files created, nothing
+renamed. Point the read-only commands at the tree:
+
+```
+gameright look xref add_score --root .
+gameright look func reset_run --root .
+gameright look context score --root .
+```
+
+`xref` and `func` answer from the code as it lies. `context`
+assembles a packet from the sources the tree has and **names
+the ones it lacks** in the packet header — on a repo with no
+GameRight surfaces that reads `sources missing:
+design/routes.yaml, design/codemap.md or design/code-map.md,
+generated/catalog.md, CONVENTIONS.md, design/*.md`, and the
+packet still carries the matching commands and whatever your
+`README.md` says. Nothing is created in the tree by these
+commands (a result too long for stdout is written in full to a
+detail file under `_logs/` and the output names it — that is
+the only write the read-only surface ever makes).
+
+The static checks behave the same way — each checks the
+surface it owns and degrades to `INFO` when the tree doesn't
+carry that surface yet:
+
+```
+gameright prove catalogs --root .    # PASS: no generated/ folder — the check does not apply
+gameright prove load-graph --root .  # INFO: no design/routes.yaml yet (step 4)
+gameright prove docs-size --root .   # INFO listing of any oversize docs
+gameright prove prove --root .       # the umbrella: picks checks from your working-tree diff
+```
+
+For a Godot project, the Godot checks also work with no
+GameRight state at all — they need a `project.godot` and a
+Godot binary, nothing else:
+
+```
+gameright prove script-cap --root .      # duplicate basenames, oversize scripts, strays
+gameright prove gd-load --all --root .   # every script loads in the real project
+gameright prove dupes --root .           # duplicate-code sweep (godot-qa kit)
+gameright prove unused --root .          # dead-code report (godot-qa kit)
+```
+
+Two honest notes. The runtime gates run Godot in your project,
+so Godot's own files appear: the `.godot/` import cache and
+`.uid` sidecars (that is what a gate is — GameRight writes
+none of it). And the Godot checkers read live GDScript under
+`scripts/` and `tools/data/` — `script-cap` reports a `.gd`
+file anywhere else (outside `tools/` and `addons/`) as a stray
+and fails on it. If your code lives somewhere else, that is
+the layout question the full tier takes up; under simple
+adoption, treat `script-cap`'s stray list as a map of where
+your code lives, not a verdict on it. The godot-qa checkers'
+allow/hold files (`tools/data/dupes_allow.json`,
+`tools/data/unused_hold.json`) are optional: absent, they are
+read as empty.
+
+**Payoff:** targeted lookup and real verification from the
+first minute, before any adoption work. **Cost:** none — no
+files, no layout change.
+
+## Step 3 (simple): the changelog discipline, from your next change
+
+The one piece of GameRight state with a discipline attached.
+The mechanics in full are specified in
+[changelog/README.md](../changelog/README.md); what an
+existing repo needs to know is how they meet a changelog that
+already exists.
+
+**The state:** a `changelog/unreleased/` folder in your repo
+holding one entry file per change, plus your existing
+`CHANGELOG.md`, which stays the release record. An entry is a
+small file named for the version it will release as:
+
+```
+changelog/unreleased/0.3.1-cockpit-view.md
+```
+```markdown
+bump: patch
+ship: yes
+
+Added the cockpit view.
+```
+
+`bump` is `patch` for routine work (`minor`/`major` only on
+demand — the rules are in the mechanics spec); `ship` says
+whether the change affects the project's consumers.
+
+**Where the version comes from.** The tooling derives the
+current version from the newest `## M.m.p` heading in
+`CHANGELOG.md` — that exact shape. Two consequences for an
+existing changelog, both verified:
+
+- A Keep-a-Changelog file whose headings are bracketed
+  (`## [0.3.0] - 2026-11-20`) has **no** heading the derivation
+  recognizes. The base then falls back to your largest `v*`
+  git tag — with a `v0.3.0` tag present, `gameright doc
+  changelog next --root .` reports `base: 0.3.0 (from tag
+  v0.3.0 (no changelog version yet))`, and the first entry is
+  named from there.
+- With neither a recognized heading nor a `v*` tag, the
+  changelog commands fail in plain words: `no base version: no
+  v* tags and no version in CHANGELOG.md`. The remedy is one
+  line: give `CHANGELOG.md` a `## M.m.p` heading for your
+  current release, or tag it `vM.m.p`.
+
+**The old file's fate under simple adoption: it stays.**
+Nothing rewrites your history. The entry discipline starts
+with the next change; when you cut a release,
+`gameright doc changelog assemble --root .` writes the pending
+entries into `CHANGELOG.md` as one new `## M.m.p — YYYY-MM-DD`
+section, deletes the entry files, and stamps any version files
+it discovers (a `pyproject.toml` version, a `__version__` in an
+`__init__.py` under `src/`) — a Godot project normally has
+none, so only the changelog moves. Check a change set the way
+CI does before merging it:
+
+```
+gameright doc changelog check --range main...HEAD --base-ref main --root .
+```
+
+Two placement facts, verified on a bracketed-heading
+changelog, so the first release doesn't surprise you:
+
+- `assemble` inserts the new section **before the newest
+  recognized `## M.m.p` heading**. A file with no recognized
+  heading gets its first assembled section **appended at the
+  end of the file**, below your old sections. The one-time
+  remedy: rewrite your newest old heading unbracketed
+  (`## 0.3.0 — 2026-11-20`) and move the stray section above
+  it; from then on sections stack at the top, newest first.
+- Your old `## [Unreleased]` section is never touched by the
+  tooling, and its bullets are not entries. Move any bullet
+  that is still live into an entry file (the check recognizes
+  an entry whose summary matches a legacy `Unreleased` bullet
+  as that record *moving*, not a new change), then delete the
+  section when it is empty. The rest of the file — every old
+  release — stays exactly as written.
+
+**Payoff:** every change carries its release note with it;
+releases assemble instead of being reconstructed. **Cost:**
+one small file per change, and the one-time heading tidy if
+you want the first assembled release placed at the top.
+
+## Step 4 (simple): the design-doc surfaces, à la carte
+
+Four surfaces live under `design/`. Each is adopted on its
+own, in any order; each is a file you author by hand (nothing
+generates them for you), and each starts paying rent as soon
+as it exists. A repo that adopts none of them loses nothing
+from steps 1–3.
+
+**Routing — `design/routes.yaml`.** The doors `gameright look
+route` reads and `gameright prove load-graph` checks. The
+format is plain nested maps, two-space indents:
+
+```yaml
+doors:
+  gameplay:
+    file: design/gameplay.md
+```
+
+The rule load-graph enforces, both ways: every `design/*.md`
+path named anywhere in `routes.yaml` must exist, and every
+Markdown file under `design/` must be named in `routes.yaml`
+(`design/changelog/`, `design/refs/`, and `design/tasks/` are
+exempt). Verified consequence: the moment you add a second
+design doc — the code map below, say — load-graph fails with
+`design doc not routed in routes.yaml` until you route it.
+Give each doc a door, as the example project did for its map:
+
+```yaml
+doors:
+  gameplay:
+    file: design/gameplay.md
+  map:
+    file: design/code-map.md
+```
+
+**The code map — `design/code-map.md`.** One table, one row
+per system, live files as backtick-ticked paths (a bare
+basename inherits the folder of the last full path before
+it):
+
+```markdown
+| System | Live files |
+| --- | --- |
+| Core loop | `scripts/main.gd` |
+| Player | `scripts/player.gd` |
+```
+
+`gameright doc code-map check --root .` diffs the map against
+the live `.gd` files under `scripts/` and `tools/data/`:
+UNMAPPED, MISSING, DUPLICATE, with the fix named for each.
+Remember rule 3: with no map at all, this command **fails**
+(`error=missing-code-map`) rather than degrading — that
+failure is the signal to author the first table, which for
+most projects is a few rows. Upkeep is one command per change
+(`gameright doc code-map patch --system Player --add
+scripts/ui.gd --root .`), and `look context` reads the map
+once it exists.
+
+**Tasks — `design/tasks/`.** Shared task files, one per open
+task. You don't create the folder; the command does:
+
+```
+gameright doc task new --id cockpit-polish --owner build \
+  --title "Polish the cockpit view" \
+  --done-when "The cockpit view is in and shot." \
+  --resume "Start from the HUD scene." --root .
+```
+
+(`--title`, `--done-when`, and `--resume` are all required —
+the command refuses without them.) It writes
+`design/tasks/cockpit-polish.md` and the folder's README
+index; `gameright doc task list --root .` reads them back.
+
+**Tunables — `design/tunables*.md`.** The numbers layer:
+Markdown tables with a `Key` column and a `Live` column,
+which `gameright doc tunable get/set/add/list/diff` read and
+patch row-precisely (`set`'s new value goes in `--set`):
+
+```
+gameright doc tunable get --key DRIFT_SPEED --root .
+gameright doc tunable set --key DRIFT_SPEED --set 240.0 --root .
+```
+
+**Payoff:** context packets and checks that know your
+project's shape; docs that can't silently drift from the code
+map or the routes. **Cost:** a few small files, authored once
+and patched as the project moves.
+
+## Step 5 (simple): shot configuration for an existing Godot project
+
+The shot group splits cleanly into what works before your
+game knows the protocol and what needs the game to speak it.
+
+**Works now, no game-side code.** The gates from step 2.
+The survey and coverage commands over data files you author
+by hand in `tools/data/`:
+
+```
+gameright shot flows --root .   # survey the flow files; INFO while there are none
+gameright shot gaps --root .    # coverage report; INFO while there is no states.json
+```
+
+A flow file (`tools/data/shot-flows/<name>.json`) is a JSON
+object of scripted steps:
+
+```json
+{
+  "about": "Boot to the main scene and shoot it.",
+  "covers": ["ui:DRIFT"],
+  "steps": [
+    {"op": "assert", "target": "ui.mode", "equals": "DRIFT"},
+    {"op": "shot", "name": "main"}
+  ]
+}
+```
+
+`tools/data/shot-flows/states.json` enumerates your UI states
+by regexing your own sources — each source is a `glob`, a
+`regex` with one capture group, and a `prefix` for the state
+ids it mints:
+
+```json
+{
+  "sources": [
+    {"glob": "scripts/*.gd", "regex": "MODE_([A-Z]+)", "prefix": "ui:"}
+  ]
+}
+```
+
+`shot gaps` then reports every state no flow covers (`INFO`
+by default; `--strict` fails on them) and **fails** on real
+problems: a flow whose `covers` names a state the sources
+don't produce, or a flow with no `assert` step — both
+verified. The remaining `tools/data/` files follow the same
+pattern — authored by hand, `INFO` while absent:
+`movies.json` (`gameright shot movie`), `tutorial_shots.json`
+(`gameright shot tutorial`), `text-size.json` (`gameright shot
+textsize`, over measurement runs the game records). One
+generator differs: `gameright media sfx` **fails** in plain
+words without its cue spec at `tools/data/sfx-cues.json`.
+The post-capture image commands (`shot diff`, `crop`,
+`inspect`, `zoom`, `ocr`) work on any PNGs you already have.
+
+**Needs the game to speak the protocol.** `shot capture`,
+`shot flow`, `shot movie`, and `shot fullmap` launch Godot
+with `--gameright-shot-*` user args; the game's own shot
+driver must parse them, pose the game, write the PNG to the
+`--gameright-shot-out=` path, print `SHOT:` mark lines, and
+exit 0. The full flag family and the return contract are in
+[godot-shot.md](godot-shot.md) and the toolset's package
+README. **An existing project does not implement any of this
+until it adds that handler**, and the failure mode is plain:
+verified on a project with no handler, the game launches,
+ignores the user args, and runs as normal — so the tool waits
+out the timeout (180 s by default; `--timeout` shortens it)
+and fails with `png: … bytes=0 … band=fail` and `godot did not
+finish inside the timeout; the run was stopped.` No PNG is
+produced. The run log still lands in `_logs/shots/`, readable
+with `gameright look summary shots --root .`.
+
+One more seam, so it isn't discovered the hard way: the
+postcard command's `--scene` accepts only the fixed set
+`dungeon`, `camp`, `hub`, `title`, `splash`, `fs_gate` — the
+parser refuses a project's own scene name with exit 2. A
+project's own scenes are shot through `shot flow` with its
+own flow files (or `shot capture --steps <file>`), where the
+steps are the project's to write.
+
+**Payoff:** flow/state bookkeeping and gap coverage now;
+screenshot evidence as soon as the handler lands.
+**Cost:** a few JSON files now; the handler is a game-side
+work item, sized like a small debug tool.
+
+## The state GameRight keeps in your repo — the whole list
+
+| Path | Read by | Created by | When absent |
+| --- | --- | --- | --- |
+| `changelog/unreleased/*.md` | `doc changelog` | you, one entry per change | no pending entries; `next` reports none |
+| `CHANGELOG.md` | `doc changelog` | yours already; `assemble` adds sections | derivation needs a `## M.m.p` heading or a `v*` tag |
+| `design/routes.yaml` | `look route`, `look context`, `prove load-graph`, `prove smoke --door/--job` | you | the readers report `INFO` |
+| `design/*.md` | `look context`, `prove load-graph` | you | — |
+| `design/code-map.md` | `doc code-map`, `look context` | you (first table); `code-map patch` maintains it | `code-map check` **fails** |
+| `design/tunables*.md` | `doc tunable` | you | no rows to read |
+| `design/tasks/*.md` | `doc task` | `doc task new` (folder, file, and index) | `task list` reports `INFO` |
+| `tools/data/shot-flows/*.json` | `shot flow`, `shot flows`, `shot gaps` | you | the survey reports `INFO` |
+| `tools/data/shot-flows/states.json` | `shot gaps` | you | `gaps` reports `INFO` |
+| `tools/data/movies.json` | `shot movie` | you | `movie --list` reports `INFO` |
+| `tools/data/tutorial_shots.json` | `shot tutorial` | you | reports `INFO` |
+| `tools/data/text-size.json` | `shot textsize` | you; measurement runs come from the game | reports `INFO` |
+| `tools/data/sfx-cues.json` | `media sfx` | you | `media sfx` **fails**, naming the file |
+| `tools/data/dupes_allow.json` | `prove dupes --gate` | you, as exceptions are kept | read as empty |
+| `tools/data/unused_hold.json` | `prove unused` | you, as holds are kept | read as empty |
+| `_logs/` | `look summary`, `doc prune` | the commands (shot and gate run logs, `lint move` reports, truncated-output detail files) | the readers report `INFO` |
+| `generated/` | `prove catalogs` | only if you vendor GameRight's generated surfaces into your tree | the check does not apply — not required |
+
+Not state: your project's `.godot/` cache and `.uid` files
+are Godot's, written when the gates or shot runs launch it.
+
+## What adoption does not require
+
+- **No restructuring.** Simple adoption adds files; it moves
+  and renames nothing.
+- **No renaming your layout to match anyone else's.** The
+  surfaces above are the only paths the commands read, and
+  each is adopted only when you adopt its step.
+- **No DepthDriver.** DepthDriver is the content pipeline, a
+  separate tool with its own setup; GameRight never vendors
+  or requires it. The boundary is drawn in
+  [game-setup.md](game-setup.md#5-where-depthdriver-begins).
+- **No vendored copy of GameRight.** It stays installed
+  tooling, pinned by version.
+- **No surrender of your changelog's history** — see step 3.
+
+## Full setup (opt-in): restructuring into GameRight's layout
+
+**Read this first: full setup is the invasive option.** It is
+one large, deliberate change to the repo — docs move, the
+changelog changes shape, the game gains a shot driver — and
+it should be done as its own reviewed piece of work, never as
+a side effect of adopting the tools. Do simple first. Nothing
+in simple adoption has to be undone to go full later: the
+entries, routes, code map, task files, and flow files all
+carry over as they are.
+
+What full setup adds, concretely, for an existing repo:
+
+- **All design docs move under `design/`** (with `git mv`, so
+  history follows) and are routed: `routes.yaml` gains a door
+  for every doc, and `prove load-graph` runs green over the
+  whole doc set instead of the few routed so far. Docs that
+  lived in `docs/`, in the repo root, or beside the code are
+  superseded by their `design/` locations; links and
+  references are updated in the same change.
+- **A code map covering every live script** is built from the
+  tree (inventory with `gameright look scripts --root .`,
+  one row per system) and held complete by `doc code-map
+  check` — it supersedes any hand-kept script or system
+  inventory the repo kept elsewhere.
+- **The remaining doc surfaces are adopted wholesale**: the
+  task files become the project's task record
+  (`design/tasks/`), and the numbers that live in prose move
+  into the tunables tables (`design/tunables*.md`).
+- **The changelog discipline is adopted wholesale.** The
+  file is reformatted into the scheme — release headings
+  rewritten as `## M.m.p — YYYY-MM-DD`, the `## [Unreleased]`
+  section retired for good (pending work lives in entry files
+  now) — every change carries an entry with no exemptions,
+  and the check is wired into the repo's CI so it is enforced
+  rather than customary: diff each change set and run
+  `gameright doc changelog check --diff <file> --base-ref
+  <base>` on it, the pattern GameRight's own
+  `changelog-pr` workflow uses. Releases are cut with
+  `assemble` from then on. What is superseded: the old
+  changelog format. The old releases' words are kept — only
+  their headings change shape.
+- **The shot protocol is implemented in the game**: a shot
+  driver that parses the `--gameright-shot-*` family, poses
+  the game, writes the PNG, prints `SHOT:` lines, and exits
+  cleanly — plus flow files and a `states.json` covering the
+  game's main UI states, so `shot capture` / `shot flow` /
+  `shot gaps` run for real instead of surveying.
+- **The full `tools/data/` set** the project has use for —
+  movies, tutorial manifest, text-size contract, SFX cue
+  spec, dupes allow and unused hold files — is in place and
+  kept current by the checks that read them.
+
+One boundary even full setup keeps: **your code does not move
+silently.** The Godot checkers read live GDScript under
+`scripts/` and `tools/data/` from the CLI; if an existing
+project's code lives elsewhere, moving it is a game-side
+decision in its own right (`gameright lint move` rewrites
+references for cluster moves), and until code sits under
+`scripts/` (with `tools/` and `addons/` excepted)
+`script-cap` keeps reporting strays. The godot-qa kit's
+layout is configurable in its Python API (`DupesConfig` /
+`UnusedConfig`) for projects that keep a different layout
+permanently.
+
+**Payoff:** the full savings — context, proof, docs, and
+evidence all reading one layout, with the checks holding it
+that way. **Cost:** the restructure itself, done once, on
+purpose.
+
+## Check your adoption
+
+Run from your repo's root; each check names the step it
+proves.
+
+```
+gameright prove deps                                  # step 1: RESULT PASS (or FAIL naming the missing program — install it, re-run)
+gameright prove contracts                             # step 1: RESULT PASS commands=70 (full install)
+gameright look xref <a function name from your code> --root .   # step 2: PASS, with the hit listed
+gameright look context <a keyword from your game> --root .      # step 2: an INFO packet; its header names any sources still missing
+gameright prove gd-load --all --root .                # step 2 (Godot): PASS, every script loads
+gameright doc changelog next --root .                 # step 3: INFO naming your base version (and the next, once an entry exists)
+gameright prove load-graph --root .                   # step 4: PASS once routes.yaml routes your design docs (INFO before)
+gameright doc code-map check --root .                 # step 4: PASS once the map exists (FAIL missing-code-map before — author the table)
+gameright shot flows --root .                         # step 5: the flow survey (INFO while there are no flow files)
+gameright shot gaps --root .                          # step 5: the coverage report (INFO while there is no states.json)
+```
