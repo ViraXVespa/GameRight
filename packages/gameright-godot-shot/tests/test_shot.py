@@ -292,6 +292,17 @@ class CropTests(unittest.TestCase):
         self.assertEqual(build_crop(self.png, "100,100,4,4").status, "INFO")
         self.assertEqual(build_crop(self.dir / "nope.png", "0,0,2,2").status, "INFO")
 
+    def test_out_folder_refused_not_traceback(self):
+        # Round-11 audit F2: --out naming a folder died inside the
+        # PNG writer as a raw IsADirectoryError, no RESULT line.
+        found = build_crop(self.png, "0,0,4,4", zoom=2, out=self.dir)
+        self.assertEqual(found.status, "INFO")
+        self.assertIn("Output is a folder, not a PNG file", "\n".join(found.lines))
+        # Control: a file path still crops.
+        out = self.dir / "ok.png"
+        self.assertEqual(build_crop(self.png, "0,0,4,4", zoom=2, out=out).status, "PASS")
+        self.assertTrue(out.is_file())
+
 
 class InspectTests(unittest.TestCase):
     def setUp(self):

@@ -498,6 +498,44 @@ def flow_header_error(data: dict) -> str:
     return ""
 
 
+def _steps_shape_error(steps: object) -> str:
+    """'' when every entry of a steps list is a step object (a dict,
+    whose own nested "steps", when present, is likewise a list of
+    step objects — the shape _count_ops walks), else the problem."""
+    for i, step in enumerate(steps):  # type: ignore[arg-type]
+        if not isinstance(step, dict):
+            return f"step {i} is {step!r}, not a step object"
+        nested = step.get("steps")
+        if nested is not None:
+            if not isinstance(nested, list):
+                return f"step {i}'s \"steps\" is {nested!r}, not a list of steps"
+            err = _steps_shape_error(nested)
+            if err:
+                return err
+    return ""
+
+
+def flow_steps_error(data: dict) -> str:
+    """'' when the flow's steps can run, else the plain-words problem.
+
+    The flow runner hands the flow file to the game and waits: a flow
+    whose "steps" is missing, not a list, empty, or holds entries
+    that are not step objects has nothing to run — yet the run still
+    launched Godot and burned the whole per-flow timeout before
+    failing. The surveys already know better (shot flows counts such
+    a flow shots=0; shot gaps calls "no shot step" a problem), so the
+    runner refuses the same shapes at load, before any launch.
+    """
+    if "steps" not in data:
+        return '"steps" is missing: a flow is a list of steps'
+    steps = data["steps"]
+    if not isinstance(steps, list):
+        return f'"steps" is {steps!r}, not a list of steps'
+    if not steps:
+        return '"steps" is an empty list: the flow has no steps to run'
+    return _steps_shape_error(steps)
+
+
 def _cfg_from_flow(data: dict) -> ShotConfig:
     """A ShotConfig from a flow's header keys (the flow() subset).
 

@@ -342,6 +342,45 @@ class TestClipCommand(unittest.TestCase):
         self.assertEqual(code, 0, text)
         self.assertAlmostEqual(clip.info(target)["sec"], 0.5, delta=0.15)
 
+    def test_failed_trim_preserves_the_previous_output(self):
+        # Round-11 audit F3: a render that fails midway wrote its
+        # partial file straight onto the destination, destroying the
+        # previous good output and leaving a corrupt husk. The write
+        # now stages beside the destination and renames on success,
+        # so a failed run leaves the old output byte-identical.
+        target = self.out("keep.mp4")
+        code, text = self.clip("trim", str(self.a), "--start", "0", "--end", "0.5",
+                               "--out", str(target))
+        self.assertEqual(code, 0, text)
+        before = target.read_bytes()
+        code, text = self.clip("trim", str(self.a), "--start", "10", "--end", "20",
+                               "--out", str(target))
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertEqual(target.read_bytes(), before)
+        self.assertFalse(self.out("keep.part.mp4").exists())
+
+    def test_failed_trim_preserves_the_default_output(self):
+        # The same guarantee on the default _logs/clip destination.
+        dest = self.root / "_logs" / "clip" / "trim.mp4"
+        code, text = self.clip("trim", str(self.a), "--start", "0", "--end", "0.5",
+                               "--root", str(self.root))
+        self.assertEqual(code, 0, text)
+        self.assertTrue(dest.is_file())
+        before = dest.read_bytes()
+        code, text = self.clip("trim", str(self.a), "--start", "10", "--end", "20",
+                               "--root", str(self.root))
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertEqual(dest.read_bytes(), before)
+
+    def test_out_folder_refused_plainly(self):
+        code, text = self.clip("trim", str(self.a), "--out", str(self.root))
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("output is a folder", text)
+        self.assertNotIn("Traceback", text)
+
     def test_join_crossfade_duration(self):
         target = self.out("j.mp4")
         code, text = self.clip("join", str(self.a), str(self.b), "--fade", "0.3",
