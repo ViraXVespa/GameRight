@@ -231,6 +231,77 @@ class TestSfxCommand(unittest.TestCase):
         self.assertIn("not a positive number of seconds", found.lines[0])
         self.assertFalse((self.root / "assets").exists())
 
+    def test_graph_string_freq_fails_plainly_at_load(self):
+        # The numbers inside a graph node were validated nowhere: a
+        # string freq died at render time quoting the raw Python
+        # error. The loader refuses it in the scale check's words,
+        # before anything is written.
+        self._write_spec(
+            [{"name": "beep", "scale": 32000,
+              "graph": ["sine", "660", 0.04, 0.3, True, 1.0]}]
+        )
+        found = self.build()
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("not a number", found.lines[0])
+        self.assertNotIn("can't multiply", found.lines[0])
+        self.assertFalse((self.root / "assets").exists())
+
+    def test_graph_short_node_fails_plainly_at_load(self):
+        self._write_spec(
+            [{"name": "beep", "scale": 32000, "graph": ["sine", 440, 0.2]}]
+        )
+        found = self.build()
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("not the 6 a sine node takes", found.lines[0])
+        self.assertNotIn("list index out of range", found.lines[0])
+        self.assertFalse((self.root / "assets").exists())
+
+    def test_graph_bad_child_inside_mix_fails_plainly_at_load(self):
+        self._write_spec(
+            [{"name": "beep", "scale": 32000,
+              "graph": ["mix", ["noise", 0.1, "loud", 0.0]]}]
+        )
+        found = self.build()
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("in a mix node", found.lines[0])
+        self.assertIn("not a number", found.lines[0])
+        self.assertFalse((self.root / "assets").exists())
+
+    def test_graph_not_a_node_fails_plainly_at_load(self):
+        # A dict graph used to reach render() and die on an uncaught
+        # KeyError; the loader refuses the shape itself.
+        for graph in ({"0": "sine"}, "sine", [], 42):
+            self._write_spec([{"name": "beep", "scale": 32000, "graph": graph}])
+            found = self.build()
+            self.assertEqual(found.status, "FAIL", repr(graph))
+            self.assertIn("unusable graph", found.lines[0])
+            self.assertFalse((self.root / "assets").exists())
+
+    def test_graph_unknown_kind_fails_plainly_at_load(self):
+        self._write_spec(
+            [{"name": "beep", "scale": 32000, "graph": ["warp", 440, 0.2]}]
+        )
+        found = self.build()
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("not one of sine, noise, mix, cat", found.lines[0])
+        self.assertFalse((self.root / "assets").exists())
+
+    def test_nested_graph_still_renders(self):
+        # Happy-path control: the load validation accepts the graphs
+        # the runner renders — nesting included — byte for byte.
+        self._write_spec(
+            [{"name": "combo", "scale": 32000,
+              "graph": ["cat",
+                        ["mix", ["sine", 440, 0.05, 0.3, True, 1.0],
+                         ["noise", 0.05, 0.1, 0.0]],
+                        ["sine", 220, 0.05, 0.2, False, 2.0]]}]
+        )
+        found = self.build()
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertTrue((self.root / "assets" / "audio" / "combo.wav").is_file())
+        checked = self.build(check=True)
+        self.assertEqual(checked.status, "PASS")
+
 
 @unittest.skipUnless(HAVE_FFMPEG, "ffmpeg/ffprobe not on PATH")
 class TestClipCommand(unittest.TestCase):
@@ -600,6 +671,15 @@ class TestClipComposeCommand(unittest.TestCase):
 
     def test_spec_without_in_or_montage_refused(self):
         self._assert_spec_refused('{"steps": []}', "is not usable", 'no "in" clip')
+
+    def test_spec_in_not_a_clip_path_refused(self):
+        # "in" was the one spec field that reached Path() unchecked:
+        # a non-string died as a raw TypeError traceback (exit 120,
+        # no RESULT line) where every sibling shape refuses plainly.
+        self._assert_spec_refused('{"in": 42, "steps": []}',
+                                  "is not usable", '"in" is 42, not a clip path')
+        self._assert_spec_refused('{"in": ["a.mp4"], "steps": []}',
+                                  "is not usable", "not a clip path")
 
     def test_spec_steps_not_a_list_refused(self):
         self._assert_spec_refused('{"in": "a.mp4", "steps": {}}',
