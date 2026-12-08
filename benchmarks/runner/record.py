@@ -6,12 +6,13 @@ two record kinds:
 
   setup  {"kind": "setup", "subject", "tier" (simple|full), "agent_id",
           "model", "input_tokens", "output_tokens", "total_tokens",
-          "tool_calls", "turns", "gameright_version", "prompt_sha256",
-          "date", "notes"}
+          "tool_calls", "turns", "duration_seconds", "gameright_version",
+          "prompt_sha256", "date", "notes"}
   run    {"kind": "run", "subject", "arm" (without|with-simple|with-full),
           "run", "prompt" ("a" = direct | "b" = loose), "agent_id",
           "model", "input_tokens", "output_tokens", "total_tokens",
-          "tool_calls", "turns", "success", "gameright_version",
+          "tool_calls", "turns", "duration_seconds", "success",
+          "gameright_version",
           "prompt_sha256" (the hash of the prompt text that ran),
           "env_cli" ("absent"|"present"),
           "env_mcp" ("absent"|"verified"|"unavailable") — the per-arm
@@ -26,14 +27,20 @@ Token numbers are facts the hub reads from Muse's per-agent usage
 records (agent.agent_message_token_usage summed by agent_id — see
 ../README.md) and passes in here; this script never invents or fetches
 them. total_tokens is input + output unless given explicitly.
+duration_seconds is the session's wall-clock (spawn to completion, from
+the same runtime records); --turns and --duration-seconds are optional
+because a runtime may expose no trustworthy per-agent turn count —
+an omitted field records as null rather than an invented number.
 
 Usage:
   record.py add --kind setup --subject S --tier simple --agent-id A \
       --model M --input-tokens N --output-tokens N --tool-calls N \
-      --turns N --gameright-version V --prompt-sha256 H [--date D] [--notes T]
+      [--turns N] [--duration-seconds N] --gameright-version V \
+      --prompt-sha256 H [--date D] [--notes T]
   record.py add --kind run --subject S --arm without --run 1 --prompt a \
       --agent-id A --model M --input-tokens N --output-tokens N \
-      --tool-calls N --turns N --success yes|no --gameright-version V \
+      --tool-calls N [--turns N] [--duration-seconds N] \
+      --success yes|no --gameright-version V \
       --prompt-sha256 H --env-cli absent|present \
       --env-mcp absent|verified|unavailable \
       [--drift "none"|"<description>"] [--date D] [--notes T]
@@ -104,6 +111,7 @@ def cmd_add(args) -> int:
         "total_tokens": total,
         "tool_calls": args.tool_calls,
         "turns": args.turns,
+        "duration_seconds": args.duration_seconds,
         "gameright_version": args.gameright_version,
         "date": args.date or date_cls.today().isoformat(),
         "notes": args.notes or "",
@@ -134,6 +142,14 @@ def median_total(rows: list[dict]) -> float | None:
     return statistics.median(r["total_tokens"] for r in rows)
 
 
+def median_duration(rows: list[dict]) -> float | None:
+    values = [r["duration_seconds"] for r in rows
+              if r.get("duration_seconds") is not None]
+    if not values:
+        return None
+    return statistics.median(values)
+
+
 def fmt(value) -> str:
     if value is None:
         return "—"
@@ -160,6 +176,17 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
             + " · ".join(f"{tier}: {fmt(setup_cost[tier])}" for tier in TIERS),
             "",
         ]
+        setup_durations = {
+            tier: median_duration([r for r in setups if r.get("tier") == tier])
+            for tier in TIERS
+        }
+        if any(v is not None for v in setup_durations.values()):
+            lines += [
+                "Setup wall-clock (median seconds): "
+                + " · ".join(f"{tier}: {fmt(setup_durations[tier])}"
+                             for tier in TIERS),
+                "",
+            ]
 
     # The matrix: every prompt is reported separately, never blended —
     # whether the harness advantage holds under loose prompting, and
@@ -179,11 +206,13 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
                 "n": len(arm_runs),
                 "ok": len(ok),
                 "median": median_total(ok),
+                "median_duration": median_duration(ok),
             }
 
         lines += [
-            "| Arm | Runs | Succeeded | Median total tokens (successful runs) |",
-            "| --- | --- | --- | --- |",
+            "| Arm | Runs | Succeeded | Median total tokens (successful runs) "
+            "| Median duration, s (successful runs) |",
+            "| --- | --- | --- | --- | --- |",
         ]
         for arm in ARMS:
             s = arm_stats[arm]
@@ -192,7 +221,7 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
                                    for r in arm_runs) else "")
             lines.append(
                 f"| {arm}{marker} | {s['n']} | {s['ok']} | "
-                f"{fmt(s['median'])} |"
+                f"{fmt(s['median'])} | {fmt(s['median_duration'])} |"
             )
         lines.append("")
 
@@ -318,7 +347,8 @@ def main() -> int:
     p.add_argument("--output-tokens", type=int, required=True)
     p.add_argument("--total-tokens", type=int, default=None)
     p.add_argument("--tool-calls", type=int, required=True)
-    p.add_argument("--turns", type=int, required=True)
+    p.add_argument("--turns", type=int, default=None)
+    p.add_argument("--duration-seconds", type=int, default=None)
     p.add_argument("--success", choices=("yes", "no"))
     p.add_argument("--gameright-version", required=True)
     p.add_argument("--prompt-sha256")
@@ -336,7 +366,8 @@ def main() -> int:
 
     args = parser.parse_args()
     if args.command == "add":
-        for name in ("input_tokens", "output_tokens", "total_tokens"):
+        for name in ("input_tokens", "output_tokens", "total_tokens",
+                     "duration_seconds"):
             value = getattr(args, name)
             if value is not None and value < 0:
                 parser.error(f"--{name.replace('_', '-')} must not be "
