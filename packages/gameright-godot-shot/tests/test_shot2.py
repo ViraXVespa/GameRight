@@ -149,7 +149,8 @@ class ZoomTests(unittest.TestCase):
                     src, boxes=["0,0,8,8"], centers=[], size_text="64,64",
                     norms=[], space="down", scale=scale, grid=False,
                     out=Path(td) / "z.png")
-                self.assertEqual(found.status, "INFO", scale)
+                # Round-13 audit F3: the refusal is FAIL, not INFO.
+                self.assertEqual(found.status, "FAIL", scale)
                 self.assertEqual(found.fields["found"], 0)
                 self.assertIn("not a positive whole number",
                               "\n".join(found.lines))
@@ -896,8 +897,11 @@ class GapsPublishChangedTests(unittest.TestCase):
 
 class GapsMalformedInputTests(unittest.TestCase):
     """states.json and flow files that cannot be read, or whose
-    "sources" is the wrong shape, refuse in plain words (found=0 or a
-    named problem) instead of escaping as a traceback."""
+    "sources" is the wrong shape, refuse in plain words instead of
+    escaping as a traceback. Round-13 audit F12: the states file
+    itself being unreadable is FAIL found=1 unreadable=1 (it used to
+    claim found=0, as if absent); unreadable FLOW files stay
+    per-file problems inside a survey that still runs."""
 
     def _root(self, td: str, states: bytes) -> Path:
         root = Path(td)
@@ -910,7 +914,9 @@ class GapsMalformedInputTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = self._root(td, b'\xff\xfe{"sources": []}')
             found = shot_flows.build_gaps(root)
-            self.assertEqual(found.fields["found"], 0)
+            self.assertEqual(found.status, "FAIL")
+            self.assertEqual(found.fields["found"], 1)
+            self.assertEqual(found.fields["unreadable"], 1)
             self.assertTrue(any("not readable JSON" in ln for ln in found.lines))
 
     def test_non_utf8_flow_is_a_problem_not_a_crash(self):
@@ -945,7 +951,11 @@ class GapsMalformedInputTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as td:
                 root = self._root(td, json.dumps({"sources": bad}).encode())
                 found = shot_flows.build_gaps(root)
-                self.assertEqual(found.fields["found"], 0, bad)
+                # Round-13 audit F12: present-but-bad state is
+                # found=1 unreadable=1 FAIL, not found=0.
+                self.assertEqual(found.status, "FAIL", bad)
+                self.assertEqual(found.fields["found"], 1, bad)
+                self.assertEqual(found.fields["unreadable"], 1, bad)
                 self.assertTrue(
                     any('"sources"' in ln and "list of objects" in ln
                         for ln in found.lines), (bad, found.lines))
@@ -1050,7 +1060,9 @@ class CliDispatch2Tests(unittest.TestCase):
                 ["shot", "crop", str(png), "--box", "0,0,8,8",
                  "--zoom", "0", "--out", str(target)])
             self.assertIn("--zoom 0 is outside 1-16", out)
-            self.assertIn("RESULT INFO", out)
+            # Round-13 audit F3: argument refusals are FAIL + exit 1.
+            self.assertIn("RESULT FAIL", out)
+            self.assertEqual(code, 1)
             self.assertNotIn("Traceback", out)
             self.assertFalse(target.exists())
             # Control: the default (no --zoom) still crops at 2.
@@ -1071,9 +1083,65 @@ class CliDispatch2Tests(unittest.TestCase):
                 ["shot", "zoom", str(png), "--box", "0,0,8,8",
                  "--scale", "0", "--out", str(target)])
             self.assertIn("not a positive whole number", out)
-            self.assertIn("RESULT INFO", out)
+            # Round-13 audit F3: argument refusals are FAIL + exit 1.
+            self.assertIn("RESULT FAIL", out)
+            self.assertEqual(code, 1)
             self.assertNotIn("Traceback", out)
             self.assertFalse(target.exists())
+
+    def test_capture_negative_seed_and_bad_scale_refuse_as_fail(self):
+        # Round-13 audit F3 + F11: capture's argument refusals
+        # (Bad --scale) exited 0 as INFO, and --seed -5 was silently
+        # relabelled seed 1 by the protocol clamp. Both refuse as
+        # FAIL before any launch.
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "project.godot").write_text("; fake project\n", encoding="utf-8")
+            for extra, needle in (
+                (["--seed", "-5"], "Bad --seed"),
+                (["--floor", "0"], "Bad --floor"),
+                (["--scale", "0"], "Bad --scale"),
+            ):
+                code, out = self.run_cli(
+                    ["shot", "capture", "--root", td,
+                     "--godot", sys.executable, *extra])
+                self.assertEqual(code, 1, extra)
+                self.assertIn(needle, out)
+                self.assertIn("RESULT FAIL", out)
+                self.assertNotIn("Traceback", out)
+
+    def test_gaps_binary_states_file_fails_as_unreadable(self):
+        # Round-13 audit F12: a binary states.json reported
+        # found=0, as if absent. It is present but unreadable.
+        with tempfile.TemporaryDirectory() as td:
+            cfg = Path(td) / "tools" / "data" / "shot-flows" / "states.json"
+            cfg.parent.mkdir(parents=True)
+            cfg.write_bytes(b"\xff\xfe\x00\x01")
+            code, out = self.run_cli(["shot", "gaps", "--root", td])
+            self.assertEqual(code, 1)
+            self.assertIn("is not readable JSON", out)
+            self.assertIn("RESULT FAIL found=1 unreadable=1 problems=1", out)
+
+    def test_movie_binary_catalog_fails_as_unreadable(self):
+        with tempfile.TemporaryDirectory() as td:
+            data = Path(td) / "tools" / "data" / "movies.json"
+            data.parent.mkdir(parents=True)
+            data.write_bytes(b"\xff\xfe\x00\x01")
+            code, out = self.run_cli(["shot", "movie", "--root", td, "--list"])
+            self.assertEqual(code, 1)
+            self.assertIn("is not readable JSON", out)
+            self.assertIn("RESULT FAIL found=1 unreadable=1", out)
+
+    def test_textsize_binary_config_fails_as_unreadable(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, run = self._textsize_project_cfg(td, None)
+            cfg = root / "tools" / "data" / "text-size.json"
+            cfg.write_bytes(b"\xff\xfe\x00\x01")
+            code, out = self.run_cli(
+                ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
+            self.assertEqual(code, 1)
+            self.assertIn("is not readable JSON", out)
+            self.assertIn("RESULT FAIL found=1 unreadable=1", out)
 
     def _textsize_project(self, td: str, cover: dict) -> tuple[Path, Path]:
         root = Path(td) / "proj"
@@ -1165,9 +1233,19 @@ class CliDispatch2Tests(unittest.TestCase):
                 "'css'", "[1280, 720]", "[width, height, dpr]")
 
     def test_textsize_nonobject_config_refused(self):
+        # Round-13 audit F12: a present text-size.json that is not a
+        # JSON object is unreadable state, not an absent file — FAIL
+        # with unreadable=1 (the flows survey's posture), not the old
+        # INFO found=0 this test used to pin. Bad config/cover
+        # content still refuses at INFO via _assert_textsize_refused.
         with tempfile.TemporaryDirectory() as td:
-            self._assert_textsize_refused(
-                td, "[1, 2]", "tools/data/text-size.json is not a JSON object")
+            root, run = self._textsize_project_cfg(td, "[1, 2]")
+            code, out = self.run_cli(
+                ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
+            self.assertEqual(code, 1)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("tools/data/text-size.json is not a JSON object", out)
+            self.assertIn("RESULT FAIL found=1 unreadable=1", out)
 
     def test_textsize_dashless_texts_file_skipped(self):
         with tempfile.TemporaryDirectory() as td:
@@ -1244,15 +1322,18 @@ class CliDispatch2Tests(unittest.TestCase):
             self.assertTrue((Path(td) / "_logs" / "prove-view" / "ask").is_dir())
 
     def test_movie_list_nonobject_catalog_refused(self):
+        # Round-13 audit F12: a present movies.json that is not a
+        # JSON object is unreadable state — FAIL found=1
+        # unreadable=1, not the old INFO found=0.
         with tempfile.TemporaryDirectory() as td:
             data = Path(td) / "tools" / "data" / "movies.json"
             data.parent.mkdir(parents=True)
             data.write_text("[1, 2]", encoding="utf-8")
             code, out = self.run_cli(["shot", "movie", "--root", td, "--list"])
-            self.assertEqual(code, 0)
+            self.assertEqual(code, 1)
             self.assertNotIn("Traceback", out)
             self.assertIn("tools/data/movies.json is not a JSON object", out)
-            self.assertIn("RESULT INFO found=0", out)
+            self.assertIn("RESULT FAIL found=1 unreadable=1", out)
 
     def test_movie_list_wrong_typed_sections_refused(self):
         for payload, needle in (
@@ -1267,11 +1348,13 @@ class CliDispatch2Tests(unittest.TestCase):
                 data.parent.mkdir(parents=True)
                 data.write_text(json.dumps(payload), encoding="utf-8")
                 code, out = self.run_cli(["shot", "movie", "--root", td, "--list"])
-                self.assertEqual(code, 0, payload)
+                # Round-13 audit F12: bad catalog content is
+                # unreadable state — FAIL, not INFO found=0.
+                self.assertEqual(code, 1, payload)
                 self.assertNotIn("Traceback", out)
                 self.assertIn("Bad catalog in tools/data/movies.json", out)
                 self.assertIn(needle, out)
-                self.assertIn("RESULT INFO found=0", out)
+                self.assertIn("RESULT FAIL found=1 unreadable=1", out)
 
     def test_flow_bad_header_refused(self):
         with tempfile.TemporaryDirectory() as td:
@@ -1410,11 +1493,13 @@ class CliDispatch2Tests(unittest.TestCase):
                          ["shot", "movie", "--root", td, "--name", "m1",
                           "--dry-run"]):
                 code, out = self.run_cli(argv)
-                self.assertEqual(code, 0, argv)
+                # Round-13 audit F12: a present-but-bad catalog is
+                # unreadable state — FAIL, not INFO found=0.
+                self.assertEqual(code, 1, argv)
                 self.assertNotIn("Traceback", out)
                 self.assertIn("Bad catalog in tools/data/movies.json", out)
                 self.assertIn("\"fps\" is 'thirty', not a whole number", out)
-                self.assertIn("RESULT INFO found=0", out)
+                self.assertIn("RESULT FAIL found=1 unreadable=1", out)
 
     def test_movie_scenario_flow_bad_header_refused(self):
         with tempfile.TemporaryDirectory() as td:
@@ -1454,26 +1539,30 @@ class CliDispatch2Tests(unittest.TestCase):
             self.assertIn("found=1", out)
 
     def test_tutorial_nonobject_manifest_refused(self):
+        # Round-13 audit F12: a present manifest that is not a JSON
+        # object is unreadable state — FAIL found=1 unreadable=1,
+        # not the old INFO found=0.
         with tempfile.TemporaryDirectory() as td:
             data = Path(td) / "tools" / "data" / "tutorial_shots.json"
             data.parent.mkdir(parents=True)
             data.write_text("[1, 2]", encoding="utf-8")
             code, out = self.run_cli(["shot", "tutorial", "--root", td])
-            self.assertEqual(code, 0)
+            self.assertEqual(code, 1)
             self.assertNotIn("Traceback", out)
             self.assertIn("tools/data/tutorial_shots.json is not a JSON object", out)
-            self.assertIn("RESULT INFO found=0", out)
+            self.assertIn("RESULT FAIL found=1 unreadable=1", out)
 
     def test_gaps_nonobject_states_refused(self):
+        # Round-13 audit F12: same posture for the gaps survey.
         with tempfile.TemporaryDirectory() as td:
             cfg = Path(td) / "tools" / "data" / "shot-flows" / "states.json"
             cfg.parent.mkdir(parents=True)
             cfg.write_text("[1, 2]", encoding="utf-8")
             code, out = self.run_cli(["shot", "gaps", "--root", td])
-            self.assertEqual(code, 0)
+            self.assertEqual(code, 1)
             self.assertNotIn("Traceback", out)
             self.assertIn("tools/data/shot-flows/states.json is not a JSON object", out)
-            self.assertIn("RESULT INFO found=0", out)
+            self.assertIn("RESULT FAIL found=1 unreadable=1 problems=1", out)
 
     def test_textsize_unusable_cover_doc_skipped(self):
         with tempfile.TemporaryDirectory() as td:

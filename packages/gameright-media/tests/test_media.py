@@ -209,6 +209,44 @@ class TestSfxCommand(unittest.TestCase):
             self.assertIn("not a number", found.lines[0])
             self.assertFalse((self.root / "assets").exists())
 
+    def test_duplicate_cue_names_fail_and_write_nothing(self):
+        # Round-13 audit F6: two cues named "hit" both rendered to
+        # hit.wav — PASS written=3 over 2 files, the first render
+        # silently overwritten. Duplicates refuse at load.
+        graph = ["sine", 440, 0.05, 0.3, True, 1.0]
+        self._write_spec([
+            {"name": "hit", "scale": 1.0, "graph": graph},
+            {"name": "hit", "scale": 1.0, "graph": graph},
+        ])
+        found = self.build()
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("also named 'hit'", found.lines[0])
+        self.assertFalse((self.root / "assets").exists())
+
+    def test_out_of_range_sine_frequency_fails_plainly(self):
+        # Round-13 audit F7: frequencies were type-checked but never
+        # range-checked — -50 and 999999 rendered under PASS. The
+        # bound is (0, 11025]: the Nyquist limit of the 22050 Hz
+        # render rate.
+        for freq in (-50, 0, 11026, 999999):
+            self._write_spec([{
+                "name": "beep", "scale": 1.0,
+                "graph": ["sine", freq, 0.05, 0.3, True, 1.0],
+            }])
+            found = self.build()
+            self.assertEqual(found.status, "FAIL", freq)
+            self.assertFalse((self.root / "assets").exists(), freq)
+
+    def test_nyquist_edge_frequency_still_renders(self):
+        # Control: exactly half the render rate is in range.
+        self._write_spec([{
+            "name": "beep", "scale": 1.0,
+            "graph": ["sine", 11025, 0.05, 0.3, True, 1.0],
+        }])
+        found = self.build()
+        self.assertEqual(found.status, "PASS")
+        self.assertTrue((self.root / "assets" / "audio" / "beep.wav").is_file())
+
     def test_escaping_cue_name_fails_plainly_and_writes_nothing(self):
         graph = ["sine", 440, 0.05, 0.3, True, 1.0]
         out_dir = self.root / "assets" / "audio"
@@ -377,6 +415,73 @@ class TestClipCommand(unittest.TestCase):
                                "--out", str(target))
         self.assertEqual(code, 0, text)
         self.assertAlmostEqual(clip.info(target)["sec"], 0.5, delta=0.15)
+
+    def test_trim_negative_start_refused(self):
+        # Round-13 audit F11: --start -1 was silently treated as 0
+        # (ffmpeg clamps a negative -ss). Negative times refuse.
+        target = self.out("t.mp4")
+        code, text = self.clip("trim", str(self.a), "--start", "-1", "--end", "0.7",
+                               "--out", str(target))
+        self.assertEqual(code, 1)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("must be 0 or more", text)
+        self.assertFalse(target.exists())
+
+    def test_info_on_a_text_file_named_png_fails(self):
+        # Round-13 audit F9: ffprobe invents a 0x0 "video" stream
+        # for a text file named .png, and info PASSed w=0 h=0.
+        fake = self.root / "fake.png"
+        fake.write_text("not an image at all\n", encoding="utf-8")
+        code, text = self.clip("info", str(fake))
+        self.assertEqual(code, 1)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("no real video stream", text)
+
+    def test_caption_without_text_or_cues_refused(self):
+        # Round-13 audit F8: caption with nothing to caption PASSed
+        # as an uncaptioned re-encode.
+        target = self.out("c.mp4")
+        code, text = self.clip("caption", str(self.a), "--out", str(target))
+        self.assertEqual(code, 1)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("nothing to caption", text)
+        self.assertFalse(target.exists())
+
+    def test_caption_reversed_range_refused(self):
+        # Round-13 audit F8: a cue (or single caption) whose end is
+        # not after its start can never display; trim refuses the
+        # same shape and now caption does too.
+        target = self.out("c.mp4")
+        code, text = self.clip("caption", str(self.a), "--text", "hi",
+                               "--start", "0.8", "--end", "0.2",
+                               "--out", str(target))
+        self.assertEqual(code, 1)
+        self.assertIn("RESULT FAIL", text)
+        self.assertFalse(target.exists())
+        code, text = self.clip("caption", str(self.a),
+                               "--cue", "0.8,0.2,late", "--out", str(target))
+        self.assertEqual(code, 1)
+        self.assertIn("RESULT FAIL", text)
+        self.assertFalse(target.exists())
+
+    def test_caption_empty_cue_text_refused(self):
+        target = self.out("c.mp4")
+        code, text = self.clip("caption", str(self.a),
+                               "--cue", "0.1,0.5,", "--out", str(target))
+        self.assertEqual(code, 1)
+        self.assertIn("RESULT FAIL", text)
+        self.assertFalse(target.exists())
+
+    def test_zoom_reversed_range_refused(self):
+        # Round-13 audit F11 sweep: zoom's reversed range clamped
+        # to a zero duration, which zoom() reads as the whole clip.
+        target = self.out("z.mp4")
+        code, text = self.clip("zoom", str(self.a), "--box", "0,0,80,60",
+                               "--start", "0.8", "--end", "0.2",
+                               "--out", str(target))
+        self.assertEqual(code, 1)
+        self.assertIn("RESULT FAIL", text)
+        self.assertFalse(target.exists())
 
     def test_failed_trim_preserves_the_previous_output(self):
         # Round-11 audit F3: a render that fails midway wrote its
@@ -1006,6 +1111,24 @@ class TestClipComposeCommand(unittest.TestCase):
         self._assert_spec_refused(
             '{"in": "a.mp4", "steps": [{"op": "caption", "text": 123}]}',
             "is not usable", "\"text\" is 123, not text")
+
+    def test_spec_caption_without_text_refused(self):
+        # Round-13 audit F8, the spec half: a caption step with no
+        # text rendered an uncaptioned re-encode under PASS.
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "caption"}]}',
+            "is not usable", "captions nothing")
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "caption", "text": "  "}]}',
+            "is not usable", "captions nothing")
+
+    def test_spec_caption_reversed_range_refused(self):
+        # Round-13 audit F8, the spec half: end at or before start
+        # (end 0 stays the sanctioned to-the-end).
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "caption", "text": "hi",'
+            ' "start": 0.8, "end": 0.2}]}',
+            "is not usable", "can never display")
 
     def test_spec_lower_third_title_not_text_refused(self):
         self._assert_spec_refused(

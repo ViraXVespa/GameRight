@@ -181,6 +181,75 @@ def parse_routes(text: str) -> dict:
     return root_node
 
 
+def _routes_problem(text: str) -> str:
+    """The first line of routes text the subset parser cannot use, or ''.
+
+    parse_routes is deliberately forgiving — it skips lines it cannot
+    use — which makes a present-but-unreadable routes.yaml (a YAML
+    scalar, a truncated flow list, junk that survived decoding) parse
+    to an empty or partial map and read downstream as "no routes".
+    This scan names what the parser would have skipped, so consumers
+    can report the file itself instead of a verdict over routes that
+    were never read. Lines inside a ``|`` / ``>`` block scalar are
+    literal text, not entries, and are skipped the same way."""
+    content = 0
+    keys = 0
+    block_indent: int | None = None
+    for number, raw in enumerate(text.splitlines(), 1):
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        if block_indent is not None:
+            if indent > block_indent:
+                continue
+            block_indent = None
+        content += 1
+        stripped = raw.strip()
+        if stripped == "-" or stripped.startswith("- "):
+            continue
+        keys += 1
+        _key, sep, value = stripped.partition(":")
+        if not sep:
+            return (
+                f"line {number} is not a routes entry: "
+                f"{_clip(stripped, 80)!r} has no 'key:' shape"
+            )
+        value = value.strip()
+        if value in ("|", ">"):
+            block_indent = indent
+        elif value.startswith("[") and not value.endswith("]"):
+            return f"line {number} opens a '[' list it never closes: {_clip(stripped, 80)!r}"
+        elif value.startswith("{") and value != "{}" and not value.endswith("}"):
+            return f"line {number} opens a '{{' map it never closes: {_clip(stripped, 80)!r}"
+    if not content:
+        return "the file holds no routes entries (it is empty, or comments only)"
+    if not keys:
+        return "the file holds no 'key:' entries (it is a list, not a routes mapping)"
+    return ""
+
+
+def read_routes(path: Path) -> tuple[dict | None, str]:
+    """(data, problem) for a routes.yaml file.
+
+    data is the parsed routes mapping when the file read and parsed
+    cleanly; otherwise data is None and problem names why, in plain
+    words, so a consumer reports the unreadable file itself instead
+    of an empty map. Callers handle the absent file themselves (that
+    case is an honest "not carried", not a problem)."""
+    try:
+        raw = path.read_bytes()
+    except OSError as exc:
+        return None, f"design/routes.yaml cannot be read: {exc.strerror or exc}"
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return None, "design/routes.yaml is not readable UTF-8 text"
+    problem = _routes_problem(text)
+    if problem:
+        return None, f"design/routes.yaml is not readable routes: {problem}"
+    return parse_routes(text), ""
+
+
 def routes_jobs(spec: object) -> tuple[dict, str]:
     """A door spec's jobs mapping, plus a problem line ('' when fine).
 

@@ -398,6 +398,41 @@ def _step_text_error(s: dict, where: str) -> str:
     return ""
 
 
+def _step_caption_error(s: dict, where: str) -> str:
+    """A caption step with nothing to caption, or a range that can
+    never display, or ''.
+
+    _step hands a caption's text/start/end to clip.caption bare: an
+    empty (or absent) text rendered an uncaptioned re-encode under a
+    PASS, and an end at or before the start drew nothing (end 0 is
+    the sanctioned to-the-end). The clip command's caption refuses
+    the same shapes; the spec load refuses them at the same standard.
+    Runs after the number/text checks, so the fields it reads are
+    already known to be a number and text."""
+    if s.get("op") != "caption":
+        return ""
+    head = f"{where} " if where else ""
+    text = s.get("text", "")
+    if not isinstance(text, str) or not text.strip():
+        return (
+            f"{head}(caption) \"text\" is {text!r}, not caption text: "
+            "a caption step with no text captions nothing"
+        )
+    start = s.get("start", 0.0)
+    end = s.get("end", 0.0)
+    if (
+        isinstance(start, (int, float)) and not isinstance(start, bool)
+        and isinstance(end, (int, float)) and not isinstance(end, bool)
+        and end > 0 and end <= start
+    ):
+        return (
+            f"{head}(caption) \"end\" is {end!r}, not after its "
+            f"\"start\" {start!r}: the caption can never display "
+            "(end 0 means to the end of the clip)"
+        )
+    return ""
+
+
 def _text_field_error(d: dict, key: str, where: str) -> str:
     """A fragment's text field of the wrong type, or ''."""
     head = f"{where} " if where else ""
@@ -490,6 +525,7 @@ def _segment_error(m, where: str) -> str:
                 _step_presence_error(s, f"{where} callout")
                 or _step_number_error(s, f"{where} callout")
                 or _step_text_error(s, f"{where} callout")
+                or _step_caption_error(s, f"{where} callout")
             )
             if err:
                 return err
@@ -565,8 +601,9 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
     export step's width — not a number, or an export step's width
     under 0; a numeric string is read as
     the number it names; a text step field — a caption's text, a
-    lower-third's title/sub — not text; an export step's kind outside
-    x/gif/portrait; a step
+    lower-third's title/sub — not text; a caption step with no text,
+    or a caption range whose end is not after its start; an export
+    step's kind outside x/gif/portrait; a step
     missing a key its op reads bare — op itself, a callout's text, a
     hold's at, a lower_third's title, a ba's after — or a montage
     segment without a clip, a segment field of the wrong shape (clip
@@ -605,6 +642,7 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
             _step_presence_error(s, f"step {k}")
             or _step_number_error(s, f"step {k}")
             or _step_text_error(s, f"step {k}")
+            or _step_caption_error(s, f"step {k}")
         )
         if err:
             raise ClipError(f"spec {path} is not usable: {err}")

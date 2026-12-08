@@ -306,9 +306,23 @@ def build_prune(root: Path, *, max_bytes: int, apply: bool) -> Found:
 def prune(ctx) -> tuple[str, dict]:
     raw_mb = getattr(ctx.args, "max_mb", None)
     max_mb = DEFAULT_MAX_MB if raw_mb is None else int(raw_mb)
+    if max_mb < 0:
+        # A negative budget was silently clamped to 0 — the same
+        # prune a deliberate --max-mb 0 gives, with no word that the
+        # value was out of range. Refuse it like the other negative
+        # numeric options.
+        ctx.out.line(
+            f"Bad --max-mb: {max_mb} is negative. The budget is a size "
+            "in megabytes, 0 or more; nothing was pruned."
+        )
+        return "FAIL", {
+            "mode": "applied" if bool(getattr(ctx.args, "apply", False)) else "dry-run",
+            "deleted": 0,
+            "error": "negative-max-mb",
+        }
     found = build_prune(
         _root(ctx),
-        max_bytes=max(0, max_mb) * 1024 * 1024,
+        max_bytes=max_mb * 1024 * 1024,
         apply=bool(getattr(ctx.args, "apply", False)),
     )
     ctx.out.extend(found.lines)

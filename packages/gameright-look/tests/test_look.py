@@ -234,6 +234,22 @@ class RouteTests(TreeCase):
         no_routes = route_card(Path(self._tmp.name) / "empty")
         self.assertEqual(no_routes.status, "INFO")
 
+    def test_unreadable_routes_fail_not_info(self):
+        # Round-13 audit F1 (look half): a routes.yaml that does not
+        # parse is a broken file to fix, not an absent one — FAIL,
+        # where an absent file (above) stays INFO.
+        (self.root / "design" / "routes.yaml").write_text(
+            "doors: [a, b\n", encoding="utf-8")
+        found = route_card(self.root)
+        self.assertEqual(found.status, "FAIL", found.lines)
+
+    def test_routes_directory_fails_not_info(self):
+        routes = self.root / "design" / "routes.yaml"
+        routes.unlink()
+        routes.mkdir()
+        found = route_card(self.root)
+        self.assertEqual(found.status, "FAIL", found.lines)
+
 
 class StatTests(TreeCase):
     def test_stat_reports_shape_without_a_body(self):
