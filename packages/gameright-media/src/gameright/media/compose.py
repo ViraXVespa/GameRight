@@ -551,7 +551,7 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
     identity/timing. Non-montage annotation-only specs use the same
     crop-first path. The spec file is user-maintained: unreadable JSON,
     or a document of the wrong shape (not an object, no "in" and no
-    "montage", "steps"/"montage" not lists of the right entries, a
+    "montage", "in" not a clip path, "steps"/"montage" not lists of the right entries, a
     numeric step field — start/end/at/dur/sub_size, hold_end, an
     export step's width — not a number; a numeric string is read as
     the number it names; a text step field — a caption's text, a
@@ -581,6 +581,8 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
         raise ClipError(f"spec {path} is not usable: \"montage\" is not a list")
     if "montage" not in d and "in" not in d:
         raise ClipError(f"spec {path} is not usable: no \"in\" clip and no \"montage\" list")
+    if "in" in d and not isinstance(d["in"], str):
+        raise ClipError(f"spec {path} is not usable: \"in\" is {d['in']!r}, not a clip path")
     # The fields the runner coerces bare (a step's start/end in
     # _step, hold's at/dur, a lower-third's sub_size, the montage's
     # hold_end/fade and every segment field montage() consumes) are

@@ -1,12 +1,36 @@
 """Shared found-machinery tests: the routes.yaml subset parser and
 the jobs-shape check its consumers share."""
 import sys
+import types
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.core.found import parse_routes, routes_jobs
+from gameright.core.found import _root, parse_routes, routes_jobs
+
+
+class RootResolutionTests(unittest.TestCase):
+    """A relative --root resolves to the same absolute path as the
+    same root given absolutely: consumers hand the root to
+    subprocesses as both cwd and a path argument (the Godot gates)
+    or join it onto paths derived from it (ship notes), so an
+    unresolved relative root was applied twice."""
+
+    def ctx(self, root):
+        return types.SimpleNamespace(args=types.SimpleNamespace(root=root))
+
+    def test_relative_root_resolves(self):
+        got = _root(self.ctx("some/relative/tree"))
+        self.assertTrue(got.is_absolute())
+        self.assertEqual(got, Path("some/relative/tree").resolve())
+
+    def test_dot_root_resolves_to_the_cwd(self):
+        self.assertEqual(_root(self.ctx(".")), Path.cwd().resolve())
+
+    def test_absolute_root_is_unchanged(self):
+        absolute = str(Path(__file__).resolve().parent)
+        self.assertEqual(_root(self.ctx(absolute)), Path(absolute))
 
 
 class ParseRoutesTests(unittest.TestCase):
