@@ -237,9 +237,26 @@ class DiffTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL")  # y.png only on one side
         self.assertEqual(found.fields["bad"], 1)
 
-    def test_missing_path_is_info(self):
+    def test_missing_path_is_fail(self):
+        # Round-15 audit F1: this used to pin INFO — a missing named
+        # input is a refusal (FAIL), matching `shot show` and the
+        # img group; a driver could not tell "input missing" from
+        # success by exit code.
         found = build_diff(self.dir / "nope.png", self.dir / "also-nope.png")
-        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["found"], 0)
+        # One side missing is the same refusal.
+        a, _b = self._pair(two_tone(), two_tone())
+        found = build_diff(a, self.dir / "nope.png")
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["found"], 0)
+
+    def test_file_against_folder_is_fail(self):
+        # Round-15 audit F1: one file and one folder cannot pair up;
+        # that refusal is FAIL too, not INFO.
+        a, _b = self._pair(two_tone(), two_tone())
+        found = build_diff(a, self.dir)
+        self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["found"], 0)
 
     def test_identical_non_png_is_unreadable_not_same(self):
@@ -306,14 +323,26 @@ class CropTests(unittest.TestCase):
         # Round-13 audit F3: a garbage --box is an argument refusal,
         # and argument refusals are FAIL across the shot group
         # (matching img compare) — the old INFO verdict exited 0.
-        # A box that parses but does not overlap, and a missing
-        # image, stay INFO: those are missing-input answers.
+        # A box that parses but does not overlap stays INFO: the
+        # input file is fine, there is just nothing to crop.
+        # Round-15 audit F1: a missing image no longer stays INFO —
+        # a missing named input is a refusal (FAIL).
         found = build_crop(self.png, "6,6,10,10", zoom=1, out=self.dir / "c.png")
         self.assertEqual(found.status, "PASS")
         self.assertIn("clamped", "\n".join(found.lines))
         self.assertEqual(build_crop(self.png, "banana").status, "FAIL")
         self.assertEqual(build_crop(self.png, "100,100,4,4").status, "INFO")
-        self.assertEqual(build_crop(self.dir / "nope.png", "0,0,2,2").status, "INFO")
+        self.assertEqual(build_crop(self.dir / "nope.png", "0,0,2,2").status, "FAIL")
+
+    def test_unreadable_image_is_fail(self):
+        # Round-15 audit F1: a corrupt named input refuses as FAIL,
+        # like the missing one.
+        bad = self.dir / "bad.png"
+        bad.write_bytes(b"this is not a png\n")
+        found = build_crop(bad, "0,0,2,2")
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["found"], 0)
+        self.assertIn("is not readable", "\n".join(found.lines))
 
     def test_out_folder_refused_not_traceback(self):
         # Round-11 audit F2: --out naming a folder died inside the
@@ -394,8 +423,24 @@ class InspectTests(unittest.TestCase):
         # Asking only for describe does not fail on blankness.
         self.assertEqual(build_inspect(png, "describe").status, "PASS")
 
-    def test_missing_is_info(self):
-        self.assertEqual(build_inspect(self.dir / "nope.png").status, "INFO")
+    def test_missing_is_fail(self):
+        # Round-15 audit F1: this used to pin INFO — a missing named
+        # input is a refusal (FAIL), matching `shot show` and the
+        # img group.
+        found = build_inspect(self.dir / "nope.png")
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["found"], 0)
+
+    def test_directory_and_truncated_are_fail(self):
+        # Round-15 audit F1: a directory where a file is required,
+        # and a truncated (unreadable) PNG, refuse the same way.
+        self.assertEqual(build_inspect(self.dir).status, "FAIL")
+        trunc = self.dir / "trunc.png"
+        trunc.write_bytes(b"\x89PNG\r\n\x1a\nshort")
+        found = build_inspect(trunc)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["found"], 0)
+        self.assertIn("is not readable", "\n".join(found.lines))
 
 
 def make_game_tree(root: Path) -> Path:

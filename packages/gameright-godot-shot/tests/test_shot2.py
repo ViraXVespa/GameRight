@@ -138,6 +138,27 @@ class ZoomTests(unittest.TestCase):
             self.assertIn("cannot write", "\n".join(found.lines))
             self.assertNotIn("Traceback", "\n".join(found.lines))
 
+    def test_build_zoom_missing_and_unreadable_are_fail(self):
+        # Round-15 audit F1: a missing or unreadable named input is
+        # a refusal (FAIL), not INFO — matching `shot show` and the
+        # img group; a driver could not tell "input missing" from
+        # success by exit code.
+        with tempfile.TemporaryDirectory() as td:
+            missing = images.build_zoom(
+                Path(td) / "nope.png", boxes=["0,0,8,8"], centers=[],
+                size_text="64,64", norms=[], space="down", scale=2,
+                grid=False, out=None)
+            self.assertEqual(missing.status, "FAIL")
+            self.assertEqual(missing.fields["found"], 0)
+            bad = Path(td) / "bad.png"
+            bad.write_bytes(b"this is not a png\n")
+            unreadable = images.build_zoom(
+                bad, boxes=["0,0,8,8"], centers=[], size_text="64,64",
+                norms=[], space="down", scale=2, grid=False, out=None)
+            self.assertEqual(unreadable.status, "FAIL")
+            self.assertEqual(unreadable.fields["found"], 0)
+            self.assertIn("is not readable", "\n".join(unreadable.lines))
+
     def test_build_zoom_nonpositive_scale_refused(self):
         # Round-12 audit F4: --scale 0 was silently defaulted by the
         # handler and --scale -2 silently clamped to 1 by the tile
@@ -233,6 +254,20 @@ class OcrTests(unittest.TestCase):
             png = write_png(Path(td) / "t.png", solid(10, 10))
             with self.assertRaises(ValueError):
                 images.ocr_analyse("unused", png, (5, 5, 20, 20), "", 6)
+
+    def test_missing_input_is_fail(self):
+        # Round-15 audit F1: a missing named input is a refusal
+        # (FAIL), not INFO — the check runs before tesseract is
+        # even looked for, matching `shot show` and the img group.
+        with tempfile.TemporaryDirectory() as td:
+            found = images.build_ocr([Path(td) / "nope.png"])
+            self.assertEqual(found.status, "FAIL")
+            self.assertEqual(found.fields["found"], 0)
+            self.assertIn("Not a file", "\n".join(found.lines))
+            # A directory where a file is required refuses the same.
+            found = images.build_ocr([Path(td)])
+            self.assertEqual(found.status, "FAIL")
+            self.assertEqual(found.fields["found"], 0)
 
     def test_missing_tesseract_fails_in_words(self):
         with tempfile.TemporaryDirectory() as td:
@@ -1048,6 +1083,73 @@ class CliDispatch2Tests(unittest.TestCase):
             code, out = self.run_cli(["shot", "zoom", str(png), "--box", "0,0,8,8"])
             self.assertEqual(code, 0)
             self.assertIn("RESULT PASS", out)
+
+    def test_file_commands_missing_input_is_fail(self):
+        # Round-15 audit F1: the shot file commands answered a
+        # missing named input with RESULT INFO found=0 and exit 0,
+        # so a driver could not tell "the input was missing" from
+        # success. `shot show` and the img group refuse the same
+        # condition with FAIL + exit 1; now these do too.
+        with tempfile.TemporaryDirectory() as td:
+            png = write_png(Path(td) / "s.png", solid(16, 16))
+            missing = str(Path(td) / "nope.png")
+            cases = [
+                ["shot", "crop", missing, "--box", "0,0,5,5",
+                 "--out", str(Path(td) / "c.png")],
+                ["shot", "zoom", missing, "--out", str(Path(td) / "z.png")],
+                ["shot", "diff", missing, str(png)],
+                ["shot", "diff", str(png), missing],
+                ["shot", "inspect", missing],
+                ["shot", "inspect", td],
+                ["shot", "ocr", missing],
+            ]
+            for argv in cases:
+                code, out = self.run_cli(argv)
+                self.assertEqual(code, 1, argv)
+                self.assertIn("RESULT FAIL found=0", out, argv)
+                self.assertNotIn("Traceback", out, argv)
+            # A truncated (unreadable) PNG refuses the same way.
+            trunc = Path(td) / "trunc.png"
+            trunc.write_bytes(b"\x89PNG\r\n\x1a\nshort")
+            code, out = self.run_cli(["shot", "inspect", str(trunc)])
+            self.assertEqual(code, 1)
+            self.assertIn("RESULT FAIL found=0", out)
+            # A bad --min-conf is an argument refusal: FAIL too.
+            code, out = self.run_cli(
+                ["shot", "ocr", str(png), "--min-conf", "banana"])
+            self.assertEqual(code, 1)
+            self.assertIn("RESULT FAIL found=0", out)
+            # Controls: valid inputs behave exactly as before.
+            # (Inspect needs a non-uniform image: a solid one is
+            # blank, which inspect FAILs on by design.)
+            px = bytearray()
+            for _y in range(16):
+                for x in range(16):
+                    px += bytes((200, 30, 30, 255)) if x < 8 else bytes((30, 30, 200, 255))
+            varied = write_png(Path(td) / "v.png", pngimg.Image(16, 16, bytes(px)))
+            code, out = self.run_cli(["shot", "inspect", str(varied)])
+            self.assertEqual(code, 0)
+            self.assertIn("RESULT PASS", out)
+            code, out = self.run_cli(["shot", "diff", str(png), str(png)])
+            self.assertEqual(code, 0)
+            self.assertIn("RESULT PASS", out)
+
+    def test_capture_missing_steps_file_is_fail(self):
+        # Round-15 audit F1 sweep: capture's --steps names an input
+        # file; a missing one answered INFO + exit 0 although the
+        # run it asks for can never happen (the `shot flow`
+        # not-found refusal, round-14 F3, is the model).
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "project.godot").write_text(
+                '; fake\n[application]\nconfig/name="x"\n', encoding="utf-8")
+            code, out = self.run_cli(
+                ["shot", "capture", "--root", td,
+                 "--steps", "missing-steps.json", "--godot", "/bin/true"])
+            self.assertEqual(code, 1)
+            self.assertIn("Steps file not found", out)
+            self.assertIn("RESULT FAIL found=0", out)
+            self.assertNotIn("Traceback", out)
 
     def test_crop_zoom_zero_dispatch_refuses_not_defaults(self):
         # Round-12 audit F4, the handler half: --zoom 0 was read
