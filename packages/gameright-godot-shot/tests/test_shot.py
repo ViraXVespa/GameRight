@@ -201,6 +201,9 @@ class DiffTests(unittest.TestCase):
     def test_negative_tol_refuses_instead_of_inverting(self):
         a, b = self._pair(two_tone(), two_tone())
         found = build_diff(a, b, tol=-1)
+        # Round-13 audit F3: the refusal is FAIL (exit 1), matching
+        # img compare — it used to return the default INFO status.
+        self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["found"], 0)
         self.assertIn("--tol must be 0 or more", "\n".join(found.lines))
 
@@ -210,6 +213,7 @@ class DiffTests(unittest.TestCase):
         # user believed was set.
         a, b = self._pair(two_tone(), two_tone())
         found = build_diff(a, b, max_ratio=-0.5)
+        self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["found"], 0)
         self.assertIn("--max-ratio must be 0 or more", "\n".join(found.lines))
 
@@ -298,11 +302,16 @@ class CropTests(unittest.TestCase):
         self.assertEqual(img.size, (8, 8))
         self.assertEqual(img.pixel(7, 7), (200, 30, 30, 255))
 
-    def test_box_clamps_and_bad_box_is_info(self):
+    def test_box_clamps_and_bad_box_is_fail(self):
+        # Round-13 audit F3: a garbage --box is an argument refusal,
+        # and argument refusals are FAIL across the shot group
+        # (matching img compare) — the old INFO verdict exited 0.
+        # A box that parses but does not overlap, and a missing
+        # image, stay INFO: those are missing-input answers.
         found = build_crop(self.png, "6,6,10,10", zoom=1, out=self.dir / "c.png")
         self.assertEqual(found.status, "PASS")
         self.assertIn("clamped", "\n".join(found.lines))
-        self.assertEqual(build_crop(self.png, "banana").status, "INFO")
+        self.assertEqual(build_crop(self.png, "banana").status, "FAIL")
         self.assertEqual(build_crop(self.png, "100,100,4,4").status, "INFO")
         self.assertEqual(build_crop(self.dir / "nope.png", "0,0,2,2").status, "INFO")
 
@@ -348,8 +357,9 @@ class CropTests(unittest.TestCase):
         # stated 1-16 range and must refuse, like 100 does — the
         # handler half (an explicit --zoom 0 reaching the builder
         # instead of being defaulted to 2) is covered in test_shot2.
+        # Round-13 audit F3: the refusal is FAIL, not INFO.
         found = build_crop(self.png, "0,0,4,4", zoom=0, out=self.dir / "c.png")
-        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["found"], 0)
         self.assertIn("--zoom 0 is outside 1-16", "\n".join(found.lines))
         self.assertFalse((self.dir / "c.png").exists())

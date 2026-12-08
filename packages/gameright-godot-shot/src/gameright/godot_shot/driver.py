@@ -187,10 +187,19 @@ def capture(ctx) -> tuple[str, dict]:
     cfg, zoom_err = _cfg_from_args(ctx.args)
     if zoom_err:
         ctx.out.line(f"Bad --zoom: {zoom_err}.")
-        return "INFO", {"found": 0}
+        return "FAIL", {"found": 0}
     if cfg.scale < 1:
         ctx.out.line(f"Bad --scale: {cfg.scale} is not a positive percent.")
-        return "INFO", {"found": 0}
+        return "FAIL", {"found": 0}
+    if cfg.seed < 1:
+        # The protocol clamps seed/floor to its 1-based contract, so
+        # --seed -5 silently ran (and was labelled) as seed 1: a
+        # different run than the one asked for. Refuse instead.
+        ctx.out.line(f"Bad --seed: {cfg.seed} is not a positive whole number. Seeds are 1-based.")
+        return "FAIL", {"found": 0}
+    if cfg.floor < 1:
+        ctx.out.line(f"Bad --floor: {cfg.floor} is not a positive whole number. Floors are 1-based.")
+        return "FAIL", {"found": 0}
     log_dir = _log_dir(ctx, root)
     out_arg = getattr(ctx.args, "out", None)
     if out_arg:

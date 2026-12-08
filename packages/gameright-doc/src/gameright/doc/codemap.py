@@ -616,6 +616,36 @@ def _parse_rename(raw: str) -> tuple[str, str] | None:
     return (old, new) if old and new else None
 
 
+def _listed_path_problem(raw: str) -> str:
+    """Why a path may not be listed in the map, or '' when it may.
+
+    The map lists tree-relative paths inside the tree. An absolute
+    path, a path whose ``..`` steps climb out of the tree, or a path
+    under ``.git`` names something the map must never list — doc
+    patch refuses the same shapes for its write targets. The check
+    runs on the raw text: posix() strips a leading '/', which would
+    quietly rewrite /etc/passwd into a plausible in-tree path."""
+    p = raw.strip().strip("`").strip()
+    if not p:
+        return "the path is empty"
+    if p.startswith(("/", "\\")) or re.match(r"[A-Za-z]:[\\/]", p):
+        return f"{raw!r} is an absolute path; the map lists tree-relative paths"
+    parts = [seg for seg in p.replace("\\", "/").split("/") if seg not in ("", ".")]
+    if not parts:
+        return "the path is empty"
+    depth = 0
+    for seg in parts:
+        if seg == "..":
+            depth -= 1
+            if depth < 0:
+                return f"{raw!r} climbs out of the tree; the map lists paths inside it"
+        else:
+            depth += 1
+    if ".git" in parts:
+        return f"{raw!r} points under .git; the map never lists the VCS internals"
+    return ""
+
+
 def build_patch(
     root: Path,
     system: str,
@@ -676,6 +706,29 @@ def build_patch(
             fields={**fields0, "error": "unknown-system"},
         )
     lines.append(f"matched: {row.system}")
+    # Adds and rename targets are validated before anything mutates:
+    # a path the map may not list refuses the whole patch, and the
+    # file is left exactly as it was.
+    for p in adds:
+        problem = _listed_path_problem(p)
+        if problem:
+            lines.append(f"refused: {problem}. Nothing was written.")
+            return Found(
+                lines=lines,
+                status="FAIL",
+                fields={**fields0, "error": "unlistable-path"},
+            )
+    for spec in renames:
+        parsed = _parse_rename(spec)
+        if parsed is not None:
+            problem = _listed_path_problem(parsed[1])
+            if problem:
+                lines.append(f"refused: {problem}. Nothing was written.")
+                return Found(
+                    lines=lines,
+                    status="FAIL",
+                    fields={**fields0, "error": "unlistable-path"},
+                )
     live = row.live
     added = removed = renamed = skipped = failed = 0
     for p in removes:

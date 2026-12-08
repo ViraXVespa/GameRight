@@ -280,18 +280,32 @@ def build_gaps(root: Path, strict: bool = False, changed: str = "",
             ],
             fields={"root": str(root), "found": 0},
         )
+    # A present-but-unreadable states file is a problem, not an
+    # absence: the flows survey counts unreadable files as
+    # unreadable, and a gaps verdict of found=0 over a file that is
+    # there but broken would claim the check examined nothing was
+    # wrong. Absent (above) stays the honest INFO.
     try:
         cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError):
-        return Found(lines=[f"{_rel(root, cfg_path)} is not readable JSON."], fields={"found": 0})
+        return Found(
+            lines=[f"{_rel(root, cfg_path)} is not readable JSON."],
+            status="FAIL",
+            fields={"found": 1, "unreadable": 1, "problems": 1},
+        )
     if not isinstance(cfg, dict):
-        return Found(lines=[f"{_rel(root, cfg_path)} is not a JSON object."], fields={"found": 0})
+        return Found(
+            lines=[f"{_rel(root, cfg_path)} is not a JSON object."],
+            status="FAIL",
+            fields={"found": 1, "unreadable": 1, "problems": 1},
+        )
     sources = cfg.get("sources", [])
     if not isinstance(sources, list) or any(not isinstance(s, dict) for s in sources):
         return Found(
             lines=[f"{_rel(root, cfg_path)} has a bad \"sources\": it must be a list of "
                    "objects, each naming a \"glob\", a \"regex\" and an optional \"prefix\"."],
-            fields={"found": 0})
+            status="FAIL",
+            fields={"found": 1, "unreadable": 1, "problems": 1})
     problems: list[str] = []
     for i, src in enumerate(sources):
         problems += _states_source_problems(src, f"states source {i + 1}")
