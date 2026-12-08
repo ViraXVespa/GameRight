@@ -175,12 +175,18 @@ def index_lines(tasks: dict[str, dict[str, str]]) -> list[str]:
 
 
 def write_index(root: Path, *, dry_run: bool = False) -> bool:
-    """Regenerate the README marker block; True when it changed (or would)."""
+    """Regenerate the README marker block; True when it changed (or would).
+
+    A missing README is created holding just the marker block: `new`
+    promises the index alongside the task file, and without a creation
+    path a fresh tree could never reach a passing `check`."""
     path = root / TASKS_REL / README
-    if not path.is_file():
-        return False
-    before = docio.read_text(path)
     block = "\n".join([BEGIN] + index_lines(load_tasks(root)) + [END])
+    if not path.is_file():
+        if not dry_run:
+            docio.write_text(path, f"# Tasks\n\n{block}\n")
+        return True
+    before = docio.read_text(path)
     i, j = before.text.find(BEGIN), before.text.find(END)
     if i < 0 or j < i:
         return False

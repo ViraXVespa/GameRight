@@ -136,7 +136,11 @@ def cmd_prepare(args) -> int:
     record = snapshot_record_path(args.work_root, args.subject, tier)
     arena = subject["default_arena_path"]
     if record.is_file():
-        arena = json.loads(record.read_text()).get("arena_path", arena)
+        try:
+            arena = json.loads(record.read_text()).get("arena_path", arena)
+        except (OSError, ValueError):
+            return fail(f"golden snapshot record {record} is not readable "
+                        "JSON — re-run the setup snapshot for this tier")
     print(f"runner: prepared {args.arm} tree -> {dest}")
     print(f"runner: check with: checks/check.sh {dest} {arena}")
     return 0
