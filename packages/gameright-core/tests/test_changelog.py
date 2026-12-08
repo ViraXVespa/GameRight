@@ -936,6 +936,32 @@ class GitRefusalTests(unittest.TestCase):
             self.assertIn("git could not read the base ref 'deadbeef'", out)
             self.assertIn("RESULT FAIL", out)
 
+    def test_check_base_ref_unreadable_refused_in_local_mode(self):
+        # Round-19 audit F2: without --diff/--range the check runs
+        # in local mode, where the base ref was never consulted at
+        # all — a garbage ref PASSed silently, mode=local, the ref
+        # unmentioned. An explicitly given ref must resolve in
+        # every mode, before the check runs.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.2.0-context-command.md": ENTRY_MINOR_SHIP})
+            self._git_repo(root)
+            code, out = self._check(root, "--base-ref", "deadbeef")
+            self.assertEqual(code, 1)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("git could not read the base ref 'deadbeef'", out)
+            self.assertIn("RESULT FAIL", out)
+            self.assertNotIn("mode=local", out)
+
+    def test_check_base_ref_readable_local_mode_still_passes(self):
+        # Control: a resolvable base ref in local mode changes
+        # nothing — the local check runs and PASSes as before.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.2.0-context-command.md": ENTRY_MINOR_SHIP})
+            self._git_repo(root)
+            code, out = self._check(root, "--base-ref", "HEAD")
+            self.assertEqual(code, 0)
+            self.assertIn("mode=local", out)
+
     def test_gather_changeset_unreadable_base_ref_raises(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_repo(Path(tmp), {"0.2.0-context-command.md": ENTRY_MINOR_SHIP})

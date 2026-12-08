@@ -221,6 +221,57 @@ class GoldenSurfaceTests(unittest.TestCase):
         self.assertIn("RESULT FAIL", text)
         self.assertIn("--max-ratio must be 0 or more", text)
 
+    def test_key_negative_band_refuses(self):
+        # Round-19 audit F4: --band -3 was silently read as band 0
+        # (no edge band) under a PASS, where compare's negative
+        # options already refuse plainly.
+        out = self.dir / "keyed.png"
+        code, text = self._run(
+            ["img", "key", str(self.src), "--band", "-3", "--out", str(out)]
+        )
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("--band must be 0 or more", text)
+        self.assertFalse(out.exists())
+
+    def test_remap_negative_options_refuse(self):
+        # Round-19 audit F4 + sweep: --edge -1 silently hunted no
+        # bleed; --tol/-wand negative silently matched nothing by
+        # distance. All refuse in compare's shape, nothing written.
+        for opt, value in (("--edge", "-1"), ("--tol", "-2"), ("--wand", "-5")):
+            out = self.dir / "remapped.png"
+            code, text = self._run(
+                ["img", "remap", str(self.src), opt, value, "--out", str(out)]
+            )
+            self.assertEqual(code, 1, (opt, text))
+            self.assertIn("RESULT FAIL", text)
+            self.assertIn(f"{opt} must be 0 or more", text)
+            self.assertFalse(out.exists(), opt)
+
+    def test_info_negative_colors_refuses(self):
+        code, text = self._run(["img", "info", str(self.src), "--colors", "-1"])
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("--colors must be 0 or more", text)
+
+    def test_zero_and_positive_values_still_run(self):
+        # Happy-path controls: 0 is a real value for these options
+        # (band 0 = no edge band, edge 0 = no bleed hunt, colors 0
+        # = no palette), and positives behave as before.
+        out = self.dir / "keyed.png"
+        code, text = self._run(
+            ["img", "key", str(self.src), "--band", "0", "--out", str(out)]
+        )
+        self.assertEqual(code, 0, text)
+        self.assertIn("RESULT PASS", text)
+        code, text = self._run(["img", "info", str(self.src), "--colors", "0"])
+        self.assertEqual(code, 0, text)
+        self.assertIn("RESULT PASS", text)
+        code, text = self._run(
+            ["img", "remap", str(self.src), "--edge", "0", "--out", str(out)]
+        )
+        self.assertEqual(code, 0, text)
+
     def test_info_describes_the_plate(self):
         code, text = self._run(["img", "info", str(self.src)])
         self.assertEqual(code, 0, text)

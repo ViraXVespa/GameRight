@@ -493,6 +493,20 @@ def _git_show(root: Path, ref: str, rel: str) -> str | None:
     return _git(root, "show", f"{ref}:{rel}")
 
 
+def _require_base_ref(root: Path, base_ref: str) -> None:
+    """Refuse an explicitly given base ref git cannot resolve.
+
+    The check command verifies this in EVERY mode: in local mode
+    (no --diff/--range) the ref is otherwise never consulted, so a
+    garbage ref used to pass silently — the caller believed the
+    check was anchored to that ref and nothing was (round-19
+    audit F2)."""
+    if _git(root, "rev-parse", "--verify", "--quiet", f"{base_ref}^{{commit}}") is None:
+        raise EntryError(
+            f"git could not read the base ref {base_ref!r} in {root}."
+        )
+
+
 def _package_version(root: Path) -> Version | None:
     pyproject = root / PYPROJECT_REL
     if not pyproject.is_file():
@@ -525,14 +539,11 @@ def gather_changeset(
     base_entries: list[Entry] = []
     base_changelog = ""
     if base_ref:
-        if _git(root, "rev-parse", "--verify", "--quiet", f"{base_ref}^{{commit}}") is None:
-            # An unreadable base ref would silently empty the base
-            # side (no base entries, no base changelog) and change the
-            # verdict's inputs; refuse instead, like an unreadable
-            # --range.
-            raise EntryError(
-                f"git could not read the base ref {base_ref!r} in {root}."
-            )
+        # An unreadable base ref would silently empty the base
+        # side (no base entries, no base changelog) and change the
+        # verdict's inputs; refuse instead, like an unreadable
+        # --range.
+        _require_base_ref(root, base_ref)
         listing = _git(root, "ls-tree", "--name-only", base_ref, UNRELEASED_REL + "/")
         if listing:
             base_names = {
@@ -895,10 +906,14 @@ def changelog(ctx) -> tuple[str, dict]:
     # action == "check"
     try:
         diff_text = _diff_text(root, ctx)
+        base_ref = getattr(ctx.args, "base_ref", None)
+        if base_ref:
+            # An explicitly given base ref must resolve in every
+            # mode — in local mode nothing else ever looks at it.
+            _require_base_ref(root, str(base_ref))
     except EntryError as exc:
         ctx.out.line(str(exc))
         return "FAIL", {"action": "check"}
-    base_ref = getattr(ctx.args, "base_ref", None)
     if diff_text is None:
         entries, problems = load_entries(unreleased)
         for problem in problems:

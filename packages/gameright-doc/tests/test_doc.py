@@ -797,6 +797,76 @@ class TunableTests(TunableCase):
         self.assertEqual(self.tunable("diff").status, "PASS")
 
 
+class NonUtf8TunableTests(TunableCase):
+    """Round-19 audit F1: a tunables file that exists but is not
+    readable UTF-8 was silently read as an empty table — list
+    PASSed rows=0 over a valid table and diff reported "no drift"
+    over data it never read. Present-but-unreadable now FAILs
+    naming the file (the code-map posture); absent keeps the
+    guide's INFO, and an empty file honestly reads as zero rows."""
+
+    def corrupt_main(self) -> bytes:
+        data = self.read("design/tunables.md") + b"caf\xe9\n"
+        (self.root / "design/tunables.md").write_bytes(data)
+        return data
+
+    def test_list_non_utf8_main_fails_naming_the_file(self):
+        self.corrupt_main()
+        found = self.tunable("list")
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "unreadable-tunables")
+        self.assertIn("design/tunables.md", found.lines[0])
+        self.assertIn("not readable UTF-8 text", found.lines[0])
+
+    def test_diff_non_utf8_main_fails_instead_of_no_drift(self):
+        self.corrupt_main()
+        found = self.tunable("diff")
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "unreadable-tunables")
+
+    def test_get_non_utf8_main_fails(self):
+        self.corrupt_main()
+        found = self.tunable("get", key="CAM_PITCH")
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "unreadable-tunables")
+
+    def test_set_non_utf8_main_refuses_and_writes_nothing(self):
+        before = self.corrupt_main()
+        found = self.tunable("set", key="CAM_PITCH", set="0")
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["changed"], 0)
+        self.assertEqual(self.read("design/tunables.md"), before)
+
+    def test_corrupt_secondary_file_fails_list(self):
+        (self.root / "design/tunables-combat.md").write_bytes(b"\xff\xfe")
+        scoped = self.tunable("list", system="combat")
+        self.assertEqual(scoped.status, "FAIL")
+        self.assertIn("design/tunables-combat.md", scoped.lines[0])
+        whole = self.tunable("list")
+        self.assertEqual(whole.status, "FAIL")
+        self.assertEqual(whole.fields["error"], "unreadable-tunables")
+
+    def test_folder_at_tunables_path_fails_not_absent(self):
+        (self.root / "design/tunables-combat.md").unlink()
+        (self.root / "design/tunables-combat.md").mkdir()
+        found = self.tunable("list", system="combat")
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "unreadable-tunables")
+
+    def test_empty_file_is_honestly_zero_rows(self):
+        (self.root / "design/tunables.md").write_bytes(b"")
+        found = self.tunable("list", system="main")
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["rows"], 0)
+
+    def test_readable_files_still_read(self):
+        # Happy-path control: the refusal never fires on real rows.
+        found = self.tunable("list")
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["total"], 4)
+        self.assertEqual(self.tunable("diff").status, "PASS")
+
+
 class CliDispatchTests(TreeCase):
     def run_cli(self, argv):
         stream = io.StringIO()

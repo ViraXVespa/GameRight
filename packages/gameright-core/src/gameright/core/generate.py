@@ -158,20 +158,27 @@ def write_all(root: Path, registry: Registry) -> list[str]:
     return written
 
 
-def repo_root() -> Path:
-    """The checkout holding this package.
+def repo_root() -> Path | None:
+    """The checkout holding this package, or None when there is none.
 
     Core lives at ``packages/gameright-core`` in the checkout, so the
     root is found by walking up to the nearest ancestor carrying the
     repo's markers (``deps.toml`` + ``generated/``), not by counting
     parents — the count changed when this module moved out of
     ``src/wdbtools``.
-    """
+
+    There is deliberately no fallback: the old one counted parents
+    and landed in the venv's ``site-packages`` for a pip-installed
+    package, so ``--check`` reported the checkout's current files
+    "stale" against a phantom root and write mode created a
+    ``generated/`` folder inside site-packages (round-19 audit
+    F6). No markers found means no checkout — the caller refuses
+    plainly rather than inventing a root."""
     here = Path(__file__).resolve()
     for parent in here.parents:
         if (parent / "deps.toml").is_file() and (parent / "generated").is_dir():
             return parent
-    return here.parents[2]
+    return None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -195,6 +202,15 @@ def main(argv: list[str] | None = None) -> int:
     registry = load_registry()
 
     def body(out: contract.Reporter) -> tuple[str, dict]:
+        if root is None:
+            out.line(
+                "generate needs a GameRight checkout: no ancestor of this "
+                "package carries the checkout markers (deps.toml + "
+                "generated/), so there is no generated/ folder to check "
+                "or write. Run it from inside a checkout, or pass --root "
+                "with the checkout path. Nothing was written."
+            )
+            return "FAIL", {"error": "no-checkout"}
         if args.check:
             stale = stale_files(root, registry)
             if stale:
