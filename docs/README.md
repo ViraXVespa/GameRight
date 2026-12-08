@@ -21,6 +21,10 @@ why, and worked examples.
 - [game-setup.md](game-setup.md) — setting up a game project
   to use GameRight: what the game repo adopts, the Godot-side
   pieces, and where DepthDriver's remit begins.
+- [adopting.md](adopting.md) — adding GameRight to a game
+  project that already exists: the copy-paste prompt for your
+  agent, the incremental steps, the state file by file, and
+  the opt-in full setup.
 
 ## The toolsets
 

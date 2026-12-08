@@ -5,7 +5,10 @@ around a game repo: looking things up, proving changes, taking
 screenshots as evidence, keeping docs and changelogs honest,
 shipping a web build. This page is what a game project does to
 adopt it — from GameRight's side. (DepthDriver is the content
-pipeline; where the two meet is drawn at the end.)
+pipeline; where the two meet is drawn at the end.) A game repo
+that already exists — its own layout, changelog, and history —
+adopts incrementally instead: see
+[adopting.md](adopting.md).
 
 ## 1. Install the toolsets on the machines that do the work
 
