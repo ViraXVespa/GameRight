@@ -153,6 +153,19 @@ class DocsSizeTests(unittest.TestCase):
     def test_missing_root_degrades_to_info(self):
         self.assertEqual(docs_size(self.root / "gone").status, "INFO")
 
+    def test_negative_limit_refused(self):
+        # Round-14 audit F1: --limit -1 was accepted and echoed —
+        # every doc is at or over a negative limit, so the sweep
+        # reported the whole tree as over. It refuses plainly now,
+        # in the shape of the other negative numeric options.
+        write(self.root, "design/big.md", "x" * 9_000)
+        found = docs_size(self.root, limit=-1)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "negative-limit")
+        self.assertIn("--limit must be 0 or more", found.lines[0])
+        # Control: the same tree sweeps normally at a sane limit.
+        self.assertEqual(docs_size(self.root, limit=8000).fields["over"], 1)
+
 
 ROUTES = (
     "version: 1\n"
@@ -528,6 +541,19 @@ class SelftestsTests(unittest.TestCase):
         self.assertEqual(found.status, "INFO")
         self.assertEqual(found.fields["run"], 0)
 
+    def test_negative_timeout_refused(self):
+        # Round-14 audit F1 sweep: --timeout -1 expired instantly
+        # and the suite was reported as timed out — a timeout that
+        # never happened. It refuses plainly now; the passing-suite
+        # tests above are the control.
+        write(self.root, "tests/test_ok.py",
+              "import unittest\n\n\nclass Ok(unittest.TestCase):\n"
+              "    def test_ok(self):\n        self.assertTrue(True)\n")
+        found = selftests_run(self.root, timeout=-1)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "negative-timeout")
+        self.assertIn("--timeout must be 0 or more", found.lines[0])
+
     def test_git_tree_run_reports_the_guard_ran(self):
         write(self.root, "tests/test_ok.py",
               "import unittest\n\n\nclass Ok(unittest.TestCase):\n"
@@ -600,6 +626,14 @@ class ProveDiffTests(unittest.TestCase):
             write(self.root, rel, "# Doc\n")
         git(self.root, "add", "-A")
         git(self.root, "commit", "-qm", "base")
+
+    def test_negative_timeout_refused(self):
+        # Round-14 audit F1 sweep: the umbrella's --timeout gets the
+        # same refusal as selftests' — a negative timeout would have
+        # every selected check report a timeout that never happened.
+        found = prove_diff(self.root, timeout=-1)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "negative-timeout")
 
     def test_gd_change_degrades_script_cap_without_the_godot_toolset(self):
         # script-cap lives on the Godot side of the split; with

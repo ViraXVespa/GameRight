@@ -1369,11 +1369,15 @@ class CliDispatch2Tests(unittest.TestCase):
             code, out = self.run_cli(
                 ["shot", "flow", "badflow", "--root", td,
                  "--godot", sys.executable])
-            self.assertEqual(code, 0)
+            # Round-14 audit F3: this asserted exit 0 / RESULT INFO
+            # when the refusal was all that was pinned; the refusal
+            # shape is now FAIL + exit 1, like every sibling shot
+            # refusal, so a driver can tell "the flow never ran".
+            self.assertEqual(code, 1)
             self.assertNotIn("Traceback", out)
             self.assertIn("Bad flow in badflow.json", out)
             self.assertIn("\"width\" is '720p', not a whole number", out)
-            self.assertIn("RESULT INFO found=0", out)
+            self.assertIn("RESULT FAIL found=0", out)
 
     def test_flow_unrunnable_steps_refused_before_launch(self):
         # Round-11 audit F4: a flow with no steps (or a steps value
@@ -1399,11 +1403,15 @@ class CliDispatch2Tests(unittest.TestCase):
                 code, out = self.run_cli(
                     ["shot", "flow", "badflow", "--root", td,
                      "--godot", sys.executable])
-                self.assertEqual(code, 0, payload)
+                # Round-14 audit F3: the verdict shape is FAIL +
+                # exit 1 now (was INFO + exit 0); the round-11
+                # point stands — the refusal is at load and no run
+                # ever starts.
+                self.assertEqual(code, 1, payload)
                 self.assertNotIn("Traceback", out)
                 self.assertIn("Bad flow in badflow.json", out)
                 self.assertIn(needle, out, payload)
-                self.assertIn("RESULT INFO found=0", out)
+                self.assertIn("RESULT FAIL found=0", out)
                 self.assertFalse((root / "_logs").exists(), payload)
 
     def test_fullmap_out_folder_refused_before_launch(self):

@@ -115,6 +115,27 @@ def _not_a_project(root: Path, what: str) -> Found:
     )
 
 
+def _negative_timeout(timeout: int) -> Found | None:
+    """The refusal for a negative --timeout, or None when it is sane.
+
+    A negative timeout expires before Godot starts, so the gate
+    would report a timeout that never happened — the same silent
+    acceptance the negative prove thresholds had (round-14 audit
+    F1 sweep).
+    """
+    if timeout >= 0:
+        return None
+    return Found(
+        lines=[
+            f"--timeout must be 0 or more, got {timeout}: a negative "
+            "timeout expires before Godot starts, so the run would "
+            "report a timeout that never happened. Nothing was run."
+        ],
+        status="FAIL",
+        fields={"error": "negative-timeout", "timeout": timeout},
+    )
+
+
 @dataclass
 class GodotRun:
     exit_code: int | None  # None on timeout
@@ -266,6 +287,8 @@ def gd_load(
     godot: str | None = None,
 ) -> Found:
     """Load the selected .gd files in the project; compile errors fail."""
+    if (bad := _negative_timeout(timeout)) is not None:
+        return bad
     root = _resolved(root)
     if not root.is_dir():
         return _missing_root(root, "scripts to load")
@@ -353,6 +376,8 @@ def godot_import(
     static: bool = True,
 ) -> Found:
     """Editor import, then (unless --no-static) load every live script."""
+    if (bad := _negative_timeout(timeout)) is not None:
+        return bad
     root = _resolved(root)
     if not root.is_dir():
         return _missing_root(root, "a project to import")
@@ -536,6 +561,8 @@ def warnscan(
     godot: str | None = None,
 ) -> Found:
     """Run the project headless, parse its output, diff vs a baseline."""
+    if (bad := _negative_timeout(timeout)) is not None:
+        return bad
     root = _resolved(root)
     if not root.is_dir():
         return _missing_root(root, "a project to scan")
@@ -764,6 +791,8 @@ def smokes(
     godot: str | None = None,
 ) -> Found:
     """Run the selected smoke phases; one verdict per phase and overall."""
+    if (bad := _negative_timeout(timeout)) is not None:
+        return bad
     root = _resolved(root)
     if not root.is_dir():
         return _missing_root(root, "a project to smoke")
@@ -843,6 +872,8 @@ def build_gate(
 ) -> Found:
     """import (+static) -> script-cap -> load-graph -> gd-load --all
     (-> warnscan when a baseline is given). One verdict."""
+    if (bad := _negative_timeout(timeout)) is not None:
+        return bad
     root = _resolved(root)
     if not root.is_dir():
         return _missing_root(root, "a project to gate")
