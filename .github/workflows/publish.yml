@@ -6,9 +6,13 @@ name: Publish to PyPI
 # on push, tag, or pull request. It publishes from main only (the
 # plan job refuses any other ref) and authenticates to PyPI with
 # trusted publishing (OIDC): each project on PyPI names this repo,
-# this workflow, and the `pypi` environment as its publisher, so
-# there are no stored API tokens anywhere. See docs/publishing.md
-# for the one-time PyPI-side setup and the release flow.
+# this workflow, and its own GitHub environment as its publisher —
+# PyPI binds one (repo, workflow, environment) configuration to
+# exactly one project, so the environments are per-distribution:
+# `pypi` for the `gameright` metapackage, `pypi-<name>` for every
+# other distribution. There are no stored API tokens anywhere.
+# See docs/publishing.md for the one-time PyPI-side setup and the
+# release flow.
 
 on:
   workflow_dispatch:
@@ -65,9 +69,17 @@ jobs:
           dists = []
           for project in projects:
               data = tomllib.loads(project.read_text(encoding="utf-8"))
+              name = data["project"]["name"]
+              # PyPI binds one (repo, workflow, environment) trusted
+              # publisher to exactly one project, so each distribution
+              # publishes under its own environment: the metapackage
+              # keeps the plain `pypi` name (registered first), every
+              # other distribution gets `pypi-<name>`.
+              environment = "pypi" if name == "gameright" else f"pypi-{name}"
               dists.append({
-                  "name": data["project"]["name"],
+                  "name": name,
                   "path": str(project.parent),
+                  "environment": environment,
               })
           target = os.environ["TARGET"]
           if target != "all":
@@ -83,8 +95,9 @@ jobs:
   # One job per distribution, so a failure strands nothing silently:
   # each leg builds its own sdist + wheel the way the changelog-pr
   # build-wheels job does, checks the metadata with twine, publishes
-  # through the official PyPI action under the `pypi` environment,
-  # and records its own outcome for the summary job.
+  # through the official PyPI action under that distribution's own
+  # environment (derived in the plan job), and records its own
+  # outcome for the summary job.
   publish:
     needs: plan
     runs-on: ubuntu-latest
@@ -93,7 +106,7 @@ jobs:
       matrix:
         dist: ${{ fromJSON(needs.plan.outputs.dists) }}
     environment:
-      name: pypi
+      name: ${{ matrix.dist.environment }}
       url: https://pypi.org/project/${{ matrix.dist.name }}/
     permissions:
       contents: read

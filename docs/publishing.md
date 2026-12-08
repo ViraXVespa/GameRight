@@ -7,11 +7,15 @@ setup only Vira can do, because it lives on her PyPI account.
 
 - **Trusted publishing (OIDC).** No PyPI API tokens exist anywhere —
   not in this repo, not in GitHub secrets. Each PyPI project names
-  this repository, the `publish.yml` workflow, and the `pypi`
+  this repository, the `publish.yml` workflow, and its own GitHub
   environment as its trusted publisher; GitHub mints a short-lived
   identity token for the run and PyPI takes that as proof. If the
   publisher configuration on PyPI doesn't match, the upload is
-  refused.
+  refused. The environments are per-distribution — `pypi` for the
+  `gameright` metapackage, `pypi-<name>` for each other
+  distribution — because PyPI binds one (repository, workflow,
+  environment) configuration to exactly one project; a second
+  project claiming the same configuration is refused.
 - **Manual, always.** `.github/workflows/publish.yml` runs only on
   `workflow_dispatch` — a person opens Actions → "Publish to PyPI"
   → Run workflow and picks a target: one distribution, or `all`.
@@ -21,7 +25,7 @@ setup only Vira can do, because it lives on her PyPI account.
 - **One job per distribution.** The matrix is derived from the tree
   (the root `pyproject.toml` plus `packages/*/pyproject.toml`), each
   distribution builds its own sdist + wheel, passes `twine check`,
-  and publishes from its own job under the `pypi` environment, so
+  and publishes from its own job under its own environment, so
   one failure doesn't strand the set half-published silently. The
   run's summary page states plainly which distributions published
   and which did not.
@@ -38,30 +42,38 @@ Trusted publishing has two halves: the workflow in this repo
 each project (yours). Until a project's publisher exists, its
 publish job will fail at the upload step — nothing else breaks.
 
-For **each** of the nine project names —
+Each project registers with **its own environment name** — PyPI
+binds one (repository, workflow, environment) configuration to
+exactly one project, so the nine registrations differ only in
+the project name and its environment:
 
-- `gameright`
-- `gameright-core`
-- `gameright-doc`
-- `gameright-media`
-- `gameright-look`
-- `gameright-prove`
-- `gameright-img`
-- `gameright-godot`
-- `gameright-godot-shot`
+| PyPI project | Environment name |
+| --- | --- |
+| `gameright` | `pypi` |
+| `gameright-core` | `pypi-gameright-core` |
+| `gameright-doc` | `pypi-gameright-doc` |
+| `gameright-media` | `pypi-gameright-media` |
+| `gameright-look` | `pypi-gameright-look` |
+| `gameright-prove` | `pypi-gameright-prove` |
+| `gameright-img` | `pypi-gameright-img` |
+| `gameright-godot` | `pypi-gameright-godot` |
+| `gameright-godot-shot` | `pypi-gameright-godot-shot` |
 
-— do this once:
+The `gameright` row is **already registered** (with environment
+`pypi`) and is correct exactly as it stands — do not change it.
+For each of the other eight, do this once:
 
 1. Sign in to [pypi.org](https://pypi.org) and open
    **Account settings → Publishing**
    (<https://pypi.org/manage/account/publishing/>).
 2. Under **Add a new pending publisher**, choose **GitHub** and
    fill in:
-   - **PyPI Project Name:** the project name from the list above
+   - **PyPI Project Name:** the project name from the table above
    - **Owner:** `ViraXVespa`
    - **Repository name:** `GameRight`
    - **Workflow name:** `publish.yml`
-   - **Environment name:** `pypi`
+   - **Environment name:** that project's environment from the
+     table above (`pypi-<name>`)
 3. Add the publisher. Repeat for the next name.
 
 A pending publisher holds the name and the trust configuration;
