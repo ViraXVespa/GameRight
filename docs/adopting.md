@@ -54,11 +54,17 @@ Set up GameRight in this game repo.
   useful, in the order given.
 - **Full** (the last section; opt-in only): the agent may
   restructure the repo into GameRight's layout — all design
-  docs under the `design/` surfaces, the entry-based changelog
-  discipline adopted wholesale and enforced in CI, a code map
-  covering every script, the shot protocol implemented in the
-  game. It is the invasive option, and it is never the default:
-  it happens only on the project owner's explicit say-so.
+  docs under the `design/` surfaces, first-party scripts moved
+  under the `scripts/` layout the tools verify against, the
+  entry-based changelog discipline adopted wholesale and
+  enforced in CI, a code map covering every script, the shot
+  protocol implemented in the game. Full means complete: a
+  setup that leaves the script or design organization undone
+  is a partial configuration, not a full one — the full
+  section below states the completion checks that define the
+  difference. It is the invasive option, and it is never the
+  default: it happens only on the project owner's explicit
+  say-so.
 
 Simple upgrades to full later with nothing to undo — every
 file simple adoption creates is a file full adoption uses.
@@ -471,9 +477,12 @@ are Godot's, written when the gates or shot runs launch it.
 
 - **No restructuring.** Simple adoption adds files; it moves
   and renames nothing.
-- **No renaming your layout to match anyone else's.** The
-  surfaces above are the only paths the commands read, and
-  each is adopted only when you adopt its step.
+- **No renaming your layout to match anyone else's** — under
+  simple adoption. The surfaces above are the only paths the
+  commands read, and each is adopted only when you adopt its
+  step. (Full adoption is the deliberate exception: it moves
+  scripts and docs into GameRight's layout, as its section
+  below defines.)
 - **No DepthDriver.** DepthDriver is the content pipeline, a
   separate tool with its own setup; GameRight never vendors
   or requires it. The boundary is drawn in
@@ -485,8 +494,9 @@ are Godot's, written when the gates or shot runs launch it.
 ## Full setup (opt-in): restructuring into GameRight's layout
 
 **Read this first: full setup is the invasive option.** It is
-one large, deliberate change to the repo — docs move, the
-changelog changes shape, the game gains a shot driver — and
+one large, deliberate change to the repo — docs and scripts
+move, the changelog changes shape, the game gains a shot
+driver — and
 it should be done as its own reviewed piece of work, never as
 a side effect of adopting the tools. Do simple first. Nothing
 in simple adoption has to be undone to go full later: the
@@ -502,11 +512,32 @@ What full setup adds, concretely, for an existing repo:
   lived in `docs/`, in the repo root, or beside the code are
   superseded by their `design/` locations; links and
   references are updated in the same change.
+- **First-party scripts move under `scripts/`** — the layout
+  the Godot checkers verify against — in the same pass as the
+  docs (again with `git mv`; `gameright lint move` rewrites
+  references for cluster moves). Vendored code stays where it
+  lives (`addons/` is excepted, as are `tools/`), and the game
+  is re-verified after the move — import, boot, and the gates
+  — before the setup is called done. This move is part of the
+  tier's definition, not an optional garnish on it: full
+  configuration means the tools working against the real
+  tree, and a setup that leaves the code where it lay, however
+  complete its docs and changelog, is a **partial
+  configuration**, not a full one.
 - **A code map covering every live script** is built from the
   tree (inventory with `gameright look scripts --root .`,
   one row per system) and held complete by `doc code-map
   check` — it supersedes any hand-kept script or system
-  inventory the repo kept elsewhere.
+  inventory the repo kept elsewhere. Because the scripts now
+  sit under `scripts/`, the check's live-file universe — the
+  `.gd` files under `scripts/` and `tools/data/` — actually
+  contains the project's scripts, so its PASS is a real diff
+  rather than an empty one. Confirm that, don't assume it:
+  the map's rows name `scripts/` paths throughout, and
+  `gameright look scripts --root .` lists the tree's scripts
+  under that root. A code-map PASS over a universe containing
+  none of the project's scripts is a vacuous pass, and a
+  setup that produces one is partial, however green it looks.
 - **The remaining doc surfaces are adopted wholesale**: the
   task files become the project's task record
   (`design/tasks/`), and the numbers that live in prose move
@@ -535,17 +566,36 @@ What full setup adds, concretely, for an existing repo:
   spec, dupes allow and unused hold files — is in place and
   kept current by the checks that read them.
 
-One boundary even full setup keeps: **your code does not move
-silently.** The Godot checkers read live GDScript under
-`scripts/` and `tools/data/` from the CLI; if an existing
-project's code lives elsewhere, moving it is a game-side
-decision in its own right (`gameright lint move` rewrites
-references for cluster moves), and until code sits under
-`scripts/` (with `tools/` and `addons/` excepted)
-`script-cap` keeps reporting strays. The godot-qa kit's
-layout is configurable in its Python API (`DupesConfig` /
-`UnusedConfig`) for projects that keep a different layout
-permanently.
+The script move is deliberate, not silent — it happens
+inside this reviewed change, references rewritten, the game
+re-verified — but under full setup it is not deferrable.
+Recording the layout as an open question for later, the way a
+simple adoption honestly can, is exactly the partial
+configuration this tier rules out: the move is part of what
+"full" means. (The godot-qa kit's layout remains configurable
+in its Python API — `DupesConfig` / `UnusedConfig` — for
+projects on the simple tier that keep a different layout
+permanently; that is a simple-tier seam, not a full-tier
+option.)
+
+**Full setup is done when these four results hold** — they
+are the tier's completion checks, and each is stated so it
+cannot pass over an empty tree:
+
+- `gameright doc code-map check --root .` PASSes
+  non-vacuously: its live-file universe (`.gd` under
+  `scripts/` and `tools/data/`) contains the project's
+  scripts — the map's rows name `scripts/` paths, as above.
+- `gameright prove script-cap --root .` runs against the
+  real layout with **no layout strays** — oversize or
+  duplicate findings are findings to fix, but no script is
+  reported stray for living outside `scripts/`, because none
+  does.
+- `gameright prove load-graph --root .` PASSes over the
+  whole routed doc set.
+- `gameright look xref <a function name> --root .` finds its
+  hit with **default paths** — no `--path` override pointing
+  the tool at where the code used to live.
 
 **Payoff:** the full savings — context, proof, docs, and
 evidence all reading one layout, with the checks holding it
@@ -569,3 +619,15 @@ gameright doc code-map check --root .                 # step 4: PASS once the ma
 gameright shot flows --root .                         # step 5: the flow survey (INFO while there are no flow files)
 gameright shot gaps --root .                          # step 5: the coverage report (INFO while there is no states.json)
 ```
+
+For a **full** adoption, four more results define done (the
+full section above): `gameright doc code-map check --root .`
+PASSes against a live-file universe that actually contains
+the project's scripts (they sit under `scripts/` now — the
+map's rows name `scripts/` paths), `gameright prove
+script-cap --root .` runs with no layout strays,
+`gameright prove load-graph --root .` PASSes over the whole
+routed doc set, and `gameright look xref <a function name>
+--root .` finds its hit with no `--path` override. If any of
+those passes only because there was nothing for it to see,
+the configuration is partial, not full.
