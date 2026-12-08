@@ -330,5 +330,94 @@ class UnreadableInputTests(unittest.TestCase):
         self.assertIn("verdict=same", text)
 
 
+@unittest.skipUnless(HAVE_DEPS, "imglib dependencies (numpy, Pillow, OpenCV) not installed")
+class UnusableOutputTests(unittest.TestCase):
+    """An unusable --out path refuses plainly, before any work.
+
+    The round-11 audit's F1: a destination that is a folder, or whose
+    extension names no format PIL can save, died inside PIL's save as
+    a raw ValueError traceback with no RESULT line — in key, remap
+    and compare --heatmap alike (and remap's --mask). Every one must
+    now FAIL in the group's plain shape and write nothing; a usable
+    output path is the control.
+    """
+
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.dir = Path(self._td.name)
+        self.src = self.dir / "nail.png"
+        self.src.write_bytes((GOLDEN / "sources" / "nail.png").read_bytes())
+
+    def tearDown(self):
+        self._td.cleanup()
+
+    def _run(self, argv: list[str]) -> tuple[int, str]:
+        stream = io.StringIO()
+        code = cli.main(argv, stream=stream)
+        return code, stream.getvalue()
+
+    def _assert_refused(self, argv: list[str], error: str):
+        code, text = self._run(argv)
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn(f"error={error}", text)
+        self.assertIn("Nothing was written", text)
+        self.assertNotIn("Traceback", text)
+        self.assertNotIn("ValueError", text)
+
+    def test_key_out_folder_refused(self):
+        self._assert_refused(
+            ["img", "key", str(self.src), "--out", str(self.dir)],
+            "output-is-folder",
+        )
+
+    def test_key_out_unknown_or_missing_extension_refused(self):
+        self._assert_refused(
+            ["img", "key", str(self.src), "--out", str(self.dir / "out.xyz")],
+            "output-extension",
+        )
+        self._assert_refused(
+            ["img", "key", str(self.src), "--out", str(self.dir / "outnoext")],
+            "output-extension",
+        )
+        self.assertFalse((self.dir / "out.xyz").exists())
+
+    def test_remap_out_folder_refused(self):
+        self._assert_refused(
+            ["img", "remap", str(self.src), "--out", str(self.dir)],
+            "output-is-folder",
+        )
+
+    def test_remap_mask_folder_refused_and_out_not_written(self):
+        out = self.dir / "remap.png"
+        self._assert_refused(
+            ["img", "remap", str(self.src), "--out", str(out),
+             "--mask", str(self.dir)],
+            "output-is-folder",
+        )
+        self.assertFalse(out.exists())
+
+    def test_compare_heatmap_folder_or_bad_extension_refused(self):
+        self._assert_refused(
+            ["img", "compare", str(self.src), str(self.src),
+             "--heatmap", str(self.dir)],
+            "output-is-folder",
+        )
+        self._assert_refused(
+            ["img", "compare", str(self.src), str(self.src),
+             "--heatmap", str(self.dir / "heat.xyz")],
+            "output-extension",
+        )
+
+    def test_compare_heatmap_good_path_still_writes(self):
+        heat = self.dir / "heat.png"
+        code, text = self._run(
+            ["img", "compare", str(self.src), str(self.src), "--heatmap", str(heat)]
+        )
+        self.assertEqual(code, 0, text)
+        self.assertIn("RESULT PASS", text)
+        self.assertTrue(heat.is_file())
+
+
 if __name__ == "__main__":
     unittest.main()

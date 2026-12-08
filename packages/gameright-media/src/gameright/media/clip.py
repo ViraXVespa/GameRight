@@ -27,6 +27,7 @@ is asked for. Captions use --font, else fontconfig's sans.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -589,15 +590,43 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
     def get(name, default=None):
         return getattr(opts, name, default)
 
+    dest: Path | None = None
     out: Path | None = None
     if op != "info":
         given = str(get("out", "") or "")
         if given:
-            out = Path(given)
+            dest = Path(given)
         else:
             ext = ".gif" if op == "export" and get("kind") == "gif" else ".mp4"
-            out = root / "_logs" / "clip" / (op + ext)
-        out.parent.mkdir(parents=True, exist_ok=True)
+            dest = root / "_logs" / "clip" / (op + ext)
+        if dest.is_dir():
+            return Found(
+                lines=[f"clip {op}: output is a folder: {dest}. "
+                       "Give a file path. Nothing was written."],
+                status="FAIL",
+                fields={"op": op, "problems": 1, "found": 0},
+            )
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        # Render beside the destination and rename into place only
+        # once the result probes as a real clip: ffmpeg writes its
+        # output as it goes, so a render that fails midway used to
+        # leave its partial file ON the destination — destroying the
+        # previous good output and leaving a plausible-looking husk
+        # behind (round-11 audit F3). The staging name keeps the
+        # destination's suffix, so ffmpeg still infers its format.
+        out = dest.with_name(f"{dest.stem}.part{dest.suffix}")
+
+    def _drop_stage() -> None:
+        """Remove the staging file (and the intermediates derived
+        from its name: export's fit file, promo's recipe sidecar)
+        after a failed run; the destination itself is never touched
+        by a failure."""
+        if out is None:
+            return
+        for path in (out, out.with_suffix(".fit.mp4"),
+                     out.with_suffix(".comparison.json")):
+            if path.is_file():
+                path.unlink()
 
     problems: list[str] = []
     extra_lines: list[str] = []
@@ -748,6 +777,7 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
                     root=root, size=size, fill=str(get("fill", "pad")),
                     box=boxes[0] if boxes else None, movie=str(get("movie", "")))
     except ClipError as exc:
+        _drop_stage()
         return Found(
             lines=[f"clip {op}: {exc}"],
             status="FAIL",
@@ -758,11 +788,23 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
     try:
         got = info(target)
     except ClipError as exc:
+        _drop_stage()
         return Found(
             lines=[f"clip {op}: {exc}"],
             status="FAIL",
             fields={"op": op, "problems": 1, "found": 0},
         )
+    if dest is not None:
+        # The render probed as a real clip: move it into place,
+        # replacing any previous output in one rename.
+        os.replace(out, dest)
+        target = dest
+        # Promo comparisons keep a recipe sidecar named after the
+        # output (promo.recipe): it was written beside the staging
+        # file, so move it beside the destination too.
+        staged_sidecar = out.with_suffix(".comparison.json")
+        if staged_sidecar.is_file():
+            os.replace(staged_sidecar, dest.with_suffix(".comparison.json"))
     lines = [f"clip {op}", f"{_rel(root, target)} {json.dumps(got)}"]
     lines.extend(extra_lines)
     lines.extend(problems)

@@ -150,6 +150,16 @@ def dupes_check(
     top: int = 40,
 ) -> Found:
     """Duplicate-code sweep over a tree, via the godot-qa kit's dupes checker."""
+    if top < 0:
+        return Found(
+            lines=[
+                f"--top must be 0 or more, got {top}: a negative top "
+                "slices from the end and invents elided rows that do "
+                "not exist. Nothing was swept."
+            ],
+            status="FAIL",
+            fields={"error": "negative-top", "top": top},
+        )
     if not root.is_dir():
         return _missing_root(root, "a tree to sweep for duplicates")
     try:
@@ -172,6 +182,16 @@ def dupes_check(
 
 def unused_check(root: Path, *, limit: int = 24) -> Found:
     """Dead-code sweep over a tree, via the godot-qa kit's unused checker."""
+    if limit < 0:
+        return Found(
+            lines=[
+                f"--limit must be 0 or more, got {limit}: a negative "
+                "limit slices from the end and invents elided rows "
+                "that do not exist. Nothing was swept."
+            ],
+            status="FAIL",
+            fields={"error": "negative-limit", "limit": limit},
+        )
     if not root.is_dir():
         return _missing_root(root, "a tree to sweep for dead code")
     try:
