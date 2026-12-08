@@ -223,6 +223,33 @@ class DiffTests(unittest.TestCase):
         self.assertEqual(found.status, "INFO")
         self.assertEqual(found.fields["found"], 0)
 
+    def test_identical_non_png_is_unreadable_not_same(self):
+        bad = self.dir / "bad.png"
+        bad.write_bytes(b"this is not a png\n")
+        found = build_diff(bad, bad)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["bad"], 1)
+        self.assertEqual(found.fields["same"], 0)
+        self.assertIn("unreadable", found.lines[1])
+
+    def test_identical_corrupt_frame_in_both_dirs_fails(self):
+        da, db = self.dir / "da", self.dir / "db"
+        for d in (da, db):
+            d.mkdir()
+            (d / "x.png").write_bytes(b"corrupt in both runs")
+        found = build_diff(da, db)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["bad"], 1)
+
+    def test_unreadable_side_is_the_one_named(self):
+        a = self.dir / "a.png"
+        a.write_bytes(b"not a png")
+        b = self.dir / "b.png"
+        pngimg.write(b, two_tone())
+        found = build_diff(a, b)
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("a.png: not a PNG file", found.lines[1])
+
 
 class CropTests(unittest.TestCase):
     def setUp(self):

@@ -40,14 +40,29 @@ def compare_pair(
         row["status"] = "missing"
         return row
     if hashlib.sha256(a_path.read_bytes()).digest() == hashlib.sha256(b_path.read_bytes()).digest():
+        # Byte-identical files are "same" only if the bytes are actually
+        # a PNG: diff's contract is a PNG comparison, and the shortcut
+        # must not let an unreadable pair pass unread. The two sides are
+        # the same bytes, so one read speaks for both.
+        try:
+            pngimg.read(a_path)
+        except pngimg.PngError as exc:
+            row["status"] = "unreadable"
+            row["error"] = f"{a_path.name}: {exc}"
+            return row
         row["status"] = "same"
         return row
     try:
         ia = pngimg.read(a_path)
+    except pngimg.PngError as exc:
+        row["status"] = "unreadable"
+        row["error"] = f"{a_path.name}: {exc}"
+        return row
+    try:
         ib = pngimg.read(b_path)
     except pngimg.PngError as exc:
         row["status"] = "unreadable"
-        row["error"] = str(exc)
+        row["error"] = f"{b_path.name}: {exc}"
         return row
     if ia.size != ib.size:
         row.update(status="size", before=list(ia.size), after=list(ib.size), ratio=1.0)

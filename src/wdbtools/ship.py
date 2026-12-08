@@ -426,28 +426,38 @@ def postexport_command(ctx) -> tuple[str, dict]:
 # ---------------------------------------------------------------------------
 
 
-def _load_json_object(path: Path) -> dict:
+def _load_json_object(path: Path) -> tuple[dict, str]:
+    """(data, note) for one notes data file.
+
+    The note is "" when the file yielded a non-empty object; otherwise
+    it says plainly why not — missing, empty, or unreadable (with the
+    reader's reason) — so the publish note names the real cause instead
+    of calling a present-but-corrupt file "missing or empty". A
+    non-UTF-8 file is unreadable, not a traceback.
+    """
     if not path.is_file():
-        return {}
+        return {}, "was missing in the game tree"
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
-    return raw if isinstance(raw, dict) else {}
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return {}, f"could not be read in the game tree ({exc})"
+    if not isinstance(raw, dict) or not raw:
+        return {}, "was empty in the game tree"
+    return raw, ""
 
 
 def publish_notes(root: Path, site: Path) -> Found:
     if not root.is_dir():
         return _missing_root(root, "the notes data")
-    version = _load_json_object(root / "scripts" / "data" / "version.json")
-    changelog = _load_json_object(root / "scripts" / "data" / "changelog.json")
+    version, version_note = _load_json_object(root / "scripts" / "data" / "version.json")
+    changelog, changelog_note = _load_json_object(root / "scripts" / "data" / "changelog.json")
     missing = [
-        rel
-        for rel, data in (
-            ("scripts/data/version.json", version),
-            ("scripts/data/changelog.json", changelog),
+        (rel, note)
+        for rel, note in (
+            ("scripts/data/version.json", version_note),
+            ("scripts/data/changelog.json", changelog_note),
         )
-        if not data
+        if note
     ]
     data_dir = site / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
@@ -469,8 +479,8 @@ def publish_notes(root: Path, site: Path) -> Found:
         f"notes published to {data_dir}: version.json, changelog.json, notes.js",
         f"label={label or '(none)'} entries={entry_count}",
     ]
-    for rel in missing:
-        lines.append(f"note: {rel} was missing or empty in the game tree; wrote {{}}")
+    for rel, note in missing:
+        lines.append(f"note: {rel} {note}; wrote {{}}")
     return Found(
         lines=lines,
         status="PASS",
