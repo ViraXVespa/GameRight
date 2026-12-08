@@ -533,6 +533,26 @@ class BlanksTests(TreeCase):
         self.assertEqual(found.fields["changed"], 1)
         self.assertEqual(self.snapshot(), before)
 
+    def test_blanks_named_missing_path_fails_and_writes_nothing(self):
+        # An explicitly named path that does not exist is a refusal
+        # (the sibling writers fail the same situation plainly), not
+        # a PASS over zero scanned files.
+        self.write("a.py", "x = 1\n\n\n\ny = 2\n")
+        before = self.snapshot()
+        found = build_blanks(self.root, {"path": ["scripts/nope.gd"]})
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["changed"], 0)
+        self.assertEqual(found.fields["scanned"], 0)
+        self.assertIn("scripts/nope.gd", "\n".join(found.lines))
+        self.assertEqual(self.snapshot(), before)
+
+    def test_blanks_named_existing_path_still_runs(self):
+        self.write("a.py", "x = 1\n\n\n\ny = 2\n")
+        found = build_blanks(self.root, {"path": ["a.py"]})
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["changed"], 1)
+        self.assertEqual(self.read("a.py"), "x = 1\n\ny = 2\n")
+
     def test_blanks_keeps_bom_and_crlf(self):
         self.write_bytes("c.gd", b"\xef\xbb\xbfextends Node\r\n\r\n\r\nfunc f() -> void:\r\n\tpass\r\n")
         found = build_blanks(self.root, {"path": ["c.gd"]})

@@ -201,6 +201,25 @@ class GoldenSurfaceTests(unittest.TestCase):
         self.assertIn("RESULT FAIL", text)
         self.assertIn("verdict=changed", text)
 
+    def test_compare_negative_tol_refuses_instead_of_inverting(self):
+        # --tol -1 used to count every pixel as changed: an image
+        # compared with itself reported ratio=1.0.
+        code, text = self._run(
+            ["img", "compare", str(self.src), str(self.src), "--tol", "-1"]
+        )
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("--tol must be 0 or more", text)
+        self.assertNotIn("verdict=", text)
+
+    def test_compare_negative_max_ratio_refuses(self):
+        code, text = self._run(
+            ["img", "compare", str(self.src), str(self.src), "--max-ratio", "-0.5"]
+        )
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("--max-ratio must be 0 or more", text)
+
     def test_info_describes_the_plate(self):
         code, text = self._run(["img", "info", str(self.src)])
         self.assertEqual(code, 0, text)

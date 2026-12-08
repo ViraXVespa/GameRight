@@ -201,6 +201,31 @@ class RouteTests(TreeCase):
         digest = route_card(self.root, job="combat.melee", digest=True)
         self.assertIn("## Rolls", "\n".join(digest.lines))
 
+    def _routes_with_jobs(self, jobs_block: str) -> None:
+        (self.root / "design" / "routes.yaml").write_text(
+            "doors:\n"
+            "  ui:\n"
+            "    file: design/ui.md\n"
+            + jobs_block,
+            encoding="utf-8",
+        )
+
+    def test_list_jobs_refuse_plainly_on_door_and_job_cards(self):
+        # A list-shaped jobs used to iterate per character in the
+        # known-jobs list (ui.[, ui.p, ...) and vanish on the door
+        # card; both cards now refuse the shape in plain words.
+        self._routes_with_jobs("    jobs: [pause, settings]\n")
+        for kwargs in ({"door": "ui"}, {"job": "ui.pause"}):
+            found = route_card(self.root, **kwargs)
+            self.assertEqual(found.status, "FAIL", found.lines)
+            self.assertIn('"jobs" must be a mapping', "\n".join(found.lines))
+
+    def test_block_list_jobs_refuse_plainly(self):
+        self._routes_with_jobs("    jobs:\n      - pause\n")
+        found = route_card(self.root, door="ui")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertIn('"jobs" must be a mapping', "\n".join(found.lines))
+
     def test_unknown_door_and_job_degrade_to_info(self):
         for kwargs in ({"door": "nope"}, {"job": "ui.nope"}):
             found = route_card(self.root, **kwargs)
