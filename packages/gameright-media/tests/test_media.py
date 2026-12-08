@@ -22,6 +22,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
@@ -482,6 +483,45 @@ class TestClipComposeCommand(unittest.TestCase):
         got = clip.info(target)
         self.assertEqual((got["w"], got["h"]), (120, 150))
 
+    def _native_spec(self, name: str = "sidecar.json") -> Path:
+        spec = {"in": "a.mp4", "steps": [
+            {"op": "export", "for": "portrait", "fill": "track", "size": "120x150"},
+        ]}
+        sp = self.root / name
+        sp.write_text(json.dumps(spec), encoding="utf-8")
+        return sp
+
+    def _assert_sidecar_refused(self, sidecar_text: str, *needles: str):
+        (self.root / "a.comparison.json").write_text(sidecar_text, encoding="utf-8")
+        code, text = self.clip("spec", str(self._native_spec()),
+                               "--out", str(self.out("sc.mp4")))
+        self.assertEqual(code, 1)
+        self.assertNotIn("Traceback", text)
+        self.assertIn("comparison sidecar", text)
+        self.assertIn("is not usable", text)
+        for needle in needles:
+            self.assertIn(needle, text)
+
+    def test_spec_comparison_sidecar_malformed_refused(self):
+        self._assert_sidecar_refused("not json {", "not readable JSON")
+
+    def test_spec_comparison_sidecar_missing_after_refused(self):
+        self._assert_sidecar_refused(
+            json.dumps({"before": "a.mp4"}), '"before" and "after"')
+
+    def test_spec_comparison_sidecar_nonobject_refused(self):
+        self._assert_sidecar_refused("[1, 2]", '"before" and "after"')
+
+    def test_spec_comparison_sidecar_valid_runs(self):
+        (self.root / "a.comparison.json").write_text(
+            json.dumps({"before": "a.mp4", "after": "plain.mp4"}), encoding="utf-8")
+        target = self.out("sc_ok.mp4")
+        code, text = self.clip("spec", str(self._native_spec()),
+                               "--out", str(target))
+        self.assertEqual(code, 0, text)
+        got = clip.info(target)
+        self.assertEqual((got["w"], got["h"]), (120, 150))
+
     def test_spec_montage_dict_segments_with_callouts(self):
         one = _static_clip(self.root / "s1.mp4", dur=1.5)
         two = _static_clip(self.root / "s2.mp4", dur=1.5)
@@ -556,6 +596,38 @@ class TestComposePure(unittest.TestCase):
     def test_focus_region_defaults_to_the_centre_half(self):
         info = {"w": 160, "h": 120}
         self.assertEqual(compose.focus_region([], info), [40.0, 0, 80.0, 120])
+
+
+class FrameRateParsing(unittest.TestCase):
+    """ffprobe's r_frame_rate is trusted as "num/den"; a rate in any
+    other shape refuses as ClipError, never a ValueError traceback
+    out of info() (audit F13)."""
+
+    def _info_with_rate(self, rate: str) -> dict:
+        payload = {"streams": [{"width": 320, "height": 240,
+                                "r_frame_rate": rate, "codec_name": "h264"}],
+                   "format": {"duration": "1.5", "size": "1048576"}}
+        done = subprocess.CompletedProcess(
+            [], 0, stdout=json.dumps(payload), stderr="")
+        with mock.patch.object(clip.subprocess, "run", return_value=done):
+            return clip.info(Path("x.mp4"))
+
+    def test_rate_without_slash_refused(self):
+        with self.assertRaises(clip.ClipError) as cm:
+            self._info_with_rate("30")
+        self.assertIn("unusable frame rate", str(cm.exception))
+        self.assertIn("'30'", str(cm.exception))
+
+    def test_rate_non_numeric_refused(self):
+        with self.assertRaises(clip.ClipError) as cm:
+            self._info_with_rate("abc/def")
+        self.assertIn("unusable frame rate", str(cm.exception))
+
+    def test_rate_fraction_read(self):
+        self.assertEqual(self._info_with_rate("30000/1001")["fps"], 29.97)
+
+    def test_rate_missing_defaults_to_zero(self):
+        self.assertEqual(self._info_with_rate("")["fps"], 0.0)
 
 
 class MoviesJsonRefusals(unittest.TestCase):

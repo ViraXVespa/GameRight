@@ -268,6 +268,20 @@ class TextsizeTests(unittest.TestCase):
                                         vps=["css"], gate=False, run_errors=[])
             self.assertEqual(noted.status, "INFO")
 
+    def test_covers_skip_unusable_cover_doc(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run_dir(td)
+            cover = run / "css" / "flow1" / "01-main.cover.json"
+            for bad in ("[1, 2]", "{}", json.dumps({"vp": [400, 800]}),
+                        json.dumps({"rects": []}),
+                        json.dumps({"vp": [400, 800], "rects": [["a", 0, 1, 1]]})):
+                cover.write_text(bad, encoding="utf-8")
+                self.assertEqual(record.textsize_covers(run, self.CFG, ["css"]), {})
+            cover.write_text(json.dumps(
+                {"vp": [400, 800], "rects": [[0, 0, 200, 112]]}), encoding="utf-8")
+            self.assertEqual(record.textsize_covers(run, self.CFG, ["css"]),
+                             {"css": {"flow1/main": 0.07}})
+
     def test_cover_key_shape(self):
         self.assertEqual(record.textsize_cover_error(self.CFG), "")
         self.assertEqual(record.textsize_cover_error({}), "")
@@ -438,6 +452,36 @@ class FullmapTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             with self.assertRaises(ValueError):
                 record.stitch_full_map(Path(td), Path(td) / "m.png", 8192, keep=True)
+
+    def test_stitch_missing_key_is_a_plain_error(self):
+        with tempfile.TemporaryDirectory() as td:
+            tiles = self._sweep(td)
+            meta = json.loads((tiles / "sweep.json").read_text(encoding="utf-8"))
+            del meta["sinp"]
+            (tiles / "sweep.json").write_text(json.dumps(meta), encoding="utf-8")
+            with self.assertRaises(ValueError) as cm:
+                record.stitch_full_map(tiles, Path(td) / "m.png", 8192, keep=True)
+            self.assertIn("'sinp'", str(cm.exception))
+            self.assertIn("stale or partial", str(cm.exception))
+
+    def test_stitch_nonobject_sweep_is_a_plain_error(self):
+        with tempfile.TemporaryDirectory() as td:
+            tiles = Path(td) / "tiles"
+            tiles.mkdir(parents=True)
+            (tiles / "sweep.json").write_text("[1, 2]", encoding="utf-8")
+            with self.assertRaises(ValueError) as cm:
+                record.stitch_full_map(tiles, Path(td) / "m.png", 8192, keep=True)
+            self.assertIn("not a JSON object", str(cm.exception))
+
+    def test_stitch_tile_missing_key_is_a_plain_error(self):
+        with tempfile.TemporaryDirectory() as td:
+            tiles = self._sweep(td)
+            meta = json.loads((tiles / "sweep.json").read_text(encoding="utf-8"))
+            del meta["tiles"][0]["px"]
+            (tiles / "sweep.json").write_text(json.dumps(meta), encoding="utf-8")
+            with self.assertRaises(ValueError) as cm:
+                record.stitch_full_map(tiles, Path(td) / "m.png", 8192, keep=True)
+            self.assertIn("tile entry", str(cm.exception))
 
 
 FAKE_REVIEWER = """#!/usr/bin/env python3
@@ -816,6 +860,53 @@ class CliDispatch2Tests(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertIn("RESULT PASS", out)
             self.assertTrue((Path(td) / "_logs" / "prove-view" / "ask").is_dir())
+
+    def test_movie_list_nonobject_catalog_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            data = Path(td) / "tools" / "data" / "movies.json"
+            data.parent.mkdir(parents=True)
+            data.write_text("[1, 2]", encoding="utf-8")
+            code, out = self.run_cli(["shot", "movie", "--root", td, "--list"])
+            self.assertEqual(code, 0)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("tools/data/movies.json is not a JSON object", out)
+            self.assertIn("RESULT INFO found=0", out)
+
+    def test_tutorial_nonobject_manifest_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            data = Path(td) / "tools" / "data" / "tutorial_shots.json"
+            data.parent.mkdir(parents=True)
+            data.write_text("[1, 2]", encoding="utf-8")
+            code, out = self.run_cli(["shot", "tutorial", "--root", td])
+            self.assertEqual(code, 0)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("tools/data/tutorial_shots.json is not a JSON object", out)
+            self.assertIn("RESULT INFO found=0", out)
+
+    def test_gaps_nonobject_states_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg = Path(td) / "tools" / "data" / "shot-flows" / "states.json"
+            cfg.parent.mkdir(parents=True)
+            cfg.write_text("[1, 2]", encoding="utf-8")
+            code, out = self.run_cli(["shot", "gaps", "--root", td])
+            self.assertEqual(code, 0)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("tools/data/shot-flows/states.json is not a JSON object", out)
+            self.assertIn("RESULT INFO found=0", out)
+
+    def test_textsize_unusable_cover_doc_skipped(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg = dict(TextsizeTests.CFG, flows=["flow1"])
+            root, run = self._textsize_project_cfg(td, cfg)
+            (run / "css" / "flow1" / "01-main.cover.json").write_text(
+                "{}", encoding="utf-8")
+            code, out = self.run_cli(
+                ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
+            self.assertEqual(code, 0)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("flow1/main", out)
+            self.assertNotIn("cover 0.070", out)
+            self.assertIn("found=1", out)
 
     def test_gaps_changed_bad_ref_dispatch(self):
         with tempfile.TemporaryDirectory() as td:
