@@ -568,6 +568,60 @@ class TestClipComposeCommand(unittest.TestCase):
     def test_spec_invalid_json_refused(self):
         self._assert_spec_refused("not json {", "is not valid JSON")
 
+    def test_spec_caption_start_not_a_number_refused(self):
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "caption", "text": "hi", "start": "abc"}]}',
+            "is not usable", "\"start\" is 'abc', not a number")
+
+    def test_spec_step_end_not_a_number_refused(self):
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "caption", "text": "hi", "end": "abc"}]}',
+            "is not usable", "\"end\" is 'abc', not a number")
+
+    def test_spec_hold_at_not_a_number_refused(self):
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "hold", "at": "abc"}]}',
+            "is not usable", "\"at\" is 'abc', not a number")
+
+    def test_spec_hold_dur_not_a_number_refused(self):
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "hold", "at": 0.5, "dur": "abc"}]}',
+            "is not usable", "\"dur\" is 'abc', not a number")
+
+    def test_spec_lower_third_sub_size_not_a_number_refused(self):
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "lower_third", "title": "T", "sub_size": "abc"}]}',
+            "is not usable", "\"sub_size\" is 'abc', not a number")
+
+    def test_spec_montage_hold_end_not_a_number_refused(self):
+        self._assert_spec_refused(
+            '{"montage": ["a.mp4"], "hold_end": "abc"}',
+            "is not usable", "\"hold_end\" is 'abc', not a number")
+
+    def test_spec_segment_sub_size_not_a_number_refused(self):
+        self._assert_spec_refused(
+            '{"montage": [{"clip": "a.mp4", "title": "One", "sub_size": "abc"}]}',
+            "is not usable", "\"sub_size\" is 'abc', not a number")
+
+    def test_spec_segment_callout_start_not_a_number_refused(self):
+        self._assert_spec_refused(
+            '{"montage": [{"clip": "a.mp4", "callouts": [{"op": "callout", '
+            '"box": "40,30,60,40", "text": "LOOK", "start": "abc"}]}]}',
+            "is not usable", "\"start\" is 'abc', not a number")
+
+    def test_spec_numeric_string_fields_still_run(self):
+        # The acceptance is float()'s own: a numeric string is read
+        # as the number it names (the load rewrites it, since
+        # clip.caption compares the raw value it is handed) — the
+        # control beside the refusals above.
+        spec = {"in": "a.mp4", "steps": [
+            {"op": "caption", "text": "hi", "start": "0.1", "end": "1.0"}]}
+        sp = self.root / "strnum.json"
+        sp.write_text(json.dumps(spec), encoding="utf-8")
+        target = self.out("strnum.mp4")
+        code, text = self.clip("spec", str(sp), "--out", str(target))
+        self.assertEqual(code, 0, text)
+
 
 class TestComposePure(unittest.TestCase):
     def test_track_at_interpolates_between_keys(self):
@@ -808,6 +862,54 @@ class MoviesJsonRefusals(unittest.TestCase):
             with self.assertRaises(clip.ClipError) as cm:
                 track.keys("track.json", 200, 100, base=root)
             self.assertIn('"t" and "box"', str(cm.exception))
+
+    def test_keys_frame_row_string_t_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "track.json").write_text(
+                '[{"t": "abc", "box": [0, 0, 10, 10]}]', encoding="utf-8")
+            with self.assertRaises(clip.ClipError) as cm:
+                track.keys("track.json", 200, 100, base=root)
+            self.assertIn("is not usable", str(cm.exception))
+            self.assertIn("is not a number", str(cm.exception))
+
+    def test_keys_frame_row_string_box_entry_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "track.json").write_text(
+                '[{"t": 0, "box": [0, 0, "x", 10]}]', encoding="utf-8")
+            with self.assertRaises(clip.ClipError) as cm:
+                track.keys("track.json", 200, 100, base=root)
+            self.assertIn("is not usable", str(cm.exception))
+            self.assertIn("is not a number", str(cm.exception))
+
+    def test_keys_frame_row_short_box_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "track.json").write_text(
+                '[{"t": 0, "box": [0, 0]}]', encoding="utf-8")
+            with self.assertRaises(clip.ClipError) as cm:
+                track.keys("track.json", 200, 100, base=root)
+            self.assertIn("is not usable", str(cm.exception))
+            self.assertIn("is not a [t, x, y, w, h] row", str(cm.exception))
+
+    def test_keys_movies_track_string_t_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self.make_root(td, json.dumps(
+                {"movies": {"a.mp4": {"tracks": {"hero": [["abc", 0, 0, 10, 10]]}}}}))
+            with self.assertRaises(clip.ClipError) as cm:
+                track.keys("hero", 200, 100, root, "a.mp4")
+            self.assertIn("is not usable", str(cm.exception))
+            self.assertIn("is not a number", str(cm.exception))
+
+    def test_keys_movies_track_not_a_list_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self.make_root(td, json.dumps(
+                {"movies": {"a.mp4": {"tracks": {"hero": {"t": 0}}}}}))
+            with self.assertRaises(clip.ClipError) as cm:
+                track.keys("hero", 200, 100, root, "a.mp4")
+            self.assertIn("is not usable", str(cm.exception))
+            self.assertIn("is not a list of rows", str(cm.exception))
 
 
 if __name__ == "__main__":
