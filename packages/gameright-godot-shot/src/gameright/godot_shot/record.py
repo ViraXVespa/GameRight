@@ -33,15 +33,21 @@ def textsize_screen_rows(fdir: Path, dpr: float, skip: list[str]) -> dict[str, l
     """{state: rows sorted smallest first} from a flow's texts dumps."""
     out: dict[str, list[dict]] = {}
     for path in sorted(fdir.glob("[0-9]*.texts.json")):
-        state = path.name.split("-", 1)[1][: -len(".texts.json")]
+        stem = path.name[: -len(".texts.json")]
+        if "-" not in stem:
+            continue  # not an NN-<state> dump: no state to file its rows under
+        state = stem.split("-", 1)[1]
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
+        if not isinstance(raw, list):
+            continue
         rows = [
             dict(r, css=round(float(r.get("px", 0)) / dpr, 1))
             for r in raw
-            if r.get("px") is not None
+            if isinstance(r, dict)
+            and r.get("px") is not None
             and not any(re.search(p, str(r.get("path", ""))) for p in skip)
         ]
         out[state] = sorted(rows, key=lambda r: r["css"])
@@ -72,7 +78,7 @@ def textsize_summarize(root_dir: Path, cfg: dict) -> dict:
                 if rows:
                     rep.setdefault(vp, {})[key] = {
                         "min": rows[0]["css"],
-                        "text": rows[0]["text"][:40].replace("\n", " "),
+                        "text": rows[0].get("text", "")[:40].replace("\n", " "),
                         "path": rows[0].get("path", "")[-60:],
                         "n": len(rows),
                         "floor": min(r["floor"] for r in rows),
@@ -96,6 +102,40 @@ def textsize_cover_share(doc: dict) -> float:
                     grid[base + xx] = 1
                     covered += 1
     return round(covered / (w * h), 3) if w * h else 0.0
+
+
+def _is_number(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def textsize_config_error(cfg: dict) -> str:
+    """'' when the config carries the two things every textsize path
+    leans on — a "viewports" object of [width, height, dpr] specs and
+    a numeric "min_css" floor — else the plain-words problem with the
+    first gap. Checked up front so a config missing them refuses
+    instead of crashing mid-run."""
+    vps = cfg.get("viewports")
+    if vps is None:
+        return ('no "viewports": textsize needs a "viewports" object '
+                'mapping each viewport name to its [width, height, dpr] spec')
+    if not isinstance(vps, dict):
+        return ('"viewports" is not an object: it maps each viewport '
+                'name to its [width, height, dpr] spec')
+    for name, spec in vps.items():
+        if (not isinstance(spec, (list, tuple)) or len(spec) != 3
+                or not all(_is_number(v) for v in spec)):
+            return (f"viewport {name!r} is {spec!r}, not a "
+                    "[width, height, dpr] spec: three numbers — the "
+                    "viewport's width and height in pixels, then its "
+                    "device pixel ratio")
+    min_css = cfg.get("min_css")
+    if min_css is None:
+        return ('no "min_css": textsize needs the smallest text size '
+                'it may pass, in CSS pixels, given as a number')
+    if not _is_number(min_css):
+        return (f'"min_css" is {min_css!r}, not a number: the smallest '
+                'text size textsize may pass, in CSS pixels')
+    return ""
 
 
 def textsize_cover_error(cfg: dict) -> str:
@@ -200,12 +240,22 @@ def textsize(ctx) -> tuple[str, dict]:
     except json.JSONDecodeError:
         ctx.out.line(f"{_rel(root, cfg_path)} is not readable JSON.")
         return "INFO", {"found": 0}
+    if not isinstance(cfg, dict):
+        ctx.out.line(f"{_rel(root, cfg_path)} is not a JSON object.")
+        ctx.out.line("Textsize reads its screens, viewports and floors from an "
+                     "object in that file; a bare value has no text-size "
+                     "contract to check.")
+        return "INFO", {"found": 0}
     min_override, err = _float(getattr(args, "min", ""), 0.0)
     if err:
         ctx.out.line(f"Bad --min: {err}.")
         return "INFO", {"found": 0}
     if min_override > 0:
         cfg["min_css"] = min_override
+    cfg_err = textsize_config_error(cfg)
+    if cfg_err:
+        ctx.out.line(f"Bad config in {_rel(root, cfg_path)}: {cfg_err}.")
+        return "INFO", {"found": 0}
     cover_err = textsize_cover_error(cfg)
     if cover_err:
         ctx.out.line(f"Bad cover in {_rel(root, cfg_path)}: {cover_err}.")
