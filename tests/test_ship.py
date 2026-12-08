@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages" / "gamer
 
 from gameright.core import cli
 from wdbtools.ship import (
+    _version_label,
     build_mips,
     parse_presets,
     publish_notes,
@@ -320,6 +321,26 @@ class ExportTests(TreeCase):
             "mipmaps/generate=false",
             (self.root / "assets" / "sprites" / "x.png.import").read_text(),
         )
+
+
+class VersionLabelTests(TreeCase):
+    def _write_version(self, payload: bytes):
+        data = self.root / "scripts" / "data"
+        data.mkdir(parents=True)
+        (data / "version.json").write_bytes(payload)
+
+    def test_label_read(self):
+        self._write_version(b'{"label": "1.2.3"}')
+        self.assertEqual(_version_label(self.root), "1.2.3")
+
+    def test_missing_and_malformed_fall_back_to_dev(self):
+        self.assertEqual(_version_label(self.root), "dev")
+        self._write_version(b"{bad")
+        self.assertEqual(_version_label(self.root), "dev")
+
+    def test_non_utf8_falls_back_to_dev(self):
+        self._write_version(b'\xff\xfe{"label": "x"}')
+        self.assertEqual(_version_label(self.root), "dev")
 
 
 class CliTests(TreeCase):

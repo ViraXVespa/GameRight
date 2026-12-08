@@ -231,7 +231,7 @@ def _version_label(root: Path) -> str:
         return "dev"
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return "dev"
     label = str(data.get("label") or "").strip() if isinstance(data, dict) else ""
     return label if label else "dev"
