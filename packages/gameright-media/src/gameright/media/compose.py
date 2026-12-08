@@ -109,6 +109,21 @@ def portrait_step(step: dict, info: dict, geometry, root=None, base=Path(".")) -
     return step
 
 
+def _fade_spent(join_style: str, segments: list, has_end_card: bool) -> bool:
+    """True when some montage seam will spend the montage `fade` on
+    an xfade: a seam styled "fade" (track.JOINS maps it to the
+    caller's fade; "dip"/"whip" spend fixed durations and "cut"
+    spends none), plus the end-card seam, which montage() joins
+    with the top-level style — or "fade" when that style is "cut"."""
+    styles = [
+        seg.get("join", join_style) if isinstance(seg, dict) else join_style
+        for seg in segments[1:]
+    ]
+    if has_end_card:
+        styles.append("fade" if join_style == "cut" else join_style)
+    return "fade" in styles
+
+
 def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float = 0.4, end: tuple[str, str] | None = None, font: str = "",
             join: str = "fade", title_style: str = "chip", hold_end: float = 0.0, root: Path | None = None, base: Path = Path("."),
             size=(0, 0), fill: str = "pad", box=None, movie: str = "") -> Path:
@@ -125,6 +140,19 @@ def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float 
     named boxes use the segment movie or shared movie. Native end cards
     are never cropped. hold_end freezes the last frame."""
     segs_in = [s if isinstance(s, dict) else {"clip": s} for s in srcs]
+    if fade <= 0 and _fade_spent(join, segs_in, bool(end)):
+        # A zero/negative fade on an xfade seam ends the output at
+        # the first cut's offset, silently dropping every later
+        # clip under a PASS (round-18 audit F1); clip.join refuses
+        # the same value, and the montage refuses it before any
+        # rendering. A montage whose seams are all "cut" (and which
+        # has no end card) never spends the fade, so it is not
+        # refused here.
+        raise ClipError(
+            f"montage fade is {fade}, not a positive number of seconds: "
+            "a crossfade of 0 or less drops every clip after the first "
+            "(the \"cut\" join makes a hard cut)"
+        )
     srcs = [Path(s["clip"]) for s in segs_in]
     a = info(srcs[0])
     if fill in ("track", "focus", "box") and not size[0]:
@@ -548,6 +576,19 @@ def _montage_spec_error(d: dict) -> str:
     )
     if err:
         return err
+    if "fade" in d and d["fade"] <= 0 and _fade_spent(
+            d.get("join", "fade"), d.get("montage", []), bool(d.get("end_card"))):
+        # The fade reached the number check above, so it is a real
+        # number (a numeric string was rewritten in place); a value
+        # of 0 or less on a seam that would spend it drops every
+        # clip after the first under a PASS (round-18 audit F1).
+        # Seams that never spend it (all "cut", no end card) leave
+        # the value dead, and dead values are not refused.
+        return (
+            f"\"fade\" is {d['fade']!r}, not a positive number of seconds: "
+            "a crossfade of 0 or less drops every clip after the first "
+            "(the \"cut\" join makes a hard cut)"
+        )
     if "title_style" in d and d["title_style"] not in ("chip", "lower"):
         return f"\"title_style\" is {d['title_style']!r}, not one of chip, lower"
     if "titles" in d:
@@ -610,7 +651,8 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
     not a path, title/sub/movie not text, trim not an [in, out] pair
     of numbers, join outside fade/cut/dip/whip, callouts not a list
     of step objects, box neither X,Y,W,H nor a region name), or a
-    montage-level field of the wrong shape (fade not a number, join
+    montage-level field of the wrong shape (fade not a number, or
+    0 or less where an xfade seam would spend it, join
     or title_style outside their sets, titles not a list of text,
     end_card not a [title, sub] pair of text)), refuses with a
     ClipError naming the file instead of a traceback."""

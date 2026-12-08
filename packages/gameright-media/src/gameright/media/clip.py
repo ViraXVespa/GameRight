@@ -125,6 +125,16 @@ def trim(src: Path, start: float, end: float, out: Path) -> Path:
 def join(srcs: list[Path], fade: float, out: Path, transition: str = "fade") -> Path:
     """Cross each cut by `fade` s with an xfade transition; clips take the
     first one's size and fps."""
+    if fade <= 0:
+        # An xfade that lasts no time ends the output at the first
+        # cut's offset: every clip after the first is silently
+        # dropped under a PASS (round-18 audit F1). A hard cut is a
+        # different join (the montage "cut"), not a zero crossfade,
+        # and a negative fade died as raw ffmpeg text.
+        raise ClipError(
+            f"join fade is {fade}, not a positive number of seconds: "
+            "a crossfade of 0 or less drops every clip after the first"
+        )
     first = info(srcs[0])
     norm = (
         "scale=%d:%d:force_original_aspect_ratio=decrease,pad=%d:%d:(ow-iw)/2:(oh-ih)/2,"
@@ -686,6 +696,15 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
                 raise ClipError(
                     f"trim times must be 0 or more (start={start}, end={end}); "
                     "a negative time names no point in the clip"
+                )
+            if end > 0 and end <= start:
+                # A reversed range reached ffmpeg, whose refusal is
+                # its own raw wording; caption/zoom refuse the same
+                # shape here in plain words (round-18 audit F2).
+                raise ClipError(
+                    f"trim ends at {end} but starts at {start}: "
+                    "the trim's end must be after its start "
+                    "(end 0 means to the end of the clip)"
                 )
             trim(inputs[0], start, end, out)
         elif op == "join":
