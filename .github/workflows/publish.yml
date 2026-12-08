@@ -61,6 +61,7 @@ jobs:
           python3 - >> "$GITHUB_OUTPUT" <<'PYEOF'
           import json
           import os
+          import sys
           import tomllib
           from pathlib import Path
 
@@ -89,7 +90,12 @@ jobs:
                       f"::error::target {target!r} matches no distribution in the tree"
                   )
           print(f"dists={json.dumps(dists)}")
-          print("Publishing:", ", ".join(d["name"] for d in dists))
+          # Human-readable line only: stdout is redirected into
+          # $GITHUB_OUTPUT, where anything that is not a key=value
+          # line corrupts the output and fails the step — so this
+          # goes to stderr, which the runner leaves in the log.
+          print("Publishing:", ", ".join(d["name"] for d in dists),
+                file=sys.stderr)
           PYEOF
 
   # One job per distribution, so a failure strands nothing silently:
