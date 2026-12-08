@@ -14,7 +14,11 @@ independent semver:
   in ``CHANGELOG.md`` (the reviewed, ordered record of releases; the
   ``v*`` tags are placed from it, and are the fallback while the
   changelog has no version heading yet) raised by the largest pending
-  bump.
+  bump. Headings are recognized in the common shapes — ``## 1.2.3``,
+  ``## v1.2.3``, ``## [1.2.3]``, ``## [v1.2.3]`` — read as written,
+  never rewritten; a heading that looks like a version but parses as
+  none makes derivation refuse, naming it, instead of falling back
+  to the tags in silence.
 - A **release** assembles the pending entries into ``CHANGELOG.md``
   under the new version heading, writes the version into the package
   version files, and deletes the entry files. CI places the ``v<version>``
@@ -57,7 +61,22 @@ _BUMP_WEIGHT = {name: i for i, name in enumerate(BUMPS)}
 
 ENTRY_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$")
 _VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
-_HEADING_RE = re.compile(r"^## (\d+)\.(\d+)\.(\d+)\b", re.MULTILINE)
+# The version-heading shapes derivation recognizes in a CHANGELOG.md:
+# GameRight's own ``## 1.2.3`` (with any suffix, e.g. `` — 2026-01-01``),
+# the ``v``-prefixed ``## v1.2.3``, and Keep-a-Changelog's bracketed
+# ``## [1.2.3]`` / ``## [v1.2.3]``. Recognition is read-only: a foreign
+# heading is read as the version it names, never rewritten.
+_HEADING_SHAPE_RES = (
+    re.compile(r"^## (\d+)\.(\d+)\.(\d+)\b"),
+    re.compile(r"^## v(\d+)\.(\d+)\.(\d+)\b"),
+    re.compile(r"^## \[v?(\d+)\.(\d+)\.(\d+)\]"),
+)
+# A heading that *looks* like a version heading — its text starts with
+# a digit, ``v`` + digit, or ``[`` + digit / ``[v`` — but matches no
+# recognized shape. When a changelog carries such headings and no
+# recognized one, derivation refuses (see base_from) rather than
+# silently falling back to the git tags.
+_VERSION_LIKE_HEADING_RE = re.compile(r"^## (?:\d|v\d|\[\d|\[v)")
 
 CHANGELOG_REL = "CHANGELOG.md"
 UNRELEASED_REL = "changelog/unreleased"
@@ -211,9 +230,38 @@ def _read_changelog(path: Path) -> str:
         raise EntryError(f"{CHANGELOG_REL} is not readable: {exc}") from None
 
 
+def _heading_version(line: str) -> Version | None:
+    """The version a single line names as a version heading, if it does."""
+    for shape in _HEADING_SHAPE_RES:
+        match = shape.match(line)
+        if match:
+            return Version(*(int(part) for part in match.groups()))
+    return None
+
+
 def changelog_versions(text: str) -> list[Version]:
     """Version headings in a CHANGELOG.md, newest first (file order)."""
-    return [Version(*(int(p) for p in m.groups())) for m in _HEADING_RE.finditer(text)]
+    versions: list[Version] = []
+    for line in text.splitlines():
+        version = _heading_version(line)
+        if version is not None:
+            versions.append(version)
+    return versions
+
+
+def _unparseable_version_headings(text: str) -> list[str]:
+    """Headings that look like version headings but parse as none.
+
+    A ``## `` heading whose text starts with a digit, ``v`` + digit,
+    or ``[`` + digit / ``[v`` announces a version; when it matches no
+    recognized shape the changelog's intent is clear but unreadable,
+    which derivation must name rather than step around.
+    """
+    return [
+        line.strip()
+        for line in text.splitlines()
+        if _VERSION_LIKE_HEADING_RE.match(line) and _heading_version(line) is None
+    ]
 
 
 def _normalize(text: str) -> str:
@@ -263,11 +311,24 @@ def base_from(tags: list[str], changelog_text: str) -> tuple[Version, str]:
     GameRight restart inverted that — after a version-line restart the
     tag set still carries the superseded lineage's tags, so the largest
     tag is no longer the current line.) While the changelog has no
-    version heading yet, the latest ``v*`` tag is the base.
+    version heading yet, the latest ``v*`` tag is the base — unless the
+    changelog carries headings that look like version headings but
+    parse as none: then the record means to name its versions and
+    derivation refuses, naming the heading, instead of silently
+    adopting the tag as the base.
     """
     versions = changelog_versions(changelog_text)
     if versions:
         return versions[0], "CHANGELOG.md"
+    unparseable = _unparseable_version_headings(changelog_text)
+    if unparseable:
+        raise EntryError(
+            "CHANGELOG.md has a heading that looks like a version "
+            f"heading but does not parse as one: {unparseable[0]!r} "
+            "(recognized shapes: ## 1.2.3, ## v1.2.3, ## [1.2.3], "
+            "## [v1.2.3]); refusing to derive the base version from "
+            "the git tags instead"
+        )
     parsed: list[Version] = []
     for tag in tags:
         try:
@@ -457,13 +518,22 @@ def render_section(version: Version, entries: list[Entry], date_str: str) -> str
 
 
 def insert_section(changelog_text: str, section: str) -> str:
-    """Insert a release section before the newest existing version section."""
-    match = _HEADING_RE.search(changelog_text)
-    if match is None:
-        return changelog_text.rstrip() + "\n\n" + section
-    head = changelog_text[: match.start()]
-    tail = changelog_text[match.start():]
-    return head.rstrip() + "\n\n" + section + "\n" + tail
+    """Insert a release section before the newest existing version section.
+
+    The newest version section is the first heading any recognized
+    shape parses — on a Keep-a-Changelog file that is the newest
+    bracketed heading, so the new section lands above it rather than
+    appended below the old record. Only a changelog with no version
+    heading at all gets its first section appended at the end.
+    """
+    offset = 0
+    for line in changelog_text.splitlines(keepends=True):
+        if _heading_version(line) is not None:
+            head = changelog_text[:offset]
+            tail = changelog_text[offset:]
+            return head.rstrip() + "\n\n" + section + "\n" + tail
+        offset += len(line)
+    return changelog_text.rstrip() + "\n\n" + section
 
 
 # --- gathering (git + files); the handler's side of the module -------------
@@ -855,6 +925,11 @@ def changelog(ctx) -> tuple[str, dict]:
         except EntryError as exc:
             ctx.out.line(str(exc))
             return "FAIL", {"action": "next"}
+        # The base's origin rides in the RESULT fields, not only in
+        # the body line above: a base taken from the git tags (the
+        # fresh-repo fallback) must be visible to a caller reading
+        # only the verdict.
+        base_from_field = "tag" if source.startswith("tag ") else "changelog"
         version = next_version(base, entries)
         ctx.out.line(f"base: {base} (from {source})")
         ctx.out.line(f"pending entries: {len(entries)}")
@@ -865,6 +940,7 @@ def changelog(ctx) -> tuple[str, dict]:
             return ("FAIL" if problems else "INFO"), {
                 "action": "next",
                 "base": str(base),
+                "base_from": base_from_field,
                 "version": "none",
             }
         ships = any(entry.ship for entry in entries)
@@ -873,6 +949,7 @@ def changelog(ctx) -> tuple[str, dict]:
         return ("FAIL" if problems else "INFO"), {
             "action": "next",
             "base": str(base),
+            "base_from": base_from_field,
             "version": str(version),
             "ships": "yes" if ships else "no",
         }
