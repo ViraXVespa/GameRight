@@ -276,6 +276,46 @@ class TextsizeTests(unittest.TestCase):
             self.assertIn(repr(bad), err)
             self.assertIn('"flow/state"', err)
 
+    def test_config_shape(self):
+        self.assertEqual(record.textsize_config_error(self.CFG), "")
+        no_vps = {k: v for k, v in self.CFG.items() if k != "viewports"}
+        self.assertIn('no "viewports"', record.textsize_config_error(no_vps))
+        self.assertIn('"viewports" is not an object',
+                      record.textsize_config_error({"viewports": [400, 800]}))
+        short = dict(self.CFG, viewports={"css": [1280, 720]})
+        err = record.textsize_config_error(short)
+        self.assertIn("'css'", err)
+        self.assertIn("[width, height, dpr]", err)
+        wordy = dict(self.CFG, viewports={"css": [400, 800, "one"]})
+        self.assertIn("'css'", record.textsize_config_error(wordy))
+        no_min = {k: v for k, v in self.CFG.items() if k != "min_css"}
+        self.assertIn('no "min_css"', record.textsize_config_error(no_min))
+        self.assertIn('"min_css" is', record.textsize_config_error(
+            dict(self.CFG, min_css="12")))
+
+    def test_screen_rows_skips_dashless_dump(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run_dir(td)
+            fdir = run / "css" / "flow1"
+            (fdir / "1.texts.json").write_text(json.dumps(
+                [{"text": "Stray", "px": 30, "path": "/root/Stray"}]),
+                encoding="utf-8")
+            rows = record.textsize_screen_rows(fdir, 1.0, [])
+            self.assertEqual(sorted(rows), ["main"])
+
+    def test_summarize_row_without_text(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run_dir(td)
+            (run / "css" / "flow1" / "01-main.texts.json").write_text(
+                json.dumps([
+                    {"text": "Play", "px": 16, "path": "/root/Play"},
+                    {"px": 8, "path": "/root/Tiny"},
+                ]), encoding="utf-8")
+            rep = record.textsize_summarize(run, self.CFG)
+            row = rep["css"]["flow1/main"]
+            self.assertEqual(row["min"], 8.0)
+            self.assertEqual(row["text"], "")
+
     def test_skip_regex_drops_rows(self):
         with tempfile.TemporaryDirectory() as td:
             run = self._run_dir(td)
@@ -642,6 +682,89 @@ class CliDispatch2Tests(unittest.TestCase):
             self.assertNotIn("Bad cover", out)
             self.assertIn("flow1/main", out)
             self.assertIn("cover 0.070", out)
+            self.assertIn("found=1", out)
+
+    def _textsize_project_cfg(self, td: str, cfg, *,
+                              texts_name="01-main.texts.json", rows=None):
+        root = Path(td) / "proj"
+        data = root / "tools" / "data"
+        (data / "shot-flows").mkdir(parents=True)
+        (data / "text-size.json").write_text(
+            cfg if isinstance(cfg, str) else json.dumps(cfg), encoding="utf-8")
+        (data / "shot-flows" / "flow1.json").write_text(json.dumps(
+            {"name": "flow1", "scene": "main",
+             "steps": [{"op": "shot", "name": "main"}]}), encoding="utf-8")
+        run_dir = Path(td) / "run" / "css" / "flow1"
+        run_dir.mkdir(parents=True)
+        if rows is None:
+            rows = [{"text": "Play", "px": 16, "path": "/root/Play"},
+                    {"text": "Tiny", "px": 8, "path": "/root/Tiny"}]
+        (run_dir / texts_name).write_text(json.dumps(rows), encoding="utf-8")
+        (run_dir / "01-main.cover.json").write_text(json.dumps(
+            {"vp": [400, 800], "rects": [[0, 0, 200, 112]]}), encoding="utf-8")
+        return root, Path(td) / "run"
+
+    def _assert_textsize_refused(self, td: str, cfg, *needles: str):
+        root, run = self._textsize_project_cfg(td, cfg)
+        code, out = self.run_cli(
+            ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
+        self.assertEqual(code, 0)
+        self.assertNotIn("Traceback", out)
+        for needle in needles:
+            self.assertIn(needle, out)
+        self.assertIn("RESULT INFO found=0", out)
+
+    def test_textsize_missing_viewports_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg = dict(TextsizeTests.CFG, flows=["flow1"])
+            del cfg["viewports"]
+            self._assert_textsize_refused(
+                td, cfg, "Bad config in tools/data/text-size.json",
+                'no "viewports"', "[width, height, dpr]")
+
+    def test_textsize_missing_min_css_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg = dict(TextsizeTests.CFG, flows=["flow1"])
+            del cfg["min_css"]
+            self._assert_textsize_refused(
+                td, cfg, "Bad config in tools/data/text-size.json",
+                'no "min_css"')
+
+    def test_textsize_short_viewport_spec_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg = dict(TextsizeTests.CFG, flows=["flow1"],
+                       viewports={"css": [1280, 720]})
+            self._assert_textsize_refused(
+                td, cfg, "Bad config in tools/data/text-size.json",
+                "'css'", "[1280, 720]", "[width, height, dpr]")
+
+    def test_textsize_nonobject_config_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            self._assert_textsize_refused(
+                td, "[1, 2]", "tools/data/text-size.json is not a JSON object")
+
+    def test_textsize_dashless_texts_file_skipped(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg = dict(TextsizeTests.CFG, flows=["flow1"])
+            root, run = self._textsize_project_cfg(
+                td, cfg, texts_name="1.texts.json")
+            code, out = self.run_cli(
+                ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
+            self.assertEqual(code, 0)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("found=1", out)
+
+    def test_textsize_row_without_text_runs(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg = dict(TextsizeTests.CFG, flows=["flow1"])
+            rows = [{"text": "Play", "px": 16, "path": "/root/Play"},
+                    {"px": 8, "path": "/root/Tiny"}]
+            root, run = self._textsize_project_cfg(td, cfg, rows=rows)
+            code, out = self.run_cli(
+                ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
+            self.assertEqual(code, 0)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("flow1/main", out)
             self.assertIn("found=1", out)
 
     def test_movie_list_dispatch(self):
