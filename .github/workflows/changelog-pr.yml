@@ -311,7 +311,7 @@ jobs:
           "$RUNNER_TEMP/venv/bin/python" - <<'PYEOF'
           from gameright.core.registry import load_registry
           count = len(load_registry().commands())
-          assert count == 70, f"expected the full 70-command registry, got {count}"
+          assert count == 71, f"expected the full 71-command registry, got {count}"
           print(f"registry OK: {count} commands")
           PYEOF
           for group in look prove doc media img ship shot lint; do
