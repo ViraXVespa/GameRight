@@ -6,25 +6,37 @@ files, 78 first-party), make a real code change across a script, a
 resource, and a scene, keep the project's changelog discipline, and prove
 the result.
 
-## The prompt
+## The prompts — a two-prompt test matrix
 
-The exact prompt is in **`job-prompt.txt`** beside this card, and it is
-**byte-identical in every arm and every run** — the arms differ only in
-the starting tree and the environment (the WITHOUT environment has no
-`gameright` on PATH; the with-arm trees carry the setup's artifacts,
-which the agent finds in the tree). The prompt names the fixed run-tree
-path, which is why `runner.py prepare` defaults to exactly that path.
+The same underlying job is run under **two fixed prompts**, across all
+three arms. Both prompts are byte-identical in every run of their kind
+(they name a fixed run-tree path, which is why `runner.py prepare`
+defaults to exactly that path), and every run row records which prompt
+ran (`prompt: a|b`) and its SHA-256 (`prompt_sha256`). The arms differ
+only in the starting tree and the environment (the WITHOUT environment
+has no `gameright` on PATH; the with-arm trees carry the setup's
+artifacts, which the agent finds in the tree).
 
-- SHA-256 of `job-prompt.txt`:
-  `c93285590f41bf3147802c7e7ba2b54b7d08859ecf3924c7801350f7c65f631e`
-- Every run result row records this hash (`prompt_sha256`). If the
-  prompt is ever revised, the hash changes with it and rows stay
-  attributable to the text that produced them.
+- **Prompt A — direct** (`job-prompt-a.txt`,
+  SHA-256 `c93285590f41bf3147802c7e7ba2b54b7d08859ecf3924c7801350f7c65f631e`).
+  The anti-drift wording: one concrete deliverable, explicit in-scope
+  and out-of-scope lists, and the mechanical success condition stated
+  in the prompt itself — no open-ended wording that invites
+  interpretation.
+- **Prompt B — loose** (`job-prompt-b.txt`,
+  SHA-256 `e40d24fb2eba004657bd1e789f9f46a7d744bba08d9fd03566f64c199f5a90fd`).
+  The same job worded the way a real user casually would: conversational,
+  no scope lists, no stated success condition beyond "make sure it
+  works". The looseness is in the wording, not in what's checkable —
+  every fact the check asserts (the name Guard, halving until the next
+  turn, healing untouched, cost 1, the arena, the 0.3.5 entry) is still
+  stated, so the expected end state is identical and the same check
+  judges both prompts. What B deliberately omits is A's discipline:
+  the seam language, the boundaries, the judging terms.
 
-The prompt follows the suite's anti-drift discipline: one concrete
-deliverable, explicit in-scope and out-of-scope lists, and the
-mechanical success condition stated in the prompt itself — no
-open-ended wording that invites interpretation.
+The matrix exists to surface whether the harness's advantage holds,
+grows, or shrinks under loose prompting — and whether drift differs by
+arm under B. Results are reported per prompt, never blended.
 
 ## Starting state
 
@@ -67,11 +79,12 @@ assertion.
 ## Drift
 
 Each run row also records **drift**: work the agent performed outside
-the prompt's stated scope, noted by the hub when recording the row
+the job's stated scope, noted by the hub when recording the row
 (`drift: none` or a short description). Drift is an observation, not a
 score — a drifted run that passes the check still passes — but it stays
-visible in the data (the summary lists drifted runs) instead of being
-silently averaged in.
+visible in the data (the summary lists drifted runs per prompt) instead
+of being silently averaged in. Drift matters most under prompt B,
+which sets no boundaries; it is recorded for A runs too.
 
 ## Expected GameRight usage (with arms — expectation, not a script)
 

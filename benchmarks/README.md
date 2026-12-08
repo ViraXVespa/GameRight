@@ -65,26 +65,41 @@ else's game is never committed into this repo).
 Every run is a fresh agent session with no knowledge of the other arms or
 of previous runs. Same model, same job prompt, same starting state per arm.
 
-## Prompt discipline
+## Prompt discipline — and the two-prompt matrix
 
-Job prompts are written to prevent task drift. Each subject's job prompt
-(in its `job-prompt.txt`, quoted by its job card) states **one** concrete
-deliverable, its explicit in-scope and out-of-scope boundaries, and the
-mechanical success condition the run will be judged by — no open-ended
-wording ("improve", "polish", "enhance") that invites interpretation.
-The prompt text is **byte-identical in every arm and every run** (it
-names a fixed run-tree path, which is why the runner's default prepare
-destination is fixed), and its SHA-256 is recorded in every run row, so
-a revised prompt can never silently change what is being measured. The
+Job prompts are written to prevent task drift. Each subject ships **two**
+fixed prompts for the same underlying job, run across all three arms:
+
+- **Prompt A — direct.** One concrete deliverable, explicit in-scope and
+  out-of-scope boundaries, and the mechanical success condition stated
+  in the prompt itself — no open-ended wording ("improve", "polish",
+  "enhance") that invites interpretation.
+- **Prompt B — loose.** The same job worded the way a real user casually
+  would: conversational, no scope lists, no stated judging terms. The
+  looseness is in the wording, not in what's checkable — every fact the
+  check asserts is still stated, the expected end state is identical,
+  and the same mechanical check judges both prompts.
+
+Both texts live in the subject's `job-prompt-a.txt` / `job-prompt-b.txt`,
+are **byte-identical in every run of their kind** (they name a fixed
+run-tree path, which is why the runner's default prepare destination is
+fixed), and each run row records which prompt ran and its SHA-256 — a
+revised prompt can never silently change what is being measured. The
 same discipline applies to the setup prompt, whose text is the published
 canonical prompt, hash-recorded per setup row.
+
+Results are reported **per prompt, never blended**: the comparison the
+suite exists to surface includes whether the harness's advantage holds,
+grows, or shrinks under loose prompting, and whether drift differs by
+arm under B.
 
 **Drift is recorded, not scored.** Each run row carries a `drift` field:
 `none`, or a short description of work the agent performed outside the
 job's stated scope, noted by the hub when recording the row. Scoring
 stays with the mechanical check — a drifted run that passes still
 passes — but the drift stays visible in the data (the summary lists
-drifted runs) rather than being silently averaged in.
+drifted runs per prompt) rather than being silently averaged in. Drift
+matters most under prompt B; it is recorded for A runs too.
 
 ## The setup phase (a measured cost, per tier)
 
@@ -128,14 +143,15 @@ empty.
    GameRight from PyPI and configures the project. Record the row
    (`record.py add --kind setup ...`), then snapshot the tree as the
    tier's golden state.
-3. **Job runs.** For each run: prepare the arm's starting state (the
-   runner's default destination is the fixed run-tree path the job
-   prompt names), dispatch a fresh agent with the subject's job prompt
-   verbatim, let it finish, then run the subject's check
-   (`checks/check.sh <tree>`) for the binary success verdict. Record the
-   row (`record.py add --kind run ...`) with the usage summed by
-   `agent_id`, the job prompt's SHA-256, and the run's drift observation
-   (`--drift none` or a short description of any out-of-scope work).
+3. **Job runs.** For each cell of the matrix (prompt A and prompt B ×
+   the three arms): prepare the arm's starting state (the runner's
+   default destination is the fixed run-tree path the prompts name),
+   dispatch a fresh agent with that prompt verbatim, let it finish,
+   then run the subject's check (`checks/check.sh <tree>`) for the
+   binary success verdict. Record the row (`record.py add --kind run
+   ...`) with the usage summed by `agent_id`, which prompt ran and its
+   SHA-256, and the run's drift observation (`--drift none` or a short
+   description of any out-of-scope work).
 4. **Report.** `record.py render` regenerates `results/SUMMARY.md` from
    `results/results.jsonl`. The hub commits updated results; numbers are
    never edited by hand.
@@ -148,8 +164,10 @@ not pretend to automate the rest.
 ## Aggregation and the payback estimate
 
 - A subject's headline numbers are **medians across at least 3 runs per
-  arm**. Fewer runs are reported as preliminary, with the run count shown.
-- **Savings per job** for a tier = WITHOUT median − that tier's median
+  arm per prompt**. Fewer runs are reported as preliminary, with the run
+  count shown. Prompts are never blended into one figure.
+- **Savings per job** for a tier under a prompt = that prompt's WITHOUT
+  median − the tier's median under the same prompt
   (successful runs; failed runs count in the success rate, never in a
   median that would flatter them — a tier whose runs mostly fail has no
   savings claim, whatever its tokens).
@@ -167,9 +185,11 @@ not pretend to automate the rest.
   adding one is a new folder under `subjects/`, not a redesign.
 - **Agent variance is large.** A single run per arm proves nothing;
   hence medians over ≥3 runs, and success rates beside every token figure.
-- **Prompt sensitivity.** The job prompt is fixed and published with the
-  subject; a different phrasing could move both arms. The setup prompt is
-  the published canonical prompt, hash-recorded per setup row.
+- **Prompt sensitivity.** Both job prompts are fixed and published with
+  the subject, and wording is treated as a studied variable (the A/B
+  matrix) rather than a hidden one — but a third phrasing could still
+  move both arms, and the setup prompt is the published canonical
+  prompt, hash-recorded per setup row.
 - **The setup cost is itself one agent session per tier** and carries the
   same variance; if several setup sessions are ever run for a tier, the
   summary uses their median.
@@ -194,8 +214,9 @@ benchmarks/
   README.md                  — this protocol
   subjects/<subject-id>/
     subject.md               — repo, pinned commit, license, why picked, seams
-    job.md                   — the job card: contract, check, calibration
-    job-prompt.txt           — the exact job prompt, byte-identical per run
+    job.md                   — the job card: the two prompts, check, calibration
+    job-prompt-a.txt         — prompt A (direct), byte-identical per run
+    job-prompt-b.txt         — prompt B (loose), byte-identical per run
     setup-prompt.md          — how the canonical setup prompt is sourced
     setup-manifest.md        — the yardstick for verifying a setup snapshot
     checks/                  — the mechanical success check + its fixtures

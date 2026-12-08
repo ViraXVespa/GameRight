@@ -9,9 +9,10 @@ two record kinds:
           "tool_calls", "turns", "gameright_version", "prompt_sha256",
           "date", "notes"}
   run    {"kind": "run", "subject", "arm" (without|with-simple|with-full),
-          "run", "agent_id", "model", "input_tokens", "output_tokens",
-          "total_tokens", "tool_calls", "turns", "success",
-          "gameright_version", "prompt_sha256" (the job prompt's hash),
+          "run", "prompt" ("a" = direct | "b" = loose), "agent_id",
+          "model", "input_tokens", "output_tokens", "total_tokens",
+          "tool_calls", "turns", "success", "gameright_version",
+          "prompt_sha256" (the hash of the prompt text that ran),
           "drift" ("none" or a short description of out-of-scope work),
           "date", "notes"}
 
@@ -24,9 +25,9 @@ Usage:
   record.py add --kind setup --subject S --tier simple --agent-id A \
       --model M --input-tokens N --output-tokens N --tool-calls N \
       --turns N --gameright-version V --prompt-sha256 H [--date D] [--notes T]
-  record.py add --kind run --subject S --arm without --run 1 --agent-id A \
-      --model M --input-tokens N --output-tokens N --tool-calls N \
-      --turns N --success yes|no --gameright-version V \
+  record.py add --kind run --subject S --arm without --run 1 --prompt a \
+      --agent-id A --model M --input-tokens N --output-tokens N \
+      --tool-calls N --turns N --success yes|no --gameright-version V \
       --prompt-sha256 H [--drift "none"|"<description>"] [--date D] [--notes T]
   record.py render     regenerate results/SUMMARY.md from the record
 """
@@ -46,6 +47,8 @@ SUMMARY = HERE.parent / "results" / "SUMMARY.md"
 
 ARMS = ("without", "with-simple", "with-full")
 TIERS = ("simple", "full")
+PROMPTS = ("a", "b")
+PROMPT_LABELS = {"a": "Prompt A — direct", "b": "Prompt B — loose"}
 ARM_OF_TIER = {"simple": "with-simple", "full": "with-full"}
 MIN_RUNS_FOR_HEADLINE = 3
 
@@ -85,6 +88,7 @@ def cmd_add(args) -> int:
     else:
         row["arm"] = args.arm
         row["run"] = args.run
+        row["prompt"] = args.prompt
         row["success"] = args.success == "yes"
         row["prompt_sha256"] = args.prompt_sha256
         row["drift"] = args.drift or "none"
@@ -118,70 +122,89 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
         lines += ["No runs yet.", ""]
         return lines
 
-    arm_stats = {}
-    for arm in ARMS:
-        arm_runs = [r for r in runs if r["arm"] == arm]
-        ok = [r for r in arm_runs if r["success"]]
-        arm_stats[arm] = {
-            "n": len(arm_runs),
-            "ok": len(ok),
-            "median": median_total(ok),
-        }
-
-    lines += [
-        "| Arm | Runs | Succeeded | Median total tokens (successful runs) |",
-        "| --- | --- | --- | --- |",
-    ]
-    for arm in ARMS:
-        s = arm_stats[arm]
-        lines.append(
-            f"| {arm} | {s['n']} | {s['ok']} | {fmt(s['median'])} |"
-        )
-    lines.append("")
-
-    drifted = [r for r in runs if r.get("drift") and r["drift"] != "none"]
-    if drifted:
-        lines.append("Drift observed (an observation, not a score — "
-                     "drifted runs that pass still pass):")
-        lines.append("")
-        for r in drifted:
-            lines.append(f"- {r['arm']} run {r['run']}: {r['drift']}")
-        lines.append("")
-
-    without = arm_stats["without"]["median"]
-    counts = [arm_stats[a]["n"] for a in ARMS]
-    if counts and min(counts) < MIN_RUNS_FOR_HEADLINE:
+    setup_cost = {
+        tier: median_total([r for r in setups if r.get("tier") == tier])
+        for tier in TIERS
+    }
+    if setups:
         lines += [
-            f"_Preliminary: fewer than {MIN_RUNS_FOR_HEADLINE} runs in some "
-            "arm — medians are not headline numbers yet._",
+            "Setup cost (one-time per project, median total tokens): "
+            + " · ".join(f"{tier}: {fmt(setup_cost[tier])}" for tier in TIERS),
             "",
         ]
 
+    # The matrix: every prompt is reported separately, never blended —
+    # whether the harness advantage holds under loose prompting, and
+    # whether drift differs by arm, is the comparison of interest.
+    for prompt in PROMPTS:
+        prompt_runs = [r for r in runs if r.get("prompt") == prompt]
+        lines += [f"### {PROMPT_LABELS[prompt]}", ""]
+        if not prompt_runs:
+            lines += ["No runs yet for this prompt.", ""]
+            continue
+
+        arm_stats = {}
+        for arm in ARMS:
+            arm_runs = [r for r in prompt_runs if r["arm"] == arm]
+            ok = [r for r in arm_runs if r["success"]]
+            arm_stats[arm] = {
+                "n": len(arm_runs),
+                "ok": len(ok),
+                "median": median_total(ok),
+            }
+
+        lines += [
+            "| Arm | Runs | Succeeded | Median total tokens (successful runs) |",
+            "| --- | --- | --- | --- |",
+        ]
+        for arm in ARMS:
+            s = arm_stats[arm]
+            lines.append(
+                f"| {arm} | {s['n']} | {s['ok']} | {fmt(s['median'])} |"
+            )
+        lines.append("")
+
+        drifted = [r for r in prompt_runs
+                   if r.get("drift") and r["drift"] != "none"]
+        if drifted:
+            lines.append("Drift observed (an observation, not a score — "
+                         "drifted runs that pass still pass):")
+            lines.append("")
+            for r in drifted:
+                lines.append(f"- {r['arm']} run {r['run']}: {r['drift']}")
+            lines.append("")
+
+        counts = [arm_stats[a]["n"] for a in ARMS]
+        if min(counts) < MIN_RUNS_FOR_HEADLINE:
+            lines += [
+                f"_Preliminary: fewer than {MIN_RUNS_FOR_HEADLINE} runs in "
+                "some arm — medians are not headline numbers yet._",
+                "",
+            ]
+
+        without = arm_stats["without"]["median"]
+        lines += [
+            "| Tier | Savings per job vs WITHOUT (this prompt) "
+            "| Break-even repetitions |",
+            "| --- | --- | --- |",
+        ]
+        for tier in TIERS:
+            tier_median = arm_stats[ARM_OF_TIER[tier]]["median"]
+            savings = None
+            if without is not None and tier_median is not None:
+                savings = without - tier_median
+            if setup_cost[tier] is None:
+                payback = "— (no setup measured)"
+            elif savings is None:
+                payback = "— (no job medians yet)"
+            elif savings <= 0:
+                payback = "no payback at current savings"
+            else:
+                payback = f"{setup_cost[tier] / savings:.1f}"
+            lines.append(f"| {tier} | {fmt(savings)} | {payback} |")
+        lines.append("")
+
     lines += [
-        "| Tier | Setup cost (median total tokens) | Savings per job vs WITHOUT "
-        "| Break-even repetitions |",
-        "| --- | --- | --- | --- |",
-    ]
-    for tier in TIERS:
-        tier_setups = [r for r in setups if r.get("tier") == tier]
-        setup_cost = median_total(tier_setups)
-        tier_median = arm_stats[ARM_OF_TIER[tier]]["median"]
-        savings = None
-        if without is not None and tier_median is not None:
-            savings = without - tier_median
-        if setup_cost is None:
-            payback = "— (no setup measured)"
-        elif savings is None:
-            payback = "— (no job medians yet)"
-        elif savings <= 0:
-            payback = "no payback at current savings"
-        else:
-            payback = f"{setup_cost / savings:.1f}"
-        lines.append(
-            f"| {tier} | {fmt(setup_cost)} | {fmt(savings)} | {payback} |"
-        )
-    lines += [
-        "",
         "Break-even is an estimate, not a promise: setup cost ÷ savings per "
         "job, assuming savings stay roughly constant per similar job. See "
         "the suite README for the protocol and confounds.",
@@ -209,9 +232,10 @@ def cmd_render(_args) -> int:
             "",
             "The hypothesis under test (not a conclusion): full adoption "
             "costs more up front than simple adoption and saves more per "
-            "job. The tables below will report, per tier: setup cost, "
-            "per-job cost, savings per job vs WITHOUT, and break-even "
-            "repetitions.",
+            "job. Each subject runs a two-prompt matrix (a direct prompt "
+            "and a loose one, same job, same check); the tables report, "
+            "per prompt and tier: setup cost, per-job cost, savings per "
+            "job vs WITHOUT, break-even repetitions, and drift observed.",
             "",
         ]
     for subject in subjects:
@@ -231,6 +255,7 @@ def main() -> int:
     p.add_argument("--tier", choices=TIERS)
     p.add_argument("--arm", choices=ARMS)
     p.add_argument("--run", type=int)
+    p.add_argument("--prompt", choices=PROMPTS)
     p.add_argument("--agent-id", required=True)
     p.add_argument("--model", required=True)
     p.add_argument("--input-tokens", type=int, required=True)
@@ -256,10 +281,11 @@ def main() -> int:
         if args.kind == "setup" and (not args.tier or not args.prompt_sha256):
             parser.error("setup rows require --tier and --prompt-sha256")
         if args.kind == "run" and (not args.arm or args.run is None
+                                   or not args.prompt
                                    or not args.success
                                    or not args.prompt_sha256):
-            parser.error("run rows require --arm, --run, --success and "
-                         "--prompt-sha256")
+            parser.error("run rows require --arm, --run, --prompt, "
+                         "--success and --prompt-sha256")
     return args.fn(args)
 
 
