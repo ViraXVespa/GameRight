@@ -200,6 +200,11 @@ def build_diff(
             status="FAIL",
             fields={"found": 0},
         )
+    # Round-15 audit F1: a missing named input, a file/folder pair
+    # that cannot be compared, and an unreadable named input are
+    # refusals (FAIL), not INFO — the command's whole job is to
+    # operate on those inputs, and `shot show` plus the img group
+    # already refuse the identical conditions with FAIL + exit 1.
     if not before.exists() or not after.exists():
         missing = before if not before.exists() else after
         return Found(
@@ -207,11 +212,13 @@ def build_diff(
                 f"Not found: {missing}.",
                 "Diff compares two PNGs, or two folders of PNGs paired by file name.",
             ],
+            status="FAIL",
             fields={"found": 0},
         )
     if before.is_dir() != after.is_dir():
         return Found(
             lines=["Give two PNG files or two folders of PNGs — one of each does not pair up."],
+            status="FAIL",
             fields={"found": 0},
         )
     try:
@@ -223,6 +230,7 @@ def build_diff(
     except pngimg.PngError as exc:
         return Found(
             lines=[f"The diff PNG was not written: {exc}."],
+            status="FAIL",
             fields={"found": 0},
         )
     bad = [r for r in rows if r["status"] in ("size", "missing", "added", "removed", "unreadable")]
@@ -282,8 +290,11 @@ def diff(ctx) -> tuple[str, dict]:
 
 def build_crop(png: Path, box_text: str, zoom: int = 2, out: Path | None = None) -> Found:
     if not png.is_file():
+        # Round-15 audit F1: a missing named input is a refusal
+        # (FAIL), not INFO — see build_diff.
         return Found(
             lines=[f"Not found: {png}. Crop reads one PNG file."],
+            status="FAIL",
             fields={"found": 0},
         )
     if out is not None:
@@ -302,7 +313,9 @@ def build_crop(png: Path, box_text: str, zoom: int = 2, out: Path | None = None)
     try:
         image = pngimg.read(png)
     except pngimg.PngError as exc:
-        return Found(lines=[f"{png.name} is not readable: {exc}."], fields={"found": 0})
+        # Round-15 audit F1: an unreadable named input is a refusal.
+        return Found(lines=[f"{png.name} is not readable: {exc}."], status="FAIL",
+                     fields={"found": 0})
     x, y, w, h = box  # type: ignore[misc]
     cx0, cy0 = max(0, x), max(0, y)
     cx1, cy1 = min(image.width, x + w), min(image.height, y + h)
@@ -430,11 +443,16 @@ def inspect_facts(image: pngimg.Image, nbytes: int) -> dict:
 
 def build_inspect(png: Path, check: str = "all") -> Found:
     if not png.is_file():
-        return Found(lines=[f"Not found: {png}. Inspect reads one PNG file."], fields={"found": 0})
+        # Round-15 audit F1: a missing named input is a refusal
+        # (FAIL), not INFO — see build_diff.
+        return Found(lines=[f"Not found: {png}. Inspect reads one PNG file."],
+                     status="FAIL", fields={"found": 0})
     try:
         image = pngimg.read(png)
     except pngimg.PngError as exc:
-        return Found(lines=[f"{png.name} is not readable: {exc}."], fields={"found": 0})
+        # Round-15 audit F1: an unreadable named input is a refusal.
+        return Found(lines=[f"{png.name} is not readable: {exc}."], status="FAIL",
+                     fields={"found": 0})
     facts = inspect_facts(image, png.stat().st_size)
     lines = [f"# shot inspect: {png.name} size={image.width}x{image.height} bytes={facts['bytes']}"]
     if check in ("all", "describe"):
@@ -577,7 +595,10 @@ def build_zoom(src: Path, *, boxes: list[str], centers: list[str], size_text: st
                norms: list[str], space: str, scale: int, grid: bool,
                out: Path | None) -> Found:
     if not src.is_file():
-        return Found(lines=[f"Not found: {src}. Zoom reads one PNG file."], fields={"found": 0})
+        # Round-15 audit F1: a missing named input is a refusal
+        # (FAIL), not INFO — see build_diff.
+        return Found(lines=[f"Not found: {src}. Zoom reads one PNG file."],
+                     status="FAIL", fields={"found": 0})
     if scale < 1:
         return Found(
             lines=[f"--scale {scale} is not a positive whole number. "
@@ -592,7 +613,9 @@ def build_zoom(src: Path, *, boxes: list[str], centers: list[str], size_text: st
     try:
         down = pngimg.read(src)
     except pngimg.PngError as exc:
-        return Found(lines=[f"{src.name} is not readable: {exc}."], fields={"found": 0})
+        # Round-15 audit F1: an unreadable named input is a refusal.
+        return Found(lines=[f"{src.name} is not readable: {exc}."], status="FAIL",
+                     fields={"found": 0})
     orig, note = zoom_resolve(src)
     image = down
     if orig is not None:
@@ -831,7 +854,10 @@ def build_ocr(pngs: list[Path], box_text: str = "", expect: str = "",
               psm: int = 6, min_conf: float = 70.0) -> Found:
     for png in pngs:
         if not png.is_file():
-            return Found(lines=[f"Not a file: {png}. OCR reads PNG files."], fields={"found": 0})
+            # Round-15 audit F1: a missing named input is a refusal
+            # (FAIL), not INFO — see build_diff.
+            return Found(lines=[f"Not a file: {png}. OCR reads PNG files."],
+                         status="FAIL", fields={"found": 0})
     box = None
     if box_text:
         box, err = _box(box_text)
@@ -869,8 +895,11 @@ def ocr(ctx) -> tuple[str, dict]:
     args = ctx.args
     min_conf, err = _float(getattr(args, "min_conf", ""), 70.0)
     if err:
+        # Round-15 audit F1 sweep: an argument refusal in a file
+        # command is FAIL + exit 1 (the round-13 F3 rule); this one
+        # still answered INFO.
         ctx.out.line(f"Bad --min-conf: {err}.")
-        return "INFO", {"found": 0}
+        return "FAIL", {"found": 0}
     found = build_ocr(
         [Path(str(p)).expanduser() for p in (getattr(args, "pngs", None) or [])],
         box_text=str(getattr(args, "box", "") or ""),
