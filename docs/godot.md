@@ -1,0 +1,147 @@
+# gameright-godot — the Godot toolset
+
+Part of [GameRight](../README.md). `gameright-godot` (PyPI) is
+the Godot-specific toolset: the Godot-shaped halves of the look
+and prove groups, the runtime gates, the lint writers, and the
+godot-qa hygiene kit, folded into the same distribution (the
+kit's `godot_qa` import name unchanged). It stands on
+gameright-core, gameright-doc, and gameright-prove; the generic
+halves of look and prove are covered in [look.md](look.md) and
+[prove.md](prove.md).
+
+## The look group's Godot third: `gameright look <scenes|facade|scripts>`
+
+The .tscn/.gd-shaped members of the look find batch (the batch
+is introduced in [look.md](look.md)); they take `--root <tree>`
+the same way:
+
+- `scenes` — `.tscn` nodes and attached scripts from scene headers,
+  never a scene-body dump. `--path`, `--max-nodes`.
+- `facade <path>` — a facade script and its cluster-folder helpers
+  (`<stem>/` plus loose `<stem>_*.gd`), by size.
+- `scripts` — function inventory per `.gd` file (largest first);
+  `--names` / `--all-names` for names only.
+
+## `gameright prove script-cap`
+
+```
+gameright prove script-cap --root ~/path/to/game-repo
+```
+
+`script-cap` — duplicate `.gd` basenames (any casing), stray `.gd`
+files outside `scripts/` (`tools/` and `addons/` excepted), and the
+size cap (`--limit` bytes, default 10000). Vendored `addons/` code is
+a legitimate home but is not capped or dupe-scanned — it is not the
+project's code to rename.
+
+## The prove runtime gates: `gameright prove <gd-load|import|smoke|warnscan|build>`
+
+The prove group's second batch: the demo's `gate.py` Godot-runtime
+gates on the same surface. They need a Godot binary (`--godot`,
+`$GODOT_BIN`, a `godot` on PATH, or the pinned install) and a target
+tree with a `project.godot`; without either they degrade to INFO,
+like everything else here. Godot runs write the target's `.godot/`
+import cache — that is what a gate is.
+
+```
+gameright prove gd-load --all --root ~/path/to/game-repo
+gameright prove smoke --door hub --root ~/path/to/game-repo
+gameright prove build --root ~/path/to/game-repo
+```
+
+- `gd-load` — load scripts inside the real project, autoloads present
+  (the demo's `gate.py gd-load`): changed + untracked `.gd` vs
+  `--base`, or `--files`, or `--all`. A parse or compile error fails.
+- `import` — headless editor import (the demo's `gate.py import`),
+  then a static load of every live script; `--import` alone parses
+  nothing, so the static pass is the point. `--no-static` skips it.
+- `smoke` — the phase smokes as ONE command (the demo's `gate.py
+  smokes` + `bot-smokes`, whose near-identical names the audit flags):
+  `--mode headless` is the bot/CI behaviour, `--mode display` the PC
+  one (real renderer, xvfb-run when no display is live). Phases come
+  from `--phases`, or from the target's own `routes.yaml` `smokes:`
+  mapping via `--door` / `--job`.
+- `warnscan` — warning sweep (the demo's `gate.py warnscan`): run the
+  project headless (import, plus a brief boot when it has a main
+  scene), parse warnings/errors/leaks into findings, and with
+  `--baseline` fail on any NEW finding; `--save-baseline` writes the
+  current set. Environment artifacts never enter a baseline.
+- `build` — the one batch gate (the demo's `gate.py build --batch`,
+  its generic core): import + script-cap + load-graph + gd-load, one
+  verdict; `--baseline` adds warnscan.
+
+Not ported: `gate.py release` — its release drive is the demo's own
+game content, not a generic gate. The dupes/unused hygiene checks
+the demo carried as read-only reports have landed as the godot-qa
+kit folded into this toolset — see "The godot-qa kit" at the end
+of this page. (The lint writers are the next section.)
+
+## The lint group: `gameright lint <split|move|requal|blanks>`
+
+The demo's `lint.py` writer commands — the code-hygiene tools that
+restructure GDScript — rebuilt as registry commands. They fit no
+phase group (prove verifies and never mutates; doc writes documents,
+not code), so, following the media precedent, they have a group of
+their own. The demo's read-only lint reports are not
+here: dupes and unused live in the godot-qa kit folded into this
+toolset (see the end of this page); hostify was not ported.
+
+```
+gameright lint split scripts/graphics/light_stamp.gd --plan plan.json --root ~/path/to/game-repo
+gameright lint move --stem gear_board --from-dir scripts/ui --to-dir scripts/ui/gear_board --root ~/path/to/game-repo
+gameright lint requal scripts/x.gd --check --root ~/path/to/game-repo
+gameright lint blanks --root ~/path/to/game-repo
+```
+
+`--root` is the tree to work in; for `split` and `requal` it defaults
+to the target file's project (found by walking up to project.godot).
+
+- `split <file> [--plan plan.json]` — split a script into a facade
+  plus helpers in its cluster folder (`<stem>/`, trimmed names): the
+  plan maps helper key -> the funcs/consts/vars to move. Instance
+  funcs move too, rewritten host-first (`host.` for facade members
+  and Node builtins); the facade keeps one-line delegates for public
+  and externally-called funcs. Without `--plan`, the file's items
+  are listed with sizes and outside callers.
+- `move` — move or rename a facade cluster (`--stem/--from-dir/
+  --to-dir`, `--files`, `--plan`, or `--map` for exact renames) with
+  `git mv` and rewrite every reference in one pass (exact `res://`
+  and bare paths, plus bare old basenames for renames). `.uid`
+  sidecars follow; `--wrapper` leaves a one-line wrapper at each old
+  path; the run report lands in the tree's `_logs/move-cluster/`,
+  readable by `gameright look summary move-cluster`.
+- `requal <file>` — qualify names that moved to helper modules:
+  bare uses become `Mod.name` (code only; comment/string matches are
+  listed, `--all` rewrites them too; `--sym NAME=Mod` skips the auto
+  lookup). `--check` also reports BAD-CALLER rows — callers of names
+  the file defined at git HEAD and no longer defines.
+- `blanks [--path P ...] [--ext md,py,gd]` — collapse consecutive
+  blank lines to one. BOM and line endings are kept; blank runs
+  inside triple-quoted strings and markdown fences are content and
+  kept; changelogs and history files are skipped.
+
+Safety, at the doc-patch bar and above: every refusal happens
+before a byte is written (a bad plan, a destination that exists, a
+move whose references would dangle — the residual scan runs on the
+in-memory post-move tree, where the demo could only report after
+moving). Writes are staged with rollback: if a write fails midway,
+or a split's result fails the post-write `gd-load` compile check,
+the originals are restored. `--dry-run` runs the full check
+pipeline and writes nothing; no-op runs report `changed=0`.
+
+## The godot-qa kit
+
+Folded into this distribution is `godot_qa`, the GDScript
+hygiene kit — a top-level import package (stdlib-only, its
+import name unchanged) carrying the checkers the prove group
+bridges to:
+
+- `gameright prove dupes` and `gameright prove unused` are thin
+  CLI surfaces over the kit: duplicate-code detection and
+  dead-code reporting for GDScript projects, imported lazily so
+  a missing kit is a plain-words INFO, never a crash.
+- The kit also runs standalone (`python -m godot_qa`), and its
+  checker registry, allow files, and project-layout
+  configuration are documented in the
+  [package README](../packages/gameright-godot/README.md),
+  which is the kit's home documentation.
