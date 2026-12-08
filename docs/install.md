@@ -38,6 +38,21 @@ Installing only gameright-core gives a working `gameright` CLI
 changelog`, `gameright prove deps`); each installed toolset
 adds its groups.
 
+## Generic only — the portable path
+
+The six generic toolsets are the engine-free harness, for a
+project on any engine (or none):
+
+```
+pip install gameright-look gameright-prove gameright-doc \
+            gameright-media gameright-img
+```
+
+`gameright-core` comes with any of them. What that install
+gets you, what it leaves behind, and the seams to know about
+(the deps gate is one repo-wide manifest today) are on their
+own page: [non-godot.md](non-godot.md).
+
 ## From a checkout
 
 Working on GameRight itself, install from the repo — the core
@@ -62,4 +77,7 @@ The tools shell out to external programs (ffmpeg, Godot,
 Tesseract, …) that pip cannot install for you. Setup is a
 requirement, not an option — see [setup.md](setup.md), and
 finish with `gameright prove deps`, which fails while any
-required dep is missing.
+required dep is missing. On the generic-only path, the gate
+reads the one repo-wide manifest, Godot included — read the
+seams note in [non-godot.md](non-godot.md) before treating
+its verdict as your install's report card.

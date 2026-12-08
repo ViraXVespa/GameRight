@@ -309,6 +309,45 @@ def _step(s: dict, cur: Path, nxt: Path, T: Path, root, font: str, base: Path, p
     return nxt
 
 
+def _number_field_error(d: dict, key: str, where: str) -> str:
+    """Validate (and normalize) one numeric field of a spec document.
+
+    The runner coerces these fields with float() — and a few readers
+    (clip.caption) consume the raw value and compare it — so the load
+    accepts exactly what float() accepts and rewrites a numeric string
+    to the float it names, in place: every reader downstream then sees
+    a number, and a non-numeric value refuses here instead of
+    tracebacking there. Booleans are not numbers (float(True) parses,
+    but True is never a timestamp). Returns the refusal text, or ''."""
+    if key not in d:
+        return ""
+    head = f"{where} " if where else ""
+    v = d[key]
+    if isinstance(v, bool):
+        return f"{head}\"{key}\" is {v!r}, not a number"
+    if isinstance(v, (int, float)):
+        return ""
+    if isinstance(v, str):
+        try:
+            d[key] = float(v)
+        except ValueError:
+            return f"{head}\"{key}\" is {v!r}, not a number"
+        return ""
+    return f"{head}\"{key}\" is {v!r}, not a number"
+
+
+_STEP_NUMBER_FIELDS = ("start", "end", "at", "dur", "sub_size")
+
+
+def _step_number_error(s: dict, where: str) -> str:
+    """The first wrong-typed numeric field of a spec step, or ''."""
+    for key in _STEP_NUMBER_FIELDS:
+        err = _number_field_error(s, key, where)
+        if err:
+            return err
+    return ""
+
+
 def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
     """Run a JSON edit list; returns one row per step (op, sec). Every
     path (clips, `after`, track .json files) is relative to the spec
@@ -326,8 +365,10 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
     identity/timing. Non-montage annotation-only specs use the same
     crop-first path. The spec file is user-maintained: unreadable JSON,
     or a document of the wrong shape (not an object, no "in" and no
-    "montage", "steps"/"montage" not lists of the right entries),
-    refuses with a ClipError naming the file instead of a traceback."""
+    "montage", "steps"/"montage" not lists of the right entries, a
+    numeric step field — start/end/at/dur/sub_size, hold_end — not a
+    number; a numeric string is read as the number it names), refuses
+    with a ClipError naming the file instead of a traceback."""
     REGIONS.clear()
     try:
         d = json.loads(path.read_text(encoding="utf-8"))
@@ -342,6 +383,31 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
         raise ClipError(f"spec {path} is not usable: \"montage\" is not a list")
     if "montage" not in d and "in" not in d:
         raise ClipError(f"spec {path} is not usable: no \"in\" clip and no \"montage\" list")
+    # The numeric fields the runner coerces bare (a step's start/end
+    # in _step, hold's at/dur, a lower-third's sub_size, the montage's
+    # hold_end and segment sub_size/callouts) are validated here, at
+    # the same load point: a non-numeric value refuses instead of
+    # escaping _step/montage as a ValueError traceback, and a numeric
+    # string is normalized to the float it names (see
+    # _number_field_error).
+    for k, s in enumerate(d.get("steps", [])):
+        err = _step_number_error(s, f"step {k}")
+        if err:
+            raise ClipError(f"spec {path} is not usable: {err}")
+    err = _number_field_error(d, "hold_end", "")
+    if err:
+        raise ClipError(f"spec {path} is not usable: {err}")
+    for m in d.get("montage", []):
+        if not isinstance(m, dict):
+            continue
+        err = _number_field_error(m, "sub_size", "a montage segment")
+        if err:
+            raise ClipError(f"spec {path} is not usable: {err}")
+        for s in m.get("callouts", []):
+            if isinstance(s, dict):
+                err = _step_number_error(s, "a montage segment callout")
+                if err:
+                    raise ClipError(f"spec {path} is not usable: {err}")
     rel = lambda p: p if Path(p).is_absolute() else path.parent / p  # noqa: E731
     font = d.get("font", "")
     rows, placed = [], []

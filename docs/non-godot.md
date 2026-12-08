@@ -1,0 +1,138 @@
+# GameRight without Godot — the portable path
+
+Part of [GameRight](../README.md). Six of the toolsets are
+generic: they work on any project tree, whatever the engine —
+Unity, Unreal, Godot, or a custom one. This page is the setup
+for that path: install only the generic toolsets and skip the
+Godot packages entirely. What the generic toolsets assume about
+a project is a layout of documents and data files, not an
+engine; the Godot-specific surface (the shot protocol, the
+runtime gates, the godot-qa checkers, web export) lives in the
+two Godot toolsets and the ship group, covered by
+[game-setup.md](game-setup.md) §4 and the Godot pages.
+
+## Install
+
+```
+pip install gameright-look gameright-prove gameright-doc \
+            gameright-media gameright-img
+```
+
+`gameright-core` comes with any of them — it is the foundation
+every toolset stands on — so the line above is the whole
+install: a working `gameright` CLI (alias `gr`) whose surface
+is exactly the generic groups. Matched versions are the
+supported configuration; the distributions share one unified
+version line. See [install.md](install.md) for the full and
+from-checkout shapes.
+
+Machine expectations beyond pip: **Python 3.11+** and **git**
+(everything needs them). **ffmpeg/ffprobe** if you install
+`gameright-media` — its clip commands shell out to them. The
+image library's Python deps (numpy, OpenCV, Pillow) are
+declared in `gameright-img`'s own pyproject and install with
+it. Nothing on this path needs a Godot binary, a display, or
+an engine install of any kind.
+
+## What you get
+
+- **core** — the CLI itself, the federated registry, the
+  generated CLI/MCP/catalog surfaces, the changelog machinery
+  (`gameright doc changelog`), and the deps gate
+  (`gameright prove deps`, with the caveat under *Known
+  seams* below).
+- **look** — context packets and the find batch: assemble a
+  bounded packet from a tree's declared sources instead of
+  dumping files into a session, find definitions and
+  references, read run-log summaries back in brief.
+- **prove** — the engine-free static checks: the registry
+  contracts check, catalog-vs-docs checks, the routes/design
+  load-graph, the doc-size sweep, a tree's own selftests, and
+  the diff-driven umbrella that selects checks from a change
+  set. ([prove.md](prove.md))
+- **doc** — the design-documentation system: bounded doc
+  edits (`doc patch`), the task-file lifecycle (`doc task`),
+  the tunables numbers layer (`doc tunable`), the code-map
+  table (`doc code-map`), and log pruning (`doc prune`).
+  [doc.md](doc.md) presents the group as the system it is.
+- **media** — ffmpeg clip edits with the compose layer, and
+  placeholder SFX generation. ([media.md](media.md))
+- **img** — the image commands (info, compare, key, matte,
+  remap) over the imglib library. ([img.md](img.md))
+
+## What you don't get
+
+The Godot toolsets are the screenshot-and-gates half of the
+harness, and they are genuinely Godot-shaped: `shot capture`
+and `shot flow` drive a Godot project through the shot
+protocol the game itself implements; the runtime gates load
+and run a Godot project; the godot-qa checkers read GDScript.
+On another engine, GameRight's evidence story is the generic
+half — static checks, diffs, image comparison, logs — and
+screenshot evidence from your own engine's tooling plugs into
+the same `_logs/` discipline rather than coming from
+GameRight. The ship group (web export and its stamping) also
+stays behind: it ships in the `gameright` metapackage
+distribution and exports Godot web builds.
+
+## What a project adopts
+
+The generic commands work on a tree through `--root <tree>`,
+and what they read is documents, not engine files:
+
+- **`design/`** — `design/routes.yaml` (the doors `look
+  route` reads and `prove load-graph` checks), the Markdown
+  under `design/` (the sources `look context` assembles
+  packets from, alongside the tree's README/CONVENTIONS and
+  catalog), `design/code-map.md`, `design/tunables*.md`, and
+  `design/tasks/`. [game-setup.md](game-setup.md) §2 describes
+  the same surfaces from a game project's side; they are
+  engine-free.
+- **A changelog of the project's own** — one entry file per
+  change in `changelog/unreleased/`, the version derived from
+  the latest release plus pending bumps, CI running
+  `gameright doc changelog check` per PR. The scheme is
+  specified in [changelog/README.md](../changelog/README.md)
+  and [game-setup.md](game-setup.md) §3 walks through adopting
+  it.
+- **`_logs/`** — run logs in the layout `look summary` reads
+  back and `doc prune` keeps under a size budget.
+
+A tree that lacks a piece degrades in plain words — INFO with
+exit 0, never a stack trace — so a project can adopt the
+surfaces one at a time.
+
+## Known seams
+
+Named plainly, because a portable claim that hides its seams
+isn't worth much:
+
+- **The deps gate is one repo-wide manifest.** `gameright
+  prove deps` reads the single `deps.toml` declaration, in
+  which **Godot is `required = true`** — as are Tesseract
+  (needed only by `shot ocr`, in the Godot shot toolset) and
+  ffmpeg/ffprobe (needed only by `gameright-media`'s clip
+  commands). The manifest is not scoped per toolset, so on a
+  machine without Godot the gate **fails** even with only the
+  generic toolsets installed, although no generic command
+  shells out to Godot. On this path, read `prove deps` as a
+  full-machine checklist, not as a generic-path gate;
+  per-toolset manifests are future work, not a hidden fix in
+  this page.
+- **`doc code-map check` speaks GDScript.** The code-map
+  table itself — rows, `row`, `patch`, `sweep` — is a
+  Markdown format any project can keep, but `check` diffs
+  the map against the tree's live **`.gd`** files under
+  `scripts/` and `tools/data/`: a Godot-shaped assumption
+  inside a generic toolset. On a non-Godot tree the table
+  still works; the live-file diff has nothing to diff unless
+  the project's code is GDScript.
+- **The portable claim is structural so far.** The generic
+  toolsets were split out along a real generic/Godot line and
+  install and run without the Godot packages, but they have
+  been exercised end-to-end only inside Godot projects —
+  WhatDwellsBelow is the one worked example. A second,
+  non-WhatDwellsBelow reference project exercising the
+  generic path is the named follow-up that makes "portable"
+  proven rather than structural. It is future work, recorded
+  here rather than built into this page's claims.
