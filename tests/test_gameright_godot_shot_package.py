@@ -48,7 +48,7 @@ core_definitions.register(registry)
 shot_definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
-    "doc changelog", "prove deps",
+    "doc changelog", "doc mcp", "prove deps",
     "shot about", "shot bake-check", "shot capture", "shot crop",
     "shot diff", "shot flow", "shot flows", "shot fullmap",
     "shot gaps", "shot inspect", "shot movie", "shot ocr",

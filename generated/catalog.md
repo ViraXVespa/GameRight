@@ -787,6 +787,14 @@ Arguments:
 - `--rename` (option, str) — Patch: comma-separated old=new path renames within the row.
 - `--dry-run` (flag) — Patch: print what would change; write nothing.
 
+### `gameright doc mcp`
+
+Serve the command registry as an MCP server over stdio: every command as a tool, read-only unless --write.
+
+Arguments:
+
+- `--write` (flag) — Allow write commands; without it the server is read-only and write commands refuse plainly.
+
 ### `gameright doc patch`
 
 Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.

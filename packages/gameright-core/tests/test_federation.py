@@ -1,6 +1,6 @@
 """Federated registry tests: core's own definitions plus entry-point providers.
 
-Core registers its own two commands directly; every toolset arrives
+Core registers its own three commands directly; every toolset arrives
 through the ``gameright.commands`` entry-point group. These tests pin
 that split: with no providers discovered the surface is core's alone,
 a provider's commands merge in, a duplicate id across providers is a
@@ -35,7 +35,7 @@ class CoreOnlySurface(unittest.TestCase):
             registry = load_registry()
         self.assertEqual(
             sorted(c.id for c in registry.commands()),
-            ["doc changelog", "prove deps"],
+            ["doc changelog", "doc mcp", "prove deps"],
         )
 
     def test_provider_commands_merge_with_cores(self):
@@ -45,7 +45,7 @@ class CoreOnlySurface(unittest.TestCase):
             registry = load_registry()
         self.assertEqual(
             sorted(c.id for c in registry.commands()),
-            ["doc changelog", "look frobnicate", "prove deps"],
+            ["doc changelog", "doc mcp", "look frobnicate", "prove deps"],
         )
 
     def test_duplicate_command_id_across_providers_is_a_hard_error(self):
