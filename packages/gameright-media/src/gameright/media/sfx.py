@@ -76,13 +76,25 @@ def mix(*parts: list[float]) -> list[float]:
     return out
 
 
+def _positive_duration(kind: str, dur) -> None:
+    """Refuse a non-positive graph duration in plain words: it renders
+    a 0-frame wav that --check then verifies as matching, so a sign
+    typo in a cue would silently ship an empty placeholder."""
+    if isinstance(dur, bool) or not isinstance(dur, (int, float)) or dur <= 0:
+        raise ValueError(
+            f"a {kind} node's duration is {dur!r}, not a positive number of seconds"
+        )
+
+
 def render(node: list) -> list[float]:
     """Render one cue graph: [sine f d v decay power] | [noise d v seed]
     | [mix node...] | [cat node...]."""
     kind = node[0]
     if kind == "sine":
+        _positive_duration(kind, node[2])
         return sine(node[1], node[2], node[3], node[4], node[5])
     if kind == "noise":
+        _positive_duration(kind, node[1])
         return noise(node[1], node[2], node[3])
     if kind == "mix":
         return mix(*[render(n) for n in node[1:]])
@@ -134,6 +146,25 @@ def load_cues(spec_path: Path) -> list[dict]:
     for i, cue in enumerate(cues):
         if not isinstance(cue, dict) or not all(k in cue for k in ("name", "graph", "scale")):
             raise ValueError(f"cue #{i + 1} in {spec_path} lacks a name, graph, or scale")
+        name = cue["name"]
+        if (
+            not isinstance(name, str)
+            or not name
+            or name in (".", "..")
+            or "/" in name
+            or "\\" in name
+        ):
+            raise ValueError(
+                f"cue #{i + 1} in {spec_path} has the name {name!r}, which is not "
+                "a plain file name: a cue name becomes <name>.wav inside the "
+                "output folder, so it cannot be empty or hold path separators"
+            )
+        scale = cue["scale"]
+        if isinstance(scale, bool) or not isinstance(scale, (int, float)):
+            raise ValueError(
+                f"cue #{i + 1} in {spec_path} has a scale of {scale!r}, "
+                "which is not a number"
+            )
     return cues
 
 

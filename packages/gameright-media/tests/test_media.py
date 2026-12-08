@@ -107,6 +107,18 @@ class TestSfxSynth(unittest.TestCase):
         with self.assertRaises(ValueError):
             sfx.render(["bogus", 1])
 
+    def test_render_refuses_nonpositive_duration(self):
+        # A zero/negative duration renders a 0-frame wav that --check
+        # then verifies as matching: a sign typo must refuse instead.
+        for graph in (
+            ["sine", 440, 0, 0.3, True, 1.0],
+            ["sine", 440, -1.0, 0.3, True, 1.0],
+            ["noise", -0.5, 0.2, 0.0],
+            ["mix", ["sine", 440, 0.05, 0.3, True, 1.0], ["noise", 0, 0.2, 0.0]],
+        ):
+            with self.assertRaises(ValueError, msg=repr(graph)):
+                sfx.render(graph)
+
     def test_split_and_select(self):
         self.assertEqual(sfx.split_names("a, b  c"), ["a", "b", "c"])
         self.assertEqual(sfx.split_names(None), [])
@@ -182,6 +194,42 @@ class TestSfxCommand(unittest.TestCase):
         found = sfx.build_sfx(self.root, spec="tools/data/bad.json")
         self.assertEqual(found.status, "FAIL")
         self.assertIn("not valid JSON", found.lines[0])
+
+    def _write_spec(self, cues: list) -> None:
+        (self.root / "tools" / "data" / "sfx-cues.json").write_text(
+            json.dumps({"cues": cues}), encoding="utf-8"
+        )
+
+    def test_scale_not_a_number_fails_plainly(self):
+        graph = ["sine", 440, 0.05, 0.3, True, 1.0]
+        for scale in ("big", [1], None, True):
+            self._write_spec([{"name": "beep", "scale": scale, "graph": graph}])
+            found = self.build()
+            self.assertEqual(found.status, "FAIL", repr(scale))
+            self.assertIn("not a number", found.lines[0])
+            self.assertFalse((self.root / "assets").exists())
+
+    def test_escaping_cue_name_fails_plainly_and_writes_nothing(self):
+        graph = ["sine", 440, 0.05, 0.3, True, 1.0]
+        out_dir = self.root / "assets" / "audio"
+        for name in ("../evil", "../../../evil2", "a/b", "a\\b", "", ".", "..", 42):
+            self._write_spec([{"name": name, "scale": 32000, "graph": graph}])
+            found = self.build()
+            self.assertEqual(found.status, "FAIL", repr(name))
+            self.assertIn("not a plain file name", found.lines[0])
+            self.assertFalse((self.root / "assets").exists(), repr(name))
+            if isinstance(name, str) and name:
+                self.assertFalse((out_dir / f"{name}.wav").exists(), repr(name))
+
+    def test_negative_duration_fails_plainly(self):
+        self._write_spec(
+            [{"name": "neg", "scale": 32000,
+              "graph": ["sine", 440, -1.0, 0.3, True, 1.0]}]
+        )
+        found = self.build()
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("not a positive number of seconds", found.lines[0])
+        self.assertFalse((self.root / "assets").exists())
 
 
 @unittest.skipUnless(HAVE_FFMPEG, "ffmpeg/ffprobe not on PATH")
@@ -657,6 +705,48 @@ class TestClipComposeCommand(unittest.TestCase):
         target = self.out("strnum.mp4")
         code, text = self.clip("spec", str(sp), "--out", str(target))
         self.assertEqual(code, 0, text)
+
+    def test_spec_caption_text_not_text_refused(self):
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "caption", "text": 123}]}',
+            "is not usable", "\"text\" is 123, not text")
+
+    def test_spec_lower_third_title_not_text_refused(self):
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "lower_third", "title": 42}]}',
+            "is not usable", "\"title\" is 42, not text")
+
+    def test_spec_lower_third_sub_not_text_refused(self):
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "lower_third", "title": "T", "sub": 42}]}',
+            "is not usable", "\"sub\" is 42, not text")
+
+    def test_spec_export_width_not_a_number_refused(self):
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "export", "width": "wide"}]}',
+            "is not usable", "\"width\" is 'wide', not a number")
+
+    def test_spec_export_for_not_a_kind_refused(self):
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "export", "for": "banana"}]}',
+            "is not usable", "(export) \"for\" is 'banana', not one of x, gif, portrait")
+
+    def test_spec_export_kind_not_a_kind_refused(self):
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "export", "kind": "banana"}]}',
+            "is not usable", "(export) \"kind\" is 'banana', not one of x, gif, portrait")
+
+    def test_spec_export_width_numeric_string_still_runs(self):
+        # The control beside the export refusals: a numeric-string
+        # width is read as the number it names, and a valid kind runs.
+        spec = {"in": "a.mp4", "steps": [
+            {"op": "export", "for": "x", "width": "120"}]}
+        sp = self.root / "expw.json"
+        sp.write_text(json.dumps(spec), encoding="utf-8")
+        target = self.out("expw.mp4")
+        code, text = self.clip("spec", str(sp), "--out", str(target))
+        self.assertEqual(code, 0, text)
+        self.assertEqual(clip.info(target)["w"], 120)
 
 
 class TestComposePure(unittest.TestCase):
