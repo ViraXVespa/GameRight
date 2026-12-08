@@ -546,7 +546,7 @@
   },
   {
     "name": "gameright_prove_script_cap",
-    "description": "Check a Godot tree's scripts: duplicate .gd basenames, strays outside scripts/, and the size cap.",
+    "description": "Check a Godot tree's scripts: duplicate .gd basenames, strays outside the code roots (design/routes.yaml code_roots; default scripts/ + tools/data/), and the size cap.",
     "inputSchema": {
       "type": "object",
       "properties": {

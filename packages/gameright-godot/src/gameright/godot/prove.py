@@ -6,8 +6,9 @@ the gameright-prove package in step 4 (``gameright.prove.prove``).
 This module is the prove group's Godot-shaped half, moved from the
 root distribution's ``wdbtools`` into the Godot toolset in step 5:
 
-    script-cap  duplicate .gd basenames, stray .gd outside scripts/,
-                and the per-file size cap (demo: script-cap)
+    script-cap  duplicate .gd basenames, stray .gd outside the
+                tree's code roots, and the per-file size cap
+                (demo: script-cap)
     dupes / unused
                 thin surfaces over the godot-qa kit, as the audit
                 slated. The kit is folded into this same
@@ -30,15 +31,18 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from gameright.core.found import Found, _missing_root, _rel, _root, _walk
+from gameright.core.found import Found, _missing_root, _rel, _root, _walk, code_roots
 
 # The demo's Bot script floor (BOT.md, via bot_gate_lib.SHIP_BYTES): a
 # live script at or over this many bytes fails the cap.
 SCRIPT_CAP_BYTES = 10_000
 
-# .gd files under these top-level folders are legitimate; anywhere else
-# a .gd is a stray no cap, dupe or code-map scan sees (demo: STRAY_OK).
-STRAY_OK_TOPS = ("scripts", "tools", "addons")
+# A .gd file is a stray when it lives outside the tree's code roots
+# (demo: STRAY_OK). The check judges homes by top-level folder, as it
+# always has: the legitimate tops are the code roots' first segments
+# plus addons/ (vendored code is a legitimate home, never a stray).
+# With no declaration the roots are scripts/ + tools/data/, so the
+# tops are exactly the demo's scripts / tools / addons.
 
 
 def _emit(ctx, found: Found) -> tuple[str, dict]:
@@ -79,6 +83,19 @@ def script_cap(root: Path, *, limit: int = SCRIPT_CAP_BYTES) -> Found:
         )
     if not root.is_dir():
         return _missing_root(root, "scripts to cap-check")
+    roots, problem = code_roots(root)
+    if problem:
+        return Found(
+            lines=[
+                "design/routes.yaml declares the code roots script-cap "
+                f"judges strays against, but they could not be read: {problem}",
+                "Fix the declaration (a top-level code_roots list of "
+                "tree-relative directories) or remove it to use the "
+                "default roots (scripts/, tools/data/). Nothing was checked.",
+            ],
+            status="FAIL",
+            fields={"error": "code-roots-unreadable", "checked": 0},
+        )
     files = _gd_files(root)
     if not files:
         return Found(
@@ -90,6 +107,20 @@ def script_cap(root: Path, *, limit: int = SCRIPT_CAP_BYTES) -> Found:
         )
     own = [p for p in files if _rel(root, p).split("/")[0] != "addons"]
     vendored = len(files) - len(own)
+    if not own:
+        # Every script in the tree is vendored: the cap examined none
+        # of the project's own code, so a PASS would be vacuous
+        # (issue #64). Report it plainly, like the no-scripts case.
+        return Found(
+            lines=[
+                f"script-cap: {len(files)} .gd files under {root}, "
+                "every one of them vendored under addons/.",
+                "Script-cap caps the project's own scripts; there were "
+                "none to check, so this is not a PASS.",
+            ],
+            fields={"checked": 0, "vendored": vendored, "roots": ",".join(roots)},
+        )
+    stray_tops = {r.split("/")[0] for r in roots} | {"addons"}
     by_name: dict[str, list[str]] = {}
     for path in own:
         by_name.setdefault(path.name.lower(), []).append(_rel(root, path))
@@ -97,7 +128,7 @@ def script_cap(root: Path, *, limit: int = SCRIPT_CAP_BYTES) -> Found:
     stray = sorted(
         _rel(root, path)
         for path in files
-        if _rel(root, path).split("/")[0] not in STRAY_OK_TOPS
+        if _rel(root, path).split("/")[0] not in stray_tops
     )
     over = sorted(
         ((path.stat().st_size, _rel(root, path)) for path in own
@@ -123,6 +154,7 @@ def script_cap(root: Path, *, limit: int = SCRIPT_CAP_BYTES) -> Found:
             "dupes": len(dupes),
             "stray": len(stray),
             "limit": limit,
+            "roots": ",".join(roots),
         },
     )
 
