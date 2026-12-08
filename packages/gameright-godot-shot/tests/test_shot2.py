@@ -1364,15 +1364,56 @@ class CliDispatch2Tests(unittest.TestCase):
         return root, run
 
     def test_textsize_bad_cover_key_refused(self):
+        # Round-17 audit F1: the verdict is FAIL + exit 1 now
+        # (was INFO + exit 0 under the rounds-13/15 leave).
         with tempfile.TemporaryDirectory() as td:
             root, run = self._textsize_project(td, {"flow1main": 0.5})
             code, out = self.run_cli(
                 ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
-            self.assertEqual(code, 0)
+            self.assertEqual(code, 1)
             self.assertNotIn("Traceback", out)
             self.assertIn("Bad cover in tools/data/text-size.json", out)
             self.assertIn("'flow1main'", out)
             self.assertIn('"flow/state": share', out)
+            self.assertIn("RESULT FAIL found=0", out)
+
+    def test_textsize_bad_min_refused(self):
+        # Round-17 audit F1 instance 3: a --min that is not a number
+        # printed "Bad --min" but answered RESULT INFO + exit 0.
+        with tempfile.TemporaryDirectory() as td:
+            cfg = dict(TextsizeTests.CFG, flows=["flow1"])
+            root, run = self._textsize_project_cfg(td, cfg)
+            code, out = self.run_cli(
+                ["shot", "textsize", "--root", str(root),
+                 "--from-dir", str(run), "--min", "banana"])
+            self.assertEqual(code, 1)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("Bad --min: 'banana' is not a number", out)
+            self.assertIn("RESULT FAIL found=0", out)
+
+    def test_textsize_unknown_viewport_refused(self):
+        # Round-17 audit F1 instance 6: an unknown --viewport (or
+        # --flow) name answered RESULT INFO + exit 0.
+        with tempfile.TemporaryDirectory() as td:
+            cfg = dict(TextsizeTests.CFG, flows=["flow1"])
+            root, run = self._textsize_project_cfg(td, cfg)
+            code, out = self.run_cli(
+                ["shot", "textsize", "--root", str(root),
+                 "--from-dir", str(run), "--viewport", "nope"])
+            self.assertEqual(code, 1)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("Unknown viewport or flow: nope", out)
+            self.assertIn("RESULT FAIL found=0", out)
+
+    def test_textsize_absent_config_stays_info(self):
+        # Round-17 control: the boundary the F1 fix must not cross —
+        # a tree with no text-size.json at all named nothing against
+        # state that does not exist, so the survey answer stays
+        # INFO + exit 0.
+        with tempfile.TemporaryDirectory() as td:
+            code, out = self.run_cli(["shot", "textsize", "--root", td])
+            self.assertEqual(code, 0)
+            self.assertIn("No tools/data/text-size.json under this root", out)
             self.assertIn("RESULT INFO found=0", out)
 
     def test_textsize_good_cover_key_runs(self):
@@ -1407,14 +1448,19 @@ class CliDispatch2Tests(unittest.TestCase):
         return root, Path(td) / "run"
 
     def _assert_textsize_refused(self, td: str, cfg, *needles: str):
+        # Round-17 audit F1: this helper used to pin exit 0 /
+        # RESULT INFO for config and cover refusals (the rounds-13/15
+        # deliberate leave); a named config that fails validation is
+        # a refusal, so the verdict is FAIL + exit 1 now, like this
+        # command's unreadable-config refusal.
         root, run = self._textsize_project_cfg(td, cfg)
         code, out = self.run_cli(
             ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
-        self.assertEqual(code, 0)
+        self.assertEqual(code, 1)
         self.assertNotIn("Traceback", out)
         for needle in needles:
             self.assertIn(needle, out)
-        self.assertIn("RESULT INFO found=0", out)
+        self.assertIn("RESULT FAIL found=0", out)
 
     def test_textsize_missing_viewports_refused(self):
         with tempfile.TemporaryDirectory() as td:
@@ -1444,8 +1490,10 @@ class CliDispatch2Tests(unittest.TestCase):
         # Round-13 audit F12: a present text-size.json that is not a
         # JSON object is unreadable state, not an absent file — FAIL
         # with unreadable=1 (the flows survey's posture), not the old
-        # INFO found=0 this test used to pin. Bad config/cover
-        # content still refuses at INFO via _assert_textsize_refused.
+        # INFO found=0 this test used to pin. (Round-17 audit F1:
+        # bad config/cover content now refuses at FAIL too, via
+        # _assert_textsize_refused — the INFO leave noted here in
+        # round 13 is overruled.)
         with tempfile.TemporaryDirectory() as td:
             root, run = self._textsize_project_cfg(td, "[1, 2]")
             code, out = self.run_cli(
@@ -1478,6 +1526,33 @@ class CliDispatch2Tests(unittest.TestCase):
             self.assertNotIn("Traceback", out)
             self.assertIn("flow1/main", out)
             self.assertIn("found=1", out)
+
+    def test_movie_unknown_name_refused(self):
+        # Round-17 audit F1 instance 7: a --name that resolves to
+        # no movie in the catalog printed "Cannot compose movie"
+        # but answered RESULT INFO + exit 0, where `shot flow` on a
+        # missing flow is FAIL + exit 1.
+        with tempfile.TemporaryDirectory() as td:
+            data = Path(td) / "tools" / "data" / "movies.json"
+            data.parent.mkdir(parents=True)
+            data.write_text(json.dumps({"movies": {}}), encoding="utf-8")
+            code, out = self.run_cli(
+                ["shot", "movie", "--root", td, "--name", "ghost-movie"])
+            self.assertEqual(code, 1)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("Cannot compose movie: no movie 'ghost-movie'", out)
+            self.assertIn("RESULT FAIL found=0", out)
+
+    def test_movie_absent_catalog_stays_info(self):
+        # Round-17 control: a tree with no movies.json at all keeps
+        # the honest survey answer, INFO + exit 0 — even with a
+        # --name, nothing was named against state that exists.
+        with tempfile.TemporaryDirectory() as td:
+            code, out = self.run_cli(
+                ["shot", "movie", "--root", td, "--name", "anything"])
+            self.assertEqual(code, 0)
+            self.assertIn("No tools/data/movies.json under this root", out)
+            self.assertIn("RESULT INFO found=0", out)
 
     def test_movie_list_dispatch(self):
         with tempfile.TemporaryDirectory() as td:
@@ -1659,6 +1734,45 @@ class CliDispatch2Tests(unittest.TestCase):
             self.assertIn("RESULT FAIL found=0 error=output-extension", out)
             self.assertFalse((root / "_logs").exists())
 
+    def test_fullmap_bad_zoom_refused_before_launch(self):
+        # Round-17 audit F1 instance 1: a --zoom that is not a
+        # number printed "Bad --zoom" but answered RESULT INFO +
+        # exit 0, where the same command's bad --seed/--floor
+        # already refused FAIL + exit 1. The refusal is at load:
+        # no tiles folder is ever created.
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "project.godot").write_text(
+                "; fake project\n", encoding="utf-8")
+            code, out = self.run_cli(
+                ["shot", "fullmap", "--root", td,
+                 "--godot", sys.executable, "--zoom", "banana"])
+            self.assertEqual(code, 1)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("Bad --zoom: 'banana' is not a number", out)
+            self.assertIn("RESULT FAIL found=0", out)
+            self.assertFalse((root / "fullmap-s42-f1-tiles").exists())
+
+    def test_fullmap_tiles_folder_blocked_refused(self):
+        # Round-17 audit F1 instance 2: a regular file sitting
+        # where the tiles folder must be created made the mkdir
+        # fail, and the output-write failure answered RESULT INFO
+        # + exit 0 (the img group refuses an unwritable --out at
+        # FAIL + exit 1).
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "project.godot").write_text(
+                "; fake project\n", encoding="utf-8")
+            (root / "fullmap-s42-f1-tiles").write_text(
+                "not a folder\n", encoding="utf-8")
+            code, out = self.run_cli(
+                ["shot", "fullmap", "--root", td,
+                 "--godot", sys.executable, "--out", "fm.png"])
+            self.assertEqual(code, 1)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("Could not create the tiles folder", out)
+            self.assertIn("RESULT FAIL found=0", out)
+
     def test_textsize_run_bad_flow_header_refused(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td) / "proj"
@@ -1671,11 +1785,14 @@ class CliDispatch2Tests(unittest.TestCase):
                 {"name": "badflow", "width": "720p",
                  "steps": [{"op": "shot", "name": "main"}]}), encoding="utf-8")
             code, out = self.run_cli(["shot", "textsize", "--root", str(root)])
-            self.assertEqual(code, 0)
+            # Round-17 audit F1: the verdict is FAIL + exit 1 now
+            # (was INFO + exit 0); a flow the config names whose
+            # header is bad is a refusal, not a survey answer.
+            self.assertEqual(code, 1)
             self.assertNotIn("Traceback", out)
             self.assertIn("Bad flow in tools/data/shot-flows/badflow.json", out)
             self.assertIn("\"width\" is '720p', not a whole number", out)
-            self.assertIn("RESULT INFO found=0", out)
+            self.assertIn("RESULT FAIL found=0", out)
 
     def test_textsize_bad_allow_refused(self):
         with tempfile.TemporaryDirectory() as td:
@@ -1755,11 +1872,14 @@ class CliDispatch2Tests(unittest.TestCase):
             }), encoding="utf-8")
             code, out = self.run_cli(
                 ["shot", "movie", "--root", td, "--name", "m1", "--dry-run"])
-            self.assertEqual(code, 0)
+            # Round-17 audit F1: the verdict is FAIL + exit 1 now
+            # (was INFO + exit 0); a compose refusal is a refusal,
+            # like this command's bad-catalog FAIL.
+            self.assertEqual(code, 1)
             self.assertNotIn("Traceback", out)
             self.assertIn("Cannot compose movie: composed flow header", out)
             self.assertIn("\"seed\" is 'first', not a whole number", out)
-            self.assertIn("RESULT INFO found=0", out)
+            self.assertIn("RESULT FAIL found=0", out)
 
     def test_textsize_row_with_nonstring_text_or_path_runs(self):
         with tempfile.TemporaryDirectory() as td:
