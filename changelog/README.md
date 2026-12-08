@@ -77,6 +77,13 @@ base; a restart leaves the old lineage's tags in the tag set, so the
 largest tag is no longer the current line and the changelog record
 governs.
 
+The headings derivation recognizes are the common shapes —
+`## 1.2.3`, `## v1.2.3`, `## [1.2.3]`, `## [v1.2.3]` — read as
+written, never rewritten. A heading that looks like a version but
+parses as none makes derivation refuse, naming it: the tag fallback
+serves a changelog with no version headings, never one whose
+headings it cannot read.
+
 ```
 PYTHONPATH=src:packages/gameright-core/src python3 -m gameright doc changelog next
 ```

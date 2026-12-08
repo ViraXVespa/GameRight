@@ -225,21 +225,27 @@ demand — the rules are in the mechanics spec); `ship` says
 whether the change affects the project's consumers.
 
 **Where the version comes from.** The tooling derives the
-current version from the newest `## M.m.p` heading in
-`CHANGELOG.md` — that exact shape. Two consequences for an
-existing changelog, both verified:
+current version from the newest version heading in
+`CHANGELOG.md`. The recognized shapes are `## M.m.p`,
+`## vM.m.p`, and Keep-a-Changelog's bracketed `## [M.m.p]` /
+`## [vM.m.p]` — read as written, never rewritten. Two
+consequences for an existing changelog, both verified:
 
-- A Keep-a-Changelog file whose headings are bracketed
-  (`## [0.3.0] - 2026-11-20`) has **no** heading the derivation
-  recognizes. The base then falls back to your largest `v*`
-  git tag — with a `v0.3.0` tag present, `gameright doc
-  changelog next --root .` reports `base: 0.3.0 (from tag
-  v0.3.0 (no changelog version yet))`, and the first entry is
-  named from there.
-- With neither a recognized heading nor a `v*` tag, the
-  changelog commands fail in plain words: `no base version: no
-  v* tags and no version in CHANGELOG.md`. The remedy is one
-  line: give `CHANGELOG.md` a `## M.m.p` heading for your
+- A file with no version-looking heading at all falls back to
+  your largest `v*` git tag — with a `v0.3.0` tag present,
+  `gameright doc changelog next --root .` reports
+  `base: 0.3.0 (from tag v0.3.0 (no changelog version yet))`
+  with `base_from=tag` in its RESULT line, and the first
+  entry is named from there.
+- A heading that *looks* like a version but parses as none
+  (`## 1.2`, say) makes the changelog commands refuse in
+  plain words, naming the heading — the tag fallback never
+  silently steps around a record that means to name its
+  versions. The remedy is to fix the heading into a
+  recognized shape. With no version-looking heading and no
+  `v*` tag, the commands fail as `no base version: no v*
+  tags and no version in CHANGELOG.md`; the remedy is one
+  line: give `CHANGELOG.md` a version heading for your
   current release, or tag it `vM.m.p`.
 
 **The old file's fate under simple adoption: it stays.**
@@ -261,12 +267,12 @@ Two placement facts, verified on a bracketed-heading
 changelog, so the first release doesn't surprise you:
 
 - `assemble` inserts the new section **before the newest
-  recognized `## M.m.p` heading**. A file with no recognized
-  heading gets its first assembled section **appended at the
-  end of the file**, below your old sections. The one-time
-  remedy: rewrite your newest old heading unbracketed
-  (`## 0.3.0 — 2026-11-20`) and move the stray section above
-  it; from then on sections stack at the top, newest first.
+  recognized version heading** — on a bracketed file, before
+  the newest `## [M.m.p]` heading — so sections stack at the
+  top, newest first, from the first release on. Only a file
+  with no version heading at all gets its first assembled
+  section **appended at the end of the file**, below your old
+  sections.
 - Your old `## [Unreleased]` section is never touched by the
   tooling, and its bullets are not entries. Move any bullet
   that is still live into an entry file (the check recognizes
@@ -277,8 +283,7 @@ changelog, so the first release doesn't surprise you:
 
 **Payoff:** every change carries its release note with it;
 releases assemble instead of being reconstructed. **Cost:**
-one small file per change, and the one-time heading tidy if
-you want the first assembled release placed at the top.
+one small file per change.
 
 ## Step 4 (simple): the design-doc surfaces, à la carte
 
@@ -477,7 +482,7 @@ work item, sized like a small debug tool.
 | Path | Read by | Created by | When absent |
 | --- | --- | --- | --- |
 | `changelog/unreleased/*.md` | `doc changelog` | you, one entry per change | no pending entries; `next` reports none |
-| `CHANGELOG.md` | `doc changelog` | yours already; `assemble` adds sections | derivation needs a `## M.m.p` heading or a `v*` tag |
+| `CHANGELOG.md` | `doc changelog` | yours already; `assemble` adds sections | derivation needs a recognized version heading (`## M.m.p`, `## vM.m.p`, `## [M.m.p]`) or a `v*` tag |
 | `design/routes.yaml` | `look route`, `look context`, `prove load-graph`, `prove smoke --door/--job`; its `code_roots` by `doc code-map check`, `prove script-cap`, the lint group | you | the readers report `INFO`; no `code_roots` means the default roots (`scripts/`, `tools/data/`) |
 | `design/*.md` | `look context`, `prove load-graph` | you | — |
 | `design/code-map.md` | `doc code-map`, `look context` | you (first table); `code-map patch` maintains it | `code-map check` **fails** |
