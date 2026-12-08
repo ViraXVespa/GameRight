@@ -557,9 +557,21 @@ def _parse_cues(raw: list[str] | None) -> list[tuple[float, float, str]]:
         if len(parts) != 3:
             raise ClipError(f"cue {item!r} is not START,END,TEXT")
         try:
-            cues.append((float(parts[0]), float(parts[1]), parts[2]))
+            start, end = float(parts[0]), float(parts[1])
         except ValueError:
             raise ClipError(f"cue {item!r} has non-numeric START/END") from None
+        if not parts[2].strip():
+            raise ClipError(f"cue {item!r} has no text: a caption cue captions nothing")
+        if end > 0 and end <= start:
+            # End 0 is the sanctioned to-the-end sentinel (caption()
+            # draws such a cue with no end bound); a positive end at
+            # or before the start can never display.
+            raise ClipError(
+                f"cue {item!r} ends at {end} but starts at {start}: "
+                "a cue whose end is not after its start can never display "
+                "(end 0 means to the end of the clip)"
+            )
+        cues.append((start, end, parts[2]))
     return cues
 
 
@@ -661,7 +673,18 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
             rows = compose.spec(inputs[0], out, root)
             extra_lines.append("spec: %s" % json.dumps(rows))
         elif op == "trim":
-            trim(inputs[0], float(get("start", 0.0)), float(get("end", 0.0)), out)
+            start = float(get("start", 0.0))
+            end = float(get("end", 0.0))
+            if start < 0 or end < 0:
+                # ffmpeg clamps a negative -ss to 0, so --start -1
+                # silently trimmed from the beginning instead of
+                # refusing; negative times are refused like the other
+                # negative numeric options.
+                raise ClipError(
+                    f"trim times must be 0 or more (start={start}, end={end}); "
+                    "a negative time names no point in the clip"
+                )
+            trim(inputs[0], start, end, out)
         elif op == "join":
             join(inputs, float(get("fade", 0.5)), out, str(get("transition", "fade")))
         elif op == "caption":
@@ -669,8 +692,22 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
             if cues:
                 caption(inputs[0], "", out, font=str(get("font", "")), cues=cues)
             else:
-                caption(inputs[0], str(get("text", "")), out,
-                        float(get("start", 0.0)), float(get("end", 0.0)),
+                text = str(get("text", ""))
+                start = float(get("start", 0.0))
+                end = float(get("end", 0.0))
+                if not text.strip():
+                    raise ClipError(
+                        "caption has nothing to caption: pass --text or "
+                        "--cue START,END,TEXT (an uncaptioned re-encode "
+                        "is not a caption)"
+                    )
+                if end > 0 and end <= start:
+                    raise ClipError(
+                        f"caption ends at {end} but starts at {start}: "
+                        "a caption whose end is not after its start can "
+                        "never display (end 0 means to the end of the clip)"
+                    )
+                caption(inputs[0], text, out, start, end,
                         str(get("pos", "bottom")), str(get("font", "")))
         elif op == "sbs":
             sbs(inputs[0], inputs[1], out, _labels(str(get("labels", "Before,After"))),
@@ -721,6 +758,15 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
                          if to_spec else boxes[0])
                 start = float(get("start", 0.0))
                 end = float(get("end", 0.0))
+                if end > 0 and end <= start:
+                    # max(0.0, end - start) clamped a reversed range
+                    # to a zero duration, which zoom() reads as "the
+                    # whole clip" — a different command than asked.
+                    raise ClipError(
+                        f"zoom ends at {end} but starts at {start}: "
+                        "the zoom's end must be after its start "
+                        "(end 0 means to the end of the clip)"
+                    )
                 zoom(inputs[0], boxes[0], box_b, out, size, start,
                      max(0.0, end - start))
             elif op == "fit":
@@ -813,6 +859,20 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
         _drop_stage()
         return Found(
             lines=[f"clip {op}: {exc}"],
+            status="FAIL",
+            fields={"op": op, "problems": 1, "found": 0},
+        )
+    if got["w"] <= 0 or got["h"] <= 0:
+        # ffprobe invents a 0x0 "video" stream for some non-clips (a
+        # text file named .png probes as one), and the probe is the
+        # only proof a render is a real clip — a zero-dimension
+        # stream is not one, for info or for any rendered output.
+        _drop_stage()
+        return Found(
+            lines=[
+                f"clip {op}: {target} has no real video stream: "
+                f"ffprobe reports {got['w']}x{got['h']}.",
+            ],
             status="FAIL",
             fields={"op": op, "problems": 1, "found": 0},
         )

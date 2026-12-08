@@ -189,6 +189,13 @@ def _graph_error(node, prefix: str = "") -> str | None:
                 f"{prefix}a sine node's duration is {node[2]!r}, "
                 "not a positive number of seconds"
             )
+        if not 0 < node[1] <= SR / 2:
+            return (
+                f"{prefix}a sine node's freq is {node[1]!r}, not a "
+                f"frequency in (0, {SR // 2}] Hz: the render rate is "
+                f"{SR} Hz, so a tone above half of it (or at no "
+                "frequency at all) cannot be in the wav"
+            )
         if not isinstance(node[4], (bool, int, float)):
             return (
                 f"{prefix}a sine node's decay is {node[4]!r}, "
@@ -232,6 +239,7 @@ def load_cues(spec_path: Path) -> list[dict]:
     cues = spec.get("cues") if isinstance(spec, dict) else None
     if not isinstance(cues, list):
         raise ValueError(f"cue spec {spec_path} has no \"cues\" list")
+    seen_names: dict[str, int] = {}
     for i, cue in enumerate(cues):
         if not isinstance(cue, dict) or not all(k in cue for k in ("name", "graph", "scale")):
             raise ValueError(f"cue #{i + 1} in {spec_path} lacks a name, graph, or scale")
@@ -248,6 +256,14 @@ def load_cues(spec_path: Path) -> list[dict]:
                 "a plain file name: a cue name becomes <name>.wav inside the "
                 "output folder, so it cannot be empty or hold path separators"
             )
+        if name in seen_names:
+            raise ValueError(
+                f"cue #{i + 1} in {spec_path} is also named {name!r} "
+                f"(cue #{seen_names[name] + 1} uses it first): cue names "
+                "become file names, so the later render would silently "
+                "overwrite the earlier one"
+            )
+        seen_names[name] = i
         scale = cue["scale"]
         if isinstance(scale, bool) or not isinstance(scale, (int, float)):
             raise ValueError(

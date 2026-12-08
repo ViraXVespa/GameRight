@@ -47,7 +47,7 @@ from gameright.core.found import (
     _rel,
     _root,
     _walk,
-    parse_routes,
+    read_routes,
     routes_jobs,
 )
 
@@ -386,7 +386,7 @@ def route_card(
     routes_path = root / "design" / "routes.yaml"
     if not root.is_dir():
         return _missing_root(root, "a route card")
-    if not routes_path.is_file():
+    if not routes_path.exists():
         return Found(
             lines=[
                 f"No routes file at design/routes.yaml under {root}.",
@@ -395,7 +395,25 @@ def route_card(
             ],
             fields={"found": 0},
         )
-    data = parse_routes(routes_path.read_text(encoding="utf-8-sig", errors="replace"))
+    if not routes_path.is_file():
+        return Found(
+            lines=[
+                "design/routes.yaml is a directory, not a file: no routes were read.",
+            ],
+            status="FAIL",
+            fields={"found": 0},
+        )
+    data, problem = read_routes(routes_path)
+    if problem:
+        return Found(
+            lines=[
+                f"{problem}.",
+                "Route cards read the routes mapping; fix the file so it "
+                "parses as routes before asking for a card.",
+            ],
+            status="FAIL",
+            fields={"found": 0},
+        )
     doors = data.get("doors") if isinstance(data.get("doors"), dict) else {}
     smokes = data.get("smokes") if isinstance(data.get("smokes"), dict) else {}
     flows = data.get("shot_flows") if isinstance(data.get("shot_flows"), dict) else {}

@@ -226,6 +226,19 @@ def _all_rows(root: Path, system: str) -> tuple[list[tuple[Path, Hit]], bool]:
     return rows, (root / "design" / anchor).is_file()
 
 
+def _no_tunables(root: Path, system: str, **fields: object) -> Found:
+    """The read actions' answer when the tree carries no tunables doc:
+    the adoption guide's state table promises "no rows to read" for an
+    absent design/tunables*.md, so list/get/diff degrade to a
+    plain-words INFO with zero rows. The write actions (set/add) keep
+    refusing — there is no row to write to."""
+    name = _files_for(root, system)[1]
+    return Found(
+        lines=[f"no design/{name} under {root} — no tunables rows to read."],
+        fields=fields,
+    )
+
+
 def _rel(root: Path, path: Path) -> str:
     return f"design/{path.name}" if path.parent.name == "design" else str(path)
 
@@ -257,7 +270,7 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     if action == "list":
         rows, exists = _all_rows(root, system)
         if not exists:
-            raise _Refused(f"no design/{_files_for(root, system)[1]} under {root} — this tree has no tunables doc layer.")
+            return _no_tunables(root, system, rows=0, total=0)
         shown = rows
         if key:
             want = key.lower()
@@ -272,7 +285,7 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     if action == "diff":
         rows, exists = _all_rows(root, system)
         if not exists:
-            raise _Refused(f"no design/{_files_for(root, system)[1]} under {root} — this tree has no tunables doc layer.")
+            return _no_tunables(root, system, rows=0, conflicts=0)
         by_key: dict[str, list[tuple[Path, Hit]]] = {}
         for path, hit in rows:
             by_key.setdefault(_norm(hit.key_cell), []).append((path, hit))
@@ -298,7 +311,7 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     if action == "get":
         found, exists = _find(root, key, system)
         if not exists:
-            raise _Refused(f"no design/{_files_for(root, system)[1]} under {root} — this tree has no tunables doc layer.")
+            return _no_tunables(root, system, matches=0)
         if not found:
             return _fail(
                 [f"no tunable row matches {key!r}; --key matches a name or alias in design/tunables*.md (try a shorter fragment)"],

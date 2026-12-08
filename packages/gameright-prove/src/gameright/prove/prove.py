@@ -52,7 +52,7 @@ from pathlib import Path
 from gameright.core import generate as _generate
 from gameright.core.registry import Registry, load_registry
 
-from gameright.core.found import Found, _git, _missing_root, _rel, _root, _walk, parse_routes, routes_jobs
+from gameright.core.found import Found, _git, _missing_root, _rel, _root, _walk, read_routes, routes_jobs
 
 # The demo's docs-size default: docs at or over 8 KB are listed OVER.
 DOCS_SIZE_BYTES = 8_000
@@ -126,7 +126,7 @@ def load_graph(root: Path) -> Found:
     if not root.is_dir():
         return _missing_root(root, "routes")
     routes_path = root / "design" / "routes.yaml"
-    if not routes_path.is_file():
+    if not routes_path.exists():
         return Found(
             lines=[
                 f"No routes file at design/routes.yaml under {root}.",
@@ -136,8 +136,38 @@ def load_graph(root: Path) -> Found:
             ],
             fields={"found": 0},
         )
+    docs: list[str] = []
+    design_dir = root / "design"
+    if design_dir.is_dir():
+        for path in sorted(design_dir.rglob("*.md")):
+            rel = _rel(root, path)
+            if not rel.startswith(DOC_SKIP_PREFIXES):
+                docs.append(rel)
+    if not routes_path.is_file():
+        return Found(
+            lines=[
+                "load-graph: design/routes.yaml is not a file",
+                "FAIL\tdesign/routes.yaml is a directory, not a file: "
+                "no routes were read",
+            ],
+            status="FAIL",
+            fields={"doors": 0, "jobs": 0, "docs": len(docs), "problems": 1},
+        )
+    data, problem = read_routes(routes_path)
+    if problem:
+        # A present-but-unreadable routes file is a problem in its own
+        # right: the cross-checks below would run over an empty map and
+        # either pass vacuously (a doc-less tree) or name only the
+        # symptom (unrouted docs), never the unreadable root cause.
+        return Found(
+            lines=[
+                "load-graph: design/routes.yaml could not be read",
+                f"FAIL\t{problem}",
+            ],
+            status="FAIL",
+            fields={"doors": 0, "jobs": 0, "docs": len(docs), "problems": 1},
+        )
     text = routes_path.read_text(encoding="utf-8-sig", errors="replace")
-    data = parse_routes(text)
     doors = data.get("doors") if isinstance(data.get("doors"), dict) else {}
     gates = data.get("gates") if isinstance(data.get("gates"), dict) else {}
 
@@ -155,13 +185,6 @@ def load_graph(root: Path) -> Found:
         if not (root / rel).is_file():
             fails.append(f"routes names a doc that is not in the tree: {rel}")
 
-    docs: list[str] = []
-    design_dir = root / "design"
-    if design_dir.is_dir():
-        for path in sorted(design_dir.rglob("*.md")):
-            rel = _rel(root, path)
-            if not rel.startswith(DOC_SKIP_PREFIXES):
-                docs.append(rel)
     for rel in docs:
         if rel not in referenced:
             fails.append(f"design doc not routed in routes.yaml: {rel}")
@@ -283,9 +306,25 @@ def _ref_re(registry: Registry) -> re.Pattern:
     )
 
 
+_RELEASE_HEADING_RE = re.compile(r"## \[?\d")
+
+
+def _changelog_current(text: str) -> str:
+    """A CHANGELOG.md's current surface: everything above the first
+    release heading (``## M.m.p`` / ``## [M.m.p]``). Below that heading
+    the file is assembled history, not live documentation."""
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if _RELEASE_HEADING_RE.match(line):
+            return "\n".join(lines[:i])
+    return text
+
+
 def catalogs_check(root: Path, registry: Registry | None = None) -> Found:
     """A tree's generated surfaces match the registry; its docs' ``gameright``
-    command references name real commands."""
+    command references name real commands. A CHANGELOG.md is scanned
+    only down to its first release heading — the assembled history
+    below it legitimately names retired commands."""
     if not root.is_dir():
         return _missing_root(root, "catalogs")
     registry = registry if registry is not None else load_registry()
@@ -314,6 +353,15 @@ def catalogs_check(root: Path, registry: Registry | None = None) -> Found:
             if not name.endswith(".md"):
                 continue
             text = (dirpath / name).read_text(encoding="utf-8-sig", errors="replace")
+            if name.lower() == "changelog.md":
+                # A changelog's assembled release sections are history:
+                # they record commands that have since been retired or
+                # renamed (this repo's own 0.1.1 section records the
+                # retirement of `gameright ship hash`). Only the current
+                # surface — the preamble and any unreleased section
+                # above the first release heading — is live material
+                # whose references must name real commands.
+                text = _changelog_current(text)
             for match in ref_re.finditer(text):
                 refs += 1
                 if (match.group(1), match.group(2)) not in known:

@@ -382,6 +382,33 @@ class PatchTests(TreeCase):
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["error"], "no-ops")
 
+    def test_add_escaping_path_refused_and_map_untouched(self):
+        # Round-13 audit F10: --add accepted tree-escaping and
+        # absolute paths into the map. They refuse at write time
+        # and nothing is written.
+        before = (self.root / "design" / "code-map.md").read_bytes()
+        for bad in ("../../etc/evil.gd", "/etc/passwd", "scripts/../../evil.gd",
+                    "C:/evil.gd", "scripts/.git/evil.gd"):
+            found = build_patch(self.root, "Alpha", [bad], [], [])
+            self.assertEqual(found.status, "FAIL", bad)
+            self.assertEqual(found.fields["error"], "unlistable-path", bad)
+        self.assertEqual((self.root / "design" / "code-map.md").read_bytes(), before)
+
+    def test_rename_to_escaping_path_refused(self):
+        before = (self.root / "design" / "code-map.md").read_bytes()
+        found = build_patch(
+            self.root, "Beta", [], [], ["scripts/beta.gd=../../evil.gd"])
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "unlistable-path")
+        self.assertEqual((self.root / "design" / "code-map.md").read_bytes(), before)
+
+    def test_add_dotdot_that_stays_inside_is_fine(self):
+        # Control: a ".." that never climbs out of the tree is a
+        # normal relative path and still lists.
+        found = build_patch(self.root, "Alpha", ["scripts/sub/../alpha_new.gd"], [], [])
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["added"], 1)
+
     def test_unknown_system_fails_with_choices(self):
         found = build_patch(self.root, "Zeta", ["scripts/z.gd"], [], [])
         self.assertEqual(found.status, "FAIL")
