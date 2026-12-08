@@ -1,43 +1,46 @@
 # GameRight
 
-An organic, need-driven collection of tools for agentic game
-development.
+A portable, token-efficient **agent coding harness for game
+development**: a modular CLI with a generated MCP surface for
+lookup, proof and evidence, and design documentation — the jobs
+an AI agent doing much of the work on a game needs, behind one
+short-output command surface that leaves verifiable evidence
+instead of flooding a session's context.
 
-Every tool here exists because a real need arose while building a
-game with AI agents doing much of the work: looking things up without
-flooding a session's context, proving a change did what it claims,
-taking screenshots as evidence, shipping a build, keeping docs and
-changelogs honest. Nothing was designed up front as a suite — the
-collection grew tool by tool as the needs appeared, and it is
-expected to keep expanding the same way. A new tool earns its place
-by being needed, not by completing a taxonomy.
-
-The collection is organized so people can pick and choose which
-toolsets they take: subpackages split into **generic** tooling —
-useful to any project — and **Godot-specific** tooling, installable
-one toolset at a time or all together, behind one CLI: `gameright`
-(short alias `gr`). Every command is defined once, in its toolset;
-the CLI parser, the MCP tool list, and the command catalog are all
+GameRight is organized so people can pick and choose: subpackages
+split into **generic** tooling — useful to any project, on any
+engine — and **Godot-specific** tooling, installable one toolset
+at a time or all together, behind one CLI: `gameright` (short
+alias `gr`). The six generic toolsets are the portable path:
+install only those and the harness works on a Unity, Unreal,
+Godot, or custom-engine project. The Godot toolsets are
+first-class packages, but they are optional — they are not the
+identity. Every command is defined once, in its toolset; the CLI
+parser, the MCP tool list, and the command catalog are all
 generated from those definitions, and toolsets plug into
 gameright-core's federated registry through the
 `gameright.commands` entry point — a third-party toolset plugs in
 the same way the built-in ones do.
 
+This is a focused harness at 0.1.x, not a framework or an IDE —
+that narrowness is deliberate. Nothing here was designed up
+front as a suite: every tool exists because a real need arose
+while building a game with agents, and a new tool earns its
+place by being needed, not by completing a taxonomy.
+
 ## Where it came from
 
-This repo began as WhatDwellsBelow-tools, the rebuilt tooling for
-the game What Dwells Below. The game's demo grew its tools inside
-its own repo (now
-[WhatDwellsBelow-demo](https://github.com/ViraXVespa/WhatDwellsBelow-demo));
-this repo rebuilt them — the same jobs: looking things up, proving
-changes, taking shots, shipping builds, generating docs — as one
-token-efficient command surface, each tool validated against the
-frozen demo as the reference implementation. On 2026-12-07 the repo
+This repo began as the rebuilt tooling for one game,
+[WhatDwellsBelow](https://github.com/ViraXVespa/WhatDwellsBelow) —
+which remains the worked example throughout the docs: looking
+things up, proving changes, taking shots, shipping builds,
+generating docs, each tool validated against the game's frozen
+demo as the reference implementation. On 2026-12-07 the repo
 was renamed to GameRight (the old name redirects here) and its
-version line restarted at 0.1.0 — one unified line for the repo and
-its packages alike. The reorganization that followed is complete:
-every toolset below is its own package, and all nine distributions
-are published on PyPI.
+version line restarted at 0.1.0 — one unified line for the repo
+and its packages alike. The reorganization that followed is
+complete: every toolset below is its own package, and all nine
+distributions are published on PyPI.
 
 ## The toolsets
 
@@ -75,19 +78,24 @@ assembling context from hundreds of KB of routing docs.
 ## Install
 
 ```
-pip install gameright          # everything, at the unified version
-pip install gameright-look     # …or only the toolsets you need
+pip install gameright          # everything, incl. the Godot toolsets
+pip install gameright-look gameright-prove gameright-doc \
+            gameright-media gameright-img
+                               # generic toolsets only — the portable
+                               # path, for any engine (core comes with them)
 ```
 
 All nine distributions are live on PyPI at 0.1.0, on the one
 unified version line; the metapackage pins the other eight at the
 exact version, so the umbrella install is one tested combination.
 From a checkout, and for the pick-and-choose details:
-[docs/install.md](docs/install.md).
+[docs/install.md](docs/install.md). The generic path on a
+non-Godot project has its own page:
+[docs/non-godot.md](docs/non-godot.md).
 
 ## Setup
 
-The tools shell out to external programs — Godot, ffmpeg,
+The tools shell out to external programs — ffmpeg, Godot,
 Tesseract, and friends — and those programs are part of the setup,
 not optional extras. They are declared once in
 [deps.toml](deps.toml); setup is finished when the gate says so:
@@ -97,17 +105,24 @@ gameright prove deps
 ```
 
 It prints one line per declared dep — found, or MISSING with how
-to get it — and fails while any required dep is absent. The full
-story is [docs/setup.md](docs/setup.md).
+to get it — and fails while any required dep is absent. One
+honesty note: the manifest is a single repo-wide declaration
+today, so the gate also checks for programs only some toolsets
+need (Godot among them) — on the generic-only path, read it as a
+full-machine checklist, as [docs/non-godot.md](docs/non-godot.md)
+spells out. The full story is [docs/setup.md](docs/setup.md).
 
-## Using GameRight with a game project
+## Using GameRight with a project
 
-GameRight is installed tooling, not vendored code: a game repo
+GameRight is installed tooling, not vendored code: a project
 adopts the changelog discipline, the `design/` and `tools/data/`
 surfaces the commands read, and — for Godot games — the shot
 protocol its driver must implement.
-[docs/game-setup.md](docs/game-setup.md) walks through it,
-including where DepthDriver's remit begins.
+[docs/game-setup.md](docs/game-setup.md) walks through a game
+project's adoption, including where DepthDriver's remit begins;
+most of its surfaces are engine-free, and
+[docs/non-godot.md](docs/non-godot.md) covers the portable path
+on other engines.
 
 ## Documentation
 
