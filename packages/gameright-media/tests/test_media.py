@@ -581,6 +581,35 @@ class TestClipCommand(unittest.TestCase):
         self.assertEqual(code, 0, text)
         self.assertAlmostEqual(clip.info(target)["sec"], 1.7, delta=0.15)
 
+    def test_join_single_input_refused(self):
+        # Round-14 audit F2: join (and montage) accepted one input
+        # and PASSed a plain re-encode — nothing was joined, and an
+        # agent that lost its second input got a green PASS. The
+        # two-input siblings (sbs/wipe/pip/ba) already refused in
+        # this shape; join/montage now refuse too. The two-input
+        # join above is the control.
+        target = self.out("j1.mp4")
+        code, text = self.clip("join", str(self.a), "--out", str(target))
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("clip join takes 2 input(s); got 1.", text)
+        self.assertFalse(target.exists())
+
+    def test_montage_single_input_refused(self):
+        target = self.out("m1.mp4")
+        code, text = self.clip("montage", str(self.a), "--out", str(target))
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("clip montage takes 2 input(s); got 1.", text)
+        self.assertFalse(target.exists())
+
+    def test_montage_two_inputs_still_runs(self):
+        target = self.out("m2.mp4")
+        code, text = self.clip("montage", str(self.a), str(self.b),
+                               "--out", str(target))
+        self.assertEqual(code, 0, text)
+        self.assertTrue(target.is_file())
+
     def test_caption_text_and_cues(self):
         target = self.out("c.mp4")
         code, text = self.clip("caption", str(self.a), "--text", "Roof: shadows",
@@ -924,6 +953,21 @@ class TestClipComposeCommand(unittest.TestCase):
     def test_spec_montage_not_a_list_refused(self):
         self._assert_spec_refused('{"montage": {}}',
                                   "is not usable", '"montage" is not a list')
+
+    def test_spec_montage_single_segment_refused(self):
+        # Round-14 audit F2, spec surface: a one-entry "montage"
+        # list reached montage() and PASSed as a re-encode of the
+        # one clip — the spec twin of the CLI's single-input join.
+        # The two-segment montage above is the control.
+        self._assert_spec_refused('{"montage": ["a.mp4"]}',
+                                  "is not usable", "joins two or more")
+
+    def test_spec_montage_empty_refused(self):
+        # Zero segments died inside montage() as a raw IndexError
+        # traceback with no RESULT line; the same load refusal
+        # covers it (the helper asserts no traceback appears).
+        self._assert_spec_refused('{"montage": []}',
+                                  "is not usable", "joins two or more")
 
     def test_spec_invalid_json_refused(self):
         self._assert_spec_refused("not json {", "is not valid JSON")

@@ -603,6 +603,78 @@ class CapturePlumbingTests(unittest.TestCase):
             self.assertEqual(slow.status, "FAIL")
 
 
+class FlowRefusalTests(unittest.TestCase):
+    """Round-14 audit F3: shot flow's refusals (flow not found,
+    unreadable JSON, bad header/steps) came back RESULT INFO with
+    exit 0, where every sibling shot refusal is FAIL + exit 1 — a
+    driver could not tell "the flow ran" from "the flow never ran"
+    by exit code. The refusals happen before Godot launches, so
+    these tests pass the test interpreter itself as the --godot
+    binary: preflight accepts the file and the binary never runs.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        (self.root / "project.godot").write_text(
+            '[application]\nconfig/name="Fixture"\n', encoding="utf-8")
+        self.flows = self.root / "tools" / "data" / "shot-flows"
+        self.flows.mkdir(parents=True)
+
+    def run_flow(self, name):
+        stream = io.StringIO()
+        code = cli.main(
+            ["shot", "flow", name, "--root", str(self.root),
+             "--godot", sys.executable, "--no-pixels"],
+            stream=stream,
+        )
+        return code, stream.getvalue()
+
+    def test_flow_not_found_fails(self):
+        code, text = self.run_flow("nosuchflow")
+        self.assertEqual(code, 1, text)
+        self.assertIn("Shot flow not found: nosuchflow.", text)
+        self.assertIn("RESULT FAIL", text)
+
+    def test_unreadable_flow_fails(self):
+        (self.flows / "bad.json").write_text("{bad json", encoding="utf-8")
+        code, text = self.run_flow("bad")
+        self.assertEqual(code, 1, text)
+        self.assertIn("is not readable JSON.", text)
+        self.assertIn("RESULT FAIL", text)
+
+    def test_empty_steps_flow_fails(self):
+        (self.flows / "empty.json").write_text('{"steps": []}', encoding="utf-8")
+        code, text = self.run_flow("empty")
+        self.assertEqual(code, 1, text)
+        self.assertIn("Bad flow in empty.json", text)
+        self.assertIn("RESULT FAIL", text)
+
+    def test_non_list_steps_flow_fails(self):
+        (self.flows / "strsteps.json").write_text(
+            '{"steps": "notalist"}', encoding="utf-8")
+        code, text = self.run_flow("strsteps")
+        self.assertEqual(code, 1, text)
+        self.assertIn("Bad flow in strsteps.json", text)
+        self.assertIn("RESULT FAIL", text)
+
+    def test_valid_flow_is_not_refused_at_load(self):
+        # Control: a well-formed flow gets past every load refusal
+        # and reaches the run (the header line prints). The run
+        # itself then fails — the "binary" is the test interpreter,
+        # not Godot — but that verdict comes from the run, not from
+        # a refusal, and no refusal text appears.
+        (self.flows / "ok.json").write_text(
+            json.dumps({"steps": [{"op": "shot", "name": "gate"}]}),
+            encoding="utf-8")
+        code, text = self.run_flow("ok")
+        self.assertIn("# shot flow: ok", text)
+        self.assertNotIn("Bad flow", text)
+        self.assertNotIn("not readable JSON", text)
+        self.assertNotIn("RESULT INFO", text)
+
+
 class CliDispatchTests(unittest.TestCase):
     def test_shot_commands_dispatch(self):
         with tempfile.TemporaryDirectory() as td:

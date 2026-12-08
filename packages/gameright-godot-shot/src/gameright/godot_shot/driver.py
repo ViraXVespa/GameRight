@@ -248,23 +248,27 @@ def flow(ctx) -> tuple[str, dict]:
         flow_path = candidate
     else:
         flow_path = root / FLOW_DIR / (name if name.endswith(".json") else f"{name}.json")
+    # Every refusal below is a FAIL, like the shot group's other
+    # refusals: as INFO with exit 0, a driver could not tell "the
+    # flow ran" from "the flow never ran" by exit code (round-14
+    # audit F3).
     if not flow_path.is_file():
         known = [p.stem for p in flow_files(root)]
         ctx.out.line(f"Shot flow not found: {name}.")
         ctx.out.line("Flows here: " + (", ".join(known[:12]) if known else "(none)"))
-        return "INFO", {"found": 0, "flows": len(known)}
+        return "FAIL", {"found": 0, "flows": len(known)}
     data = load_flow(flow_path)
     if data is None:
         ctx.out.line(f"Shot flow {flow_path.name} is not readable JSON.")
-        return "INFO", {"found": 0}
+        return "FAIL", {"found": 0}
     header_err = flow_header_error(data)
     if header_err:
         ctx.out.line(f"Bad flow in {flow_path.name}: {header_err}.")
-        return "INFO", {"found": 0}
+        return "FAIL", {"found": 0}
     steps_err = flow_steps_error(data)
     if steps_err:
         ctx.out.line(f"Bad flow in {flow_path.name}: {steps_err}.")
-        return "INFO", {"found": 0}
+        return "FAIL", {"found": 0}
     cfg = _cfg_from_flow(data)
     cfg.no_pixels = bool(getattr(ctx.args, "no_pixels", False))
     cfg.steps = str(flow_path)

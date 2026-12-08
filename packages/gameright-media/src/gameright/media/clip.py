@@ -595,12 +595,15 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
             status="FAIL",
             fields={"op": op, "problems": 1, "found": 0},
         )
-    need = 2 if op in _TWO_INPUT else 1
+    # join/montage join two or more: with a single input there is
+    # nothing to join, and the run was a plain re-encode wearing a
+    # PASS (round-14 audit F2) — the count below counted them as
+    # one-input ops, so only zero inputs ever refused.
     many = op in ("join", "montage")
+    need = 2 if op in _TWO_INPUT or many else 1
     if len(inputs) < need or (not many and len(inputs) != need):
-        want = "%d+" % need if many else str(need)
         return Found(
-            lines=[f"clip {op} takes {want} input(s); got {len(inputs)}."],
+            lines=[f"clip {op} takes {need} input(s); got {len(inputs)}."],
             status="FAIL",
             fields={"op": op, "problems": 1, "found": 0},
         )

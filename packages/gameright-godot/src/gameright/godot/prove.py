@@ -68,6 +68,15 @@ def script_cap(root: Path, *, limit: int = SCRIPT_CAP_BYTES) -> Found:
     stray), but not the project's code to cap or rename — the demo's
     own cap draws the same line (its live set is scripts/ + tools/).
     """
+    if limit < 0:
+        return Found(
+            lines=[
+                f"--limit must be 0 or more, got {limit}: a negative "
+                "cap puts every script over it. Nothing was checked."
+            ],
+            status="FAIL",
+            fields={"error": "negative-limit", "limit": limit},
+        )
     if not root.is_dir():
         return _missing_root(root, "scripts to cap-check")
     files = _gd_files(root)
@@ -160,6 +169,27 @@ def dupes_check(
             status="FAIL",
             fields={"error": "negative-top", "top": top},
         )
+    # The thresholds get the same refusal: a negative one counts
+    # from below zero, so --min-lines -2 reported rows the default
+    # (and 0, which means unset) never would — a different verdict
+    # from a meaningless value (round-14 audit F1).
+    for flag, key, value in (
+        ("--min-lines", "min_lines", min_lines),
+        ("--min-block", "min_block", min_block),
+        ("--min-run", "min_run", min_run),
+        ("--min-clone", "min_clone", min_clone),
+        ("--gate-score", "gate_score", gate_score),
+    ):
+        if value < 0:
+            return Found(
+                lines=[
+                    f"{flag} must be 0 or more, got {value}: a negative "
+                    "threshold counts from below zero and reports rows "
+                    "the real thresholds never would. Nothing was swept."
+                ],
+                status="FAIL",
+                fields={"error": f"negative-{key.replace('_', '-')}", key: value},
+            )
     if not root.is_dir():
         return _missing_root(root, "a tree to sweep for duplicates")
     try:
