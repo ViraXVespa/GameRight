@@ -38,7 +38,7 @@ def _count_ops(steps: object, op: str) -> int:
 def load_flow(path: Path) -> dict | None:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return None
     return data if isinstance(data, dict) else None
 
@@ -149,7 +149,7 @@ def _publish_problems(root: Path, data: dict, label: str) -> list[str]:
         return problems
     try:
         doc = json.loads(man.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         problems.append(f"{label}: publish manifest {_rel(root, man)} is not readable JSON")
         return problems
     for row in doc.get("frames", []) if isinstance(doc, dict) else []:
@@ -234,10 +234,16 @@ def build_gaps(root: Path, strict: bool = False, changed: str = "",
         )
     try:
         cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError:
+    except (UnicodeDecodeError, json.JSONDecodeError):
         return Found(lines=[f"{_rel(root, cfg_path)} is not readable JSON."], fields={"found": 0})
     if not isinstance(cfg, dict):
         return Found(lines=[f"{_rel(root, cfg_path)} is not a JSON object."], fields={"found": 0})
+    sources = cfg.get("sources", [])
+    if not isinstance(sources, list) or any(not isinstance(s, dict) for s in sources):
+        return Found(
+            lines=[f"{_rel(root, cfg_path)} has a bad \"sources\": it must be a list of "
+                   "objects, each naming a \"glob\", a \"regex\" and an optional \"prefix\"."],
+            fields={"found": 0})
     states = find_states(root, cfg)
     ignore = cfg.get("ignore", {}) if isinstance(cfg.get("ignore"), dict) else {}
     covered: set[str] = set()
