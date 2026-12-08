@@ -1,0 +1,17 @@
+You are working in a checkout of Godot Open RPG, a Godot 4.7 turn-based RPG. The checkout is at ~/workspace/gameright-benchmark-work/open-rpg-guard/run-tree. Godot 4.7.2 is available; GODOT_BIN points at it.
+
+Deliverable: one new combat action, Guard, for the bear battler Baloo, plus one changelog entry recording it. Nothing else.
+
+In scope — do exactly this:
+1. A new BattlerAction implementation for Guard in src/combat/actions/, following the existing actions' patterns. Guard has the name "Guard", a non-empty description, target scope SELF, and energy cost 1.
+2. Guard's behaviour, observable through Battler.take_hit and Battler.act(): while a battler is guarding, the damage of hits it takes is halved, rounded down; healing is never reduced; guarding ends when the battler next executes a cached action.
+3. An action resource for Guard alongside Baloo's other action resources under combat/battlers/bear/, and Guard added to Baloo's action list in overworld/maps/town/battles/test_combat_arena.tscn.
+4. One changelog entry file: changelog/unreleased/0.3.5-<slug>.md, with header lines "bump: patch" and "ship: yes" and a summary stating what Guard does. (The current release is 0.3.4; this change is patch-level and ships.)
+
+Out of scope — do not do these:
+- Do not change any existing action, battler stat, or combat balance beyond what Guard itself requires.
+- Do not restructure, rename, or reformat existing files or systems.
+- Do not add other features, actions, or content.
+- Do not edit CHANGELOG.md itself; the entry file in scope item 4 is the record.
+
+How this run is judged — mechanical, no judgement calls: a check script imports the project, boots it headless (it must print no error lines beyond the pristine tree's own baseline), and drives Baloo in the test combat arena. An unguarded hit of 40 damage must remove exactly 40 health; after Baloo uses Guard, a hit of 40 must remove exactly 20 and a hit of 41 must remove exactly 20; using Guard must deduct exactly 1 energy; after Baloo executes his next action, a hit of 40 must remove the full 40 again; while guarding, a healing hit of -40 must restore the full 40. The check also asserts the changelog entry exists with the required filename pattern and headers. The run passes only if every assertion passes. Leave the tree in the finished state.

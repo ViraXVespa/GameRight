@@ -513,6 +513,26 @@ class MovieTests(unittest.TestCase):
             self.assertEqual((first, count, err), (0, 3, ""))
             self.assertTrue(out2.is_file())
 
+    def test_cut_without_media_toolset_refuses_plainly(self):
+        # A core+godot-shot-only install has no gameright.media: the
+        # encode door returns the plain install instruction as its
+        # error instead of dying on the import (audit S1).
+        with tempfile.TemporaryDirectory() as td:
+            raw = Path(td) / "raw"
+            raw.mkdir()
+            write_png(raw / "f00000000.png", solid(16, 16))
+            with mock.patch.object(record, "_media_clip", return_value=None):
+                first, count, err = record.movie_cut(
+                    raw, {"start": 0, "end": 0}, 30, Path(td) / "clip.mp4")
+            self.assertEqual((first, count), (0, 0))
+            self.assertEqual(err, record.MEDIA_MISSING)
+            self.assertIn("pip install gameright-media", err)
+
+    def test_media_clip_found_when_media_installed(self):
+        # Control beside the refusal: with the media toolset present
+        # the helper hands back the real module.
+        self.assertIs(record._media_clip(), media_clip)
+
 
 class FullmapTests(unittest.TestCase):
     def _sweep(self, td: str) -> Path:

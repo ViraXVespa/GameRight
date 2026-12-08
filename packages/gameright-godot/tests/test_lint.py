@@ -444,6 +444,35 @@ class MoveTests(TreeCase):
         self.assertTrue((self.root / "scripts/a/renamed.gd").is_file())
         self.assertIn("`renamed.gd`", self.read("design/notes.md"))
 
+    def test_plan_with_non_list_value_is_refused(self):
+        plan = self.write("plan.json", json.dumps({"scripts/new": 5}))
+        before = self.snapshot()
+        found = self.move(plan=str(plan))
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("plan must be a JSON object of {to_dir: [file, ...]}" in l for l in found.lines),
+            found.lines)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_plan_with_non_string_entry_is_refused(self):
+        plan = self.write("plan.json", json.dumps({"scripts/new": [5]}))
+        before = self.snapshot()
+        found = self.move(plan=str(plan))
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("plan must be a JSON object of {to_dir: [file, ...]}" in l for l in found.lines),
+            found.lines)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_plan_moves_the_listed_files(self):
+        # Control beside the refusals: a well-formed plan still applies.
+        self.git_init_commit()
+        plan = self.write("plan.json", json.dumps({"scripts/new": ["scripts/old/gear.gd"]}))
+        found = self.move(plan=str(plan))
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertTrue((self.root / "scripts/new/gear.gd").is_file())
+        self.assertFalse((self.root / "scripts/old/gear.gd").exists())
+
     def test_no_git_tree_needs_no_git_flag(self):
         before = self.snapshot()
         found = self.move(stem="gear", from_dir="scripts/old", to_dir="scripts/new")

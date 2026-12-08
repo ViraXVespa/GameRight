@@ -69,8 +69,33 @@ def place_chip(cw: int, ch: int, box, w: int, h: int, avoid=(), gap: int = 4) ->
     return min(candidates, key=overlap)
 
 
+def _is_number(v) -> bool:
+    """A JSON number, as clip.region validates them: bools are not
+    numbers, and a numeric string is a wrong type, not a coercion."""
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _checked_rows(rows, source: str) -> list[list[float]]:
+    """Track rows as floats, or a ClipError naming the source: every
+    row must be [t, x, y, w, h] numbers — the conversion in keys()
+    used to meet a wrong-typed value or a short box as a bare
+    ValueError / IndexError traceback."""
+    out = []
+    for i, r in enumerate(rows):
+        if not isinstance(r, (list, tuple)) or len(r) != 5:
+            raise ClipError(f"{source} is not usable: row {i + 1} is not a [t, x, y, w, h] row")
+        for v in r:
+            if not _is_number(v):
+                raise ClipError(f"{source} is not usable: row {i + 1} value {v!r} is not a number")
+        out.append([float(v) for v in r])
+    return out
+
+
 def keys(spec, w: int, h: int, root: Path | None = None, movie: str = "", base: Path | None = None) -> list[list[float]]:
-    """Track rows [t, x, y, w, h] in px, sorted by t."""
+    """Track rows [t, x, y, w, h] in px, sorted by t. The row sources
+    are user-maintained data: a row whose t or box entries are not
+    numbers, or whose box does not carry 4 entries, refuses with a
+    ClipError naming the file instead of a traceback."""
     if isinstance(spec, str):
         p = Path(spec) if Path(spec).is_absolute() else (base or Path.cwd()) / spec
         if spec.endswith(".json") and p.is_file():
@@ -83,7 +108,7 @@ def keys(spec, w: int, h: int, root: Path | None = None, movie: str = "", base: 
                 for r in frames
             ):
                 raise ClipError(f"track file {p} is not usable: rows must be objects with \"t\" and \"box\"")
-            spec = [[r["t"], *r["box"]] for r in frames]
+            spec = _checked_rows([[r["t"], *r["box"]] for r in frames], f"track file {p}")
         else:
             mpath = (root or Path.cwd()) / "tools" / "data" / "movies.json"
             if not mpath.is_file():
@@ -93,13 +118,18 @@ def keys(spec, w: int, h: int, root: Path | None = None, movie: str = "", base: 
                 raise ClipError(f"movies.json {mpath} is not usable: movie {movie!r} is not an object")
             if spec not in m.get("tracks", {}):
                 raise ClipError("no track %r in movie %r" % (spec, movie))
-            spec = m["tracks"][spec]
+            track_rows = m["tracks"][spec]
+            if not isinstance(track_rows, list):
+                raise ClipError(f"movies.json {mpath} is not usable: track {spec!r} is not a list of rows")
+            spec = _checked_rows(track_rows, f"movies.json {mpath} (track {spec!r})")
+    elif isinstance(spec, list):
+        spec = _checked_rows(spec, "track")
     rows = []
     for r in spec:
-        v = [float(a) for a in r[1:5]]
+        v = r[1:5]
         if all(a <= 1.0 for a in v):
             v = [v[0] * w, v[1] * h, v[2] * w, v[3] * h]
-        rows.append([float(r[0]), *v])
+        rows.append([r[0], *v])
     if not rows:
         raise ClipError("empty track")
     return sorted(rows)
