@@ -13,9 +13,12 @@ two record kinds:
           "model", "input_tokens", "output_tokens", "total_tokens",
           "tool_calls", "turns", "success", "gameright_version",
           "prompt_sha256" (the hash of the prompt text that ran),
-          "env_cli" ("absent"|"present"), "env_mcp" ("absent"|"verified")
-          — the per-arm environment verified before the run (see
-          ../README.md, Environment control),
+          "env_cli" ("absent"|"present"),
+          "env_mcp" ("absent"|"verified"|"unavailable") — the per-arm
+          environment verified before the run (see ../README.md,
+          Environment control); "unavailable" records a runtime that
+          cannot attach MCP servers to agent sessions at all, so a
+          with-arm run there exercises the CLI surface only,
           "drift" ("none" or a short description of out-of-scope work),
           "date", "notes"}
 
@@ -32,7 +35,7 @@ Usage:
       --agent-id A --model M --input-tokens N --output-tokens N \
       --tool-calls N --turns N --success yes|no --gameright-version V \
       --prompt-sha256 H --env-cli absent|present \
-      --env-mcp absent|verified \
+      --env-mcp absent|verified|unavailable \
       [--drift "none"|"<description>"] [--date D] [--notes T]
   record.py render     regenerate results/SUMMARY.md from the record
 """
@@ -166,8 +169,12 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
         ]
         for arm in ARMS:
             s = arm_stats[arm]
+            arm_runs = [r for r in prompt_runs if r["arm"] == arm]
+            marker = (" †" if any(r.get("env_mcp") == "unavailable"
+                                   for r in arm_runs) else "")
             lines.append(
-                f"| {arm} | {s['n']} | {s['ok']} | {fmt(s['median'])} |"
+                f"| {arm}{marker} | {s['n']} | {s['ok']} | "
+                f"{fmt(s['median'])} |"
             )
         lines.append("")
 
@@ -179,6 +186,18 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
             lines.append("")
             for r in drifted:
                 lines.append(f"- {r['arm']} run {r['run']}: {r['drift']}")
+            lines.append("")
+
+        mcp_flagged = [r for r in prompt_runs
+                       if r.get("env_mcp") == "unavailable"]
+        if mcp_flagged:
+            lines.append("MCP-unavailable runs († — the runtime that ran "
+                         "them cannot attach MCP servers to agent "
+                         "sessions, so these with-arm runs measure the "
+                         "CLI surface only):")
+            lines.append("")
+            for r in mcp_flagged:
+                lines.append(f"- † {r['arm']} run {r['run']}")
             lines.append("")
 
         counts = [arm_stats[a]["n"] for a in ARMS]
@@ -230,6 +249,18 @@ def cmd_render(_args) -> int:
         "Do not edit by hand — record rows and re-render.",
         "",
     ]
+    mcp_unavailable = [r for r in rows if r.get("kind") == "run"
+                       and r.get("env_mcp") == "unavailable"]
+    if mcp_unavailable:
+        out += [
+            "**MCP-unavailable runs present (†).** Some with-arm runs "
+            "below were recorded with `env_mcp: unavailable`: the "
+            "runtime that ran them cannot attach MCP servers to agent "
+            "sessions, so those runs measure the CLI surface only (the "
+            "same generated registry the MCP surface serves). The "
+            "MCP-enabled comparison for those cells is still owed.",
+            "",
+        ]
     if not rows:
         out += [
             "**No runs yet.** The suite is specified and its checks are "
@@ -274,7 +305,7 @@ def main() -> int:
     p.add_argument("--gameright-version", required=True)
     p.add_argument("--prompt-sha256")
     p.add_argument("--env-cli", choices=("absent", "present"))
-    p.add_argument("--env-mcp", choices=("absent", "verified"))
+    p.add_argument("--env-mcp", choices=("absent", "verified", "unavailable"))
     p.add_argument("--drift",
                    help='run rows: "none" or a short description of '
                         'out-of-scope work observed')
@@ -299,14 +330,25 @@ def main() -> int:
             # The recorded environment must match the arm's contract
             # (README: Environment control). A contradicting row is a
             # contaminated or invalid run — re-run it, don't record it.
-            expected = (("absent", "absent") if args.arm == "without"
-                        else ("present", "verified"))
-            if (args.env_cli, args.env_mcp) != expected:
+            # With-arm exception: env_mcp "unavailable" — a runtime that
+            # cannot attach MCP servers to agent sessions records the
+            # limitation instead of claiming a verification it could
+            # not perform. WITHOUT still requires a verified absence.
+            if args.arm == "without":
+                env_ok = (args.env_cli, args.env_mcp) == ("absent", "absent")
+                expected = "env_cli=absent, env_mcp=absent"
+            else:
+                env_ok = (args.env_cli == "present"
+                          and args.env_mcp in ("verified", "unavailable"))
+                expected = ("env_cli=present, env_mcp=verified "
+                            "(or unavailable — a runtime that cannot "
+                            "attach MCP servers)")
+            if not env_ok:
                 parser.error(
                     f"environment mismatch for arm {args.arm}: expected "
-                    f"env_cli={expected[0]}, env_mcp={expected[1]}, got "
-                    f"env_cli={args.env_cli}, env_mcp={args.env_mcp} — "
-                    "this run is invalid and must be re-run, not recorded")
+                    f"{expected}, got env_cli={args.env_cli}, "
+                    f"env_mcp={args.env_mcp} — this run is invalid and "
+                    "must be re-run, not recorded")
     return args.fn(args)
 
 
