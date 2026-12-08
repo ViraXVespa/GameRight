@@ -11,11 +11,10 @@ from pathlib import Path
 from gameright.core import contract
 from gameright.core.found import Found, _missing_root, _rel, _root
 
-from .flows import _count_ops, flow_files, load_flow
+from .flows import _cfg_from_flow, _count_ops, flow_files, flow_header_error, load_flow
 from .parse import _float
 from .protocol import (
     FLOW_DIR,
-    FLOW_KEYS,
     RunOutcome,
     ShotConfig,
     _display_wrap,
@@ -233,33 +232,12 @@ def flow(ctx) -> tuple[str, dict]:
     if data is None:
         ctx.out.line(f"Shot flow {flow_path.name} is not readable JSON.")
         return "INFO", {"found": 0}
-    cfg = ShotConfig(no_pixels=bool(getattr(ctx.args, "no_pixels", False)))
-    for key in FLOW_KEYS:
-        if key not in data:
-            continue
-        value = data[key]
-        if key == "scene":
-            cfg.scene = str(value)
-        elif key == "hud":
-            cfg.hud = 1 if value else 0
-        elif key == "zoom":
-            cfg.zoom, _ = _float(value, cfg.zoom)
-        elif key == "settle_ms":
-            cfg.settle_ms = int(value)
-        elif key == "seed":
-            cfg.seed = int(value)
-        elif key == "floor":
-            cfg.floor = int(value)
-        elif key == "px":
-            cfg.px = str(value)
-        elif key == "pz":
-            cfg.pz = str(value)
-        elif key == "width":
-            cfg.width = int(value)
-        elif key == "height":
-            cfg.height = int(value)
-        elif key == "fixed_fps":
-            cfg.fixed_fps = int(value)
+    header_err = flow_header_error(data)
+    if header_err:
+        ctx.out.line(f"Bad flow in {flow_path.name}: {header_err}.")
+        return "INFO", {"found": 0}
+    cfg = _cfg_from_flow(data)
+    cfg.no_pixels = bool(getattr(ctx.args, "no_pixels", False))
     cfg.steps = str(flow_path)
     log_dir = _log_dir(ctx, root)
     frames_dir = log_dir / flow_path.stem
