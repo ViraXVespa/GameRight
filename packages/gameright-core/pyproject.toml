@@ -35,3 +35,11 @@ Issues = "https://github.com/ViraXVespa/GameRight/issues"
 [tool.setuptools.packages.find]
 where = ["src"]
 namespaces = true
+
+# The deps manifest ships inside the package so `gameright prove deps`
+# works for installed users, not only in a source checkout: deps.py
+# falls back to this bundled copy when no checkout manifest is found.
+# It is a byte-for-byte copy of the repo-root deps.toml (the single
+# declaration); a test in tests/test_deps.py fails if the two drift.
+[tool.setuptools.package-data]
+"gameright.core" = ["data/deps.toml"]

@@ -4,7 +4,9 @@ The gameright tools shell out to external programs (git, ffmpeg, Godot, ...)
 and lean on a few Python modules. Those are requirements of this repo,
 not optional extras — a machine without them gets silent test skips and
 confusing failures. They are declared once, in ``deps.toml`` at the
-repo root, and this module is the reader:
+repo root; a byte-identical copy is bundled inside this package
+(``gameright/core/data/deps.toml``) so the declaration travels with an
+installed distribution too. This module is the reader:
 
 - ``load_manifest`` parses and validates the declaration.
 - ``check_all`` resolves every entry against a host (PATH, env vars, a
@@ -70,16 +72,31 @@ class DepStatus:
 
 
 def manifest_path() -> Path:
-    """deps.toml at the root of this package's checkout.
+    """The deps.toml to read.
 
-    Found by walking up from this file: core lives at
-    ``packages/gameright-core`` in the checkout, and the manifest
-    stays at the checkout root.
+    A checkout's own manifest wins: walking up from this file, the
+    first ``deps.toml`` found is the checkout root's (core lives at
+    ``packages/gameright-core`` in the checkout, the manifest at its
+    root), so a checkout always reports on its own declaration.
+
+    A bare installed distribution has no checkout around it — no
+    ancestor of the installed file holds a manifest — so the fallback
+    is the copy bundled inside the package as data
+    (``gameright/core/data/deps.toml``, shipped via package-data and
+    kept byte-identical to the checkout manifest by a test). That is
+    what makes ``prove deps`` work for installed users at all.
+
+    If even the bundle is missing (a broken install), the historical
+    walk-up result is returned, so the failure names the path that
+    was expected instead of a misleading one.
     """
     here = Path(__file__).resolve()
     for parent in here.parents:
         if (parent / MANIFEST_NAME).is_file():
             return parent / MANIFEST_NAME
+    bundled = here.parent / "data" / MANIFEST_NAME
+    if bundled.is_file():
+        return bundled
     return here.parents[2] / MANIFEST_NAME
 
 
@@ -232,12 +249,15 @@ def find_program(
     the deps check's bar, which the gates' old is-file check did
     not apply to the env/pinned steps.
 
-    The manifest is the declaration, so this reads it (the checkout's
-    deps.toml, via ``load_manifest``). Without a readable manifest —
-    a bare installed distribution with no checkout around it — the
-    finder degrades to the explicit path plus a PATH lookup by the
-    dep's own name: the env var and the pinned install are
-    manifest-only knowledge and cannot be honoured without it.
+    The manifest is the declaration, so this reads it (via
+    ``load_manifest``: the checkout's deps.toml when there is one,
+    the copy bundled in the package otherwise — so an installed
+    distribution honours the env var and the pinned install too).
+    Only when no manifest is readable at all (a broken install,
+    missing even the bundle) does the finder degrade to the explicit
+    path plus a PATH lookup by the dep's own name: the env var and
+    the pinned install are manifest-only knowledge and cannot be
+    honoured without it.
     """
     if explicit:
         path = Path(str(explicit)).expanduser()
