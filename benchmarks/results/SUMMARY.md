@@ -2,10 +2,60 @@
 
 Rendered by `runner/record.py render` from `results.jsonl`. Do not edit by hand — record rows and re-render.
 
-**No runs yet.** The suite is specified and its checks are calibrated; the first paired trials run after the GameRight release carrying the canonical adoption prompt (0.1.1) is published, since the measured setup is that published prompt.
-
-The hypothesis under test (not a conclusion): full adoption costs more up front than simple adoption and saves more per job. Each subject runs a two-prompt matrix (a direct prompt and a loose one, same job, same check); the tables report, per prompt and tier: setup cost, per-job cost, savings per job vs WITHOUT, break-even repetitions, and drift observed.
+**MCP-unavailable runs present (†).** Some with-arm runs below were recorded with `env_mcp: unavailable`: the runtime that ran them cannot attach MCP servers to agent sessions, so those runs measure the CLI surface only (the same generated registry the MCP surface serves). The MCP-enabled comparison for those cells is still owed.
 
 ## open-rpg-guard
 
-No runs yet.
+Setup cost (one-time per project, median total tokens): simple: 5,893,236 · full: 10,927,167
+
+Setup wall-clock (median seconds): simple: 280 · full: 1,221
+
+### Prompt A — direct
+
+| Arm | Runs | Succeeded | Median total tokens (successful runs) | Median duration, s (successful runs) |
+| --- | --- | --- | --- | --- |
+| without | 3 | 3 | 5,328,041 | 170 |
+| with-simple † | 3 | 3 | 5,367,620 | 231 |
+| with-full † | 3 | 3 | 4,450,808 | 223 |
+
+MCP-unavailable runs († — the runtime that ran them cannot attach MCP servers to agent sessions, so these with-arm runs measure the CLI surface only):
+
+- † with-simple run 1
+- † with-simple run 2
+- † with-simple run 3
+- † with-full run 1
+- † with-full run 2
+- † with-full run 3
+
+| Tier | Savings per job vs WITHOUT (this prompt) | Break-even repetitions |
+| --- | --- | --- |
+| simple | -39,579 | no payback at current savings |
+| full | 877,233 | 12.5 |
+
+### Prompt B — loose
+
+| Arm | Runs | Succeeded | Median total tokens (successful runs) | Median duration, s (successful runs) |
+| --- | --- | --- | --- | --- |
+| without | 3 | 3 | 3,123,913 | 161 |
+| with-simple † | 3 | 3 | 3,367,173 | 150 |
+| with-full † | 3 | 3 | 4,466,798 | 140 |
+
+Drift observed (an observation, not a score — drifted runs that pass still pass):
+
+- with-full run 2: added Guard to test_combat_arena2.tscn as well as the named arena, to keep both test arenas consistent — not requested
+
+MCP-unavailable runs († — the runtime that ran them cannot attach MCP servers to agent sessions, so these with-arm runs measure the CLI surface only):
+
+- † with-simple run 1
+- † with-simple run 2
+- † with-simple run 3
+- † with-full run 1
+- † with-full run 2
+- † with-full run 3
+
+| Tier | Savings per job vs WITHOUT (this prompt) | Break-even repetitions |
+| --- | --- | --- |
+| simple | -243,260 | no payback at current savings |
+| full | -1,342,885 | no payback at current savings |
+
+Break-even is an estimate, not a promise: setup cost ÷ savings per job, assuming savings stay roughly constant per similar job. See the suite README for the protocol and confounds.

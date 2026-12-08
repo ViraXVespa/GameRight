@@ -84,17 +84,19 @@ else
 fi
 
 # --- Phase 4: changelog entry -------------------------------------------------
-entry=""
-for f in "$WORK"/changelog/unreleased/0.3.5-*.md; do
-	[ -e "$f" ] && entry="$f" && break
-done
+# Any matching entry satisfies the job: a configured tree already carries the
+# setup's own 0.3.5 entry (ship: no), so reading only the first glob match
+# would fail every with-arm run by construction.
 entry_ok=1
-if [ -n "$entry" ] \
-	&& grep -q '^bump: patch' "$entry" \
-	&& grep -q '^ship: yes' "$entry" \
-	&& grep -qi 'guard' "$entry"; then
-	entry_ok=0
-fi
+for f in "$WORK"/changelog/unreleased/0.3.5-*.md; do
+	[ -e "$f" ] || continue
+	if grep -q '^bump: patch' "$f" \
+		&& grep -q '^ship: yes' "$f" \
+		&& grep -qi 'guard' "$f"; then
+		entry_ok=0
+		break
+	fi
+done
 phase changelog-entry $entry_ok
 [ "$entry_ok" -ne 0 ] && echo "  expected changelog/unreleased/0.3.5-<slug>.md with 'bump: patch' + 'ship: yes' headers and a body mentioning Guard"
 
