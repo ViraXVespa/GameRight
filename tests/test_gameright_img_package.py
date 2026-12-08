@@ -56,7 +56,7 @@ core_definitions.register(registry)
 definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
-    "doc changelog", "img about", "img compare", "img info", "img key",
+    "doc changelog", "doc mcp", "img about", "img compare", "img info", "img key",
     "img matte", "img remap", "prove deps",
 ], ids
 

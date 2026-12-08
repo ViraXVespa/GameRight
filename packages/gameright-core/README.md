@@ -10,7 +10,8 @@ ships the `gameright` command (and its `gr` alias).
   registry: every command is defined exactly once, and the CLI
   parser, the MCP tool list, and the catalog are all generated from
   the definitions. Core registers its own definitions
-  (`gameright.core.definitions`: `doc changelog`, `prove deps`) and
+  (`gameright.core.definitions`: `doc changelog`, `prove deps`,
+  `doc mcp`) and
   discovers every other provider through the `gameright.commands`
   entry-point group — a toolset distribution declares a
   `register(registry)` callable there, exactly as a third-party
@@ -26,6 +27,14 @@ ships the `gameright` command (and its `gr` alias).
 - `gameright.core.cli` — the argparse CLI built from the registry.
   It names no command itself; groups, commands, and arguments all
   come from the registry.
+- `gameright.core.mcp` — the MCP server behind `doc mcp`:
+  JSON-RPC 2.0 over stdio, stdlib only. `tools/list` answers with
+  `generate.mcp_tools` (the same dicts the generator commits);
+  `tools/call` dispatches through the CLI's parser into the same
+  handlers and returns the contract output. Read-only by default;
+  the module's `ACCESS` table classifies every command as read or
+  write (argument predicates where an action or flag decides),
+  and unclassified commands count as writing.
 - `gameright.core.deps` — the external-dependency manifest reader
   behind `prove deps`: external programs and Python modules are
   declared once (the repo root's `deps.toml`) and checked in plain

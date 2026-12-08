@@ -22,6 +22,11 @@ gameright-core's federated registry through the
 `gameright.commands` entry point — a third-party toolset plugs in
 the same way the built-in ones do.
 
+The MCP surface is served, not just generated:
+`gameright doc mcp` runs an MCP server over stdio — every command
+as a tool, dispatched through the same handlers as the CLI —
+read-only by default, with `--write` allowing the write commands.
+
 This is a focused harness at 0.1.x, not a framework or an IDE —
 that narrowness is deliberate. Nothing here was designed up
 front as a suite: every tool exists because a real need arose

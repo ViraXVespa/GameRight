@@ -1,0 +1,436 @@
+"""The MCP server: ``gameright doc mcp`` serves the registry over stdio.
+
+GameRight's MCP surface used to be definitions only — ``generate.py``
+renders the tool list (``generated/mcp_tools.json``) from the same
+registry the CLI is built from, but nothing served it, so no agent
+harness could attach. This module is the server: JSON-RPC 2.0 over
+standard input/output, one message per line, standard library only.
+Standard output carries only the protocol while the server runs;
+anything for a person goes to standard error. (One exception, by the
+CLI's own contract: when the server is started through the CLI and
+stdin reaches EOF, the CLI prints its usual RESULT line after the
+session has ended. It is not part of the protocol.)
+
+The tool list is not maintained here: ``tools/list`` answers with
+``generate.mcp_tools(registry)`` — the exact dicts the generator
+writes to ``generated/mcp_tools.json`` — and ``tools/call`` dispatches
+into the same handlers the CLI dispatches to, through the CLI's own
+parser, so defaults, choices and coercion are the parser's, not a
+second implementation. The result text is the command's contract
+output (body + RESULT line), exactly what a CLI caller sees.
+
+Posture, mirroring ``dd mcp``: **read-only by default**. A call whose
+command writes refuses plainly in the result; ``--write`` allows the
+full set. The registry definitions carry no read/write metadata, so
+the classification lives here, in ``ACCESS`` below: one rule per
+command id — ``"read"``, ``"write"``, or a predicate over the call's
+arguments for the commands whose action/flag arguments decide (a
+``doc changelog check`` reads; an ``assemble`` writes). A command with
+no rule — a third-party toolset this table predates — is treated as
+writing: the safe direction for a read-only default. A test in
+``tests/test_mcp.py`` pins the table against the full registry, so a
+new built-in command cannot ship unclassified.
+"""
+from __future__ import annotations
+
+import contextlib
+import importlib
+import io
+import json
+import sys
+import traceback
+from typing import TextIO
+
+from . import __version__, contract, generate
+from .registry import Command, Context, Registry
+
+PROTOCOL_VERSION = "2024-11-05"
+
+READ_ONLY_MESSAGE = (
+    "read-only: this command writes, and the MCP server was started "
+    "without --write. Start `gameright doc mcp --write` to allow write commands."
+)
+
+
+class _ParamsError(ValueError):
+    """Arguments that do not fit a tool: answered as JSON-RPC -32602."""
+
+
+class _UnknownMethod(ValueError):
+    """A method the server does not have: -32601, not an argument problem."""
+
+
+# ---- the read/write classification -------------------------------------------
+#
+# One rule per command id. "read" never writes; "write" always does; a
+# callable receives the call's arguments (keys as in the tool schema,
+# dashes as underscores) and answers whether *this call* writes. The
+# predicates key on the same escape hatches the CLI documents: a
+# --dry-run / --check / --list run of a writer writes nothing.
+
+
+def _flag(args: dict, name: str) -> bool:
+    return bool(args.get(name))
+
+
+def _value(args: dict, name: str) -> str:
+    value = args.get(name)
+    return value if isinstance(value, str) else ""
+
+
+ACCESS: dict[str, object] = {
+    # look — the group's purpose is read-only lookups; every command reads.
+    "look about": "read",
+    "look changed": "read",
+    "look context": "read",
+    "look facade": "read",
+    "look func": "read",
+    "look route": "read",
+    "look scenes": "read",
+    "look scripts": "read",
+    "look stat": "read",
+    "look summary": "read",
+    "look xref": "read",
+    # prove — a read-only verification surface (CONVENTIONS.md); the one
+    # writer is warnscan saving a baseline when asked to.
+    "prove about": "read",
+    "prove build": "read",
+    "prove catalogs": "read",
+    "prove contracts": "read",
+    "prove deps": "read",
+    "prove docs-size": "read",
+    "prove dupes": "read",
+    "prove gd-load": "read",
+    "prove import": "read",
+    "prove load-graph": "read",
+    "prove prove": "read",
+    "prove script-cap": "read",
+    "prove selftests": "read",
+    "prove smoke": "read",
+    "prove unused": "read",
+    "prove warnscan": lambda a: bool(_value(a, "save_baseline")),
+    # lint — the GDScript hygiene writers; each has a read-only mode.
+    "lint about": "read",
+    "lint blanks": lambda a: not _flag(a, "dry_run"),
+    "lint move": lambda a: not (_flag(a, "dry_run") or _value(a, "list_cluster")),
+    "lint requal": lambda a: not (_flag(a, "check") or _flag(a, "dry_run")),
+    "lint split": lambda a: bool(_value(a, "plan"))
+    and not (_flag(a, "dry_run") or _flag(a, "list")),
+    # shot — evidence production: captures and staged sheets write;
+    # surveys and measurements read, unless they drive a capture or
+    # write a named output.
+    "shot about": "read",
+    "shot bake-check": "read",
+    "shot capture": "write",
+    "shot crop": "write",
+    "shot diff": lambda a: bool(_value(a, "out")),
+    "shot flow": "write",
+    "shot flows": "read",
+    "shot fullmap": "write",
+    "shot gaps": "read",
+    "shot inspect": "read",
+    "shot movie": lambda a: not (_flag(a, "list") or _flag(a, "dry_run")),
+    "shot ocr": "read",
+    "shot review": "write",
+    "shot show": "write",
+    "shot textsize": lambda a: bool(_value(a, "out")) or not _value(a, "from_dir"),
+    "shot tutorial": lambda a: _flag(a, "run"),
+    "shot zoom": "write",
+    # media — clip renders files (its info op only reads); sfx renders
+    # wavs unless listing, checking or dry-running.
+    "media about": "read",
+    "media clip": lambda a: _value(a, "op") != "info",
+    "media sfx": lambda a: not (
+        _flag(a, "list") or _flag(a, "check") or _flag(a, "dry_run")
+    ),
+    # img — key/remap write images; compare writes only its heatmap.
+    "img about": "read",
+    "img compare": lambda a: bool(_value(a, "heatmap")),
+    "img info": "read",
+    "img key": "write",
+    "img matte": "read",
+    "img remap": "write",
+    # ship — exports and publishing write; mips only in its check mode reads.
+    "ship about": "read",
+    "ship export": "write",
+    "ship mips": lambda a: not _flag(a, "check"),
+    "ship notes": "write",
+    "ship postexport": "write",
+    # doc — the documentation writers are action-polymorphic: the read
+    # actions (check / next / get / list / show / row) read, the rest
+    # write, and every writer honours --dry-run.
+    "doc about": "read",
+    "doc changelog": lambda a: _value(a, "action") == "assemble"
+    and not _flag(a, "dry_run"),
+    "doc code-map": lambda a: _value(a, "action") in ("patch", "sweep")
+    and not _flag(a, "dry_run"),
+    "doc mcp": "write",  # the server itself; dispatch refuses it outright
+    "doc patch": lambda a: not _flag(a, "dry_run"),
+    "doc prune": lambda a: _flag(a, "apply"),
+    "doc task": lambda a: _value(a, "action") in ("new", "update", "done", "index")
+    and not _flag(a, "dry_run"),
+    "doc tunable": lambda a: _value(a, "action") in ("set", "add")
+    and not _flag(a, "dry_run"),
+}
+
+
+def command_writes(command: Command, arguments: dict) -> bool:
+    """Whether calling ``command`` with ``arguments`` would write.
+
+    Unclassified commands (none among the built-ins — a test pins the
+    table to the registry) count as writing: read-only is the default
+    posture, so the unknown case takes the safe side.
+    """
+    rule = ACCESS.get(command.id)
+    if rule is None:
+        return True
+    if callable(rule):
+        return bool(rule(arguments))
+    return rule == "write"
+
+
+# ---- argument validation -------------------------------------------------------
+
+
+def _check_value(schema: dict, value: object, where: str) -> None:
+    """Raise _ParamsError when one value does not fit its schema shape."""
+    if value is None:
+        return  # explicit null means "absent" for an optional argument
+    kind = schema.get("type")
+    if kind == "string" and not isinstance(value, str):
+        raise _ParamsError(f"{where} must be words")
+    if kind == "integer" and (not isinstance(value, int) or isinstance(value, bool)):
+        raise _ParamsError(f"{where} must be a whole number")
+    if kind == "number" and (not isinstance(value, (int, float)) or isinstance(value, bool)):
+        raise _ParamsError(f"{where} must be a number")
+    if kind == "boolean" and not isinstance(value, bool):
+        raise _ParamsError(f"{where} must be yes or no (true or false)")
+    if kind == "array":
+        if not isinstance(value, list):
+            raise _ParamsError(f"{where} must be a list")
+        item_schema = schema.get("items") or {}
+        for i, item in enumerate(value):
+            _check_value(item_schema, item, f"{where}[{i}]")
+    if "enum" in schema and value not in schema["enum"]:
+        raise _ParamsError(
+            f"{where} must be one of {', '.join(str(v) for v in schema['enum'])}"
+        )
+
+
+def _validate(schema: dict, args: object) -> None:
+    """Raise _ParamsError when the arguments do not fit the tool's shape."""
+    if not isinstance(args, dict):
+        raise _ParamsError("arguments must be an object")
+    props = schema.get("properties", {})
+    for key, value in args.items():
+        if key not in props:
+            raise _ParamsError(f"no argument {key!r}")
+        _check_value(props[key], value, f"arguments.{key}")
+    for key in schema.get("required", []):
+        if key not in args or args[key] is None:
+            raise _ParamsError(f"missing argument {key!r}")
+
+
+# ---- dispatch: JSON arguments -> the CLI's parser -> the handler ---------------
+
+
+def _to_argv(command: Command, arguments: dict) -> list[str]:
+    """Render JSON arguments as CLI argv for the command's own definition.
+
+    Only keys the schema validated reach here. Rebuilding argv and
+    letting the CLI parser parse it keeps defaults, choices and type
+    coercion in exactly one place — the parser the CLI itself uses.
+    """
+    argv = [command.group, command.name]
+    for arg in command.args:
+        key = arg.name.replace("-", "_")
+        if key not in arguments or arguments[key] is None:
+            continue
+        value = arguments[key]
+        if arg.kind == "flag":
+            if value:
+                argv.append(f"--{arg.name}")
+        elif arg.kind == "positional":
+            if arg.many:
+                argv.extend(str(item) for item in value)
+            else:
+                argv.append(str(value))
+        elif arg.many:
+            for item in value:
+                argv.extend((f"--{arg.name}", str(item)))
+        else:
+            argv.extend((f"--{arg.name}", str(value)))
+    return argv
+
+
+def _parse(registry: Registry, command: Command, arguments: dict):
+    """Parse the rendered argv with the CLI's parser; bad usage is -32602."""
+    from . import cli as cli_module
+
+    parser = cli_module.build_parser(registry)
+    argv = _to_argv(command, arguments)
+    err = io.StringIO()
+    # argparse prints usage to stderr and help to stdout before exiting;
+    # both are captured so neither can reach the protocol stream.
+    with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+        try:
+            return parser.parse_args(argv)
+        except SystemExit as exc:
+            if exc.code == 0:
+                raise _ParamsError("arguments not accepted") from None
+            lines = [ln for ln in err.getvalue().splitlines() if ln.strip()]
+            detail = lines[-1] if lines else "bad arguments"
+            detail = detail.split("error:", 1)[-1].strip()
+            raise _ParamsError(f"bad arguments for {command.id}: {detail}") from None
+
+
+def _resolve_handler(command: Command):
+    module_name, _, func_name = command.handler.partition(":")
+    module = importlib.import_module(module_name)
+    return getattr(module, func_name)
+
+
+def _dispatch(registry: Registry, command: Command, arguments: dict) -> dict:
+    """Run one command through its handler and capture its contract output."""
+    parsed = _parse(registry, command, arguments)
+    handler = _resolve_handler(command)
+    buffer = io.StringIO()
+
+    def body(out: contract.Reporter) -> tuple[str, dict]:
+        ctx = Context(command, parsed, out, registry)
+        return handler(ctx)
+
+    # The reporter writes to the buffer; stray prints land there too,
+    # never on the protocol stream.
+    with contextlib.redirect_stdout(buffer):
+        code = contract.run(body, stream=buffer)
+    text = buffer.getvalue()
+    result: dict = {"content": [{"type": "text", "text": text}]}
+    if code != 0:
+        result["isError"] = True
+    return result
+
+
+def _plain(exc: BaseException) -> str:
+    """The plain-words message of an error, as the CLI would print it."""
+    return str(exc) or exc.__class__.__name__
+
+
+# ---- the server ------------------------------------------------------------------
+
+
+class Server:
+    """One MCP session: the generated tool list, the read-only gate, the protocol."""
+
+    def __init__(self, registry: Registry, write: bool = False) -> None:
+        self.registry = registry
+        self.write = bool(write)
+        self._tools = {c.tool_name: c for c in registry.commands()}
+        self._schemas = {t["name"]: t["inputSchema"] for t in generate.mcp_tools(registry)}
+
+    def _error(self, mid: object, code: int, message: str) -> str:
+        return json.dumps(
+            {"jsonrpc": "2.0", "id": mid, "error": {"code": code, "message": message}}
+        )
+
+    def _call(self, method: str, params: object) -> object:
+        """One request's result (raises _ParamsError for argument problems)."""
+        if method == "initialize":
+            return {
+                "protocolVersion": PROTOCOL_VERSION,
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "gameright", "version": __version__},
+            }
+        if method == "ping":
+            return {}
+        if method == "tools/list":
+            return {"tools": generate.mcp_tools(self.registry)}
+        if method == "tools/call":
+            return self._call_tool(params)
+        raise _UnknownMethod(f"no such method {method!r}")
+
+    def _call_tool(self, params: object) -> dict:
+        if not isinstance(params, dict):
+            raise _ParamsError("tools/call needs an object with name and arguments")
+        name = params.get("name")
+        if not isinstance(name, str):
+            raise _ParamsError("tools/call needs a tool name")
+        command = self._tools.get(name)
+        if command is None:
+            raise _ParamsError(f"no tool {name!r}")
+        arguments = params.get("arguments") or {}
+        _validate(self._schemas[name], arguments)
+        if command.id == "doc mcp":
+            return {
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "gameright doc mcp is the MCP server itself; "
+                        "it cannot be called through the server.",
+                    }
+                ],
+                "isError": True,
+            }
+        if not self.write and command_writes(command, arguments):
+            return {
+                "content": [
+                    {"type": "text", "text": f"{command.id}: {READ_ONLY_MESSAGE}"}
+                ],
+                "isError": True,
+            }
+        try:
+            return _dispatch(self.registry, command, arguments)
+        except _ParamsError:
+            raise
+        except Exception as exc:  # keep the server alive; traceback to stderr
+            traceback.print_exc()
+            return {"content": [{"type": "text", "text": _plain(exc)}], "isError": True}
+
+    def handle(self, line: str) -> str | None:
+        """One input line: the response line, or None for a notification."""
+        try:
+            msg = json.loads(line)
+        except ValueError:
+            return self._error(None, -32700, "not JSON: send one JSON message per line")
+        if not isinstance(msg, dict):
+            return self._error(None, -32600, "a message must be an object")
+        method = msg.get("method")
+        if not isinstance(method, str):
+            return self._error(msg.get("id"), -32600, "a message needs a method")
+        mid = msg.get("id")
+        if mid is None:
+            return None  # a notification: no answer
+        try:
+            result = self._call(method, msg.get("params") or {})
+        except _UnknownMethod as exc:
+            return self._error(mid, -32601, str(exc))
+        except _ParamsError as exc:
+            return self._error(mid, -32602, str(exc))
+        return json.dumps({"jsonrpc": "2.0", "id": mid, "result": result})
+
+
+def serve(
+    registry: Registry,
+    write: bool = False,
+    inp: TextIO | None = None,
+    out: TextIO | None = None,
+) -> int:
+    """Run the server on the given streams (standard input/output by default)."""
+    server = Server(registry, write=write)
+    inp = sys.stdin if inp is None else inp
+    out = sys.stdout if out is None else out
+    for line in inp:
+        if not line.strip():
+            continue
+        response = server.handle(line)
+        if response is not None:
+            out.write(response + "\n")
+            out.flush()
+    return 0
+
+
+def mcp(ctx: Context) -> tuple[str, dict]:
+    """Handler for ``gameright doc mcp``: serve until stdin reaches EOF."""
+    write = bool(getattr(ctx.args, "write", False))
+    serve(ctx.registry, write=write)
+    return "INFO", {"tools": len(ctx.registry.commands()), "write": write}
