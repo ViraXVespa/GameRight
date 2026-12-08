@@ -469,11 +469,29 @@ def movie_marks(lines: list[str]) -> dict[str, int]:
     return out
 
 
+MEDIA_MISSING = "shot movie encoding needs gameright-media: pip install gameright-media"
+
+
+def _media_clip():
+    """gameright-media's clip module, or None when that toolset is not
+    installed. The movie encode reaches it lazily — godot-shot does
+    not declare gameright-media (see its pyproject): without it the
+    group works and only a movie encode cannot run, so the encode
+    door refuses plainly instead of dying on the import."""
+    try:
+        from gameright.media import clip
+    except ImportError:
+        return None
+    return clip
+
+
 def movie_cut(raw: Path, at: dict[str, int], fps: int, out: Path,
               size: tuple[int, int] = (0, 0)) -> tuple[int, int, str]:
     """Encode raw/f%08d.png from the start mark to the end mark;
     (first frame, count, error)."""
-    from gameright.media import clip as media_clip
+    media_clip = _media_clip()
+    if media_clip is None:
+        return 0, 0, MEDIA_MISSING
 
     have = sorted(int(p.stem[1:]) for p in raw.glob("f[0-9]*.png") if p.stem[1:].isdigit())
     if not have:
@@ -617,6 +635,10 @@ def movie(ctx) -> tuple[str, dict]:
     if shutil.which("ffmpeg") is None:
         ctx.out.line("ffmpeg is not on PATH; the recorded frames cannot be encoded without it.")
         ctx.out.line("It is a declared, required dependency (deps.toml); run `gameright prove deps`.")
+        return "FAIL", {"found": 0}
+    if _media_clip() is None:
+        ctx.out.line("gameright-media is not installed; the recorded frames cannot be encoded without it.")
+        ctx.out.line("Shot movie encoding needs gameright-media: pip install gameright-media.")
         return "FAIL", {"found": 0}
     log_dir_arg = getattr(args, "log_dir", None)
     log_base = Path(str(log_dir_arg)).expanduser() if log_dir_arg else root / "_logs" / "movie"

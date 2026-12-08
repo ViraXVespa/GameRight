@@ -224,11 +224,16 @@ jobs:
           path: wheelhouse/
 
   # Per-package independence: the pick-and-choose promise, tested.
-  # Each leg installs ONLY its package from the wheelhouse (pip
-  # resolves the package's declared deps — gameright-core for the
-  # toolsets, Pillow/numpy/OpenCV for gameright-img — from the
-  # wheelhouse first and the index for third-party deps) into a clean
-  # venv and runs that package's own suite from the checkout.
+  # Each leg installs ONLY its package (plus its declared GameRight
+  # deps) from the wheelhouse into a clean venv and runs that
+  # package's own suite from the checkout. The GameRight dists must
+  # come from the wheelhouse, never the index: the published dists
+  # carry the same version numbers, and with the index enabled pip
+  # silently downloads the last release instead — the leg then tests
+  # published code against this change's suites (the gameright-godot
+  # leg ran red from PR #59 on exactly that). So the install mirrors
+  # the wheelhouse job: third-party deps (Pillow/numpy/OpenCV) from
+  # the index first, then the package with --no-index.
   package-independence:
     needs: [list-packages, build-wheels]
     runs-on: ubuntu-latest
@@ -271,7 +276,8 @@ jobs:
       - name: Install only this package into a clean venv
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --find-links wheelhouse "${{ matrix.package }}"
+          "$RUNNER_TEMP/venv/bin/pip" install Pillow numpy opencv-python-headless
+          "$RUNNER_TEMP/venv/bin/pip" install --no-index --find-links wheelhouse "${{ matrix.package }}"
       - name: Run this package's suite alone
         run: |
           if [ -d "packages/${{ matrix.package }}/tests" ]; then

@@ -1171,7 +1171,10 @@ def build_move(root: Path, opts: dict) -> Found:
                 plan = json.loads(plan_path.read_text(encoding="utf-8"))
             except (OSError, ValueError) as exc:
                 raise Refused(f"cannot read plan {opts['plan']}: {exc}")
-            if not isinstance(plan, dict):
+            if not isinstance(plan, dict) or not all(
+                isinstance(k, str) and isinstance(v, list) and all(isinstance(n, str) for n in v)
+                for k, v in plan.items()
+            ):
                 raise Refused("plan must be a JSON object of {to_dir: [file, ...]}")
             for dest, paths in plan.items():
                 dest_dir = resolve_arg(str(dest))
