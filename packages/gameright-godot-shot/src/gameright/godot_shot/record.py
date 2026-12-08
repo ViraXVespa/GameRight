@@ -51,6 +51,8 @@ def textsize_screen_rows(fdir: Path, dpr: float, skip: list[str]) -> dict[str, l
                 px = float(r["px"])
             except (TypeError, ValueError):
                 continue  # a px that is not a number measures nothing, like the null case
+            if any(not isinstance(r.get(k, ""), str) for k in ("text", "path")):
+                continue  # a text/path that is not a string cannot be sized or named
             if any(re.search(p, str(r.get("path", ""))) for p in skip):
                 continue
             rows.append(dict(r, css=round(px / dpr, 1)))
@@ -434,6 +436,35 @@ def movie_cut(raw: Path, at: dict[str, int], fps: int, out: Path,
     return first, last - first + 1, ""
 
 
+def movie_catalog_error(data: dict) -> str:
+    """'' when every catalog section present carries the shape its
+    readers walk — "movies"/"scenarios"/"views" are objects whose
+    entries are objects, "sets" is an object whose entries are lists
+    of names — else the plain-words problem with the first gap.
+    Checked at the load so a wrong-typed section refuses instead of
+    crashing the list or the compose further down."""
+    for section in ("movies", "scenarios", "views"):
+        if section not in data:
+            continue
+        entries = data[section]
+        if not isinstance(entries, dict):
+            return (f'"{section}" is not an object: it maps each '
+                    "name to its entry object")
+        for name, entry in entries.items():
+            if not isinstance(entry, dict):
+                return f'"{section}" entry {name!r} is not an object'
+    if "sets" in data:
+        sets = data["sets"]
+        if not isinstance(sets, dict):
+            return ('"sets" is not an object: it maps each set name '
+                    "to its list of view names")
+        for name, entry in sets.items():
+            if (not isinstance(entry, list)
+                    or any(not isinstance(v, str) for v in entry)):
+                return f'"sets" entry {name!r} is not a list of view names'
+    return ""
+
+
 def build_movie_list(data: dict) -> list[str]:
     lines = []
     for n, m in data.get("movies", {}).items():
@@ -470,6 +501,10 @@ def movie(ctx) -> tuple[str, dict]:
         ctx.out.line("Movies are catalogued in that file as an object "
                      "(movies, scenarios, views, sets); a bare value has "
                      "no catalog to read.")
+        return "INFO", {"found": 0}
+    cat_err = movie_catalog_error(data)
+    if cat_err:
+        ctx.out.line(f"Bad catalog in {_rel(root, data_path)}: {cat_err}.")
         return "INFO", {"found": 0}
     name = str(getattr(args, "name", "") or "")
     if bool(getattr(args, "list", False)) or not name:

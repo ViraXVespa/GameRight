@@ -50,9 +50,10 @@ def gated(rows: list[dict], score: int) -> list[dict]:
 
 def load_allow(root: Path, allow_rel: str = DEFAULT_ALLOW) -> list[dict]:
     """The allow file's entries, validated at the load: the file is
-    user-maintained, so unreadable JSON, a non-list top level, or an
-    entry with no "key" raises DataFileError naming the problem
-    instead of crashing the gate further down."""
+    user-maintained, so unreadable JSON, a non-list top level, an
+    entry with no "key", or a "key" that is not a string raises
+    DataFileError naming the problem instead of crashing the gate
+    further down."""
     p = root / allow_rel
     if not p.is_file():
         return []
@@ -65,6 +66,8 @@ def load_allow(root: Path, allow_rel: str = DEFAULT_ALLOW) -> list[dict]:
     for n, a in enumerate(data, 1):
         if not isinstance(a, dict) or "key" not in a:
             raise DataFileError(f"allow file {allow_rel} entry {n} has no \"key\"")
+        if not isinstance(a["key"], str):
+            raise DataFileError(f"allow file {allow_rel} entry {n} \"key\" is not a string")
     return data
 
 def check(root: Path, rows: list[dict], score: int, allow_rel: str = DEFAULT_ALLOW) -> dict:

@@ -113,11 +113,29 @@ class UnusedHoldRefusals(unittest.TestCase):
         self.assertEqual(rep.status, "FAIL")
         self.assertTrue(any('"hold" list' in line for line in rep.lines), rep.lines)
 
+    def test_hold_entry_with_nonstring_fields_fails_plainly(self):
+        for entry in ('{"path": ["x"], "name": "n", "why": "w"}',
+                      '{"path": "a.gd", "name": ["n"], "why": "w"}',
+                      '{"path": "a.gd", "name": "n", "why": ["w"]}'):
+            rep = self.run_with('{"hold": [%s]}' % entry)
+            self.assertEqual(rep.status, "FAIL", entry)
+            self.assertTrue(any("is not a string" in line for line in rep.lines),
+                            (entry, rep.lines))
+
     def test_load_hold_raises_data_file_error(self):
         from godot_qa import graph
         from godot_qa.model import DataFileError
 
         self.hold.write_text('{"hold": [', encoding="utf-8")
+        with self.assertRaises(DataFileError):
+            graph.load_hold(self.root)
+
+    def test_load_hold_nonstring_field_raises_data_file_error(self):
+        from godot_qa import graph
+        from godot_qa.model import DataFileError
+
+        self.hold.write_text('{"hold": [{"path": ["x"], "name": "n", "why": "w"}]}',
+                             encoding="utf-8")
         with self.assertRaises(DataFileError):
             graph.load_hold(self.root)
 
