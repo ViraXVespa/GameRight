@@ -39,7 +39,10 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
 - `selftests` — run a target repo's own selftests: its `tests/`
   unittest suite plus any standalone `--selftest` scripts. A missing
   optional executable or module is a SKIP, never a FAIL; a sweep that
-  changes the working tree fails.
+  changes the working tree fails. The dirty-tree guard reads git
+  status, so it can only run in a git working tree — outside one the
+  sweep says so in its result (`tree_guard=none`) instead of passing
+  as if the guard had run.
 - `prove` — diff-driven verification (the demo's `prove`): read the
   change set from git (the working tree, or `--range`), select the
   checks it needs — `.gd` → script-cap, design/docs → load-graph +

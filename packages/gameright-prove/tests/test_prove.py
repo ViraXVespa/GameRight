@@ -224,6 +224,45 @@ class LoadGraphTests(unittest.TestCase):
         bare.mkdir()
         self.assertEqual(load_graph(bare).status, "INFO")
 
+    def _routes_with_jobs(self, jobs_block: str) -> Path:
+        # A minimal tree (one door, one doc) so the jobs shape is the
+        # only thing that can move the verdict.
+        root = Path(self._tmp.name) / "minimal"
+        write(root, "design/ui.md", "# UI\n")
+        write(
+            root,
+            "design/routes.yaml",
+            "doors:\n"
+            "  ui:\n"
+            "    file: design/ui.md\n"
+            + jobs_block,
+        )
+        return root
+
+    def test_flow_list_jobs_fail_instead_of_counting_characters(self):
+        # jobs: [pause, settings] read as a mapping is the string
+        # "[pause, settings]" iterated per character — 17 phantom
+        # jobs and a green verdict whose docs were never checked.
+        found = load_graph(self._routes_with_jobs("    jobs: [pause, settings]\n"))
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["jobs"], 0)
+        self.assertTrue(any('"jobs" must be a mapping' in line for line in found.lines))
+
+    def test_block_list_jobs_fail_instead_of_vanishing(self):
+        found = load_graph(self._routes_with_jobs("    jobs:\n      - pause\n"))
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any('"jobs" must be a mapping' in line for line in found.lines))
+
+    def test_scalar_jobs_fail(self):
+        found = load_graph(self._routes_with_jobs("    jobs: pause\n"))
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any('"jobs" must be a mapping' in line for line in found.lines))
+
+    def test_empty_list_jobs_pass_as_no_jobs(self):
+        found = load_graph(self._routes_with_jobs("    jobs: []\n"))
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["jobs"], 0)
+
 
 class ContractsTests(unittest.TestCase):
     def test_the_real_registry_passes(self):
@@ -409,6 +448,35 @@ class SelftestsTests(unittest.TestCase):
         found = selftests_run(self.root, timeout=60)
         self.assertEqual(found.status, "INFO")
         self.assertEqual(found.fields["run"], 0)
+
+    def test_git_tree_run_reports_the_guard_ran(self):
+        write(self.root, "tests/test_ok.py",
+              "import unittest\n\n\nclass Ok(unittest.TestCase):\n"
+              "    def test_ok(self):\n        self.assertTrue(True)\n")
+        found = selftests_run(self.root, timeout=60)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["tree_guard"], "git")
+        self.assertFalse(any("did not run" in line for line in found.lines))
+
+    def test_non_git_tree_says_the_guard_did_not_run(self):
+        # The same file-writing sweep that FAILs in a git tree (the
+        # guard reads git status) passes outside one — the result
+        # must carry that caveat instead of an unmarked PASS.
+        plain_tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(plain_tmp.cleanup)
+        plain = Path(plain_tmp.name) / "plain"
+        write(plain, "tests/test_dirty.py",
+              "import pathlib, unittest\n\n\nclass T(unittest.TestCase):\n"
+              "    def test_writes(self):\n"
+              "        pathlib.Path('tests/dirty.txt').write_text('x')\n")
+        found = selftests_run(plain, timeout=60)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["tree_guard"], "none")
+        self.assertTrue(
+            any("dirty-tree guard did not run" in line for line in found.lines),
+            found.lines,
+        )
+        self.assertTrue((plain / "tests" / "dirty.txt").is_file())
 
     def test_prose_mentions_are_not_discovered(self):
         # A module that merely talks about --selftest and __main__ in its

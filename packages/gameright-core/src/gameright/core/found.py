@@ -122,17 +122,34 @@ def parse_routes(text: str) -> dict:
     scalar values, ``{}`` / ``[]`` for empties, no anchors), so a small
     indentation parser covers it without a YAML dependency. Inline maps
     like ``{a: 1}`` are kept as their literal text — the cards never
-    need their insides.
+    need their insides. List shapes (flow ``[a, b]`` and block ``- a``)
+    parse to real lists, never to their literal text: a consumer that
+    needs a mapping (see routes_jobs) can then see the shape and refuse
+    it plainly, instead of iterating a string per character or dropping
+    the entries in silence.
     """
     root_node: dict = {}
-    stack: list[tuple[int, dict]] = [(-1, root_node)]
+    # Stack entries are [indent, node, parent, key]: parent/key name the
+    # slot node lives in, so a block list item can find its owner.
+    stack: list[list] = [[-1, root_node, None, None]]
     for raw in text.splitlines():
         if not raw.strip() or raw.lstrip().startswith("#"):
             continue
         indent = len(raw) - len(raw.lstrip(" "))
         stripped = raw.strip()
-        if stripped.startswith("- "):
-            continue  # block lists: not part of any card
+        if stripped == "-" or stripped.startswith("- "):
+            item = _yaml_scalar(stripped[1:])
+            for entry in reversed(stack):
+                if entry[0] >= indent or entry[2] is None:
+                    continue
+                node, parent, key = entry[1], entry[2], entry[3]
+                if isinstance(node, dict) and not node:
+                    node = parent[key] = []
+                    entry[1] = node
+                if isinstance(node, list):
+                    node.append(item)
+                break
+            continue
         key, sep, value = stripped.partition(":")
         if not sep:
             continue
@@ -141,12 +158,37 @@ def parse_routes(text: str) -> dict:
         while stack and stack[-1][0] >= indent:
             stack.pop()
         parent = stack[-1][1]
+        if not isinstance(parent, dict):
+            continue  # a key cannot hang on a list; mixed shapes keep the list
         if value in ("", "|", ">"):
             child: dict = {}
             parent[key] = child
-            stack.append((indent, child))
+            stack.append([indent, child, parent, key])
         elif value == "{}":
             parent[key] = {}
+        elif value.startswith("[") and value.endswith("]"):
+            inner = value[1:-1].strip()
+            parent[key] = [_yaml_scalar(part) for part in inner.split(",")] if inner else []
         else:
             parent[key] = _yaml_scalar(value)
     return root_node
+
+
+def routes_jobs(spec: object) -> tuple[dict, str]:
+    """A door spec's jobs mapping, plus a problem line ('' when fine).
+
+    The canonical jobs shape is a mapping of job name to doc. A list
+    (flow ``[a, b]`` or block ``- a``) or a bare scalar is not: counted
+    as a mapping it either iterates per character or vanishes, and its
+    docs escape every routed-doc check — so consumers refuse the shape
+    plainly instead. An empty list is the sanctioned empty (``[]``),
+    read as no jobs.
+    """
+    if not isinstance(spec, dict) or "jobs" not in spec:
+        return {}, ""
+    jobs = spec["jobs"]
+    if isinstance(jobs, dict):
+        return jobs, ""
+    if isinstance(jobs, list) and not jobs:
+        return {}, ""
+    return {}, '"jobs" must be a mapping of job name to doc, not a list or a single value'
