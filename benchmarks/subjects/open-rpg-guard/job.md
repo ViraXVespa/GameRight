@@ -13,9 +13,14 @@ three arms. Both prompts are byte-identical in every run of their kind
 (they name a fixed run-tree path, which is why `runner.py prepare`
 defaults to exactly that path), and every run row records which prompt
 ran (`prompt: a|b`) and its SHA-256 (`prompt_sha256`). The arms differ
-only in the starting tree and the environment (the WITHOUT environment
-has no `gameright` on PATH; the with-arm trees carry the setup's
-artifacts, which the agent finds in the tree).
+only in the starting tree and the environment, which is controlled per
+arm (suite README, Environment control): WITHOUT has neither the
+`gameright` CLI on PATH nor a GameRight MCP server configured; the
+with arms have the PyPI-installed CLI and the MCP surface enabled and
+verified connected before the prompt is given — a with-arm run on a
+silently-dead MCP surface is invalid and re-run, never recorded. The
+verified environment is recorded in each run row, and `record.py`
+refuses rows that contradict their arm.
 
 - **Prompt A — direct** (`job-prompt-a.txt`,
   SHA-256 `c93285590f41bf3147802c7e7ba2b54b7d08859ecf3924c7801350f7c65f631e`).

@@ -19,7 +19,8 @@ setup row.
    version, verbatim. Compute its SHA-256.
 2. Dispatch a fresh agent session whose instructions are that prompt
    text plus the path of a pristine clone of the subject (prepared with
-   `runner.py clone`). The agent installs GameRight from PyPI and
+   `runner.py clone`). The session starts in an environment without
+   GameRight installed; the agent installs GameRight from PyPI and
    configures the project, per the prompt.
 3. When the session completes, sum its usage by `agent_id` (see the
    suite README's measurement source) and record the setup row with

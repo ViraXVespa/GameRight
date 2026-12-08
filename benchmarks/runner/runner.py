@@ -24,6 +24,10 @@ Commands:
                                             the tier's golden snapshot
   verify         --subject S [--tier T]     check golden snapshots against the
                                             setup manifest's basics
+  check-env      --arm A                    the CLI half of the per-arm
+                                            environment check (README:
+                                            Environment control); prints the
+                                            MCP half as a manual assertion
 """
 
 from __future__ import annotations
@@ -194,6 +198,33 @@ def cmd_verify(args) -> int:
     return rc
 
 
+def cmd_check_env(args) -> int:
+    cli = shutil.which("gameright")
+    if args.arm == "without":
+        if cli:
+            return fail(f"WITHOUT arm contaminated: gameright CLI on PATH "
+                        f"at {cli}")
+        print("check-env: CLI absent — OK for WITHOUT")
+        print("check-env: MANUAL — assert no GameRight MCP server is "
+              "configured or connected in the run environment, then record "
+              "--env-cli absent --env-mcp absent")
+        return 0
+    if not cli:
+        return fail(f"{args.arm} arm: gameright CLI not on PATH — install "
+                    "from PyPI at the pinned version first")
+    version = subprocess.run(
+        [cli, "--version"], capture_output=True, text=True
+    ).stdout.strip()
+    print(f"check-env: CLI present ({version or 'version unknown'}) — OK "
+          f"for {args.arm}")
+    print("check-env: MANUAL — assert the GameRight MCP surface is enabled "
+          "and its tools actually list/connect (MCP tools/list returns "
+          "the registry tools) BEFORE the job prompt is given; a run on a "
+          "silently-dead MCP surface is invalid and is re-run, not "
+          "recorded. Then record --env-cli present --env-mcp verified")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work-root", type=Path, default=default_work_root())
@@ -225,6 +256,10 @@ def main() -> int:
     p.add_argument("--subject", required=True, choices=sorted(SUBJECTS))
     p.add_argument("--tier", choices=TIERS, default=None)
     p.set_defaults(fn=cmd_verify)
+
+    p = sub.add_parser("check-env")
+    p.add_argument("--arm", required=True, choices=ARMS)
+    p.set_defaults(fn=cmd_check_env)
 
     args = parser.parse_args()
     return args.fn(args)
