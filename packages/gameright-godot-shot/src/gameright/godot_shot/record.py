@@ -155,6 +155,26 @@ def textsize_cover_error(cfg: dict) -> str:
     return ""
 
 
+def _cover_doc_usable(doc) -> bool:
+    """A cover dump carries a "vp" [width, height] and "rects" of
+    [x, y, w, h] numbers — the two things textsize_cover_share leans
+    on. Anything else (a bare value, a dump missing either) has no
+    share to measure."""
+    if not isinstance(doc, dict):
+        return False
+    vp = doc.get("vp")
+    if (not isinstance(vp, (list, tuple)) or len(vp) < 2
+            or not all(_is_number(v) for v in vp[:2])):
+        return False
+    rects = doc.get("rects")
+    if not isinstance(rects, list):
+        return False
+    return all(
+        isinstance(r, (list, tuple)) and len(r) >= 4
+        and all(_is_number(v) for v in r[:4])
+        for r in rects)
+
+
 def textsize_covers(root_dir: Path, cfg: dict, vps: list[str]) -> dict:
     """{viewport: {flow/state: share}} for the screens cfg names."""
     out: dict = {}
@@ -167,6 +187,8 @@ def textsize_covers(root_dir: Path, cfg: dict, vps: list[str]) -> dict:
                     doc = json.loads(hits[-1].read_text(encoding="utf-8"))
                 except (OSError, json.JSONDecodeError):
                     continue
+                if not _cover_doc_usable(doc):
+                    continue  # no viewport/rects to measure a share from
                 out.setdefault(vp, {})[key] = textsize_cover_share(doc)
     return out
 
@@ -439,6 +461,12 @@ def movie(ctx) -> tuple[str, dict]:
     except json.JSONDecodeError:
         ctx.out.line(f"{_rel(root, data_path)} is not readable JSON.")
         return "INFO", {"found": 0}
+    if not isinstance(data, dict):
+        ctx.out.line(f"{_rel(root, data_path)} is not a JSON object.")
+        ctx.out.line("Movies are catalogued in that file as an object "
+                     "(movies, scenarios, views, sets); a bare value has "
+                     "no catalog to read.")
+        return "INFO", {"found": 0}
     name = str(getattr(args, "name", "") or "")
     if bool(getattr(args, "list", False)) or not name:
         lines = build_movie_list(data)
@@ -533,6 +561,25 @@ def stitch_full_map(tiles_dir: Path, png: Path, max_px: int, keep: bool) -> dict
     import math
 
     d = json.loads(meta_path.read_text(encoding="utf-8"))
+    if not isinstance(d, dict):
+        raise ValueError(f"sweep.json in {tiles_dir} is not a JSON object: "
+                         "the game's sweep op writes its facts as one")
+    missing = [k for k in ("ppu", "sinp", "tile_w", "tile_h", "crop_x",
+                           "crop_y", "w", "h", "x0", "z0", "cols", "rows",
+                           "tiles") if k not in d]
+    if missing:
+        raise ValueError(
+            f"sweep.json in {tiles_dir} is missing "
+            f"{', '.join(repr(k) for k in missing)}: the sweep looks "
+            "stale or partial; re-run the game's sweep op")
+    if not isinstance(d["tiles"], list) or any(
+            not isinstance(t, dict)
+            or any(k not in t for k in ("px", "pz", "ux", "uy", "file", "r", "c"))
+            for t in d["tiles"]):
+        raise ValueError(
+            f"sweep.json in {tiles_dir} has a tile entry missing one of "
+            "px, pz, ux, uy, file, r, c: the sweep looks stale or "
+            "partial; re-run the game's sweep op")
     ppu, sp = d["ppu"], d["sinp"]
     tw, th, mx, my = d["tile_w"], d["tile_h"], d["crop_x"], d["crop_y"]
     cw, ch = math.ceil(d["w"] * ppu), math.ceil(d["h"] * sp * ppu)
@@ -748,6 +795,12 @@ def tutorial(ctx) -> tuple[str, dict]:
         data = json.loads(data_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         ctx.out.line(f"{_rel(root, data_path)} is not readable JSON.")
+        return "INFO", {"found": 0}
+    if not isinstance(data, dict):
+        ctx.out.line(f"{_rel(root, data_path)} is not a JSON object.")
+        ctx.out.line("The tutorial manifest is an object in that file "
+                     "(a dest folder and one flow+shot per topic); a bare "
+                     "value has no topics to check.")
         return "INFO", {"found": 0}
     problems = tutorial_problems(root, data)
     topics = data.get("topics", {}) if isinstance(data.get("topics"), dict) else {}

@@ -81,7 +81,14 @@ def info(path: Path) -> dict:
         st, fm = d["streams"][0], d["format"]
     except (ValueError, KeyError, IndexError):
         raise ClipError(f"ffprobe found no video stream in {path}") from None
-    num, den = (st.get("r_frame_rate") or "0/1").split("/")
+    rate = str(st.get("r_frame_rate") or "0/1")
+    parts = rate.split("/")
+    if len(parts) != 2:
+        raise ClipError(f"ffprobe reported an unusable frame rate {rate!r} in {path}")
+    try:
+        num, den = int(parts[0]), int(parts[1])
+    except ValueError:
+        raise ClipError(f"ffprobe reported an unusable frame rate {rate!r} in {path}") from None
     return {
         "w": int(st["width"]), "h": int(st["height"]),
         "fps": round(int(num) / max(1, int(den)), 2),
