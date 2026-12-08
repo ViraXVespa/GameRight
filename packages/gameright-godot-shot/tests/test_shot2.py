@@ -268,6 +268,14 @@ class TextsizeTests(unittest.TestCase):
                                         vps=["css"], gate=False, run_errors=[])
             self.assertEqual(noted.status, "INFO")
 
+    def test_cover_key_shape(self):
+        self.assertEqual(record.textsize_cover_error(self.CFG), "")
+        self.assertEqual(record.textsize_cover_error({}), "")
+        for bad in ("flow1main", "flow1/", "/main"):
+            err = record.textsize_cover_error({"cover": {bad: 0.5}})
+            self.assertIn(repr(bad), err)
+            self.assertIn('"flow/state"', err)
+
     def test_skip_regex_drops_rows(self):
         with tempfile.TemporaryDirectory() as td:
             run = self._run_dir(td)
@@ -600,6 +608,41 @@ class CliDispatch2Tests(unittest.TestCase):
             code, out = self.run_cli(["shot", "zoom", str(png), "--box", "0,0,8,8"])
             self.assertEqual(code, 0)
             self.assertIn("RESULT PASS", out)
+
+    def _textsize_project(self, td: str, cover: dict) -> tuple[Path, Path]:
+        root = Path(td) / "proj"
+        data = root / "tools" / "data"
+        (data / "shot-flows").mkdir(parents=True)
+        cfg = dict(TextsizeTests.CFG, flows=["flow1"], cover=cover)
+        (data / "text-size.json").write_text(json.dumps(cfg), encoding="utf-8")
+        (data / "shot-flows" / "flow1.json").write_text(json.dumps(
+            {"name": "flow1", "scene": "main",
+             "steps": [{"op": "shot", "name": "main"}]}), encoding="utf-8")
+        run = TextsizeTests()._run_dir(td)
+        return root, run
+
+    def test_textsize_bad_cover_key_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, run = self._textsize_project(td, {"flow1main": 0.5})
+            code, out = self.run_cli(
+                ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
+            self.assertEqual(code, 0)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("Bad cover in tools/data/text-size.json", out)
+            self.assertIn("'flow1main'", out)
+            self.assertIn('"flow/state": share', out)
+            self.assertIn("RESULT INFO found=0", out)
+
+    def test_textsize_good_cover_key_runs(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, run = self._textsize_project(td, {"flow1/main": 0.5})
+            code, out = self.run_cli(
+                ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
+            self.assertEqual(code, 0)
+            self.assertNotIn("Bad cover", out)
+            self.assertIn("flow1/main", out)
+            self.assertIn("cover 0.070", out)
+            self.assertIn("found=1", out)
 
     def test_movie_list_dispatch(self):
         with tempfile.TemporaryDirectory() as td:
