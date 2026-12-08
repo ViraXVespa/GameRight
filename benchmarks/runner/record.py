@@ -11,7 +11,9 @@ two record kinds:
   run    {"kind": "run", "subject", "arm" (without|with-simple|with-full),
           "run", "agent_id", "model", "input_tokens", "output_tokens",
           "total_tokens", "tool_calls", "turns", "success",
-          "gameright_version", "date", "notes"}
+          "gameright_version", "prompt_sha256" (the job prompt's hash),
+          "drift" ("none" or a short description of out-of-scope work),
+          "date", "notes"}
 
 Token numbers are facts the hub reads from Muse's per-agent usage
 records (agent.agent_message_token_usage summed by agent_id — see
@@ -24,7 +26,8 @@ Usage:
       --turns N --gameright-version V --prompt-sha256 H [--date D] [--notes T]
   record.py add --kind run --subject S --arm without --run 1 --agent-id A \
       --model M --input-tokens N --output-tokens N --tool-calls N \
-      --turns N --success yes|no --gameright-version V [--date D] [--notes T]
+      --turns N --success yes|no --gameright-version V \
+      --prompt-sha256 H [--drift "none"|"<description>"] [--date D] [--notes T]
   record.py render     regenerate results/SUMMARY.md from the record
 """
 
@@ -83,6 +86,8 @@ def cmd_add(args) -> int:
         row["arm"] = args.arm
         row["run"] = args.run
         row["success"] = args.success == "yes"
+        row["prompt_sha256"] = args.prompt_sha256
+        row["drift"] = args.drift or "none"
     RESULTS.parent.mkdir(parents=True, exist_ok=True)
     with RESULTS.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(row, sort_keys=True) + "\n")
@@ -133,6 +138,15 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
             f"| {arm} | {s['n']} | {s['ok']} | {fmt(s['median'])} |"
         )
     lines.append("")
+
+    drifted = [r for r in runs if r.get("drift") and r["drift"] != "none"]
+    if drifted:
+        lines.append("Drift observed (an observation, not a score — "
+                     "drifted runs that pass still pass):")
+        lines.append("")
+        for r in drifted:
+            lines.append(f"- {r['arm']} run {r['run']}: {r['drift']}")
+        lines.append("")
 
     without = arm_stats["without"]["median"]
     counts = [arm_stats[a]["n"] for a in ARMS]
@@ -227,6 +241,9 @@ def main() -> int:
     p.add_argument("--success", choices=("yes", "no"))
     p.add_argument("--gameright-version", required=True)
     p.add_argument("--prompt-sha256")
+    p.add_argument("--drift",
+                   help='run rows: "none" or a short description of '
+                        'out-of-scope work observed')
     p.add_argument("--date")
     p.add_argument("--notes")
     p.set_defaults(fn=cmd_add)
@@ -239,8 +256,10 @@ def main() -> int:
         if args.kind == "setup" and (not args.tier or not args.prompt_sha256):
             parser.error("setup rows require --tier and --prompt-sha256")
         if args.kind == "run" and (not args.arm or args.run is None
-                                   or not args.success):
-            parser.error("run rows require --arm, --run and --success")
+                                   or not args.success
+                                   or not args.prompt_sha256):
+            parser.error("run rows require --arm, --run, --success and "
+                         "--prompt-sha256")
     return args.fn(args)
 
 

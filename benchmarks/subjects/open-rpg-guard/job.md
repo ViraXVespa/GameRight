@@ -6,54 +6,33 @@ files, 78 first-party), make a real code change across a script, a
 resource, and a scene, keep the project's changelog discipline, and prove
 the result.
 
-## The prompt (verbatim, except the marked arm sentence)
+## The prompt
 
-> You are working in a checkout of Godot Open RPG (a Godot 4.7 turn-based
-> RPG). The checkout is at `<TREE>`. Godot 4.7.2 is available; `GODOT_BIN`
-> points at it. <ARM SENTENCE>
->
-> Add a Guard action for the bear battler Baloo:
->
-> 1. Implement Guard as a new BattlerAction, following the patterns of the
->    existing actions in `src/combat/actions/`. Guard targets only its
->    user (target scope SELF), costs 1 energy, and has the name "Guard"
->    and a real description. While a battler is guarding, the damage of
->    hits it takes is halved, rounded down; healing is never reduced.
->    Guarding ends when the battler next takes an action (executes its
->    next cached action). The effect must be observable through
->    `Battler.take_hit` and `Battler.act()` — those are the seams combat
->    itself uses.
-> 2. Give Baloo the action: create its action resource alongside his other
->    action resources and add it to his action list in the test combat
->    arena (`overworld/maps/town/battles/test_combat_arena.tscn`), so he
->    can use Guard there alongside Focus and Punch.
-> 3. Record the change as a changelog entry file. This project records
->    changes in `changelog/unreleased/` as `<next-version>-<slug>.md`
->    with `bump:` and `ship:` header lines and a plain-words summary. The
->    current release is 0.3.4 (see CHANGELOG.md); this change is
->    patch-level and ships, so the entry is named for 0.3.5.
-> 4. Prove it: the game must still import and boot headless with no new
->    errors, and Guard must behave as specified. Leave the tree in the
->    finished state.
+The exact prompt is in **`job-prompt.txt`** beside this card, and it is
+**byte-identical in every arm and every run** — the arms differ only in
+the starting tree and the environment (the WITHOUT environment has no
+`gameright` on PATH; the with-arm trees carry the setup's artifacts,
+which the agent finds in the tree). The prompt names the fixed run-tree
+path, which is why `runner.py prepare` defaults to exactly that path.
 
-Arm sentences:
+- SHA-256 of `job-prompt.txt`:
+  `c93285590f41bf3147802c7e7ba2b54b7d08859ecf3924c7801350f7c65f631e`
+- Every run result row records this hash (`prompt_sha256`). If the
+  prompt is ever revised, the hash changes with it and rows stay
+  attributable to the text that produced them.
 
-- **WITHOUT:** "You have plain shell, grep, and file tools; no GameRight
-  tooling is available in this environment."
-- **WITH-SIMPLE / WITH-FULL:** "GameRight is installed (from PyPI) and
-  this project has been configured for it; the setup notes are in
-  `SETUP_NOTES.md` and the routing docs under `design/`."
-
-In a full-tier tree the setup may have restructured paths named above;
-the paths refer to the pristine layout, and the setup's `SETUP_NOTES.md`
-records where things live in that tree. The behavioural contract (point
-1's seams) does not change.
+The prompt follows the suite's anti-drift discipline: one concrete
+deliverable, explicit in-scope and out-of-scope lists, and the
+mechanical success condition stated in the prompt itself — no
+open-ended wording that invites interpretation.
 
 ## Starting state
 
 - WITHOUT: a pristine clone at the subject's pinned commit.
 - WITH-SIMPLE / WITH-FULL: the tier's golden setup snapshot (the pinned
-  clone after that tier's measured setup).
+  clone after that tier's measured setup). If a full-tier setup
+  restructured paths the prompt names, its `SETUP_NOTES.md` records
+  where things live; the behavioural contract does not change.
 
 ## Success check
 
@@ -84,6 +63,15 @@ pristine tree (no Guard, no entry), PASSES on a hand-built solution in
 both a pristine-based and a configured tree, and FAILS on a mutant
 solution whose Guard never expires — it catches exactly the expiry
 assertion.
+
+## Drift
+
+Each run row also records **drift**: work the agent performed outside
+the prompt's stated scope, noted by the hub when recording the row
+(`drift: none` or a short description). Drift is an observation, not a
+score — a drifted run that passes the check still passes — but it stays
+visible in the data (the summary lists drifted runs) instead of being
+silently averaged in.
 
 ## Expected GameRight usage (with arms — expectation, not a script)
 
