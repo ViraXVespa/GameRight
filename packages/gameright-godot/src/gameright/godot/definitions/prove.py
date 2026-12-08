@@ -28,7 +28,7 @@ def register(registry: Registry) -> None:
         Command(
             name="script-cap",
             group="prove",
-            help="Check a Godot tree's scripts: duplicate .gd basenames, strays outside scripts/, and the size cap.",
+            help="Check a Godot tree's scripts: duplicate .gd basenames, strays outside the code roots (design/routes.yaml code_roots; default scripts/ + tools/data/), and the size cap.",
             handler="gameright.godot.prove:script_cap_cmd",
             args=(
                 prove_root,

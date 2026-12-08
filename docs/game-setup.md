@@ -33,7 +33,10 @@ established:
 
 - **`design/`** — the doc surfaces: `design/routes.yaml` (the
   doors `gameright look route` reads and `gameright prove
-  load-graph` checks against the design docs),
+  load-graph` checks against the design docs; its top-level
+  `code_roots` list, when present, declares where the tree's
+  own code lives for `doc code-map check`, `prove script-cap`,
+  and the lint group — default `scripts/` and `tools/data/`),
   `design/code-map.md` (`gameright doc code-map`),
   `design/tunables*.md` (`gameright doc tunable`), and
   `design/tasks/` (`gameright doc task`). `gameright look

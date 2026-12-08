@@ -268,3 +268,64 @@ def routes_jobs(spec: object) -> tuple[dict, str]:
     if isinstance(jobs, list) and not jobs:
         return {}, ""
     return {}, '"jobs" must be a mapping of job name to doc, not a list or a single value'
+
+
+# --------------------------------------------------------------------------
+# code roots — the project's declared live-code directories
+# --------------------------------------------------------------------------
+
+# The demo's live set (its gd_lib.live_gd): where a tree's own scripts
+# live when the tree declares nothing else.
+DEFAULT_CODE_ROOTS = ("scripts", "tools/data")
+
+
+def code_roots(root: Path) -> tuple[list[str], str]:
+    """(roots, problem) for a tree's effective code roots.
+
+    A project declares where its own code lives with a top-level
+    ``code_roots`` list in design/routes.yaml — the file that already
+    declares the tree's layout to the tools (its doors route the
+    design docs). Every consumer whose verdicts run over the project's
+    scripts reads the declaration through here, so they all see the
+    same universe: doc code-map check's live set, prove script-cap's
+    stray homes, the lint group's live set. Undeclared — no routes
+    file, or no code_roots key in it — the roots are the demo's live
+    set (DEFAULT_CODE_ROOTS) and existing projects behave exactly as
+    before.
+
+    A routes.yaml that is present but unreadable, or a code_roots
+    value that is not a list of tree-relative directory names, comes
+    back as a problem in plain words: the declaration is the one input
+    those verdicts stand on, so a broken one is reported by the
+    verdict consumers, never silently defaulted past.
+    """
+    routes_path = root / "design" / "routes.yaml"
+    if not routes_path.exists():
+        return list(DEFAULT_CODE_ROOTS), ""
+    data, problem = read_routes(routes_path)
+    if problem:
+        return [], problem
+    if not isinstance(data, dict) or "code_roots" not in data:
+        return list(DEFAULT_CODE_ROOTS), ""
+    raw = data["code_roots"]
+    if not isinstance(raw, list) or not raw:
+        return [], (
+            "design/routes.yaml code_roots must be a list of one or more "
+            "tree-relative directories, e.g. code_roots: [src]"
+        )
+    roots: list[str] = []
+    for entry in raw:
+        if not isinstance(entry, str) or not entry.strip():
+            return [], (
+                "design/routes.yaml code_roots entries must be directory "
+                f"names, got {entry!r}"
+            )
+        rel = entry.strip().replace("\\", "/").rstrip("/")
+        if rel.startswith("/") or rel == "." or ".." in rel.split("/"):
+            return [], (
+                "design/routes.yaml code_roots entries must be directories "
+                f"inside the tree, got {entry!r}"
+            )
+        if rel not in roots:
+            roots.append(rel)
+    return roots, ""

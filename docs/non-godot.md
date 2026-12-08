@@ -126,11 +126,14 @@ isn't worth much:
 - **`doc code-map check` speaks GDScript.** The code-map
   table itself — rows, `row`, `patch`, `sweep` — is a
   Markdown format any project can keep, but `check` diffs
-  the map against the tree's live **`.gd`** files under
-  `scripts/` and `tools/data/`: a Godot-shaped assumption
-  inside a generic toolset. On a non-Godot tree the table
-  still works; the live-file diff has nothing to diff unless
-  the project's code is GDScript.
+  the map against the tree's live **`.gd`** files under its
+  code roots (`scripts/` and `tools/data/` by default, or
+  the `code_roots` list declared in `design/routes.yaml`):
+  a Godot-shaped assumption inside a generic toolset. On a
+  non-Godot tree the table still works; the live-file diff
+  has nothing to diff unless the project's code is GDScript,
+  and `check` says so (INFO) instead of passing over the
+  empty universe.
 - **The portable claim is structural so far.** The generic
   toolsets were split out along a real generic/Godot line and
   install and run without the Godot packages, but they have
