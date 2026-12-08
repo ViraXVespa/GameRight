@@ -453,11 +453,30 @@ def _missing_map(root: Path, action: str) -> Found:
     )
 
 
+class _MapUnreadable(Exception):
+    """The code map exists but is not readable UTF-8 text."""
+
+
+def _unreadable_map(root: Path, action: str, detail: str) -> Found:
+    return Found(
+        lines=[
+            f"The code map at {MAP_REL} under {root} is not readable UTF-8 text: {detail}",
+            "The code map is a hand-authored markdown file; re-save it as UTF-8 and try again.",
+            "Nothing was read or changed.",
+        ],
+        status="FAIL",
+        fields={"action": action, "found": 0, "error": "unreadable-code-map"},
+    )
+
+
 def _load_rows(root: Path) -> tuple[list[Row], str] | None:
     path = root / MAP_REL
     if not path.is_file():
         return None
-    text = docio.read_text(path).text
+    try:
+        text = docio.read_text(path).text
+    except (OSError, UnicodeDecodeError) as exc:
+        raise _MapUnreadable(str(exc)) from None
     return parse_rows(text), text
 
 
@@ -465,7 +484,10 @@ def build_check(root: Path) -> Found:
     """Diff the tree's live .gd files against the map's ticks."""
     if not root.is_dir():
         return _missing_root(root, "a code-map check")
-    loaded = _load_rows(root)
+    try:
+        loaded = _load_rows(root)
+    except _MapUnreadable as exc:
+        return _unreadable_map(root, "check", str(exc))
     if loaded is None:
         return _missing_map(root, "check")
     rows, _text = loaded
@@ -537,7 +559,10 @@ def build_row(root: Path, needle: str) -> Found:
             ],
             fields={"action": "row", "found": 0, "matches": 0},
         )
-    loaded = _load_rows(root)
+    try:
+        loaded = _load_rows(root)
+    except _MapUnreadable as exc:
+        return _unreadable_map(root, "row", str(exc))
     if loaded is None:
         return _missing_map(root, "row")
     rows, _text = loaded
@@ -629,7 +654,12 @@ def build_patch(
         found = _missing_map(root, "patch")
         found.fields = {**fields0, "found": 0, "error": "missing-code-map"}
         return found
-    doc = docio.read_text(path)
+    try:
+        doc = docio.read_text(path)
+    except (OSError, UnicodeDecodeError) as exc:
+        found = _unreadable_map(root, "patch", str(exc))
+        found.fields = {**fields0, "found": 0, "error": "unreadable-code-map"}
+        return found
     text = doc.text
     rows = parse_rows(text)
     row = find_system(rows, system)
@@ -732,7 +762,10 @@ def build_sweep(root: Path, system: str = "") -> Found:
     """A coverage checklist for one system, or every system."""
     if not root.is_dir():
         return _missing_root(root, "a code-map sweep")
-    loaded = _load_rows(root)
+    try:
+        loaded = _load_rows(root)
+    except _MapUnreadable as exc:
+        return _unreadable_map(root, "sweep", str(exc))
     if loaded is None:
         return _missing_map(root, "sweep")
     rows, _text = loaded
