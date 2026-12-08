@@ -1404,6 +1404,19 @@ def build_blanks(root: Path, opts: dict) -> Found:
                 scanned=0,
                 dry_run=bool(opts.get("dry_run")),
             )
+        if not _under_root(root, target):
+            # An explicitly named path that exists but sits outside
+            # the tree is never scanned (the scan below skips it) —
+            # letting it fall through reported PASS scanned=0, a
+            # green verdict for a file the user named and the
+            # command silently did nothing to. Refuse it the way
+            # the missing-path case above is refused.
+            return _fail(
+                [f"named path is not in the tree: {item}. Nothing was changed."],
+                changed=0,
+                scanned=0,
+                dry_run=bool(opts.get("dry_run")),
+            )
     exts = {e.strip().lstrip(".").lower() for e in str(opts.get("ext") or "md,py,gd").split(",") if e.strip()}
     files = _blank_files(root, named, exts)
     changed: list[str] = []
@@ -1418,9 +1431,17 @@ def build_blanks(root: Path, opts: dict) -> Found:
         cleaned = collapse_blanks(tf.text, path.suffix.lower())
         if cleaned == tf.text:
             continue
-        changed.append(_rel(root, path))
         if not opts.get("dry_run"):
-            docio.write_text(path, cleaned, eol=tf.eol, bom=tf.bom)
+            try:
+                docio.write_text(path, cleaned, eol=tf.eol, bom=tf.bom)
+            except docio.WriteError as exc:
+                return _fail(
+                    lines + [str(exc)],
+                    changed=len(changed),
+                    scanned=len(files),
+                    dry_run=bool(opts.get("dry_run")),
+                )
+        changed.append(_rel(root, path))
     lines += changed
     lines.append(f"changed={len(changed)}")
     return _pass(

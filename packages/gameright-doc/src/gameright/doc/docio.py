@@ -43,11 +43,24 @@ def render(text: str, *, eol: str = "\n", bom: bool = False) -> bytes:
     return (b"\xef\xbb\xbf" if bom else b"") + body.encode("utf-8")
 
 
+class WriteError(OSError):
+    """A write that could not land, in plain words.
+
+    Raised by write_text when the destination's parent cannot be
+    created (the path runs through an existing file, or into a
+    place the process may not write) or the write itself fails:
+    a raw OSError traceback with no RESULT line is not a refusal,
+    so the doc builders convert this into their FAIL shape."""
+
+
 def write_text(path: Path, text: str, *, eol: str = "\n", bom: bool = False) -> int:
     """Write text to ``path`` (parents created); returns the byte count."""
     data = render(text, eol=eol, bom=bom)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    except OSError as exc:
+        raise WriteError(f"cannot write {path}: {exc.strerror or exc}") from exc
     return len(data)
 
 

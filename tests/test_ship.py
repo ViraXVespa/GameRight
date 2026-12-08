@@ -184,6 +184,17 @@ class NotesTests(TreeCase):
         version = json.loads((site / "data" / "version.json").read_text(encoding="utf-8"))
         self.assertEqual(version["label"], "1.2.3")
 
+    def test_publish_site_through_a_file_fails_plainly(self):
+        # Round-12 audit F1: --site under an existing file died in
+        # the data folder's mkdir as a raw FileExistsError
+        # traceback with no RESULT line.
+        blocker = self.root / "blocker"
+        blocker.write_text("a file, not a folder", encoding="utf-8")
+        found = publish_notes(self.root, blocker / "site")
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("could not be published", "\n".join(found.lines))
+        self.assertNotIn("Traceback", "\n".join(found.lines))
+
     def test_missing_jsons_write_empty_objects(self):
         site = self.root / "site"
         found = publish_notes(self.root, site)

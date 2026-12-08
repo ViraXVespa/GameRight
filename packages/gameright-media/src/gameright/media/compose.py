@@ -362,6 +362,15 @@ def _step_number_error(s: dict, where: str) -> str:
         err = _number_field_error(s, key, where)
         if err:
             return err
+    if s.get("op") == "export" and "width" in s and s["width"] < 0:
+        # A negative width is a number, so the type check passes it —
+        # but export() feeds it to ffmpeg's scale expression, which
+        # assigns it an unintended meaning and the run PASSes with an
+        # arbitrarily scaled video. 0 is the sanctioned "default"
+        # sentinel; below 0 refuses here, the way export() itself
+        # refuses a negative CLI --width.
+        head = f"{where} " if where else ""
+        return f"{head}\"width\" is {s['width']!r}, not 0 or more"
     return ""
 
 
@@ -553,7 +562,8 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
     or a document of the wrong shape (not an object, no "in" and no
     "montage", "in" not a clip path, "steps"/"montage" not lists of the right entries, a
     numeric step field — start/end/at/dur/sub_size, hold_end, an
-    export step's width — not a number; a numeric string is read as
+    export step's width — not a number, or an export step's width
+    under 0; a numeric string is read as
     the number it names; a text step field — a caption's text, a
     lower-third's title/sub — not text; an export step's kind outside
     x/gif/portrait; a step

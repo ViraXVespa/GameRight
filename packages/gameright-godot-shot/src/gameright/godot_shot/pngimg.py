@@ -245,5 +245,16 @@ def encode(image: Image) -> bytes:
 
 
 def write(path: Path, image: Image) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(encode(image))
+    """Write ``image`` as a PNG at ``path``, creating parent folders.
+
+    A destination whose parent cannot be created — the path runs
+    through an existing file, or into a place the process may not
+    write — raises PngError in plain words naming the path and the
+    OS reason, instead of escaping as a raw OSError traceback: the
+    destination is user-supplied, so its failures are user errors,
+    not crashes."""
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(encode(image))
+    except OSError as exc:
+        raise PngError(f"cannot write {path}: {exc.strerror or exc}") from exc
