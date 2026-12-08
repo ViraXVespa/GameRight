@@ -338,6 +338,13 @@ def _number_field_error(d: dict, key: str, where: str) -> str:
 
 _STEP_NUMBER_FIELDS = ("start", "end", "at", "dur", "sub_size")
 
+_STEP_REQUIRED_KEYS = {
+    "callout": ("text",),
+    "hold": ("at",),
+    "lower_third": ("title",),
+    "ba": ("after",),
+}
+
 
 def _step_number_error(s: dict, where: str) -> str:
     """The first wrong-typed numeric field of a spec step, or ''."""
@@ -345,6 +352,23 @@ def _step_number_error(s: dict, where: str) -> str:
         err = _number_field_error(s, key, where)
         if err:
             return err
+    return ""
+
+
+def _step_presence_error(s: dict, where: str) -> str:
+    """The first load-bearing key a spec step is missing, or ''.
+
+    _step reads these bare — s["op"] itself, a callout's s["text"], a
+    hold's s["at"], a lower_third's s["title"], a ba's s["after"] — so
+    a step without one died as a KeyError traceback mid-run; the load
+    refuses it here instead. Keys the runner reads with .get (a
+    caption's text, a punch's start/dur) stay optional."""
+    head = f"{where} " if where else ""
+    if "op" not in s:
+        return f"{head}has no \"op\" key"
+    for key in _STEP_REQUIRED_KEYS.get(s["op"], ()):
+        if key not in s:
+            return f"{head}({s['op']}) has no \"{key}\" key"
     return ""
 
 
@@ -367,8 +391,11 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
     or a document of the wrong shape (not an object, no "in" and no
     "montage", "steps"/"montage" not lists of the right entries, a
     numeric step field — start/end/at/dur/sub_size, hold_end — not a
-    number; a numeric string is read as the number it names), refuses
-    with a ClipError naming the file instead of a traceback."""
+    number; a numeric string is read as the number it names; a step
+    missing a key its op reads bare — op itself, a callout's text, a
+    hold's at, a lower_third's title, a ba's after — or a montage
+    segment without a clip), refuses with a ClipError naming the file
+    instead of a traceback."""
     REGIONS.clear()
     try:
         d = json.loads(path.read_text(encoding="utf-8"))
@@ -391,7 +418,7 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
     # string is normalized to the float it names (see
     # _number_field_error).
     for k, s in enumerate(d.get("steps", [])):
-        err = _step_number_error(s, f"step {k}")
+        err = _step_presence_error(s, f"step {k}") or _step_number_error(s, f"step {k}")
         if err:
             raise ClipError(f"spec {path} is not usable: {err}")
     err = _number_field_error(d, "hold_end", "")
@@ -400,12 +427,14 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
     for m in d.get("montage", []):
         if not isinstance(m, dict):
             continue
+        if "clip" not in m:
+            raise ClipError(f"spec {path} is not usable: a montage segment has no \"clip\" key")
         err = _number_field_error(m, "sub_size", "a montage segment")
         if err:
             raise ClipError(f"spec {path} is not usable: {err}")
         for s in m.get("callouts", []):
             if isinstance(s, dict):
-                err = _step_number_error(s, "a montage segment callout")
+                err = _step_presence_error(s, "a montage segment callout") or _step_number_error(s, "a montage segment callout")
                 if err:
                     raise ClipError(f"spec {path} is not usable: {err}")
     rel = lambda p: p if Path(p).is_absolute() else path.parent / p  # noqa: E731

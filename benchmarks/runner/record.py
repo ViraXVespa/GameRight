@@ -61,14 +61,32 @@ ARM_OF_TIER = {"simple": "with-simple", "full": "with-full"}
 MIN_RUNS_FOR_HEADLINE = 3
 
 
+def _die(msg: str) -> None:
+    print(f"record: FAIL: {msg}", file=sys.stderr)
+    raise SystemExit(1)
+
+
 def load_rows() -> list[dict]:
     if not RESULTS.is_file():
         return []
+    try:
+        text = RESULTS.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        _die(f"results record {RESULTS} is not readable: {exc}")
     rows = []
-    for line in RESULTS.read_text(encoding="utf-8").splitlines():
+    for lineno, line in enumerate(text.splitlines(), start=1):
         line = line.strip()
-        if line:
-            rows.append(json.loads(line))
+        if not line:
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            _die(f"results record {RESULTS} line {lineno} is not valid "
+                 "JSON — fix or remove that line and re-run")
+        if not isinstance(row, dict):
+            _die(f"results record {RESULTS} line {lineno} is not a JSON "
+                 "object — fix or remove that line and re-run")
+        rows.append(row)
     return rows
 
 
@@ -318,6 +336,11 @@ def main() -> int:
 
     args = parser.parse_args()
     if args.command == "add":
+        for name in ("input_tokens", "output_tokens", "total_tokens"):
+            value = getattr(args, name)
+            if value is not None and value < 0:
+                parser.error(f"--{name.replace('_', '-')} must not be "
+                             f"negative (got {value})")
         if args.kind == "setup" and (not args.tier or not args.prompt_sha256):
             parser.error("setup rows require --tier and --prompt-sha256")
         if args.kind == "run":

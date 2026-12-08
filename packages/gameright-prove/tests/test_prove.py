@@ -418,6 +418,19 @@ class SelftestsTests(unittest.TestCase):
               "VALUE = 1\n")
         self.assertEqual(discover_selftests(self.root), [])
 
+    def test_nested_tests_dirs_are_not_discovered(self):
+        # A test file under a NESTED tests/ folder (packages/<pkg>/tests/)
+        # whose fixtures merely embed --selftest text is a unittest file,
+        # not a standalone script: discovery excludes any tests path
+        # component, not just a leading tests/ prefix.
+        write(self.root, "packages/pkg/tests/test_fixture.py", SELFTEST_OK)
+        write(self.root, "deep/tests/helper.py", SELFTEST_OK)
+        self.assertEqual(discover_selftests(self.root), [])
+        # Control: the same content outside any tests/ folder IS found.
+        write(self.root, "tools/selfy.py", SELFTEST_OK)
+        found = discover_selftests(self.root)
+        self.assertEqual([rel for rel, _argv in found], ["tools/selfy.py"])
+
     def test_dispatchers_are_not_discovered(self):
         # An entry dispatcher names its subcommands' --selftest in its
         # COMMANDS table; the flag lives in the modules it dispatches to.
