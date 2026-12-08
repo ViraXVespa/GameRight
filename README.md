@@ -107,7 +107,41 @@ adopts the changelog discipline, the `design/` and `tools/data/`
 surfaces the commands read, and — for Godot games — the shot
 protocol its driver must implement.
 [docs/game-setup.md](docs/game-setup.md) walks through it,
-including where DepthDriver's remit begins.
+including where DepthDriver's remit begins. For a game repo
+that already exists — its own layout, changelog, and history —
+[docs/adopting.md](docs/adopting.md) is the incremental path.
+
+## Try it in your game
+
+Paste this prompt to the agent that works in your game repo.
+It installs GameRight, follows the adoption guide's simple
+setup (no restructuring), and reports back — the full setup
+that restructures a repo into GameRight's layout happens only
+if you say so.
+
+<!-- try-it-prompt:start -->
+```text
+Set up GameRight in this game repo.
+
+1. Install it: `pip install gameright` (all toolsets). If this
+   project is not a Godot project, install only the generic
+   toolsets instead: `pip install gameright-core gameright-look
+   gameright-prove gameright-doc gameright-media gameright-img`.
+2. Read GameRight's adoption guide and follow it:
+   https://github.com/ViraXVespa/GameRight/blob/main/docs/adopting.md
+   Do the SIMPLE setup: the minimum viable steps first, then its
+   numbered steps in order. Pass `--root` pointing at this repo
+   to every GameRight command. Do not restructure this repo,
+   rename its layout, or reformat its existing changelog or docs.
+3. FULL setup is opt-in only: if — and only if — I say "full",
+   also do the guide's full-tier section, which restructures this
+   repo into GameRight's layout. Without my explicit say-so, stop
+   at simple.
+4. Run the guide's closing checks and report back: what you set
+   up, the check results, anything a step needs from me, and
+   anything that did not work.
+```
+<!-- try-it-prompt:end -->
 
 ## Documentation
 
