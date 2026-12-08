@@ -630,6 +630,68 @@ class FrameRateParsing(unittest.TestCase):
         self.assertEqual(self._info_with_rate("")["fps"], 0.0)
 
 
+@unittest.skipUnless(HAVE_FFMPEG, "ffmpeg/ffprobe not on PATH")
+class ReframeSidecarRefusals(unittest.TestCase):
+    """reframe() called with comparison=None loads the producer's
+    .comparison.json sidecar itself; a bad one refuses as ClipError
+    through the same guarded loader the montage compose site uses,
+    never a raw JSONDecodeError / TypeError / KeyError out of the
+    API surface."""
+
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.root = Path(self._td.name)
+        self.a = _static_clip(self.root / "a.mp4")
+        self.plain = _static_clip(self.root / "plain.mp4", extra=":enable='eq(0,1)'")
+        self.sidecar = self.root / "a.comparison.json"
+        self.region = [40, 0, 80, 120]
+
+    def tearDown(self):
+        self._td.cleanup()
+
+    def _reframe(self, **kw) -> bool:
+        return track.reframe(self.a, self.region, self.root / "out.mp4", (120, 150), **kw)
+
+    def test_malformed_sidecar_refused(self):
+        self.sidecar.write_text("not json {", encoding="utf-8")
+        with self.assertRaises(clip.ClipError) as cm:
+            self._reframe()
+        self.assertIn("comparison sidecar", str(cm.exception))
+        self.assertIn("is not usable: not readable JSON", str(cm.exception))
+
+    def test_nonobject_sidecar_refused(self):
+        self.sidecar.write_text("[1, 2]", encoding="utf-8")
+        with self.assertRaises(clip.ClipError) as cm:
+            self._reframe()
+        self.assertIn('it must be an object naming "before" and "after"', str(cm.exception))
+
+    def test_sidecar_missing_after_refused(self):
+        self.sidecar.write_text(json.dumps({"before": "a.mp4"}), encoding="utf-8")
+        with self.assertRaises(clip.ClipError) as cm:
+            self._reframe()
+        self.assertIn('it must be an object naming "before" and "after"', str(cm.exception))
+
+    @unittest.skipUnless(HAVE_PIL, "Pillow not installed")
+    def test_valid_sidecar_reframes(self):
+        self.sidecar.write_text(
+            json.dumps({"before": "a.mp4", "after": "plain.mp4"}), encoding="utf-8")
+        self.assertTrue(self._reframe())
+        got = clip.info(self.root / "out.mp4")
+        self.assertEqual((got["w"], got["h"]), (120, 150))
+
+    @unittest.skipUnless(HAVE_PIL, "Pillow not installed")
+    def test_explicit_comparison_ignores_sidecar(self):
+        # An explicit recipe is the untouched path: the sidecar is
+        # never read, so even a malformed one cannot refuse the call.
+        self.sidecar.write_text("not json {", encoding="utf-8")
+        ok = track.reframe(self.a, self.region, self.root / "out.mp4", (120, 150),
+                           comparison={"before": "a.mp4", "after": "plain.mp4"},
+                           base=self.root)
+        self.assertTrue(ok)
+        got = clip.info(self.root / "out.mp4")
+        self.assertEqual((got["w"], got["h"]), (120, 150))
+
+
 class MoviesJsonRefusals(unittest.TestCase):
     """Malformed or mis-shaped user JSON refuses as ClipError naming
     the file, never a traceback out of region()/keys() (audit F5)."""
