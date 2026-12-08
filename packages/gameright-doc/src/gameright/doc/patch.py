@@ -74,7 +74,10 @@ def _arg_text(inline: str | None, file_arg: str | None, root: Path, what: str) -
             path = cand
         if not path.is_file():
             raise _Refused(f"--{what}-file {file_arg} is not a file.")
-        return docio.read_text(path).text
+        try:
+            return docio.read_text(path).text
+        except (OSError, UnicodeDecodeError):
+            raise _Refused(f"--{what}-file {file_arg} is not readable UTF-8 text.") from None
     if inline is None:
         raise _Refused(f"pass --{what} or --{what}-file.")
     if "\\n" in inline and "\n" not in inline:
@@ -431,7 +434,11 @@ def build_patch(root: Path, action: str, opts: dict) -> Found:
                 plan_path = cand
             if not plan_path.is_file():
                 raise _Refused(f"plan file {plan_arg} is not a file.")
-            return op_apply(root, docio.read_text(plan_path).text, dry_run=bool(opts.get("dry_run")))
+            try:
+                plan_text = docio.read_text(plan_path).text
+            except (OSError, UnicodeDecodeError):
+                raise _Refused(f"plan file {plan_arg} is not readable UTF-8 text.") from None
+            return op_apply(root, plan_text, dry_run=bool(opts.get("dry_run")))
     except _Refused as exc:
         return _fail([str(exc)], action=action, changed=0)
     return _fail([f"unknown patch action {action!r} (one of {', '.join(ACTIONS)})."], action=action, changed=0)
