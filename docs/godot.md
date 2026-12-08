@@ -29,10 +29,15 @@ gameright prove script-cap --root ~/path/to/game-repo
 ```
 
 `script-cap` — duplicate `.gd` basenames (any casing), stray `.gd`
-files outside `scripts/` (`tools/` and `addons/` excepted), and the
-size cap (`--limit` bytes, default 10000). Vendored `addons/` code is
-a legitimate home but is not capped or dupe-scanned — it is not the
-project's code to rename.
+files outside the tree's code roots, and the size cap (`--limit`
+bytes, default 10000). The roots are `scripts/` and `tools/data/`
+by default (so `tools/` and `addons/` are legitimate homes), or the
+top-level `code_roots` list the tree declares in
+`design/routes.yaml` — a project whose code lives in `src/` declares
+`code_roots: [src]` and is judged against its real tree. Vendored
+`addons/` code is a legitimate home but is not capped or
+dupe-scanned — it is not the project's code to rename. A tree whose
+only scripts are vendored gets an INFO, not a PASS over nothing.
 
 ## The prove runtime gates: `gameright prove <gd-load|import|smoke|warnscan|build>`
 

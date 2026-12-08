@@ -56,7 +56,7 @@ from pathlib import Path
 
 from . import gates
 from gameright.doc import docio
-from gameright.core.found import Found, _missing_root, _rel
+from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _rel, code_roots
 
 
 class Refused(Exception):
@@ -152,7 +152,7 @@ def _restore(backups: dict[Path, bytes | None]) -> None:
 # ---------------------------------------------------------------------------
 
 SKIP_PARTS = ("archives", ".archive_worktrees")  # top-level dirs every walker skips
-LIVE_GD_DIRS = ("scripts", "tools/data")  # every .gd Godot runs in a game tree
+LIVE_GD_DIRS = DEFAULT_CODE_ROOTS  # the default live set; a tree may declare its own (design/routes.yaml code_roots)
 
 
 def iter_gd(root: Path, *, sub: str = "scripts") -> list[Path]:
@@ -168,8 +168,16 @@ def iter_gd(root: Path, *, sub: str = "scripts") -> list[Path]:
 
 
 def live_gd(root: Path) -> list[Path]:
-    """Every live .gd: game + debug code under LIVE_GD_DIRS, no folder exempt."""
-    return sorted(p for d in LIVE_GD_DIRS for p in iter_gd(root, sub=d))
+    """Every live .gd: game + debug code under the tree's code roots,
+    no folder exempt. The roots are the tree's declared code roots
+    (core's code_roots, shared with code-map check and script-cap);
+    a declaration that cannot be read falls back to the default set
+    here — the verdict consumers refuse that same declaration
+    plainly, so the tree is never silently green overall."""
+    roots, problem = code_roots(root)
+    if problem:
+        roots = list(LIVE_GD_DIRS)
+    return sorted(p for d in roots for p in iter_gd(root, sub=d))
 
 
 # Cluster-folder naming rule (the demo's design/refactor.md "Cluster

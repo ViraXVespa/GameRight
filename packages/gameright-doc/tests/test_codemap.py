@@ -288,6 +288,93 @@ class CheckTests(TreeCase):
         self.assertEqual(found.fields["found"], 0)
 
 
+SRC_MAP = """# Live code map
+
+| System | Live files |
+|--------|------------|
+| Core | `src/main.gd`, `src/player.gd` |
+| Data | `tools/data/defs.gd` |
+"""
+
+SRC_SCRIPTS = ("src/main.gd", "src/player.gd", "tools/data/defs.gd")
+
+
+def make_src_tree(root: Path, routes_text: str | None = "code_roots: [src, tools/data]\n") -> Path:
+    make_tree(root, map_text=SRC_MAP, scripts=SRC_SCRIPTS)
+    if routes_text is not None:
+        (root / "design" / "routes.yaml").write_text(routes_text, encoding="utf-8")
+    return root
+
+
+class CodeRootsCheckTests(unittest.TestCase):
+    """Issue #64: check diffs against the tree's declared code roots,
+    and a check whose live set is empty reports that plainly instead
+    of passing vacuously."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_declared_src_roots_pass_with_real_counts(self):
+        make_src_tree(self.root)
+        found = build_check(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["scripts"], len(SRC_SCRIPTS))
+        self.assertEqual(found.fields["mapped"], len(SRC_SCRIPTS))
+        self.assertEqual(found.fields["roots"], "src,tools/data")
+
+    def test_unmapped_src_script_is_caught(self):
+        make_src_tree(self.root)
+        extra = self.root / "src" / "secret.gd"
+        extra.write_text("extends Node\n", encoding="utf-8")
+        found = build_check(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["unmapped"], 1)
+        self.assertIn("UNMAPPED src/secret.gd", found.lines)
+
+    def test_without_a_declaration_the_default_roots_stand(self):
+        # Undeclared means the demo's live set, exactly as before
+        # #64: only tools/data/defs.gd is live here. The declaration
+        # is what moves the universe; its absence changes nothing.
+        make_src_tree(self.root, routes_text=None)
+        found = build_check(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["scripts"], 1)
+        self.assertEqual(found.fields["roots"], "scripts,tools/data")
+
+    def test_zero_live_scripts_is_info_not_a_vacuous_pass(self):
+        make_tree(
+            self.root,
+            map_text="# Live code map\n\n| System | Live files |\n"
+            "|--------|------------|\n| Data | `tools/data/defs.json` |\n",
+            scripts=(),
+        )
+        payload = self.root / "tools" / "data" / "defs.json"
+        payload.parent.mkdir(parents=True)
+        payload.write_text("{}\n", encoding="utf-8")
+        found = build_check(self.root)
+        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.fields["scripts"], 0)
+        self.assertTrue(
+            any("examined nothing" in line for line in found.lines), found.lines)
+
+    def test_broken_declaration_fails_plainly(self):
+        make_src_tree(self.root, routes_text="code_roots: src\n")
+        found = build_check(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "code-roots-unreadable")
+        self.assertTrue(any("code_roots" in line for line in found.lines))
+
+    def test_live_gd_takes_explicit_roots(self):
+        make_src_tree(self.root)
+        self.assertEqual(
+            live_gd(self.root, ["src"]), ["src/main.gd", "src/player.gd"])
+        self.assertEqual(live_gd(self.root), ["tools/data/defs.gd"])
+
+
 class RowTests(TreeCase):
     def test_row_by_full_path(self):
         found = build_row(self.root, "scripts/beta/beta_run.gd")

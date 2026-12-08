@@ -15,12 +15,17 @@ The format, exactly as the demo defines it (do not invent a new one):
   full-path tick before it — that is how a facade's cluster helpers are
   listed. A tick ending in ``/`` is a folder: every file under it is
   covered by the row.
-- ``check`` diffs the tree's live .gd files (``scripts/`` and
-  ``tools/data/``, the demo's live set) against the rows: a script no
+- ``check`` diffs the tree's live .gd files (the tree's code roots:
+  ``scripts/`` and ``tools/data/``, the demo's live set, unless the
+  tree declares its own in design/routes.yaml — see
+  ``gameright.core.found.code_roots``) against the rows: a script no
   row covers is UNMAPPED, a listed file that does not exist is MISSING,
   a script in two rows is a DUPLICATE. A file lives in exactly one row;
   naming another row's file in prose (no backticks) is how rows refer
-  to each other without duplicating.
+  to each other without duplicating. When the code roots hold no live
+  .gd at all, check reports that in plain words as an INFO — a PASS
+  over a universe that contains none of the project's scripts is a
+  vacuous pass, and this check does not issue one (issue #64).
 - ``row`` prints the one row for a script path or a system name,
   instead of reading the whole map (the demo's map runs ~21 KB).
 - ``patch`` mutates one row: add / remove / rename listed paths, with
@@ -61,7 +66,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from . import docio
-from gameright.core.found import Found, _missing_root, _root
+from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _root, code_roots
 
 MAP_REL = "design/code-map.md"
 
@@ -409,18 +414,21 @@ def _rewrite_row_line(text: str, index: int, new_line: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# the live set — the demo's gd_lib.live_gd: scripts/ + tools/data/
+# the live set — the demo's gd_lib.live_gd, over the tree's code roots
 # ---------------------------------------------------------------------------
 
-LIVE_GD_DIRS = ("scripts", "tools/data")
+LIVE_GD_DIRS = DEFAULT_CODE_ROOTS
 SKIP_PARTS = ("archives", ".archive_worktrees")
 
 
-def live_gd(root: Path) -> list[str]:
-    """Every live .gd under the demo's live dirs, repo-relative posix,
-    sorted. Archives and worktree checkouts are not live."""
+def live_gd(root: Path, roots: list[str] | None = None) -> list[str]:
+    """Every live .gd under the code roots, repo-relative posix,
+    sorted. Archives and worktree checkouts are not live. ``roots``
+    defaults to the demo's live dirs; build_check passes the tree's
+    effective roots (its design/routes.yaml declaration, read through
+    core's code_roots)."""
     found: list[str] = []
-    for sub in LIVE_GD_DIRS:
+    for sub in LIVE_GD_DIRS if roots is None else roots:
         base = root / sub
         if not base.is_dir():
             continue
@@ -491,16 +499,32 @@ def build_check(root: Path) -> Found:
     if loaded is None:
         return _missing_map(root, "check")
     rows, _text = loaded
-    scripts = live_gd(root)
+    roots, problem = code_roots(root)
+    if problem:
+        return Found(
+            lines=[
+                f"# code-map check: {MAP_REL}",
+                f"root: {root}",
+                "design/routes.yaml declares the code roots this check "
+                f"diffs against, but they could not be read: {problem}",
+                "Fix the declaration (a top-level code_roots list of "
+                "tree-relative directories) or remove it to use the "
+                "default roots (scripts/, tools/data/). Nothing was checked.",
+            ],
+            status="FAIL",
+            fields={"action": "check", "found": 0, "error": "code-roots-unreadable"},
+        )
+    scripts = live_gd(root, roots)
     unmapped = [s for s in scripts if not file_is_mapped(s, rows)]
     missing = [p for p in listed_file_paths(rows) if not (root / p).is_file()]
     dupes = duplicate_rows(scripts, rows)
     mapped = len(scripts) - len(unmapped)
+    roots_label = ", ".join(r + "/" for r in roots)
     lines = [
         f"# code-map check: {MAP_REL}",
         f"root: {root}",
         f"rows: {len(rows)}  scripts: {len(scripts)}  mapped: {mapped}",
-        "measure: live .gd (scripts/, tools/data/) vs code-map ticks; "
+        f"measure: live .gd ({roots_label}) vs code-map ticks; "
         "folder ticks cover their children; a script in two rows is a duplicate",
     ]
     lines += [f"UNMAPPED {s}" for s in unmapped]
@@ -514,19 +538,35 @@ def build_check(root: Path) -> Found:
             "DUPLICATE -> keep one row, `--remove` it from the others "
             "(name it there without backticks)",
         ]
+    fields = {
+        "action": "check",
+        "rows": len(rows),
+        "scripts": len(scripts),
+        "mapped": mapped,
+        "unmapped": len(unmapped),
+        "missing": len(missing),
+        "duplicate": len(dupes),
+        "roots": ",".join(roots),
+        "found": 1,
+    }
+    if not scripts and not failed:
+        # The map's own listings were verified (nothing MISSING), but
+        # the live half of the diff examined nothing: a PASS here
+        # would be vacuous. Report it plainly instead (issue #64).
+        lines += [
+            f"no live .gd files under the code roots ({roots_label}): "
+            "the UNMAPPED half of this check examined nothing, so this "
+            "is not a PASS.",
+            "If the project keeps its scripts elsewhere, declare "
+            "code_roots in design/routes.yaml (a top-level list of "
+            "tree-relative directories); without a declaration the "
+            "roots are scripts/ and tools/data/.",
+        ]
+        return Found(lines=lines, status="INFO", fields=fields)
     return Found(
         lines=lines,
         status="FAIL" if failed else "PASS",
-        fields={
-            "action": "check",
-            "rows": len(rows),
-            "scripts": len(scripts),
-            "mapped": mapped,
-            "unmapped": len(unmapped),
-            "missing": len(missing),
-            "duplicate": len(dupes),
-            "found": 1,
-        },
+        fields=fields,
     )
 
 

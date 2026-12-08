@@ -178,12 +178,17 @@ Two honest notes. The runtime gates run Godot in your project,
 so Godot's own files appear: the `.godot/` import cache and
 `.uid` sidecars (that is what a gate is — GameRight writes
 none of it). And the Godot checkers read live GDScript under
-`scripts/` and `tools/data/` — `script-cap` reports a `.gd`
-file anywhere else (outside `tools/` and `addons/`) as a stray
-and fails on it. If your code lives somewhere else, that is
-the layout question the full tier takes up; under simple
-adoption, treat `script-cap`'s stray list as a map of where
-your code lives, not a verdict on it. The godot-qa checkers'
+the tree's **code roots** — `scripts/` and `tools/data/` by
+default, so `script-cap` reports a `.gd` file anywhere else
+(outside `tools/` and `addons/`) as a stray and fails on it.
+If your code lives somewhere else — a `src/` tree, say —
+declare the roots instead of moving the code: a top-level
+`code_roots` list in `design/routes.yaml` (step 4's file;
+creating it early just for this is fine), and `script-cap`,
+`doc code-map check`, and the lint group all read the same
+declaration. A checker whose code roots hold no scripts at
+all says so in its result (INFO) rather than passing over an
+empty universe. The godot-qa checkers'
 allow/hold files (`tools/data/dupes_allow.json`,
 `tools/data/unused_hold.json`) are optional: absent, they are
 read as empty.
@@ -315,6 +320,22 @@ doors:
     file: design/code-map.md
 ```
 
+The same file also carries the tree's **code roots**: a
+top-level `code_roots` list naming the directories the
+project's own code lives in — the live-code universe
+`doc code-map check`, `prove script-cap`, and the lint
+group all read:
+
+```yaml
+code_roots: [src]
+```
+
+Undeclared, the roots are `scripts/` and `tools/data/`.
+The declaration is how a project whose code lives elsewhere
+tells the checkers where it lives, without moving anything;
+a declaration that cannot be read is refused plainly by
+the checkers rather than silently defaulted past.
+
 **The code map — `design/code-map.md`.** One table, one row
 per system, live files as backtick-ticked paths (a bare
 basename inherits the folder of the last full path before
@@ -328,8 +349,11 @@ it):
 ```
 
 `gameright doc code-map check --root .` diffs the map against
-the live `.gd` files under `scripts/` and `tools/data/`:
+the live `.gd` files under the code roots (`scripts/` and
+`tools/data/` unless the tree declares its own, above):
 UNMAPPED, MISSING, DUPLICATE, with the fix named for each.
+If the roots hold no live `.gd` at all, the result is INFO
+saying so — never a PASS over an empty universe.
 Remember rule 3: with no map at all, this command **fails**
 (`error=missing-code-map`) rather than degrading — that
 failure is the signal to author the first table, which for
@@ -459,7 +483,7 @@ work item, sized like a small debug tool.
 | --- | --- | --- | --- |
 | `changelog/unreleased/*.md` | `doc changelog` | you, one entry per change | no pending entries; `next` reports none |
 | `CHANGELOG.md` | `doc changelog` | yours already; `assemble` adds sections | derivation needs a recognized version heading (`## M.m.p`, `## vM.m.p`, `## [M.m.p]`) or a `v*` tag |
-| `design/routes.yaml` | `look route`, `look context`, `prove load-graph`, `prove smoke --door/--job` | you | the readers report `INFO` |
+| `design/routes.yaml` | `look route`, `look context`, `prove load-graph`, `prove smoke --door/--job`; its `code_roots` by `doc code-map check`, `prove script-cap`, the lint group | you | the readers report `INFO`; no `code_roots` means the default roots (`scripts/`, `tools/data/`) |
 | `design/*.md` | `look context`, `prove load-graph` | you | — |
 | `design/code-map.md` | `doc code-map`, `look context` | you (first table); `code-map patch` maintains it | `code-map check` **fails** |
 | `design/tunables*.md` | `doc tunable` | you | no rows to read |

@@ -234,7 +234,7 @@ Arguments:
 
 ### `gameright prove script-cap`
 
-Check a Godot tree's scripts: duplicate .gd basenames, strays outside scripts/, and the size cap.
+Check a Godot tree's scripts: duplicate .gd basenames, strays outside the code roots (design/routes.yaml code_roots; default scripts/ + tools/data/), and the size cap.
 
 Arguments:
 
