@@ -1,0 +1,148 @@
+# gameright-doc — the writing commands
+
+Part of [GameRight](../README.md). The doc group is the repo's
+writing surface: bounded document edits, shared task files, the
+tunables numbers layer, the code-map table, and log pruning —
+`gameright-doc` (PyPI). One member of the group is not here:
+`gameright doc changelog` is gameright-core's (the changelog
+mechanics live in core, by the standing ruling that what
+everything requires lives there) and is covered in
+[core.md](core.md); the mechanics themselves are specified in
+[changelog/README.md](../changelog/README.md).
+
+## `gameright doc prune`: automatic log pruning
+
+The demo's `session.py clean`, reborn the way the audit's redesign
+asked for it: instead of a weekly `--new-week` wipe ritual, pruning is
+by **total size**. The command measures a tree's whole `_logs/`, and
+when it exceeds the budget (default 100 MB, `--max-mb N` to change)
+it deletes the **oldest runs first** — a run is a stamped summary
+plus its same-stamp companions — until the tree fits.
+
+```
+gameright doc prune --root ~/path/to/game-repo
+gameright doc prune --root ~/path/to/game-repo --max-mb 50 --apply
+```
+
+Safety is the design centre, because this command deletes:
+
+- **Dry-run by default.** Without `--apply` it only reports what it
+  would delete (each file with its size and age). Deletion never
+  happens on a plain run.
+- **Nothing outside `<root>/_logs/` is ever touched.** A symlinked
+  `_logs/` is refused in plain words, symlinked files are never
+  candidates, and every file is re-checked against its job folder
+  before it is unlinked.
+- **Each job's newest run is always kept**, so `gameright look summary`
+  always has something to read; legacy `summary.txt` files are kept
+  too. `index.txt` is never deleted — after a prune it is rewritten
+  keeping only the rows whose summary file still exists.
+- A tree with no `_logs/`, or one already under budget, degrades to a
+  plain-words INFO result with exit 0, like the rest of the group.
+
+It lives in the doc group — the repo's writing group, home of the
+doc-patch library — because it deletes; the look group stays purely
+read-only (Vira's ruling, 2026-12-07). It still pairs with
+`gameright look summary`: prune keeps each job's newest run, and summary
+is how you read what remains. The write is explicit in its help
+and the `--apply` flag. Validated on a copy of the
+demo's real logs (prove, build-gate, gd-load-check, dupes;
+1,553,945 bytes): a 1 MB budget freed 546,606 bytes across 17 old
+runs, every job's newest run survived, and `gameright look summary` read
+the pruned jobs back correctly.
+
+## The doc write batch: `gameright doc patch`, `gameright doc task`, `gameright doc tunable`
+
+The rest of the doc group — the demo's `docs.py`, rebuilt. Where
+`doc changelog` covers the release record, these three cover the
+day-to-day writing the demo routed through one entry: bounded doc
+edits, shared task files, and the tunables numbers layer. All three
+take `--root` like the rest of the CLI, speak the same RESULT
+grammar, and preserve a file's BOM and line endings on every write.
+
+```bash
+gameright doc patch replace --file design/combat.md --old "x" --new "y" [--root <tree>] [--dry-run]
+gameright doc task list [--owner build|web|bot] [--root <tree>]
+gameright doc tunable get --key CAM_PITCH [--root <tree>]
+```
+
+**`doc patch`** is the sanctioned edit route: `replace` (first
+occurrence, idempotent — an already-applied edit is a skip),
+`ensure-line` (append, or after an `--after` anchor),
+`set-read-when`, `write` (create/overwrite from `--text`,
+`--text-file`, or `--b64`; `--append` to append), `replace-file`
+(whole-file rewrite of an existing file, with added/removed line
+counts), and `apply` (a JSON plan of those ops, validated up front
+before anything is written). Safety is inherited from the demo's
+invariants: an edit that would leave a `.py` file uncompilable — or
+push its `from __future__` import off the first statement — is
+refused before writing; `.gd` text is normalized to tab indentation;
+`write`/`replace-file` refuse an empty body (no blanking a file by
+accident); a target escaping `--root` or pointing into `.git` is
+refused; `--dry-run` validates and reports without writing. The
+demo's `patch changelog` / `next-label` are not carried over — the
+label system they served is superseded by `gameright doc changelog` — and
+its GDScript function surgery is code editing, not doc editing.
+
+**`doc task`** is the task-file lifecycle over a tree's
+`design/tasks/`: `list`, `show`, `new`, `update` (status / needs /
+one `## ` section), `done`, `index`, `check`. The format is the
+demo's — one `<id>.md` per open task, header fields (id, owner,
+status, done-when, resume, needs), a generated README index between
+markers — and so are the rules `check` enforces: kebab ids equal to
+the file name, owner in build/web/bot, status in open/active/blocked,
+filled done-when, needs naming open tasks only, blocked tasks naming
+what they wait on. `done` deletes the file (there is no archive),
+unblocks its dependants, and refreshes the index; the demo's
+automatic bullet into the game repo's legacy `design/changelog`
+files is now an opt-in, `done --changelog <file>`. The demo's
+resume/command lint (validated against that repo's routes and tool
+table) is game-repo wiring and is not ported; `check` validates the
+task format only, and `task compact` is slice tooling, left there.
+
+**`doc tunable`** is the numbers layer in `design/tunables*.md`:
+`get` (a row by key or alias — exact, then substring, then
+token-set), `set` (one row's Live cell; exactly one match or it
+refuses, naming the candidates), `add` (a row below an anchor key's
+row, other cells `-`), `list` (every row, filterable by `--key`
+fragment or `--system`), and `diff` (the same key defined twice with
+different Live values is drift and fails). The demo's code side —
+rewriting GDScript balance defaults, slider rows, and enemy stat
+ranges, and diffing docs against code — is not ported: those formats
+are the game repo's own balance system (the audit classifies them as
+game-repo data formats), so they stay with the game repos, and this
+command owns the doc layer every game repo shares.
+
+Validated against the frozen demo (read paths, read-only) and a
+scratch copy of its design tree (write paths).
+
+## `gameright doc code-map <check|row|patch|sweep>`
+
+The demo's `docs.py code-map`, ported on Vira's ruling that code-map
+and its load-graph tooling belong in the tools system. The target
+tree's `design/code-map.md` is one table — one row per system, live
+files as backtick-ticked paths, a bare basename inheriting the folder
+of the last full-path tick before it, a tick ending in `/` covering
+its folder's children.
+
+```
+gameright doc code-map check --root ~/path/to/game-repo
+gameright doc code-map row --path scripts/foo/bar.gd --root ~/path/to/game-repo
+gameright doc code-map patch --system Debug --add scripts/x.gd --root ~/path/to/game-repo
+gameright doc code-map sweep --system Dungeon --root ~/path/to/game-repo
+```
+
+`check` diffs the tree's live .gd files (`scripts/`, `tools/data/`)
+against the rows — UNMAPPED / MISSING / DUPLICATE, with the fix named
+for each; `row` prints the one row for a script path or system name
+instead of reading the whole ~21 KB map; `patch` mutates one row
+(`--add` / `--remove` / `--rename old=new`, comma-separated where the
+demo repeated flags; `--dry-run` writes nothing) with the demo's
+tick-placement rules and its BOM/EOL-preserving write discipline;
+`sweep` prints a per-system coverage checklist. Validated against the
+frozen demo: check reproduces the demo tool's verdict exactly
+(593 scripts, all mapped), a patch applied by both tools to scratch
+copies of the demo's map is byte-identical, and sweep reproduces the
+demo's results including its folder-tick wart (a folder tick is
+checked with `is_file()`, so it reports missing — kept deliberately,
+not silently fixed).
