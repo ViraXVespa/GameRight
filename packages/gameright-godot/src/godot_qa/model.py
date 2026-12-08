@@ -15,6 +15,15 @@ from pathlib import Path
 from typing import Any
 
 
+class DataFileError(ValueError):
+    """A user-maintained JSON data file (a dupes allow list, an unused
+    hold list) cannot be used as written: unreadable JSON, the wrong
+    top-level shape, or an entry missing the keys the checker needs.
+    The message names the file and the problem in plain words; the
+    checker's run() catches this and returns it as a FAIL Report
+    instead of dying with a traceback."""
+
+
 @dataclass
 class Report:
     checker: str

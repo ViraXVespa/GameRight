@@ -24,7 +24,7 @@ import tempfile
 from pathlib import Path
 
 from . import promo
-from .clip import H264, ClipError, _font, _run, aspect_box, info, join as _xfade_join, trim, zoom
+from .clip import H264, ClipError, _font, _run, aspect_box, info, join as _xfade_join, load_movies, trim, zoom
 
 # Label and title corners: ba/wipe labels and montage chip titles sit top-left and top-right.
 CORNERS = ((0.0, 0.0, 0.36, 0.2), (0.64, 0.0, 0.36, 0.2))
@@ -74,12 +74,23 @@ def keys(spec, w: int, h: int, root: Path | None = None, movie: str = "", base: 
     if isinstance(spec, str):
         p = Path(spec) if Path(spec).is_absolute() else (base or Path.cwd()) / spec
         if spec.endswith(".json") and p.is_file():
-            spec = [[r["t"], *r["box"]] for r in json.loads(p.read_text(encoding="utf-8"))]
+            try:
+                frames = json.loads(p.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+                raise ClipError(f"track file {p} is not usable: not readable JSON ({e})") from None
+            if not isinstance(frames, list) or not all(
+                isinstance(r, dict) and "t" in r and isinstance(r.get("box"), (list, tuple))
+                for r in frames
+            ):
+                raise ClipError(f"track file {p} is not usable: rows must be objects with \"t\" and \"box\"")
+            spec = [[r["t"], *r["box"]] for r in frames]
         else:
             mpath = (root or Path.cwd()) / "tools" / "data" / "movies.json"
             if not mpath.is_file():
                 raise ClipError(f"no tools/data/movies.json under {root or Path.cwd()} for track {spec!r}")
-            m = json.loads(mpath.read_text(encoding="utf-8"))["movies"].get(movie, {})
+            m = load_movies(mpath).get(movie, {})
+            if not isinstance(m, dict):
+                raise ClipError(f"movies.json {mpath} is not usable: movie {movie!r} is not an object")
             if spec not in m.get("tracks", {}):
                 raise ClipError("no track %r in movie %r" % (spec, movie))
             spec = m["tracks"][spec]

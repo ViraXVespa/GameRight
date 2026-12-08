@@ -88,5 +88,46 @@ class DupesGate(unittest.TestCase):
         self.assertEqual(rep.checker, "dupes")
 
 
+class DupesAllowRefusals(unittest.TestCase):
+    """A malformed allow file refuses as a plain FAIL Report naming the
+    file, never a traceback (audit F6/F11)."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = fixtures.dupes_tree(Path(self._tmp.name))
+        self.allow = self.root / dupes_gate.DEFAULT_ALLOW
+        self.allow.parent.mkdir(parents=True, exist_ok=True)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def gate_with(self, text: str):
+        self.allow.write_text(text, encoding="utf-8")
+        return dupes.run(self.root, gate=True)
+
+    def test_malformed_allow_json_fails_plainly(self):
+        rep = self.gate_with("not json {")
+        self.assertEqual(rep.status, "FAIL")
+        self.assertTrue(any(dupes_gate.DEFAULT_ALLOW in line and "JSON" in line
+                            for line in rep.lines), rep.lines)
+
+    def test_allow_not_a_list_fails_plainly(self):
+        rep = self.gate_with('{"key": "x"}')
+        self.assertEqual(rep.status, "FAIL")
+        self.assertTrue(any("must hold a JSON list" in line for line in rep.lines), rep.lines)
+
+    def test_allow_entry_without_key_fails_plainly(self):
+        rep = self.gate_with('[{"kind": "run", "why": "no key here"}]')
+        self.assertEqual(rep.status, "FAIL")
+        self.assertTrue(any('has no "key"' in line for line in rep.lines), rep.lines)
+
+    def test_load_allow_raises_data_file_error(self):
+        from godot_qa.model import DataFileError
+
+        self.allow.write_text("not json {", encoding="utf-8")
+        with self.assertRaises(DataFileError):
+            dupes_gate.load_allow(self.root)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -72,5 +72,47 @@ class UnusedSweep(unittest.TestCase):
         self.assertTrue(rep.result_line().startswith("RESULT PASS"))
 
 
+class UnusedHoldRefusals(unittest.TestCase):
+    """A malformed hold file refuses as a plain FAIL Report naming the
+    file, never a traceback (audit F7/F11). The fixture tree's own
+    hold file is well-formed; each test overwrites it."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = fixtures.unused_tree(Path(self._tmp.name))
+        self.hold = self.root / "tools/data/unused_hold.json"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def run_with(self, text: str):
+        self.hold.write_text(text, encoding="utf-8")
+        return unused.run(self.root)
+
+    def test_malformed_hold_json_fails_plainly(self):
+        rep = self.run_with('{"hold": [')
+        self.assertEqual(rep.status, "FAIL")
+        self.assertTrue(any("unused_hold.json" in line and "JSON" in line
+                            for line in rep.lines), rep.lines)
+
+    def test_hold_not_an_object_fails_plainly(self):
+        rep = self.run_with('[{"path": "a.gd", "name": "f", "why": "w"}]')
+        self.assertEqual(rep.status, "FAIL")
+        self.assertTrue(any('"hold" list' in line for line in rep.lines), rep.lines)
+
+    def test_hold_entry_missing_keys_fails_plainly(self):
+        rep = self.run_with('{"hold": [{"path": "a.gd"}]}')
+        self.assertEqual(rep.status, "FAIL")
+        self.assertTrue(any('"path", "name" and "why"' in line for line in rep.lines), rep.lines)
+
+    def test_load_hold_raises_data_file_error(self):
+        from godot_qa import graph
+        from godot_qa.model import DataFileError
+
+        self.hold.write_text('{"hold": [', encoding="utf-8")
+        with self.assertRaises(DataFileError):
+            graph.load_hold(self.root)
+
+
 if __name__ == "__main__":
     unittest.main()

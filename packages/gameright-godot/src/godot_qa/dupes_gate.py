@@ -16,6 +16,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import dupes_clone as C
+from .model import DataFileError
 
 # The demo's exceptions file, relative to the target root. A project
 # with a different layout passes its own path to load_allow/check.
@@ -48,8 +49,23 @@ def gated(rows: list[dict], score: int) -> list[dict]:
     return [r for r in rows if r["kind"] == "run" or r["score"] >= score]
 
 def load_allow(root: Path, allow_rel: str = DEFAULT_ALLOW) -> list[dict]:
+    """The allow file's entries, validated at the load: the file is
+    user-maintained, so unreadable JSON, a non-list top level, or an
+    entry with no "key" raises DataFileError naming the problem
+    instead of crashing the gate further down."""
     p = root / allow_rel
-    return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else []
+    if not p.is_file():
+        return []
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise DataFileError(f"allow file {allow_rel} cannot be read as JSON: {e}") from None
+    if not isinstance(data, list):
+        raise DataFileError(f"allow file {allow_rel} must hold a JSON list of allow entries")
+    for n, a in enumerate(data, 1):
+        if not isinstance(a, dict) or "key" not in a:
+            raise DataFileError(f"allow file {allow_rel} entry {n} has no \"key\"")
+    return data
 
 def check(root: Path, rows: list[dict], score: int, allow_rel: str = DEFAULT_ALLOW) -> dict:
     allow = {a["key"]: a for a in load_allow(root, allow_rel)}

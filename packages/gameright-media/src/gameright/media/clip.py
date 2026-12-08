@@ -253,14 +253,32 @@ def size_of(spec: str) -> tuple[int, int]:
         raise ClipError(f"size {spec!r} is not x, x-square, x-portrait, or WxH") from None
 
 
+def load_movies(path: Path) -> dict:
+    """The "movies" table of a movies.json file, as a dict.
+
+    The file is user-maintained: unreadable JSON, or a top level with
+    no "movies" object, refuses with a ClipError naming the file
+    instead of escaping the clip handler as a traceback.
+    """
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise ClipError(f"movies.json {path} is not usable: not readable JSON ({e})") from None
+    if not isinstance(data, dict) or not isinstance(data.get("movies"), dict):
+        raise ClipError(f"movies.json {path} is not usable: no \"movies\" object")
+    return data["movies"]
+
+
 def region(root: Path, name: str, movie: str = "") -> list[float]:
     """Named region [x, y, w, h] (fractions of the frame) from a movie in
     <root>/tools/data/movies.json."""
     path = root / "tools/data/movies.json"
     if not path.is_file():
         raise ClipError(f"no tools/data/movies.json under {root} for region {name!r}")
-    movies = json.loads(path.read_text(encoding="utf-8"))["movies"]
+    movies = load_movies(path)
     for mn, mv in movies.items():
+        if not isinstance(mv, dict):
+            raise ClipError(f"movies.json {path} is not usable: movie {mn!r} is not an object")
         if (not movie or mn == movie) and name in mv.get("regions", {}):
             return [float(v) for v in mv["regions"][name]]
     raise ClipError("no region %r%s in tools/data/movies.json"

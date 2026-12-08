@@ -307,6 +307,28 @@ class RealGodotTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL", found.lines)
         self.assertGreaterEqual(found.fields["new"], 1)
 
+    def test_warnscan_baseline_not_json_fails_plainly(self):
+        make_project(self.root, main=True)
+        write(self.root, "main.gd", MAIN_GD)
+        write(self.root, "main.tscn", MAIN_TSCN)
+        baseline = self.root / "baseline.json"
+        baseline.write_text("not json {", encoding="utf-8")
+        found = warnscan(self.root, baseline=str(baseline), timeout=120)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(any("baseline is not readable JSON" in line
+                            for line in found.lines), found.lines)
+
+    def test_warnscan_baseline_not_a_list_fails_plainly(self):
+        make_project(self.root, main=True)
+        write(self.root, "main.gd", MAIN_GD)
+        write(self.root, "main.tscn", MAIN_TSCN)
+        baseline = self.root / "baseline.json"
+        baseline.write_text('{"kind": "warning"}', encoding="utf-8")
+        found = warnscan(self.root, baseline=str(baseline), timeout=120)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(any("baseline is not a list of findings" in line
+                            for line in found.lines), found.lines)
+
 
 if __name__ == "__main__":
     unittest.main()
