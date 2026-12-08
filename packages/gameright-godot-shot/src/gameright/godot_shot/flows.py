@@ -43,6 +43,14 @@ def load_flow(path: Path) -> dict | None:
     return data if isinstance(data, dict) else None
 
 
+def _covers_of(data: dict) -> list | None:
+    """The flow's declared "covers" list, or None when "covers" is
+    present but not a list — a count would crash the survey's len()
+    and a string would be silently miscounted as its length."""
+    covers = data.get("covers", [])
+    return covers if isinstance(covers, list) else None
+
+
 def build_flows(root: Path) -> Found:
     """The flow survey: one line per flow, no pictures taken."""
     if not root.is_dir():
@@ -65,12 +73,17 @@ def build_flows(root: Path) -> Found:
             bad += 1
             lines.append(f"  {path.stem}: (unreadable JSON)")
             continue
+        covers = _covers_of(data)
+        if covers is None:
+            bad += 1
+            lines.append(f"  {path.stem}: (\"covers\" is not a list)")
+            continue
         steps = data.get("steps", [])
         about = _clip(str(data.get("about", "")), 90)
         lines.append(
             f"  {path.stem}: shots={_count_ops(steps, 'shot')} "
             f"asserts={_count_ops(steps, 'assert') + _count_ops(steps, 'assert_texts')} "
-            f"covers={len(data.get('covers', []))} smoke={bool(data.get('smoke'))}"
+            f"covers={len(covers)} smoke={bool(data.get('smoke'))}"
             + (f" — {about}" if about else "")
         )
     return Found(
@@ -260,7 +273,11 @@ def build_gaps(root: Path, strict: bool = False, changed: str = "",
             problems.append(f"{path.stem}: no shot step")
         if _count_ops(steps, "assert") + _count_ops(steps, "assert_texts") == 0:
             problems.append(f"{path.stem}: no assert (a shot of the wrong state would pass)")
-        for entry in data.get("covers", []) or []:
+        covers = _covers_of(data)
+        if covers is None:
+            problems.append(f"{path.stem}: \"covers\" is not a list")
+            covers = []
+        for entry in covers:
             if entry not in states:
                 problems.append(f"{path.stem}: covers {entry} but no such state in the sources")
             covered.add(str(entry))

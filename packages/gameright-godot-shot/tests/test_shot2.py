@@ -330,6 +330,20 @@ class TextsizeTests(unittest.TestCase):
             self.assertEqual([r["text"] for r in rows["main"]], ["Play"])
             self.assertEqual(rows["main"][0]["css"], 16.0)
 
+    def test_screen_rows_skips_nonstring_text_or_path(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run_dir(td)
+            fdir = run / "css" / "flow1"
+            (fdir / "01-main.texts.json").write_text(json.dumps([
+                {"text": 5, "px": 20, "path": "/root/Bad"},
+                {"text": "hi", "px": 20, "path": 5},
+                {"text": "Play", "px": 16, "path": "/root/Play"},
+            ]), encoding="utf-8")
+            rows = record.textsize_screen_rows(fdir, 1.0, [])
+            self.assertEqual([r["text"] for r in rows["main"]], ["Play"])
+            rep = record.textsize_summarize(run, self.CFG)
+            self.assertEqual(rep["css"]["flow1/main"]["text"], "Play")
+
     def test_screen_rows_skips_non_utf8_dump(self):
         with tempfile.TemporaryDirectory() as td:
             run = self._run_dir(td)
@@ -402,6 +416,32 @@ class MovieTests(unittest.TestCase):
         lines = record.build_movie_list(self.DATA)
         self.assertTrue(any(ln.startswith("movie intro") for ln in lines))
         self.assertTrue(any(ln.startswith("scenario at-camp") for ln in lines))
+
+    def test_catalog_error_accepts_the_fixture_and_absent_sections(self):
+        self.assertEqual(record.movie_catalog_error(self.DATA), "")
+        self.assertEqual(record.movie_catalog_error({}), "")
+        self.assertEqual(record.movie_catalog_error(
+            {"sets": {"wide": ["a", "b"]}}), "")
+
+    def test_catalog_error_names_wrong_typed_sections(self):
+        for data, needle in (
+            ({"movies": [1]}, '"movies" is not an object'),
+            ({"scenarios": [1]}, '"scenarios" is not an object'),
+            ({"views": "x"}, '"views" is not an object'),
+            ({"sets": [1]}, '"sets" is not an object'),
+            ({"movies": None}, '"movies" is not an object'),
+        ):
+            self.assertIn(needle, record.movie_catalog_error(data), data)
+
+    def test_catalog_error_names_wrong_typed_entries(self):
+        for data, needle in (
+            ({"movies": {"a": 5}}, "\"movies\" entry 'a' is not an object"),
+            ({"scenarios": {"a": "x"}}, "\"scenarios\" entry 'a' is not an object"),
+            ({"views": {"a": [1]}}, "\"views\" entry 'a' is not an object"),
+            ({"sets": {"a": {"b": 1}}}, "\"sets\" entry 'a' is not a list of view names"),
+            ({"sets": {"a": [1]}}, "\"sets\" entry 'a' is not a list of view names"),
+        ):
+            self.assertIn(needle, record.movie_catalog_error(data), data)
 
     @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg not installed")
     def test_encode_seq_and_cut(self):
@@ -719,6 +759,23 @@ class GapsMalformedInputTests(unittest.TestCase):
             survey = shot_flows.build_flows(root)
             self.assertTrue(any("(unreadable JSON)" in ln for ln in survey.lines))
 
+    def test_non_list_covers_is_flagged_not_counted(self):
+        for covers in (5, "ab"):
+            with tempfile.TemporaryDirectory() as td:
+                root = self._root(td, json.dumps({"sources": []}).encode())
+                (root / "tools" / "data" / "shot-flows" / "camp.json").write_text(
+                    json.dumps({"steps": [], "covers": covers}), encoding="utf-8")
+                survey = shot_flows.build_flows(root)
+                self.assertEqual(survey.status, "INFO", covers)
+                self.assertEqual(survey.fields["unreadable"], 1, covers)
+                self.assertTrue(
+                    any('camp: ("covers" is not a list)' in ln
+                        for ln in survey.lines), (covers, survey.lines))
+                found = shot_flows.build_gaps(root)
+                self.assertTrue(
+                    any('camp: "covers" is not a list' in ln
+                        for ln in found.lines), (covers, found.lines))
+
     def test_sources_wrong_shapes_refuse_plainly(self):
         for bad in ("abc", {"a": 1}, [5], ["x"]):
             with tempfile.TemporaryDirectory() as td:
@@ -943,6 +1000,40 @@ class CliDispatch2Tests(unittest.TestCase):
             self.assertNotIn("Traceback", out)
             self.assertIn("tools/data/movies.json is not a JSON object", out)
             self.assertIn("RESULT INFO found=0", out)
+
+    def test_movie_list_wrong_typed_sections_refused(self):
+        for payload, needle in (
+            ({"movies": [1]}, '"movies" is not an object'),
+            ({"movies": {}, "scenarios": [1]}, '"scenarios" is not an object'),
+            ({"movies": {}, "views": "x"}, '"views" is not an object'),
+            ({"movies": {}, "sets": [1]}, '"sets" is not an object'),
+            ({"movies": {"a": 5}}, "\"movies\" entry 'a' is not an object"),
+        ):
+            with tempfile.TemporaryDirectory() as td:
+                data = Path(td) / "tools" / "data" / "movies.json"
+                data.parent.mkdir(parents=True)
+                data.write_text(json.dumps(payload), encoding="utf-8")
+                code, out = self.run_cli(["shot", "movie", "--root", td, "--list"])
+                self.assertEqual(code, 0, payload)
+                self.assertNotIn("Traceback", out)
+                self.assertIn("Bad catalog in tools/data/movies.json", out)
+                self.assertIn(needle, out)
+                self.assertIn("RESULT INFO found=0", out)
+
+    def test_textsize_row_with_nonstring_text_or_path_runs(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg = dict(TextsizeTests.CFG, flows=["flow1"])
+            rows = [{"text": 5, "px": 20, "path": "/root/Bad"},
+                    {"text": "hi", "px": 20, "path": 5},
+                    {"text": "Play", "px": 16, "path": "/root/Play"}]
+            root, run = self._textsize_project_cfg(td, cfg, rows=rows)
+            code, out = self.run_cli(
+                ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
+            self.assertEqual(code, 0)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("flow1/main", out)
+            self.assertIn('"Play"', out)
+            self.assertIn("found=1", out)
 
     def test_tutorial_nonobject_manifest_refused(self):
         with tempfile.TemporaryDirectory() as td:

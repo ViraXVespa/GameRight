@@ -121,10 +121,22 @@ class DupesAllowRefusals(unittest.TestCase):
         self.assertEqual(rep.status, "FAIL")
         self.assertTrue(any('has no "key"' in line for line in rep.lines), rep.lines)
 
+    def test_allow_entry_with_nonstring_key_fails_plainly(self):
+        rep = self.gate_with('[{"key": ["x"], "why": "w"}]')
+        self.assertEqual(rep.status, "FAIL")
+        self.assertTrue(any('"key" is not a string' in line for line in rep.lines), rep.lines)
+
     def test_load_allow_raises_data_file_error(self):
         from godot_qa.model import DataFileError
 
         self.allow.write_text("not json {", encoding="utf-8")
+        with self.assertRaises(DataFileError):
+            dupes_gate.load_allow(self.root)
+
+    def test_load_allow_nonstring_key_raises_data_file_error(self):
+        from godot_qa.model import DataFileError
+
+        self.allow.write_text('[{"key": ["x"], "why": "w"}]', encoding="utf-8")
         with self.assertRaises(DataFileError):
             dupes_gate.load_allow(self.root)
 
