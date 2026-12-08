@@ -1,0 +1,144 @@
+# Setting up a game project to use GameRight
+
+Part of [GameRight](../README.md). GameRight is the harness
+around a game repo: looking things up, proving changes, taking
+screenshots as evidence, keeping docs and changelogs honest,
+shipping a web build. This page is what a game project does to
+adopt it — from GameRight's side. (DepthDriver is the content
+pipeline; where the two meet is drawn at the end.)
+
+## 1. Install the toolsets on the machines that do the work
+
+GameRight is installed tooling, not vendored code: the game
+repo does not carry a copy of it. Install the metapackage, or
+the toolsets the project uses, per [install.md](install.md),
+and pin the version the project uses — a tools release never
+reaches into a game repo, and game repos pin the tools version
+they use (see [CONVENTIONS.md](../CONVENTIONS.md)).
+
+Then finish the machine setup: the tools shell out to external
+programs (Godot 4, ffmpeg, Tesseract, …) declared in
+GameRight's `deps.toml`. [setup.md](setup.md) covers it; the
+gate is `gameright prove deps`, which fails while any required
+dep is missing.
+
+## 2. What the game repo itself carries
+
+The commands work on the game tree through `--root <tree>`;
+what they read and write follows the layout the demo
+established:
+
+- **`design/`** — the doc surfaces: `design/routes.yaml` (the
+  doors `gameright look route` reads and `gameright prove
+  load-graph` checks against the design docs),
+  `design/code-map.md` (`gameright doc code-map`),
+  `design/tunables*.md` (`gameright doc tunable`), and
+  `design/tasks/` (`gameright doc task`). `gameright look
+  context` assembles its packets from a tree's declared
+  sources — routes, codemap, the catalog, README/CONVENTIONS,
+  and the Markdown under `design/` — naming any source that is
+  absent rather than erroring.
+- **`tools/data/`** — the data files the Godot-side tools
+  read: shot flows (`shot-flows/*.json` and
+  `shot-flows/states.json`), the movie catalog (`movies.json`),
+  the tutorial manifest (`tutorial_shots.json`), text-size
+  measurements (`text-size.json`), SFX cue specs
+  (`sfx-cues.json`), and the godot-qa allow/hold files
+  (`dupes_allow.json`, `unused_hold.json`).
+- **`_logs/`** — run logs in the demo's layout (an index plus
+  one stamped summary per run): `gameright look summary` reads
+  them back in brief, and `gameright doc prune` keeps the tree
+  under a size budget, always keeping each job's newest run.
+- **A changelog of its own** — see the next section.
+
+A tree that lacks a piece degrades in plain words: the checks
+and lookups that need it report INFO with exit 0, never a stack
+trace. A project can adopt the surfaces one at a time.
+
+## 3. The changelog machinery and its release discipline
+
+The changelog scheme is the piece a game repo adopts most
+formally. It is the scheme settled for the game repos, and
+GameRight's own repo runs it too: every change carries one
+entry file in `changelog/unreleased/` declaring its bump and
+whether it ships; the version is derived from the latest
+release plus the pending bumps; a release assembles the
+entries into `CHANGELOG.md`, stamps the version, and CI places
+the tag on the release PR's merge commit. The tooling is
+`gameright doc changelog` (in gameright-core — see
+[core.md](core.md)); the full format and rules are specified
+in [changelog/README.md](../changelog/README.md), and a game
+repo's CI runs the same check GameRight's does
+(`gameright doc changelog check` on each PR).
+
+GameRight's own catalog is the command reference for all of
+this: the generated [catalog](../generated/catalog.md) is
+produced from the registry the installed toolsets provide, and
+`gameright prove catalogs` run against a game tree checks that
+the tree's docs name only real commands (and that any
+`generated/` surfaces the tree carries match the registry).
+
+## 4. The Godot side
+
+- **The shot protocol is the game's to implement.**
+  `gameright shot capture` and `gameright shot flow` launch
+  Godot with `--gameright-shot-*` user args; the game's own
+  shot driver parses them, poses the camera, runs flow steps,
+  writes the PNG to the `--gameright-shot-out=` path, and
+  prints `SHOT:` mark lines — the run passes only on no
+  timeout, no error lines, a sane PNG size band, and exit code
+  0. The full flag family (including `--gameright-shot-dpr=`,
+  which the game's UI text layer reads during shot runs) is
+  listed in the [godot-shot page](godot-shot.md) and the
+  toolset's package README. There is no compatibility
+  spelling: a new game implements `--gameright-shot-*` from
+  the start.
+- **The gates run against the real project.** The runtime
+  gates (`gameright prove gd-load`, `import`, `smoke`,
+  `warnscan`, `build`) need a Godot binary and a tree with a
+  `project.godot`; without either they degrade to INFO.
+  `gameright prove script-cap` expects the project's live
+  GDScript under `scripts/` (`tools/` and `addons/` excepted),
+  and the godot-qa checkers default to the same layout
+  (`scripts/`, `tools/data/`) — a different layout is
+  configuration for the kit, not code. See [godot.md](godot.md).
+- **The lint writers work on the tree in place**, with
+  refusal-before-write safety and rollback; `gameright lint
+  move` additionally expects git, and leaves its run report
+  under `_logs/move-cluster/`.
+
+## 5. Where DepthDriver begins
+
+DepthDriver is the content pipeline — the generative side:
+DepthDriver generates and processes the game's content, and
+GameRight is the harness around the repo that content lands
+in. The boundary, plainly: GameRight never vendors
+DepthDriver, and the DepthDriver submodule pin belongs to each
+game repo, not to GameRight. GameRight's media group keeps
+only the non-generative half of the demo's old media pipeline
+(clip edits, placeholder SFX); the generative half is
+DepthDriver's remit. Setting DepthDriver itself up is
+DepthDriver's own documentation's job, not this page's.
+
+## Not provided — yet, or by design
+
+- **No itch.io pipeline.** The ship group covers the web
+  export and its post-export stamping; an itch.io pipeline
+  arrives when a game produces builds that need one.
+- **No code graphs.** The published code graphs are
+  game-specific: each game repo owns its own graph generation.
+- **No bug-report relay.** The relay is production
+  infrastructure for shipped builds and stays with the game
+  repos.
+- **The shot flows' live retest is still owed.** The shot
+  toolset's capture/flow/movie/fullmap paths are verified by
+  its own suite; their live end-to-end validation runs against
+  a real game once one implements the protocol — the frozen
+  demo can no longer be driven through GameRight (it parses
+  only the old `--wdb-shot-*` flags), by the recorded trade in
+  the toolset's package README.
+- **Some demo analyses were not portable** and did not come
+  across: the bake inputs/leak/roof/soles analyses (they read
+  one game's own hub bake data) and movie's `--refs` two-ref
+  comparison. The reusable patterns — the bake stamp check,
+  the movie catalog — are in [godot-shot.md](godot-shot.md).
