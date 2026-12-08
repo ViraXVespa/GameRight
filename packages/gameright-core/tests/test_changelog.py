@@ -403,6 +403,36 @@ class AssembleTests(unittest.TestCase):
             with self.assertRaises(cl.EntryError):
                 cl.assemble(root, "2026-12-07")
 
+    def test_assemble_with_a_garbage_date_fails_and_writes_nothing(self):
+        # The date is written verbatim into the permanent release
+        # heading in the same pass that deletes the entry files, so
+        # an unvalidated --date ("bogus", "2026-13-45", "2026-1-1")
+        # was baked into the record with no undo. Each bad shape
+        # refuses before anything is written or deleted.
+        for bad in ("bogus", "2026-13-45", "2026-1-1", "2026-02-30", "20261207"):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = make_repo(
+                    Path(tmp), {"0.1.1-small-fix.md": ENTRY_PATCH_QUIET}
+                )
+                before = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+                with self.assertRaises(cl.EntryError, msg=bad) as caught:
+                    cl.assemble(root, bad)
+                self.assertIn("not a YYYY-MM-DD calendar date", str(caught.exception))
+                self.assertEqual(
+                    (root / "CHANGELOG.md").read_text(encoding="utf-8"), before
+                )
+                self.assertTrue(
+                    (root / "changelog" / "unreleased" / "0.1.1-small-fix.md").exists(),
+                    bad,
+                )
+
+    def test_assemble_with_a_real_date_still_works(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.1.1-small-fix.md": ENTRY_PATCH_QUIET})
+            version, _ships, _count, section = cl.assemble(root, "2026-02-28")
+            self.assertEqual(version, cl.Version(0, 1, 1))
+            self.assertIn("## 0.1.1 — 2026-02-28", section)
+
 
 def make_full_repo(root: Path, entries: dict[str, str] | None = None) -> Path:
     """make_repo plus subpackages: the shape the unified line must cover.

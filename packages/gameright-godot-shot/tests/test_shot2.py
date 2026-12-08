@@ -624,6 +624,12 @@ from pathlib import Path
 Path("report.md").write_text("Looks right.\\n\\nVERDICT: PASS\\n")
 """
 
+FAKE_REVIEWER_DIR = """#!/usr/bin/env python3
+import sys
+from pathlib import Path
+(Path(sys.argv[1]) / "report.md").write_text("Looks right.\\n\\nVERDICT: PASS\\n")
+"""
+
 
 class ReviewTests(unittest.TestCase):
     def test_turn_budget(self):
@@ -664,6 +670,30 @@ class ReviewTests(unittest.TestCase):
                 [png], Path(td) / "stage", f"{sys.executable} -c \"import sys; sys.exit(3)\"",
                 [], "Q?", "", 60)
             self.assertEqual(found.status, "FAIL")
+
+    def test_run_review_relative_out_dir_is_not_doubled(self):
+        # The reviewer subprocess runs with cwd=out_dir and is handed
+        # out_dir as its {dir} argument: a relative out_dir was
+        # applied twice (relstage/relstage), so a reviewer that wrote
+        # its report into {dir} "left no report.md" and the review
+        # failed. The staged folder is resolved before either use.
+        with tempfile.TemporaryDirectory() as td:
+            png = write_png(Path(td) / "a.png", solid(8, 8))
+            script = Path(td) / "reviewer.py"
+            script.write_text(FAKE_REVIEWER_DIR, encoding="utf-8")
+            cwd = os.getcwd()
+            os.chdir(td)
+            try:
+                found = images.run_review(
+                    [png], Path("relstage"),
+                    f"{sys.executable} {script} {{dir}}",
+                    [], "Is it red?", "", 60)
+            finally:
+                os.chdir(cwd)
+            self.assertEqual(found.status, "PASS", found.lines)
+            self.assertEqual(found.fields["verdict"], "PASS")
+            self.assertTrue((Path(td) / "relstage" / "report.md").is_file())
+            self.assertFalse((Path(td) / "relstage" / "relstage").exists())
 
 
 class ShowTests(unittest.TestCase):

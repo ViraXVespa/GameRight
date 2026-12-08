@@ -491,9 +491,18 @@ def publish_notes(root: Path, site: Path) -> Found:
 def notes_command(ctx) -> tuple[str, dict]:
     root = _root(ctx)
     site_arg = getattr(ctx.args, "site", None)
-    site = Path(str(site_arg)).expanduser() if site_arg else root / "site"
-    if not site.is_absolute():
-        site = root / site
+    if site_arg:
+        # An explicit --site is read relative to the root when it is
+        # not absolute; the default is the root's own site folder.
+        # Joining the root onto the DEFAULT a second time was the bug:
+        # with a relative root the default (root / "site") is not
+        # absolute, so it was joined again and the notes landed in
+        # root/root/site.
+        site = Path(str(site_arg)).expanduser()
+        if not site.is_absolute():
+            site = root / site
+    else:
+        site = root / "site"
     found = publish_notes(root, site)
     ctx.out.extend(found.lines)
     return found.status, found.fields

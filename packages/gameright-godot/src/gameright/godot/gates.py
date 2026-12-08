@@ -246,6 +246,16 @@ def _load_scripts(
     return seen, run
 
 
+def _resolved(root: Path) -> Path:
+    """The root as an absolute path. The gates run Godot with
+    cwd=root AND --path str(root) built from the same root, so a
+    relative root is applied twice (proj1/proj1): Godot exits 1 on a
+    healthy project and every gate fails it. found._root resolves
+    for CLI callers; resolving at each gate entry keeps the gates
+    correct for programmatic callers too."""
+    return root.resolve()
+
+
 def gd_load(
     root: Path,
     *,
@@ -256,6 +266,7 @@ def gd_load(
     godot: str | None = None,
 ) -> Found:
     """Load the selected .gd files in the project; compile errors fail."""
+    root = _resolved(root)
     if not root.is_dir():
         return _missing_root(root, "scripts to load")
     if not (root / "project.godot").is_file():
@@ -342,6 +353,7 @@ def godot_import(
     static: bool = True,
 ) -> Found:
     """Editor import, then (unless --no-static) load every live script."""
+    root = _resolved(root)
     if not root.is_dir():
         return _missing_root(root, "a project to import")
     if not (root / "project.godot").is_file():
@@ -524,6 +536,7 @@ def warnscan(
     godot: str | None = None,
 ) -> Found:
     """Run the project headless, parse its output, diff vs a baseline."""
+    root = _resolved(root)
     if not root.is_dir():
         return _missing_root(root, "a project to scan")
     if not (root / "project.godot").is_file():
@@ -568,6 +581,22 @@ def warnscan(
             + (f"\tx{finding.count}" if finding.count > 1 else "")
         )
 
+    # A run that died (nonzero exit, or killed on timeout) produced no
+    # trustworthy output to scan: before the relative-root fix, a dead
+    # import run parsed to zero findings and this scan PASSed a project
+    # it never actually ran. A dead run fails the scan outright,
+    # whatever the findings — or the baseline — say.
+    dead = [
+        f"{name} {run.status}" for name, run in runs
+        if run.timed_out or run.exit_code != 0
+    ]
+    if dead:
+        lines.append(
+            "run failure: " + ", ".join(dead) + " — a run that did not "
+            "finish cleanly cannot give a clean scan, so the scan "
+            "fails whatever the findings say."
+        )
+
     new_rows: list[dict] = []
     if save_baseline:
         target = Path(save_baseline).expanduser()
@@ -606,10 +635,10 @@ def warnscan(
             f"NEW\t{r['kind']}\t{r['norm'][:140]}" + (f"\t({r['site']})" if r["site"] else "")
             for r in new_rows[:10]
         ]
-        failed = bool(new_rows)
+        failed = bool(new_rows) or bool(dead)
     else:
         hard = [f for f in findings if f.kind in _HARD_KINDS]
-        failed = bool(hard)
+        failed = bool(hard) or bool(dead)
         if hard:
             lines.append(f"{len(hard)} hard finding(s) fail the scan (no baseline given)")
     return Found(
@@ -725,6 +754,7 @@ def smokes(
     godot: str | None = None,
 ) -> Found:
     """Run the selected smoke phases; one verdict per phase and overall."""
+    root = _resolved(root)
     if not root.is_dir():
         return _missing_root(root, "a project to smoke")
     if not (root / "project.godot").is_file():
@@ -803,6 +833,7 @@ def build_gate(
 ) -> Found:
     """import (+static) -> script-cap -> load-graph -> gd-load --all
     (-> warnscan when a baseline is given). One verdict."""
+    root = _resolved(root)
     if not root.is_dir():
         return _missing_root(root, "a project to gate")
     if not (root / "project.godot").is_file():

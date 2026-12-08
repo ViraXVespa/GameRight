@@ -614,6 +614,25 @@ def gather_changeset(
     )
 
 
+def _check_assemble_date(date_str: str) -> None:
+    """Refuse an assemble date that is not a real YYYY-MM-DD calendar
+    date: it is written verbatim into the permanent release heading
+    (the headings version derivation reads back) in the same pass that
+    deletes the entry files, so a garbage date would be baked into the
+    record with no undo. The round-trip through ``date.isoformat``
+    also refuses the shapes ``fromisoformat`` parses leniently
+    (``20260101``, week dates, unpadded fields)."""
+    try:
+        parsed = date.fromisoformat(date_str)
+    except ValueError:
+        parsed = None
+    if parsed is None or parsed.isoformat() != date_str:
+        raise EntryError(
+            f"assemble --date {date_str!r} is not a YYYY-MM-DD calendar "
+            "date; nothing was assembled"
+        )
+
+
 def assemble(
     root: Path, date_str: str, *, dry_run: bool = False
 ) -> tuple[Version, bool, int, str]:
@@ -623,6 +642,7 @@ def assemble(
     when there is nothing well-formed to release. With ``dry_run`` the
     tree is left untouched.
     """
+    _check_assemble_date(date_str)
     unreleased = root / UNRELEASED_REL
     entries, problems = load_entries(unreleased)
     if problems:
@@ -772,7 +792,9 @@ def _stamp_version_files(root: Path, version: Version) -> None:
 def _resolve_root(ctx) -> Path:
     root_arg = getattr(ctx.args, "root", None)
     if root_arg:
-        return Path(str(root_arg)).expanduser()
+        # Resolved, like found._root: a relative --root behaves
+        # identically to the same root given absolutely.
+        return Path(str(root_arg)).expanduser().resolve()
     # Default: the checkout holding this package — the nearest
     # ancestor of this file carrying the changelog layout. Core lives
     # at packages/gameright-core in the checkout, so walk up instead

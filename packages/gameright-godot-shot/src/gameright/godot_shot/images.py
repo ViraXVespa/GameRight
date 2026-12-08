@@ -882,6 +882,12 @@ def stage_review(pngs: list[Path], out_dir: Path, zoom_specs: list[str],
 
 def run_review(pngs: list[Path], out_dir: Path, reviewer: str, zoom_specs: list[str],
                question: str, rubric: str, timeout: int) -> Found:
+    # Resolved: the reviewer subprocess runs WITH cwd=out_dir and is
+    # handed out_dir as its {dir} argument — a relative out_dir would
+    # be applied twice (out/out), and a correct reviewer would fail
+    # looking for its own staged folder. Staging writes land in the
+    # same place either way.
+    out_dir = out_dir.resolve()
     for png in pngs:
         if not png.is_file():
             return Found(lines=[f"Not a file: {png}. Review reads PNG files."],
