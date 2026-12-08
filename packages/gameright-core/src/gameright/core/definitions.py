@@ -1,9 +1,9 @@
-"""Core's own command definitions: ``doc changelog`` and ``prove deps``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
-register through the ``gameright.commands`` entry point, but these two
+register through the ``gameright.commands`` entry point, but these three
 commands are core's own — their handlers live in this package
-(``changelog`` and ``deps``), they are the load-bearing mechanics every
+(``changelog``, ``deps`` and ``mcp``), they are the load-bearing mechanics every
 consumer repo needs, and they must work with nothing but gameright-core
 installed. Core registers them itself, before any discovered provider.
 
@@ -87,6 +87,21 @@ def register(registry: Registry) -> None:
                     "dry-run",
                     kind="flag",
                     help="Preview the assembled release without writing anything (assemble only).",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="mcp",
+            group="doc",
+            help="Serve the command registry as an MCP server over stdio: every command as a tool, read-only unless --write.",
+            handler="gameright.core.mcp:mcp",
+            args=(
+                Arg(
+                    "write",
+                    kind="flag",
+                    help="Allow write commands; without it the server is read-only and write commands refuse plainly.",
                 ),
             ),
         )

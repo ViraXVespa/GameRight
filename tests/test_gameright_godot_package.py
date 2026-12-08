@@ -61,7 +61,7 @@ prove_definitions.register(registry)
 lint_definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
-    "doc changelog",
+    "doc changelog", "doc mcp",
     "lint about", "lint blanks", "lint move", "lint requal", "lint split",
     "look facade", "look scenes", "look scripts",
     "prove build", "prove deps", "prove dupes", "prove gd-load",

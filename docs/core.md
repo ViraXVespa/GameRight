@@ -27,7 +27,7 @@ What core carries:
   by the standing ruling.
 
 Installing only gameright-core gives a working CLI carrying
-core's own two commands (documented below) plus the `about`
+core's own three commands (documented below) plus the `about`
 command of every group whose toolset is installed. The
 package's module map lives in its
 [package README](../packages/gameright-core/README.md).
@@ -69,6 +69,35 @@ degrade on this machine, this command says which dep and why first.
 ```
 gameright prove deps
 ```
+
+## `gameright doc mcp`: the MCP server
+
+The MCP tool list has always been generated from the registry
+(it is [generated/mcp_tools.json](../generated/mcp_tools.json));
+this command is the server that serves it. It speaks JSON-RPC 2.0
+over stdio, one message per line, standard library only:
+
+```
+gameright doc mcp            # read-only
+gameright doc mcp --write    # write commands allowed
+```
+
+`tools/list` answers with the generated definitions — the same
+dicts the generator writes — and `tools/call` dispatches into the
+same handlers the CLI dispatches to, through the CLI's own
+parser, returning the command's contract output (body + RESULT
+line) as the tool result. The posture mirrors DepthDriver's
+`dd mcp`: **read-only by default** — a call whose command writes
+refuses plainly in the result, and `--write` allows the full set.
+Which commands write is classified per command in the server
+module (`gameright.core.mcp`), keyed on the deciding argument for
+the action-polymorphic commands (a `doc changelog check` reads;
+an `assemble` writes; a writer's `--dry-run` writes nothing). A
+command with no classification counts as writing, and a test pins
+the table against the registry so a new command cannot ship
+unclassified. The server is the surface whatever toolsets are
+installed provide: install only the generic toolsets and the
+tools are the generic commands.
 
 
 ## The `about` commands

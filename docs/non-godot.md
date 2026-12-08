@@ -37,7 +37,9 @@ an engine install of any kind.
 ## What you get
 
 - **core** — the CLI itself, the federated registry, the
-  generated CLI/MCP/catalog surfaces, the changelog machinery
+  generated CLI/MCP/catalog surfaces, the MCP server that
+  serves them (`gameright doc mcp`, read-only unless
+  `--write`), the changelog machinery
   (`gameright doc changelog`), and the deps gate
   (`gameright prove deps`, with the caveat under *Known
   seams* below).

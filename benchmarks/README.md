@@ -148,6 +148,17 @@ remains invalid, not "unavailable". WITHOUT rows still require
 "absent": a harness runtime that cannot attach MCP is not a verified
 absence, and `record.py` refuses the combination.
 
+**The server now exists.** When the `unavailable` state was added,
+GameRight shipped only the generated MCP tool *definitions* — there
+was no server for any runtime to attach, in this harness or any
+other. That blocker is closed on the GameRight side: the release
+after 0.1.1 ships `gameright doc mcp`, a stdio MCP server serving
+the generated tool list (read-only unless `--write`). The remaining
+blocker for the owed MCP-enabled cells is purely a harness one: an
+agent runtime that can attach an MCP server to its sessions. The
+Muse runtime that ran the first trials cannot, so its with-arm
+rows stay `unavailable` (†) until the cells are re-run elsewhere.
+
 ## The setup phase (a measured cost, per tier)
 
 Adoption is real work, so the benchmark charges for it. For each tier, a
