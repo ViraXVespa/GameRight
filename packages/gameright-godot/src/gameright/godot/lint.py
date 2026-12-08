@@ -1392,8 +1392,20 @@ def build_blanks(root: Path, opts: dict) -> Found:
     if not root.is_dir():
         return _missing_root(root, "files to normalize")
     root = root.resolve()
+    named = [str(p) for p in opts.get("path") or []]
+    for item in named:
+        target = Path(item)
+        if not target.is_absolute():
+            target = (root / target).resolve()
+        if not target.exists():
+            return _fail(
+                [f"named path is not in the tree: {item}. Nothing was changed."],
+                changed=0,
+                scanned=0,
+                dry_run=bool(opts.get("dry_run")),
+            )
     exts = {e.strip().lstrip(".").lower() for e in str(opts.get("ext") or "md,py,gd").split(",") if e.strip()}
-    files = _blank_files(root, opts.get("path") or [], exts)
+    files = _blank_files(root, named, exts)
     changed: list[str] = []
     lines = ["normalize-blanks", f"scanned={len(files)}"]
     for path in files:

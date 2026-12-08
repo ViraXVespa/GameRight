@@ -152,6 +152,18 @@ def build_diff(
     masks: list[tuple[int, int, int, int]] | None = None,
     out_dir: Path | None = None,
 ) -> Found:
+    if tol < 0:
+        return Found(
+            lines=[f"--tol must be 0 or more, got {tol}: a negative "
+                   "tolerance counts every pixel as changed."],
+            fields={"found": 0},
+        )
+    if max_ratio is not None and max_ratio < 0:
+        return Found(
+            lines=[f"--max-ratio must be 0 or more, got {max_ratio}: "
+                   "a negative limit fails even identical frames."],
+            fields={"found": 0},
+        )
     if not before.exists() or not after.exists():
         missing = before if not before.exists() else after
         return Found(
@@ -208,7 +220,8 @@ def build_diff(
 def diff(ctx) -> tuple[str, dict]:
     args = ctx.args
     masks, mask_err = _masks(getattr(args, "mask", ""))
-    max_ratio, ratio_err = _float(getattr(args, "max_ratio", ""), -1.0)
+    raw_ratio = getattr(args, "max_ratio", "")
+    max_ratio, ratio_err = _float(raw_ratio, -1.0)
     if mask_err or ratio_err:
         ctx.out.line(f"Bad argument: {mask_err or ratio_err}.")
         return "INFO", {"found": 0}
@@ -217,7 +230,7 @@ def diff(ctx) -> tuple[str, dict]:
         Path(str(args.before)).expanduser(),
         Path(str(args.after)).expanduser(),
         tol=int(getattr(args, "tol", 0) or 0),
-        max_ratio=None if max_ratio < 0 else max_ratio,
+        max_ratio=None if raw_ratio in (None, "") else max_ratio,
         masks=masks,
         out_dir=Path(str(out_arg)).expanduser() if out_arg else None,
     )

@@ -118,14 +118,50 @@ def _derived_cover(steps: object) -> set[str]:
     return cover
 
 
+def _states_source_problems(src: object, where: str) -> list[str]:
+    """One states.json source entry, checked the way find_states reads
+    it: a "glob" pattern, a "regex" that compiles and carries a
+    capture group (the state name is group 1), an optional text
+    "prefix". Anything else either tracebacked the scan (an empty
+    glob in pathlib, group(1) on a groupless regex) or silently
+    dropped the source, leaving a green verdict that examined
+    nothing — so the gaps check reports each problem and fails."""
+    if not isinstance(src, dict):
+        return [f"{where}: not an object with \"glob\" and \"regex\""]
+    problems: list[str] = []
+    glob = src.get("glob")
+    if not isinstance(glob, str) or not glob:
+        problems.append(f"{where}: \"glob\" is {glob!r}, not a path pattern")
+    regex = src.get("regex")
+    if not isinstance(regex, str) or not regex:
+        problems.append(f"{where}: \"regex\" is {regex!r}, not a pattern")
+    else:
+        try:
+            rx = re.compile(regex)
+        except re.error as exc:
+            problems.append(f"{where}: \"regex\" does not compile: {exc}")
+        else:
+            if rx.groups < 1:
+                problems.append(
+                    f"{where}: \"regex\" has no capture group — "
+                    "the state name comes from group 1")
+    prefix = src.get("prefix", "")
+    if not isinstance(prefix, str):
+        problems.append(f"{where}: \"prefix\" is {prefix!r}, not text")
+    return problems
+
+
 def find_states(root: Path, cfg: dict) -> dict[str, str]:
-    """state id -> source file, from the states.json regex sources."""
+    """state id -> source file, from the states.json regex sources.
+
+    Sources that fail _states_source_problems are skipped here; the
+    gaps check reports them as problems, so the skip never reads as a
+    green verdict."""
     states: dict[str, str] = {}
     for src in cfg.get("sources", []):
-        try:
-            rx = re.compile(str(src.get("regex", "")))
-        except re.error:
+        if _states_source_problems(src, "states source"):
             continue
+        rx = re.compile(str(src.get("regex", "")))
         prefix = str(src.get("prefix", ""))
         for path in sorted(root.glob(str(src.get("glob", "")))):
             if not path.is_file():
@@ -209,10 +245,9 @@ def find_states_at_ref(root: Path, cfg: dict, ref: str) -> tuple[dict[str, str],
     names = listed.stdout.splitlines()
     states: dict[str, str] = {}
     for src in cfg.get("sources", []):
-        try:
-            rx = re.compile(str(src.get("regex", "")))
-        except re.error:
+        if _states_source_problems(src, "states source"):
             continue
+        rx = re.compile(str(src.get("regex", "")))
         prefix = str(src.get("prefix", ""))
         grx = _glob_re(str(src.get("glob", "")))
         for name in names:
@@ -257,10 +292,12 @@ def build_gaps(root: Path, strict: bool = False, changed: str = "",
             lines=[f"{_rel(root, cfg_path)} has a bad \"sources\": it must be a list of "
                    "objects, each naming a \"glob\", a \"regex\" and an optional \"prefix\"."],
             fields={"found": 0})
+    problems: list[str] = []
+    for i, src in enumerate(sources):
+        problems += _states_source_problems(src, f"states source {i + 1}")
     states = find_states(root, cfg)
     ignore = cfg.get("ignore", {}) if isinstance(cfg.get("ignore"), dict) else {}
     covered: set[str] = set()
-    problems: list[str] = []
     flow_count = 0
     for path in flow_files(root):
         data = load_flow(path)

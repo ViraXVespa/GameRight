@@ -389,6 +389,134 @@ def _step_text_error(s: dict, where: str) -> str:
     return ""
 
 
+def _text_field_error(d: dict, key: str, where: str) -> str:
+    """A fragment's text field of the wrong type, or ''."""
+    head = f"{where} " if where else ""
+    if key in d and not isinstance(d[key], str):
+        return f"{head}\"{key}\" is {d[key]!r}, not text"
+    return ""
+
+
+def _join_error(d: dict, where: str) -> str:
+    """A "join" value outside track.JOINS, or ''.
+
+    montage() hands the join to track.join_each, which looks it up in
+    JOINS bare; an unknown value was silently ignored on the runs that
+    never reached the lookup (a single segment) and a KeyError on the
+    runs that did."""
+    head = f"{where} " if where else ""
+    if "join" in d and (not isinstance(d["join"], str) or d["join"] not in track.JOINS):
+        return f"{head}\"join\" is {d['join']!r}, not one of {', '.join(track.JOINS)}"
+    return ""
+
+
+def _trim_error(seg: dict, where: str) -> str:
+    """Validate (and normalize) a segment's trim pair, or ''.
+
+    montage() unpacks trim as two floats; the load accepts an
+    [in, out] pair of numbers (numeric strings read as the numbers
+    they name, rewritten in place the way _number_field_error does)
+    and refuses anything else — a bare string was iterated per
+    character and died on float('s')."""
+    if "trim" not in seg:
+        return ""
+    head = f"{where} " if where else ""
+    v = seg["trim"]
+    refusal = f"{head}\"trim\" is {v!r}, not an [in, out] pair of numbers"
+    if not isinstance(v, (list, tuple)) or len(v) != 2:
+        return refusal
+    pair = []
+    for entry in v:
+        if isinstance(entry, bool):
+            return refusal
+        try:
+            pair.append(float(entry))
+        except (TypeError, ValueError):
+            return refusal
+    seg["trim"] = pair
+    return ""
+
+
+_SEGMENT_TEXT_FIELDS = ("title", "sub", "movie")
+
+
+def _segment_error(m, where: str) -> str:
+    """The first wrong-shaped field of one montage segment, or ''.
+
+    A segment is a clip path string or an object; montage() consumes
+    the object's clip/title/sub/trim/join/callouts/box/movie bare, so
+    each is checked here the way the steps surface checks its steps —
+    a wrong type died mid-run as a traceback (an int title in the chip
+    layout, an int clip in Path()) or was silently ignored under a
+    PASS (an unknown join)."""
+    if isinstance(m, str):
+        return ""
+    if not isinstance(m, dict):
+        return f"{where} is {m!r}, not a clip path or an object"
+    if "clip" not in m:
+        return f"{where} has no \"clip\" key"
+    if not isinstance(m["clip"], str):
+        return f"{where} \"clip\" is {m['clip']!r}, not a path"
+    for key in _SEGMENT_TEXT_FIELDS:
+        err = _text_field_error(m, key, where)
+        if err:
+            return err
+    err = (
+        _number_field_error(m, "sub_size", where)
+        or _trim_error(m, where)
+        or _join_error(m, where)
+    )
+    if err:
+        return err
+    if "box" in m and not isinstance(m["box"], (str, list, tuple)):
+        return f"{where} \"box\" is {m['box']!r}, not X,Y,W,H or a region name"
+    if "comparison" in m and not isinstance(m["comparison"], dict):
+        return f"{where} \"comparison\" is {m['comparison']!r}, not an object"
+    if "callouts" in m:
+        callouts = m["callouts"]
+        if not isinstance(callouts, list) or any(not isinstance(s, dict) for s in callouts):
+            return f"{where} \"callouts\" is not a list of objects"
+        for s in callouts:
+            err = (
+                _step_presence_error(s, f"{where} callout")
+                or _step_number_error(s, f"{where} callout")
+                or _step_text_error(s, f"{where} callout")
+            )
+            if err:
+                return err
+    return ""
+
+
+def _montage_spec_error(d: dict) -> str:
+    """The first wrong-shaped montage-level field of a spec, or ''.
+
+    spec() hands titles/fade/end_card/join/title_style/font to
+    montage() bare: a wrong type died mid-run (an int end_card in
+    tuple(), a non-text title in the chip layout) or was silently
+    ignored under a PASS (an unknown join, a string fade on a
+    one-segment montage). The load refuses them here, at the steps
+    surface's standard."""
+    err = (
+        _number_field_error(d, "fade", "")
+        or _text_field_error(d, "font", "")
+        or _join_error(d, "")
+    )
+    if err:
+        return err
+    if "title_style" in d and d["title_style"] not in ("chip", "lower"):
+        return f"\"title_style\" is {d['title_style']!r}, not one of chip, lower"
+    if "titles" in d:
+        titles = d["titles"]
+        if not isinstance(titles, list) or any(not isinstance(t, str) for t in titles):
+            return f"\"titles\" is {titles!r}, not a list of text"
+    if d.get("end_card"):
+        card = d["end_card"]
+        if (not isinstance(card, (list, tuple)) or len(card) != 2
+                or any(not isinstance(t, str) for t in card)):
+            return f"\"end_card\" is {card!r}, not a [title, sub] pair of text"
+    return ""
+
+
 def _step_presence_error(s: dict, where: str) -> str:
     """The first load-bearing key a spec step is missing, or ''.
 
@@ -431,8 +559,14 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
     x/gif/portrait; a step
     missing a key its op reads bare — op itself, a callout's text, a
     hold's at, a lower_third's title, a ba's after — or a montage
-    segment without a clip), refuses with a ClipError naming the file
-    instead of a traceback."""
+    segment without a clip, a segment field of the wrong shape (clip
+    not a path, title/sub/movie not text, trim not an [in, out] pair
+    of numbers, join outside fade/cut/dip/whip, callouts not a list
+    of step objects, box neither X,Y,W,H nor a region name), or a
+    montage-level field of the wrong shape (fade not a number, join
+    or title_style outside their sets, titles not a list of text,
+    end_card not a [title, sub] pair of text)), refuses with a
+    ClipError naming the file instead of a traceback."""
     REGIONS.clear()
     try:
         d = json.loads(path.read_text(encoding="utf-8"))
@@ -447,13 +581,13 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
         raise ClipError(f"spec {path} is not usable: \"montage\" is not a list")
     if "montage" not in d and "in" not in d:
         raise ClipError(f"spec {path} is not usable: no \"in\" clip and no \"montage\" list")
-    # The numeric fields the runner coerces bare (a step's start/end
-    # in _step, hold's at/dur, a lower-third's sub_size, the montage's
-    # hold_end and segment sub_size/callouts) are validated here, at
-    # the same load point: a non-numeric value refuses instead of
-    # escaping _step/montage as a ValueError traceback, and a numeric
-    # string is normalized to the float it names (see
-    # _number_field_error).
+    # The fields the runner coerces bare (a step's start/end in
+    # _step, hold's at/dur, a lower-third's sub_size, the montage's
+    # hold_end/fade and every segment field montage() consumes) are
+    # validated here, at the same load point: a wrong-shaped value
+    # refuses instead of escaping _step/montage as a traceback or
+    # being silently ignored, and a numeric string is normalized to
+    # the float it names (see _number_field_error).
     for k, s in enumerate(d.get("steps", [])):
         err = (
             _step_presence_error(s, f"step {k}")
@@ -465,23 +599,14 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
     err = _number_field_error(d, "hold_end", "")
     if err:
         raise ClipError(f"spec {path} is not usable: {err}")
-    for m in d.get("montage", []):
-        if not isinstance(m, dict):
-            continue
-        if "clip" not in m:
-            raise ClipError(f"spec {path} is not usable: a montage segment has no \"clip\" key")
-        err = _number_field_error(m, "sub_size", "a montage segment")
+    if "montage" in d:
+        err = _montage_spec_error(d)
         if err:
             raise ClipError(f"spec {path} is not usable: {err}")
-        for s in m.get("callouts", []):
-            if isinstance(s, dict):
-                err = (
-                    _step_presence_error(s, "a montage segment callout")
-                    or _step_number_error(s, "a montage segment callout")
-                    or _step_text_error(s, "a montage segment callout")
-                )
-                if err:
-                    raise ClipError(f"spec {path} is not usable: {err}")
+    for m in d.get("montage", []):
+        err = _segment_error(m, "a montage segment")
+        if err:
+            raise ClipError(f"spec {path} is not usable: {err}")
     rel = lambda p: p if Path(p).is_absolute() else path.parent / p  # noqa: E731
     font = d.get("font", "")
     rows, placed = [], []
