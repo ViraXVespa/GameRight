@@ -538,6 +538,36 @@ class TestClipComposeCommand(unittest.TestCase):
         self.assertEqual(code, 0, text)
         self.assertAlmostEqual(clip.info(target)["sec"], 3.0, delta=0.3)
 
+    def _assert_spec_refused(self, spec_text: str, *needles: str):
+        sp = self.root / "bad.json"
+        sp.write_text(spec_text, encoding="utf-8")
+        code, text = self.clip("spec", str(sp), "--out", str(self.out("bad.mp4")))
+        self.assertEqual(code, 1)
+        self.assertNotIn("Traceback", text)
+        for needle in needles:
+            self.assertIn(needle, text)
+
+    def test_spec_top_level_list_refused(self):
+        self._assert_spec_refused("[1, 2]", "is not usable", "not a JSON object")
+
+    def test_spec_without_in_or_montage_refused(self):
+        self._assert_spec_refused('{"steps": []}', "is not usable", 'no "in" clip')
+
+    def test_spec_steps_not_a_list_refused(self):
+        self._assert_spec_refused('{"in": "a.mp4", "steps": {}}',
+                                  "is not usable", '"steps" is not a list of objects')
+
+    def test_spec_steps_entry_not_an_object_refused(self):
+        self._assert_spec_refused('{"in": "a.mp4", "steps": [5]}',
+                                  "is not usable", '"steps" is not a list of objects')
+
+    def test_spec_montage_not_a_list_refused(self):
+        self._assert_spec_refused('{"montage": {}}',
+                                  "is not usable", '"montage" is not a list')
+
+    def test_spec_invalid_json_refused(self):
+        self._assert_spec_refused("not json {", "is not valid JSON")
+
 
 class TestComposePure(unittest.TestCase):
     def test_track_at_interpolates_between_keys(self):
@@ -722,6 +752,31 @@ class MoviesJsonRefusals(unittest.TestCase):
             with self.assertRaises(clip.ClipError) as cm:
                 clip.region(root, "intro")
             self.assertIn('no "movies" object', str(cm.exception))
+
+    def test_region_regions_not_an_object(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self.make_root(td, json.dumps(
+                {"movies": {"a.mp4": {"regions": ["intro"]}}}))
+            with self.assertRaises(clip.ClipError) as cm:
+                clip.region(root, "intro")
+            self.assertIn("is not usable", str(cm.exception))
+            self.assertIn('"regions" is not an object', str(cm.exception))
+
+    def test_region_value_is_an_object(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self.make_root(td, json.dumps(
+                {"movies": {"a.mp4": {"regions": {"intro": {"x": 1}}}}}))
+            with self.assertRaises(clip.ClipError) as cm:
+                clip.region(root, "intro")
+            self.assertIn("is not a list of numbers", str(cm.exception))
+
+    def test_region_value_has_non_numeric_entry(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self.make_root(td, json.dumps(
+                {"movies": {"a.mp4": {"regions": {"intro": [0.1, "x", 0.2, 0.2]}}}}))
+            with self.assertRaises(clip.ClipError) as cm:
+                clip.region(root, "intro")
+            self.assertIn("is not a list of numbers", str(cm.exception))
 
     def test_keys_malformed_movies_json(self):
         with tempfile.TemporaryDirectory() as td:

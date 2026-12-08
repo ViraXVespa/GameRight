@@ -278,7 +278,9 @@ def load_movies(path: Path) -> dict:
 
 def region(root: Path, name: str, movie: str = "") -> list[float]:
     """Named region [x, y, w, h] (fractions of the frame) from a movie in
-    <root>/tools/data/movies.json."""
+    <root>/tools/data/movies.json. The file is user-maintained: a
+    "regions" value that is not an object, or a region that is not a
+    list of numbers, refuses with a ClipError naming the file."""
     path = root / "tools/data/movies.json"
     if not path.is_file():
         raise ClipError(f"no tools/data/movies.json under {root} for region {name!r}")
@@ -286,8 +288,19 @@ def region(root: Path, name: str, movie: str = "") -> list[float]:
     for mn, mv in movies.items():
         if not isinstance(mv, dict):
             raise ClipError(f"movies.json {path} is not usable: movie {mn!r} is not an object")
-        if (not movie or mn == movie) and name in mv.get("regions", {}):
-            return [float(v) for v in mv["regions"][name]]
+        if movie and mn != movie:
+            continue
+        regions = mv.get("regions", {})
+        if not isinstance(regions, dict):
+            raise ClipError(f"movies.json {path} is not usable: movie {mn!r} \"regions\" is not an object")
+        if name not in regions:
+            continue
+        value = regions[name]
+        if (not isinstance(value, list)
+                or any(not isinstance(v, (int, float)) or isinstance(v, bool) for v in value)):
+            raise ClipError(f"movies.json {path} is not usable: region {name!r} in movie {mn!r} "
+                            "is not a list of numbers")
+        return [float(v) for v in value]
     raise ClipError("no region %r%s in tools/data/movies.json"
                     % (name, " in movie " + movie if movie else ""))
 
