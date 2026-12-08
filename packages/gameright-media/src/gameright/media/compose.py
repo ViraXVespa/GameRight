@@ -154,7 +154,13 @@ def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float 
                 comparison = segs_in[k].get("comparison")
                 sidecar = original.with_suffix(".comparison.json")
                 if comparison is None and sidecar.is_file():
-                    comparison = json.loads(sidecar.read_text(encoding="utf-8"))
+                    try:
+                        comparison = json.loads(sidecar.read_text(encoding="utf-8"))
+                    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                        raise ClipError(f"comparison sidecar {sidecar} is not usable: not readable JSON") from None
+                    if not isinstance(comparison, dict) or "before" not in comparison or "after" not in comparison:
+                        raise ClipError(f"comparison sidecar {sidecar} is not usable: "
+                                        "it must be an object naming \"before\" and \"after\"")
                     comparison = dict(comparison, **{key: str((sidecar.parent / comparison[key]).resolve())
                                                      for key in ("before", "after")})
                 if comparison is not None:
