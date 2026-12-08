@@ -198,6 +198,21 @@ class DiffTests(unittest.TestCase):
         self.assertEqual(build_diff(a, b, max_ratio=0.5).status, "FAIL")
         self.assertEqual(build_diff(a, b, tol=200).status, "PASS")
 
+    def test_negative_tol_refuses_instead_of_inverting(self):
+        a, b = self._pair(two_tone(), two_tone())
+        found = build_diff(a, b, tol=-1)
+        self.assertEqual(found.fields["found"], 0)
+        self.assertIn("--tol must be 0 or more", "\n".join(found.lines))
+
+    def test_negative_max_ratio_refuses_instead_of_passing(self):
+        # Before: the handler silently dropped a negative limit to
+        # "no limit", so identical frames PASSed under a gate the
+        # user believed was set.
+        a, b = self._pair(two_tone(), two_tone())
+        found = build_diff(a, b, max_ratio=-0.5)
+        self.assertEqual(found.fields["found"], 0)
+        self.assertIn("--max-ratio must be 0 or more", "\n".join(found.lines))
+
     def test_mask_ignores_its_rectangle(self):
         mod = bytearray(two_tone().pixels)
         mod[0] = 0
@@ -372,6 +387,45 @@ class GapsTests(unittest.TestCase):
         empty = Path(self._tmp.name) / "elsewhere"
         empty.mkdir()
         self.assertEqual(build_gaps(empty).status, "INFO")
+
+    def _gaps_with_sources(self, sources):
+        (self.root / "tools/data/shot-flows/states.json").write_text(
+            json.dumps({"sources": sources, "ignore": {}}), encoding="utf-8"
+        )
+        return build_gaps(self.root)
+
+    def test_source_missing_glob_is_a_problem_not_a_traceback(self):
+        found = self._gaps_with_sources([{"regex": 'mode\\s*=\\s*"(\\w+)"'}])
+        self.assertEqual(found.status, "FAIL")
+        self.assertGreaterEqual(found.fields["problems"], 1)
+        self.assertIn('"glob" is None', "\n".join(found.lines))
+
+    def test_source_missing_regex_is_a_problem_not_a_traceback(self):
+        found = self._gaps_with_sources([{"glob": "scripts/ui/**/*.gd"}])
+        self.assertEqual(found.status, "FAIL")
+        self.assertGreaterEqual(found.fields["problems"], 1)
+        self.assertIn('"regex" is None', "\n".join(found.lines))
+
+    def test_source_uncompilable_regex_fails_instead_of_vanishing(self):
+        # Before: the source was silently dropped and the verdict was
+        # a green PASS over zero states.
+        found = self._gaps_with_sources(
+            [{"glob": "scripts/ui/**/*.gd", "regex": "[bad("}])
+        self.assertEqual(found.status, "FAIL")
+        self.assertGreaterEqual(found.fields["problems"], 1)
+        self.assertIn("does not compile", "\n".join(found.lines))
+
+    def test_source_wrong_typed_glob_is_a_problem(self):
+        found = self._gaps_with_sources(
+            [{"glob": 5, "regex": 'mode\\s*=\\s*"(\\w+)"'}])
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn('"glob" is 5', "\n".join(found.lines))
+
+    def test_source_regex_without_a_group_is_a_problem(self):
+        found = self._gaps_with_sources(
+            [{"glob": "scripts/ui/**/*.gd", "regex": "mode"}])
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("no capture group", "\n".join(found.lines))
 
     def test_flows_survey(self):
         found = build_flows(self.root)

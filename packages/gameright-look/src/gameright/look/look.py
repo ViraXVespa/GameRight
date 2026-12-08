@@ -48,6 +48,7 @@ from gameright.core.found import (
     _root,
     _walk,
     parse_routes,
+    routes_jobs,
 )
 
 
@@ -418,11 +419,20 @@ def route_card(
     if job:
         door_name, _, job_name = job.partition(".")
         spec = doors.get(door_name) if isinstance(doors.get(door_name), dict) else None
-        jobs = spec.get("jobs") if isinstance(spec, dict) and isinstance(spec.get("jobs"), dict) else {}
+        jobs, jobs_problem = routes_jobs(spec)
+        if jobs_problem:
+            return Found(
+                lines=[
+                    f'routes.yaml door "{door_name}": {jobs_problem}.',
+                    "Job cards read the jobs mapping; write jobs as name: doc pairs.",
+                ],
+                status="FAIL",
+                fields={"found": 0},
+            )
         if not job_name or job_name not in jobs:
             known = sorted(
                 f"{d}.{j}" for d, s in doors.items() if isinstance(s, dict)
-                for j in (s.get("jobs") or {})
+                for j in routes_jobs(s)[0]
             )
             return Found(
                 lines=[
@@ -473,7 +483,16 @@ def route_card(
             ],
             fields={"found": 0},
         )
-    jobs = spec.get("jobs") if isinstance(spec.get("jobs"), dict) else {}
+    jobs, jobs_problem = routes_jobs(spec)
+    if jobs_problem:
+        return Found(
+            lines=[
+                f'routes.yaml door "{door}": {jobs_problem}.',
+                "Job cards read the jobs mapping; write jobs as name: doc pairs.",
+            ],
+            status="FAIL",
+            fields={"found": 0},
+        )
     if digest:
         lines = _doc_digest(root, str(spec.get("file") or ""), headings=False)
         for job_path in jobs.values():

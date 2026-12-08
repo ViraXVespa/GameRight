@@ -52,7 +52,7 @@ from pathlib import Path
 from gameright.core import generate as _generate
 from gameright.core.registry import Registry, load_registry
 
-from gameright.core.found import Found, _git, _missing_root, _rel, _root, _walk, parse_routes
+from gameright.core.found import Found, _git, _missing_root, _rel, _root, _walk, parse_routes, routes_jobs
 
 # The demo's docs-size default: docs at or over 8 KB are listed OVER.
 DOCS_SIZE_BYTES = 8_000
@@ -166,9 +166,12 @@ def load_graph(root: Path) -> Found:
         if rel not in referenced:
             fails.append(f"design doc not routed in routes.yaml: {rel}")
 
-    job_count = sum(
-        len(spec.get("jobs") or {}) for spec in doors.values() if isinstance(spec, dict)
-    )
+    job_count = 0
+    for name, spec in sorted(doors.items()):
+        jobs, problem = routes_jobs(spec)
+        if problem:
+            fails.append(f"door {name}: {problem}")
+        job_count += len(jobs)
     lines = [
         f"load-graph: {len(doors)} doors, {job_count} jobs, {len(gates)} gates, "
         f"{len(docs)} design docs"
@@ -491,6 +494,12 @@ def selftests_run(root: Path, *, timeout: int = 120) -> Found:
             "FAIL\tthe sweep changed the working tree "
             "(git status differs before/after)"
         )
+    elif before is None:
+        lines.append(
+            "NOTE\tthe dirty-tree guard did not run: git status is "
+            "unavailable at this root (not a git working tree), so a "
+            "sweep that writes files would not be caught"
+        )
     counts = {key: sum(1 for row in rows if row[0] == key) for key in ("PASS", "FAIL", "SKIP")}
     failed = counts["FAIL"] + (1 if tree_changed else 0)
     return Found(
@@ -501,6 +510,7 @@ def selftests_run(root: Path, *, timeout: int = 120) -> Found:
             "passed": counts["PASS"],
             "failed": failed,
             "skipped": counts["SKIP"],
+            "tree_guard": "git" if before is not None else "none",
         },
     )
 

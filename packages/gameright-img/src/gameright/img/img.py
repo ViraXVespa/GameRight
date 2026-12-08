@@ -309,6 +309,22 @@ def build_compare(
     heatmap: Path | None,
 ) -> Found:
     """Pixel diff with imglib.compare's metrics; --max-ratio is the fail gate."""
+    if tol < 0:
+        return Found(
+            lines=[f"--tol must be 0 or more, got {tol}: a negative "
+                   "tolerance counts every pixel as changed. "
+                   "Nothing was compared."],
+            status="FAIL",
+            fields={"error": "negative-tol", "tol": tol},
+        )
+    if max_ratio is not None and max_ratio < 0:
+        return Found(
+            lines=[f"--max-ratio must be 0 or more, got {max_ratio}: "
+                   "a negative limit fails even identical images. "
+                   "Nothing was compared."],
+            status="FAIL",
+            fields={"error": "negative-max-ratio", "max_ratio": max_ratio},
+        )
     for path in (before, after):
         gone = _missing_input(path)
         if gone is not None:
