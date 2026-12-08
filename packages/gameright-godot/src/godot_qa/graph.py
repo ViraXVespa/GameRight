@@ -1436,9 +1436,10 @@ self, rel: str, name: str, is_fn: bool, var_owners, recv: list[str], nargs: int 
 def load_hold(root: Path, hold_rel: str = DEFAULT_CONFIG.hold_rel) -> dict[tuple[str, str], str]:
     """The hold file's entries as {(path, name): why}, validated at
     the load: the file is user-maintained, so unreadable JSON, a
-    top level that is not an object with a "hold" list, or an entry
-    missing "path"/"name"/"why" raises DataFileError naming the
-    problem instead of crashing the sweep further down."""
+    top level that is not an object with a "hold" list, an entry
+    missing "path"/"name"/"why", or one of those fields not a
+    string raises DataFileError naming the problem instead of
+    crashing the sweep further down."""
     p = root / hold_rel
     if not p.is_file():
         return {}
@@ -1452,6 +1453,9 @@ def load_hold(root: Path, hold_rel: str = DEFAULT_CONFIG.hold_rel) -> dict[tuple
     for n, h in enumerate(data["hold"], 1):
         if not isinstance(h, dict) or any(k not in h for k in ("path", "name", "why")):
             raise DataFileError(f"hold file {hold_rel} entry {n} must name \"path\", \"name\" and \"why\"")
+        for k in ("path", "name", "why"):
+            if not isinstance(h[k], str):
+                raise DataFileError(f"hold file {hold_rel} entry {n} \"{k}\" is not a string")
         out[(h["path"], h["name"])] = h["why"]
     return out
 
