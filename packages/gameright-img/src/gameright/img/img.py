@@ -136,6 +136,33 @@ def _missing_input(path: Path) -> Found | None:
     )
 
 
+def _load_image_or_fail(imgio, path: Path):
+    """(image, None) on success, (None, FAIL Found) when unreadable.
+
+    The one conversion point for a bad image: every builder loads
+    through here, so a file that exists but is not a readable image —
+    not an image at all, or a truncated/corrupt one — refuses once,
+    in the group's plain FAIL shape (the way a missing file already
+    does), instead of escaping as a PIL traceback from whichever
+    handler ran first. Callers reach this only after
+    ``_load_or_fail`` has proven the deps importable, so the lazy PIL
+    import here cannot itself be the failure.
+    """
+    from PIL import UnidentifiedImageError
+
+    try:
+        return imgio.load(path), None
+    except (UnidentifiedImageError, OSError) as exc:
+        return None, Found(
+            lines=[
+                f"Input is not a readable image: {path} ({exc}). "
+                "Nothing was read or written."
+            ],
+            status="FAIL",
+            fields={"error": "input-unreadable", "input": str(path)},
+        )
+
+
 def _default_out(src: Path, suffix: str) -> Path:
     return src.with_name(f"{src.stem}.{suffix}.png")
 
@@ -156,7 +183,10 @@ def build_key(src: Path, out: Path | None, band: int | None) -> Found:
     imgio = importlib.import_module("imglib.imgio")
     matte = importlib.import_module("imglib.matte")
     dest = out if out is not None else _default_out(src, "keyed")
-    keyed, stats = matte.key(imgio.load(src), band=band)
+    image, fail = _load_image_or_fail(imgio, src)
+    if fail is not None:
+        return fail
+    keyed, stats = matte.key(image, band=band)
     imgio.save(keyed, dest)
     if stats.get("plate") is None:
         return Found(
@@ -204,7 +234,10 @@ def build_remap(
     kwargs: dict = {"wand_dist": wand, "edge": edge}
     if tol is not None:
         kwargs["tol"] = tol
-    remapped, debug, info = key.remap_plate(imgio.load(src), **kwargs)
+    image, fail = _load_image_or_fail(imgio, src)
+    if fail is not None:
+        return fail
+    remapped, debug, info = key.remap_plate(image, **kwargs)
     dest = out if out is not None else _default_out(src, "remap")
     imgio.save(remapped, dest)
     lines = []
@@ -248,7 +281,9 @@ def build_matte(png: Path) -> Found:
         return fail
     imgio = importlib.import_module("imglib.imgio")
     look = importlib.import_module("imglib.look")
-    im = imgio.load(png)
+    im, fail = _load_image_or_fail(imgio, png)
+    if fail is not None:
+        return fail
     described = look.describe(im)
     halo = look.halo(im)
     clean = halo["plate_like_px"] == 0 and halo["halo_pct"] <= halo["interior_tint_pct"] + 2.0
@@ -283,7 +318,12 @@ def build_compare(
         return fail
     imgio = importlib.import_module("imglib.imgio")
     compare = importlib.import_module("imglib.compare")
-    a, b = imgio.load(before), imgio.load(after)
+    a, fail = _load_image_or_fail(imgio, before)
+    if fail is not None:
+        return fail
+    b, fail = _load_image_or_fail(imgio, after)
+    if fail is not None:
+        return fail
     res = compare.diff(a, b, tol=tol)
     lines = [
         f"{res['status']}: {res['changed_px']} px changed "
@@ -325,7 +365,10 @@ def build_info(png: Path, colors: int) -> Found:
         return fail
     imgio = importlib.import_module("imglib.imgio")
     look = importlib.import_module("imglib.look")
-    described = look.describe(imgio.load(png), n_colors=colors)
+    image, fail = _load_image_or_fail(imgio, png)
+    if fail is not None:
+        return fail
+    described = look.describe(image, n_colors=colors)
     return Found(
         lines=look.fmt_describe(described).splitlines(),
         status="PASS",
