@@ -12,6 +12,7 @@ from gameright.core import contract
 from gameright.core.found import Found, _missing_root, _rel, _root
 
 from .flows import _cfg_from_flow, _count_ops, flow_files, flow_header_error, flow_steps_error, load_flow
+from .images import _bad_png_out
 from .parse import _float
 from .protocol import (
     FLOW_DIR,
@@ -208,6 +209,15 @@ def capture(ctx) -> tuple[str, dict]:
             out_png = root / out_png
     else:
         out_png = log_dir / f"{cfg.scene}-s{max(1, cfg.seed)}-f{max(1, cfg.floor)}.png"
+    bad_out = _bad_png_out(out_png)
+    if bad_out is not None:
+        # Round-16 audit F2 sweep: capture's --out names the PNG
+        # file the game writes — a folder there, or a name ending
+        # in anything but .png, puts PNG bytes under a name that
+        # denies them (or nowhere at all). Refused up front through
+        # the same helper crop/zoom/fullmap use, before any launch.
+        ctx.out.extend(bad_out.lines)
+        return bad_out.status, bad_out.fields
     steps = str(getattr(ctx.args, "steps", "") or "")
     if steps:
         steps_path = Path(steps).expanduser()
