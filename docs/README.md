@@ -1,0 +1,65 @@
+# GameRight documentation
+
+The usage documentation for [GameRight](../README.md), one
+page per toolset. The README is the front door; these pages
+are the rooms. For the exhaustive, flag-by-flag reference, use
+the generated [command catalog](../generated/catalog.md) — it
+is generated from the same command definitions as the CLI and
+the MCP tool list, so it is never out of date by hand. These
+pages carry the curated prose the catalog doesn't: when and
+why, and worked examples.
+
+## Start here
+
+- [install.md](install.md) — take the metapackage, or only the
+  toolsets you need.
+- [setup.md](setup.md) — the external deps the tools require,
+  and the `gameright prove deps` gate that proves a machine is
+  set up.
+- [game-setup.md](game-setup.md) — setting up a game project
+  to use GameRight: what the game repo adopts, the Godot-side
+  pieces, and where DepthDriver's remit begins.
+
+## The toolsets
+
+Generic tooling (any project):
+
+- [core.md](core.md) — `gameright-core`: the CLI, the
+  federated registry, the contract kit, generation — and
+  core's own commands, `gameright doc changelog` and
+  `gameright prove deps`.
+- [look.md](look.md) — `gameright-look`: context packets and
+  the find batch.
+- [prove.md](prove.md) — `gameright-prove`: the static checks
+  and the diff-driven umbrella.
+- [doc.md](doc.md) — `gameright-doc`: patch, task, tunable,
+  code-map, prune.
+- [media.md](media.md) — `gameright-media`: clip edits and
+  placeholder SFX.
+- [img.md](img.md) — `gameright-img`: the image commands over
+  the imglib library.
+
+Godot-specific tooling:
+
+- [godot.md](godot.md) — `gameright-godot`: the Godot halves
+  of look and prove, the runtime gates, the lint writers, and
+  the godot-qa kit.
+- [godot-shot.md](godot-shot.md) — `gameright-godot-shot`:
+  screenshots and image evidence through the shot protocol.
+- [godot-ship.md](godot-ship.md) — the ship group (web export
+  and post-export stamping), carried by the `gameright`
+  distribution itself.
+
+## Contributing and project records
+
+- [adding-a-command.md](adding-a-command.md) — define once,
+  generate every surface: how a command is added to a toolset.
+- [publishing.md](publishing.md) — how the nine distributions
+  reach PyPI (trusted publishing, manual dispatch).
+- [conventions.md](conventions.md) — a pointer to the repo's
+  working conventions.
+- The changelog mechanics are specified in
+  [changelog/README.md](../changelog/README.md); the release
+  record itself is [CHANGELOG.md](../CHANGELOG.md).
+- The subpackage index — what each package in `packages/` is —
+  lives at [packages/README.md](../packages/README.md).

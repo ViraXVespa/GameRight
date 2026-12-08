@@ -1,0 +1,85 @@
+# gameright-godot-shot — screenshots as evidence
+
+Part of [GameRight](../README.md). The shot group —
+`gameright-godot-shot` (PyPI) — is the evidence surface for
+Godot projects: it drives a game through the shot protocol
+(the game implements the `--gameright-shot-*` user args; the
+full flag family and the protocol contract are in the
+[package README](../packages/gameright-godot-shot/README.md))
+and does post-capture image work with its own stdlib PNG
+codec, never on imglib, by design.
+
+## The shot group: `gameright shot <capture|flow|flows|diff|crop|zoom|inspect|gaps|bake-check|ocr|textsize|movie|fullmap|review|show|tutorial>`
+
+The demo's shots.py and bake.py check, rebuilt as the evidence
+surface. `capture` and `flow` drive a game through the demo's shot
+protocol — the tool launches Godot with `--gameright-shot-*` user args and
+the game's own shot driver poses the camera, runs flow steps, and
+writes the PNGs — so any Godot project implementing the protocol can
+be shot. Runs land in a demo-layout run log (`_logs/shots/` by
+default), readable with `gameright look summary shots`; a fresh tree gets a
+Godot import pass first, and a pixel run with no display is wrapped
+in xvfb-run when one is available. `flows` surveys a tree's flows
+without taking pictures. `diff`, `crop`, and `inspect` are pure
+stdlib image work (the codec is the toolset's own stdlib PNG codec,
+`gameright.godot_shot.pngimg` — no Pillow): before/after
+pixel diffs with masks and a ratio limit, region crops enlarged, and
+named facts (describe / blank / contrast; a blank image fails).
+`gaps` reports UI states with no shot flow and flow problems from a
+tree's `tools/data/shot-flows/states.json`; it also checks each
+flow's publish manifest (frames present, sha256 current, never under
+assets/) and, with `--changed <ref>`, lists states that are new
+since that git ref. `bake-check` verifies a
+game repo's committed bake PNGs against the stamps in its light
+sources — the check the game crashes without, done in words first.
+
+Batch 2 completes the group. `zoom` enlarges regions of a shot from
+its kept full-size original (`full/<name>`), several regions as one
+labeled montage. `ocr` reads a PNG or one box in it with the local
+Tesseract and rates the read ok/weak/fail from confidence, x-height
+(in a 1080 frame), WCAG contrast, and an optional expected-text
+match — all measured in pure Python on the stdlib codec. `textsize`
+reports on-screen text sizes per screen and viewport in CSS px from
+`tools/data/text-size.json`, with a `--gate` mode for CI. `movie`
+records a catalog movie (`tools/data/movies.json`: a scenario's
+setup plus an input timeline) through Godot's movie maker and cuts
+it between its marks with ffmpeg (`gameright.media.clip`'s
+`encode_seq`).
+`fullmap` runs the game's sweep op and stitches the tiles into one
+map PNG, scoring the seams. `review` stages PNGs with a job file in
+a scratch folder and runs an external reviewer program over them —
+its report's VERDICT line is the result, and with no reviewer
+configured it fails in plain words rather than inventing one.
+`show` composes picture sheets into `_logs/prove-view/<ask>/` and
+opens the first. `tutorial` checks the How-to-Play manifest
+(`tools/data/tutorial_shots.json`) and, with `--run`, captures and
+stages every topic's frame.
+
+```
+gameright shot capture --scene camp --root ~/path/to/game-repo
+gameright shot flow camp-inventory --no-pixels --root ~/path/to/game-repo
+gameright shot diff before.png after.png --max-ratio 0.02
+gameright shot bake-check --root ~/path/to/game-repo
+gameright shot ocr frame.png --box 748,220,1224,94 --expect "WHAT DWELLS BELOW"
+gameright shot textsize --from-dir _logs/textsize/run --gate --root ~/path/to/game-repo
+```
+
+Not ported, by name and by the game-specific rulings: the bake
+inputs/leak/roof/soles analyses (they read the demo game's own hub
+bake data — its footprints file, layout spec, and actor scenes; the
+stamp check above is the reusable pattern), the perf visuals (the
+perf group's own batch: a real renderer and the game's own walks),
+and movie's `--refs` two-ref comparison (it stands on the media
+compose layer, a separate unported batch, and injects the target
+game's own debug shot tooling into ref worktrees by path).
+Validated against the frozen demo: a camp capture at 1920x1080
+(2.07 MB, band good), a smoke flow's asserts passing headless, the
+hub bake stamp matching, gaps clean over 32 states and 49 flows —
+and one true positive: the demo's ground_wear bake does not match
+its stamp (the reference implementation under Pillow computes the
+same hash), so bake-check correctly reports it stale. Batch 2 adds:
+gaps still clean with the publish checks on, the tutorial manifest
+checking clean (10 topics), the movie catalog listing and composing
+(10 movies), textsize re-reading the demo's own run (66 screens,
+nothing under floor, gate green), and a two-region zoom montage
+from a kept 1920x1080 original.
