@@ -609,6 +609,42 @@ class TestClipComposeCommand(unittest.TestCase):
             '"box": "40,30,60,40", "text": "LOOK", "start": "abc"}]}]}',
             "is not usable", "\"start\" is 'abc', not a number")
 
+    def test_spec_step_without_op_refused(self):
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"start": 0, "end": 1}]}',
+            "is not usable", 'step 0 has no "op" key')
+
+    def test_spec_lower_third_without_title_refused(self):
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "lower_third", "start": 0, "end": 1}]}',
+            "is not usable", '(lower_third) has no "title" key')
+
+    def test_spec_ba_without_after_refused(self):
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "ba", "start": 0, "end": 1}]}',
+            "is not usable", '(ba) has no "after" key')
+
+    def test_spec_callout_without_text_refused(self):
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "callout", "box": "40,30,60,40"}]}',
+            "is not usable", '(callout) has no "text" key')
+
+    def test_spec_hold_without_at_refused(self):
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "hold", "dur": 1}]}',
+            "is not usable", '(hold) has no "at" key')
+
+    def test_spec_montage_segment_without_clip_refused(self):
+        self._assert_spec_refused(
+            '{"montage": [{"start": 0, "end": 1}]}',
+            "is not usable", 'a montage segment has no "clip" key')
+
+    def test_spec_segment_callout_without_text_refused(self):
+        self._assert_spec_refused(
+            '{"montage": [{"clip": "a.mp4", "callouts": [{"op": "callout", '
+            '"box": "40,30,60,40"}]}]}',
+            "is not usable", '(callout) has no "text" key')
+
     def test_spec_numeric_string_fields_still_run(self):
         # The acceptance is float()'s own: a numeric string is read
         # as the number it names (the load rewrites it, since
