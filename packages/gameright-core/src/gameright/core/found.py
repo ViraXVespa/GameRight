@@ -52,7 +52,14 @@ def _clip(text: str, limit: int = MAX_LINE_CHARS) -> str:
 def _root(ctx) -> Path:
     arg = getattr(ctx.args, "root", None)
     if arg:
-        return Path(str(arg)).expanduser()
+        # Resolved to an absolute path: consumers hand the root to
+        # subprocesses as both cwd and a path argument (the Godot
+        # gates' --path), or join it onto paths derived from it
+        # (ship notes' site) — an unresolved relative root is applied
+        # twice by the first shape and doubled by the second, so a
+        # relative --root must behave identically to the same root
+        # given absolutely, everywhere.
+        return Path(str(arg)).expanduser().resolve()
     # Default: the checkout holding this code — walk up from this file
     # to the nearest ancestor carrying a .git entry, instead of
     # counting parents (the count changed when these helpers moved out

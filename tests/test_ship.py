@@ -2,6 +2,7 @@
 import hashlib
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -354,6 +355,44 @@ class CliTests(TreeCase):
         self.assertEqual(code, 0)
         for name in ("mips", "export", "postexport", "notes"):
             self.assertIn(f"ship {name}", out)
+
+    def test_notes_relative_root_writes_into_the_project_site(self):
+        # The default site was computed as root / "site" and then, a
+        # relative root making it non-absolute, joined to the root a
+        # second time: driven from the parent folder, the notes
+        # landed in proj1/proj1/site and the RESULT named that wrong
+        # path. A relative --root must land them in proj1/site,
+        # exactly as the absolute root does.
+        parent = self.root / "parent"
+        project = parent / "proj1"
+        (project / "scripts" / "data").mkdir(parents=True)
+        cwd = os.getcwd()
+        os.chdir(parent)
+        try:
+            code, out = self.run_cli(["ship", "notes", "--root", "proj1"])
+        finally:
+            os.chdir(cwd)
+        self.assertEqual(code, 0, out)
+        self.assertTrue((project / "site" / "data" / "notes.js").is_file())
+        self.assertFalse((project / "proj1").exists())
+        self.assertNotIn("proj1/proj1", out)
+
+    def test_notes_absolute_root_default_site(self):
+        project = self.root / "proj1"
+        (project / "scripts" / "data").mkdir(parents=True)
+        code, out = self.run_cli(["ship", "notes", "--root", str(project)])
+        self.assertEqual(code, 0, out)
+        self.assertTrue((project / "site" / "data" / "notes.js").is_file())
+
+    def test_notes_explicit_relative_site_stays_root_relative(self):
+        project = self.root / "proj1"
+        (project / "scripts" / "data").mkdir(parents=True)
+        code, out = self.run_cli(
+            ["ship", "notes", "--root", str(project), "--site", "elsewhere"]
+        )
+        self.assertEqual(code, 0, out)
+        self.assertTrue((project / "elsewhere" / "data" / "notes.js").is_file())
+        self.assertFalse((project / "site").exists())
 
 
 if __name__ == "__main__":

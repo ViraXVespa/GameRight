@@ -130,6 +130,84 @@ def write_wav(path: Path, samples: list[float], scale: int = 32000) -> None:
 # ---------------------------------------------------------------------------
 
 
+def _is_number(value) -> bool:
+    return not isinstance(value, bool) and isinstance(value, (int, float))
+
+
+def _graph_error(node, prefix: str = "") -> str | None:
+    """The first plain-words problem in one cue graph, or None.
+
+    The loader validates what render() consumes bare — node kinds,
+    arities, and the numeric fields inside the nodes — so a
+    hand-authored typo refuses at load, in the same words the sibling
+    scale check uses, instead of surfacing at render time as a raw
+    Python error ("can't multiply sequence by non-int of type
+    'float'", "list index out of range"). render() keeps its own
+    guards for direct callers.
+    """
+    if not isinstance(node, list) or not node:
+        return (
+            f"{prefix}the node is {node!r}, not a node "
+            "(a list starting with a node kind)"
+        )
+    kind = node[0]
+    if kind in ("mix", "cat"):
+        for child in node[1:]:
+            err = _graph_error(child, f"{prefix}in a {kind} node, ")
+            if err:
+                return err
+        return None
+    if kind == "sine":
+        if len(node) < 6:
+            return (
+                f"{prefix}a sine node has {len(node)} field(s), not the "
+                "6 a sine node takes ([sine, freq, duration, volume, "
+                "decay, power])"
+            )
+        for label, value in (
+            ("freq", node[1]), ("duration", node[2]),
+            ("volume", node[3]), ("power", node[5]),
+        ):
+            if not _is_number(value):
+                return (
+                    f"{prefix}a sine node's {label} is {value!r}, "
+                    "which is not a number"
+                )
+        if node[2] <= 0:
+            return (
+                f"{prefix}a sine node's duration is {node[2]!r}, "
+                "not a positive number of seconds"
+            )
+        if not isinstance(node[4], (bool, int, float)):
+            return (
+                f"{prefix}a sine node's decay is {node[4]!r}, "
+                "which is not true or false"
+            )
+        return None
+    if kind == "noise":
+        if len(node) < 4:
+            return (
+                f"{prefix}a noise node has {len(node)} field(s), not "
+                "the 4 a noise node takes ([noise, duration, volume, "
+                "seed])"
+            )
+        for label, value in (
+            ("duration", node[1]), ("volume", node[2]), ("seed", node[3]),
+        ):
+            if not _is_number(value):
+                return (
+                    f"{prefix}a noise node's {label} is {value!r}, "
+                    "which is not a number"
+                )
+        if node[1] <= 0:
+            return (
+                f"{prefix}a noise node's duration is {node[1]!r}, "
+                "not a positive number of seconds"
+            )
+        return None
+    return f"{prefix}the node kind is {kind!r}, not one of sine, noise, mix, cat"
+
+
 def load_cues(spec_path: Path) -> list[dict]:
     """The spec's cue list; raises ValueError in plain words when unusable."""
     try:
@@ -164,6 +242,12 @@ def load_cues(spec_path: Path) -> list[dict]:
             raise ValueError(
                 f"cue #{i + 1} in {spec_path} has a scale of {scale!r}, "
                 "which is not a number"
+            )
+        graph_err = _graph_error(cue["graph"])
+        if graph_err:
+            raise ValueError(
+                f"cue #{i + 1} in {spec_path} has an unusable graph: "
+                f"{graph_err}"
             )
     return cues
 
