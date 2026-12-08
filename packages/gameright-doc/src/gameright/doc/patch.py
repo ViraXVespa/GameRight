@@ -305,6 +305,21 @@ def op_replace_file(root: Path, file: str, body: str, *, dry_run: bool) -> Found
     return _pass(lines, file=rel, changed=changed, added=added, removed=removed, dry_run=dry_run)
 
 
+def _json_kind(value: object) -> str:
+    """The JSON shape of a plan value, for refusal wording."""
+    if isinstance(value, bool):
+        return "a boolean"
+    if isinstance(value, str):
+        return "a string"
+    if isinstance(value, (int, float)):
+        return "a number"
+    if isinstance(value, list):
+        return "a list"
+    if isinstance(value, dict):
+        return "an object"
+    return "null"
+
+
 def _plan_ops(plan_text: str) -> list[dict]:
     try:
         plan = json.loads(plan_text)
@@ -327,6 +342,21 @@ def _plan_ops(plan_text: str) -> list[dict]:
         missing = [key for key in required[op["op"]] if key not in op]
         if missing:
             raise _Refused(f"plan op {i} ({op['op']}): missing {', '.join(missing)}.")
+        # Every required field is a text field. A wrong-typed value must
+        # refuse here, in validation — the ops coerce with str() as they
+        # run, so an unchecked list or number would be written into the
+        # target document as its Python repr and reported as a success.
+        # Validating the whole plan before op 1 runs also keeps a plan
+        # with one bad op from writing anything at all.
+        for key in required[op["op"]]:
+            if not isinstance(op[key], str):
+                raise _Refused(
+                    f"plan op {i} ({op['op']}): \"{key}\" must be a string, got {_json_kind(op[key])}."
+                )
+        if op["op"] == "ensure-line" and op.get("after") is not None and not isinstance(op["after"], str):
+            raise _Refused(
+                f"plan op {i} (ensure-line): \"after\" must be a string, got {_json_kind(op['after'])}."
+            )
     return ops
 
 
