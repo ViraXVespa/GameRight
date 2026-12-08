@@ -446,6 +446,41 @@ class SweepTests(TreeCase):
         self.assertEqual(bad.fields["error"], "unknown-system")
 
 
+class UnreadableMapTests(TreeCase):
+    """A non-UTF-8 code map is a hand-authoring accident: every action
+    refuses plainly (FAIL + the unreadable-code-map error field), never
+    a UnicodeDecodeError traceback."""
+
+    def setUp(self):
+        super().setUp()
+        (self.root / "design" / "code-map.md").write_bytes(b"\xff\xfe")
+
+    def assert_unreadable(self, found):
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "unreadable-code-map")
+        self.assertIn("not readable UTF-8 text", "\n".join(found.lines))
+
+    def test_check_refuses(self):
+        self.assert_unreadable(build_check(self.root))
+
+    def test_row_refuses(self):
+        self.assert_unreadable(build_row(self.root, "scripts/alpha.gd"))
+
+    def test_sweep_refuses(self):
+        self.assert_unreadable(build_sweep(self.root))
+
+    def test_patch_refuses_and_writes_nothing(self):
+        found = build_patch(self.root, "Alpha", ["scripts/new.gd"], [], [])
+        self.assert_unreadable(found)
+        self.assertEqual(
+            (self.root / "design" / "code-map.md").read_bytes(), b"\xff\xfe"
+        )
+
+    def test_valid_map_still_passes(self):
+        (self.root / "design" / "code-map.md").write_text(MAP, encoding="utf-8")
+        self.assertEqual(build_check(self.root).status, "PASS")
+
+
 class CliTests(TreeCase):
     def run_cli(self, argv):
         stream = io.StringIO()

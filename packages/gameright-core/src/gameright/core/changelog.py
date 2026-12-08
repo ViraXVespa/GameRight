@@ -194,9 +194,21 @@ def load_entries(unreleased: Path) -> tuple[list[Entry], list[str]]:
             entries.append(parse_entry(path.name, path.read_text(encoding="utf-8")))
         except EntryError as exc:
             problems.append(str(exc))
+        except UnicodeDecodeError as exc:
+            problems.append(f"{path.name}: not readable as UTF-8 ({exc})")
         except OSError as exc:
             problems.append(f"{path.name}: unreadable ({exc})")
     return entries, problems
+
+
+def _read_changelog(path: Path) -> str:
+    """Read a tree's CHANGELOG.md, refusing plainly when it cannot be
+    read. The changelog is hand-edited, so a wrong-encoding or corrupt
+    file is a user accident to name, never a traceback."""
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise EntryError(f"{CHANGELOG_REL} is not readable: {exc}") from None
 
 
 def changelog_versions(text: str) -> list[Version]:
@@ -534,7 +546,7 @@ def gather_changeset(
         base_entries = [e for e in pending if e.name in base_names]
         changelog_path = root / CHANGELOG_REL
         if changelog_path.is_file():
-            base_changelog = changelog_path.read_text(encoding="utf-8")
+            base_changelog = _read_changelog(changelog_path)
 
     touched: list[Entry] = []
     added_names: set[str] = set()
@@ -574,7 +586,7 @@ def gather_changeset(
         touched = kept
 
     changelog_path = root / CHANGELOG_REL
-    new_text = changelog_path.read_text(encoding="utf-8") if changelog_path.is_file() else ""
+    new_text = _read_changelog(changelog_path) if changelog_path.is_file() else ""
     base, _source = base_from(git_tags(root), base_changelog)
     return ChangeSet(
         touched=touched,
@@ -608,7 +620,7 @@ def assemble(
     if not entries:
         raise EntryError(f"no pending entries in {UNRELEASED_REL}/")
     changelog_path = root / CHANGELOG_REL
-    changelog_text = changelog_path.read_text(encoding="utf-8")
+    changelog_text = _read_changelog(changelog_path)
     base, _source = base_from(git_tags(root), changelog_text)
     version = next_version(base, entries)
     assert version is not None  # entries is non-empty
@@ -643,9 +655,7 @@ def discover_version_files(root: Path) -> list[Path]:
     if packages.is_dir():
         pyprojects += sorted(packages.glob("*/pyproject.toml"))
     for pyproject in pyprojects:
-        if pyproject.is_file() and _PYPROJECT_VERSION_RE.search(
-            pyproject.read_text(encoding="utf-8")
-        ):
+        if pyproject.is_file() and _carries_version(pyproject, _PYPROJECT_VERSION_RE):
             found.append(pyproject)
     src_roots = [root / "src"]
     if packages.is_dir():
@@ -653,15 +663,35 @@ def discover_version_files(root: Path) -> list[Path]:
     for src in src_roots:
         if src.is_dir():
             for init in sorted(src.rglob("__init__.py")):
-                if _INIT_VERSION_RE.search(init.read_text(encoding="utf-8")):
+                if _carries_version(init, _INIT_VERSION_RE):
                     found.append(init)
     return found
 
 
+def _carries_version(path: Path, pattern: re.Pattern) -> bool:
+    """True when ``path`` reads as UTF-8 and matches the version pattern.
+
+    A file that cannot be read as UTF-8 cannot be shown to carry the
+    version, so discovery passes it by — the lockstep read reports it
+    as carrying nothing, and the desync surfaces there instead of as
+    a traceback mid-release."""
+    try:
+        return bool(pattern.search(path.read_text(encoding="utf-8")))
+    except (OSError, UnicodeDecodeError):
+        return False
+
+
 def read_version_file(path: Path) -> Version | None:
-    """The version a version file currently carries, if it carries one."""
+    """The version a version file currently carries, if it carries one.
+
+    A file that cannot be read as UTF-8 carries nothing readable, so
+    it reports None — the lockstep posture: a desync surfaces as a
+    disagreement, never as a traceback."""
     pattern = _INIT_VERSION_RE if path.name == "__init__.py" else _PYPROJECT_VERSION_RE
-    match = pattern.search(path.read_text(encoding="utf-8"))
+    try:
+        match = pattern.search(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError):
+        return None
     return parse_version(match.group(2)) if match else None
 
 
@@ -678,7 +708,10 @@ def metapackage_pins(root: Path) -> dict[str, Version | None]:
     pyproject = root / PYPROJECT_REL
     if not pyproject.is_file():
         return {}
-    text = pyproject.read_text(encoding="utf-8")
+    try:
+        text = pyproject.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return {}
     return {
         match.group(2): parse_version(match.group(3))
         for match in _PIN_RE.finditer(text)
@@ -764,8 +797,8 @@ def changelog(ctx) -> tuple[str, dict]:
     if action == "next":
         entries, problems = load_entries(unreleased)
         changelog_path = root / CHANGELOG_REL
-        text = changelog_path.read_text(encoding="utf-8") if changelog_path.is_file() else ""
         try:
+            text = _read_changelog(changelog_path) if changelog_path.is_file() else ""
             base, source = base_from(git_tags(root), text)
         except EntryError as exc:
             ctx.out.line(str(exc))
