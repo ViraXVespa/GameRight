@@ -142,6 +142,18 @@ def median_total(rows: list[dict]) -> float | None:
     return statistics.median(r["total_tokens"] for r in rows)
 
 
+def median_input(rows: list[dict]) -> float | None:
+    if not rows:
+        return None
+    return statistics.median(r["input_tokens"] for r in rows)
+
+
+def median_output(rows: list[dict]) -> float | None:
+    if not rows:
+        return None
+    return statistics.median(r["output_tokens"] for r in rows)
+
+
 def median_duration(rows: list[dict]) -> float | None:
     values = [r["duration_seconds"] for r in rows
               if r.get("duration_seconds") is not None]
@@ -170,10 +182,22 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
         tier: median_total([r for r in setups if r.get("tier") == tier])
         for tier in TIERS
     }
+    setup_input = {
+        tier: median_input([r for r in setups if r.get("tier") == tier])
+        for tier in TIERS
+    }
+    setup_output = {
+        tier: median_output([r for r in setups if r.get("tier") == tier])
+        for tier in TIERS
+    }
     if setups:
         lines += [
-            "Setup cost (one-time per project, median total tokens): "
-            + " · ".join(f"{tier}: {fmt(setup_cost[tier])}" for tier in TIERS),
+            "Setup cost (one-time per project, median tokens): "
+            + " · ".join(
+                f"{tier}: {fmt(setup_cost[tier])} "
+                f"(input {fmt(setup_input[tier])} · "
+                f"output {fmt(setup_output[tier])})"
+                for tier in TIERS),
             "",
         ]
         setup_durations = {
@@ -206,13 +230,17 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
                 "n": len(arm_runs),
                 "ok": len(ok),
                 "median": median_total(ok),
+                "median_input": median_input(ok),
+                "median_output": median_output(ok),
                 "median_duration": median_duration(ok),
             }
 
         lines += [
             "| Arm | Runs | Succeeded | Median total tokens (successful runs) "
+            "| Median input tokens (successful runs) "
+            "| Median output tokens (successful runs) "
             "| Median duration, s (successful runs) |",
-            "| --- | --- | --- | --- | --- |",
+            "| --- | --- | --- | --- | --- | --- | --- |",
         ]
         for arm in ARMS:
             s = arm_stats[arm]
@@ -221,7 +249,8 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
                                    for r in arm_runs) else "")
             lines.append(
                 f"| {arm}{marker} | {s['n']} | {s['ok']} | "
-                f"{fmt(s['median'])} | {fmt(s['median_duration'])} |"
+                f"{fmt(s['median'])} | {fmt(s['median_input'])} | "
+                f"{fmt(s['median_output'])} | {fmt(s['median_duration'])} |"
             )
         lines.append("")
 
