@@ -443,6 +443,51 @@ class TestClipCommand(unittest.TestCase):
         self.assertNotIn("ffmpeg failed", text)
         self.assertFalse(target.exists())
 
+    def test_trim_extensionless_out_refused_plainly(self):
+        # Round-19 audit F5: an --out with no extension reached
+        # ffmpeg, which cannot infer a format from it, and the
+        # refusal was ffmpeg's raw text. The destination now
+        # refuses up front in plain words, like the folder and
+        # uncreatable-parent destinations already did.
+        target = self.out("t")
+        code, text = self.clip("trim", str(self.a), "--start", "0.2", "--end", "0.7",
+                               "--out", str(target))
+        self.assertEqual(code, 1)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("has no extension", text)
+        self.assertNotIn("ffmpeg failed", text)
+        self.assertFalse(target.exists())
+
+    def test_trim_unknown_extension_out_refused_plainly(self):
+        target = self.out("t.xyz")
+        code, text = self.clip("trim", str(self.a), "--start", "0.2", "--end", "0.7",
+                               "--out", str(target))
+        self.assertEqual(code, 1)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("not a format ffmpeg can write", text)
+        self.assertNotIn("ffmpeg failed", text)
+        self.assertFalse(target.exists())
+
+    def test_extensionless_out_refused_for_other_ops(self):
+        # The validation sits in build_clip, so every op that
+        # takes --out gets it, not just trim.
+        target = self.out("z")
+        code, text = self.clip("zoom", str(self.a), "--start", "0.2", "--end", "0.7",
+                               "--out", str(target))
+        self.assertEqual(code, 1)
+        self.assertIn("has no extension", text)
+        self.assertFalse(target.exists())
+
+    def test_trim_to_another_video_extension_still_runs(self):
+        # Happy-path control: a non-default but real video
+        # extension is a legitimate destination.
+        target = self.out("t.mkv")
+        code, text = self.clip("trim", str(self.a), "--start", "0.2", "--end", "0.7",
+                               "--out", str(target))
+        self.assertEqual(code, 0, text)
+        self.assertIn("RESULT PASS", text)
+        self.assertTrue(target.is_file())
+
     def test_info_on_a_text_file_named_png_fails(self):
         # Round-13 audit F9: ffprobe invents a 0x0 "video" stream
         # for a text file named .png, and info PASSed w=0 h=0.

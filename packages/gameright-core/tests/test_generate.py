@@ -1,9 +1,12 @@
 """Generation tests: both derived surfaces match the registry, always."""
+import io
 import sys
 import tempfile
 import tomllib
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
@@ -130,6 +133,57 @@ class CurrencyTests(unittest.TestCase):
             registry.register(
                 Command("about", "look", "again", "gameright.core.definitions:about")
             )
+
+
+class NoCheckoutTests(unittest.TestCase):
+    """Round-19 audit F6: from a pip-installed package there is no
+    checkout above the module, and repo_root used to fall back to
+    counting parents — landing in site-packages, where --check
+    reported current files "stale" and write mode created a
+    generated/ folder inside the venv. No markers now means a
+    plain refusal; an explicit --root keeps working."""
+
+    def _installed_file(self, root: Path) -> str:
+        """A generate.py path in a fake site-packages layout."""
+        return str(root / "site-packages" / "gameright" / "core" / "generate.py")
+
+    def test_repo_root_is_none_outside_a_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = self._installed_file(Path(tmp))
+            with mock.patch.object(generate, "__file__", fake):
+                self.assertIsNone(generate.repo_root())
+
+    def test_repo_root_finds_the_checkout(self):
+        # Control: unpatched, the walk finds this very checkout.
+        self.assertEqual(generate.repo_root(), REPO_ROOT)
+
+    def test_main_refuses_without_a_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = self._installed_file(Path(tmp))
+            with mock.patch.object(generate, "__file__", fake):
+                for argv in (["--check"], []):
+                    stream = io.StringIO()
+                    with redirect_stdout(stream):
+                        code = generate.main(argv)
+                    out = stream.getvalue()
+                    self.assertEqual(code, 1)
+                    self.assertIn("needs a GameRight checkout", out)
+                    self.assertIn("RESULT FAIL", out)
+                    self.assertIn("error=no-checkout", out)
+            # Write mode wrote nothing into the fake site-packages.
+            self.assertFalse((Path(tmp) / "site-packages" / "generated").exists())
+
+    def test_main_with_explicit_root_still_works(self):
+        # Control: --root names the root outright; a tree whose
+        # generated files were just written checks PASS.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            generate.write_all(root, load_registry())
+            stream = io.StringIO()
+            with redirect_stdout(stream):
+                code = generate.main(["--check", "--root", str(root)])
+            self.assertEqual(code, 0)
+            self.assertIn("generated surfaces are current", stream.getvalue())
 
 
 class VersionTests(unittest.TestCase):

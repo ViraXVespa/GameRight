@@ -1024,6 +1024,49 @@ class GapsMalformedInputTests(unittest.TestCase):
                     any('"sources"' in ln and "list of objects" in ln
                         for ln in found.lines), (bad, found.lines))
 
+    def test_missing_sources_key_refuses_plainly(self):
+        # Round-19 audit F3: a states file with no "sources" key
+        # at all — coverage data under a misspelled or renamed
+        # key — read as the sanctioned empty list and PASSed
+        # having examined nothing. Missing key is a problem;
+        # only a present, empty list is the empty case.
+        for states in (b"{}", b'{"states": []}'):
+            with tempfile.TemporaryDirectory() as td:
+                root = self._root(td, states)
+                found = shot_flows.build_gaps(root)
+                self.assertEqual(found.status, "FAIL", states)
+                self.assertEqual(found.fields["found"], 1, states)
+                self.assertEqual(found.fields["problems"], 1, states)
+                self.assertTrue(
+                    any('has no "sources"' in ln for ln in found.lines),
+                    (states, found.lines))
+
+    def test_empty_sources_list_still_passes(self):
+        # Control: the sanctioned empty case is untouched.
+        with tempfile.TemporaryDirectory() as td:
+            root = self._root(td, b'{"sources": []}')
+            found = shot_flows.build_gaps(root)
+            self.assertEqual(found.status, "PASS")
+            self.assertEqual(found.fields["states"], 0)
+
+    def test_folder_at_states_path_is_unreadable_not_absent(self):
+        # Round-19 audit F3 (companion): a directory at the
+        # states.json path was reported with the absent message —
+        # factually wrong about a path that exists.
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            flows = root / "tools" / "data" / "shot-flows"
+            flows.mkdir(parents=True)
+            (flows / "states.json").mkdir()
+            found = shot_flows.build_gaps(root)
+            self.assertEqual(found.status, "FAIL")
+            self.assertEqual(found.fields["found"], 1)
+            self.assertEqual(found.fields["unreadable"], 1)
+            self.assertTrue(
+                any("is a folder" in ln for ln in found.lines), found.lines)
+            self.assertFalse(
+                any("No tools/data" in ln for ln in found.lines), found.lines)
+
     def test_sources_well_formed_still_scans(self):
         with tempfile.TemporaryDirectory() as td:
             root = self._root(td, json.dumps({"sources": [

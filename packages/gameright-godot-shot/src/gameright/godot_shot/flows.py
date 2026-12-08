@@ -272,6 +272,17 @@ def build_gaps(root: Path, strict: bool = False, changed: str = "",
         return _missing_root(root, "the shot-gap check")
     cfg_path = root / FLOW_DIR / "states.json"
     if not cfg_path.is_file():
+        if cfg_path.exists():
+            # Present but not a file (a folder at the path): that
+            # is an unreadable states file, not an absence — the
+            # absent message would be factually wrong about a path
+            # that is there.
+            return Found(
+                lines=[f"{_rel(root, cfg_path)} is not a readable file: "
+                       "it exists but is a folder, not a JSON file."],
+                status="FAIL",
+                fields={"found": 1, "unreadable": 1, "problems": 1},
+            )
         return Found(
             lines=[
                 f"No {_rel(root, cfg_path)} under this root.",
@@ -299,7 +310,19 @@ def build_gaps(root: Path, strict: bool = False, changed: str = "",
             status="FAIL",
             fields={"found": 1, "unreadable": 1, "problems": 1},
         )
-    sources = cfg.get("sources", [])
+    if "sources" not in cfg:
+        # A states file with no "sources" key at all — coverage
+        # data under a misspelled or renamed key — must not read
+        # as the sanctioned empty list: the check would PASS
+        # having examined nothing (round-19 audit F3).
+        return Found(
+            lines=[f"{_rel(root, cfg_path)} has no \"sources\": the gap check "
+                   "reads its UI-state sources from that list, so a states "
+                   "file without one names no sources to check. Rename the "
+                   "key to \"sources\" (an empty list is fine)."],
+            status="FAIL",
+            fields={"found": 1, "unreadable": 1, "problems": 1})
+    sources = cfg["sources"]
     if not isinstance(sources, list) or any(not isinstance(s, dict) for s in sources):
         return Found(
             lines=[f"{_rel(root, cfg_path)} has a bad \"sources\": it must be a list of "

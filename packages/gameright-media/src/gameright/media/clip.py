@@ -52,6 +52,88 @@ class ClipError(Exception):
     """A plain-words failure the handler turns into a FAIL result."""
 
 
+# File extensions whose format ffmpeg muxes under a different name
+# than the extension itself (verified against ffmpeg's muxer list:
+# each alias's target must appear there for the alias to count).
+_EXT_ALIASES = {
+    "mkv": "matroska",
+    "mka": "matroska",
+    "ts": "mpegts",
+    "m2ts": "mpegts",
+    "mpg": "mpeg",
+    "wmv": "asf",
+    "m4v": "mp4",
+}
+
+_muxer_extensions: set[str] | None = None
+
+
+def _ffmpeg_extensions() -> set[str] | None:
+    """Extensions ffmpeg can infer an output format from, asked of
+    ffmpeg itself (its muxer list, plus the aliases above); None
+    when ffmpeg will not answer, in which case only a missing
+    extension is refused — no refusal is invented on a guess."""
+    global _muxer_extensions
+    if _muxer_extensions is not None:
+        return _muxer_extensions
+    try:
+        p = subprocess.run(
+            ["ffmpeg", "-hide_banner", "-muxers"],
+            capture_output=True, text=True, timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if p.returncode != 0:
+        return None
+    muxers: set[str] = set()
+    for line in p.stdout.splitlines():
+        parts = line.split()
+        if len(parts) >= 2 and "E" in parts[0]:
+            muxers.add(parts[1].lower())
+    if not muxers:
+        return None
+    exts = set(muxers)
+    for ext, muxer in _EXT_ALIASES.items():
+        if muxer in muxers:
+            exts.add(ext)
+    _muxer_extensions = exts
+    return exts
+
+
+def _bad_clip_out(dest: Path, op: str) -> Found | None:
+    """A FAIL Found when a clip destination names no writable
+    format, else None.
+
+    ffmpeg infers the output format from the destination's
+    extension; with no extension (or one it cannot mux) the render
+    died inside ffmpeg as raw error text with the verdict buried
+    (round-19 audit F5), where the folder and uncreatable-parent
+    destinations already refuse in plain words up front. This is
+    that same up-front refusal for the extension, asked of ffmpeg
+    the way img's validator asks PIL for its save formats."""
+    suffix = dest.suffix.lower()
+    if not suffix:
+        return Found(
+            lines=[f"clip {op}: output {dest} has no extension, so ffmpeg "
+                   "cannot tell what format to write. Give a file path "
+                   "ending in a video extension (e.g. .mp4). "
+                   "Nothing was written."],
+            status="FAIL",
+            fields={"op": op, "problems": 1, "found": 0, "error": "output-extension"},
+        )
+    exts = _ffmpeg_extensions()
+    if exts is not None and suffix[1:] not in exts:
+        return Found(
+            lines=[f"clip {op}: output {dest} ends in {suffix}, not a "
+                   "format ffmpeg can write. Give a file path ending "
+                   "in a video extension (e.g. .mp4). "
+                   "Nothing was written."],
+            status="FAIL",
+            fields={"op": op, "problems": 1, "found": 0, "error": "output-extension"},
+        )
+    return None
+
+
 # ---------------------------------------------------------------------------
 # ffmpeg primitives — ported from the demo's clip_base.py
 # ---------------------------------------------------------------------------
@@ -644,6 +726,9 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
                 status="FAIL",
                 fields={"op": op, "problems": 1, "found": 0},
             )
+        bad = _bad_clip_out(dest, op)
+        if bad is not None:
+            return bad
         try:
             dest.parent.mkdir(parents=True, exist_ok=True)
         except OSError as exc:
