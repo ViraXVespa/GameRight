@@ -657,6 +657,19 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
         err = _segment_error(m, "a montage segment")
         if err:
             raise ClipError(f"spec {path} is not usable: {err}")
+    if "montage" in d and len(d["montage"]) < 2:
+        # A montage joins two or more clips: one named clip was a
+        # plain re-encode under a PASS, and zero clips died inside
+        # montage() as a raw IndexError (round-14 audit F2). The
+        # count is checked after the field validation above, so a
+        # short list with a wrong-shaped segment still names the
+        # segment's own problem first. The single-segment montage()
+        # call the native-portrait path makes internally does not
+        # come through this load point.
+        raise ClipError(
+            f"spec {path} is not usable: \"montage\" names "
+            f"{len(d['montage'])} clip(s); a montage joins two or more"
+        )
     rel = lambda p: p if Path(p).is_absolute() else path.parent / p  # noqa: E731
     font = d.get("font", "")
     rows, placed = [], []

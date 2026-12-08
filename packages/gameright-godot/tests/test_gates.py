@@ -466,5 +466,29 @@ class WarnscanDeadRunTests(unittest.TestCase):
         self.assertEqual(found.fields["new"], 0)
 
 
+class NegativeTimeoutTests(unittest.TestCase):
+    """Round-14 audit F1 sweep: a negative --timeout was accepted
+    and expired instantly, so a gate reported a timeout that never
+    happened. Every gate refuses it plainly, before Godot is even
+    looked for; a sane timeout is the control (it reaches the
+    ordinary missing-project degradation instead)."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def test_every_gate_refuses_a_negative_timeout(self):
+        for gate in (gd_load, godot_import, warnscan, smokes, build_gate):
+            found = gate(self.root, timeout=-1)
+            self.assertEqual(found.status, "FAIL", (gate.__name__, found.lines))
+            self.assertEqual(found.fields["error"], "negative-timeout")
+            self.assertIn("--timeout must be 0 or more", found.lines[0])
+
+    def test_sane_timeout_is_not_the_refusal(self):
+        found = gd_load(self.root, timeout=10)
+        self.assertNotEqual(found.fields.get("error"), "negative-timeout")
+
+
 if __name__ == "__main__":
     unittest.main()
