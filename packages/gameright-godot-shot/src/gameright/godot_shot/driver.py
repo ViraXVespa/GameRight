@@ -214,8 +214,13 @@ def capture(ctx) -> tuple[str, dict]:
         if not steps_path.is_absolute():
             steps_path = root / steps_path
         if not steps_path.is_file():
+            # Round-15 audit F1 sweep: an explicitly named input
+            # file that does not exist is a refusal (FAIL), not
+            # INFO — the same shape as `shot flow`'s not-found
+            # refusal (round-14 F3); capture cannot run the steps
+            # it was handed if they are not there.
             ctx.out.line(f"Steps file not found: {steps_path}. A shot flow is a JSON file of steps; see `gameright shot flows`.")
-            return "INFO", {"found": 0}
+            return "FAIL", {"found": 0}
         cfg.steps = str(steps_path)
         frames = getattr(ctx.args, "frames_dir", None)
         cfg.frames_dir = str(Path(str(frames)).expanduser()) if frames else str(out_png.parent)
