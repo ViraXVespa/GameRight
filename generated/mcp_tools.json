@@ -2219,6 +2219,20 @@
     }
   },
   {
+    "name": "gameright_doc_mcp",
+    "description": "Serve the command registry as an MCP server over stdio: every command as a tool, read-only unless --write.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "write": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allow write commands; without it the server is read-only and write commands refuse plainly."
+        }
+      }
+    }
+  },
+  {
     "name": "gameright_doc_patch",
     "description": "Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.",
     "inputSchema": {

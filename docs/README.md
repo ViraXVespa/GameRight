@@ -31,9 +31,9 @@ why, and worked examples.
 Generic tooling (any project):
 
 - [core.md](core.md) — `gameright-core`: the CLI, the
-  federated registry, the contract kit, generation — and
-  core's own commands, `gameright doc changelog` and
-  `gameright prove deps`.
+  federated registry, the contract kit, generation, the MCP
+  server — and core's own commands, `gameright doc changelog`,
+  `gameright prove deps` and `gameright doc mcp`.
 - [look.md](look.md) — `gameright-look`: context packets and
   the find batch.
 - [prove.md](prove.md) — `gameright-prove`: the static checks
