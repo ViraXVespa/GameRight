@@ -6,6 +6,7 @@ on a refused edit is worse than no patch tool.
 """
 import io
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -457,6 +458,23 @@ class TaskTests(TaskCase):
 
     def test_done_unknown_task_refused(self):
         self.assertEqual(self.task("done", id="ghost").status, "FAIL")
+
+    def test_new_bootstraps_readme_on_a_fresh_tree(self):
+        # No design/tasks/ at all: `new` creates the folder, the task
+        # file, AND the README index its message claims — and `check`
+        # passes on the result (the adopting guide promises this path).
+        shutil.rmtree(self.root / "design" / "tasks")
+        found = self.new_task()
+        self.assertEqual(found.status, "PASS")
+        readme = self.root / "design" / "tasks" / "README.md"
+        self.assertTrue(readme.is_file())
+        text = readme.read_text(encoding="utf-8")
+        self.assertIn("<!-- tasks:begin -->", text)
+        self.assertIn("first-task | web | open | First task | -", text)
+        self.assertEqual(self.task("check").status, "PASS")
+        # Completing the only task leaves an empty but valid folder.
+        self.assertEqual(self.task("done", id="first-task").status, "PASS")
+        self.assertEqual(self.task("check").status, "PASS")
 
     def test_check_clean_tree(self):
         self.new_task()

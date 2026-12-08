@@ -420,9 +420,11 @@ def _run(root: Path, argv: list[str], timeout: int) -> tuple[str, str, float]:
 
 
 def discover_selftests(root: Path) -> list[tuple[str, list[str]]]:
-    """Standalone ``--selftest`` scripts: any .py outside tests/ that
-    advertises the flag and has a ``__main__`` block. The tests/ folder
-    itself is run through unittest discovery instead."""
+    """Standalone ``--selftest`` scripts: any .py outside a tests/
+    folder that advertises the flag and has a ``__main__`` block. Test
+    files are run through unittest discovery instead — a tests/ folder
+    excludes its files wherever it sits in the tree (a path component,
+    not a leading prefix: packages/<pkg>/tests/ counts too)."""
     items: list[tuple[str, list[str]]] = []
     for dirpath, filenames in _walk(root):
         for name in filenames:
@@ -430,7 +432,7 @@ def discover_selftests(root: Path) -> list[tuple[str, list[str]]]:
                 continue
             path = dirpath / name
             rel = _rel(root, path)
-            if rel.startswith("tests/"):
+            if "tests" in Path(rel).parts:
                 continue
             try:
                 if path.stat().st_size > _DISCOVER_MAX_BYTES:

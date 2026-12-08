@@ -744,7 +744,11 @@ def _resolve_root(ctx) -> Path:
 def _diff_text(root: Path, ctx) -> str | None:
     diff_arg = getattr(ctx.args, "diff", None)
     if diff_arg:
-        return Path(str(diff_arg)).read_text(encoding="utf-8")
+        path = Path(str(diff_arg))
+        try:
+            return path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            raise EntryError(f"diff file {path} is not readable: {exc}") from None
     range_arg = getattr(ctx.args, "range", None)
     if range_arg:
         return _git(root, "diff", "--name-status", str(range_arg))
@@ -815,7 +819,11 @@ def changelog(ctx) -> tuple[str, dict]:
         }
 
     # action == "check"
-    diff_text = _diff_text(root, ctx)
+    try:
+        diff_text = _diff_text(root, ctx)
+    except EntryError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"action": "check"}
     base_ref = getattr(ctx.args, "base_ref", None)
     if diff_text is None:
         entries, problems = load_entries(unreleased)

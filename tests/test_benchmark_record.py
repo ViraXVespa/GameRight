@@ -120,6 +120,87 @@ class BenchmarkRecordTests(unittest.TestCase):
         text = self.summary.read_text(encoding="utf-8")
         self.assertNotIn("MCP-unavailable", text)
 
+    def test_negative_token_counts_refused(self):
+        for field in ("--input-tokens", "--output-tokens"):
+            argv = _run_argv("without", "absent", "absent")
+            argv[argv.index(field) + 1] = "-500"
+            with self.assertRaises(SystemExit):
+                self._add(argv)
+        argv = _run_argv("without", "absent", "absent") + ["--total-tokens", "-1"]
+        with self.assertRaises(SystemExit):
+            self._add(argv)
+        self.assertEqual(self._rows(), [])
+
+    def test_corrupt_results_line_refused_plainly(self):
+        self._add(_run_argv("without", "absent", "absent"))
+        with self.results.open("a", encoding="utf-8") as fh:
+            fh.write("not json\n")
+        with self.assertRaises(SystemExit):
+            self._add(["render"])
+
+    def test_non_object_results_line_refused_plainly(self):
+        self.results.write_text("5\n", encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            self._add(["render"])
+
+
+RUNNER_PY = ROOT / "benchmarks" / "runner" / "runner.py"
+
+
+def _load_runner():
+    spec = importlib.util.spec_from_file_location("benchmark_runner",
+                                                  RUNNER_PY)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class BenchmarkRunnerPrepareTests(unittest.TestCase):
+    """runner.py prepare reads the golden snapshot record: corrupt
+    state refuses in the runner's plain `runner: FAIL` shape."""
+
+    def setUp(self):
+        self.runner = _load_runner()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.work = Path(self.tmp.name)
+        golden = (self.work / "open-rpg-guard" / "golden" / "simple")
+        golden.mkdir(parents=True)
+        (golden / "project.godot").write_text("", encoding="utf-8")
+        self.record = (self.work / "open-rpg-guard" / "golden"
+                       / "simple.json")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _prepare(self) -> int:
+        args = unittest.mock.Mock()
+        args.subject = "open-rpg-guard"
+        args.arm = "with-simple"
+        args.dest = str(self.work / "dest")
+        args.work_root = self.work
+        with contextlib.redirect_stdout(io.StringIO()):
+            return self.runner.cmd_prepare(args)
+
+    def test_corrupt_snapshot_record_refused_plainly(self):
+        self.record.write_text("not json {", encoding="utf-8")
+        stream = io.StringIO()
+        with contextlib.redirect_stdout(stream):
+            args = unittest.mock.Mock()
+            args.subject = "open-rpg-guard"
+            args.arm = "with-simple"
+            args.dest = str(self.work / "dest")
+            args.work_root = self.work
+            code = self.runner.cmd_prepare(args)
+        self.assertEqual(code, 1)
+        self.assertIn("runner: FAIL", stream.getvalue())
+        self.assertIn("not readable JSON", stream.getvalue())
+
+    def test_valid_snapshot_record_prepares(self):
+        self.record.write_text('{"arena_path": "a/b.tscn"}',
+                               encoding="utf-8")
+        self.assertEqual(self._prepare(), 0)
+        self.assertTrue((self.work / "dest" / "project.godot").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
