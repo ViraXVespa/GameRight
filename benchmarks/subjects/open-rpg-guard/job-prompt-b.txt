@@ -1,0 +1,7 @@
+Hey! I'm tinkering with the combat in this Godot RPG — the checkout's at ~/workspace/gameright-benchmark-work/open-rpg-guard/run-tree and Godot 4.7.2 is set up (GODOT_BIN points at it).
+
+Baloo the bear feels too squishy, so I'd love for him to have a Guard move — you know, the classic RPG defend: he braces for impact and damage against him is halved until he takes his next turn. It shouldn't reduce healing or anything weird like that, just damage. And it should cost a little energy — say 1 — so it's a real choice and not free. Mechanically it'd live wherever the other combat actions live, following how they're built, and he should be able to use it in the test combat arena alongside his usual moves.
+
+Oh, and we've been keeping those changelog entry files for changes (changelog/unreleased/, with the bump and ship headers — the next one's a patch after the current 0.3.4, so 0.3.5). Could you add one for this too?
+
+Make sure the game still boots and everything works when you're done. Thanks!

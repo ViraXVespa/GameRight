@@ -10,6 +10,59 @@ everything requires lives there) and is covered in
 [core.md](core.md); the mechanics themselves are specified in
 [changelog/README.md](../changelog/README.md).
 
+## The design-documentation system
+
+The doc group is one surface of a system, and it is worth
+seeing whole, because the pieces are designed to keep each
+other true. A project that adopts GameRight keeps its design
+knowledge in files an agent session can boot from — not in
+chat history — and the tools exist to keep those files, the
+code, and the release record in sync:
+
+- **`design/`** holds the living documents: `routes.yaml`
+  (the doors between design docs), the design Markdown
+  itself, `code-map.md` (one row per system, naming its live
+  files), `tunables*.md` (the numbers layer), and `tasks/`
+  (one file per open task). `gameright look context`
+  assembles a bounded packet from exactly these surfaces, so
+  a fresh session starts from the project's own docs instead
+  of re-deriving them.
+- **`changelog/unreleased/`** holds one entry per change,
+  each declaring its bump and whether it ships; the version
+  is derived, never hand-written, and a release assembles the
+  entries into the record. The machinery is core's
+  `gameright doc changelog`; the scheme is specified in
+  [changelog/README.md](../changelog/README.md).
+- **`_logs/`** holds the run evidence: one stamped summary
+  per run, read back in brief by `gameright look summary`
+  and kept under a size budget by `doc prune` below.
+
+What keeps them in sync is checks, not care: `doc changelog
+check` in CI (every change carries an entry), `gameright
+prove load-graph` (every design doc is routed, every route
+exists), `gameright prove catalogs` (the docs name only real
+commands), `doc code-map check` (the map against the live
+files), and `doc task check` (the task format). Humans and
+agents write through the same files — an agent's edit goes
+through `doc patch`, with its refusal-before-write safety; a
+human's goes through their editor — and the checks do not
+care who wrote. The recommended layout for an agent-driven
+project is the one those surfaces imply:
+
+```
+design/            routes.yaml, the design docs, code-map.md,
+                   tunables*.md, tasks/
+changelog/         unreleased/ (one entry per change)
+tools/data/        the data files the commands read
+_logs/             run summaries, pruned to a budget
+generated/         the catalog surfaces, generated, never
+                   hand-edited
+```
+
+[game-setup.md](game-setup.md) walks through adopting the
+layout from a game project's side; most of it is engine-free,
+and [non-godot.md](non-godot.md) covers the portable path.
+
 ## `gameright doc prune`: automatic log pruning
 
 The demo's `session.py clean`, reborn the way the audit's redesign

@@ -16,6 +16,8 @@ why, and worked examples.
 - [setup.md](setup.md) — the external deps the tools require,
   and the `gameright prove deps` gate that proves a machine is
   set up.
+- [non-godot.md](non-godot.md) — the portable path: the
+  generic toolsets on any engine, with the known seams named.
 - [game-setup.md](game-setup.md) — setting up a game project
   to use GameRight: what the game repo adopts, the Godot-side
   pieces, and where DepthDriver's remit begins.
