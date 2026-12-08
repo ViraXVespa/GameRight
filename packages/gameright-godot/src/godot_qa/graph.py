@@ -1446,10 +1446,10 @@ def load_hold(root: Path, hold_rel: str = DEFAULT_CONFIG.hold_rel) -> dict[tuple
         data = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
         raise DataFileError(f"hold file {hold_rel} cannot be read as JSON: {e}") from None
-    if not isinstance(data, dict) or not isinstance(data.get("hold", []), list):
+    if not isinstance(data, dict) or not isinstance(data.get("hold"), list):
         raise DataFileError(f"hold file {hold_rel} must be a JSON object with a \"hold\" list")
     out: dict[tuple[str, str], str] = {}
-    for n, h in enumerate(data.get("hold", []), 1):
+    for n, h in enumerate(data["hold"], 1):
         if not isinstance(h, dict) or any(k not in h for k in ("path", "name", "why")):
             raise DataFileError(f"hold file {hold_rel} entry {n} must name \"path\", \"name\" and \"why\"")
         out[(h["path"], h["name"])] = h["why"]

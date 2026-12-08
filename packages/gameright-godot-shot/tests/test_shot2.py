@@ -317,6 +317,26 @@ class TextsizeTests(unittest.TestCase):
             rows = record.textsize_screen_rows(fdir, 1.0, [])
             self.assertEqual(sorted(rows), ["main"])
 
+    def test_screen_rows_skips_non_numeric_px(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run_dir(td)
+            fdir = run / "css" / "flow1"
+            (fdir / "01-main.texts.json").write_text(json.dumps([
+                {"text": "Wordy", "px": "big", "path": "/root/Wordy"},
+                {"text": "Listy", "px": [16], "path": "/root/Listy"},
+                {"text": "Play", "px": 16, "path": "/root/Play"},
+            ]), encoding="utf-8")
+            rows = record.textsize_screen_rows(fdir, 1.0, [])
+            self.assertEqual([r["text"] for r in rows["main"]], ["Play"])
+            self.assertEqual(rows["main"][0]["css"], 16.0)
+
+    def test_screen_rows_skips_non_utf8_dump(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run_dir(td)
+            fdir = run / "css" / "flow1"
+            (fdir / "01-main.texts.json").write_bytes(b'\xff\xfe[{"text": "x", "px": 9}]')
+            self.assertEqual(record.textsize_screen_rows(fdir, 1.0, []), {})
+
     def test_summarize_row_without_text(self):
         with tempfile.TemporaryDirectory() as td:
             run = self._run_dir(td)
@@ -668,6 +688,58 @@ class GapsPublishChangedTests(unittest.TestCase):
             self.assertEqual(soft.status, "INFO")
             bogus = shot_flows.build_gaps(root, changed="no-such-ref")
             self.assertTrue(any("not a readable git ref" in ln for ln in bogus.lines))
+
+
+class GapsMalformedInputTests(unittest.TestCase):
+    """states.json and flow files that cannot be read, or whose
+    "sources" is the wrong shape, refuse in plain words (found=0 or a
+    named problem) instead of escaping as a traceback."""
+
+    def _root(self, td: str, states: bytes) -> Path:
+        root = Path(td)
+        flows = root / "tools" / "data" / "shot-flows"
+        flows.mkdir(parents=True)
+        (flows / "states.json").write_bytes(states)
+        return root
+
+    def test_non_utf8_states_refuses_plainly(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._root(td, b'\xff\xfe{"sources": []}')
+            found = shot_flows.build_gaps(root)
+            self.assertEqual(found.fields["found"], 0)
+            self.assertTrue(any("not readable JSON" in ln for ln in found.lines))
+
+    def test_non_utf8_flow_is_a_problem_not_a_crash(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._root(td, json.dumps({"sources": []}).encode())
+            (root / "tools" / "data" / "shot-flows" / "camp.json").write_bytes(
+                b'\xff\xfe{"steps": []}')
+            found = shot_flows.build_gaps(root)
+            self.assertTrue(any("camp: unreadable JSON" in ln for ln in found.lines))
+            survey = shot_flows.build_flows(root)
+            self.assertTrue(any("(unreadable JSON)" in ln for ln in survey.lines))
+
+    def test_sources_wrong_shapes_refuse_plainly(self):
+        for bad in ("abc", {"a": 1}, [5], ["x"]):
+            with tempfile.TemporaryDirectory() as td:
+                root = self._root(td, json.dumps({"sources": bad}).encode())
+                found = shot_flows.build_gaps(root)
+                self.assertEqual(found.fields["found"], 0, bad)
+                self.assertTrue(
+                    any('"sources"' in ln and "list of objects" in ln
+                        for ln in found.lines), (bad, found.lines))
+
+    def test_sources_well_formed_still_scans(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._root(td, json.dumps({"sources": [
+                {"glob": "scripts/*.gd", "regex": "ui_mode\\(\"(\\w+)\"\\)",
+                 "prefix": "ui:"}]}).encode())
+            src = root / "scripts"
+            src.mkdir()
+            (src / "ui.gd").write_text('ui_mode("camp")\n', encoding="utf-8")
+            found = shot_flows.build_gaps(root)
+            self.assertEqual(found.fields["states"], 1)
+            self.assertEqual(found.fields["gaps"], 1)
 
 
 class CaptureArgvTests(unittest.TestCase):

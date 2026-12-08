@@ -39,17 +39,21 @@ def textsize_screen_rows(fdir: Path, dpr: float, skip: list[str]) -> dict[str, l
         state = stem.split("-", 1)[1]
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
             continue
         if not isinstance(raw, list):
             continue
-        rows = [
-            dict(r, css=round(float(r.get("px", 0)) / dpr, 1))
-            for r in raw
-            if isinstance(r, dict)
-            and r.get("px") is not None
-            and not any(re.search(p, str(r.get("path", ""))) for p in skip)
-        ]
+        rows = []
+        for r in raw:
+            if not isinstance(r, dict) or r.get("px") is None:
+                continue
+            try:
+                px = float(r["px"])
+            except (TypeError, ValueError):
+                continue  # a px that is not a number measures nothing, like the null case
+            if any(re.search(p, str(r.get("path", ""))) for p in skip):
+                continue
+            rows.append(dict(r, css=round(px / dpr, 1)))
         out[state] = sorted(rows, key=lambda r: r["css"])
     return out
 
@@ -185,7 +189,7 @@ def textsize_covers(root_dir: Path, cfg: dict, vps: list[str]) -> dict:
             if hits:
                 try:
                     doc = json.loads(hits[-1].read_text(encoding="utf-8"))
-                except (OSError, json.JSONDecodeError):
+                except (OSError, UnicodeDecodeError, json.JSONDecodeError):
                     continue
                 if not _cover_doc_usable(doc):
                     continue  # no viewport/rects to measure a share from
@@ -259,7 +263,7 @@ def textsize(ctx) -> tuple[str, dict]:
         return "INFO", {"found": 0}
     try:
         cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError:
+    except (UnicodeDecodeError, json.JSONDecodeError):
         ctx.out.line(f"{_rel(root, cfg_path)} is not readable JSON.")
         return "INFO", {"found": 0}
     if not isinstance(cfg, dict):
@@ -458,7 +462,7 @@ def movie(ctx) -> tuple[str, dict]:
         return "INFO", {"found": 0}
     try:
         data = json.loads(data_path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError:
+    except (UnicodeDecodeError, json.JSONDecodeError):
         ctx.out.line(f"{_rel(root, data_path)} is not readable JSON.")
         return "INFO", {"found": 0}
     if not isinstance(data, dict):
@@ -793,7 +797,7 @@ def tutorial(ctx) -> tuple[str, dict]:
         return "INFO", {"found": 0}
     try:
         data = json.loads(data_path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError:
+    except (UnicodeDecodeError, json.JSONDecodeError):
         ctx.out.line(f"{_rel(root, data_path)} is not readable JSON.")
         return "INFO", {"found": 0}
     if not isinstance(data, dict):
