@@ -20,6 +20,24 @@ from . import pngimg
 from .imgops import compose_group, crop_region, montage, scale_exact
 from .parse import _box, _float, _floats, _masks
 
+def _bad_png_out(target: Path) -> Found | None:
+    """An INFO Found when a PNG output path is a folder, else None.
+
+    Commands taking an explicit --out file path (crop, zoom,
+    fullmap) died inside the PNG writer as a raw IsADirectoryError
+    traceback with no RESULT line when the path was a folder — an
+    easy mistake, passing the folder instead of a file in it.
+    Refuse up front instead, the way a bad --box already refuses.
+    """
+    if target.is_dir():
+        return Found(
+            lines=[f"Output is a folder, not a PNG file: {target}. "
+                   "Give a file path ending in .png. Nothing was written."],
+            fields={"found": 0},
+        )
+    return None
+
+
 def _masked(x: int, y: int, masks: list[tuple[int, int, int, int]], scale: float) -> bool:
     for mx, my, mw, mh in masks:
         if mx * scale <= x < (mx + mw) * scale and my * scale <= y < (my + mh) * scale:
@@ -244,6 +262,10 @@ def build_crop(png: Path, box_text: str, zoom: int = 2, out: Path | None = None)
             lines=[f"Not found: {png}. Crop reads one PNG file."],
             fields={"found": 0},
         )
+    if out is not None:
+        bad = _bad_png_out(out)
+        if bad is not None:
+            return bad
     box, err = _box(box_text)
     if err:
         return Found(lines=[f"Bad --box: {err}."], fields={"found": 0})
@@ -279,6 +301,9 @@ def build_crop(png: Path, box_text: str, zoom: int = 2, out: Path | None = None)
             d = dst_row + ox * 4
             out_px[d : d + 4] = src[s : s + 4]
     target = out if out is not None else png.with_name(png.stem + ".crop.png")
+    bad = _bad_png_out(target)
+    if bad is not None:
+        return bad
     pngimg.write(target, pngimg.Image(out_w, out_h, bytes(out_px)))
     lines = [
         f"# shot crop: {png.name} box={cx0},{cy0},{cw},{ch}" + (" (clamped to the image)" if clamped else ""),
@@ -522,6 +547,10 @@ def build_zoom(src: Path, *, boxes: list[str], centers: list[str], size_text: st
                out: Path | None) -> Found:
     if not src.is_file():
         return Found(lines=[f"Not found: {src}. Zoom reads one PNG file."], fields={"found": 0})
+    if out is not None:
+        bad = _bad_png_out(out)
+        if bad is not None:
+            return bad
     try:
         down = pngimg.read(src)
     except pngimg.PngError as exc:
@@ -545,6 +574,9 @@ def build_zoom(src: Path, *, boxes: list[str], centers: list[str], size_text: st
     labels = [label for label, _box in regs]
     sheet = tiles[0] if len(tiles) == 1 else montage(tiles, labels)
     target = out if out is not None else src.with_name(src.stem + "-zoom.png")
+    bad = _bad_png_out(target)
+    if bad is not None:
+        return bad
     pngimg.write(target, sheet)
     lines = [
         f"# shot zoom: source={orig or src} ({note}{'' if orig else '; zoomed the downsized PNG'}) "

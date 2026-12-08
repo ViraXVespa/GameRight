@@ -110,6 +110,18 @@ class ZoomTests(unittest.TestCase):
             self.assertEqual(found.fields["regions"], 2)
             self.assertGreater(pngimg.png_size(out)[0], 8)
 
+    def test_build_zoom_out_folder_refused_not_traceback(self):
+        # Round-11 audit F2, the zoom half: --out naming a folder
+        # died as a raw IsADirectoryError, no RESULT line.
+        with tempfile.TemporaryDirectory() as td:
+            src = write_png(Path(td) / "s.png", solid(16, 16))
+            found = images.build_zoom(
+                src, boxes=["0,0,8,8"], centers=[], size_text="64,64", norms=[],
+                space="down", scale=2, grid=False, out=Path(td))
+            self.assertEqual(found.status, "INFO")
+            self.assertIn("Output is a folder, not a PNG file",
+                          "\n".join(found.lines))
+
 
 class MontageTests(unittest.TestCase):
     def test_montage_geometry(self):
@@ -951,6 +963,25 @@ class FlowHeaderTests(unittest.TestCase):
             {"width": "720", "seed": "42", "scene": "hub"})
         self.assertEqual((cfg.width, cfg.seed, cfg.scene), (720, 42, "hub"))
 
+    def test_steps_error_accepts_runnable_flows(self):
+        self.assertEqual(shot_flows.flow_steps_error(
+            {"steps": [{"op": "shot", "name": "s1"}]}), "")
+        self.assertEqual(shot_flows.flow_steps_error(
+            {"steps": [{"op": "group",
+                        "steps": [{"op": "shot", "name": "s1"}]}]}), "")
+
+    def test_steps_error_names_the_bad_shape(self):
+        for data, needle in (
+            ({}, '"steps" is missing'),
+            ({"steps": "notalist"}, "\"steps\" is 'notalist', not a list of steps"),
+            ({"steps": []}, '"steps" is an empty list'),
+            ({"steps": [42]}, "step 0 is 42, not a step object"),
+            ({"steps": [{"op": "group", "steps": "x"}]},
+             "step 0's \"steps\" is 'x', not a list of steps"),
+        ):
+            err = shot_flows.flow_steps_error(data)
+            self.assertIn(needle, err, data)
+
 
 class CaptureArgvTests(unittest.TestCase):
     def test_movie_texts_dpr_args(self):
@@ -1190,6 +1221,52 @@ class CliDispatch2Tests(unittest.TestCase):
             self.assertNotIn("Traceback", out)
             self.assertIn("Bad flow in badflow.json", out)
             self.assertIn("\"width\" is '720p', not a whole number", out)
+            self.assertIn("RESULT INFO found=0", out)
+
+    def test_flow_unrunnable_steps_refused_before_launch(self):
+        # Round-11 audit F4: a flow with no steps (or a steps value
+        # that is not a list of step objects) launched Godot and
+        # burned the whole per-flow timeout before failing. The
+        # runner must refuse at load — observable here as the plain
+        # refusal and no run ever starting (no _logs run folder).
+        for payload, needle in (
+            ({"name": "badflow", "steps": []}, '"steps" is an empty list'),
+            ({"name": "badflow", "steps": "notalist"},
+             "\"steps\" is 'notalist', not a list of steps"),
+            ({"name": "badflow"}, '"steps" is missing'),
+            ({"name": "badflow", "steps": [42]},
+             "step 0 is 42, not a step object"),
+        ):
+            with tempfile.TemporaryDirectory() as td:
+                root = Path(td)
+                (root / "project.godot").write_text(
+                    "; fake project\n", encoding="utf-8")
+                flow = root / "tools" / "data" / "shot-flows" / "badflow.json"
+                flow.parent.mkdir(parents=True)
+                flow.write_text(json.dumps(payload), encoding="utf-8")
+                code, out = self.run_cli(
+                    ["shot", "flow", "badflow", "--root", td,
+                     "--godot", sys.executable])
+                self.assertEqual(code, 0, payload)
+                self.assertNotIn("Traceback", out)
+                self.assertIn("Bad flow in badflow.json", out)
+                self.assertIn(needle, out, payload)
+                self.assertIn("RESULT INFO found=0", out)
+                self.assertFalse((root / "_logs").exists(), payload)
+
+    def test_fullmap_out_folder_refused_before_launch(self):
+        # Round-11 audit F2 sweep: fullmap's --out is a PNG file
+        # path too; a folder there crashed the stitch's write.
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "project.godot").write_text(
+                "; fake project\n", encoding="utf-8")
+            code, out = self.run_cli(
+                ["shot", "fullmap", "--root", td,
+                 "--godot", sys.executable, "--out", td])
+            self.assertEqual(code, 0)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("Output is a folder, not a PNG file", out)
             self.assertIn("RESULT INFO found=0", out)
 
     def test_textsize_run_bad_flow_header_refused(self):

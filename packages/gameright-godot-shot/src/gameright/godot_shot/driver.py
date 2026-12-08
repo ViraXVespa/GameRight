@@ -11,7 +11,7 @@ from pathlib import Path
 from gameright.core import contract
 from gameright.core.found import Found, _missing_root, _rel, _root
 
-from .flows import _cfg_from_flow, _count_ops, flow_files, flow_header_error, load_flow
+from .flows import _cfg_from_flow, _count_ops, flow_files, flow_header_error, flow_steps_error, load_flow
 from .parse import _float
 from .protocol import (
     FLOW_DIR,
@@ -235,6 +235,10 @@ def flow(ctx) -> tuple[str, dict]:
     header_err = flow_header_error(data)
     if header_err:
         ctx.out.line(f"Bad flow in {flow_path.name}: {header_err}.")
+        return "INFO", {"found": 0}
+    steps_err = flow_steps_error(data)
+    if steps_err:
+        ctx.out.line(f"Bad flow in {flow_path.name}: {steps_err}.")
         return "INFO", {"found": 0}
     cfg = _cfg_from_flow(data)
     cfg.no_pixels = bool(getattr(ctx.args, "no_pixels", False))
