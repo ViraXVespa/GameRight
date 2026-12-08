@@ -352,6 +352,23 @@ def portrait_box(box, geometry):
     return [(box[0] - x) * dw / cw + dx, (box[1] - y) * dh / ch + dy, box[2] * dw / cw, box[3] * dh / ch]
 
 
+def load_comparison_sidecar(sidecar: Path) -> dict:
+    """Load a producer's .comparison.json sidecar, refusing in plain
+    words when it is not readable JSON or not an object naming
+    "before" and "after" — the shape every comparison recipe needs.
+    The one guarded load, shared by the montage compose site and
+    reframe() so a bad sidecar refuses the same way from either door.
+    """
+    try:
+        comparison = json.loads(sidecar.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        raise ClipError(f"comparison sidecar {sidecar} is not usable: not readable JSON") from None
+    if not isinstance(comparison, dict) or "before" not in comparison or "after" not in comparison:
+        raise ClipError(f"comparison sidecar {sidecar} is not usable: "
+                        "it must be an object naming \"before\" and \"after\"")
+    return comparison
+
+
 def reframe(src: Path, region, out: Path, size, comparison=None, base=Path("."), identity=True) -> bool:
     """Rebuild a known comparison from clean legs, crop both, THEN draw
     native identity chips.
@@ -364,7 +381,7 @@ def reframe(src: Path, region, out: Path, size, comparison=None, base=Path("."),
     if comparison is None:
         if not sidecar.is_file():
             return False
-        comparison = json.loads(sidecar.read_text(encoding="utf-8"))
+        comparison = load_comparison_sidecar(sidecar)
         base = sidecar.parent
     d = dict(comparison)
     expected = d.pop("source_sha256", None)
