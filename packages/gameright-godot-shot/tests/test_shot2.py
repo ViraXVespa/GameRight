@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-media" / "src"))
 
 from gameright.core import cli
-from gameright.godot_shot import images, imgops, pngimg, protocol, record
+from gameright.godot_shot import images, imgops, parse, pngimg, protocol, record
 from gameright.godot_shot import flows as shot_flows
 from gameright.media import clip as media_clip
 
@@ -290,6 +290,15 @@ class TextsizeTests(unittest.TestCase):
             self.assertIn(repr(bad), err)
             self.assertIn('"flow/state"', err)
 
+    def test_cover_value_shape(self):
+        self.assertEqual(record.textsize_cover_error(self.CFG), "")
+        self.assertIn('"cover" is not an object',
+                      record.textsize_cover_error({"cover": ["flow1/main"]}))
+        err = record.textsize_cover_error({"cover": {"flow1/main": "lots"}})
+        self.assertIn("'flow1/main'", err)
+        self.assertIn("'lots'", err)
+        self.assertIn("not a number", err)
+
     def test_config_shape(self):
         self.assertEqual(record.textsize_config_error(self.CFG), "")
         no_vps = {k: v for k, v in self.CFG.items() if k != "viewports"}
@@ -306,6 +315,30 @@ class TextsizeTests(unittest.TestCase):
         self.assertIn('no "min_css"', record.textsize_config_error(no_min))
         self.assertIn('"min_css" is', record.textsize_config_error(
             dict(self.CFG, min_css="12")))
+
+    def test_config_secondary_sections(self):
+        self.assertEqual(record.textsize_config_error(dict(
+            self.CFG, allow={"flow1/main": 9}, skip=["Tiny"],
+            flows=["flow1"], gate=["css"])), "")
+        for cfg, needle in (
+            (dict(self.CFG, allow=[]), '"allow" is not an object'),
+            (dict(self.CFG, allow={"flow1/main": "big"}), '"allow" entry'),
+            (dict(self.CFG, allow={"[": 5}), '"allow" key'),
+            (dict(self.CFG, skip="Tiny"), '"skip" is not a list of patterns'),
+            (dict(self.CFG, skip=[5]), '"skip" is not a list of patterns'),
+            (dict(self.CFG, skip=["["]), '"skip" entry'),
+            (dict(self.CFG, flows=5), '"flows" is not a list of names'),
+            (dict(self.CFG, flows=[5]), '"flows" is not a list of names'),
+            (dict(self.CFG, gate=5), '"gate" is not a list of names'),
+            (dict(self.CFG, gate=[5]), '"gate" is not a list of names'),
+        ):
+            self.assertIn(needle, record.textsize_config_error(cfg), cfg)
+        err = record.textsize_config_error(
+            dict(self.CFG, allow={"flow1/main": "big"}))
+        self.assertIn("'big'", err)
+        self.assertIn("not a number", err)
+        err = record.textsize_config_error(dict(self.CFG, skip=["["]))
+        self.assertIn("not a usable pattern", err)
 
     def test_screen_rows_skips_dashless_dump(self):
         with tempfile.TemporaryDirectory() as td:
@@ -442,6 +475,28 @@ class MovieTests(unittest.TestCase):
             ({"sets": {"a": [1]}}, "\"sets\" entry 'a' is not a list of view names"),
         ):
             self.assertIn(needle, record.movie_catalog_error(data), data)
+
+    def test_catalog_error_names_bad_entry_fields(self):
+        for data, needle in (
+            ({"movies": {"a": {"fps": "thirty"}}},
+             "\"fps\" is 'thirty', not a whole number"),
+            ({"movies": {"a": {"width": "wide"}}},
+             "\"width\" is 'wide', not a whole number"),
+            ({"movies": {"a": {"height": [720]}}},
+             "\"height\" is [720], not a whole number"),
+            ({"movies": {"a": {"seed": None}}},
+             "\"seed\" is None, not a whole number"),
+            ({"movies": {"a": {"timeline": {"x": 1}}}},
+             "\"timeline\" is not a list"),
+            ({"scenarios": {"a": {"steps": {"x": 1}}}},
+             "\"steps\" is not a list"),
+            ({"scenarios": {"a": {"floor": "first"}}},
+             "\"floor\" is 'first', not a whole number"),
+        ):
+            self.assertIn(needle, record.movie_catalog_error(data), data)
+        # Numeric strings parse, as they always have through the compose.
+        self.assertEqual(record.movie_catalog_error(
+            {"movies": {"a": {"fps": "30", "width": "1280"}}}), "")
 
     @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg not installed")
     def test_encode_seq_and_cut(self):
@@ -656,6 +711,20 @@ class TutorialTests(unittest.TestCase):
             problems = record.tutorial_problems(root, data)
             self.assertEqual(len(problems), 3)
 
+    def test_problems_flag_bad_flow_header(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            flow = root / "tools" / "data" / "shot-flows" / "intro.json"
+            flow.parent.mkdir(parents=True)
+            flow.write_text(json.dumps({"seed": "first", "steps": [
+                {"op": "shot", "name": "gate"}]}), encoding="utf-8")
+            data = {"dest": "assets/ui/tutorial",
+                    "topics": {"gate": {"flow": "intro", "shot": "gate"}}}
+            problems = record.tutorial_problems(root, data)
+            self.assertEqual(len(problems), 1)
+            self.assertIn('"seed"', problems[0])
+            self.assertIn("not a whole number", problems[0])
+
 
 class GapsPublishChangedTests(unittest.TestCase):
     def _root(self, td: str, publish=None) -> Path:
@@ -797,6 +866,40 @@ class GapsMalformedInputTests(unittest.TestCase):
             found = shot_flows.build_gaps(root)
             self.assertEqual(found.fields["states"], 1)
             self.assertEqual(found.fields["gaps"], 1)
+
+
+class FlowHeaderTests(unittest.TestCase):
+    def test_int_helper(self):
+        self.assertEqual(parse._int("720", 0), (720, ""))
+        self.assertEqual(parse._int(7.9, 0), (7, ""))
+        self.assertEqual(parse._int("", 5), (5, ""))
+        self.assertEqual(parse._int(None, 5), (5, ""))
+        for bad in ("720p", "first", [2], {"a": 1}, True):
+            _value, err = parse._int(bad, 0)
+            self.assertIn("not a whole number", err, bad)
+
+    def test_header_error_accepts_numbers_and_numeric_strings(self):
+        self.assertEqual(shot_flows.flow_header_error({}), "")
+        self.assertEqual(shot_flows.flow_header_error(
+            {"seed": 7, "width": "720", "floor": 2.0}), "")
+
+    def test_header_error_names_the_bad_key(self):
+        for data, needle in (
+            ({"width": "720p"}, "\"width\" is '720p'"),
+            ({"seed": "first"}, "\"seed\" is 'first'"),
+            ({"floor": [2]}, "\"floor\" is [2]"),
+            ({"settle_ms": None}, "\"settle_ms\" is None"),
+            ({"fixed_fps": True}, "\"fixed_fps\" is True"),
+            ({"height": {"a": 1}}, "\"height\" is {'a': 1}"),
+        ):
+            err = shot_flows.flow_header_error(data)
+            self.assertIn(needle, err, data)
+            self.assertIn("not a whole number", err, data)
+
+    def test_cfg_from_flow_coerces_numeric_strings(self):
+        cfg = shot_flows._cfg_from_flow(
+            {"width": "720", "seed": "42", "scene": "hub"})
+        self.assertEqual((cfg.width, cfg.seed, cfg.scene), (720, 42, "hub"))
 
 
 class CaptureArgvTests(unittest.TestCase):
@@ -1019,6 +1122,125 @@ class CliDispatch2Tests(unittest.TestCase):
                 self.assertIn("Bad catalog in tools/data/movies.json", out)
                 self.assertIn(needle, out)
                 self.assertIn("RESULT INFO found=0", out)
+
+    def test_flow_bad_header_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "project.godot").write_text(
+                "; fake project\n", encoding="utf-8")
+            flow = root / "tools" / "data" / "shot-flows" / "badflow.json"
+            flow.parent.mkdir(parents=True)
+            flow.write_text(json.dumps(
+                {"name": "badflow", "width": "720p",
+                 "steps": [{"op": "shot", "name": "s1"}]}), encoding="utf-8")
+            code, out = self.run_cli(
+                ["shot", "flow", "badflow", "--root", td,
+                 "--godot", sys.executable])
+            self.assertEqual(code, 0)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("Bad flow in badflow.json", out)
+            self.assertIn("\"width\" is '720p', not a whole number", out)
+            self.assertIn("RESULT INFO found=0", out)
+
+    def test_textsize_run_bad_flow_header_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "proj"
+            data = root / "tools" / "data"
+            (data / "shot-flows").mkdir(parents=True)
+            cfg = dict(TextsizeTests.CFG, flows=["badflow"])
+            (data / "text-size.json").write_text(
+                json.dumps(cfg), encoding="utf-8")
+            (data / "shot-flows" / "badflow.json").write_text(json.dumps(
+                {"name": "badflow", "width": "720p",
+                 "steps": [{"op": "shot", "name": "main"}]}), encoding="utf-8")
+            code, out = self.run_cli(["shot", "textsize", "--root", str(root)])
+            self.assertEqual(code, 0)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("Bad flow in tools/data/shot-flows/badflow.json", out)
+            self.assertIn("\"width\" is '720p', not a whole number", out)
+            self.assertIn("RESULT INFO found=0", out)
+
+    def test_textsize_bad_allow_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg = dict(TextsizeTests.CFG, flows=["flow1"], allow=[])
+            self._assert_textsize_refused(
+                td, cfg, "Bad config in tools/data/text-size.json",
+                '"allow" is not an object')
+        with tempfile.TemporaryDirectory() as td:
+            cfg = dict(TextsizeTests.CFG, flows=["flow1"],
+                       allow={"flow1/main": "big"})
+            self._assert_textsize_refused(
+                td, cfg, '"allow" entry', "'big'", "not a number")
+        with tempfile.TemporaryDirectory() as td:
+            cfg = dict(TextsizeTests.CFG, flows=["flow1"], skip=["["])
+            self._assert_textsize_refused(
+                td, cfg, '"skip" entry', "not a usable pattern")
+
+    def test_textsize_bad_flows_and_gate_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg = dict(TextsizeTests.CFG, flows=5)
+            self._assert_textsize_refused(
+                td, cfg, "Bad config in tools/data/text-size.json",
+                '"flows" is not a list of names')
+        with tempfile.TemporaryDirectory() as td:
+            cfg = dict(TextsizeTests.CFG, flows=["flow1"], gate=5)
+            self._assert_textsize_refused(
+                td, cfg, "Bad config in tools/data/text-size.json",
+                '"gate" is not a list of names')
+
+    def test_textsize_bad_cover_value_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg = dict(TextsizeTests.CFG, flows=["flow1"],
+                       cover={"flow1/main": "lots"})
+            self._assert_textsize_refused(
+                td, cfg, "Bad cover in tools/data/text-size.json",
+                "cover entry 'flow1/main' is 'lots', not a number")
+        with tempfile.TemporaryDirectory() as td:
+            cfg = dict(TextsizeTests.CFG, flows=["flow1"],
+                       cover=["flow1/main"])
+            self._assert_textsize_refused(
+                td, cfg, "Bad cover in tools/data/text-size.json",
+                '"cover" is not an object')
+
+    def test_movie_bad_entry_field_refused_on_list_and_compose(self):
+        with tempfile.TemporaryDirectory() as td:
+            data = Path(td) / "tools" / "data" / "movies.json"
+            data.parent.mkdir(parents=True)
+            data.write_text(json.dumps({
+                "movies": {"m1": {"scenario": "s1", "fps": "thirty"}},
+                "scenarios": {"s1": {"steps": []}},
+            }), encoding="utf-8")
+            for argv in (["shot", "movie", "--root", td, "--list"],
+                         ["shot", "movie", "--root", td, "--name", "m1",
+                          "--dry-run"]):
+                code, out = self.run_cli(argv)
+                self.assertEqual(code, 0, argv)
+                self.assertNotIn("Traceback", out)
+                self.assertIn("Bad catalog in tools/data/movies.json", out)
+                self.assertIn("\"fps\" is 'thirty', not a whole number", out)
+                self.assertIn("RESULT INFO found=0", out)
+
+    def test_movie_scenario_flow_bad_header_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            data = Path(td) / "tools" / "data" / "movies.json"
+            data.parent.mkdir(parents=True)
+            data.write_text(json.dumps({
+                "movies": {"m1": {"scenario": "s1"}},
+                "scenarios": {"s1": {"flow": "enter", "state": "camp"}},
+            }), encoding="utf-8")
+            flow = Path(td) / "tools" / "data" / "shot-flows" / "enter.json"
+            flow.parent.mkdir(parents=True)
+            flow.write_text(json.dumps({
+                "name": "enter", "seed": "first",
+                "steps": [{"op": "shot", "name": "camp"}],
+            }), encoding="utf-8")
+            code, out = self.run_cli(
+                ["shot", "movie", "--root", td, "--name", "m1", "--dry-run"])
+            self.assertEqual(code, 0)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("Cannot compose movie: composed flow header", out)
+            self.assertIn("\"seed\" is 'first', not a whole number", out)
+            self.assertIn("RESULT INFO found=0", out)
 
     def test_textsize_row_with_nonstring_text_or_path_runs(self):
         with tempfile.TemporaryDirectory() as td:

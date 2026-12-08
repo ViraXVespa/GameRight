@@ -14,7 +14,7 @@ from pathlib import Path
 from gameright.core.found import Found, _clip, _missing_root, _rel, _root
 
 from . import pngimg
-from .parse import _float
+from .parse import _float, _int
 from .protocol import FLOW_DIR, FLOW_KEYS, ShotConfig
 
 def flow_files(root: Path) -> list[Path]:
@@ -435,8 +435,37 @@ def _flows_by_name(root: Path) -> dict[str, dict]:
     return out
 
 
+#: The flow-header keys the header coercion feeds to int().
+INT_FLOW_KEYS = ("settle_ms", "seed", "floor", "width", "height", "fixed_fps")
+
+
+def flow_header_error(data: dict) -> str:
+    """'' when every numeric header key present carries a whole
+    number, else the plain-words problem with the first gap.
+
+    The header coercion (_cfg_from_flow, and with it every run a
+    flow header feeds) does bare int() on these keys, so a
+    wrong-typed value — "720p", "first", a list — would die as a
+    traceback mid-run. Checked where a flow is loaded, so the
+    owning command refuses in plain words instead. The accepted
+    set is int()'s own (see parse._int): numeric strings parse,
+    as they always have; a bool, a list, None, or a non-numeric
+    string does not."""
+    for key in INT_FLOW_KEYS:
+        if key not in data:
+            continue
+        value = data[key]
+        _num, err = _int(value, 0)
+        if value is None or err:
+            return f'"{key}" is {value!r}, not a whole number'
+    return ""
+
+
 def _cfg_from_flow(data: dict) -> ShotConfig:
-    """A ShotConfig from a flow's header keys (the flow() subset)."""
+    """A ShotConfig from a flow's header keys (the flow() subset).
+
+    Callers validate user-authored flows with flow_header_error
+    first; this coercion assumes the numeric keys pass it."""
     cfg = ShotConfig()
     for key in FLOW_KEYS:
         if key not in data:

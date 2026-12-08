@@ -13,6 +13,24 @@ def _float(text: object, default: float) -> tuple[float, str]:
         return default, f"{text!r} is not a number"
 
 
+def _int(text: object, default: int) -> tuple[int, str]:
+    """Parse a whole number; (value, "") or (default, plain-words error).
+
+    Accepts what int() itself accepts — whole floats truncate,
+    numeric strings ("720") parse — except a bool, which is never
+    a whole number for these purposes. None and "" mean "absent"
+    and yield the default, like _float.
+    """
+    if text in (None, ""):
+        return default, ""
+    if isinstance(text, bool):
+        return default, f"{text!r} is not a whole number"
+    try:
+        return int(text), ""
+    except (TypeError, ValueError):
+        return default, f"{text!r} is not a whole number"
+
+
 def _box(text: object) -> tuple[tuple[int, int, int, int] | None, str]:
     """Parse "X,Y,W,H"; (box, "") or (None, plain-words error)."""
     try:
