@@ -43,7 +43,8 @@ database themselves; the numbers are passed in as recorded facts.
 
 Also recorded per run: tool calls, turns, success (binary, by the subject's
 own check — a failed job counts as failed regardless of tokens), the agent
-and model ids, the GameRight version in play, and the date.
+and model ids, the GameRight version in play, the job prompt's SHA-256,
+any drift observed (see Prompt discipline), and the date.
 
 ## Arms and starting states
 
@@ -63,6 +64,27 @@ else's game is never committed into this repo).
 
 Every run is a fresh agent session with no knowledge of the other arms or
 of previous runs. Same model, same job prompt, same starting state per arm.
+
+## Prompt discipline
+
+Job prompts are written to prevent task drift. Each subject's job prompt
+(in its `job-prompt.txt`, quoted by its job card) states **one** concrete
+deliverable, its explicit in-scope and out-of-scope boundaries, and the
+mechanical success condition the run will be judged by — no open-ended
+wording ("improve", "polish", "enhance") that invites interpretation.
+The prompt text is **byte-identical in every arm and every run** (it
+names a fixed run-tree path, which is why the runner's default prepare
+destination is fixed), and its SHA-256 is recorded in every run row, so
+a revised prompt can never silently change what is being measured. The
+same discipline applies to the setup prompt, whose text is the published
+canonical prompt, hash-recorded per setup row.
+
+**Drift is recorded, not scored.** Each run row carries a `drift` field:
+`none`, or a short description of work the agent performed outside the
+job's stated scope, noted by the hub when recording the row. Scoring
+stays with the mechanical check — a drifted run that passes still
+passes — but the drift stays visible in the data (the summary lists
+drifted runs) rather than being silently averaged in.
 
 ## The setup phase (a measured cost, per tier)
 
@@ -106,12 +128,14 @@ empty.
    GameRight from PyPI and configures the project. Record the row
    (`record.py add --kind setup ...`), then snapshot the tree as the
    tier's golden state.
-3. **Job runs.** For each run: prepare the arm's starting state, dispatch
-   a fresh agent with the subject's job prompt verbatim (the job card
-   states the one orientation sentence that differs per arm), let it
-   finish, then run the subject's check (`checks/check.sh <tree>`) for
-   the binary success verdict. Record the row
-   (`record.py add --kind run ...`) with the usage summed by `agent_id`.
+3. **Job runs.** For each run: prepare the arm's starting state (the
+   runner's default destination is the fixed run-tree path the job
+   prompt names), dispatch a fresh agent with the subject's job prompt
+   verbatim, let it finish, then run the subject's check
+   (`checks/check.sh <tree>`) for the binary success verdict. Record the
+   row (`record.py add --kind run ...`) with the usage summed by
+   `agent_id`, the job prompt's SHA-256, and the run's drift observation
+   (`--drift none` or a short description of any out-of-scope work).
 4. **Report.** `record.py render` regenerates `results/SUMMARY.md` from
    `results/results.jsonl`. The hub commits updated results; numbers are
    never edited by hand.
@@ -170,7 +194,8 @@ benchmarks/
   README.md                  — this protocol
   subjects/<subject-id>/
     subject.md               — repo, pinned commit, license, why picked, seams
-    job.md                   — the job card: exact prompt, contract, check
+    job.md                   — the job card: contract, check, calibration
+    job-prompt.txt           — the exact job prompt, byte-identical per run
     setup-prompt.md          — how the canonical setup prompt is sourced
     setup-manifest.md        — the yardstick for verifying a setup snapshot
     checks/                  — the mechanical success check + its fixtures

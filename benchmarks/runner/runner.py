@@ -12,11 +12,13 @@ Default work root: ~/workspace/gameright-benchmark-work, override with
 
 Commands:
   clone          --subject S --dest DIR     pristine clone at the pinned commit
-  prepare        --subject S --arm A --dest DIR
+  prepare        --subject S --arm A [--dest DIR]
                                             a fresh starting tree for one run:
                                             without = pristine clone;
                                             with-simple/with-full = copy of the
-                                            tier's golden snapshot
+                                            tier's golden snapshot. Default
+                                            dest is the fixed run-tree path
+                                            the job prompt names.
   snapshot-setup --subject S --tier T --from DIR [--arena-path P]
                                             record a setup session's tree as
                                             the tier's golden snapshot
@@ -103,8 +105,17 @@ def cmd_clone(args) -> int:
 
 def cmd_prepare(args) -> int:
     subject = SUBJECTS[args.subject]
-    dest = Path(args.dest)
+    if args.dest:
+        dest = Path(args.dest)
+        replace = False
+    else:
+        # The job prompt names this exact path, byte-identical across arms
+        # and runs, so the default destination is fixed — and disposable.
+        dest = args.work_root / args.subject / "run-tree"
+        replace = True
     if args.arm == "without":
+        if replace and dest.exists():
+            shutil.rmtree(dest)
         return clone_at_pin(subject, dest)
     tier = ARM_TO_TIER[args.arm]
     golden = golden_dir(args.work_root, args.subject, tier)
@@ -113,6 +124,8 @@ def cmd_prepare(args) -> int:
             f"no golden snapshot for tier '{tier}' at {golden} — "
             "run the setup phase first (see setup-prompt.md)"
         )
+    if replace and dest.exists():
+        shutil.rmtree(dest)
     if dest.exists() and any(dest.iterdir()):
         return fail(f"destination already exists and is not empty: {dest}")
     shutil.copytree(golden, dest, symlinks=True)
@@ -194,7 +207,10 @@ def main() -> int:
     p = sub.add_parser("prepare")
     p.add_argument("--subject", required=True, choices=sorted(SUBJECTS))
     p.add_argument("--arm", required=True, choices=ARMS)
-    p.add_argument("--dest", required=True)
+    p.add_argument("--dest", default=None,
+                   help="default: <work-root>/<subject>/run-tree — the "
+                        "fixed path the job prompt names; wiped and "
+                        "re-prepared each run")
     p.set_defaults(fn=cmd_prepare)
 
     p = sub.add_parser("snapshot-setup")
