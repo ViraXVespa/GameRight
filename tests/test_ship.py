@@ -189,6 +189,43 @@ class NotesTests(TreeCase):
         self.assertEqual(
             json.loads((site / "data" / "version.json").read_text(encoding="utf-8")), {}
         )
+        self.assertTrue(any("was missing in the game tree" in line for line in found.lines))
+
+    def test_corrupt_json_is_called_unreadable_not_missing(self):
+        data = self.root / "scripts" / "data"
+        data.mkdir(parents=True)
+        (data / "version.json").write_text("{bad", encoding="utf-8")
+        (data / "changelog.json").write_text('{"entries": []}', encoding="utf-8")
+        site = self.root / "site"
+        found = publish_notes(self.root, site)
+        self.assertEqual(found.status, "PASS")
+        note = next(line for line in found.lines if "version.json" in line and line.startswith("note:"))
+        self.assertIn("could not be read in the game tree", note)
+        self.assertNotIn("missing", note)
+        self.assertEqual(
+            json.loads((site / "data" / "version.json").read_text(encoding="utf-8")), {}
+        )
+
+    def test_non_utf8_json_is_called_unreadable_not_a_traceback(self):
+        data = self.root / "scripts" / "data"
+        data.mkdir(parents=True)
+        (data / "version.json").write_bytes(b"\xff\xfe{}")
+        site = self.root / "site"
+        found = publish_notes(self.root, site)
+        self.assertEqual(found.status, "PASS")
+        note = next(line for line in found.lines if "version.json" in line and line.startswith("note:"))
+        self.assertIn("could not be read in the game tree", note)
+
+    def test_empty_object_json_is_called_empty(self):
+        data = self.root / "scripts" / "data"
+        data.mkdir(parents=True)
+        (data / "version.json").write_text("{}", encoding="utf-8")
+        (data / "changelog.json").write_text('{"entries": []}', encoding="utf-8")
+        site = self.root / "site"
+        found = publish_notes(self.root, site)
+        self.assertEqual(found.status, "PASS")
+        note = next(line for line in found.lines if "version.json" in line and line.startswith("note:"))
+        self.assertIn("was empty in the game tree", note)
 
 
 FAKE_GODOT = """#!/usr/bin/env python3
