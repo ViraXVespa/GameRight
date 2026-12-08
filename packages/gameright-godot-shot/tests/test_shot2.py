@@ -113,12 +113,15 @@ class ZoomTests(unittest.TestCase):
     def test_build_zoom_out_folder_refused_not_traceback(self):
         # Round-11 audit F2, the zoom half: --out naming a folder
         # died as a raw IsADirectoryError, no RESULT line.
+        # Round-16 audit F1: the refusal's verdict is FAIL now, not
+        # INFO — the rounds-11-15 deliberate leave is overruled.
         with tempfile.TemporaryDirectory() as td:
             src = write_png(Path(td) / "s.png", solid(16, 16))
             found = images.build_zoom(
                 src, boxes=["0,0,8,8"], centers=[], size_text="64,64", norms=[],
                 space="down", scale=2, grid=False, out=Path(td))
-            self.assertEqual(found.status, "INFO")
+            self.assertEqual(found.status, "FAIL")
+            self.assertEqual(found.fields["error"], "output-is-folder")
             self.assertIn("Output is a folder, not a PNG file",
                           "\n".join(found.lines))
 
@@ -126,6 +129,8 @@ class ZoomTests(unittest.TestCase):
         # Round-12 audit F1, the zoom half: --out under an existing
         # file passed the folder check and died in the writer's
         # mkdir as a raw FileExistsError traceback.
+        # Round-16 audit F1: the write refusal's verdict is FAIL
+        # now, not INFO — the deliberate leave is overruled.
         with tempfile.TemporaryDirectory() as td:
             src = write_png(Path(td) / "s.png", solid(16, 16))
             blocker = Path(td) / "blocker"
@@ -133,10 +138,34 @@ class ZoomTests(unittest.TestCase):
             found = images.build_zoom(
                 src, boxes=["0,0,8,8"], centers=[], size_text="64,64", norms=[],
                 space="down", scale=2, grid=False, out=blocker / "z.png")
-            self.assertEqual(found.status, "INFO")
+            self.assertEqual(found.status, "FAIL")
             self.assertEqual(found.fields["found"], 0)
             self.assertIn("cannot write", "\n".join(found.lines))
             self.assertNotIn("Traceback", "\n".join(found.lines))
+
+    def test_build_zoom_out_non_png_extension_refused(self):
+        # Round-16 audit F2, the zoom half: --out z.jpg (or no
+        # extension) was silently filled with PNG bytes under a
+        # PASS. Refused up front as FAIL, nothing written.
+        with tempfile.TemporaryDirectory() as td:
+            src = write_png(Path(td) / "s.png", solid(16, 16))
+            for name in ("z.jpg", "noext"):
+                target = Path(td) / name
+                found = images.build_zoom(
+                    src, boxes=["0,0,8,8"], centers=[], size_text="64,64",
+                    norms=[], space="down", scale=2, grid=False, out=target)
+                self.assertEqual(found.status, "FAIL", name)
+                self.assertEqual(found.fields["found"], 0)
+                self.assertEqual(found.fields["error"], "output-extension")
+                self.assertIn("not .png", "\n".join(found.lines))
+                self.assertFalse(target.exists(), name)
+            # Control: a .png name still zooms.
+            out = Path(td) / "z.png"
+            found = images.build_zoom(
+                src, boxes=["0,0,8,8"], centers=[], size_text="64,64",
+                norms=[], space="down", scale=2, grid=False, out=out)
+            self.assertEqual(found.status, "PASS")
+            self.assertTrue(out.is_file())
 
     def test_build_zoom_missing_and_unreadable_are_fail(self):
         # Round-15 audit F1: a missing or unreadable named input is
@@ -1191,6 +1220,83 @@ class CliDispatch2Tests(unittest.TestCase):
             self.assertNotIn("Traceback", out)
             self.assertFalse(target.exists())
 
+    def test_crop_zoom_out_refusals_are_fail(self):
+        # Round-16 audit F1 + F2, the CLI shape: crop/zoom output
+        # refusals answered RESULT INFO found=0 with exit 0 — a
+        # folder --out (both commands), a non-overlapping crop
+        # box, and any non-.png --out name (which PASSed, filled
+        # with PNG bytes). All are refusals now: FAIL + exit 1,
+        # nothing written, matching the img group and the shot
+        # group's own input/argument refusals. The folder and
+        # non-overlap INFO shapes were deliberate leaves in rounds
+        # 13/15, overruled this round.
+        with tempfile.TemporaryDirectory() as td:
+            png = write_png(Path(td) / "s.png", solid(16, 16))
+            cases = [
+                (["shot", "crop", str(png), "--box", "0,0,8,8",
+                  "--out", td], "error=output-is-folder"),
+                (["shot", "zoom", str(png), "--box", "0,0,8,8",
+                  "--out", td], "error=output-is-folder"),
+                (["shot", "crop", str(png), "--box", "0,0,8,8",
+                  "--out", str(Path(td) / "c.jpg")], "error=output-extension"),
+                (["shot", "zoom", str(png), "--box", "0,0,8,8",
+                  "--out", str(Path(td) / "z.jpg")], "error=output-extension"),
+                (["shot", "crop", str(png), "--box", "0,0,8,8",
+                  "--out", str(Path(td) / "noext")], "error=output-extension"),
+            ]
+            for argv, needle in cases:
+                code, out = self.run_cli(argv)
+                self.assertEqual(code, 1, argv)
+                self.assertIn("RESULT FAIL found=0", out, argv)
+                self.assertIn(needle, out, argv)
+                self.assertNotIn("Traceback", out, argv)
+            self.assertFalse((Path(td) / "c.jpg").exists())
+            self.assertFalse((Path(td) / "z.jpg").exists())
+            self.assertFalse((Path(td) / "noext").exists())
+            # The non-overlapping box: nothing produced, FAIL.
+            target = Path(td) / "c.png"
+            code, out = self.run_cli(
+                ["shot", "crop", str(png), "--box", "100,100,4,4",
+                 "--out", str(target)])
+            self.assertEqual(code, 1)
+            self.assertIn("does not overlap", out)
+            self.assertIn("RESULT FAIL found=0", out)
+            self.assertFalse(target.exists())
+            # Controls: .png outs still produce and PASS.
+            code, out = self.run_cli(
+                ["shot", "crop", str(png), "--box", "0,0,8,8",
+                 "--out", str(target)])
+            self.assertEqual(code, 0)
+            self.assertIn("RESULT PASS", out)
+            self.assertTrue(target.is_file())
+            z_target = Path(td) / "z.png"
+            code, out = self.run_cli(
+                ["shot", "zoom", str(png), "--box", "0,0,8,8",
+                 "--out", str(z_target)])
+            self.assertEqual(code, 0)
+            self.assertIn("RESULT PASS", out)
+            self.assertTrue(z_target.is_file())
+
+    def test_capture_out_refusals_are_fail_before_launch(self):
+        # Round-16 audit F2 sweep: capture's --out names the PNG
+        # file the game writes; a folder there, or a non-.png
+        # name, was handed to the run unchecked. It refuses up
+        # front through the shared helper, before any launch.
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "project.godot").write_text(
+                "; fake project\n", encoding="utf-8")
+            for out_arg, needle in ((td, "error=output-is-folder"),
+                                    ("shot.jpg", "error=output-extension")):
+                code, out = self.run_cli(
+                    ["shot", "capture", "--root", td,
+                     "--godot", sys.executable, "--out", out_arg])
+                self.assertEqual(code, 1, out_arg)
+                self.assertIn(needle, out)
+                self.assertIn("RESULT FAIL found=0", out)
+                self.assertNotIn("Traceback", out)
+            self.assertFalse((root / "_logs").exists())
+
     def test_capture_negative_seed_and_bad_scale_refuse_as_fail(self):
         # Round-13 audit F3 + F11: capture's argument refusals
         # (Bad --scale) exited 0 as INFO, and --seed -5 was silently
@@ -1519,6 +1625,10 @@ class CliDispatch2Tests(unittest.TestCase):
     def test_fullmap_out_folder_refused_before_launch(self):
         # Round-11 audit F2 sweep: fullmap's --out is a PNG file
         # path too; a folder there crashed the stitch's write.
+        # Round-16 audit F1: the refusal's verdict is FAIL + exit 1
+        # now, not INFO + exit 0 — fullmap refuses through the same
+        # shared helper as crop/zoom, and the rounds-11-15
+        # deliberate leave is overruled.
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             (root / "project.godot").write_text(
@@ -1526,10 +1636,28 @@ class CliDispatch2Tests(unittest.TestCase):
             code, out = self.run_cli(
                 ["shot", "fullmap", "--root", td,
                  "--godot", sys.executable, "--out", td])
-            self.assertEqual(code, 0)
+            self.assertEqual(code, 1)
             self.assertNotIn("Traceback", out)
             self.assertIn("Output is a folder, not a PNG file", out)
-            self.assertIn("RESULT INFO found=0", out)
+            self.assertIn("RESULT FAIL found=0 error=output-is-folder", out)
+
+    def test_fullmap_out_non_png_extension_refused_before_launch(self):
+        # Round-16 audit F2 sweep: fullmap stitches PNG bytes to
+        # its --out; a .jpg name there was filled with PNG data
+        # under a PASS. The shared helper refuses it before the
+        # (long) Godot run ever starts.
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "project.godot").write_text(
+                "; fake project\n", encoding="utf-8")
+            code, out = self.run_cli(
+                ["shot", "fullmap", "--root", td,
+                 "--godot", sys.executable, "--out", "map.jpg"])
+            self.assertEqual(code, 1)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("not .png", out)
+            self.assertIn("RESULT FAIL found=0 error=output-extension", out)
+            self.assertFalse((root / "_logs").exists())
 
     def test_textsize_run_bad_flow_header_refused(self):
         with tempfile.TemporaryDirectory() as td:
