@@ -302,6 +302,42 @@ class TestSfxCommand(unittest.TestCase):
         checked = self.build(check=True)
         self.assertEqual(checked.status, "PASS")
 
+    def test_out_dir_escaping_the_root_refused(self):
+        # Round-12 audit F5: --out-dir is documented root-relative
+        # and cue names already refuse traversal, but the folder
+        # itself did not: ../../escaped wrote the wavs outside the
+        # tree and PASSed.
+        escaped = (self.root / ".." / ".." / "escaped").resolve()
+        found = self.build(out_dir="../../escaped")
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("outside the tree", found.lines[0])
+        self.assertFalse(escaped.exists())
+        self.assertFalse((self.root / "assets").exists())
+        # Control: a root-relative folder inside the tree still writes.
+        found = self.build(out_dir="sound/fx")
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["written"], 3)
+        self.assertTrue((self.root / "sound" / "fx" / "p1_blip.wav").is_file())
+
+    def test_out_dir_through_a_file_refused_not_traceback(self):
+        # Round-12 audit F1: the out folder's path ran through the
+        # existing spec file, so the first wav write's mkdir died
+        # as a raw FileExistsError traceback with no RESULT.
+        found = self.build(out_dir="tools/data/sfx-cues.json/sub")
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("cannot be written", "\n".join(found.lines))
+        self.assertNotIn("Traceback", "\n".join(found.lines))
+
+    def test_write_wav_raises_plain_words(self):
+        # Round-12 audit F1, the shared writer: an uncreatable
+        # destination raises ValueError naming the path and the OS
+        # reason, not a raw OSError.
+        blocker = self.root / "blocker"
+        blocker.write_bytes(b"a file, not a folder")
+        with self.assertRaises(ValueError) as caught:
+            sfx.write_wav(blocker / "x.wav", [0.0, 0.1])
+        self.assertIn("cannot write", str(caught.exception))
+
 
 @unittest.skipUnless(HAVE_FFMPEG, "ffmpeg/ffprobe not on PATH")
 class TestClipCommand(unittest.TestCase):
@@ -380,6 +416,58 @@ class TestClipCommand(unittest.TestCase):
         self.assertIn("RESULT FAIL", text)
         self.assertIn("output is a folder", text)
         self.assertNotIn("Traceback", text)
+
+    def test_trim_out_through_a_file_refused_not_traceback(self):
+        # Round-12 audit F1: --out under an existing file died in
+        # the destination mkdir as a raw FileExistsError traceback
+        # with no RESULT line.
+        blocker = self.root / "blocker"
+        blocker.write_bytes(b"a file, not a folder")
+        code, text = self.clip("trim", str(self.a), "--start", "0", "--end", "0.5",
+                               "--out", str(blocker / "t.mp4"))
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("cannot be created", text)
+        self.assertNotIn("Traceback", text)
+        # Control: a creatable missing parent still trims.
+        target = self.out("new/t.mp4")
+        code, text = self.clip("trim", str(self.a), "--start", "0", "--end", "0.5",
+                               "--out", str(target))
+        self.assertEqual(code, 0, text)
+        self.assertTrue(target.is_file())
+
+    def test_export_negative_width_refused(self):
+        # Round-12 audit F2: --width -100 PASSed and produced a
+        # nonsense-scaled video through ffmpeg's scale expression;
+        # types were validated at the argument point, ranges were not.
+        target = self.out("x.mp4")
+        code, text = self.clip("export", str(self.a), "--out", str(target),
+                               "--width", "-100")
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("export width is -100, not 0", text)
+        self.assertFalse(target.exists())
+
+    def test_pip_nonpositive_scale_refused(self):
+        # Round-12 audit F2: --scale -1 and 0 PASSed with a
+        # meaningless scale baked into the overlay expression.
+        target = self.out("p.mp4")
+        for scale in ("-1", "0"):
+            code, text = self.clip("pip", str(self.a), str(self.b),
+                                   "--scale", scale, "--out", str(target))
+            self.assertEqual(code, 1, (scale, text))
+            self.assertIn("RESULT FAIL", text)
+            self.assertIn("not a positive share", text)
+            self.assertFalse(target.exists())
+
+    def test_fit_zero_width_refused(self):
+        # Round-12 audit F2: a 0 in --size reached ffmpeg's scale
+        # expression; the size parser now refuses non-positives.
+        code, text = self.clip("fit", str(self.a), "--size", "0x720",
+                               "--out", str(self.out("f.mp4")))
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("must be positive", text)
 
     def test_join_crossfade_duration(self):
         target = self.out("j.mp4")
@@ -933,6 +1021,14 @@ class TestClipComposeCommand(unittest.TestCase):
         self._assert_spec_refused(
             '{"in": "a.mp4", "steps": [{"op": "export", "width": "wide"}]}',
             "is not usable", "\"width\" is 'wide', not a number")
+
+    def test_spec_export_negative_width_refused(self):
+        # Round-12 audit F2, the spec half: a negative width passed
+        # load validation and produced the same nonsense-scaled
+        # video as the CLI flag did.
+        self._assert_spec_refused(
+            '{"in": "a.mp4", "steps": [{"op": "export", "width": -100}]}',
+            "is not usable", "\"width\" is -100, not 0 or more")
 
     def test_spec_export_for_not_a_kind_refused(self):
         self._assert_spec_refused(

@@ -309,6 +309,23 @@ class RealGodotTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL", found.lines)
         self.assertGreaterEqual(found.fields["new"], 1)
 
+    def test_warnscan_save_baseline_through_a_file_fails_plainly(self):
+        # Round-12 audit F1 (sweep): saving the baseline prepared
+        # its folder with the same unguarded mkdir shape as the
+        # named writers — a path through an existing file died as
+        # a raw traceback after an otherwise clean scan.
+        make_project(self.root, main=True)
+        write(self.root, "main.gd", MAIN_GD)
+        write(self.root, "main.tscn", MAIN_TSCN)
+        blocker = self.root / "blocker"
+        blocker.write_text("a file, not a folder", encoding="utf-8")
+        found = warnscan(
+            self.root, save_baseline=str(blocker / "baseline.json"), timeout=120)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(any("baseline could not be saved" in line
+                            for line in found.lines), found.lines)
+        self.assertFalse(any("Traceback" in line for line in found.lines))
+
     def test_warnscan_baseline_not_json_fails_plainly(self):
         make_project(self.root, main=True)
         write(self.root, "main.gd", MAIN_GD)

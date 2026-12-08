@@ -211,6 +211,10 @@ def sbs(before: Path, after: Path, out: Path, labels: tuple[str, str] = ("Before
 def export(src: Path, kind: str, out: Path, width: int = 0) -> tuple[Path, list[str]]:
     """X-ready copy: MP4 (H.264, fits 1280x720, <=60 fps) or GIF (palette,
     15 fps). Returns (out, limit problems)."""
+    if width < 0:
+        raise ClipError(
+            f"export width is {width}, not 0 (the default) or a positive pixel count"
+        )
     i = info(src)
     if kind == "gif":
         w = width or min(640, i["w"])
@@ -256,9 +260,14 @@ def size_of(spec: str) -> tuple[int, int]:
         return SIZES[spec]
     try:
         w, h = spec.lower().split("x")
-        return int(w) // 2 * 2, int(h) // 2 * 2
+        w, h = int(w) // 2 * 2, int(h) // 2 * 2
     except ValueError:
         raise ClipError(f"size {spec!r} is not x, x-square, x-portrait, or WxH") from None
+    if w <= 0 or h <= 0:
+        raise ClipError(
+            f"size {spec!r} is not usable: width and height must be positive"
+        )
+    return w, h
 
 
 def load_movies(path: Path) -> dict:
@@ -414,6 +423,10 @@ def wipe(before: Path, after: Path, out: Path, labels: tuple[str, str] = ("Befor
 
 def pip(main: Path, inset: Path, out: Path, corner: str = "tr", scale: float = 0.33,
         start: float = 0.0, end: float = 0.0, border: int = 4) -> Path:
+    if scale <= 0:
+        raise ClipError(
+            f"pip scale is {scale}, not a positive share of the main clip's width"
+        )
     m = info(main)
     w = int(m["w"] * scale) // 2 * 2
     mg = max(8, m["h"] // 40)
@@ -606,7 +619,16 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
                 status="FAIL",
                 fields={"op": op, "problems": 1, "found": 0},
             )
-        dest.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            return Found(
+                lines=[f"clip {op}: the output folder {dest.parent} cannot "
+                       f"be created ({exc.strerror or exc}). "
+                       "Nothing was written."],
+                status="FAIL",
+                fields={"op": op, "problems": 1, "found": 0},
+            )
         # Render beside the destination and rename into place only
         # once the result probes as a real clip: ffmpeg writes its
         # output as it goes, so a render that fails midway used to

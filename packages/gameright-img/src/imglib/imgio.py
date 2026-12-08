@@ -16,10 +16,20 @@ def load(path, mode: str = "RGBA") -> Image.Image:
         return im.convert(mode)
 
 def save(im: Image.Image, path) -> Path:
-    """Save, creating parent folders. Returns the path."""
+    """Save, creating parent folders. Returns the path.
+
+    A destination whose parent cannot be created — the path runs
+    through an existing file, or into a place the process may not
+    write — raises ValueError in plain words naming the path and
+    the OS reason, instead of escaping as a raw OSError traceback:
+    the destination is user-supplied, so its failures are user
+    errors, not crashes."""
     p = Path(path)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    im.save(p)
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        im.save(p)
+    except OSError as exc:
+        raise ValueError(f"cannot write {p}: {exc.strerror or exc}") from exc
     return p
 
 def to_np(im: Image.Image, mode: str = "RGBA") -> np.ndarray:

@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 from gameright.core import cli
+from gameright.doc import docio
 from gameright.doc.patch import build_patch
 from gameright.doc.tasks import build_task
 from gameright.doc.tunables import build_tunable
@@ -208,6 +209,30 @@ class WriteTests(PatchCase):
     def test_write_bad_b64_refuses(self):
         found = build_patch(self.root, "write", {"file": "design/b.md", "b64": "!!!"})
         self.assertEqual(found.status, "FAIL")
+
+    def test_write_through_a_file_fails_plainly(self):
+        # Round-12 audit F1 (sweep): every doc writer funnels
+        # through docio.write_text, whose mkdir was the same
+        # unguarded shape as the named writers — a destination
+        # through an existing file died as a raw traceback.
+        self.write("design/blocker", "a file, not a folder\n")
+        found = build_patch(
+            self.root, "write",
+            {"file": "design/blocker/new.md", "text": "# New\n"})
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("cannot write", "\n".join(found.lines))
+        self.assertNotIn("Traceback", "\n".join(found.lines))
+        self.assertFalse((self.root / "design" / "blocker" / "new.md").exists())
+
+    def test_docio_write_text_raises_plain_words(self):
+        # Round-12 audit F1, the shared helper: an uncreatable
+        # destination raises docio.WriteError naming the path and
+        # the OS reason, not a raw OSError.
+        blocker = self.root / "blocker"
+        blocker.write_text("a file, not a folder", encoding="utf-8")
+        with self.assertRaises(docio.WriteError) as caught:
+            docio.write_text(blocker / "x.md", "hi\n")
+        self.assertIn("cannot write", str(caught.exception))
 
 
 class ReplaceFileTests(PatchCase):

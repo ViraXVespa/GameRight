@@ -819,8 +819,10 @@ def fullmap(ctx) -> tuple[str, dict]:
     if blocked is not None:
         ctx.out.extend(blocked.lines)
         return blocked.status, blocked.fields
-    seed = max(1, int(getattr(args, "seed", 42) or 42))
-    floor_n = max(1, int(getattr(args, "floor", 1) or 1))
+    seed_arg = getattr(args, "seed", None)
+    seed = max(1, int(seed_arg)) if seed_arg is not None else 42
+    floor_arg = getattr(args, "floor", None)
+    floor_n = max(1, int(floor_arg)) if floor_arg is not None else 1
     zoom_v, zoom_err = _float(getattr(args, "zoom", ""), 1.0)
     if zoom_err:
         ctx.out.line(f"Bad --zoom: {zoom_err}.")
@@ -838,7 +840,11 @@ def fullmap(ctx) -> tuple[str, dict]:
         ctx.out.extend(bad_out.lines)
         return bad_out.status, bad_out.fields
     tiles = out_png.parent / f"{stem}-tiles"
-    tiles.mkdir(parents=True, exist_ok=True)
+    try:
+        tiles.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        ctx.out.line(f"Could not create the tiles folder {tiles}: {exc.strerror or exc}.")
+        return "INFO", {"found": 0}
     flow = {
         "name": "full-map", "scene": "dungeon", "seed": seed, "floor": floor_n,
         "zoom": zoom_v, "hud": 0, "settle_ms": 0, "fixed_fps": 60,

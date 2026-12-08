@@ -201,6 +201,26 @@ def _bad_out(dest: Path, what: str = "Output") -> Found | None:
     return None
 
 
+def _save_or_fail(imgio, image, dest: Path, what: str = "Output") -> Found | None:
+    """None when the image landed at ``dest``, else a FAIL Found.
+
+    The write half of ``_load_image_or_fail``: a destination that
+    passes ``_bad_out`` can still be unwritable — its parent path
+    runs through an existing file, or the folder cannot be created
+    — and that failure used to escape imglib's save as a raw
+    traceback with no RESULT line. imgio.save now names it in plain
+    words; this turns it into the group's FAIL shape."""
+    try:
+        imgio.save(image, dest)
+    except (OSError, ValueError) as exc:
+        return Found(
+            lines=[f"{what} could not be written: {exc}. Nothing was written."],
+            status="FAIL",
+            fields={"error": "output-unwritable", "out": str(dest)},
+        )
+    return None
+
+
 def _default_out(src: Path, suffix: str) -> Path:
     return src.with_name(f"{src.stem}.{suffix}.png")
 
@@ -228,7 +248,9 @@ def build_key(src: Path, out: Path | None, band: int | None) -> Found:
     if fail is not None:
         return fail
     keyed, stats = matte.key(image, band=band)
-    imgio.save(keyed, dest)
+    fail = _save_or_fail(imgio, keyed, dest)
+    if fail is not None:
+        return fail
     if stats.get("plate") is None:
         return Found(
             lines=[
@@ -287,10 +309,14 @@ def build_remap(
     if fail is not None:
         return fail
     remapped, debug, info = key.remap_plate(image, **kwargs)
-    imgio.save(remapped, dest)
+    fail = _save_or_fail(imgio, remapped, dest)
+    if fail is not None:
+        return fail
     lines = []
     if mask is not None:
-        imgio.save(debug, mask)
+        fail = _save_or_fail(imgio, debug, mask, "Mask")
+        if fail is not None:
+            return fail
         lines.append(f"debug mask (magenta=plate, orange=bleed) wrote {mask}")
     if not info["refs"]:
         return Found(
@@ -403,7 +429,9 @@ def build_compare(
     elif res.get("bbox"):
         lines.append(f"changed box {res['bbox']}, {len(res['regions'])} region(s)")
     if heatmap is not None and res["status"] != "size":
-        imgio.save(compare.heatmap(a, b, tol=tol), heatmap)
+        fail = _save_or_fail(imgio, compare.heatmap(a, b, tol=tol), heatmap, "Heatmap")
+        if fail is not None:
+            return fail
         lines.append(f"heatmap wrote {heatmap}")
     status = "PASS"
     if res["status"] == "size":

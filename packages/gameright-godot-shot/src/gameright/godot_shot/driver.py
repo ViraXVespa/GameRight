@@ -144,16 +144,29 @@ def _log_dir(ctx, root: Path) -> Path:
     return root / "_logs" / JOB
 
 
+def _int_arg(args, name: str, default: int) -> int:
+    """An int option's value, honouring an explicit 0.
+
+    The ``int(getattr(...) or default)`` shape silently replaces an
+    explicit 0 with the default — a different run than the one
+    asked for. Only a missing/None value takes the default; range
+    refusals belong to the caller (the protocol clamps seed/floor
+    to its 1-based contract; capture refuses a non-positive scale).
+    """
+    value = getattr(args, name, None)
+    return default if value is None else int(value)
+
+
 def _cfg_from_args(args, zoom_default: float = 1.0) -> tuple[ShotConfig, str]:
     zoom, err = _float(getattr(args, "zoom", ""), zoom_default)
     cfg = ShotConfig(
         scene=str(getattr(args, "scene", "dungeon") or "dungeon"),
-        seed=int(getattr(args, "seed", 42) or 42),
-        floor=int(getattr(args, "floor", 1) or 1),
+        seed=_int_arg(args, "seed", 42),
+        floor=_int_arg(args, "floor", 1),
         zoom=zoom,
         px=str(getattr(args, "px", "") or ""),
         pz=str(getattr(args, "pz", "") or ""),
-        scale=int(getattr(args, "scale", 100) or 100),
+        scale=_int_arg(args, "scale", 100),
         width=int(getattr(args, "width", 0) or 0),
         height=int(getattr(args, "height", 0) or 0),
         settle_ms=int(getattr(args, "settle_ms", 1000) or 0),
@@ -174,6 +187,9 @@ def capture(ctx) -> tuple[str, dict]:
     cfg, zoom_err = _cfg_from_args(ctx.args)
     if zoom_err:
         ctx.out.line(f"Bad --zoom: {zoom_err}.")
+        return "INFO", {"found": 0}
+    if cfg.scale < 1:
+        ctx.out.line(f"Bad --scale: {cfg.scale} is not a positive percent.")
         return "INFO", {"found": 0}
     log_dir = _log_dir(ctx, root)
     out_arg = getattr(ctx.args, "out", None)
