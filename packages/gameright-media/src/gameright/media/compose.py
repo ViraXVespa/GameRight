@@ -324,12 +324,24 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
     Both clean legs crop before identity chips; missing legs fail.
     Opaque legacy baked inputs need an explicit recipe, not guessed
     identity/timing. Non-montage annotation-only specs use the same
-    crop-first path."""
+    crop-first path. The spec file is user-maintained: unreadable JSON,
+    or a document of the wrong shape (not an object, no "in" and no
+    "montage", "steps"/"montage" not lists of the right entries),
+    refuses with a ClipError naming the file instead of a traceback."""
     REGIONS.clear()
     try:
         d = json.loads(path.read_text(encoding="utf-8"))
     except ValueError:
         raise ClipError(f"spec {path} is not valid JSON") from None
+    if not isinstance(d, dict):
+        raise ClipError(f"spec {path} is not usable: not a JSON object")
+    if "steps" in d and (not isinstance(d["steps"], list)
+                         or any(not isinstance(s, dict) for s in d["steps"])):
+        raise ClipError(f"spec {path} is not usable: \"steps\" is not a list of objects")
+    if "montage" in d and not isinstance(d["montage"], list):
+        raise ClipError(f"spec {path} is not usable: \"montage\" is not a list")
+    if "montage" not in d and "in" not in d:
+        raise ClipError(f"spec {path} is not usable: no \"in\" clip and no \"montage\" list")
     rel = lambda p: p if Path(p).is_absolute() else path.parent / p  # noqa: E731
     font = d.get("font", "")
     rows, placed = [], []
