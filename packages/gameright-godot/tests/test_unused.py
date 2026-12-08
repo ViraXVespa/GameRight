@@ -105,11 +105,27 @@ class UnusedHoldRefusals(unittest.TestCase):
         self.assertEqual(rep.status, "FAIL")
         self.assertTrue(any('"path", "name" and "why"' in line for line in rep.lines), rep.lines)
 
+    def test_hold_object_without_hold_key_fails_plainly(self):
+        # An object with no "hold" list at all (a typo'd key, an
+        # unrelated object) must refuse, not silently hold nothing
+        # while the sweep marks the held names apply-ready.
+        rep = self.run_with('{"files": [5]}')
+        self.assertEqual(rep.status, "FAIL")
+        self.assertTrue(any('"hold" list' in line for line in rep.lines), rep.lines)
+
     def test_load_hold_raises_data_file_error(self):
         from godot_qa import graph
         from godot_qa.model import DataFileError
 
         self.hold.write_text('{"hold": [', encoding="utf-8")
+        with self.assertRaises(DataFileError):
+            graph.load_hold(self.root)
+
+    def test_load_hold_missing_key_raises_data_file_error(self):
+        from godot_qa import graph
+        from godot_qa.model import DataFileError
+
+        self.hold.write_text('{"holds": []}', encoding="utf-8")
         with self.assertRaises(DataFileError):
             graph.load_hold(self.root)
 
