@@ -100,7 +100,9 @@ and what they read is documents, not engine files:
 
 A tree that lacks a piece degrades in plain words — INFO with
 exit 0, never a stack trace — so a project can adopt the
-surfaces one at a time.
+surfaces one at a time. For an existing project adopting them
+incrementally, [adopting.md](adopting.md) is the step-by-step
+path.
 
 ## Known seams
 
