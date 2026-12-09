@@ -2036,7 +2036,7 @@
   },
   {
     "name": "gameright_ship_check",
-    "description": "Prove a tree's declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source.",
+    "description": "Prove a tree's declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source \u2014 or, for a declared content site, its source folder and index page.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -2053,7 +2053,7 @@
   },
   {
     "name": "gameright_ship_export",
-    "description": "Export the tree's declared ship target (design/routes.yaml): pages (Web build + postexport stamp) or itch (preset export, verified, version-stamped, optional upload zip).",
+    "description": "Export the tree's declared ship target (design/routes.yaml): pages (Web build + postexport stamp, or a declared content site assembled as-is), or itch (preset export, verified, version-stamped, optional upload zip).",
     "inputSchema": {
       "type": "object",
       "properties": {

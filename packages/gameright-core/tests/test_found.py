@@ -333,7 +333,7 @@ class ShipConfigTests(unittest.TestCase):
     means the pages default, byte-for-byte the demo-era behaviour; a
     broken declaration is a problem, never a silent default."""
 
-    PAGES = {"target": "pages", "preset": "Web", "channel": ""}
+    PAGES = {"target": "pages", "preset": "Web", "channel": "", "source": ""}
 
     def _tree(self, td: str, routes_text: str | None) -> Path:
         root = Path(td)
@@ -364,7 +364,12 @@ class ShipConfigTests(unittest.TestCase):
             self.assertEqual(problem, "")
             self.assertEqual(
                 config,
-                {"target": "itch", "preset": "Windows Desktop", "channel": "windows"},
+                {
+                    "target": "itch",
+                    "preset": "Windows Desktop",
+                    "channel": "windows",
+                    "source": "",
+                },
             )
 
     def test_pages_declaration_with_its_own_preset(self):
@@ -419,6 +424,52 @@ class ShipConfigTests(unittest.TestCase):
             (root / "design" / "routes.yaml").mkdir()  # a directory, not a file
             config, problem = ship_config(root)
             self.assertNotEqual(problem, "")
+
+    def test_content_declaration(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td, "ship:\n  target: pages\n  source: site\n"))
+            self.assertEqual(problem, "")
+            self.assertEqual(config["target"], "pages")
+            self.assertEqual(config["source"], "site")
+
+    def test_content_declaration_needs_no_target_line(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td, "ship:\n  source: site\n"))
+            self.assertEqual(problem, "")
+            self.assertEqual(config["target"], "pages")
+            self.assertEqual(config["source"], "site")
+
+    def test_content_source_trailing_slash_is_normalized(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td, "ship:\n  source: site/\n"))
+            self.assertEqual(problem, "")
+            self.assertEqual(config["source"], "site")
+
+    def test_source_on_an_itch_tree_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td,
+                'ship:\n  target: itch\n  preset: "Windows Desktop"\n'
+                "  channel: windows\n  source: site\n"))
+            self.assertIn("source", problem)
+            self.assertIn("pages", problem)
+
+    def test_source_and_preset_together_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td, "ship:\n  target: pages\n  preset: Web\n  source: site\n"))
+            self.assertIn("preset", problem)
+            self.assertIn("source", problem)
+
+    def test_source_outside_the_tree_is_a_problem(self):
+        for declared in ("../site", "/tmp/site", "."):
+            with tempfile.TemporaryDirectory() as td:
+                config, problem = ship_config(self._tree(
+                    td, f"ship:\n  source: {declared}\n"))
+                self.assertIn("source", problem, declared)
 
 
 if __name__ == "__main__":

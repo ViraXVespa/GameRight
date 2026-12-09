@@ -33,7 +33,7 @@ RESULT INFO group=ship</pre>
 </article>
 <article class="card" id="cmd-ship-check" data-command="ship check">
 <h3><code>gameright ship check</code></h3>
-<p>Prove a tree&#x27;s declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source.</p>
+<p>Prove a tree&#x27;s declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source — or, for a declared content site, its source folder and index page.</p>
 <p class="label">What it looks like when it works</p>
 <pre>/home/hatch/workspace/GameRight-showcase is not a Godot project with export presets (project.godot / export_presets.cfg missing).
 There is no ship target to check here; point --root at a game repo.
@@ -46,7 +46,7 @@ RESULT INFO found=0 target=pages</pre>
 </article>
 <article class="card" id="cmd-ship-export" data-command="ship export">
 <h3><code>gameright ship export</code></h3>
-<p>Export the tree&#x27;s declared ship target (design/routes.yaml): pages (Web build + postexport stamp) or itch (preset export, verified, version-stamped, optional upload zip).</p>
+<p>Export the tree&#x27;s declared ship target (design/routes.yaml): pages (Web build + postexport stamp, or a declared content site assembled as-is), or itch (preset export, verified, version-stamped, optional upload zip).</p>
 <p class="label">What it produces</p>
 <p>Runs the declared target&#x27;s pipeline (mips, import, export, postexport stamp) and reports each step and the output folder. A tree with no exportable project gets a plain-words INFO, never a fake build — this repo is such a tree, as the ship check capture on this page shows.</p>
 <p class="label">Who it is for</p>
