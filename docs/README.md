@@ -29,6 +29,9 @@ why, and worked examples.
   guide: the mode choice, the editing loop, stretch work and
   deadlines, recreating a roadmap from its renders, and the
   MCP path.
+- [status.md](status.md) — status packets: polling watched
+  repos (issues, PRs, roadmap progress) into one report-ready
+  packet, windowed per requester, rolling or archived.
 
 ## The toolsets
 

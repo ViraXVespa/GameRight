@@ -31,6 +31,7 @@ GROUPS: tuple[tuple[str, str], ...] = (
     ("ship", "Release: exports and publishing."),
     ("doc", "Docs and numbers: documentation, tunables, catalogs."),
     ("setup", "Set up a tree: generated wiring that puts the tools' checks to work."),
+    ("status", "Report progress: watched-repo packets a coordinator turns into a status report."),
 )
 
 GROUP_NAMES: tuple[str, ...] = tuple(name for name, _ in GROUPS)

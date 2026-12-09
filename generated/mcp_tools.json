@@ -2670,5 +2670,50 @@
         }
       }
     }
+  },
+  {
+    "name": "gameright_status_about",
+    "description": "Describe the status phase group and list its commands.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "gameright_status_packet",
+    "description": "Poll the watched repos (issues, PRs, roadmap progress) and write one report-ready status packet, windowed per requester since that requester's last run.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "The watching tree: holds design/status.yaml, the watermark state, and the packet output (default: the project tree the working directory is in)."
+        },
+        "requester": {
+          "type": "string",
+          "description": "Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml \u2014 its repo pool and output mode \u2014 and its own watermarks, so one agent's pull never consumes another's delta. An unconfigured name watches the default pool under its own watermarks."
+        },
+        "repo": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Watch this repo (owner/name) instead of the configured pool; repeatable."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "rolling",
+            "archive"
+          ],
+          "description": "Output mode for this run, overriding the profile's: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Build the packet and print the summary, but write nothing: no packet file, no watermark movement."
+        }
+      }
+    }
   }
 ]

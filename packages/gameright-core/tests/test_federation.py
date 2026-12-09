@@ -35,7 +35,10 @@ class CoreOnlySurface(unittest.TestCase):
             registry = load_registry()
         self.assertEqual(
             sorted(c.id for c in registry.commands()),
-            ["doc changelog", "doc mcp", "prove deps", "setup about", "setup ci"],
+            [
+                "doc changelog", "doc mcp", "prove deps", "setup about",
+                "setup ci", "status about", "status packet",
+            ],
         )
 
     def test_provider_commands_merge_with_cores(self):
@@ -47,7 +50,7 @@ class CoreOnlySurface(unittest.TestCase):
             sorted(c.id for c in registry.commands()),
             [
                 "doc changelog", "doc mcp", "look frobnicate", "prove deps",
-                "setup about", "setup ci",
+                "setup about", "setup ci", "status about", "status packet",
             ],
         )
 
