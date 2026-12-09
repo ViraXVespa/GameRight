@@ -48,6 +48,14 @@ version_args = ["--version"]
 needed_by = "gameright look changed, gameright doc changelog (diff/range handling), every changelog check, and the setup ci auto-render runner (status, commit, push)"
 get = "Install git from your package manager or https://git-scm.com and keep it on PATH."
 
+[gh]
+kind = "program"
+required = false
+find = ["gh"]
+version_args = ["--version"]
+needed_by = "gameright doc roadmap issues — the read-only drift read reconciles roadmap items with the repo's GitHub issues through the gh CLI; without it that one action degrades to a plain-words note and everything else works"
+get = "Install the GitHub CLI from https://cli.github.com and keep it on PATH, then run `gh auth login` once."
+
 [ffmpeg]
 kind = "program"
 required = true

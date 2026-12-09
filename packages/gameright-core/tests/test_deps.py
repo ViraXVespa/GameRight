@@ -40,6 +40,10 @@ SCAN_ROOTS = (
     # its src dir joined the scan when the shot toolset split out
     # (step 5), for the same reason.
     ROOT / "packages" / "gameright-godot-shot" / "src" / "gameright" / "godot_shot",
+    # gameright-doc holds the roadmap drift read's gh call sites;
+    # its src dir joined the scan when `doc roadmap issues` landed
+    # (issue #119), for the same reason.
+    ROOT / "packages" / "gameright-doc" / "src" / "gameright" / "doc",
 )
 
 MANIFEST = """

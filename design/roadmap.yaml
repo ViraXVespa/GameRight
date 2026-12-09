@@ -89,6 +89,7 @@ items:
   - id: code-map-python
     title: Code-map support for Python codebases
     milestone: M3
+    issue: 93
     status: done
     want: >-
       doc code-map check's live-file universe is .gd-only; Python codebases
@@ -96,6 +97,7 @@ items:
   - id: roadmap-support
     title: "Roadmap support: single source of truth, dynamic README progress"
     milestone: M3
+    issue: 94
     status: done
     want: >-
       This roadmap: design/roadmap.yaml as the one source, gameright doc
@@ -109,6 +111,7 @@ items:
       is not WhatDwellsBelow, not just structural.
   - id: roadmap-model-v2
     title: "Roadmap model v2: pillars, holding pen, subgroups, audited, badge"
+    issue: 118
     status: done
     want: >-
       The roadmap model grows a pillar layer, a holding pen for unassigned
@@ -116,6 +119,7 @@ items:
       badge surface (issue #118).
   - id: roadmap-issue-labels
     title: "Roadmap reports: GitHub issue labels tie issues to milestones"
+    issue: 119
     status: planned
     want: >-
       Labels (milestone:<id>) tie GitHub issues to milestones programmatically
