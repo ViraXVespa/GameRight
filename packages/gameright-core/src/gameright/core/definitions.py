@@ -57,7 +57,7 @@ def register(registry: Registry) -> None:
         Command(
             name="ci",
             group="setup",
-            help="Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml).",
+            help="Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch.",
             handler="gameright.core.cisetup:ci",
             args=(
                 Arg(
@@ -73,6 +73,11 @@ def register(registry: Registry) -> None:
                     "force",
                     kind="flag",
                     help="Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).",
+                ),
+                Arg(
+                    "auto-render",
+                    kind="flag",
+                    help="Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render today) and commits any changes back, so they never sit stale on the default branch.",
                 ),
             ),
         )
