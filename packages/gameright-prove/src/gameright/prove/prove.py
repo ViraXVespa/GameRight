@@ -320,7 +320,16 @@ def file_cap(
 # load-graph — routes.yaml vs the design docs it routes
 # --------------------------------------------------------------------------
 
-_ROUTE_REF_RE = re.compile(r"(?:design|docs)/[\w./-]+\.md")
+# The doc paths a routes file can name: the design docs it routes,
+# a tree's docs/ folder, and — since the two-folder split (issue
+# #95) — protocol/ docs. Routes name protocol docs in their boot,
+# requires, gates and indexes sections (the starter's skeleton in
+# issue #139 does exactly that), and a named file is existence-
+# checked whatever folder it lives in. Protocol docs are NOT
+# required to be routed: the protocol index is their front door
+# (docs/doc.md), so the "doc not routed" failure below stays a
+# design-only rule.
+_ROUTE_REF_RE = re.compile(r"(?:design|docs|protocol)/[\w./-]+\.md")
 
 
 def load_graph(root: Path) -> Found:

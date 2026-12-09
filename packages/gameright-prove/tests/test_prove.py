@@ -239,6 +239,32 @@ class LoadGraphTests(unittest.TestCase):
         bare.mkdir()
         self.assertEqual(load_graph(bare).status, "INFO")
 
+    def test_protocol_doc_named_by_routes_is_existence_checked(self):
+        # The two-folder split (issue #95): routes name protocol
+        # docs in boot/requires/gates/indexes, and a named file is
+        # existence-checked like a design one (the starter's
+        # skeleton, issue #139, routes protocol docs from birth).
+        write(self.root, "protocol/work-cycle.md", "# Cycle\n")
+        write(
+            self.root,
+            "design/routes.yaml",
+            ROUTES + "\nboot:\n  paths:\n    default: protocol/work-cycle.md\n",
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        (self.root / "protocol/work-cycle.md").unlink()
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("work-cycle" in line for line in found.lines))
+
+    def test_unrouted_protocol_doc_is_not_a_problem(self):
+        # Protocol docs are reached through the protocol index,
+        # not the routes (docs/doc.md): an unrouted one is fine,
+        # where an unrouted design doc fails (test_unrouted_doc_fails).
+        write(self.root, "protocol/extra-law.md", "# Extra\n")
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
     def test_broken_routes_in_a_docless_tree_fail(self):
         # Round-13 audit F1: a routes.yaml that does not parse was
         # read as an empty mapping, so a tree with no docs at all

@@ -64,6 +64,8 @@ gameright doc changelog check --root . --diff change.diff --base-ref "origin/<ba
 gameright doc roadmap check --root .    # when design/roadmap.yaml exists
 gameright doc code-map check --root .   # when design/code-map.md exists
 gameright prove contracts               # when design/routes.yaml exists
+gameright prove load-graph --root .     # when design/routes.yaml exists
+gameright doc task check --root .       # when design/tasks/ exists
 gameright prove file-cap --root .       # when the code roots hold code
 gameright prove deps                    # when the tree carries deps.toml
 ```
