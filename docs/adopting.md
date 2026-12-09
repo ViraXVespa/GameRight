@@ -579,10 +579,14 @@ What full setup adds, concretely, for an existing repo:
   section retired for good (pending work lives in entry files
   now) — every change carries an entry with no exemptions,
   and the check is wired into the repo's CI so it is enforced
-  rather than customary: diff each change set and run
-  `gameright doc changelog check --diff <file> --base-ref
-  <base>` on it, the pattern GameRight's own
-  `changelog-pr` workflow uses. Releases are cut with
+  rather than customary: run `gameright setup ci`, which
+  generates the repo's GitHub Actions workflow with one job per
+  check surface the tree carries — this check among them (the
+  change set diffed against the PR base, the pattern GameRight's
+  own `changelog-pr` workflow uses), and `setup ci --check`
+  keeps the generated file honest from then on. On another CI
+  system, wire the same command by hand — [setup.md](setup.md)
+  lists the raw invocations. Releases are cut with
   `assemble` from then on. What is superseded: the old
   changelog format. The old releases' words are kept — only
   their headings change shape.

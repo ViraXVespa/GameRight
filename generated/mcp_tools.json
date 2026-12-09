@@ -2594,5 +2594,36 @@
         "action"
       ]
     }
+  },
+  {
+    "name": "gameright_setup_about",
+    "description": "Describe the setup phase group and list its commands.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "gameright_setup_ci",
+    "description": "Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Repo tree to set up (default: this package's checkout)."
+        },
+        "check": {
+          "type": "boolean",
+          "default": false,
+          "description": "Drift read only: PASS while the installed workflow is what this tree and version would generate; write nothing."
+        },
+        "force": {
+          "type": "boolean",
+          "default": false,
+          "description": "Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal)."
+        }
+      }
+    }
   }
 ]

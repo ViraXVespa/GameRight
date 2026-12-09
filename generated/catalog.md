@@ -899,3 +899,21 @@ Arguments:
 - `--system` (option, str) — Read only this system's file (default: all four tunables files).
 - `--verbose` (flag) — With get: every matching row with all its fields.
 - `--dry-run` (flag) — Report what would change; write nothing (set/add).
+
+## setup — Set up a tree: generated wiring that puts the tools' checks to work.
+
+### `gameright setup about`
+
+Describe the setup phase group and list its commands.
+
+Arguments: none.
+
+### `gameright setup ci`
+
+Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml).
+
+Arguments:
+
+- `--root` (option, str) — Repo tree to set up (default: this package's checkout).
+- `--check` (flag) — Drift read only: PASS while the installed workflow is what this tree and version would generate; write nothing.
+- `--force` (flag) — Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).

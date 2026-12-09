@@ -33,6 +33,35 @@ Setup is finished when the check says so:
 gameright prove deps
 ```
 
+## The checks in CI
+
+Every check is a headless command with an exit code, so CI wiring
+is one generated file on GitHub Actions:
+
+```
+gameright setup ci
+```
+
+It detects the check surfaces the tree carries and writes
+`.github/workflows/gameright.yml` with one job per surface (see
+[core.md](core.md)). Other CI systems get no generator — the
+workflow is a thin shell over these raw commands, run from the
+repo root on each pull request, and any CI can run them as-is
+(install `gameright` pinned to your project's version first):
+
+```
+# the changelog entry check — the one job with plumbing: it needs
+# the change set diffed against the PR's base ref
+git diff --name-status "origin/<base>...HEAD" > change.diff
+gameright doc changelog check --root . --diff change.diff --base-ref "origin/<base>"
+
+gameright doc roadmap check --root .    # when design/roadmap.yaml exists
+gameright doc code-map check --root .   # when design/code-map.md exists
+gameright prove contracts               # when design/routes.yaml exists
+gameright prove file-cap --root .       # when the code roots hold code
+gameright prove deps                    # when the tree carries deps.toml
+```
+
 It prints one line per declared dep — found (with version and where)
 or MISSING with how to get it — and **fails** while any required dep
 is absent. Run it after installing, and run it first when a tool
