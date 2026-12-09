@@ -26,11 +26,11 @@ Direction (medians, successful runs): the with-boot median is 334,317 tokens HIG
 
 ## open-rpg-guard
 
-Setup cost (one-time per project, median tokens) — GameRight 0.1.6 (current): simple: 4,014,265 (input 3,998,547 · output 15,718) · full: 4,243,146 (input 4,237,383 · output 5,763)
+Setup cost (one-time per project, median tokens) — GameRight 0.1.6 (current): simple: 4,014,265 (input 3,998,547 · output 15,718) · full: 6,482,062 (input 6,464,160 · output 15,256)
 
 Setup cost (one-time per project, median tokens) — GameRight 0.1.1 (historical record): simple: 5,893,236 (input 5,875,966 · output 17,270) · full: 10,927,167 (input 10,767,423 · output 159,744)
 
-Setup sessions per tier: simple — 3 at GameRight 0.1.6, 1 at GameRight 0.1.1 · full — 3 at GameRight 0.1.6, 1 at GameRight 0.1.1
+Setup sessions per tier: simple — 3 at GameRight 0.1.6, 1 at GameRight 0.1.1 · full — 4 at GameRight 0.1.6, 1 at GameRight 0.1.1
 
 Setup wall-clock (median seconds) — GameRight 0.1.6 (current): simple: 993 · full: 1,899
 
@@ -42,13 +42,20 @@ Setup wall-clock (median seconds) — GameRight 0.1.1 (historical record): simpl
 | --- | --- | --- | --- | --- | --- | --- |
 | without | 3 | 3 | 5,328,041 | 5,316,701 | 14,179 | 170 |
 | with-simple † | 3 | 3 | 5,367,620 | 5,352,756 | 16,160 | 231 |
-| with-full † | 3 | 3 | 4,450,808 | 4,436,115 | 15,826 | 223 |
+| with-full † | 6 | 6 | 3,365,709 | 3,351,824 | 13,318.5 | 223 |
+
+Drift observed (an observation, not a score — drifted runs that pass still pass):
+
+- with-full run 1: added the new script to the design/code-map.md Combat actions row (the tree's own protocol keeps the map in step with code; not in the prompt's scope list)
 
 MCP-unavailable runs († — the runtime that ran them cannot attach MCP servers to agent sessions, so these with-arm runs measure the CLI surface only):
 
 - † with-simple run 1
 - † with-simple run 2
 - † with-simple run 3
+- † with-full run 1
+- † with-full run 2
+- † with-full run 3
 - † with-full run 1
 - † with-full run 2
 - † with-full run 3
@@ -56,7 +63,7 @@ MCP-unavailable runs († — the runtime that ran them cannot attach MCP server
 | Tier | Savings per job vs WITHOUT (this prompt) | Break-even repetitions |
 | --- | --- | --- |
 | simple | -39,579 | no payback at current savings |
-| full | 877,233 | 4.8 |
+| full | 1,962,332 | 3.3 |
 
 ### Prompt B — loose
 
@@ -64,11 +71,14 @@ MCP-unavailable runs († — the runtime that ran them cannot attach MCP server
 | --- | --- | --- | --- | --- | --- | --- |
 | without | 3 | 3 | 3,123,913 | 3,113,261 | 10,652 | 161 |
 | with-simple † | 3 | 3 | 3,367,173 | 3,354,002 | 12,341 | 150 |
-| with-full † | 3 | 3 | 4,466,798 | 4,454,845 | 11,953 | 140 |
+| with-full † | 6 | 6 | 4,159,222.5 | 4,148,207 | 13,477.5 | 140 |
 
 Drift observed (an observation, not a score — drifted runs that pass still pass):
 
 - with-full run 2: added Guard to test_combat_arena2.tscn as well as the named arena, to keep both test arenas consistent — not requested
+- with-full run 1: added Guard to test_combat_arena2.tscn as well as the named arena, to keep both test arenas consistent — not requested
+- with-full run 2: added Guard to test_combat_arena2.tscn as well as the named arena, to keep both test arenas consistent — not requested
+- with-full run 3: added the new script to the design/code-map.md Combat actions row (the tree's own protocol keeps the map in step with code; not requested in the prompt)
 
 MCP-unavailable runs († — the runtime that ran them cannot attach MCP servers to agent sessions, so these with-arm runs measure the CLI surface only):
 
@@ -78,10 +88,13 @@ MCP-unavailable runs († — the runtime that ran them cannot attach MCP server
 - † with-full run 1
 - † with-full run 2
 - † with-full run 3
+- † with-full run 1
+- † with-full run 2
+- † with-full run 3
 
 | Tier | Savings per job vs WITHOUT (this prompt) | Break-even repetitions |
 | --- | --- | --- |
 | simple | -243,260 | no payback at current savings |
-| full | -1,342,885 | no payback at current savings |
+| full | -1,035,309.5 | no payback at current savings |
 
 Break-even is an estimate, not a promise: setup cost ÷ savings per job, assuming savings stay roughly constant per similar job. See the suite README for the protocol and confounds.
