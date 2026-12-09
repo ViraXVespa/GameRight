@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gameright-godot"
-version = "0.1.1"
+version = "0.1.2"
 description = "GameRight Godot toolset: the Godot-shaped halves of the look and prove groups (look scenes / facade / scripts; prove script-cap, the runtime gates, and the godot-qa bridges), the lint GDScript hygiene writers, and the godot_qa hygiene kit folded into the same distribution (GameRight reorganization, step 5) — the gameright.godot toolset and the importable godot_qa library (dupes / unused checkers, stdlib-only) ship together, the godot_qa import name unchanged."
 readme = "README.md"
 requires-python = ">=3.11"

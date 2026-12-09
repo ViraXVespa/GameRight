@@ -8,4 +8,4 @@ each group into its own subpackage; what remains here is shot and
 ship, whose splits are step 5's following PR and a later step.
 """
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
