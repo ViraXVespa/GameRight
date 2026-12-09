@@ -341,7 +341,8 @@ gameright doc code-map sweep --system Dungeon --root ~/path/to/game-repo
 `check` diffs the tree's live code files — `.gd` and `.py` (the
 tree's code roots — `scripts/`, `tools/data/` by default, or the
 top-level `code_roots` list the tree declares in
-`design/routes.yaml`) against the rows —
+`design/routes.yaml`) against the rows — a script counting as
+covered only by its exact listed path or a folder tick above it —
 UNMAPPED / MISSING / DUPLICATE, with the fix named for each; when the
 roots hold no live code at all, `check` reports INFO saying so rather
 than passing over an empty universe; `row` prints the one row for a script path or system name

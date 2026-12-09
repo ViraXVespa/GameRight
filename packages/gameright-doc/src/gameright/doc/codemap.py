@@ -14,7 +14,12 @@ The format, exactly as the demo defines it (do not invent a new one):
 - A bare basename tick (`` `bar.gd` ``) inherits the folder of the last
   full-path tick before it — that is how a facade's cluster helpers are
   listed. A tick ending in ``/`` is a folder: every file under it is
-  covered by the row.
+  covered by the row. Coverage is by exact resolved path — the same
+  resolution the MISSING and DUPLICATE halves use — never by the
+  basename/stem tolerance ``matches()`` gives row/patch lookups: on a
+  package tree basenames repeat by design, and loose coverage made a
+  dropped ``__init__.py`` or ``cli.py`` listing invisible to check
+  (issue #147).
 - ``check`` diffs the tree's live code files — ``.gd`` and ``.py``
   (the tree's code roots: ``scripts/`` and ``tools/data/``, the demo's
   live set, unless the tree declares its own in design/routes.yaml —
@@ -340,21 +345,25 @@ def rename_path(live: str, old: str, new: str) -> tuple[str, str, str, str]:
 
 
 def file_is_mapped(rel: str, rows: list[Row]) -> bool:
-    """Covered by any row: listed (by any spelling matches() accepts)
-    or under a folder tick."""
+    """Covered by any row: listed by its exact resolved path — the
+    same resolution the MISSING and DUPLICATE halves use
+    (listed_file_paths) — or under a folder tick.
+
+    Coverage is exact on purpose (issue #147). matches()' spelling
+    tolerance (basename, bare stem) is for row/patch lookups, where
+    an agent naming a file loosely should find its row; letting it
+    decide coverage instead made one listed ``__init__.py`` "map"
+    every package's ``__init__.py`` — and a listed ``store.py`` a
+    live ``store.gd`` — so a dropped listing on a package tree
+    passed check silently."""
     n = posix(rel)
-    listed: list[str] = []
-    for row in rows:
-        listed.extend(row.listed)
-    if matches(n, listed):
+    if n in listed_file_paths(rows):
         return True
-    for item in listed:
-        p = posix(item)
-        if not p.endswith("/"):
-            continue
-        prefix = p if p.endswith("/") else p + "/"
-        if n.startswith(prefix) or n.startswith(p.rstrip("/") + "/"):
-            return True
+    for row in rows:
+        for item in row.listed:
+            p = posix(item)
+            if p.endswith("/") and n.startswith(p):
+                return True
     return False
 
 
@@ -549,7 +558,8 @@ def build_check(root: Path) -> Found:
         f"root: {root}",
         f"rows: {len(rows)}  scripts: {len(scripts)}  mapped: {mapped}",
         f"measure: live code .gd/.py ({roots_label}) vs code-map ticks; "
-        "folder ticks cover their children; a script in two rows is a duplicate",
+        "a script is covered by its exact listed path or a folder tick "
+        "above it; a script in two rows is a duplicate",
     ]
     lines += [f"UNMAPPED {s}" for s in unmapped]
     lines += [f"MISSING {p}" for p in missing]
