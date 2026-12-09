@@ -6,6 +6,7 @@ afterwards — a roadmap tool that writes on a refused edit corrupts
 the single source of truth it exists to protect.
 """
 import io
+import json
 import sys
 import tempfile
 import unittest
@@ -14,11 +15,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
-from gameright.core import cli
+from gameright.core import cli, mcp
+from gameright.core.registry import Registry
+from gameright.doc import definitions as doc_definitions
 from gameright.doc.roadmap import (
+    badge_text,
     build_roadmap,
     milestone_state,
     parse_roadmap,
+    roadmap_doc,
     Item,
     _Refused,
 )
@@ -111,9 +116,11 @@ class ParserTests(unittest.TestCase):
 
 class StateTests(unittest.TestCase):
     def test_derived_states(self):
+        # planned = no items yet; audited = items exist, none started
+        # (the v2 step between planned and in-progress, #118).
         self.assertEqual(milestone_state([]), "planned")
-        self.assertEqual(milestone_state([item("planned")]), "planned")
-        self.assertEqual(milestone_state([item(None)]), "planned")
+        self.assertEqual(milestone_state([item("planned")]), "audited")
+        self.assertEqual(milestone_state([item(None)]), "audited")
         self.assertEqual(milestone_state([item("in-progress")]), "in-progress")
         self.assertEqual(
             milestone_state([item("done"), item("planned")]), "in-progress"
@@ -368,6 +375,402 @@ class CliDispatchTests(TreeCase):
         code, out = self.run_cli(base + ["list", "--root", str(self.root)])
         self.assertEqual(code, 0)
         self.assertIn("1 of 1 done (Done)", out)
+
+    def test_v2_pillar_and_holding_pen_via_cli(self):
+        base = ["doc", "roadmap"]
+        self.run_cli(base + ["init", "--root", str(self.root)])
+        code, out = self.run_cli(
+            base + ["pillar", "--root", str(self.root),
+                    "--id", "P1", "--title", "Foundations"]
+        )
+        self.assertEqual(code, 0, out)
+        code, out = self.run_cli(
+            base + ["milestone", "--root", str(self.root), "--id", "M1",
+                    "--title", "Core", "--pillar", "P1"]
+        )
+        self.assertEqual(code, 0, out)
+        # --subgroup is the CLI spelling of the item's `group:` field.
+        code, out = self.run_cli(
+            base + ["add", "--root", str(self.root), "--id", "pen-piece",
+                    "--title", "Pen piece", "--subgroup", "triage"]
+        )
+        self.assertEqual(code, 0, out)
+        self.assertIn("holding pen", out)
+        code, out = self.run_cli(
+            base + ["set", "--root", str(self.root), "--id", "pen-piece",
+                    "--milestone", "M1"]
+        )
+        self.assertEqual(code, 0, out)
+        rm = parse_roadmap(self.source_text())
+        self.assertEqual(rm.milestones[0].pillar, "P1")
+        self.assertEqual(rm.item_by_id("pen-piece").milestone, "M1")
+        self.assertEqual(rm.item_by_id("pen-piece").group, "triage")
+
+
+# ---------------------------------------------------------------------------
+# v2 (#118): pillars, holding pen, conditional subgroups, audited, badge
+# ---------------------------------------------------------------------------
+
+V2_SOURCE = """\
+# A v2 comment that must survive edits.
+pillars:
+  P1: Foundations
+  P2: "Later: the rest"
+
+milestones:
+  M1:
+    title: "Core: the foundation"
+    pillar: P1
+  M2: Toolsets
+  M3:
+    title: Later work
+    pillar: P2
+
+items:
+  - id: done-piece
+    title: Done piece
+    milestone: M1
+    status: done
+  - id: audited-piece
+    title: Audited piece
+    milestone: M2
+  - id: cpu-piece
+    title: CPU piece
+    milestone: M3
+    status: in-progress
+    needs: none
+  - id: gpu-piece
+    title: GPU piece
+    milestone: M3
+    needs: gpu
+  - id: pen-piece
+    title: Pen piece
+  - id: pen-wip
+    title: Pen wip
+    needs: gpu
+"""
+
+
+class V2ParserTests(unittest.TestCase):
+    def test_pillars_nested_milestones_group_and_pen_parse(self):
+        rm = parse_roadmap(V2_SOURCE)
+        self.assertEqual([p.id for p in rm.pillars], ["P1", "P2"])
+        self.assertEqual(rm.pillars[1].title, "Later: the rest")
+        m1, m2, m3 = rm.milestones
+        self.assertEqual((m1.title, m1.pillar), ("Core: the foundation", "P1"))
+        self.assertEqual((m2.title, m2.pillar), ("Toolsets", ""))
+        self.assertEqual((m3.title, m3.pillar), ("Later work", "P2"))
+        self.assertEqual(
+            [it.id for it in rm.pen_items()], ["pen-piece", "pen-wip"]
+        )
+        self.assertEqual(rm.item_by_id("gpu-piece").needs, "gpu")
+
+    def test_group_field_parses(self):
+        rm = parse_roadmap(
+            "milestones:\n  M1: X\n\nitems:\n  - id: a\n    title: A\n"
+            "    milestone: M1\n    group: rendering\n"
+        )
+        self.assertEqual(rm.items[0].group, "rendering")
+
+    def test_folded_nested_title(self):
+        rm = parse_roadmap(
+            "milestones:\n  M1:\n    title: >-\n      A folded\n      nested title\n"
+        )
+        self.assertEqual(rm.milestones[0].title, "A folded nested title")
+
+    def assertRefused(self, text, needle):
+        with self.assertRaises(_Refused) as caught:
+            parse_roadmap(text)
+        self.assertIn(needle, str(caught.exception))
+
+    def test_refuses_unknown_milestone_field(self):
+        self.assertRefused(
+            "milestones:\n  M1:\n    title: X\n    bogus: y\n", "one of"
+        )
+
+    def test_refuses_repeated_milestone_field(self):
+        self.assertRefused(
+            "milestones:\n  M1:\n    title: X\n    title: Y\n", "repeats"
+        )
+
+    def test_refuses_unknown_section(self):
+        self.assertRefused("bogus:\n", "line 1")
+
+
+class V2ValidationTests(TreeCase):
+    def test_unknown_pillar_and_duplicate_pillar_are_problems(self):
+        self.write(
+            "design/roadmap.yaml",
+            "pillars:\n  P1: One\n  P1: Again\n\nmilestones:\n  M1:\n"
+            "    title: X\n    pillar: P9\n",
+        )
+        found = self.roadmap("check")
+        self.assertEqual(found.status, "FAIL")
+        joined = "\n".join(found.lines)
+        self.assertIn("pillar P1 is declared twice", joined)
+        self.assertIn("pillar P9 is not declared", joined)
+
+    def test_pen_item_is_not_a_problem(self):
+        self.write("design/roadmap.yaml", V2_SOURCE)
+        found = self.roadmap("check")
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("2 in the holding pen", found.lines[0])
+
+
+class V2StateTests(TreeCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/roadmap.yaml", V2_SOURCE)
+
+    def test_audited_and_skip_audit_states(self):
+        found = self.roadmap("list")
+        self.assertIn("M2 — Toolsets: 0 of 1 done (Audited)", found.lines)
+        self.assertIn("M1 — Core: the foundation: 1 of 1 done (Done)", [
+            ln.strip() for ln in found.lines
+        ] or found.lines)
+        # Skip-audit: an item starting moves its milestone straight
+        # from audited to in-progress.
+        self.assertEqual(
+            self.roadmap("set", id="audited-piece", status="in-progress").status,
+            "PASS",
+        )
+        found = self.roadmap("list")
+        self.assertIn("M2 — Toolsets: 0 of 1 done (In Progress)", found.lines)
+
+
+class V2RenderTests(TreeCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/roadmap.yaml", V2_SOURCE)
+        self.write("README.md", README)
+
+    def test_render_groups_pillars_pen_subgroups_and_badge(self):
+        found = self.roadmap("render")
+        self.assertEqual(found.status, "PASS")
+        readme = (self.root / "README.md").read_text(encoding="utf-8")
+        self.assertIn(
+            "**1 of 4 pieces done (25%), and 2 in the holding pen.**", readme
+        )
+        self.assertIn("- P1 — Foundations", readme)
+        self.assertIn(
+            "  - M1 — Core: the foundation: 1 of 1 done (Done)", readme
+        )
+        self.assertIn("- M2 — Toolsets: 0 of 1 done (Audited)", readme)
+        self.assertIn("- P2 — Later: the rest", readme)
+        self.assertIn("- Holding pen — 2 not yet assigned to a milestone", readme)
+        doc = (self.root / "ROADMAP.md").read_text(encoding="utf-8")
+        self.assertIn("| Pillar | Milestone | Brings | State | Progress |", doc)
+        self.assertIn("| P1 | M1 | Core: the foundation | Done |", doc)
+        self.assertIn("### P2 — Later: the rest", doc)
+        self.assertIn("#### M3 (2)", doc)
+        # Subgroups: no-hardware first, then the gpu group.
+        self.assertLess(doc.index("**needs none**"), doc.index("**needs gpu**"))
+        self.assertIn("## Holding pen (2)", doc)
+        self.assertIn("4. **Pen piece**", doc)
+        badge = json.loads(
+            (self.root / "roadmap-badge.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(
+            badge,
+            {
+                "schemaVersion": 1,
+                "label": "roadmap",
+                "message": "1 of 4 done · 25%",
+                "color": "red",
+            },
+        )
+        self.assertEqual(self.roadmap("check").status, "PASS")
+
+    def test_badge_colours_by_completion(self):
+        def badge_for(statuses):
+            items = [
+                Item(fields={"id": f"i{n}", "milestone": "M1", "status": s})
+                for n, s in enumerate(statuses)
+            ]
+            rm = parse_roadmap("milestones:\n  M1: X\n")
+            rm.items = items
+            return json.loads(badge_text(rm))
+
+        self.assertEqual(badge_for(["done"] * 5)["color"], "brightgreen")
+        self.assertEqual(
+            badge_for(["done"] * 4 + ["planned"])["color"], "yellowgreen"
+        )
+        self.assertEqual(
+            badge_for(["done", "planned"])["color"], "orange"
+        )
+        self.assertEqual(badge_for(["planned"])["color"], "red")
+        self.assertEqual(
+            badge_for(["done"] * 4 + ["planned"])["message"], "4 of 5 done · 80%"
+        )
+
+    def test_check_names_stale_badge(self):
+        self.roadmap("render")
+        badge_path = self.root / "roadmap-badge.json"
+        badge_path.write_text(
+            badge_path.read_text(encoding="utf-8").replace("25%", "99%"),
+            encoding="utf-8",
+        )
+        found = self.roadmap("check")
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("roadmap-badge.json is stale" in ln for ln in found.lines)
+        )
+
+    def test_single_key_milestone_renders_flat(self):
+        self.write(
+            "design/roadmap.yaml",
+            "milestones:\n  M1: X\n\nitems:\n"
+            "  - id: a\n    title: A\n    milestone: M1\n    needs: gpu\n"
+            "  - id: b\n    title: B\n    milestone: M1\n    needs: gpu\n",
+        )
+        doc = roadmap_doc(parse_roadmap(self.source_text()))
+        self.assertNotIn("**needs gpu**", doc)
+        self.assertIn("### M1 (2)", doc)
+
+    def test_group_field_wins_over_needs_as_subgroup_key(self):
+        self.write(
+            "design/roadmap.yaml",
+            "milestones:\n  M1: X\n\nitems:\n"
+            "  - id: a\n    title: A\n    milestone: M1\n    needs: gpu\n"
+            "    group: rendering\n"
+            "  - id: b\n    title: B\n    milestone: M1\n    needs: gpu\n",
+        )
+        doc = roadmap_doc(parse_roadmap(self.source_text()))
+        self.assertIn("**rendering**", doc)
+        self.assertIn("**needs gpu**", doc)
+
+
+class V2SurfacesAgreeTests(TreeCase):
+    """One fixture; the README block, ROADMAP.md, list, and the MCP
+    tool output must report the same states and counts — they all
+    render through the one model in gameright.doc.roadmap."""
+
+    def setUp(self):
+        super().setUp()
+        self.write("design/roadmap.yaml", V2_SOURCE)
+        self.write("README.md", README)
+        self.roadmap("render")
+
+    def test_surfaces_agree(self):
+        readme = (self.root / "README.md").read_text(encoding="utf-8")
+        doc = (self.root / "ROADMAP.md").read_text(encoding="utf-8")
+        listed = self.roadmap("list")
+        list_text = "\n".join(listed.lines)
+        registry = Registry()
+        doc_definitions.register(registry)
+        server = mcp.Server(registry)
+        reply = json.loads(
+            server.handle(
+                json.dumps(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 1,
+                        "method": "tools/call",
+                        "params": {
+                            "name": "gameright_doc_roadmap",
+                            "arguments": {
+                                "action": "list",
+                                "root": str(self.root),
+                            },
+                        },
+                    }
+                )
+            )
+        )
+        mcp_text = reply["result"]["content"][0]["text"]
+        for text in (readme, doc):
+            self.assertIn("1 of 4", text)
+            self.assertIn("Audited", text)
+            self.assertIn("M2", text)
+        for text in (list_text, mcp_text):
+            # The list header counts in its own phrasing — same numbers.
+            self.assertIn("4 items, 1 done", text)
+            self.assertIn("Audited", text)
+            self.assertIn("M2 — Toolsets: 0 of 1 done (Audited)", text)
+            self.assertIn("Holding pen", text)
+        badge = json.loads(
+            (self.root / "roadmap-badge.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(badge["message"], "1 of 4 done · 25%")
+
+
+class V2EditTests(TreeCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/roadmap.yaml", SOURCE)
+
+    def test_pillar_add_appends_section_before_milestones(self):
+        found = self.roadmap("pillar", id="P1", title="Foundations")
+        self.assertEqual(found.status, "PASS")
+        text = self.source_text()
+        self.assertLess(text.index("pillars:"), text.index("milestones:"))
+        self.assertIn("  P1: Foundations", text)
+        self.assertIn("# A comment that must survive edits.", text)
+        dup = self.roadmap("pillar", id="P1", title="Again")
+        self.assertEqual(dup.status, "FAIL")
+        self.assertEqual(self.source_text(), text)
+
+    def test_milestone_with_pillar_writes_nested_block(self):
+        self.roadmap("pillar", id="P1", title="Foundations")
+        found = self.roadmap("milestone", id="M3", title="Later", pillar="P1")
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("  M3:\n    title: Later\n    pillar: P1", self.source_text())
+        rm = parse_roadmap(self.source_text())
+        self.assertEqual(rm.milestone_by_id("M3").pillar, "P1")
+
+    def test_set_pillar_on_existing_milestone_and_clear(self):
+        self.roadmap("pillar", id="P1", title="Foundations")
+        found = self.roadmap("milestone", id="M2", pillar="P1")
+        self.assertEqual(found.status, "PASS")
+        text = self.source_text()
+        # The scalar milestone converted to the nested shape, its
+        # title carried over, the comment above untouched.
+        self.assertIn("  M2:\n    title: Toolsets\n    pillar: P1", text)
+        self.assertIn("# A comment that must survive edits.", text)
+        cleared = self.roadmap("milestone", id="M2", pillar="")
+        self.assertEqual(cleared.status, "PASS")
+        rm = parse_roadmap(self.source_text())
+        self.assertEqual(rm.milestone_by_id("M2").pillar, "")
+        self.assertEqual(rm.milestone_by_id("M2").title, "Toolsets")
+
+    def test_milestone_pillar_refusals_leave_file_unchanged(self):
+        before = self.source_text()
+        self.assertEqual(
+            self.roadmap("milestone", id="M3", title="X", pillar="P9").status,
+            "FAIL",
+        )
+        self.assertEqual(
+            self.roadmap("milestone", id="M2", pillar="P9").status, "FAIL"
+        )
+        self.assertEqual(self.source_text(), before)
+
+    def test_add_to_holding_pen_assign_and_back(self):
+        found = self.roadmap("add", id="pen-piece", title="Pen piece")
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("holding pen", found.lines[0])
+        text = self.source_text()
+        self.assertIn("  - id: pen-piece\n    title: Pen piece\n    status: planned", text)
+        rm = parse_roadmap(text)
+        self.assertEqual(rm.item_by_id("pen-piece").milestone, "")
+        assigned = self.roadmap("set", id="pen-piece", milestone="M1")
+        self.assertEqual(assigned.status, "PASS")
+        rm = parse_roadmap(self.source_text())
+        self.assertEqual(rm.item_by_id("pen-piece").milestone, "M1")
+        back = self.roadmap("set", id="pen-piece", milestone="")
+        self.assertEqual(back.status, "PASS")
+        rm = parse_roadmap(self.source_text())
+        self.assertEqual(rm.item_by_id("pen-piece").milestone, "")
+
+    def test_add_and_set_group(self):
+        found = self.roadmap(
+            "add", id="grouped", title="Grouped", milestone="M1", group="rendering"
+        )
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("    group: rendering", self.source_text())
+        self.assertEqual(
+            self.roadmap("set", id="grouped", group="").status, "PASS"
+        )
+        self.assertNotIn("group: rendering", self.source_text())
 
 
 if __name__ == "__main__":

@@ -2390,7 +2390,7 @@
   },
   {
     "name": "gameright_doc_roadmap",
-    "description": "The design/roadmap.yaml single source of truth: init, milestone, add, set, list, show, render, check.",
+    "description": "The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -2398,6 +2398,7 @@
           "type": "string",
           "enum": [
             "init",
+            "pillar",
             "milestone",
             "add",
             "set",
@@ -2406,7 +2407,7 @@
             "render",
             "check"
           ],
-          "description": "What to do: scaffold the source (init), add a milestone (milestone) or item (add), record progress (set), read it back (list/show), regenerate the README block and ROADMAP.md (render), or validate source and freshness (check)."
+          "description": "What to do: scaffold the source (init), add a pillar (pillar), milestone (milestone) or item (add; no --milestone lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), or validate source and freshness (check)."
         },
         "root": {
           "type": "string",
@@ -2414,15 +2415,19 @@
         },
         "id": {
           "type": "string",
-          "description": "Milestone id (milestone), new item id (add), or the item/milestone id to show or set (show/set)."
+          "description": "Pillar id (pillar), milestone id (milestone), new item id (add), or the item/milestone/pillar id to show or set (show/set)."
         },
         "title": {
           "type": "string",
-          "description": "Milestone title (milestone), or the item's title (add/set)."
+          "description": "Pillar title (pillar), milestone title (milestone), or the item's title (add/set)."
         },
         "milestone": {
           "type": "string",
-          "description": "The item's milestone id (add/set)."
+          "description": "The item's milestone id (add/set; empty on set moves the item to the holding pen)."
+        },
+        "pillar": {
+          "type": "string",
+          "description": "The pillar a milestone joins (milestone; empty clears it)."
         },
         "status": {
           "type": "string",
@@ -2437,6 +2442,10 @@
         "needs": {
           "type": "string",
           "description": "The item's needs note (add/set; empty clears it on set)."
+        },
+        "subgroup": {
+          "type": "string",
+          "description": "The item's subgroup label, stored as its `group:` field (add/set; empty clears it on set). `--group` itself is the CLI's phase-group selector, so the flag is spelled --subgroup."
         },
         "want": {
           "type": "string",
