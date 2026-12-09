@@ -175,6 +175,10 @@ ACCESS: dict[str, object] = {
     and not _flag(a, "dry_run"),
     "doc tunable": lambda a: _value(a, "action") in ("set", "add")
     and not _flag(a, "dry_run"),
+    # setup — the bootstrap group: `about` reads; `ci` writes the
+    # workflow file, except a --check run, which is a pure drift read.
+    "setup about": "read",
+    "setup ci": lambda a: not _flag(a, "check"),
 }
 
 
