@@ -57,7 +57,7 @@ RESULT PASS found=1 target=pages source=site</pre>
 </article>
 <article class="card" id="cmd-ship-mips" data-command="ship mips">
 <h3><code>gameright ship mips</code></h3>
-<p>Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx).</p>
+<p>Enable texture mipmaps on the 3D world imports (folders: the ship section&#x27;s mip_dirs in design/routes.yaml, defaulting to assets/sprites, assets/tiles, assets/props, assets/fx).</p>
 <p class="label">What it produces</p>
 <p>Lists the .import files it flipped to mipmaps/generate=true — or, with --check, the ones still waiting — and counts them in the RESULT line.</p>
 <p class="label">Who it is for</p>
@@ -77,7 +77,7 @@ RESULT PASS found=1 target=pages source=site</pre>
 </article>
 <article class="card" id="cmd-ship-postexport" data-command="ship postexport">
 <h3><code>gameright ship postexport</code></h3>
-<p>Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, streamed music.</p>
+<p>Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, and the streamed music the tree declares (ship section&#x27;s music in design/routes.yaml, or --music) copied in; a tree that declares no music stamps without it.</p>
 <p class="label">What it produces</p>
 <p>Stamps the export folder in place — build id from the binary, cache-busted shell, notes script, streamed music — and reports the build id; missing streamed music is a FAIL.</p>
 <p class="label">Who it is for</p>

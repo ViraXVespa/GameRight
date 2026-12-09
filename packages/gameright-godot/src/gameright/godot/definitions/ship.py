@@ -23,7 +23,7 @@ def register(registry: Registry) -> None:
         Command(
             name="mips",
             group="ship",
-            help="Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx).",
+            help="Enable texture mipmaps on the 3D world imports (folders: the ship section's mip_dirs in design/routes.yaml, defaulting to assets/sprites, assets/tiles, assets/props, assets/fx).",
             handler="gameright.godot.ship:mips_command",
             args=(
                 ship_root_arg,
@@ -64,7 +64,7 @@ def register(registry: Registry) -> None:
         Command(
             name="postexport",
             group="ship",
-            help="Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, streamed music.",
+            help="Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, and the streamed music the tree declares (ship section's music in design/routes.yaml, or --music) copied in; a tree that declares no music stamps without it.",
             handler="gameright.godot.ship:postexport_command",
             args=(
                 Arg("target", kind="positional", help="The export folder to stamp (the one holding index.html)."),
@@ -72,8 +72,8 @@ def register(registry: Registry) -> None:
                 Arg("notes-only", kind="flag", help="Only ensure the notes script tag in index.html."),
                 Arg(
                     "music",
-                    help="Comma-separated streamed-music paths under --root "
-                    "(default: assets/audio/music_dungeon.mp3, assets/audio/music_hub.wav).",
+                    help="Comma-separated streamed-music paths under --root, overriding the tree's declaration "
+                    "(default: the music declared in the ship section of design/routes.yaml; a tree that declares none stamps with no streamed music).",
                 ),
             ),
         )
