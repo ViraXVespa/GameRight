@@ -21,7 +21,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to look in (default: this package's checkout)."
+          "description": "Tree to look in (default: the project tree the working directory is in)."
         },
         "scope": {
           "type": "string",
@@ -60,7 +60,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Tree to read routes, codemap, and docs from (default: this package's checkout)."
+          "description": "Tree to read routes, codemap, and docs from (default: the project tree the working directory is in)."
         }
       },
       "required": [
@@ -80,7 +80,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Tree to look in (default: this package's checkout)."
+          "description": "Tree to look in (default: the project tree the working directory is in)."
         }
       },
       "required": [
@@ -100,7 +100,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Tree to look in (default: this package's checkout)."
+          "description": "Tree to look in (default: the project tree the working directory is in)."
         },
         "path": {
           "type": "string",
@@ -125,7 +125,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to look in (default: this package's checkout)."
+          "description": "Tree to look in (default: the project tree the working directory is in)."
         },
         "door": {
           "type": "string",
@@ -156,7 +156,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to look in (default: this package's checkout)."
+          "description": "Tree to look in (default: the project tree the working directory is in)."
         },
         "path": {
           "type": "string",
@@ -178,7 +178,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to look in (default: this package's checkout)."
+          "description": "Tree to look in (default: the project tree the working directory is in)."
         },
         "path": {
           "type": "string",
@@ -214,7 +214,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Tree to look in (default: this package's checkout)."
+          "description": "Tree to look in (default: the project tree the working directory is in)."
         },
         "glob": {
           "type": "string",
@@ -243,7 +243,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Tree to look in (default: this package's checkout)."
+          "description": "Tree to look in (default: the project tree the working directory is in)."
         },
         "run": {
           "type": "integer",
@@ -273,7 +273,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Tree to look in (default: this package's checkout)."
+          "description": "Tree to look in (default: the project tree the working directory is in)."
         },
         "path": {
           "type": "string",
@@ -314,7 +314,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to check (default: this package's checkout)."
+          "description": "Tree to check (default: the project tree the working directory is in)."
         },
         "timeout": {
           "type": "integer",
@@ -340,7 +340,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to check (default: this package's checkout)."
+          "description": "Tree to check (default: the project tree the working directory is in)."
         }
       }
     }
@@ -369,7 +369,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to check (default: this package's checkout)."
+          "description": "Tree to check (default: the project tree the working directory is in)."
         },
         "limit": {
           "type": "integer",
@@ -392,7 +392,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to check (default: this package's checkout)."
+          "description": "Tree to check (default: the project tree the working directory is in)."
         },
         "lang": {
           "type": "string",
@@ -450,7 +450,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to check (default: this package's checkout)."
+          "description": "Tree to check (default: the project tree the working directory is in)."
         },
         "type": {
           "type": "string",
@@ -471,7 +471,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to check (default: this package's checkout)."
+          "description": "Tree to check (default: the project tree the working directory is in)."
         },
         "files": {
           "type": "string",
@@ -506,7 +506,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to check (default: this package's checkout)."
+          "description": "Tree to check (default: the project tree the working directory is in)."
         },
         "timeout": {
           "type": "integer",
@@ -533,7 +533,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to check (default: this package's checkout)."
+          "description": "Tree to check (default: the project tree the working directory is in)."
         }
       }
     }
@@ -546,7 +546,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to check (default: this package's checkout)."
+          "description": "Tree to check (default: the project tree the working directory is in)."
         },
         "range": {
           "type": "string",
@@ -573,7 +573,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to check (default: this package's checkout)."
+          "description": "Tree to check (default: the project tree the working directory is in)."
         },
         "limit": {
           "type": "integer",
@@ -591,7 +591,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to check (default: this package's checkout)."
+          "description": "Tree to check (default: the project tree the working directory is in)."
         },
         "timeout": {
           "type": "integer",
@@ -609,7 +609,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to check (default: this package's checkout)."
+          "description": "Tree to check (default: the project tree the working directory is in)."
         },
         "phases": {
           "type": "string",
@@ -652,7 +652,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to check (default: this package's checkout)."
+          "description": "Tree to check (default: the project tree the working directory is in)."
         },
         "limit": {
           "type": "integer",
@@ -670,7 +670,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to check (default: this package's checkout)."
+          "description": "Tree to check (default: the project tree the working directory is in)."
         },
         "baseline": {
           "type": "string",
@@ -886,7 +886,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Game repo tree to work on (default: this package's checkout)."
+          "description": "Game repo tree to work on (default: the project tree the working directory is in)."
         }
       }
     }
@@ -899,7 +899,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Game repo tree to work on (default: this package's checkout)."
+          "description": "Game repo tree to work on (default: the project tree the working directory is in)."
         },
         "scene": {
           "type": "string",
@@ -1084,7 +1084,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Game repo tree to work on (default: this package's checkout)."
+          "description": "Game repo tree to work on (default: the project tree the working directory is in)."
         },
         "no_pixels": {
           "type": "boolean",
@@ -1118,7 +1118,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Game repo tree to work on (default: this package's checkout)."
+          "description": "Game repo tree to work on (default: the project tree the working directory is in)."
         }
       }
     }
@@ -1131,7 +1131,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Game repo tree to work on (default: this package's checkout)."
+          "description": "Game repo tree to work on (default: the project tree the working directory is in)."
         },
         "seed": {
           "type": "integer",
@@ -1185,7 +1185,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Game repo tree to work on (default: this package's checkout)."
+          "description": "Game repo tree to work on (default: the project tree the working directory is in)."
         },
         "strict": {
           "type": "boolean",
@@ -1243,7 +1243,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Game repo tree to work on (default: this package's checkout)."
+          "description": "Game repo tree to work on (default: the project tree the working directory is in)."
         },
         "list": {
           "type": "boolean",
@@ -1364,7 +1364,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Game repo tree to work on (default: this package's checkout)."
+          "description": "Game repo tree to work on (default: the project tree the working directory is in)."
         }
       },
       "required": [
@@ -1405,7 +1405,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Game repo tree to work on (default: this package's checkout)."
+          "description": "Game repo tree to work on (default: the project tree the working directory is in)."
         }
       },
       "required": [
@@ -1421,7 +1421,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Game repo tree to work on (default: this package's checkout)."
+          "description": "Game repo tree to work on (default: the project tree the working directory is in)."
         },
         "flow": {
           "type": "string",
@@ -1472,7 +1472,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Game repo tree to work on (default: this package's checkout)."
+          "description": "Game repo tree to work on (default: the project tree the working directory is in)."
         },
         "run": {
           "type": "boolean",
@@ -1610,7 +1610,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Tree the default output folder and tools/data/movies.json live in (default: this package's checkout)."
+          "description": "Tree the default output folder and tools/data/movies.json live in (default: the project tree the working directory is in)."
         },
         "out": {
           "type": "string",
@@ -1846,7 +1846,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to look in (default: this package's checkout)."
+          "description": "Tree to look in (default: the project tree the working directory is in)."
         },
         "spec": {
           "type": "string",
@@ -2042,7 +2042,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Game tree to work on (default: this package's checkout)."
+          "description": "Game tree to work on (default: the project tree the working directory is in)."
         },
         "godot": {
           "type": "string",
@@ -2059,7 +2059,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Game tree to work on (default: this package's checkout)."
+          "description": "Game tree to work on (default: the project tree the working directory is in)."
         },
         "out": {
           "type": "string",
@@ -2099,7 +2099,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Game tree to work on (default: this package's checkout)."
+          "description": "Game tree to work on (default: the project tree the working directory is in)."
         },
         "check": {
           "type": "boolean",
@@ -2117,7 +2117,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Game tree to work on (default: this package's checkout)."
+          "description": "Game tree to work on (default: the project tree the working directory is in)."
         },
         "site": {
           "type": "string",
@@ -2138,7 +2138,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Game tree to work on (default: this package's checkout)."
+          "description": "Game tree to work on (default: the project tree the working directory is in)."
         },
         "notes_only": {
           "type": "boolean",
@@ -2180,7 +2180,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Repo tree to work on (default: this package's checkout)."
+          "description": "Repo tree to work on (default: the project tree the working directory is in)."
         },
         "diff": {
           "type": "string",
@@ -2227,7 +2227,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Tree to look in (default: this package's checkout)."
+          "description": "Tree to look in (default: the project tree the working directory is in)."
         },
         "path": {
           "type": "string",
@@ -2294,7 +2294,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Tree to look in (default: this package's checkout)."
+          "description": "Tree to look in (default: the project tree the working directory is in)."
         },
         "file": {
           "type": "string",
@@ -2373,7 +2373,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Tree to look in (default: this package's checkout)."
+          "description": "Tree to look in (default: the project tree the working directory is in)."
         },
         "max_mb": {
           "type": "integer",
@@ -2412,7 +2412,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Tree to look in (default: this package's checkout)."
+          "description": "Tree to look in (default: the project tree the working directory is in)."
         },
         "id": {
           "type": "string",
@@ -2487,7 +2487,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Tree to look in (default: this package's checkout)."
+          "description": "Tree to look in (default: the project tree the working directory is in)."
         },
         "id": {
           "type": "string",
@@ -2573,7 +2573,7 @@
         },
         "root": {
           "type": "string",
-          "description": "Tree to look in (default: this package's checkout)."
+          "description": "Tree to look in (default: the project tree the working directory is in)."
         },
         "key": {
           "type": "string",
@@ -2629,7 +2629,7 @@
       "properties": {
         "root": {
           "type": "string",
-          "description": "Repo tree to set up (default: this package's checkout)."
+          "description": "Repo tree to set up (default: the project tree the working directory is in)."
         },
         "check": {
           "type": "boolean",

@@ -62,7 +62,7 @@ def register(registry: Registry) -> None:
             args=(
                 Arg(
                     "root",
-                    help="Repo tree to set up (default: this package's checkout).",
+                    help="Repo tree to set up (default: the project tree the working directory is in).",
                 ),
                 Arg(
                     "check",
@@ -97,7 +97,7 @@ def register(registry: Registry) -> None:
                 ),
                 Arg(
                     "root",
-                    help="Repo tree to work on (default: this package's checkout).",
+                    help="Repo tree to work on (default: the project tree the working directory is in).",
                 ),
                 Arg(
                     "diff",
