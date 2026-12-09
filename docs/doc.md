@@ -332,7 +332,13 @@ but breaks the format. The one demo rule not carried over is its closed
 owner set (build/web/bot, that project's worker roles): an owner is
 any lowercase kebab name, the project's own — or, when the tree
 declares `task_owners` in `design/routes.yaml`, one of the declared
-names, with `new` refusing and `check` flagging any other. `done` deletes the file (there is no archive),
+names, with `new` refusing and `check` flagging any other. The
+declaration also orders the generated index: declared owners list
+in declaration order, any other owner after them alphabetically —
+and a tree that declares nothing gets a plain alphabetical index,
+with no built-in owner order carried over from the demo (a tree
+that wants build/web/bot first declares those names in that
+order). `done` deletes the file (there is no archive),
 unblocks its dependants, and refreshes the index; the demo's
 automatic bullet into the game repo's legacy `design/changelog`
 files is now an opt-in, `done --changelog <file>`. The demo's
