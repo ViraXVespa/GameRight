@@ -17,6 +17,11 @@ working CLI without this group.
   layer in `design/tunables*.md` (get, set, add, list, diff).
 - `gameright.doc.codemap` — `gameright doc code-map`: the
   `design/code-map.md` table (check, row, patch, sweep).
+- `gameright.doc.roadmap` — `gameright doc roadmap`: the
+  `design/roadmap.yaml` single source of truth for a project's
+  roadmap (init, milestone, add, set, list, show, render, check),
+  with milestone state derived from item progress and the README
+  progress block + `ROADMAP.md` generated from the source.
 - `gameright.doc.prune` — `gameright doc prune`: prune old run logs
   under `_logs/` to a total-size budget (its run-log index machinery
   is core's `gameright.core.session`).
