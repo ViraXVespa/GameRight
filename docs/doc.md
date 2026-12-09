@@ -294,7 +294,11 @@ status, done-when, resume, needs), a generated README index between
 markers — and so are the rules `check` enforces: kebab ids equal to
 the file name, status in open/active/blocked,
 filled done-when, needs naming open tasks only, blocked tasks naming
-what they wait on. The one demo rule not carried over is its closed
+what they wait on. The surface is à la carte: on a tree with no
+`design/tasks/` at all, `check` and the read actions (`list`,
+`show`, `index`) degrade to a plain-words INFO — the surface is
+not adopted there — and FAIL is reserved for a folder that exists
+but breaks the format. The one demo rule not carried over is its closed
 owner set (build/web/bot, that project's worker roles): an owner is
 any lowercase kebab name, the project's own — or, when the tree
 declares `task_owners` in `design/routes.yaml`, one of the declared
