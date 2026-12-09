@@ -225,39 +225,72 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
         lines += ["No runs yet.", ""]
         return lines
 
-    setup_cost = {
-        tier: median_total([r for r in setups if r.get("tier") == tier])
-        for tier in TIERS
-    }
-    setup_input = {
-        tier: median_input([r for r in setups if r.get("tier") == tier])
-        for tier in TIERS
-    }
-    setup_output = {
-        tier: median_output([r for r in setups if r.get("tier") == tier])
-        for tier in TIERS
-    }
+    # Setup medians follow the same per-version grouping as the job
+    # and boot medians (group_by_version above): the newest version's
+    # medians are the headline and feed break-even; older versions
+    # render as their own labelled historical lines.
+    setup_groups = group_by_version(setups)
+    setup_versions = list(setup_groups)
+    # Headline (break-even) figures: per tier, the median over that
+    # tier's sessions at the newest version that measured the tier.
+    setup_cost, setup_input, setup_output = {}, {}, {}
+    for tier in TIERS:
+        setup_cost[tier] = setup_input[tier] = setup_output[tier] = None
+        for version in setup_versions:
+            tier_rows = [r for r in setup_groups[version]
+                         if r.get("tier") == tier]
+            if tier_rows:
+                setup_cost[tier] = median_total(tier_rows)
+                setup_input[tier] = median_input(tier_rows)
+                setup_output[tier] = median_output(tier_rows)
+                break
     if setups:
-        lines += [
-            "Setup cost (one-time per project, median tokens): "
-            + " · ".join(
-                f"{tier}: {fmt(setup_cost[tier])} "
-                f"(input {fmt(setup_input[tier])} · "
-                f"output {fmt(setup_output[tier])})"
-                for tier in TIERS),
-            "",
-        ]
-        setup_durations = {
-            tier: median_duration([r for r in setups if r.get("tier") == tier])
-            for tier in TIERS
-        }
-        if any(v is not None for v in setup_durations.values()):
+        for idx, version in enumerate(setup_versions):
+            group = setup_groups[version]
+            tag = "current" if idx == 0 else "historical record"
+            segments = []
+            for tier in TIERS:
+                tier_rows = [r for r in group if r.get("tier") == tier]
+                if tier_rows:
+                    segments.append(
+                        f"{tier}: {fmt(median_total(tier_rows))} "
+                        f"(input {fmt(median_input(tier_rows))} · "
+                        f"output {fmt(median_output(tier_rows))})")
             lines += [
-                "Setup wall-clock (median seconds): "
-                + " · ".join(f"{tier}: {fmt(setup_durations[tier])}"
-                             for tier in TIERS),
+                f"Setup cost (one-time per project, median tokens) — "
+                f"GameRight {version} ({tag}): "
+                + " · ".join(segments),
                 "",
             ]
+        lines += [
+            "Setup sessions per tier: "
+            + " · ".join(
+                f"{tier} — " + ", ".join(
+                    f"{len([r for r in setup_groups[v] if r.get('tier') == tier])} "
+                    f"at GameRight {v}"
+                    for v in setup_versions
+                    if any(r.get("tier") == tier for r in setup_groups[v]))
+                for tier in TIERS
+                if any(r.get("tier") == tier for r in setups)),
+            "",
+        ]
+        for idx, version in enumerate(setup_versions):
+            group = setup_groups[version]
+            durations = {
+                tier: median_duration([r for r in group
+                                       if r.get("tier") == tier])
+                for tier in TIERS
+            }
+            if any(v is not None for v in durations.values()):
+                tag = "current" if idx == 0 else "historical record"
+                lines += [
+                    f"Setup wall-clock (median seconds) — "
+                    f"GameRight {version} ({tag}): "
+                    + " · ".join(f"{tier}: {fmt(durations[tier])}"
+                                 for tier in TIERS
+                                 if durations[tier] is not None),
+                    "",
+                ]
 
     # The matrix: every prompt is reported separately, never blended —
     # whether the harness advantage holds under loose prompting, and
