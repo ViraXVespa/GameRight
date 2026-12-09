@@ -953,13 +953,13 @@ so the set cannot pass over an empty tree:
 - `gameright look func <a function name> --root .` finds
   its definition in the declared roots with **default
   paths** — no `--path` override pointing the tool at
-  where the code lives. (Its sibling `look xref` does not
-  yet read the `code_roots` declaration — its default
-  search paths are still the Godot layout's directory
-  names, so on a package tree it searches `design/` and
-  misses the code. That gap is filed as issue #183; when
-  it lands, xref joins this check on the same terms as the
-  Godot tier's.)
+  where the code lives. Its sibling `look xref <the same
+  name> --root .` finds its hit on the same terms: xref's
+  default search paths lead with the declared `code_roots`
+  (the content folders `design/` and `data/` stay in the
+  set — the declaration governs where the code lives, not
+  where the docs live), so the step-2 xref check holds on
+  a package tree exactly as it does on a Godot tree.
 - The standing surfaces report green together:
   `gameright doc roadmap check --root .` PASSes,
   `gameright doc task check --root .` PASSes,
@@ -1014,7 +1014,9 @@ over the `.py` universe under the declared `code_roots`
 routed doc set, `gameright prove file-cap --root .` PASSes
 with the tree's declared types, `gameright look func <a
 function name> --root .` finds its definition with no
-`--path` override, and the roadmap, task, and CI checks
+`--path` override, `gameright look xref <the same name>
+--root .` finds its hit under the same declared roots,
+and the roadmap, task, and CI checks
 report green together. The Godot-only results above — the
 `scripts/` universe, `script-cap`, the shot surfaces — are
 not applicable to such a project, not unmet.
