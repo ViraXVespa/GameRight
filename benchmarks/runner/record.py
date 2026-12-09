@@ -8,7 +8,9 @@ two record kinds:
           "model", "input_tokens", "output_tokens", "total_tokens",
           "tool_calls", "turns", "duration_seconds", "gameright_version",
           "prompt_sha256", "date", "notes"}
-  run    {"kind": "run", "subject", "arm" (without|with-simple|with-full),
+  run    {"kind": "run", "subject", "arm" (without|with-simple|with-full,
+          or with-boot for a boot-context battery subject), "battery"
+          ("boot-context" on boot-battery rows, absent on job rows),
           "run", "prompt" ("a" = direct | "b" = loose), "agent_id",
           "model", "input_tokens", "output_tokens", "total_tokens",
           "tool_calls", "turns", "duration_seconds", "success",
@@ -61,6 +63,8 @@ RESULTS = HERE.parent / "results" / "results.jsonl"
 SUMMARY = HERE.parent / "results" / "SUMMARY.md"
 
 ARMS = ("without", "with-simple", "with-full")
+BOOT_ARMS = ("without", "with-boot")
+BATTERIES = ("boot-context",)
 TIERS = ("simple", "full")
 PROMPTS = ("a", "b")
 PROMPT_LABELS = {"a": "Prompt A — direct", "b": "Prompt B — loose"}
@@ -121,6 +125,8 @@ def cmd_add(args) -> int:
         row["prompt_sha256"] = args.prompt_sha256
     else:
         row["arm"] = args.arm
+        if args.battery:
+            row["battery"] = args.battery
         row["run"] = args.run
         row["prompt"] = args.prompt
         row["success"] = args.success == "yes"
@@ -315,6 +321,89 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
     return lines
 
 
+def render_boot_subject(subject: str, rows: list[dict]) -> list[str]:
+    """Render a boot-context battery subject: per-run numbers first
+    (a battery's n is small and every run is evidence), medians
+    beside them, and the direction stated plainly either way."""
+    lines = [f"## {subject}", ""]
+    runs = [r for r in rows
+            if r["kind"] == "run" and r["subject"] == subject]
+    if not runs:
+        lines += ["No runs yet.", ""]
+        return lines
+    lines += [
+        "Boot-context battery: five fixed orientation questions, "
+        "scored against a fixed key; a run succeeds only at 5/5. "
+        "Per-run numbers are the record — medians are headline "
+        f"figures only at {MIN_RUNS_FOR_HEADLINE}+ runs per arm.",
+        "",
+        "| Arm | Run | Agent | Input tokens | Output tokens | "
+        "Total tokens | Succeeded |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for arm in BOOT_ARMS:
+        for r in sorted((r for r in runs if r["arm"] == arm),
+                        key=lambda r: r["run"]):
+            marker = (" †" if r.get("env_mcp") == "unavailable"
+                      else "")
+            lines.append(
+                f"| {arm}{marker} | {r['run']} | "
+                f"{r['agent_id'][:8]} | {fmt(r['input_tokens'])} | "
+                f"{fmt(r['output_tokens'])} | {fmt(r['total_tokens'])} "
+                f"| {'yes' if r['success'] else 'no'} |")
+    lines.append("")
+    stats = {}
+    for arm in BOOT_ARMS:
+        arm_runs = [r for r in runs if r["arm"] == arm]
+        ok = [r for r in arm_runs if r["success"]]
+        stats[arm] = {"n": len(arm_runs), "ok": len(ok),
+                      "median": median_total(ok),
+                      "median_input": median_input(ok),
+                      "median_output": median_output(ok)}
+    lines += [
+        "| Arm | Runs | Succeeded | Median total (successful) | "
+        "Median input | Median output |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for arm in BOOT_ARMS:
+        s = stats[arm]
+        lines.append(
+            f"| {arm} | {s['n']} | {s['ok']} | {fmt(s['median'])} | "
+            f"{fmt(s['median_input'])} | {fmt(s['median_output'])} |")
+    lines.append("")
+    counts = [stats[a]["n"] for a in BOOT_ARMS]
+    if min(counts) < MIN_RUNS_FOR_HEADLINE:
+        lines += [
+            f"_Preliminary: fewer than {MIN_RUNS_FOR_HEADLINE} runs "
+            "in some arm — medians are not headline numbers yet._",
+            "",
+        ]
+    without = stats["without"]["median"]
+    with_boot = stats["with-boot"]["median"]
+    if without is not None and with_boot is not None:
+        diff = with_boot - without
+        if diff < 0:
+            verdict = (f"the with-boot median is {fmt(-diff)} tokens "
+                       "LOWER than without on this battery")
+        elif diff > 0:
+            verdict = (f"the with-boot median is {fmt(diff)} tokens "
+                       "HIGHER than without on this battery — the "
+                       "harness boot cost more here, as recorded")
+        else:
+            verdict = "the two medians are equal on this battery"
+        lines += [f"Direction (medians, successful runs): {verdict}.",
+                  ""]
+    drifted = [r for r in runs
+               if r.get("drift") and r["drift"] != "none"]
+    if drifted:
+        lines.append("Drift observed (an observation, not a score):")
+        lines.append("")
+        for r in drifted:
+            lines.append(f"- {r['arm']} run {r['run']}: {r['drift']}")
+        lines.append("")
+    return lines
+
+
 def cmd_render(_args) -> int:
     rows = load_rows()
     subjects = sorted({r["subject"] for r in rows} | {"open-rpg-guard"})
@@ -353,7 +442,13 @@ def cmd_render(_args) -> int:
             "",
         ]
     for subject in subjects:
-        out += render_subject(subject, rows)
+        subject_runs = [r for r in rows if r["kind"] == "run"
+                        and r["subject"] == subject]
+        if subject_runs and all(r.get("battery") == "boot-context"
+                                for r in subject_runs):
+            out += render_boot_subject(subject, rows)
+        else:
+            out += render_subject(subject, rows)
     SUMMARY.write_text("\n".join(out), encoding="utf-8")
     print(f"record: rendered {SUMMARY} from {len(rows)} row(s)")
     return 0
@@ -367,7 +462,10 @@ def main() -> int:
     p.add_argument("--kind", required=True, choices=("setup", "run"))
     p.add_argument("--subject", required=True)
     p.add_argument("--tier", choices=TIERS)
-    p.add_argument("--arm", choices=ARMS)
+    p.add_argument("--arm", choices=ARMS + ("with-boot",))
+    p.add_argument("--battery", choices=BATTERIES, default=None,
+                   help="run rows: the battery kind for battery subjects "
+                        "(boot-context); job-matrix rows omit it")
     p.add_argument("--run", type=int)
     p.add_argument("--prompt", choices=PROMPTS)
     p.add_argument("--agent-id", required=True)
@@ -410,6 +508,17 @@ def main() -> int:
                 parser.error("run rows require --arm, --run, --prompt, "
                              "--success, --prompt-sha256, --env-cli and "
                              "--env-mcp")
+            # Battery rows and job rows are different shapes: a
+            # boot-context battery runs the BOOT_ARMS pair only, and
+            # the with-boot arm exists only inside a battery row.
+            if args.battery and args.arm not in BOOT_ARMS:
+                parser.error(
+                    f"--battery {args.battery} runs arms {BOOT_ARMS}, "
+                    f"got arm {args.arm}")
+            if args.arm == "with-boot" and not args.battery:
+                parser.error("arm with-boot requires --battery "
+                             "boot-context (it is a battery arm, not a "
+                             "job-matrix arm)")
             # The recorded environment must match the arm's contract
             # (README: Environment control). A contradicting row is a
             # contaminated or invalid run — re-run it, don't record it.
