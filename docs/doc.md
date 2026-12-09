@@ -452,7 +452,10 @@ naming the line):
   belong to. It renders as its own section in the README block
   and in `ROADMAP.md`, and its items count in **no** group's
   progress — the overall line counts them separately ("…and N
-  in the holding pen"). Assigning one is a `set --milestone` (or
+  in the holding pen"), and that count is the pen's *unfinished*
+  items only: finished pen work is noted beside it ("…and 1 in
+  the holding pen (4 done)"), never presented as outstanding.
+  Assigning one is a `set --milestone` (or
   `set --pillar`) away; an empty group flag on `set` moves an
   item back.
 
