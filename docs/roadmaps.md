@@ -130,6 +130,45 @@ a group's open work renders grouped by subgroup **only when**
 its items actually split across more than one key — otherwise
 it renders flat.
 
+## The automated loop: tag → sync → render
+
+The loop above is the manual one — you flip each status
+yourself. Once a roadmap is tied to GitHub (items carrying
+`issue:`, group labels — `milestone:<id>` or `pillar:<id>` —
+applied to the repo's issues), GitHub can drive it instead:
+
+```bash
+# on GitHub: label new work with its group label; close issues as work lands
+gameright doc roadmap sync          # pull that state into the source
+gameright doc roadmap render        # refresh every surface
+gameright doc roadmap check         # prove nothing drifted
+```
+
+`sync` reads the labelled issues and the issues your items
+name, through the `gh` CLI, and writes only the source:
+
+- a linked issue that has **closed** pulls its item to
+  `done` — no more remembering to flip statuses by hand;
+- a labelled issue **no item claims** is imported into the
+  holding pen (title and `issue:` from the issue, status
+  from its state), with its group label reported as the
+  suggested assignment. Sync never assigns a group itself —
+  the pen is the honest place for unassigned work, and
+  assigning it is still your `set` call;
+- an **open issue under a done item** is reported as a
+  conflict for a human. Sync never flips a done item back.
+
+Run `sync --dry-run` first whenever you want to see the pull
+before it lands — it prints exactly what would change and
+writes nothing. Sync is idempotent (a second run over
+unchanged GitHub state changes nothing and says so), and a
+degraded sync — no `gh`, no network, no inferable repo —
+reports a plain-words INFO and writes nothing. `render` and
+`check` never touch the network: sync is the deliberate act
+that pulls GitHub in, and the drift read (`issues`) stays
+the read-only way to see disagreements without acting on
+them.
+
 ## Stretch work and deadlines
 
 **Stretch** is the bonus beyond the plan. Mark a group or an
@@ -211,10 +250,12 @@ The server is **read-only by default**. Actions are classified
 in the server's access table:
 
 - **Reads** (allowed read-only): `list`, `show`, `check`,
-  `issues`.
+  `issues` — and `sync` with `dry_run` set, which only reads.
 - **Writes** (refused read-only, in plain words — "this server
   is read-only… start it with --write to allow changes"):
-  `init`, `pillar`, `milestone`, `add`, `set`, `render`.
+  `init`, `pillar`, `milestone`, `add`, `set`, `render`, and
+  `sync` without `dry_run` (it writes the source based on
+  GitHub state).
 
 Start the server with `--write` (`gameright mcp --write`) only
 when you mean the caller to change roadmaps. A worked example —

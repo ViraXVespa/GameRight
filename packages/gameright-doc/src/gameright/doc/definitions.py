@@ -141,14 +141,14 @@ def register(registry: Registry) -> None:
         Command(
             name="roadmap",
             group="doc",
-            help="The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues.",
+            help="The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.",
             handler="gameright.doc.roadmap:roadmap",
             args=(
                 Arg(
                     "action",
                     kind="positional",
-                    help="What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), validate source and freshness (check), or reconcile the roadmap with the repo's GitHub issues, read-only (issues).",
-                    choices=("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "issues"),
+                    help="What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), validate source and freshness (check), reconcile the roadmap with the repo's GitHub issues, read-only (issues), or pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing).",
+                    choices=("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "issues", "sync"),
                 ),
                 root_arg,
                 Arg("mode", help="Init only: the roadmap's shape — milestones (sequential groups) or pillars (parallel groups).", choices=("milestones", "pillars")),
@@ -158,7 +158,8 @@ def register(registry: Registry) -> None:
                 Arg("pillar", help="The item's pillar id (add/set, pillar mode; empty on set moves the item to the holding pen)."),
                 Arg("status", help="New item status (set).", choices=("planned", "in-progress", "done", "pending-verification")),
                 Arg("issue", help="The GitHub issue number the item tracks (add/set; empty clears it on set)."),
-                Arg("repo", help="Issues only: the GitHub repo as owner/name (default: inferred from the tree's git origin)."),
+                Arg("repo", help="Issues/sync only: the GitHub repo as owner/name (default: inferred from the tree's git origin)."),
+                Arg("dry-run", kind="flag", help="Sync only: print what would change; write nothing."),
                 Arg("needs", help="The item's needs note (add/set; empty clears it on set)."),
                 Arg("subgroup", help="The item's subgroup label, stored as its `group:` field (add/set; empty clears it on set). `--group` itself is the CLI's phase-group selector, so the flag is spelled --subgroup."),
                 Arg("stretch", help="Mark the group (pillar/milestone, no --title) or item (add/set) as stretch work beyond the plan: true sets it, false or empty clears it."),
