@@ -21,7 +21,10 @@ the same way:
 - `facade <path>` — a facade script and its cluster-folder helpers
   (`<stem>/` plus loose `<stem>_*.gd`), by size.
 - `scripts` — function inventory per `.gd` file (largest first);
-  `--names` / `--all-names` for names only.
+  `--path` names one `.gd` file or a folder of them (default: the
+  `scripts/` and `tools/data/` trees), `--top-funcs N` sets the
+  largest functions listed per file (default 6), and
+  `--names` / `--all-names` are for names only.
 
 ## `gameright prove script-cap`
 
