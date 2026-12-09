@@ -53,7 +53,13 @@ counting rules (the plan is what counts; stretch joins the counts
 only in the stretch phase; the pen never counts). Core cannot
 import the doc toolset, so the reader stands on its own; a source
 outside the subset it understands degrades the roadmap section to
-a note, never a crash and never a guessed count.
+a note, never a crash and never a guessed count. A read section
+also carries its checkout's provenance — the git HEAD it was read
+at, the branch, and whether the roadmap file itself has
+uncommitted changes — so a stale copy wired into ``checkouts:``
+is visible in the packet itself (issue #171); a plain folder
+without git reads as unversioned, and a failed probe degrades
+the provenance to unknown, never the section with it.
 
 MCP classification (see ``gameright.core.mcp.ACCESS``): a packet
 run is a **write** — it writes the packet file and moves
@@ -116,6 +122,23 @@ def _gh_json(*args: str) -> object | None:
         return json.loads(out)
     except ValueError:
         return None
+
+
+def _git(checkout: Path, *args: str) -> str | None:
+    """One read-only git probe in a checkout: its stdout, or None
+    on any failure (no git, not a repo, a refused probe). Callers
+    degrade the provenance to unknown, never fail the packet —
+    the same discipline as the gh seam above."""
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(checkout), *args],
+            capture_output=True, text=True, timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout
 
 
 # ---------------------------------------------------------------------------
@@ -361,7 +384,7 @@ def about_lines() -> list[str]:
         "mode — the default output mode: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.",
         "repos — the default pool: the repos the default requester watches, one `- owner/name` line each.",
         "requesters — saved profiles, by name: a profile declares only its own mode and/or repos, every requester tracks its own watermarks, and --requester <name> selects a profile (an unconfigured name watches the default pool).",
-        "checkouts — owner/name → the path of that repo's local checkout; the roadmap read stands on it, and a repo with no checkout configured gets no roadmap section.",
+        "checkouts — owner/name → the path of that repo's local checkout; the roadmap read stands on it, and a repo with no checkout configured gets no roadmap section. The packet names the checkout's HEAD and whether its roadmap file has uncommitted changes, so a stale copy is visible in the packet itself.",
     ]
 
 
@@ -725,6 +748,61 @@ def roadmap_summary(text: str, today: date) -> tuple[dict | None, str]:
     return summary, ""
 
 
+def _checkout_provenance(checkout: Path) -> dict:
+    """Where the roadmap file being read actually stands, so a
+    stale copy wired into ``checkouts:`` is visible in the packet
+    itself instead of reporting old progress under a clean PASS
+    (issue #171).
+
+    A plain folder (no ``.git``) is honestly ``versioned: False``
+    — the section still works, the signal just says what it is.
+    A git checkout reports its HEAD short sha, its branch (None
+    when HEAD is detached), and ``roadmap_dirty``: whether
+    design/roadmap.yaml itself carries uncommitted changes. The
+    dirty scope is the roadmap file, not the whole tree — the
+    packet reads exactly that file, so unrelated work in progress
+    elsewhere in the tree does not make its numbers stale, and a
+    dirty roadmap file is precisely the copy whose numbers may
+    not match any commit. A failed probe degrades its field to
+    None (unknown), never fails the section."""
+    if not (checkout / ".git").exists():
+        return {"versioned": False}
+    head = _git(checkout, "rev-parse", "--short", "HEAD")
+    if head is None:
+        return {
+            "versioned": True, "head": None, "branch": None,
+            "roadmap_dirty": None,
+        }
+    branch = _git(checkout, "symbolic-ref", "--short", "-q", "HEAD")
+    status = _git(
+        checkout, "status", "--porcelain", "--", "design/roadmap.yaml"
+    )
+    return {
+        "versioned": True,
+        "head": head.strip(),
+        "branch": branch.strip() if branch and branch.strip() else None,
+        "roadmap_dirty": None if status is None else bool(status.strip()),
+    }
+
+
+def _provenance_words(prov: dict) -> str:
+    """The provenance in one compact clause for the summary line,
+    e.g. ``checkout main@5b8e61f, clean``."""
+    if not prov.get("versioned"):
+        return "checkout unversioned"
+    head = prov.get("head")
+    if not head:
+        return "checkout provenance unknown"
+    branch = prov.get("branch")
+    words = f"checkout {branch}@{head}" if branch else f"checkout detached@{head}"
+    dirty = prov.get("roadmap_dirty")
+    if dirty is True:
+        words += ", roadmap file has uncommitted changes"
+    elif dirty is False:
+        words += ", clean"
+    return words
+
+
 def _roadmap_section(
     root: Path, config: Config, repo: str, today: date
 ) -> tuple[dict | None, str]:
@@ -735,7 +813,10 @@ def _roadmap_section(
     section. A checkout with no design/roadmap.yaml: no section
     and no note — the repo simply has no roadmap, and the packet
     omits the section entirely. A checkout that is not there, or a
-    source outside the summary subset: a note naming why."""
+    source outside the summary subset: a note naming why. A read
+    section carries the checkout's provenance (see
+    :func:`_checkout_provenance`), so which copy was read is part
+    of the packet, not an assumption behind it."""
     raw_path = config.checkouts.get(repo)
     if not raw_path:
         return None, (
@@ -764,6 +845,8 @@ def _roadmap_section(
             f"roadmap not summarised for {repo}: design/roadmap.yaml "
             f"is outside the summary reader's subset ({problem})"
         )
+    assert section is not None
+    section["checkout"] = _checkout_provenance(checkout)
     return section, ""
 
 
@@ -973,6 +1056,8 @@ def build_packet(
             if "roadmap" in section:
                 rm = section["roadmap"]
                 summary += f"; roadmap {rm['done']} of {rm['total']} done ({rm['percent']}%)"
+                if "checkout" in rm:
+                    summary += f" — {_provenance_words(rm['checkout'])}"
             if since is None:
                 summary += " (first packet for this requester: baseline set, deltas count from this run)"
             lines.append(summary + ".")

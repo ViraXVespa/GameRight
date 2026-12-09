@@ -112,6 +112,13 @@ one section per watched repo:
   deadline-only states — with `by_pieces`, `eta`,
   `days_remaining`, `needed_per_day` as they apply). These feed
   the report's *Roadmap Progress* and Progress lines.
+- `roadmap.checkout`: the provenance of the copy the roadmap was
+  read from — `versioned`, and for a git checkout its `head`
+  short sha, its `branch` (`null` when HEAD is detached), and
+  `roadmap_dirty`, whether the roadmap file itself has
+  uncommitted changes. The per-repo summary line names it too
+  (`— checkout main@5b8e61f, clean`). See the roadmap read,
+  below.
 - `notes`: plain-words notes (e.g. why a roadmap was not read).
 - A failed repo's section is `{repo, read: "failed", problem}` —
   and nothing else.
@@ -128,6 +135,21 @@ model's counting (the plan counts; stretch joins only in the
 stretch phase; the pen never counts), computed by a small
 summary reader in core; a source outside its subset degrades to
 a note, never a guessed count.
+
+Because the read stands on a local copy, the packet says which
+copy: a read section carries `roadmap.checkout` provenance —
+the checkout's git HEAD short sha and branch, and whether the
+roadmap file itself has uncommitted changes (the dirty scope is
+the roadmap file, not the whole tree: the packet reads exactly
+that file, so unrelated work in progress elsewhere does not
+make its numbers stale). A stale or wrong checkout wired into
+`checkouts:` is therefore visible in the packet itself, in the
+JSON and in the summary line, instead of reporting old progress
+under a clean PASS. A checkout that is a plain folder without
+git reports `versioned: false` — the section still works, the
+signal just says what it is — and a git probe that fails
+degrades the provenance fields to `null` (unknown), never the
+section with them.
 
 ## Honest degradations, and the MCP note
 
