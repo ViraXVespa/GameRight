@@ -21,6 +21,7 @@ from gameright.core.found import (
     read_routes,
     routes_jobs,
     ship_config,
+    task_owners,
 )
 
 
@@ -324,6 +325,84 @@ class CodeRootsTests(unittest.TestCase):
             (root / "design" / "routes.yaml").mkdir()  # a directory, not a file
             roots, problem = code_roots(root)
             self.assertEqual(roots, [])
+            self.assertNotEqual(problem, "")
+
+
+class TaskOwnersTests(unittest.TestCase):
+    """Issue #163: the task owners a tree declares in design/routes.yaml
+    (top-level task_owners) are the only owners doc task enforces.
+    Undeclared means None — any well-shaped name is the project's
+    own business; a broken declaration is a problem, never a silent
+    default."""
+
+    def _tree(self, td: str, routes_text: str | None) -> Path:
+        root = Path(td)
+        if routes_text is not None:
+            (root / "design").mkdir(parents=True)
+            (root / "design" / "routes.yaml").write_text(routes_text, encoding="utf-8")
+        return root
+
+    def test_no_routes_file_is_undeclared(self):
+        with tempfile.TemporaryDirectory() as td:
+            owners, problem = task_owners(self._tree(td, None))
+            self.assertEqual(problem, "")
+            self.assertIsNone(owners)
+
+    def test_routes_without_task_owners_is_undeclared(self):
+        with tempfile.TemporaryDirectory() as td:
+            owners, problem = task_owners(
+                self._tree(td, "doors:\n  map:\n    file: design/code-map.md\n"))
+            self.assertEqual(problem, "")
+            self.assertIsNone(owners)
+
+    def test_flow_list_declaration(self):
+        with tempfile.TemporaryDirectory() as td:
+            owners, problem = task_owners(self._tree(td, "task_owners: [library, docs]\n"))
+            self.assertEqual(problem, "")
+            self.assertEqual(owners, ["library", "docs"])
+
+    def test_block_list_declaration_with_doors_beside_it(self):
+        with tempfile.TemporaryDirectory() as td:
+            owners, problem = task_owners(self._tree(
+                td,
+                "doors:\n  map:\n    file: design/code-map.md\n"
+                "task_owners:\n  - build\n  - library\n"))
+            self.assertEqual(problem, "")
+            self.assertEqual(owners, ["build", "library"])
+
+    def test_duplicate_entries_dedupe(self):
+        with tempfile.TemporaryDirectory() as td:
+            owners, problem = task_owners(self._tree(td, "task_owners: [docs, docs]\n"))
+            self.assertEqual(problem, "")
+            self.assertEqual(owners, ["docs"])
+
+    def test_scalar_declaration_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            owners, problem = task_owners(self._tree(td, "task_owners: library\n"))
+            self.assertIsNone(owners)
+            self.assertIn("task_owners", problem)
+
+    def test_empty_list_declaration_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            owners, problem = task_owners(self._tree(td, "task_owners: []\n"))
+            self.assertIsNone(owners)
+            self.assertIn("task_owners", problem)
+
+    def test_misshapen_entries_are_problems(self):
+        for text in ("task_owners: [Web Team]\n", "task_owners: [two words]\n",
+                     "task_owners: [-leading-dash]\n"):
+            with tempfile.TemporaryDirectory() as td:
+                owners, problem = task_owners(self._tree(td, text))
+                self.assertIsNone(owners, text)
+                self.assertIn("task_owners", problem, text)
+
+    def test_unreadable_routes_are_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._tree(td, None)
+            (root / "design").mkdir()
+            (root / "design" / "routes.yaml").mkdir()  # a directory, not a file
+            owners, problem = task_owners(root)
+            self.assertIsNone(owners)
             self.assertNotEqual(problem, "")
 
 

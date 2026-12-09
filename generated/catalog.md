@@ -881,7 +881,7 @@ Arguments:
 - `action` (positional, str) — What to do with the tree's task files.
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--id` (option, str) — Task id (file name without .md): show/new/update/done.
-- `--owner` (option, str) — Task owner (new), or the owner to list (list).
+- `--owner` (option, str) — Task owner (new), or the owner to list (list). Any lowercase kebab name; a tree can declare its owners as task_owners in design/routes.yaml.
 - `--title` (option, str) — One-line title (new).
 - `--status` (option, str) — New status (update).
 - `--needs` (option, str) — Comma-separated task ids this waits on (new/update; 'none' clears).
