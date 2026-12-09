@@ -527,7 +527,7 @@
   },
   {
     "name": "gameright_prove_load_graph",
-    "description": "Check design/routes.yaml against the design docs: routed docs exist, design docs are routed, and the declared routes buckets (conflicts_with, boot_max, fetch_ban, boot_budgets) hold; and the design/protocol indexes against the filesystem: index rows resolve, docs carry rows.",
+    "description": "Check design/routes.yaml against the design docs: routed docs exist, design docs are routed, and the declared routes buckets (conflicts_with, boot_max, fetch_ban, boot_budgets) hold; the design/protocol indexes against the filesystem: index rows resolve, docs carry rows; and no doc declared with the index vocabulary's not-started word carries a filled-in Decided record.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -2833,6 +2833,14 @@
             "archive"
           ],
           "description": "Output mode for this run, overriding the profile's: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/."
+        },
+        "read": {
+          "type": "string",
+          "enum": [
+            "checkout",
+            "github"
+          ],
+          "description": "Roadmap read source for this run, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub, so a stale or missing local checkout cannot freeze the numbers."
         },
         "dry_run": {
           "type": "boolean",

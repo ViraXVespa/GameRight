@@ -28,6 +28,7 @@ style, two-space indents, no YAML library involved:
 
 ```yaml
 mode: rolling
+read: github
 repos:
   - acme/widgets
   - acme/gadgets
@@ -55,7 +56,8 @@ parser does not carry a flow list folded over two lines.)
 - `--requester <name>` selects a profile. A name with no saved
   profile still works: it watches the default pool, under its
   own watermarks. `--repo owner/name` (repeatable) overrides the
-  pool for one run; `--mode` overrides the output mode.
+  pool for one run; `--mode` overrides the output mode; `--read`
+  overrides the roadmap read source for one run.
 - A malformed config is a plain-words refusal before anything is
   written, and an empty pool refuses too — the tool never reports
   success over an empty universe.
@@ -73,7 +75,10 @@ successful run began. The packet's per-repo `window` names the
 - **Anti-silent-loss.** A repo whose GitHub read fails does not
   advance its watermark — the next run re-covers the gap — and
   its packet section says `read: failed` with the problem in
-  plain words. It never carries fabricated zero counts.
+  plain words. It never carries fabricated zero counts. In
+  github roadmap mode the same rule covers the roadmap read: a
+  failed one holds the watermark while the repo's issues and
+  PRs still land in the packet.
 - **First runs are baselines.** A requester's first packet for a
   repo reports the snapshot (open issues, open PRs, roadmap) with
   empty delta lists; deltas count from that run on.
@@ -119,37 +124,78 @@ one section per watched repo:
   uncommitted changes. The per-repo summary line names it too
   (`— checkout main@5b8e61f, clean`). See the roadmap read,
   below.
+- `roadmap.github` (in github read mode, instead of
+  `roadmap.checkout`): the provenance of the GitHub copy —
+  `ref`, the repo's default branch, and `sha`, the blob sha the
+  API returned for the roadmap file. The summary line names it
+  too (`— github main@1a8e1eddb513`). The two keys never appear
+  together, so a GitHub read cannot be mistaken for a checkout
+  read.
 - `notes`: plain-words notes (e.g. why a roadmap was not read).
 - A failed repo's section is `{repo, read: "failed", problem}` —
   and nothing else.
 
 ## The roadmap read
 
-The roadmap half reads the repo's own `design/roadmap.yaml` —
-from the local checkout named in `checkouts:`, never from a
-remote guess. No checkout configured: the section is omitted
-and a note says so. A checkout with no roadmap file: the section
-is omitted, silently — the repo has no roadmap, and the packet
-carries no placeholder for one. The summary mirrors the roadmap
-model's counting (the plan counts; stretch joins only in the
-stretch phase; the pen never counts), computed by a small
-summary reader in core; a source outside its subset degrades to
-a note, never a guessed count.
+The roadmap half reads the repo's own `design/roadmap.yaml`.
+Where the text comes from is the watch's **read source**:
 
-Because the read stands on a local copy, the packet says which
-copy: a read section carries `roadmap.checkout` provenance —
-the checkout's git HEAD short sha and branch, and whether the
-roadmap file itself has uncommitted changes (the dirty scope is
-the roadmap file, not the whole tree: the packet reads exactly
-that file, so unrelated work in progress elsewhere does not
-make its numbers stale). A stale or wrong checkout wired into
-`checkouts:` is therefore visible in the packet itself, in the
-JSON and in the summary line, instead of reporting old progress
-under a clean PASS. A checkout that is a plain folder without
-git reports `versioned: false` — the section still works, the
-signal just says what it is — and a git probe that fails
-degrades the provenance fields to `null` (unknown), never the
-section with them.
+- **`read: checkout`** (the default): from the local checkout
+  named in `checkouts:`. No checkout configured: the section is
+  omitted and a note says so. This is the mode for offline use
+  and for roadmap work that is not pushed yet.
+- **`read: github`**: from the repo's default branch on GitHub,
+  through the same `gh` CLI as the issue/PR reads. No local
+  checkout is consulted at all, so a stale or missing one cannot
+  freeze the numbers — the failure this mode answers is a hub
+  checkout silently reporting an old roadmap as current. A
+  `checkouts:` entry for a repo read this way is unused, and
+  the packet's section notes say so.
+
+The source is layered like the output mode: `--read` wins for
+one run, then the requester profile's `read:`, then the config's
+top-level `read:`, then the `checkout` default. The top-level
+`read:` may instead be a map — a `default:` entry plus one
+entry per repo — for a pool that mixes the two:
+
+```yaml
+read:
+  default: github
+  acme/widgets: checkout
+```
+
+Either way, the summary mirrors the roadmap model's counting
+(the plan counts; stretch joins only in the stretch phase; the
+pen never counts), computed by one small summary reader in
+core — one parser, two transports; a source outside its subset
+degrades to a note, never a guessed count. A repo with no
+roadmap file — in its checkout, or on GitHub — omits the
+section silently: the repo has no roadmap, and the packet
+carries no placeholder for one.
+
+Because a read always stands on some copy, the packet says
+which copy. A checkout read carries `roadmap.checkout`
+provenance — the checkout's git HEAD short sha and branch, and
+whether the roadmap file itself has uncommitted changes (the
+dirty scope is the roadmap file, not the whole tree: the packet
+reads exactly that file, so unrelated work in progress
+elsewhere does not make its numbers stale). A stale or wrong
+checkout wired into `checkouts:` is therefore visible in the
+packet itself, in the JSON and in the summary line, instead of
+reporting old progress under a clean PASS. A checkout that is a
+plain folder without git reports `versioned: false` — the
+section still works, the signal just says what it is — and a
+git probe that fails degrades the provenance fields to `null`
+(unknown), never the section with them. A GitHub read carries
+`roadmap.github` provenance instead — the default branch's
+name and the blob sha the API returned — under a different key,
+so the two sources cannot be mistaken for each other.
+
+A failed GitHub roadmap read (no network, `gh` not signed in)
+degrades that repo's roadmap section to a note and holds the
+repo's watermark, exactly like a failed issue/PR read: the
+packet still carries the repo's issues and PRs, and the next
+run re-covers the window.
 
 ## Honest degradations, and the MCP note
 
