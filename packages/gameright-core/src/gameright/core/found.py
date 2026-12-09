@@ -946,13 +946,65 @@ SHIP_TARGETS = ("pages", "itch")
 # preset the demo's pipeline always exported.
 SHIP_DEFAULT_PRESET = "Web"
 
-_SHIP_KEYS = ("target", "preset", "channel", "source")
+_SHIP_KEYS = ("target", "preset", "channel", "source", "music", "mip_dirs")
+
+# The ship section's scalar keys (single string values); music and
+# mip_dirs are the list keys, validated by _ship_path_list.
+_SHIP_SCALAR_KEYS = ("target", "preset", "channel", "source")
+
+
+def _ship_path_list(raw: dict, key: str, kind: str) -> tuple[tuple[str, ...] | None, str]:
+    """(paths, problem) for one of the ship section's list keys.
+
+    ``kind`` is "file" for music (each entry names a file the tree
+    carries) or "folder" for mip_dirs (each entry names a folder).
+    An absent key is (None, "") — undeclared, which the consumers
+    read their own way (no music; the default mip folders). A
+    declared list comes back as a tuple of tree-relative paths,
+    backslashes normalized and trailing slashes stripped,
+    duplicates dropped in declaration order. Anything else — not
+    a list, an entry that is not a path inside the tree — is a
+    problem in plain words.
+    """
+    if key not in raw:
+        return None, ""
+    value = raw[key]
+    example = (
+        "music: [assets/audio/theme.mp3]"
+        if kind == "file"
+        else "mip_dirs: [assets/sprites, assets/tiles]"
+    )
+    if not isinstance(value, list):
+        return None, (
+            f"design/routes.yaml ship {key} must be a list of "
+            f"{kind} paths inside the tree, e.g. {example} — "
+            f"got {value!r}"
+        )
+    paths: list[str] = []
+    for entry in value:
+        if not isinstance(entry, str) or not entry.strip():
+            return None, (
+                f"design/routes.yaml ship {key} entry {entry!r} is "
+                f"not a {kind} path — entries are {kind} paths "
+                "inside the tree, written one per line or in a "
+                "[...] list"
+            )
+        path = entry.strip().replace("\\", "/").rstrip("/")
+        if path.startswith("/") or path == "." or ".." in path.split("/"):
+            return None, (
+                f"design/routes.yaml ship {key} entry {entry!r} is "
+                f"not a {kind} path inside the tree — write it "
+                "relative to the tree root, with no '..'"
+            )
+        if path not in paths:
+            paths.append(path)
+    return tuple(paths), ""
 
 
 def ship_config(root: Path) -> tuple[dict, str]:
     """(config, problem) for a tree's declared ship target.
 
-    The config always carries the four keys, with defaults filled:
+    The config always carries the six keys, with defaults filled:
 
         target   "pages" (the default) or "itch"
         preset   the export preset name for the target
@@ -966,6 +1018,17 @@ def ship_config(root: Path) -> tuple[dict, str]:
                  declares none — the pages target then means the
                  Web build it has always meant; a site folder merely
                  existing in the tree declares nothing)
+        music    the streamed music the pages stamp copies next to
+                 a Web export: a tuple of tree-relative file paths,
+                 or None when the tree declares none — an undeclared
+                 tree stamps with no streamed music (the stamp says
+                 so), it does not owe any particular files
+        mip_dirs the folders whose texture imports `ship mips`
+                 flips: a tuple of tree-relative folder paths, or
+                 None when the tree declares none — an undeclared
+                 tree gets the default folders the command names
+                 (assets/sprites, assets/tiles, assets/props,
+                 assets/fx); a declaration replaces them wholesale
 
     A project declares its release target with a top-level ``ship``
     section in design/routes.yaml — the file that already declares
@@ -982,28 +1045,41 @@ def ship_config(root: Path) -> tuple[dict, str]:
           target: pages
           source: site
 
+    A pages game declares its streamed music and, when its texture
+    imports live outside the default folders, its mip folders:
+
+        ship:
+          target: pages
+          music:
+            - assets/audio/music_dungeon.mp3
+            - assets/audio/music_hub.wav
+          mip_dirs: [assets/sprites, assets/tiles]
+
     Undeclared — no routes file, or no ship section in it — the
     config is the pages default and demo-era trees behave exactly
     as they did before targets existed.
 
     A routes.yaml that is present but unreadable, or a ship section
-    that is malformed (not a mapping, unknown keys, a value that is
-    not a single string, an unknown target, an itch target with no
-    preset or no channel, a source that is not a folder inside the
-    tree, a source declared for the itch target, or a source and a
-    preset declared together), comes back as a problem in plain
-    words alongside the best-effort config: the declaration is the
-    one input the ship verdicts stand on, so a broken one is
-    reported by the consumers, never silently defaulted past. The
-    config returned with a problem carries what could be read, so
-    a check can list the problem and still report on the rest of
-    the tree.
+    that is malformed (not a mapping, unknown keys, a scalar value
+    that is not a single string, a list value that is not a list of
+    paths inside the tree, an unknown target, an itch target with
+    no preset or no channel, a source that is not a folder inside
+    the tree, a source declared for the itch target, or a source
+    and a preset declared together), comes back as a problem in
+    plain words alongside the best-effort config: the declaration
+    is the one input the ship verdicts stand on, so a broken one
+    is reported by the consumers, never silently defaulted past.
+    The config returned with a problem carries what could be read,
+    so a check can list the problem and still report on the rest
+    of the tree.
     """
     config = {
         "target": "pages",
         "preset": SHIP_DEFAULT_PRESET,
         "channel": "",
         "source": "",
+        "music": None,
+        "mip_dirs": None,
     }
     routes_path = root / "design" / "routes.yaml"
     if not routes_path.exists():
@@ -1017,7 +1093,8 @@ def ship_config(root: Path) -> tuple[dict, str]:
     if not isinstance(raw, dict):
         return config, (
             "design/routes.yaml ship must be a mapping with target, "
-            "preset, channel and source, e.g. ship: {target: itch, "
+            "preset, channel, source, music and mip_dirs, e.g. "
+            "ship: {target: itch, "
             'preset: "Windows Desktop", channel: windows} written '
             "in block style"
         )
@@ -1028,9 +1105,9 @@ def ship_config(root: Path) -> tuple[dict, str]:
         return config, (
             f"design/routes.yaml ship names unknown key(s): "
             f"{', '.join(unknown)} — a ship section declares only "
-            "target, preset, channel and source"
+            "target, preset, channel, source, music and mip_dirs"
         )
-    for key in _SHIP_KEYS:
+    for key in _SHIP_SCALAR_KEYS:
         if key not in raw:
             continue
         value = raw[key]
@@ -1040,6 +1117,11 @@ def ship_config(root: Path) -> tuple[dict, str]:
                 f"value, got {value!r}"
             )
         config[key] = value.strip()
+    for key, kind in (("music", "file"), ("mip_dirs", "folder")):
+        paths, list_problem = _ship_path_list(raw, key, kind)
+        if list_problem:
+            return config, list_problem
+        config[key] = paths
     if config["target"] not in SHIP_TARGETS:
         return config, (
             f"design/routes.yaml ship target {config['target']!r} is "

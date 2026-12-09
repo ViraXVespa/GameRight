@@ -105,6 +105,50 @@ class MipsTests(TreeCase):
         found = build_mips(self.root, check_only=False)
         self.assertEqual(found.fields["found"], 0)
 
+    def test_undeclared_output_names_the_default_folders(self):
+        self._tree()
+        found = build_mips(self.root, check_only=True)
+        self.assertTrue(
+            any(
+                "assets/sprites" in line and "the defaults" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_declared_mip_dirs_replace_the_defaults_wholesale(self):
+        # A tree declaring its own folders: only those are flipped;
+        # the default folders are not consulted at all.
+        textures = self.root / "assets" / "textures"
+        textures.mkdir(parents=True)
+        (textures / "rock.png.import").write_text(TEXTURE_OFF, encoding="utf-8")
+        sprites = self.root / "assets" / "sprites"
+        sprites.mkdir(parents=True)
+        (sprites / "hero.png.import").write_text(TEXTURE_OFF, encoding="utf-8")
+        declare_ship(
+            self.root, "ship:\n  mip_dirs: [assets/textures]\n"
+        )
+        found = build_mips(self.root, check_only=False)
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["files"], 1)
+        self.assertIn(
+            "mipmaps/generate=true", (textures / "rock.png.import").read_text()
+        )
+        self.assertIn(
+            "mipmaps/generate=false", (sprites / "hero.png.import").read_text()
+        )
+        self.assertTrue(
+            any("declared as mip_dirs" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_broken_ship_section_fails_mips_plainly(self):
+        self._tree()
+        declare_ship(self.root, "ship:\n  mip_dirs: assets/sprites\n")
+        found = build_mips(self.root, check_only=False)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "ship-config")
+
 
 EXPORT_HTML = (
     "<html><head>\n"
@@ -124,14 +168,31 @@ def make_export_dir(root: Path) -> Path:
 
 
 def make_music_tree(root: Path) -> Path:
+    """A demo-shaped tree: the two music files, declared as the
+    tree's ship music — the declaration is how the demo/WDB trees
+    keep the behaviour they have always had."""
     for rel in ("assets/audio/music_dungeon.mp3", "assets/audio/music_hub.wav"):
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b"music-bytes")
+    design = root / "design"
+    design.mkdir(parents=True, exist_ok=True)
+    (design / "routes.yaml").write_text(
+        "ship:\n  target: pages\n  music:\n"
+        "    - assets/audio/music_dungeon.mp3\n"
+        "    - assets/audio/music_hub.wav\n",
+        encoding="utf-8",
+    )
     data = root / "scripts" / "data"
     data.mkdir(parents=True, exist_ok=True)
     (data / "version.json").write_text('{"label": "1.2.3"}', encoding="utf-8")
     return root
+
+
+def declare_ship(root: Path, section: str) -> None:
+    design = root / "design"
+    design.mkdir(parents=True, exist_ok=True)
+    (design / "routes.yaml").write_text(section, encoding="utf-8")
 
 
 class PostexportTests(TreeCase):
@@ -155,9 +216,48 @@ class PostexportTests(TreeCase):
         self.assertTrue(sw.startswith("self.addEventListener('fetch'"))
         self.assertTrue((out / "music" / "music_dungeon.mp3").is_file())
 
-    def test_missing_music_fails_without_stamping(self):
-        out = make_export_dir(self.root)  # no music in this tree
+    def test_declared_but_missing_music_fails_without_stamping(self):
+        # The tree declares music it does not carry: a defect, FAIL.
+        declare_ship(
+            self.root,
+            "ship:\n  music: [assets/audio/music_dungeon.mp3]\n",
+        )
+        out = make_export_dir(self.root)  # no music files in this tree
         found = stamp_export(out, self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["missing_music"], 1)
+        self.assertFalse((out / "build_id.txt").exists())
+
+    def test_undeclared_tree_stamps_with_no_music(self):
+        # No declaration, no music files: the stamp proceeds, copies
+        # nothing, and says so — the tree owes no particular files.
+        out = make_export_dir(self.root)
+        found = stamp_export(out, self.root)
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["music_files"], 0)
+        self.assertTrue((out / "build_id.txt").exists())
+        self.assertFalse((out / "music").exists())
+        self.assertTrue(
+            any("declares no ship music" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_declared_own_music_is_copied(self):
+        theme = self.root / "assets" / "audio" / "theme.ogg"
+        theme.parent.mkdir(parents=True)
+        theme.write_bytes(b"theme-bytes")
+        declare_ship(self.root, "ship:\n  music: [assets/audio/theme.ogg]\n")
+        out = make_export_dir(self.root)
+        found = stamp_export(out, self.root)
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["music_files"], 1)
+        self.assertEqual((out / "music" / "theme.ogg").read_bytes(), b"theme-bytes")
+
+    def test_explicit_music_overrides_the_declaration(self):
+        # An explicit list (the --music shape) is honoured as named,
+        # and a missing file in it FAILs the same way.
+        out = make_export_dir(self.root)
+        found = stamp_export(out, self.root, music=("assets/audio/none.mp3",))
         self.assertEqual(found.status, "FAIL")
         self.assertFalse((out / "build_id.txt").exists())
 
@@ -320,6 +420,8 @@ class ExportTests(TreeCase):
         self.assertTrue((out / "index.html").is_file())
         self.assertTrue((out / ".nojekyll").is_file())
         self.assertTrue((out / "build_id.txt").is_file())
+        # The postexport step copied the tree's declared music in.
+        self.assertTrue((out / "music" / "music_dungeon.mp3").is_file())
         # The mips flip and the autoload strip were both undone.
         self.assertIn(
             "mipmaps/generate=false",
@@ -692,6 +794,18 @@ class ShipCheckTests(TemplatesCase):
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["target"], "pages")
         self.assertEqual(found.fields["version"], "1.2.3")
+
+    def test_pages_tree_with_declared_music_missing_fails(self):
+        exe = make_project(self.root, ITCH_FAKE_GODOT)
+        # The declaration (written by make_music_tree) names a file
+        # the tree no longer carries.
+        (self.root / "assets" / "audio" / "music_hub.wav").unlink()
+        with self.templates_env():
+            found = build_ship_check(self.root, godot=str(exe))
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(
+            any("music_hub.wav" in line for line in found.lines), found.lines
+        )
 
     def test_not_a_project_is_info(self):
         found = build_ship_check(self.root)

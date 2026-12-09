@@ -51,13 +51,47 @@ ship:
   source: site              # the folder holding the site
 ```
 
+- **`music` (pages only)** — the streamed music the postexport
+  stamp copies next to a Web export: the files the browser
+  streams itself, kept out of the `.pck` by the export preset.
+  There is no built-in list — a tree that declares no music
+  stamps with no streamed music and the stamp says so, and
+  `--music` on `postexport` overrides the declaration for one
+  run. A tree that declares music it does not carry FAILs the
+  stamp (and `ship check` names the missing files first): the
+  tree declared that music, so its absence is a defect, not a
+  degrade. The demo-era trees declare the two files they have
+  always shipped:
+
+  ```yaml
+  ship:
+    target: pages
+    music:
+      - assets/audio/music_dungeon.mp3
+      - assets/audio/music_hub.wav
+  ```
+
+- **`mip_dirs`** — the folders whose texture imports `ship mips`
+  flips (and the export step flips before exporting). A
+  declaration replaces the default folders wholesale. The
+  defaults are stated, not silent: `assets/sprites`,
+  `assets/tiles`, `assets/props`, `assets/fx` — the conventional
+  Godot texture homes — and the command names the folders in
+  force, and where they came from, in its output.
+
+  ```yaml
+  ship:
+    mip_dirs: [assets/textures, assets/world]
+  ```
+
 An unknown target, an unknown key, an itch declaration with
 no preset or no channel, a source that is not a folder inside
-the tree, a source declared for the itch target, or a source
-and a preset declared together is refused in plain words
-before anything runs — the declaration is the one input every
-ship verdict stands on, so a broken one is reported, never
-silently defaulted past.
+the tree, a source declared for the itch target, a source
+and a preset declared together, or a `music` / `mip_dirs`
+value that is not a list of paths inside the tree is refused
+in plain words before anything runs — the declaration is the
+one input every ship verdict stands on, so a broken one is
+reported, never silently defaulted past.
 
 **The upload is not a command.** The itch path ends at the
 verified, zipped upload unit plus a printed release-time
@@ -79,7 +113,11 @@ gameright ship export --root ~/path/to/game-repo
 ```
 
 - `mips` — enable `mipmaps/generate` on texture imports under
-  `assets/sprites|tiles|props|fx` (UI imports untouched); `--check`
+  the tree's declared `mip_dirs`, or — undeclared — the default
+  folders `assets/sprites`, `assets/tiles`, `assets/props`,
+  `assets/fx` (imports outside the folders in force are
+  untouched); the output names the folders in force and whether
+  they are the tree's declaration or the defaults. `--check`
   reports only and FAILs while any import is waiting on the flip.
   Target-agnostic: it prepares texture imports either way.
 - `export` — the export for the tree's declared target.
@@ -122,7 +160,9 @@ gameright ship export --root ~/path/to/game-repo
   present and valid, the named preset exists in
   `export_presets.cfg` (and, for itch, promises an export path),
   the Godot binary is findable, the export templates for its
-  version are installed, and the version source is readable.
+  version are installed, the version source is readable, and —
+  for a pages tree that declares `music` — every declared music
+  file is present in the tree.
   For a declared content site the gate proves the declaration
   instead: the config reads clean, and the source folder is
   there, holds files, and carries an `index.html` — no Godot
@@ -133,11 +173,15 @@ gameright ship export --root ~/path/to/game-repo
 - `postexport <dir>` — stamp a Web export: build id from the binary
   (sha256 of index.pck/.wasm/.js), cache-busted shell URLs, the
   service-worker cache renamed to the build id, the notes script
-  ensured, and the streamed music copied in. Missing streamed music
-  is a FAIL, not a silent ship. `--notes-only` only ensures the
-  notes script (the Pages cache-reuse path). **Pages target only:**
-  on an itch-target tree it refuses in plain words naming the
-  target — Web stamping never lands on a platform build.
+  ensured, and the streamed music copied in — the music the tree
+  declares (`music:` in the ship section), or the files `--music`
+  names for this run. Declared music that is missing from the
+  tree is a FAIL, not a silent ship; a tree that declares no
+  music stamps without it, and the stamp's output says no music
+  was copied and how to declare it. `--notes-only` only ensures
+  the notes script (the Pages cache-reuse path). **Pages target
+  only:** on an itch-target tree it refuses in plain words naming
+  the target — Web stamping never lands on a platform build.
 - `notes` — copy `scripts/data/version.json` and `changelog.json`
   onto a site as loose `data/` files plus a `data/notes.js` payload.
   **Pages target only**, refused on an itch tree the same way.
@@ -170,7 +214,9 @@ only the commands above:
    ```
 
    (A Pages game declares nothing at all — or `target: pages`
-   with its Web preset's name when it differs from `Web`.)
+   with its Web preset's name when it differs from `Web`, plus
+   a `music:` list naming the streamed music files the stamp
+   copies in, when the game streams music.)
 4. **Keep a version source**: the changelog scheme
    (`CHANGELOG.md` plus one entry file per change in
    `changelog/unreleased/` — see the changelog docs) with a
