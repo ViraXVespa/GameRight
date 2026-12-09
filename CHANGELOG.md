@@ -8,6 +8,195 @@ entries into this file under the new version's heading. The format
 and mechanics are documented in `changelog/README.md`; the tooling is
 `gameright doc changelog`.
 
+## 0.1.6 — 2026-12-09
+
+- Issue #139: the design/protocol starter. A new core command,
+  `gameright setup starter`, lays down the design-documentation
+  system (docs/doc.md) that until now an adopter assembled by
+  hand from prose: the minimal core — the slim AGENTS.md router
+  section (merged into an existing root file between markers),
+  the design index, overview, constraints, the routes.yaml
+  skeleton in the demo's role taxonomy, a first-topic door, the
+  code map and tunables starter surfaces, the refs and
+  benchmarks conventions, and the core protocol docs — plus
+  fifteen opt-in modules (--module: graph, sessions, phases,
+  worker, language, refactor, tools-code-map, tool-catalogues,
+  machine, media, coverage, freeze, archives, automation,
+  skills), none forced. Generated surfaces come from their
+  owning commands, never static starter text: the roadmap from
+  `doc roadmap init`/`render`, the task surface from
+  `doc task new`, the CI wiring from `setup ci --auto-render`;
+  the run finishes by passing the laid-down tree's own checks
+  and reporting each verdict. Differing existing files refuse
+  in plain words (never a silent overwrite; --force replaces
+  deliberately), and a tree with an existing design/protocol
+  corpus is refused toward `--classify`, the classification
+  worksheet (routes role, header status, functional class,
+  proposed destination per doc) that writes nothing.
+
+  Two supporting changes ride along. `gameright setup ci`
+  learned two surfaces — load-graph (readable design/routes.yaml
+  earns a `prove load-graph` job beside contracts) and tasks
+  (design/tasks/ earns a `doc task check` job) — so the routing
+  check runs in CI from lay-down, the fix for the demo checker's
+  missing automated trigger (issue #141). And `prove load-graph`
+  now existence-checks the protocol/ docs a routes file names
+  (boot, requires, gates and indexes route them since the
+  two-folder split); protocol docs are still not required to be
+  routed — the protocol index remains their front door. The
+  registry grows to 79 commands.
+
+- Roadmap holding-pen counts now name unfinished work only
+  (#130, on Vira's ruling). Every headline pen number — the
+  progress line in the README block and ROADMAP.md, the README
+  and ROADMAP.md pen summary lines, the `list` header, the
+  `show` summary, and the `check` line — counts the pen's
+  unfinished items, with finished pen items noted beside the
+  count ("…and 1 in the holding pen (4 done)") instead of
+  being folded into a total that read as outstanding work.
+  The `pen` field on the `list`/`check` results carries the
+  same unfinished count, with the finished count beside it as
+  `pen_done`. A pen item is finished only when its status is
+  done (pending-verification still counts as open). While no
+  pen item is done the lines read exactly as before, and the
+  pen's own section in ROADMAP.md still enumerates everything
+  it holds, done items included. The repo's own rendered
+  surfaces are refreshed: its pen reads 1 outstanding of 5
+  held, 4 of them done.
+
+- The generic path's portability is now proven by use, and the
+  docs say so (#97). docs/non-godot.md names the worked
+  example — attrs, adopted from the published 0.1.5 packages
+  and the docs alone, its design-system checks green — with
+  the adoption friction stated plainly and its findings
+  (#162–#165) linked. Two adopter-facing guide corrections
+  ride along because adopters act on them: docs/roadmaps.md
+  no longer claims `roadmap init` places the README progress
+  markers (the project places them; `render` refuses while
+  they are absent), and docs/adopting.md step 4 now states
+  that the design index itself needs a routes door. The entry
+  is ship: yes because the portability claim and the guide
+  corrections change what an adopter is told, not just the
+  project's internal record.
+
+- The prescribed design-documentation system gains its
+  protocol/ half (#95). docs/doc.md now specifies the
+  two-folder split whole: design/ holds the settled designs
+  for the project itself, protocol/ holds how agents work in
+  and around the repo, and the two never mix in one file —
+  with the index shapes for both folders (including the
+  design index's "What does not live here" boundary section),
+  the protocol doc shape (Status line, Decided record), the
+  root AGENTS.md pointer rule, the moving/splitting/amending
+  rules, and the discipline that kind and lifecycle status
+  stay separate axes with a closed status vocabulary declared
+  in the index. The split is written from the two worked
+  examples, the WhatDwellsBelow game repo and DepthDriver
+  (PR #512), whose adopter judgment calls now appear as
+  guidance in docs/adopting.md (step 4's protocol subsection
+  and the full-setup tier); docs/game-setup.md and
+  docs/non-godot.md name protocol/ in the layout a project
+  adopts. No command behaviour changes: the docs state plainly
+  that the checkers and context packets cover design/ today
+  and protocol/ is held true by its index and its readers.
+  ship: yes because the prescribed system is the adopter-facing
+  documentation users build their repos from, not repo-internal
+  record.
+
+- The `wdbtools` package is retired (issue #98). The ship group — the last code the root `gameright` distribution carried under the migration's old name — moved into `gameright-godot`, where every one of its commands' Godot-tree work belongs: it registers as `gameright.godot.definitions.ship`, its handlers live in `gameright.godot.ship`, and its Godot dependency declaration folded into the Godot toolset's own deps manifest. The root distribution is now a pure metapackage (exact pins only — no code, no entry points), no built distribution contains a `wdbtools` package, and the command surface is unchanged: the same 76 commands with the same ids, `ship` included.
+
+- The repo's own roadmap gains its first stretch pillar, exercising the roadmap model v3 mechanics that shipped in 0.1.5: P3 "Reach and discovery" is declared with group-level `stretch: true` through the shipped `doc roadmap pillar --stretch` command, and carries the three post-sprint items from the Marketing set — `sample-project` (#124), `directory-listings` (#125) and `social-preview` (#126), all planned. Because P2 still has an open item, the plan is not complete, so the stretch work stays out of every count: the headline holds at 12 of 13 (92%), the rendered surfaces name the three items as "stretch items beyond the plan", and ROADMAP.md gives them their own Stretch section. Bookkeeping only — no code changes.
+
+- Issue #154: the ship group gains a content-site export for the
+  pages target. Until now the pages target meant exactly one
+  thing — a Godot Web build — so a tree whose Pages site is
+  static content (docs, a showroom, a project page) had no ship
+  route at all: `ship export` and `ship check` on such a tree
+  could only answer that it was not a Godot project. A pages tree
+  now declares a content source in the same `ship` section of
+  design/routes.yaml that already declares its target:
+
+      ship:
+        target: pages
+        source: site
+
+  With a source declared, `gameright ship export` assembles the
+  named folder into the publish folder (`--out`, default
+  `_out/web`) file for file as it stands — no Godot steps — and
+  stamps it the way the Web path stamps its folder: a
+  `build_id.txt` whose id is the hash of the assembled content,
+  plus a `.nojekyll`. `gameright ship check` proves the
+  declaration instead of demanding export presets: the config
+  reads clean, and the source is there, holds files, and carries
+  an `index.html` at its top. A declared source that is missing,
+  empty, or index-less FAILs in plain words before anything is
+  written (the tree declared this site, so its absence is a
+  defect, not a degrade), and `--debug`/`--preset` are refused on
+  a content tree as the Godot-build modes they are. The
+  declaration is the whole switch, under the same discipline as
+  the rest of the ship section — a source must be a folder inside
+  the tree, cannot ride the itch target, and cannot be declared
+  alongside a preset (each refused in plain words by
+  `ship_config`, which now carries the `source` key) — so a site
+  folder merely existing in an undeclared tree changes nothing,
+  and the Web-build and itch paths behave byte-for-byte as
+  before. GameRight's own repo is the first content tree: its
+  design/routes.yaml declares the generated showcase in `site/`
+  as its content site, `ship check` PASSes on it, and the
+  showcase surface was regenerated for the two widened ship help
+  lines. Deployment is unchanged — ship assembles, it does not
+  publish; this repo's Pages workflow stays manual.
+
+- The feature showcase page (issue #145): a generated showroom site in
+  site/, built by the new repo-internal generator tools/showcase.py
+  from generated/catalog.md plus the curated framing in
+  tools/showcase/framing.json. Every command gets exactly one feature
+  card on its toolset's department page, organized on the floor by the
+  four canonical agent-project situations; "what it looks like when it
+  works" blocks are real captured command output, and a command with
+  no honest capture carries a plain-words produces line instead. Root
+  tests pin the catalog-to-cards completeness, the claims discipline
+  (no unqualified token-efficiency claim, the published support
+  matrix only, portability framed as by-structure) and the site's
+  freshness. ship: no — the generator is repo-internal tooling that
+  ships in no distribution and the site is front-door material; no
+  tool behaviour changes. Deployment is a separate later step: the
+  workflow in .github/workflows/pages.yml is manual-trigger only.
+
+- Issue #148: the status packet tool. A new core command,
+  `gameright status packet` (a new `status` phase group), polls a
+  pool of watched GitHub repos and writes one tight JSON packet
+  holding what a status report needs: per repo, the issues created
+  and closed since the last run, the issues still open, the PRs
+  merged since the last run, the PRs currently open (the
+  stall-watching list), and — when the repo carries a GameRight
+  roadmap and a local checkout is configured — the roadmap's
+  progress (counted done/total and percent, the holding pen,
+  stretch state, and a structured deadline/pace read mirroring
+  the roadmap model's counting rules).
+
+  The "since the last run" windows are per requester: the tool's
+  only state is a watermark file (`design/status-watermarks.json`
+  in the watching tree) mapping each (requester, repo) pair to
+  its last successful run, so one agent's pull never consumes
+  another agent's delta. A repo whose read fails does not advance
+  its watermark — the next run re-covers the gap — and never
+  carries fabricated counts; a requester's first run on a repo is
+  a baseline (snapshot, empty deltas). Configuration is optional
+  (`design/status.yaml`, in the routes subset): a default pool,
+  saved requester profiles with their own pools, and a checkouts
+  map for the roadmap read; `--repo`/`--requester`/`--mode`
+  override per run, and an empty pool refuses plainly. Output
+  modes govern persistence only: rolling keeps one
+  `status-packet.json`; archive keeps a stamped packet per run
+  under `status-packets/`, for timer-driven progress reports.
+  Reads go through the `gh` CLI with the house degradation
+  discipline (per-repo plain-words notes; INFO when nothing could
+  be read), and `gh` joins core's deps manifest as an optional
+  dep. Over MCP the run classifies as a write — it writes the
+  packet and moves watermarks — except `--dry-run`, which writes
+  nothing. The registry grows to 78 commands.
+
 ## 0.1.5 — 2026-12-09
 
 - Issue #127: `gameright setup ci` learns to prevent the staleness
