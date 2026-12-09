@@ -53,7 +53,7 @@ assert ids == [
     "shot diff", "shot flow", "shot flows", "shot fullmap",
     "shot gaps", "shot inspect", "shot movie", "shot ocr",
     "shot review", "shot show", "shot textsize", "shot tutorial",
-    "shot zoom",
+    "shot zoom", "status about", "status packet",
 ], ids
 
 # The contract check passes over the partial registry: every handler

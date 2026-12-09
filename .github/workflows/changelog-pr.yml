@@ -312,10 +312,10 @@ jobs:
           "$RUNNER_TEMP/venv/bin/python" - <<'PYEOF'
           from gameright.core.registry import load_registry
           count = len(load_registry().commands())
-          assert count == 76, f"expected the full 76-command registry, got {count}"
+          assert count == 78, f"expected the full 78-command registry, got {count}"
           print(f"registry OK: {count} commands")
           PYEOF
-          for group in look prove doc media img ship shot lint setup; do
+          for group in look prove doc media img ship shot lint setup status; do
             "$RUNNER_TEMP/venv/bin/gameright" "$group" about > /dev/null
             echo "group OK: $group"
           done

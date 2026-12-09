@@ -11,7 +11,7 @@ ships the `gameright` command (and its `gr` alias).
   parser, the MCP tool list, and the catalog are all generated from
   the definitions. Core registers its own definitions
   (`gameright.core.definitions`: `doc changelog`, `prove deps`,
-  `doc mcp`, `setup ci`) and
+  `doc mcp`, `setup ci`, `status packet`) and
   discovers every other provider through the `gameright.commands`
   entry-point group — a toolset distribution declares a
   `register(registry)` callable there, exactly as a third-party
@@ -54,6 +54,12 @@ ships the `gameright` command (and its `gr` alias).
   result type, the root/relative-path/walk helpers, the `git`
   runner, and the routes.yaml subset parser (moved out of
   `wdbtools.look` in step 4.0).
+- `gameright.core.statuspacket` — the status packet tool behind
+  `status packet`: polls the watched repos through `gh` (issues
+  and PRs since each requester's own watermark, open PRs, and a
+  roadmap summary read from a configured local checkout) and
+  writes one report-ready JSON packet per run — rolling or
+  archived — with the watermark state kept apart from the output.
 - `gameright.core.session` — the run-log surface (`_logs/` index
   rows, stamps, the legacy fallback) shared by `gameright look
   summary` (the read side) and `gameright doc prune` (the write
