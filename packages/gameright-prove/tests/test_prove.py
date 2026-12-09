@@ -789,6 +789,314 @@ class IndexAgreementTests(unittest.TestCase):
         self.assertTrue(any("is a directory" in line for line in found.lines))
 
 
+TRUTH_ROUTES = (
+    "version: 1\n"
+    "indexes:\n"
+    "  design: design/README.md\n"
+    "doors:\n"
+    "  combat:\n"
+    "    file: design/combat.md\n"
+    '    read_when: "strikes"\n'
+    "    jobs: {}\n"
+)
+
+# The starter's Status key shape (gameright.core.starter): the
+# closed lifecycle vocabulary, declared in the index.
+TRUTH_DESIGN_INDEX = (
+    "# Design index\n"
+    "\n"
+    "Status: index\n"
+    "\n"
+    "## Status key\n"
+    "\n"
+    "Kinds (the `Status:` header in a design doc): `current plan`,\n"
+    "`index`, `record`.\n"
+    "\n"
+    "Lifecycle (the Status column in this index's tables):\n"
+    "`settled` (decided and in force), `in build` (decided, being\n"
+    "built), `open` (questions still the owner's to answer).\n"
+    "\n"
+    "## Topics\n"
+    "\n"
+    "| Doc | Covers | Status |\n"
+    "|---|---|---|\n"
+    "| design/combat.md | Melee and damage | open |\n"
+)
+
+TRUTH_PROTOCOL_INDEX = (
+    "# Agent protocol\n"
+    "\n"
+    "## Status key\n"
+    "\n"
+    "A protocol doc's Status line carries its *lifecycle*, one of\n"
+    "a closed set: `settled` (decided and in force), `in build`\n"
+    "(decided, being built), `open` (questions still the owner's\n"
+    "to answer).\n"
+    "\n"
+    "| Doc | Covers | Status |\n"
+    "|---|---|---|\n"
+    "| protocol/work-cycle.md | The work cycle | open |\n"
+)
+
+# The starter's protocol template, unfilled (starter._protocol_doc):
+# Status open over the placeholder Decided entry.
+TRUTH_PROTOCOL_PLACEHOLDER = (
+    "# Work cycle\n"
+    "\n"
+    "Status: open — decided by <the project owner>, <YYYY-MM-DD>\n"
+    "Read when: doing the work\n"
+    "\n"
+    "The cycle, in plain words.\n"
+    "\n"
+    "## Decided\n"
+    "\n"
+    "- <YYYY-MM-DD> — <the decision this doc rests on, and who "
+    "made it. Delete this section if the doc rests on no dated "
+    "owner decision.>\n"
+)
+
+TRUTH_RULING = "- 2026-12-09 — The cycle is survey, then build, then prove. Decided by the owner.\n"
+
+
+class LoadGraphStatusTruthTests(unittest.TestCase):
+    """Issue #181: status truthfulness — a doc declared with the
+    vocabulary's not-started word (an index row, or a protocol
+    doc's own Status line) whose body carries a filled-in Decided
+    record (a dated, placeholder-free ruling) is a contradiction
+    load-graph fails. The starter's unfilled template, a doc
+    merely discussing options, and trees with no declared
+    not-started word are never flagged."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        write(self.root, "design/routes.yaml", TRUTH_ROUTES)
+        write(self.root, "design/README.md", TRUTH_DESIGN_INDEX)
+        write(self.root, "design/combat.md", "# Combat\n\nThe settled design.\n")
+
+    def _fails(self, found) -> list[str]:
+        return [line for line in found.lines if line.startswith("FAIL")]
+
+    def _truth_fails(self, found) -> list[str]:
+        return [line for line in self._fails(found) if "status truthfulness" in line]
+
+    def test_starter_placeholder_does_not_flag(self):
+        write(self.root, "protocol/README.md", TRUTH_PROTOCOL_INDEX)
+        write(self.root, "protocol/work-cycle.md", TRUTH_PROTOCOL_PLACEHOLDER)
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["untruthful"], 0)
+
+    def test_protocol_status_line_open_over_ruling_fails(self):
+        write(self.root, "protocol/README.md", TRUTH_PROTOCOL_INDEX)
+        write(
+            self.root,
+            "protocol/work-cycle.md",
+            TRUTH_PROTOCOL_PLACEHOLDER.replace(
+                "- <YYYY-MM-DD> — <the decision this doc rests on, and who "
+                "made it. Delete this section if the doc rests on no dated "
+                "owner decision.>\n",
+                TRUTH_RULING,
+            ),
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["untruthful"], 1)
+        line = self._truth_fails(found)[0]
+        self.assertIn("protocol/work-cycle.md", line)
+        self.assertIn("open", line)
+        self.assertIn("2026-12-09", line)
+
+    def test_protocol_index_row_alone_flags(self):
+        # The Status line says settled; the index row still says
+        # open. Either declaration standing over a ruling is the
+        # contradiction — the row is a declaration too.
+        write(self.root, "protocol/README.md", TRUTH_PROTOCOL_INDEX)
+        write(
+            self.root,
+            "protocol/work-cycle.md",
+            TRUTH_PROTOCOL_PLACEHOLDER.replace(
+                "Status: open", "Status: settled"
+            ).replace(
+                "- <YYYY-MM-DD> — <the decision this doc rests on, and who "
+                "made it. Delete this section if the doc rests on no dated "
+                "owner decision.>\n",
+                TRUTH_RULING,
+            ),
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("index row" in line for line in self._truth_fails(found)))
+
+    def test_design_index_row_open_over_ruling_fails(self):
+        write(
+            self.root,
+            "design/combat.md",
+            "# Combat\n\nThe design.\n\n## Decided\n\n"
+            "- 2026-12-08 — Melee is simultaneous, not turn-based. Ruled by the owner.\n",
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["untruthful"], 1)
+        self.assertIn("design/combat.md", self._truth_fails(found)[0])
+
+    def test_settled_doc_with_ruling_passes(self):
+        write(
+            self.root,
+            "design/README.md",
+            TRUTH_DESIGN_INDEX.replace("| open |", "| settled |"),
+        )
+        write(
+            self.root,
+            "design/combat.md",
+            "# Combat\n\n## Decided\n\n"
+            "- 2026-12-08 — Melee is simultaneous. Ruled by the owner.\n",
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_in_build_doc_with_ruling_passes(self):
+        # Decided, being built: rulings are its honest contents.
+        write(
+            self.root,
+            "design/README.md",
+            TRUTH_DESIGN_INDEX.replace("| open |", "| in build |"),
+        )
+        write(
+            self.root,
+            "design/combat.md",
+            "# Combat\n\n## Decided\n\n"
+            "- 2026-12-08 — Melee is simultaneous. Ruled by the owner.\n",
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_open_doc_discussing_options_does_not_flag(self):
+        # Options discussed, questions open, no Decided record at
+        # all — and an undated, placeholder-free Decided entry is
+        # not the template's filled-in shape either.
+        write(
+            self.root,
+            "design/combat.md",
+            "# Combat\n\n## Open questions\n\n"
+            "- Simultaneous or turn-based? The owner has not ruled.\n"
+            "- We could also consider phased initiative.\n\n"
+            "## Decided\n\n"
+            "- Nothing yet — the owner is still weighing the options above.\n",
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_open_doc_with_empty_decided_section_does_not_flag(self):
+        write(
+            self.root,
+            "design/combat.md",
+            "# Combat\n\nA stub naming the questions.\n\n## Decided\n",
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_dated_but_placeholder_entry_does_not_flag(self):
+        # A real date beside a still-bracketed decision is the
+        # template half-filled, not a ruling: the bracket is the
+        # placeholder signal and the bar is deliberately high.
+        write(
+            self.root,
+            "design/combat.md",
+            "# Combat\n\n## Decided\n\n"
+            "- 2026-12-08 — <the melee ruling, to be written up>\n",
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_no_index_declares_nothing(self):
+        # No indexes at all: no vocabulary, no judgement — the
+        # same tree that fails above passes silently here.
+        (self.root / "design/README.md").unlink()
+        write(
+            self.root,
+            "design/routes.yaml",
+            TRUTH_ROUTES.replace("indexes:\n  design: design/README.md\n", ""),
+        )
+        write(
+            self.root,
+            "design/combat.md",
+            "# Combat\n\nStatus: open\n\n## Decided\n\n"
+            "- 2026-12-08 — Melee is simultaneous. Ruled by the owner.\n",
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["untruthful"], 0)
+
+    def test_vocabulary_without_not_started_word_judges_nothing(self):
+        # The row still says `open`, but the tree's declared
+        # vocabulary no longer contains a not-started word: `open`
+        # is not this tree's word to judge by, so nothing is
+        # judged — the check never invents a default vocabulary.
+        write(
+            self.root,
+            "design/README.md",
+            TRUTH_DESIGN_INDEX.replace(
+                "`settled` (decided and in force), `in build` (decided, being\n"
+                "built), `open` (questions still the owner's to answer).",
+                "`settled` (decided and in force), `in build` (decided, being\n"
+                "built).",
+            ),
+        )
+        write(
+            self.root,
+            "design/combat.md",
+            "# Combat\n\n## Decided\n\n"
+            "- 2026-12-08 — Melee is simultaneous. Ruled by the owner.\n",
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_tree_chosen_not_started_word_is_honoured(self):
+        # The vocabulary is the tree's own: a tree whose key calls
+        # its earliest state `not started` (the demo era's word)
+        # is judged by that word, in its index row and Status line.
+        write(
+            self.root,
+            "design/README.md",
+            TRUTH_DESIGN_INDEX.replace(
+                "`settled` (decided and in force), `in build` (decided, being\n"
+                "built), `open` (questions still the owner's to answer).",
+                "`settled` (decided and in force), `not started`\n"
+                "(queued — a stub naming the questions).",
+            ).replace("| open |", "| not started |"),
+        )
+        write(
+            self.root,
+            "design/combat.md",
+            "# Combat\n\n## Decided\n\n"
+            "- 2026-12-08 — Melee is simultaneous. Ruled by the owner.\n",
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("not started", self._truth_fails(found)[0])
+
+    def test_design_status_line_is_kind_not_lifecycle(self):
+        # A design doc's Status line carries its KIND (docs/doc.md:
+        # the axes stay separate). `record` is a kind word, never a
+        # lifecycle judgement — and a design doc is judged only by
+        # its index row, which here says settled.
+        write(
+            self.root,
+            "design/README.md",
+            TRUTH_DESIGN_INDEX.replace("| open |", "| settled |"),
+        )
+        write(
+            self.root,
+            "design/combat.md",
+            "# Combat\n\nStatus: record\n\n## Decided\n\n"
+            "- 2026-12-08 — Melee is simultaneous. Ruled by the owner.\n",
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+
 class ContractsTests(unittest.TestCase):
     def test_the_real_registry_passes(self):
         found = contracts_check(load_registry())
