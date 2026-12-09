@@ -251,6 +251,12 @@ class ClassificationTests(unittest.TestCase):
         self.assertTrue(self._writes("doc roadmap", {"action": "set"}))
         self.assertTrue(self._writes("doc roadmap", {"action": "render"}))
         self.assertTrue(self._writes("doc roadmap", {"action": "pillar"}))
+        self.assertFalse(self._writes("doc roadmap", {"action": "issues"}))
+        # sync writes the source — except its --dry-run, a pure read.
+        self.assertTrue(self._writes("doc roadmap", {"action": "sync"}))
+        self.assertFalse(
+            self._writes("doc roadmap", {"action": "sync", "dry_run": True})
+        )
 
     def test_unclassified_commands_count_as_writing(self):
         from gameright.core.registry import Command

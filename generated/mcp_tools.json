@@ -2390,7 +2390,7 @@
   },
   {
     "name": "gameright_doc_roadmap",
-    "description": "The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues.",
+    "description": "The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -2406,9 +2406,10 @@
             "show",
             "render",
             "check",
-            "issues"
+            "issues",
+            "sync"
           ],
-          "description": "What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), validate source and freshness (check), or reconcile the roadmap with the repo's GitHub issues, read-only (issues)."
+          "description": "What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), validate source and freshness (check), reconcile the roadmap with the repo's GitHub issues, read-only (issues), or pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing)."
         },
         "root": {
           "type": "string",
@@ -2454,7 +2455,12 @@
         },
         "repo": {
           "type": "string",
-          "description": "Issues only: the GitHub repo as owner/name (default: inferred from the tree's git origin)."
+          "description": "Issues/sync only: the GitHub repo as owner/name (default: inferred from the tree's git origin)."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Sync only: print what would change; write nothing."
         },
         "needs": {
           "type": "string",
