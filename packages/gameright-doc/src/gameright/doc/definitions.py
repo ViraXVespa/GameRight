@@ -141,14 +141,14 @@ def register(registry: Registry) -> None:
         Command(
             name="roadmap",
             group="doc",
-            help="The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check.",
+            help="The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues.",
             handler="gameright.doc.roadmap:roadmap",
             args=(
                 Arg(
                     "action",
                     kind="positional",
-                    help="What to do: scaffold the source (init), add a pillar (pillar), milestone (milestone) or item (add; no --milestone lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), or validate source and freshness (check).",
-                    choices=("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check"),
+                    help="What to do: scaffold the source (init), add a pillar (pillar), milestone (milestone) or item (add; no --milestone lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), validate source and freshness (check), or reconcile the roadmap with the repo's GitHub issues, read-only (issues).",
+                    choices=("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "issues"),
                 ),
                 root_arg,
                 Arg("id", help="Pillar id (pillar), milestone id (milestone), new item id (add), or the item/milestone/pillar id to show or set (show/set)."),
@@ -156,6 +156,8 @@ def register(registry: Registry) -> None:
                 Arg("milestone", help="The item's milestone id (add/set; empty on set moves the item to the holding pen)."),
                 Arg("pillar", help="The pillar a milestone joins (milestone; empty clears it)."),
                 Arg("status", help="New item status (set).", choices=("planned", "in-progress", "done", "pending-verification")),
+                Arg("issue", help="The GitHub issue number the item tracks (add/set; empty clears it on set)."),
+                Arg("repo", help="Issues only: the GitHub repo as owner/name (default: inferred from the tree's git origin)."),
                 Arg("needs", help="The item's needs note (add/set; empty clears it on set)."),
                 Arg("subgroup", help="The item's subgroup label, stored as its `group:` field (add/set; empty clears it on set). `--group` itself is the CLI's phase-group selector, so the flag is spelled --subgroup."),
                 Arg("want", help="The item's want text (add/set; empty clears it on set)."),

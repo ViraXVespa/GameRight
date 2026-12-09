@@ -851,17 +851,19 @@ Arguments:
 
 ### `gameright doc roadmap`
 
-The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check.
+The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues.
 
 Arguments:
 
-- `action` (positional, str) — What to do: scaffold the source (init), add a pillar (pillar), milestone (milestone) or item (add; no --milestone lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), or validate source and freshness (check).
+- `action` (positional, str) — What to do: scaffold the source (init), add a pillar (pillar), milestone (milestone) or item (add; no --milestone lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), validate source and freshness (check), or reconcile the roadmap with the repo's GitHub issues, read-only (issues).
 - `--root` (option, str) — Tree to look in (default: this package's checkout).
 - `--id` (option, str) — Pillar id (pillar), milestone id (milestone), new item id (add), or the item/milestone/pillar id to show or set (show/set).
 - `--title` (option, str) — Pillar title (pillar), milestone title (milestone), or the item's title (add/set).
 - `--milestone` (option, str) — The item's milestone id (add/set; empty on set moves the item to the holding pen).
 - `--pillar` (option, str) — The pillar a milestone joins (milestone; empty clears it).
 - `--status` (option, str) — New item status (set).
+- `--issue` (option, str) — The GitHub issue number the item tracks (add/set; empty clears it on set).
+- `--repo` (option, str) — Issues only: the GitHub repo as owner/name (default: inferred from the tree's git origin).
 - `--needs` (option, str) — The item's needs note (add/set; empty clears it on set).
 - `--subgroup` (option, str) — The item's subgroup label, stored as its `group:` field (add/set; empty clears it on set). `--group` itself is the CLI's phase-group selector, so the flag is spelled --subgroup.
 - `--want` (option, str) — The item's want text (add/set; empty clears it on set).
