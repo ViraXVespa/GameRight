@@ -24,7 +24,7 @@ def register(registry: Registry) -> None:
             handler="gameright.godot_shot.driver:capture",
             args=(
                 shot_root_arg,
-                Arg("scene", default="dungeon", choices=("dungeon", "camp", "hub", "title", "splash", "fs_gate"), help="Scene to shoot (default dungeon)."),
+                Arg("scene", help="Scene to shoot: a name the tree declares in tools/data/scenes.json (default: the first declared scene; on a tree that declares none, any name, shot under the protocol's standing flag mapping, default dungeon)."),
                 Arg("seed", type="int", default=42, help="Dungeon seed (default 42)."),
                 Arg("floor", type="int", default=1, help="Dungeon floor (default 1)."),
                 Arg("zoom", help="Camera zoom (default 1.0)."),
@@ -276,7 +276,7 @@ def register(registry: Registry) -> None:
         Command(
             name="bake-check",
             group="shot",
-            help="Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).",
+            help="Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch); the pairs are the tree's declaration in tools/data/bakes.json.",
             handler="gameright.godot_shot.flows:bake_check",
             args=(shot_root_arg,),
         )

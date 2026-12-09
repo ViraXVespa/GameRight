@@ -424,10 +424,7 @@ def gaps(ctx) -> tuple[str, dict]:
     return found.status, found.fields
 
 
-BAKE_PAIRS = (
-    ("assets/baked/hub_light.png", "scripts/graphics/light_rt/hub_bake.gd", "HUB_BAKE_STAMP"),
-    ("assets/baked/ground_wear.png", "scripts/graphics/ground_shader.gd", "GROUND_WEAR_STAMP"),
-)
+BAKE_DATA = "tools/data/bakes.json"
 
 
 def bake_stamp(image: pngimg.Image) -> str:
@@ -435,17 +432,111 @@ def bake_stamp(image: pngimg.Image) -> str:
     return hashlib.sha256(image.pixels).hexdigest()[:16]
 
 
+def _bake_pair_problems(entry: object, where: str) -> list[str]:
+    """One bakes.json pair entry, checked the way build_bake_check
+    reads it: an object naming "png" (the committed bake), "source"
+    (the light source) and "stamp" (the const in the source the
+    bake's stamp must match), each a non-empty string. Anything
+    else would either crash the check or be silently dropped,
+    leaving a green verdict that examined fewer pairs than the
+    tree declared — so each problem is reported, like a states
+    source's (see _states_source_problems)."""
+    if not isinstance(entry, dict):
+        return [f'{where}: not an object with "png", "source" and "stamp"']
+    problems: list[str] = []
+    for key in ("png", "source", "stamp"):
+        value = entry.get(key)
+        if not isinstance(value, str) or not value:
+            problems.append(f'{where}: "{key}" is {value!r}, not a non-empty string')
+    return problems
+
+
+def read_bake_pairs(root: Path) -> tuple[list[tuple[str, str, str]], list[str], int]:
+    """(pairs, problems, found) from the tree's tools/data/bakes.json.
+
+    found=0 when the tree declares no bake file at all. A present
+    but unreadable or misshapen file is problems, never a silent
+    empty list: the pairs are the check's whole universe, so a
+    broken declaration read as "no pairs" would pass a tree whose
+    bakes were never examined (the gaps states.json discipline)."""
+    path = root / BAKE_DATA
+    if not path.is_file():
+        if path.exists():
+            # Present but not a file (a folder at the path): an
+            # unreadable declaration, not an absence.
+            return [], [
+                f"{_rel(root, path)} is not a readable file: "
+                "it exists but is a folder, not a JSON file.",
+            ], 1
+        return [], [], 0
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return [], [f"{_rel(root, path)} is not readable JSON."], 1
+    if not isinstance(data, dict):
+        return [], [f"{_rel(root, path)} is not a JSON object."], 1
+    if "pairs" not in data:
+        # A pairs list under a misspelled or renamed key must not
+        # read as the sanctioned empty list (the gaps "sources"
+        # ruling): the check would pass having examined nothing.
+        return [], [
+            f"{_rel(root, path)} has no \"pairs\": the bake check "
+            "reads its pairs from that list, so a bakes file without "
+            "one names no pairs to check. Rename the key to \"pairs\" "
+            "(an empty list is fine).",
+        ], 1
+    raw = data["pairs"]
+    if not isinstance(raw, list):
+        return [], [
+            f"{_rel(root, path)} has a bad \"pairs\": it must be a list of "
+            "objects, each naming a \"png\", a \"source\" and a \"stamp\".",
+        ], 1
+    pairs: list[tuple[str, str, str]] = []
+    problems: list[str] = []
+    for i, entry in enumerate(raw):
+        entry_problems = _bake_pair_problems(entry, f"bake pair {i + 1}")
+        if entry_problems:
+            problems += entry_problems
+        else:
+            pairs.append((entry["png"], entry["source"], entry["stamp"]))
+    return pairs, problems, 1
+
+
 def build_bake_check(root: Path) -> Found:
     if not root.is_dir():
         return _missing_root(root, "the bake check")
+    pairs, problems, found = read_bake_pairs(root)
+    if not found:
+        return Found(
+            lines=[
+                f"No {_rel(root, root / BAKE_DATA)} under this root.",
+                "Bake pairs are declared in that file — one object per pair "
+                "naming \"png\" (the committed bake PNG), \"source\" (its light "
+                "source) and \"stamp\" (the const in the source the bake's "
+                "stamp must match). This tree declares none, so there is "
+                "nothing to check.",
+            ],
+            fields={"root": str(root), "found": 0, "checked": 0},
+        )
     lines: list[str] = []
     checked = 0
     failed = 0
-    for png_rel, src_rel, const in BAKE_PAIRS:
+    for problem in problems:
+        lines.append(f"FAIL {problem}")
+        failed += 1
+    for png_rel, src_rel, const in pairs:
         png, src = root / png_rel, root / src_rel
-        if not src.is_file() and not png.is_file():
-            continue
         checked += 1
+        if not src.is_file() and not png.is_file():
+            # A declared pair is an assertion: both files gone is a
+            # stale declaration, not a pair to skip silently.
+            lines.append(
+                f"FAIL {png_rel}: declared in {_rel(root, root / BAKE_DATA)} but neither "
+                f"the bake nor its source {src_rel} is on disk — restore the "
+                "files or remove the pair from the declaration"
+            )
+            failed += 1
+            continue
         want = ""
         if src.is_file():
             match = re.search(rf'const {const} := "([0-9a-f]*)"', src.read_text(encoding="utf-8", errors="replace"))
@@ -476,15 +567,11 @@ def build_bake_check(root: Path) -> Found:
             failed += 1
         else:
             lines.append(f"ok   {png_rel} {image.width}x{image.height} stamp={got} matches {const}")
-    if not checked:
-        return Found(
-            lines=[
-                "No bake pairs under this root (no hub_light / ground_wear bakes or stamp sources).",
-                "The bake check verifies a game repo's committed bake PNGs against the "
-                "stamps in its light sources; this tree carries neither.",
-            ],
-            fields={"root": str(root), "found": 0, "checked": 0},
-        )
+    if not checked and not problems:
+        # A declaration that is present and names no pairs: the
+        # tree has stated it carries no bakes, which the check can
+        # honestly pass on (the gaps empty-"sources" shape).
+        lines.append(f"{_rel(root, root / BAKE_DATA)} declares no bake pairs.")
     lines.insert(0, f"# shot bake-check: {checked} bake(s)")
     return Found(
         lines=lines,
@@ -497,6 +584,71 @@ def bake_check(ctx) -> tuple[str, dict]:
     found = build_bake_check(_root(ctx))
     ctx.out.extend(found.lines)
     return found.status, found.fields
+
+
+SCENE_DATA = "tools/data/scenes.json"
+
+
+def scene_declaration_error(data: dict) -> str:
+    """'' when the scenes declaration carries the shape load_scenes
+    reads — a "scenes" list of objects, each with a non-empty
+    string "name" and an optional string "flag" (the protocol flag
+    the scene is shot under, for a tree whose driver knows a scene
+    by another name), no name twice — else the plain-words problem
+    with the first gap. Checked at the load so a misshapen
+    declaration refuses instead of silently reading as no
+    declaration at all (the movie catalog discipline)."""
+    if "scenes" not in data:
+        return ("no \"scenes\": the file declares its scenes under "
+                "that key (an empty list declares none)")
+    scenes = data["scenes"]
+    if not isinstance(scenes, list):
+        return "\"scenes\" is not a list of scene objects"
+    seen: set[str] = set()
+    for i, entry in enumerate(scenes):
+        where = f"scene {i + 1}"
+        if not isinstance(entry, dict):
+            return f'{where} is not an object with a "name" (and an optional "flag")'
+        name = entry.get("name")
+        if not isinstance(name, str) or not name:
+            return f'{where}: "name" is {name!r}, not a scene name'
+        if name in seen:
+            return f"scene {name!r} is declared twice"
+        seen.add(name)
+        flag = entry.get("flag", "")
+        if not isinstance(flag, str):
+            return f"scene {name!r}: \"flag\" is {flag!r}, not text"
+    return ""
+
+
+def load_scenes(root: Path) -> tuple[list[tuple[str, str]] | None, str]:
+    """(declared scenes, error) from the tree's tools/data/scenes.json.
+
+    The scenes are (name, flag) pairs in declaration order; flag is
+    "" when the entry names none, meaning the scene's own name is
+    the protocol flag it is shot under. (None, "") when the tree
+    declares no scenes file: capture then accepts any scene name
+    and the protocol's standing flag mapping applies. A present
+    but unreadable or misshapen file comes back as an error, never
+    as a silent fall back to no declaration."""
+    path = root / SCENE_DATA
+    if not path.is_file():
+        if path.exists():
+            return None, (
+                f"{_rel(root, path)} is not a readable file: "
+                "it exists but is a folder, not a JSON file."
+            )
+        return None, ""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None, f"{_rel(root, path)} is not readable JSON."
+    if not isinstance(data, dict):
+        return None, f"{_rel(root, path)} is not a JSON object."
+    err = scene_declaration_error(data)
+    if err:
+        return None, f"Bad scenes declaration in {_rel(root, path)}: {err}."
+    return [(str(e["name"]), str(e.get("flag", ""))) for e in data["scenes"]], ""
 
 
 def _flows_by_name(root: Path) -> dict[str, dict]:

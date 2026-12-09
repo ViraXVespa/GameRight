@@ -11,7 +11,16 @@ from pathlib import Path
 from gameright.core import contract
 from gameright.core.found import Found, _missing_root, _rel, _root
 
-from .flows import _cfg_from_flow, _count_ops, flow_files, flow_header_error, flow_steps_error, load_flow
+from .flows import (
+    SCENE_DATA,
+    _cfg_from_flow,
+    _count_ops,
+    flow_files,
+    flow_header_error,
+    flow_steps_error,
+    load_flow,
+    load_scenes,
+)
 from .images import _bad_png_out
 from .parse import _float
 from .protocol import (
@@ -201,6 +210,37 @@ def capture(ctx) -> tuple[str, dict]:
     if cfg.floor < 1:
         ctx.out.line(f"Bad --floor: {cfg.floor} is not a positive whole number. Floors are 1-based.")
         return "FAIL", {"found": 0}
+    scenes, scene_err = load_scenes(root)
+    if scene_err:
+        ctx.out.line(scene_err)
+        return "FAIL", {"found": 0}
+    if scenes is not None:
+        # The tree declares its scenes: they are the vocabulary.
+        # An undeclared --scene refuses here, before any launch —
+        # the run it asks for is not one this tree can pose.
+        scene_rel = _rel(root, root / SCENE_DATA)
+        if not scenes:
+            ctx.out.line(
+                f"{scene_rel} declares no scenes: there is no scene "
+                "capture can shoot. Declare a scene there first.")
+            return "FAIL", {"found": 0}
+        declared = dict(scenes)
+        if not str(getattr(ctx.args, "scene", "") or ""):
+            # No --scene asked: the first declared scene is the
+            # default on a declaring tree (the Arg's own default
+            # would name a scene the tree may not carry).
+            cfg.scene = scenes[0][0]
+        if cfg.scene not in declared:
+            names = ", ".join(name for name, _flag in scenes)
+            ctx.out.line(
+                f"Scene {cfg.scene!r} is not declared in {scene_rel}. "
+                f"This tree declares: {names}. "
+                "Declare the scene there, or capture one of those.")
+            return "FAIL", {"found": 0}
+        # A declared scene is shot under its declared flag, or
+        # under its own name when the entry names no flag — the
+        # standing mapping is only for runs with no declaration.
+        cfg.scene_flag = declared[cfg.scene] or cfg.scene
     log_dir = _log_dir(ctx, root)
     out_arg = getattr(ctx.args, "out", None)
     if out_arg:

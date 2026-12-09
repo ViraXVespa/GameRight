@@ -44,9 +44,9 @@ RESULT INFO group=shot</pre>
 </article>
 <article class="card" id="cmd-shot-bake-check" data-command="shot bake-check">
 <h3><code>gameright shot bake-check</code></h3>
-<p>Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).</p>
+<p>Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch); the pairs are the tree&#x27;s declaration in tools/data/bakes.json.</p>
 <p class="label">What it produces</p>
-<p>Compares each committed bake PNG against the stamp in its light source and fails on any mismatch — the same mismatch the game itself crashes on.</p>
+<p>Compares each committed bake PNG the tree declares in tools/data/bakes.json against the stamp in its light source and fails on any mismatch — the same mismatch the game itself crashes on.</p>
 <p class="label">Who it is for</p>
 <p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
 <p class="label">Try it</p>
