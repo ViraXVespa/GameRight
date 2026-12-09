@@ -187,6 +187,36 @@ and mechanics are documented in `changelog/README.md`; the tooling is
   stated the old default (docs/doc.md, docs/adopting.md,
   docs/look.md, docs/prove.md) now state the new rule.
 
+- The repo's own roadmap is brought current through the shipped tooling, closing the loop on the tagging integration: `doc roadmap sync` ran for real against this repo and pulled exactly one change — the holding-pen item `roadmap-model-v3` flipped to done because issue #134 is closed. The pillar labels `pillar:P1` and `pillar:P2` now exist on the repo and are applied to the issues the source claims for P2 (#93, #94), and `doc roadmap issues` reads back with zero drift. Two roadmap-line items join the holding pen: `roadmap-sync` (#144, done — it landed as PR #149) and `status-packet` (#148, planned pool work). README and ROADMAP.md re-rendered by `doc roadmap render`; the headline ratio does not move (pen items never count in it) — the dogfood keeping itself true.
+
+- Issue #144: roadmap generation gains its GitHub bridge. A new
+  action, `doc roadmap sync`, pulls the state
+  of the repo's Pillar/Milestone-tagged GitHub issues into
+  `design/roadmap.yaml` — the automation the #119 tie-in made
+  possible. Sync reads the same universe as the read-only
+  `issues` drift read, through the same `gh` discipline (`--repo
+  owner/name`, or inferred from the tree's git origin; the mode's
+  labels — `milestone:<id>` or, in pillar mode, `pillar:<id>` —
+  plus every issue an item names), and writes only the local
+  source, through the same in-place edit machinery as `add` /
+  `set`: a linked issue that has closed pulls its item to
+  `done`, with each change reported; a labelled issue no item
+  claims is imported into the holding pen (title from the
+  issue, `issue:` set, status from the issue's state — a closed
+  issue imports as done), its group label recorded in the
+  report as the suggested assignment — sync never assigns a
+  group itself. An open issue under a done item is reported as
+  a conflict for a human, never silently flipped back.
+  `--dry-run` prints exactly what would change and writes
+  nothing (over MCP it classifies as a read; a plain `sync` is
+  a write), the write run prints what it changed, and a second
+  run over unchanged GitHub state changes nothing and says so.
+  Degradations mirror the drift read: no `gh`, no repo, no
+  network, or nothing readable to pull degrades to a
+  plain-words INFO and writes nothing. `render` and `check`
+  stay purely local and deterministic — sync is the deliberate
+  act in the loop the docs now teach: tag → sync → render.
+
 ## 0.1.4 — 2026-12-09
 
 - Issue #122: the checks get their wiring. A new core command,
