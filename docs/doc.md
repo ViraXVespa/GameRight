@@ -346,7 +346,14 @@ token-set), `set` (one row's Live cell; exactly one match or it
 refuses, naming the candidates), `add` (a row below an anchor key's
 row, other cells `-`), `list` (every row, filterable by `--key`
 fragment or `--system`), and `diff` (the same key defined twice with
-different Live values is drift and fails). The demo's code side —
+different Live values is drift and fails). Which files take part
+is the tree's own declaration, by filename alone: `design/tunables.md`
+is the `main` system, and every `design/tunables-<system>.md`
+declares the system named by its suffix — `--system` accepts any
+system the tree's files declare, and refuses one they do not,
+naming the declared systems. A merged read takes `tunables.md`
+first, then combat, world and economy in their shipped order,
+then any other declared systems alphabetically. The demo's code side —
 rewriting GDScript balance defaults, slider rows, and enemy stat
 ranges, and diffing docs against code — is not ported: those formats
 are the game repo's own balance system (the audit classifies them as
