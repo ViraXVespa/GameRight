@@ -171,8 +171,10 @@ Set up GameRight in this game repo.
    rename its layout, or reformat its existing changelog or docs.
 3. FULL setup is opt-in only: if — and only if — I say "full",
    also do the guide's full-tier section, which restructures this
-   repo into GameRight's layout. Without my explicit say-so, stop
-   at simple.
+   repo into GameRight's layout. (If this project is not a Godot
+   project, do the guide's non-Godot full-tier section instead:
+   it defines full for a package layout, and moves no code.)
+   Without my explicit say-so, stop at simple.
 4. Run the guide's closing checks and report back: what you set
    up, the check results, anything a step needs from me, and
    anything that did not work.

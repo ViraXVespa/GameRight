@@ -114,6 +114,20 @@ surfaces one at a time. For an existing project adopting them
 incrementally, [adopting.md](adopting.md) is the step-by-step
 path.
 
+Adopting *fully* — every surface, held by the checks — has a
+prescribed shape on this path too:
+[adopting.md](adopting.md#full-setup-for-a-non-godot-python-package-project)
+defines the full tier for a Python-package project — the
+`code_roots` declaration standing in for any layout move
+(a packaged layout is never moved to suit the checkers),
+code-map completion over the declared roots' `.py` universe,
+file-cap with per-type scopes, the remaining surfaces
+restated per surface, and the engine-only pieces (the shot
+protocol, `script-cap`, the runtime gates) named not
+applicable rather than silently unmet. DepthDriver is the
+project whose adoption asked the question (issue #132);
+attrs, below, is the worked example that satisfies the tier.
+
 ## Known seams
 
 Named plainly, because a portable claim that hides its seams
@@ -129,7 +143,15 @@ isn't worth much:
   issue #93; it now counts `.py` modules as the same kind of
   mappable unit, so a Python codebase (DepthDriver, which is
   adopting the map) gets the full UNMAPPED / MISSING /
-  DUPLICATE diff. On a tree whose code is neither, `check`
+  DUPLICATE diff. One half of that diff is not yet exact:
+  MISSING and DUPLICATE resolve listings to exact paths, but
+  UNMAPPED coverage still matches by basename, so on a
+  package tree — where basenames repeat by design — an
+  omitted `__init__.py` or `cli.py` can pass silently while
+  a sibling listing stands (issue #147, open; exact-path
+  coverage is the check's contract, and the completion
+  checks in adopting.md's non-Godot full tier are stated
+  against that contract). On a tree whose code is neither, `check`
   says so (INFO) instead of passing over the empty
   universe. `code-map sweep`'s cluster detection is
   per-language by design: shapes are registered per file
@@ -172,11 +194,15 @@ isn't worth much:
   duplicate-basename rule fails normal Python packaging —
   one `__init__.py` per package, deliberate shim modules —
   with no opt-out, so the generated CI's file-cap job is red
-  on the attrs tree for structural reasons (#165, open).
+  on the attrs tree for structural reasons (#165, fixed:
+  the rule now counts duplicates in a per-type scope —
+  package scope for a Python type — and the attrs tree's
+  file-cap run passes under its declared types).
   One boot-context measurement was taken during the proof
   (a fresh session answering five orientation questions,
   with the harness vs by hand): on this small, well-kept
   tree the harness boot cost *more*, not less — the numbers
   are recorded on #97 in the benchmark style. Portable is
-  proven; the remaining seam is the one open issue (#165),
-  not fine print.
+  proven, and every seam the proof itself found has since
+  been fixed — #162 and #164 in the docs, #163 and #165 in
+  the tools.
