@@ -264,7 +264,7 @@ grammar, and preserve a file's BOM and line endings on every write.
 
 ```bash
 gameright doc patch replace --file design/combat.md --old "x" --new "y" [--root <tree>] [--dry-run]
-gameright doc task list [--owner build|web|bot] [--root <tree>]
+gameright doc task list [--owner <name>] [--root <tree>]
 gameright doc tunable get --key CAM_PITCH [--root <tree>]
 ```
 
@@ -292,9 +292,13 @@ one `## ` section), `done`, `index`, `check`. The format is the
 demo's — one `<id>.md` per open task, header fields (id, owner,
 status, done-when, resume, needs), a generated README index between
 markers — and so are the rules `check` enforces: kebab ids equal to
-the file name, owner in build/web/bot, status in open/active/blocked,
+the file name, status in open/active/blocked,
 filled done-when, needs naming open tasks only, blocked tasks naming
-what they wait on. `done` deletes the file (there is no archive),
+what they wait on. The one demo rule not carried over is its closed
+owner set (build/web/bot, that project's worker roles): an owner is
+any lowercase kebab name, the project's own — or, when the tree
+declares `task_owners` in `design/routes.yaml`, one of the declared
+names, with `new` refusing and `check` flagging any other. `done` deletes the file (there is no archive),
 unblocks its dependants, and refreshes the index; the demo's
 automatic bullet into the game repo's legacy `design/changelog`
 files is now an opt-in, `done --changelog <file>`. The demo's

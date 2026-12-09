@@ -17,11 +17,20 @@ This is that lifecycle rebuilt on the registry:
     check    lint the task files (the demo's load-graph ran the same)
 
 The invariants are the demo's: ids are lowercase kebab and equal the
-file name; owner is build/web/bot; status is open/active/blocked;
+file name; status is open/active/blocked;
 done-when must be filled (no ``<fill`` placeholders); needs names open
 tasks only; a blocked task must name what it waits on; finishing a
 task deletes it (there is no archive) and a dependant left with no
 needs becomes open again.
+
+One demo invariant does not survive the move either: its closed
+owner vocabulary (build/web/bot — that project's own worker roles,
+issue #163). An owner here is any lowercase kebab name, the
+project's own to choose; a tree that wants the names held can
+declare them as ``task_owners`` in design/routes.yaml, and then
+``new`` refuses any other name and ``check`` flags any task file
+naming one (the declaration is read through
+``gameright.core.found.task_owners``, the code_roots pattern).
 
 Two demo behaviors are deliberately not carried over. The demo's
 ``done`` wrote its line into the game repo's legacy
@@ -42,12 +51,17 @@ import re
 from pathlib import Path
 
 from . import docio
-from gameright.core.found import Found, _missing_root, _root
+from gameright.core.found import Found, _missing_root, _root, task_owners
 
 TASKS_REL = "design/tasks"
 README = "README.md"
 BEGIN, END = "<!-- tasks:begin -->", "<!-- tasks:end -->"
-OWNERS = ("build", "web", "bot")
+# The demo's owners, in the order its indexes list them. Nothing
+# validates against this set (issue #163 opened the vocabulary);
+# it survives only so existing trees' generated indexes keep their
+# established order — build, then web, then bot — with every other
+# owner after them, alphabetically.
+DEMO_OWNERS = ("build", "web", "bot")
 STATUSES = ("open", "active", "blocked")
 KEYS = (
     "id", "title", "owner", "status", "done-when", "resume", "needs",
@@ -108,7 +122,34 @@ def load_tasks(root: Path) -> dict[str, dict[str, str]]:
     return tasks
 
 
-def _task_shape_problem(tid: str, head: dict[str, str]) -> str:
+def _owner_ok(owner: str, declared: list[str] | None) -> bool:
+    """Whether an owner name is usable in this tree.
+
+    The shape is the tool's only standing demand — a lowercase kebab
+    name, the id shape. When the tree declares its owners
+    (task_owners in design/routes.yaml) the name must also be one of
+    them; undeclared, any well-shaped name passes."""
+    if not ID_RE.match(owner or ""):
+        return False
+    return declared is None or owner in declared
+
+
+def _declared_owners(root: Path) -> list[str] | None:
+    """The tree's declared task owners, or None when it declares none.
+
+    A broken declaration raises _Refused with the problem in plain
+    words: the actions that judge an owner against the declaration
+    (new, and the shape proof behind show/update/done) stand on it,
+    so none of them proceeds past a declaration it cannot read.
+    `check` reports the same problem as a lint line instead (see
+    task_problems)."""
+    declared, problem = task_owners(root)
+    if problem:
+        raise _Refused(problem)
+    return declared
+
+
+def _task_shape_problem(tid: str, head: dict[str, str], declared: list[str] | None) -> str:
     """Why a parsed header is not a task's own shape, or '' when it is.
 
     design/tasks/ holds one task per file, but any .md file can land
@@ -123,7 +164,7 @@ def _task_shape_problem(tid: str, head: dict[str, str]) -> str:
             problems.append(f"its `id:` says {head['id']!r}, not the file name")
         else:
             problems.append("it has no `id:` header")
-    if head.get("owner") not in OWNERS:
+    if not _owner_ok(head.get("owner") or "", declared):
         problems.append("it has no valid `owner:` header")
     if head.get("status") not in STATUSES:
         problems.append("it has no valid `status:` header")
@@ -150,7 +191,7 @@ def _require_task(root: Path, tid: str) -> dict[str, str]:
         raise _Refused(
             f"task {tid} is not readable UTF-8 text; refusing to act on it."
         ) from None
-    problem = _task_shape_problem(tid, tasks[tid])
+    problem = _task_shape_problem(tid, tasks[tid], _declared_owners(root))
     if problem:
         raise _Refused(
             f"{TASKS_REL}/{tid}.md is not a task file ({problem}); "
@@ -222,8 +263,15 @@ def index_lines(tasks: dict[str, dict[str, str]]) -> list[str]:
     if not tasks:
         return ["(no open tasks)"]
     rows = ["id | owner | status | title | needs", "--- | --- | --- | --- | ---"]
-    order = {name: i for i, name in enumerate(OWNERS)}
-    for tid, t in sorted(tasks.items(), key=lambda kv: (order.get(kv[1].get("owner", ""), 9), kv[0])):
+    order = {name: i for i, name in enumerate(DEMO_OWNERS)}
+    for tid, t in sorted(
+        tasks.items(),
+        key=lambda kv: (
+            order.get(kv[1].get("owner", ""), len(order)),
+            kv[1].get("owner", "") if kv[1].get("owner", "") not in order else "",
+            kv[0],
+        ),
+    ):
         needs = ", ".join(split_needs(t.get("needs", ""))) or "-"
         rows.append(f"{tid} | {t.get('owner', '')} | {t.get('status', '')} | {t.get('title', '')} | {needs}")
     return rows
@@ -284,6 +332,13 @@ def task_problems(root: Path) -> list[str]:
     for entry in sorted(folder.iterdir()):
         if entry.is_dir() or entry.suffix != ".md":
             out.append(f"{TASKS_REL}/{entry.name}: tasks are <id>.md files")
+    declared, decl_problem = task_owners(root)
+    if decl_problem:
+        # The declaration is broken; membership cannot be judged
+        # against it, so it is reported once, here, and the per-file
+        # owner checks below fall back to the shape alone.
+        out.append(decl_problem)
+        declared = None
     tasks = load_tasks(root)
     for tid, t in tasks.items():
         where = t["path"]
@@ -291,8 +346,11 @@ def task_problems(root: Path) -> list[str]:
             out.append(f"{where}: file name must be a lowercase kebab id")
         if t.get("id") != tid:
             out.append(f"{where}: `id:` must equal the file name ({tid})")
-        if t.get("owner") not in OWNERS:
-            out.append(f"{where}: `owner:` must be one of {', '.join(OWNERS)}")
+        owner = t.get("owner") or ""
+        if not ID_RE.match(owner):
+            out.append(f"{where}: `owner:` must be a lowercase kebab name (letters, digits, dashes), got {owner!r}")
+        elif declared is not None and owner not in declared:
+            out.append(f"{where}: `owner:` must be one of {', '.join(declared)} (the task_owners declared in design/routes.yaml)")
         if t.get("status") not in STATUSES:
             out.append(f"{where}: `status:` must be one of {', '.join(STATUSES)} (a done task is deleted: `gameright doc task done --id {tid}`)")
         if not t.get("done-when") or FILL in t.get("done-when", ""):
@@ -421,8 +479,18 @@ def _dispatch(root: Path, action: str, opts: dict, dry: bool) -> Found:
             raise _Refused(f"{tid or '(no id)'} must be a new lowercase kebab id (letters, digits, dashes).")
         if tid in load_tasks(root):
             raise _Refused(f"task {tid} already exists; pick a new id or update it.")
-        if owner not in OWNERS:
-            raise _Refused(f"--owner must be one of {', '.join(OWNERS)}.")
+        declared = _declared_owners(root)
+        if not ID_RE.match(owner):
+            raise _Refused(
+                f"--owner {owner!r} must be a lowercase kebab name "
+                "(letters, digits, dashes)."
+            )
+        if declared is not None and owner not in declared:
+            raise _Refused(
+                f"--owner {owner} is not one of this tree's declared owners "
+                f"({', '.join(declared)}); add it to task_owners in "
+                "design/routes.yaml, or pick a declared one."
+            )
         missing = [name for name, val in (("--title", title), ("--done-when", done_when), ("--resume", resume)) if not val]
         if missing:
             raise _Refused(f"task new needs {', '.join(missing)}.")

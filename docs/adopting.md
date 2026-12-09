@@ -445,7 +445,7 @@ once it exists.
 task. You don't create the folder; the command does:
 
 ```
-gameright doc task new --id cockpit-polish --owner build \
+gameright doc task new --id cockpit-polish --owner gameplay \
   --title "Polish the cockpit view" \
   --done-when "The cockpit view is in and shot." \
   --resume "Start from the HUD scene." --root .
@@ -455,6 +455,19 @@ gameright doc task new --id cockpit-polish --owner build \
 the command refuses without them.) It writes
 `design/tasks/cockpit-polish.md` and the folder's README
 index; `gameright doc task list --root .` reads them back.
+
+The owner is your project's own name for whoever the task
+belongs to — any lowercase kebab name (`gameplay`, `library`,
+`docs`, …). Nothing ships a vocabulary for you. If you want
+the tools to hold the names to a declared set, declare them
+in `design/routes.yaml`:
+
+```
+task_owners: [gameplay, ui, audio]
+```
+
+and `new` refuses any other owner while `check` flags task
+files naming one. Undeclared, any well-shaped name passes.
 
 **Tunables — `design/tunables*.md`.** The numbers layer:
 Markdown tables with a `Key` column and a `Live` column,
