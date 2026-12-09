@@ -28,8 +28,10 @@
 #   packages/gameright-media/src/gameright/media/data/deps.toml
 #   packages/gameright-doc/src/gameright/doc/data/deps.toml
 #   packages/gameright-godot/src/gameright/godot/data/deps.toml
+#     (the Godot toolset's manifest also carries the ship group's
+#     Godot declaration since issue #98 moved the group there; the
+#     root distribution is a pure metapackage and declares nothing)
 #   packages/gameright-godot-shot/src/gameright/godot_shot/data/deps.toml
-#   src/wdbtools/data/deps.toml            (the root distribution: ship)
 #
 # Entry fields:
 #   kind        "program" (found on PATH / via env / via home_glob),
