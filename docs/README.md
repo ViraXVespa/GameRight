@@ -63,8 +63,8 @@ Godot-specific tooling:
 - [godot-shot.md](godot-shot.md) — `gameright-godot-shot`:
   screenshots and image evidence through the shot protocol.
 - [godot-ship.md](godot-ship.md) — the ship group (web export
-  and post-export stamping), carried by the `gameright`
-  distribution itself.
+  and post-export stamping), carried by the `gameright-godot`
+  distribution.
 
 ## Contributing and project records
 

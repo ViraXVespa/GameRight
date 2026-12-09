@@ -1,12 +1,13 @@
-# The ship group — carried by the `gameright` distribution
+# The ship group — carried by the `gameright-godot` distribution
 
-Part of [GameRight](../README.md). The ship group is the one
-built-in toolset that has not been split into its own package:
-it ships in the root `gameright` distribution itself,
-registered through the same `gameright.commands` entry point
-as every toolset. It is Godot-specific tooling: release exports
-for the tree's declared target, and the Pages post-export
-stamping.
+Part of [GameRight](../README.md). The ship group ships in the
+`gameright-godot` distribution, registered through the same
+`gameright.commands` entry point as every toolset. It was the
+last group to leave the root distribution (issue #98 retired
+the `wdbtools` package it lived in): every ship command works
+on a Godot tree, so the group belongs with the Godot toolset.
+It is Godot-specific tooling: release exports for the tree's
+declared target, and the Pages post-export stamping.
 
 ## Targets: the tree declares where it ships
 

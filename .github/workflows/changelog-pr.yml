@@ -117,12 +117,13 @@ jobs:
       # declares it as a dependency.
       - name: Install the gameright-godot-shot package (stdlib-only)
         run: python3 -m pip install ./packages/gameright-godot-shot
-      # The gameright distribution (repo root) carries the built-in
-      # toolsets. Installing it is what puts their `gameright.commands`
-      # entry points on the machine: core's federated registry
-      # discovers its providers from installed metadata, so without
-      # this install the suites below would see core's commands only.
-      - name: Install the gameright package (built-in toolsets + entry points)
+      # The gameright distribution (repo root) is a pure metapackage
+      # since issue #98: exact pins on the toolsets above, no code or
+      # entry points of its own — each toolset install above is what
+      # put that toolset's `gameright.commands` entry points on the
+      # machine. Installing the metapackage here proves the umbrella
+      # itself installs cleanly over them.
+      - name: Install the gameright package (the pure metapackage)
         run: python3 -m pip install .
       # Godot is a declared dep too (deps.toml): fetch the pinned
       # release from the Godot project's official GitHub releases,

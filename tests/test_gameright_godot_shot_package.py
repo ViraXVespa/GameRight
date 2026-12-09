@@ -129,11 +129,12 @@ class PackageLayout(unittest.TestCase):
 
     def test_root_no_longer_registers_shot(self):
         data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-        entry_points = data["project"]["entry-points"]["gameright.commands"]
-        self.assertEqual(
-            entry_points,
-            {"ship": "wdbtools.definitions.ship:register"},
+        # Since issue #98 the root distribution is a pure metapackage
+        # and registers no providers at all.
+        entry_points = (
+            data["project"].get("entry-points", {}).get("gameright.commands", {})
         )
+        self.assertEqual(entry_points, {})
         self.assertIn(
             f"gameright-godot-shot=={data['project']['version']}",
             data["project"]["dependencies"],
