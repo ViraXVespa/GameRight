@@ -435,6 +435,29 @@ doors:
     file: design/code-map.md
 ```
 
+Adding a doc by hand is that transaction every time — the
+file with its prescribed header, the door, and the row in the
+design index — so the scaffold does it in one command:
+
+```
+gameright doc new quests --read-when "quest structure, rewards" --root .
+```
+
+`doc new` writes the doc from the header template (its kind
+judged against the kinds your design index's status key
+declares), adds the door with your trigger phrases, appends
+the index row whose phrases match, and finishes by running
+`prove load-graph` over its own work. A name already taken —
+as a file, a route, or an index row — and a kind outside your
+declared vocabulary are refused in plain words before
+anything is written. Protocol docs scaffold the same way
+(`--folder protocol`): the file with its lifecycle Status
+line, a gate in the same routes file, and the row in
+`protocol/README.md`. A tree with no indexes yet is refused
+with `gameright setup starter` named as the way in — the
+scaffold adds to a laid-down system, it does not half-create
+one.
+
 The same file also carries the tree's **code roots**: a
 top-level `code_roots` list naming the directories the
 project's own code lives in — the live-code universe
@@ -1017,7 +1040,7 @@ proves.
 
 ```
 gameright prove deps                                  # step 1: RESULT PASS (or FAIL naming the missing program — install it, re-run)
-gameright prove contracts                             # step 1: RESULT PASS commands=79 (full install)
+gameright prove contracts                             # step 1: RESULT PASS commands=80 (full install)
 gameright look xref <a function name from your code> --root .   # step 2: PASS, with the hit listed
 gameright look context <a keyword from your game> --root .      # step 2: an INFO packet; its header names any sources still missing
 gameright prove gd-load --all --root .                # step 2 (Godot): PASS, every script loads

@@ -167,6 +167,7 @@ ACCESS: dict[str, object] = {
     "doc code-map": lambda a: _value(a, "action") in ("patch", "sweep")
     and not _flag(a, "dry_run"),
     "doc mcp": "write",  # the server itself; dispatch refuses it outright
+    "doc new": lambda a: not _flag(a, "dry_run"),
     "doc patch": lambda a: not _flag(a, "dry_run"),
     "doc prune": lambda a: _flag(a, "apply"),
     "doc roadmap": lambda a: _value(a, "action")
