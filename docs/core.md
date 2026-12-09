@@ -128,9 +128,26 @@ drift read — PASS while the installed file is what the current
 tree and version would generate, FAIL in plain words when it is
 stale or missing, never a write.
 
+`--auto-render` adds the other half. The checks only *detect* a
+stale generated surface; a second, separate workflow —
+`.github/workflows/gameright-autorender.yml`, the only generated
+workflow that writes (`contents: write`; the checks workflow
+stays read-only) — *prevents* the staleness: on every push to the
+default branch it runs
+`python3 -m gameright.core.cisetup autorender`, which re-renders
+the tree's generated surfaces (today the roadmap's ROADMAP.md,
+README block and badge), commits the regenerated files back, and
+pushes — or, finding the tree already fresh, no-ops. The pair is
+generated and refused as one under the same discipline, and
+`--check` reads both files' drift (an installed auto-render file
+joins the read even without the flag; a plain run without the
+flag leaves it entirely alone). [setup.md](setup.md) walks
+through the pair.
+
 ```
-gameright setup ci           # generate .github/workflows/gameright.yml
-gameright setup ci --check   # drift read only
+gameright setup ci                  # generate .github/workflows/gameright.yml
+gameright setup ci --auto-render    # …plus the auto-render workflow
+gameright setup ci --check          # drift read only
 ```
 
 Other CI systems get no generator: [setup.md](setup.md) lists the

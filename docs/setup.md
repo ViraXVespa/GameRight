@@ -62,6 +62,54 @@ gameright prove file-cap --root .       # when the code roots hold code
 gameright prove deps                    # when the tree carries deps.toml
 ```
 
+### Keeping generated surfaces fresh: the auto-render
+
+The checks catch a stale generated surface on a pull request —
+but detection alone leaves a window: merge a change to
+`design/roadmap.yaml` without rendering, and the default branch
+sits stale (ROADMAP.md, the README roadmap block and
+roadmap-badge.json out of step with their source) until someone
+renders by hand. Stale generated files are also merge-conflict
+bait: two branches carrying different renders of the same source
+collide on files neither author really edited.
+
+`gameright setup ci --auto-render` closes the window. Beside the
+checks workflow it generates a second, separate workflow,
+`.github/workflows/gameright-autorender.yml` — separate so the
+checks workflow stays read-only and the one workflow that writes
+is small, carries `contents: write` alone, and can be deleted
+without touching the checks. On every push to the default branch
+it runs the runner:
+
+```
+python3 -m gameright.core.cisetup autorender --root . --branch <branch>
+```
+
+The runner re-renders the tree's generated surfaces (today: the
+roadmap render), and if rendering changed anything it commits
+the regenerated files back — `Regenerate surfaces (gameright
+setup ci)` — and pushes. If the tree was already fresh it no-ops,
+which is the loop guard: the workflow's own push re-triggers it,
+the re-run finds nothing to commit, and the chain stops. It
+refuses, in plain words, over a tree with uncommitted changes of
+its own: its commit holds regenerated files and nothing else.
+
+So the pair divides the work: **the PR checks catch staleness
+before it merges; the auto-render means the default branch is
+never stale after it merges**, and generated files stop being a
+standing conflict source. One case remains, and it is a
+thirty-second fix: two live branches that both change the source
+and render can still conflict on the generated files when they
+merge. Resolve it the way the stale check already tells you —
+after merging the source, run the render once
+(`gameright doc roadmap render`) and commit the result; the
+conflict was never in the generated files, only in which render
+of the merged source is current.
+
+Other CI systems: the runner is one command (above). Run it from
+a job that fires on pushes to the default branch, in a checkout
+with push credentials, and the same freshness holds.
+
 It prints one line per declared dep — found (with version and where)
 or MISSING with how to get it — and **fails** while any required dep
 is absent. Run it after installing, and run it first when a tool
