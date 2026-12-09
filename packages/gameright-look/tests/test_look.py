@@ -148,6 +148,124 @@ class XrefTests(TreeCase):
         self.assertEqual(bad.status, "INFO")
 
 
+def make_package_tree(root: Path) -> Path:
+    """A Python-package tree that declares its code roots — the attrs
+    shape from issue #183: src/ holds the code, design/ the docs, and
+    a legacy-named scripts/ folder sits undeclared."""
+    (root / "src" / "pkg").mkdir(parents=True)
+    (root / "src" / "pkg" / "__init__.py").write_text("", encoding="utf-8")
+    (root / "src" / "pkg" / "core.py").write_text(
+        "def resolve_types(node):\n    return node\n", encoding="utf-8"
+    )
+    (root / "scripts").mkdir()
+    (root / "scripts" / "leftover.py").write_text(
+        "leftover_marker = 1\n", encoding="utf-8"
+    )
+    design = root / "design"
+    design.mkdir()
+    (design / "routes.yaml").write_text("code_roots: [src]\n", encoding="utf-8")
+    (design / "overview.md").write_text(
+        "# Overview\n\nThe design record mentions resolve_types in prose.\n",
+        encoding="utf-8",
+    )
+    return root
+
+
+class XrefCodeRootsTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = make_package_tree(Path(self._tmp.name) / "tree")
+
+    def _declare(self, text: str):
+        (self.root / "design" / "routes.yaml").write_text(text, encoding="utf-8")
+
+    def test_declared_roots_are_searched_by_default(self):
+        found = xref_search(self.root, "resolve_types")
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("src/pkg/core.py:1", "\n".join(found.lines))
+
+    def test_declaring_tree_keeps_the_design_record_searchable(self):
+        # design/ is not a code home and the declaration does not
+        # govern it: the prose mention there stays findable.
+        found = xref_search(self.root, "resolve_types")
+        self.assertIn("design/overview.md:3", "\n".join(found.lines))
+
+    def test_declared_roots_replace_the_presumed_code_folders(self):
+        found = xref_search(self.root, "leftover_marker")
+        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.fields["hits"], 0)
+        searched = [line for line in found.lines if line.startswith("Searched:")][0]
+        self.assertIn("src", searched)
+        self.assertNotIn("scripts", searched)
+
+    def test_explicit_path_beats_the_declaration(self):
+        found = xref_search(self.root, "leftover_marker", search_path="scripts")
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["hits"], 1)
+
+    def test_missing_declared_roots_degrade_to_the_rest(self):
+        self._declare("code_roots: [gone, src]\n")
+        found = xref_search(self.root, "resolve_types")
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("src/pkg/core.py:1", "\n".join(found.lines))
+
+    def test_all_declared_roots_missing_searches_what_remains(self):
+        self._declare("code_roots: [gone]\n")
+        found = xref_search(self.root, "resolve_types")
+        joined = "\n".join(found.lines)
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("design/overview.md:3", joined)
+        self.assertNotIn("src/pkg/core.py", joined)
+
+    def test_broken_declaration_reports_instead_of_searching(self):
+        self._declare("code_roots: src\n")
+        found = xref_search(self.root, "resolve_types")
+        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.fields["hits"], 0)
+        self.assertIn("could not be read", "\n".join(found.lines))
+        # An explicit --path never consults the declaration at all.
+        explicit = xref_search(self.root, "resolve_types", search_path="src")
+        self.assertEqual(explicit.status, "PASS")
+
+    def test_declaring_tree_dispatches_through_the_cli(self):
+        stream = io.StringIO()
+        code = cli.main(
+            ["look", "xref", "resolve_types", "--root", str(self.root)],
+            stream=stream,
+            log_root=Path(self._tmp.name) / "_logs",
+        )
+        out = stream.getvalue()
+        self.assertEqual(code, 0)
+        self.assertTrue(out.splitlines()[-1].startswith("RESULT PASS"))
+        self.assertIn("src/pkg/core.py:1", out)
+
+
+class XrefDefaultPathsTests(TreeCase):
+    def test_undeclared_tree_searches_the_legacy_defaults_in_order(self):
+        (self.root / "data").mkdir()
+        (self.root / "project.godot").write_text(
+            "; Engine configuration file.\n", encoding="utf-8"
+        )
+        found = xref_search(self.root, "zzzqqq")
+        searched = [line for line in found.lines if line.startswith("Searched:")][0]
+        self.assertEqual(
+            searched,
+            "Searched: scripts, scenes, tools, design, data, project.godot"
+            " (names matching *).",
+        )
+
+    def test_tree_without_any_routes_file_uses_the_legacy_defaults(self):
+        bare = Path(self._tmp.name) / "bare"
+        (bare / "scripts").mkdir(parents=True)
+        (bare / "scripts" / "a.gd").write_text(
+            "func strike():\n\tpass\n", encoding="utf-8"
+        )
+        found = xref_search(bare, "strike")
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("scripts/a.gd:1", "\n".join(found.lines))
+
+
 class FuncTests(TreeCase):
     def test_gd_span_excludes_the_next_funcs_doc_comment(self):
         lines = GD_FILE.splitlines()
