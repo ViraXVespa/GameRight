@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameRight — doc</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div class="wrap">
+<nav class="crumb"><a href="index.html">← the showroom floor</a></nav>
+<h2>gameright doc — Docs and numbers: documentation, tunables, catalogs.</h2>
+<p class="lede">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
+<div class="situation"><p class="visitor">Everything my project knows lives in old chat sessions.</p><p>The design-doc system — the headline. The roadmap is a single source of truth that renders its own progress; the code map ties docs to live files and is checked against them; tunables, task files and routes live in the tree in formats the tools read and write. When a session ends, the knowledge stays in the project, where the next session finds it.</p></div>
+<article class="card" id="cmd-doc-about" data-command="doc about">
+<h3><code>gameright doc about</code></h3>
+<p>Describe the doc phase group and list its commands.</p>
+<p class="label">What it looks like when it works</p>
+<pre>doc — Docs and numbers: documentation, tunables, catalogs.
+  gameright doc about          Describe the doc phase group and list its commands.
+  gameright doc changelog      Changelog mechanics: check entries, derive the next version, assemble a release.
+  gameright doc code-map       The design/code-map.md table: check coverage, print a row, patch a row, sweep a system.
+  gameright doc mcp            Serve the command registry as an MCP server over stdio: every command as a tool, read-only unless --write.
+  gameright doc patch          Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.
+  gameright doc prune          Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.
+  gameright doc roadmap        The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.
+  gameright doc task           Shared task files in design/tasks/: list, show, new, update, done, index, check.
+  gameright doc tunable        The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.
+RESULT INFO group=doc</pre>
+<p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-doc</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/doc.md">the doc docs</a> · <a href="https://pypi.org/project/gameright-doc/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-doc-changelog" data-command="doc changelog">
+<h3><code>gameright doc changelog</code></h3>
+<p>Changelog mechanics: check entries, derive the next version, assemble a release.</p>
+<p class="label">What it looks like when it works</p>
+<pre>base: 0.1.5 (from CHANGELOG.md)
+pending entries: 1
+next version: 0.1.6
+ships: no
+RESULT INFO action=next base=0.1.5 base_from=changelog version=0.1.6 ships=no</pre>
+<p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-doc</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/doc.md">the doc docs</a> · <a href="https://pypi.org/project/gameright-doc/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-doc-code-map" data-command="doc code-map">
+<h3><code>gameright doc code-map</code></h3>
+<p>The design/code-map.md table: check coverage, print a row, patch a row, sweep a system.</p>
+<p class="label">What it produces</p>
+<p>For check: the coverage verdict — live scripts with no map row, rows naming dead files — each gap listed by name. The map is a claim about the tree, and this is the claim being tested.</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-doc</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/doc.md">the doc docs</a> · <a href="https://pypi.org/project/gameright-doc/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-doc-mcp" data-command="doc mcp">
+<h3><code>gameright doc mcp</code></h3>
+<p>Serve the command registry as an MCP server over stdio: every command as a tool, read-only unless --write.</p>
+<p class="label">What it produces</p>
+<p>Serves the registry as MCP tools over stdio — this catalog&#x27;s commands, as tools — read-only by default; write commands refuse plainly unless --write is passed.</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-doc</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/doc.md">the doc docs</a> · <a href="https://pypi.org/project/gameright-doc/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-doc-patch" data-command="doc patch">
+<h3><code>gameright doc patch</code></h3>
+<p>Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.</p>
+<p class="label">What it produces</p>
+<p>Applies the bounded edit and reports the file and the change made; an edit that would change nothing is reported, not forced.</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-doc</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/doc.md">the doc docs</a> · <a href="https://pypi.org/project/gameright-doc/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-doc-prune" data-command="doc prune">
+<h3><code>gameright doc prune</code></h3>
+<p>Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.</p>
+<p class="label">What it produces</p>
+<p>Lists the run logs it would delete to meet the size budget (dry-run), or deletes them with --apply, and reports the bytes freed.</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-doc</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/doc.md">the doc docs</a> · <a href="https://pypi.org/project/gameright-doc/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-doc-roadmap" data-command="doc roadmap">
+<h3><code>gameright doc roadmap</code></h3>
+<p>The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.</p>
+<p class="label">What it looks like when it works</p>
+<pre># roadmap under /home/hatch/workspace/GameRight-showcase (2 pillars, 13 items, 12 done, 5 in the holding pen)
+P1 — The harness: 10 of 10 done (Done)
+P2 — Portability in practice: 2 of 3 done (In Progress)
+  open: second-reference-project — A second, non-WDB reference project on the generic path (planned)
+Holding pen
+  done: roadmap-model-v2 — Roadmap model v2: pillars, holding pen, subgroups, audited, badge (done) — #118
+  done: roadmap-issue-labels — Roadmap reports: GitHub issue labels tie issues to milestones (done) — #119
+  done: roadmap-model-v3 — Roadmap model v3: milestone-mode or pillar-mode, stretch, deadlines and pace (done) — #134
+  done: roadmap-sync — Roadmap sync: pull tagged GitHub issues into the source (done) — #144
+  open: status-packet — Status packet tool: watched-repo progress packets for report generation (planned) — #148
+RESULT PASS action=list milestones=0 pillars=2 items=13 done=12 pen=5</pre>
+<pre>roadmap ok: 2 pillar(s), 13 item(s), 12 done, 5 in the holding pen
+RESULT PASS action=check milestones=0 items=13 done=12 pen=5 problems=0</pre>
+<p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-doc</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/doc.md">the doc docs</a> · <a href="https://pypi.org/project/gameright-doc/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-doc-task" data-command="doc task">
+<h3><code>gameright doc task</code></h3>
+<p>Shared task files in design/tasks/: list, show, new, update, done, index, check.</p>
+<p class="label">What it produces</p>
+<p>Lists, shows and updates the shared task files in design/tasks/ — a task&#x27;s state lives in the tree, where the next session finds it, not in a chat.</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-doc</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/doc.md">the doc docs</a> · <a href="https://pypi.org/project/gameright-doc/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-doc-tunable" data-command="doc tunable">
+<h3><code>gameright doc tunable</code></h3>
+<p>The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.</p>
+<p class="label">What it produces</p>
+<p>Reads or writes one row of the design/tunables tables and prints the row back — the number, its unit and its note.</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-doc</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/doc.md">the doc docs</a> · <a href="https://pypi.org/project/gameright-doc/">PyPI</a></p>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap">
+<p>Generated by tools/showcase.py from generated/catalog.md — do not edit by hand.<br>
+GameRight 0.1.5 · <a href="https://github.com/ViraXVespa/GameRight">github.com/ViraXVespa/GameRight</a> · <a href="https://pypi.org/project/gameright/">PyPI</a> · <a href="https://github.com/ViraXVespa/GameRight/blob/main/generated/catalog.md">the full command catalog</a></p>
+</div>
+</footer>
+</body>
+</html>
