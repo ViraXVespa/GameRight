@@ -43,8 +43,10 @@ Set up GameRight in this game repo.
    rename its layout, or reformat its existing changelog or docs.
 3. FULL setup is opt-in only: if — and only if — I say "full",
    also do the guide's full-tier section, which restructures this
-   repo into GameRight's layout. Without my explicit say-so, stop
-   at simple.
+   repo into GameRight's layout. (If this project is not a Godot
+   project, do the guide's non-Godot full-tier section instead:
+   it defines full for a package layout, and moves no code.)
+   Without my explicit say-so, stop at simple.
 4. Register the MCP surface with your agent host: the server
    is `gameright doc mcp` (stdio; read-only by default — add
    `--write` only if I ask). Verify it answers a tools/list
@@ -85,7 +87,10 @@ one.
   under the `scripts/` layout the tools verify against, the
   entry-based changelog discipline adopted wholesale and
   enforced in CI, a code map covering every script, the shot
-  protocol implemented in the game. Full means complete: a
+  protocol implemented in the game. That is the tier's Godot
+  shape; a non-Godot project adopts the same tier in its own
+  prescribed shape (its own section below), in which the docs
+  and the discipline move and the code does not. Full means complete: a
   setup that leaves the script or design organization undone
   is a partial configuration, not a full one — the full
   section below states the completion checks that define the
@@ -325,7 +330,10 @@ none of them loses nothing from steps 1–3.
 plus the `protocol/` folder are one prescribed system
 ([doc.md](doc.md#the-design-documentation-system)), and
 `gameright setup starter` lays that system down in one run —
-the route to take when you want the system, not the surfaces:
+the route to take when you want the system, not the surfaces.
+The `protocol/` half of the system — and the starter itself —
+is carried in GameRight 0.1.6 and later; an older pin
+(0.1.5 and earlier) has the `design/` surfaces only:
 
 ```
 gameright setup starter --root .
@@ -511,7 +519,9 @@ are all `design/`: they describe what the project *is*. The
 prescribed system has a second folder for the other half of
 a project's knowledge — **`protocol/`**, how agents work in
 and around the repo: operating procedures, machine
-protocols, checklists, standing working rules. The two never
+protocols, checklists, standing working rules. (The
+`protocol/` prescription is carried in GameRight 0.1.6 and
+later; older releases prescribe `design/` only.) The two never
 mix in one file; the test for any doc is whether it describes
 the project or how work on it is done. `protocol/` is
 à la carte like the rest of this step — no command reads its
@@ -684,8 +694,10 @@ are Godot's, written when the gates or shot runs launch it.
   simple adoption. The surfaces above are the only paths the
   commands read, and each is adopted only when you adopt its
   step. (Full adoption is the deliberate exception: it moves
-  scripts and docs into GameRight's layout, as its section
-  below defines.)
+  docs — and, for a Godot project, scripts — into GameRight's
+  layout, as its sections below define. A non-Godot project's
+  full adoption moves no code at all: its layout is declared,
+  not changed.)
 - **No DepthDriver.** DepthDriver is the content pipeline, a
   separate tool with its own setup; GameRight never vendors
   or requires it. The boundary is drawn in
@@ -705,6 +717,12 @@ a side effect of adopting the tools. Do simple first. Nothing
 in simple adoption has to be undone to go full later: the
 entries, routes, code map, task files, and flow files all
 carry over as they are.
+
+(This section states the tier for a Godot game. A non-Godot,
+Python-package project adopts the same tier in a different
+shape — no code moves, and the engine-only pieces are named
+not applicable rather than left unmet — prescribed in the
+[next section](#full-setup-for-a-non-godot-python-package-project).)
 
 What full setup adds, concretely, for an existing repo:
 
@@ -820,6 +838,175 @@ evidence all reading one layout, with the checks holding it
 that way. **Cost:** the restructure itself, done once, on
 purpose.
 
+## Full setup for a non-Godot (Python-package) project
+
+**The same tier, the other shape.** Everything above is the
+full tier written for a Godot game. A project with no engine
+— a Python package, the shape this section is written for —
+adopts the same tier with the same meaning: complete
+incorporation, no partial configuration. What changes is
+which pieces exist. The design system, the roadmap, the
+tasks, the changelog discipline, and the CI wiring are
+engine-free and are adopted wholesale exactly as above. The
+pieces that presume a game engine are not silently unmet —
+they are **not applicable**, named as such below — and the
+one structural move the Godot tier demands, the scripts
+move, has a declared stand-in.
+
+This section exists because DepthDriver — a Python package
+(the `depthdriver/` package, 164 modules, plus `tools/`,
+17 modules) adopting GameRight fully — had no prescribed
+shape to adopt to: the full tier as written presumed
+`scripts/` and `.gd` files (issue #132). What follows is
+the shape it adopts to. attrs, the worked example of
+[non-godot.md](non-godot.md), satisfies it today; the
+completion checks at the end were run against both trees
+when this section was written.
+
+What full setup adds, concretely, for a Python-package
+repo:
+
+- **The docs move; the code does not.** All design docs
+  move under `design/` and are routed, and the two-folder
+  split is adopted wholesale — `protocol/` for the working
+  rules, both indexes in [doc.md](doc.md#the-design-documentation-system)'s
+  shapes, the slim root `AGENTS.md` pointer — exactly as in
+  the Godot tier above. The code stays in its packaged
+  layout: a Python package's layout is load-bearing (the
+  packaging declares the packages; imports resolve by it),
+  so no file of code moves to suit the checkers.
+- **`code_roots` stands in for the scripts/ move.** The
+  tree declares where its code lives — a top-level
+  `code_roots` list in `design/routes.yaml` naming the
+  package directories (DepthDriver declares its package
+  directory and its tools tree) — and the checkers read the
+  code there: `doc code-map check`, `prove file-cap`, the
+  lint group, and the lookup commands. The declaration is
+  this tier's structural commitment, the way the `scripts/`
+  move is the Godot tier's: made once, in the open, and the
+  tools verify against the real tree from then on.
+- **A code map covering every live module** is built from
+  the tree and held complete by `doc code-map check` over
+  the declared roots' `.py` universe — the full diff: a
+  module no row covers is UNMAPPED, a listed file that is
+  not there is MISSING, a file in two rows is DUPLICATE.
+  Confirm the universe is the project's real one, don't
+  assume it: the check's own line reports the live count
+  (attrs: 19 of 19 modules under `src/`), and the map's
+  rows name paths under the declared roots throughout. A
+  PASS over a universe containing none of the project's
+  modules is vacuous, and a setup that produces one is
+  partial, however green it looks.
+- **The roadmap is the project's plan of record.**
+  `design/roadmap.yaml` holds the plan — laid down by
+  `doc roadmap init`, rendered to `ROADMAP.md`, the README
+  block, and the badge — and `doc roadmap check` holds the
+  renders true. A project adopting fully plans in it; the
+  surface is engine-free and is adopted exactly as a game
+  adopts it.
+- **The remaining doc surfaces are adopted wholesale**:
+  the task files become the project's task record
+  (`design/tasks/`, held by `doc task check`), and the
+  numbers that live in prose move into the tunables tables
+  (`design/tunables*.md`) where the project has numbers
+  living in prose — a package with none has nothing to
+  move, and that is met, not missing.
+- **The changelog discipline is adopted wholesale**, and
+  the checks are wired into CI with `gameright setup ci`:
+  the workflow it generates carries one job per surface the
+  tree actually has — on a Python tree, the changelog,
+  roadmap, code-map, contracts, load-graph, tasks, and
+  file-cap jobs — and `setup ci --check` holds the
+  generated file true against the tree's pinned GameRight
+  version. Releases are cut with `assemble` from then on,
+  as in the Godot tier. A tree that wants the whole system
+  in one run gets it from `gameright setup starter
+  --code-root <dir>` (one flag per code root): the starter
+  writes the `code_roots` declaration into its routes
+  skeleton itself, generates the roadmap, task, and CI
+  surfaces through their owning commands, and finishes by
+  running the laid-down tree's own checks — on a tree that
+  already has code, its code-map check names the unmapped
+  files for the adopter to map, which is the first piece of
+  real adoption work, not a starter failure.
+- **`prove file-cap` is the size-and-duplication
+  discipline**, with the per-type scopes as the package
+  tree's honest answer. Declare the tree's types in the
+  `file_types` section of `design/routes.yaml` — the
+  extensions, and a limit the tree means: the 10,000-byte
+  default is a game-script number, and a library's honest
+  cap is its own (attrs declares 120,000). The
+  duplicate-basename rule counts in the scope the type
+  declares; undeclared, a Python type counts duplicates
+  per package directory (`dupes: package`), because Python
+  resolves modules by dotted path — one `__init__.py` per
+  package and a `cli.py` per package are idiomatic, not
+  collisions (issue #165). What the rule still catches on a
+  package tree is a same-directory collision, which is the
+  case that is a real hazard.
+
+**Not applicable to a non-Godot project** — named, so no
+reader counts them as unmet:
+
+- **The `scripts/` move** — replaced by the `code_roots`
+  declaration above.
+- **`prove script-cap`** — the Godot toolset's cap over
+  GDScript; `prove file-cap` is its generic counterpart.
+- **The shot protocol** — `shot capture` / `shot flow` /
+  `shot gaps`, the `tools/data/` shot set (flow files,
+  `states.json`, movies, tutorial shots, the text-size
+  contract), and the game-side shot driver. There is no
+  engine to pose. A package project's runtime evidence is
+  its own test suite, which `prove selftests` runs (the
+  `tests/` suite plus any standalone `--selftest` scripts).
+- **The runtime gates and the godot-qa checkers**
+  (`prove gd-load`, `prove dupes`, `prove unused`) — they
+  load and run a Godot project; there is none.
+- **The ship group's Godot targets** (the web/Pages export
+  and the itch target) — they export Godot builds. A package
+  releases through its own packaging, with the changelog
+  discipline above as its release record.
+
+**Full setup is done when these results hold** — the
+tier's completion checks for a non-Godot project, stated
+so the set cannot pass over an empty tree:
+
+- `gameright doc code-map check --root .` PASSes
+  non-vacuously: its live-file universe — the `.py` files
+  under the declared `code_roots` — contains the project's
+  modules (the check's line reports the count; the map's
+  rows name paths under those roots), and the diff is
+  exact: UNMAPPED, MISSING, and DUPLICATE all zero.
+- `gameright prove load-graph --root .` PASSes over the
+  whole routed doc set.
+- `gameright prove file-cap --root .` PASSes with the
+  tree's declared types: no file over its type's cap, and
+  no duplicate basename in the scope its type declares.
+- `gameright look func <a function name> --root .` finds
+  its definition in the declared roots with **default
+  paths** — no `--path` override pointing the tool at
+  where the code lives. (Its sibling `look xref` does not
+  yet read the `code_roots` declaration — its default
+  search paths are still the Godot layout's directory
+  names, so on a package tree it searches `design/` and
+  misses the code. That gap is filed as issue #183; when
+  it lands, xref joins this check on the same terms as the
+  Godot tier's.)
+- The standing surfaces report green together:
+  `gameright doc roadmap check --root .` PASSes,
+  `gameright doc task check --root .` PASSes,
+  `gameright setup ci --check --root .` PASSes against the
+  tree's pinned GameRight version, and
+  `gameright doc changelog next --root .` derives the
+  tree's base version — the changelog discipline is live,
+  not just filed.
+
+**Payoff:** the full savings, on the layout the project
+ships by — context, proof, docs, and evidence all reading
+one declared shape, with the checks holding it that way.
+**Cost:** the docs restructure and the declarations, done
+once, on purpose. No code moves.
+
 ## Check your adoption
 
 Run from your repo's root; each check names the step it
@@ -849,3 +1036,17 @@ routed doc set, and `gameright look xref <a function name>
 --root .` finds its hit with no `--path` override. If any of
 those passes only because there was nothing for it to see,
 the configuration is partial, not full.
+
+For a **full** adoption of a non-Godot, Python-package
+project, the defining results are the non-Godot full
+section's: `gameright doc code-map check --root .` PASSes
+over the `.py` universe under the declared `code_roots`
+(the map's rows name paths under those roots),
+`gameright prove load-graph --root .` PASSes over the whole
+routed doc set, `gameright prove file-cap --root .` PASSes
+with the tree's declared types, `gameright look func <a
+function name> --root .` finds its definition with no
+`--path` override, and the roadmap, task, and CI checks
+report green together. The Godot-only results above — the
+`scripts/` universe, `script-cap`, the shot surfaces — are
+not applicable to such a project, not unmet.

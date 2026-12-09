@@ -1,0 +1,7 @@
+doors:
+  index:
+    file: design/README.md
+  overview:
+    file: design/overview.md
+  controls:
+    file: design/controls.md

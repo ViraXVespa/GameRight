@@ -37,6 +37,14 @@ Installing only gameright-core gives a working `gameright` CLI
 changelog`, `gameright prove deps`); each installed toolset
 adds its groups.
 
+A group whose toolset is not installed is not hidden: the
+bare `gameright` menu lists it marked "not installed",
+naming the distribution that adds it, and invoking the
+group — with or without a command under it — answers in
+plain words with the same install command instead of an
+error. What you can run is exactly what you installed; what
+you cannot run yet says how to get it.
+
 ## Generic only — the portable path
 
 The six generic toolsets are the engine-free harness, for a

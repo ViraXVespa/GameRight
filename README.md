@@ -137,6 +137,16 @@ on other engines. For a game repo that already exists — its own
 layout, changelog, and history — [docs/adopting.md](docs/adopting.md)
 is the incremental path.
 
+## See it work first
+
+[examples/sample-project/](examples/sample-project/) is a tiny
+fictional game project whose paperwork is kept the GameRight
+way. Clone this repo, `pip install gameright`, and run three
+commands in that folder — the tool checks itself, the project's
+routing checks itself, and the plan checks itself, each ending
+in a plain `RESULT PASS`. Two minutes, nothing of yours at
+risk.
+
 ## Try it in your game
 
 Paste this prompt to the agent that works in your game repo.
@@ -166,8 +176,10 @@ Set up GameRight in this game repo.
    rename its layout, or reformat its existing changelog or docs.
 3. FULL setup is opt-in only: if — and only if — I say "full",
    also do the guide's full-tier section, which restructures this
-   repo into GameRight's layout. Without my explicit say-so, stop
-   at simple.
+   repo into GameRight's layout. (If this project is not a Godot
+   project, do the guide's non-Godot full-tier section instead:
+   it defines full for a package layout, and moves no code.)
+   Without my explicit say-so, stop at simple.
 4. Register the MCP surface with your agent host: the server
    is `gameright doc mcp` (stdio; read-only by default — add
    `--write` only if I ask). Verify it answers a tools/list
