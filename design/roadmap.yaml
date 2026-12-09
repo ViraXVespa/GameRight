@@ -109,7 +109,7 @@ items:
       is not WhatDwellsBelow, not just structural.
   - id: roadmap-model-v2
     title: "Roadmap model v2: pillars, holding pen, subgroups, audited, badge"
-    status: in-progress
+    status: done
     want: >-
       The roadmap model grows a pillar layer, a holding pen for unassigned
       work, conditional subgroups, the derived audited state, and a shields
