@@ -9,7 +9,7 @@ commands. The library itself — its modules, its golden keying
 regression, and its provenance — is documented in the
 [package README](../packages/gameright-img/README.md).
 
-## The img group: `gameright img <key|remap|matte|compare|info>`
+## The img group: `gameright img <key|remap|matte|compare|info|about>`
 
 The thin command surface over the imglib library, folded into the
 same `packages/gameright-img` distribution — the piece PR #8 deliberately left as a separate decision,

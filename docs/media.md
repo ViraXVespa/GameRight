@@ -8,7 +8,7 @@ DepthDriver's remit, not GameRight's.) Neither command fits a
 phase group, so media is a small group of its own, registered
 the same way as everything else.
 
-## The media group: `gameright media clip` and `gameright media sfx`
+## The media group: `gameright media <clip|sfx|about>`
 
 The two halves of the demo's `media.py` that stay in the tools repo
 (audit decision 13; the generative half is DepthDriver's). They fit

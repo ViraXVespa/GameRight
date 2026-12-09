@@ -21,7 +21,7 @@
   gameright prove about        Describe the prove phase group and list its commands.
   gameright prove build        The one batch gate: import + script-cap + load-graph + gd-load over a Godot project, one verdict.
   gameright prove catalogs     Check a tree&#x27;s generated surfaces against the registry and its docs&#x27; gameright references against the command list.
-  gameright prove contracts    Check the command contract: every registered handler resolves and the CLI parser carries every command.
+  gameright prove contracts    Check the command contract: every registered handler resolves, the CLI parser carries every command, and command ids and MCP tool names are unique.
   gameright prove deps         Check this machine against the installed toolsets&#x27; deps.toml manifests: every external dep they need, found or missing.
   gameright prove docs-size    Sweep a tree&#x27;s docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.
   gameright prove dupes        Duplicate-code sweep (godot-qa kit): duplicate functions, repeated blocks and literal-blind repeats; --gate checks them against the tree&#x27;s allow file.
@@ -67,7 +67,7 @@ RESULT PASS refs=427 stale=0 problems=0</pre>
 </article>
 <article class="card" id="cmd-prove-contracts" data-command="prove contracts">
 <h3><code>gameright prove contracts</code></h3>
-<p>Check the command contract: every registered handler resolves and the CLI parser carries every command.</p>
+<p>Check the command contract: every registered handler resolves, the CLI parser carries every command, and command ids and MCP tool names are unique.</p>
 <p class="label">What it looks like when it works</p>
 <pre>contracts: 80 commands checked
 every handler resolves, every command is in the CLI parser, MCP tool names are unique

@@ -153,7 +153,7 @@ Arguments:
 
 ### `gameright prove contracts`
 
-Check the command contract: every registered handler resolves and the CLI parser carries every command.
+Check the command contract: every registered handler resolves, the CLI parser carries every command, and command ids and MCP tool names are unique.
 
 Arguments: none.
 
