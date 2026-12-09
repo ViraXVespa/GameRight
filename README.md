@@ -170,14 +170,19 @@ single source of truth; the block below is generated from it by
 `gameright doc roadmap render`, and the full roadmap is
 [ROADMAP.md](ROADMAP.md).
 
+![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ViraXVespa/GameRight/main/roadmap-badge.json)
+
 <!-- roadmap:begin -->
-**12 of 13 pieces done (92%).**
+**12 of 13 pieces done (92%), and 2 in the holding pen.**
 
 █████████░ 92%
 
-- M1 — Core harness: registry, contract kit, CLI/MCP/catalog generation, changelog mechanics: 4 of 4 done (Done)
-- M2 — Toolsets: 6 of 6 done (Done)
-- M3 — Portability in practice: 2 of 3 done (In Progress)
+- P1 — The harness
+  - M1 — Core harness: registry, contract kit, CLI/MCP/catalog generation, changelog mechanics: 4 of 4 done (Done)
+  - M2 — Toolsets: 6 of 6 done (Done)
+- P2 — Portability in practice
+  - M3 — Portability in practice: 2 of 3 done (In Progress)
+- Holding pen — 2 not yet assigned to a milestone
 
 Full roadmap: [ROADMAP.md](ROADMAP.md)
 <!-- roadmap:end -->
