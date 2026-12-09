@@ -1,5 +1,7 @@
-starter: 20 file(s) written, 0 already in place, 3 generated surface(s) via their owning commands
-ci: Wrote .github/workflows/gameright.yml: one job per check surface this tree carries (gameright pinned to 0.1.6):
+starter: 22 file(s) written, 0 already in place, 3 generated surface(s) via their owning commands
+create-once: SETUP_NOTES.md written — the starter never touches it again
+create-once: changelog/README.md written — the starter never touches it again
+ci: Wrote .github/workflows/gameright.yml: one job per check surface this tree carries (gameright pinned to 0.2.0):
 ci:   changelog: changelog entry check (doc changelog check)
 ci:   roadmap: roadmap check (doc roadmap check)
 ci:   code-map: code-map check (doc code-map check)
@@ -13,5 +15,5 @@ check prove load-graph: RESULT PASS doors=2 jobs=0 docs=7 buckets=0 untruthful=0
 check doc code-map check: RESULT INFO action=check rows=0 scripts=0 mapped=0 unmapped=0 missing=0 duplicate=0 roots=scripts,tools/data found=1
 check doc task check: RESULT PASS action=check tasks=1 problems=0
 check doc roadmap check: RESULT PASS action=check milestones=0 items=0 done=0 pen=0 pen_done=0 problems=0
-check setup ci --check: RESULT PASS workflow=.github/workflows/gameright.yml autorender_workflow=.github/workflows/gameright-autorender.yml surfaces=changelog,roadmap,code-map,contracts,load-graph,tasks jobs=6 version=0.1.6 changed=0
-RESULT PASS topic=first-topic modules=none written=20 skipped=0 generated=3 checks=5/5 changed=23
+check setup ci --check: RESULT PASS workflow=.github/workflows/gameright.yml autorender_workflow=.github/workflows/gameright-autorender.yml surfaces=changelog,roadmap,code-map,contracts,load-graph,tasks jobs=6 version=0.2.0 changed=0
+RESULT PASS topic=first-topic modules=none written=22 skipped=0 create_once_written=2 create_once_present=0 generated=3 checks=5/5 changed=25

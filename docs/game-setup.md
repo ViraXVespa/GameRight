@@ -72,11 +72,25 @@ established:
   one stamped summary per run): `gameright look summary` reads
   them back in brief, and `gameright doc prune` keeps the tree
   under a size budget, always keeping each job's newest run.
+- **`SETUP_NOTES.md`** — at the root: the setup's record of
+  itself (what was configured, what was deliberately skipped
+  and why, any layout seams found). The starter writes the
+  skeleton once, at lay-down, and never touches it again;
+  an adopting repo writes its own during setup
+  ([adopting.md](adopting.md)'s closing section).
 - **A changelog of its own** — see the next section.
 
 A tree that lacks a piece degrades in plain words: the checks
 and lookups that need it report INFO with exit 0, never a stack
 trace. A project can adopt the surfaces one at a time.
+
+A brand-new project gets the design/protocol half of this
+layout laid down in one run: `gameright setup starter` writes
+the two folders' system (the shapes are specified in
+[doc.md](doc.md#the-design-documentation-system), the command
+in [core.md](core.md)) — and, create-once, the two records
+above: `SETUP_NOTES.md` and the changelog scheme's local
+record, `changelog/README.md`.
 
 ## 3. The changelog machinery and its release discipline
 
@@ -100,6 +114,19 @@ produced from the registry the installed toolsets provide, and
 `gameright prove catalogs` run against a game tree checks that
 the tree's docs name only real commands (and that any
 `generated/` surfaces the tree carries match the registry).
+
+The scheme also keeps a local record in the tree: a short
+`changelog/README.md` recording the entry scheme and the
+version anchor the derivation starts from, in the folder a
+reader of `changelog/` opens first. Nothing reads it — the
+commands work from the folder and `CHANGELOG.md` alone — so
+it is written once and never managed afterwards: on the
+new-project route `gameright setup starter` lays it down
+(create-once, like `SETUP_NOTES.md`); an adopting repo writes
+its own at [adopting.md](adopting.md)'s step 3. The anchor is
+kept true by hand — when the version line restarts, the
+record is updated in the same change that declares the
+restart.
 
 ## 4. The Godot side
 

@@ -377,6 +377,14 @@ one first-topic door (`design/first-topic.md`, renamed by the
 the refs and benchmarks conventions; and the core protocol
 docs — `protocol/README.md` (the index), agent-protocol,
 work-cycle, handoff, prove, tools, doc-library, release.
+Two records ride along as **create-once** files:
+`changelog/README.md` — step 3's local record, carrying the
+new line's 0.1.0 anchor — and `SETUP_NOTES.md`, the closing
+section's setup record, its configured section pre-filled
+from the run's own facts. Each is written only when absent
+and never compared or replaced on a re-run, `--force`
+included: both exist to be edited by the adopter, so the
+starter's ownership of them ends at their creation.
 Opt-in modules ride along only when named (`--module`, each
 repeatable): `graph`, `sessions`, `phases`, `worker`,
 `language` (one law doc per `--language`), `refactor`,
@@ -402,7 +410,9 @@ root files' prose; **generated** — `ROADMAP.md`,
 `roadmap-badge.json`, the README roadmap block, the tasks
 index block; **tool-maintained** — `design/roadmap.yaml`,
 `design/tasks/*.md`, the code map's membership, the tunables'
-rows, the two workflows; **CI-derived** — the checks'
+rows, the two workflows; **create-once** —
+`changelog/README.md` and `SETUP_NOTES.md`, written once and
+the project's from that moment; **CI-derived** — the checks'
 verdicts. The same map, per file, is in the laid-down
 `protocol/README.md`.
 

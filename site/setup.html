@@ -20,7 +20,7 @@
 <pre>setup — Set up a tree: generated wiring that puts the tools&#x27; checks to work.
   gameright setup about        Describe the setup phase group and list its commands.
   gameright setup ci           Generate the GitHub Actions workflow for this tree&#x27;s GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch.
-  gameright setup starter      Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree&#x27;s own checks. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).
+  gameright setup starter      Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree&#x27;s own checks. Two files are create-once — changelog/README.md (the changelog scheme&#x27;s local record) and SETUP_NOTES.md (the setup&#x27;s record): written only when absent, and never compared or replaced on any re-run. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).
 RESULT INFO group=setup</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
 <p class="label">Who it is for</p>
@@ -40,10 +40,12 @@ RESULT INFO group=setup</pre>
 </article>
 <article class="card" id="cmd-setup-starter" data-command="setup starter">
 <h3><code>gameright setup starter</code></h3>
-<p>Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree&#x27;s own checks. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).</p>
+<p>Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree&#x27;s own checks. Two files are create-once — changelog/README.md (the changelog scheme&#x27;s local record) and SETUP_NOTES.md (the setup&#x27;s record): written only when absent, and never compared or replaced on any re-run. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).</p>
 <p class="label">What it looks like when it works</p>
-<pre>starter: 20 file(s) written, 0 already in place, 3 generated surface(s) via their owning commands
-ci: Wrote .github/workflows/gameright.yml: one job per check surface this tree carries (gameright pinned to 0.1.6):
+<pre>starter: 22 file(s) written, 0 already in place, 3 generated surface(s) via their owning commands
+create-once: SETUP_NOTES.md written — the starter never touches it again
+create-once: changelog/README.md written — the starter never touches it again
+ci: Wrote .github/workflows/gameright.yml: one job per check surface this tree carries (gameright pinned to 0.2.0):
 ci:   changelog: changelog entry check (doc changelog check)
 ci:   roadmap: roadmap check (doc roadmap check)
 ci:   code-map: code-map check (doc code-map check)
@@ -57,8 +59,8 @@ check prove load-graph: RESULT PASS doors=2 jobs=0 docs=7 buckets=0 untruthful=0
 check doc code-map check: RESULT INFO action=check rows=0 scripts=0 mapped=0 unmapped=0 missing=0 duplicate=0 roots=scripts,tools/data found=1
 check doc task check: RESULT PASS action=check tasks=1 problems=0
 check doc roadmap check: RESULT PASS action=check milestones=0 items=0 done=0 pen=0 pen_done=0 problems=0
-check setup ci --check: RESULT PASS workflow=.github/workflows/gameright.yml autorender_workflow=.github/workflows/gameright-autorender.yml surfaces=changelog,roadmap,code-map,contracts,load-graph,tasks jobs=6 version=0.1.6 changed=0
-RESULT PASS topic=first-topic modules=none written=20 skipped=0 generated=3 checks=5/5 changed=23</pre>
+check setup ci --check: RESULT PASS workflow=.github/workflows/gameright.yml autorender_workflow=.github/workflows/gameright-autorender.yml surfaces=changelog,roadmap,code-map,contracts,load-graph,tasks jobs=6 version=0.2.0 changed=0
+RESULT PASS topic=first-topic modules=none written=22 skipped=0 create_once_written=2 create_once_present=0 generated=3 checks=5/5 changed=25</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
 <p class="label">Who it is for</p>
 <p class="who">For trees adopting the harness: the CI wiring is generated from the tree&#x27;s actual surfaces, and a --check mode reports drift instead of letting it accumulate.</p>
