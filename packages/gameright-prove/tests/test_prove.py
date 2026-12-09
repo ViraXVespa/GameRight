@@ -335,6 +335,276 @@ class LoadGraphTests(unittest.TestCase):
         self.assertEqual(found.fields["jobs"], 0)
 
 
+VOCAB_ROUTES = (
+    "version: 1\n"
+    "indexes:\n"
+    "  topics: design/README.md\n"
+    "  protocol: protocol/README.md\n"
+    "boot:\n"
+    "  paths:\n"
+    "    default: protocol/work-cycle.md\n"
+    "doors:\n"
+    "  overview:\n"
+    "    file: design/overview.md\n"
+)
+
+DESIGN_INDEX = (
+    "# Design index\n"
+    "\n"
+    "Status: index\n"
+    "\n"
+    "## Status key\n"
+    "\n"
+    "Kinds (the `Status:` header in a design doc): `current plan`\n"
+    "(a design the project is building to), `index` (a front door\n"
+    "like this one), `record` (a measured record).\n"
+    "\n"
+    "Lifecycle (the Status column in this index's tables):\n"
+    "`settled` (decided and in force), `in build` (decided, being\n"
+    "built), `open` (questions still the owner's to answer).\n"
+    "\n"
+    "## Topics\n"
+    "\n"
+    "| Doc | Covers | Status |\n"
+    "|---|---|---|\n"
+    "| design/overview.md | purpose and scope | settled |\n"
+)
+
+PROTOCOL_INDEX = (
+    "# Agent protocol\n"
+    "\n"
+    "## Status key\n"
+    "\n"
+    "A protocol doc's Status line carries its *lifecycle*, one of\n"
+    "a closed set: `settled` (decided and in force), `in build`\n"
+    "(decided, being built), `open` (questions still the owner's\n"
+    "to answer). A doc's *kind* is a separate axis, stated in its\n"
+    "Covers line here. The vocabulary is declared here and in\n"
+    "`design/README.md` and nowhere else.\n"
+    "\n"
+    "| Doc | Covers | Status |\n"
+    "|---|---|---|\n"
+    "| protocol/work-cycle.md | the work cycle | open |\n"
+)
+
+
+class LoadGraphVocabularyTests(unittest.TestCase):
+    """Issue #178: the Status headers and index lifecycle values
+    against the vocabularies the folder indexes declare."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        write(self.root, "design/routes.yaml", VOCAB_ROUTES)
+        write(self.root, "design/README.md", DESIGN_INDEX)
+        write(self.root, "design/overview.md", "# Overview\n\nStatus: current plan\n")
+        write(self.root, "protocol/README.md", PROTOCOL_INDEX)
+        write(
+            self.root,
+            "protocol/work-cycle.md",
+            "# Work cycle\n\nStatus: open — decided by the owner, 2026-01-01\n",
+        )
+
+    def test_declared_vocabularies_pass(self):
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["problems"], 0)
+
+    def test_drifted_kind_fails(self):
+        write(self.root, "design/overview.md", "# Overview\n\nStatus: final-ish\n")
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any(
+                "design/overview.md" in line and "final-ish" in line
+                and "current plan" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_missing_status_header_fails(self):
+        write(self.root, "design/overview.md", "# Overview\n\nNo header here.\n")
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any(
+                "design/overview.md" in line and "no Status header" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_index_lifecycle_drift_fails(self):
+        write(
+            self.root,
+            "design/README.md",
+            DESIGN_INDEX.replace("| settled |", "| done-ish |"),
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any(
+                "design/README.md" in line and "done-ish" in line
+                and "design/overview.md" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_empty_index_status_cell_fails(self):
+        write(
+            self.root,
+            "design/README.md",
+            DESIGN_INDEX.replace("| settled |", "|  |"),
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("names no lifecycle status" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_protocol_status_line_drift_fails(self):
+        write(
+            self.root,
+            "protocol/work-cycle.md",
+            "# Work cycle\n\nStatus: final-ish — decided by the owner, 2026-01-01\n",
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any(
+                "protocol/work-cycle.md" in line and "final-ish" in line
+                # The declared list is exactly the key's list: the
+                # closing sentence's `design/README.md` cross-
+                # reference is not a fourth lifecycle word.
+                and "settled, in build, open)" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_protocol_missing_status_line_fails(self):
+        write(self.root, "protocol/work-cycle.md", "# Work cycle\n\nNo line.\n")
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any(
+                "protocol/work-cycle.md" in line and "no Status line" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_protocol_index_row_drift_fails(self):
+        write(
+            self.root,
+            "protocol/README.md",
+            PROTOCOL_INDEX.replace("| open |", "| done-ish |"),
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any(
+                "protocol/README.md" in line and "done-ish" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_axes_stay_separate(self):
+        # A lifecycle word in a design doc's kind slot is not a
+        # kind, and a kind word in an index's Status column is not
+        # a lifecycle: each surface is judged on its own axis.
+        write(self.root, "design/overview.md", "# Overview\n\nStatus: settled\n")
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("names kind 'settled'" in line for line in found.lines),
+            found.lines,
+        )
+        write(self.root, "design/overview.md", "# Overview\n\nStatus: current plan\n")
+        write(
+            self.root,
+            "design/README.md",
+            DESIGN_INDEX.replace("| settled |", "| record |"),
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("carries lifecycle status 'record'" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_tree_is_judged_by_its_own_declared_words(self):
+        # Nothing is hardcoded: a tree declaring different words is
+        # judged by them, and the starter's words fail there.
+        write(
+            self.root,
+            "design/README.md",
+            DESIGN_INDEX.replace("`current plan`", "`draft`")
+            .replace("`settled`", "`alive`")
+            .replace("| settled |", "| alive |"),
+        )
+        write(self.root, "design/overview.md", "# Overview\n\nStatus: draft\n")
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        write(self.root, "design/overview.md", "# Overview\n\nStatus: current plan\n")
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("names kind 'current plan'" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_undeclared_vocabulary_degrades_to_a_note(self):
+        # No indexes at all: the surfaces exist (a design doc with
+        # a free-text header, a routed protocol doc) but nothing
+        # declares the words, so nothing is judged — and the check
+        # says so instead of passing silently.
+        bare = self.root / "bare"
+        write(
+            bare,
+            "design/routes.yaml",
+            "version: 1\n"
+            "boot:\n"
+            "  paths:\n"
+            "    default: protocol/work-cycle.md\n"
+            "doors:\n"
+            "  overview:\n"
+            "    file: design/overview.md\n",
+        )
+        write(bare, "design/overview.md", "# Overview\n\nStatus: anything goes\n")
+        write(bare, "protocol/work-cycle.md", "# Cycle\n\nStatus: whatever\n")
+        found = load_graph(bare)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertTrue(
+            any("Status headers are not judged" in line for line in found.lines),
+            found.lines,
+        )
+        self.assertTrue(
+            any("Status lines are not judged" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_missing_protocol_index_degrades_its_axis_only(self):
+        # With the protocol index gone, its axis degrades to a note
+        # (the routed protocol doc's Status line is not judged),
+        # while the design axes — declared by the design index,
+        # which is still there — keep judging. The FAIL here is
+        # the pre-existing existence failure: the routes name the
+        # missing index file.
+        (self.root / "protocol/README.md").unlink()
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")  # routes names the missing index
+        self.assertTrue(
+            any("Status lines are not judged" in line for line in found.lines),
+            found.lines,
+        )
+
+
 BUCKET_ROUTES = (
     "version: 1\n"
     "boot:\n"
@@ -643,7 +913,7 @@ INDEX_ROUTES = (
     "    file: design/combat.md\n"
 )
 
-DESIGN_INDEX = (
+AGREEMENT_DESIGN_INDEX = (
     "# Design index\n\n"
     "| Doc | What it is |\n"
     "|---|---|\n"
@@ -654,7 +924,7 @@ DESIGN_INDEX = (
     "| strikes | design/combat.md |\n"
 )
 
-PROTOCOL_INDEX = (
+AGREEMENT_PROTOCOL_INDEX = (
     "# Agent protocol\n\n"
     "| Doc | Covers | Status |\n"
     "|---|---|---|\n"
@@ -672,11 +942,11 @@ class IndexAgreementTests(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.root = Path(self._tmp.name)
         write(self.root, "design/routes.yaml", INDEX_ROUTES)
-        write(self.root, "design/README.md", DESIGN_INDEX)
+        write(self.root, "design/README.md", AGREEMENT_DESIGN_INDEX)
         write(self.root, "design/overview.md", "# Overview\n")
         write(self.root, "design/combat.md", "# Combat\n")
         write(self.root, "AGENTS.md", "# Router\n")
-        write(self.root, "protocol/README.md", PROTOCOL_INDEX)
+        write(self.root, "protocol/README.md", AGREEMENT_PROTOCOL_INDEX)
         write(self.root, "protocol/work-cycle.md", "# Cycle\n")
 
     def test_indexes_in_agreement_pass(self):
@@ -691,7 +961,7 @@ class IndexAgreementTests(unittest.TestCase):
         write(
             self.root,
             "design/README.md",
-            DESIGN_INDEX.replace(
+            AGREEMENT_DESIGN_INDEX.replace(
                 "| design/combat.md | The combat design |",
                 "| design/combat.md | The combat design |\n"
                 "| design/gone.md | Deleted last week |",
@@ -721,7 +991,7 @@ class IndexAgreementTests(unittest.TestCase):
         write(
             self.root,
             "design/README.md",
-            DESIGN_INDEX.replace(
+            AGREEMENT_DESIGN_INDEX.replace(
                 "| design/combat.md | The combat design |",
                 "| design/combat.md | The combat design |\n"
                 "| design/combat.md | The same doc, claimed twice |",
@@ -873,7 +1143,7 @@ class LoadGraphStatusTruthTests(unittest.TestCase):
         self.root = Path(self._tmp.name)
         write(self.root, "design/routes.yaml", TRUTH_ROUTES)
         write(self.root, "design/README.md", TRUTH_DESIGN_INDEX)
-        write(self.root, "design/combat.md", "# Combat\n\nThe settled design.\n")
+        write(self.root, "design/combat.md", "# Combat\n\nStatus: current plan\n\nThe settled design.\n")
 
     def _fails(self, found) -> list[str]:
         return [line for line in found.lines if line.startswith("FAIL")]
@@ -933,7 +1203,7 @@ class LoadGraphStatusTruthTests(unittest.TestCase):
         write(
             self.root,
             "design/combat.md",
-            "# Combat\n\nThe design.\n\n## Decided\n\n"
+            "# Combat\n\nStatus: current plan\n\nThe design.\n\n## Decided\n\n"
             "- 2026-12-08 — Melee is simultaneous, not turn-based. Ruled by the owner.\n",
         )
         found = load_graph(self.root)
@@ -950,7 +1220,7 @@ class LoadGraphStatusTruthTests(unittest.TestCase):
         write(
             self.root,
             "design/combat.md",
-            "# Combat\n\n## Decided\n\n"
+            "# Combat\n\nStatus: current plan\n\n## Decided\n\n"
             "- 2026-12-08 — Melee is simultaneous. Ruled by the owner.\n",
         )
         found = load_graph(self.root)
@@ -966,7 +1236,7 @@ class LoadGraphStatusTruthTests(unittest.TestCase):
         write(
             self.root,
             "design/combat.md",
-            "# Combat\n\n## Decided\n\n"
+            "# Combat\n\nStatus: current plan\n\n## Decided\n\n"
             "- 2026-12-08 — Melee is simultaneous. Ruled by the owner.\n",
         )
         found = load_graph(self.root)
@@ -979,7 +1249,7 @@ class LoadGraphStatusTruthTests(unittest.TestCase):
         write(
             self.root,
             "design/combat.md",
-            "# Combat\n\n## Open questions\n\n"
+            "# Combat\n\nStatus: current plan\n\n## Open questions\n\n"
             "- Simultaneous or turn-based? The owner has not ruled.\n"
             "- We could also consider phased initiative.\n\n"
             "## Decided\n\n"
@@ -992,7 +1262,7 @@ class LoadGraphStatusTruthTests(unittest.TestCase):
         write(
             self.root,
             "design/combat.md",
-            "# Combat\n\nA stub naming the questions.\n\n## Decided\n",
+            "# Combat\n\nStatus: current plan\n\nA stub naming the questions.\n\n## Decided\n",
         )
         found = load_graph(self.root)
         self.assertEqual(found.status, "PASS", found.lines)
@@ -1004,7 +1274,7 @@ class LoadGraphStatusTruthTests(unittest.TestCase):
         write(
             self.root,
             "design/combat.md",
-            "# Combat\n\n## Decided\n\n"
+            "# Combat\n\nStatus: current plan\n\n## Decided\n\n"
             "- 2026-12-08 — <the melee ruling, to be written up>\n",
         )
         found = load_graph(self.root)
@@ -1030,10 +1300,13 @@ class LoadGraphStatusTruthTests(unittest.TestCase):
         self.assertEqual(found.fields["untruthful"], 0)
 
     def test_vocabulary_without_not_started_word_judges_nothing(self):
-        # The row still says `open`, but the tree's declared
-        # vocabulary no longer contains a not-started word: `open`
-        # is not this tree's word to judge by, so nothing is
-        # judged — the check never invents a default vocabulary.
+        # The tree's declared vocabulary contains no not-started
+        # word at all, so nothing is judged — the check never
+        # invents a default vocabulary. (The row carries `in build`,
+        # a declared word: under the vocabulary check (issue #178)
+        # a row naming an undeclared word — `open` here, once the
+        # key stops declaring it — is a failure of its own, so the
+        # undeclared-`open` shape cannot stand as this test's tree.)
         write(
             self.root,
             "design/README.md",
@@ -1042,16 +1315,17 @@ class LoadGraphStatusTruthTests(unittest.TestCase):
                 "built), `open` (questions still the owner's to answer).",
                 "`settled` (decided and in force), `in build` (decided, being\n"
                 "built).",
-            ),
+            ).replace("| open |", "| in build |"),
         )
         write(
             self.root,
             "design/combat.md",
-            "# Combat\n\n## Decided\n\n"
+            "# Combat\n\nStatus: current plan\n\n## Decided\n\n"
             "- 2026-12-08 — Melee is simultaneous. Ruled by the owner.\n",
         )
         found = load_graph(self.root)
         self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["untruthful"], 0)
 
     def test_tree_chosen_not_started_word_is_honoured(self):
         # The vocabulary is the tree's own: a tree whose key calls
@@ -1070,7 +1344,7 @@ class LoadGraphStatusTruthTests(unittest.TestCase):
         write(
             self.root,
             "design/combat.md",
-            "# Combat\n\n## Decided\n\n"
+            "# Combat\n\nStatus: current plan\n\n## Decided\n\n"
             "- 2026-12-08 — Melee is simultaneous. Ruled by the owner.\n",
         )
         found = load_graph(self.root)
