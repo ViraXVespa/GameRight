@@ -1,0 +1,4 @@
+setup — Set up a tree: generated wiring that puts the tools' checks to work.
+  gameright setup about        Describe the setup phase group and list its commands.
+  gameright setup ci           Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch.
+RESULT INFO group=setup

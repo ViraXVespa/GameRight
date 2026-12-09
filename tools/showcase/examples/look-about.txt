@@ -1,0 +1,13 @@
+look — Find things: lookups, summaries, route cards (read-only).
+  gameright look about         Describe the look phase group and list its commands.
+  gameright look changed       Git-changed paths with sizes; --since a commit, or --history to compare paths.
+  gameright look context       Assemble a bounded context packet for an area, system, or keyword.
+  gameright look facade        List a facade script and its cluster-folder helpers, by size.
+  gameright look func          Show one GDScript or Python declaration, and nothing around it.
+  gameright look route         Print one routes.yaml door or job card; with neither, list the doors.
+  gameright look scenes        List .tscn nodes and attached scripts without dumping scene files.
+  gameright look scripts       Function inventory per .gd file: counts and the largest functions.
+  gameright look stat          Bytes, lines, BOM, EOL and indent for a path — no file-body dump.
+  gameright look summary       A job's last run in brief: verdict, failures, and tail from its run log.
+  gameright look xref          Text search in a tree: a per-file index, or every hit when there are few.
+RESULT INFO group=look

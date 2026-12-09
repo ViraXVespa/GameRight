@@ -1,0 +1,7 @@
+lint — Code hygiene writers: split, move, requal, blanks — they rewrite GDScript.
+  gameright lint about         Describe the lint phase group and list its commands.
+  gameright lint blanks        Collapse consecutive blank lines to one (BOM and line endings kept; strings and fences are content).
+  gameright lint move          Move or rename a facade cluster (git mv) and rewrite every reference to it.
+  gameright lint requal        Qualify names that moved to helper modules: bare uses become Mod.name.
+  gameright lint split         Split a GDScript into a facade plus cluster-folder helpers (a plan names what moves).
+RESULT INFO group=lint
