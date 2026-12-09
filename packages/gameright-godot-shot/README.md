@@ -21,13 +21,20 @@ this group.
   deps.toml's `[godot]` entry), not a shot-local copy.
 - `gameright.godot_shot.driver` — launching Godot: preflight, the
   import-on-demand pass for fresh trees, the run and its run log,
-  and the `shot capture` / `shot flow` handlers on top.
+  and the `shot capture` / `shot flow` handlers on top. Capture's
+  scene vocabulary is the tree's own declaration
+  (`tools/data/scenes.json`, read through the flows module): a
+  declaring tree's undeclared `--scene` refuses in plain words
+  before any launch.
 - `gameright.godot_shot.flows` — flow files (a project's
   `tools/data/shot-flows/*.json`), the `shot flows` survey, `shot
   gaps` (UI states with no shot flow, from the tree's
-  `states.json`), and `shot bake-check` (committed bake PNGs
-  against the stamps in their light sources). This module reads
-  projects; it never launches Godot.
+  `states.json`), the tree-declared data readers (bake pairs from
+  `tools/data/bakes.json`, capture's scenes from
+  `tools/data/scenes.json`), and `shot bake-check` (committed
+  bake PNGs against the stamps in their light sources, for the
+  pairs the tree declares). This module reads projects; it never
+  launches Godot.
 - `gameright.godot_shot.record` — the record and sweep modes:
   `shot textsize` (on-screen text sizes per screen and viewport,
   from measurement runs), `shot movie` (a catalog movie: scenario

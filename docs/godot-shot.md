@@ -16,7 +16,12 @@ surface. `capture` and `flow` drive a game through the demo's shot
 protocol — the tool launches Godot with `--gameright-shot-*` user args and
 the game's own shot driver poses the camera, runs flow steps, and
 writes the PNGs — so any Godot project implementing the protocol can
-be shot. Runs land in a demo-layout run log (`_logs/shots/` by
+be shot. Which scenes `capture` can pose is the project's own
+declaration: `tools/data/scenes.json` names them, each a `name`
+plus an optional `flag` for the protocol flag the project's driver
+knows the scene by, and an undeclared `--scene` refuses in plain
+words listing the declared ones; with no scenes file, any name is
+accepted under the protocol's standing flag mapping. Runs land in a demo-layout run log (`_logs/shots/` by
 default), readable with `gameright look summary shots`; a fresh tree gets a
 Godot import pass first, and a pixel run with no display is wrapped
 in xvfb-run when one is available. `flows` surveys a tree's flows
@@ -32,6 +37,12 @@ assets/) and, with `--changed <ref>`, lists states that are new
 since that git ref. `bake-check` verifies a
 game repo's committed bake PNGs against the stamps in its light
 sources — the check the game crashes without, done in words first.
+The pairs it checks are the tree's declaration in
+`tools/data/bakes.json`, one object per pair naming the PNG, its
+source, and the stamp const in that source; a tree with no bakes
+file gets an INFO naming the declaration, and a declared pair
+whose files are both gone fails as a stale declaration rather
+than passing silently.
 
 Batch 2 completes the group. `zoom` enlarges regions of a shot from
 its kept full-size original (`full/<name>`), several regions as one
@@ -67,6 +78,35 @@ gameright shot diff before.png after.png --max-ratio 0.02
 gameright shot bake-check --root ~/path/to/game-repo
 gameright shot ocr frame.png --box 748,220,1224,94 --expect "WHAT DWELLS BELOW"
 gameright shot textsize --from-dir _logs/textsize/run --gate --root ~/path/to/game-repo
+```
+
+The two declarations above, as the demo itself would write them.
+`tools/data/bakes.json` — the demo's two bake pairs:
+
+```json
+{"pairs": [
+  {"png": "assets/baked/hub_light.png",
+   "source": "scripts/graphics/light_rt/hub_bake.gd",
+   "stamp": "HUB_BAKE_STAMP"},
+  {"png": "assets/baked/ground_wear.png",
+   "source": "scripts/graphics/ground_shader.gd",
+   "stamp": "GROUND_WEAR_STAMP"}
+]}
+```
+
+`tools/data/scenes.json` — the demo's six scenes; `hub` carries a
+`flag` because the demo's driver poses it under its camp flag,
+and `capture` with no `--scene` shoots the first declared scene:
+
+```json
+{"scenes": [
+  {"name": "dungeon"},
+  {"name": "camp"},
+  {"name": "hub", "flag": "camp"},
+  {"name": "title"},
+  {"name": "splash"},
+  {"name": "fs_gate"}
+]}
 ```
 
 Not ported, by name and by the game-specific rulings: the bake
