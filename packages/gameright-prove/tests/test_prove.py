@@ -335,6 +335,304 @@ class LoadGraphTests(unittest.TestCase):
         self.assertEqual(found.fields["jobs"], 0)
 
 
+BUCKET_ROUTES = (
+    "version: 1\n"
+    "boot:\n"
+    "  agents: AGENTS.md\n"
+    "  paths:\n"
+    "    default: protocol/work-cycle.md\n"
+    "requires:\n"
+    "  default:\n"
+    "    - design/constraints.md\n"
+    "doors:\n"
+    "  combat:\n"
+    "    file: design/combat.md\n"
+    '    read_when: "strikes, melee weapons, damage"\n'
+    "    jobs:\n"
+    "      melee: design/combat-melee.md\n"
+    "  ui:\n"
+    "    file: design/ui.md\n"
+    '    read_when: "menus, pause screens"\n'
+    "    jobs: {}\n"
+    "gates:\n"
+    "  tunables:\n"
+    "    file: design/tunables.md\n"
+    "    when: numbers_change\n"
+    "conflicts_with:\n"
+    "  combat:\n"
+    "    - ui\n"
+    "boot_max:\n"
+    "  default:\n"
+    "    - AGENTS.md\n"
+    "    - protocol/work-cycle.md\n"
+    "    - design/constraints.md\n"
+    "boot_budgets:\n"
+    "  files:\n"
+    "    AGENTS.md: 100\n"
+    "    protocol/work-cycle.md: 500\n"
+    "    design/constraints.md: 500\n"
+    "fetch_ban:\n"
+    "  design/combat.md:\n"
+    "    - reopen the agents file\n"
+)
+
+BUCKET_DOCS = (
+    "design/constraints.md",
+    "design/combat.md",
+    "design/combat-melee.md",
+    "design/ui.md",
+    "design/tunables.md",
+)
+
+
+class LoadGraphBucketTests(unittest.TestCase):
+    """Issue #187: the routes buckets the starter declares —
+    conflicts_with, boot_max, fetch_ban, and the boot_budgets
+    section — are enforced by load-graph, restoring the demo
+    checker's parity. An undeclared bucket judges nothing."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        self._lay(BUCKET_ROUTES)
+
+    def _lay(self, routes: str):
+        write(self.root, "design/routes.yaml", routes)
+        write(self.root, "AGENTS.md", "x" * 50)
+        write(
+            self.root,
+            "protocol/work-cycle.md",
+            "Read design/constraints.md and AGENTS.md first.\n",
+        )
+        for rel in BUCKET_DOCS:
+            write(self.root, rel, "# Doc\n")
+
+    def _fails(self, found) -> list[str]:
+        return [line for line in found.lines if line.startswith("FAIL")]
+
+    def test_declared_buckets_pass(self):
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["buckets"], 4)
+
+    def _plain_tree(self, routes: str) -> Path:
+        # A fresh tree carrying only the LoadGraphTests fixture, so
+        # the bucket declarations are the only variable.
+        root = self.root / "plain"
+        write(root, "design/routes.yaml", routes)
+        for rel in ROUTED_DOCS:
+            write(root, rel, "# Doc\n")
+        return root
+
+    def test_undeclared_buckets_are_silent(self):
+        found = load_graph(self._plain_tree(ROUTES))
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["buckets"], 0)
+
+    def test_empty_buckets_count_as_undeclared(self):
+        found = load_graph(
+            self._plain_tree(
+                ROUTES + "conflicts_with: {}\nboot_max: {}\nfetch_ban: {}\nboot_budgets: {}\n"
+            )
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["buckets"], 0)
+
+    def test_conflicts_unknown_source_fails(self):
+        self._lay(BUCKET_ROUTES.replace("  combat:\n    - ui\n", "  sideways:\n    - ui\n"))
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("conflicts_with" in line and "sideways" in line for line in self._fails(found)))
+
+    def test_conflicts_unknown_target_fails(self):
+        self._lay(BUCKET_ROUTES.replace("  combat:\n    - ui\n", "  combat:\n    - sideways\n"))
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("conflicts_with" in line and "sideways" in line for line in self._fails(found)))
+
+    def test_conflicts_shared_token_fails(self):
+        self._lay(BUCKET_ROUTES.replace("menus, pause screens", "menus, damage screens"))
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("share read_when tokens: damage" in line for line in self._fails(found)))
+
+    def test_conflicts_shared_token_is_stemmed(self):
+        # The demo's stemming folds plurals: "screens" and "screen"
+        # are one trigger.
+        self._lay(BUCKET_ROUTES.replace("damage", "screen"))
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("share read_when tokens: screen" in line for line in self._fails(found)))
+
+    def test_conflicts_stopword_overlap_passes(self):
+        # Sharing only function words is not sharing a trigger.
+        self._lay(
+            BUCKET_ROUTES.replace("strikes, melee weapons, damage", "the strikes")
+            .replace("menus, pause screens", "the menus")
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_conflicts_job_takes_its_doors_tokens(self):
+        # GameRight routes carry no per-job phrase (the demo read a
+        # separate job_read_when map): a job's tokens are its door's.
+        self._lay(
+            BUCKET_ROUTES.replace("  combat:\n    - ui\n", "  melee:\n    - ui\n")
+            .replace("menus, pause screens", "menus, damage screens")
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("melee and ui" in line for line in self._fails(found)))
+
+    def test_conflicts_doc_path_takes_its_routing_doors_tokens(self):
+        self._lay(
+            BUCKET_ROUTES.replace("  combat:\n    - ui\n", "  design/combat.md:\n    - ui\n")
+            .replace("menus, pause screens", "menus, damage screens")
+        )
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("design/combat.md and ui" in line for line in self._fails(found)))
+
+    def test_boot_max_unknown_key_fails(self):
+        self._lay(BUCKET_ROUTES.replace("boot_max:\n  default:", "boot_max:\n  sideways:"))
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("boot_max: sideways is not a boot path" in line for line in self._fails(found)))
+
+    def test_boot_max_missing_entry_for_a_boot_path_fails(self):
+        routes = BUCKET_ROUTES.replace(
+            "    default: protocol/work-cycle.md\n",
+            "    default: protocol/work-cycle.md\n    alt: protocol/alt.md\n",
+        )
+        self._lay(routes)
+        write(self.root, "protocol/alt.md", "# Alt\n")
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("boot path alt has no boot_max entry" in line for line in self._fails(found)))
+
+    def test_boot_max_entry_must_list_boot_doc_and_agents(self):
+        routes = BUCKET_ROUTES.replace(
+            "    - AGENTS.md\n    - protocol/work-cycle.md\n    - design/constraints.md\n",
+            "    - design/constraints.md\n",
+        )
+        self._lay(routes)
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        fails = self._fails(found)
+        self.assertTrue(any("must list the boot doc itself" in line for line in fails))
+        self.assertTrue(any("must list the agents file" in line for line in fails))
+
+    def test_boot_max_listed_missing_root_doc_fails(self):
+        # A root doc is not covered by the generic routed-doc check,
+        # so the bucket reports it itself.
+        routes = BUCKET_ROUTES.replace(
+            "    - design/constraints.md\n", "    - design/constraints.md\n    - BOT.md\n"
+        )
+        self._lay(routes)
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("boot_max" in line and "BOT.md" in line for line in self._fails(found)))
+
+    def test_boot_containment_fails_on_an_outside_citation(self):
+        write(self.root, "protocol/work-cycle.md", "Read design/ui.md too.\n")
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("outside its boot_max set: design/ui.md" in line for line in self._fails(found)))
+
+    def test_boot_containment_ignores_negated_lines(self):
+        # A line that forbids a read is not an instruction to read.
+        write(self.root, "protocol/work-cycle.md", "Do not read design/ui.md for this.\n")
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_boot_containment_allows_gate_citations(self):
+        # Gates stand outside any one boot read (the demo's allowed
+        # set): citing the tunables gate's doc is not an escape.
+        write(self.root, "protocol/work-cycle.md", "Numbers live in design/tunables.md.\n")
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_no_budgets_declared_means_no_budget_verdict(self):
+        routes = BUCKET_ROUTES.replace(
+            "boot_budgets:\n  files:\n    AGENTS.md: 100\n"
+            "    protocol/work-cycle.md: 500\n    design/constraints.md: 500\n",
+            "",
+        )
+        self._lay(routes)
+        write(self.root, "AGENTS.md", "x" * 5000)
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["buckets"], 3)
+
+    def test_budget_over_file_cap_fails(self):
+        write(self.root, "AGENTS.md", "x" * 150)
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("boot file over its byte budget: AGENTS.md is 150 bytes, budget 100" in line for line in self._fails(found)))
+
+    def test_budget_missing_for_a_boot_file_fails(self):
+        routes = BUCKET_ROUTES.replace("    protocol/work-cycle.md: 500\n", "")
+        self._lay(routes)
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("no byte budget declared for boot file protocol/work-cycle.md" in line for line in self._fails(found)))
+
+    def test_budget_unbudgeted_exempts_a_boot_file(self):
+        routes = BUCKET_ROUTES.replace("    protocol/work-cycle.md: 500\n", "").replace(
+            "fetch_ban:", "  unbudgeted:\n    - protocol/work-cycle.md\nfetch_ban:"
+        )
+        self._lay(routes)
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_budget_set_over_cap_fails(self):
+        routes = BUCKET_ROUTES.replace(
+            "fetch_ban:",
+            "  sets:\n    default_boot:\n      bytes: 60\n"
+            "      files: [AGENTS.md, protocol/work-cycle.md]\nfetch_ban:",
+        )
+        self._lay(routes)
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("boot read set over its byte budget: default_boot" in line for line in self._fails(found)))
+
+    def test_budget_set_within_cap_passes(self):
+        routes = BUCKET_ROUTES.replace(
+            "fetch_ban:",
+            "  sets:\n    default_boot:\n      bytes: 10000\n"
+            "      files: [AGENTS.md, protocol/work-cycle.md]\nfetch_ban:",
+        )
+        self._lay(routes)
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_fetch_ban_phrase_fails_case_insensitively(self):
+        write(self.root, "design/combat.md", "Never REOPEN THE AGENTS FILE here.\n")
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("fetch_ban: design/combat.md contains the banned phrase" in line for line in self._fails(found)))
+
+    def test_fetch_ban_missing_root_doc_fails(self):
+        routes = BUCKET_ROUTES.replace("  design/combat.md:\n    - reopen the agents file\n", "  BOT.md:\n    - reopen the agents file\n")
+        self._lay(routes)
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("fetch_ban: BOT.md is not in the tree" in line for line in self._fails(found)))
+
+    def test_malformed_bucket_fails_plainly(self):
+        self._lay(BUCKET_ROUTES.replace("conflicts_with:\n  combat:\n    - ui\n", "conflicts_with: combat\n"))
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("conflicts_with must be a mapping" in line for line in self._fails(found)))
+
+    def test_malformed_budget_fails_plainly(self):
+        self._lay(BUCKET_ROUTES.replace("    AGENTS.md: 100\n", "    AGENTS.md: plenty\n"))
+        found = load_graph(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("boot_budgets" in line and "whole number of bytes" in line for line in self._fails(found)))
+
+
 class ContractsTests(unittest.TestCase):
     def test_the_real_registry_passes(self):
         found = contracts_check(load_registry())

@@ -102,6 +102,60 @@ class LayDownTests(unittest.TestCase):
             code, lines = run_cli(argv + ["--root", str(self.root)])
             self.assertEqual(code, 0, (argv, lines))
 
+    def test_laid_down_tree_passes_its_declared_buckets(self):
+        # Issue #187 dogfood: the starter's routes buckets are
+        # enforced by prove load-graph, so a laid-down tree that
+        # declares them with honest sample values passes its own
+        # check — and the enforcement bites when a declaration is
+        # broken. (Appending a bucket below the skeleton's empty
+        # one replaces it: the routes parser reads the last
+        # declaration of a key.)
+        build_starter(self.root)
+        routes_path = self.root / "design/routes.yaml"
+        boot_files = [
+            "AGENTS.md",
+            "protocol/work-cycle.md",
+            "protocol/agent-protocol.md",
+            "design/constraints.md",
+        ]
+        caps = {
+            rel: (self.root / rel).stat().st_size + 100 for rel in boot_files
+        }
+        lines = [
+            "",
+            "conflicts_with:",
+            "  overview:",
+            "    - first-topic",
+            "boot_max:",
+            "  default:",
+            *[f"    - {rel}" for rel in boot_files],
+            "boot_budgets:",
+            "  files:",
+            *[f"    {rel}: {caps[rel]}" for rel in boot_files],
+            "  sets:",
+            "    default_boot:",
+            f"      bytes: {sum(caps.values()) + 1000}",
+            "      files: [AGENTS.md, protocol/work-cycle.md]",
+            "fetch_ban:",
+            "  design/overview.md:",
+            "    - a phrase the overview does not carry",
+        ]
+        routes_path.write_text(
+            routes_path.read_text(encoding="utf-8") + "\n".join(lines) + "\n",
+            encoding="utf-8",
+        )
+        code, out = run_cli(["prove", "load-graph", "--root", str(self.root)])
+        self.assertEqual(code, 0, out)
+        overview = self.root / "design/overview.md"
+        overview.write_text(
+            overview.read_text(encoding="utf-8")
+            + "\na phrase the overview does not carry\n",
+            encoding="utf-8",
+        )
+        code, out = run_cli(["prove", "load-graph", "--root", str(self.root)])
+        self.assertEqual(code, 1, out)
+        self.assertTrue(any("fetch_ban" in line for line in out))
+
     def test_routes_skeleton_keeps_the_role_taxonomy(self):
         build_starter(self.root)
         data, problem = read_routes(self.root / "design/routes.yaml")
@@ -113,6 +167,11 @@ class LayDownTests(unittest.TestCase):
         ):
             self.assertIn(key, data)
         self.assertEqual(data["version"], "1")
+        # The budget declaration's shape is discoverable from the
+        # skeleton itself (issue #187): commented out, so the laid
+        # tree declares no budgets until its owner writes real ones.
+        routes_text = (self.root / "design/routes.yaml").read_text(encoding="utf-8")
+        self.assertIn("# boot_budgets:", routes_text)
 
     def test_generated_surfaces_come_from_their_generators(self):
         build_starter(self.root)
