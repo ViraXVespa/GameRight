@@ -1,8 +1,16 @@
 """``gameright ship``: release exports and publishing, rebuilt from release.py.
 
 The tools audit assigns the demo's release.py to the ship group minus
-the week ritual: ``gameright ship`` = release's web export / Pages. What is
-NOT ported, deliberately:
+the week ritual: ``gameright ship`` = release's web export / Pages.
+Since issue #112 the group serves the tree's *declared target*: a
+``ship`` section in design/routes.yaml (see
+``gameright.core.found.ship_config``) names pages (the Web/Pages
+flow below, the default a demo-era tree gets undeclared) or itch
+(platform builds for itch.io channels, modelled on the game repo's
+protocol/itch-ship-pipeline.md). Upload itself is deliberately NOT
+part of either path: the itch path ends at the verified, zipped
+upload unit plus a printed release-time summary — no tooling holds
+the itch account. What is NOT ported, deliberately:
 
 - week-start / week-pin / ci-archive — the Grok Build week system
   stays with the game repos (decision 16); this repo versions
@@ -23,14 +31,22 @@ The batch, mirroring the demo's Pages pipeline (pages.yml):
 
     mips        enable texture mipmaps on 3D world imports (the
                 pre-export flip the export step depends on)
-    export      the Web export itself: mips, import, export,
-                postexport, with every tracked-file side effect
-                restored afterwards (the demo's export-web, minus
-                --archives)
+    export      the export for the tree's declared target. Pages:
+                mips, import, export, postexport, with every
+                tracked-file side effect restored afterwards (the
+                demo's export-web, minus --archives). Itch: import,
+                export the configured preset, verify the promised
+                artifacts, stamp the version, and with --zip pack
+                the upload unit — the tree itself is never patched.
+    check       prove the tree's declared target is ready to
+                export: config, preset, Godot binary, export
+                templates for its version, version source
     postexport  stamp a Web export: build id from the binary,
                 cache-busted shell, notes script, streamed music
+                (pages target only — refused on an itch tree)
     notes       copy version/changelog JSON onto a Pages site as
                 loose data files plus a notes.js payload
+                (pages target only — refused on an itch tree)
 
 Writers take ``--root`` like the look group; a tree that lacks what a
 command needs degrades to plain-words INFO with exit 0, except where
@@ -42,12 +58,29 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import subprocess
+import sys
+import zipfile
 from pathlib import Path
 
+from gameright.core.changelog import (
+    EntryError,
+    base_from,
+    git_tags,
+    load_entries,
+    next_version,
+)
 from gameright.core.deps import find_program
-from gameright.core.found import Found, _clip, _missing_root, _rel, _root
+from gameright.core.found import (
+    Found,
+    _clip,
+    _missing_root,
+    _rel,
+    _root,
+    ship_config,
+)
 
 # ---------------------------------------------------------------------------
 # mips — enable texture mipmaps (the demo's mips)
@@ -402,6 +435,10 @@ def stamp_export(
 
 def postexport_command(ctx) -> tuple[str, dict]:
     root = _root(ctx)
+    refusal = _pages_only_refusal(root, "postexport")
+    if refusal is not None:
+        ctx.out.extend(refusal.lines)
+        return refusal.status, refusal.fields
     target = Path(str(getattr(ctx.args, "target", ""))).expanduser()
     if not target.is_absolute():
         target = Path.cwd() / target
@@ -501,6 +538,10 @@ def publish_notes(root: Path, site: Path) -> Found:
 
 def notes_command(ctx) -> tuple[str, dict]:
     root = _root(ctx)
+    refusal = _pages_only_refusal(root, "notes")
+    if refusal is not None:
+        ctx.out.extend(refusal.lines)
+        return refusal.status, refusal.fields
     site_arg = getattr(ctx.args, "site", None)
     if site_arg:
         # An explicit --site is read relative to the root when it is
@@ -721,8 +762,50 @@ def run_export(
 
 def export_command(ctx) -> tuple[str, dict]:
     root = _root(ctx)
-    out_arg = getattr(ctx.args, "out", None)
+    config, problem = ship_config(root)
+    if problem:
+        ctx.out.line(problem)
+        ctx.out.line(
+            "ship export did not run: fix the ship section in "
+            "design/routes.yaml first."
+        )
+        return "FAIL", {"found": 0, "error": "ship-config"}
     debug = bool(getattr(ctx.args, "debug", False))
+    zip_it = bool(getattr(ctx.args, "zip", False))
+    out_arg = getattr(ctx.args, "out", None)
+    timeout = int(getattr(ctx.args, "timeout", 900) or 900)
+    if config["target"] == "itch":
+        if debug:
+            ctx.out.line(
+                "--debug exports the Web Debug preset, a pages-target "
+                "mode; this tree's ship target is itch. Nothing was "
+                "exported."
+            )
+            return "INFO", {"found": 0, "target": "itch"}
+        if out_arg:
+            ctx.out.line(
+                "The itch target exports where the configured preset's "
+                "export_path points; --out applies to the pages target "
+                "only. Nothing was exported."
+            )
+            return "INFO", {"found": 0, "target": "itch"}
+        found = run_export_itch(
+            root,
+            godot=getattr(ctx.args, "godot", None),
+            preset=str(getattr(ctx.args, "preset", None) or config["preset"]),
+            channel=config["channel"],
+            zip_it=zip_it,
+            timeout=timeout,
+        )
+        ctx.out.extend(found.lines)
+        return found.status, found.fields
+    if zip_it:
+        ctx.out.line(
+            "--zip packs an itch upload unit; this tree's ship target "
+            "is pages, whose export publishes a folder, not a zip. "
+            "Nothing was exported."
+        )
+        return "INFO", {"found": 0, "target": "pages"}
     if out_arg:
         out_dir = Path(str(out_arg)).expanduser()
         if not out_dir.is_absolute():
@@ -735,9 +818,9 @@ def export_command(ctx) -> tuple[str, dict]:
         root,
         out_dir,
         godot=getattr(ctx.args, "godot", None),
-        preset=str(getattr(ctx.args, "preset", None) or "Web"),
+        preset=str(getattr(ctx.args, "preset", None) or config["preset"]),
         debug=debug,
-        timeout=int(getattr(ctx.args, "timeout", 900) or 900),
+        timeout=timeout,
     )
     ctx.out.extend(found.lines)
     return found.status, found.fields
@@ -749,3 +832,525 @@ def _export_debug_needs_out(ctx) -> tuple[str, dict]:
         "release export only, as in the demo."
     )
     return "INFO", {"found": 0}
+
+
+# ---------------------------------------------------------------------------
+# ship targets — the itch path and the readiness check (issue #112)
+#
+# The pages path above is the demo's. The itch path is modelled on the
+# game repo's own hand-rolled pipeline (protocol/itch-ship-pipeline.md
+# in WhatDwellsBelow, its tools/build.py): headless import, export the
+# named preset, verify the artifacts the preset promises, stamp the
+# version from the changelog scheme, and — with --zip — pack the
+# export folder's contents as the upload unit. The tree itself is
+# never patched: a build contains exactly the tree's content. The
+# upload itself is release-time browser work, deliberately — no
+# tooling holds the itch account, so the path ends at the verified
+# upload unit plus a printed summary of the release-time steps.
+# ---------------------------------------------------------------------------
+
+
+def parse_preset_details(text: str) -> list[dict]:
+    """One dict per preset: name, platform, export_path, embed_pck.
+
+    parse_presets reads names only; the itch path also needs where a
+    preset promises to write (its export_path) and whether the .pck
+    travels inside the binary (binary_format/embed_pck in the
+    preset's options) — together they name the artifacts an export
+    must verify. embed_pck is None when the options do not name it.
+    """
+    presets: list[dict] = []
+    current: dict | None = None
+    in_options = False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("["):
+            match = re.match(r"\[preset\.(\d+)(\.options)?\]", stripped)
+            if match and not match.group(2):
+                current = {
+                    "name": "",
+                    "platform": "",
+                    "export_path": "",
+                    "embed_pck": None,
+                }
+                presets.append(current)
+                in_options = False
+            elif match:
+                in_options = True
+            else:
+                current = None
+                in_options = False
+            continue
+        if current is None:
+            continue
+        key, sep, value = stripped.partition("=")
+        if not sep:
+            continue
+        key = key.strip()
+        value = value.strip().strip('"')
+        if in_options:
+            if key.endswith("embed_pck"):
+                current["embed_pck"] = value == "true"
+        elif key in ("name", "platform", "export_path"):
+            current[key] = value
+    return presets
+
+
+def _project_name(root: Path) -> str:
+    """The game's display name from project.godot, else the folder name."""
+    project = root / "project.godot"
+    if project.is_file():
+        text = project.read_text(encoding="utf-8", errors="replace")
+        match = re.search(r'(?m)^config/name\s*=\s*"([^"]+)"', text)
+        if match and match.group(1).strip():
+            return match.group(1).strip()
+    return root.name
+
+
+def _godot_templates_version(exe: Path) -> tuple[str, str]:
+    """(templates folder version, problem) for a Godot binary.
+
+    The binary's --version prints e.g. "4.7.2.stable.official.<hash>";
+    the export templates live in a folder named by its first four
+    fields ("4.7.2.stable") — the game pipeline's rule.
+    """
+    code, tail = _run_step([str(exe), "--version"], 60)
+    if code != 0:
+        return "", f"the Godot binary at {exe} did not answer --version"
+    fields = tail.strip().split(".")
+    if len(fields) < 4 or not all(part.isdigit() for part in fields[:3]):
+        return "", f"unreadable Godot version string: {tail.strip()!r}"
+    return ".".join(fields[:4]), ""
+
+
+def _export_templates_dir(version: str) -> Path:
+    """Where the editor reads export templates for a version, per OS."""
+    if sys.platform == "darwin":
+        return (
+            Path.home()
+            / "Library"
+            / "Application Support"
+            / "Godot"
+            / "export_templates"
+            / version
+        )
+    if sys.platform == "win32":
+        base = Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming")
+        return base / "Godot" / "export_templates" / version
+    data_home = Path(
+        os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share"
+    )
+    return data_home / "godot" / "export_templates" / version
+
+
+def _templates_problem(exe: Path) -> tuple[str, str]:
+    """(version, problem): problem is "" when the export templates
+    for the binary's version are installed."""
+    version, problem = _godot_templates_version(exe)
+    if problem:
+        return "", problem
+    folder = _export_templates_dir(version)
+    if not (folder / "version.txt").is_file():
+        return version, (
+            f"export templates for Godot {version} are not installed "
+            f"(looked in {folder}): they are a separate download from "
+            "the editor, the same release as the binary — install "
+            "them before exporting"
+        )
+    return version, ""
+
+
+def _ship_version(root: Path) -> tuple[str, str, str]:
+    """(label, source, problem): the version an itch build stamps.
+
+    The changelog scheme, as the game pipeline runs it: the tree's
+    root version.json once a release has stamped it (a "version"
+    other than the 0.0.0 placeholder), else the derived next
+    version — the changelog's newest release raised by the largest
+    pending entry bump, or that newest release itself when nothing
+    pends. Derivation reuses gameright.core.changelog, the same
+    machinery `gameright doc changelog next` reports.
+    """
+    stamped = root / "version.json"
+    if stamped.is_file():
+        try:
+            data = json.loads(stamped.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            return "", "", f"version.json is present but cannot be read ({exc})"
+        if isinstance(data, dict):
+            value = str(data.get("version") or data.get("label") or "").strip()
+            if value and value != "0.0.0":
+                return value, "version.json", ""
+    changelog_path = root / "CHANGELOG.md"
+    text = ""
+    if changelog_path.is_file():
+        try:
+            text = changelog_path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            return "", "", f"CHANGELOG.md cannot be read ({exc})"
+    entries, problems = load_entries(root / "changelog" / "unreleased")
+    if problems:
+        return "", "", (
+            f"the pending changelog entries cannot be read: {problems[0]}"
+        )
+    try:
+        base, source = base_from(git_tags(root), text)
+    except EntryError as exc:
+        return "", "", (
+            f"no version source: {exc}. Stamp version.json at the "
+            "tree root, or set up the changelog scheme (CHANGELOG.md "
+            "plus changelog/unreleased/ entries)."
+        )
+    nxt = next_version(base, entries)
+    if nxt is not None:
+        return str(nxt), f"derived next version (base {base} from {source})", ""
+    return str(base), f"the changelog's newest release (from {source})", ""
+
+
+def _pages_only_refusal(root: Path, command: str) -> Found | None:
+    """The refusal for a pages-only command on an itch-target tree.
+
+    postexport stamps Web exports and notes publishes onto a Pages
+    site; on a tree whose declared target is itch, either would put
+    Web stamping on a platform build — refused in plain words,
+    naming the target, before anything is written. A ship section
+    that cannot be read refuses the same way: the declaration is
+    what decides which target's machinery is safe to run.
+    """
+    config, problem = ship_config(root)
+    if problem:
+        return Found(
+            lines=[
+                problem,
+                f"ship {command} did not run: the tree's ship "
+                "declaration must be readable before its target can "
+                "be honoured.",
+            ],
+            status="FAIL",
+            fields={"found": 0, "error": "ship-config"},
+        )
+    if config["target"] == "itch":
+        return Found(
+            lines=[
+                f"This tree's ship target is itch (design/routes.yaml), "
+                f"and ship {command} is a pages-target command — it "
+                "works on Web exports and Pages sites only.",
+                "Nothing was written. The itch path is `gameright "
+                "ship export` (and `gameright ship check` proves the "
+                "tree is ready for it).",
+            ],
+            status="FAIL",
+            fields={"found": 0, "target": "itch", "error": "wrong-target"},
+        )
+    return None
+
+
+def run_export_itch(
+    root: Path,
+    *,
+    godot: str | None = None,
+    preset: str,
+    channel: str,
+    zip_it: bool = False,
+    timeout: int = 900,
+) -> Found:
+    """The itch export: import -> export -> verify -> stamp (-> zip).
+
+    Preflight refuses in plain words before anything runs: the
+    preset must exist and promise an export path, the Godot binary
+    must be findable, the export templates for its version must be
+    installed, and the version must have a source. Nothing in the
+    tree is patched — the import's own cache is the only side
+    effect, exactly as in the game pipeline.
+    """
+    if not root.is_dir():
+        return _missing_root(root, "the export")
+    presets_file = root / "export_presets.cfg"
+    if not (root / "project.godot").is_file() or not presets_file.is_file():
+        return Found(
+            lines=[
+                f"{root} is not a Godot project with export presets "
+                "(project.godot / export_presets.cfg missing).",
+                "There is nothing to export here; point --root at a game repo.",
+            ],
+            fields={"found": 0},
+        )
+    text = presets_file.read_text(encoding="utf-8", errors="replace")
+    details = {d["name"]: d for d in parse_preset_details(text)}
+    if preset not in details:
+        return Found(
+            lines=[
+                f"No preset named {preset!r} in export_presets.cfg.",
+                "Presets present: "
+                + (", ".join(details) if details else "(none)"),
+            ],
+            fields={"found": 0, "preset": preset},
+        )
+    detail = details[preset]
+    if not detail["export_path"]:
+        return Found(
+            lines=[
+                f"Preset {preset!r} declares no export_path in "
+                "export_presets.cfg.",
+                "The itch target exports where the preset promises "
+                "to write; give the preset an export path (the editor "
+                "writes one when the preset is created) and try again.",
+            ],
+            status="FAIL",
+            fields={"found": 1, "preset": preset, "failed_step": "preset-export-path"},
+        )
+    exe = _find_godot(godot)
+    if exe is None:
+        return Found(
+            lines=[
+                "No Godot executable found (looked at --godot, $GODOT_BIN, "
+                "`godot` on PATH, and the pinned install).",
+                "Install Godot or pass --godot with the binary's path; "
+                "nothing was exported.",
+            ],
+            fields={"found": 0, "preset": preset},
+        )
+    _version, templates_problem = _templates_problem(exe)
+    if templates_problem:
+        return Found(
+            lines=[templates_problem, "Nothing was exported."],
+            status="FAIL",
+            fields={"found": 1, "preset": preset, "failed_step": "export-templates"},
+        )
+    label, version_source, version_problem = _ship_version(root)
+    if version_problem:
+        return Found(
+            lines=[
+                version_problem,
+                "Nothing was exported: an itch build ships stamped "
+                "with its version, and this tree's version has no "
+                "readable source.",
+            ],
+            status="FAIL",
+            fields={"found": 1, "preset": preset, "failed_step": "version"},
+        )
+    export_path = Path(detail["export_path"])
+    if not export_path.is_absolute():
+        export_path = root / export_path
+    out_dir = export_path.parent
+    lines: list[str] = [
+        f"export {preset!r} (itch target, channel {channel}) from {root} using {exe}",
+        f"version: {label} ({version_source})",
+    ]
+    try:
+        out_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        lines.append(
+            f"step prepare-output failed: cannot create {out_dir} "
+            f"({exc.strerror or exc})"
+        )
+        return Found(
+            lines=lines,
+            status="FAIL",
+            fields={"found": 1, "preset": preset, "failed_step": "prepare-output"},
+        )
+    code, tail = _run_step(
+        [str(exe), "--headless", "--path", str(root), "--import"], timeout
+    )
+    lines.append(f"step godot-import exit={code}" + (f" ({_clip(tail)})" if tail else ""))
+    if code != 0:
+        return Found(
+            lines=lines,
+            status="FAIL",
+            fields={"found": 1, "preset": preset, "failed_step": "godot-import"},
+        )
+    code, tail = _run_step(
+        [
+            str(exe),
+            "--headless",
+            "--path",
+            str(root),
+            "--export-release",
+            preset,
+            str(export_path),
+        ],
+        timeout,
+    )
+    lines.append(f"step godot-export exit={code}" + (f" ({_clip(tail)})" if tail else ""))
+    if code != 0:
+        return Found(
+            lines=lines,
+            status="FAIL",
+            fields={"found": 1, "preset": preset, "failed_step": "godot-export"},
+        )
+    artifacts: list[Path] = []
+    problems: list[str] = []
+    if export_path.is_file() and export_path.stat().st_size > 0:
+        artifacts.append(export_path)
+    else:
+        problems.append(
+            f"the export reported success but {export_path} is not "
+            "there (or is empty) — the preset did not deliver what "
+            "it promised"
+        )
+    pck = export_path.with_suffix(".pck")
+    if detail["embed_pck"] is False:
+        if pck.is_file() and pck.stat().st_size > 0:
+            artifacts.append(pck)
+        else:
+            problems.append(
+                f"the preset does not embed its .pck, but {pck} is "
+                "not beside the export (or is empty) — the build "
+                "would ship without its data"
+            )
+    elif pck.is_file() and pck.stat().st_size > 0:
+        artifacts.append(pck)
+    if problems:
+        lines.extend(problems)
+        return Found(
+            lines=lines,
+            status="FAIL",
+            fields={"found": 1, "preset": preset, "failed_step": "verify-artifacts"},
+        )
+    for artifact in artifacts:
+        lines.append(
+            f"artifact: {_rel(root, artifact)} {artifact.stat().st_size} bytes"
+        )
+    stamp = {
+        "version": label,
+        "channel": channel,
+        "preset": preset,
+        "platform": detail["platform"],
+    }
+    (out_dir / "version.json").write_text(
+        json.dumps(stamp, indent=2) + "\n", encoding="utf-8"
+    )
+    lines.append(f"stamped {out_dir} with version {label} (version.json)")
+    zip_path: Path | None = None
+    if zip_it:
+        project = _project_name(root).replace(" ", "")
+        zip_path = out_dir.parent / f"{project}-{label}-{channel}.zip"
+        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+            for artifact in sorted(out_dir.rglob("*")):
+                if artifact.is_file():
+                    zf.write(artifact, artifact.relative_to(out_dir))
+        lines.append(
+            f"upload unit: {zip_path} {zip_path.stat().st_size} bytes "
+            "(the export folder's contents, zipped)"
+        )
+    unit = zip_path if zip_path is not None else out_dir
+    platform = detail["platform"] or channel
+    lines.append(
+        f"release time: upload {unit.name} in the browser (itch.io "
+        "project dashboard -> Uploads -> Upload new file), tick the "
+        f"{platform} platform box, and save. No tooling holds the "
+        "itch account — the browser upload is the route, deliberately."
+    )
+    return Found(
+        lines=lines,
+        status="PASS",
+        fields={
+            "found": 1,
+            "target": "itch",
+            "preset": preset,
+            "channel": channel,
+            "version": label,
+            "out": str(out_dir),
+            "zip": str(zip_path) if zip_path is not None else "",
+        },
+    )
+
+
+def build_ship_check(root: Path, godot: str | None = None) -> Found:
+    """Prove a tree's declared ship target is ready to export.
+
+    The adoption gate: every input an export stands on is checked
+    and every problem is listed in plain words — the ship config
+    itself, the named preset (and, for itch, its export path), the
+    Godot binary, the export templates for its version, and the
+    version source. PASS means the tree is genuinely ready; FAIL
+    lists what is missing, all of it, not just the first.
+    """
+    if not root.is_dir():
+        return _missing_root(root, "the ship configuration")
+    config, config_problem = ship_config(root)
+    target = config["target"]
+    preset = config["preset"]
+    presets_file = root / "export_presets.cfg"
+    if not (root / "project.godot").is_file() or not presets_file.is_file():
+        return Found(
+            lines=[
+                f"{root} is not a Godot project with export presets "
+                "(project.godot / export_presets.cfg missing).",
+                "There is no ship target to check here; point --root "
+                "at a game repo.",
+            ],
+            fields={"found": 0, "target": target},
+        )
+    problems: list[str] = []
+    notes: list[str] = []
+    if config_problem:
+        problems.append(config_problem)
+    text = presets_file.read_text(encoding="utf-8", errors="replace")
+    details = {d["name"]: d for d in parse_preset_details(text)}
+    detail = details.get(preset)
+    if detail is None:
+        problems.append(
+            f"no preset named {preset!r} in export_presets.cfg "
+            "(presets present: "
+            + (", ".join(details) if details else "(none)")
+            + ")"
+        )
+    elif target == "itch" and not detail["export_path"]:
+        problems.append(
+            f"preset {preset!r} declares no export_path — the itch "
+            "target exports where the preset promises to write"
+        )
+    exe = _find_godot(godot)
+    if exe is None:
+        problems.append(
+            "no Godot executable found (looked at --godot, $GODOT_BIN, "
+            "`godot` on PATH, and the pinned install)"
+        )
+    else:
+        version, templates_problem = _templates_problem(exe)
+        if templates_problem:
+            problems.append(templates_problem)
+        else:
+            notes.append(f"godot: {exe} (export templates for {version} installed)")
+    label, version_source, version_problem = _ship_version(root)
+    if version_problem:
+        if target == "pages" and _version_label(root) != "dev":
+            label = _version_label(root)
+            notes.append(f"version: {label} (scripts/data/version.json)")
+        else:
+            problems.append(f"version source: {version_problem}")
+    else:
+        notes.append(f"version: {label} ({version_source})")
+    header = f"ship target: {target} (preset {preset!r}"
+    if target == "itch":
+        header += f", channel {config['channel'] or '(undeclared)'}"
+    header += ")"
+    fields = {
+        "found": 1,
+        "target": target,
+        "preset": preset,
+        "channel": config["channel"],
+    }
+    if problems:
+        lines = [
+            header,
+            "this tree is NOT ready to export:",
+            *[f"  problem: {problem}" for problem in problems],
+            *notes,
+        ]
+        return Found(
+            lines=lines, status="FAIL", fields={**fields, "problems": len(problems)}
+        )
+    lines = [
+        header,
+        *notes,
+        "ready: `gameright ship export` builds this tree's target",
+    ]
+    return Found(lines=lines, status="PASS", fields={**fields, "version": label})
+
+
+def check_command(ctx) -> tuple[str, dict]:
+    found = build_ship_check(_root(ctx), godot=getattr(ctx.args, "godot", None))
+    ctx.out.extend(found.lines)
+    return found.status, found.fields

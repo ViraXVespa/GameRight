@@ -2035,8 +2035,25 @@
     }
   },
   {
+    "name": "gameright_ship_check",
+    "description": "Prove a tree's declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Game tree to work on (default: this package's checkout)."
+        },
+        "godot": {
+          "type": "string",
+          "description": "Godot executable (default: $GODOT_BIN, then `godot` on PATH)."
+        }
+      }
+    }
+  },
+  {
     "name": "gameright_ship_export",
-    "description": "Export the Web build: mips, import, Godot export, and the postexport stamp.",
+    "description": "Export the tree's declared ship target (design/routes.yaml): pages (Web build + postexport stamp) or itch (preset export, verified, version-stamped, optional upload zip).",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -2046,7 +2063,7 @@
         },
         "out": {
           "type": "string",
-          "description": "Export folder (default: <root>/_out/web; a relative path is taken from --root)."
+          "description": "Pages target: export folder (default: <root>/_out/web; a relative path is taken from --root)."
         },
         "godot": {
           "type": "string",
@@ -2054,13 +2071,17 @@
         },
         "preset": {
           "type": "string",
-          "default": "Web",
-          "description": "Export preset name (default: Web)."
+          "description": "Export preset name (default: the tree's ship config preset, else Web)."
         },
         "debug": {
           "type": "boolean",
           "default": false,
-          "description": "Export the 'Web Debug' preset instead; needs --out (a scratch folder)."
+          "description": "Pages target: export the 'Web Debug' preset instead; needs --out (a scratch folder)."
+        },
+        "zip": {
+          "type": "boolean",
+          "default": false,
+          "description": "Itch target: also pack the export folder's contents as the upload zip, named with project, version and channel."
         },
         "timeout": {
           "type": "integer",
