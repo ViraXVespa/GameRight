@@ -3,6 +3,8 @@
 [![PyPI version](https://img.shields.io/pypi/v/gameright.svg)](https://pypi.org/project/gameright/)
 [![Python versions](https://img.shields.io/pypi/pyversions/gameright.svg)](https://pypi.org/project/gameright/)
 
+<!-- mcp-name: io.github.ViraXVespa/gameright -->
+
 A portable, token-efficient **agent coding harness for game
 development**: a modular CLI with a generated MCP surface for
 lookup, proof and evidence, and design documentation — the jobs
