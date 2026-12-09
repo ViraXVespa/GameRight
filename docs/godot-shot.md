@@ -44,7 +44,12 @@ reports on-screen text sizes per screen and viewport in CSS px from
 records a catalog movie (`tools/data/movies.json`: a scenario's
 setup plus an input timeline) through Godot's movie maker and cuts
 it between its marks with ffmpeg (`gameright.media.clip`'s
-`encode_seq`).
+`encode_seq`). The encode is the shot group's one cross-toolset
+reach: a standalone `gameright-godot-shot` install needs
+gameright-media for it, declared as the package's optional
+`movie` extra — `pip install "gameright-godot-shot[movie]"`
+pulls it in. Without it the rest of the group works and only
+a movie encode refuses, in plain words naming that command.
 `fullmap` runs the game's sweep op and stitches the tiles into one
 map PNG, scoring the seams. `review` stages PNGs with a job file in
 a scratch folder and runs an external reviewer program over them —
