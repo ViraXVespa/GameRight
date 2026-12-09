@@ -1,0 +1,8 @@
+img — Image operations on the imglib package: chroma keying, matte checks, image diffs.
+  gameright img about          Describe the img phase group and list its commands.
+  gameright img compare        Pixel diff of two images with the imglib metrics (score, changed share, regions).
+  gameright img info           Describe one image: size, alpha, content box, palette (imglib look.describe).
+  gameright img key            Key one chroma plate to alpha with the imglib staged keyer (matte.key).
+  gameright img matte          Inspect a keyed picture: alpha facts plus the plate-bleed halo check; bleed fails.
+  gameright img remap          Repaint a generated chroma plate to exact #FF00FF (the demo's plate-remap).
+RESULT INFO group=img

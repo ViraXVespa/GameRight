@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameRight — lint</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div class="wrap">
+<nav class="crumb"><a href="index.html">← the showroom floor</a></nav>
+<h2>gameright lint — Code hygiene writers: split, move, requal, blanks — they rewrite GDScript.</h2>
+<p class="lede">For Godot projects whose GDScript an agent restructures: the rewrite — split, move, requalify, normalize — is a mechanical command with a counted result, not an improvised edit.</p>
+<div class="situation"><p class="visitor">Every new agent project starts by reinventing the scaffolding.</p><p>One harness, installed once and reused: a modular CLI whose parser, MCP tool list and catalog are generated from a single definition per command, toolsets that plug into a federated registry through entry points, CI wiring that is generated for the tree&#x27;s actual surfaces, and a ship group that takes a tree&#x27;s declared release target instead of a hand-rolled release script.</p></div>
+<article class="card" id="cmd-lint-about" data-command="lint about">
+<h3><code>gameright lint about</code></h3>
+<p>Describe the lint phase group and list its commands.</p>
+<p class="label">What it looks like when it works</p>
+<pre>lint — Code hygiene writers: split, move, requal, blanks — they rewrite GDScript.
+  gameright lint about         Describe the lint phase group and list its commands.
+  gameright lint blanks        Collapse consecutive blank lines to one (BOM and line endings kept; strings and fences are content).
+  gameright lint move          Move or rename a facade cluster (git mv) and rewrite every reference to it.
+  gameright lint requal        Qualify names that moved to helper modules: bare uses become Mod.name.
+  gameright lint split         Split a GDScript into a facade plus cluster-folder helpers (a plan names what moves).
+RESULT INFO group=lint</pre>
+<p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects whose GDScript an agent restructures: the rewrite — split, move, requalify, normalize — is a mechanical command with a counted result, not an improvised edit.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the lint docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-lint-blanks" data-command="lint blanks">
+<h3><code>gameright lint blanks</code></h3>
+<p>Collapse consecutive blank lines to one (BOM and line endings kept; strings and fences are content).</p>
+<p class="label">What it looks like when it works</p>
+<pre>normalize-blanks
+scanned=1
+messy.gd
+changed=1
+RESULT PASS changed=1 scanned=1 dry_run=True</pre>
+<p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects whose GDScript an agent restructures: the rewrite — split, move, requalify, normalize — is a mechanical command with a counted result, not an improvised edit.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the lint docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-lint-move" data-command="lint move">
+<h3><code>gameright lint move</code></h3>
+<p>Move or rename a facade cluster (git mv) and rewrite every reference to it.</p>
+<p class="label">What it produces</p>
+<p>Git-moves the facade cluster and rewrites every reference to the old paths; the RESULT line counts the files moved and edited.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects whose GDScript an agent restructures: the rewrite — split, move, requalify, normalize — is a mechanical command with a counted result, not an improvised edit.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the lint docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-lint-requal" data-command="lint requal">
+<h3><code>gameright lint requal</code></h3>
+<p>Qualify names that moved to helper modules: bare uses become Mod.name.</p>
+<p class="label">What it produces</p>
+<p>Rewrites bare uses of names that moved into helper modules as Mod.name, file by file, with a per-file change count.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects whose GDScript an agent restructures: the rewrite — split, move, requalify, normalize — is a mechanical command with a counted result, not an improvised edit.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the lint docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-lint-split" data-command="lint split">
+<h3><code>gameright lint split</code></h3>
+<p>Split a GDScript into a facade plus cluster-folder helpers (a plan names what moves).</p>
+<p class="label">What it produces</p>
+<p>Writes the facade plus the cluster-folder helpers a split plan names, and reports the new files and their sizes.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects whose GDScript an agent restructures: the rewrite — split, move, requalify, normalize — is a mechanical command with a counted result, not an improvised edit.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the lint docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap">
+<p>Generated by tools/showcase.py from generated/catalog.md — do not edit by hand.<br>
+GameRight 0.1.5 · <a href="https://github.com/ViraXVespa/GameRight">github.com/ViraXVespa/GameRight</a> · <a href="https://pypi.org/project/gameright/">PyPI</a> · <a href="https://github.com/ViraXVespa/GameRight/blob/main/generated/catalog.md">the full command catalog</a></p>
+</div>
+</footer>
+</body>
+</html>

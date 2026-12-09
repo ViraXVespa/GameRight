@@ -1,0 +1,3 @@
+size 16x16 RGBA | opaque 100.0% (partial 0.0%) | content box [0, 0, 16, 16] | margins L0 T0 R0 B0
+palette #C81E1E:100.0%
+RESULT PASS w=16 h=16 alpha_pct=100.0

@@ -1,0 +1,5 @@
+media — Media utilities: ffmpeg clip edits, placeholder SFX.
+  gameright media about        Describe the media phase group and list its commands.
+  gameright media clip         ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark, plus the compose layer (ba, punch, callout, montage, spec).
+  gameright media sfx          Placeholder SFX wavs from a cue spec (sine/noise/mix/cat synth graphs).
+RESULT INFO group=media

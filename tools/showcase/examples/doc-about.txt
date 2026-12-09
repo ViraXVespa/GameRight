@@ -1,0 +1,11 @@
+doc — Docs and numbers: documentation, tunables, catalogs.
+  gameright doc about          Describe the doc phase group and list its commands.
+  gameright doc changelog      Changelog mechanics: check entries, derive the next version, assemble a release.
+  gameright doc code-map       The design/code-map.md table: check coverage, print a row, patch a row, sweep a system.
+  gameright doc mcp            Serve the command registry as an MCP server over stdio: every command as a tool, read-only unless --write.
+  gameright doc patch          Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.
+  gameright doc prune          Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.
+  gameright doc roadmap        The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.
+  gameright doc task           Shared task files in design/tasks/: list, show, new, update, done, index, check.
+  gameright doc tunable        The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.
+RESULT INFO group=doc
