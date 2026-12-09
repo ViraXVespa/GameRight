@@ -95,7 +95,7 @@ def register(registry: Registry) -> None:
         Command(
             name="starter",
             group="setup",
-            help="Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).",
+            help="Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).",
             handler="gameright.core.starter:starter",
             args=(
                 Arg(
@@ -149,7 +149,7 @@ def register(registry: Registry) -> None:
                 Arg(
                     "force",
                     kind="flag",
-                    help="Replace starter-managed files that already exist with different content (without it, a differing file is a refusal and nothing is written).",
+                    help="Replace starter-managed files that already exist with different content (without it, a differing file is a refusal and nothing is written). Create-once files (changelog/README.md, SETUP_NOTES.md) are never replaced, with or without --force.",
                 ),
             ),
         )

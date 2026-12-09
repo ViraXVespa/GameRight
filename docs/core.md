@@ -198,7 +198,14 @@ modules (`--module`: graph, sessions, phases, worker, language,
 refactor, tools-code-map, tool-catalogues, machine, media,
 coverage, freeze, archives, automation, skills) the project
 names. None is forced; an unselected module leaves no file, route
-or index row behind.
+or index row behind. Two further files stand apart from the
+managed set as **create-once**: `changelog/README.md` — the
+changelog scheme's local record (the entry scheme and the
+version anchor, 0.1.0 for a new line) — and `SETUP_NOTES.md`,
+the setup's record of itself, its configured section pre-filled
+from the run's own facts. Both exist to be edited by the
+adopter, so the starter writes each only when absent and never
+compares or replaces it afterwards.
 
 Generated surfaces are never static starter text: the roadmap is
 created by `doc roadmap init` and rendered by its `render`, the
@@ -210,7 +217,8 @@ run finishes by running the prescribed checks over its own
 output; a starter whose tree fails them has failed. The
 discipline is the house's: differing existing files are a
 plain-words refusal, never a silent overwrite (`--force`
-replaces deliberately), and a tree that already carries a
+replaces deliberately — and never reaches the create-once
+files), and a tree that already carries a
 design/protocol corpus is refused toward `--classify` — the
 classification worksheet (routes role, header status, functional
 class, proposed destination per doc), which writes nothing and
