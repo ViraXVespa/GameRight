@@ -137,6 +137,16 @@ on other engines. For a game repo that already exists — its own
 layout, changelog, and history — [docs/adopting.md](docs/adopting.md)
 is the incremental path.
 
+## See it work first
+
+[examples/sample-project/](examples/sample-project/) is a tiny
+fictional game project whose paperwork is kept the GameRight
+way. Clone this repo, `pip install gameright`, and run three
+commands in that folder — the tool checks itself, the project's
+routing checks itself, and the plan checks itself, each ending
+in a plain `RESULT PASS`. Two minutes, nothing of yours at
+risk.
+
 ## Try it in your game
 
 Paste this prompt to the agent that works in your game repo.
