@@ -68,9 +68,9 @@ assert ids == [
     "look facade", "look scenes", "look scripts",
     "prove build", "prove deps", "prove dupes", "prove gd-load",
     "prove import", "prove script-cap", "prove smoke", "prove unused",
-    "prove warnscan", "setup about", "setup ci", "status about", "status packet",
+    "prove warnscan", "setup about", "setup ci",
     "ship about", "ship check", "ship export", "ship mips",
-    "ship notes", "ship postexport",
+    "ship notes", "ship postexport", "status about", "status packet",
 ], ids
 
 # The contract check passes over the partial registry: every handler
