@@ -225,7 +225,7 @@ Arguments:
 
 ### `gameright prove load-graph`
 
-Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.
+Check design/routes.yaml against the design docs: routed docs exist, design docs are routed; and the design/protocol indexes against the filesystem: index rows resolve, docs carry rows.
 
 Arguments:
 
