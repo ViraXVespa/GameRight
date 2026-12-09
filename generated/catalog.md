@@ -225,7 +225,7 @@ Arguments:
 
 ### `gameright prove load-graph`
 
-Check design/routes.yaml against the design docs: routed docs exist, design docs are routed, and the declared routes buckets (conflicts_with, boot_max, fetch_ban, boot_budgets) hold.
+Check design/routes.yaml against the design docs: routed docs exist, design docs are routed, the declared routes buckets (conflicts_with, boot_max, fetch_ban, boot_budgets) hold, and no doc declared with the index vocabulary's not-started word carries a filled-in Decided record.
 
 Arguments:
 
