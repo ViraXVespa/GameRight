@@ -920,7 +920,7 @@ Arguments:
 - `--key` (option, str) — Tunable key or alias (get/set/add), or a key fragment to filter by (list).
 - `--set` (option, str) — The new Live cell text (set), or the new row's Live cell (add).
 - `--after` (option, str) — Existing key: the new row goes below its row (add).
-- `--system` (option, str) — Read only this system's file (default: all four tunables files).
+- `--system` (option, str) — Read only this system's file (default: every design/tunables*.md file). The vocabulary is the tree's own files: design/tunables.md is 'main', design/tunables-<name>.md is '<name>'.
 - `--verbose` (flag) — With get: every matching row with all its fields.
 - `--dry-run` (flag) — Report what would change; write nothing (set/add).
 
