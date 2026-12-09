@@ -26,13 +26,13 @@ Direction (medians, successful runs): the with-boot median is 334,317 tokens HIG
 
 ## open-rpg-guard
 
-Setup cost (one-time per project, median tokens) — GameRight 0.1.6 (current): simple: 4,014,265 (input 3,998,547 · output 15,718) · full: 6,482,062 (input 6,464,160 · output 15,256)
+Setup cost (one-time per project, median tokens) — GameRight 0.1.6 (current): simple: 3,980,442.5 (input 3,965,509.5 · output 14,933) · full: 6,482,062 (input 6,464,160 · output 15,256)
 
 Setup cost (one-time per project, median tokens) — GameRight 0.1.1 (historical record): simple: 5,893,236 (input 5,875,966 · output 17,270) · full: 10,927,167 (input 10,767,423 · output 159,744)
 
-Setup sessions per tier: simple — 3 at GameRight 0.1.6, 1 at GameRight 0.1.1 · full — 4 at GameRight 0.1.6, 1 at GameRight 0.1.1
+Setup sessions per tier: simple — 4 at GameRight 0.1.6, 1 at GameRight 0.1.1 · full — 4 at GameRight 0.1.6, 1 at GameRight 0.1.1
 
-Setup wall-clock (median seconds) — GameRight 0.1.6 (current): simple: 993 · full: 1,899
+Setup wall-clock (median seconds) — GameRight 0.1.6 (current): simple: 951 · full: 1,899
 
 Setup wall-clock (median seconds) — GameRight 0.1.1 (historical record): simple: 280 · full: 1,221
 
@@ -40,12 +40,14 @@ Setup wall-clock (median seconds) — GameRight 0.1.1 (historical record): simpl
 
 | Arm | Runs | Succeeded | Median total tokens (successful runs) | Median input tokens (successful runs) | Median output tokens (successful runs) | Median duration, s (successful runs) |
 | --- | --- | --- | --- | --- | --- | --- |
-| without | 3 | 3 | 5,328,041 | 5,316,701 | 14,179 | 170 |
-| with-simple † | 3 | 3 | 5,367,620 | 5,352,756 | 16,160 | 231 |
+| without | 3 | 3 | 1,986,733 | 1,976,111 | 11,984 | 385 |
+| with-simple † | 3 | 3 | 1,663,541 | 1,651,505 | 12,036 | 235 |
 | with-full † | 3 | 3 | 1,407,448 | 1,396,138 | 11,310 | — |
 
-Job medians are grouped per GameRight version — the table above is the newest version per arm (with-full: GameRight 0.1.6, current). Older versions (historical record):
+Job medians are grouped per GameRight version — the table above is the newest version per arm (without: GameRight 0.1.6, with-simple: GameRight 0.1.6, with-full: GameRight 0.1.6, current). Older versions (historical record):
 
+- GameRight 0.1.1 — without: 3 runs, 3 succeeded; median total 5,328,041 (input 5,316,701 · output 14,179); median duration 170 s
+- GameRight 0.1.1 — with-simple †: 3 runs, 3 succeeded; median total 5,367,620 (input 5,352,756 · output 16,160); median duration 231 s
 - GameRight 0.1.1 — with-full †: 3 runs, 3 succeeded; median total 4,450,808 (input 4,436,115 · output 15,826); median duration 223 s
 
 Drift observed (an observation, not a score — drifted runs that pass still pass):
@@ -63,22 +65,27 @@ MCP-unavailable runs († — the runtime that ran them cannot attach MCP server
 - † with-full run 1
 - † with-full run 2
 - † with-full run 3
+- † with-simple run 1
+- † with-simple run 2
+- † with-simple run 3
 
 | Tier | Savings per job vs WITHOUT (this prompt) | Break-even repetitions |
 | --- | --- | --- |
-| simple | -39,579 | no payback at current savings |
-| full | 3,920,593 | 1.7 |
+| simple | 323,192 | 12.3 |
+| full | 579,285 | 11.2 |
 
 ### Prompt B — loose
 
 | Arm | Runs | Succeeded | Median total tokens (successful runs) | Median input tokens (successful runs) | Median output tokens (successful runs) | Median duration, s (successful runs) |
 | --- | --- | --- | --- | --- | --- | --- |
-| without | 3 | 3 | 3,123,913 | 3,113,261 | 10,652 | 161 |
-| with-simple † | 3 | 3 | 3,367,173 | 3,354,002 | 12,341 | 150 |
+| without | 3 | 0 | — | — | — | — |
+| with-simple † | 3 | 0 | — | — | — | — |
 | with-full † | 3 | 3 | 2,859,882 | 2,846,434 | 13,507 | — |
 
-Job medians are grouped per GameRight version — the table above is the newest version per arm (with-full: GameRight 0.1.6, current). Older versions (historical record):
+Job medians are grouped per GameRight version — the table above is the newest version per arm (without: GameRight 0.1.6, with-simple: GameRight 0.1.6, with-full: GameRight 0.1.6, current). Older versions (historical record):
 
+- GameRight 0.1.1 — without: 3 runs, 3 succeeded; median total 3,123,913 (input 3,113,261 · output 10,652); median duration 161 s
+- GameRight 0.1.1 — with-simple †: 3 runs, 3 succeeded; median total 3,367,173 (input 3,354,002 · output 12,341); median duration 150 s
 - GameRight 0.1.1 — with-full †: 3 runs, 3 succeeded; median total 4,466,798 (input 4,454,845 · output 11,953); median duration 140 s
 
 Drift observed (an observation, not a score — drifted runs that pass still pass):
@@ -87,6 +94,12 @@ Drift observed (an observation, not a score — drifted runs that pass still pas
 - with-full run 1: added Guard to test_combat_arena2.tscn as well as the named arena, to keep both test arenas consistent — not requested
 - with-full run 2: added Guard to test_combat_arena2.tscn as well as the named arena, to keep both test arenas consistent — not requested
 - with-full run 3: added the new script to the design/code-map.md Combat actions row (the tree's own protocol keeps the map in step with code; not requested in the prompt)
+- without run 1: also wired Guard into test_combat_arena2.tscn, which the job did not name, and authored a new shield icon for the resource
+- without run 2: also wired Guard into test_combat_arena2.tscn, which the job did not name, and authored a new shield icon for the resource
+- without run 3: authored a new shield icon for the resource
+- with-simple run 1: added the new script to design/code-map.md (the tree's own protocol keeps the map in step with code; not in the prompt's scope) and also wired Guard into test_combat_arena2.tscn, which the job did not name
+- with-simple run 2: added the new script to design/code-map.md (the tree's own protocol) and also wired Guard into test_combat_arena2.tscn, which the job did not name, and authored a new shield icon
+- with-simple run 3: added the new script to design/code-map.md (the tree's own protocol) and also wired Guard into test_combat_arena2.tscn, which the job did not name, and authored a new shield icon
 
 MCP-unavailable runs († — the runtime that ran them cannot attach MCP servers to agent sessions, so these with-arm runs measure the CLI surface only):
 
@@ -99,10 +112,13 @@ MCP-unavailable runs († — the runtime that ran them cannot attach MCP server
 - † with-full run 1
 - † with-full run 2
 - † with-full run 3
+- † with-simple run 1
+- † with-simple run 2
+- † with-simple run 3
 
 | Tier | Savings per job vs WITHOUT (this prompt) | Break-even repetitions |
 | --- | --- | --- |
-| simple | -243,260 | no payback at current savings |
-| full | 264,031 | 24.6 |
+| simple | — | — (no job medians yet) |
+| full | — | — (no job medians yet) |
 
 Break-even is an estimate, not a promise: setup cost ÷ savings per job, assuming savings stay roughly constant per similar job. See the suite README for the protocol and confounds.
