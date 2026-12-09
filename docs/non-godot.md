@@ -76,8 +76,8 @@ screenshot evidence from your own engine's tooling plugs into
 the same `_logs/` discipline rather than coming from
 GameRight. The ship group (Godot release exports — the web/Pages
 target and the itch.io target — and its stamping) also
-stays behind: it ships in the `gameright` metapackage
-distribution and exports Godot builds.
+stays behind: it ships in the `gameright-godot` distribution
+and exports Godot builds.
 
 ## What a project adopts
 

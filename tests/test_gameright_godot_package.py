@@ -31,7 +31,7 @@ PKG = ROOT / "packages" / "gameright-godot"
 CORE = ROOT / "packages" / "gameright-core"
 DOC = ROOT / "packages" / "gameright-doc"
 PROVE = ROOT / "packages" / "gameright-prove"
-MODULES = ("__init__", "gates", "prove", "look", "lint")
+MODULES = ("__init__", "gates", "prove", "look", "lint", "ship")
 GODOT_QA_MODULES = (
     "__init__", "__main__", "checkers", "cli", "dupes", "dupes_clone",
     "dupes_gate", "graph", "model", "unused",
@@ -50,6 +50,7 @@ from gameright.core.registry import Registry
 from gameright.godot.definitions import lint as lint_definitions
 from gameright.godot.definitions import look as look_definitions
 from gameright.godot.definitions import prove as prove_definitions
+from gameright.godot.definitions import ship as ship_definitions
 from gameright.prove.prove import contracts_check
 
 assert "wdbtools" not in sys.modules, "gameright-godot imported wdbtools at import time"
@@ -59,6 +60,7 @@ core_definitions.register(registry)
 look_definitions.register(registry)
 prove_definitions.register(registry)
 lint_definitions.register(registry)
+ship_definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
     "doc changelog", "doc mcp",
@@ -67,6 +69,8 @@ assert ids == [
     "prove build", "prove deps", "prove dupes", "prove gd-load",
     "prove import", "prove script-cap", "prove smoke", "prove unused",
     "prove warnscan", "setup about", "setup ci",
+    "ship about", "ship check", "ship export", "ship mips",
+    "ship notes", "ship postexport",
 ], ids
 
 # The contract check passes over the partial registry: every handler
@@ -98,7 +102,7 @@ class PackageLayout(unittest.TestCase):
             self.assertTrue((PKG / rel).is_file(), rel)
         for mod in MODULES:
             self.assertTrue((PKG / "src" / "gameright" / "godot" / f"{mod}.py").is_file(), mod)
-        for mod in ("__init__", "look", "prove", "lint"):
+        for mod in ("__init__", "look", "prove", "lint", "ship"):
             self.assertTrue(
                 (PKG / "src" / "gameright" / "godot" / "definitions" / f"{mod}.py").is_file(),
                 mod,
@@ -130,13 +134,14 @@ class PackageLayout(unittest.TestCase):
                 "look-godot": "gameright.godot.definitions.look:register",
                 "prove-godot": "gameright.godot.definitions.prove:register",
                 "lint": "gameright.godot.definitions.lint:register",
+                "ship": "gameright.godot.definitions.ship:register",
             },
         )
         # The folded kit keeps its standalone console script.
         self.assertEqual(data["project"]["scripts"], {"godot-qa": "godot_qa.cli:main"})
 
     def test_modules_moved_not_copied(self):
-        for mod in ("gates", "prove", "look", "lint"):
+        for mod in ("gates", "prove", "look", "lint", "ship"):
             self.assertFalse(
                 (ROOT / "src" / "wdbtools" / f"{mod}.py").exists(),
                 f"src/wdbtools/{mod}.py still exists — move, don't copy",
@@ -146,13 +151,15 @@ class PackageLayout(unittest.TestCase):
                 f"src/wdbtools/definitions/{mod}.py still exists — move, don't copy",
             )
 
-    def test_root_no_longer_registers_the_godot_providers(self):
+    def test_root_registers_no_providers(self):
+        # Since issue #98 the root distribution is a pure metapackage:
+        # it registers nothing at all — ship, the last group it carried
+        # itself, registers from gameright-godot like everything else.
         data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-        entry_points = data["project"]["entry-points"]["gameright.commands"]
-        self.assertEqual(
-            entry_points,
-            {"ship": "wdbtools.definitions.ship:register"},
+        entry_points = (
+            data["project"].get("entry-points", {}).get("gameright.commands", {})
         )
+        self.assertEqual(entry_points, {})
         self.assertIn(
             f"gameright-godot=={data['project']['version']}",
             data["project"]["dependencies"],

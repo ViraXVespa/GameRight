@@ -29,9 +29,8 @@ pip install gameright-look      # …plus whichever toolsets you need
   `gameright-doc`, `gameright-prove`, `gameright-media`,
   `gameright-img`.
 - Godot-specific toolsets: `gameright-godot`,
-  `gameright-godot-shot` — plus the ship group, which ships in
-  the `gameright` metapackage distribution itself (see
-  [godot-ship.md](godot-ship.md)).
+  `gameright-godot-shot`. The ship group ships inside
+  `gameright-godot` (see [godot-ship.md](godot-ship.md)).
 
 Installing only gameright-core gives a working `gameright` CLI
 (alias `gr`) carrying core's own commands (`gameright doc
