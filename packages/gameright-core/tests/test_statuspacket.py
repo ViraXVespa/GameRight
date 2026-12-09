@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core import definitions, mcp, statuspacket
-from gameright.core.contract import Reporter
+from gameright.core.contract import DEFAULT_MAX_BYTES, DEFAULT_MAX_LINES, Reporter
 from gameright.core.registry import Context, Registry
 from gameright.core.statuspacket import build_packet, roadmap_summary
 
@@ -549,6 +549,80 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["error"], "bad-state")
         self.assertIsNone(packet)
+
+
+class ConfigExampleTests(unittest.TestCase):
+    """Issue #170: the config schema must be discoverable from the
+    shipped surface, and the worked example must never rot against
+    the parser. One copy lives in statuspacket.CONFIG_EXAMPLE;
+    `status about` prints it and docs/status.md carries it, and
+    these tests pin all three to each other and to load_config."""
+
+    def test_example_parses_to_the_documented_structure(self):
+        tmp, root = make_tree(
+            {"design/status.yaml": statuspacket.CONFIG_EXAMPLE}
+        )
+        self.addCleanup(tmp.cleanup)
+        config, problems = statuspacket.load_config(root)
+        self.assertEqual(problems, [])
+        self.assertEqual(config.mode, "rolling")
+        self.assertEqual(config.repos, ["acme/widgets", "acme/gadgets"])
+        hub = config.requesters["hub"]
+        self.assertEqual(hub.mode, "archive")
+        self.assertEqual(
+            hub.repos, ["acme/widgets", "acme/gadgets", "acme/sprockets"]
+        )
+        gadget = config.requesters["gadget-watch"]
+        self.assertEqual(gadget.mode, "")
+        self.assertEqual(gadget.repos, ["acme/gadgets"])
+        self.assertEqual(
+            config.checkouts,
+            {
+                "acme/widgets": "~/workspace/widgets",
+                "acme/gadgets": "~/workspace/gadgets",
+            },
+        )
+        watch = statuspacket.resolve_watch(config, "hub", None, "")
+        self.assertEqual(watch.mode, "archive")
+        self.assertEqual(watch.repos, hub.repos)
+        watch = statuspacket.resolve_watch(config, "gadget-watch", None, "")
+        self.assertEqual(watch.mode, "rolling")
+        self.assertEqual(watch.repos, ["acme/gadgets"])
+
+    def test_about_prints_the_example_and_the_key_lines(self):
+        registry = Registry()
+        definitions.register(registry)
+        command = registry.get("status", "about")
+        stream = io.StringIO()
+        out = Reporter(stream)
+        ctx = Context(command, SimpleNamespace(), out, registry)
+        status, _fields = definitions.about(ctx)
+        self.assertEqual(status, "INFO")
+        text = "\n".join(out.buffered)
+        self.assertIn(statuspacket.CONFIG_EXAMPLE.strip(), text)
+        for key in ("mode", "repos", "requesters", "checkouts"):
+            self.assertTrue(
+                any(line.startswith(f"{key} —") for line in out.buffered),
+                f"about output explains {key}",
+            )
+        # The whole about output must fit the contract's stdout
+        # budget: a block that overflowed would be silently
+        # truncated in the field, example and all.
+        self.assertLessEqual(len(out.buffered), DEFAULT_MAX_LINES)
+        self.assertLessEqual(
+            sum(len(line.encode("utf-8")) + 1 for line in out.buffered),
+            DEFAULT_MAX_BYTES,
+        )
+
+    def test_docs_carry_the_same_example(self):
+        docs = (
+            Path(__file__).resolve().parents[3] / "docs" / "status.md"
+        ).read_text(encoding="utf-8")
+        blocks = [
+            part.split("```", 1)[0].strip()
+            for part in docs.split("```yaml")[1:]
+        ]
+        self.assertIn(statuspacket.CONFIG_EXAMPLE.strip(), blocks)
 
 
 class HandlerAndMcpTests(unittest.TestCase):
