@@ -128,9 +128,11 @@ DepthDriver's own documentation's job, not this page's.
 
 ## Not provided — yet, or by design
 
-- **No itch.io pipeline.** The ship group covers the web
-  export and its post-export stamping; an itch.io pipeline
-  arrives when a game produces builds that need one.
+- **No itch.io upload.** The ship group builds the itch
+  target's verified upload unit (and the Pages target's web
+  export and stamping); the upload itself is release-time
+  browser work, deliberately — no tooling holds the itch
+  account. See [godot-ship.md](godot-ship.md).
 - **No code graphs.** The published code graphs are
   game-specific: each game repo owns its own graph generation.
 - **No bug-report relay.** The relay is production
