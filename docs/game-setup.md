@@ -46,7 +46,9 @@ established:
   absent rather than erroring.
 - **`protocol/`** — the project's working rules: operating
   procedures, machine protocols, checklists, and standing
-  discipline, with its own `README.md` index. It is the second
+  discipline, with its own `README.md` index. (The
+  `protocol/` prescription is carried in GameRight 0.1.6 and
+  later; older releases prescribe `design/` only.) It is the second
   folder of the two-folder split the design-documentation
   system prescribes — `design/` holds what the project *is*,
   `protocol/` holds how agents work on it, and the two never
