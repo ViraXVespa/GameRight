@@ -15,6 +15,7 @@ from gameright.core.found import (
     parse_routes,
     read_routes,
     routes_jobs,
+    ship_config,
 )
 
 
@@ -218,6 +219,100 @@ class CodeRootsTests(unittest.TestCase):
             (root / "design" / "routes.yaml").mkdir()  # a directory, not a file
             roots, problem = code_roots(root)
             self.assertEqual(roots, [])
+            self.assertNotEqual(problem, "")
+
+
+class ShipConfigTests(unittest.TestCase):
+    """Issue #112: the ship target a tree declares in design/routes.yaml
+    (top-level ship) selects the ship group's export path. Undeclared
+    means the pages default, byte-for-byte the demo-era behaviour; a
+    broken declaration is a problem, never a silent default."""
+
+    PAGES = {"target": "pages", "preset": "Web", "channel": ""}
+
+    def _tree(self, td: str, routes_text: str | None) -> Path:
+        root = Path(td)
+        if routes_text is not None:
+            (root / "design").mkdir(parents=True)
+            (root / "design" / "routes.yaml").write_text(routes_text, encoding="utf-8")
+        return root
+
+    def test_no_routes_file_is_the_pages_default(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(td, None))
+            self.assertEqual(problem, "")
+            self.assertEqual(config, self.PAGES)
+
+    def test_routes_without_ship_is_the_pages_default(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(
+                self._tree(td, "doors:\n  map:\n    file: design/code-map.md\n"))
+            self.assertEqual(problem, "")
+            self.assertEqual(config, self.PAGES)
+
+    def test_itch_declaration(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td,
+                'ship:\n  target: itch\n  preset: "Windows Desktop"\n'
+                "  channel: windows\n"))
+            self.assertEqual(problem, "")
+            self.assertEqual(
+                config,
+                {"target": "itch", "preset": "Windows Desktop", "channel": "windows"},
+            )
+
+    def test_pages_declaration_with_its_own_preset(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td, "ship:\n  target: pages\n  preset: Web Small\n"))
+            self.assertEqual(problem, "")
+            self.assertEqual(config["target"], "pages")
+            self.assertEqual(config["preset"], "Web Small")
+
+    def test_unknown_target_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td, "ship:\n  target: steam\n"))
+            self.assertIn("steam", problem)
+            self.assertIn("pages", problem)
+
+    def test_unknown_key_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td, "ship:\n  target: pages\n  butler: yes\n"))
+            self.assertIn("butler", problem)
+
+    def test_itch_without_preset_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td, "ship:\n  target: itch\n  channel: windows\n"))
+            self.assertIn("preset", problem)
+            self.assertEqual(config["preset"], "")
+
+    def test_itch_without_channel_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td, 'ship:\n  target: itch\n  preset: "Windows Desktop"\n'))
+            self.assertIn("channel", problem)
+
+    def test_scalar_section_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(td, "ship: itch\n"))
+            self.assertIn("ship", problem)
+
+    def test_list_value_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td, "ship:\n  target: [itch]\n"))
+            self.assertIn("target", problem)
+
+    def test_unreadable_routes_are_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._tree(td, None)
+            (root / "design").mkdir()
+            (root / "design" / "routes.yaml").mkdir()  # a directory, not a file
+            config, problem = ship_config(root)
             self.assertNotEqual(problem, "")
 
 

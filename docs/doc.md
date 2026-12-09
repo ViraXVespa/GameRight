@@ -222,20 +222,23 @@ the sweep's verdict. **Adding a cluster shape** for a new language
 is one shape function, one registry entry, and tests; a suffix with
 no registered shape simply gets no cluster lines.
 
-## `gameright doc roadmap <init|milestone|add|set|list|show|render|check>`
+## `gameright doc roadmap <init|pillar|milestone|add|set|list|show|render|check>`
 
 A project's roadmap as a single source of truth: one file,
 `design/roadmap.yaml`, that is easy to create and edit, with the
-progress rendered from it dynamically — into the README and into a
-full `ROADMAP.md` — instead of being maintained by hand in prose.
-The shape is DepthDriver's proven bespoke system (its spec items,
-its generated ROADMAP.md, its mechanical milestone-state rule),
-rebuilt as a format any project can adopt.
+progress rendered from it dynamically — into the README, into a
+full `ROADMAP.md`, and into a live badge — instead of being
+maintained by hand in prose. The shape is DepthDriver's proven
+bespoke system (its spec items, its generated ROADMAP.md, its
+mechanical milestone-state rule), rebuilt as a format any project
+can adopt.
 
 ```bash
 gameright doc roadmap init [--root <tree>]
-gameright doc roadmap milestone --id M1 --title "Core harness" [--root <tree>]
-gameright doc roadmap add --id first-piece --title "First piece" --milestone M1 [--needs gpu] [--want "..."] [--root <tree>]
+gameright doc roadmap pillar --id P1 --title "Foundations" [--root <tree>]
+gameright doc roadmap milestone --id M1 --title "Core harness" [--pillar P1] [--root <tree>]
+gameright doc roadmap add --id first-piece --title "First piece" --milestone M1 [--needs gpu] [--subgroup rendering] [--want "..."] [--root <tree>]
+gameright doc roadmap add --id new-idea --title "New idea" [--root <tree>]   # no --milestone: the holding pen
 gameright doc roadmap set --id first-piece --status done [--root <tree>]
 gameright doc roadmap render [--root <tree>]
 gameright doc roadmap check [--root <tree>]
@@ -244,41 +247,94 @@ gameright doc roadmap check [--root <tree>]
 **The format** is a strict block-style subset (the routes.yaml
 discipline — this repo is stdlib-only, so there is no YAML library;
 anything outside the subset is a plain-words refusal naming the
-line): a `milestones:` map (id → what the milestone brings) and an
-`items:` list, one item per piece of work with `id` (lowercase
-kebab), `title`, `milestone`, `status`, and optional `needs` /
-`want` (long text as a folded `>-` block). Statuses are `planned`,
-`in-progress`, `done`, `pending-verification`; an absent status
-means planned.
+line). The model is a hierarchy with a holding pen beside it:
+
+- **`pillars:`** (optional) — the top layer: a map of pillar id →
+  what the pillar is. A milestone joins a pillar by taking the
+  nested shape (`M1:` with `title:` and `pillar:` fields under it)
+  instead of the plain `M1: title` line. A roadmap with no pillars
+  renders exactly as one without the layer — pillars are an
+  organizing layer, not a tax on small roadmaps.
+- **`milestones:`** — a map of milestone id → what the milestone
+  brings, as above.
+- **`items:`** — one item per piece of work with `id` (lowercase
+  kebab), `title`, `milestone`, `status`, and optional `needs`,
+  `group`, and `want` (long text as a folded `>-` block). Statuses
+  are `planned`, `in-progress`, `done`, `pending-verification`; an
+  absent status means planned.
+- **The holding pen** — an item with **no `milestone:`** is in the
+  holding pen: the landing spot for new issues and findings that
+  come up along the way, before anyone decides which milestone
+  they belong to. It renders as its own section in the README block
+  and in `ROADMAP.md`, after the pillars, and its items count in
+  **no** milestone's progress — the overall line counts them
+  separately ("…and N in the holding pen"). Assigning one is a
+  `set --milestone` away; `set --milestone ""` moves an item back.
 
 **Milestone state is derived, never stored.** A milestone is
-`planned` when nothing under it is done or started, `in-progress`
-when at least one piece is started or done but not all are done,
-and `done` when every piece is done — the state counts done pieces
-only, and `pending-verification` (built, confirmation outstanding)
-never counts as done. Because the state is computed from the items
-at read time, it cannot drift from them.
+`planned` when it has no work items yet, `audited` when it has
+items and none has started, `in-progress` when at least one piece
+is started or done but not all are done, and `done` when every
+piece is done — the state counts done pieces only, and
+`pending-verification` (built, confirmation outstanding) never
+counts as done. **Audited is the recommended — but optional —
+step** between planning a milestone and working it: the pass that
+splits the milestone into separate, planned, independently
+tackleable work items. Nothing forces a milestone to pause there;
+an item moving straight to `in-progress` moves its milestone with
+it. Because the state is computed from the items at read time, it
+cannot drift from them.
+
+**Conditional subgroups.** Within a milestone, the open work in
+`ROADMAP.md`'s what-remains list and in `list` output renders
+grouped when — and only when — the milestone's items actually
+split across more than one subgroup key. The key is an item's
+`group:` when set, else its `needs:` (the CPU/GPU split is the
+motivating case: `needs: none` work and `needs: gpu` work land in
+different subgroups). Groups order no-hardware first, then
+alphabetical. A milestone whose items share one key renders flat.
+The README block stays at milestone granularity — it is a summary,
+and stays one.
 
 **Recording progress** goes through the tool, not through edits to
-generated output: `milestone` and `add` append to the source,
-`set` rewrites only the target item's field lines (`--status`,
-`--milestone`, `--title`, `--needs`, `--want`; an empty `--needs`
-or `--want` clears the field). Edits are in place — comments and
-unrelated lines survive, as do the file's BOM and line endings.
+generated output: `pillar`, `milestone`, and `add` append to the
+source, `set` rewrites only the target item's field lines
+(`--status`, `--milestone`, `--title`, `--needs`, `--subgroup`,
+`--want`; an empty `--needs`, `--subgroup`, or `--want` clears the
+field, and an empty `--milestone` moves the item to the holding
+pen). `milestone --pillar` on an existing milestone moves it
+between pillars (an empty `--pillar` clears it). One spelling
+note: the item's subgroup field is written with `--subgroup`,
+because `--group` is the CLI's own phase-group selector. Edits
+are in place — comments and unrelated lines survive, as do the
+file's BOM and line endings.
 
-**Rendering** (`render`) regenerates both outputs from the source
+**Rendering** (`render`) regenerates every output from the source
 alone: the progress block between `<!-- roadmap:begin -->` /
 `<!-- roadmap:end -->` markers in the tree's README.md — overall
-progress with a bar, then one line per milestone with its derived
-state and done count — and a full `ROADMAP.md` at the tree root
-(progress, milestone table, the sequential what-remains list, and
-completed work grouped by milestone). The project places the
-markers where the progress belongs; when they are absent, render
-refuses in plain words and writes nothing. `check` validates the
-source (unique kebab ids, declared milestones, known statuses)
-and fails when either rendered output has drifted from it, so a
-hand-edited render is caught the way a stale catalog is. A tree
-with no roadmap degrades to a plain-words INFO, like the rest of
-the group. This repo dogfoods it: GameRight's own
-`design/roadmap.yaml`, README block, and `ROADMAP.md` are
-maintained with these commands.
+progress with a bar, milestones grouped under their pillars, the
+holding-pen count — a full `ROADMAP.md` at the tree root
+(progress, milestone table, the sequential what-remains list with
+any subgroups, the holding pen, and completed work grouped by
+milestone), and `roadmap-badge.json`, a
+[shields.io endpoint](https://shields.io/badges/endpoint-badge)
+badge carrying the same derived counts (holding pen excluded).
+Embed the badge in any README with one line:
+
+```markdown
+![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/<owner>/<repo>/main/roadmap-badge.json)
+```
+
+The project places the markers where the progress belongs; when
+they are absent, render refuses in plain words and writes nothing.
+`check` validates the source (unique kebab ids, declared
+milestones and pillars, known statuses) and fails when any
+rendered output — block, `ROADMAP.md`, or badge — has drifted
+from it, so a hand-edited render is caught the way a stale catalog
+is. Every surface renders through the one model and derivation in
+`gameright.doc.roadmap` — the README block, `ROADMAP.md`, the
+badge, `list`/`show`, and the MCP tool (which dispatches to the
+same handler) — so they cannot disagree. A tree with no roadmap
+degrades to a plain-words INFO, like the rest of the group. This
+repo dogfoods it: GameRight's own `design/roadmap.yaml`, README
+block, `ROADMAP.md`, and badge are maintained with these commands.

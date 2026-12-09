@@ -1,25 +1,43 @@
 # Roadmap — the single source of truth for this project's plan.
 #
-# Edit through `gameright doc roadmap` (milestone / add / set), or by
-# hand in this exact block style; refresh the README progress block
-# and ROADMAP.md with `gameright doc roadmap render`, and let
-# `gameright doc roadmap check` catch a stale render.
+# Edit through `gameright doc roadmap` (pillar / milestone / add /
+# set), or by hand in this exact block style; refresh the README
+# progress block and ROADMAP.md with `gameright doc roadmap render`,
+# and let `gameright doc roadmap check` catch a stale render.
 #
+# pillars: maps each pillar id to what the pillar is — the top
+# layer above milestones. A milestone joins a pillar with a nested
+# entry:
+#   M1:
+#     title: What the milestone brings
+#     pillar: P1
 # milestones: maps each milestone id to what the milestone brings.
 # items: the pieces of work — id (lowercase kebab), title, milestone,
-# status, and an optional needs and want. Statuses: planned,
-# in-progress, done, pending-verification (an absent status means
-# planned).
+# status, and an optional needs, group and want. An item with no
+# milestone sits in the holding pen until it is assigned. Statuses:
+# planned, in-progress, done, pending-verification (an absent status
+# means planned).
 #
 # A milestone's state is DERIVED from its items, never written here:
-# planned = nothing done or started, in-progress = some pieces done
-# or started but not all done, done = every piece done.
-# pending-verification does not count as done.
+# planned = no items yet, audited = items exist and none has
+# started, in-progress = some pieces done or started but not all
+# done, done = every piece done. pending-verification does not
+# count as done.
+
+pillars:
+  P1: The harness
+  P2: Portability in practice
 
 milestones:
-  M1: "Core harness: registry, contract kit, CLI/MCP/catalog generation, changelog mechanics"
-  M2: Toolsets
-  M3: Portability in practice
+  M1:
+    title: "Core harness: registry, contract kit, CLI/MCP/catalog generation, changelog mechanics"
+    pillar: P1
+  M2:
+    title: Toolsets
+    pillar: P1
+  M3:
+    title: Portability in practice
+    pillar: P2
 
 items:
   - id: define-once-registry
@@ -89,3 +107,16 @@ items:
     want: >-
       The reframe's named follow-up: portability proven against a project that
       is not WhatDwellsBelow, not just structural.
+  - id: roadmap-model-v2
+    title: "Roadmap model v2: pillars, holding pen, subgroups, audited, badge"
+    status: done
+    want: >-
+      The roadmap model grows a pillar layer, a holding pen for unassigned
+      work, conditional subgroups, the derived audited state, and a shields
+      badge surface (issue #118).
+  - id: roadmap-issue-labels
+    title: "Roadmap reports: GitHub issue labels tie issues to milestones"
+    status: planned
+    want: >-
+      Labels (milestone:<id>) tie GitHub issues to milestones programmatically
+      and roadmap reports reconcile them (issue #119; sequenced after #118).

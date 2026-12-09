@@ -73,9 +73,10 @@ On another engine, GameRight's evidence story is the generic
 half — static checks, diffs, image comparison, logs — and
 screenshot evidence from your own engine's tooling plugs into
 the same `_logs/` discipline rather than coming from
-GameRight. The ship group (web export and its stamping) also
+GameRight. The ship group (Godot release exports — the web/Pages
+target and the itch.io target — and its stamping) also
 stays behind: it ships in the `gameright` metapackage
-distribution and exports Godot web builds.
+distribution and exports Godot builds.
 
 ## What a project adopts
 

@@ -718,17 +718,27 @@ Describe the ship phase group and list its commands.
 
 Arguments: none.
 
-### `gameright ship export`
+### `gameright ship check`
 
-Export the Web build: mips, import, Godot export, and the postexport stamp.
+Prove a tree's declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source.
 
 Arguments:
 
 - `--root` (option, str) — Game tree to work on (default: this package's checkout).
-- `--out` (option, str) — Export folder (default: <root>/_out/web; a relative path is taken from --root).
 - `--godot` (option, str) — Godot executable (default: $GODOT_BIN, then `godot` on PATH).
-- `--preset` (option, str, default Web) — Export preset name (default: Web).
-- `--debug` (flag) — Export the 'Web Debug' preset instead; needs --out (a scratch folder).
+
+### `gameright ship export`
+
+Export the tree's declared ship target (design/routes.yaml): pages (Web build + postexport stamp) or itch (preset export, verified, version-stamped, optional upload zip).
+
+Arguments:
+
+- `--root` (option, str) — Game tree to work on (default: this package's checkout).
+- `--out` (option, str) — Pages target: export folder (default: <root>/_out/web; a relative path is taken from --root).
+- `--godot` (option, str) — Godot executable (default: $GODOT_BIN, then `godot` on PATH).
+- `--preset` (option, str) — Export preset name (default: the tree's ship config preset, else Web).
+- `--debug` (flag) — Pages target: export the 'Web Debug' preset instead; needs --out (a scratch folder).
+- `--zip` (flag) — Itch target: also pack the export folder's contents as the upload zip, named with project, version and channel.
 - `--timeout` (option, int, default 900) — Per-step timeout in seconds (default 900).
 
 ### `gameright ship mips`
@@ -841,17 +851,19 @@ Arguments:
 
 ### `gameright doc roadmap`
 
-The design/roadmap.yaml single source of truth: init, milestone, add, set, list, show, render, check.
+The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check.
 
 Arguments:
 
-- `action` (positional, str) — What to do: scaffold the source (init), add a milestone (milestone) or item (add), record progress (set), read it back (list/show), regenerate the README block and ROADMAP.md (render), or validate source and freshness (check).
+- `action` (positional, str) — What to do: scaffold the source (init), add a pillar (pillar), milestone (milestone) or item (add; no --milestone lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), or validate source and freshness (check).
 - `--root` (option, str) — Tree to look in (default: this package's checkout).
-- `--id` (option, str) — Milestone id (milestone), new item id (add), or the item/milestone id to show or set (show/set).
-- `--title` (option, str) — Milestone title (milestone), or the item's title (add/set).
-- `--milestone` (option, str) — The item's milestone id (add/set).
+- `--id` (option, str) — Pillar id (pillar), milestone id (milestone), new item id (add), or the item/milestone/pillar id to show or set (show/set).
+- `--title` (option, str) — Pillar title (pillar), milestone title (milestone), or the item's title (add/set).
+- `--milestone` (option, str) — The item's milestone id (add/set; empty on set moves the item to the holding pen).
+- `--pillar` (option, str) — The pillar a milestone joins (milestone; empty clears it).
 - `--status` (option, str) — New item status (set).
 - `--needs` (option, str) — The item's needs note (add/set; empty clears it on set).
+- `--subgroup` (option, str) — The item's subgroup label, stored as its `group:` field (add/set; empty clears it on set). `--group` itself is the CLI's phase-group selector, so the flag is spelled --subgroup.
 - `--want` (option, str) — The item's want text (add/set; empty clears it on set).
 
 ### `gameright doc task`
@@ -889,3 +901,22 @@ Arguments:
 - `--system` (option, str) — Read only this system's file (default: all four tunables files).
 - `--verbose` (flag) — With get: every matching row with all its fields.
 - `--dry-run` (flag) — Report what would change; write nothing (set/add).
+
+## setup — Set up a tree: generated wiring that puts the tools' checks to work.
+
+### `gameright setup about`
+
+Describe the setup phase group and list its commands.
+
+Arguments: none.
+
+### `gameright setup ci`
+
+Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch.
+
+Arguments:
+
+- `--root` (option, str) — Repo tree to set up (default: this package's checkout).
+- `--check` (flag) — Drift read only: PASS while the installed workflow is what this tree and version would generate; write nothing.
+- `--force` (flag) — Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).
+- `--auto-render` (flag) — Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render today) and commits any changes back, so they never sit stale on the default branch.

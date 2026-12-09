@@ -45,7 +45,7 @@ kind = "program"
 required = true
 find = ["git"]
 version_args = ["--version"]
-needed_by = "gameright look changed, gameright doc changelog (diff/range handling), and every changelog check"
+needed_by = "gameright look changed, gameright doc changelog (diff/range handling), every changelog check, and the setup ci auto-render runner (status, commit, push)"
 get = "Install git from your package manager or https://git-scm.com and keep it on PATH."
 
 [ffmpeg]

@@ -62,7 +62,7 @@ distributions are published on PyPI.
 | `gameright-img` | generic | The image commands over the imglib library, folded into the same distribution | [docs/img.md](docs/img.md) |
 | `gameright-godot` | Godot | The Godot halves of look and prove, the runtime gates, the lint writers, and the godot-qa kit, folded in | [docs/godot.md](docs/godot.md) |
 | `gameright-godot-shot` | Godot | Screenshots and image evidence through the shot protocol | [docs/godot-shot.md](docs/godot-shot.md) |
-| `gameright` (metapackage) | — | Installs every toolset at the unified version; also carries the ship group (web export) itself | [docs/godot-ship.md](docs/godot-ship.md) |
+| `gameright` (metapackage) | — | Installs every toolset at the unified version; also carries the ship group (release exports: Pages and itch.io targets) itself | [docs/godot-ship.md](docs/godot-ship.md) |
 
 Installing only gameright-core gives a working CLI carrying core's
 own commands; each installed toolset adds its groups, and every
@@ -175,14 +175,19 @@ single source of truth; the block below is generated from it by
 `gameright doc roadmap render`, and the full roadmap is
 [ROADMAP.md](ROADMAP.md).
 
+![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ViraXVespa/GameRight/main/roadmap-badge.json)
+
 <!-- roadmap:begin -->
-**12 of 13 pieces done (92%).**
+**12 of 13 pieces done (92%), and 2 in the holding pen.**
 
 █████████░ 92%
 
-- M1 — Core harness: registry, contract kit, CLI/MCP/catalog generation, changelog mechanics: 4 of 4 done (Done)
-- M2 — Toolsets: 6 of 6 done (Done)
-- M3 — Portability in practice: 2 of 3 done (In Progress)
+- P1 — The harness
+  - M1 — Core harness: registry, contract kit, CLI/MCP/catalog generation, changelog mechanics: 4 of 4 done (Done)
+  - M2 — Toolsets: 6 of 6 done (Done)
+- P2 — Portability in practice
+  - M3 — Portability in practice: 2 of 3 done (In Progress)
+- Holding pen — 2 not yet assigned to a milestone
 
 Full roadmap: [ROADMAP.md](ROADMAP.md)
 <!-- roadmap:end -->

@@ -502,3 +502,113 @@ def file_types(root: Path) -> tuple[list[tuple[str, tuple[str, ...], int]], str]
             )
         types.append((str(name), tuple(exts), limit))
     return types, ""
+
+
+# --------------------------------------------------------------------------
+# ship target — the project's declared release target
+# --------------------------------------------------------------------------
+
+# The release targets the ship group knows (issue #112). "pages" is
+# the demo-era default — a Godot Web export plus a Pages site — and
+# "itch" is platform builds for itch.io channels. A target the tools
+# do not know is refused, never guessed at: the export path a target
+# selects is the whole behaviour of the ship commands.
+SHIP_TARGETS = ("pages", "itch")
+
+# The pages target's preset when a tree declares none: the Web
+# preset the demo's pipeline always exported.
+SHIP_DEFAULT_PRESET = "Web"
+
+_SHIP_KEYS = ("target", "preset", "channel")
+
+
+def ship_config(root: Path) -> tuple[dict, str]:
+    """(config, problem) for a tree's declared ship target.
+
+    The config always carries the three keys, with defaults filled:
+
+        target   "pages" (the default) or "itch"
+        preset   the export preset name for the target
+                 ("Web" when a pages tree declares none)
+        channel  the itch channel / platform label ("" when a tree
+                 declares none; an itch tree must declare one)
+
+    A project declares its release target with a top-level ``ship``
+    section in design/routes.yaml — the file that already declares
+    the tree's layout to the tools (code_roots, file_types):
+
+        ship:
+          target: itch
+          preset: "Windows Desktop"
+          channel: windows
+
+    Undeclared — no routes file, or no ship section in it — the
+    config is the pages default and demo-era trees behave exactly
+    as they did before targets existed.
+
+    A routes.yaml that is present but unreadable, or a ship section
+    that is malformed (not a mapping, unknown keys, a value that is
+    not a single string, an unknown target, an itch target with no
+    preset or no channel), comes back as a problem in plain words
+    alongside the best-effort config: the declaration is the one
+    input the ship verdicts stand on, so a broken one is reported
+    by the consumers, never silently defaulted past. The config
+    returned with a problem carries what could be read, so a check
+    can list the problem and still report on the rest of the tree.
+    """
+    config = {"target": "pages", "preset": SHIP_DEFAULT_PRESET, "channel": ""}
+    routes_path = root / "design" / "routes.yaml"
+    if not routes_path.exists():
+        return config, ""
+    data, problem = read_routes(routes_path)
+    if problem:
+        return config, problem
+    if not isinstance(data, dict) or "ship" not in data:
+        return config, ""
+    raw = data["ship"]
+    if not isinstance(raw, dict):
+        return config, (
+            "design/routes.yaml ship must be a mapping with target, "
+            "preset and channel, e.g. ship: {target: itch, preset: "
+            '"Windows Desktop", channel: windows} written in block style'
+        )
+    if not raw:
+        return config, ""
+    unknown = [key for key in raw if key not in _SHIP_KEYS]
+    if unknown:
+        return config, (
+            f"design/routes.yaml ship names unknown key(s): "
+            f"{', '.join(unknown)} — a ship section declares only "
+            "target, preset and channel"
+        )
+    for key in _SHIP_KEYS:
+        if key not in raw:
+            continue
+        value = raw[key]
+        if not isinstance(value, str) or not value.strip():
+            return config, (
+                f"design/routes.yaml ship {key} must be a single "
+                f"value, got {value!r}"
+            )
+        config[key] = value.strip()
+    if config["target"] not in SHIP_TARGETS:
+        return config, (
+            f"design/routes.yaml ship target {config['target']!r} is "
+            f"not a target the ship tools know — the targets are "
+            f"{' and '.join(SHIP_TARGETS)}"
+        )
+    if config["target"] == "itch":
+        if "preset" not in raw:
+            config["preset"] = ""
+            return config, (
+                "design/routes.yaml ship declares the itch target "
+                "but no preset — name the export preset the target "
+                "builds, e.g. preset: \"Windows Desktop\""
+            )
+        if not config["channel"]:
+            return config, (
+                "design/routes.yaml ship declares the itch target "
+                "but no channel — name the itch channel the build "
+                "uploads to, e.g. channel: windows"
+            )
+    return config, ""
