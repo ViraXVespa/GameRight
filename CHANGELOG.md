@@ -8,6 +8,215 @@ entries into this file under the new version's heading. The format
 and mechanics are documented in `changelog/README.md`; the tooling is
 `gameright doc changelog`.
 
+## 0.1.5 — 2026-12-09
+
+- Issue #127: `gameright setup ci` learns to prevent the staleness
+  it could only detect. A new `--auto-render` flag generates a
+  second, separate workflow beside the checks,
+  `.github/workflows/gameright-autorender.yml` — separate so the
+  checks workflow stays read-only and the one workflow that
+  writes is small, carries `contents: write` alone, and can be
+  deleted without touching the checks. On every push to the
+  default branch (whichever name a repo gives it; none is baked
+  in at generation time) it runs the new runner,
+  `python3 -m gameright.core.cisetup autorender`, which re-renders
+  the tree's generated surfaces — today the roadmap render
+  (ROADMAP.md, the README roadmap block, roadmap-badge.json) —
+  and, if rendering changed anything, commits the regenerated
+  files back ("Regenerate surfaces (gameright setup ci)") and
+  pushes; an already-fresh tree is a PASS no-op, which is the
+  loop guard when the workflow's own push re-triggers it. The
+  commit-back decision lives in gameright-core, not in YAML
+  shell, and is test-pinned against fixture git repos with local
+  bare remotes: commit only when dirty, clean-tree no-op, second
+  run after a bot commit produces no further commit, and a tree
+  carrying uncommitted changes of its own is refused in plain
+  words before anything renders — the bot's commit holds
+  regenerated files and nothing else. Generation discipline
+  extends to the pair: a differing file blocks both writes
+  unless `--force`, a plain `setup ci` leaves an installed
+  auto-render file entirely alone, and `--check` reads both
+  files' drift (an installed auto-render file joins the read
+  even without the flag). A tree with no surface that has a
+  render gets no auto-render file, and says why. docs/setup.md
+  now explains the pair — PR checks catch staleness before it
+  merges, the auto-render means the default branch is never
+  stale after it merges — including the one remaining case, two
+  live branches rendering divergently, which resolves with one
+  render after merging the source. The entry is named for
+  0.1.5 deliberately: the 0.1.4 release was already being cut
+  from the pending pool when this landed, so this entry heads
+  the next pool rather than colliding with the in-flight
+  release's filenames.
+
+- Issue #96: `gameright prove deps` stops being monorepo-shaped.
+  Deps declarations are now per toolset: every distribution that
+  invokes an external program or a non-stdlib module bundles its own
+  `deps.toml` as package data (`data/deps.toml` inside its package),
+  declaring only the deps its own commands need — media declares
+  ffmpeg/ffprobe/fc-match/Pillow, doc declares the gh CLI its
+  roadmap drift read shells out to (issue #119's dep, which landed
+  on main while this change was in flight and moved from the old
+  single manifest into doc's own), the Godot toolset declares Godot,
+  git, xvfb-run and the godot_qa module, the shot toolset declares
+  Godot, git, Tesseract, ffmpeg, xvfb-run and the viewer, the root
+  distribution declares Godot for `ship export`, and the repo-root
+  `deps.toml` is now gameright-core's manifest (Python, and git for
+  the shared helper and core's own commands), its bundled copy still
+  byte-identical under the drift guard. `prove deps` aggregates the
+  manifests of the toolsets actually installed — discovered through
+  the same `gameright.commands` entry points the registry federates
+  through — and judges that install: a generic-only install (core +
+  the generic toolsets, no Godot toolsets) on a Godot-less machine
+  now PASSes, where the old single manifest FAILed it over godot,
+  whose `needed_by` named only Godot-toolset commands; a full
+  install on a Godot-less machine still FAILs naming godot, in
+  plain words. A dep several toolsets declare merges into one
+  entry: the declarations must agree on the structural fields
+  (kind, find, env, home_glob, version_args, module, min_version)
+  or the aggregate refuses in plain words naming the dep and the
+  disagreeing toolsets; the merged dep is required when any
+  declaring toolset requires it — scoping is not softening — and
+  the prose fields join, so the report names every installed
+  command that needs the dep. `find_program`, the run-time resolver
+  the gates, shot and ship share, reads the same aggregate, so what
+  `prove deps` reports is still what the tools run. An install
+  whose toolsets declare nothing gets an INFO in plain words,
+  never a vacuous PASS over an empty universe (issue #64's rule).
+  The manifest format itself is unchanged — a manifest in the old
+  flat shape still parses, its entries belonging to the manifest's
+  owning toolset — so a tree carrying its own `deps.toml` (found by
+  the walk-up, as before) behaves exactly as it did. The
+  subprocess-call-site guard test follows the new layout: each
+  toolset's sources are scanned separately (now recursively, and
+  including literal `find_program("...")` resolutions), a call site
+  must be declared in the owning toolset's manifest, and a toolset
+  with no manifest must invoke nothing at all. docs/non-godot.md's
+  named limitation comes out (the deps bullet in Known seams and
+  the caveat in the core summary), and docs/setup.md, core.md,
+  adopting.md, install.md, adding-a-command.md, the README setup
+  section and the root deps.toml header describe the per-toolset
+  shape and the presence rule.
+
+- Docs drift fixes from the #114 walk: install.md drops its stale pinned version wording (now version-agnostic), and adopting.md's expected contract count is corrected — to 76 on landing, the current registry, rather than the 73 that was current when the fix was written.
+
+- README front door: dynamic PyPI badges (version and Python versions — they read the live release, so they cannot go stale), the toolset table corrected (roadmap named among the doc commands; the Godot runtime gates located in gameright-godot), the stale pinned-version wording replaced, and the family block added at the end.
+
+- Issue #119: roadmap reports gain the GitHub issue tie-in. An item
+  in `design/roadmap.yaml` may now carry an `issue:` field — the
+  number of the GitHub issue it tracks in the project's repo,
+  written and cleared through `doc roadmap add --issue` /
+  `set --issue` (an empty value clears it), validated like every
+  other field (a malformed value, or two items naming the same
+  issue, is a plain-words problem in `check`). That is the tie from
+  the roadmap side; the tie from the GitHub side is the label
+  convention one label per milestone, `milestone:<id>` (e.g.
+  `milestone:M3`), documented in docs/doc.md. The what-remains
+  entries in ROADMAP.md and the `list` output show an item's linked
+  issue as `#123`; the README block and the shields badge stay at
+  summary granularity and do not. A new read-only action,
+  `doc roadmap issues`, reconciles the two sides through the `gh`
+  CLI (`--repo owner/name`, or inferred from the tree's git
+  origin): it reports issues carrying a milestone label that no
+  roadmap item claims, roadmap items naming an issue that lacks
+  their milestone's label, and state mismatches — a closed issue
+  whose item is not done, an open issue whose item is done. The
+  read never writes to GitHub and never creates labels (creating
+  labels stays a human act); no drift is a PASS, and a missing
+  `gh`, a failed read, or a repo with nothing to reconcile degrades
+  to a plain-words INFO, never a crash and never a vacuous PASS
+  over an unread universe. `gh` joins deps.toml as an optional
+  program (required = false), and the deps guard's source scan now
+  covers gameright-doc, whose first subprocess call sites these
+  are. GameRight's own roadmap dogfoods the field: the items for
+  issues #93, #94, #118 and this one carry their `issue:` fields,
+  set through the shipped commands and rendered.
+
+- The repo's own roadmap records the roadmap model v2 work (issue #118, PR #121, shipped in 0.1.4) as done: `doc roadmap set` flipped the holding-pen item and `doc roadmap render` refreshed ROADMAP.md — through the published 0.1.4 package, not an editable install. The headline line does not move (pen items never count in the ratio); the dogfood keeping itself true.
+
+- Roadmap model v3: a roadmap is now one shape or the other.
+  `gameright doc roadmap` gains a `mode:` line — `milestones`
+  (the default; groups worked in sequence) or `pillars` (groups
+  worked across simultaneously, items naming their pillar
+  directly, no milestone layer) — and refuses the retired #118
+  layered shape in plain words naming the conversion. Items and
+  groups can be marked `stretch: true`: stretch work is excluded
+  from every total, percentage and the badge while the plan is
+  unfinished, shown separately as beyond the plan, and joins the
+  counts when the plan completes (the stretch phase). Roadmaps
+  can carry `start:`/`deadline:` dates (per-group `by:` dates
+  are display-only) and gain a pace read in `list`, `show` and
+  ROADMAP.md — ahead/on-pace/behind by ~N items and an estimated
+  completion date, always labelled an estimate; the pace section
+  of ROADMAP.md is a dated snapshot exempt from the staleness
+  check. The GitHub label convention follows the mode
+  (`milestone:<id>` or `pillar:<id>`) through the same read-only
+  drift read. GameRight's own roadmap converts to pillar mode,
+  and a new worker guide, docs/roadmaps.md, covers the mode
+  choice, the editing loop, stretch and deadlines, recreating a
+  roadmap from its renders, and the MCP path (#134).
+
+- Docs only: the roadmap section of docs/doc.md now states which tree `--root` defaults to (the checkout holding the gameright code) and that a pip-installed gameright needs `--root <tree>` on every roadmap command — the fallback the verification of issue #131 prescribed after the dogfood run's site-packages default was reproduced and traced to the shared root default every tree command uses.
+
+- Issue #137: a tree command's default root is no longer invented
+  from where the gameright code lives. `gameright.core.found._root`
+  — the shared resolver behind the roadmap, code-map, task,
+  tunable, patch, prune, session, setup ci, prove, shot, look,
+  media and ship commands — used to walk up from the code's own
+  file to a `.git` ancestor and fall back to a counted parent;
+  for a pip-installed package there is no `.git` ancestor, so the
+  fallback landed in the venv's `site-packages` and commands read
+  (and `doc roadmap init` wrote) that phantom tree, with
+  `prove catalogs` even reporting a vacuous PASS over it — the
+  failure the #131 verification reproduced end to end. The
+  resolver now walks up from the *working directory* over the
+  project markers the house's resolvers already used — a `.git`
+  entry, a `design/` folder, a `project.godot` file, or the
+  changelog layout (`CHANGELOG.md` beside a `changelog/` folder)
+  — and when no ancestor carries one it refuses in plain words
+  (`RESULT FAIL error=no-root`, naming the markers it looked
+  for) before anything is read or written; the CLI and MCP
+  dispatch both surface the refusal. This is the round-19 F6
+  treatment `generate.repo_root` already had, applied to the
+  shared resolver. Changelog's private `_resolve_root` and
+  `look context`'s private `_default_root` held copies of the
+  same fallback; both are gone and share the one walk. An
+  explicit `--root` is untouched, and running inside a source
+  checkout resolves that checkout from any directory within it,
+  exactly as before. The `--root` help text and the docs that
+  stated the old default (docs/doc.md, docs/adopting.md,
+  docs/look.md, docs/prove.md) now state the new rule.
+
+- The repo's own roadmap is brought current through the shipped tooling, closing the loop on the tagging integration: `doc roadmap sync` ran for real against this repo and pulled exactly one change — the holding-pen item `roadmap-model-v3` flipped to done because issue #134 is closed. The pillar labels `pillar:P1` and `pillar:P2` now exist on the repo and are applied to the issues the source claims for P2 (#93, #94), and `doc roadmap issues` reads back with zero drift. Two roadmap-line items join the holding pen: `roadmap-sync` (#144, done — it landed as PR #149) and `status-packet` (#148, planned pool work). README and ROADMAP.md re-rendered by `doc roadmap render`; the headline ratio does not move (pen items never count in it) — the dogfood keeping itself true.
+
+- Issue #144: roadmap generation gains its GitHub bridge. A new
+  action, `doc roadmap sync`, pulls the state
+  of the repo's Pillar/Milestone-tagged GitHub issues into
+  `design/roadmap.yaml` — the automation the #119 tie-in made
+  possible. Sync reads the same universe as the read-only
+  `issues` drift read, through the same `gh` discipline (`--repo
+  owner/name`, or inferred from the tree's git origin; the mode's
+  labels — `milestone:<id>` or, in pillar mode, `pillar:<id>` —
+  plus every issue an item names), and writes only the local
+  source, through the same in-place edit machinery as `add` /
+  `set`: a linked issue that has closed pulls its item to
+  `done`, with each change reported; a labelled issue no item
+  claims is imported into the holding pen (title from the
+  issue, `issue:` set, status from the issue's state — a closed
+  issue imports as done), its group label recorded in the
+  report as the suggested assignment — sync never assigns a
+  group itself. An open issue under a done item is reported as
+  a conflict for a human, never silently flipped back.
+  `--dry-run` prints exactly what would change and writes
+  nothing (over MCP it classifies as a read; a plain `sync` is
+  a write), the write run prints what it changed, and a second
+  run over unchanged GitHub state changes nothing and says so.
+  Degradations mirror the drift read: no `gh`, no repo, no
+  network, or nothing readable to pull degrades to a
+  plain-words INFO and writes nothing. `render` and `check`
+  stay purely local and deterministic — sync is the deliberate
+  act in the loop the docs now teach: tag → sync → render.
+
 ## 0.1.4 — 2026-12-09
 
 - Issue #122: the checks get their wiring. A new core command,
