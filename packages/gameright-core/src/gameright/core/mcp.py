@@ -153,6 +153,7 @@ ACCESS: dict[str, object] = {
     "img remap": "write",
     # ship — exports and publishing write; mips only in its check mode reads.
     "ship about": "read",
+    "ship check": "read",
     "ship export": "write",
     "ship mips": lambda a: not _flag(a, "check"),
     "ship notes": "write",
