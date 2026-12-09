@@ -15,6 +15,9 @@ working CLI without this group.
   name real commands — the group set is derived from the registry,
   not hardcoded), `prove load-graph` (routes.yaml vs the design docs
   it routes), `prove docs-size` (the doc size sweep), `prove
+  file-cap` (the per-file-type size and duplicate-basename cap over
+  the types a tree declares in design/routes.yaml — python and
+  gdscript at 10,000 bytes by default), `prove
   selftests` (a target repo's own unittest suite and `--selftest`
   scripts), and `prove prove` itself — the diff-driven umbrella that
   picks the checks a change set needs and returns one verdict. The

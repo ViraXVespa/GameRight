@@ -44,8 +44,8 @@ definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
     "doc changelog", "doc mcp", "prove about", "prove catalogs", "prove contracts",
-    "prove deps", "prove docs-size", "prove load-graph", "prove prove",
-    "prove selftests",
+    "prove deps", "prove docs-size", "prove file-cap", "prove load-graph",
+    "prove prove", "prove selftests",
 ], ids
 
 # The contract check passes over the partial registry: every handler
