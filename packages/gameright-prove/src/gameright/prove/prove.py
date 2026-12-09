@@ -13,6 +13,11 @@ tree, with no Godot runtime:
     load-graph  design/routes.yaml vs the design docs it routes
                 (demo: load-graph, its generic core)
     docs-size   the doc size sweep (demo: docs-size)
+    file-cap    per-file-type size cap and duplicate basenames over
+                the tree's code roots, the types declared as a
+                ``file_types`` section in design/routes.yaml (or the
+                python + gdscript defaults) — the generic answer to
+                the Godot toolset's script-cap (issue #101)
     selftests   run a target repo's own selftests (demo: selftests)
     prove       diff-driven: pick the checks a change set needs, run
                 them, one verdict (demo: prove)
@@ -52,7 +57,20 @@ from pathlib import Path
 from gameright.core import generate as _generate
 from gameright.core.registry import Registry, load_registry
 
-from gameright.core.found import Found, _git, _missing_root, _rel, _root, _walk, read_routes, routes_jobs
+from gameright.core.found import (
+    DEFAULT_FILE_TYPES,
+    FILE_CAP_BYTES,
+    Found,
+    _git,
+    _missing_root,
+    _rel,
+    _root,
+    _walk,
+    code_roots,
+    file_types,
+    read_routes,
+    routes_jobs,
+)
 
 # The demo's docs-size default: docs at or over 8 KB are listed OVER.
 DOCS_SIZE_BYTES = 8_000
@@ -122,6 +140,179 @@ def docs_size(root: Path, *, limit: int = DOCS_SIZE_BYTES, list_all: bool = Fals
         lines=lines,
         status="INFO",
         fields={"files": len(files), "over": len(over_rows), "limit": limit},
+    )
+
+
+# --------------------------------------------------------------------------
+# file-cap — per-type size cap and duplicate basenames (issue #101)
+# --------------------------------------------------------------------------
+
+
+def _typed_files(root: Path, roots: list[str], exts: tuple[str, ...]) -> list[Path]:
+    """Files of one type under the tree's code roots, sorted."""
+    out: list[Path] = []
+    for rel_root in roots:
+        base = root / rel_root
+        if not base.is_dir():
+            continue
+        for dirpath, filenames in _walk(base):
+            for name in filenames:
+                if name.lower().endswith(exts):
+                    out.append(dirpath / name)
+    return sorted(out)
+
+
+def file_cap(
+    root: Path,
+    *,
+    type_name: str | None = None,
+    limit: int | None = None,
+) -> Found:
+    """Size cap and duplicate basenames, per configured file type.
+
+    The generic surface the Godot script-cap never tried to be
+    (issue #101): the tree declares its file types — name,
+    extensions, an independent byte limit per type — as a
+    ``file_types`` section in design/routes.yaml, and this check
+    caps every file of each type under the tree's code roots and
+    fails on duplicate basenames within a type. Undeclared, the
+    types are the defaults (python + gdscript at 10,000 bytes).
+    The Godot stray-file rule does not carry over: the universe
+    is the code roots, full stop — where a project's code lives
+    is its own layout, not a Godot assumption.
+
+    ``limit`` overrides the cap of the single type named by
+    ``type_name``; without a type it has no honest meaning (each
+    type carries its own limit), so it is refused in plain words.
+    A run whose selected types hold no files at all examined
+    nothing, and says so as an INFO — never a vacuous PASS
+    (issue #64's rule)."""
+    if limit is not None and limit < 0:
+        return Found(
+            lines=[
+                f"--limit must be 0 or more, got {limit}: a negative "
+                "cap puts every file over it. Nothing was checked."
+            ],
+            status="FAIL",
+            fields={"error": "negative-limit", "limit": limit},
+        )
+    if limit is not None and not type_name:
+        return Found(
+            lines=[
+                "--limit overrides one type's cap, but no --type "
+                "names which: each configured type carries its own "
+                "limit, so a bare override has nothing honest to "
+                "apply to. Name the type, e.g. "
+                "--type python --limit 12000. Nothing was checked."
+            ],
+            status="FAIL",
+            fields={"error": "limit-without-type", "limit": limit},
+        )
+    if not root.is_dir():
+        return _missing_root(root, "files to cap-check")
+    types, problem = file_types(root)
+    if problem:
+        return Found(
+            lines=[
+                "design/routes.yaml declares the file types file-cap "
+                f"checks, but they could not be read: {problem}",
+                "Fix the declaration (a top-level file_types mapping "
+                "of type name to extensions and limit) or remove it "
+                "to use the default types (python .py, gdscript .gd; "
+                f"{FILE_CAP_BYTES} bytes each). Nothing was checked.",
+            ],
+            status="FAIL",
+            fields={"error": "file-types-unreadable", "checked": 0},
+        )
+    roots, problem = code_roots(root)
+    if problem:
+        return Found(
+            lines=[
+                "design/routes.yaml declares the code roots file-cap "
+                f"checks under, but they could not be read: {problem}",
+                "Fix the declaration (a top-level code_roots list of "
+                "tree-relative directories) or remove it to use the "
+                "default roots (scripts/, tools/data/). Nothing was checked.",
+            ],
+            status="FAIL",
+            fields={"error": "code-roots-unreadable", "checked": 0},
+        )
+    if type_name:
+        selected = [entry for entry in types if entry[0] == type_name]
+        if not selected:
+            known = ", ".join(name for name, _exts, _limit in types)
+            return Found(
+                lines=[
+                    f"--type {type_name} names no configured file "
+                    f"type: this tree configures {known}. Nothing "
+                    "was checked."
+                ],
+                status="FAIL",
+                fields={"error": "unknown-type", "type": type_name},
+            )
+        types = selected
+    if limit is not None:
+        types = [(name, exts, limit) for name, exts, _cap in types]
+
+    lines: list[str] = []
+    over_rows: list[tuple[int, str, str, int]] = []
+    dupe_rows: list[tuple[str, str, list[str]]] = []
+    checked = 0
+    for name, exts, cap in types:
+        files = _typed_files(root, roots, exts)
+        checked += len(files)
+        lines.append(
+            f"{name} ({', '.join(exts)}): {len(files)} file(s), cap {cap} bytes"
+        )
+        by_name: dict[str, list[str]] = {}
+        for path in files:
+            by_name.setdefault(path.name.lower(), []).append(_rel(root, path))
+            size = path.stat().st_size
+            if size >= cap:
+                over_rows.append((size, _rel(root, path), name, cap))
+        for base, paths in sorted(by_name.items()):
+            if len(paths) > 1:
+                dupe_rows.append((base, name, paths))
+    if not checked:
+        wanted = ", ".join(
+            f"{name} ({', '.join(exts)})" for name, exts, _cap in types
+        )
+        return Found(
+            lines=[
+                f"No files of the configured types ({wanted}) under "
+                f"the code roots ({', '.join(roots)}) in {root}.",
+                "File-cap examined nothing, so this is not a PASS: "
+                "point the tree's code_roots at its code, or declare "
+                "its file types in design/routes.yaml.",
+            ],
+            fields={"checked": 0, "roots": ",".join(roots)},
+        )
+    over_rows.sort(key=lambda row: (-row[0], row[1]))
+    lines += [
+        f"OVER\t{size}\t{rel} ({name}, cap {cap} bytes)"
+        for size, rel, name, cap in over_rows
+    ]
+    lines += [
+        f"DUPE\t{base}\t" + " | ".join(paths) + f" ({name})"
+        for base, name, paths in dupe_rows
+    ]
+    header = (
+        f"file-cap: {checked} file(s) of {len(types)} type(s) "
+        f"under {', '.join(roots)}"
+    )
+    if not (over_rows or dupe_rows):
+        lines.append("no oversize files, no duplicate basenames")
+    problems = len(over_rows) + len(dupe_rows)
+    return Found(
+        lines=[header] + lines,
+        status="FAIL" if problems else "PASS",
+        fields={
+            "checked": checked,
+            "types": len(types),
+            "over": len(over_rows),
+            "dupes": len(dupe_rows),
+            "roots": ",".join(roots),
+        },
     )
 
 
@@ -690,6 +881,32 @@ def prove_diff(
         path.startswith("design/") or path.endswith(".md") for path in changed
     )
     has_py = any(path.endswith(".py") for path in changed)
+    # file-cap (issue #101) is selected by the tree's configured
+    # file types: a change touching a configured extension runs it.
+    # The .gd overlap is script-cap's, not file-cap's: when a
+    # script-cap command is registered in this registry (the Godot
+    # toolset is installed), .gd changes are already script-cap's
+    # selection above — and when .gd changes are in the set at all,
+    # that selection has run (or degraded) on them — so file-cap
+    # never double-runs .gd inside the umbrella. A standalone
+    # `prove file-cap` still covers .gd under the default types.
+    # A malformed file_types declaration falls back to the default
+    # extensions for *selection* only: selecting file-cap then
+    # surfaces the declaration problem as its FAIL.
+    configured, ft_problem = file_types(root)
+    if ft_problem:
+        configured = [
+            (name, exts, FILE_CAP_BYTES) for name, exts in DEFAULT_FILE_TYPES
+        ]
+    cap_exts = {ext for _name, exts, _cap in configured for ext in exts}
+    script_cap_registered = any(
+        c.group == "prove" and c.name == "script-cap" for c in registry.commands()
+    )
+    if script_cap_registered or has_gd:
+        cap_exts.discard(".gd")
+    has_cap = any(
+        Path(path).suffix.lower() in cap_exts for path in changed
+    )
     # A tools-shaped tree carries the registry surfaces the contracts /
     # catalogs checks apply to. The sniff used to test only for a
     # generated/ folder or the old src/wdbtools layout; since step 4
@@ -724,6 +941,8 @@ def prove_diff(
                     "gd-load",
                     gd_load(root, base=range_spec, timeout=timeout),
                 )
+    if has_cap:
+        run("file-cap", file_cap(root))
     if has_docs:
         run("load-graph", load_graph(root))
         run("docs-size", docs_size(root))
@@ -740,7 +959,8 @@ def prove_diff(
                 f"prove: {len(changed)} changed path(s) in the {scope}; "
                 "no checks selected for them.",
                 "Checks are selected by what changed: .gd -> script-cap "
-                "(+ gd-load with --gates), design/docs -> load-graph + "
+                "(+ gd-load with --gates), a configured file type's "
+                "extensions -> file-cap, design/docs -> load-graph + "
                 "docs-size, .py -> selftests (+ contracts/catalogs in a "
                 "tools-shaped tree).",
             ],
@@ -796,6 +1016,18 @@ def docs_size_cmd(ctx) -> tuple[str, dict]:
             _root(ctx),
             limit=int(getattr(ctx.args, "limit", DOCS_SIZE_BYTES) or DOCS_SIZE_BYTES),
             list_all=bool(getattr(ctx.args, "all", False)),
+        ),
+    )
+
+
+def file_cap_cmd(ctx) -> tuple[str, dict]:
+    raw_limit = getattr(ctx.args, "limit", None)
+    return _emit(
+        ctx,
+        file_cap(
+            _root(ctx),
+            type_name=getattr(ctx.args, "type", None) or None,
+            limit=int(raw_limit) if raw_limit is not None else None,
         ),
     )
 
