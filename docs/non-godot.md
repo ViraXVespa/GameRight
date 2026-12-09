@@ -201,7 +201,7 @@ isn't worth much:
   the rule now counts duplicates in a per-type scope —
   package scope for a Python type — and the attrs tree's
   file-cap run passes under its declared types; the fix
-  rides 0.1.7, so published 0.1.6 still carries the
+  rides 0.2.0, so published 0.1.6 still carries the
   defect).
   One boot-context measurement was taken during the proof
   (a fresh session answering five orientation questions,
