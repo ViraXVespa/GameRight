@@ -92,7 +92,7 @@ items:
   - id: second-reference-project
     title: A second, non-WDB reference project on the generic path
     pillar: P2
-    status: planned
+    status: done
     want: >-
       The reframe's named follow-up: portability proven against a project that
       is not WhatDwellsBelow, not just structural.
@@ -127,7 +127,7 @@ items:
   - id: status-packet
     title: "Status packet tool: watched-repo progress packets for report generation"
     issue: 148
-    status: planned
+    status: done
   - id: sample-project
     title: "Sample project: a clone-in-two-minutes worked example"
     pillar: P3
@@ -142,4 +142,4 @@ items:
     title: Repo social preview image
     pillar: P3
     issue: 126
-    status: planned
+    status: done
