@@ -8,6 +8,604 @@ entries into this file under the new version's heading. The format
 and mechanics are documented in `changelog/README.md`; the tooling is
 `gameright doc changelog`.
 
+## 0.2.0 — 2026-12-09
+
+- The benchmark provability program (#110) gets its durable
+  machinery and its first replicated current-version cell.
+  benchmarks/README.md now states the cell matrix (subjects ×
+  batteries × arms × versions, with each cell's status) and the
+  publication rule a number must meet before a public surface
+  may quote it; the recorder learns the boot-context battery
+  shape (a `with-boot` arm and per-run rendering for battery
+  subjects, pinned by tests). The attrs-boot subject is stood
+  up as the suite's generic-path subject, and its boot-context
+  battery — first measured under #97 at n=1 per arm on 0.1.5,
+  against the harness — is replicated on the published 0.1.6
+  line at n=3 per arm: every run answered 5/5, and the direction
+  is unchanged (with-boot median 516,662 total tokens vs without
+  182,345; per-run numbers in benchmarks/results/SUMMARY.md).
+  The README's token-efficiency claim now carries the audit's
+  qualified wording and links the record, and the canonical
+  adoption prompt pins and reports the installed version and
+  registers the MCP surface, so the documented setup is the
+  measured one. The owed remainder — MCP-enabled cells (#188),
+  the tightened-definition full-tier trial (#189), setup-cost
+  replication (#190), and the guard matrix on the current
+  version line (#191) — is tracked as issues; #110 stays open
+  as the program umbrella. Docs and benchmark records only; no
+  shipped tool behaviour changes.
+
+- `prove load-graph` now enforces the routes buckets the starter
+  declares (#187, restoring the demo checker's parity — the
+  declarations were inert schema). A tree that declares
+  `conflicts_with` gets its pairs judged: an unknown source or
+  target fails, and a pair whose trigger phrases share a content
+  token fails, since the pair is declared un-readable-together
+  precisely because their triggers overlap. A declared `boot_max`
+  is structural law: every boot path needs an entry listing the
+  boot doc itself and the agents file, every listed doc must
+  exist, and a boot doc may not instruct its reader outside its
+  declared set. `fetch_ban` fails a doc that carries one of its
+  banned phrases, naming the phrase and the doc. Byte budgets
+  join them as a new `boot_budgets` section of routes.yaml —
+  per-file caps, summed read-set caps, and an `unbudgeted` list —
+  replacing the demo's separate bot-only budget file; when
+  budgets are declared, every boot file needs a cap or an
+  unbudgeted entry. An absent or empty bucket is not judged:
+  the buckets stay à la carte, and the starter's skeleton now
+  says so, with the budget shape shown in comments.
+
+- Docs accuracy pass from the #111 feature inventory audit:
+  the shipped docs' claims now match the proof record. The
+  README tagline and the root package description no longer
+  state "token-efficient" unqualified — the claim stays, in
+  the qualified wording the record already uses (a claim this
+  project tests in the open, negative results included), and
+  the README's token-efficiency passage points at the evidence
+  section; the Unity/Unreal portability sentence now carries
+  the proof's own status ("the portable claim is proven once,
+  and the proof's seams are on the record"). Core's docs
+  describe what core actually ships: six commands, not five —
+  `setup starter` joins the core package README's module map
+  (with its `gameright.core.starter` module), the setup page
+  gains a `setup starter` section, install.md's core-only
+  example names all six commands, and the README's core table
+  row surfaces the MCP server, setup ci/starter and the status
+  packet. docs/non-godot.md's last present-tense #165 line is
+  past tense now: the file-cap job *was* red under the
+  published rule; the fix rides 0.1.7 and published 0.1.6
+  still carries the defect. Wording only — no tool behaviour
+  changes (#199, #200, #201).
+
+- `doc code-map check`'s UNMAPPED half now judges coverage the
+  exact way its MISSING and DUPLICATE halves always did: a live
+  script counts as mapped only when a row lists its exact resolved
+  path (bare ticks resolving against their folder, as everywhere
+  in the format) or a folder tick stands above it (#147, found by
+  DepthDriver's adoption against its real tree). Coverage used to
+  accept the basename/stem tolerance `matches()` gives row and
+  patch lookups, so on a Python package tree — where basenames
+  repeat by design, one `__init__.py` and one `cli.py` per package
+  — a single listing "mapped" every same-named file, a dropped
+  listing passed check silently, and a listed `store.py` even
+  covered a live `store.gd`. The tolerance itself is unchanged
+  where it belongs: `row`, and patch's add/remove/rename lookups,
+  still find a file named loosely. A map that was honestly complete
+  verdicts exactly as before; a map whose completeness rested on
+  shared basenames now names the files no row actually lists.
+
+- Install remedies printed for missing dependencies now name
+  the published distributions instead of repo checkout paths
+  (#116). `prove deps` reported the optional godot-qa kit with
+  "get it: … `python3 -m pip install ./packages/gameright-godot`
+  (from this repo)" — a command only a GameRight checkout can
+  run, printed for exactly the PyPI-installed users who do not
+  have one. The remedy is now `python3 -m pip install
+  gameright-godot`, the same shape as the Pillow remedy and the
+  Godot download URL. The sweep fixed the whole class, not just
+  the reported line: the identical checkout path in the
+  `prove dupes` / `prove unused` missing-kit note
+  (`gameright.godot.prove`) and the img surface's install hint
+  (`python3 -m pip install gameright-img`, whose message also
+  dropped its "(from the GameRight checkout)" tail and the repo
+  path in docs/img.md). Every other bundled remedy already
+  named a package manager, a download URL, or a PyPI package.
+  Contributor-facing checkout instructions — install.md's
+  "From a checkout" section, the package READMEs' editable
+  installs — are unchanged: they address people working on
+  GameRight itself, who do have the repo. Tests pin the new
+  texts: no bundled manifest remedy may name a repo path again,
+  and the godot-qa and img hints name their distributions.
+
+- `gameright doc new` scaffolds one design or protocol doc in a
+  single command (#180) — the residual half of audit #141's
+  Finding 6. Adding a doc to an adopted tree was a manual
+  three-file transaction (the file with its prescribed header,
+  a routes entry, an index row) that the checkers then policed
+  for drift; now one command performs it: the doc file from the
+  prescribed template, a door in `design/routes.yaml` carrying
+  the caller's `--read-when` phrases (a gate, its `when` the
+  phrases slugified, for a protocol doc), and the row in the
+  folder index (the design index's Topics table, or a
+  Doc | Covers | Status table). The words are the tree's own:
+  a design doc's kind and any lifecycle are judged against the
+  vocabularies the folder index's status key declares — there
+  is no shipped default set — and a lifecycle defaults to
+  `open` only when the tree declares it. Refusals are plain
+  words before any write: the name taken as a file, a route or
+  an index row; an unknown kind or lifecycle, naming the
+  declared words; a folder not adopted (no index — the refusal
+  names `gameright setup starter` as the way in); an unreadable
+  routes file; no doors/gates section or index table for the
+  entry to join. The three legs are composed in memory first;
+  a write failing mid-transaction reports exactly which legs
+  landed, and the run finishes by running `prove load-graph`
+  over its own work, failing when the routing check names the
+  new doc. `--dry-run` composes and reports, writing nothing.
+  The adopting guide's routing passage and the doc surface's
+  page in docs/doc.md name the command at the moment an adopter
+  adds a doc.
+
+- Docs walk (#114): docs/non-godot.md's account of the attrs
+  portability proof no longer calls issue #165 open or its
+  file-cap defect current — the per-type dupe-scope fix is
+  recorded as landed (in the 0.1.7 pool; published 0.1.6 still
+  carries the defect), and the page's closing line follows.
+  The walk itself — clean-venv installs of published 0.1.6,
+  the adopting guide's steps run literally on scratch trees,
+  the starter lay-down, and a mechanical check of every
+  command the walked docs name against the shipped registry —
+  is recorded on #114; the drift it found on the wiki is
+  filed as #194 for the front-door work.
+
+- `prove file-cap`'s duplicate-basename rule is no longer
+  Godot-shaped (#165, found by the attrs portability proof). The
+  rule now counts in a per-type scope a tree declares in its
+  `file_types` section — `dupes: roots` (a basename counts across
+  the whole code-root set, the old behaviour), `package` (it
+  counts within one directory only), or `off` — plus a
+  `dupe_allow` list of basenames the rule allows anyway.
+  Undeclared, the scope follows the type's extensions: gdscript
+  stays `roots` (class_name registration is project-wide, so a
+  Godot tree's verdicts do not move), python becomes `package`
+  (modules resolve by dotted path, so the same basename in
+  another package is a different module — and an `__init__.py`,
+  one per package directory by construction, is never a dupe).
+  A Python adopter's generated CI is green out of the box again;
+  a tree that wants the old cross-root counting for python opts
+  back in with one declared line.
+
+- The adoption guide's full tier now has a prescribed shape
+  for a non-Godot, Python-package project (issue #132, the
+  question DepthDriver's adoption breakdown filed). Until now
+  "full" was written only in the Godot shape — first-party
+  scripts move under `scripts/`, completion checks over `.gd`
+  files, `prove script-cap`, the shot protocol — so a Python
+  package adopting fully had no defined target. docs/adopting.md
+  gains a full section stating the same tier for a package
+  project: the docs and the two-folder split move, the code
+  does not; the `code_roots` declaration in design/routes.yaml
+  stands in for the `scripts/` move; code-map completion is
+  stated over the declared roots' `.py` universe (the exact
+  UNMAPPED / MISSING / DUPLICATE diff); the roadmap, tasks,
+  tunables, and changelog surfaces are restated per surface;
+  CI is wired by `setup ci` with the tree's real surfaces; and
+  `prove file-cap` with its per-type scopes (#165) is the
+  size-and-duplication discipline. The engine-only pieces —
+  the `scripts/` move, `script-cap`, the shot protocol, the
+  runtime gates and godot-qa checkers, the ship group's Godot
+  targets — are named not applicable rather than silently
+  unmet, and the tier closes with completion checks stated so
+  they cannot pass over an empty tree. DepthDriver is the
+  named instance the question came from; attrs, the #97
+  worked example, satisfies the tier today (verified against
+  its tree, and against a `setup starter` lay-down on a
+  scratch package tree, when the section was written).
+  docs/non-godot.md points at the new section and its seams
+  record is brought current (#165 fixed; the code-map
+  UNMAPPED exactness gap named as #147), and docs/doc.md's
+  pointer follows. Writing the tier also exposed one tool gap,
+  filed separately as #183: `look xref`'s default search
+  paths are Godot-shaped directory names and ignore declared
+  `code_roots`, so the tier's lookup check is stated over
+  `look func` until that lands.
+
+- The full-tier trial under the tightened full-configuration
+  definition (#189) is recorded. A fresh full-tier setup at
+  published 0.1.6 moved all first-party scripts src/ → scripts/
+  (80 live scripts, code-map non-vacuous at mapped=80,
+  script-cap stray=0) and stands as the new full golden state;
+  the 0.1.1 partial-configuration golden is preserved as a
+  backup and its rows stand as measured, under their note. The
+  setup row (8,690,937 input / 30,041 output tokens) and six
+  with-full job runs — prompts A and B, three per prompt, all
+  passing the subject's mechanical check — are in
+  benchmarks/results/results.jsonl, rendered in SUMMARY.md.
+  Prompt A (0.1.6 runs): median 1,407,448 total tokens
+  (1,396,138 input · 11,310 output), 3/3 succeeded. Prompt B:
+  median 2,859,882 (2,846,434 input · 13,448 output), 3/3
+  succeeded. All six runs carry env_mcp unavailable (†) — this
+  runtime cannot attach MCP servers, so they measure the CLI
+  surface only; the MCP-enabled comparison remains owed under
+  #188. The summary's with-full medians now blend the 0.1.1
+  partial rows with these tightened-definition rows, per the
+  renderer's standing behaviour; the per-version rows stand
+  individually in the record. Benchmark records only; no
+  shipped tool behaviour changes.
+
+- The open-rpg-guard job matrix is re-run on the current
+  published line (#191): at GameRight 0.1.6 the without and
+  with-simple arms join the with-full rows from #189, three
+  runs per arm per prompt, completing the current-version
+  matrix in benchmarks/results/. A fresh 0.1.6 simple setup
+  (canonical prompt, hash-recorded) provides the with-simple
+  golden snapshot. Prompt A holds 3/3 in every arm, with
+  medians below the without arm for both tiers; prompt B's
+  success rate collapsed in the without and with-simple arms
+  (0/3 each — the behavioural work passed in all six runs and
+  the changelog entry's exact form failed in all six, by two
+  different mechanisms, each recorded per row) while
+  with-full held 3/3. All with-arm runs are CLI-surface only
+  (†); the MCP-enabled cells remain #188's. Numbers are
+  recorded as they landed, per prompt, never blended.
+
+- `prove load-graph` now checks the folder indexes against the
+  filesystem, the residual half of audit #140's "neither got
+  right" #2 (#179). The routes half was already covered both
+  ways; the index tables themselves — `design/README.md` and
+  `protocol/README.md`, in the `Doc | …` shape the starter lays
+  down — were read by no check, so a renamed or deleted doc
+  left a dangling row every check passed, and a doc added
+  without a row was invisible to the index's readers. Now every
+  governing row's Doc cell must resolve to a real file (the
+  design index's `When … | File` topic lookup names its docs
+  too, and counts), and every doc in either folder must carry
+  a row, with plain-words failures naming the row or the file.
+  A doc rowed twice in one table fails as a duplicate — the
+  code-map's discipline — while the same doc named by two
+  different tables (a foundation table and the topic lookup)
+  is the prescribed shape, not a conflict. The exempt buckets
+  are the routes rule's own (changelog / refs / tasks), a
+  folder's README files are indexes rather than docs they
+  name, and a folder with no index degrades to a plain line
+  instead of failing: the surfaces are à la carte, so an
+  unadopted index is stated, never failed, and the check never
+  passes vacuously over an index that is not there.
+
+- The benchmark renderer stops blending GameRight versions in its
+  job medians (#220), the flaw the #189 full-tier trial exposed:
+  SUMMARY.md's with-full medians mixed the 0.1.1-era rows — recorded
+  under the superseded partial configuration — with the 0.1.6
+  tightened-definition rows. Job medians now follow the same
+  per-version grouping the setup medians take in #217: within each
+  prompt, each arm's table row is the newest version measured for
+  that arm (its counts feed the preliminary note, its medians feed
+  savings and break-even), and older versions render below the
+  table as their own labelled historical lines. The boot-context
+  battery's medians and direction verdict take the same grouping —
+  the current record there is single-version, so its render is
+  unchanged. No recorded figure changes: results.jsonl is
+  untouched, and single-version cells render exactly as before.
+  Re-rendered, the with-full headline is the 0.1.6 group alone —
+  Prompt A median total 1,407,448 (input 1,396,138 · output
+  11,310), Prompt B 2,859,882 (input 2,846,434 · output 13,507) —
+  with the 0.1.1 groups standing as historical lines (4,450,808 and
+  4,466,798), and Prompt B's full-tier savings change sign on the
+  strength of the current version's runs alone: from −1,035,309.5
+  blended to +264,031 at the headline. Tests pin the no-blending
+  rule for both renderers.
+
+- `prove load-graph` now validates the status vocabularies the
+  design/protocol prescription (issue #155) closed but nothing
+  checked — the residual half of audit #141's Finding 4. Where a
+  tree's folder indexes declare the vocabularies in their status
+  keys, the check reads them from the indexes (never a list
+  hardcoded in the checker, so a tree is judged by its own words)
+  and holds three surfaces to them, the kind and lifecycle axes
+  kept separate: a routed design doc's `Status:` header must name
+  a declared kind (a missing header fails too), a routed protocol
+  doc's Status line must name a declared lifecycle, and every
+  Status cell in the indexes' own tables must name a declared
+  lifecycle. Failures are plain words naming the file, the
+  offending value, and the declared words. A tree whose indexes
+  declare no vocabulary for an axis is not judged on that axis —
+  the check prints a note saying so instead of passing silently
+  or inventing a default. Starter-laid trees, whose templates
+  carry exactly the declared words, pass unchanged.
+
+- Partial installs now say what they are (issue #115). The
+  bare `gameright` menu marks each phase group that no
+  installed toolset serves as not installed, naming the
+  distribution that adds it (`pip install gameright-look`,
+  and so on), and invoking such a group — bare or with a
+  command under it, like the doc walk's `gameright look
+  xref` — degrades to a plain-words INFO naming the same
+  distribution instead of dying in argparse on an empty
+  choice list. The group-to-distribution mapping is one
+  declared table in the registry, pinned by the federation
+  tests against entry-point discovery (each provider loaded
+  alone must register only into groups that name it), so the
+  hint cannot drift from the federation's real shape. A full
+  install is unchanged: with every group served, the menu is
+  byte-for-byte the menu of before. Found by the Marketing
+  #114 doc walk of the published 0.1.3 in clean venvs.
+
+- The docs now name the carrying release for the `protocol/`
+  half of the prescribed design-documentation system (#159).
+  The prescription (issue #95, PR #155) merged after the
+  v0.1.5 tag, so the 0.1.5 docs contain no `protocol/` content
+  at all; its changelog entry was labelled 0.1.6, and 0.1.6 —
+  since published — is the release whose docs carry it.
+  docs/doc.md's two-folder section now states that floor
+  plainly at its head (0.1.6 and later; older pins get the
+  `design/` half only), and docs/adopting.md, docs/game-setup.md
+  and docs/non-godot.md name the same floor where they describe
+  the split. Bookkeeping about docs only — no behaviour changes.
+
+- Roadmap currency dogfood (#205): GameRight's own roadmap
+  source no longer reads landed work as planned. Three items
+  flipped to done through the shipped `doc roadmap set`
+  command, with the README block, ROADMAP.md and badge
+  refreshed by `doc roadmap render`: `second-reference-project`
+  (the #97 attrs portability proof, PR #166, shipped in
+  0.1.6), `status-packet` (#148, PR #157, shipped in 0.1.6)
+  and `social-preview` (#126 — the repo social preview image,
+  set and verified live on GitHub; a repo setting has no
+  release vehicle, so live is its shipped state). With the
+  plan complete the roadmap enters its stretch phase and the
+  headline reads true: 14 of 16 pieces done (88%), holding
+  pen empty (5 done). The same run's `sync --dry-run` /
+  `issues` pass surfaced one further drift — `sample-project`
+  (#124, landed as PR #186) — deliberately not flipped here:
+  its change rides the unreleased 0.1.7 pool, so the flip
+  belongs with that release; filed as #222. Bookkeeping
+  only — no code changes.
+
+- A worked example joins the repo: `examples/sample-project/` is a
+  tiny fictional game project (Lantern Hollow, a two-room puzzle
+  adventure) whose paperwork is kept the GameRight way — design
+  docs routed through `design/routes.yaml`, stub scripts, and a
+  roadmap laid down and rendered with the tool's own commands.
+  Its README is a two-minute tour: `pip install gameright`, then
+  `prove contracts`, `prove load-graph` and `doc roadmap check`
+  in the folder, each shown with its real output — including the
+  plain-words FAIL an unrouted design doc produces. The main
+  README gains a short "See it work first" section pointing at
+  it, before "Try it in your game" (#124).
+
+- The open-rpg-guard setup-cost cell is replicated on the current
+  published line (#190): three setup sessions per tier (simple and
+  full) at GameRight 0.1.6, each a fresh agent on a pristine clone
+  of the pinned subject given the canonical prompt verbatim, each
+  recorded as its own row with the prompt hash, the version
+  actually installed, and tokens split input/output. SUMMARY.md's
+  setup-cost lines for the subject are now medians over the three
+  0.1.6 sessions per tier — simple 4,014,265 total (3,998,547 in /
+  15,718 out), full 4,243,146 (4,237,383 in / 5,763 out) — and the
+  recorder now groups setup medians per GameRight version: the
+  newest version is the labelled headline that feeds break-even,
+  and older versions render as their own historical lines, so the
+  0.1.1 single-session figures (simple 5,893,236; full 10,927,167)
+  stand as measured with their era labelled instead of blending
+  into the current figure. A test pins the no-blending rule.
+  benchmarks/README.md also records the project owner's
+  2026-12-09 ruling that the standing local-work authorization
+  extends to the suite's prescribed subject trees generally, and
+  the run's frictions are on the record rather than smoothed over:
+  one full-tier row's usage record captured only its closing
+  segment (named in its notes as a floor, and not the median), one
+  tree took three dispatches (a runtime restart, then an
+  execution-risk stop — both disclosed in its row), and the
+  manifest gap the replication kept hitting is filed as #215.
+
+- `shot movie`'s encode dependency is declared at last (#209,
+  found by the #111 feature inventory audit). The encode reaches
+  gameright-media's clip module lazily, so a standalone
+  `pip install gameright-godot-shot` could not encode — it
+  refused in plain words, but the dependency existed nowhere in
+  the package metadata and the standalone-install docs never
+  named it. It is now declared as the package's optional
+  `movie` extra: `pip install "gameright-godot-shot[movie]"`
+  completes a standalone install for movie work. A hard
+  dependency was weighed and refused — the group is
+  dependency-light by design (stdlib PNG codec, core only) and
+  every other mode works without gameright-media, so media
+  stays out of the default install; the federation's hard
+  sibling declarations (gameright-godot on doc/prove) cover
+  reaches that serve a toolset's central commands, which one
+  mode of one command is not. The refusal at the encode door
+  now names the extra, godot-shot's deps.toml declares the
+  reach as an optional python-module (the godot-qa shape) so
+  `prove deps` surfaces it with the same remedy, and
+  docs/godot-shot.md, docs/install.md, and the package README
+  state the two-package requirement where the standalone
+  install is described. The default install is unchanged, so
+  the package-independence legs read exactly what they read
+  before; the refusal's tested plain-words behaviour stays.
+
+- The generated showcase site told the truth again (#198, found by
+  the #111 feature inventory audit). Cards for commands a group
+  shares between distributions named the wrong package: the look
+  group's Godot third (facade, scenes, scripts) and prove's eight
+  Godot checks said to install the generic toolset that does not
+  ship them, and the ship group claimed to ride with the
+  metapackage. The showcase generator now takes each card's
+  install line from a per-command mapping declared in the framing
+  (a department default plus per-command overrides, docs page
+  included), pinned against entry-point discovery in the
+  generator's tests — the same discipline core's GROUP_PROVIDERS
+  lives under, since the generator also runs where no toolset is
+  installed. The stale captures were refreshed from real runs of
+  the current code (contracts at 80 commands, the roadmap's
+  post-#130 pen counts, the starter and deps captures at 0.1.6,
+  the about listings as they now stand), the index names issue
+  #97's reference-project adoption as landed, and the shot
+  capture card describes what capture does rather than shot show's
+  job. One shipped string moves, and it is why this entry ships:
+  the shot group's own registry blurb claimed "perf visuals",
+  which docs/godot-shot.md lists under "Not ported, by name" —
+  the blurb now reads "screenshots, flow captures, bake checks",
+  and the generated catalog follows.
+
+- A `gameright status packet` roadmap section now carries the
+  provenance of the checkout copy it was read from (#171):
+  `roadmap.checkout` reports whether the checkout is versioned
+  at all and, for a git checkout, its HEAD short sha, its branch
+  (`null` when HEAD is detached), and `roadmap_dirty` — whether
+  `design/roadmap.yaml` itself has uncommitted changes. The
+  dirty scope is the roadmap file, not the whole tree: the
+  packet reads exactly that file, so unrelated work in progress
+  elsewhere does not make its numbers stale. The per-repo
+  summary line names the provenance too ("— checkout
+  main@5b8e61f, clean"), so a stale or wrong copy wired into
+  `checkouts:` is visible in the packet itself instead of
+  reporting old progress under a clean PASS. A plain folder
+  without git reads as unversioned and still works; a failed
+  git probe degrades the provenance fields to `null`
+  (unknown), never the section with them. Found during the
+  hub's own status-packet setup, where most local worktrees
+  carried older roadmap copies than the repos' main lines.
+
+- `gameright status about` now prints the complete worked
+  example of the `design/status.yaml` configuration (#170):
+  the default mode and pool, saved requester profiles with
+  their own pools and modes, and the checkouts map, with each
+  key explained in one line. `gameright status packet --help`
+  points at it. The example is one copy, carried in the tool
+  itself: docs/status.md shows the same block, and a test
+  runs it through the real config parser and pins all three
+  to each other, so the discoverable shape cannot drift from
+  the shape the parser accepts — the docs' previous example
+  had already drifted (a flow list folded over two lines,
+  which the subset parser does not carry). The example block
+  is sized to the stdout budget, and a test pins that the
+  whole about output fits it, so a future addition cannot
+  silently truncate the example in the field. Found during
+  the hub's own status-packet setup, where the config had
+  to be written by reading the installed source.
+
+- `gameright status packet` can now read roadmaps from GitHub
+  instead of local checkouts (#216). The new `read:` setting —
+  top-level, per requester profile, or `--read` for one run —
+  names the roadmap read source: `checkout` (the default, and
+  the behaviour existing configs keep byte-for-byte) reads
+  `design/roadmap.yaml` from the local checkout named in
+  `checkouts:`; `github` reads the same file from the repo's
+  default branch through the `gh` contents API, parsed by the
+  same summary reader — one parser, two transports. The
+  top-level `read:` may instead be a map (a `default:` entry
+  plus one entry per repo) for a mixed pool. A GitHub-read
+  section carries `roadmap.github` provenance — the default
+  branch's name and the blob sha the API returned — under its
+  own key, never `roadmap.checkout`, and the summary line names
+  it ("— github main@1a8e1eddb513"), so the two sources cannot
+  be mistaken for each other. No local checkout is consulted in
+  github mode, so a stale one cannot freeze the numbers — the
+  failure this answers froze WhatDwellsBelow's roadmap at 13/45
+  across two hub status reports while origin/main stood at
+  14/46 — and a `checkouts:` entry a github-mode run does not
+  use is noted in the packet as unnecessary. A failed GitHub
+  roadmap read degrades the section to a note and holds the
+  repo's watermark, like any failed read; a repo GitHub shows
+  carrying no roadmap omits the section silently, as in
+  checkout mode. `gameright status about` and docs/status.md
+  carry the new key in the worked config example.
+
+- `prove load-graph` now checks status truthfulness (#181, audit
+  #140's residual): a doc declared with its tree's not-started
+  lifecycle word whose body carries a filled-in `## Decided`
+  record fails, naming the doc and both signals. The lifecycle is
+  judged against the tree's own closed vocabulary, declared in
+  the folder indexes' Status keys — a design doc's word is its
+  design-index row, a protocol doc's is its protocol-index row
+  and its own Status line (a design doc's Status line carries its
+  kind, a separate axis, and is never read as a lifecycle). Which
+  declared word means not-started is read off a small closed
+  lexicon of not-started spellings (`open`, `not started`,
+  `not-started`, `unstarted`, `queued`) intersected with the
+  declared set; a tree declaring no vocabulary, or none with a
+  not-started word, is not judged — no invented default. The
+  settled-decision signal is the starter template's own filled-in
+  shape: a Decided list entry carrying a real digit date and no
+  `<angle-bracket>` placeholder text, so a starter-laid tree
+  passes as laid and a doc merely discussing options is never
+  flagged; only a dated ruling in the prescribed record
+  contradicts the declaration. The verdict is FAIL, matching the
+  vocabulary validation's treatment of a drifted Status, and the
+  result line gains an `untruthful=` count.
+
+- `doc task check` no longer FAILs on a tree with no
+  `design/tasks/` (#160, found by DepthDriver's protocol
+  alignment audit). The tasks surface is à la carte — a tree
+  whose task record lives elsewhere (DD uses GitHub issues and
+  its roadmap) has not adopted it, and non-adoption is not a
+  format failure. `check` and `show` now degrade to a
+  plain-words INFO there, joining `list` and `index`, which
+  already did; FAIL stays for a folder that exists but breaks
+  the format, and the write actions (`update`, `done`) still
+  refuse a named task that is not there. `new` still creates
+  the surface on a fresh tree, unchanged.
+
+- `doc task` owners are the project's own (#163). The closed
+  build/web/bot vocabulary — the origin project's worker roles,
+  hardcoded into the generic toolset — is gone: `--owner` (and
+  a task file's `owner:` header) is any lowercase kebab name,
+  validated for shape only, so a Python library can name its
+  `library` owner instead of lying with a foreign role. A tree
+  that wants its names held declares them as `task_owners` in
+  `design/routes.yaml` (the code_roots pattern, read through
+  `gameright.core.found.task_owners`): `new` then refuses any
+  other name in plain words, and `check` flags task files
+  naming one; a broken declaration is reported, never silently
+  defaulted past. Undeclared, the demo's three names validate
+  exactly as before, and generated indexes keep their
+  established order (build, web, bot first, other owners
+  alphabetically after). The adopting guide's example and the
+  starter's start-here task no longer present `build` as the
+  universal first owner (the starter now uses `docs`; the
+  guide teaches the declaration).
+
+- `look xref`'s default search paths are no longer a
+  hardcoded tuple of Godot directory names (#183, found
+  writing the non-Godot full-tier prescription). A tree that
+  declares `code_roots` in design/routes.yaml now gets
+  xref's defaults from its declaration — the declared roots
+  lead, in declaration order — the same source the code
+  map, script-cap and the lint group already honour. The
+  content folders `design/` and `data/` stay in a declaring
+  tree's defaults: the declaration says where the code
+  lives, not where the docs or data live, and the declaring
+  adopters keep xref targets in `design/`. The presumed
+  code folders (`scripts/`, `scenes/`, `tools/`) drop out
+  for declaring trees, and missing declared roots are
+  skipped the way missing default folders always were. A
+  tree that declares nothing keeps today's default set
+  byte-for-byte, project files included; an explicit
+  `--path` still names the whole search universe on any
+  tree and never consults the declaration. A declaration
+  that cannot be read is reported in plain words with
+  nothing searched, never silently defaulted past. On the
+  attrs tree from the portability proof, xref now finds in
+  `src/` what `look func` finds, instead of searching
+  `design/` alone and missing the code.
+
+- Release bookkeeping for the 0.2.0 cut: the version the pending
+  pool derives (base 0.1.6, largest bump minor — Vira's Option A
+  ruling, 2026-12-09: the pool's labels stand) re-enters a number
+  the superseded lineage already used. The former
+  WhatDwellsBelow-tools line headed a `## 0.2.0 — 2026-12-07`
+  section that still sits lower in CHANGELOG.md, kept as history
+  by the 0.1.0 restart. This entry declares `reset: 0.2.0` so the
+  release may reuse the number under the changelog machinery's
+  own rule for a superseded lineage's record: the new 0.2.0
+  section sits above the former one, the two distinguished by
+  date and lineage. The line itself is not restarting — the
+  number is the pool's own derivation, and the declaration
+  exists solely to record that the reuse is known and intended.
+  It must be pending on main before the release PR is cut: the
+  release check honors a reset declaration only among the
+  entries pending at the base. No tool behavior changes.
+
 ## 0.1.6 — 2026-12-09
 
 - Issue #139: the design/protocol starter. A new core command,
