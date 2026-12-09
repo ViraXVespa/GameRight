@@ -47,6 +47,7 @@ from gameright.core.found import (
     _rel,
     _root,
     _walk,
+    code_roots,
     read_routes,
     routes_jobs,
 )
@@ -59,6 +60,17 @@ XREF_MAX_FILES = 20
 XREF_COLLECT_FILES = 600
 XREF_SCAN_HITS = 3000
 XREF_DEFAULT_PATHS = ("scripts", "scenes", "tools", "design", "data")
+# The default names above split in two: scripts/, scenes/ and tools/
+# presume where a tree's code lives (the Godot layout's code homes),
+# while design/ and data/ hold a tree's design record and data files
+# whatever its layout. A tree that declares code_roots in
+# design/routes.yaml replaces the code-shaped names with its declared
+# roots — the same declaration the code map, script-cap and the lint
+# group already honour — and keeps the content names: the
+# declaration says where the code lives, not where the docs or data
+# live, and both real declaring trees keep xref targets in design/
+# (issue #183).
+XREF_CONTENT_PATHS = ("design", "data")
 
 FUNC_PREVIEW_LINES = 20
 
@@ -66,6 +78,26 @@ FUNC_PREVIEW_LINES = 20
 # --------------------------------------------------------------------------
 # xref — text search
 # --------------------------------------------------------------------------
+
+
+def _declared_code_roots(root: Path) -> tuple[list[str] | None, str]:
+    """(declared roots, problem); (None, "") when the tree declares none.
+
+    Presence is design/routes.yaml carrying a code_roots key at all:
+    core's code_roots() folds "undeclared" into its own default roots,
+    so it cannot answer this question alone. The values are validated
+    by code_roots() itself, so a broken declaration comes back as its
+    problem — reported, never silently defaulted past.
+    """
+    routes_path = root / "design" / "routes.yaml"
+    if not routes_path.exists():
+        return None, ""
+    data, problem = read_routes(routes_path)
+    if problem:
+        return None, problem
+    if not isinstance(data, dict) or "code_roots" not in data:
+        return None, ""
+    return code_roots(root)
 
 
 def xref_search(
@@ -89,9 +121,31 @@ def xref_search(
         )
     bases: list[Path] = []
     if search_path:
+        # An explicit --path names the whole search universe; the
+        # tree's declaration is not consulted at all.
         bases = [root / search_path]
     else:
-        bases = [root / name for name in XREF_DEFAULT_PATHS if (root / name).exists()]
+        declared, problem = _declared_code_roots(root)
+        if problem:
+            return Found(
+                lines=[
+                    "design/routes.yaml declares this tree's code roots, "
+                    f"but they could not be read: {problem}",
+                    "Fix the declaration (a top-level code_roots list of "
+                    "tree-relative directories) or remove it to search "
+                    "the default folders. Nothing was searched.",
+                ],
+                fields={"pattern": pattern, "hits": 0, "files": 0},
+            )
+        if declared is None:
+            names: tuple[str, ...] = XREF_DEFAULT_PATHS
+        else:
+            # The declared roots lead, in declaration order; the
+            # content names follow in their legacy relative order.
+            # dict.fromkeys dedupes (a root may itself be design/ or
+            # data/) without reordering.
+            names = tuple(dict.fromkeys([*declared, *XREF_CONTENT_PATHS]))
+        bases = [root / name for name in names if (root / name).exists()]
         for name in ("project.godot", "export_presets.cfg"):
             if (root / name).is_file():
                 bases.append(root / name)

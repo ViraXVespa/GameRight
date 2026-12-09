@@ -63,6 +63,25 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="new",
+            group="doc",
+            help="Scaffold one design or protocol doc in one command: the doc file with its prescribed header, its door (design) or gate (protocol) entry in design/routes.yaml, and its row in the folder index — refusing in plain words before writing anything when the name is taken or the kind/lifecycle is outside the vocabulary the tree's own index declares, and finishing by running prove load-graph over the result.",
+            handler="gameright.doc.scaffold:new",
+            args=(
+                Arg("name", kind="positional", help="The doc's name: a lowercase kebab slug naming <folder>/<name>.md, its routes entry and its index row."),
+                root_arg,
+                Arg("folder", help="Which folder the doc belongs to: design (what the project is) or protocol (how work is done).", choices=("design", "protocol"), default="design"),
+                Arg("kind", help="Design: the doc's kind, written in its Status header — one of the kinds the design index's status key declares (default: 'current plan' when the tree declares it). Protocol: the doc's kind, stated at the head of its index Covers line."),
+                Arg("lifecycle", help="The doc's lifecycle: protocol docs carry it in the Status line and the index row; a design doc records it when its index row is a Doc | Covers | Status row. One of the lifecycles the folder index's status key declares (default: 'open' when the tree declares it)."),
+                Arg("read-when", help="The trigger phrases for reading the doc: the door's read_when and the design index row (design), slugified into the gate's when (protocol). Default: a stated placeholder the owner replaces."),
+                Arg("covers", help="Protocol: the index row's Covers text. Design: the Covers cell when the row lands in a Doc | Covers | Status table. Default: the read-when phrases, or a stated placeholder."),
+                Arg("title", help="The doc's title (default: the name, titleized)."),
+                Arg("dry-run", kind="flag", help="Compose and report the three legs; write nothing."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="task",
             group="doc",
             help="Shared task files in design/tasks/: list, show, new, update, done, index, check.",

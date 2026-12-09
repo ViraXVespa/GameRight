@@ -38,7 +38,13 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   Status columns against the declared words — kinds against the
   kinds, lifecycle against the lifecycle, the axes kept separate;
   an axis the indexes do not declare is reported as not judged,
-  never silently passed. It also enforces the routes buckets a
+  never silently passed. The same check also holds the two folder
+  indexes against the filesystem (issue #179): every Doc row in
+  `design/README.md` and `protocol/README.md` resolves to a real file,
+  and every non-exempt doc in either folder carries a row — a doc
+  rowed twice in one table fails as a duplicate, while a folder with
+  no index degrades to a plain line, the surfaces being à la carte.
+  It also enforces the routes buckets a
   tree declares (issue #187 — the demo's checker enforced all three;
   an absent or empty bucket is not judged):
   - `conflicts_with` — `{source: [target, ...]}` naming doors, jobs,
