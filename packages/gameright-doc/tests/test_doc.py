@@ -673,12 +673,40 @@ class TaskTests(TaskCase):
         positions = [readme.index(f"{t}-task") for t in ("c", "a", "b")]
         self.assertEqual(positions, sorted(positions))
 
-    def test_check_missing_folder_fails_but_list_degrades(self):
+    def test_missing_folder_degrades_to_info(self):
+        # Issue #160: the tasks surface is à la carte — a tree with
+        # no design/tasks/ has not adopted it, so check and the
+        # read actions degrade to a plain-words INFO (the sibling
+        # surfaces' posture) instead of failing. `new` still
+        # creates the surface; the write actions still refuse a
+        # named task that is not there.
         bare = Path(tempfile.mkdtemp())
-        self.assertEqual(build_task(bare, "check", {}).status, "FAIL")
+        checked = build_task(bare, "check", {})
+        self.assertEqual(checked.status, "INFO")
+        self.assertEqual(checked.fields["tasks"], 0)
+        self.assertEqual(checked.fields["problems"], 0)
+        self.assertIn("not adopted", "\n".join(checked.lines))
         listed = build_task(bare, "list", {})
         self.assertEqual(listed.status, "INFO")
         self.assertEqual(listed.fields["count"], 0)
+        shown = build_task(bare, "show", {"id": "ghost"})
+        self.assertEqual(shown.status, "INFO")
+        self.assertIn("no task ghost to show", "\n".join(shown.lines))
+        self.assertEqual(build_task(bare, "index", {}).status, "INFO")
+        self.assertEqual(
+            build_task(bare, "update", {"id": "ghost", "status": "active"}).status,
+            "FAIL",
+        )
+        self.assertEqual(build_task(bare, "done", {"id": "ghost"}).status, "FAIL")
+
+    def test_check_present_but_malformed_folder_still_fails(self):
+        # The other half of #160: INFO is only for non-adoption.
+        # A design/tasks/ that exists but breaks the format (here
+        # the README index is gone) still FAILs.
+        (self.root / "design" / "tasks" / "README.md").unlink()
+        found = self.task("check")
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("README.md is missing", "\n".join(found.lines))
 
     def test_index_action_refreshes(self):
         self.new_task()
@@ -959,6 +987,16 @@ class CliDispatchTests(TreeCase):
         )
         self.assertEqual(code, 0)
         self.assertIn("RESULT PASS", out)
+
+    def test_task_check_via_cli_on_a_tree_without_tasks(self):
+        # Issue #160 at the CLI surface: this case's root has no
+        # design/tasks/ at all, and check exits 0 with RESULT INFO.
+        code, out = self.run_cli(
+            ["doc", "task", "check", "--root", str(self.root)]
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("RESULT INFO", out)
+        self.assertIn("not adopted", out)
 
     def test_task_via_cli_with_a_projects_own_owner(self):
         # Issue #163 at the surface the adopter hit: argparse itself

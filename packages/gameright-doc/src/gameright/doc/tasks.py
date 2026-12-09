@@ -16,6 +16,14 @@ This is that lifecycle rebuilt on the registry:
     index    regenerate the README index block
     check    lint the task files (the demo's load-graph ran the same)
 
+The surface is à la carte (issue #160): a tree with no
+``design/tasks/`` has not adopted it, so the read-side actions
+(list, show, index) and ``check`` degrade to a plain-words INFO
+there — the posture of the sibling surfaces (doc prune with no
+``_logs/``, doc roadmap with no roadmap). FAIL is reserved for a
+folder that exists but breaks the format, and for the write
+actions (update, done) naming a task that is not there.
+
 The invariants are the demo's: ids are lowercase kebab and equal the
 file name; status is open/active/blocked;
 done-when must be filled (no ``<fill`` placeholders); needs names open
@@ -418,6 +426,22 @@ def build_task(root: Path, action: str, opts: dict) -> Found:
         return _fail([str(exc)], action=action, changed=0)
 
 
+def _no_folder(root: Path, tail: str, **fields: object) -> Found:
+    """The not-adopted result (issue #160): a tree with no
+    design/tasks/ has not taken up the tasks surface, so the
+    read-side actions and check say so in plain words at INFO —
+    the sibling surfaces' posture — instead of failing. `tail`
+    finishes the second line for the calling action."""
+    return Found(
+        lines=[
+            f"No {TASKS_REL}/ folder under {root}.",
+            "Task files live in a tree's design/tasks/ folder; "
+            f"this tree has none, so {tail}.",
+        ],
+        fields=fields,
+    )
+
+
 def _dispatch(root: Path, action: str, opts: dict, dry: bool) -> Found:
     folder = root / TASKS_REL
     tid = str(opts.get("id") or "")
@@ -449,11 +473,28 @@ def _dispatch(root: Path, action: str, opts: dict, dry: bool) -> Found:
         return _pass([f"index {verb}: {TASKS_REL}/{README}"], changed=1 if changed else 0, dry_run=dry)
 
     if action == "check":
+        if not folder.is_dir():
+            return _no_folder(
+                root,
+                "the tasks surface is not adopted here and there "
+                "is nothing to check",
+                tasks=0, problems=0,
+            )
         problems = task_problems(root)
         if problems:
             lines = [f"{len(problems)} task problem(s) under {root}:"] + [f"- {p}" for p in problems]
             return _fail(lines, tasks=len(load_tasks(root)), problems=len(problems))
         return _pass([f"tasks ok: {len(load_tasks(root))} open task(s), index current"], tasks=len(load_tasks(root)), problems=0)
+
+    if action == "show" and not folder.is_dir():
+        # A read on a tree that never adopted the surface degrades
+        # like list/check (issue #160); the write actions below
+        # keep refusing — they were asked to change a named task.
+        return _no_folder(
+            root,
+            f"there is no task {tid or '(none named)'} to show",
+            id=tid,
+        )
 
     # Everything below names one task. show presents it, update
     # mutates it, done deletes it — all three first prove the file
