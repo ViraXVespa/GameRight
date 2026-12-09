@@ -137,4 +137,28 @@ def register(registry: Registry) -> None:
         )
     )
 
+    registry.register(
+        Command(
+            name="roadmap",
+            group="doc",
+            help="The design/roadmap.yaml single source of truth: init, milestone, add, set, list, show, render, check.",
+            handler="gameright.doc.roadmap:roadmap",
+            args=(
+                Arg(
+                    "action",
+                    kind="positional",
+                    help="What to do: scaffold the source (init), add a milestone (milestone) or item (add), record progress (set), read it back (list/show), regenerate the README block and ROADMAP.md (render), or validate source and freshness (check).",
+                    choices=("init", "milestone", "add", "set", "list", "show", "render", "check"),
+                ),
+                root_arg,
+                Arg("id", help="Milestone id (milestone), new item id (add), or the item/milestone id to show or set (show/set)."),
+                Arg("title", help="Milestone title (milestone), or the item's title (add/set)."),
+                Arg("milestone", help="The item's milestone id (add/set)."),
+                Arg("status", help="New item status (set).", choices=("planned", "in-progress", "done", "pending-verification")),
+                Arg("needs", help="The item's needs note (add/set; empty clears it on set)."),
+                Arg("want", help="The item's want text (add/set; empty clears it on set)."),
+            ),
+        )
+    )
+
     register_about(registry, "doc")
