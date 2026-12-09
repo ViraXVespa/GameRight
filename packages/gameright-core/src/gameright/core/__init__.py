@@ -1,3 +1,3 @@
 """GameRight core: registry, contract, generation, CLI, deps, changelog, MCP server."""
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
