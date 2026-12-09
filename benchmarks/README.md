@@ -190,6 +190,15 @@ canonical prompt and adoption guide (0.1.1). Until it is published, the
 suite is complete but unrun — which is why the results record starts
 empty.
 
+**Authorization for subject-tree work (owner's ruling, 2026-12-09).**
+The project owner's standing local-work authorization extends to this
+suite's prescribed subject trees generally — the pinned subject clones
+the protocol itself prescribes, in the benchmark work area. Work inside
+those trees (setup sessions, job runs, checks) does not need a fresh
+ruling per tree or per cell, and an execution-risk flag on a subject
+tree does not stop benchmark work there. Recorded here so the next
+worker doesn't re-ask it; the ruling is also recorded on #190.
+
 **The full tier's definition tightened after the first trials
 (2026-12-08).** The recorded full-tier setup of the open-rpg-guard
 subject authored the design surfaces (routes, code map) but
@@ -273,9 +282,9 @@ Cells are owed, run, or quotable — never blurred:
 | attrs-boot (Python, generic path) | boot-context battery (five orientation questions) | without / with-boot | First measured under #97 at 0.1.5, n=1 per arm, against the harness. Replicated 2026-12-09 at 0.1.6, n=3 per arm, all runs 5/5 — direction unchanged (see results/SUMMARY.md). |
 | every with-arm above | — | with arms with the MCP surface attached and verified | **Owed** — #188. The blocker is named there: the runtime that ran the trials cannot attach MCP servers to sessions. |
 
-Setup costs are cells too: one row per setup session per tier,
-owed at n≥3 per tier on the current version line (#190) —
-today's setup figures are single sessions at 0.1.1.
+Setup costs are cells too: one row per setup session per tier.
+Run at n=3 per tier on the 0.1.6 line (#190, 2026-12-09); the
+0.1.1 single-session rows stand as the historical record.
 
 The boot-context battery is the second battery shape: a fixed
 set of orientation questions over an adopted tree, scored
