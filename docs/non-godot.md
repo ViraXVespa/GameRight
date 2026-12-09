@@ -169,14 +169,21 @@ isn't worth much:
   wants the set enforced); the roadmaps guide
   misdescribed what `roadmap init` does with the README
   markers (#164, guide corrected); and `prove file-cap`'s
-  duplicate-basename rule fails normal Python packaging —
+  duplicate-basename rule failed normal Python packaging —
   one `__init__.py` per package, deliberate shim modules —
-  with no opt-out, so the generated CI's file-cap job is red
-  on the attrs tree for structural reasons (#165, open).
+  with no opt-out, so the generated CI's file-cap job was
+  red on the attrs tree for structural reasons (#165,
+  fixed: the rule now counts duplicates in a per-type
+  scope — Python types default to within-package counting,
+  GDScript keeps whole-tree counting, and a tree can
+  declare `dupes:` per type in `file_types` — and the
+  attrs tree passes by default under the fixed code; the
+  fix is in the 0.1.7 pool, so published 0.1.6 still
+  carries the defect).
   One boot-context measurement was taken during the proof
   (a fresh session answering five orientation questions,
   with the harness vs by hand): on this small, well-kept
   tree the harness boot cost *more*, not less — the numbers
   are recorded on #97 in the benchmark style. Portable is
-  proven; the remaining seam is the one open issue (#165),
-  not fine print.
+  proven; every seam the proof found is fixed or closed on
+  the record above, not fine print.
