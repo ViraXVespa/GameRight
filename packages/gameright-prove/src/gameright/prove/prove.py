@@ -1017,6 +1017,260 @@ def _bucket_fails(root: Path, data: dict) -> tuple[list[str], int]:
     return fails, declared
 
 
+# --------------------------------------------------------------------------
+# load-graph status truthfulness — declared lifecycle vs the doc's
+# own Decided record (issue #181)
+# --------------------------------------------------------------------------
+
+# Audit #140's residual ("what neither got right" #1): no check
+# compared a doc's DECLARED lifecycle against its CONTENTS, so a
+# tree could carry dozens of docs whose index row or Status line
+# read not-started over bodies recording settled decisions, and
+# every tool keyed on the lifecycle misfiled them. #178 (in
+# flight) validates the vocabulary itself; this section validates
+# the one contradiction that is mechanically decidable: the
+# declaration says not-started, the doc's own record says ruled.
+#
+# The settled-decision signal is deliberately narrow — the shape
+# the prescription and the starter's templates actually produce
+# (docs/doc.md, gameright.core.starter._protocol_doc): a
+# ``## Decided`` section carrying a dated ruling as a list item,
+# ``- <YYYY-MM-DD> — <the decision, and who made it>``. A section
+# entry counts as a ruling only when it is a list item carrying a
+# real digit date and no <angle-bracket> placeholder text. That
+# is what "filled in" means for the template's own form: the
+# unfilled form carries the placeholder ``<YYYY-MM-DD>``, which
+# has no digit date and is bracketed, so a starter-laid tree
+# passes as laid. A doc merely DISCUSSING options — prose, an
+# open-questions list, an undated or placeholder Decided entry —
+# carries no ruling and is never flagged: the check flags a
+# contradiction between two machine-visible records, not a vibe.
+# A design choice recorded only in free prose is the owner's to
+# promote into the Decided record; until then there is no second
+# signal to contradict the first.
+#
+# The lifecycle is judged against the tree's OWN declared
+# vocabulary: the closed set the folder indexes declare in their
+# Status keys (#155 — the words are the adopter's to choose).
+# Which declared word means not-started is read off a small
+# closed lexicon of not-started spellings (the demo era's
+# ``not started`` and the shipped vocabulary's ``open`` among
+# them) intersected with the declared set — the check never
+# invents a word the tree does not use, and a tree whose
+# declared vocabulary contains no not-started word (or declares
+# no vocabulary at all) gives the check nothing to judge: it
+# degrades silently, exactly as the undeclared routes buckets
+# do, rather than passing vacuously over an invented default.
+#
+# Where the declaration lives follows docs/doc.md: a design
+# doc's lifecycle is its row in the design index's
+# Doc | Covers | Status tables; a protocol doc's is its row in
+# the protocol index and, repeated, its own Status line (a
+# design doc's Status line carries its KIND, a separate axis,
+# so it is never read as a lifecycle here). A value outside the
+# declared vocabulary is #178's drift to fail, not this check's
+# to guess at, so only declared words are judged.
+#
+# Severity is FAIL, matching #178's treatment of a drifted
+# Status: a declaration that contradicts the record is the same
+# class of lie, and the dated-entry-plus-no-placeholder bar
+# keeps the false-positive surface at the template's own fill-in
+# line — a doc is flagged only when its author has written a
+# dated ruling into the prescribed record and left the earliest
+# lifecycle word standing over it.
+
+# The closed lexicon of not-started spellings: a declared
+# lifecycle word in this set is the vocabulary's not-started
+# state. Deliberately tight — words that can mean merely
+# unfinished-but-underway (draft, wip) are not in it, because a
+# doc in build may honestly carry rulings; these cannot.
+_NOT_STARTED_WORDS = frozenset(
+    {"open", "not started", "not-started", "unstarted", "queued"}
+)
+
+_DECIDED_HEADING_RE = re.compile(r"^(#{1,6})\s+Decided\b", re.I)
+_HEADING_RE = re.compile(r"^(#{1,6})\s")
+_STATUS_LINE_RE = re.compile(r"^Status:\s*(.+?)\s*$")
+_DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+_PLACEHOLDER_RE = re.compile(r"<[^>]+>")
+_LIST_ITEM_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(.*\S)\s*$")
+_BACKTICK_RE = re.compile(r"`([^`]+)`")
+
+
+def _norm_word(text: str) -> str:
+    """A lifecycle word normalised for comparison: lowercased,
+    punctuation at the edges stripped, whitespace collapsed."""
+    word = re.sub(r"\s+", " ", text.strip().lower())
+    return word.strip("`'\".,;:()[]")
+
+
+def _status_key_section(text: str) -> str:
+    """The index's Status key section: from its heading to the
+    next heading of the same or higher level. An index with no
+    such heading declares no vocabulary this check can find."""
+    lines = text.splitlines()
+    start = None
+    level = 0
+    for i, line in enumerate(lines):
+        match = _HEADING_RE.match(line)
+        if match and "status key" in line.lower():
+            start, level = i, len(match.group(1))
+            break
+    if start is None:
+        return ""
+    end = len(lines)
+    for i in range(start + 1, len(lines)):
+        match = _HEADING_RE.match(lines[i])
+        if match and len(match.group(1)) <= level:
+            end = i
+            break
+    return "\n".join(lines[start:end])
+
+
+def _declared_vocabulary(index_text: str) -> set[str]:
+    """The closed lifecycle vocabulary an index declares: the
+    backticked words of its Status key. The key also names the
+    kind axis's words; they are collected too and simply never
+    intersect the not-started lexicon or a Status column value
+    this check judges — the axes stay separate by construction,
+    since only a lifecycle column / protocol Status line is ever
+    compared against the set."""
+    section = _status_key_section(index_text)
+    return {_norm_word(word) for word in _BACKTICK_RE.findall(section)} - {""}
+
+
+def _index_lifecycle_rows(index_text: str) -> dict[str, str]:
+    """Doc -> lifecycle word from an index's Doc | ... | Status
+    tables. Only rows whose Status cell is a single declared
+    shape are returned; the caller intersects with the declared
+    vocabulary, so a drifted cell is never judged here."""
+    rows: dict[str, str] = {}
+    lines = index_text.splitlines()
+    i = 0
+    while i < len(lines):
+        if lines[i].lstrip().startswith("|"):
+            cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+            lowered = [c.lower() for c in cells]
+            if "doc" in lowered and "status" in lowered:
+                doc_col, status_col = lowered.index("doc"), lowered.index("status")
+                i += 1
+                while i < len(lines) and lines[i].lstrip().startswith("|"):
+                    row = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+                    if len(row) > max(doc_col, status_col) and not set(row[doc_col]) <= set("-: "):
+                        doc = row[doc_col].strip("`").strip()
+                        rows[doc] = _norm_word(row[status_col])
+                    i += 1
+                continue
+        i += 1
+    return rows
+
+
+def _status_line_word(text: str, vocabulary: set[str]) -> str | None:
+    """The lifecycle word a protocol doc's own Status line
+    carries, or None: the longest declared word the line's value
+    starts with (``open — decided by …``), searched in the doc's
+    head where the prescribed shape puts the line."""
+    for line in text.splitlines()[:12]:
+        match = _STATUS_LINE_RE.match(line)
+        if not match:
+            continue
+        value = _norm_word(match.group(1))
+        best = None
+        for word in vocabulary:
+            if value == word or value.startswith(word + " ") or value.startswith(word + "—") or value.startswith(word + ","):
+                if best is None or len(word) > len(best):
+                    best = word
+        return best
+    return None
+
+
+def _decided_rulings(text: str) -> list[str]:
+    """The settled-decision records a doc carries: dated,
+    placeholder-free list entries under a ``## Decided``
+    heading, as the entry texts (the date included)."""
+    lines = text.splitlines()
+    rulings: list[str] = []
+    i = 0
+    while i < len(lines):
+        heading = _DECIDED_HEADING_RE.match(lines[i])
+        if not heading:
+            i += 1
+            continue
+        level = len(heading.group(1))
+        i += 1
+        while i < len(lines):
+            inner = _HEADING_RE.match(lines[i])
+            if inner and len(inner.group(1)) <= level:
+                break
+            item = _LIST_ITEM_RE.match(lines[i])
+            if item:
+                entry = item.group(1)
+                if _DATE_RE.search(entry) and not _PLACEHOLDER_RE.search(entry):
+                    rulings.append(entry)
+            i += 1
+    return rulings
+
+
+def _status_truth_fails(root: Path) -> list[str]:
+    """The status-truthfulness fails: docs declared not-started
+    (by an index row, or a protocol doc's own Status line) whose
+    bodies carry settled-decision records. No declared
+    not-started word, no judgement — an empty list, silently."""
+    declarations: dict[str, list[tuple[str, str]]] = {}
+
+    def declare(rel: str, word: str, source: str) -> None:
+        declarations.setdefault(rel, []).append((word, source))
+
+    vocabularies: dict[str, set[str]] = {}
+    for folder in ("design", "protocol"):
+        index = root / folder / "README.md"
+        if not index.is_file():
+            continue
+        text = index.read_text(encoding="utf-8-sig", errors="replace")
+        vocabulary = _declared_vocabulary(text)
+        vocabularies[folder] = vocabulary
+        not_started = vocabulary & _NOT_STARTED_WORDS
+        if not not_started:
+            continue
+        for doc, word in _index_lifecycle_rows(text).items():
+            if word in not_started and doc.endswith(".md"):
+                declare(doc, word, f"{folder}/README.md index row")
+
+    protocol_vocab = vocabularies.get("protocol") or vocabularies.get("design") or set()
+    not_started = protocol_vocab & _NOT_STARTED_WORDS
+    protocol_dir = root / "protocol"
+    if not_started and protocol_dir.is_dir():
+        for path in sorted(protocol_dir.rglob("*.md")):
+            rel = _rel(root, path)
+            text = path.read_text(encoding="utf-8-sig", errors="replace")
+            word = _status_line_word(text, protocol_vocab)
+            if word in not_started:
+                declare(rel, word, "its Status line")
+
+    fails: list[str] = []
+    for rel in sorted(declarations):
+        path = root / rel
+        if not path.is_file():
+            continue  # a dangling row is the index checks' finding, not this one's
+        rulings = _decided_rulings(
+            path.read_text(encoding="utf-8-sig", errors="replace")
+        )
+        if not rulings:
+            continue
+        word, source = declarations[rel][0]
+        first = rulings[0]
+        date = _DATE_RE.search(first)
+        fails.append(
+            f"status truthfulness: {rel} is declared {word} "
+            f"({source}) but its Decided record carries a settled "
+            f"decision dated {date.group(0) if date else ''}: "
+            f"{first[:120]} — a doc resting on a ruling is not "
+            f"{word}; move its lifecycle on, or the record does "
+            "not belong in it"
+        )
+    return fails
+
+
 def load_graph(root: Path) -> Found:
     """Routes vs docs: routed docs exist; design docs are routed;
     and where the folder indexes declare the status vocabularies,
@@ -1111,6 +1365,8 @@ def load_graph(root: Path) -> Found:
         root, docs, referenced
     )
     fails += vocab_problems
+    truth_fails = _status_truth_fails(root)
+    fails.extend(truth_fails)
     lines = [
         f"load-graph: {len(doors)} doors, {job_count} jobs, {len(gates)} gates, "
         f"{len(docs)} design docs, {bucket_count} routes buckets declared"
@@ -1130,6 +1386,7 @@ def load_graph(root: Path) -> Found:
             "jobs": job_count,
             "docs": len(docs),
             "buckets": bucket_count,
+            "untruthful": len(truth_fails),
             "problems": len(fails),
             "indexes": indexes,
             "index_rows": index_rows,

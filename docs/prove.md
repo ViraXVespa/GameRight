@@ -72,6 +72,36 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
     `unbudgeted` entry, and a file or set over its budget fails.
   - `fetch_ban` — `{doc: [phrase, ...]}`: a banned phrase found
     in its named doc fails, naming the phrase and the doc.
+  - Status truthfulness (issue #181): a doc whose declared
+    lifecycle is the vocabulary's not-started word — but whose
+    body carries a settled-decision record — fails, naming the
+    doc and both signals. The lifecycle is judged against the
+    tree's own closed vocabulary, declared in the folder
+    indexes' Status keys (issue #155): a design doc's lifecycle
+    is its row in the design index's Doc | Covers | Status
+    tables, a protocol doc's is its protocol-index row and its
+    own Status line (a design doc's Status line carries its
+    *kind*, a separate axis, and is never read as a lifecycle).
+    Which declared word means not-started is read off a small
+    closed lexicon of not-started spellings (`open`, `not
+    started`, `not-started`, `unstarted`, `queued`) intersected
+    with the declared set; a tree that declares no vocabulary,
+    or whose vocabulary has no not-started word, gives the check
+    nothing to judge and it stays silent — no invented default.
+    The settled-decision signal is deliberately narrow, the
+    shape the starter's protocol template ships: a `## Decided`
+    section carrying a ruling as a list item with a real digit
+    date and no `<angle-bracket>` placeholder text. That bar is
+    what makes the verdict a FAIL rather than a warning: the
+    template's unfilled form (`- <YYYY-MM-DD> — <the decision
+    …>`) has no digit date and is bracketed, so a starter-laid
+    tree passes as laid, and a doc merely *discussing* options —
+    prose, open questions, an empty or undated Decided section —
+    carries no ruling and is never flagged. Only a dated ruling
+    written into the prescribed record contradicts the earliest
+    lifecycle word; a decision recorded only in free prose is
+    the owner's to promote into the record, and until then there
+    is no second signal to contradict the first.
 - `docs-size` — the doc size sweep: root, `design/`, `docs/`, and
   skill docs at or over `--limit` bytes (default 8000), largest first;
   `--all` lists everything. A listing, so its result is INFO.
