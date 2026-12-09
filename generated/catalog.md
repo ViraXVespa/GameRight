@@ -225,7 +225,7 @@ Arguments:
 
 ### `gameright prove load-graph`
 
-Check design/routes.yaml against the design docs: routed docs exist, design docs are routed, the declared routes buckets (conflicts_with, boot_max, fetch_ban, boot_budgets) hold, and no doc declared with the index vocabulary's not-started word carries a filled-in Decided record.
+Check design/routes.yaml against the design docs: routed docs exist, design docs are routed, and the declared routes buckets (conflicts_with, boot_max, fetch_ban, boot_budgets) hold; the design/protocol indexes against the filesystem: index rows resolve, docs carry rows; and no doc declared with the index vocabulary's not-started word carries a filled-in Decided record.
 
 Arguments:
 
@@ -814,6 +814,22 @@ Serve the command registry as an MCP server over stdio: every command as a tool,
 Arguments:
 
 - `--write` (flag) — Allow write commands; without it the server is read-only and write commands refuse plainly.
+
+### `gameright doc new`
+
+Scaffold one design or protocol doc in one command: the doc file with its prescribed header, its door (design) or gate (protocol) entry in design/routes.yaml, and its row in the folder index — refusing in plain words before writing anything when the name is taken or the kind/lifecycle is outside the vocabulary the tree's own index declares, and finishing by running prove load-graph over the result.
+
+Arguments:
+
+- `name` (positional, str) — The doc's name: a lowercase kebab slug naming <folder>/<name>.md, its routes entry and its index row.
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
+- `--folder` (option, str, default design) — Which folder the doc belongs to: design (what the project is) or protocol (how work is done).
+- `--kind` (option, str) — Design: the doc's kind, written in its Status header — one of the kinds the design index's status key declares (default: 'current plan' when the tree declares it). Protocol: the doc's kind, stated at the head of its index Covers line.
+- `--lifecycle` (option, str) — The doc's lifecycle: protocol docs carry it in the Status line and the index row; a design doc records it when its index row is a Doc | Covers | Status row. One of the lifecycles the folder index's status key declares (default: 'open' when the tree declares it).
+- `--read-when` (option, str) — The trigger phrases for reading the doc: the door's read_when and the design index row (design), slugified into the gate's when (protocol). Default: a stated placeholder the owner replaces.
+- `--covers` (option, str) — Protocol: the index row's Covers text. Design: the Covers cell when the row lands in a Doc | Covers | Status table. Default: the read-when phrases, or a stated placeholder.
+- `--title` (option, str) — The doc's title (default: the name, titleized).
+- `--dry-run` (flag) — Compose and report the three legs; write nothing.
 
 ### `gameright doc patch`
 
