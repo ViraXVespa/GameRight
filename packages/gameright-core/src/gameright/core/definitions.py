@@ -1,11 +1,13 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
-register through the ``gameright.commands`` entry point, but these three
+register through the ``gameright.commands`` entry point, but these four
 commands are core's own — their handlers live in this package
-(``changelog``, ``deps`` and ``mcp``), they are the load-bearing mechanics every
+(``changelog``, ``deps``, ``mcp`` and ``cisetup``), they are the load-bearing mechanics every
 consumer repo needs, and they must work with nothing but gameright-core
 installed. Core registers them itself, before any discovered provider.
+The ``setup`` group is core's own too, so core registers its ``about``
+itself (no toolset provider carries that group).
 
 This module also carries the one handler every group shares:
 ``about``, which describes its group and lists the group's commands
@@ -50,6 +52,36 @@ def register_about(registry: Registry, group: str) -> None:
 
 
 def register(registry: Registry) -> None:
+    register_about(registry, "setup")
+    registry.register(
+        Command(
+            name="ci",
+            group="setup",
+            help="Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch.",
+            handler="gameright.core.cisetup:ci",
+            args=(
+                Arg(
+                    "root",
+                    help="Repo tree to set up (default: this package's checkout).",
+                ),
+                Arg(
+                    "check",
+                    kind="flag",
+                    help="Drift read only: PASS while the installed workflow is what this tree and version would generate; write nothing.",
+                ),
+                Arg(
+                    "force",
+                    kind="flag",
+                    help="Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).",
+                ),
+                Arg(
+                    "auto-render",
+                    kind="flag",
+                    help="Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render today) and commits any changes back, so they never sit stale on the default branch.",
+                ),
+            ),
+        )
+    )
     registry.register(
         Command(
             name="changelog",

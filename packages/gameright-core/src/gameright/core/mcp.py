@@ -153,6 +153,7 @@ ACCESS: dict[str, object] = {
     "img remap": "write",
     # ship — exports and publishing write; mips only in its check mode reads.
     "ship about": "read",
+    "ship check": "read",
     "ship export": "write",
     "ship mips": lambda a: not _flag(a, "check"),
     "ship notes": "write",
@@ -169,11 +170,15 @@ ACCESS: dict[str, object] = {
     "doc patch": lambda a: not _flag(a, "dry_run"),
     "doc prune": lambda a: _flag(a, "apply"),
     "doc roadmap": lambda a: _value(a, "action")
-    in ("init", "milestone", "add", "set", "render"),
+    in ("init", "pillar", "milestone", "add", "set", "render"),
     "doc task": lambda a: _value(a, "action") in ("new", "update", "done", "index")
     and not _flag(a, "dry_run"),
     "doc tunable": lambda a: _value(a, "action") in ("set", "add")
     and not _flag(a, "dry_run"),
+    # setup — the bootstrap group: `about` reads; `ci` writes the
+    # workflow file, except a --check run, which is a pure drift read.
+    "setup about": "read",
+    "setup ci": lambda a: not _flag(a, "check"),
 }
 
 
