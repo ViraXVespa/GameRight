@@ -743,7 +743,7 @@ Arguments:
 
 ### `gameright ship mips`
 
-Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx).
+Enable texture mipmaps on the 3D world imports (folders: the ship section's mip_dirs in design/routes.yaml, defaulting to assets/sprites, assets/tiles, assets/props, assets/fx).
 
 Arguments:
 
@@ -761,14 +761,14 @@ Arguments:
 
 ### `gameright ship postexport`
 
-Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, streamed music.
+Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, and the streamed music the tree declares (ship section's music in design/routes.yaml, or --music) copied in; a tree that declares no music stamps without it.
 
 Arguments:
 
 - `target` (positional, str) — The export folder to stamp (the one holding index.html).
 - `--root` (option, str) — Game tree to work on (default: the project tree the working directory is in).
 - `--notes-only` (flag) — Only ensure the notes script tag in index.html.
-- `--music` (option, str) — Comma-separated streamed-music paths under --root (default: assets/audio/music_dungeon.mp3, assets/audio/music_hub.wav).
+- `--music` (option, str) — Comma-separated streamed-music paths under --root, overriding the tree's declaration (default: the music declared in the ship section of design/routes.yaml; a tree that declares none stamps with no streamed music).
 
 ## doc — Docs and numbers: documentation, tunables, catalogs.
 

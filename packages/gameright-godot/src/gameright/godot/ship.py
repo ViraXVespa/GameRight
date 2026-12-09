@@ -37,7 +37,11 @@ the itch account. What is NOT ported, deliberately:
 The batch, mirroring the demo's Pages pipeline (pages.yml):
 
     mips        enable texture mipmaps on 3D world imports (the
-                pre-export flip the export step depends on)
+                pre-export flip the export step depends on), over
+                the folders the tree's ship section declares as
+                mip_dirs — or, undeclared, the default folders the
+                command names (assets/sprites, assets/tiles,
+                assets/props, assets/fx)
     export      the export for the tree's declared target. Pages:
                 mips, import, export, postexport, with every
                 tracked-file side effect restored afterwards (the
@@ -56,8 +60,11 @@ The batch, mirroring the demo's Pages pipeline (pages.yml):
                 itself: the source folder, its files, its index
                 page
     postexport  stamp a Web export: build id from the binary,
-                cache-busted shell, notes script, streamed music
-                (pages target only — refused on an itch tree)
+                cache-busted shell, notes script, and the streamed
+                music the tree's ship section declares (or --music
+                names) copied in — a tree that declares no music
+                stamps without it and says so (pages target only —
+                refused on an itch tree)
     notes       copy version/changelog JSON onto a Pages site as
                 loose data files plus a notes.js payload
                 (pages target only — refused on an itch tree)
@@ -65,8 +72,8 @@ The batch, mirroring the demo's Pages pipeline (pages.yml):
 Writers take ``--root`` like the look group; a tree that lacks what a
 command needs degrades to plain-words INFO with exit 0, except where
 shipping the result would be a genuine defect (a postexport stamp
-missing its streamed music, an export step that fails) — those are
-FAIL, in plain words.
+missing music the tree declared, an export step that fails) — those
+are FAIL, in plain words.
 """
 from __future__ import annotations
 
@@ -100,9 +107,50 @@ from gameright.core.found import (
 # mips — enable texture mipmaps (the demo's mips)
 # ---------------------------------------------------------------------------
 
-MIP_DIRS = ("sprites", "tiles", "props", "fx")  # under assets/
+# The folders mips flips when a tree declares no mip_dirs of its
+# own: the conventional Godot texture homes. They are a stated
+# default, not a silent one — the command names them in its output
+# and help, and a tree's ship section (mip_dirs in
+# design/routes.yaml) replaces them wholesale.
+DEFAULT_MIP_DIRS = (
+    "assets/sprites",
+    "assets/tiles",
+    "assets/props",
+    "assets/fx",
+)
 MIP_FLAG = "mipmaps/generate"
 MIP_ON = "mipmaps/generate=true"
+
+
+def _mip_dirs(root: Path) -> tuple[tuple[str, ...], bool, str]:
+    """(dirs, declared, problem) for the tree's mip folders.
+
+    The ship section's mip_dirs when the tree declares them
+    (declared=True), the named defaults when it does not, and the
+    ship config's problem when the declaration cannot be read —
+    a broken declaration is reported, never defaulted past.
+    """
+    config, problem = ship_config(root)
+    if problem:
+        return DEFAULT_MIP_DIRS, False, problem
+    if config["mip_dirs"] is not None:
+        return config["mip_dirs"], True, ""
+    return DEFAULT_MIP_DIRS, False, ""
+
+
+def _mip_dirs_line(dirs: tuple[str, ...], declared: bool) -> str:
+    """The output line naming the folders in force, and their source."""
+    if declared:
+        return (
+            f"import folders: {', '.join(dirs)} "
+            "(declared as mip_dirs in the ship section of "
+            "design/routes.yaml)"
+        )
+    return (
+        f"import folders: {', '.join(dirs)} "
+        "(the defaults — declare mip_dirs in the ship section of "
+        "design/routes.yaml to use other folders)"
+    )
 
 
 def _is_texture_import(text: str) -> bool:
@@ -170,20 +218,26 @@ def _enable_mips(text: str) -> tuple[str, str]:
     return new, "insert"
 
 
-def _mip_imports(root: Path) -> list[Path]:
+def _mip_imports(
+    root: Path, dirs: tuple[str, ...] = DEFAULT_MIP_DIRS
+) -> list[Path]:
     found: list[Path] = []
-    for name in MIP_DIRS:
-        folder = root / "assets" / name
+    for name in dirs:
+        folder = root / name
         if folder.is_dir():
             found.extend(sorted(folder.rglob("*.import")))
     return found
 
 
-def apply_mips(root: Path, write: bool) -> tuple[dict[str, int], list[tuple[str, str]]]:
+def apply_mips(
+    root: Path,
+    write: bool,
+    dirs: tuple[str, ...] = DEFAULT_MIP_DIRS,
+) -> tuple[dict[str, int], list[tuple[str, str]]]:
     """(counts by action, [(action, repo-relative path)] for changes)."""
     counts = {"on": 0, "insert": 0, "already": 0, "skip": 0}
     changed: list[tuple[str, str]] = []
-    for path in _mip_imports(root):
+    for path in _mip_imports(root, dirs):
         text = path.read_bytes().decode("utf-8")
         if not _is_texture_import(text):
             counts["skip"] += 1
@@ -200,18 +254,33 @@ def apply_mips(root: Path, write: bool) -> tuple[dict[str, int], list[tuple[str,
 def build_mips(root: Path, check_only: bool) -> Found:
     if not root.is_dir():
         return _missing_root(root, "the texture imports")
-    paths = _mip_imports(root)
+    dirs, declared, problem = _mip_dirs(root)
+    if problem:
+        return Found(
+            lines=[
+                problem,
+                "ship mips did not run: fix the ship section in "
+                "design/routes.yaml first.",
+            ],
+            status="FAIL",
+            fields={"files": 0, "found": 0, "error": "ship-config"},
+        )
+    folders_line = _mip_dirs_line(dirs, declared)
+    paths = _mip_imports(root, dirs)
     if not paths:
         return Found(
             lines=[
-                f"No .import files under the 3D asset folders in {root} "
-                "(assets/sprites, assets/tiles, assets/props, assets/fx).",
-                "There is nothing to flip; UI imports are left alone by design.",
+                f"No .import files under the import folders in {root} "
+                f"({', '.join(dirs)}).",
+                folders_line,
+                "There is nothing to flip; imports outside these "
+                "folders are left alone by design.",
             ],
-            fields={"files": 0, "found": 0},
+            fields={"files": 0, "found": 0, "mip_dirs": ", ".join(dirs)},
         )
-    counts, changed = apply_mips(root, write=not check_only)
-    lines = [f"{action}\t{rel}" for action, rel in changed]
+    counts, changed = apply_mips(root, write=not check_only, dirs=dirs)
+    lines = [folders_line]
+    lines.extend(f"{action}\t{rel}" for action, rel in changed)
     summary = (
         f"mipmaps generate=true flipped={counts['on']} inserted={counts['insert']} "
         f"already={counts['already']} skipped={counts['skip']} files={len(paths)}"
@@ -233,6 +302,7 @@ def build_mips(root: Path, check_only: bool) -> Found:
                     "files": len(paths),
                     "pending": len(changed),
                     "found": 1,
+                    "mip_dirs": ", ".join(dirs),
                 },
             )
         lines.append("No import is waiting on the flip.")
@@ -245,6 +315,7 @@ def build_mips(root: Path, check_only: bool) -> Found:
             "already": counts["already"],
             "files": len(paths),
             "found": 1,
+            "mip_dirs": ", ".join(dirs),
         },
     )
 
@@ -267,9 +338,32 @@ DATA_FETCH = (
     "event.respondWith(fetch(event.request).catch(()=>caches.match(event.request)));"
     "}});\n"
 )
-# Music the browser streams itself; export_presets.cfg keeps it out of
-# the pck, so the stamp copies it next to the export.
-DEFAULT_MUSIC = ("assets/audio/music_dungeon.mp3", "assets/audio/music_hub.wav")
+# Music the browser streams itself; export_presets.cfg keeps it out
+# of the pck, so the stamp copies it next to the export. Which files
+# those are is the tree's own declaration — the ship section's music
+# list in design/routes.yaml (see gameright.core.found.ship_config),
+# or --music on the command. There is no built-in list: a tree that
+# declares no music stamps with no streamed music, and says so.
+NO_MUSIC_LINE = (
+    "no streamed music copied: this tree declares no ship music "
+    "(declare the files with music: in the ship section of "
+    "design/routes.yaml, or pass --music)"
+)
+
+
+def _declared_music(root: Path) -> tuple[tuple[str, ...] | None, str]:
+    """(music, problem) for a tree's declared streamed music.
+
+    music is None when the declaration cannot be read (problem
+    says why, in plain words); otherwise it is the declared list,
+    empty when the tree declares no music at all.
+    """
+    config, problem = ship_config(root)
+    if problem:
+        return None, problem
+    if config["music"] is not None:
+        return config["music"], ""
+    return (), ""
 
 
 def _version_label(root: Path) -> str:
@@ -378,10 +472,19 @@ def stamp_export(
     root: Path,
     *,
     notes_only: bool = False,
-    music: tuple[str, ...] = DEFAULT_MUSIC,
+    music: tuple[str, ...] | None = None,
 ) -> Found:
-    """Stamp the export in ``out_dir``. Returns FAIL (not a crash) when
-    a streamed-music file the build plays is missing."""
+    """Stamp the export in ``out_dir``.
+
+    ``music`` is the streamed-music list to copy in: an explicit
+    tuple when the caller names one (--music, or a test), or None
+    to read the tree's own declaration (the ship section's music
+    list). Returns FAIL (not a crash) when a music file the list
+    names is missing from the tree — the tree declared that music,
+    so its absence is a defect. An empty list — a tree that
+    declares no music — stamps without music and says so on the
+    NO_MUSIC_LINE; nothing is owed, so nothing can be missing.
+    """
     if not out_dir.is_dir():
         return Found(
             lines=[
@@ -403,6 +506,19 @@ def stamp_export(
             status="PASS",
             fields={"build_id": "notes", "notes_only": 1, "found": 1},
         )
+    if music is None:
+        music, problem = _declared_music(root)
+        if problem:
+            return Found(
+                lines=[
+                    problem,
+                    "The stamp was NOT applied: the tree's ship "
+                    "declaration must be readable before its music "
+                    "can be honoured.",
+                ],
+                status="FAIL",
+                fields={"found": 0, "error": "ship-config"},
+            )
     missing = [rel for rel in music if not (root / rel).is_file()]
     if missing:
         return Found(
@@ -416,11 +532,17 @@ def stamp_export(
             status="FAIL",
             fields={"found": 1, "missing_music": len(missing)},
         )
-    music_dir = out_dir / "music"
-    music_dir.mkdir(exist_ok=True)
-    for rel in music:
-        src = root / rel
-        (music_dir / src.name).write_bytes(src.read_bytes())
+    if music:
+        music_dir = out_dir / "music"
+        music_dir.mkdir(exist_ok=True)
+        for rel in music:
+            src = root / rel
+            (music_dir / src.name).write_bytes(src.read_bytes())
+        music_line = (
+            f"music copied: {', '.join(Path(rel).name for rel in music)}"
+        )
+    else:
+        music_line = NO_MUSIC_LINE
     build_id = _binary_id(out_dir, root)
     (out_dir / "build_id.txt").write_text(build_id + "\n", encoding="utf-8")
     if html_path.is_file():
@@ -439,11 +561,16 @@ def stamp_export(
     return Found(
         lines=[
             f"stamped {out_dir} with build id {build_id}",
-            f"music copied: {', '.join(Path(rel).name for rel in music)}",
+            music_line,
             "index.html cache-busted (?v=), build id assigned, notes script ensured",
         ],
         status="PASS",
-        fields={"build_id": build_id, "notes_only": 0, "found": 1},
+        fields={
+            "build_id": build_id,
+            "notes_only": 0,
+            "found": 1,
+            "music_files": len(music),
+        },
     )
 
 
@@ -457,10 +584,13 @@ def postexport_command(ctx) -> tuple[str, dict]:
     if not target.is_absolute():
         target = Path.cwd() / target
     music_arg = getattr(ctx.args, "music", None)
+    # --music overrides the tree's declaration; without it the
+    # stamp reads the declaration itself (None), so an undeclaring
+    # tree stamps with no music instead of owing the demo's files.
     music = (
         tuple(part.strip() for part in str(music_arg).split(",") if part.strip())
         if music_arg
-        else DEFAULT_MUSIC
+        else None
     )
     found = stamp_export(
         target,
@@ -648,6 +778,17 @@ def run_export(
     """
     if not root.is_dir():
         return _missing_root(root, "the export")
+    mip_dirs, _declared, config_problem = _mip_dirs(root)
+    if config_problem:
+        return Found(
+            lines=[
+                config_problem,
+                "The export did not run: fix the ship section in "
+                "design/routes.yaml first.",
+            ],
+            status="FAIL",
+            fields={"found": 0, "error": "ship-config"},
+        )
     presets_file = root / "export_presets.cfg"
     if not (root / "project.godot").is_file() or not presets_file.is_file():
         return Found(
@@ -682,7 +823,7 @@ def run_export(
 
     lines: list[str] = [f"export {wanted!r} from {root} using {exe}"]
     snapshots: dict[Path, str] = {}
-    for path in _mip_imports(root):
+    for path in _mip_imports(root, mip_dirs):
         snapshots[path] = path.read_bytes().decode("utf-8")
     project_path = root / "project.godot"
     project_original = project_path.read_text(encoding="utf-8")
@@ -699,7 +840,7 @@ def run_export(
 
     failed_step = ""
     try:
-        counts, changed = apply_mips(root, write=True)
+        counts, changed = apply_mips(root, write=True, dirs=mip_dirs)
         lines.append(
             f"step texture_mips flipped={counts['on']} inserted={counts['insert']}"
         )
@@ -1582,6 +1723,21 @@ def build_ship_check(root: Path, godot: str | None = None) -> Found:
             problems.append(f"version source: {version_problem}")
     else:
         notes.append(f"version: {label} ({version_source})")
+    if target == "pages" and config["music"]:
+        missing_music = [
+            rel for rel in config["music"] if not (root / rel).is_file()
+        ]
+        if missing_music:
+            problems.append(
+                "streamed music declared in the ship section is "
+                "missing from the tree: " + ", ".join(missing_music)
+            )
+        else:
+            notes.append(
+                "music: "
+                + ", ".join(config["music"])
+                + " (declared in the ship section)"
+            )
     header = f"ship target: {target} (preset {preset!r}"
     if target == "itch":
         header += f", channel {config['channel'] or '(undeclared)'}"

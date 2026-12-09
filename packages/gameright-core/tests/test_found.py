@@ -531,7 +531,14 @@ class ShipConfigTests(unittest.TestCase):
     means the pages default, byte-for-byte the demo-era behaviour; a
     broken declaration is a problem, never a silent default."""
 
-    PAGES = {"target": "pages", "preset": "Web", "channel": "", "source": ""}
+    PAGES = {
+        "target": "pages",
+        "preset": "Web",
+        "channel": "",
+        "source": "",
+        "music": None,
+        "mip_dirs": None,
+    }
 
     def _tree(self, td: str, routes_text: str | None) -> Path:
         root = Path(td)
@@ -567,6 +574,8 @@ class ShipConfigTests(unittest.TestCase):
                     "preset": "Windows Desktop",
                     "channel": "windows",
                     "source": "",
+                    "music": None,
+                    "mip_dirs": None,
                 },
             )
 
@@ -668,6 +677,64 @@ class ShipConfigTests(unittest.TestCase):
                 config, problem = ship_config(self._tree(
                     td, f"ship:\n  source: {declared}\n"))
                 self.assertIn("source", problem, declared)
+
+    def test_music_declaration_block_list(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td,
+                "ship:\n  target: pages\n  music:\n"
+                "    - assets/audio/music_dungeon.mp3\n"
+                "    - assets/audio/music_hub.wav\n"))
+            self.assertEqual(problem, "")
+            self.assertEqual(
+                config["music"],
+                ("assets/audio/music_dungeon.mp3", "assets/audio/music_hub.wav"),
+            )
+
+    def test_music_declaration_flow_list(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td, "ship:\n  music: [assets/audio/theme.mp3]\n"))
+            self.assertEqual(problem, "")
+            self.assertEqual(config["music"], ("assets/audio/theme.mp3",))
+
+    def test_music_declared_empty_is_an_empty_tuple(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td, "ship:\n  music: []\n"))
+            self.assertEqual(problem, "")
+            self.assertEqual(config["music"], ())
+
+    def test_music_scalar_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td, "ship:\n  music: assets/audio/theme.mp3\n"))
+            self.assertIn("music", problem)
+            self.assertIn("list", problem)
+
+    def test_music_entry_outside_the_tree_is_a_problem(self):
+        for declared in ("../theme.mp3", "/tmp/theme.mp3"):
+            with tempfile.TemporaryDirectory() as td:
+                config, problem = ship_config(self._tree(
+                    td, f"ship:\n  music: [{declared}]\n"))
+                self.assertIn("music", problem, declared)
+
+    def test_mip_dirs_declaration(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td,
+                "ship:\n  mip_dirs: [assets/textures, assets/world/]\n"))
+            self.assertEqual(problem, "")
+            self.assertEqual(
+                config["mip_dirs"], ("assets/textures", "assets/world")
+            )
+
+    def test_mip_dirs_scalar_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            config, problem = ship_config(self._tree(
+                td, "ship:\n  mip_dirs: assets/sprites\n"))
+            self.assertIn("mip_dirs", problem)
+            self.assertIn("list", problem)
 
 
 if __name__ == "__main__":
