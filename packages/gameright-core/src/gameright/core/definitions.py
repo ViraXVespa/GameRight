@@ -142,7 +142,7 @@ def register(registry: Registry) -> None:
         Command(
             name="deps",
             group="prove",
-            help="Check this machine against deps.toml: every external dep the tools need, found or missing.",
+            help="Check this machine against the installed toolsets' deps.toml manifests: every external dep they need, found or missing.",
             handler="gameright.core.deps:deps",
             args=(),
         )

@@ -79,7 +79,7 @@ gameright-doc, and gameright-prove — the toolset's own foundation
 and the two generic toolsets its code composes. The godot_qa kit
 itself is **standard library only**, so it runs anywhere Python
 does. Running the gates also needs a Godot 4 binary — an external
-dep, declared in the repo's `deps.toml` (`gameright prove deps`
+dep, declared in this toolset's own `deps.toml` (`gameright prove deps`
 reports it), never a Python dependency.
 
 ## Run the kit standalone

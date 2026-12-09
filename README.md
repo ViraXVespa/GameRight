@@ -102,20 +102,21 @@ non-Godot project has its own page:
 
 The tools shell out to external programs — ffmpeg, Godot,
 Tesseract, and friends — and those programs are part of the setup,
-not optional extras. They are declared once in
-[deps.toml](deps.toml); setup is finished when the gate says so:
+not optional extras. They are declared per toolset, in each
+toolset's own `deps.toml` ([deps.toml](deps.toml) at the root is
+core's manifest and the field reference); setup is finished when
+the gate says so:
 
 ```
 gameright prove deps
 ```
 
-It prints one line per declared dep — found, or MISSING with how
-to get it — and fails while any required dep is absent. One
-honesty note: the manifest is a single repo-wide declaration
-today, so the gate also checks for programs only some toolsets
-need (Godot among them) — on the generic-only path, read it as a
-full-machine checklist, as [docs/non-godot.md](docs/non-godot.md)
-spells out. The full story is [docs/setup.md](docs/setup.md).
+It aggregates the manifests of the toolsets actually installed and
+prints one line per dep that install needs — found, or MISSING
+with how to get it — and fails while any required dep is absent.
+A generic-only install is never asked for Godot; a full install is
+checked against everything. The full story is
+[docs/setup.md](docs/setup.md).
 
 ## Using GameRight with a project
 

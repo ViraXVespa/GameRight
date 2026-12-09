@@ -7,9 +7,15 @@ the programs they shell out to do not.
 The tools shell out to external programs, and those programs are part
 of the setup, on the same footing as checking out the repo: without
 them you get silent test skips and confusing failures instead of
-working tools. They are declared once, in [`deps.toml`](../deps.toml) —
-what each one is, which commands need it, how it is found, and how to
-get it. The required ones today:
+working tools. They are declared per toolset — each toolset's own
+`deps.toml`, bundled inside its package, with
+[`deps.toml`](../deps.toml) at the repo root carrying core's manifest
+and the field reference — what each one is, which commands need it,
+how it is found, and how to get it. `gameright prove deps` aggregates
+the manifests of the toolsets actually installed and judges that
+install, so the list below is the full install's; a partial install
+is only ever asked for its own toolsets' deps. The required ones on a
+full install:
 
 - **Python 3.11+** and **git** — the CLI itself, `look changed`, and
   the changelog checks.
