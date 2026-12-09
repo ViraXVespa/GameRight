@@ -177,7 +177,7 @@ def _anchor_manifest(module: str) -> Path | None:
     A toolset bundles its manifest as ``data/deps.toml`` inside its
     package (core's layout, generalized by issue #96). The provider's
     entry-point module sits somewhere under that package
-    (``gameright.godot.definitions.look``, ``wdbtools.definitions.ship``),
+    (``gameright.godot.definitions.look``, ``gameright.godot.definitions.ship``),
     so walk the module's dotted prefixes from longest to shortest and
     take the first package that actually carries the file. None when
     the toolset bundles no manifest — it declares no external deps.

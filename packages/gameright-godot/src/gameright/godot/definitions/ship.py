@@ -1,8 +1,11 @@
 """The ship group's command definitions.
 
 One module per phase group, registered through the ``gameright.commands``
-entry point (see the root pyproject) — core discovers and merges them
-with every other installed provider; nothing here is imported by core."""
+entry point (see this package's pyproject) — core discovers and merges
+them with every other installed provider; nothing here is imported by
+core. The group moved here from the root distribution's ``wdbtools``
+in issue #98: every ship command works on a Godot tree, so the group
+ships with the Godot toolset."""
 
 from __future__ import annotations
 
@@ -21,7 +24,7 @@ def register(registry: Registry) -> None:
             name="mips",
             group="ship",
             help="Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx).",
-            handler="wdbtools.ship:mips_command",
+            handler="gameright.godot.ship:mips_command",
             args=(
                 ship_root_arg,
                 Arg("check", kind="flag", help="Report only: FAIL if any import is waiting on the flip."),
@@ -33,7 +36,7 @@ def register(registry: Registry) -> None:
             name="export",
             group="ship",
             help="Export the tree's declared ship target (design/routes.yaml): pages (Web build + postexport stamp) or itch (preset export, verified, version-stamped, optional upload zip).",
-            handler="wdbtools.ship:export_command",
+            handler="gameright.godot.ship:export_command",
             args=(
                 ship_root_arg,
                 Arg("out", help="Pages target: export folder (default: <root>/_out/web; a relative path is taken from --root)."),
@@ -50,7 +53,7 @@ def register(registry: Registry) -> None:
             name="check",
             group="ship",
             help="Prove a tree's declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source.",
-            handler="wdbtools.ship:check_command",
+            handler="gameright.godot.ship:check_command",
             args=(
                 ship_root_arg,
                 Arg("godot", help="Godot executable (default: $GODOT_BIN, then `godot` on PATH)."),
@@ -62,7 +65,7 @@ def register(registry: Registry) -> None:
             name="postexport",
             group="ship",
             help="Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, streamed music.",
-            handler="wdbtools.ship:postexport_command",
+            handler="gameright.godot.ship:postexport_command",
             args=(
                 Arg("target", kind="positional", help="The export folder to stamp (the one holding index.html)."),
                 ship_root_arg,
@@ -80,7 +83,7 @@ def register(registry: Registry) -> None:
             name="notes",
             group="ship",
             help="Publish the version/changelog JSON onto a Pages site as loose data files and a notes.js payload.",
-            handler="wdbtools.ship:notes_command",
+            handler="gameright.godot.ship:notes_command",
             args=(
                 ship_root_arg,
                 Arg("site", help="Site folder to write data/ into (default: <root>/site)."),
