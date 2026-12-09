@@ -30,6 +30,11 @@ Set up GameRight in this game repo.
    project is not a Godot project, install only the generic
    toolsets instead: `pip install gameright-core gameright-look
    gameright-prove gameright-doc gameright-media gameright-img`.
+   Pin the version you install (write it as
+   `gameright==X.Y.Z`, the current release's numbers) so this
+   setup can be reproduced later, then run `gameright --version`
+   and keep the version for your report: a setup that cannot
+   name its tool version cannot be reproduced or compared.
 2. Read GameRight's adoption guide and follow it:
    https://github.com/ViraXVespa/GameRight/blob/main/docs/adopting.md
    Do the SIMPLE setup: the minimum viable steps first, then its
@@ -40,11 +45,33 @@ Set up GameRight in this game repo.
    also do the guide's full-tier section, which restructures this
    repo into GameRight's layout. Without my explicit say-so, stop
    at simple.
-4. Run the guide's closing checks and report back: what you set
-   up, the check results, anything a step needs from me, and
-   anything that did not work.
+4. Register the MCP surface with your agent host: the server
+   is `gameright doc mcp` (stdio; read-only by default — add
+   `--write` only if I ask). Verify it answers a tools/list
+   before you finish. If your host cannot attach MCP servers
+   at all, say so in your report; do not skip this step
+   silently.
+5. Run the guide's closing checks and report back: what you set
+   up, the GameRight version from step 1, the check results,
+   anything a step needs from me, and anything that did not
+   work.
 ```
 <!-- try-it-prompt:end -->
+
+Two steps in that prompt carry more weight than they look.
+**Pin and report the version** (step 1): an unpinned install
+makes every later comparison — a check behaving differently, a
+benchmark number — unanswerable, because nobody can say which
+tool produced it. **Register the MCP surface** (step 4): the
+harness ships two surfaces over one registry, and a setup that
+never connects the MCP server is a partial configuration of the
+tool as shipped — the same discipline the full tier applies to
+layout. A host that genuinely cannot attach MCP servers is a
+fact to report, not a step to skip quietly. Together with the
+guide's closing checks, those are what "configured correctly"
+means when the benchmark suite (benchmarks/README.md) measures
+a setup: the documented path, followed exactly, is the measured
+one.
 
 ## The two tiers
 
