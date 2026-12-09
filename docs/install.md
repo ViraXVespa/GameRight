@@ -1,8 +1,8 @@
 # Installing GameRight
 
 Part of [GameRight](../README.md). GameRight is nine
-distributions on one unified version line, all live on PyPI at
-0.1.0: the `gameright` metapackage plus eight toolset packages.
+distributions on one unified version line, all live on PyPI:
+the `gameright` metapackage plus eight toolset packages.
 Take all of it, or only the toolsets you need — every toolset
 stands on `gameright-core`, and the CLI surface you get is
 exactly the toolsets you installed.
