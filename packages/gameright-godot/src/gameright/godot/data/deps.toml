@@ -40,4 +40,4 @@ kind = "python-module"
 required = false
 module = "godot_qa"
 needed_by = "gameright prove dupes / prove unused — the GDScript hygiene checkers live in the godot_qa kit, folded into the gameright-godot package (packages/gameright-godot); without it the two commands print a plain-words note instead of checking"
-get = "Install it into the Python running gameright: `python3 -m pip install ./packages/gameright-godot` (from this repo)."
+get = "Install it into the Python running gameright: `python3 -m pip install gameright-godot`."
