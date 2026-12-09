@@ -349,10 +349,12 @@ it):
 ```
 
 `gameright doc code-map check --root .` diffs the map against
-the live `.gd` files under the code roots (`scripts/` and
-`tools/data/` unless the tree declares its own, above):
-UNMAPPED, MISSING, DUPLICATE, with the fix named for each.
-If the roots hold no live `.gd` at all, the result is INFO
+the live code files — `.gd` and `.py` — under the code roots
+(`scripts/` and `tools/data/` unless the tree declares its
+own, above): UNMAPPED, MISSING, DUPLICATE, with the fix named
+for each. A Python codebase maps its modules the same way —
+the rows name `.py` files and the diff covers them. If the
+roots hold no live code at all, the result is INFO
 saying so — never a PASS over an empty universe.
 Remember rule 3: with no map at all, this command **fails**
 (`error=missing-code-map`) rather than degrading — that

@@ -123,17 +123,22 @@ isn't worth much:
   full-machine checklist, not as a generic-path gate;
   per-toolset manifests are future work, not a hidden fix in
   this page.
-- **`doc code-map check` speaks GDScript.** The code-map
-  table itself — rows, `row`, `patch`, `sweep` — is a
-  Markdown format any project can keep, but `check` diffs
-  the map against the tree's live **`.gd`** files under its
-  code roots (`scripts/` and `tools/data/` by default, or
-  the `code_roots` list declared in `design/routes.yaml`):
-  a Godot-shaped assumption inside a generic toolset. On a
-  non-Godot tree the table still works; the live-file diff
-  has nothing to diff unless the project's code is GDScript,
-  and `check` says so (INFO) instead of passing over the
-  empty universe.
+- **`doc code-map check` diffs `.gd` and `.py` code.**
+  The code-map table itself — rows, `row`, `patch`, `sweep`
+  — is a Markdown format any project can keep, and `check`
+  diffs the map against the tree's live code files under
+  its code roots (`scripts/` and `tools/data/` by default,
+  or the `code_roots` list declared in
+  `design/routes.yaml`). The live set was `.gd` alone until
+  issue #93; it now counts `.py` modules as the same kind of
+  mappable unit, so a Python codebase (DepthDriver, which is
+  adopting the map) gets the full UNMAPPED / MISSING /
+  DUPLICATE diff. On a tree whose code is neither, `check`
+  says so (INFO) instead of passing over the empty
+  universe. Two neighbours stay Godot-shaped by design:
+  `prove script-cap` lives in the Godot toolset and checks
+  Godot trees, and `code-map sweep`'s cluster-helper
+  detection follows the GDScript facade shape.
 - **The portable claim is structural so far.** The generic
   toolsets were split out along a real generic/Godot line and
   install and run without the Godot packages, but they have
