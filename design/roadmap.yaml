@@ -132,7 +132,7 @@ items:
     title: "Sample project: a clone-in-two-minutes worked example"
     pillar: P3
     issue: 124
-    status: planned
+    status: done
   - id: directory-listings
     title: "Directory listings: MCP registries, PyPI discovery, relevant awesome-lists"
     pillar: P3
