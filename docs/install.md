@@ -50,8 +50,7 @@ pip install gameright-look gameright-prove gameright-doc \
 
 `gameright-core` comes with any of them. What that install
 gets you, what it leaves behind, and the seams to know about
-(the deps gate is one repo-wide manifest today) are on their
-own page: [non-godot.md](non-godot.md).
+are on their own page: [non-godot.md](non-godot.md).
 
 ## From a checkout
 
@@ -77,7 +76,7 @@ The tools shell out to external programs (ffmpeg, Godot,
 Tesseract, …) that pip cannot install for you. Setup is a
 requirement, not an option — see [setup.md](setup.md), and
 finish with `gameright prove deps`, which fails while any
-required dep is missing. On the generic-only path, the gate
-reads the one repo-wide manifest, Godot included — read the
-seams note in [non-godot.md](non-godot.md) before treating
-its verdict as your install's report card.
+required dep is missing. The gate judges the install that is
+actually running: it aggregates the per-toolset manifests of
+the toolsets you installed, so on the generic-only path Godot
+is never in its universe.

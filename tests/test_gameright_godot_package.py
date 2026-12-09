@@ -192,7 +192,11 @@ class KitLayout(unittest.TestCase):
         )
 
     def test_deps_toml_declares_the_kit(self):
-        text = (ROOT / "deps.toml").read_text(encoding="utf-8")
+        # Per-toolset manifests (issue #96): the kit is declared in
+        # the Godot toolset's own manifest, bundled in its package.
+        text = (
+            PKG / "src" / "gameright" / "godot" / "data" / "deps.toml"
+        ).read_text(encoding="utf-8")
         self.assertIn("[godot-qa]", text)
         self.assertIn('module = "godot_qa"', text)
         self.assertIn("gameright-godot", text)

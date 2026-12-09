@@ -1,22 +1,34 @@
-"""External dependencies: the manifest, and the ``gameright prove deps`` check.
+"""External dependencies: the manifests, and the ``gameright prove deps`` check.
 
 The gameright tools shell out to external programs (git, ffmpeg, Godot, ...)
-and lean on a few Python modules. Those are requirements of this repo,
-not optional extras — a machine without them gets silent test skips and
-confusing failures. They are declared once, in ``deps.toml`` at the
-repo root; a byte-identical copy is bundled inside this package
-(``gameright/core/data/deps.toml``) so the declaration travels with an
-installed distribution too. This module is the reader:
+and lean on a few Python modules. Those are requirements, not optional
+extras — a machine without them gets silent test skips and confusing
+failures. They are declared **per toolset** (issue #96): every
+distribution that invokes an external program or a non-stdlib module
+bundles its own ``deps.toml`` as package data (``data/deps.toml``
+inside its package), declaring only the deps its own commands need.
+Core's manifest is the repo-root ``deps.toml``, with a byte-identical
+copy bundled inside this package (``gameright/core/data/deps.toml``)
+so the declaration travels with an installed distribution too. This
+module is the reader:
 
-- ``load_manifest`` parses and validates the declaration.
+- ``load_manifest`` parses and validates one manifest.
+- ``load_manifests`` aggregates the manifests of the toolsets actually
+  installed — core's, plus one per ``gameright.commands`` entry-point
+  provider that bundles one, discovered the way the registry discovers
+  its providers — and merges them: a dep several toolsets declare must
+  agree on how it is found, is required when any declaring toolset
+  requires it, and is in the check's universe only while a declaring
+  toolset is installed. A generic-only install never hears about
+  Godot; a full install is checked against everything, as before.
 - ``check_all`` resolves every entry against a host (PATH, env vars, a
   pinned home install, the running interpreter) and reports found /
   missing, with a version where one is cheap to probe.
 - ``find_program`` is the one resolver the tools call at run time:
   given a dep's name (and an optional caller-named explicit path), it
-  returns the binary to run, driven by the same manifest entry
-  ``check_all`` reports on — so what `prove deps` finds is what the
-  gates actually run. It replaces the per-toolset Godot discovery
+  returns the binary to run, driven by the same aggregated manifest
+  entry ``check_all`` reports on — so what `prove deps` finds is what
+  the gates actually run. It replaces the per-toolset Godot discovery
   copies that had diverged by step 5 (see the function).
 - The ``deps`` handler is the ``gameright prove deps`` command: plain-words
   lines per dep, FAIL while any *required* dep is missing.
@@ -34,11 +46,16 @@ import shutil
 import subprocess
 import sys
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 MANIFEST_NAME = "deps.toml"
 KINDS = ("program", "python", "python-module")
+
+#: The owner name core's own manifest aggregates under. Every other
+#: owner is the name of the distribution whose bundled manifest
+#: declared the dep.
+CORE_OWNER = "gameright-core"
 
 _VERSION_TOKEN = re.compile(r"\d+(?:\.\d+)*")
 
@@ -58,6 +75,10 @@ class Dep:
     min_version: str = ""
     needed_by: str = ""
     get: str = ""
+    # The distributions whose manifests declare this dep, filled in by
+    # the aggregation (``load_manifests``); empty for a dep parsed from
+    # a single manifest on its own.
+    owners: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -148,6 +169,149 @@ def parse_manifest(text: str) -> list[Dep]:
 def load_manifest(path: Path | None = None) -> list[Dep]:
     path = path if path is not None else manifest_path()
     return parse_manifest(path.read_text(encoding="utf-8"))
+
+
+def _anchor_manifest(module: str) -> Path | None:
+    """The bundled deps.toml of the toolset a provider module belongs to.
+
+    A toolset bundles its manifest as ``data/deps.toml`` inside its
+    package (core's layout, generalized by issue #96). The provider's
+    entry-point module sits somewhere under that package
+    (``gameright.godot.definitions.look``, ``wdbtools.definitions.ship``),
+    so walk the module's dotted prefixes from longest to shortest and
+    take the first package that actually carries the file. None when
+    the toolset bundles no manifest — it declares no external deps.
+    """
+    from importlib.resources import files
+
+    parts = module.split(".")
+    for cut in range(len(parts), 0, -1):
+        package = ".".join(parts[:cut])
+        try:
+            candidate = files(package) / "data" / MANIFEST_NAME
+            if candidate.is_file():
+                return Path(str(candidate))
+        except (ImportError, TypeError, ValueError):
+            continue
+    return None
+
+
+def _provider_manifest_sources() -> list[tuple[str, Path]]:
+    """(owner, manifest path) for every installed toolset bundling one.
+
+    Discovery is the registry's: importlib.metadata over the
+    ``gameright.commands`` entry-point group — whatever toolsets are
+    installed are the universe, exactly as they are for the command
+    surface. Several entry points from one distribution (the Godot
+    toolset registers three) resolve to the same manifest and are
+    read once.
+    """
+    from importlib.metadata import entry_points
+
+    from .registry import ENTRY_POINT_GROUP
+
+    found: dict[str, tuple[str, Path]] = {}
+    for ep in entry_points(group=ENTRY_POINT_GROUP):
+        path = _anchor_manifest(ep.module)
+        if path is None:
+            continue
+        owner = ep.dist.name if ep.dist is not None else ep.name
+        found.setdefault(str(path), (owner, path))
+    return [found[key] for key in sorted(found, key=lambda k: found[k][0])]
+
+
+def manifest_sources() -> list[tuple[str, Path]]:
+    """Every manifest the aggregation reads, core's first.
+
+    Core's own manifest always participates — `prove deps` is core's
+    command and every toolset stands on core — resolved by
+    ``manifest_path`` (a checkout's own deps.toml, else the bundle).
+    The providers follow, in owner order.
+    """
+    return [(CORE_OWNER, manifest_path()), *_provider_manifest_sources()]
+
+
+#: The fields two declarations of one dep must agree on. They say how
+#: the dep is found and judged, so a disagreement is two toolsets
+#: meaning different things by one name — refused, never averaged.
+_STRUCTURAL_FIELDS = (
+    "kind", "find", "env", "home_glob", "version_args", "module",
+    "min_version",
+)
+
+
+def _join_prose(texts) -> str:
+    """Distinct prose texts, in declaration order, as one string."""
+    seen: list[str] = []
+    for text in texts:
+        if text and text not in seen:
+            seen.append(text)
+    return " ".join(seen)
+
+
+def merge_manifests(named: list[tuple[str, list[Dep]]]) -> list[Dep]:
+    """Merge (owner, deps) manifests into the aggregate check universe.
+
+    A dep declared by several toolsets (git, Godot) merges into one
+    entry: the structural fields must agree across the declarations
+    or the merge refuses in plain words; the merged dep is required
+    when *any* declaring toolset requires it — scoping by install is
+    not softening — and the prose fields join the distinct texts, so
+    the report names every installed command that needs the dep.
+    """
+    by_name: dict[str, list[tuple[str, Dep]]] = {}
+    for owner, deps in named:
+        for dep in deps:
+            by_name.setdefault(dep.name, []).append((owner, dep))
+    merged: list[Dep] = []
+    for name in sorted(by_name):
+        declarations = by_name[name]
+        first_owner, first = declarations[0]
+        for owner, dep in declarations[1:]:
+            for field_name in _STRUCTURAL_FIELDS:
+                if getattr(dep, field_name) != getattr(first, field_name):
+                    raise ValueError(
+                        f"dep {name!r}: {owner} declares {field_name} as "
+                        f"{getattr(dep, field_name)!r} but {first_owner} "
+                        f"declares {getattr(first, field_name)!r} — the "
+                        "toolsets' manifests disagree on how the dep is "
+                        "found; align the declarations"
+                    )
+        merged.append(
+            replace(
+                first,
+                required=any(dep.required for _, dep in declarations),
+                needed_by=_join_prose(dep.needed_by for _, dep in declarations),
+                get=_join_prose(dep.get for _, dep in declarations),
+                owners=tuple(owner for owner, _ in declarations),
+            )
+        )
+    return merged
+
+
+def load_manifests(
+    sources: list[tuple[str, Path]] | None = None,
+) -> list[Dep]:
+    """The aggregated manifest: every installed toolset's declarations.
+
+    ``sources`` is the discovery seam (tests fixture it); by default
+    the real discovery runs (``manifest_sources``). A manifest that
+    cannot be read or does not parse fails the whole aggregate with
+    the owning toolset and the path named — a broken declaration is
+    reported, never silently dropped from the universe.
+    """
+    if sources is None:
+        sources = manifest_sources()
+    named: list[tuple[str, list[Dep]]] = []
+    for owner, path in sources:
+        try:
+            deps = parse_manifest(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise ValueError(
+                f"{owner}'s deps manifest ({path}): {exc}"
+            ) from exc
+        named.append((owner, deps))
+    return merge_manifests(named)
 
 
 def _version_tuple(text: str) -> tuple[int, ...]:
@@ -249,10 +413,10 @@ def find_program(
     the deps check's bar, which the gates' old is-file check did
     not apply to the env/pinned steps.
 
-    The manifest is the declaration, so this reads it (via
-    ``load_manifest``: the checkout's deps.toml when there is one,
-    the copy bundled in the package otherwise — so an installed
-    distribution honours the env var and the pinned install too).
+    The manifests are the declaration, so this reads them (via
+    ``load_manifests``: the aggregated per-toolset manifests of the
+    toolsets actually installed — so an installed distribution
+    honours the env var and the pinned install too).
     Only when no manifest is readable at all (a broken install,
     missing even the bundle) does the finder degrade to the explicit
     path plus a PATH lookup by the dep's own name: the env var and
@@ -265,7 +429,7 @@ def find_program(
     dep: Dep | None = None
     if manifest is None:
         try:
-            manifest = load_manifest()
+            manifest = load_manifests()
         except (OSError, ValueError):
             manifest = None
     if manifest is not None:
@@ -346,12 +510,29 @@ def check_all(deps: list[Dep], **seams) -> list[DepStatus]:
 
 
 def deps(ctx) -> tuple[str, dict]:
-    """``gameright prove deps``: report the declared deps against this machine."""
+    """``gameright prove deps``: report the declared deps against this machine.
+
+    The universe is the aggregated manifest of the toolsets actually
+    installed (``load_manifests``): a dep is judged only while a
+    toolset that declares it is installed. An empty universe — no
+    installed toolset declaring anything — is an INFO in plain words,
+    never a vacuous PASS (issue #64's rule).
+    """
     try:
-        manifest = load_manifest()
+        manifest = load_manifests()
     except (OSError, ValueError) as exc:
         ctx.out.line(f"Cannot read the dependency manifest: {exc}")
         return "FAIL", {"manifest": "unreadable"}
+    if not manifest:
+        ctx.out.line(
+            "No installed toolset declares any external deps — there "
+            "is nothing to check on this machine."
+        )
+        return "INFO", {
+            "checked": 0,
+            "missing_required": 0,
+            "missing_optional": 0,
+        }
     statuses = check_all(manifest)
     missing_required: list[str] = []
     missing_optional: list[str] = []

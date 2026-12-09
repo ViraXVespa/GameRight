@@ -1,0 +1,57 @@
+# External dependencies of the gameright-godot-shot toolset (issue #96).
+#
+# One manifest per toolset: this file declares only the deps the shot
+# commands invoke, and it is bundled inside the package as data so the
+# declaration travels with an installed distribution. `gameright prove
+# deps` aggregates the manifests of the toolsets actually installed and
+# judges that install. The field reference lives in the repo-root
+# deps.toml (gameright-core's manifest).
+
+[godot]
+kind = "program"
+required = true
+find = ["godot"]
+env = "GODOT_BIN"
+home_glob = ".local/share/godot/Godot_v*-stable_linux.x86_64"
+version_args = ["--version"]
+min_version = "4"
+needed_by = "gameright shot capture/flow — the shot protocol launches the game; the shot tests skip without it"
+get = "Install Godot 4 (the game repos pin 4.7.2): download from https://godotengine.org/download, then either put `godot` on PATH or set GODOT_BIN to the binary."
+
+[git]
+kind = "program"
+required = true
+find = ["git"]
+version_args = ["--version"]
+needed_by = "gameright shot flow — finding a flow's states as of a git ref reads the object store (ls-tree + show)"
+get = "Install git from your package manager or https://git-scm.com and keep it on PATH."
+
+[tesseract]
+kind = "program"
+required = true
+find = ["tesseract"]
+version_args = ["--version"]
+needed_by = "gameright shot ocr — OCR of shot text; a missing Tesseract fails the command in plain words, never a silent skip"
+get = "Install Tesseract OCR (apt: `sudo apt-get install tesseract-ocr`; Homebrew: `brew install tesseract`; Windows: the UB Mannheim installer from https://github.com/UB-Mannheim/tesseract/wiki) and keep it on PATH."
+
+[ffmpeg]
+kind = "program"
+required = true
+find = ["ffmpeg"]
+version_args = ["-version"]
+needed_by = "gameright shot movie — the recorded frames are encoded with ffmpeg (through gameright-media's clip module); the command fails in plain words without it"
+get = "Install ffmpeg (apt: `sudo apt-get install ffmpeg`; Windows/macOS: a static build from https://ffmpeg.org/download.html) and keep it on PATH."
+
+[xvfb-run]
+kind = "program"
+required = false
+find = ["xvfb-run"]
+needed_by = "display-mode runs on headless Linux: gameright shot capture wraps the renderer in xvfb-run when there is no display"
+get = "Install the xvfb package (apt: `sudo apt-get install xvfb`). Not needed on a machine with a real display."
+
+[viewer]
+kind = "program"
+required = false
+find = ["xdg-open", "open"]
+needed_by = "gameright shot show — opens the first staged sheet (Windows uses the shell's file association instead)"
+get = "xdg-open ships with xdg-utils on Linux (apt: `sudo apt-get install xdg-utils`); open is built into macOS."

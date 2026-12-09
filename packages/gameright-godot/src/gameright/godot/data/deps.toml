@@ -1,0 +1,42 @@
+# External dependencies of the gameright-godot toolset (issue #96).
+#
+# One manifest per toolset: this file declares only the deps the Godot
+# toolset's commands invoke (the prove gates, the lint writers, and the
+# folded godot-qa kit), and it is bundled inside the package as data so
+# the declaration travels with an installed distribution. `gameright
+# prove deps` aggregates the manifests of the toolsets actually
+# installed and judges that install. The field reference lives in the
+# repo-root deps.toml (gameright-core's manifest).
+
+[godot]
+kind = "program"
+required = true
+find = ["godot"]
+env = "GODOT_BIN"
+home_glob = ".local/share/godot/Godot_v*-stable_linux.x86_64"
+version_args = ["--version"]
+min_version = "4"
+needed_by = "gameright prove gates (gd-load, import, smoke, warnscan, build) — the gates skip without it"
+get = "Install Godot 4 (the game repos pin 4.7.2): download from https://godotengine.org/download, then either put `godot` on PATH or set GODOT_BIN to the binary."
+
+[git]
+kind = "program"
+required = true
+find = ["git"]
+version_args = ["--version"]
+needed_by = "gameright lint (the writers read the pre-edit file from git HEAD) and the godot-qa graph checker folded into this package"
+get = "Install git from your package manager or https://git-scm.com and keep it on PATH."
+
+[xvfb-run]
+kind = "program"
+required = false
+find = ["xvfb-run"]
+needed_by = "display-mode runs on headless Linux: gameright prove smoke --mode display wraps the renderer in xvfb-run when there is no display"
+get = "Install the xvfb package (apt: `sudo apt-get install xvfb`). Not needed on a machine with a real display."
+
+[godot-qa]
+kind = "python-module"
+required = false
+module = "godot_qa"
+needed_by = "gameright prove dupes / prove unused — the GDScript hygiene checkers live in the godot_qa kit, folded into the gameright-godot package (packages/gameright-godot); without it the two commands print a plain-words note instead of checking"
+get = "Install it into the Python running gameright: `python3 -m pip install ./packages/gameright-godot` (from this repo)."
