@@ -30,6 +30,15 @@ def about(ctx: Context) -> tuple[str, dict]:
         if getattr(ctx.args, "verbose", False):
             line += f"  [{cmd.handler}]"
         ctx.out.line(line)
+    if ctx.command.group == "status":
+        # The status group carries a config schema (design/
+        # status.yaml) that an adopter must be able to discover
+        # from the CLI alone (#170): its about also prints the
+        # worked example, from the one copy in statuspacket.
+        from . import statuspacket
+
+        for line in statuspacket.about_lines():
+            ctx.out.line(line)
     return "INFO", {"group": ctx.command.group}
 
 
@@ -206,7 +215,7 @@ def register(registry: Registry) -> None:
         Command(
             name="packet",
             group="status",
-            help="Poll the watched repos (issues, PRs, roadmap progress) and write one report-ready status packet, windowed per requester since that requester's last run.",
+            help="Poll the watched repos (issues, PRs, roadmap progress) and write one report-ready status packet, windowed per requester since that requester's last run. Run `gameright status about` for the design/status.yaml configuration example.",
             handler="gameright.core.statuspacket:packet",
             args=(
                 Arg(
