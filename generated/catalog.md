@@ -839,6 +839,21 @@ Arguments:
 - `--max-mb` (option, int, default 100) — Total-size budget for _logs/ in MB (default 100).
 - `--apply` (flag) — Actually delete. Without it, prune only reports what it would delete.
 
+### `gameright doc roadmap`
+
+The design/roadmap.yaml single source of truth: init, milestone, add, set, list, show, render, check.
+
+Arguments:
+
+- `action` (positional, str) — What to do: scaffold the source (init), add a milestone (milestone) or item (add), record progress (set), read it back (list/show), regenerate the README block and ROADMAP.md (render), or validate source and freshness (check).
+- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--id` (option, str) — Milestone id (milestone), new item id (add), or the item/milestone id to show or set (show/set).
+- `--title` (option, str) — Milestone title (milestone), or the item's title (add/set).
+- `--milestone` (option, str) — The item's milestone id (add/set).
+- `--status` (option, str) — New item status (set).
+- `--needs` (option, str) — The item's needs note (add/set; empty clears it on set).
+- `--want` (option, str) — The item's want text (add/set; empty clears it on set).
+
 ### `gameright doc task`
 
 Shared task files in design/tasks/: list, show, new, update, done, index, check.

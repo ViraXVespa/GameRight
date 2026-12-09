@@ -640,7 +640,7 @@ proves.
 
 ```
 gameright prove deps                                  # step 1: RESULT PASS (or FAIL naming the missing program — install it, re-run)
-gameright prove contracts                             # step 1: RESULT PASS commands=71 (full install)
+gameright prove contracts                             # step 1: RESULT PASS commands=72 (full install)
 gameright look xref <a function name from your code> --root .   # step 2: PASS, with the hit listed
 gameright look context <a keyword from your game> --root .      # step 2: an INFO packet; its header names any sources still missing
 gameright prove gd-load --all --root .                # step 2 (Godot): PASS, every script loads
