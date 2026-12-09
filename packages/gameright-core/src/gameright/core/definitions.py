@@ -237,6 +237,11 @@ def register(registry: Registry) -> None:
                     help="Output mode for this run, overriding the profile's: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.",
                 ),
                 Arg(
+                    "read",
+                    choices=("checkout", "github"),
+                    help="Roadmap read source for this run, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub, so a stale or missing local checkout cannot freeze the numbers.",
+                ),
+                Arg(
                     "dry-run",
                     kind="flag",
                     help="Build the packet and print the summary, but write nothing: no packet file, no watermark movement.",
