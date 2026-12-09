@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / 
 
 from gameright.core import cli
 from gameright.doc.codemap import (
+    CLUSTER_SHAPES,
     add_path,
     build_check,
     build_patch,
@@ -660,6 +661,139 @@ class SweepTests(TreeCase):
         bad = build_sweep(self.root, "Zeta")
         self.assertEqual(bad.status, "FAIL")
         self.assertEqual(bad.fields["error"], "unknown-system")
+
+    def test_gdscript_sweep_output_is_byte_identical(self):
+        # Issue #106 extracted the GDScript cluster block into a
+        # registered shape function; the extraction is a move, not a
+        # behaviour change, so Beta's whole sweep output is pinned.
+        found = build_sweep(self.root, "Beta")
+        self.assertEqual(
+            found.lines,
+            [
+                "# code-map sweep: Beta",
+                f"root: {self.root}",
+                "system: Beta",
+                "  path: scripts/beta.gd exists: yes",
+                "  path: scripts/beta/ exists: NO",
+                "  path: scripts/beta/beta_run.gd exists: yes",
+                "  cluster: scripts/beta/beta_run.gd",
+                "",
+            ],
+        )
+
+
+SWEEP_PY_MAP = """# Live code map
+
+| System | Live files |
+|--------|------------|
+| Pkg | `src/pkg/__init__.py` |
+| Facade | `src/facade.py` |
+| Plain | `src/plain.py` |
+| Mixed | `scripts/hub.gd`, `src/toolkit/__init__.py` |
+"""
+
+SWEEP_PY_FILES = (
+    "src/pkg/__init__.py",
+    "src/pkg/core.py",
+    "src/pkg/util.py",
+    "src/pkg/sub/__init__.py",
+    "src/pkg/sub/inner.py",
+    "src/pkg/notpkg/module.py",
+    "src/facade.py",
+    "src/facade/__init__.py",
+    "src/facade/other.py",
+    "src/facade/thing.py",
+    "src/plain.py",
+    "scripts/hub.gd",
+    "scripts/hub/hub_helper.gd",
+    "src/toolkit/__init__.py",
+    "src/toolkit/engine.py",
+)
+
+
+def make_sweep_py_tree(root: Path) -> Path:
+    (root / "design").mkdir(parents=True, exist_ok=True)
+    (root / "design" / "code-map.md").write_text(SWEEP_PY_MAP, encoding="utf-8")
+    for rel in SWEEP_PY_FILES:
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("# module\n", encoding="utf-8")
+    return root
+
+
+class SweepPythonClusterTests(unittest.TestCase):
+    """Issue #106: the Python cluster shape — the package is the
+    cluster unit — beside the GDScript shape in one registry."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_sweep_py_tree(Path(self._tmp.name))
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    @staticmethod
+    def clusters(found) -> list[str]:
+        return [line.strip() for line in found.lines if line.startswith("  cluster:")]
+
+    def test_package_anchor_clusters_modules_and_subpackage_anchors(self):
+        found = build_sweep(self.root, "Pkg")
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(
+            self.clusters(found),
+            [
+                "cluster: src/pkg/core.py",
+                "cluster: src/pkg/util.py",
+                "cluster: src/pkg/sub/__init__.py",
+            ],
+        )
+
+    def test_package_anchor_cluster_stays_direct(self):
+        # Only direct members: a subpackage's own modules and a
+        # directory without __init__.py are not cluster members.
+        found = build_sweep(self.root, "Pkg")
+        body = "\n".join(found.lines)
+        self.assertNotIn("src/pkg/sub/inner.py", body)
+        self.assertNotIn("src/pkg/notpkg/module.py", body)
+
+    def test_anchor_is_not_its_own_cluster_member(self):
+        found = build_sweep(self.root, "Pkg")
+        self.assertNotIn("cluster: src/pkg/__init__.py", self.clusters(found))
+
+    def test_same_stem_package_module_clusters_the_package(self):
+        found = build_sweep(self.root, "Facade")
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(
+            self.clusters(found),
+            [
+                "cluster: src/facade/__init__.py",
+                "cluster: src/facade/other.py",
+                "cluster: src/facade/thing.py",
+            ],
+        )
+
+    def test_plain_module_has_no_cluster(self):
+        found = build_sweep(self.root, "Plain")
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(self.clusters(found), [])
+
+    def test_mixed_tree_sweeps_both_cluster_kinds_in_one_run(self):
+        found = build_sweep(self.root, "Mixed")
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(
+            self.clusters(found),
+            [
+                "cluster: scripts/hub/hub_helper.gd",
+                "cluster: src/toolkit/engine.py",
+            ],
+        )
+
+    def test_registry_keys_shapes_by_suffix(self):
+        self.assertIn(".gd", CLUSTER_SHAPES)
+        self.assertIn(".py", CLUSTER_SHAPES)
+        # A suffix with no registered shape gets no cluster lines;
+        # nothing else about the sweep changes.
+        self.assertNotIn(".tscn", CLUSTER_SHAPES)
 
 
 class UnreadableMapTests(TreeCase):
