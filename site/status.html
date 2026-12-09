@@ -19,7 +19,32 @@
 <p class="label">What it looks like when it works</p>
 <pre>status — Report progress: watched-repo packets a coordinator turns into a status report.
   gameright status about       Describe the status phase group and list its commands.
-  gameright status packet      Poll the watched repos (issues, PRs, roadmap progress) and write one report-ready status packet, windowed per requester since that requester&#x27;s last run.
+  gameright status packet      Poll the watched repos (issues, PRs, roadmap progress) and write one report-ready status packet, windowed per requester since that requester&#x27;s last run. Run `gameright status about` for the design/status.yaml configuration example.
+Configuration — design/status.yaml in the watching tree (the routes.yaml
+subset: block style, no YAML library; optional — pass --repo to skip it).
+
+mode: rolling
+repos:
+  - acme/widgets
+  - acme/gadgets
+requesters:
+  hub:
+    mode: archive
+    repos:
+      - acme/widgets
+      - acme/gadgets
+      - acme/sprockets
+  gadget-watch:
+    repos:
+      - acme/gadgets
+checkouts:
+  acme/widgets: ~/workspace/widgets
+  acme/gadgets: ~/workspace/gadgets
+
+mode — the default output mode: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.
+repos — the default pool: the repos the default requester watches, one `- owner/name` line each.
+requesters — saved profiles, by name: a profile declares only its own mode and/or repos, every requester tracks its own watermarks, and --requester &lt;name&gt; selects a profile (an unconfigured name watches the default pool).
+checkouts — owner/name → the path of that repo&#x27;s local checkout; the roadmap read stands on it, and a repo with no checkout configured gets no roadmap section.
 RESULT INFO group=status</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
 <p class="label">Who it is for</p>
@@ -29,7 +54,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-packet" data-command="status packet">
 <h3><code>gameright status packet</code></h3>
-<p>Poll the watched repos (issues, PRs, roadmap progress) and write one report-ready status packet, windowed per requester since that requester&#x27;s last run.</p>
+<p>Poll the watched repos (issues, PRs, roadmap progress) and write one report-ready status packet, windowed per requester since that requester&#x27;s last run. Run `gameright status about` for the design/status.yaml configuration example.</p>
 <p class="label">What it looks like when it works</p>
 <pre>status packet for requester &#x27;default&#x27; (rolling mode, 3 repo(s))
 ViraXVespa/GameRight: 0 new issue(s), 0 closed, 23 open; 0 PR(s) merged, 2 open; roadmap 12 of 13 done (92%) (first packet for this requester: baseline set, deltas count from this run).

@@ -955,7 +955,7 @@ Arguments: none.
 
 ### `gameright status packet`
 
-Poll the watched repos (issues, PRs, roadmap progress) and write one report-ready status packet, windowed per requester since that requester's last run.
+Poll the watched repos (issues, PRs, roadmap progress) and write one report-ready status packet, windowed per requester since that requester's last run. Run `gameright status about` for the design/status.yaml configuration example.
 
 Arguments:
 

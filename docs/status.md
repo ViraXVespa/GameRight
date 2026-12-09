@@ -27,27 +27,30 @@ written from the packet, not from memory and re-derivation.
 style, two-space indents, no YAML library involved:
 
 ```yaml
-# the default pool and mode, for the default requester
 mode: rolling
 repos:
-  - ViraXVespa/GameRight
-  - ViraXVespa/DepthDriver
-
-# saved requester profiles: each watches its own pool, in its
-# own output mode, against its own watermarks
+  - acme/widgets
+  - acme/gadgets
 requesters:
   hub:
     mode: archive
-    repos: [ViraXVespa/GameRight, ViraXVespa/DepthDriver,
-            ViraXVespa/WhatDwellsBelow]
-  game-chat:
-    repos: [ViraXVespa/WhatDwellsBelow]
-
-# local checkouts, for the roadmap read (see below)
+    repos:
+      - acme/widgets
+      - acme/gadgets
+      - acme/sprockets
+  gadget-watch:
+    repos:
+      - acme/gadgets
 checkouts:
-  ViraXVespa/GameRight: ~/workspace/GameRight
-  ViraXVespa/DepthDriver: ~/workspace/DepthDriver
+  acme/widgets: ~/workspace/widgets
+  acme/gadgets: ~/workspace/gadgets
 ```
+
+This is the same example `gameright status about` prints, from
+the one copy the tool itself carries; a test runs it through the
+config parser, so the block cannot drift from the shape the tool
+accepts. (Write pools in block style, as here — the subset
+parser does not carry a flow list folded over two lines.)
 
 - `--requester <name>` selects a profile. A name with no saved
   profile still works: it watches the default pool, under its

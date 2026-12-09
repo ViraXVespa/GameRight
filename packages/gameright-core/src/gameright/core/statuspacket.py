@@ -29,7 +29,11 @@ and output mode, named requester profiles (each with its own pool
 and mode), and a ``checkouts:`` map naming a local checkout per
 repo for the roadmap read. No config at all is fine — pass
 ``--repo`` for the pool. An empty pool is a plain-words refusal:
-the tool never PASSes over an empty universe.
+the tool never PASSes over an empty universe. The worked example
+is ``CONFIG_EXAMPLE`` below: ``gameright status about`` prints
+it, docs/status.md carries the same block, and a test runs it
+through :func:`load_config`, so the discoverable shape cannot
+drift from the shape the parser accepts (issue #170).
 
 Output modes govern persistence only; the packet content is the
 same. **Rolling** keeps one file, ``status-packet.json`` in the
@@ -310,6 +314,55 @@ def resolve_watch(
         if repo not in deduped:
             deduped.append(repo)
     return Watch(requester=requester, mode=mode, repos=deduped)
+
+
+# The one worked example of the config's shape. `gameright status
+# about` prints it (see about_lines), docs/status.md carries the
+# same block, and the tests run it through load_config and pin all
+# three to each other — it is written in block style throughout,
+# the shapes the subset parser carries (a flow list folded over
+# two lines, as an earlier docs example had it, does NOT parse).
+CONFIG_EXAMPLE = """\
+mode: rolling
+repos:
+  - acme/widgets
+  - acme/gadgets
+requesters:
+  hub:
+    mode: archive
+    repos:
+      - acme/widgets
+      - acme/gadgets
+      - acme/sprockets
+  gadget-watch:
+    repos:
+      - acme/gadgets
+checkouts:
+  acme/widgets: ~/workspace/widgets
+  acme/gadgets: ~/workspace/gadgets
+"""
+
+
+def about_lines() -> list[str]:
+    """The extra lines ``gameright status about`` prints after the
+    command list: the design/status.yaml worked example, with each
+    key explained in one line. The schema lives here, beside the
+    parser that accepts it — the CLI surface an adopter meets
+    first must show the shape, not just name the file (#170).
+    The block is sized to the contract's stdout budget (30 lines
+    for the whole about output); the tests pin that it fits, so
+    an addition that would silently truncate fails there first."""
+    return [
+        "Configuration — design/status.yaml in the watching tree (the routes.yaml",
+        "subset: block style, no YAML library; optional — pass --repo to skip it).",
+        "",
+        *CONFIG_EXAMPLE.splitlines(),
+        "",
+        "mode — the default output mode: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.",
+        "repos — the default pool: the repos the default requester watches, one `- owner/name` line each.",
+        "requesters — saved profiles, by name: a profile declares only its own mode and/or repos, every requester tracks its own watermarks, and --requester <name> selects a profile (an unconfigured name watches the default pool).",
+        "checkouts — owner/name → the path of that repo's local checkout; the roadmap read stands on it, and a repo with no checkout configured gets no roadmap section.",
+    ]
 
 
 # ---------------------------------------------------------------------------
