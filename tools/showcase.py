@@ -252,6 +252,27 @@ def _footer(version: str) -> str:
     )
 
 
+def command_package(dept: dict, framing_cmd: dict) -> str:
+    """The distribution that ships a command.
+
+    A department's ``package`` is the default for its commands; a
+    command whose group is served by more than one distribution (the
+    Godot halves of look and prove, core's commands inside the doc
+    and prove groups) carries its own ``package`` in its framing
+    entry. The declared mapping is pinned against entry-point
+    discovery in tests/test_showcase.py — the same discipline core's
+    GROUP_PROVIDERS lives under — because this generator also runs
+    where no toolset is installed (the Pages workflow proves the
+    committed site fresh with a bare python3).
+    """
+    return framing_cmd.get("package", dept["package"])
+
+
+def command_docs(dept: dict, framing_cmd: dict) -> str:
+    """The docs page that actually covers a command (see command_package)."""
+    return framing_cmd.get("docs", dept["docs"])
+
+
 def _card(command: dict, dept: dict, framing_cmd: dict, examples: dict[str, str]) -> str:
     parts = [
         f'<article class="card" id="cmd-{command["id"].replace(" ", "-")}" '
@@ -273,12 +294,15 @@ def _card(command: dict, dept: dict, framing_cmd: dict, examples: dict[str, str]
         parts.append(f"<p>{_esc(framing_cmd['produces'])}</p>")
     parts.append('<p class="label">Who it is for</p>')
     parts.append(f'<p class="who">{_esc(dept["who"])}</p>')
+    package = command_package(dept, framing_cmd)
+    docs = command_docs(dept, framing_cmd)
+    docs_label = dept["group"] if docs == dept["docs"] else Path(docs).stem
     parts.append('<p class="label">Try it</p>')
     parts.append(
-        f'<p class="try"><code>pip install {_esc(dept["package"])}</code> '
+        f'<p class="try"><code>pip install {_esc(package)}</code> '
         f'(or <code>pip install gameright</code> for everything) · '
-        f'<a href="{GITHUB}/blob/main/{_esc(dept["docs"])}">the {dept["group"]} docs</a> · '
-        f'<a href="{PYPI}/{_esc(dept["package"])}/">PyPI</a></p>'
+        f'<a href="{GITHUB}/blob/main/{_esc(docs)}">the {docs_label} docs</a> · '
+        f'<a href="{PYPI}/{_esc(package)}/">PyPI</a></p>'
     )
     parts.append("</article>")
     return "\n".join(parts)
@@ -341,12 +365,20 @@ def render_site(
     dept_cards = []
     for group in groups:
         dept = departments[group["group"]]
+        packages: list[str] = []
+        for command in group["commands"]:
+            package = command_package(dept, framing_commands[command["id"]])
+            if package not in packages:
+                packages.append(package)
+        installs = " · ".join(
+            f"<code>pip install {_esc(package)}</code>" for package in packages
+        )
         dept_cards.append(
             '<div class="dept">'
             f"<h3><a href=\"{group['group']}.html\">gameright {group['group']}</a></h3>"
             f"<p>{_esc(group['blurb'])}</p>"
             f"<p>{len(group['commands'])} commands · answers situation "
-            f"{dept['situation']} · <code>pip install {_esc(dept['package'])}</code></p>"
+            f"{dept['situation']} · {installs}</p>"
             "</div>"
         )
     total = sum(len(g["commands"]) for g in groups)
@@ -417,7 +449,10 @@ def load_inputs(root: Path) -> tuple[list[dict], dict, dict[str, str], str]:
 
 
 def validate(
-    groups: list[dict], framing: dict, examples: dict[str, str]
+    groups: list[dict],
+    framing: dict,
+    examples: dict[str, str],
+    root: Path | None = None,
 ) -> list[str]:
     """Plain-words problems; empty means the floor is complete and honest."""
     problems: list[str] = []
@@ -429,6 +464,14 @@ def validate(
     for group in groups:
         if group["group"] not in departments:
             problems.append(f"department {group['group']} has no framing entry")
+    if root is not None:
+        docs_paths = {dept.get("docs") for dept in departments.values()}
+        for entry in framing.get("commands", {}).values():
+            if entry.get("docs"):
+                docs_paths.add(entry["docs"])
+        for docs in sorted(p for p in docs_paths if p):
+            if not (root / docs).is_file():
+                problems.append(f"framing links docs page {docs}, which is not in the repo")
     for name in departments:
         if name not in {g["group"] for g in groups}:
             problems.append(f"framing names department {name}, which the catalog does not have")
@@ -441,6 +484,9 @@ def validate(
         names = entry.get("examples", [])
         if not names and not entry.get("produces"):
             problems.append(f"command {command_id} is framed with neither an example nor a produces line")
+        package = entry.get("package")
+        if package is not None and not (isinstance(package, str) and package.strip()):
+            problems.append(f"command {command_id} declares an empty package override")
         for name in names:
             if name not in examples:
                 problems.append(f"command {command_id} names example {name}, which is not in tools/showcase/examples/")
@@ -463,7 +509,7 @@ def validate(
 
 def build(root: Path) -> tuple[dict[str, str], list[str]]:
     groups, framing, examples, version = load_inputs(root)
-    problems = validate(groups, framing, examples)
+    problems = validate(groups, framing, examples, root)
     if problems:
         return {}, problems
     return render_site(groups, framing, examples, version), []

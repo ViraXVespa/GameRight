@@ -50,14 +50,14 @@
 </section>
 <h2>The departments</h2>
 <div class="grid">
-<div class="dept"><h3><a href="look.html">gameright look</a></h3><p>Find things: lookups, summaries, route cards (read-only).</p><p>11 commands · answers situation 1 · <code>pip install gameright-look</code></p></div>
-<div class="dept"><h3><a href="prove.html">gameright prove</a></h3><p>Verify changes: gates, checks, smokes.</p><p>17 commands · answers situation 2 · <code>pip install gameright-prove</code></p></div>
+<div class="dept"><h3><a href="look.html">gameright look</a></h3><p>Find things: lookups, summaries, route cards (read-only).</p><p>11 commands · answers situation 1 · <code>pip install gameright-look</code> · <code>pip install gameright-godot</code></p></div>
+<div class="dept"><h3><a href="prove.html">gameright prove</a></h3><p>Verify changes: gates, checks, smokes.</p><p>17 commands · answers situation 2 · <code>pip install gameright-prove</code> · <code>pip install gameright-godot</code> · <code>pip install gameright-core</code></p></div>
 <div class="dept"><h3><a href="lint.html">gameright lint</a></h3><p>Code hygiene writers: split, move, requal, blanks — they rewrite GDScript.</p><p>5 commands · answers situation 4 · <code>pip install gameright-godot</code></p></div>
-<div class="dept"><h3><a href="shot.html">gameright shot</a></h3><p>Produce evidence: screenshots, bake checks, perf visuals.</p><p>17 commands · answers situation 2 · <code>pip install gameright-godot-shot</code></p></div>
+<div class="dept"><h3><a href="shot.html">gameright shot</a></h3><p>Produce evidence: screenshots, flow captures, bake checks.</p><p>17 commands · answers situation 2 · <code>pip install gameright-godot-shot</code></p></div>
 <div class="dept"><h3><a href="media.html">gameright media</a></h3><p>Media utilities: ffmpeg clip edits, placeholder SFX.</p><p>3 commands · answers situation 2 · <code>pip install gameright-media</code></p></div>
 <div class="dept"><h3><a href="img.html">gameright img</a></h3><p>Image operations on the imglib package: chroma keying, matte checks, image diffs.</p><p>6 commands · answers situation 2 · <code>pip install gameright-img</code></p></div>
-<div class="dept"><h3><a href="ship.html">gameright ship</a></h3><p>Release: exports and publishing.</p><p>6 commands · answers situation 4 · <code>pip install gameright</code></p></div>
-<div class="dept"><h3><a href="doc.html">gameright doc</a></h3><p>Docs and numbers: documentation, tunables, catalogs.</p><p>10 commands · answers situation 3 · <code>pip install gameright-doc</code></p></div>
+<div class="dept"><h3><a href="ship.html">gameright ship</a></h3><p>Release: exports and publishing.</p><p>6 commands · answers situation 4 · <code>pip install gameright-godot</code></p></div>
+<div class="dept"><h3><a href="doc.html">gameright doc</a></h3><p>Docs and numbers: documentation, tunables, catalogs.</p><p>10 commands · answers situation 3 · <code>pip install gameright-doc</code> · <code>pip install gameright-core</code></p></div>
 <div class="dept"><h3><a href="setup.html">gameright setup</a></h3><p>Set up a tree: generated wiring that puts the tools&#x27; checks to work.</p><p>3 commands · answers situation 4 · <code>pip install gameright-core</code></p></div>
 <div class="dept"><h3><a href="status.html">gameright status</a></h3><p>Report progress: watched-repo packets a coordinator turns into a status report.</p><p>2 commands · answers situation 2 · <code>pip install gameright-core</code></p></div>
 </div>
@@ -65,10 +65,10 @@
 <ul><li>Python 3.11+ (declared; CI-tested on 3.12)</li>
 <li>Godot 4 for the Godot toolsets (look/prove halves, lint, shot, ship)</li>
 <li>External deps are per-toolset and proven, not assumed: gameright prove deps checks the machine against every installed toolset&#x27;s manifest</li></ul>
-<p>Portability is by structure, and stated that way until it is proven otherwise: the generic toolsets know nothing about any one project, toolsets install one at a time through the same entry point a third-party toolset would use, and the Godot toolsets are separate distributions. A second, non-WDB reference project on the generic path is the in-progress proof (issue #97).</p></div>
+<p>Portability is by structure, and stated that way: the generic toolsets know nothing about any one project, toolsets install one at a time through the same entry point a third-party toolset would use, and the Godot toolsets are separate distributions. The second, non-WDB reference project has since been adopted on the generic path (issue #97, landed: attrs, from the published packages and docs alone) — one project is the evidence there is, so this floor claims the structure and names that adoption, not a broader verdict.</p></div>
 <div class="strip"><h2>Try it</h2>
 <ul><li>Everything at once: pip install gameright</li>
-<li>Or only the toolset you need: pip install gameright-look, gameright-prove, gameright-doc, gameright-media, gameright-img, gameright-godot, gameright-godot-shot (the ship group rides with the metapackage)</li>
+<li>Or only the toolset you need: pip install gameright-look, gameright-prove, gameright-doc, gameright-media, gameright-img, gameright-godot, gameright-godot-shot (gameright-godot carries the lint and ship groups and the Godot halves of look and prove)</li>
 <li>A clone-and-run sample project is planned — it is stretch work on this repo&#x27;s own roadmap — so until it lands, the adopting guide in the docs is the worked path into a real project</li></ul></div>
 </div>
 </main>

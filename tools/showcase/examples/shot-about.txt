@@ -1,4 +1,4 @@
-shot — Produce evidence: screenshots, bake checks, perf visuals.
+shot — Produce evidence: screenshots, flow captures, bake checks.
   gameright shot about         Describe the shot phase group and list its commands.
   gameright shot bake-check    Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).
   gameright shot capture       Capture a posed-camera postcard of one scene through the game's shot protocol.

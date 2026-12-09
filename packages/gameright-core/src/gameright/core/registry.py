@@ -25,7 +25,7 @@ GROUPS: tuple[tuple[str, str], ...] = (
     ("look", "Find things: lookups, summaries, route cards (read-only)."),
     ("prove", "Verify changes: gates, checks, smokes."),
     ("lint", "Code hygiene writers: split, move, requal, blanks — they rewrite GDScript."),
-    ("shot", "Produce evidence: screenshots, bake checks, perf visuals."),
+    ("shot", "Produce evidence: screenshots, flow captures, bake checks."),
     ("media", "Media utilities: ffmpeg clip edits, placeholder SFX."),
     ("img", "Image operations on the imglib package: chroma keying, matte checks, image diffs."),
     ("ship", "Release: exports and publishing."),
