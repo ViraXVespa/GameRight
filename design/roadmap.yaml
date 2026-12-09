@@ -5,90 +5,74 @@
 # progress block and ROADMAP.md with `gameright doc roadmap render`,
 # and let `gameright doc roadmap check` catch a stale render.
 #
-# pillars: maps each pillar id to what the pillar is — the top
-# layer above milestones. A milestone joins a pillar with a nested
-# entry:
-#   M1:
-#     title: What the milestone brings
-#     pillar: P1
-# milestones: maps each milestone id to what the milestone brings.
-# items: the pieces of work — id (lowercase kebab), title, milestone,
-# status, and an optional needs, group and want. An item with no
-# milestone sits in the holding pen until it is assigned. Statuses:
-# planned, in-progress, done, pending-verification (an absent status
-# means planned).
+# This roadmap is in pillar mode (roadmap model v3): the pillars
+# are parallel themes worked across simultaneously, and items
+# name their pillar directly. It was converted from the retired
+# #118 layered shape (pillars over milestones M1–M3) in the v3
+# build — M1/M2's items sit in P1, M3's in P2.
 #
-# A milestone's state is DERIVED from its items, never written here:
+# A pillar's state is DERIVED from its items, never written here:
 # planned = no items yet, audited = items exist and none has
 # started, in-progress = some pieces done or started but not all
 # done, done = every piece done. pending-verification does not
 # count as done.
 
+mode: pillars
+
 pillars:
   P1: The harness
   P2: Portability in practice
 
-milestones:
-  M1:
-    title: "Core harness: registry, contract kit, CLI/MCP/catalog generation, changelog mechanics"
-    pillar: P1
-  M2:
-    title: Toolsets
-    pillar: P1
-  M3:
-    title: Portability in practice
-    pillar: P2
-
 items:
   - id: define-once-registry
     title: Define-once command registry
-    milestone: M1
+    pillar: P1
     status: done
     want: >-
       Every command is defined once in its toolset; core discovers toolsets
       through the gameright.commands entry point and never imports one.
   - id: contract-kit
     title: "Contract kit: RESULT grammar, stdout budgets"
-    milestone: M1
+    pillar: P1
     status: done
   - id: generated-surfaces
     title: Generated CLI, MCP and catalog surfaces
-    milestone: M1
+    pillar: P1
     status: done
     want: >-
       The CLI parser, the MCP tool list and the command catalog all generate
       from the one registry definition, with a staleness check in CI.
   - id: changelog-mechanics
     title: Changelog mechanics and derived versions
-    milestone: M1
+    pillar: P1
     status: done
   - id: doc-toolset
     title: Doc toolset
-    milestone: M2
+    pillar: P1
     status: done
   - id: look-toolset
     title: Look toolset
-    milestone: M2
+    pillar: P1
     status: done
   - id: prove-toolset
     title: Prove toolset
-    milestone: M2
+    pillar: P1
     status: done
   - id: media-toolset
     title: Media toolset
-    milestone: M2
+    pillar: P1
     status: done
   - id: img-toolset
     title: Img toolset
-    milestone: M2
+    pillar: P1
     status: done
   - id: godot-toolsets
     title: Godot and Godot shot toolsets (optional)
-    milestone: M2
+    pillar: P1
     status: done
   - id: code-map-python
     title: Code-map support for Python codebases
-    milestone: M3
+    pillar: P2
     issue: 93
     status: done
     want: >-
@@ -96,7 +80,7 @@ items:
       get no UNMAPPED/DUPLICATE verification (issue #93).
   - id: roadmap-support
     title: "Roadmap support: single source of truth, dynamic README progress"
-    milestone: M3
+    pillar: P2
     issue: 94
     status: done
     want: >-
@@ -104,7 +88,7 @@ items:
       roadmap to edit and render it (issue #94).
   - id: second-reference-project
     title: A second, non-WDB reference project on the generic path
-    milestone: M3
+    pillar: P2
     status: planned
     want: >-
       The reframe's named follow-up: portability proven against a project that
@@ -120,7 +104,16 @@ items:
   - id: roadmap-issue-labels
     title: "Roadmap reports: GitHub issue labels tie issues to milestones"
     issue: 119
-    status: planned
+    status: done
     want: >-
       Labels (milestone:<id>) tie GitHub issues to milestones programmatically
       and roadmap reports reconcile them (issue #119; sequenced after #118).
+  - id: roadmap-model-v3
+    title: "Roadmap model v3: milestone-mode or pillar-mode, stretch, deadlines and pace"
+    issue: 134
+    status: in-progress
+    want: >-
+      The roadmap is one shape or the other (issue #134): milestone mode works
+      its groups in sequence, pillar mode works across its pillars at once;
+      stretch work counts only once the plan is done; deadlines read a fussy
+      pace estimate. Plus the worker guide, docs/roadmaps.md.

@@ -7,16 +7,17 @@ any project gets it: the source is ``design/roadmap.yaml``, everything
 else is generated from it, and progress is recorded through the tool
 instead of by hand-editing generated output.
 
-The format, DD-shaped (an optional ``pillars:`` map, a
-``milestones:`` map, and an ``items:`` list):
+The format, DD-shaped (a ``mode:`` line, one grouping map, and an
+``items:`` list):
 
-    pillars:
-      P1: "The top layer the milestone belongs to"
+    mode: milestones
+    start: 2026-01-01
+    deadline: 2026-03-01
     milestones:
       M1: "What the milestone brings"
       M2:
-        title: "A milestone with a pillar takes the nested shape"
-        pillar: P1
+        title: "A milestone with extras takes the nested shape"
+        by: 2026-02-01
     items:
       - id: kebab-id
         title: Human title
@@ -28,29 +29,54 @@ The format, DD-shaped (an optional ``pillars:`` map, a
         want: >-
           Folded long text.
 
-Pillars are the optional top layer (Pillar → Milestone → item): a
-milestone joins one by taking the nested shape with a ``pillar:``
-field. A roadmap with no ``pillars:`` renders exactly as one
-without the layer. An item with no ``milestone:`` sits in the
-**holding pen** — the landing spot for new work that has not been
-assigned yet; it renders as its own section and is counted
-separately, never folded into a milestone's progress.
+**The first choice a roadmap makes is its mode** (model v3, #134):
+``mode: milestones`` (the default — every pre-v3 source is read as
+one) works the groups in a primarily sequential order toward a
+final milestone; ``mode: pillars`` works across all its pillars
+simultaneously, items naming their pillar directly, with no
+milestone layer at all. A roadmap is one shape or the other: the
+#118 layered shape (milestones carrying ``pillar:``) is refused in
+plain words naming the migration, never silently reinterpreted.
+
+An item with no group sits in the **holding pen** — the landing
+spot for new work that has not been assigned yet; it renders as its
+own section and is counted separately, never folded into a group's
+progress.
+
+A group or an item may be marked ``stretch: true`` (an item is
+stretch when it or its group is). While any non-stretch item is
+open, stretch work is excluded from every total, percentage,
+summary and the badge, and surfaces show it separately as beyond
+the plan; when the last non-stretch item completes, the roadmap
+enters its stretch phase and stretch work joins the counts.
+
+The roadmap may carry ``start:`` / ``deadline:`` dates (a group may
+carry a display-only ``by:`` date). From them, ``list`` / ``show``
+and ROADMAP.md read a pace estimate — expected progress by now
+against actual, ahead / on pace / behind by ~N items, and an
+estimated completion date from the current burn rate. It is a
+fussy estimation by design: it counts pieces, not difficulty (the
+weight of an item flows through ``item_weight``, default 1, so
+difficulty ratings can land later without a rewrite). The pace
+section of ROADMAP.md is a dated snapshot and is exempt from the
+staleness check; everything else in the file is checked as before.
 
 Statuses are planned / in-progress / done / pending-verification; an
-absent ``status:`` means planned. A milestone's state is DERIVED from
+absent ``status:`` means planned. A group's state is DERIVED from
 its items, never stored (the DD rule, minus DD's stored-state
 enforcement dance): planned = no items yet (not broken down),
 audited = items exist and none has started (the recommended,
 optional breakdown step), in-progress = at least one piece started
 or done but not all done, done = every piece done.
 pending-verification does NOT count as done — the piece is built,
-but its confirmation is outstanding.
+but its confirmation is outstanding. A group whose items are all
+stretch reads **Stretch** until the stretch phase begins.
 
-Within a milestone, open work renders in **conditional subgroups**
+Within a group, open work renders in **conditional subgroups**
 when — and only when — its items actually split: the subgroup key is
 an item's ``group:`` when set, else its ``needs:`` (the CPU/GPU
 split is the motivating case), ordered no-hardware first, then
-alphabetical (DD's convention). A single-key milestone renders flat.
+alphabetical (DD's convention). A single-key group renders flat.
 
 The parser is a roadmap-specific subset in the routes.yaml
 discipline: regular block style only (top-level sections at column
@@ -64,17 +90,18 @@ package are stdlib-only by design.
 
 An item may carry an ``issue:`` field — the number of the GitHub
 issue it tracks in the project's repo. That is the tie from the
-roadmap side; the tie from the GitHub side is a label per
-milestone, ``milestone:<id>`` (e.g. ``milestone:M3``), applied to
-issues by hand (creating labels is a human act; this tool never
-writes to GitHub). The ``issues`` action reconciles the two sides
-read-only, through the ``gh`` CLI: it reports issues carrying a
-milestone label no item claims, items naming an issue that lacks
-their milestone's label, and issue/item state mismatches (a closed
-issue whose item is not done, an open issue whose item is done).
-The what-remains entries in ROADMAP.md and ``list`` output show an
-item's linked issue as ``#123``; the README block and the badge
-stay at summary granularity and do not.
+roadmap side; the tie from the GitHub side is a label per group —
+``milestone:<id>`` in milestone mode (e.g. ``milestone:M3``),
+``pillar:<id>`` in pillar mode — applied to issues by hand
+(creating labels is a human act; this tool never writes to
+GitHub). The ``issues`` action reconciles the two sides read-only,
+through the ``gh`` CLI: it reports issues carrying a group label
+no item claims, items naming an issue that lacks their group's
+label, and issue/item state mismatches (a closed issue whose item
+is not done, an open issue whose item is done). The what-remains
+entries in ROADMAP.md and ``list`` output show an item's linked
+issue as ``#123``; the README block and the badge stay at summary
+granularity and do not.
 
 Rendered outputs, all regenerated by ``render`` from the source
 alone: the progress block between ``<!-- roadmap:begin -->`` /
@@ -90,24 +117,26 @@ handler — renders through the one model and derivation in this
 module, so the surfaces cannot disagree. ``check`` validates the
 source and fails when any rendered output has drifted from it.
 
-Edits are in place, the codemap discipline: ``pillar`` appends one
-line under ``pillars:``, ``milestone`` appends one line (or the
-nested block, with ``--pillar``) under ``milestones:``, ``add``
-appends one canonical item block (no ``--milestone`` lands it in
-the holding pen, deliberately), ``set`` rewrites only the target
-item's field lines (``--milestone ""`` moves an item into the
-holding pen). Comments and unrelated content survive every
-mutation, and every write goes through ``docio`` so the file's BOM
-and line endings survive too.
+Edits are in place, the codemap discipline: ``pillar`` and
+``milestone`` append their group (a scalar line, or the nested
+block when the group carries ``stretch:`` / ``by:`` extras),
+``add`` appends one canonical item block (no group flag lands it
+in the holding pen, deliberately), ``set`` rewrites only the
+target item's field lines (``--milestone ""`` — or ``--pillar ""``
+in pillar mode — moves an item into the holding pen). Comments and
+unrelated content survive every mutation, and every write goes
+through ``docio`` so the file's BOM and line endings survive too.
 """
 from __future__ import annotations
 
 import json
+import math
 import re
 import shutil
 import subprocess
 import textwrap
 from dataclasses import dataclass, field as dc_field
+from datetime import date
 from pathlib import Path
 
 from . import docio
@@ -119,9 +148,18 @@ DOC_REL = "ROADMAP.md"
 BADGE_REL = "roadmap-badge.json"
 BEGIN, END = "<!-- roadmap:begin -->", "<!-- roadmap:end -->"
 STATUSES = ("planned", "in-progress", "done", "pending-verification")
-ITEM_KEYS = ("id", "title", "milestone", "issue", "status", "needs", "group", "want")
-MILESTONE_KEYS = ("title", "pillar")
-TOP_KEYS = ("pillars", "milestones", "items")
+ITEM_KEYS = (
+    "id", "title", "milestone", "pillar", "issue", "status", "needs",
+    "group", "stretch", "want",
+)
+MILESTONE_KEYS = ("title", "pillar", "stretch", "by")
+PILLAR_KEYS = ("title", "stretch", "by")
+GROUP_KEYS = {"milestone": MILESTONE_KEYS, "pillar": PILLAR_KEYS}
+SCALAR_TOP_KEYS = ("mode", "start", "deadline")
+SECTION_TOP_KEYS = ("pillars", "milestones", "items")
+TOP_KEYS = SCALAR_TOP_KEYS + SECTION_TOP_KEYS
+MODES = ("milestones", "pillars")
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}$")
 ID_RE = re.compile(r"[a-z0-9][a-z0-9-]*$")
 MID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*$")
 ACTIONS = ("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "issues")
@@ -130,9 +168,10 @@ STATE_LABELS = {
     "audited": "Audited",
     "in-progress": "In Progress",
     "done": "Done",
+    "stretch": "Stretch",
 }
 
-SCAFFOLD = """\
+_SCAFFOLD_HEAD = """\
 # Roadmap — the single source of truth for this project's plan.
 #
 # Edit through `gameright doc roadmap` (pillar / milestone / add /
@@ -140,27 +179,50 @@ SCAFFOLD = """\
 # progress block and ROADMAP.md with `gameright doc roadmap render`,
 # and let `gameright doc roadmap check` catch a stale render.
 #
-# pillars: (optional) maps each pillar id to what the pillar is —
-# the top layer above milestones. A milestone joins a pillar with a
-# nested entry:
+# The first choice is the mode (the `mode:` line below):
+#   milestones — the groups are worked primarily in sequence,
+#     toward the final milestone by the end of the period.
+#   pillars — work runs across all the pillars at once; items
+#     name their pillar directly and there is no milestone layer.
+# A roadmap is one shape or the other; convert by hand (change
+# `mode:`, regroup the items), never by layering the two.
+#
+# Optional lines beside `mode:`: `start:` and `deadline:` (dates,
+# YYYY-MM-DD) give the roadmap a period; list/show and ROADMAP.md
+# then read a fussy pace estimate against them. A group may carry
+# `stretch: true` (bonus work beyond the plan — it counts only
+# once every non-stretch item is done) and a display-only
+# `by: YYYY-MM-DD` date, by taking the nested shape:
 #   M1:
 #     title: What the milestone brings
-#     pillar: P1
-# milestones: maps each milestone id to what the milestone brings.
-# items: the pieces of work — id (lowercase kebab), title, milestone,
-# status, and an optional needs, group, want and issue (the GitHub
-# issue number the item tracks). An item with no
-# milestone sits in the holding pen until it is assigned. Statuses:
-# planned, in-progress, done, pending-verification (an absent status
-# means planned).
+#     by: 2026-02-01
 #
-# A milestone's state is DERIVED from its items, never written here:
+# items: the pieces of work — id (lowercase kebab), title, the
+# group it belongs to (`milestone:` or `pillar:`, by mode), status,
+# and optional needs, group, stretch, want and issue (the GitHub
+# issue number the item tracks). An item with no group sits in the
+# holding pen until it is assigned. Statuses: planned, in-progress,
+# done, pending-verification (an absent status means planned).
+#
+# A group's state is DERIVED from its items, never written here:
 # planned = no items yet, audited = items exist and none has
 # started, in-progress = some pieces done or started but not all
 # done, done = every piece done. pending-verification does not
 # count as done.
+"""
+
+SCAFFOLD = _SCAFFOLD_HEAD + """
+mode: milestones
 
 milestones:
+
+items:
+"""
+
+PILLAR_SCAFFOLD = _SCAFFOLD_HEAD + """
+mode: pillars
+
+pillars:
 
 items:
 """
@@ -189,6 +251,10 @@ class Pillar:
     title: str
     start: int  # line index of the entry
     end: int  # line index of the entry's last line (folded titles span)
+    stretch: str = ""
+    by: str = ""
+    nested: bool = False  # the `P1:` + indent-4 fields shape (vs a scalar title)
+    field_spans: dict[str, tuple[int, int]] = dc_field(default_factory=dict)
 
 
 @dataclass
@@ -197,7 +263,9 @@ class Milestone:
     title: str
     start: int  # line index of the entry
     end: int  # line index of the entry's last line (folded titles span)
-    pillar: str = ""
+    pillar: str = ""  # the retired #118 layering; parsed so v3 can refuse it
+    stretch: str = ""
+    by: str = ""
     nested: bool = False  # the `M1:` + indent-4 fields shape (vs a scalar title)
     field_spans: dict[str, tuple[int, int]] = dc_field(default_factory=dict)
 
@@ -222,6 +290,14 @@ class Item:
         return self.fields.get("milestone", "")
 
     @property
+    def pillar(self) -> str:
+        return self.fields.get("pillar", "")
+
+    @property
+    def stretch(self) -> str:
+        return self.fields.get("stretch", "")
+
+    @property
     def issue(self) -> str:
         return self.fields.get("issue", "")
 
@@ -242,12 +318,37 @@ class Item:
         return self.fields.get("want", "")
 
 
+def _truthy(value: str) -> bool:
+    """A ``stretch:`` value as a boolean: only `true` counts."""
+    return value.strip().lower() == "true"
+
+
 @dataclass
 class Roadmap:
     pillars: list[Pillar] = dc_field(default_factory=list)
     milestones: list[Milestone] = dc_field(default_factory=list)
     items: list[Item] = dc_field(default_factory=list)
     section_lines: dict[str, int] = dc_field(default_factory=dict)
+    mode_value: str = ""  # the raw `mode:` line; absent means milestones
+    start: str = ""
+    deadline: str = ""
+    top_lines: dict[str, int] = dc_field(default_factory=dict)
+
+    @property
+    def mode(self) -> str:
+        """The effective mode: `pillars` only when declared so."""
+        return "pillars" if self.mode_value == "pillars" else "milestones"
+
+    @property
+    def group_noun(self) -> str:
+        return "pillar" if self.mode == "pillars" else "milestone"
+
+    def groups(self) -> list:
+        """The roadmap's grouping entries, in source order."""
+        return self.pillars if self.mode == "pillars" else self.milestones
+
+    def group_by_id(self, gid: str):
+        return next((g for g in self.groups() if g.id == gid), None)
 
     def pillar_by_id(self, pid: str) -> Pillar | None:
         return next((p for p in self.pillars if p.id == pid), None)
@@ -258,16 +359,50 @@ class Roadmap:
     def item_by_id(self, iid: str) -> Item | None:
         return next((it for it in self.items if it.id == iid), None)
 
+    def group_id_of(self, it: Item) -> str:
+        """The id of the group an item belongs to ('' = holding pen)."""
+        return it.pillar if self.mode == "pillars" else it.milestone
+
     def items_of(self, mid: str) -> list[Item]:
         return [it for it in self.items if it.milestone == mid]
 
+    def items_of_group(self, gid: str) -> list[Item]:
+        return [it for it in self.items if self.group_id_of(it) == gid]
+
     def pen_items(self) -> list[Item]:
-        """The holding pen: items with no milestone, in source order."""
-        return [it for it in self.items if not it.milestone]
+        """The holding pen: items with no group, in source order."""
+        return [it for it in self.items if not self.group_id_of(it)]
 
     def assigned_items(self) -> list[Item]:
-        """Every item that counts toward a milestone (not the pen)."""
-        return [it for it in self.items if it.milestone]
+        """Every item that belongs to a group (not the pen)."""
+        return [it for it in self.items if self.group_id_of(it)]
+
+    def is_stretch(self, it: Item) -> bool:
+        """An item is stretch when it or its group is marked so."""
+        if _truthy(it.stretch):
+            return True
+        group = self.group_by_id(self.group_id_of(it))
+        return group is not None and _truthy(group.stretch)
+
+    def plan_items(self) -> list[Item]:
+        """Assigned, non-stretch items: the plan the roadmap is
+        measured against until it completes."""
+        return [it for it in self.assigned_items() if not self.is_stretch(it)]
+
+    def stretch_items(self) -> list[Item]:
+        return [it for it in self.assigned_items() if self.is_stretch(it)]
+
+    def stretch_phase(self) -> bool:
+        """True when every non-stretch item is done (vacuously true
+        for an all-stretch roadmap): stretch work joins the counts."""
+        return all(it.status == "done" for it in self.plan_items())
+
+    def counted_items(self) -> list[Item]:
+        """The items the totals, percentages and badge count: the
+        plan, plus stretch work once the stretch phase begins."""
+        if self.stretch_phase():
+            return self.assigned_items()
+        return self.plan_items()
 
 
 # ---------------------------------------------------------------------------
@@ -340,6 +475,57 @@ def _field(lines: list[str], i: int, content: str, item: Item) -> int:
     return nxt
 
 
+def _group_entry(
+    lines: list[str], i: int, kind: str, eid: str, value: str
+) -> tuple[Pillar | Milestone, int]:
+    """One ``pillars:`` / ``milestones:`` entry starting on line ``i``;
+    returns (entry, next line). A value on the entry line is the
+    scalar shape (``M1: Title``); a bare ``M1:`` opens the nested
+    shape — the kind's fields at four spaces (a folded title spans
+    deeper lines)."""
+    keys = GROUP_KEYS[kind]
+    cls = Pillar if kind == "pillar" else Milestone
+    if value.strip():
+        title, nxt = _value(lines, i, value, 2)
+        entry = cls(id=eid, title=title, start=i, end=nxt - 1)
+        entry.field_spans["title"] = (i, nxt - 1)
+        return entry, nxt
+    entry = cls(id=eid, title="", start=i, end=i, nested=True)
+    j = i + 1
+    while j < len(lines):
+        raw2 = lines[j]
+        stripped2 = raw2.strip()
+        if not stripped2 or stripped2.startswith("#"):
+            j += 1
+            continue
+        if "\t" in raw2[: len(raw2) - len(raw2.lstrip())]:
+            raise _Refused(
+                f"{ROADMAP_REL} line {j + 1}: tabs are outside "
+                "the roadmap subset; indent with spaces."
+            )
+        if len(raw2) - len(raw2.lstrip(" ")) != 4:
+            break
+        k2, sep2, v2 = stripped2.partition(":")
+        k2 = k2.strip()
+        if not sep2 or k2 not in keys:
+            raise _Refused(
+                f"{ROADMAP_REL} line {j + 1}: a {kind}'s fields "
+                f"are one of {', '.join(keys)} "
+                f"(`key: value`), not {stripped2!r}."
+            )
+        if k2 in entry.field_spans:
+            raise _Refused(
+                f"{ROADMAP_REL} line {j + 1}: {kind} field "
+                f"`{k2}:` repeats."
+            )
+        text2, nxt = _value(lines, j, v2, 4)
+        setattr(entry, k2, text2)
+        entry.field_spans[k2] = (j, nxt - 1)
+        entry.end = nxt - 1
+        j = nxt
+    return entry, j
+
+
 def parse_roadmap(text: str) -> Roadmap:
     """Parse the roadmap subset; out-of-subset input refuses by line."""
     lines = text.split("\n")
@@ -366,9 +552,31 @@ def parse_roadmap(text: str) -> Roadmap:
             if not sep or key not in TOP_KEYS:
                 raise _Refused(
                     f"{ROADMAP_REL} line {i + 1}: expected a top-level "
-                    f"`pillars:`, `milestones:` or `items:` line, "
-                    f"not {stripped!r}."
+                    f"`mode:`, `start:`, `deadline:`, `pillars:`, "
+                    f"`milestones:` or `items:` line, not {stripped!r}."
                 )
+            if key in SCALAR_TOP_KEYS:
+                if key in rm.top_lines:
+                    raise _Refused(
+                        f"{ROADMAP_REL} line {i + 1}: `{key}:` appears twice."
+                    )
+                text, nxt = _value(lines, i, value, 0)
+                if not text:
+                    raise _Refused(
+                        f"{ROADMAP_REL} line {i + 1}: `{key}:` takes a "
+                        "value on its own line."
+                    )
+                if key == "mode":
+                    rm.mode_value = text
+                elif key == "start":
+                    rm.start = text
+                else:
+                    rm.deadline = text
+                rm.top_lines[key] = i
+                section = None
+                cur = None
+                i = nxt
+                continue
             if value.strip() not in ("", "{}", "[]"):
                 raise _Refused(
                     f"{ROADMAP_REL} line {i + 1}: `{key}:` takes a block "
@@ -404,58 +612,12 @@ def parse_roadmap(text: str) -> Roadmap:
                     f"{ROADMAP_REL} line {i + 1}: a {section[:-1]} entry "
                     "is `ID: title`."
                 )
+            entry, nxt = _group_entry(lines, i, section[:-1], eid, value)
             if section == "pillars":
-                title, nxt = _value(lines, i, value, 2)
-                rm.pillars.append(Pillar(id=eid, title=title, start=i, end=nxt - 1))
-                i = nxt
-                continue
-            if value.strip():
-                title, nxt = _value(lines, i, value, 2)
-                m = Milestone(id=eid, title=title, start=i, end=nxt - 1)
-                m.field_spans["title"] = (i, nxt - 1)
-                rm.milestones.append(m)
-                i = nxt
-                continue
-            # A bare `M1:` opens the nested shape: `title:` / `pillar:`
-            # fields at four spaces (a folded title spans deeper lines).
-            m = Milestone(id=eid, title="", start=i, end=i, nested=True)
-            rm.milestones.append(m)
-            j = i + 1
-            while j < len(lines):
-                raw2 = lines[j]
-                stripped2 = raw2.strip()
-                if not stripped2 or stripped2.startswith("#"):
-                    j += 1
-                    continue
-                if "\t" in raw2[: len(raw2) - len(raw2.lstrip())]:
-                    raise _Refused(
-                        f"{ROADMAP_REL} line {j + 1}: tabs are outside "
-                        "the roadmap subset; indent with spaces."
-                    )
-                if len(raw2) - len(raw2.lstrip(" ")) != 4:
-                    break
-                k2, sep2, v2 = stripped2.partition(":")
-                k2 = k2.strip()
-                if not sep2 or k2 not in MILESTONE_KEYS:
-                    raise _Refused(
-                        f"{ROADMAP_REL} line {j + 1}: a milestone's fields "
-                        f"are one of {', '.join(MILESTONE_KEYS)} "
-                        f"(`key: value`), not {stripped2!r}."
-                    )
-                if k2 in m.field_spans:
-                    raise _Refused(
-                        f"{ROADMAP_REL} line {j + 1}: milestone field "
-                        f"`{k2}:` repeats."
-                    )
-                text2, nxt = _value(lines, j, v2, 4)
-                if k2 == "title":
-                    m.title = text2
-                else:
-                    m.pillar = text2
-                m.field_spans[k2] = (j, nxt - 1)
-                m.end = nxt - 1
-                j = nxt
-            i = j
+                rm.pillars.append(entry)
+            else:
+                rm.milestones.append(entry)
+            i = nxt
             continue
         # section == "items"
         if indent == 2 and (stripped == "-" or stripped.startswith("- ")):
@@ -480,9 +642,57 @@ def parse_roadmap(text: str) -> Roadmap:
 # ---------------------------------------------------------------------------
 
 
+def _valid_date(value: str) -> bool:
+    if not DATE_RE.fullmatch(value):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def _group_extras_problems(out: list[str], kind: str, entry) -> None:
+    if entry.stretch and entry.stretch.strip().lower() not in ("true", "false"):
+        out.append(
+            f"{kind} {entry.id}: `stretch:` is {entry.stretch!r}; "
+            "true or false is expected"
+        )
+    if entry.by and not _valid_date(entry.by):
+        out.append(
+            f"{kind} {entry.id}: `by:` is {entry.by!r}; "
+            "a date as YYYY-MM-DD is expected"
+        )
+
+
 def roadmap_problems(rm: Roadmap) -> list[str]:
     """Every way the parsed roadmap breaks the format's own rules."""
     out: list[str] = []
+    if rm.mode_value and rm.mode_value not in MODES:
+        out.append(
+            f"`mode:` is {rm.mode_value!r}; must be one of "
+            f"{', '.join(MODES)}"
+        )
+    for key in ("start", "deadline"):
+        value = getattr(rm, key)
+        if value and not _valid_date(value):
+            out.append(
+                f"`{key}:` is {value!r}; a date as YYYY-MM-DD is expected"
+            )
+    if rm.mode == "milestones" and rm.pillars:
+        out.append(
+            "the roadmap declares a `pillars:` section in milestone "
+            "mode — pillars are the groups of pillar mode, and model "
+            "v3 is one shape or the other; remove the section, or "
+            "convert the roadmap to `mode: pillars`"
+        )
+    if rm.mode == "pillars" and rm.milestones:
+        out.append(
+            "the roadmap declares a `milestones:` section in pillar "
+            "mode — pillar mode has no milestone layer; move each "
+            "milestone's items to name their pillar with `pillar:`, "
+            "or set `mode: milestones`"
+        )
     seen: set[str] = set()
     for p in rm.pillars:
         if p.id in seen:
@@ -492,6 +702,7 @@ def roadmap_problems(rm: Roadmap) -> list[str]:
             out.append(f"pillar {p.id}: id must be letters, digits, dashes")
         if not p.title:
             out.append(f"pillar {p.id} has no title")
+        _group_extras_problems(out, "pillar", p)
     seen = set()
     for m in rm.milestones:
         if m.id in seen:
@@ -499,8 +710,17 @@ def roadmap_problems(rm: Roadmap) -> list[str]:
         seen.add(m.id)
         if not m.title:
             out.append(f"milestone {m.id} has no title")
-        if m.pillar and rm.pillar_by_id(m.pillar) is None:
-            out.append(f"milestone {m.id}: pillar {m.pillar} is not declared")
+        if m.pillar:
+            out.append(
+                f"milestone {m.id} carries `pillar: {m.pillar}` — the "
+                "#118 layered shape was retired in roadmap model v3: "
+                "a roadmap is milestone-mode or pillar-mode, never "
+                "both. To keep milestones, drop the `pillar:` fields "
+                "(and the `pillars:` section); to work by pillars, "
+                "set `mode: pillars` and give the items `pillar:` "
+                "fields directly"
+            )
+        _group_extras_problems(out, "milestone", m)
     seen_items: set[str] = set()
     seen_issues: dict[int, str] = {}
     for it in rm.items:
@@ -527,8 +747,29 @@ def roadmap_problems(rm: Roadmap) -> list[str]:
                 seen_issues[int(it.issue)] = it.id
         if not it.title:
             out.append(f"{where}: `title:` is empty")
-        if it.milestone and rm.milestone_by_id(it.milestone) is None:
-            out.append(f"{where}: milestone {it.milestone} is not declared")
+        if rm.mode == "pillars":
+            if it.milestone:
+                out.append(
+                    f"{where} names `milestone: {it.milestone}` in "
+                    "pillar mode — items join pillars here; use "
+                    "`pillar:`, or convert the roadmap to milestone mode"
+                )
+            if it.pillar and rm.pillar_by_id(it.pillar) is None:
+                out.append(f"{where}: pillar {it.pillar} is not declared")
+        else:
+            if it.pillar:
+                out.append(
+                    f"{where} names `pillar: {it.pillar}` in milestone "
+                    "mode — items join milestones here; use "
+                    "`milestone:`, or convert the roadmap to pillar mode"
+                )
+            if it.milestone and rm.milestone_by_id(it.milestone) is None:
+                out.append(f"{where}: milestone {it.milestone} is not declared")
+        if it.stretch and it.stretch.strip().lower() not in ("true", "false"):
+            out.append(
+                f"{where}: `stretch:` is {it.stretch!r}; "
+                "true or false is expected"
+            )
         if it.status not in STATUSES:
             out.append(
                 f"{where}: `status:` is {it.fields.get('status')!r}; "
@@ -555,6 +796,149 @@ def milestone_state(items: list[Item]) -> str:
 
 def _counts(items: list[Item]) -> tuple[int, int]:
     return sum(1 for it in items if it.status == "done"), len(items)
+
+
+def item_weight(it: Item) -> float:
+    """One item's weight in the pace math. Every item weighs 1
+    today; difficulty/work ratings (Vira's named future refinement,
+    possibly carried on GitHub issues — see #119) land by changing
+    this one function, nothing else."""
+    return 1.0
+
+
+def _group_state(rm: Roadmap, items: list[Item]) -> str:
+    """A group's derived state over the items that currently count:
+    before the stretch phase, a group's stretch items are set aside
+    (a group with nothing else reads **stretch**); in the stretch
+    phase every item counts."""
+    if not rm.stretch_phase():
+        counted = [it for it in items if not rm.is_stretch(it)]
+        if items and not counted:
+            return "stretch"
+        return milestone_state(counted)
+    return milestone_state(items)
+
+
+def _group_counts(rm: Roadmap, items: list[Item]) -> tuple[int, int]:
+    """(done, total) for one group over the items that count."""
+    if rm.stretch_phase():
+        return _counts(items)
+    return _counts([it for it in items if not rm.is_stretch(it)])
+
+
+def _fmt_weight(w: float) -> str:
+    return str(int(w)) if float(w).is_integer() else f"{w:.1f}"
+
+
+def pace_lines(rm: Roadmap, today: date) -> list[str]:
+    """The pace read for a roadmap, as of ``today`` — always an
+    estimate, and labelled one. Empty when the roadmap carries no
+    dates at all. Counts the items that count (the plan, or stretch
+    work in the stretch phase) by weight through ``item_weight``."""
+    if not rm.start and not rm.deadline:
+        return []
+    counted = rm.counted_items()
+    total_w = sum(item_weight(it) for it in counted)
+    done_w = sum(item_weight(it) for it in counted if it.status == "done")
+    open_w = total_w - done_w
+    start = date.fromisoformat(rm.start) if rm.start else None
+    deadline = date.fromisoformat(rm.deadline) if rm.deadline else None
+    lines: list[str] = []
+    if deadline is not None and start is None:
+        days = (deadline - today).days
+        if open_w <= 0:
+            lines.append(
+                f"Deadline {rm.deadline}: every counted piece is done."
+            )
+        elif days > 0:
+            lines.append(
+                f"Deadline {rm.deadline}: {days} day(s) left, "
+                f"{_fmt_weight(open_w)} piece(s) still open — landing "
+                f"on time takes ~{_fmt_weight(open_w / days)} piece(s) "
+                "a day from here. (Estimate.)"
+            )
+        elif days == 0:
+            lines.append(
+                f"Deadline {rm.deadline} is today, with "
+                f"{_fmt_weight(open_w)} piece(s) still open. (Estimate.)"
+            )
+        else:
+            lines.append(
+                f"Deadline {rm.deadline} passed {-days} day(s) ago, "
+                f"with {_fmt_weight(open_w)} piece(s) still open. "
+                "(Estimate.)"
+            )
+        return lines
+    assert start is not None
+    elapsed = (today - start).days
+    if elapsed < 0:
+        return [
+            f"The period starts {rm.start}; no pace can be read yet."
+        ]
+    if deadline is not None and deadline <= start:
+        return [
+            f"The deadline ({rm.deadline}) is not after the start "
+            f"({rm.start}); no pace can be read."
+        ]
+    if open_w <= 0:
+        lines.append(
+            f"Every counted piece is done ({_fmt_weight(done_w)} of "
+            f"{_fmt_weight(total_w)})."
+        )
+    elif elapsed == 0 or done_w <= 0:
+        lines.append(
+            "No pace yet: nothing has completed since "
+            f"{rm.start}, so no completion date can be estimated."
+        )
+    else:
+        rate = done_w / elapsed
+        # The epsilon keeps an exactly-on-rate projection (5 pieces
+        # at 1/3 a day = exactly 15 days) from floating-point dust
+        # rounding it up to 16.
+        eta_ordinal = today.toordinal() + math.ceil(open_w / rate - 1e-9)
+        eta_date = date.fromordinal(eta_ordinal).isoformat()
+        if deadline is not None:
+            period = (deadline - start).days
+            expected = total_w * min(elapsed, period) / period
+            delta = done_w - expected
+            if round(delta) == 0:
+                verdict = (
+                    f"the schedule expects ~{_fmt_weight(round(expected))} "
+                    "by now — on pace"
+                )
+            elif delta > 0:
+                verdict = (
+                    f"the schedule expects ~{_fmt_weight(round(expected))} "
+                    f"by now — ahead by ~{_fmt_weight(round(delta))} piece(s)"
+                )
+            else:
+                verdict = (
+                    f"the schedule expects ~{_fmt_weight(round(expected))} "
+                    f"by now — behind by ~{_fmt_weight(round(-delta))} piece(s)"
+                )
+            lines.append(
+                f"As of {today.isoformat()}: {_fmt_weight(done_w)} of "
+                f"{_fmt_weight(total_w)} pieces done; {verdict}. At the "
+                f"current rate (~{rate:.2f} pieces a day) the remaining "
+                f"work lands around {eta_date}."
+            )
+        else:
+            lines.append(
+                f"As of {today.isoformat()}: {_fmt_weight(done_w)} of "
+                f"{_fmt_weight(total_w)} pieces done in {elapsed} day(s) "
+                f"(~{rate:.2f} pieces a day); at that rate the remaining "
+                f"work lands around {eta_date}. No deadline is set, so "
+                "there is no schedule to be ahead of or behind."
+            )
+    if deadline is not None and open_w > 0 and today > deadline:
+        lines.append(
+            f"The deadline ({rm.deadline}) has passed with "
+            f"{_fmt_weight(open_w)} piece(s) still open."
+        )
+    lines.append(
+        "A fussy estimation: it counts pieces, not difficulty."
+    )
+    return lines
 
 
 def _pct(done: int, total: int) -> int:
@@ -623,19 +1007,34 @@ def _subgroups(items: list[Item]) -> list[tuple[str, str, list[Item]]] | None:
     return out
 
 
+def _stretch_clause(rm: Roadmap) -> str:
+    """The in-line stretch mention for summary lines, used while the
+    plan is unfinished: stretch work sits beyond it, uncounted."""
+    stretch = rm.stretch_items()
+    if not stretch or rm.stretch_phase():
+        return ""
+    noun = "item" if len(stretch) == 1 else "items"
+    return f", and {len(stretch)} stretch {noun} beyond the plan"
+
+
 def _progress_line(rm: Roadmap) -> str:
-    done, total = _counts(rm.assigned_items())
+    done, total = _counts(rm.counted_items())
     line = f"**{done} of {total} pieces done ({_pct(done, total)}%)"
     pen = len(rm.pen_items())
     if pen:
         line += f", and {pen} in the holding pen"
-    return line + ".**"
+    line += _stretch_clause(rm)
+    line += ".**"
+    if rm.stretch_items() and rm.stretch_phase():
+        line += " The plan is complete — the roadmap is in its stretch phase."
+    return line
 
 
 def badge_text(rm: Roadmap) -> str:
     """The shields.io endpoint JSON for the roadmap badge — the same
-    derived counts as every other surface, holding pen excluded."""
-    done, total = _counts(rm.assigned_items())
+    derived counts as every other surface, holding pen excluded and
+    stretch excluded until the stretch phase."""
+    done, total = _counts(rm.counted_items())
     pct = _pct(done, total)
     if pct >= 100:
         color = "brightgreen"
@@ -656,15 +1055,30 @@ def badge_text(rm: Roadmap) -> str:
 
 def readme_block(rm: Roadmap) -> str:
     """The block content between the README markers (markers excluded)."""
-    done, total = _counts(rm.assigned_items())
+    done, total = _counts(rm.counted_items())
     lines = [_progress_line(rm), "", f"{_bar(done, total)} {_pct(done, total)}%", ""]
+    if rm.mode == "pillars":
+        for p in rm.pillars:
+            items = rm.items_of_group(p.id)
+            d, t = _group_counts(rm, items)
+            state = STATE_LABELS[_group_state(rm, items)]
+            lines.append(f"- {p.id} — {p.title}: {d} of {t} done ({state})")
+        pen = rm.pen_items()
+        if pen:
+            lines.append(
+                f"- Holding pen — {len(pen)} not yet assigned to a pillar"
+            )
+        if rm.pillars or pen:
+            lines.append("")
+        lines.append(f"Full roadmap: [ROADMAP.md]({DOC_REL})")
+        return "\n".join(lines)
     for pillar, milestones in _pillar_groups(rm):
         if pillar is not None:
             lines.append(f"- {pillar.id} — {pillar.title}")
         for m in milestones:
             items = rm.items_of(m.id)
-            d, t = _counts(items)
-            state = STATE_LABELS[milestone_state(items)]
+            d, t = _group_counts(rm, items)
+            state = STATE_LABELS[_group_state(rm, items)]
             indent = "  - " if pillar is not None else "- "
             lines.append(f"{indent}{m.id} — {m.title}: {d} of {t} done ({state})")
     pen = rm.pen_items()
@@ -678,8 +1092,9 @@ def readme_block(rm: Roadmap) -> str:
     return "\n".join(lines)
 
 
-def _remains_line(n: int, it: Item) -> str:
-    out = f"{n}. **{it.title}**"
+def _item_line(it: Item) -> str:
+    """One open item's what-remains text, without its list marker."""
+    out = f"**{it.title}**"
     if it.needs:
         out += f" — needs {it.needs}"
     meta = f"`{it.id}`"
@@ -694,18 +1109,29 @@ def _remains_line(n: int, it: Item) -> str:
     return out
 
 
+def _remains_line(n: int, it: Item) -> str:
+    return f"{n}. {_item_line(it)}"
+
+
 def _done_line(it: Item) -> str:
     out = f"- **{it.title}** (`{it.id}`)"
     out += f": {it.want}" if it.want else "."
     return out
 
 
-def roadmap_doc(rm: Roadmap) -> str:
-    """The full generated ROADMAP.md text (LF, one trailing newline)."""
-    assigned = rm.assigned_items()
+def _by_suffix(entry) -> str:
+    return f" (by {entry.by})" if entry.by else ""
+
+
+def _doc_front(rm: Roadmap, today: date) -> list[str]:
+    """ROADMAP.md through the Progress and Pace sections: the
+    progress line and bar, the still-open / stretch / holding-pen
+    lines, and — when the roadmap carries dates — the pace read.
+    The pace section is a dated snapshot (see ``_without_pace``)."""
+    counted = rm.counted_items()
     pen = rm.pen_items()
-    done, total = _counts(assigned)
-    open_items = [it for it in assigned if it.status != "done"]
+    done, total = _counts(counted)
+    open_items = [it for it in counted if it.status != "done"]
     lines = [
         "# Roadmap",
         "",
@@ -720,20 +1146,100 @@ def roadmap_doc(rm: Roadmap) -> str:
         "",
     ]
     if total:
-        ip = sum(1 for it in assigned if it.status == "in-progress")
-        pv = sum(1 for it in assigned if it.status == "pending-verification")
-        pl = sum(1 for it in assigned if it.status == "planned")
+        ip = sum(1 for it in counted if it.status == "in-progress")
+        pv = sum(1 for it in counted if it.status == "pending-verification")
+        pl = sum(1 for it in counted if it.status == "planned")
         lines.append(
             f"- Still open: {len(open_items)} ({ip} in progress, "
             f"{pv} pending verification, {pl} planned)."
         )
     else:
         lines.append("- No items yet.")
+    stretch = rm.stretch_items()
+    if stretch:
+        if rm.stretch_phase():
+            lines.append(
+                "- Stretch phase: the plan is complete, so stretch "
+                "items are counted in the progress above."
+            )
+        else:
+            sd = sum(1 for it in stretch if it.status == "done")
+            lines.append(
+                f"- Stretch: {len(stretch)} beyond the plan ({sd} done) "
+                "— not counted in the progress above."
+            )
     if pen:
         lines.append(
-            f"- Holding pen: {len(pen)} not yet assigned to a milestone "
-            "(not counted in the progress above)."
+            f"- Holding pen: {len(pen)} not yet assigned to a "
+            f"{rm.group_noun} (not counted in the progress above)."
         )
+    pace = pace_lines(rm, today)
+    if pace:
+        lines += ["", "## Pace (estimate)", ""] + pace
+    return lines
+
+
+def _stretch_section(rm: Roadmap) -> list[str]:
+    """The separate stretch listing for ROADMAP.md, present only
+    while the plan is unfinished (in the stretch phase the items
+    flow through the ordinary sections — they count by then)."""
+    stretch = rm.stretch_items()
+    if not stretch or rm.stretch_phase():
+        return []
+    lines = [
+        f"## Stretch ({len(stretch)})",
+        "",
+        "Stretch work beyond the plan. It counts in no total until "
+        "every non-stretch item is done; then the roadmap enters "
+        "its stretch phase and stretch work joins the counts.",
+        "",
+    ]
+    for it in stretch:
+        if it.status != "done":
+            lines.append(f"- {_item_line(it)}")
+    for it in stretch:
+        if it.status == "done":
+            lines.append(_done_line(it))
+    lines.append("")
+    return lines
+
+
+def _pen_section(rm: Roadmap, n: int) -> tuple[list[str], int]:
+    """The holding-pen section; returns (lines, next remains number)."""
+    pen = rm.pen_items()
+    if not pen:
+        return [], n
+    noun = rm.group_noun
+    lines = [f"## Holding pen ({len(pen)})", ""]
+    lines.append(
+        f"Work that has come up but is not assigned to a {noun} yet. "
+        f"It counts in no {noun}'s progress."
+    )
+    lines.append("")
+    for it in pen:
+        if it.status != "done":
+            n += 1
+            lines.append(_remains_line(n, it))
+    for it in pen:
+        if it.status == "done":
+            lines.append(_done_line(it))
+    lines.append("")
+    return lines, n
+
+
+def roadmap_doc(rm: Roadmap, today: date | None = None) -> str:
+    """The full generated ROADMAP.md text (LF, one trailing newline).
+
+    ``today`` dates the pace read; it defaults to the real today,
+    and tests pass a fixed date so the read is pinned."""
+    if today is None:
+        today = date.today()
+    if rm.mode == "pillars":
+        return _roadmap_doc_pillars(rm, today)
+    counted = rm.counted_items()
+    pen = rm.pen_items()
+    open_items = [it for it in counted if it.status != "done"]
+    lines = _doc_front(rm, today)
     if rm.pillars:
         lines += [
             "",
@@ -749,8 +1255,8 @@ def roadmap_doc(rm: Roadmap) -> str:
     for pillar, milestones in _pillar_groups(rm):
         for m in milestones:
             items = rm.items_of(m.id)
-            d, t = _counts(items)
-            state = STATE_LABELS[milestone_state(items)]
+            d, t = _group_counts(rm, items)
+            state = STATE_LABELS[_group_state(rm, items)]
             progress = f"{_bar(d, t)} {d} of {t} done" if t else "—"
             if rm.pillars:
                 lines.append(
@@ -758,9 +1264,12 @@ def roadmap_doc(rm: Roadmap) -> str:
                     f"| {state} | {progress} |"
                 )
             else:
-                lines.append(f"| {m.id} | {m.title} | {state} | {progress} |")
+                lines.append(
+                    f"| {m.id} | {m.title}{_by_suffix(m)} | {state} | {progress} |"
+                )
     lines += ["", f"## What remains ({len(open_items)})", ""]
     if not open_items:
+        total = len(counted)
         lines.append("(nothing — every piece is done)" if total else "(no items yet)")
     n = 0
     for pillar, milestones in _pillar_groups(rm):
@@ -770,7 +1279,10 @@ def roadmap_doc(rm: Roadmap) -> str:
         ):
             lines += [f"### {pillar.id} — {pillar.title}", ""]
         for m in milestones:
-            mine = [it for it in rm.items_of(m.id) if it.status != "done"]
+            mine = [
+                it for it in rm.items_of(m.id)
+                if it.status != "done" and it in counted
+            ]
             if not mine:
                 continue
             heading = f"#### {m.id} ({len(mine)})" if pillar is not None else f"### {m.id} ({len(mine)})"
@@ -789,22 +1301,10 @@ def roadmap_doc(rm: Roadmap) -> str:
                         lines.append(_remains_line(n, it))
                     lines.append("")
             lines.append("")
-    if pen:
-        lines += [f"## Holding pen ({len(pen)})", ""]
-        lines.append(
-            "Work that has come up but is not assigned to a milestone yet. "
-            "It counts in no milestone's progress."
-        )
-        lines.append("")
-        for it in pen:
-            if it.status != "done":
-                n += 1
-                lines.append(_remains_line(n, it))
-        for it in pen:
-            if it.status == "done":
-                lines.append(_done_line(it))
-        lines.append("")
-    done_items = [it for it in assigned if it.status == "done"]
+    lines += _stretch_section(rm)
+    pen_lines, n = _pen_section(rm, n)
+    lines += pen_lines
+    done_items = [it for it in counted if it.status == "done"]
     lines += [f"## Completed ({len(done_items)})", ""]
     if not done_items:
         lines.append("(nothing completed yet)")
@@ -814,7 +1314,10 @@ def roadmap_doc(rm: Roadmap) -> str:
         ):
             lines += [f"### {pillar.id} — {pillar.title}", ""]
         for m in milestones:
-            mine = [it for it in rm.items_of(m.id) if it.status == "done"]
+            mine = [
+                it for it in rm.items_of(m.id)
+                if it.status == "done" and it in counted
+            ]
             if not mine:
                 continue
             heading = f"#### {m.id} ({len(mine)})" if pillar is not None else f"### {m.id} ({len(mine)})"
@@ -822,6 +1325,110 @@ def roadmap_doc(rm: Roadmap) -> str:
             lines += [_done_line(it) for it in mine]
             lines.append("")
     return "\n".join(lines).rstrip("\n") + "\n"
+
+
+def _roadmap_doc_pillars(rm: Roadmap, today: date) -> str:
+    """ROADMAP.md for a pillar-mode roadmap: the pillars are the
+    groups, and the layout mirrors the milestone-mode document."""
+    counted = rm.counted_items()
+    open_items = [it for it in counted if it.status != "done"]
+    lines = _doc_front(rm, today)
+    lines += [
+        "",
+        "| Pillar | Brings | State | Progress |",
+        "|---|---|---|---|",
+    ]
+    for p in rm.pillars:
+        items = rm.items_of_group(p.id)
+        d, t = _group_counts(rm, items)
+        state = STATE_LABELS[_group_state(rm, items)]
+        progress = f"{_bar(d, t)} {d} of {t} done" if t else "—"
+        lines.append(
+            f"| {p.id} | {p.title}{_by_suffix(p)} | {state} | {progress} |"
+        )
+    lines += ["", f"## What remains ({len(open_items)})", ""]
+    if not open_items:
+        lines.append(
+            "(nothing — every piece is done)" if counted else "(no items yet)"
+        )
+    n = 0
+    for p in rm.pillars:
+        mine = [
+            it for it in rm.items_of_group(p.id)
+            if it.status != "done" and it in counted
+        ]
+        if not mine:
+            continue
+        lines += [f"### {p.id} — {p.title} ({len(mine)})", ""]
+        groups = _subgroups(mine)
+        if groups is None:
+            for it in mine:
+                n += 1
+                lines.append(_remains_line(n, it))
+        else:
+            for _key, label, members in groups:
+                lines.append(f"**{label}**")
+                lines.append("")
+                for it in members:
+                    n += 1
+                    lines.append(_remains_line(n, it))
+                lines.append("")
+        lines.append("")
+    lines += _stretch_section(rm)
+    pen_lines, n = _pen_section(rm, n)
+    lines += pen_lines
+    done_items = [it for it in counted if it.status == "done"]
+    lines += [f"## Completed ({len(done_items)})", ""]
+    if not done_items:
+        lines.append("(nothing completed yet)")
+    for p in rm.pillars:
+        mine = [
+            it for it in rm.items_of_group(p.id)
+            if it.status == "done" and it in counted
+        ]
+        if not mine:
+            continue
+        lines += [f"### {p.id} — {p.title} ({len(mine)})", ""]
+        lines += [_done_line(it) for it in mine]
+        lines.append("")
+    return "\n".join(lines).rstrip("\n") + "\n"
+
+
+def _without_pace(text: str) -> str:
+    """A ROADMAP.md text with its pace section removed. The pace
+    read is a dated snapshot: it changes as days pass without the
+    source changing, so render/check compare the document with the
+    section normalised out (the section's presence must still
+    match — see ``_has_pace``)."""
+    lines = text.split("\n")
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        if lines[i].startswith("## Pace"):
+            i += 1
+            while i < len(lines) and not (
+                lines[i].startswith("## ") or lines[i].startswith("|")
+            ):
+                i += 1
+            continue
+        out.append(lines[i])
+        i += 1
+    return "\n".join(out)
+
+
+def _has_pace(text: str) -> bool:
+    return any(line.startswith("## Pace") for line in text.split("\n"))
+
+
+def _doc_current(before: str, fresh: str) -> bool:
+    """Whether a stored ROADMAP.md counts as current against a
+    fresh render: identical, or identical once the dated pace
+    snapshots are normalised out (and both carry one, or neither)."""
+    if before == fresh:
+        return True
+    return _has_pace(before) == _has_pace(fresh) and (
+        _without_pace(before) == _without_pace(fresh)
+    )
 
 
 def _readme_span(text: str) -> tuple[int, int] | None:
@@ -859,6 +1466,10 @@ def _scalar_text(value: str) -> str:
 
 def _field_lines(key: str, value: str, *, dash: bool) -> list[str]:
     first = "  - " if dash else "    "
+    if key == "stretch":
+        # Only `true` is ever stored (absence is false); it is
+        # written literally, not through the quoting scalar writer.
+        return [first + "stretch: true"]
     if key == "want":
         wrapped = textwrap.wrap(
             " ".join(value.split()), width=72,
@@ -913,34 +1524,85 @@ def _milestone_insert_at(rm: Roadmap) -> int | None:
     return None
 
 
-def _set_milestone_pillar(lines: list[str], m: Milestone, value: str | None) -> bool:
-    """Set (or, with value None, clear) milestone ``m``'s pillar, in
-    place. A nested milestone's pillar line is rewritten or removed;
-    a scalar milestone converts to the nested shape, its title
-    carried over verbatim."""
-    if "pillar" in m.field_spans:
-        start, end = m.field_spans["pillar"]
+def _set_group_field(
+    lines: list[str], entry, kind: str, key: str, value: str | None
+) -> bool:
+    """Set (or, with value None, clear) one nested field of a group
+    entry, in place. A nested entry's field lines are rewritten or
+    removed; a missing field is inserted in canonical field order;
+    a scalar entry converts to the nested shape, its title carried
+    over verbatim."""
+    text = "true" if key == "stretch" else _scalar_text(value or "")
+    if key in entry.field_spans:
+        start, end = entry.field_spans[key]
         if value is None:
             del lines[start:end + 1]
             return True
-        new = [f"    pillar: {_scalar_text(value)}"]
+        new = [f"    {key}: {text}"]
         if lines[start:end + 1] == new:
             return False
         lines[start:end + 1] = new
         return True
     if value is None:
         return False
-    if m.nested:
-        at = m.field_spans["title"][1] + 1 if "title" in m.field_spans else m.end + 1
-        lines[at:at] = [f"    pillar: {_scalar_text(value)}"]
+    if entry.nested:
+        keys = GROUP_KEYS[kind]
+        at = entry.end + 1
+        for later in keys[keys.index(key) + 1:]:
+            if later in entry.field_spans:
+                at = entry.field_spans[later][0]
+                break
+        lines[at:at] = [f"    {key}: {text}"]
         return True
     block = [
-        f"  {m.id}:",
-        f"    title: {_scalar_text(m.title)}",
-        f"    pillar: {_scalar_text(value)}",
+        f"  {entry.id}:",
+        f"    title: {_scalar_text(entry.title)}",
+        f"    {key}: {text}",
     ]
-    lines[m.start:m.end + 1] = block
+    lines[entry.start:entry.end + 1] = block
     return True
+
+
+def _group_block(eid: str, title: str, extras: dict[str, str]) -> list[str]:
+    """A new group entry: the scalar line, or the nested block when
+    the group carries extras (`stretch:` / `by:`)."""
+    if not extras:
+        return [f"  {eid}: {_scalar_text(title)}"]
+    block = [f"  {eid}:", f"    title: {_scalar_text(title)}"]
+    for key in ("stretch", "by"):
+        if key in extras:
+            text = "true" if key == "stretch" else _scalar_text(extras[key])
+            block.append(f"    {key}: {text}")
+    return block
+
+
+def _stretch_opt(raw: object) -> str | None:
+    """A --stretch value, canonical: None when not given, "true" to
+    set the field, "" to clear it (only `true` is ever stored)."""
+    if raw is None:
+        return None
+    value = str(raw)
+    if value == "":
+        return ""
+    if value.strip().lower() == "true":
+        return "true"
+    if value.strip().lower() == "false":
+        return ""
+    raise _Refused(f"--stretch is {value!r}; true or false is expected.")
+
+
+def _by_opt(raw: object) -> str | None:
+    """A --by value, canonical: None when not given, "" to clear."""
+    if raw is None:
+        return None
+    value = str(raw)
+    if value == "":
+        return ""
+    if not _valid_date(value):
+        raise _Refused(
+            f"--by is {value!r}; a date as YYYY-MM-DD is expected."
+        )
+    return value
 
 
 def _items_insert_at(rm: Roadmap) -> int | None:
@@ -958,7 +1620,8 @@ def _append_section(lines: list[str], header: str, block: list[str]) -> None:
 
 
 def _item_block(
-    iid: str, title: str, mid: str, issue: str, needs: str, group: str, want: str
+    iid: str, title: str, mid: str, pid: str, issue: str, needs: str,
+    group: str, stretch: str, want: str,
 ) -> list[str]:
     block = [
         f"  - id: {_scalar_text(iid)}",
@@ -966,6 +1629,8 @@ def _item_block(
     ]
     if mid:
         block.append(f"    milestone: {_scalar_text(mid)}")
+    if pid:
+        block.append(f"    pillar: {_scalar_text(pid)}")
     if issue:
         block.append(f"    issue: {_scalar_text(issue)}")
     block.append("    status: planned")
@@ -973,6 +1638,8 @@ def _item_block(
         block.append(f"    needs: {_scalar_text(needs)}")
     if group:
         block.append(f"    group: {_scalar_text(group)}")
+    if stretch:
+        block.append("    stretch: true")
     if want:
         block += _field_lines("want", want, dash=False)
     return block
@@ -1015,89 +1682,105 @@ def _require_valid(rm: Roadmap) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _do_init(root: Path) -> Found:
+def _do_init(root: Path, opts: dict) -> Found:
+    mode = str(opts.get("mode") or "milestones")
+    if mode not in MODES:
+        raise _Refused(f"--mode is {mode!r}; one of {', '.join(MODES)} is expected.")
     path = root / ROADMAP_REL
     if path.exists():
         raise _Refused(f"{ROADMAP_REL} already exists under {root}; refusing to overwrite it.")
-    docio.write_text(path, SCAFFOLD)
-    return _pass([f"wrote {ROADMAP_REL} (empty scaffold; add milestones and items next)"],
-                 changed=1)
+    docio.write_text(path, PILLAR_SCAFFOLD if mode == "pillars" else SCAFFOLD)
+    noun = "pillars" if mode == "pillars" else "milestones"
+    return _pass(
+        [f"wrote {ROADMAP_REL} (empty {mode} scaffold; add {noun} and items next)"],
+        changed=1,
+    )
+
+
+def _group_insert(lines: list[str], rm: Roadmap, kind: str, block: list[str]) -> None:
+    at = _pillar_insert_at(rm) if kind == "pillar" else _milestone_insert_at(rm)
+    if at is not None:
+        lines[at:at] = block
+    elif "items" in rm.section_lines:
+        at = rm.section_lines["items"]
+        lines[at:at] = [f"{kind}s:"] + block + [""]
+    else:
+        _append_section(lines, f"{kind}s:", block)
+
+
+def _do_group(root: Path, opts: dict, kind: str) -> Found:
+    """The `pillar` / `milestone` actions: create the group, or —
+    with no --title on an existing group — set its `stretch:` /
+    `by:` extras."""
+    gid = str(opts.get("id") or "")
+    title = str(opts.get("title") or "")
+    if not MID_RE.match(gid):
+        raise _Refused(
+            f"{gid or '(no id)'} must be a {kind} id (letters, digits, dashes)."
+        )
+    if kind == "milestone" and opts.get("pillar") is not None:
+        raise _Refused(
+            "milestones no longer join pillars: that was the #118 "
+            "layered shape, retired in roadmap model v3 — a roadmap "
+            "is milestone-mode or pillar-mode. In pillar mode the "
+            "items name their pillar directly (`add --pillar`)."
+        )
+    stretch = _stretch_opt(opts.get("stretch"))
+    by = _by_opt(opts.get("by"))
+    path, before, rm = _load(root)
+    _require_valid(rm)
+    want_mode = "pillars" if kind == "pillar" else "milestones"
+    if rm.mode != want_mode:
+        raise _Refused(
+            f"this roadmap is in {rm.mode} mode, which has no "
+            f"{kind}s — its groups are {rm.group_noun}s. To convert, "
+            f"change `mode:` in {ROADMAP_REL} and regroup the items "
+            "by hand."
+        )
+    existing = rm.group_by_id(gid)
+    if existing is not None:
+        if title:
+            raise _Refused(f"{kind} {gid} already exists.")
+        updates = [
+            (key, val)
+            for key, val in (("stretch", stretch), ("by", by))
+            if val is not None
+        ]
+        if not updates:
+            raise _Refused(f"{kind} {gid} already exists.")
+        lines = before.text.split("\n")
+        changed: list[str] = []
+        for key, val in updates:
+            fresh = parse_roadmap("\n".join(lines))
+            target = fresh.group_by_id(gid)
+            assert target is not None
+            if _set_group_field(lines, target, kind, key, val or None):
+                changed.append(key if val else f"{key} (cleared)")
+        if changed:
+            docio.write_text(path, "\n".join(lines), eol=before.eol, bom=before.bom)
+        note = ", ".join(changed) or "no change"
+        return _pass(
+            [f"{ROADMAP_REL}: {kind} {gid}: {note}"], id=gid, changed=len(changed)
+        )
+    if not title:
+        raise _Refused(f"{kind} needs --title.")
+    extras: dict[str, str] = {}
+    if stretch:
+        extras["stretch"] = stretch
+    if by:
+        extras["by"] = by
+    lines = before.text.split("\n")
+    _group_insert(lines, rm, kind, _group_block(gid, title, extras))
+    docio.write_text(path, "\n".join(lines), eol=before.eol, bom=before.bom)
+    return _pass([f"{ROADMAP_REL}: {kind} {gid} added"], id=gid, changed=1)
 
 
 def _do_pillar(root: Path, opts: dict) -> Found:
-    pid = str(opts.get("id") or "")
-    title = str(opts.get("title") or "")
-    if not MID_RE.match(pid):
-        raise _Refused(f"{pid or '(no id)'} must be a pillar id (letters, digits, dashes).")
-    if not title:
-        raise _Refused("pillar needs --title.")
-    path, before, rm = _load(root)
-    _require_valid(rm)
-    if rm.pillar_by_id(pid) is not None:
-        raise _Refused(f"pillar {pid} already exists.")
-    lines = before.text.split("\n")
-    line = f"  {pid}: {_scalar_text(title)}"
-    at = _pillar_insert_at(rm)
-    if at is not None:
-        lines[at:at] = [line]
-    elif "milestones" in rm.section_lines:
-        # A first pillar section goes before the milestones it organises.
-        at = rm.section_lines["milestones"]
-        lines[at:at] = ["pillars:", line, ""]
-    else:
-        _append_section(lines, "pillars:", [line])
-    docio.write_text(path, "\n".join(lines), eol=before.eol, bom=before.bom)
-    return _pass([f"{ROADMAP_REL}: pillar {pid} added"], id=pid, changed=1)
+    return _do_group(root, opts, "pillar")
 
 
 def _do_milestone(root: Path, opts: dict) -> Found:
-    mid = str(opts.get("id") or "")
-    title = str(opts.get("title") or "")
-    pillar = opts.get("pillar")
-    pillar = None if pillar is None else str(pillar)
-    if not MID_RE.match(mid):
-        raise _Refused(f"{mid or '(no id)'} must be a milestone id (letters, digits, dashes).")
-    path, before, rm = _load(root)
-    _require_valid(rm)
-    existing = rm.milestone_by_id(mid)
-    if existing is not None:
-        if title:
-            raise _Refused(f"milestone {mid} already exists.")
-        if pillar is None:
-            raise _Refused(f"milestone {mid} already exists.")
-        if pillar and rm.pillar_by_id(pillar) is None:
-            known = ", ".join(p.id for p in rm.pillars) or "none"
-            raise _Refused(f"pillar {pillar} is not declared; pillars: {known}.")
-        lines = before.text.split("\n")
-        if not _set_milestone_pillar(lines, existing, pillar or None):
-            return _pass(
-                [f"{ROADMAP_REL}: milestone {mid}: pillar unchanged"],
-                id=mid, changed=0,
-            )
-        docio.write_text(path, "\n".join(lines), eol=before.eol, bom=before.bom)
-        note = f"pillar {pillar}" if pillar else "pillar cleared"
-        return _pass([f"{ROADMAP_REL}: milestone {mid}: {note}"], id=mid, changed=1)
-    if not title:
-        raise _Refused("milestone needs --title.")
-    if pillar and rm.pillar_by_id(pillar) is None:
-        known = ", ".join(p.id for p in rm.pillars) or "none"
-        raise _Refused(f"pillar {pillar} is not declared; pillars: {known}.")
-    lines = before.text.split("\n")
-    if pillar:
-        block = [
-            f"  {mid}:",
-            f"    title: {_scalar_text(title)}",
-            f"    pillar: {_scalar_text(pillar)}",
-        ]
-    else:
-        block = [f"  {mid}: {_scalar_text(title)}"]
-    at = _milestone_insert_at(rm)
-    if at is None:
-        _append_section(lines, "milestones:", block)
-    else:
-        lines[at:at] = block
-    docio.write_text(path, "\n".join(lines), eol=before.eol, bom=before.bom)
-    return _pass([f"{ROADMAP_REL}: milestone {mid} added"], id=mid, changed=1)
+    return _do_group(root, opts, "milestone")
 
 
 def _issue_value(raw: str) -> str:
@@ -1113,10 +1796,12 @@ def _do_add(root: Path, opts: dict) -> Found:
     iid = str(opts.get("id") or "")
     title = str(opts.get("title") or "")
     mid = str(opts.get("milestone") or "")
+    pid = str(opts.get("pillar") or "")
     issue = str(opts.get("issue") or "")
     needs = str(opts.get("needs") or "")
     group = str(opts.get("group") or "")
     want = str(opts.get("want") or "")
+    stretch = _stretch_opt(opts.get("stretch")) or ""
     if not ID_RE.match(iid):
         raise _Refused(f"{iid or '(no id)'} must be a new lowercase kebab id (letters, digits, dashes).")
     if not title:
@@ -1127,29 +1812,51 @@ def _do_add(root: Path, opts: dict) -> Found:
     _require_valid(rm)
     if rm.item_by_id(iid) is not None:
         raise _Refused(f"item {iid} already exists; pick a new id or set it.")
-    if mid and rm.milestone_by_id(mid) is None:
-        known = ", ".join(m.id for m in rm.milestones) or "none"
-        raise _Refused(f"milestone {mid} is not declared; milestones: {known}.")
+    if rm.mode == "pillars":
+        if mid:
+            raise _Refused(
+                "this roadmap is in pillar mode, which has no "
+                "milestones; name the item's pillar with --pillar."
+            )
+        if pid and rm.pillar_by_id(pid) is None:
+            known = ", ".join(p.id for p in rm.pillars) or "none"
+            raise _Refused(f"pillar {pid} is not declared; pillars: {known}.")
+        gid, gfield = pid, "pillar"
+    else:
+        if pid:
+            raise _Refused(
+                "this roadmap is in milestone mode; items join "
+                "milestones — name the item's milestone with "
+                "--milestone (pillars are the groups of pillar mode)."
+            )
+        if mid and rm.milestone_by_id(mid) is None:
+            known = ", ".join(m.id for m in rm.milestones) or "none"
+            raise _Refused(f"milestone {mid} is not declared; milestones: {known}.")
+        gid, gfield = mid, "milestone"
     if issue and any(it.issue and int(it.issue) == int(issue) for it in rm.items):
         raise _Refused(
             f"issue #{issue} is already named by another item; "
             "the tie is one item per issue."
         )
     lines = before.text.split("\n")
-    block = _item_block(iid, title, mid, issue, needs, group, want)
+    block = _item_block(
+        iid, title, mid if rm.mode == "milestones" else "",
+        pid if rm.mode == "pillars" else "", issue, needs, group,
+        stretch, want,
+    )
     at = _items_insert_at(rm)
     if at is None:
         _append_section(lines, "items:", block)
     else:
         lines[at:at] = block
     docio.write_text(path, "\n".join(lines), eol=before.eol, bom=before.bom)
-    if mid:
-        return _pass([f"{ROADMAP_REL}: item {iid} added to {mid} (planned)"], id=iid, changed=1)
+    if gid:
+        return _pass([f"{ROADMAP_REL}: item {iid} added to {gid} (planned)"], id=iid, changed=1)
     return _pass(
         [
             f"{ROADMAP_REL}: item {iid} added to the holding pen (planned) — "
-            f"no milestone yet; assign one with "
-            f"`gameright doc roadmap set --id {iid} --milestone <id>`."
+            f"no {gfield} yet; assign one with "
+            f"`gameright doc roadmap set --id {iid} --{gfield} <id>`."
         ],
         id=iid, changed=1,
     )
@@ -1164,9 +1871,16 @@ def _do_set(root: Path, opts: dict) -> Found:
         known = ", ".join(it.id for it in rm.items) or "none"
         raise _Refused(f"no item {iid or '(none named)'}; items: {known}.")
     changes: list[tuple[str, str | None]] = []
-    for key in ("status", "milestone", "issue", "title", "needs", "group", "want"):
+    for key in (
+        "status", "milestone", "pillar", "issue", "title", "needs",
+        "group", "stretch", "want",
+    ):
         val = opts.get(key)
         if val is None:
+            continue
+        if key == "stretch":
+            canon = _stretch_opt(val)
+            changes.append((key, canon or None))
             continue
         val = str(val)
         if key == "status" and val not in STATUSES:
@@ -1188,14 +1902,29 @@ def _do_set(root: Path, opts: dict) -> Found:
                 )
             changes.append((key, val))
             continue
-        if key == "milestone" and val == "":
-            # An empty --milestone deliberately moves the item into
-            # the holding pen.
-            changes.append((key, None))
+        if key in ("milestone", "pillar"):
+            if rm.mode == "pillars" and key == "milestone":
+                raise _Refused(
+                    "this roadmap is in pillar mode, which has no "
+                    "milestones; move the item with --pillar."
+                )
+            if rm.mode == "milestones" and key == "pillar":
+                raise _Refused(
+                    "this roadmap is in milestone mode; move the item "
+                    "with --milestone (pillars are the groups of "
+                    "pillar mode)."
+                )
+            if val == "":
+                # An empty group flag deliberately moves the item
+                # into the holding pen.
+                changes.append((key, None))
+                continue
+            lookup = rm.pillar_by_id if key == "pillar" else rm.milestone_by_id
+            if lookup(val) is None:
+                known = ", ".join(g.id for g in rm.groups()) or "none"
+                raise _Refused(f"{key} {val} is not declared; {key}s: {known}.")
+            changes.append((key, val))
             continue
-        if key == "milestone" and rm.milestone_by_id(val) is None:
-            known = ", ".join(m.id for m in rm.milestones) or "none"
-            raise _Refused(f"milestone {val} is not declared; milestones: {known}.")
         if key == "title" and not val.strip():
             raise _Refused("--title cannot be empty.")
         if key in ("needs", "group", "want") and val == "":
@@ -1204,8 +1933,8 @@ def _do_set(root: Path, opts: dict) -> Found:
             changes.append((key, val))
     if not changes:
         raise _Refused(
-            "set needs --status, --milestone, --issue, --title, --needs, "
-            "--group, or --want."
+            "set needs --status, --milestone, --pillar, --issue, "
+            "--title, --needs, --group, --stretch, or --want."
         )
     lines = before.text.split("\n")
     changed: list[str] = []
@@ -1226,42 +1955,48 @@ def _issue_suffix(it: Item) -> str:
     return f" — #{it.issue}" if it.issue else ""
 
 
-def _do_list(root: Path, rm: Roadmap) -> Found:
-    done, total = _counts(rm.assigned_items())
+def _do_list(root: Path, rm: Roadmap, today: date) -> Found:
+    counted = rm.counted_items()
+    done, total = _counts(counted)
     pen = rm.pen_items()
+    groups = rm.groups()
     header = (
-        f"# roadmap under {root} ({len(rm.milestones)} milestones, "
+        f"# roadmap under {root} ({len(groups)} {rm.group_noun}s, "
         f"{total} items, {done} done"
     )
     if pen:
         header += f", {len(pen)} in the holding pen"
+    stretch = rm.stretch_items()
+    if stretch and not rm.stretch_phase():
+        header += f", {len(stretch)} stretch beyond the plan"
+    elif stretch:
+        header += ", stretch phase"
     lines = [header + ")"]
-    for pillar, milestones in _pillar_groups(rm):
-        base = ""
-        if pillar is not None:
-            lines.append(f"{pillar.id} — {pillar.title}")
-            base = "  "
-        for m in milestones:
-            items = rm.items_of(m.id)
-            d, t = _counts(items)
-            state = STATE_LABELS[milestone_state(items)]
-            lines.append(f"{base}{m.id} — {m.title}: {d} of {t} done ({state})")
-            open_items = [it for it in items if it.status != "done"]
-            groups = _subgroups(open_items)
-            if groups is None:
-                for it in open_items:
+    for g in groups:
+        items = rm.items_of_group(g.id)
+        d, t = _group_counts(rm, items)
+        state = STATE_LABELS[_group_state(rm, items)]
+        lines.append(
+            f"{g.id} — {g.title}: {d} of {t} done ({state}){_by_suffix(g)}"
+        )
+        open_items = [
+            it for it in items if it.status != "done" and it in counted
+        ]
+        subgroups = _subgroups(open_items)
+        if subgroups is None:
+            for it in open_items:
+                lines.append(
+                    f"  open: {it.id} — {it.title} ({it.status})"
+                    f"{_issue_suffix(it)}"
+                )
+        else:
+            for _key, label, members in subgroups:
+                lines.append(f"  {label}:")
+                for it in members:
                     lines.append(
-                        f"{base}  open: {it.id} — {it.title} ({it.status})"
+                        f"    open: {it.id} — {it.title} ({it.status})"
                         f"{_issue_suffix(it)}"
                     )
-            else:
-                for _key, label, members in groups:
-                    lines.append(f"{base}  {label}:")
-                    for it in members:
-                        lines.append(
-                            f"{base}    open: {it.id} — {it.title} ({it.status})"
-                            f"{_issue_suffix(it)}"
-                        )
     if pen:
         lines.append("Holding pen")
         for it in pen:
@@ -1269,20 +2004,54 @@ def _do_list(root: Path, rm: Roadmap) -> Found:
             lines.append(
                 f"  {tag}: {it.id} — {it.title} ({it.status}){_issue_suffix(it)}"
             )
+    if stretch and not rm.stretch_phase():
+        lines.append("Stretch — beyond the plan")
+        for it in stretch:
+            tag = "done" if it.status == "done" else "open"
+            lines.append(
+                f"  {tag}: {it.id} — {it.title} ({it.status}){_issue_suffix(it)}"
+            )
+    pace = pace_lines(rm, today)
+    if pace:
+        lines.append("Pace (estimate)")
+        lines += [f"  {ln}" for ln in pace]
     return _pass(
-        lines, milestones=len(rm.milestones), items=total, done=done, pen=len(pen)
+        lines, milestones=len(rm.milestones), pillars=len(rm.pillars),
+        items=total, done=done, pen=len(pen),
     )
 
 
-def _do_show(rm: Roadmap, target: str) -> Found:
+def _do_show(rm: Roadmap, target: str, today: date) -> Found:
+    if not target:
+        counted = rm.counted_items()
+        done, total = _counts(counted)
+        lines = [
+            f"mode: {rm.mode}",
+            f"progress: {done} of {total} pieces done "
+            f"({_pct(done, total)}%)",
+        ]
+        if rm.start:
+            lines.append(f"start: {rm.start}")
+        if rm.deadline:
+            lines.append(f"deadline: {rm.deadline}")
+        pen = rm.pen_items()
+        if pen:
+            lines.append(f"holding pen: {len(pen)}")
+        lines += pace_lines(rm, today)
+        lines.append(f"file: {ROADMAP_REL}")
+        return _pass(lines, id="")
     item = rm.item_by_id(target)
     if item is not None:
+        gid = rm.group_id_of(item)
         lines = [
             f"id: {item.id}",
             f"title: {item.title}",
-            f"milestone: {item.milestone or '(holding pen)'}",
+            f"{rm.group_noun}: {gid or '(holding pen)'}",
             f"status: {item.status}",
         ]
+        if rm.is_stretch(item):
+            via = "" if _truthy(item.stretch) or not gid else f" (via {gid})"
+            lines.append(f"stretch: yes{via}")
         if item.issue:
             lines.append(f"issue: #{item.issue}")
         if item.needs:
@@ -1293,34 +2062,26 @@ def _do_show(rm: Roadmap, target: str) -> Found:
             lines.append(f"want: {item.want}")
         lines.append(f"file: {ROADMAP_REL}")
         return _pass(lines, id=item.id)
-    m = rm.milestone_by_id(target)
-    if m is not None:
-        items = rm.items_of(m.id)
-        d, t = _counts(items)
-        state = STATE_LABELS[milestone_state(items)]
-        lines = [f"{m.id} — {m.title}: {d} of {t} done ({state})"]
-        if m.pillar:
-            lines.append(f"pillar: {m.pillar}")
+    g = rm.group_by_id(target)
+    if g is not None:
+        items = rm.items_of_group(g.id)
+        d, t = _group_counts(rm, items)
+        state = STATE_LABELS[_group_state(rm, items)]
+        lines = [f"{g.id} — {g.title}: {d} of {t} done ({state})"]
+        if _truthy(g.stretch):
+            lines.append("stretch: yes")
+        if g.by:
+            lines.append(f"by: {g.by}")
         for it in items:
-            lines.append(f"  {it.id} — {it.title} ({it.status})")
-        return _pass(lines, id=m.id)
-    p = rm.pillar_by_id(target)
-    if p is not None:
-        lines = [f"{p.id} — {p.title}"]
-        for mm in rm.milestones:
-            if mm.pillar != p.id:
-                continue
-            items = rm.items_of(mm.id)
-            d, t = _counts(items)
-            state = STATE_LABELS[milestone_state(items)]
-            lines.append(f"  {mm.id} — {mm.title}: {d} of {t} done ({state})")
-        return _pass(lines, id=p.id)
+            suffix = " — stretch" if rm.is_stretch(it) else ""
+            lines.append(f"  {it.id} — {it.title} ({it.status}){suffix}")
+        return _pass(lines, id=g.id)
     known = ", ".join(
         [it.id for it in rm.items]
         + [mm.id for mm in rm.milestones]
         + [pp.id for pp in rm.pillars]
     ) or "none"
-    raise _Refused(f"no item, milestone or pillar {target or '(none named)'}; ids: {known}.")
+    raise _Refused(f"no item, milestone or pillar {target}; ids: {known}.")
 
 
 def _readme(root: Path) -> tuple[Path, docio.TextFile]:
@@ -1367,7 +2128,7 @@ def _do_render(root: Path, rm: Roadmap) -> Found:
         lines.append(f"{README_REL}: roadmap block refreshed")
     else:
         lines.append(f"{README_REL}: roadmap block already current")
-    if doc_before is None or doc_before.text != doc_text:
+    if doc_before is None or not _doc_current(doc_before.text, doc_text):
         docio.write_text(
             doc_path, doc_text,
             eol=doc_before.eol if doc_before else "\n",
@@ -1413,7 +2174,7 @@ def _do_check(root: Path, rm: Roadmap) -> Found:
             except (OSError, UnicodeDecodeError):
                 current = None
                 problems.append(f"{DOC_REL} is not readable UTF-8 text")
-            if current is not None and current != roadmap_doc(rm):
+            if current is not None and not _doc_current(current, roadmap_doc(rm)):
                 problems.append(f"{DOC_REL} is stale: run `gameright doc roadmap render`")
         if not badge_exists:
             problems.append(f"{BADGE_REL} is missing: run `gameright doc roadmap render`")
@@ -1441,13 +2202,17 @@ def _do_check(root: Path, rm: Roadmap) -> Found:
                 )
     if problems:
         return _problems_found(problems, rm)
-    done, total = _counts(rm.assigned_items())
+    done, total = _counts(rm.counted_items())
     pen = len(rm.pen_items())
     lines = [
-        f"roadmap ok: {len(rm.milestones)} milestone(s), {total} item(s), {done} done"
+        f"roadmap ok: {len(rm.groups())} {rm.group_noun}(s), "
+        f"{total} item(s), {done} done"
     ]
     if pen:
         lines[0] += f", {pen} in the holding pen"
+    stretch = rm.stretch_items()
+    if stretch and not rm.stretch_phase():
+        lines[0] += f", {len(stretch)} stretch beyond the plan"
     if span is None and not doc_exists and not badge_exists:
         lines.append("not rendered yet (no README markers, no ROADMAP.md)")
     return _pass(lines, milestones=len(rm.milestones), items=total,
@@ -1457,16 +2222,22 @@ def _do_check(root: Path, rm: Roadmap) -> Found:
 # ---------------------------------------------------------------------------
 # the GitHub drift read (the `issues` action) — read-only throughout:
 # it lists and views issues through the `gh` CLI and never writes to
-# GitHub; creating the milestone:<id> labels stays a human act.
+# GitHub; creating the group labels stays a human act.
 # ---------------------------------------------------------------------------
 
 REPO_RE = re.compile(r"[^/\s]+/[^/\s]+$")
 ORIGIN_RE = re.compile(r"github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?/?$")
 
 # The label prefix tying an issue to its roadmap grouping: one
-# label per milestone, `milestone:<id>`. Kept as one constant so
-# the plumbing keys off the prefix, not the word.
+# label per group — `milestone:<id>` in milestone mode,
+# `pillar:<id>` in pillar mode. The plumbing keys off the mode's
+# prefix, never the word.
 GROUP_LABEL_PREFIX = "milestone:"
+GROUP_LABEL_PREFIXES = {"milestones": "milestone:", "pillars": "pillar:"}
+
+
+def _group_label_prefix(rm: Roadmap) -> str:
+    return GROUP_LABEL_PREFIXES[rm.mode]
 
 
 def _gh_on_path() -> bool:
@@ -1559,19 +2330,21 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
             "https://cli.github.com and run `gh auth login` once. "
             "The drift read was not run."
         ], repo)
-    # The labelled universe: one read per declared milestone.
+    prefix = _group_label_prefix(rm)
+    noun = rm.group_noun
+    # The labelled universe: one read per declared group.
     known: dict[int, dict] = {}
-    for m in rm.milestones:
+    for g in rm.groups():
         raw = _gh_json(
             "issue", "list", "--repo", repo, "--label",
-            f"{GROUP_LABEL_PREFIX}{m.id}",
+            f"{prefix}{g.id}",
             "--state", "all", "--limit", "1000",
             "--json", "number,state,labels,title",
         )
         if not isinstance(raw, list):
             return _issues_info([
                 f"could not read issues from {repo} through `gh` "
-                f"(the {GROUP_LABEL_PREFIX}{m.id} read failed — no "
+                f"(the {prefix}{g.id} read failed — no "
                 "network, or `gh` is not signed in). "
                 "The drift read was not run."
             ], repo)
@@ -1600,22 +2373,22 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
         # PASS could honestly claim — say so instead.
         return _issues_info([
             f"nothing to reconcile on {repo}: no issue carries a "
-            "milestone:<id> label and no roadmap item names an issue."
+            f"{prefix}<id> label and no roadmap item names an issue."
         ], repo)
     drift: list[str] = []
     claimed = {int(it.issue): it for it in named}
-    declared = {m.id for m in rm.milestones}
+    declared = {g.id for g in rm.groups()}
     for num in sorted(known):
         rec = known[num]
         if num in claimed:
             continue
         for lab in sorted(
             name for name in rec["labels"]
-            if name.startswith(GROUP_LABEL_PREFIX)
+            if name.startswith(prefix)
         ):
-            mid = lab[len(GROUP_LABEL_PREFIX):]
+            gid = lab[len(prefix):]
             title = f" ({rec['title']})" if rec["title"] else ""
-            if mid in declared:
+            if gid in declared:
                 drift.append(
                     f"issue #{num}{title} carries {lab} but no roadmap item "
                     f"claims it — name it in the item it tracks "
@@ -1623,7 +2396,7 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
                 )
             else:
                 drift.append(
-                    f"issue #{num}{title} carries {lab}, a milestone the "
+                    f"issue #{num}{title} carries {lab}, a {noun} the "
                     "roadmap does not declare, and no roadmap item claims it"
                 )
     for num in sorted(claimed):
@@ -1633,10 +2406,11 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
             continue
         glabels = sorted(
             name for name in rec["labels"]
-            if name.startswith(GROUP_LABEL_PREFIX)
+            if name.startswith(prefix)
         )
-        if it.milestone:
-            want_label = f"{GROUP_LABEL_PREFIX}{it.milestone}"
+        gid = rm.group_id_of(it)
+        if gid:
+            want_label = f"{prefix}{gid}"
             if want_label not in rec["labels"]:
                 others = [name for name in glabels if name != want_label]
                 if others:
@@ -1655,7 +2429,7 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
             for lab in glabels:
                 drift.append(
                     f"issue #{num} carries {lab} but item {it.id} sits in "
-                    "the holding pen — assign the item to that milestone, "
+                    f"the holding pen — assign the item to that {noun}, "
                     "or drop the label"
                 )
         if rec["state"] == "CLOSED" and it.status != "done":
@@ -1680,7 +2454,7 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
     return _pass(
         [
             f"roadmap issues ok: {len(known)} issue(s) read from {repo} — "
-            "milestone labels, `issue:` fields and states all agree"
+            f"{noun} labels, `issue:` fields and states all agree"
         ],
         repo=repo, issues=len(known), drift=0,
     )
@@ -1703,7 +2477,7 @@ def build_roadmap(root: Path, action: str, opts: dict) -> Found:
 
 def _dispatch(root: Path, action: str, opts: dict) -> Found:
     if action == "init":
-        return _do_init(root)
+        return _do_init(root, opts)
     if action not in ACTIONS:
         return _fail(
             [f"unknown roadmap action {action!r} (one of {', '.join(ACTIONS)})."],
@@ -1728,10 +2502,13 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     _path, _before, rm = _load(root)
     if action in ("render", "list", "show", "issues"):
         _require_valid(rm)
+    today = opts.get("today")
+    if not isinstance(today, date):
+        today = date.today()
     if action == "list":
-        return _do_list(root, rm)
+        return _do_list(root, rm, today)
     if action == "show":
-        return _do_show(rm, str(opts.get("id") or ""))
+        return _do_show(rm, str(opts.get("id") or ""), today)
     if action == "render":
         return _do_render(root, rm)
     if action == "issues":
@@ -1745,7 +2522,7 @@ def roadmap(ctx) -> tuple[str, dict]:
         name: getattr(args, name, None)
         for name in (
             "id", "title", "milestone", "pillar", "status", "needs", "want",
-            "issue", "repo",
+            "issue", "repo", "mode", "stretch", "by",
         )
     }
     # The CLI flag is --subgroup (the CLI's --group is its phase-group
