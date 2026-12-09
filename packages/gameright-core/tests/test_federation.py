@@ -15,7 +15,14 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.core import registry as registry_module
-from gameright.core.registry import Command, Registry, load_registry
+from gameright.core.registry import (
+    ENTRY_POINT_GROUP,
+    GROUP_NAMES,
+    GROUP_PROVIDERS,
+    Command,
+    Registry,
+    load_registry,
+)
 
 
 def _fake_provider(registry: Registry) -> None:
@@ -70,6 +77,64 @@ class CoreOnlySurface(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 load_registry()
+
+
+class GroupProviderTableTests(unittest.TestCase):
+    """GROUP_PROVIDERS (registry.py) names the distribution that
+    provides each group — the CLI's install hint for a group a
+    partial install does not carry (issue #115). The table is
+    declared in core, so it is pinned against entry-point discovery:
+    in a full install, each provider is loaded alone and the groups
+    it registers must name its distribution in the table, and every
+    distribution the table names must actually serve its group."""
+
+    def test_table_covers_every_group(self):
+        self.assertEqual(sorted(GROUP_PROVIDERS), sorted(GROUP_NAMES))
+        for group, dists in GROUP_PROVIDERS.items():
+            self.assertTrue(dists, group)
+
+    def _attributions(self):
+        """(group, distribution) pairs from core + each provider,
+        each loaded into its own registry so the source is known."""
+        from importlib.metadata import entry_points
+
+        from gameright.core import definitions
+
+        pairs = set()
+        core_registry = Registry()
+        definitions.register(core_registry)
+        for command in core_registry.commands():
+            pairs.add((command.group, "gameright-core"))
+        dists = set()
+        for ep in entry_points(group=ENTRY_POINT_GROUP):
+            dist = ep.dist.name if ep.dist is not None else ep.name
+            dists.add(dist)
+            provider_registry = Registry()
+            ep.load()(provider_registry)
+            for command in provider_registry.commands():
+                pairs.add((command.group, dist))
+        return pairs, dists
+
+    def test_table_matches_discovery(self):
+        pairs, dists = self._attributions()
+        named = {d for dists_ in GROUP_PROVIDERS.values() for d in dists_}
+        if not (named - {"gameright-core"}) <= dists:
+            self.skipTest("needs every toolset installed (full-install job)")
+        for group, dist in pairs:
+            self.assertIn(
+                dist,
+                GROUP_PROVIDERS[group],
+                f"{dist} registers {group} commands but GROUP_PROVIDERS "
+                f"does not name it for that group",
+            )
+        for group, group_dists in GROUP_PROVIDERS.items():
+            for dist in group_dists:
+                self.assertIn(
+                    (group, dist),
+                    pairs,
+                    f"GROUP_PROVIDERS names {dist} for {group}, but no "
+                    f"installed provider from {dist} registers there",
+                )
 
 
 class EntryPointDiscovery(unittest.TestCase):
