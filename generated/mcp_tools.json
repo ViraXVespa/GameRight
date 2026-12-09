@@ -2672,6 +2672,83 @@
     }
   },
   {
+    "name": "gameright_setup_starter",
+    "description": "Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Repo tree to lay the starter into (default: the project tree the working directory is in)."
+        },
+        "topic": {
+          "type": "string",
+          "description": "Slug of the first design topic; names its door file design/<topic>.md (default: first-topic)."
+        },
+        "surface": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "An actor surface to record in the AGENTS.md path table and the routes boot paths (repeatable; default: a single surface named 'default')."
+        },
+        "code_root": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A folder holding the project's own code, declared as code_roots in design/routes.yaml (repeatable; omitted: the checkers' default roots apply and no line is written)."
+        },
+        "module": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "An opt-in starter module to lay down beside the core (repeatable): graph, sessions, phases, worker, language, refactor, tools-code-map, tool-catalogues, machine, media, coverage, freeze, archives, automation, skills. None is forced; an unselected module leaves no file, route or index row."
+        },
+        "language": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A language the language module writes a law doc for, protocol/language-<name>.md (repeatable; required by --module language)."
+        },
+        "machine": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A machine the machine module writes a protocol for, protocol/machine-<name>.md \u2014 a descriptive name, never a path (repeatable; required by --module machine)."
+        },
+        "tool_area": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A tool area the tool-catalogues module writes a catalogue for, protocol/tools-<area>.md (repeatable; required by --module tool-catalogues)."
+        },
+        "roadmap_mode": {
+          "type": "string",
+          "enum": [
+            "milestones",
+            "pillars"
+          ],
+          "description": "The roadmap mode the starter's `doc roadmap init` scaffolds: milestones (default) or pillars."
+        },
+        "classify": {
+          "type": "boolean",
+          "default": false,
+          "description": "Worksheet only: classify the tree's existing design/ and protocol/ docs (routes role, header status, functional class, proposed destination) and write nothing. The migration path for a tree that already has a corpus."
+        },
+        "force": {
+          "type": "boolean",
+          "default": false,
+          "description": "Replace starter-managed files that already exist with different content (without it, a differing file is a refusal and nothing is written)."
+        }
+      }
+    }
+  },
+  {
     "name": "gameright_status_about",
     "description": "Describe the status phase group and list its commands.",
     "inputSchema": {

@@ -40,7 +40,9 @@ FULL_TREE_FILES = {
     "scripts/tool.py": "print('hi')\n",
 }
 
-ALL_SURFACES = ["changelog", "roadmap", "code-map", "contracts", "file-cap", "deps"]
+ALL_SURFACES = [
+    "changelog", "roadmap", "code-map", "contracts", "load-graph", "file-cap", "deps",
+]
 
 
 def make_tree(files: dict[str, str]) -> tempfile.TemporaryDirectory:
@@ -94,24 +96,40 @@ class SurfaceDetectionTests(unittest.TestCase):
         # alone do not earn the job — the map file is the surface.
         with make_tree({"design/routes.yaml": "code_roots: [scripts]\n"}) as root:
             surfaces, _ = detect_surfaces(Path(root))
-        self.assertEqual(surfaces, ["contracts"])
+        self.assertEqual(surfaces, ["contracts", "load-graph"])
         with make_tree({"design/code-map.md": "# Code map\n"}) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(surfaces, ["code-map"])
+
+    def test_load_graph_surface_rides_the_routes_file(self):
+        # The routing check's universe is the routes file itself:
+        # readable routes earn the job beside contracts (issue
+        # #141's lesson, wired by the starter in #139).
+        with make_tree({"design/routes.yaml": "code_roots: [scripts]\n"}) as root:
+            surfaces, _ = detect_surfaces(Path(root))
+        self.assertIn("load-graph", surfaces)
+
+    def test_tasks_surface_is_the_tasks_folder(self):
+        # doc task check fails over a missing folder, so the
+        # folder's presence is the surface — the same rule as the
+        # code map's file.
+        with make_tree({"design/tasks/README.md": "# Tasks\n"}) as root:
+            surfaces, _ = detect_surfaces(Path(root))
+        self.assertEqual(surfaces, ["tasks"])
 
     def test_file_cap_needs_code_under_the_roots(self):
         # Routes declared but no code under them: file-cap would
         # INFO over the empty universe, so it earns no job.
         with make_tree({"design/routes.yaml": "code_roots: [scripts]\n"}) as root:
             surfaces, _ = detect_surfaces(Path(root))
-        self.assertEqual(surfaces, ["contracts"])
+        self.assertEqual(surfaces, ["contracts", "load-graph"])
         files = {
             "design/routes.yaml": "code_roots: [scripts]\n",
             "scripts/tool.py": "print('hi')\n",
         }
         with make_tree(files) as root:
             surfaces, _ = detect_surfaces(Path(root))
-        self.assertEqual(surfaces, ["contracts", "file-cap"])
+        self.assertEqual(surfaces, ["contracts", "load-graph", "file-cap"])
 
     def test_file_cap_uses_default_roots_and_types_undeclared(self):
         with make_tree({"scripts/game.gd": "extends Node\n"}) as root:
@@ -131,12 +149,12 @@ class SurfaceDetectionTests(unittest.TestCase):
         }
         with make_tree(files) as root:
             surfaces, _ = detect_surfaces(Path(root))
-        self.assertEqual(surfaces, ["contracts", "file-cap"])
+        self.assertEqual(surfaces, ["contracts", "load-graph", "file-cap"])
         # A .py file alone is not a configured type here.
         files.pop("src/main.rs")
         with make_tree(files) as root:
             surfaces, _ = detect_surfaces(Path(root))
-        self.assertEqual(surfaces, ["contracts"])
+        self.assertEqual(surfaces, ["contracts", "load-graph"])
 
     def test_deps_surface_is_a_carried_manifest(self):
         with make_tree({"deps.toml": FULL_TREE_FILES["deps.toml"]}) as root:
@@ -157,6 +175,14 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(job_names(text), ALL_SURFACES)
         text = render_workflow(["roadmap"], "9.9.9")
         self.assertEqual(job_names(text), ["roadmap"])
+
+    def test_load_graph_and_tasks_jobs_run_their_checks(self):
+        # The starter's CI promise (issues #139/#141): the routing
+        # check and the task check run in CI from lay-down, as
+        # plain jobs over the tree at its root.
+        text = render_workflow(["load-graph", "tasks"], "9.9.9")
+        self.assertIn("run: gameright prove load-graph --root .", text)
+        self.assertIn("run: gameright doc task check --root .", text)
 
     def test_yaml_structure_is_sound(self):
         # Structural sanity in place of a YAML parser: no tabs, even

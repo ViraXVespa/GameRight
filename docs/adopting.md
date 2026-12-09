@@ -290,10 +290,81 @@ one small file per change.
 ## Step 4 (simple): the design-doc surfaces, à la carte
 
 Four surfaces live under `design/`. Each is adopted on its
-own, in any order; each is a file you author by hand (nothing
-generates them for you), and each starts paying rent as soon
-as it exists. A repo that adopts none of them loses nothing
-from steps 1–3.
+own, in any order; each is a file you author by hand, and each
+starts paying rent as soon as it exists. A repo that adopts
+none of them loses nothing from steps 1–3.
+
+**Or lay the whole system down at once.** The surfaces below
+plus the `protocol/` folder are one prescribed system
+([doc.md](doc.md#the-design-documentation-system)), and
+`gameright setup starter` lays that system down in one run —
+the route to take when you want the system, not the surfaces:
+
+```
+gameright setup starter --root .
+```
+
+The minimal core it writes: the slim `AGENTS.md` router
+section (actor paths, the boot set, the need-to-file table —
+merged into an existing root file between markers, never
+blindly replaced); the design index (`design/README.md`, the
+human When → File topic index, explicitly not a boot file);
+`design/overview.md` and `design/constraints.md` (the owner's
+questions, as prompts — the starter invents no project
+content); the `design/routes.yaml` skeleton (boot / requires /
+indexes / doors / gates / recipes / worker jobs / skills /
+human / exemptions / conflicts / boot maxima / fetch bans);
+one first-topic door (`design/first-topic.md`, renamed by the
+`--topic` flag); the code map and tunables starter surfaces;
+the refs and benchmarks conventions; and the core protocol
+docs — `protocol/README.md` (the index), agent-protocol,
+work-cycle, handoff, prove, tools, doc-library, release.
+Opt-in modules ride along only when named (`--module`, each
+repeatable): `graph`, `sessions`, `phases`, `worker`,
+`language` (one law doc per `--language`), `refactor`,
+`tools-code-map`, `tool-catalogues` (per `--tool-area`),
+`machine` (per `--machine`), `media`, `coverage`, `freeze`,
+`archives`, `automation`, `skills`. An unselected module
+leaves no file, route or index row.
+
+What the starter does **not** write as static text is
+everything a generator owns: the roadmap comes from
+`doc roadmap init` + `render`, the task surface and its first
+task from `doc task new`, and the CI wiring from `setup ci`
+itself (with `--auto-render`) — so the load-graph and task
+checks run in CI from day one, the lesson of the demo's
+checker that had no automated trigger (issue #141). The run
+finishes by passing the laid-down tree's own checks
+(`prove load-graph`, `doc code-map check`, `doc task check`,
+`doc roadmap check`, `setup ci --check`) and reporting each
+verdict. File by file, the laid-down tree is: **authored** —
+the indexes, the design docs, the protocol docs, `routes.yaml`
+(kept by hand, in the same change as the docs it routes), the
+root files' prose; **generated** — `ROADMAP.md`,
+`roadmap-badge.json`, the README roadmap block, the tasks
+index block; **tool-maintained** — `design/roadmap.yaml`,
+`design/tasks/*.md`, the code map's membership, the tunables'
+rows, the two workflows; **CI-derived** — the checks'
+verdicts. The same map, per file, is in the laid-down
+`protocol/README.md`.
+
+Two disciplines guard the lay-down. Existing files with
+different content are a plain-words refusal, never a silent
+overwrite (`--force` replaces deliberately). And a tree that
+already carries a design/protocol corpus is not a lay-down
+candidate at all: the run refuses and points at the worksheet
+—
+
+```
+gameright setup starter --classify --root .
+```
+
+— which prints, per doc, its routes role, its header status,
+its functional class (design / protocol / index / record /
+hybrid) and its proposed destination, and writes nothing.
+Work the worksheet first; move files by hand, with it in
+view. The à-la-carte surfaces below remain the way in for a
+repo that wants one surface at a time.
 
 **Routing — `design/routes.yaml`.** The doors `gameright look
 route` reads and `gameright prove load-graph` checks. The
@@ -399,15 +470,20 @@ and around the repo: operating procedures, machine
 protocols, checklists, standing working rules. The two never
 mix in one file; the test for any doc is whether it describes
 the project or how work on it is done. `protocol/` is
-à la carte like the rest of this step — no command reads it,
-and nothing in steps 1–3 waits on it — but a project whose
+à la carte like the rest of this step — no command reads its
+contents (the load-graph check existence-checks the protocol
+docs a routes file names, nothing more), and nothing in
+steps 1–3 waits on it — but a project whose
 working rules currently live inside its design docs (the
 demo kept them all in the one folder, and they dissolved
 into it) gets the split the moment the rules deserve a home
 of their own. Stand the two indexes up first —
 `design/README.md` and `protocol/README.md`, in the shapes
 [doc.md](doc.md#the-design-documentation-system) specifies —
-before migrating anything into either folder. Guidance from
+before migrating anything into either folder (or let
+`gameright setup starter` stand the whole system up, above;
+on a tree that already has a corpus it will refuse and point
+you at its `--classify` worksheet instead). Guidance from
 the first two adopters (the WhatDwellsBelow game repo, then
 DepthDriver), recorded because a guide can't invent it:
 
@@ -707,7 +783,7 @@ proves.
 
 ```
 gameright prove deps                                  # step 1: RESULT PASS (or FAIL naming the missing program — install it, re-run)
-gameright prove contracts                             # step 1: RESULT PASS commands=78 (full install)
+gameright prove contracts                             # step 1: RESULT PASS commands=79 (full install)
 gameright look xref <a function name from your code> --root .   # step 2: PASS, with the hit listed
 gameright look context <a keyword from your game> --root .      # step 2: an INFO packet; its header names any sources still missing
 gameright prove gd-load --all --root .                # step 2 (Godot): PASS, every script loads

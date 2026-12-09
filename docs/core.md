@@ -130,7 +130,11 @@ installing gameright pinned to the version doing the generating:
   base — the pattern GameRight's own `changelog-pr` workflow uses;
 - `design/roadmap.yaml` → `doc roadmap check`;
 - `design/code-map.md` → `doc code-map check`;
-- `design/routes.yaml` → `prove contracts`;
+- `design/routes.yaml` → `prove contracts`, and the routing check
+  itself, `prove load-graph` — the pair the starter's lay-down
+  relies on, so the routing graph is CI-checked from day one
+  rather than by someone remembering to run it (issue #141);
+- `design/tasks/` → `doc task check`;
 - code files under the tree's code roots → `prove file-cap`;
 - a carried `deps.toml` → `prove deps`.
 
@@ -169,6 +173,48 @@ gameright setup ci --check          # drift read only
 Other CI systems get no generator: [setup.md](setup.md) lists the
 raw commands the workflow runs, so GitLab/Jenkins users wire the
 same checks by hand.
+
+## `gameright setup starter`: the design/protocol system, laid down
+
+[doc.md](doc.md)'s design-documentation system — the two folders,
+the indexes, the routes, the status discipline — as a lay-down
+instead of a hand-authoring exercise (issue #139). One run writes
+the minimal core into a target tree: the slim `AGENTS.md` router
+section (merged into an existing root file between markers, never
+blindly replaced), the design index and the first design docs
+(overview, constraints, one topic door), the `design/routes.yaml`
+skeleton in the demo's role taxonomy, the code map and tunables
+starter surfaces, the refs and benchmarks conventions, and the
+core protocol docs (working law, work cycle, handoff, prove,
+tools, doc library, release) — plus whichever of the opt-in
+modules (`--module`: graph, sessions, phases, worker, language,
+refactor, tools-code-map, tool-catalogues, machine, media,
+coverage, freeze, archives, automation, skills) the project
+names. None is forced; an unselected module leaves no file, route
+or index row behind.
+
+Generated surfaces are never static starter text: the roadmap is
+created by `doc roadmap init` and rendered by its `render`, the
+task surface (and the starter's one honest task, *start-here*) by
+`doc task new`, and the CI wiring by `setup ci` itself, called
+with `--auto-render` — so the laid-down tree's checks, the
+load-graph and task jobs included, run in CI from day one. The
+run finishes by running the prescribed checks over its own
+output; a starter whose tree fails them has failed. The
+discipline is the house's: differing existing files are a
+plain-words refusal, never a silent overwrite (`--force`
+replaces deliberately), and a tree that already carries a
+design/protocol corpus is refused toward `--classify` — the
+classification worksheet (routes role, header status, functional
+class, proposed destination per doc), which writes nothing and
+precedes any move. [adopting.md](adopting.md)'s step 4 walks the
+lay-down and the worksheet.
+
+```
+gameright setup starter                       # the minimal core
+gameright setup starter --module graph --module worker --language python
+gameright setup starter --classify            # worksheet only, writes nothing
+```
 
 ## `gameright status packet`: the report-ready progress packet
 

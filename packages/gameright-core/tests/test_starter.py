@@ -1,0 +1,398 @@
+"""``gameright setup starter`` tests: the lay-down, the modules,
+the refusals, the worksheet, and the dogfood.
+
+The fixture trees are built per-test in temp dirs. Lay-down tests
+need the doc toolset (the starter dispatches `doc roadmap` and
+`doc task` through the CLI), so they skip when the registry has
+no doc commands — the same house pattern as test_cisetup's
+generated-command test. The refusal tests that can run without
+the toolset (argument validation, the injected-availability
+refusal) run everywhere.
+"""
+import io
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
+
+from gameright.core import cli
+from gameright.core.found import read_routes
+from gameright.core.mcp import command_writes
+from gameright.core.registry import load_registry
+from gameright.core.starter import build_starter, classify_tree
+
+COMMAND_IDS = {c.id for c in load_registry().commands()}
+DOC_AVAILABLE = {"doc roadmap", "doc task"} <= COMMAND_IDS
+
+CORE_FILES = [
+    "AGENTS.md",
+    "README.md",
+    "ROADMAP.md",
+    "roadmap-badge.json",
+    "design/README.md",
+    "design/overview.md",
+    "design/constraints.md",
+    "design/routes.yaml",
+    "design/first-topic.md",
+    "design/code-map.md",
+    "design/tunables.md",
+    "design/refs/README.md",
+    "design/benchmarks/README.md",
+    "design/roadmap.yaml",
+    "design/tasks/README.md",
+    "design/tasks/start-here.md",
+    "protocol/README.md",
+    "protocol/agent-protocol.md",
+    "protocol/work-cycle.md",
+    "protocol/handoff.md",
+    "protocol/prove.md",
+    "protocol/tools.md",
+    "protocol/doc-library.md",
+    "protocol/release.md",
+    ".github/workflows/gameright.yml",
+    ".github/workflows/gameright-autorender.yml",
+]
+
+
+def run_cli(argv: list[str]) -> tuple[int, list[str]]:
+    stream = io.StringIO()
+    with tempfile.TemporaryDirectory() as logs:
+        code = cli.main(argv, stream=stream, log_root=Path(logs))
+    return code, stream.getvalue().splitlines()
+
+
+def snapshot(root: Path) -> dict[str, bytes]:
+    return {
+        path.relative_to(root).as_posix(): path.read_bytes()
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+    }
+
+
+@unittest.skipUnless(DOC_AVAILABLE, "the doc toolset is not installed")
+class LayDownTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def test_core_laydown_writes_the_whole_core(self):
+        found = build_starter(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        for rel in CORE_FILES:
+            self.assertTrue((self.root / rel).is_file(), rel)
+        self.assertTrue((self.root / "changelog/unreleased").is_dir())
+        self.assertEqual(found.fields["checks"], "5/5")
+        self.assertEqual(found.fields["modules"], "none")
+
+    def test_laid_down_tree_passes_its_own_checks_via_the_cli(self):
+        # The dogfood, at the surface a user runs: the starter's
+        # output passes the starter's checkers.
+        build_starter(self.root)
+        for argv in (
+            ["prove", "load-graph"],
+            ["doc", "code-map", "check"],
+            ["doc", "task", "check"],
+            ["doc", "roadmap", "check"],
+            ["setup", "ci", "--check"],
+        ):
+            code, lines = run_cli(argv + ["--root", str(self.root)])
+            self.assertEqual(code, 0, (argv, lines))
+
+    def test_routes_skeleton_keeps_the_role_taxonomy(self):
+        build_starter(self.root)
+        data, problem = read_routes(self.root / "design/routes.yaml")
+        self.assertEqual(problem, "")
+        for key in (
+            "boot", "requires", "indexes", "doors", "gates", "recipes",
+            "worker_jobs", "skills", "human", "exempt",
+            "conflicts_with", "boot_max", "fetch_ban",
+        ):
+            self.assertIn(key, data)
+        self.assertEqual(data["version"], "1")
+
+    def test_generated_surfaces_come_from_their_generators(self):
+        build_starter(self.root)
+        tasks_index = (self.root / "design/tasks/README.md").read_text(encoding="utf-8")
+        self.assertIn("<!-- tasks:begin -->", tasks_index)
+        self.assertIn("start-here", tasks_index)
+        readme = (self.root / "README.md").read_text(encoding="utf-8")
+        self.assertIn("<!-- roadmap:begin -->", readme)
+        roadmap = (self.root / "design/roadmap.yaml").read_text(encoding="utf-8")
+        self.assertIn("mode: milestones", roadmap)
+
+    def test_ci_workflow_carries_the_load_graph_and_tasks_jobs(self):
+        # Issue #141's lesson, wired: the routing check and the
+        # task check run in CI from day one.
+        build_starter(self.root)
+        workflow = (self.root / ".github/workflows/gameright.yml").read_text(encoding="utf-8")
+        self.assertIn("run: gameright prove load-graph --root .", workflow)
+        self.assertIn("run: gameright doc task check --root .", workflow)
+
+    def test_rerun_is_idempotent(self):
+        build_starter(self.root)
+        before = snapshot(self.root)
+        found = build_starter(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["written"], 0)
+        self.assertEqual(snapshot(self.root), before)
+
+    def test_absent_modules_leave_no_trace(self):
+        build_starter(self.root)
+        for rel in (
+            "protocol/load-graph.md", "protocol/worker.md",
+            "protocol/session-default.md", "protocol/refactor.md",
+            "design/tools-code-map.md", "design/archives.md",
+        ):
+            self.assertFalse((self.root / rel).exists(), rel)
+        routes = (self.root / "design/routes.yaml").read_text(encoding="utf-8")
+        self.assertNotIn("load-graph", routes)
+        index = (self.root / "protocol/README.md").read_text(encoding="utf-8")
+        self.assertNotIn("session-", index)
+
+    def test_each_module_lays_down_and_passes(self):
+        cases = {
+            "graph": ({}, ["protocol/load-graph.md"]),
+            "sessions": ({}, ["protocol/session-default.md"]),
+            "phases": ({}, [
+                "protocol/session-default.md",
+                "protocol/session-default-discuss.md",
+                "protocol/session-default-plan.md",
+                "protocol/session-default-implement.md",
+                "protocol/session-default-verify.md",
+            ]),
+            "worker": ({}, ["protocol/worker.md", "protocol/worker-jobs/README.md"]),
+            "language": ({"languages": ["python"]}, ["protocol/language-python.md"]),
+            "refactor": ({}, ["protocol/refactor.md"]),
+            "tools-code-map": ({}, ["design/tools-code-map.md"]),
+            "tool-catalogues": ({"tool_areas": ["build"]}, ["protocol/tools-build.md"]),
+            "machine": ({"machines": ["laptop"]}, ["protocol/machine-laptop.md"]),
+            "media": ({}, ["protocol/media-generation.md"]),
+            "coverage": ({}, ["protocol/coverage.md"]),
+            "freeze": ({}, ["protocol/freeze.md"]),
+            "archives": ({}, ["design/archives.md"]),
+            "automation": ({}, ["protocol/automation.md"]),
+            "skills": ({}, ["protocol/skills.md"]),
+        }
+        for module, (kwargs, files) in cases.items():
+            with self.subTest(module=module):
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    found = build_starter(root, modules=[module], **kwargs)
+                    self.assertEqual(found.status, "PASS", found.lines)
+                    for rel in files:
+                        self.assertTrue((root / rel).is_file(), rel)
+
+    def test_all_modules_together(self):
+        found = build_starter(
+            self.root,
+            topic="navigation",
+            surfaces=["build", "web"],
+            code_roots=["src"],
+            modules=[
+                "graph", "phases", "worker", "language", "refactor",
+                "tools-code-map", "tool-catalogues", "machine", "media",
+                "coverage", "freeze", "archives", "automation", "skills",
+            ],
+            languages=["python", "gdscript"],
+            machines=["laptop"],
+            tool_areas=["build"],
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertTrue((self.root / "design/navigation.md").is_file())
+        self.assertTrue((self.root / "protocol/session-web-verify.md").is_file())
+        self.assertTrue((self.root / "protocol/language-gdscript.md").is_file())
+        routes = (self.root / "design/routes.yaml").read_text(encoding="utf-8")
+        self.assertIn("code_roots: [src]", routes)
+
+    def test_phases_implies_sessions(self):
+        found = build_starter(self.root, modules=["phases"])
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertTrue(any("includes the sessions module" in line for line in found.lines))
+        self.assertTrue((self.root / "protocol/session-default.md").is_file())
+
+    def test_agents_md_merges_into_an_existing_file(self):
+        (self.root / "AGENTS.md").write_text(
+            "# Our agents file\n\nHouse rules live here.\n", encoding="utf-8"
+        )
+        found = build_starter(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        text = (self.root / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("House rules live here.", text)
+        self.assertIn("<!-- gameright-starter:begin -->", text)
+        build_starter(self.root)
+        text = (self.root / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertEqual(text.count("<!-- gameright-starter:begin -->"), 1)
+
+    def test_readme_prose_survives_and_markers_are_added(self):
+        (self.root / "README.md").write_text(
+            "# My project\n\nIt does things.\n", encoding="utf-8"
+        )
+        found = build_starter(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        text = (self.root / "README.md").read_text(encoding="utf-8")
+        self.assertIn("It does things.", text)
+        self.assertIn("<!-- roadmap:begin -->", text)
+
+    def test_differing_file_refused_then_forced(self):
+        build_starter(self.root)
+        target = self.root / "design/overview.md"
+        target.write_text("# My own overview\n", encoding="utf-8")
+        found = build_starter(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "files-differ")
+        self.assertEqual(target.read_text(encoding="utf-8"), "# My own overview\n")
+        found = build_starter(self.root, force=True)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn("Status: current plan", target.read_text(encoding="utf-8"))
+
+    def test_existing_corpus_refused(self):
+        design = self.root / "design"
+        design.mkdir()
+        (design / "legacy.md").write_text("# Legacy\n\nStatus: current plan\n", encoding="utf-8")
+        found = build_starter(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "existing-corpus")
+        self.assertFalse((design / "routes.yaml").exists())
+
+    def test_acceptance_flow(self):
+        # Issue #139's acceptance, walked: the fresh fixture is
+        # given a code-map row, a second task and a roadmap item
+        # through the owning commands, and the checks still pass.
+        build_starter(self.root)
+        (self.root / "scripts").mkdir()
+        (self.root / "scripts/main.py").write_text("print('hi')\n", encoding="utf-8")
+        map_path = self.root / "design/code-map.md"
+        map_path.write_text(
+            map_path.read_text(encoding="utf-8") + "| Core loop | `scripts/main.py` |\n",
+            encoding="utf-8",
+        )
+        code, lines = run_cli(["doc", "code-map", "check", "--root", str(self.root)])
+        self.assertEqual(code, 0, lines)
+        code, lines = run_cli([
+            "doc", "task", "new", "--root", str(self.root),
+            "--id", "second", "--owner", "build", "--title", "Second task",
+            "--done-when", "it is done", "--resume", "start here",
+        ])
+        self.assertEqual(code, 0, lines)
+        for argv in (
+            ["doc", "roadmap", "milestone", "--id", "m1", "--title", "One"],
+            ["doc", "roadmap", "add", "--milestone", "m1", "--id", "i1", "--title", "Item"],
+            ["doc", "roadmap", "render"],
+        ):
+            code, lines = run_cli(argv + ["--root", str(self.root)])
+            self.assertEqual(code, 0, (argv, lines))
+        for argv in (
+            ["prove", "load-graph"],
+            ["doc", "task", "check"],
+            ["doc", "roadmap", "check"],
+        ):
+            code, lines = run_cli(argv + ["--root", str(self.root)])
+            self.assertEqual(code, 0, (argv, lines))
+
+    def test_handler_end_to_end(self):
+        code, lines = run_cli(["setup", "starter", "--root", str(self.root)])
+        self.assertEqual(code, 0, lines)
+        self.assertTrue(any(line.startswith("RESULT PASS") for line in lines))
+        code, lines = run_cli(["setup", "starter", "--classify", "--root", str(self.root)])
+        self.assertEqual(code, 0, lines)
+        self.assertTrue(any(line.startswith("RESULT INFO") for line in lines))
+
+
+class RefusalTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def test_unknown_module_refused(self):
+        found = build_starter(self.root, modules=["bogus"])
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "bad-arguments")
+        self.assertTrue(any("graph" in line for line in found.lines))
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_parameterised_module_without_its_parameter_refused(self):
+        for module in ("language", "machine", "tool-catalogues"):
+            with self.subTest(module=module):
+                found = build_starter(self.root, modules=[module])
+                self.assertEqual(found.status, "FAIL")
+                self.assertEqual(found.fields["error"], "bad-arguments")
+                self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_bad_topic_refused(self):
+        found = build_starter(self.root, topic="Not A Slug")
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "bad-arguments")
+
+    def test_doc_toolset_missing_refused_before_writing(self):
+        found = build_starter(self.root, available=set())
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "doc-toolset-missing")
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_missing_root_is_an_honest_info(self):
+        found = build_starter(self.root / "gone")
+        self.assertEqual(found.status, "INFO")
+
+
+class ClassifyTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        design = self.root / "design"
+        protocol = self.root / "protocol"
+        design.mkdir()
+        protocol.mkdir()
+        (design / "combat.md").write_text(
+            "# Combat\n\nStatus: current plan\n", encoding="utf-8")
+        (design / "build-tools.md").write_text(
+            "# Build tools\n\nStatus: protocol\n", encoding="utf-8")
+        (design / "refactor-plan.md").write_text(
+            "# Refactor plan\n\nStatus: current plan\n", encoding="utf-8")
+        (protocol / "old-law.md").write_text(
+            "# Old law\n\nStatus: settled\n", encoding="utf-8")
+
+    def test_worksheet_classifies_each_doc(self):
+        found = classify_tree(self.root)
+        self.assertEqual(found.status, "INFO", found.lines)
+        self.assertEqual(found.fields["docs"], 4)
+        by_rel = {line.split(" | ")[0]: line for line in found.lines}
+        self.assertIn("class: design", by_rel["design/combat.md"])
+        self.assertIn("class: protocol", by_rel["design/build-tools.md"])
+        self.assertIn("-> protocol/build-tools.md", by_rel["design/build-tools.md"])
+        self.assertIn("class: hybrid", by_rel["design/refactor-plan.md"])
+        self.assertIn("class: protocol", by_rel["protocol/old-law.md"])
+        self.assertIn("nothing was moved", found.lines[-1])
+
+    def test_worksheet_writes_nothing(self):
+        before = snapshot(self.root)
+        classify_tree(self.root)
+        self.assertEqual(snapshot(self.root), before)
+
+    def test_empty_tree_classifies_to_the_laydown_pointer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            found = classify_tree(Path(tmp))
+        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.fields["docs"], 0)
+        self.assertTrue(any("no corpus yet" in line for line in found.lines))
+
+
+class RegistryTests(unittest.TestCase):
+    def test_setup_starter_is_registered(self):
+        self.assertIn("setup starter", COMMAND_IDS)
+
+    def test_mcp_access_classification(self):
+        command = next(
+            c for c in load_registry().commands() if c.id == "setup starter"
+        )
+        self.assertTrue(command_writes(command, {}))
+        self.assertFalse(command_writes(command, {"classify": True}))
+
+
+if __name__ == "__main__":
+    unittest.main()

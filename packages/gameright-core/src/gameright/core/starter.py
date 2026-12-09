@@ -1,0 +1,2039 @@
+"""``gameright setup starter``: lay down the design/protocol starter.
+
+The design-documentation system (docs/doc.md) was, until this
+command, prose prescription plus à-la-carte surfaces an adopter
+authored by hand — issue #139's gap 1: "no lay-down starter
+exists." This command is the lay-down. It writes the minimal
+core the #139 proposal specifies (approved by Vira, 2026-12-09)
+into a target tree:
+
+- the slim root ``AGENTS.md`` router section (merged into an
+  existing root file between markers, never blindly replaced);
+- the two indexes, in the shapes docs/doc.md prescribes —
+  ``design/README.md`` (human topic index, explicitly not a
+  boot file) and ``protocol/README.md``;
+- the first design docs: overview, constraints, one topic door;
+- ``design/routes.yaml``, the routing skeleton, preserving the
+  demo's role taxonomy (boot / requires / indexes / doors /
+  gates / recipes / worker jobs / skills / human / exemptions /
+  conflicts / boot maxima / fetch bans) in the block style the
+  routes subset parser reads;
+- the code map, the tunables facade, the refs and benchmarks
+  conventions, and the core protocol docs (working law, work
+  cycle, handoff, prove, tools, doc library, release);
+- the changelog scheme's directory, ``changelog/unreleased/``.
+
+Plus the opt-in modules of #139's menu, each individually
+selectable with ``--module``: nothing unselected is written,
+routed, or indexed.
+
+Three disciplines govern the whole run:
+
+- **Generated files come from their owning commands, never
+  from static starter text.** The roadmap is created by
+  ``gameright doc roadmap init`` and rendered by its
+  ``render``; the task surface by ``gameright doc task new``
+  (which is also what creates ``design/tasks/`` and its
+  generated index); the CI wiring by ``gameright setup ci``
+  (called directly — same package). The dispatches go through
+  the CLI itself, the path a user takes, exactly as
+  ``setup ci``'s auto-render runner dispatches its renders.
+  Because the starter orchestrates the doc toolset's
+  generators, it refuses in plain words, before writing
+  anything, when that toolset is not installed.
+- **No silent overwrite.** Every authored file is compared
+  before anything is written: a file that already exists with
+  different content is a plain-words refusal naming all of
+  them (``--force`` overwrites deliberately). ``AGENTS.md``
+  is the one merge: the starter owns a marked section inside
+  it and appends or (with ``--force``) replaces only that
+  section. The root ``README.md`` is likewise only ever
+  merged — the roadmap markers are added when absent, its
+  prose is never the starter's to rewrite.
+- **An existing design corpus is classified before anything
+  is proposed.** A tree whose ``design/`` or ``protocol/``
+  already holds docs the starter did not write is not a
+  lay-down candidate: the run refuses and points at
+  ``--classify``, which prints the classification worksheet
+  (current path, routes role, header status, functional
+  class, proposed destination) and writes nothing. That is
+  #139's migration rule: worksheet first, moves later, by
+  hand, with the worksheet in view.
+
+The run finishes by proving its own work: the prescribed
+checks (``prove load-graph``, ``doc code-map check``,
+``doc task check``, ``doc roadmap check``, ``setup ci
+--check``) run over the laid-down tree and their verdicts are
+reported; a starter whose output fails its own checkers has
+failed, whatever it wrote. The CI wiring is generated with
+``--auto-render`` and includes the load-graph and task jobs
+(the surfaces cisetup grew for this), so the routing check
+runs in CI from day one — the demo's checker had no automated
+trigger, and its enforcement was prose (issue #141).
+
+Status vocabulary, per docs/doc.md and issue #141's lesson:
+kind and lifecycle are separate axes, each a closed set
+declared in the folder indexes — kinds in the doc headers
+(``current plan`` / ``index`` / ``record`` for design,
+``protocol`` by folder for protocol), lifecycle
+(``settled`` / ``in build`` / ``open``) in the indexes'
+tables and the protocol docs' Status lines. Templates carry
+prompts, never invented project content: placeholders name
+the decisions the owner still has to make.
+"""
+from __future__ import annotations
+
+import io
+import re
+import tempfile
+from pathlib import Path
+
+from . import cisetup
+from .found import Found, _missing_root, _rel, _root, read_routes
+from .registry import load_registry
+
+# The commands the starter orchestrates: the roadmap and task
+# generators. Without them the starter cannot keep its
+# no-static-copies rule, so their absence is a refusal, not a
+# degraded run.
+REQUIRED_COMMANDS = ("doc roadmap", "doc task")
+
+STARTER_BEGIN = "<!-- gameright-starter:begin -->"
+STARTER_END = "<!-- gameright-starter:end -->"
+ROADMAP_BEGIN = "<!-- roadmap:begin -->"
+ROADMAP_END = "<!-- roadmap:end -->"
+
+AGENTS_REL = "AGENTS.md"
+README_REL = "README.md"
+UNRELEASED_REL = "changelog/unreleased"
+
+# The starter task: the one piece of work every adopting tree
+# genuinely has. Creating it through `doc task new` is also
+# what materialises design/tasks/ and its generated index —
+# the starter writes no task file by hand.
+STARTER_TASK_ID = "start-here"
+STARTER_TASK_TITLE = (
+    "Make the starter yours: answer the overview, constraints "
+    "and first-topic prompts"
+)
+
+# Doc folders whose contents are not the lay-down's business:
+# task files belong to the task command, refs are per-task
+# evidence, changelog notes belong to the changelog scheme.
+# (prove load-graph exempts the same three.)
+CORPUS_EXEMPT_PREFIXES = ("design/tasks/", "design/refs/", "design/changelog/")
+
+KEBAB_RE = re.compile(r"[a-z0-9][a-z0-9-]*$")
+
+# The opt-in module menu (issue #139's table): name -> the
+# one-line description the refusal for an unknown name lists.
+MODULES = {
+    "graph": "protocol/load-graph.md — the human sketch of the routing graph and its citation rules",
+    "sessions": "protocol/session-<surface>.md — one entry doc per recorded agent surface",
+    "phases": "phase siblings for each session doc (discuss / plan / implement / verify); includes sessions",
+    "worker": "protocol/worker.md + protocol/worker-jobs/ — a restricted worker's constitution and job charters",
+    "language": "protocol/language-<name>.md — one language-law doc per --language",
+    "refactor": "protocol/refactor.md — the code/doc split-and-move recipe",
+    "tools-code-map": "design/tools-code-map.md — a second code map for the project's own tools",
+    "tool-catalogues": "protocol/tools-<area>.md — one tool job catalogue per --tool-area",
+    "machine": "protocol/machine-<name>.md — one machine/runner protocol per --machine",
+    "media": "protocol/media-generation.md — isolation and review gates for generated media",
+    "coverage": "protocol/coverage.md — a phase/acceptance checklist separate from constraints",
+    "freeze": "protocol/freeze.md — governance for a frozen or maintenance-only tree",
+    "archives": "design/archives.md — the catalogue of historical builds/artifacts by pinned commit",
+    "automation": "protocol/automation.md — the protocol for scheduled jobs and local-model automation",
+    "skills": "protocol/skills.md — how role workflows are packaged as reusable skills",
+}
+
+# Modules whose files are named from a parameter: module ->
+# (arg name, the files' naming pattern in words). Selecting one
+# without its parameter is a plain-words refusal before writing.
+MODULE_PARAMS = {
+    "language": ("language", "one protocol/language-<name>.md per language"),
+    "machine": ("machine", "one protocol/machine-<name>.md per machine"),
+    "tool-catalogues": ("tool-area", "one protocol/tools-<area>.md per tool area"),
+}
+
+PHASES = ("discuss", "plan", "implement", "verify")
+
+
+def _title(slug: str) -> str:
+    return slug.replace("-", " ").capitalize()
+
+
+def _protocol_doc(title: str, read_when: str, body: str) -> str:
+    """A protocol doc in the prescribed shape (docs/doc.md): title,
+    Status line carrying the lifecycle, Read when, plain-words
+    body, and the Decided record the doc rests on."""
+    return (
+        f"# {title}\n"
+        "\n"
+        "Status: open — decided by <the project owner>, <YYYY-MM-DD>\n"
+        f"Read when: {read_when}\n"
+        "\n"
+        f"{body.rstrip()}\n"
+        "\n"
+        "## Decided\n"
+        "\n"
+        "- <YYYY-MM-DD> — <the decision this doc rests on, and who "
+        "made it. Delete this section if the doc rests on no dated "
+        "owner decision.>\n"
+    )
+
+
+def _design_doc(title: str, read_when: str, body: str, *, kind: str = "current plan",
+                code: str | None = None) -> str:
+    """A design doc with the demo's header: kind in the Status
+    line, the Read when trigger, the optional Code trace line."""
+    lines = [f"# {title}", "", f"Status: {kind}", f"Read when: {read_when}"]
+    if code is not None:
+        lines.append(f"Code: {code}")
+    lines += ["", body.rstrip(), ""]
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# the plan: what a lay-down writes, as data before it touches the tree
+# ---------------------------------------------------------------------------
+
+
+class _Plan:
+    """One lay-down's facts: the recorded answers and selections
+    every template is rendered from."""
+
+    def __init__(self, *, topic: str, surfaces: list[str], code_roots: list[str],
+                 modules: list[str], languages: list[str], machines: list[str],
+                 tool_areas: list[str]):
+        self.topic = topic
+        self.surfaces = surfaces
+        self.code_roots = code_roots
+        self.modules = modules
+        self.languages = languages
+        self.machines = machines
+        self.tool_areas = tool_areas
+
+    def has(self, module: str) -> bool:
+        return module in self.modules
+
+    def session_file(self, surface: str) -> str:
+        return f"protocol/session-{surface}.md"
+
+
+def _agents_section(plan: _Plan) -> str:
+    """The starter's marked section of the root AGENTS.md: the
+    actor/path table, the boot set, the Need → File table, and
+    the two folders' pointer in the prescribed three sentences."""
+    rows = ["| Any agent, on the default path | `protocol/work-cycle.md` |"]
+    for surface in plan.surfaces:
+        target = plan.session_file(surface) if plan.has("sessions") else "protocol/work-cycle.md"
+        rows.append(f"| The {surface} surface | `{target}` |")
+    paths = "\n".join(rows)
+    return f"""{STARTER_BEGIN}
+## Working in this repo — the design/protocol system
+
+| Who is acting | Start from |
+|---|---|
+{paths}
+
+Boot with this file, your path file, `protocol/agent-protocol.md`
+and `design/constraints.md` — nothing else until a route sends
+you further. The human topic index is `design/README.md`; it is
+not a boot file, and its tables are not read "for context".
+
+| Need | File |
+|---|---|
+| The plan and its progress | `design/roadmap.yaml` (rendered as `ROADMAP.md`) |
+| What the project is | `design/README.md`, then the door it names |
+| How work is done here | `protocol/README.md` |
+| Which files a system owns | `design/code-map.md` |
+| The numbers | `design/tunables.md` |
+| Open work | `design/tasks/` |
+
+`design/` holds the settled designs for the project itself —
+what it is, how its parts are shaped, and why. `protocol/`
+holds how agents work in and around the repo — procedures,
+checklists, standing rules. The two never mix in one file: a
+doc that does both is two docs waiting to be split. Agent
+navigation is `design/routes.yaml` alone — a door's Job table
+may name its own siblings, and nothing else names doc paths;
+there is no "see also".
+{STARTER_END}"""
+
+
+def _routes_text(plan: _Plan) -> str:
+    """The routes.yaml skeleton: the demo's role taxonomy in the
+    block style the subset parser reads, with the plan's recorded
+    facts filled in. Only fields a GameRight checker or command
+    reads — or that name a file it existence-checks — are
+    declared; the rest of the demo's machinery (verification
+    attachments and the like) is deliberately not copied as
+    decorative YAML."""
+    out: list[str] = [
+        "# The routing graph: agent navigation for this tree's design",
+        "# and protocol docs — who reads what, when. Machine-readable",
+        "# truth; the human sketch is the `graph` starter module's",
+        "# protocol doc. Written by `gameright setup starter`; kept",
+        "# by hand from here.",
+        "version: 1",
+        "",
+    ]
+    if plan.code_roots:
+        roots = ", ".join(plan.code_roots)
+        out += [
+            "# Where the project's own code lives: the live set the",
+            "# code map, the file caps and the lint group read.",
+            f"code_roots: [{roots}]",
+            "",
+        ]
+    out += [
+        "boot:",
+        "  agents: AGENTS.md",
+        "  paths:",
+        "    default: protocol/work-cycle.md",
+    ]
+    for surface in plan.surfaces:
+        if plan.has("sessions"):
+            out.append(f"    {surface}: {plan.session_file(surface)}")
+    out += [
+        "",
+        "requires:",
+        "  default:",
+        "    - protocol/agent-protocol.md",
+        "    - design/constraints.md",
+        "",
+        "indexes:",
+        "  topics: design/README.md",
+        "  protocol: protocol/README.md",
+        "  live: design/code-map.md",
+        "  numbers: design/tunables.md",
+        "  benchmarks: design/benchmarks/README.md",
+    ]
+    if plan.has("graph"):
+        out.append("  graph: protocol/load-graph.md")
+    if plan.has("tools-code-map"):
+        out.append("  tools_live: design/tools-code-map.md")
+    if plan.has("archives"):
+        out.append("  archives: design/archives.md")
+    out += [
+        "",
+        "doors:",
+        "  overview:",
+        "    file: design/overview.md",
+        '    read_when: "project purpose, scope, principles, non-goals"',
+        "    jobs: {}",
+        f"  {plan.topic}:",
+        f"    file: design/{plan.topic}.md",
+        f'    read_when: "<the triggers for {_title(plan.topic)} — the owner replaces these with the real ones>"',
+        "    jobs: {}",
+        "",
+        "gates:",
+        "  agent_protocol:",
+        "    file: protocol/agent-protocol.md",
+        "    when: starting_or_resuming_work",
+        "  prove:",
+        "    file: protocol/prove.md",
+        "    when: choose_run_or_report_a_proof",
+        "  tools:",
+        "    file: protocol/tools.md",
+        "    when: pick_run_add_or_document_a_tool",
+        "  doc_library:",
+        "    file: protocol/doc-library.md",
+        "    when: scripted_doc_or_map_edit",
+        "  handoff:",
+        "    file: protocol/handoff.md",
+        "    when: survey_handoff_or_resume",
+        "  release:",
+        "    file: protocol/release.md",
+        "    when: ship_or_release_a_version",
+    ]
+    module_gates: list[tuple[str, str, str]] = []
+    if plan.has("refactor"):
+        module_gates.append(("refactor", "protocol/refactor.md", "splitting_or_moving_code"))
+    if plan.has("worker"):
+        module_gates.append(("worker", "protocol/worker.md", "a_restricted_worker_is_running"))
+    for name in plan.languages:
+        module_gates.append((f"language_{name}", f"protocol/language-{name}.md", f"editing_{name}_code"))
+    for name in plan.machines:
+        module_gates.append((f"machine_{name}", f"protocol/machine-{name}.md", f"work_runs_on_{name}"))
+    if plan.has("media"):
+        module_gates.append(("media_generation", "protocol/media-generation.md", "generating_or_reviewing_media"))
+    if plan.has("coverage"):
+        module_gates.append(("coverage", "protocol/coverage.md", "judging_phase_or_release_acceptance"))
+    if plan.has("freeze"):
+        module_gates.append(("freeze", "protocol/freeze.md", "this_tree_is_frozen_or_maintenance_only"))
+    if plan.has("automation"):
+        module_gates.append(("automation", "protocol/automation.md", "a_scheduled_job_or_local_model_runs"))
+    if plan.has("skills"):
+        module_gates.append(("skills", "protocol/skills.md", "packaging_a_role_workflow_as_a_skill"))
+    for gate, file, when in module_gates:
+        out += [f"  {gate}:", f"    file: {file}", f"    when: {when}"]
+    out += [
+        "",
+        "recipes: {}",
+        "worker_jobs: {}",
+        "skills: {}",
+        "",
+        "human:",
+        "  - README.md",
+        "",
+        "exempt:",
+        "  - design/changelog/",
+        "  - design/refs/",
+        "  - design/tasks/",
+        "",
+        "conflicts_with: {}",
+        "boot_max: {}",
+        "fetch_ban: {}",
+        "",
+    ]
+    return "\n".join(out)
+
+
+def _design_index(plan: _Plan) -> str:
+    """design/README.md in the prescribed shape: intro, the
+    two-axis status key, house rules, the foundation table, the
+    When → File topic table, and the boundary section."""
+    extra_foundation = ""
+    if plan.has("tools-code-map"):
+        extra_foundation += (
+            "| design/tools-code-map.md | The second code map: the "
+            "project's own tools, one row per system |\n"
+        )
+    if plan.has("archives"):
+        extra_foundation += (
+            "| design/archives.md | The catalogue of historical "
+            "builds and artifacts, by pinned commit |\n"
+        )
+    return f"""# Design index
+
+Status: index
+
+The human index of `design/`: what the project is — its settled
+designs, its plan, its numbers. This file is the topic index
+only: it is not a boot file, and no session opens its tables
+"for context". Agents are routed by `AGENTS.md` and
+`design/routes.yaml`; this index is for humans and for topic
+discovery.
+
+## Status key
+
+Two axes, kept separate — a doc's *kind* (what it is) and its
+*lifecycle* (where it stands). Neither is free text: both
+vocabularies are closed, declared here and in
+`protocol/README.md` and nowhere else, so a new word is a
+deliberate amendment to this key, never a drift.
+
+Kinds (the `Status:` header in a design doc): `current plan`
+(a design the project is building to), `index` (a front door
+like this one), `record` (a measured or decided record of
+what happened).
+
+Lifecycle (the Status column in this index's tables):
+`settled` (decided and in force), `in build` (decided, being
+built), `open` (questions still the owner's to answer).
+
+## House rules
+
+- One concern per file. A design doc that grows a procedure —
+  how agents build, run or check the thing — splits that part
+  into `protocol/`; the two folders never mix in one file.
+- An unmade owner decision stays an open question in the doc,
+  never an agent-filled assumption.
+- Numbers live in `design/tunables.md`, not in prose.
+- Every design doc is routed in `design/routes.yaml`, and the
+  routing is checked (`gameright prove load-graph`) — in CI,
+  not by memory.
+- The code map is patched in the same change as the code it
+  maps.
+
+## Foundation documents
+
+| Doc | What it is |
+|---|---|
+| design/overview.md | The project's purpose, scope, principles and open questions |
+| design/constraints.md | The hard constraints a change may not cross |
+| design/routes.yaml | The routing graph: the machine-readable map of these docs |
+| design/code-map.md | One row per system, naming its live files |
+| design/tunables.md | The numbers layer |
+| design/roadmap.yaml | The plan (the source; rendered as `ROADMAP.md`) |
+| design/tasks/ | One file per open task, with a generated index |
+| design/benchmarks/README.md | Measured records and their provenance rules |
+| design/refs/README.md | The task-reference convention |
+{extra_foundation}
+## Topics
+
+| When the work is about… | File |
+|---|---|
+| project purpose, scope, principles | design/overview.md |
+| <the triggers for {_title(plan.topic)} — the owner replaces these> | design/{plan.topic}.md |
+
+## What does not live here
+
+- `protocol/` — how agents work: procedures, checklists,
+  standing rules. Its own index is `protocol/README.md`.
+- `changelog/` — the release record: one entry per change
+  under `changelog/unreleased/`, assembled into the record by
+  `gameright doc changelog`. A record, not design.
+- `ROADMAP.md` and `roadmap-badge.json` — generated from
+  `design/roadmap.yaml` by `gameright doc roadmap render`;
+  never edited by hand.
+- <Any neighbouring doc system the project already keeps — a
+  legacy `docs/` tree, a decisions log — named here by the
+  owner, with the path a note takes to be promoted into
+  `design/` when it earns one.>
+"""
+
+
+def _classification_rows(plan: _Plan) -> list[tuple[str, str, str]]:
+    """(file, class, kept by) for every file the starter lays
+    down — the authored / generated / tool-maintained /
+    CI-derived map the protocol index carries."""
+    rows = [
+        ("AGENTS.md (the starter section)", "authored", "the project; the section by `setup starter`"),
+        ("README.md (the roadmap markers)", "authored", "the project; the block between the markers by `doc roadmap render`"),
+        ("design/README.md", "authored", "the project"),
+        ("design/overview.md", "authored", "the project"),
+        ("design/constraints.md", "authored", "the project"),
+        ("design/routes.yaml", "authored", "the project, in the same change as the docs it routes"),
+        (f"design/{plan.topic}.md", "authored", "the project"),
+        ("design/code-map.md", "tool-maintained", "new system rows written into the table; membership by `doc code-map patch`, in the same change as the code"),
+        ("design/tunables.md", "tool-maintained", "`doc tunable set/add`, one row at a time"),
+        ("design/refs/README.md", "authored", "the project"),
+        ("design/benchmarks/README.md", "authored", "the project; the records it indexes are measured, not written from memory"),
+        ("design/roadmap.yaml", "tool-maintained", "`doc roadmap` (init / pillar / milestone / add / set)"),
+        ("ROADMAP.md", "generated", "`doc roadmap render` — never edited by hand"),
+        ("roadmap-badge.json", "generated", "`doc roadmap render` — never edited by hand"),
+        ("design/tasks/<id>.md", "tool-maintained", "`doc task new/update/done`"),
+        ("design/tasks/README.md (the index block)", "generated", "`doc task` — the block between its markers"),
+        ("protocol/README.md", "authored", "the project"),
+        ("protocol/*.md", "authored", "the project"),
+        ("changelog/unreleased/<entry>.md", "authored", "whoever makes the change the entry records"),
+        ("CHANGELOG.md", "generated", "`doc changelog assemble`, at release time"),
+        (".github/workflows/gameright.yml", "tool-maintained", "`setup ci` generates it; the project owns it thereafter"),
+        (".github/workflows/gameright-autorender.yml", "tool-maintained", "`setup ci --auto-render` generates it; it commits regenerated surfaces back"),
+        ("the checks' verdicts", "CI-derived", "the workflows above, on every pull request"),
+    ]
+    return rows
+
+
+def _protocol_index(plan: _Plan) -> str:
+    """protocol/README.md in the prescribed shape: intro naming
+    the root AGENTS.md as the entry point, the Doc | Covers |
+    Status table (the root file's row included), the status
+    key, and the classification map."""
+    rows = [
+        ("AGENTS.md", "The root router: actor paths, the boot set, the need-to-file table", "open"),
+        ("protocol/agent-protocol.md", "The core working law: authority, scope, open questions, honest reporting", "open"),
+        ("protocol/work-cycle.md", "The work cycle and the context-break rule", "open"),
+        ("protocol/handoff.md", "Survey, handoff and resume: the required fields", "open"),
+        ("protocol/prove.md", "The proof standard: the cheapest check that can falsify the claim", "open"),
+        ("protocol/tools.md", "The tool facade: jobs, starting tools, ownership", "open"),
+        ("protocol/doc-library.md", "Scripted document edits: the editors, idempotence, refusal before write", "open"),
+        ("protocol/release.md", "The release procedure, on GameRight's changelog scheme", "open"),
+    ]
+    if plan.has("graph"):
+        rows.append(("protocol/load-graph.md", "The human sketch of the routing graph and its citation rules", "open"))
+    for surface in plan.surfaces:
+        if plan.has("sessions"):
+            rows.append((plan.session_file(surface), f"The {surface} surface's entry: its boot set and write mechanics", "open"))
+            if plan.has("phases"):
+                for phase in PHASES:
+                    rows.append((f"protocol/session-{surface}-{phase}.md", f"The {surface} surface's {phase} phase", "open"))
+    if plan.has("worker"):
+        rows.append(("protocol/worker.md", "The restricted worker's constitution: mandate, read set, pass", "open"))
+        rows.append(("protocol/worker-jobs/README.md", "The worker job charters and their shape", "open"))
+    for name in plan.languages:
+        rows.append((f"protocol/language-{name}.md", f"The {_title(name)} language law: types, style, warnings", "open"))
+    if plan.has("refactor"):
+        rows.append(("protocol/refactor.md", "The split-and-move recipe for code and docs", "open"))
+    for area in plan.tool_areas:
+        rows.append((f"protocol/tools-{area}.md", f"The {_title(area)} tool catalogue", "open"))
+    for name in plan.machines:
+        rows.append((f"protocol/machine-{name}.md", f"Working on {_title(name)}: inventory, read summaries, write safely", "open"))
+    if plan.has("media"):
+        rows.append(("protocol/media-generation.md", "Isolation and review gates for generated media", "open"))
+    if plan.has("coverage"):
+        rows.append(("protocol/coverage.md", "The phase/acceptance checklist", "open"))
+    if plan.has("freeze"):
+        rows.append(("protocol/freeze.md", "Governance for a frozen or maintenance-only tree", "open"))
+    if plan.has("automation"):
+        rows.append(("protocol/automation.md", "Scheduled jobs and local-model automation: charters and failure reporting", "open"))
+    if plan.has("skills"):
+        rows.append(("protocol/skills.md", "How role workflows are packaged as reusable skills", "open"))
+    table = "\n".join(f"| {doc} | {covers} | {status} |" for doc, covers, status in rows)
+    classes = "\n".join(
+        f"| {file} | {kind} | {kept} |" for file, kind, kept in _classification_rows(plan)
+    )
+    return f"""# Agent protocol
+
+The index of `protocol/`: how agents work in and around this
+repo — operating procedures, machine protocols, checklists,
+standing working rules. The entry point is the root
+`AGENTS.md`; this folder is where protocol detail grows, by
+decisions, not by drift. What the project *is* lives in
+`design/`; the two never mix in one file.
+
+## Status key
+
+A protocol doc's Status line carries its *lifecycle*, one of
+a closed set: `settled` (decided and in force), `in build`
+(decided, being built), `open` (questions still the owner's
+to answer). A doc's *kind* — procedure, checklist, standing
+rule — is a separate axis, stated in its Covers line here;
+which folder a doc lives in is decided by what it governs,
+never by either axis. The vocabulary is declared here and in
+`design/README.md` and nowhere else.
+
+| Doc | Covers | Status |
+|---|---|---|
+{table}
+
+## What is authored, generated, tool-maintained, CI-derived
+
+Every file the starter laid down, classified — so nobody
+hand-edits a generated file or waits for a tool to maintain
+an authored one:
+
+| File | Class | Kept by |
+|---|---|---|
+{classes}
+
+The starter (`gameright setup starter`) laid this system
+down; everything in it is the project's to edit from here.
+"""
+
+
+def _core_files(plan: _Plan) -> dict[str, str]:
+    """The minimal core's authored files (the merge-managed
+    AGENTS.md / README.md and the generator-owned surfaces are
+    handled by their own paths in the run)."""
+    topic_title = _title(plan.topic)
+    files: dict[str, str] = {}
+    files["design/README.md"] = _design_index(plan)
+    files["design/overview.md"] = _design_doc(
+        "Overview",
+        "project purpose, scope, principles, what this project is",
+        """<The project's front door: what it is, in the owner's
+words. The starter lays down the questions; the owner answers
+them. An unanswered question stays a question — agents do not
+fill these in by assumption.>
+
+## Purpose
+
+<What is this project for? Who is it for?>
+
+## Scope
+
+<What is in? What is explicitly out?>
+
+## Principles
+
+<The few rules every design choice here answers to.>
+
+## Non-goals
+
+<What this project will not become, however easy it would be.>
+
+## Acceptance
+
+<How anyone can tell the project is doing its job. The hard
+constraints live in design/constraints.md.>
+
+## Open questions
+
+- <A decision only the owner can make, still unmade.>""",
+        code="none yet",
+    )
+    files["design/constraints.md"] = _design_doc(
+        "Constraints",
+        "before changing scope, shape, or anything the project promises",
+        """The hard constraints: the lines a change may not cross
+without the owner's explicit say-so. Product scope lives
+here; code-architecture rules live with the doors they
+govern, and working rules live in `protocol/` — this file is
+what the project promises, not how it is built or how agents
+work.
+
+## Hard constraints
+
+- <A line that may not be crossed, and whose line it is.>
+
+## Completion
+
+A piece of work is complete when it meets the acceptance
+criteria in `design/overview.md` and crosses none of the
+lines above. The proof standard is `protocol/prove.md`.""",
+        code="none yet",
+    )
+    files["design/routes.yaml"] = _routes_text(plan)
+    files[f"design/{plan.topic}.md"] = _design_doc(
+        topic_title,
+        f"<the triggers for {topic_title} — the owner replaces these with the real ones>",
+        f"""This file is the door for {plan.topic}: the shared rules
+every job under it follows. Open the Job-table sibling only
+when its row matches the work in hand; the settled design
+for a job lives in its sibling, not here.
+
+<Shared rules that apply to every job under this door. The
+owner writes the real ones; until then this door is a frame,
+not a design.>
+
+| Job | Open |
+|---|---|
+| <no jobs yet — add a row when a job earns its own file> | — |""",
+        code="none yet",
+    )
+    files["design/code-map.md"] = """# Code map
+
+Status: index
+Read when: finding which files a system owns, or adding code
+
+One row per system: the system, and its live files as
+backtick-ticked paths. A bare basename inherits the folder of
+the last full path before it; a tick ending in `/` names a
+folder and covers everything under it.
+
+The map is kept in the same change as the code: a new system
+earns a new row written into the table; after that, a change
+that adds, moves or deletes a live file patches its row's
+membership (`gameright doc code-map patch`). `gameright doc
+code-map check` diffs this table against the live files — a
+script no row covers, a listed file that is not there, a
+file in two rows. There are no rows yet: the first system
+earns the first row when its code lands.
+
+| System | Live files |
+| --- | --- |
+"""
+    files["design/tunables.md"] = _design_doc(
+        "Tunables",
+        "a number the project runs on changes, or you need its current value",
+        """The numbers layer: values the project runs on live in
+tables like this one, never buried in prose — a design doc
+says what a number governs, this file says what it is. Rows
+are read and patched one at a time (`gameright doc tunable
+get/set/add`), and the same key with two different Live
+values anywhere in `design/tunables*.md` is drift the
+checker fails.
+
+Split by domain (`design/tunables-<domain>.md`) only when
+this file grows past comfortable reading, or a domain's
+numbers get their own jobs — not before.
+
+| Key | Live |
+| --- | --- |""",
+    )
+    files["design/refs/README.md"] = """# Task references
+
+Status: index
+Read when: a task needs an image or file a session must look at
+
+Reference material for a task — screenshots, images, captured
+output — lives at `design/refs/<task-id>/`, one folder per
+task, named for the task it serves. A reference is linked or
+named from its task file, with a caption saying what it shows
+and what to compare against.
+
+Refs are exempt from routing (`design/routes.yaml` says so)
+and from the doc checks: they are evidence, not design. When
+the task finishes, delete its refs folder with it — a refs
+folder whose task is gone is litter.
+"""
+    files["design/benchmarks/README.md"] = """# Benchmarks
+
+Status: index
+Read when: recording a measurement, or comparing one against an earlier record
+
+Measured records live here, one file per measured subject
+(`design/benchmarks/<subject>.md`). A record states what was
+measured and carries its provenance: the date, the machine,
+the commit, the version, the environment, and the method.
+
+Measurements and thresholds are different things and live in
+different places: a record says what was measured; a budget
+or threshold it is judged against lives in
+`design/tunables.md`. Compare records only within one
+machine — numbers from different machines are different
+measurements, not a trend.
+
+There are no records yet; the first measurement earns the
+first file.
+"""
+    files["protocol/README.md"] = _protocol_index(plan)
+    files["protocol/agent-protocol.md"] = _protocol_doc(
+        "Agent protocol",
+        "starting or resuming work; any question about what an agent may do here",
+        """The core working law for agents in this repo. The
+folder index is `protocol/README.md`; the cycle a piece of
+work follows is `protocol/work-cycle.md`.
+
+## Authority
+
+The owner's word governs. Docs state decisions that were
+made; where two docs disagree, the more specific and more
+recent decision governs, and the losing doc is corrected in
+the same change that notices. Where no decision exists, the
+question is the owner's — mark it as an open question in the
+owning doc and ask; never fill it in by assumption.
+
+## Scope
+
+Do the work that was asked. Adjacent improvements are
+reported, not smuggled into the change; a change that does
+two things says so, or is two changes.
+
+## Placeholders name decisions
+
+Starter text in angle brackets is a decision the owner has
+not made yet. Replacing it with invented project content —
+a fake system, a plausible number, a benchmark nobody
+measured — is the one unforgivable edit: it turns a visible
+question into invisible fiction.
+
+## Same-change upkeep
+
+The docs move with the work: a change that moves code
+patches the code map, a change that moves a design updates
+its door and the routes, a finished task is closed through
+the task command. The checks named in `protocol/prove.md`
+run in CI; a red check is part of the change, not a later
+chore.
+
+## Honest reporting
+
+Report what was verified and what was not, what is rough
+and what is missing. A result that hides its limits reads
+as a stronger claim than the work supports, and the next
+session plans on it.""",
+    )
+    files["protocol/work-cycle.md"] = _protocol_doc(
+        "Work cycle",
+        "beginning any piece of work; resuming after a break",
+        """Every piece of work runs the same cycle:
+
+1. **Understand.** Read the door the routes send you to,
+   the code-map row, and the open task if there is one.
+   State what you are about to change and what would prove
+   it.
+2. **Implement.** Make the change, in the smallest coherent
+   step. Keep the docs true as you go, not after.
+3. **Verify.** Run the cheapest check that can falsify the
+   claim the change makes (`protocol/prove.md`), and read
+   its output — the whole output, not the exit code alone.
+4. **Finish.** Update the task file (or close it through
+   `gameright doc task done`), the code map, the routes and
+   the indexes in the same change; add the changelog entry;
+   report per `protocol/agent-protocol.md`.
+
+## The context-break rule
+
+When a session is about to end, compact, or hand off, the
+state goes into the task file first — what is done, what is
+not, the next step, and anything learned that the next
+session would otherwise rediscover the hard way. Chat
+history is not storage; the task file is. The handoff shape
+is `protocol/handoff.md`.""",
+    )
+    files["protocol/handoff.md"] = _protocol_doc(
+        "Handoff",
+        "surveying work, handing work off, or resuming someone else's work",
+        """A handoff is a survey another session can resume from
+without re-deriving anything. It lives in the task file
+(`gameright doc task update`), or in the reply when there is
+no task.
+
+A handoff carries, in this order:
+
+- **Goal** — what the work is for, in one or two sentences.
+- **State** — what is done, what is in flight, what is
+  untouched, each named plainly.
+- **Decisions made** — and where each is recorded (the doc
+  that now states it).
+- **Failed attempts** — what was tried and ruled out, and
+  why, so nobody pays for the same lesson twice.
+- **Baselines and evidence** — the measurements or check
+  outputs the state rests on, with their provenance.
+- **Open questions** — the owner's decisions still unmade,
+  marked as questions.
+- **Remaining work** — the next steps, in order.
+- **Resume** — the one line a fresh session starts from:
+  the file to open and the first thing to do.""",
+    )
+    files["protocol/prove.md"] = _protocol_doc(
+        "Prove",
+        "choosing, running or reporting the proof for any change",
+        """The proof standard: state the claim, then run the
+cheapest check that can falsify it, then read the output.
+
+- **Intent first.** Name what the change claims before
+  choosing the check; a check that cannot fail on the claim
+  proves nothing about it.
+- **Read the output.** A gate that was not read did not
+  run. Report evidence and limits together: what passed,
+  what was not covered, what could not be run here.
+- **Gates passing is not acceptance.** The checks prove the
+  claims they check; acceptance is the owner's criteria in
+  `design/overview.md` and the lines in
+  `design/constraints.md`.
+
+The checks this tree runs, all of them wired into CI by
+`gameright setup ci` at lay-down:
+
+| Change kind | Proof |
+|---|---|
+| Routing or doc structure | `gameright prove load-graph` |
+| Code added, moved or deleted | `gameright doc code-map check` |
+| The plan or its renders | `gameright doc roadmap check` |
+| Task files | `gameright doc task check` |
+| Any change | a `changelog/unreleased/` entry (`gameright doc changelog check` in CI) |
+| <the project's own tests and gates> | <the commands, filled in by the project> |""",
+    )
+    files["protocol/tools.md"] = _protocol_doc(
+        "Tools",
+        "picking, running, adding or documenting a tool",
+        """The tool facade: which tool a job starts with, and
+where its detail lives. A tool has one owner; a job has one
+starting tool.
+
+Rules:
+
+- **Extend or fix the tool rather than working around it.**
+  A workaround is a second, unowned tool that happens to be
+  a habit.
+- A tool's contract is its output: the verdict line and the
+  exit code are the interface; prose is commentary.
+- New tools are catalogued here in the same change that adds
+  them, with their owner.
+
+| Job | Start with | Detail |
+|---|---|---|
+| Check the routing graph | `gameright prove load-graph` | `design/routes.yaml` |
+| Work the plan | `gameright doc roadmap` | `design/roadmap.yaml` |
+| Hand work between sessions | `gameright doc task` | `design/tasks/` |
+| Read or patch the numbers | `gameright doc tunable` | `design/tunables.md` |
+| <a job this project's own tools do> | <the tool> | <its catalogue or doc> |
+
+When a catalogue outgrows this file, it moves to
+`protocol/tools-<area>.md` siblings (the `tool-catalogues`
+starter module) and this facade keeps the Job rows.""",
+    )
+    files["protocol/doc-library.md"] = _protocol_doc(
+        "Doc library",
+        "editing design docs, the code map, task files or tunables through the tools",
+        """Document edits go through the scripted editors, not
+by hand, wherever an editor exists:
+
+- `gameright doc patch` for bounded edits to a doc,
+- `gameright doc code-map patch` for code-map rows,
+- `gameright doc task` for task files and their index,
+- `gameright doc tunable set/add` for numbers,
+- `gameright doc roadmap` for the plan and its renders.
+
+The discipline the editors keep, and hand edits must keep
+when no editor fits: edits are idempotent (running one twice
+changes nothing the second time); a file's own BOM and line
+endings survive an edit; an editor refuses in plain words
+*before* writing when its input does not parse, and never
+writes half an edit. When an editor cannot do a job, fix or
+extend the editor in the same change — do not work around it
+by hand and leave the gap for the next session.""",
+    )
+    files["protocol/release.md"] = _protocol_doc(
+        "Release",
+        "shipping or releasing a version; writing the changelog entry for a change",
+        """Releases run on GameRight's changelog scheme; the
+mechanics are `gameright doc changelog`'s and are not
+restated here.
+
+- Every change carries one entry in
+  `changelog/unreleased/`, declaring its bump (patch / minor
+  / major) and whether it ships. No exemptions.
+- The version is derived from the entries and the last
+  release — never hand-written, never a date or a week
+  number.
+- A release assembles the entries into `CHANGELOG.md`
+  (`gameright doc changelog assemble`) and stamps the
+  derived version; the release commit is tagged with it.
+- <Who may cut a release, on what cadence, and how the tag
+  is placed (CI on merge, or by hand) — the owner's call,
+  recorded here when made.>""",
+    )
+    return files
+
+
+def _module_files(plan: _Plan) -> dict[str, str]:
+    """The opt-in modules' files — only the selected ones. Each
+    is a frame in the same shapes as the core: prompts and empty
+    tables, never invented project content."""
+    files: dict[str, str] = {}
+    if plan.has("graph"):
+        files["protocol/load-graph.md"] = _protocol_doc(
+            "Load graph",
+            "changing routes, doors, or how docs cite each other",
+            """The human sketch of the routing graph. The
+machine-readable truth is `design/routes.yaml`; this doc is
+the picture a human reads, and `gameright prove load-graph`
+is the check that keeps the two in agreement — in CI, from
+the day the starter laid this system down.
+
+## The picture
+
+Boot (`AGENTS.md` + the path file) → requires → the door the
+work matches → that door's Job table → gates when their
+trigger fires. Indexes are lookup surfaces, reached when a
+route names them, never boot files.
+
+## Citation rules
+
+- Navigation is `design/routes.yaml` alone. Topic bodies do
+  not name doc paths; there is no "see also".
+- The one exception: a door's Job table names its own
+  siblings — that table is routing, written in the door.
+- Boot expectations derive from `design/routes.yaml` alone.
+  A checker, a doc, or a habit that hard-codes a second copy
+  of the boot set is a bug: the routes change, the copies
+  rot.
+- When a doc is added, moved or renamed, its routes entry
+  moves in the same change, and `prove load-graph` is the
+  proof it still holds together.""",
+        )
+    if plan.has("sessions"):
+        for surface in plan.surfaces:
+            body = f"""The entry doc for the {surface} surface: what
+a session acting as {surface} boots with, and the mechanics
+that are this surface's alone.
+
+## Boot set
+
+`AGENTS.md`, this file, `protocol/agent-protocol.md`,
+`design/constraints.md` — then the door the work matches.
+Anything beyond that is opened because a route sent you
+there, not for context.
+
+## This surface's mechanics
+
+<The write mechanics, tools and habits that belong to the
+{surface} surface and no other — filled in as the surface
+earns them. Shared mechanics live in the core protocol
+docs, not here.>"""
+            if plan.has("phases"):
+                phase_rows = "\n".join(
+                    f"| {phase.capitalize()} | protocol/session-{surface}-{phase}.md |"
+                    for phase in PHASES
+                )
+                body += f"""
+
+## Phases
+
+This surface works in phases; each phase has its own doc,
+opened when the phase starts:
+
+| Phase | Doc |
+|---|---|
+{phase_rows}"""
+            files[plan.session_file(surface)] = _protocol_doc(
+                f"Session: {surface}", f"acting as the {surface} surface", body
+            )
+            if plan.has("phases"):
+                for phase in PHASES:
+                    files[f"protocol/session-{surface}-{phase}.md"] = _protocol_doc(
+                        f"Session: {surface} — {phase}",
+                        f"the {surface} surface enters its {phase} phase",
+                        f"""The {phase} phase of the {surface} surface.
+
+## The phase's job
+
+<What this phase produces, and what it must not produce —
+the phase before it and the phase after it own those.>
+
+## Exit
+
+<What must be true, and recorded where, before the work
+leaves this phase. The next phase opens this doc's exit
+record, not the chat history.>""",
+                    )
+    if plan.has("worker"):
+        files["protocol/worker.md"] = _protocol_doc(
+            "Worker constitution",
+            "a restricted worker is running, or a job is being chartered for one",
+            """A worker is a restricted agent: it does exactly
+the job its charter names, with the read set its charter
+names, and stops at the charter's edges. This constitution
+is the standing law every charter inherits.
+
+## The worker's law
+
+- **Narrower scope wins.** The charter's mandate is the
+  whole job. Work outside it is not initiative; it is a
+  report back, not a change.
+- **The read set is closed.** The charter names what the
+  worker may read. Anything else is opened only if the
+  charter's routes lead there.
+- **Pass is defined by the charter.** The worker reports
+  against the charter's pass definition, with evidence —
+  never against its own sense of done.
+- **No silent invention.** Missing facts are reported as
+  missing. A worker never fills a gap with a plausible
+  guess and presents the result as found.
+- **Escalate, don't improvise.** A charter contradiction,
+  a missing input, a failing gate the job did not cause:
+  stop, report plainly, wait.
+
+## What a worker never does
+
+- Widens its own mandate or read set.
+- Edits the charter it is running under.
+- Reports a check it did not run as run.""",
+        )
+        files["protocol/worker-jobs/README.md"] = """# Worker jobs
+
+Status: open — decided by <the project owner>, <YYYY-MM-DD>
+Read when: chartering a job for a restricted worker
+
+One file per worker job: `protocol/worker-jobs/<job>.md`.
+A job charter is complete when a worker who has read only
+the charter and `protocol/worker.md` can do the job and
+report against it. A charter carries:
+
+- **Mandate** — the job, in one paragraph, and its edges:
+  what is explicitly not the job.
+- **Read set** — the files and surfaces the worker may
+  read, named exactly.
+- **Inputs** — what the job starts from, and where each
+  input lives.
+- **Pass** — the definition of done, as checks that can
+  fail, with the evidence each produces.
+- **Report** — where the result goes, and in what shape.
+
+There are no charters yet; the first job earns the first
+file.
+"""
+    for name in plan.languages:
+        files[f"protocol/language-{name}.md"] = _protocol_doc(
+            f"Language: {name}",
+            f"writing or reviewing {_title(name)} code",
+            f"""The {_title(name)} law for this repo: the rules
+{_title(name)} code here follows beyond what the compiler
+enforces. Filled in by the project as its conventions
+settle; an empty section is a convention not yet chosen,
+not permission to improvise one per file.
+
+## Types and shapes
+
+<The typing and data-shape conventions.>
+
+## Style
+
+<Formatting, naming, and structure conventions the formatter
+does not decide.>
+
+## Warnings
+
+<Which warnings are errors here, and which are noise — and
+who decided.>""",
+        )
+    if plan.has("refactor"):
+        files["protocol/refactor.md"] = _protocol_doc(
+            "Refactor",
+            "splitting or moving code or docs — any change whose shape is the point",
+            """The split-and-move recipe. A refactor changes
+shape, never behaviour; a change that needs both does the
+refactor first, proves it, then changes behaviour on top.
+
+## The recipe
+
+1. Name the split: what moves, from where, to where, and
+   what stays. Write it in the task or the change itself
+   before touching anything.
+2. Move in the smallest steps that each leave the tree
+   working; run the affected checks after each step, not
+   at the end.
+3. Update every surface that names the moved thing in the
+   same change: the code map, the routes, the indexes, the
+   docs that cite it.
+4. Prove: the full check set for the touched areas, plus a
+   search for the old name returning nothing live.
+
+## Checklist
+
+- [ ] The split is named before it starts.
+- [ ] No behaviour change rides along.
+- [ ] Code map, routes and indexes updated in-change.
+- [ ] The old name survives only in records (changelog,
+      history), never in live surfaces.""",
+        )
+    if plan.has("tools-code-map"):
+        files["design/tools-code-map.md"] = """# Tools code map
+
+Status: index
+Read when: finding which files one of the project's own tools owns
+
+The second code map: the project's own tooling is a separate
+universe from the product code — its own systems, its own
+rows, its own churn — so it gets its own map rather than
+crowding `design/code-map.md`. The format and the discipline
+are the same: one row per system, live files as backtick-
+ticked paths, patched in the same change as the code.
+
+| System | Live files |
+| --- | --- |
+"""
+    for area in plan.tool_areas:
+        files[f"protocol/tools-{area}.md"] = _protocol_doc(
+            f"Tools: {area}",
+            f"a {_title(area)} job needs a tool, or one is being added",
+            f"""The {_title(area)} tool catalogue: the fine
+detail under the `protocol/tools.md` facade. One row per
+job; the detail column names the tool's own doc or help.
+
+| Job | Tool | Detail |
+|---|---|---|
+| <a {_title(area)} job> | <the tool> | <where its contract lives> |
+
+Catalogue rules: a tool appears here when it exists, with
+its owner; a job with no tool says so in its row rather
+than leaving the next session to guess.""",
+        )
+    for name in plan.machines:
+        files[f"protocol/machine-{name}.md"] = _protocol_doc(
+            f"Machine: {name}",
+            f"work runs on {_title(name)}, or its state matters to the work",
+            f"""Working on {_title(name)}. Machines are named
+descriptively — what they are and what they run — never by
+an absolute path or a private address; those live in the
+machine's own configuration, not in this doc.
+
+## Inventory
+
+<What the machine is: hardware, operating system, the
+runtimes and tools the work depends on, and how a session
+reaches it.>
+
+## Read summaries, not raw state
+
+When this machine's state matters, read the smallest
+summary that answers the question — a status command's
+verdict, not a directory listing of everything. Raw dumps
+are for diagnosis, and are labelled as such when taken.
+
+## Write safely
+
+<The write discipline for this machine: what may be
+written directly, what goes through a queue or a job, what
+is never touched while work is running.>""",
+        )
+    if plan.has("media"):
+        files["protocol/media-generation.md"] = _protocol_doc(
+            "Media generation",
+            "generating, reviewing or shipping generated media",
+            """Generated media is produced in isolation and
+admitted by review — never written straight into the
+project's live surfaces.
+
+## Isolation
+
+Generation happens in a scratch area, with the inputs
+recorded (the prompt or source, the model and version, the
+settings, the seed where there is one). An output whose
+inputs are not recorded is not reviewable and is not kept.
+
+## Review gates
+
+- An output is reviewed against the brief it was generated
+  from, by a session that did not generate it where the
+  work allows.
+- What passes is copied into its real home with its
+  provenance; what fails is deleted or kept in scratch as
+  a named counterexample — never left ambiguous.
+- <The project's own gates: sizes, formats, licences,
+  likeness rules — filled in as they are decided.>""",
+        )
+    if plan.has("coverage"):
+        files["protocol/coverage.md"] = _protocol_doc(
+            "Coverage",
+            "judging whether a phase, a surface or a release is actually covered",
+            """The acceptance checklist, kept separate from
+`design/constraints.md`: constraints are the lines a change
+may not cross; this doc is how the project tells whether
+what it claims to have is actually there — every surface
+exercised, every claim with its proof named.
+
+| Area | Covered by | Last exercised |
+|---|---|---|
+| <a surface or claim> | <the check, walk or record that covers it> | <date, or "never" — said plainly> |
+
+A row whose coverage is "we believe it works" is not
+coverage; it is a gap wearing a row. Gaps are listed as
+gaps, with the work that would close them.""",
+        )
+    if plan.has("freeze"):
+        files["protocol/freeze.md"] = _protocol_doc(
+            "Freeze",
+            "this tree is frozen or in maintenance-only mode",
+            """The governance for a frozen tree: what may
+still change, what may not, and who lifts the freeze.
+
+## Permitted while frozen
+
+- <The change classes still allowed — typically: fixes for
+  data loss or security, and nothing else.>
+
+## Not permitted
+
+- <Everything else: features, refactors, cleanups,
+  "while I'm here" changes of any size.>
+
+## The freeze
+
+- Frozen by: <name, date, and the reason>
+- Lifted by: <who may lift it, and what has to be true
+  first>
+
+A change that argues it is an exception is reviewed
+against this doc, not against its own urgency.""",
+        )
+    if plan.has("archives"):
+        files["design/archives.md"] = _design_doc(
+            "Archives",
+            "finding or citing a historical build or artifact",
+            """The catalogue of historical builds and
+artifacts: what was published, when, and the exact commit
+it was built from. A row is a record, written when the
+artifact ships and never edited after — a correction is a
+new note under the row, dated.
+
+| Artifact | Published | Commit | Notes |
+|---|---|---|---|
+| <nothing archived yet> | — | — | — |""",
+            kind="record",
+        )
+    if plan.has("automation"):
+        files["protocol/automation.md"] = _protocol_doc(
+            "Automation",
+            "a scheduled job or a local-model automation runs, or one is being added",
+            """The protocol for unattended work: scheduled
+jobs, watchers, and local-model automation. Unattended work
+runs under a charter, like a worker's, and reports like
+one.
+
+## The charter rule
+
+Every automated job has a written charter before it runs:
+its trigger, its inputs, its one job, its outputs, and
+where its report goes. A job without a charter is a script
+someone forgot, and it is retired or chartered — not left
+running on trust.
+
+## Failure reporting
+
+A failed run reports itself in the same channel a success
+does, in the same shape, naming what failed and what state
+it left behind. Silence is never a success signal: a job
+that cannot report its failure is not finished being
+built.
+
+## Local models
+
+<A local model's output is a draft until a check or a
+review admits it — the same isolation and review gates as
+generated media (`protocol/media-generation.md`) where
+that module is in force, and this rule where it is not.>""",
+        )
+    if plan.has("skills"):
+        files["protocol/skills.md"] = _protocol_doc(
+            "Skills",
+            "packaging a role's workflow as a reusable skill, or picking one up",
+            """How this project packages role workflows as
+skills: a skill is a workflow a role runs often enough
+that re-deriving it each session costs more than writing
+it down once, well.
+
+## When a workflow becomes a skill
+
+- It has run the same way at least twice, and the shape
+  held.
+- Its inputs, steps and pass definition can be written
+  without the session that invented it present.
+- Getting it wrong has a cost worth preventing.
+
+## The registry
+
+| Skill | Serves | Lives at |
+|---|---|---|
+| <no skills yet> | — | — |
+
+The routing graph's `skills` bucket in
+`design/routes.yaml` names the same set for agents; this
+table is the human picture. The two are updated in the
+same change.""",
+        )
+    return files
+
+
+# ---------------------------------------------------------------------------
+# the run
+# ---------------------------------------------------------------------------
+
+
+def _run_cli(argv: list[str]) -> tuple[int, list[str]]:
+    """Dispatch one command through the CLI itself — the path a
+    user takes — with its output captured. Mirrors
+    cisetup.auto_render_run: the buffer is the stream, the log
+    root is a throwaway temp dir."""
+    from . import cli
+
+    buffer = io.StringIO()
+    with tempfile.TemporaryDirectory(prefix="gameright-starter-") as logs:
+        try:
+            code = cli.main(argv, stream=buffer, log_root=Path(logs))
+        except SystemExit:
+            code = 2
+    lines = [line for line in buffer.getvalue().splitlines() if line.strip()]
+    return code, lines
+
+
+def _result_line(lines: list[str]) -> str:
+    for line in reversed(lines):
+        if line.startswith("RESULT"):
+            return line
+    return lines[-1] if lines else "(no output)"
+
+
+# The prescribed finishing checks (issue #139's sequence, step
+# 5): the laid-down tree must pass the starter's own checkers.
+FINISHING_CHECKS = [
+    ("prove load-graph", ["prove", "load-graph"]),
+    ("doc code-map check", ["doc", "code-map", "check"]),
+    ("doc task check", ["doc", "task", "check"]),
+    ("doc roadmap check", ["doc", "roadmap", "check"]),
+    ("setup ci --check", ["setup", "ci", "--check"]),
+]
+
+
+def _validate(plan_args: dict) -> str | None:
+    """The plain-words argument refusals, checked before
+    anything is read or written. Returns the problem, or None."""
+    topic = plan_args["topic"]
+    if not KEBAB_RE.fullmatch(topic):
+        return (
+            f"--topic {topic!r} is not a kebab-case slug "
+            "(lowercase letters, digits and dashes, starting with "
+            "a letter or digit); the topic names the door file "
+            f"design/<topic>.md, so it must be one."
+        )
+    for label, values in (
+        ("surface", plan_args["surfaces"]),
+        ("language", plan_args["languages"]),
+        ("machine", plan_args["machines"]),
+        ("tool-area", plan_args["tool_areas"]),
+        ("code-root", plan_args["code_roots"]),
+    ):
+        for value in values:
+            if label == "code-root":
+                if not value or value.startswith("/") or ".." in value.split("/"):
+                    return (
+                        f"--code-root {value!r} is not a plain "
+                        "tree-relative folder name; code roots are "
+                        "descriptive names inside the tree, never "
+                        "absolute paths."
+                    )
+            elif not KEBAB_RE.fullmatch(value):
+                return (
+                    f"--{label} {value!r} is not a kebab-case slug; "
+                    f"it names a file (protocol/{label}-<name>.md "
+                    "or a routes key), so it must be one."
+                )
+    unknown = [m for m in plan_args["modules"] if m not in MODULES]
+    if unknown:
+        menu = ", ".join(sorted(MODULES))
+        return (
+            f"Unknown starter module(s): {', '.join(unknown)}. "
+            f"The menu is: {menu}. Nothing was written."
+        )
+    for module, (param, _pattern) in MODULE_PARAMS.items():
+        if module in plan_args["modules"] and not plan_args[
+            {"language": "languages", "machine": "machines",
+             "tool-area": "tool_areas"}[param]
+        ]:
+            return (
+                f"The {module} module names its files from "
+                f"--{param}, and none was given: it would lay "
+                "down nothing while claiming to be installed. "
+                f"Pass at least one --{param}, or drop "
+                f"--module {module}. Nothing was written."
+            )
+    return None
+
+
+# The file shapes the starter owns, across every module —
+# including modules a given run did not select. A file matching
+# one is starter-owned (a previous lay-down's, kept as-is when
+# its module is not re-selected), never foreign corpus.
+_STARTER_PATH_RES = tuple(re.compile(p) for p in (
+    r"design/(README|overview|constraints|code-map|tunables|tools-code-map|archives)\.md",
+    r"design/benchmarks/README\.md",
+    r"design/refs/README\.md",
+    r"protocol/(README|agent-protocol|work-cycle|handoff|prove|tools|doc-library|release"
+    r"|load-graph|worker|refactor|media-generation|coverage|freeze|automation|skills)\.md",
+    r"protocol/(session|language|machine|tools)-[a-z0-9][a-z0-9-]*\.md",
+    r"protocol/worker-jobs/README\.md",
+))
+
+
+def _is_starter_path(rel: str) -> bool:
+    return any(rx.fullmatch(rel) for rx in _STARTER_PATH_RES)
+
+
+# Doc paths named anywhere in a routes file's text — the same
+# extraction prove load-graph makes (kept local: core does not
+# import the prove package).
+_ROUTE_REF_RE = re.compile(r"(?:design|docs|protocol)/[\w./-]+\.md")
+
+
+def _routed_refs(root: Path) -> set[str]:
+    """The doc paths the tree's existing routes.yaml names —
+    routed docs are part of the routing system, so a re-run
+    with a different --topic does not mistake the previous
+    run's door for foreign corpus."""
+    routes = root / "design/routes.yaml"
+    if not routes.is_file():
+        return set()
+    _data, problem = read_routes(routes)
+    if problem:
+        return set()
+    return set(_ROUTE_REF_RE.findall(routes.read_text(encoding="utf-8", errors="replace")))
+
+
+def _existing_corpus(root: Path, plan_files: dict[str, str]) -> list[str]:
+    """Docs under design/ or protocol/ that the starter did not
+    write and does not own — the signal that this tree needs the
+    classification worksheet before any lay-down."""
+    routed = _routed_refs(root)
+    found: list[str] = []
+    for folder in ("design", "protocol"):
+        base = root / folder
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*.md")):
+            rel = _rel(root, path)
+            if rel in plan_files or rel.startswith(CORPUS_EXEMPT_PREFIXES):
+                continue
+            if _is_starter_path(rel) or rel in routed:
+                continue
+            found.append(rel)
+    return found
+
+
+def _agents_plan(root: Path, section: str, force: bool) -> tuple[str, str | None]:
+    """What happens to AGENTS.md: (action, problem). Actions:
+    create / append / skip / replace / conflict."""
+    path = root / AGENTS_REL
+    if not path.is_file():
+        return "create", None
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if STARTER_BEGIN not in text:
+        return "append", None
+    begin = text.index(STARTER_BEGIN)
+    end = text.index(STARTER_END) + len(STARTER_END) if STARTER_END in text else -1
+    if end < 0:
+        return "conflict", (
+            f"{AGENTS_REL} has a starter begin marker without its "
+            "end marker; fix the markers by hand, then re-run."
+        )
+    if text[begin:end] == section:
+        return "skip", None
+    if force:
+        return "replace", None
+    return "conflict", None
+
+
+def _readme_plan(root: Path) -> str:
+    """What happens to the root README.md: create / append-markers
+    / skip. Its prose is never the starter's to rewrite."""
+    path = root / README_REL
+    if not path.is_file():
+        return "create"
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if ROADMAP_BEGIN in text and ROADMAP_END in text:
+        return "skip"
+    return "append-markers"
+
+
+def build_starter(root, *, topic: str = "first-topic",
+                  surfaces: tuple[str, ...] | list[str] = (),
+                  code_roots: tuple[str, ...] | list[str] = (),
+                  modules: tuple[str, ...] | list[str] = (),
+                  languages: tuple[str, ...] | list[str] = (),
+                  machines: tuple[str, ...] | list[str] = (),
+                  tool_areas: tuple[str, ...] | list[str] = (),
+                  roadmap_mode: str = "milestones",
+                  force: bool = False,
+                  available: set[str] | None = None) -> Found:
+    """Lay the starter down under ``root``. ``available`` is the
+    set of registered command ids the generator dispatches check
+    against; None reads the live registry (tests inject it to
+    pin the missing-toolset refusal in any environment)."""
+    root_path = Path(root)
+    if not root_path.is_dir():
+        return _missing_root(root_path, "a tree to lay the starter into")
+    lines: list[str] = []
+    fields: dict = {"topic": topic}
+
+    def fail(error: str, problem: str, **extra) -> Found:
+        return Found(
+            lines=lines + [problem],
+            status="FAIL",
+            fields={**fields, "error": error, **extra},
+        )
+
+    plan_args = {
+        "topic": topic,
+        "surfaces": list(surfaces) or ["default"],
+        "code_roots": list(code_roots),
+        "modules": list(modules),
+        "languages": list(languages),
+        "machines": list(machines),
+        "tool_areas": list(tool_areas),
+    }
+    problem = _validate(plan_args)
+    if problem:
+        return fail("bad-arguments", problem)
+    selected = list(plan_args["modules"])
+    if "phases" in selected and "sessions" not in selected:
+        selected.append("sessions")
+        lines.append(
+            "note: the phases module includes the sessions module; "
+            "both are laid down."
+        )
+    plan = _Plan(
+        topic=topic, surfaces=plan_args["surfaces"],
+        code_roots=plan_args["code_roots"], modules=selected,
+        languages=plan_args["languages"], machines=plan_args["machines"],
+        tool_areas=plan_args["tool_areas"],
+    )
+    fields["modules"] = ",".join(selected) if selected else "none"
+
+    # The generators first: without the doc toolset the starter
+    # cannot keep its no-static-copies rule, so refuse before
+    # anything is read for comparison or written.
+    if available is None:
+        available = {c.id for c in load_registry().commands()}
+    missing_commands = [c for c in REQUIRED_COMMANDS if c not in available]
+    if missing_commands:
+        return fail(
+            "doc-toolset-missing",
+            "The starter lays generated surfaces down through their "
+            f"owning commands ({' and '.join(REQUIRED_COMMANDS)}), and "
+            f"this install does not have them: missing "
+            f"{', '.join(missing_commands)}. Install gameright-doc "
+            "and re-run; nothing was written.",
+        )
+
+    authored = _core_files(plan)
+    authored.update(_module_files(plan))
+    section = _agents_section(plan)
+
+    # An existing corpus the starter did not write: classify
+    # first (the #139 migration rule). The starter's own files
+    # are exempt — a re-run over its own lay-down is the
+    # idempotence path below, not a migration.
+    corpus = _existing_corpus(root_path, authored)
+    if corpus:
+        return fail(
+            "existing-corpus",
+            "This tree already has design/protocol docs the starter "
+            f"did not write ({len(corpus)} of them, e.g. "
+            f"{corpus[0]}). Laying the starter over a living corpus "
+            "is a migration, and a migration starts from the "
+            "classification worksheet, not from a lay-down: run "
+            "`gameright setup starter --classify` to print it, "
+            "decide each doc's destination with it in view, and "
+            "move files by hand. Nothing was written.",
+            unclassified=len(corpus),
+        )
+
+    # Compare before writing: every authored file, the AGENTS.md
+    # section, and the README markers.
+    conflicts: list[str] = []
+    to_write: dict[str, str] = {}
+    skipped = 0
+    for rel, text in sorted(authored.items()):
+        path = root_path / rel
+        if path.is_file():
+            if path.read_bytes() == text.encode("utf-8"):
+                skipped += 1
+                continue
+            if not force:
+                conflicts.append(rel)
+                continue
+        to_write[rel] = text
+    agents_action, agents_problem = _agents_plan(root_path, section, force)
+    if agents_problem:
+        return fail("agents-markers-broken", agents_problem)
+    if agents_action == "conflict":
+        conflicts.append(f"{AGENTS_REL} (the starter section)")
+    if conflicts:
+        return fail(
+            "files-differ",
+            "These files already exist with different content; the "
+            "starter never overwrites silently: "
+            + ", ".join(conflicts)
+            + ". Merge by hand, or re-run with --force to replace "
+            "them deliberately. Nothing was written.",
+            conflicts=len(conflicts),
+        )
+    readme_action = _readme_plan(root_path)
+
+    # ---- write the authored files -------------------------------------
+    written: list[str] = []
+    for rel, text in sorted(to_write.items()):
+        path = root_path / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+        written.append(rel)
+    if agents_action == "create":
+        (root_path / AGENTS_REL).write_text(section + "\n", encoding="utf-8", newline="\n")
+        written.append(AGENTS_REL)
+    elif agents_action == "append":
+        path = root_path / AGENTS_REL
+        text = path.read_text(encoding="utf-8")
+        joiner = "" if text.endswith("\n\n") else ("\n" if text.endswith("\n") else "\n\n")
+        path.write_text(text + joiner + section + "\n", encoding="utf-8", newline="\n")
+        written.append(AGENTS_REL)
+    elif agents_action == "replace":
+        path = root_path / AGENTS_REL
+        text = path.read_text(encoding="utf-8")
+        begin = text.index(STARTER_BEGIN)
+        end = text.index(STARTER_END) + len(STARTER_END)
+        path.write_text(text[:begin] + section + text[end:], encoding="utf-8", newline="\n")
+        written.append(AGENTS_REL)
+    if readme_action == "create":
+        (root_path / README_REL).write_text(
+            "# <Project name — the owner replaces this>\n"
+            "\n"
+            "<What this project is, in the owner's words. The "
+            "starter does not guess; this paragraph is the owner's "
+            "to write. The plan below is generated from "
+            "design/roadmap.yaml.>\n"
+            "\n"
+            "## Progress\n"
+            "\n"
+            f"{ROADMAP_BEGIN}\n{ROADMAP_END}\n",
+            encoding="utf-8", newline="\n",
+        )
+        written.append(README_REL)
+    elif readme_action == "append-markers":
+        path = root_path / README_REL
+        text = path.read_text(encoding="utf-8")
+        joiner = "" if text.endswith("\n\n") else ("\n" if text.endswith("\n") else "\n\n")
+        path.write_text(
+            text + joiner + "## Progress\n\n" + f"{ROADMAP_BEGIN}\n{ROADMAP_END}\n",
+            encoding="utf-8", newline="\n",
+        )
+        written.append(README_REL)
+    unreleased = root_path / UNRELEASED_REL
+    if not unreleased.is_dir():
+        unreleased.mkdir(parents=True, exist_ok=True)
+        written.append(UNRELEASED_REL + "/")
+    fields["written"] = len(written)
+    fields["skipped"] = skipped
+
+    # ---- the generated surfaces, through their owning commands --------
+    generated: list[str] = []
+    gen_failures: list[str] = []
+    if not (root_path / "design/roadmap.yaml").is_file():
+        argv = ["doc", "roadmap", "init", "--root", str(root_path)]
+        if roadmap_mode != "milestones":
+            argv += ["--mode", roadmap_mode]
+        code, glines = _run_cli(argv)
+        if code == 0:
+            generated.append("design/roadmap.yaml (doc roadmap init)")
+        else:
+            gen_failures.append(f"doc roadmap init: {_result_line(glines)}")
+    code, glines = _run_cli(["doc", "roadmap", "render", "--root", str(root_path)])
+    if code == 0:
+        generated.append("ROADMAP.md + roadmap-badge.json + the README block (doc roadmap render)")
+    else:
+        gen_failures.append(f"doc roadmap render: {_result_line(glines)}")
+    if not (root_path / "design/tasks").is_dir():
+        code, glines = _run_cli([
+            "doc", "task", "new",
+            "--id", STARTER_TASK_ID, "--owner", "build",
+            "--title", STARTER_TASK_TITLE,
+            "--done-when",
+            "design/overview.md, design/constraints.md and the "
+            f"first-topic door (design/{topic}.md) carry the "
+            "project's real answers instead of the starter's "
+            "prompts, and the routes, the indexes and the code "
+            "map describe the project as it now stands",
+            "--resume",
+            "Open design/overview.md and answer its questions in "
+            "place; then design/constraints.md; then the "
+            f"first-topic door (design/{topic}.md). Keep the "
+            "indexes and design/routes.yaml true in the same "
+            "change, and run the checks (protocol/prove.md).",
+            "--body",
+            "## Steps\n"
+            "\n"
+            "- [ ] Answer the overview's questions in place "
+            "(purpose, scope, principles, non-goals, acceptance).\n"
+            "- [ ] Write the real hard constraints.\n"
+            "- [ ] Rename or replace the first-topic door: the "
+            "file, its routes.yaml door and the design index row "
+            "move in one change.\n"
+            "- [ ] Add the first code-map row when the first code "
+            "lands, in the same change as the code.\n"
+            "- [ ] Settle the protocol docs: replace each Status "
+            "line's prompt with the real lifecycle, owner and "
+            "date as each doc is adopted.\n"
+            "- [ ] Record the project's actor surfaces if they "
+            "differ from the default (re-run `gameright setup "
+            "starter --surface <name>`), and pick any opt-in "
+            "modules the project wants (`--module`).\n",
+            "--root", str(root_path),
+        ])
+        if code == 0:
+            generated.append(f"design/tasks/ + the {STARTER_TASK_ID} task (doc task new)")
+        else:
+            gen_failures.append(f"doc task new: {_result_line(glines)}")
+    fields["generated"] = len(generated)
+    if gen_failures:
+        return fail(
+            "generator-failed",
+            "A generator failed mid-lay-down: "
+            + "; ".join(gen_failures)
+            + ". The authored files are written; fix the cause "
+            "and re-run — a re-run skips what already matches "
+            "and completes the rest.",
+        )
+
+    # ---- CI at lay-down (the #141 lesson) ------------------------------
+    ci = cisetup.build_ci(root_path, force=force, auto_render=True)
+    lines += [f"ci: {line}" for line in ci.lines]
+    if ci.status == "FAIL":
+        return Found(
+            lines=lines,
+            status="FAIL",
+            fields={**fields, "error": ci.fields.get("error", "ci-failed")},
+        )
+
+    # ---- prove the lay-down against its own checkers -------------------
+    checks_passed = 0
+    for name, argv in FINISHING_CHECKS:
+        code, glines = _run_cli(argv + ["--root", str(root_path)])
+        lines.append(f"check {name}: {_result_line(glines)}")
+        if code == 0:
+            checks_passed += 1
+    fields["checks"] = f"{checks_passed}/{len(FINISHING_CHECKS)}"
+    if checks_passed != len(FINISHING_CHECKS):
+        return Found(
+            lines=lines + [
+                "The laid-down tree does not pass its own checks "
+                f"({checks_passed} of {len(FINISHING_CHECKS)} passed; "
+                "see the check lines above). The starter's output "
+                "must pass the starter's checkers; the failing "
+                "check names what to fix."
+            ],
+            status="FAIL",
+            fields={**fields, "error": "checks-failed"},
+        )
+
+    lines.insert(0, (
+        f"starter: {len(written)} file(s) written, {skipped} already "
+        f"in place, {len(generated)} generated surface(s) via their "
+        "owning commands"
+    ))
+    if selected:
+        lines.append(f"modules: {', '.join(selected)}")
+    fields["changed"] = len(written) + len(generated)
+    return Found(lines=lines, status="PASS", fields=fields)
+
+
+# ---------------------------------------------------------------------------
+# the classification worksheet (--classify)
+# ---------------------------------------------------------------------------
+
+# Filename families the demo's audit found carrying protocol
+# content inside design/ (issue #139 §3.5): a design doc whose
+# name wears one of these is a protocol candidate whatever its
+# header says.
+_PROTOCOL_NAME_PREFIXES = (
+    "build-", "web-", "bot-", "tools-", "refactor-", "versioning-",
+    "doc-", "session-", "machine-", "language-", "pc-",
+)
+
+
+def _header_status(text: str) -> str:
+    for line in text.splitlines()[:15]:
+        if line.startswith("Status:"):
+            return line.split(":", 1)[1].strip()
+        if line.startswith("## "):
+            break
+    return "(none)"
+
+
+def _routes_roles(data: dict) -> dict[str, list[str]]:
+    """path -> the roles the routes file gives it."""
+    roles: dict[str, list[str]] = {}
+
+    def add(path, role):
+        if isinstance(path, str) and path.endswith(".md"):
+            roles.setdefault(path, []).append(role)
+
+    boot = data.get("boot") or {}
+    if isinstance(boot, dict):
+        add(boot.get("agents"), "boot")
+        paths = boot.get("paths") or {}
+        if isinstance(paths, dict):
+            for value in paths.values():
+                add(value, "boot path")
+
+    def walk_requires(node):
+        if isinstance(node, dict):
+            for value in node.values():
+                walk_requires(value)
+        elif isinstance(node, list):
+            for item in node:
+                add(item, "required")
+
+    walk_requires(data.get("requires") or {})
+    indexes = data.get("indexes") or {}
+    if isinstance(indexes, dict):
+        for value in indexes.values():
+            add(value, "index")
+    doors = data.get("doors") or {}
+    if isinstance(doors, dict):
+        for door in doors.values():
+            if isinstance(door, dict):
+                add(door.get("file"), "door")
+                jobs = door.get("jobs") or {}
+                values = jobs.values() if isinstance(jobs, dict) else jobs
+                for value in values:
+                    add(value, "job doc")
+    gates = data.get("gates") or {}
+    if isinstance(gates, dict):
+        for gate in gates.values():
+            if isinstance(gate, dict):
+                add(gate.get("file"), "gate")
+    human = data.get("human") or []
+    if isinstance(human, list):
+        for item in human:
+            add(item, "human")
+    return roles
+
+
+def _classify_doc(rel: str, status: str) -> tuple[str, str]:
+    """(functional class, proposed destination) from the signals
+    available without reading minds: the folder, the header
+    kind, the filename family. A doc whose signals disagree is
+    a hybrid, and the worksheet says so — a human decides those,
+    per the #139 migration rule."""
+    name = rel.rsplit("/", 1)[-1]
+    kind = status.lower()
+    if rel.startswith("protocol/"):
+        return "protocol", "stays in protocol/"
+    if name == "README.md" or kind.startswith("index"):
+        return "index", "stays (an index stays where it fronts)"
+    protocol_named = name.startswith(_PROTOCOL_NAME_PREFIXES)
+    if "protocol" in kind:
+        return "protocol", f"protocol/{name}"
+    if protocol_named and kind.startswith("current plan"):
+        return (
+            "hybrid — header says design, name says protocol",
+            "decide: split it, or assign it whole with the reason recorded",
+        )
+    if protocol_named:
+        return "protocol (by name)", f"protocol/{name}"
+    if "record" in kind:
+        return "record", "stays in design/ (a record)"
+    if kind.startswith("current plan"):
+        return "design", "stays in design/"
+    return "design (by folder; the header gives no other signal)", "stays in design/"
+
+
+def classify_tree(root) -> Found:
+    """The classification worksheet: every design/ and
+    protocol/ doc with its routes role, header status,
+    functional class and proposed destination. Writes nothing;
+    the worksheet precedes any move (issue #139 §7)."""
+    root_path = Path(root)
+    if not root_path.is_dir():
+        return _missing_root(root_path, "a tree to classify")
+    data: dict = {}
+    routes_path = root_path / "design/routes.yaml"
+    if routes_path.is_file():
+        data, problem = read_routes(routes_path)
+        if problem:
+            return Found(
+                lines=[problem],
+                status="FAIL",
+                fields={"error": "routes-unreadable", "docs": 0},
+            )
+    roles = _routes_roles(data)
+    lines: list[str] = []
+    counts: dict[str, int] = {}
+    total = 0
+    for folder in ("design", "protocol"):
+        base = root_path / folder
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*.md")):
+            rel = _rel(root_path, path)
+            if rel.startswith(CORPUS_EXEMPT_PREFIXES):
+                continue
+            total += 1
+            status = _header_status(path.read_text(encoding="utf-8", errors="replace"))
+            cls, dest = _classify_doc(rel, status)
+            key = cls.split(" ")[0]
+            counts[key] = counts.get(key, 0) + 1
+            role = ", ".join(roles.get(rel, ["unrouted"]))
+            lines.append(
+                f"{rel} | role: {role} | status: {status} | class: {cls} | -> {dest}"
+            )
+    if total == 0:
+        lines.append(
+            "No design/ or protocol/ docs to classify — the tree "
+            "has no corpus yet; `gameright setup starter` lays the "
+            "core down directly."
+        )
+    else:
+        lines.append(
+            "The worksheet only: nothing was moved. Work it top "
+            "to bottom — for each doc, confirm the class, then "
+            "move it to its destination by hand (routes, indexes "
+            "and citing docs move in the same change), or record "
+            "why it stays."
+        )
+    fields: dict = {"docs": total}
+    for key, count in sorted(counts.items()):
+        fields[key] = count
+    return Found(lines=lines, status="INFO", fields=fields)
+
+
+# ---------------------------------------------------------------------------
+# the command handler
+# ---------------------------------------------------------------------------
+
+
+def starter(ctx):
+    """Lay down the design/protocol starter (or, with
+    --classify, print the classification worksheet for an
+    existing corpus)."""
+    root = _root(ctx)
+    if getattr(ctx.args, "classify", False):
+        found = classify_tree(root)
+    else:
+        found = build_starter(
+            root,
+            topic=getattr(ctx.args, "topic", None) or "first-topic",
+            surfaces=tuple(getattr(ctx.args, "surface", None) or ()),
+            code_roots=tuple(getattr(ctx.args, "code_root", None) or ()),
+            modules=tuple(getattr(ctx.args, "module", None) or ()),
+            languages=tuple(getattr(ctx.args, "language", None) or ()),
+            machines=tuple(getattr(ctx.args, "machine", None) or ()),
+            tool_areas=tuple(getattr(ctx.args, "tool_area", None) or ()),
+            roadmap_mode=getattr(ctx.args, "roadmap_mode", None) or "milestones",
+            force=bool(getattr(ctx.args, "force", False)),
+        )
+    ctx.out.extend(found.lines)
+    return found.status, dict(found.fields)

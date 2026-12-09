@@ -927,6 +927,24 @@ Arguments:
 - `--force` (flag) — Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).
 - `--auto-render` (flag) — Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render today) and commits any changes back, so they never sit stale on the default branch.
 
+### `gameright setup starter`
+
+Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).
+
+Arguments:
+
+- `--root` (option, str) — Repo tree to lay the starter into (default: the project tree the working directory is in).
+- `--topic` (option, str) — Slug of the first design topic; names its door file design/<topic>.md (default: first-topic).
+- `--surface` (option, str, repeatable) — An actor surface to record in the AGENTS.md path table and the routes boot paths (repeatable; default: a single surface named 'default').
+- `--code-root` (option, str, repeatable) — A folder holding the project's own code, declared as code_roots in design/routes.yaml (repeatable; omitted: the checkers' default roots apply and no line is written).
+- `--module` (option, str, repeatable) — An opt-in starter module to lay down beside the core (repeatable): graph, sessions, phases, worker, language, refactor, tools-code-map, tool-catalogues, machine, media, coverage, freeze, archives, automation, skills. None is forced; an unselected module leaves no file, route or index row.
+- `--language` (option, str, repeatable) — A language the language module writes a law doc for, protocol/language-<name>.md (repeatable; required by --module language).
+- `--machine` (option, str, repeatable) — A machine the machine module writes a protocol for, protocol/machine-<name>.md — a descriptive name, never a path (repeatable; required by --module machine).
+- `--tool-area` (option, str, repeatable) — A tool area the tool-catalogues module writes a catalogue for, protocol/tools-<area>.md (repeatable; required by --module tool-catalogues).
+- `--roadmap-mode` (option, str) — The roadmap mode the starter's `doc roadmap init` scaffolds: milestones (default) or pillars.
+- `--classify` (flag) — Worksheet only: classify the tree's existing design/ and protocol/ docs (routes role, header status, functional class, proposed destination) and write nothing. The migration path for a tree that already has a corpus.
+- `--force` (flag) — Replace starter-managed files that already exist with different content (without it, a differing file is a refusal and nothing is written).
+
 ## status — Report progress: watched-repo packets a coordinator turns into a status report.
 
 ### `gameright status about`
