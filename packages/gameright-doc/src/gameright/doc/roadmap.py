@@ -41,7 +41,9 @@ plain words naming the migration, never silently reinterpreted.
 An item with no group sits in the **holding pen** — the landing
 spot for new work that has not been assigned yet; it renders as its
 own section and is counted separately, never folded into a group's
-progress.
+progress. Headline pen counts name the pen's *unfinished* work
+only; finished pen items are noted separately beside the count,
+never presented as outstanding (#130).
 
 A group or an item may be marked ``stretch: true`` (an item is
 stretch when it or its group is). While any non-stretch item is
@@ -1033,12 +1035,47 @@ def _stretch_clause(rm: Roadmap) -> str:
     return f", and {len(stretch)} stretch {noun} beyond the plan"
 
 
+def _pen_split(rm: Roadmap) -> tuple[int, int]:
+    """(unfinished, done) holding-pen counts — the split every
+    headline pen number is built from. A pen item is finished
+    only when its status is done (pending-verification is built,
+    not finished, exactly as in the group counts)."""
+    pen = rm.pen_items()
+    done = sum(1 for it in pen if it.status == "done")
+    return len(pen) - done, done
+
+
+def _pen_clause(rm: Roadmap) -> str:
+    """The in-line pen mention for headline lines: empty when
+    the pen is empty, the plain count while nothing in it is
+    done, and the split count — unfinished as the number,
+    finished noted after it — once some of it is done (#130)."""
+    open_n, done_n = _pen_split(rm)
+    if not open_n and not done_n:
+        return ""
+    if not done_n:
+        return f", and {open_n} in the holding pen"
+    return f", and {open_n} in the holding pen ({done_n} done)"
+
+
+def _readme_pen_line(rm: Roadmap) -> str:
+    """The README block's pen line, in the same split as the
+    headline: unfinished counted, finished noted (#130). While
+    no pen item is done it reads exactly as it always has."""
+    open_n, done_n = _pen_split(rm)
+    noun = rm.group_noun
+    if done_n:
+        return (
+            f"- Holding pen — {open_n} open ({done_n} done), "
+            f"not yet assigned to a {noun}"
+        )
+    return f"- Holding pen — {open_n} not yet assigned to a {noun}"
+
+
 def _progress_line(rm: Roadmap) -> str:
     done, total = _counts(rm.counted_items())
     line = f"**{done} of {total} pieces done ({_pct(done, total)}%)"
-    pen = len(rm.pen_items())
-    if pen:
-        line += f", and {pen} in the holding pen"
+    line += _pen_clause(rm)
     line += _stretch_clause(rm)
     line += ".**"
     if rm.stretch_items() and rm.stretch_phase():
@@ -1081,9 +1118,7 @@ def readme_block(rm: Roadmap) -> str:
             lines.append(f"- {p.id} — {p.title}: {d} of {t} done ({state})")
         pen = rm.pen_items()
         if pen:
-            lines.append(
-                f"- Holding pen — {len(pen)} not yet assigned to a pillar"
-            )
+            lines.append(_readme_pen_line(rm))
         if rm.pillars or pen:
             lines.append("")
         lines.append(f"Full roadmap: [ROADMAP.md]({DOC_REL})")
@@ -1099,9 +1134,7 @@ def readme_block(rm: Roadmap) -> str:
             lines.append(f"{indent}{m.id} — {m.title}: {d} of {t} done ({state})")
     pen = rm.pen_items()
     if pen:
-        lines.append(
-            f"- Holding pen — {len(pen)} not yet assigned to a milestone"
-        )
+        lines.append(_readme_pen_line(rm))
     if rm.milestones or pen:
         lines.append("")
     lines.append(f"Full roadmap: [ROADMAP.md]({DOC_REL})")
@@ -1185,10 +1218,18 @@ def _doc_front(rm: Roadmap, today: date) -> list[str]:
                 "— not counted in the progress above."
             )
     if pen:
-        lines.append(
-            f"- Holding pen: {len(pen)} not yet assigned to a "
-            f"{rm.group_noun} (not counted in the progress above)."
-        )
+        open_n, done_n = _pen_split(rm)
+        if done_n:
+            lines.append(
+                f"- Holding pen: {open_n} open ({done_n} done), not "
+                f"yet assigned to a {rm.group_noun} (not counted in "
+                "the progress above)."
+            )
+        else:
+            lines.append(
+                f"- Holding pen: {len(pen)} not yet assigned to a "
+                f"{rm.group_noun} (not counted in the progress above)."
+            )
     pace = pace_lines(rm, today)
     if pace:
         lines += ["", "## Pace (estimate)", ""] + pace
@@ -1975,13 +2016,16 @@ def _do_list(root: Path, rm: Roadmap, today: date) -> Found:
     counted = rm.counted_items()
     done, total = _counts(counted)
     pen = rm.pen_items()
+    pen_open, pen_done = _pen_split(rm)
     groups = rm.groups()
     header = (
         f"# roadmap under {root} ({len(groups)} {rm.group_noun}s, "
         f"{total} items, {done} done"
     )
     if pen:
-        header += f", {len(pen)} in the holding pen"
+        header += f", {pen_open} in the holding pen"
+        if pen_done:
+            header += f" ({pen_done} done)"
     stretch = rm.stretch_items()
     if stretch and not rm.stretch_phase():
         header += f", {len(stretch)} stretch beyond the plan"
@@ -2033,7 +2077,7 @@ def _do_list(root: Path, rm: Roadmap, today: date) -> Found:
         lines += [f"  {ln}" for ln in pace]
     return _pass(
         lines, milestones=len(rm.milestones), pillars=len(rm.pillars),
-        items=total, done=done, pen=len(pen),
+        items=total, done=done, pen=pen_open, pen_done=pen_done,
     )
 
 
@@ -2052,7 +2096,11 @@ def _do_show(rm: Roadmap, target: str, today: date) -> Found:
             lines.append(f"deadline: {rm.deadline}")
         pen = rm.pen_items()
         if pen:
-            lines.append(f"holding pen: {len(pen)}")
+            open_n, done_n = _pen_split(rm)
+            if done_n:
+                lines.append(f"holding pen: {open_n} open ({done_n} done)")
+            else:
+                lines.append(f"holding pen: {open_n}")
         lines += pace_lines(rm, today)
         lines.append(f"file: {ROADMAP_REL}")
         return _pass(lines, id="")
@@ -2219,20 +2267,22 @@ def _do_check(root: Path, rm: Roadmap) -> Found:
     if problems:
         return _problems_found(problems, rm)
     done, total = _counts(rm.counted_items())
-    pen = len(rm.pen_items())
+    pen, pen_done = _pen_split(rm)
     lines = [
         f"roadmap ok: {len(rm.groups())} {rm.group_noun}(s), "
         f"{total} item(s), {done} done"
     ]
-    if pen:
+    if pen or pen_done:
         lines[0] += f", {pen} in the holding pen"
+        if pen_done:
+            lines[0] += f" ({pen_done} done)"
     stretch = rm.stretch_items()
     if stretch and not rm.stretch_phase():
         lines[0] += f", {len(stretch)} stretch beyond the plan"
     if span is None and not doc_exists and not badge_exists:
         lines.append("not rendered yet (no README markers, no ROADMAP.md)")
     return _pass(lines, milestones=len(rm.milestones), items=total,
-                 done=done, pen=pen, problems=0)
+                 done=done, pen=pen, pen_done=pen_done, problems=0)
 
 
 # ---------------------------------------------------------------------------
