@@ -926,3 +926,23 @@ Arguments:
 - `--check` (flag) — Drift read only: PASS while the installed workflow is what this tree and version would generate; write nothing.
 - `--force` (flag) — Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).
 - `--auto-render` (flag) — Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render today) and commits any changes back, so they never sit stale on the default branch.
+
+## status — Report progress: watched-repo packets a coordinator turns into a status report.
+
+### `gameright status about`
+
+Describe the status phase group and list its commands.
+
+Arguments: none.
+
+### `gameright status packet`
+
+Poll the watched repos (issues, PRs, roadmap progress) and write one report-ready status packet, windowed per requester since that requester's last run.
+
+Arguments:
+
+- `--root` (option, str) — The watching tree: holds design/status.yaml, the watermark state, and the packet output (default: the project tree the working directory is in).
+- `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool and output mode — and its own watermarks, so one agent's pull never consumes another's delta. An unconfigured name watches the default pool under its own watermarks.
+- `--repo` (option, str, repeatable) — Watch this repo (owner/name) instead of the configured pool; repeatable.
+- `--mode` (option, str) — Output mode for this run, overriding the profile's: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.
+- `--dry-run` (flag) — Build the packet and print the summary, but write nothing: no packet file, no watermark movement.
