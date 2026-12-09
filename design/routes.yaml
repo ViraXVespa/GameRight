@@ -1,0 +1,14 @@
+# This tree's layout declarations for the GameRight tools.
+#
+# ship: this repo's Pages site is the generated feature showcase
+# in site/ (tools/showcase.py, issue #145) — static content, not a
+# game build. Declaring it as the pages target's content source
+# (issue #154) is what makes `gameright ship check` prove the site
+# is ready and `gameright ship export` assemble it into the
+# publish folder; without the declaration the folder would just
+# be a folder. Deployment stays the manual Pages workflow
+# (.github/workflows/pages.yml) — ship assembles, it does not
+# publish.
+ship:
+  target: pages
+  source: site

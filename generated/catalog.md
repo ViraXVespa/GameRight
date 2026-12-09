@@ -720,7 +720,7 @@ Arguments: none.
 
 ### `gameright ship check`
 
-Prove a tree's declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source.
+Prove a tree's declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source — or, for a declared content site, its source folder and index page.
 
 Arguments:
 
@@ -729,7 +729,7 @@ Arguments:
 
 ### `gameright ship export`
 
-Export the tree's declared ship target (design/routes.yaml): pages (Web build + postexport stamp) or itch (preset export, verified, version-stamped, optional upload zip).
+Export the tree's declared ship target (design/routes.yaml): pages (Web build + postexport stamp, or a declared content site assembled as-is), or itch (preset export, verified, version-stamped, optional upload zip).
 
 Arguments:
 
