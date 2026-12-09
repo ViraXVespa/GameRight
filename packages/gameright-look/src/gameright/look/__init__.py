@@ -4,4 +4,4 @@ gameright-core's federated registry. The look group's Godot third
 (scenes, facade, scripts) lives in the Godot toolset
 (``gameright.godot``) since step 5."""
 
-__version__ = "0.1.5"
+__version__ = "0.1.6"
