@@ -56,9 +56,9 @@ Real output, from running the three commands in this folder
 
 ```text
 $ gameright prove contracts
-contracts: 79 commands checked
+contracts: 80 commands checked
 every handler resolves, every command is in the CLI parser, MCP tool names are unique
-RESULT PASS commands=79 problems=0
+RESULT PASS commands=80 problems=0
 ```
 
 Every one of the 79 registered commands resolves to a real

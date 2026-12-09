@@ -30,7 +30,7 @@ STANDALONE_SCRIPT = r"""
 import sys
 
 from gameright.core.registry import Registry
-from gameright.doc import definitions, docio, patch, prune, roadmap, tasks, tunables
+from gameright.doc import definitions, docio, patch, prune, roadmap, scaffold, tasks, tunables
 from gameright.doc import codemap
 
 assert "wdbtools" not in sys.modules, "gameright-doc imported wdbtools at import time"
@@ -39,7 +39,7 @@ registry = Registry()
 definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
-    "doc about", "doc code-map", "doc patch", "doc prune",
+    "doc about", "doc code-map", "doc new", "doc patch", "doc prune",
     "doc roadmap", "doc task", "doc tunable",
 ], ids
 

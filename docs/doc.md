@@ -89,12 +89,19 @@ by decisions, not by drift.
 
 `design/routes.yaml` routes the design docs; protocol docs
 are reached through the protocol index, not through routes.
+The indexes themselves are checked: `prove load-graph`
+holds each folder index against the filesystem — every
+row's Doc cell resolves to a real file, and every
+non-exempt doc in the folder (the changelog, refs and tasks
+buckets are exempt, as they are for routes) carries a row,
+with a doc rowed twice in one table failing as a duplicate.
 Stated plainly, because the prescription should not claim
-more tooling than exists: the checkers and packets today
-cover `design/` — `prove load-graph` walks the design docs,
-and `look context` assembles its packets from the design
-surfaces — so a `protocol/` folder is held true by its
-index and its readers, not yet by a check. That is the
+more tooling than exists: beyond that agreement, the
+checkers and packets today cover `design/` — `prove
+load-graph` walks the design docs, and `look context`
+assembles its packets from the design surfaces — so a
+`protocol/` folder's contents are held true by its index
+and its readers, not yet by a check. That is the
 tools' current reach, named here so nobody mistakes it for
 the rule: protocol docs are first-class project knowledge
 either way.
@@ -265,12 +272,13 @@ demo's real logs (prove, build-gate, gd-load-check, dupes;
 runs, every job's newest run survived, and `gameright look summary` read
 the pruned jobs back correctly.
 
-## The doc write batch: `gameright doc patch`, `gameright doc task`, `gameright doc tunable`
+## The doc write batch: `gameright doc patch`, `gameright doc task`, `gameright doc tunable`, `gameright doc new`
 
 The rest of the doc group — the demo's `docs.py`, rebuilt. Where
-`doc changelog` covers the release record, these three cover the
+`doc changelog` covers the release record, these cover the
 day-to-day writing the demo routed through one entry: bounded doc
-edits, shared task files, and the tunables numbers layer. All three
+edits, shared task files, the tunables numbers layer, and the
+one-command scaffold for a new design or protocol doc. All four
 take `--root` like the rest of the CLI, speak the same RESULT
 grammar, and preserve a file's BOM and line endings on every write.
 
@@ -278,6 +286,7 @@ grammar, and preserve a file's BOM and line endings on every write.
 gameright doc patch replace --file design/combat.md --old "x" --new "y" [--root <tree>] [--dry-run]
 gameright doc task list [--owner <name>] [--root <tree>]
 gameright doc tunable get --key CAM_PITCH [--root <tree>]
+gameright doc new quests --read-when "quest structure, rewards" [--root <tree>]
 ```
 
 **`doc patch`** is the sanctioned edit route: `replace` (first
@@ -337,6 +346,31 @@ command owns the doc layer every game repo shares.
 
 Validated against the frozen demo (read paths, read-only) and a
 scratch copy of its design tree (write paths).
+
+**`doc new`** scaffolds one design or protocol doc in a single
+command — the addition the surfaces above otherwise leave as a
+manual three-file transaction (issue #180). Given a kebab name
+and its folder (`--folder design|protocol`, default design), it
+writes the doc file from the prescribed header template, adds
+its entry to `design/routes.yaml` — a door with the caller's
+`--read-when` trigger phrases for a design doc, a gate whose
+`when` is those phrases slugified for a protocol doc — and
+appends its row to the folder index (the design index's Topics
+table, or the Doc | Covers | Status table in either index).
+The kind in a design doc's Status header and the lifecycle in a
+protocol doc's Status line and index row are judged against
+the vocabularies the tree's own index status key declares —
+never a shipped default set: an unknown word is refused in
+plain words before anything is written, as are a name already
+taken (as a file, a route, or an index row) and a folder that
+is not adopted (no index: `gameright setup starter` is the way
+in, and the refusal names it). An undeclared lifecycle defaults
+to `open` when the tree declares it; an unsupplied `--read-when`
+becomes a stated placeholder the owner replaces, in the
+starter's own phrasing. The three legs are composed before any
+is written, a write that fails mid-transaction reports exactly
+which legs landed, and the run finishes by running
+`gameright prove load-graph` over its own work.
 
 ## `gameright doc code-map <check|row|patch|sweep>`
 
