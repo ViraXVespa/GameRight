@@ -1,5 +1,8 @@
 # GameRight
 
+[![PyPI version](https://img.shields.io/pypi/v/gameright.svg)](https://pypi.org/project/gameright/)
+[![Python versions](https://img.shields.io/pypi/pyversions/gameright.svg)](https://pypi.org/project/gameright/)
+
 A portable, token-efficient **agent coding harness for game
 development**: a modular CLI with a generated MCP surface for
 lookup, proof and evidence, and design documentation — the jobs
@@ -53,8 +56,8 @@ distributions are published on PyPI.
 |---|---|---|---|
 | `gameright-core` | generic | The foundation: the CLI itself, the federated registry, the contract kit, generation, the deps and changelog machinery | [docs/core.md](docs/core.md) |
 | `gameright-look` | generic | Context packets and the find batch: look things up without dumping files | [docs/look.md](docs/look.md) |
-| `gameright-prove` | generic | The static checks and the diff-driven prove umbrella | [docs/prove.md](docs/prove.md) |
-| `gameright-doc` | generic | The writing commands: patch, task, tunable, code-map, prune | [docs/doc.md](docs/doc.md) |
+| `gameright-prove` | generic | The static checks and the diff-driven prove umbrella (the Godot runtime gates live in `gameright-godot`) | [docs/prove.md](docs/prove.md) |
+| `gameright-doc` | generic | The writing commands: patch, task, tunable, code-map, roadmap, prune | [docs/doc.md](docs/doc.md) |
 | `gameright-media` | generic | ffmpeg clip edits (with the compose layer) and placeholder SFX | [docs/media.md](docs/media.md) |
 | `gameright-img` | generic | The image commands over the imglib library, folded into the same distribution | [docs/img.md](docs/img.md) |
 | `gameright-godot` | Godot | The Godot halves of look and prove, the runtime gates, the lint writers, and the godot-qa kit, folded in | [docs/godot.md](docs/godot.md) |
@@ -90,8 +93,10 @@ pip install gameright-look gameright-prove gameright-doc \
                                # path, for any engine (core comes with them)
 ```
 
-All nine distributions are live on PyPI at 0.1.0, on the one
-unified version line; the metapackage pins the other eight at the
+All nine distributions are live on
+[PyPI](https://pypi.org/project/gameright/), on the one
+unified version line (the badge at the top shows the current
+release); the metapackage pins the other eight at the
 exact version, so the umbrella install is one tested combination.
 From a checkout, and for the pick-and-choose details:
 [docs/install.md](docs/install.md). The generic path on a
@@ -186,6 +191,15 @@ single source of truth; the block below is generated from it by
 
 Full roadmap: [ROADMAP.md](ROADMAP.md)
 <!-- roadmap:end -->
+
+## The family
+
+GameRight is one of three projects developed in tandem, all of
+them being built with AI agents, in the open:
+[WhatDwellsBelow](https://github.com/ViraXVespa/WhatDwellsBelow),
+the game GameRight grew out of and its worked example, and
+[DepthDriver](https://github.com/ViraXVespa/DepthDriver), the
+local content pipeline the game's art and data are made with.
 
 ## Documentation
 
