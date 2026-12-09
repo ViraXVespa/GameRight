@@ -22,6 +22,9 @@ mode: pillars
 pillars:
   P1: The harness
   P2: Portability in practice
+  P3:
+    title: Reach and discovery
+    stretch: true
 
 items:
   - id: define-once-registry
@@ -124,4 +127,19 @@ items:
   - id: status-packet
     title: "Status packet tool: watched-repo progress packets for report generation"
     issue: 148
+    status: planned
+  - id: sample-project
+    title: "Sample project: a clone-in-two-minutes worked example"
+    pillar: P3
+    issue: 124
+    status: planned
+  - id: directory-listings
+    title: "Directory listings: MCP registries, PyPI discovery, relevant awesome-lists"
+    pillar: P3
+    issue: 125
+    status: planned
+  - id: social-preview
+    title: Repo social preview image
+    pillar: P3
+    issue: 126
     status: planned
