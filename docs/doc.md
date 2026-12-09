@@ -222,7 +222,7 @@ the sweep's verdict. **Adding a cluster shape** for a new language
 is one shape function, one registry entry, and tests; a suffix with
 no registered shape simply gets no cluster lines.
 
-## `gameright doc roadmap <init|pillar|milestone|add|set|list|show|render|check|issues>`
+## `gameright doc roadmap <init|pillar|milestone|add|set|list|show|render|check|issues|sync>`
 
 **New to roadmaps? Read [roadmaps.md](roadmaps.md) first** — the
 worker guide: what a roadmap is here, which mode to choose, and
@@ -248,6 +248,7 @@ gameright doc roadmap set --id first-piece --status done [--root <tree>]
 gameright doc roadmap render [--root <tree>]
 gameright doc roadmap check [--root <tree>]
 gameright doc roadmap issues [--repo owner/name] [--root <tree>]   # read-only drift read
+gameright doc roadmap sync [--dry-run] [--repo owner/name] [--root <tree>]   # pull GitHub state into the source
 ```
 
 **The first choice is the mode.** A roadmap is one shape or the
@@ -453,3 +454,30 @@ item is done. No drift is a PASS; nothing readable to reconcile
 (no labels, no `issue:` fields) is an INFO, never a vacuous
 PASS; and a missing `gh`, a failed read, or an uninferable
 repo degrades to a plain-words INFO rather than a crash.
+
+`gameright doc roadmap sync` is the deliberate bridge back:
+the one roadmap action that writes based on GitHub state. It
+reads the same universe as the drift read (same `gh`
+discipline, same INFO degradations — a degraded sync writes
+nothing) and writes only the local source, through the same
+in-place edit machinery as `add`/`set`:
+
+- **Status pull** — a linked issue that has closed moves its
+  item to `done`, and each change is reported. The reverse
+  never happens silently: an open issue under a done item is
+  reported as a conflict for a human, not flipped back.
+- **Holding-pen import** — a labelled issue no item claims
+  becomes a new holding-pen item (title from the issue,
+  `issue:` set, status from the issue's state — a closed
+  issue imports as done). Its group label is recorded in the
+  report as the *suggested* assignment; sync never assigns a
+  group itself — assignment stays a `set` decision.
+
+`--dry-run` prints exactly what would change and writes
+nothing; the write run prints what it changed. Sync is
+idempotent: unchanged GitHub state means no changes, and it
+says so. `render` and `check` stay purely local and
+deterministic — the automated loop is **tag → sync →
+render**: label new work and close finished work on GitHub,
+run `sync` to pull that state into the source, then `render`
+to refresh the surfaces.
