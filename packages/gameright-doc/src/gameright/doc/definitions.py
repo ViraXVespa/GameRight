@@ -126,7 +126,7 @@ def register(registry: Registry) -> None:
                 Arg("key", help="Tunable key or alias (get/set/add), or a key fragment to filter by (list)."),
                 Arg("set", help="The new Live cell text (set), or the new row's Live cell (add)."),
                 Arg("after", help="Existing key: the new row goes below its row (add)."),
-                Arg("system", help="Read only this system's file (default: all four tunables files).", choices=("main", "combat", "world", "economy")),
+                Arg("system", help="Read only this system's file (default: every design/tunables*.md file). The vocabulary is the tree's own files: design/tunables.md is 'main', design/tunables-<name>.md is '<name>'."),
                 Arg("verbose", kind="flag", help="With get: every matching row with all its fields."),
                 Arg("dry-run", kind="flag", help="Report what would change; write nothing (set/add)."),
             ),
