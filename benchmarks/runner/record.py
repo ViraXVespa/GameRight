@@ -176,6 +176,47 @@ def fmt(value) -> str:
     return f"{value:,}" if isinstance(value, int) else f"{value:,.1f}"
 
 
+def _version_key(version: str):
+    """Sort key for GameRight versions: dotted-numeric versions order
+    by their numeric parts; anything else orders below them by its
+    text. One rule for every per-version grouping in the summary."""
+    parts = str(version).split(".")
+    if all(p.isdigit() for p in parts):
+        return (1, tuple(int(p) for p in parts), "")
+    return (0, (), str(version))
+
+
+def versions_newest_first(rows: list[dict]) -> list[str]:
+    """The distinct GameRight versions in rows, newest first."""
+    return sorted({r.get("gameright_version", "") for r in rows},
+                  key=_version_key, reverse=True)
+
+
+def group_by_version(rows: list[dict]) -> dict:
+    """Split rows into {version: [rows]} — medians are computed per
+    version, never blended across versions: a figure that silently
+    mixes an old version's runs into the current number quotes a
+    superseded configuration as current (suite README: Publication
+    rule — Currency)."""
+    return {version: [r for r in rows
+                      if r.get("gameright_version", "") == version]
+            for version in versions_newest_first(rows)}
+
+
+def run_stats(runs: list[dict]) -> dict:
+    """Run counts and medians over one homogeneous group of runs
+    (the successful-run population carries every median)."""
+    ok = [r for r in runs if r["success"]]
+    return {
+        "n": len(runs),
+        "ok": len(ok),
+        "median": median_total(ok),
+        "median_input": median_input(ok),
+        "median_output": median_output(ok),
+        "median_duration": median_duration(ok),
+    }
+
+
 def render_subject(subject: str, rows: list[dict]) -> list[str]:
     lines = [f"## {subject}", ""]
     setups = [r for r in rows if r["kind"] == "setup" and r["subject"] == subject]
@@ -184,26 +225,12 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
         lines += ["No runs yet.", ""]
         return lines
 
-    # Setup medians are computed per GameRight version, never blended
-    # across versions: a median that silently mixes an old version's
-    # sessions into the current figure would quote a stale record as
-    # current (suite README: Publication rule — Currency). The newest
-    # version's medians are the headline and feed break-even; older
-    # versions render as their own labelled historical lines.
-    def _version_key(version: str):
-        parts = str(version).split(".")
-        if all(p.isdigit() for p in parts):
-            return (1, tuple(int(p) for p in parts), "")
-        return (0, (), str(version))
-
-    setup_versions = sorted({r.get("gameright_version", "")
-                               for r in setups},
-                              key=_version_key, reverse=True)
-    setup_groups = {
-        version: [r for r in setups
-                  if r.get("gameright_version", "") == version]
-        for version in setup_versions
-    }
+    # Setup medians follow the same per-version grouping as the job
+    # and boot medians (group_by_version above): the newest version's
+    # medians are the headline and feed break-even; older versions
+    # render as their own labelled historical lines.
+    setup_groups = group_by_version(setups)
+    setup_versions = list(setup_groups)
     # Headline (break-even) figures: per tier, the median over that
     # tier's sessions at the newest version that measured the tier.
     setup_cost, setup_input, setup_output = {}, {}, {}
@@ -275,18 +302,21 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
             lines += ["No runs yet for this prompt.", ""]
             continue
 
+        # Job medians follow the same per-version rule as the setup
+        # medians: the table is the newest version measured for each
+        # arm (its counts feed the preliminary note, its medians feed
+        # savings/break-even), and older versions render below the
+        # table as their own historical lines — never blended in.
+        arm_versions = {}
+        arm_groups = {}
         arm_stats = {}
         for arm in ARMS:
             arm_runs = [r for r in prompt_runs if r["arm"] == arm]
-            ok = [r for r in arm_runs if r["success"]]
-            arm_stats[arm] = {
-                "n": len(arm_runs),
-                "ok": len(ok),
-                "median": median_total(ok),
-                "median_input": median_input(ok),
-                "median_output": median_output(ok),
-                "median_duration": median_duration(ok),
-            }
+            arm_groups[arm] = group_by_version(arm_runs)
+            arm_versions[arm] = list(arm_groups[arm])
+            headline = (arm_groups[arm][arm_versions[arm][0]]
+                        if arm_versions[arm] else [])
+            arm_stats[arm] = run_stats(headline)
 
         lines += [
             "| Arm | Runs | Succeeded | Median total tokens (successful runs) "
@@ -297,15 +327,45 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
         ]
         for arm in ARMS:
             s = arm_stats[arm]
-            arm_runs = [r for r in prompt_runs if r["arm"] == arm]
+            headline = (arm_groups[arm][arm_versions[arm][0]]
+                        if arm_versions[arm] else [])
             marker = (" †" if any(r.get("env_mcp") == "unavailable"
-                                   for r in arm_runs) else "")
+                                   for r in headline) else "")
             lines.append(
                 f"| {arm}{marker} | {s['n']} | {s['ok']} | "
                 f"{fmt(s['median'])} | {fmt(s['median_input'])} | "
                 f"{fmt(s['median_output'])} | {fmt(s['median_duration'])} |"
             )
         lines.append("")
+
+        historical = [(arm, version) for arm in ARMS
+                      for version in arm_versions[arm][1:]]
+        if historical:
+            current = ", ".join(
+                f"{arm}: GameRight {arm_versions[arm][0]}"
+                for arm in ARMS if len(arm_versions[arm]) > 1)
+            lines += [
+                "Job medians are grouped per GameRight version — the "
+                f"table above is the newest version per arm ({current}, "
+                "current). Older versions (historical record):",
+                "",
+            ]
+            for arm, version in historical:
+                group = arm_groups[arm][version]
+                s = run_stats(group)
+                marker = (" †" if any(r.get("env_mcp") == "unavailable"
+                                       for r in group) else "")
+                line = (
+                    f"- GameRight {version} — {arm}{marker}: "
+                    f"{s['n']} runs, {s['ok']} succeeded; "
+                    f"median total {fmt(s['median'])} "
+                    f"(input {fmt(s['median_input'])} · "
+                    f"output {fmt(s['median_output'])})")
+                if s["median_duration"] is not None:
+                    line += (f"; median duration "
+                             f"{fmt(s['median_duration'])} s")
+                lines.append(line)
+            lines.append("")
 
         drifted = [r for r in prompt_runs
                    if r.get("drift") and r["drift"] != "none"]
@@ -399,14 +459,21 @@ def render_boot_subject(subject: str, rows: list[dict]) -> list[str]:
                 f"{fmt(r['output_tokens'])} | {fmt(r['total_tokens'])} "
                 f"| {'yes' if r['success'] else 'no'} |")
     lines.append("")
+    # Boot medians follow the same per-version rule as every other
+    # median in the summary: the table (and the direction verdict
+    # below) is the newest version measured for each arm; older
+    # versions render as their own historical lines. The per-run
+    # table above is the record and stays ungrouped.
+    arm_versions = {}
+    arm_groups = {}
     stats = {}
     for arm in BOOT_ARMS:
         arm_runs = [r for r in runs if r["arm"] == arm]
-        ok = [r for r in arm_runs if r["success"]]
-        stats[arm] = {"n": len(arm_runs), "ok": len(ok),
-                      "median": median_total(ok),
-                      "median_input": median_input(ok),
-                      "median_output": median_output(ok)}
+        arm_groups[arm] = group_by_version(arm_runs)
+        arm_versions[arm] = list(arm_groups[arm])
+        headline = (arm_groups[arm][arm_versions[arm][0]]
+                    if arm_versions[arm] else [])
+        stats[arm] = run_stats(headline)
     lines += [
         "| Arm | Runs | Succeeded | Median total (successful) | "
         "Median input | Median output |",
@@ -418,6 +485,26 @@ def render_boot_subject(subject: str, rows: list[dict]) -> list[str]:
             f"| {arm} | {s['n']} | {s['ok']} | {fmt(s['median'])} | "
             f"{fmt(s['median_input'])} | {fmt(s['median_output'])} |")
     lines.append("")
+    historical = [(arm, version) for arm in BOOT_ARMS
+                  for version in arm_versions[arm][1:]]
+    if historical:
+        current = ", ".join(
+            f"{arm}: GameRight {arm_versions[arm][0]}"
+            for arm in BOOT_ARMS if len(arm_versions[arm]) > 1)
+        lines += [
+            "Boot medians are grouped per GameRight version — the "
+            f"table above is the newest version per arm ({current}, "
+            "current). Older versions (historical record):",
+            "",
+        ]
+        for arm, version in historical:
+            s = run_stats(arm_groups[arm][version])
+            lines.append(
+                f"- GameRight {version} — {arm}: {s['n']} runs, "
+                f"{s['ok']} succeeded; median total {fmt(s['median'])} "
+                f"(input {fmt(s['median_input'])} · "
+                f"output {fmt(s['median_output'])})")
+        lines.append("")
     counts = [stats[a]["n"] for a in BOOT_ARMS]
     if min(counts) < MIN_RUNS_FOR_HEADLINE:
         lines += [

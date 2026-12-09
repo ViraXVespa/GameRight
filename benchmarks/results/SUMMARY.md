@@ -42,7 +42,11 @@ Setup wall-clock (median seconds) — GameRight 0.1.1 (historical record): simpl
 | --- | --- | --- | --- | --- | --- | --- |
 | without | 3 | 3 | 5,328,041 | 5,316,701 | 14,179 | 170 |
 | with-simple † | 3 | 3 | 5,367,620 | 5,352,756 | 16,160 | 231 |
-| with-full † | 6 | 6 | 3,365,709 | 3,351,824 | 13,318.5 | 223 |
+| with-full † | 3 | 3 | 1,407,448 | 1,396,138 | 11,310 | — |
+
+Job medians are grouped per GameRight version — the table above is the newest version per arm (with-full: GameRight 0.1.6, current). Older versions (historical record):
+
+- GameRight 0.1.1 — with-full †: 3 runs, 3 succeeded; median total 4,450,808 (input 4,436,115 · output 15,826); median duration 223 s
 
 Drift observed (an observation, not a score — drifted runs that pass still pass):
 
@@ -63,7 +67,7 @@ MCP-unavailable runs († — the runtime that ran them cannot attach MCP server
 | Tier | Savings per job vs WITHOUT (this prompt) | Break-even repetitions |
 | --- | --- | --- |
 | simple | -39,579 | no payback at current savings |
-| full | 1,962,332 | 3.3 |
+| full | 3,920,593 | 1.7 |
 
 ### Prompt B — loose
 
@@ -71,7 +75,11 @@ MCP-unavailable runs († — the runtime that ran them cannot attach MCP server
 | --- | --- | --- | --- | --- | --- | --- |
 | without | 3 | 3 | 3,123,913 | 3,113,261 | 10,652 | 161 |
 | with-simple † | 3 | 3 | 3,367,173 | 3,354,002 | 12,341 | 150 |
-| with-full † | 6 | 6 | 4,159,222.5 | 4,148,207 | 13,477.5 | 140 |
+| with-full † | 3 | 3 | 2,859,882 | 2,846,434 | 13,507 | — |
+
+Job medians are grouped per GameRight version — the table above is the newest version per arm (with-full: GameRight 0.1.6, current). Older versions (historical record):
+
+- GameRight 0.1.1 — with-full †: 3 runs, 3 succeeded; median total 4,466,798 (input 4,454,845 · output 11,953); median duration 140 s
 
 Drift observed (an observation, not a score — drifted runs that pass still pass):
 
@@ -95,6 +103,6 @@ MCP-unavailable runs († — the runtime that ran them cannot attach MCP server
 | Tier | Savings per job vs WITHOUT (this prompt) | Break-even repetitions |
 | --- | --- | --- |
 | simple | -243,260 | no payback at current savings |
-| full | -1,035,309.5 | no payback at current savings |
+| full | 264,031 | 24.6 |
 
 Break-even is an estimate, not a promise: setup cost ÷ savings per job, assuming savings stay roughly constant per similar job. See the suite README for the protocol and confounds.

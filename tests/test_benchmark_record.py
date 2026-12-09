@@ -45,14 +45,17 @@ def _setup_argv(tier: str, input_tokens: int, output_tokens: int,
     ]
 
 
-def _run_argv(arm: str, env_cli: str, env_mcp: str, run: int = 1) -> list:
+def _run_argv(arm: str, env_cli: str, env_mcp: str, run: int = 1,
+              version: str = "0.1.1", input_tokens: int = 100,
+              output_tokens: int = 10) -> list:
     return [
         "add", "--kind", "run", "--subject", "test-subject",
         "--arm", arm, "--run", str(run), "--prompt", "a",
         "--agent-id", "agent-1", "--model", "test-model",
-        "--input-tokens", "100", "--output-tokens", "10",
+        "--input-tokens", str(input_tokens),
+        "--output-tokens", str(output_tokens),
         "--tool-calls", "3", "--turns", "2", "--success", "yes",
-        "--gameright-version", "0.1.1", "--prompt-sha256", "abc123",
+        "--gameright-version", version, "--prompt-sha256", "abc123",
         "--env-cli", env_cli, "--env-mcp", env_mcp,
     ]
 
@@ -145,6 +148,47 @@ class BenchmarkRecordTests(unittest.TestCase):
         self.assertIn("Median output tokens (successful runs)", text)
         self.assertIn("| without | 1 | 1 | 110 | 100 | 10 |", text)
 
+    def test_summary_job_medians_never_blend_versions(self):
+        # with-full measured at two versions — three runs at 0.1.1
+        # (total 800 each) and three at 0.1.6 (total 500 each): the
+        # headline row is the 0.1.6 group alone, the 0.1.1 group
+        # renders as its own labelled historical line, the blended
+        # median (650) appears nowhere, and savings are computed
+        # from the headline median, not the blend.
+        for run in (1, 2, 3):
+            self._add(_run_argv("without", "absent", "absent", run=run,
+                                input_tokens=1000, output_tokens=100))
+            self._add(_run_argv("with-full", "present", "verified",
+                                run=run, version="0.1.1",
+                                input_tokens=700, output_tokens=100))
+            self._add(_run_argv("with-full", "present", "verified",
+                                run=run, version="0.1.6",
+                                input_tokens=400, output_tokens=100))
+        self._add(["render"])
+        text = self.summary.read_text(encoding="utf-8")
+        self.assertIn("| with-full | 3 | 3 | 500 | 400 | 100 |", text)
+        self.assertNotIn("| with-full | 6 |", text)
+        self.assertIn("with-full: GameRight 0.1.6", text)
+        self.assertIn(
+            "- GameRight 0.1.1 — with-full: 3 runs, 3 succeeded; "
+            "median total 800 (input 700 · output 100)", text)
+        self.assertIn("| full | 600 | — (no setup measured) |", text)
+        self.assertNotIn("650", text)
+
+    def test_summary_job_medians_single_version_unlabelled(self):
+        # Each arm measured at exactly one version (different
+        # versions per arm is the record's reality, not blending):
+        # the render is the plain table, no grouping lines at all.
+        for run in (1, 2, 3):
+            self._add(_run_argv("without", "absent", "absent", run=run))
+            self._add(_run_argv("with-full", "present", "verified",
+                                run=run, version="0.1.6"))
+        self._add(["render"])
+        text = self.summary.read_text(encoding="utf-8")
+        self.assertIn("| with-full | 3 | 3 | 110 | 100 | 10 |", text)
+        self.assertNotIn("historical record", text)
+        self.assertNotIn("grouped per GameRight version", text)
+
     def test_summary_setup_medians_never_blend_versions(self):
         # One stale session at 0.1.1 and three at 0.1.6: the current
         # line is the median over the 0.1.6 sessions alone, the 0.1.1
@@ -167,14 +211,17 @@ class BenchmarkRecordTests(unittest.TestCase):
         self.assertNotIn("simple: 2,500", text)
 
     def _boot_argv(self, arm: str, env_cli: str, env_mcp: str,
-                   run: int = 1, battery: bool = True) -> list:
+                   run: int = 1, battery: bool = True,
+                   version: str = "0.1.6", input_tokens: int = 100,
+                   output_tokens: int = 10) -> list:
         argv = [
             "add", "--kind", "run", "--subject", "attrs-boot",
             "--arm", arm, "--run", str(run), "--prompt", "a",
             "--agent-id", "agent-1", "--model", "test-model",
-            "--input-tokens", "100", "--output-tokens", "10",
+            "--input-tokens", str(input_tokens),
+            "--output-tokens", str(output_tokens),
             "--tool-calls", "3", "--success", "yes",
-            "--gameright-version", "0.1.6", "--prompt-sha256", "abc123",
+            "--gameright-version", version, "--prompt-sha256", "abc123",
             "--env-cli", env_cli, "--env-mcp", env_mcp,
         ]
         if battery:
@@ -218,6 +265,50 @@ class BenchmarkRecordTests(unittest.TestCase):
         # Equal medians here (identical fixture numbers) — the
         # direction line states it plainly rather than spinning.
         self.assertIn("the two medians are equal", text)
+
+    def test_boot_summary_medians_never_blend_versions(self):
+        # with-boot measured at two versions — three runs at 0.1.1
+        # (total 800 each) and three at 0.1.6 (total 500 each): the
+        # median table and the direction verdict use the 0.1.6 group
+        # alone, the 0.1.1 group renders as its own historical line,
+        # and the blended median (650) appears nowhere.
+        for run in (1, 2, 3):
+            self._add(self._boot_argv("without", "absent", "absent",
+                                      run=run, input_tokens=1000,
+                                      output_tokens=100))
+            self._add(self._boot_argv("with-boot", "present",
+                                      "unavailable", run=run,
+                                      version="0.1.1",
+                                      input_tokens=700,
+                                      output_tokens=100))
+            self._add(self._boot_argv("with-boot", "present",
+                                      "unavailable", run=run,
+                                      version="0.1.6",
+                                      input_tokens=400,
+                                      output_tokens=100))
+        self._add(["render"])
+        text = self.summary.read_text(encoding="utf-8")
+        self.assertIn("| with-boot | 3 | 3 | 500 | 400 | 100 |", text)
+        self.assertNotIn("| with-boot | 6 |", text)
+        self.assertIn(
+            "- GameRight 0.1.1 — with-boot: 3 runs, 3 succeeded; "
+            "median total 800 (input 700 · output 100)", text)
+        self.assertIn(
+            "the with-boot median is 600 tokens LOWER than without",
+            text)
+        self.assertNotIn("650", text)
+
+    def test_boot_summary_single_version_unlabelled(self):
+        for run in (1, 2, 3):
+            self._add(self._boot_argv("without", "absent", "absent",
+                                      run=run))
+            self._add(self._boot_argv("with-boot", "present",
+                                      "unavailable", run=run))
+        self._add(["render"])
+        text = self.summary.read_text(encoding="utf-8")
+        self.assertIn("| with-boot | 3 | 3 | 110 | 100 | 10 |", text)
+        self.assertNotIn("historical record", text)
+        self.assertNotIn("grouped per GameRight version", text)
 
     def test_negative_token_counts_refused(self):
         for field in ("--input-tokens", "--output-tokens"):
