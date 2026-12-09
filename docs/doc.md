@@ -22,8 +22,9 @@ code, and the release record in sync:
 - **`design/`** holds the living documents: `routes.yaml`
   (the doors between design docs), the design Markdown
   itself, `code-map.md` (one row per system, naming its live
-  files), `tunables*.md` (the numbers layer), and `tasks/`
-  (one file per open task). `gameright look context`
+  files), `tunables*.md` (the numbers layer), `tasks/`
+  (one file per open task), and `roadmap.yaml` (the plan:
+  milestones and the pieces of work under them). `gameright look context`
   assembles a bounded packet from exactly these surfaces, so
   a fresh session starts from the project's own docs instead
   of re-deriving them.
@@ -42,7 +43,9 @@ check` in CI (every change carries an entry), `gameright
 prove load-graph` (every design doc is routed, every route
 exists), `gameright prove catalogs` (the docs name only real
 commands), `doc code-map check` (the map against the live
-files), and `doc task check` (the task format). Humans and
+files), `doc task check` (the task format), and `doc roadmap
+check` (the roadmap source, and that its rendered outputs are
+fresh). Humans and
 agents write through the same files — an agent's edit goes
 through `doc patch`, with its refusal-before-write safety; a
 human's goes through their editor — and the checks do not
@@ -51,7 +54,7 @@ project is the one those surfaces imply:
 
 ```
 design/            routes.yaml, the design docs, code-map.md,
-                   tunables*.md, tasks/
+                   tunables*.md, tasks/, roadmap.yaml
 changelog/         unreleased/ (one entry per change)
 tools/data/        the data files the commands read
 _logs/             run summaries, pruned to a budget
@@ -202,3 +205,64 @@ copies of the demo's map is byte-identical, and sweep reproduces the
 demo's results including its folder-tick wart (a folder tick is
 checked with `is_file()`, so it reports missing — kept deliberately,
 not silently fixed).
+
+## `gameright doc roadmap <init|milestone|add|set|list|show|render|check>`
+
+A project's roadmap as a single source of truth: one file,
+`design/roadmap.yaml`, that is easy to create and edit, with the
+progress rendered from it dynamically — into the README and into a
+full `ROADMAP.md` — instead of being maintained by hand in prose.
+The shape is DepthDriver's proven bespoke system (its spec items,
+its generated ROADMAP.md, its mechanical milestone-state rule),
+rebuilt as a format any project can adopt.
+
+```bash
+gameright doc roadmap init [--root <tree>]
+gameright doc roadmap milestone --id M1 --title "Core harness" [--root <tree>]
+gameright doc roadmap add --id first-piece --title "First piece" --milestone M1 [--needs gpu] [--want "..."] [--root <tree>]
+gameright doc roadmap set --id first-piece --status done [--root <tree>]
+gameright doc roadmap render [--root <tree>]
+gameright doc roadmap check [--root <tree>]
+```
+
+**The format** is a strict block-style subset (the routes.yaml
+discipline — this repo is stdlib-only, so there is no YAML library;
+anything outside the subset is a plain-words refusal naming the
+line): a `milestones:` map (id → what the milestone brings) and an
+`items:` list, one item per piece of work with `id` (lowercase
+kebab), `title`, `milestone`, `status`, and optional `needs` /
+`want` (long text as a folded `>-` block). Statuses are `planned`,
+`in-progress`, `done`, `pending-verification`; an absent status
+means planned.
+
+**Milestone state is derived, never stored.** A milestone is
+`planned` when nothing under it is done or started, `in-progress`
+when at least one piece is started or done but not all are done,
+and `done` when every piece is done — the state counts done pieces
+only, and `pending-verification` (built, confirmation outstanding)
+never counts as done. Because the state is computed from the items
+at read time, it cannot drift from them.
+
+**Recording progress** goes through the tool, not through edits to
+generated output: `milestone` and `add` append to the source,
+`set` rewrites only the target item's field lines (`--status`,
+`--milestone`, `--title`, `--needs`, `--want`; an empty `--needs`
+or `--want` clears the field). Edits are in place — comments and
+unrelated lines survive, as do the file's BOM and line endings.
+
+**Rendering** (`render`) regenerates both outputs from the source
+alone: the progress block between `<!-- roadmap:begin -->` /
+`<!-- roadmap:end -->` markers in the tree's README.md — overall
+progress with a bar, then one line per milestone with its derived
+state and done count — and a full `ROADMAP.md` at the tree root
+(progress, milestone table, the sequential what-remains list, and
+completed work grouped by milestone). The project places the
+markers where the progress belongs; when they are absent, render
+refuses in plain words and writes nothing. `check` validates the
+source (unique kebab ids, declared milestones, known statuses)
+and fails when either rendered output has drifted from it, so a
+hand-edited render is caught the way a stale catalog is. A tree
+with no roadmap degrades to a plain-words INFO, like the rest of
+the group. This repo dogfoods it: GameRight's own
+`design/roadmap.yaml`, README block, and `ROADMAP.md` are
+maintained with these commands.
