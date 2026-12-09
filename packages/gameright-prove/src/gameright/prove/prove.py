@@ -65,8 +65,12 @@ from gameright.core.found import (
     _rel,
     _root,
     _walk,
+    boot_budgets,
+    boot_max,
     code_roots,
+    conflicts_with,
     default_file_types,
+    fetch_ban,
     file_types,
     read_routes,
     routes_jobs,
@@ -591,6 +595,425 @@ def _status_vocabulary_problems(
             "Status lines are not judged"
         )
     return problems, notes
+# load-graph buckets — conflicts_with / boot_max / fetch_ban /
+# boot_budgets (issue #187)
+# --------------------------------------------------------------------------
+
+# The starter's routes skeleton declares three buckets —
+# conflicts_with, boot_max, fetch_ban — that the demo's load-graph
+# checker enforced and GameRight's, until now, did not: the
+# declarations were inert schema. This section restores the demo's
+# enforcement parity in GameRight's shapes (semantics transferred,
+# no demo code copied — the demo is a Godot/game tree married to
+# its own boot stack):
+#
+# - conflicts_with: an unknown source or target FAILs, and two
+#   routed things declared conflicting whose trigger phrases share
+#   a content token FAIL — the pair is declared un-readable-
+#   together precisely because their triggers overlap.
+# - boot_max: structural FAILs (a boot_max key that names no boot
+#   path, a boot path with no entry, a listed doc missing from
+#   the tree, an entry missing the boot doc itself or the agents
+#   file), byte budgets when the tree declares boot_budgets, and
+#   boot-instruct containment: a boot doc may not send its reader
+#   to a doc outside its declared boot set.
+# - fetch_ban: a banned phrase found in its named doc FAILs,
+#   naming the phrase and the doc.
+#
+# Adaptations from the demo, named: the demo read trigger phrases
+# for jobs from a separate job_read_when map; GameRight routes
+# carry phrases only on doors (read_when) and gates (when), so a
+# job's trigger tokens are its owning door's, and a doc-path ref
+# takes the tokens of the doors and gates that route it. The
+# demo's required boot_max entries were its own three hard-coded
+# boot paths with their shared requires; GameRight requires only
+# what every tree has — the boot doc itself and the agents file —
+# and leaves the rest of the set to the tree. The demo's budgets
+# lived in a bot-only JSON file read only in bot mode; GameRight
+# declares them in routes.yaml (the boot_budgets section, see
+# gameright.core.found.boot_budgets) and enforces them on every
+# run. An undeclared bucket — absent or an empty {} — judges
+# nothing: the buckets are à la carte like every routes section.
+
+# The trigger-phrase stop words: function words and routing
+# boilerplate that carry no topic, so two phrases sharing only
+# these do not share a trigger. (The demo's read_when stop set,
+# carried over as semantics.)
+_TRIGGER_STOP = frozenset(
+    {
+        "a", "an", "and", "as", "at", "changing", "deciding", "for",
+        "from", "in", "into", "is", "not", "of", "on", "or", "the",
+        "to", "touching", "vs", "when", "whether", "with", "writing",
+        "something", "asked", "user", "named", "live", "rules",
+        "notes", "text", "copy", "feature", "system", "internals",
+        "chrome", "layout", "flow", "check", "gap", "missing", "bar",
+        "scale",
+    }
+)
+
+_TRIGGER_TOKEN_RE = re.compile(r"[a-z0-9]+", re.I)
+
+# A line that forbids a read is not an instruction to read: the
+# demo's boot-instruct scan skipped negated lines, and so does
+# the containment check below.
+_NEGATE_LINE_RE = re.compile(
+    r"(?i)^\s*(?:-\s*)?(?:\*\*)?(?:do not|don't|never|must not)\b"
+)
+
+# The doc paths a boot doc can cite: the routed folders, in the
+# same shape _ROUTE_REF_RE existence-checks in the routes text.
+_CITE_RE = re.compile(r"(?:design|docs|protocol)/[\w./-]+\.md")
+
+
+def _stem_token(token: str) -> str:
+    """A trigger token's stem: light plural folding, so 'strikes'
+    and 'strike' are the same trigger (the demo's stemming)."""
+    word = token.lower()
+    if word.endswith("ies") and len(word) > 4:
+        return word[:-3] + "y"
+    if word.endswith("sses"):
+        return word[:-2]
+    if word.endswith("es") and len(word) > 4:
+        return word[:-2]
+    if word.endswith("s") and not word.endswith("ss") and len(word) > 3:
+        return word[:-1]
+    return word
+
+
+def _phrase_tokens(phrase: str) -> set[str]:
+    """The content tokens of a trigger phrase: stemmed, stop
+    words and short tokens dropped."""
+    tokens: set[str] = set()
+    for raw in _TRIGGER_TOKEN_RE.findall(phrase or ""):
+        token = _stem_token(raw)
+        if token in _TRIGGER_STOP or len(token) < 3:
+            continue
+        tokens.add(token)
+    return tokens
+
+
+def _routed_paths(data: dict) -> set[str]:
+    """Every doc path the routes name anywhere in their sections."""
+    found: set[str] = set()
+
+    def walk(node: object) -> None:
+        if isinstance(node, str):
+            if node.endswith(".md"):
+                found.add(node)
+        elif isinstance(node, dict):
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(data)
+    return found
+
+
+def _named_docs(section: object) -> dict[str, str]:
+    """A name -> doc section (indexes, recipes, worker_jobs,
+    skills): values are doc paths, or maps carrying a file."""
+    out: dict[str, str] = {}
+    if isinstance(section, dict):
+        for name, value in section.items():
+            if isinstance(value, str) and value.endswith(".md"):
+                out[str(name)] = value
+            elif isinstance(value, dict) and isinstance(value.get("file"), str):
+                out[str(name)] = value["file"]
+    return out
+
+
+def _resolve_route_ref(data: dict, ref: str) -> tuple[str, set[str]] | None:
+    """(doc, trigger tokens) for a name a bucket can cite, or None.
+
+    A ref names a door, a job, a gate, a boot path, an entry of
+    the named-doc sections (indexes / recipes / worker_jobs /
+    skills), or a routed doc by its path — the demo's ref
+    resolution, over GameRight's sections. Trigger tokens come
+    from the phrases the routes carry: a door's read_when, a
+    gate's when, a job's owning door's read_when, and for a doc
+    named by path, the doors and gates that route it.
+    """
+    doors = data.get("doors") if isinstance(data.get("doors"), dict) else {}
+    if ref in doors and isinstance(doors[ref], dict):
+        spec = doors[ref]
+        return str(spec.get("file") or ""), _phrase_tokens(str(spec.get("read_when") or ""))
+    job_doc = ""
+    job_tokens: set[str] = set()
+    for spec in doors.values():
+        if not isinstance(spec, dict):
+            continue
+        jobs, _problem = routes_jobs(spec)
+        if ref in jobs:
+            job_doc = str(jobs[ref])
+            job_tokens |= _phrase_tokens(str(spec.get("read_when") or ""))
+    if job_doc:
+        return job_doc, job_tokens
+    gates = data.get("gates") if isinstance(data.get("gates"), dict) else {}
+    if ref in gates and isinstance(gates[ref], dict):
+        spec = gates[ref]
+        return str(spec.get("file") or ""), _phrase_tokens(
+            str(spec.get("when") or "").replace("_", " ")
+        )
+    boot = data.get("boot") if isinstance(data.get("boot"), dict) else {}
+    boot_paths = boot.get("paths") if isinstance(boot.get("paths"), dict) else {}
+    if ref in boot_paths:
+        return str(boot_paths[ref]), set()
+    for key in ("indexes", "recipes", "worker_jobs", "skills"):
+        named = _named_docs(data.get(key))
+        if ref in named:
+            return named[ref], set()
+    if ref.endswith(".md") and ref in _routed_paths(data):
+        tokens: set[str] = set()
+        for spec in doors.values():
+            if not isinstance(spec, dict):
+                continue
+            jobs, _problem = routes_jobs(spec)
+            if spec.get("file") == ref or ref in {str(target) for target in jobs.values()}:
+                tokens |= _phrase_tokens(str(spec.get("read_when") or ""))
+        for spec in gates.values():
+            if isinstance(spec, dict) and spec.get("file") == ref:
+                tokens |= _phrase_tokens(str(spec.get("when") or "").replace("_", " "))
+        return ref, tokens
+    return None
+
+
+def _conflict_bucket_fails(data: dict, entries: dict[str, list[str]]) -> list[str]:
+    fails: list[str] = []
+    resolved: dict[str, tuple[str, set[str]] | None] = {}
+
+    def resolve(ref: str) -> tuple[str, set[str]] | None:
+        if ref not in resolved:
+            resolved[ref] = _resolve_route_ref(data, ref)
+        return resolved[ref]
+
+    for src, targets in sorted(entries.items()):
+        src_ref = resolve(src)
+        if src_ref is None:
+            fails.append(
+                f"conflicts_with: {src} is not a door, job, gate or "
+                "routed doc in design/routes.yaml"
+            )
+            continue
+        for dest in targets:
+            dest_ref = resolve(dest)
+            if dest_ref is None:
+                fails.append(
+                    f"conflicts_with: {src} -> {dest}: {dest} is not a "
+                    "door, job, gate or routed doc in design/routes.yaml"
+                )
+                continue
+            shared = sorted(src_ref[1] & dest_ref[1])
+            if shared:
+                fails.append(
+                    f"conflicts_with: {src} and {dest} are declared "
+                    "conflicting but share read_when tokens: "
+                    + ", ".join(shared)
+                )
+    return fails
+
+
+def _boot_citations(text: str, agents: str) -> list[str]:
+    """The docs a boot doc instructs its reader to open: folder
+    paths and the agents file, on lines that do not forbid the
+    read."""
+    found: list[str] = []
+    for line in text.splitlines():
+        if _NEGATE_LINE_RE.search(line):
+            continue
+        found.extend(_CITE_RE.findall(line))
+        if agents and agents in line:
+            found.append(agents)
+    return found
+
+
+def _missing_doc_fail(path: str) -> bool:
+    """Whether a missing-doc fail for this path is the bucket's to
+    report: the generic referenced-doc check above already reports
+    every design/docs/protocol path named in the routes text, so
+    the buckets report only the paths that check cannot see
+    (root docs and other non-routed shapes)."""
+    return _ROUTE_REF_RE.fullmatch(path) is None
+
+
+def _boot_bucket_fails(
+    root: Path,
+    data: dict,
+    entries: dict[str, list[str]] | None,
+    budgets,
+) -> list[str]:
+    fails: list[str] = []
+    boot = data.get("boot") if isinstance(data.get("boot"), dict) else {}
+    boot_paths = boot.get("paths") if isinstance(boot.get("paths"), dict) else {}
+    agents = boot.get("agents") if isinstance(boot.get("agents"), str) else ""
+
+    boot_files: list[str] = []
+    if entries is not None:
+        for name in sorted(entries):
+            if name not in boot_paths:
+                known = ", ".join(sorted(boot_paths)) or "none declared"
+                fails.append(
+                    f"boot_max: {name} is not a boot path in "
+                    f"design/routes.yaml (boot paths: {known})"
+                )
+        for name in sorted(boot_paths):
+            if name not in entries:
+                fails.append(f"boot_max: boot path {name} has no boot_max entry")
+        # The citations a boot doc may always make: the sections
+        # that stand outside any one boot read (the demo's allowed
+        # set — recipes, gates, indexes, skills, the bot-job docs;
+        # here worker_jobs is the bot-job analog and exempt is the
+        # notes-exempt analog).
+        allowed_extra: set[str] = set()
+        for key in ("recipes", "indexes", "worker_jobs", "skills"):
+            allowed_extra |= set(_named_docs(data.get(key)).values())
+        gates = data.get("gates") if isinstance(data.get("gates"), dict) else {}
+        for spec in gates.values():
+            if isinstance(spec, dict) and isinstance(spec.get("file"), str):
+                allowed_extra.add(spec["file"])
+        exempt = data.get("exempt") if isinstance(data.get("exempt"), list) else []
+
+        def exempted(cite: str) -> bool:
+            return any(
+                cite == str(entry) or (str(entry).endswith("/") and cite.startswith(str(entry)))
+                for entry in exempt
+            )
+
+        for name, listed in sorted(entries.items()):
+            if name not in boot_paths:
+                continue
+            own = str(boot_paths[name])
+            for required, what in ((own, "the boot doc itself"), (agents, "the agents file")):
+                if required and required not in listed:
+                    fails.append(
+                        f"boot_max: {name} must list {what} ({required})"
+                    )
+            for posix in listed:
+                if posix not in boot_files:
+                    boot_files.append(posix)
+                if not (root / posix).is_file() and _missing_doc_fail(posix):
+                    fails.append(
+                        f"boot_max: {name} lists a doc that is not in "
+                        f"the tree: {posix}"
+                    )
+            boot_doc = root / own
+            if boot_doc.is_file():
+                text = boot_doc.read_text(encoding="utf-8-sig", errors="replace")
+                allowed = set(listed) | allowed_extra | {own}
+                extra = sorted(
+                    {
+                        cite
+                        for cite in _boot_citations(text, agents)
+                        if cite != own and cite not in allowed and not exempted(cite)
+                    }
+                )
+                if extra:
+                    fails.append(
+                        f"boot_max: {own} (boot path {name}) sends its "
+                        "reader outside its boot_max set: " + ", ".join(extra)
+                    )
+    if budgets is not None:
+        unbudgeted = set(budgets.unbudgeted)
+        for posix, cap in sorted(budgets.files.items()):
+            if posix in unbudgeted:
+                continue
+            path = root / posix
+            if not path.is_file():
+                if _missing_doc_fail(posix):
+                    fails.append(
+                        f"boot_budgets: the budget names a doc that is "
+                        f"not in the tree: {posix}"
+                    )
+                continue
+            size = path.stat().st_size
+            if size > cap:
+                fails.append(
+                    f"boot file over its byte budget: {posix} is {size} "
+                    f"bytes, budget {cap} (design/routes.yaml boot_budgets)"
+                )
+        if entries is not None:
+            for posix in boot_files:
+                if posix in unbudgeted or posix in budgets.files:
+                    continue
+                fails.append(
+                    f"boot_budgets: no byte budget declared for boot "
+                    f"file {posix}, and it is not in boot_budgets' "
+                    "unbudgeted list"
+                )
+        for name, (cap, members) in sorted(budgets.sets.items()):
+            total = 0
+            for posix in members:
+                path = root / posix
+                if not path.is_file():
+                    if _missing_doc_fail(posix):
+                        fails.append(
+                            f"boot_budgets: set {name} names a doc that "
+                            f"is not in the tree: {posix}"
+                        )
+                    continue
+                total += path.stat().st_size
+            if total > cap:
+                fails.append(
+                    f"boot read set over its byte budget: {name} totals "
+                    f"{total} bytes, budget {cap} "
+                    "(design/routes.yaml boot_budgets)"
+                )
+    return fails
+
+
+def _fetch_bucket_fails(root: Path, entries: dict[str, list[str]]) -> list[str]:
+    fails: list[str] = []
+    for posix, phrases in sorted(entries.items()):
+        path = root / posix
+        if not path.is_file():
+            if _missing_doc_fail(posix):
+                fails.append(f"fetch_ban: {posix} is not in the tree")
+            continue
+        lowered = path.read_text(encoding="utf-8-sig", errors="replace").lower()
+        for phrase in dict.fromkeys(phrases):
+            if phrase.lower() in lowered:
+                fails.append(
+                    f"fetch_ban: {posix} contains the banned phrase "
+                    f"{phrase!r}"
+                )
+    return fails
+
+
+def _bucket_fails(root: Path, data: dict) -> tuple[list[str], int]:
+    """(fails, declared bucket count) for the routes buckets.
+
+    Each accessor reports a broken declaration as a problem; a
+    problem is a fail here — the declaration is the input the
+    verdict stands on, so it is never silently defaulted past.
+    """
+    fails: list[str] = []
+    declared = 0
+    conflicts, problem = conflicts_with(root)
+    if problem:
+        fails.append(problem)
+    elif conflicts is not None:
+        declared += 1
+        fails.extend(_conflict_bucket_fails(data, conflicts))
+    boot_entries, problem = boot_max(root)
+    if problem:
+        fails.append(problem)
+    budgets, problem = boot_budgets(root)
+    if problem:
+        fails.append(problem)
+    if boot_entries is not None:
+        declared += 1
+    if budgets is not None:
+        declared += 1
+    if boot_entries is not None or budgets is not None:
+        fails.extend(_boot_bucket_fails(root, data, boot_entries, budgets))
+    bans, problem = fetch_ban(root)
+    if problem:
+        fails.append(problem)
+    elif bans is not None:
+        declared += 1
+        fails.extend(_fetch_bucket_fails(root, bans))
+    return fails, declared
 
 
 def load_graph(root: Path) -> Found:
@@ -670,13 +1093,15 @@ def load_graph(root: Path) -> Found:
         if problem:
             fails.append(f"door {name}: {problem}")
         job_count += len(jobs)
+    bucket_fails, bucket_count = _bucket_fails(root, data)
+    fails.extend(bucket_fails)
     vocab_problems, vocab_notes = _status_vocabulary_problems(
         root, docs, referenced
     )
     fails += vocab_problems
     lines = [
         f"load-graph: {len(doors)} doors, {job_count} jobs, {len(gates)} gates, "
-        f"{len(docs)} design docs"
+        f"{len(docs)} design docs, {bucket_count} routes buckets declared"
     ]
     lines += vocab_notes
     lines += [f"FAIL\t{fail}" for fail in fails]
@@ -689,6 +1114,7 @@ def load_graph(root: Path) -> Found:
             "doors": len(doors),
             "jobs": job_count,
             "docs": len(docs),
+            "buckets": bucket_count,
             "problems": len(fails),
         },
     )
