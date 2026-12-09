@@ -27,7 +27,7 @@ What core carries:
   by the standing ruling.
 
 Installing only gameright-core gives a working CLI carrying
-core's own three commands (documented below) plus the `about`
+core's own four commands (documented below) plus the `about`
 command of every group whose toolset is installed. The
 package's module map lives in its
 [package README](../packages/gameright-core/README.md).
@@ -99,6 +99,60 @@ unclassified. The server is the surface whatever toolsets are
 installed provide: install only the generic toolsets and the
 tools are the generic commands.
 
+
+## `gameright setup ci`: the tree's checks, wired into GitHub Actions
+
+The checks are CI-ready — headless commands with exit codes — and
+this command writes the wiring. It reads the tree, finds the check
+surfaces the tree actually carries, and generates
+`.github/workflows/gameright.yml` with one job per surface,
+installing gameright pinned to the version doing the generating:
+
+- the **changelog scheme** (`CHANGELOG.md`, or entries under
+  `changelog/unreleased/`) → a pull-request job running
+  `doc changelog check` over the change set diffed against the PR
+  base — the pattern GameRight's own `changelog-pr` workflow uses;
+- `design/roadmap.yaml` → `doc roadmap check`;
+- `design/code-map.md` → `doc code-map check`;
+- `design/routes.yaml` → `prove contracts`;
+- code files under the tree's code roots → `prove file-cap`;
+- a carried `deps.toml` → `prove deps`.
+
+Each surface mirrors how its check decides applicability, so a
+check that would only skip itself on the tree never gets a job; a
+tree with no surfaces gets a plain-words refusal, not an empty
+workflow. The file is generated once and owned thereafter: an
+existing workflow that differs from a fresh generation is refused
+rather than overwritten (unless `--force`), and `--check` is the
+drift read — PASS while the installed file is what the current
+tree and version would generate, FAIL in plain words when it is
+stale or missing, never a write.
+
+`--auto-render` adds the other half. The checks only *detect* a
+stale generated surface; a second, separate workflow —
+`.github/workflows/gameright-autorender.yml`, the only generated
+workflow that writes (`contents: write`; the checks workflow
+stays read-only) — *prevents* the staleness: on every push to the
+default branch it runs
+`python3 -m gameright.core.cisetup autorender`, which re-renders
+the tree's generated surfaces (today the roadmap's ROADMAP.md,
+README block and badge), commits the regenerated files back, and
+pushes — or, finding the tree already fresh, no-ops. The pair is
+generated and refused as one under the same discipline, and
+`--check` reads both files' drift (an installed auto-render file
+joins the read even without the flag; a plain run without the
+flag leaves it entirely alone). [setup.md](setup.md) walks
+through the pair.
+
+```
+gameright setup ci                  # generate .github/workflows/gameright.yml
+gameright setup ci --auto-render    # …plus the auto-render workflow
+gameright setup ci --check          # drift read only
+```
+
+Other CI systems get no generator: [setup.md](setup.md) lists the
+raw commands the workflow runs, so GitLab/Jenkins users wire the
+same checks by hand.
 
 ## The `about` commands
 

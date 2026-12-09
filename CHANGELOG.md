@@ -8,6 +8,124 @@ entries into this file under the new version's heading. The format
 and mechanics are documented in `changelog/README.md`; the tooling is
 `gameright doc changelog`.
 
+## 0.1.4 — 2026-12-09
+
+- Issue #122: the checks get their wiring. A new core command,
+  `gameright setup ci` (a new `setup` group; the registry grows
+  to 76 commands), generates `.github/workflows/gameright.yml`
+  for the tree it runs in — one GitHub Actions job per check
+  surface the tree actually carries, each detected the way the
+  check itself decides applicability: the changelog scheme
+  (CHANGELOG.md or changelog/unreleased/) gets the pull-request
+  changelog check with the diff plumbing of this repo's own
+  changelog-pr workflow; design/roadmap.yaml gets
+  `doc roadmap check`; design/code-map.md gets
+  `doc code-map check`; design/routes.yaml gets
+  `prove contracts`; code files under the tree's effective code
+  roots get `prove file-cap`; a carried deps.toml gets
+  `prove deps`. A check that would only INFO-skip on the tree
+  earns no job, and a tree with no surfaces gets a plain-words
+  refusal instead of an empty workflow. The workflow installs
+  gameright from PyPI pinned to the generating version and
+  triggers on pull_request and workflow_dispatch. The file is
+  generated once and owned thereafter: an existing workflow that
+  differs from a fresh generation is a plain-words refusal
+  unless --force overwrites it (and says so), an identical one
+  is a PASS, and --check is the drift read — PASS while the
+  installed file is what the current tree and version would
+  generate, FAIL in plain words when stale or missing, never a
+  write. A present-but-unreadable routes declaration fails the
+  run in plain words before anything is written, the same rule
+  the checks themselves keep. The command lives in
+  gameright-core (stdlib-only; the YAML is emitted as text,
+  never parsed), classified in the MCP ACCESS table as writing
+  unless --check makes the run a pure read. Other CI systems
+  get no second generator: docs/setup.md lists the raw commands
+  the workflow runs, and docs/adopting.md's hand-write-the-YAML
+  prescription for the changelog check is replaced by
+  `setup ci` with that list as the fallback.
+
+- Issue #106: `doc code-map sweep`'s cluster detection is now
+  per-language, by design. It was hard-coded to the GDScript facade
+  shape (a listed `.gd` file's sibling `<stem>/` folder of helpers),
+  so a listed Python module got no cluster lines at all — the package
+  it belongs to, the unit a Python reader navigates by, was invisible
+  to the sweep. Cluster detection is now a small registry in
+  `gameright.doc.codemap` keyed by file suffix: one shape function per
+  language with the contract (root, listed path) -> cluster-member
+  paths, and `build_sweep` consults the registry instead of holding a
+  per-language conditional. The GDScript shape is the existing
+  behaviour extracted unchanged — its sweep output is byte-identical,
+  pinned by a test. The Python shape is the second registered shape:
+  a listed package anchor (`__init__.py`) clusters its package's
+  direct `*.py` modules plus each direct subpackage's `__init__.py`,
+  and a listed module with a same-stem package directory clusters
+  that package's direct modules, mirroring the facade shape. Cluster
+  lines keep their existing form and never affect the sweep's
+  verdict. Adding a language later is one shape function, one
+  registry entry, and tests — the registry and contract are
+  documented in the codemap module docstring and in docs/doc.md —
+  and a suffix with no registered shape simply gets no cluster
+  lines. docs/non-godot.md's code-map seam text no longer names
+  sweep as GDScript-shaped; `prove script-cap` is the remaining
+  by-design Godot item there.
+
+- Issue #118: the roadmap model grows its second pass. `design/
+  roadmap.yaml` gains an optional `pillars:` layer (Pillar →
+  Milestone → item; a milestone joins a pillar with a nested
+  `title:`/`pillar:` entry, and a pillar-less roadmap renders
+  exactly as before), a **holding pen** (an item with no milestone —
+  the landing spot for new work that has not been assigned; it
+  renders as its own section and is counted separately, never in a
+  milestone's progress), and **conditional subgroups** (a milestone's
+  open work groups by an item's `group:`, else its `needs:`, only
+  when the items actually split, ordered no-hardware first).
+  Milestone state stays derived and gains the **audited** step:
+  planned = no items yet, audited = items exist and none has
+  started, in-progress, done — the recommended, optional breakdown
+  pass. `render` also generates `roadmap-badge.json`, a shields.io
+  endpoint badge from the same derived counts, and `check` covers
+  its freshness with the other outputs; every surface (README block,
+  ROADMAP.md, badge, list/show, the MCP tool) renders through the
+  one model, pinned by a surfaces-agree test. Editing grows with the
+  model: a new `pillar` action, `milestone --pillar`,
+  `add` without `--milestone` landing deliberately in the holding
+  pen, `set --milestone ""` moving an item back, and `--subgroup`
+  (the CLI spelling of the `group:` field — `--group` is the CLI's
+  phase-group selector). GameRight's own roadmap is migrated: M1/M2
+  under a "The harness" pillar, M3 under "Portability in practice",
+  and the #118/#119 items as the holding pen's first occupants;
+  the repo README carries the badge.
+
+- Issue #112: the ship group serves the tree's declared target.
+  A `ship` section in design/routes.yaml (target, preset,
+  channel — parsed through core's shared routes machinery as
+  `ship_config`, beside code_roots and file_types) selects
+  `pages` — the demo-era Web/Pages flow, which remains the
+  default a tree that declares nothing gets, byte-for-byte —
+  or `itch`: headless import, export of the configured preset
+  to its own export_path, verification of the artifacts the
+  preset promises (the exported file, and its .pck beside it
+  when the preset does not embed it), a version stamp from the
+  tree's own changelog scheme (the root version.json once
+  stamped, else the derived next version, reusing core's
+  changelog derivation), and with --zip the export folder's
+  contents packed as the upload unit, named with project,
+  version and channel. The itch path is modeled on the game
+  repo's hand-rolled pipeline (protocol/itch-ship-pipeline.md
+  in WhatDwellsBelow); the upload itself stays release-time
+  browser work, deliberately — no butler, no API keys, no
+  tooling holds the itch account. A new `ship check` is the
+  readiness gate: config valid, named preset present (with an
+  export path for itch), Godot findable, export templates for
+  the binary's version installed, version source readable —
+  every problem listed in plain words, FAIL when incomplete,
+  PASS when the tree is genuinely ready. postexport and notes
+  stay pages-target commands and refuse in plain words on an
+  itch tree; mips is unchanged. The registry gains one command
+  (74 total). Ship stays in src/wdbtools for this change; the
+  #98 extraction follows and carries this generalized shape.
+
 ## 0.1.3 — 2026-12-09
 
 - Issue #93: `doc code-map check`'s live-file universe is no

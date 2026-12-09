@@ -2035,8 +2035,25 @@
     }
   },
   {
+    "name": "gameright_ship_check",
+    "description": "Prove a tree's declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Game tree to work on (default: this package's checkout)."
+        },
+        "godot": {
+          "type": "string",
+          "description": "Godot executable (default: $GODOT_BIN, then `godot` on PATH)."
+        }
+      }
+    }
+  },
+  {
     "name": "gameright_ship_export",
-    "description": "Export the Web build: mips, import, Godot export, and the postexport stamp.",
+    "description": "Export the tree's declared ship target (design/routes.yaml): pages (Web build + postexport stamp) or itch (preset export, verified, version-stamped, optional upload zip).",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -2046,7 +2063,7 @@
         },
         "out": {
           "type": "string",
-          "description": "Export folder (default: <root>/_out/web; a relative path is taken from --root)."
+          "description": "Pages target: export folder (default: <root>/_out/web; a relative path is taken from --root)."
         },
         "godot": {
           "type": "string",
@@ -2054,13 +2071,17 @@
         },
         "preset": {
           "type": "string",
-          "default": "Web",
-          "description": "Export preset name (default: Web)."
+          "description": "Export preset name (default: the tree's ship config preset, else Web)."
         },
         "debug": {
           "type": "boolean",
           "default": false,
-          "description": "Export the 'Web Debug' preset instead; needs --out (a scratch folder)."
+          "description": "Pages target: export the 'Web Debug' preset instead; needs --out (a scratch folder)."
+        },
+        "zip": {
+          "type": "boolean",
+          "default": false,
+          "description": "Itch target: also pack the export folder's contents as the upload zip, named with project, version and channel."
         },
         "timeout": {
           "type": "integer",
@@ -2369,7 +2390,7 @@
   },
   {
     "name": "gameright_doc_roadmap",
-    "description": "The design/roadmap.yaml single source of truth: init, milestone, add, set, list, show, render, check.",
+    "description": "The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -2377,6 +2398,7 @@
           "type": "string",
           "enum": [
             "init",
+            "pillar",
             "milestone",
             "add",
             "set",
@@ -2385,7 +2407,7 @@
             "render",
             "check"
           ],
-          "description": "What to do: scaffold the source (init), add a milestone (milestone) or item (add), record progress (set), read it back (list/show), regenerate the README block and ROADMAP.md (render), or validate source and freshness (check)."
+          "description": "What to do: scaffold the source (init), add a pillar (pillar), milestone (milestone) or item (add; no --milestone lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), or validate source and freshness (check)."
         },
         "root": {
           "type": "string",
@@ -2393,15 +2415,19 @@
         },
         "id": {
           "type": "string",
-          "description": "Milestone id (milestone), new item id (add), or the item/milestone id to show or set (show/set)."
+          "description": "Pillar id (pillar), milestone id (milestone), new item id (add), or the item/milestone/pillar id to show or set (show/set)."
         },
         "title": {
           "type": "string",
-          "description": "Milestone title (milestone), or the item's title (add/set)."
+          "description": "Pillar title (pillar), milestone title (milestone), or the item's title (add/set)."
         },
         "milestone": {
           "type": "string",
-          "description": "The item's milestone id (add/set)."
+          "description": "The item's milestone id (add/set; empty on set moves the item to the holding pen)."
+        },
+        "pillar": {
+          "type": "string",
+          "description": "The pillar a milestone joins (milestone; empty clears it)."
         },
         "status": {
           "type": "string",
@@ -2416,6 +2442,10 @@
         "needs": {
           "type": "string",
           "description": "The item's needs note (add/set; empty clears it on set)."
+        },
+        "subgroup": {
+          "type": "string",
+          "description": "The item's subgroup label, stored as its `group:` field (add/set; empty clears it on set). `--group` itself is the CLI's phase-group selector, so the flag is spelled --subgroup."
         },
         "want": {
           "type": "string",
@@ -2572,6 +2602,42 @@
       "required": [
         "action"
       ]
+    }
+  },
+  {
+    "name": "gameright_setup_about",
+    "description": "Describe the setup phase group and list its commands.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "gameright_setup_ci",
+    "description": "Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Repo tree to set up (default: this package's checkout)."
+        },
+        "check": {
+          "type": "boolean",
+          "default": false,
+          "description": "Drift read only: PASS while the installed workflow is what this tree and version would generate; write nothing."
+        },
+        "force": {
+          "type": "boolean",
+          "default": false,
+          "description": "Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal)."
+        },
+        "auto_render": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render today) and commits any changes back, so they never sit stale on the default branch."
+        }
+      }
     }
   }
 ]
