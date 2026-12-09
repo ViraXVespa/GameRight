@@ -15,17 +15,21 @@ The format, exactly as the demo defines it (do not invent a new one):
   full-path tick before it — that is how a facade's cluster helpers are
   listed. A tick ending in ``/`` is a folder: every file under it is
   covered by the row.
-- ``check`` diffs the tree's live .gd files (the tree's code roots:
-  ``scripts/`` and ``tools/data/``, the demo's live set, unless the
-  tree declares its own in design/routes.yaml — see
-  ``gameright.core.found.code_roots``) against the rows: a script no
-  row covers is UNMAPPED, a listed file that does not exist is MISSING,
-  a script in two rows is a DUPLICATE. A file lives in exactly one row;
-  naming another row's file in prose (no backticks) is how rows refer
-  to each other without duplicating. When the code roots hold no live
-  .gd at all, check reports that in plain words as an INFO — a PASS
-  over a universe that contains none of the project's scripts is a
-  vacuous pass, and this check does not issue one (issue #64).
+- ``check`` diffs the tree's live code files — ``.gd`` and ``.py``
+  (the tree's code roots: ``scripts/`` and ``tools/data/``, the demo's
+  live set, unless the tree declares its own in design/routes.yaml —
+  see ``gameright.core.found.code_roots``) against the rows: a script
+  no row covers is UNMAPPED, a listed file that does not exist is
+  MISSING, a script in two rows is a DUPLICATE. A file lives in
+  exactly one row; naming another row's file in prose (no backticks)
+  is how rows refer to each other without duplicating. When the code
+  roots hold no live code at all, check reports that in plain words
+  as an INFO — a PASS over a universe that contains none of the
+  project's scripts is a vacuous pass, and this check does not issue
+  one (issue #64). The demo's live set was .gd alone; the .py half
+  is GameRight's own extension (issue #93) — the map's rows have
+  always accepted .py ticks (see FILE_SUFFIXES), and a Python
+  codebase's modules are the same kind of mappable unit.
 - ``row`` prints the one row for a script path or a system name,
   instead of reading the whole map (the demo's map runs ~21 KB).
 - ``patch`` mutates one row: add / remove / rename listed paths, with
@@ -420,25 +424,30 @@ def _rewrite_row_line(text: str, index: int, new_line: str) -> str:
 LIVE_GD_DIRS = DEFAULT_CODE_ROOTS
 SKIP_PARTS = ("archives", ".archive_worktrees")
 
+# A tree's live code: GDScript and Python files. The demo's set was
+# .gd alone; .py joined it in issue #93 (see the module docstring).
+LIVE_SUFFIXES = (".gd", ".py")
 
-def live_gd(root: Path, roots: list[str] | None = None) -> list[str]:
-    """Every live .gd under the code roots, repo-relative posix,
-    sorted. Archives and worktree checkouts are not live. ``roots``
-    defaults to the demo's live dirs; build_check passes the tree's
-    effective roots (its design/routes.yaml declaration, read through
-    core's code_roots)."""
+
+def live_code(root: Path, roots: list[str] | None = None) -> list[str]:
+    """Every live code file (.gd, .py) under the code roots,
+    repo-relative posix, sorted. Archives and worktree checkouts are
+    not live. ``roots`` defaults to the demo's live dirs; build_check
+    passes the tree's effective roots (its design/routes.yaml
+    declaration, read through core's code_roots)."""
     found: list[str] = []
     for sub in LIVE_GD_DIRS if roots is None else roots:
         base = root / sub
         if not base.is_dir():
             continue
-        for path in base.rglob("*.gd"):
-            if not path.is_file():
-                continue
-            rel = path.relative_to(root)
-            if rel.parts[0] in SKIP_PARTS:
-                continue
-            found.append(rel.as_posix())
+        for suffix in LIVE_SUFFIXES:
+            for path in base.rglob(f"*{suffix}"):
+                if not path.is_file():
+                    continue
+                rel = path.relative_to(root)
+                if rel.parts[0] in SKIP_PARTS:
+                    continue
+                found.append(rel.as_posix())
     return sorted(found)
 
 
@@ -489,7 +498,7 @@ def _load_rows(root: Path) -> tuple[list[Row], str] | None:
 
 
 def build_check(root: Path) -> Found:
-    """Diff the tree's live .gd files against the map's ticks."""
+    """Diff the tree's live code files (.gd, .py) against the map's ticks."""
     if not root.is_dir():
         return _missing_root(root, "a code-map check")
     try:
@@ -514,7 +523,7 @@ def build_check(root: Path) -> Found:
             status="FAIL",
             fields={"action": "check", "found": 0, "error": "code-roots-unreadable"},
         )
-    scripts = live_gd(root, roots)
+    scripts = live_code(root, roots)
     unmapped = [s for s in scripts if not file_is_mapped(s, rows)]
     missing = [p for p in listed_file_paths(rows) if not (root / p).is_file()]
     dupes = duplicate_rows(scripts, rows)
@@ -524,7 +533,7 @@ def build_check(root: Path) -> Found:
         f"# code-map check: {MAP_REL}",
         f"root: {root}",
         f"rows: {len(rows)}  scripts: {len(scripts)}  mapped: {mapped}",
-        f"measure: live .gd ({roots_label}) vs code-map ticks; "
+        f"measure: live code .gd/.py ({roots_label}) vs code-map ticks; "
         "folder ticks cover their children; a script in two rows is a duplicate",
     ]
     lines += [f"UNMAPPED {s}" for s in unmapped]
@@ -554,7 +563,8 @@ def build_check(root: Path) -> Found:
         # the live half of the diff examined nothing: a PASS here
         # would be vacuous. Report it plainly instead (issue #64).
         lines += [
-            f"no live .gd files under the code roots ({roots_label}): "
+            f"no live code files (.gd or .py) under the code roots "
+            f"({roots_label}): "
             "the UNMAPPED half of this check examined nothing, so this "
             "is not a PASS.",
             "If the project keeps its scripts elsewhere, declare "

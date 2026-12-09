@@ -19,7 +19,7 @@ from gameright.doc.codemap import (
     file_is_mapped,
     find_system,
     listed_file_paths,
-    live_gd,
+    live_code,
     matches,
     parse_rows,
     remove_path,
@@ -229,15 +229,23 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(dupes, {"scripts/a.gd": ["One", "Two"]})
 
 
-class LiveGdTests(TreeCase):
+class LiveCodeTests(TreeCase):
     def test_live_set_is_scripts_and_tools_data(self):
         extra = self.root / "tools" / "data" / "smoke.gd"
         extra.parent.mkdir(parents=True)
         extra.write_text("extends Node\n", encoding="utf-8")
         stray = self.root / "design" / "not_live.gd"
         stray.write_text("extends Node\n", encoding="utf-8")
-        found = live_gd(self.root)
+        found = live_code(self.root)
         self.assertEqual(found, sorted(list(SCRIPTS) + ["tools/data/smoke.gd"]))
+
+    def test_live_set_counts_python_files_under_the_roots(self):
+        mod = self.root / "scripts" / "tool.py"
+        mod.write_text("def main():\n    pass\n", encoding="utf-8")
+        outside = self.root / "design" / "not_live.py"
+        outside.write_text("def main():\n    pass\n", encoding="utf-8")
+        self.assertEqual(
+            live_code(self.root), sorted(list(SCRIPTS) + ["scripts/tool.py"]))
 
 
 class CheckTests(TreeCase):
@@ -368,11 +376,105 @@ class CodeRootsCheckTests(unittest.TestCase):
         self.assertEqual(found.fields["error"], "code-roots-unreadable")
         self.assertTrue(any("code_roots" in line for line in found.lines))
 
-    def test_live_gd_takes_explicit_roots(self):
+    def test_live_code_takes_explicit_roots(self):
         make_src_tree(self.root)
         self.assertEqual(
-            live_gd(self.root, ["src"]), ["src/main.gd", "src/player.gd"])
-        self.assertEqual(live_gd(self.root), ["tools/data/defs.gd"])
+            live_code(self.root, ["src"]), ["src/main.gd", "src/player.gd"])
+        self.assertEqual(live_code(self.root), ["tools/data/defs.gd"])
+
+
+PY_MAP = """# Live code map
+
+| System | Live files |
+|--------|------------|
+| Catalog | `src/catalog/bricks.py`, `src/catalog/scenarios.py` |
+| Comfy | `src/comfy/client.py` |
+"""
+
+PY_FILES = (
+    "src/catalog/bricks.py",
+    "src/catalog/scenarios.py",
+    "src/comfy/client.py",
+)
+
+
+def make_python_tree(root: Path, map_text: str = PY_MAP, files=PY_FILES) -> Path:
+    make_tree(root, map_text=map_text, scripts=())
+    (root / "design" / "routes.yaml").write_text(
+        "code_roots: [src]\n", encoding="utf-8")
+    for rel in files:
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("def main():\n    pass\n", encoding="utf-8")
+    return root
+
+
+class PythonTreeCheckTests(unittest.TestCase):
+    """Issue #93: a Python codebase's modules are live code — check
+    diffs them for UNMAPPED / DUPLICATE exactly as it diffs .gd."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_python_tree_passes_with_real_counts(self):
+        make_python_tree(self.root)
+        found = build_check(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["scripts"], len(PY_FILES))
+        self.assertEqual(found.fields["mapped"], len(PY_FILES))
+        self.assertEqual(found.fields["roots"], "src")
+
+    def test_unmapped_python_module_fails_and_is_named(self):
+        make_python_tree(self.root)
+        extra = self.root / "src" / "comfy" / "workflows.py"
+        extra.write_text("def main():\n    pass\n", encoding="utf-8")
+        found = build_check(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["unmapped"], 1)
+        self.assertIn("UNMAPPED src/comfy/workflows.py", found.lines)
+
+    def test_python_module_in_two_rows_is_a_duplicate(self):
+        make_python_tree(
+            self.root,
+            map_text=PY_MAP.replace(
+                "| Comfy | `src/comfy/client.py` |",
+                "| Comfy | `src/comfy/client.py`, `src/catalog/bricks.py` |",
+            ),
+        )
+        found = build_check(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["duplicate"], 1)
+        self.assertTrue(
+            any("DUPLICATE src/catalog/bricks.py" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_missing_python_listing_still_fails(self):
+        make_python_tree(
+            self.root,
+            map_text=PY_MAP.replace(
+                "`src/comfy/client.py`",
+                "`src/comfy/client.py`, `src/comfy/gone.py`",
+            ),
+        )
+        found = build_check(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["missing"], 1)
+        self.assertIn("MISSING src/comfy/gone.py", found.lines)
+
+    def test_mixed_tree_counts_gd_and_py_together(self):
+        make_python_tree(self.root)
+        gd = self.root / "src" / "main.gd"
+        gd.write_text("extends Node\n", encoding="utf-8")
+        found = build_check(self.root)
+        # The .gd file is live code too, and no row covers it.
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["scripts"], len(PY_FILES) + 1)
+        self.assertIn("UNMAPPED src/main.gd", found.lines)
 
 
 class RowTests(TreeCase):
