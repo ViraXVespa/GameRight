@@ -46,6 +46,12 @@ code, and the release record in sync:
 
 ### The two folders: design/ and protocol/
 
+**Version floor: the `protocol/` half of this system is
+carried in GameRight 0.1.6 and later.** Adopters pinning an
+older release (0.1.5 and earlier) get the `design/` half
+only — those releases' docs contain no `protocol/`
+prescription.
+
 The system's core rule is a split. Two top-level folders,
 strictly separated:
 
