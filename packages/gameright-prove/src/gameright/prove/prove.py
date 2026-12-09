@@ -58,7 +58,6 @@ from gameright.core import generate as _generate
 from gameright.core.registry import Registry, load_registry
 
 from gameright.core.found import (
-    DEFAULT_FILE_TYPES,
     FILE_CAP_BYTES,
     Found,
     _git,
@@ -67,6 +66,7 @@ from gameright.core.found import (
     _root,
     _walk,
     code_roots,
+    default_file_types,
     file_types,
     read_routes,
     routes_jobs,
@@ -181,6 +181,18 @@ def file_cap(
     is the code roots, full stop — where a project's code lives
     is its own layout, not a Godot assumption.
 
+    The dupe rule counts in the type's declared scope (issue
+    #165): ``roots`` across the whole code-root set, ``package``
+    within one directory only, ``off`` not at all, with
+    ``dupe_allow`` naming basenames the rule allows anyway.
+    Undeclared, the scope follows the type's extensions —
+    gdscript ``roots`` (class_name registration is project-wide),
+    python ``package`` (modules resolve by dotted path, so a
+    basename in another package is a different module, and an
+    ``__init__.py`` — one per directory by construction — is
+    never a dupe). A Godot tree's verdicts are unchanged unless
+    its declaration opts into another scope.
+
     ``limit`` overrides the cap of the single type named by
     ``type_name``; without a type it has no honest meaning (each
     type carries its own limit), so it is refused in plain words.
@@ -217,9 +229,10 @@ def file_cap(
                 "design/routes.yaml declares the file types file-cap "
                 f"checks, but they could not be read: {problem}",
                 "Fix the declaration (a top-level file_types mapping "
-                "of type name to extensions and limit) or remove it "
-                "to use the default types (python .py, gdscript .gd; "
-                f"{FILE_CAP_BYTES} bytes each). Nothing was checked.",
+                "of type name to extensions, limit and dupe scope) "
+                "or remove it to use the default types (python .py, "
+                f"gdscript .gd; {FILE_CAP_BYTES} bytes each). "
+                "Nothing was checked.",
             ],
             status="FAIL",
             fields={"error": "file-types-unreadable", "checked": 0},
@@ -238,9 +251,9 @@ def file_cap(
             fields={"error": "code-roots-unreadable", "checked": 0},
         )
     if type_name:
-        selected = [entry for entry in types if entry[0] == type_name]
+        selected = [entry for entry in types if entry.name == type_name]
         if not selected:
-            known = ", ".join(name for name, _exts, _limit in types)
+            known = ", ".join(entry.name for entry in types)
             return Found(
                 lines=[
                     f"--type {type_name} names no configured file "
@@ -252,30 +265,41 @@ def file_cap(
             )
         types = selected
     if limit is not None:
-        types = [(name, exts, limit) for name, exts, _cap in types]
+        types = [entry._replace(limit=limit) for entry in types]
 
     lines: list[str] = []
     over_rows: list[tuple[int, str, str, int]] = []
     dupe_rows: list[tuple[str, str, list[str]]] = []
     checked = 0
-    for name, exts, cap in types:
-        files = _typed_files(root, roots, exts)
+    for entry in types:
+        files = _typed_files(root, roots, entry.extensions)
         checked += len(files)
         lines.append(
-            f"{name} ({', '.join(exts)}): {len(files)} file(s), cap {cap} bytes"
+            f"{entry.name} ({', '.join(entry.extensions)}): "
+            f"{len(files)} file(s), cap {entry.limit} bytes, "
+            f"dupes {entry.dupes}"
         )
-        by_name: dict[str, list[str]] = {}
+        by_key: dict[tuple[str, str], list[str]] = {}
         for path in files:
-            by_name.setdefault(path.name.lower(), []).append(_rel(root, path))
             size = path.stat().st_size
-            if size >= cap:
-                over_rows.append((size, _rel(root, path), name, cap))
-        for base, paths in sorted(by_name.items()):
+            if size >= entry.limit:
+                over_rows.append((size, _rel(root, path), entry.name, entry.limit))
+            if entry.dupes == "off":
+                continue
+            base = path.name.lower()
+            if base in entry.dupe_allow:
+                continue
+            # "roots" keys on the basename alone; "package" keys
+            # on the directory too, so a basename only counts
+            # against files beside it.
+            key = (str(path.parent), base) if entry.dupes == "package" else ("", base)
+            by_key.setdefault(key, []).append(_rel(root, path))
+        for (_where, base), paths in sorted(by_key.items()):
             if len(paths) > 1:
-                dupe_rows.append((base, name, paths))
+                dupe_rows.append((base, entry.name, paths))
     if not checked:
         wanted = ", ".join(
-            f"{name} ({', '.join(exts)})" for name, exts, _cap in types
+            f"{entry.name} ({', '.join(entry.extensions)})" for entry in types
         )
         return Found(
             lines=[
@@ -904,10 +928,8 @@ def prove_diff(
     # surfaces the declaration problem as its FAIL.
     configured, ft_problem = file_types(root)
     if ft_problem:
-        configured = [
-            (name, exts, FILE_CAP_BYTES) for name, exts in DEFAULT_FILE_TYPES
-        ]
-    cap_exts = {ext for _name, exts, _cap in configured for ext in exts}
+        configured = default_file_types()
+    cap_exts = {ext for entry in configured for ext in entry.extensions}
     script_cap_registered = any(
         c.group == "prove" and c.name == "script-cap" for c in registry.commands()
     )

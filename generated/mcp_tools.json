@@ -444,7 +444,7 @@
   },
   {
     "name": "gameright_prove_file_cap",
-    "description": "Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes).",
+    "description": "Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope \u2014 package for python, roots for gdscript \u2014 or off, with a dupe_allow list).",
     "inputSchema": {
       "type": "object",
       "properties": {

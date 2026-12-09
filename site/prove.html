@@ -133,7 +133,7 @@ RESULT INFO files=23 over=7 limit=8000</pre>
 </article>
 <article class="card" id="cmd-prove-file-cap" data-command="prove file-cap">
 <h3><code>gameright prove file-cap</code></h3>
-<p>Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes).</p>
+<p>Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope — package for python, roots for gdscript — or off, with a dupe_allow list).</p>
 <p class="label">What it looks like when it works</p>
 <pre>No files of the configured types (python (.py), gdscript (.gd)) under the code roots (scripts, tools/data) in /home/hatch/workspace/GameRight-showcase.
 File-cap examined nothing, so this is not a PASS: point the tree&#x27;s code_roots at its code, or declare its file types in design/routes.yaml.

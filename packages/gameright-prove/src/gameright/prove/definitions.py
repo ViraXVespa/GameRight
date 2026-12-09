@@ -67,7 +67,7 @@ def register(registry: Registry) -> None:
         Command(
             name="file-cap",
             group="prove",
-            help="Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes).",
+            help="Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope — package for python, roots for gdscript — or off, with a dupe_allow list).",
             handler="gameright.prove.prove:file_cap_cmd",
             args=(
                 prove_root,
