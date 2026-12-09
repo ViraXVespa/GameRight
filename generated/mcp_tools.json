@@ -2347,6 +2347,66 @@
     }
   },
   {
+    "name": "gameright_doc_roadmap",
+    "description": "The design/roadmap.yaml single source of truth: init, milestone, add, set, list, show, render, check.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "init",
+            "milestone",
+            "add",
+            "set",
+            "list",
+            "show",
+            "render",
+            "check"
+          ],
+          "description": "What to do: scaffold the source (init), add a milestone (milestone) or item (add), record progress (set), read it back (list/show), regenerate the README block and ROADMAP.md (render), or validate source and freshness (check)."
+        },
+        "root": {
+          "type": "string",
+          "description": "Tree to look in (default: this package's checkout)."
+        },
+        "id": {
+          "type": "string",
+          "description": "Milestone id (milestone), new item id (add), or the item/milestone id to show or set (show/set)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Milestone title (milestone), or the item's title (add/set)."
+        },
+        "milestone": {
+          "type": "string",
+          "description": "The item's milestone id (add/set)."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "in-progress",
+            "done",
+            "pending-verification"
+          ],
+          "description": "New item status (set)."
+        },
+        "needs": {
+          "type": "string",
+          "description": "The item's needs note (add/set; empty clears it on set)."
+        },
+        "want": {
+          "type": "string",
+          "description": "The item's want text (add/set; empty clears it on set)."
+        }
+      },
+      "required": [
+        "action"
+      ]
+    }
+  },
+  {
     "name": "gameright_doc_task",
     "description": "Shared task files in design/tasks/: list, show, new, update, done, index, check.",
     "inputSchema": {

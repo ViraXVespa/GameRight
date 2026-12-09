@@ -239,6 +239,11 @@ class ClassificationTests(unittest.TestCase):
         self.assertFalse(
             self._writes("doc changelog", {"action": "assemble", "dry_run": True})
         )
+        self.assertFalse(self._writes("doc roadmap", {"action": "list"}))
+        self.assertFalse(self._writes("doc roadmap", {"action": "show"}))
+        self.assertFalse(self._writes("doc roadmap", {"action": "check"}))
+        self.assertTrue(self._writes("doc roadmap", {"action": "set"}))
+        self.assertTrue(self._writes("doc roadmap", {"action": "render"}))
 
     def test_unclassified_commands_count_as_writing(self):
         from gameright.core.registry import Command
