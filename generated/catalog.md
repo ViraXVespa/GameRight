@@ -912,10 +912,11 @@ Arguments: none.
 
 ### `gameright setup ci`
 
-Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml).
+Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch.
 
 Arguments:
 
 - `--root` (option, str) — Repo tree to set up (default: this package's checkout).
 - `--check` (flag) — Drift read only: PASS while the installed workflow is what this tree and version would generate; write nothing.
 - `--force` (flag) — Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).
+- `--auto-render` (flag) — Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render today) and commits any changes back, so they never sit stale on the default branch.
