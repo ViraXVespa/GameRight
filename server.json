@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ViraXVespa/gameright",
+  "title": "GameRight",
+  "description": "GameRight: design-doc system and toolsets for agent-driven game development, served over MCP.",
+  "repository": {
+    "url": "https://github.com/ViraXVespa/GameRight",
+    "source": "github"
+  },
+  "version": "0.1.6",
+  "websiteUrl": "https://pypi.org/project/gameright/",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "gameright",
+      "version": "0.1.6",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "doc"
+        },
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}
