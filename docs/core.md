@@ -27,7 +27,7 @@ What core carries:
   by the standing ruling.
 
 Installing only gameright-core gives a working CLI carrying
-core's own five commands (documented below) plus the `about`
+core's own six commands (documented below) plus the `about`
 command of every group whose toolset is installed. A group
 no installed toolset serves is still on the bare menu,
 marked not installed with the distribution that provides

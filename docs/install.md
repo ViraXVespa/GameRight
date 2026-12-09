@@ -38,9 +38,11 @@ pip install gameright-look      # …plus whichever toolsets you need
   without it, and only a movie encode asks for more.
 
 Installing only gameright-core gives a working `gameright` CLI
-(alias `gr`) carrying core's own commands (`gameright doc
-changelog`, `gameright prove deps`); each installed toolset
-adds its groups.
+(alias `gr`) carrying core's own six commands (`gameright doc
+changelog`, `gameright prove deps`, `gameright doc mcp`,
+`gameright setup ci`, `gameright setup starter`,
+`gameright status packet`) plus its groups' `about` commands;
+each installed toolset adds its groups.
 
 A group whose toolset is not installed is not hidden: the
 bare `gameright` menu lists it marked "not installed",
