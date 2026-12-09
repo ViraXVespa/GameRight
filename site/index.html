@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameRight — The design-doc system, with a harness around it</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+<div class="wrap">
+<h1>GameRight</h1>
+<p class="tagline">The design-doc system, with a harness around it</p>
+<p class="meta">Version 0.1.5 · 76 commands in 9 departments · every card on this floor is generated from the command registry's own catalog, so nothing here can promise a command the tool does not have.</p>
+</div>
+</header>
+<main>
+<div class="wrap">
+<p class="lede">GameRight is a lightweight structure for agentic project organization: the project&#x27;s knowledge lives in the project — in design docs, a roadmap, a code map, tunables and task files — and a modular command harness keeps that knowledge current, checkable and cheap to consult. An agent working in a GameRight tree looks things up instead of re-reading the tree, proves its work instead of asserting it, and leaves the project&#x27;s memory in the project when the session ends.</p>
+<h2>Start from your problem</h2>
+<section class="situation">
+<p class="visitor">My agent re-reads the whole project every session and burns my tokens on context.</p>
+<p>The agent asks for the one thing it needs instead of reading the tree: short-output lookup commands return a declaration, a route card, a size table — never a file dump — and the context command assembles one bounded packet for an area, from the tree&#x27;s own routes, code map and docs.</p>
+<p class="proof"><strong>Proof status</strong> — The design goal, stated as a goal: outputs are short by contract and packets are bounded by construction. A benchmark program is turning the saving into a published number; until it lands, this floor claims the mechanism, not a figure.</p>
+<div class="depts"><a href="look.html">look — 11 commands</a></div>
+</section>
+<section class="situation">
+<p class="visitor">The agent says it&#x27;s done and I can&#x27;t verify what actually changed.</p>
+<p>Proof is a command, not a claim. The prove group runs the checks a change set needs and ends in one verdict; the shot and img groups produce evidence a reviewer can open — screenshots, pixel diffs, image facts; and every command in the harness ends in the same machine-readable RESULT line, so &#x27;done&#x27; always names what was checked and what it found.</p>
+<p class="proof"><strong>Proof status</strong> — Proved in daily use on two repos: every change to this repo and to the game repo it serves lands behind these gates.</p>
+<div class="depts"><a href="prove.html">prove — 17 commands</a>
+<a href="shot.html">shot — 17 commands</a>
+<a href="img.html">img — 6 commands</a>
+<a href="media.html">media — 3 commands</a></div>
+</section>
+<section class="situation">
+<p class="visitor">Everything my project knows lives in old chat sessions.</p>
+<p>The design-doc system — the headline. The roadmap is a single source of truth that renders its own progress; the code map ties docs to live files and is checked against them; tunables, task files and routes live in the tree in formats the tools read and write. When a session ends, the knowledge stays in the project, where the next session finds it.</p>
+<p class="proof"><strong>Proof status</strong> — In daily use: this repo&#x27;s own roadmap and changelog run on these commands — the doc department below shows their real output on this tree.</p>
+<div class="depts"><a href="doc.html">doc — 9 commands</a></div>
+</section>
+<section class="situation">
+<p class="visitor">Every new agent project starts by reinventing the scaffolding.</p>
+<p>One harness, installed once and reused: a modular CLI whose parser, MCP tool list and catalog are generated from a single definition per command, toolsets that plug into a federated registry through entry points, CI wiring that is generated for the tree&#x27;s actual surfaces, and a ship group that takes a tree&#x27;s declared release target instead of a hand-rolled release script.</p>
+<p class="proof"><strong>Proof status</strong> — Portable by structure (see the portability note below); the generated-surfaces discipline is proved in this repo, where a stale generated file fails CI.</p>
+<div class="depts"><a href="setup.html">setup — 2 commands</a>
+<a href="ship.html">ship — 6 commands</a>
+<a href="lint.html">lint — 5 commands</a></div>
+</section>
+<h2>The departments</h2>
+<div class="grid">
+<div class="dept"><h3><a href="look.html">gameright look</a></h3><p>Find things: lookups, summaries, route cards (read-only).</p><p>11 commands · answers situation 1 · <code>pip install gameright-look</code></p></div>
+<div class="dept"><h3><a href="prove.html">gameright prove</a></h3><p>Verify changes: gates, checks, smokes.</p><p>17 commands · answers situation 2 · <code>pip install gameright-prove</code></p></div>
+<div class="dept"><h3><a href="lint.html">gameright lint</a></h3><p>Code hygiene writers: split, move, requal, blanks — they rewrite GDScript.</p><p>5 commands · answers situation 4 · <code>pip install gameright-godot</code></p></div>
+<div class="dept"><h3><a href="shot.html">gameright shot</a></h3><p>Produce evidence: screenshots, bake checks, perf visuals.</p><p>17 commands · answers situation 2 · <code>pip install gameright-godot-shot</code></p></div>
+<div class="dept"><h3><a href="media.html">gameright media</a></h3><p>Media utilities: ffmpeg clip edits, placeholder SFX.</p><p>3 commands · answers situation 2 · <code>pip install gameright-media</code></p></div>
+<div class="dept"><h3><a href="img.html">gameright img</a></h3><p>Image operations on the imglib package: chroma keying, matte checks, image diffs.</p><p>6 commands · answers situation 2 · <code>pip install gameright-img</code></p></div>
+<div class="dept"><h3><a href="ship.html">gameright ship</a></h3><p>Release: exports and publishing.</p><p>6 commands · answers situation 4 · <code>pip install gameright</code></p></div>
+<div class="dept"><h3><a href="doc.html">gameright doc</a></h3><p>Docs and numbers: documentation, tunables, catalogs.</p><p>9 commands · answers situation 3 · <code>pip install gameright-doc</code></p></div>
+<div class="dept"><h3><a href="setup.html">gameright setup</a></h3><p>Set up a tree: generated wiring that puts the tools&#x27; checks to work.</p><p>2 commands · answers situation 4 · <code>pip install gameright-core</code></p></div>
+</div>
+<div class="strip"><h2>What it runs on</h2>
+<ul><li>Python 3.11+ (declared; CI-tested on 3.12)</li>
+<li>Godot 4 for the Godot toolsets (look/prove halves, lint, shot, ship)</li>
+<li>External deps are per-toolset and proven, not assumed: gameright prove deps checks the machine against every installed toolset&#x27;s manifest</li></ul>
+<p>Portability is by structure, and stated that way until it is proven otherwise: the generic toolsets know nothing about any one project, toolsets install one at a time through the same entry point a third-party toolset would use, and the Godot toolsets are separate distributions. A second, non-WDB reference project on the generic path is the in-progress proof (issue #97).</p></div>
+<div class="strip"><h2>Try it</h2>
+<ul><li>Everything at once: pip install gameright</li>
+<li>Or only the toolset you need: pip install gameright-look, gameright-prove, gameright-doc, gameright-media, gameright-img, gameright-godot, gameright-godot-shot (the ship group rides with the metapackage)</li>
+<li>A clone-and-run sample project is planned — it is stretch work on this repo&#x27;s own roadmap — so until it lands, the adopting guide in the docs is the worked path into a real project</li></ul></div>
+</div>
+</main>
+<footer>
+<div class="wrap">
+<p>Generated by tools/showcase.py from generated/catalog.md — do not edit by hand.<br>
+GameRight 0.1.5 · <a href="https://github.com/ViraXVespa/GameRight">github.com/ViraXVespa/GameRight</a> · <a href="https://pypi.org/project/gameright/">PyPI</a> · <a href="https://github.com/ViraXVespa/GameRight/blob/main/generated/catalog.md">the full command catalog</a></p>
+</div>
+</footer>
+</body>
+</html>

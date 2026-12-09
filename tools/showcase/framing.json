@@ -1,0 +1,396 @@
+{
+  "commands": {
+    "doc about": {
+      "examples": [
+        "doc-about"
+      ]
+    },
+    "doc changelog": {
+      "examples": [
+        "doc-changelog-next"
+      ]
+    },
+    "doc code-map": {
+      "produces": "For check: the coverage verdict — live scripts with no map row, rows naming dead files — each gap listed by name. The map is a claim about the tree, and this is the claim being tested."
+    },
+    "doc mcp": {
+      "produces": "Serves the registry as MCP tools over stdio — this catalog's commands, as tools — read-only by default; write commands refuse plainly unless --write is passed."
+    },
+    "doc patch": {
+      "produces": "Applies the bounded edit and reports the file and the change made; an edit that would change nothing is reported, not forced."
+    },
+    "doc prune": {
+      "produces": "Lists the run logs it would delete to meet the size budget (dry-run), or deletes them with --apply, and reports the bytes freed."
+    },
+    "doc roadmap": {
+      "examples": [
+        "doc-roadmap-list",
+        "doc-roadmap-check"
+      ]
+    },
+    "doc task": {
+      "produces": "Lists, shows and updates the shared task files in design/tasks/ — a task's state lives in the tree, where the next session finds it, not in a chat."
+    },
+    "doc tunable": {
+      "produces": "Reads or writes one row of the design/tunables tables and prints the row back — the number, its unit and its note."
+    },
+    "img about": {
+      "examples": [
+        "img-about"
+      ]
+    },
+    "img compare": {
+      "examples": [
+        "img-compare"
+      ]
+    },
+    "img info": {
+      "examples": [
+        "img-info"
+      ]
+    },
+    "img key": {
+      "produces": "Writes the keyed PNG with its alpha matte and reports the key colour, the alpha coverage and the output path."
+    },
+    "img matte": {
+      "produces": "Alpha facts about the keyed picture plus the plate-bleed halo check — bleed is a FAIL, named with its extent."
+    },
+    "img remap": {
+      "produces": "Repaints the plate to exact #FF00FF and reports how many pixels moved and the file written."
+    },
+    "lint about": {
+      "examples": [
+        "lint-about"
+      ]
+    },
+    "lint blanks": {
+      "examples": [
+        "lint-blanks"
+      ]
+    },
+    "lint move": {
+      "produces": "Git-moves the facade cluster and rewrites every reference to the old paths; the RESULT line counts the files moved and edited."
+    },
+    "lint requal": {
+      "produces": "Rewrites bare uses of names that moved into helper modules as Mod.name, file by file, with a per-file change count."
+    },
+    "lint split": {
+      "produces": "Writes the facade plus the cluster-folder helpers a split plan names, and reports the new files and their sizes."
+    },
+    "look about": {
+      "examples": [
+        "look-about"
+      ]
+    },
+    "look changed": {
+      "examples": [
+        "look-changed"
+      ]
+    },
+    "look context": {
+      "examples": [
+        "look-context"
+      ]
+    },
+    "look facade": {
+      "produces": "Lists the facade script and each helper in its cluster folder with byte sizes, largest first, under one RESULT line."
+    },
+    "look func": {
+      "examples": [
+        "look-func"
+      ]
+    },
+    "look route": {
+      "produces": "Prints the named door or job card from design/routes.yaml — the docs it routes to and its gates — or the list of doors when neither is named."
+    },
+    "look scenes": {
+      "produces": "Lists each scene's nodes and attached scripts as a compact outline — the scene's shape without opening the scene file."
+    },
+    "look scripts": {
+      "produces": "Per GDScript file: the function count and the largest functions by line count, so the heavy files surface first."
+    },
+    "look stat": {
+      "produces": "One small table per path: bytes, lines, BOM, line endings and indent style — the facts, never the file body."
+    },
+    "look summary": {
+      "produces": "The job's last run in brief: its verdict, the failing lines and the log tail, read from the run logs without opening them."
+    },
+    "look xref": {
+      "produces": "A per-file hit index for the search text — or every hit when there are only a few — with the counts in the RESULT line."
+    },
+    "media about": {
+      "examples": [
+        "media-about"
+      ]
+    },
+    "media clip": {
+      "examples": [
+        "media-clip-info"
+      ]
+    },
+    "media sfx": {
+      "examples": [
+        "media-sfx"
+      ]
+    },
+    "prove about": {
+      "examples": [
+        "prove-about"
+      ]
+    },
+    "prove build": {
+      "produces": "One verdict for the batch: import, script-cap, load-graph and gd-load over a Godot project, each check named with its own result."
+    },
+    "prove catalogs": {
+      "examples": [
+        "prove-catalogs"
+      ]
+    },
+    "prove contracts": {
+      "examples": [
+        "prove-contracts"
+      ]
+    },
+    "prove deps": {
+      "examples": [
+        "prove-deps"
+      ]
+    },
+    "prove docs-size": {
+      "examples": [
+        "prove-docs-size"
+      ]
+    },
+    "prove dupes": {
+      "produces": "A findings list: duplicate functions, repeated blocks and literal-blind repeats, each with its locations; --gate checks the findings against the tree's allow file."
+    },
+    "prove file-cap": {
+      "examples": [
+        "prove-file-cap"
+      ]
+    },
+    "prove gd-load": {
+      "produces": "Loads the project's scripts inside the real Godot project and reports any parse or compile error by file — PASS when every script loads."
+    },
+    "prove import": {
+      "produces": "Runs the headless editor import, then a static load of every live script; problems are listed per file under one RESULT line."
+    },
+    "prove load-graph": {
+      "produces": "Checks design/routes.yaml against the design docs both ways — routed docs exist, design docs are routed — and lists every mismatch it finds."
+    },
+    "prove prove": {
+      "produces": "Reads the change set, names the checks it picked and why, runs them, and ends in one verdict for the whole diff."
+    },
+    "prove script-cap": {
+      "produces": "Reports duplicate GDScript basenames, strays outside the code roots, and scripts over the size cap — PASS when the tree is clean."
+    },
+    "prove selftests": {
+      "produces": "Runs the tree's own unittest suite and --selftest scripts and reports each suite's verdict under one RESULT line."
+    },
+    "prove smoke": {
+      "produces": "Runs the project's smoke phases and reports per-phase verdicts; --mode picks headless (bot/CI) or display (PC) runs."
+    },
+    "prove unused": {
+      "produces": "A report-only list of unreachable files, functions and vars from the project's reference graph — nothing is deleted."
+    },
+    "prove warnscan": {
+      "produces": "Parses a headless run's warnings and errors into findings and diffs them against the baseline, so only new warnings speak."
+    },
+    "setup about": {
+      "examples": [
+        "setup-about"
+      ]
+    },
+    "setup ci": {
+      "produces": "Writes .github/workflows/gameright.yml tailored to the tree's surfaces — plus the auto-render workflow with --auto-render; --check reports drift instead of writing."
+    },
+    "ship about": {
+      "examples": [
+        "ship-about"
+      ]
+    },
+    "ship check": {
+      "examples": [
+        "ship-check"
+      ]
+    },
+    "ship export": {
+      "produces": "Runs the declared target's pipeline (mips, import, export, postexport stamp) and reports each step and the output folder. A tree with no exportable project gets a plain-words INFO, never a fake build — this repo is such a tree, as the ship check capture on this page shows."
+    },
+    "ship mips": {
+      "produces": "Lists the .import files it flipped to mipmaps/generate=true — or, with --check, the ones still waiting — and counts them in the RESULT line."
+    },
+    "ship notes": {
+      "produces": "Copies the tree's version and changelog JSON into the site's data/ folder and writes the notes.js payload, reporting the files and the version label."
+    },
+    "ship postexport": {
+      "produces": "Stamps the export folder in place — build id from the binary, cache-busted shell, notes script, streamed music — and reports the build id; missing streamed music is a FAIL."
+    },
+    "shot about": {
+      "examples": [
+        "shot-about"
+      ]
+    },
+    "shot bake-check": {
+      "produces": "Compares each committed bake PNG against the stamp in its light source and fails on any mismatch — the same mismatch the game itself crashes on."
+    },
+    "shot capture": {
+      "produces": "Stages the scene's postcard PNG in the prove-view folder and reports the path and size — a picture a reviewer can open."
+    },
+    "shot crop": {
+      "produces": "Writes the cropped, enlarged PNG and reports its new dimensions and path."
+    },
+    "shot diff": {
+      "produces": "Pairs the PNGs and reports per pair the changed share and score, with diff images written for the pairs that moved."
+    },
+    "shot flow": {
+      "produces": "Boots the game once, plays the flow's scripted input, and reports each shot and assert as it passes or fails."
+    },
+    "shot flows": {
+      "produces": "One line per shot flow in the tree — its name, its shots, its asserts — a survey with no pictures taken."
+    },
+    "shot fullmap": {
+      "produces": "Stitches the floor sweep into one PNG and reports the seam scores, so a bad stitch is a number, not a surprise."
+    },
+    "shot gaps": {
+      "produces": "Lists the UI states with no shot flow, and any flow problems, from the tree's states.json — the coverage holes, named."
+    },
+    "shot inspect": {
+      "produces": "Named facts about one PNG — dimensions, blank-or-not, contrast figures — as a short list with a RESULT line."
+    },
+    "shot movie": {
+      "produces": "Cuts the recorded scenario between its marks into an MP4 and reports the file, its length and its size."
+    },
+    "shot ocr": {
+      "produces": "The text Tesseract read, with its ok/weak/fail rating and the confidence, x-height and contrast behind the rating."
+    },
+    "shot review": {
+      "produces": "Stages the PNGs with a job file in a scratch folder and reports the external reviewer's verdict from its report.md."
+    },
+    "shot show": {
+      "produces": "Builds one picture sheet per group in the prove-view folder and opens the first sheet for the reviewer."
+    },
+    "shot textsize": {
+      "produces": "A per-screen table of on-screen text sizes in CSS px for each viewport; --gate fails any gated viewport with under-floor text."
+    },
+    "shot tutorial": {
+      "produces": "Checks the tutorial-shots manifest against the tree — or, with --run, captures and stages every topic's frame and reports each one."
+    },
+    "shot zoom": {
+      "produces": "Writes the enlarged region crops — several regions become one labelled montage — and reports the output paths."
+    }
+  },
+  "departments": {
+    "doc": {
+      "docs": "docs/doc.md",
+      "package": "gameright-doc",
+      "situation": 3,
+      "who": "For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)"
+    },
+    "img": {
+      "docs": "docs/img.md",
+      "package": "gameright-img",
+      "situation": 2,
+      "who": "For anyone checking what an image operation actually did to the pixels: keying, matte inspection and diffs with numbers, not eyeballs."
+    },
+    "lint": {
+      "docs": "docs/godot.md",
+      "package": "gameright-godot",
+      "situation": 4,
+      "who": "For Godot projects whose GDScript an agent restructures: the rewrite — split, move, requalify, normalize — is a mechanical command with a counted result, not an improvised edit."
+    },
+    "look": {
+      "docs": "docs/look.md",
+      "package": "gameright-look",
+      "situation": 1,
+      "who": "For agents — and the humans reviewing them — who need one fact from a big tree, not the tree. Every look command is read-only and ends in a short answer."
+    },
+    "media": {
+      "docs": "docs/media.md",
+      "package": "gameright-media",
+      "situation": 2,
+      "who": "For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line."
+    },
+    "prove": {
+      "docs": "docs/prove.md",
+      "package": "gameright-prove",
+      "situation": 2,
+      "who": "For anyone who has to sign off on an agent's 'done': the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing."
+    },
+    "setup": {
+      "docs": "docs/setup.md",
+      "package": "gameright-core",
+      "situation": 4,
+      "who": "For trees adopting the harness: the CI wiring is generated from the tree's actual surfaces, and a --check mode reports drift instead of letting it accumulate."
+    },
+    "ship": {
+      "docs": "docs/godot-ship.md",
+      "package": "gameright",
+      "situation": 4,
+      "who": "For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group rides with the gameright metapackage."
+    },
+    "shot": {
+      "docs": "docs/godot-shot.md",
+      "package": "gameright-godot-shot",
+      "situation": 2,
+      "who": "For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder."
+    }
+  },
+  "headline": "The design-doc system, with a harness around it",
+  "intro": "GameRight is a lightweight structure for agentic project organization: the project's knowledge lives in the project — in design docs, a roadmap, a code map, tunables and task files — and a modular command harness keeps that knowledge current, checkable and cheap to consult. An agent working in a GameRight tree looks things up instead of re-reading the tree, proves its work instead of asserting it, and leaves the project's memory in the project when the session ends.",
+  "portability_line": "Portability is by structure, and stated that way until it is proven otherwise: the generic toolsets know nothing about any one project, toolsets install one at a time through the same entry point a third-party toolset would use, and the Godot toolsets are separate distributions. A second, non-WDB reference project on the generic path is the in-progress proof (issue #97).",
+  "product": "GameRight",
+  "situations": [
+    {
+      "answer": "The agent asks for the one thing it needs instead of reading the tree: short-output lookup commands return a declaration, a route card, a size table — never a file dump — and the context command assembles one bounded packet for an area, from the tree's own routes, code map and docs.",
+      "departments": [
+        "look"
+      ],
+      "n": 1,
+      "proof": "The design goal, stated as a goal: outputs are short by contract and packets are bounded by construction. A benchmark program is turning the saving into a published number; until it lands, this floor claims the mechanism, not a figure.",
+      "visitor": "My agent re-reads the whole project every session and burns my tokens on context."
+    },
+    {
+      "answer": "Proof is a command, not a claim. The prove group runs the checks a change set needs and ends in one verdict; the shot and img groups produce evidence a reviewer can open — screenshots, pixel diffs, image facts; and every command in the harness ends in the same machine-readable RESULT line, so 'done' always names what was checked and what it found.",
+      "departments": [
+        "prove",
+        "shot",
+        "img",
+        "media"
+      ],
+      "n": 2,
+      "proof": "Proved in daily use on two repos: every change to this repo and to the game repo it serves lands behind these gates.",
+      "visitor": "The agent says it's done and I can't verify what actually changed."
+    },
+    {
+      "answer": "The design-doc system — the headline. The roadmap is a single source of truth that renders its own progress; the code map ties docs to live files and is checked against them; tunables, task files and routes live in the tree in formats the tools read and write. When a session ends, the knowledge stays in the project, where the next session finds it.",
+      "departments": [
+        "doc"
+      ],
+      "n": 3,
+      "proof": "In daily use: this repo's own roadmap and changelog run on these commands — the doc department below shows their real output on this tree.",
+      "visitor": "Everything my project knows lives in old chat sessions."
+    },
+    {
+      "answer": "One harness, installed once and reused: a modular CLI whose parser, MCP tool list and catalog are generated from a single definition per command, toolsets that plug into a federated registry through entry points, CI wiring that is generated for the tree's actual surfaces, and a ship group that takes a tree's declared release target instead of a hand-rolled release script.",
+      "departments": [
+        "setup",
+        "ship",
+        "lint"
+      ],
+      "n": 4,
+      "proof": "Portable by structure (see the portability note below); the generated-surfaces discipline is proved in this repo, where a stale generated file fails CI.",
+      "visitor": "Every new agent project starts by reinventing the scaffolding."
+    }
+  ],
+  "support_lines": [
+    "Python 3.11+ (declared; CI-tested on 3.12)",
+    "Godot 4 for the Godot toolsets (look/prove halves, lint, shot, ship)",
+    "External deps are per-toolset and proven, not assumed: gameright prove deps checks the machine against every installed toolset's manifest"
+  ],
+  "try_lines": [
+    "Everything at once: pip install gameright",
+    "Or only the toolset you need: pip install gameright-look, gameright-prove, gameright-doc, gameright-media, gameright-img, gameright-godot, gameright-godot-shot (the ship group rides with the metapackage)",
+    "A clone-and-run sample project is planned — it is stretch work on this repo's own roadmap — so until it lands, the adopting guide in the docs is the worked path into a real project"
+  ]
+}

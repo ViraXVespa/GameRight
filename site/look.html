@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameRight — look</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div class="wrap">
+<nav class="crumb"><a href="index.html">← the showroom floor</a></nav>
+<h2>gameright look — Find things: lookups, summaries, route cards (read-only).</h2>
+<p class="lede">For agents — and the humans reviewing them — who need one fact from a big tree, not the tree. Every look command is read-only and ends in a short answer.</p>
+<div class="situation"><p class="visitor">My agent re-reads the whole project every session and burns my tokens on context.</p><p>The agent asks for the one thing it needs instead of reading the tree: short-output lookup commands return a declaration, a route card, a size table — never a file dump — and the context command assembles one bounded packet for an area, from the tree&#x27;s own routes, code map and docs.</p></div>
+<article class="card" id="cmd-look-about" data-command="look about">
+<h3><code>gameright look about</code></h3>
+<p>Describe the look phase group and list its commands.</p>
+<p class="label">What it looks like when it works</p>
+<pre>look — Find things: lookups, summaries, route cards (read-only).
+  gameright look about         Describe the look phase group and list its commands.
+  gameright look changed       Git-changed paths with sizes; --since a commit, or --history to compare paths.
+  gameright look context       Assemble a bounded context packet for an area, system, or keyword.
+  gameright look facade        List a facade script and its cluster-folder helpers, by size.
+  gameright look func          Show one GDScript or Python declaration, and nothing around it.
+  gameright look route         Print one routes.yaml door or job card; with neither, list the doors.
+  gameright look scenes        List .tscn nodes and attached scripts without dumping scene files.
+  gameright look scripts       Function inventory per .gd file: counts and the largest functions.
+  gameright look stat          Bytes, lines, BOM, EOL and indent for a path — no file-body dump.
+  gameright look summary       A job&#x27;s last run in brief: verdict, failures, and tail from its run log.
+  gameright look xref          Text search in a tree: a per-file index, or every hit when there are few.
+RESULT INFO group=look</pre>
+<p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For agents — and the humans reviewing them — who need one fact from a big tree, not the tree. Every look command is read-only and ends in a short answer.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-look</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/look.md">the look docs</a> · <a href="https://pypi.org/project/gameright-look/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-look-changed" data-command="look changed">
+<h3><code>gameright look changed</code></h3>
+<p>Git-changed paths with sizes; --since a commit, or --history to compare paths.</p>
+<p class="label">What it looks like when it works</p>
+<pre># changed: 28 path(s)
+state	bytes	path
+??	19667	tools/showcase.py
+??	15360	tools/showcase/framing.json
+??	2686	tools/showcase/examples/look-context.txt
+??	2460	tools/showcase/examples/prove-about.txt
+??	2299	tools/showcase/examples/shot-about.txt
+??	1175	tools/showcase/examples/look-about.txt
+??	1152	tools/showcase/examples/doc-about.txt
+??	1014	tools/showcase/examples/look-func.txt
+??	1007	changelog/unreleased/0.1.6-showcase-page.md
+??	952	tools/showcase/examples/doc-roadmap-list.txt
+??	893	tools/showcase/examples/ship-about.txt
+??	741	tools/showcase/examples/img-about.txt
+??	716	tools/showcase/examples/prove-deps.txt
+??	651	tools/showcase/examples/lint-about.txt
+??	484	tools/showcase/examples/media-about.txt
+??	425	tools/showcase/examples/setup-about.txt
+??	339	tools/showcase/examples/prove-file-cap.txt
+??	302	tools/showcase/examples/prove-docs-size.txt
+??	231	tools/showcase/examples/ship-check.txt
+??	198	tools/showcase/examples/prove-catalogs.txt
+??	191	tools/showcase/examples/img-compare.txt
+??	174	tools/showcase/examples/media-clip-info.txt
+??	159	tools/showcase/examples/img-info.txt
+??	152	tools/showcase/examples/prove-contracts.txt
+??	139	tools/showcase/examples/doc-roadmap-check.txt
+??	91	tools/showcase/examples/lint-blanks.txt
+??	80	tools/showcase/examples/media-sfx.txt
+??	0	tools/showcase/examples/look-changed.txt
+RESULT INFO count=28</pre>
+<p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For agents — and the humans reviewing them — who need one fact from a big tree, not the tree. Every look command is read-only and ends in a short answer.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-look</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/look.md">the look docs</a> · <a href="https://pypi.org/project/gameright-look/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-look-context" data-command="look context">
+<h3><code>gameright look context</code></h3>
+<p>Assemble a bounded context packet for an area, system, or keyword.</p>
+<p class="label">What it looks like when it works</p>
+<pre># Context packet: roadmap
+root: .
+sources read: generated/catalog.md, README.md, CONVENTIONS.md
+sources missing: design/routes.yaml, design/codemap.md or design/code-map.md, design/*.md
+## Commands
+  gameright doc roadmap — The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.
+  gameright setup ci — Generate the GitHub Actions workflow for this tree&#x27;s GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch.
+## Docs
+## The toolsets (README.md)
+| Distribution | Kind | What it&#x27;s for | Docs |
+|---|---|---|---|
+| `gameright-core` | generic | The foundation: the CLI itself, the federated registry, the contract kit, generation, the deps and changelog machinery | [docs/core.md](docs/core.md) |
+| `gameright-look` | generic | Context packets and the find batch: look things up without dumping files | [docs/look.md](docs/look.md) |
+| `gameright-prove` | generic | The static checks and the diff-driven prove umbrella (the Godot runtime gates live in `gameright-godot`) | [docs/prove.md](docs/prove.md) |
+| `gameright-doc` | generic | The writing commands: patch, task, tunable, code-map, roadmap, prune | [docs/doc.md](docs/doc.md) |
+| `gameright-media` | generic | ffmpeg clip edits (with the compose layer) and placeholder SFX | [docs/media.md](docs/media.md) |
+| `gameright-img` | generic | The image commands over the imglib library, folded into the same distribution | [docs/img.md](docs/img.md) |
+| `gameright-godot` | Godot | The Godot halves of look and prove, the runtime gates, the lint writers, and the godot-qa kit, folded in | [docs/godot.md](docs/godot.md) |
+## Roadmap (README.md)
+The plan lives in [`design/roadmap.yaml`](design/roadmap.yaml), the
+single source of truth; the block below is generated from it by
+`gameright doc roadmap render`, and the full roadmap is
+[ROADMAP.md](ROADMAP.md).
+![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ViraXVespa/GameRight/main/roadmap-badge.json)
+&lt;!-- roadmap:begin --&gt;
+**12 of 13 pieces done (92%), and 5 in the holding pen.**
+█████████░ 92%
+- P1 — The harness: 10 of 10 done (Done)
+### `gameright doc roadmap` (generated/catalog.md)
+The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.
+... 22 line(s) omitted (stdout budget) detail=/home/hatch/workspace/GameRight-showcase/_logs/look-context/20261209-085446.txt
+RESULT INFO target=roadmap matches=12 missing=&quot;design/routes.yaml,design/codemap.md or design/code-map.md,design/*.md&quot;</pre>
+<p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For agents — and the humans reviewing them — who need one fact from a big tree, not the tree. Every look command is read-only and ends in a short answer.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-look</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/look.md">the look docs</a> · <a href="https://pypi.org/project/gameright-look/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-look-facade" data-command="look facade">
+<h3><code>gameright look facade</code></h3>
+<p>List a facade script and its cluster-folder helpers, by size.</p>
+<p class="label">What it produces</p>
+<p>Lists the facade script and each helper in its cluster folder with byte sizes, largest first, under one RESULT line.</p>
+<p class="label">Who it is for</p>
+<p class="who">For agents — and the humans reviewing them — who need one fact from a big tree, not the tree. Every look command is read-only and ends in a short answer.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-look</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/look.md">the look docs</a> · <a href="https://pypi.org/project/gameright-look/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-look-func" data-command="look func">
+<h3><code>gameright look func</code></h3>
+<p>Show one GDScript or Python declaration, and nothing around it.</p>
+<p class="label">What it looks like when it works</p>
+<pre># ship_config — packages/gameright-core/src/gameright/core/found.py L586-675 (90 line(s))
+def ship_config(root: Path) -&gt; tuple[dict, str]:
+    &quot;&quot;&quot;(config, problem) for a tree&#x27;s declared ship target.
+
+    The config always carries the three keys, with defaults filled:
+
+        target   &quot;pages&quot; (the default) or &quot;itch&quot;
+        preset   the export preset name for the target
+                 (&quot;Web&quot; when a pages tree declares none)
+        channel  the itch channel / platform label (&quot;&quot; when a tree
+                 declares none; an itch tree must declare one)
+
+    A project declares its release target with a top-level ``ship``
+    section in design/routes.yaml — the file that already declares
+    the tree&#x27;s layout to the tools (code_roots, file_types):
+
+        ship:
+          target: itch
+          preset: &quot;Windows Desktop&quot;
+          channel: windows
+
+... 70 more line(s); --full prints the whole declaration
+RESULT PASS name=ship_config found=1 path=packages/gameright-core/src/gameright/core/found.py</pre>
+<p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For agents — and the humans reviewing them — who need one fact from a big tree, not the tree. Every look command is read-only and ends in a short answer.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-look</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/look.md">the look docs</a> · <a href="https://pypi.org/project/gameright-look/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-look-route" data-command="look route">
+<h3><code>gameright look route</code></h3>
+<p>Print one routes.yaml door or job card; with neither, list the doors.</p>
+<p class="label">What it produces</p>
+<p>Prints the named door or job card from design/routes.yaml — the docs it routes to and its gates — or the list of doors when neither is named.</p>
+<p class="label">Who it is for</p>
+<p class="who">For agents — and the humans reviewing them — who need one fact from a big tree, not the tree. Every look command is read-only and ends in a short answer.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-look</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/look.md">the look docs</a> · <a href="https://pypi.org/project/gameright-look/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-look-scenes" data-command="look scenes">
+<h3><code>gameright look scenes</code></h3>
+<p>List .tscn nodes and attached scripts without dumping scene files.</p>
+<p class="label">What it produces</p>
+<p>Lists each scene&#x27;s nodes and attached scripts as a compact outline — the scene&#x27;s shape without opening the scene file.</p>
+<p class="label">Who it is for</p>
+<p class="who">For agents — and the humans reviewing them — who need one fact from a big tree, not the tree. Every look command is read-only and ends in a short answer.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-look</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/look.md">the look docs</a> · <a href="https://pypi.org/project/gameright-look/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-look-scripts" data-command="look scripts">
+<h3><code>gameright look scripts</code></h3>
+<p>Function inventory per .gd file: counts and the largest functions.</p>
+<p class="label">What it produces</p>
+<p>Per GDScript file: the function count and the largest functions by line count, so the heavy files surface first.</p>
+<p class="label">Who it is for</p>
+<p class="who">For agents — and the humans reviewing them — who need one fact from a big tree, not the tree. Every look command is read-only and ends in a short answer.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-look</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/look.md">the look docs</a> · <a href="https://pypi.org/project/gameright-look/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-look-stat" data-command="look stat">
+<h3><code>gameright look stat</code></h3>
+<p>Bytes, lines, BOM, EOL and indent for a path — no file-body dump.</p>
+<p class="label">What it produces</p>
+<p>One small table per path: bytes, lines, BOM, line endings and indent style — the facts, never the file body.</p>
+<p class="label">Who it is for</p>
+<p class="who">For agents — and the humans reviewing them — who need one fact from a big tree, not the tree. Every look command is read-only and ends in a short answer.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-look</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/look.md">the look docs</a> · <a href="https://pypi.org/project/gameright-look/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-look-summary" data-command="look summary">
+<h3><code>gameright look summary</code></h3>
+<p>A job&#x27;s last run in brief: verdict, failures, and tail from its run log.</p>
+<p class="label">What it produces</p>
+<p>The job&#x27;s last run in brief: its verdict, the failing lines and the log tail, read from the run logs without opening them.</p>
+<p class="label">Who it is for</p>
+<p class="who">For agents — and the humans reviewing them — who need one fact from a big tree, not the tree. Every look command is read-only and ends in a short answer.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-look</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/look.md">the look docs</a> · <a href="https://pypi.org/project/gameright-look/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-look-xref" data-command="look xref">
+<h3><code>gameright look xref</code></h3>
+<p>Text search in a tree: a per-file index, or every hit when there are few.</p>
+<p class="label">What it produces</p>
+<p>A per-file hit index for the search text — or every hit when there are only a few — with the counts in the RESULT line.</p>
+<p class="label">Who it is for</p>
+<p class="who">For agents — and the humans reviewing them — who need one fact from a big tree, not the tree. Every look command is read-only and ends in a short answer.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-look</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/look.md">the look docs</a> · <a href="https://pypi.org/project/gameright-look/">PyPI</a></p>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap">
+<p>Generated by tools/showcase.py from generated/catalog.md — do not edit by hand.<br>
+GameRight 0.1.5 · <a href="https://github.com/ViraXVespa/GameRight">github.com/ViraXVespa/GameRight</a> · <a href="https://pypi.org/project/gameright/">PyPI</a> · <a href="https://github.com/ViraXVespa/GameRight/blob/main/generated/catalog.md">the full command catalog</a></p>
+</div>
+</footer>
+</body>
+</html>

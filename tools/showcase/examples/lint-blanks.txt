@@ -1,0 +1,5 @@
+normalize-blanks
+scanned=1
+messy.gd
+changed=1
+RESULT PASS changed=1 scanned=1 dry_run=True

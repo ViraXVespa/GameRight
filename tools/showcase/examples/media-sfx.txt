@@ -1,0 +1,2 @@
+sfx assets/audio/blip.wav
+RESULT PASS written=1 cues=1 dir=assets/audio found=1

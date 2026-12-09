@@ -1,0 +1,32 @@
+# Context packet: roadmap
+root: .
+sources read: generated/catalog.md, README.md, CONVENTIONS.md
+sources missing: design/routes.yaml, design/codemap.md or design/code-map.md, design/*.md
+## Commands
+  gameright doc roadmap — The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.
+  gameright setup ci — Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch.
+## Docs
+## The toolsets (README.md)
+| Distribution | Kind | What it's for | Docs |
+|---|---|---|---|
+| `gameright-core` | generic | The foundation: the CLI itself, the federated registry, the contract kit, generation, the deps and changelog machinery | [docs/core.md](docs/core.md) |
+| `gameright-look` | generic | Context packets and the find batch: look things up without dumping files | [docs/look.md](docs/look.md) |
+| `gameright-prove` | generic | The static checks and the diff-driven prove umbrella (the Godot runtime gates live in `gameright-godot`) | [docs/prove.md](docs/prove.md) |
+| `gameright-doc` | generic | The writing commands: patch, task, tunable, code-map, roadmap, prune | [docs/doc.md](docs/doc.md) |
+| `gameright-media` | generic | ffmpeg clip edits (with the compose layer) and placeholder SFX | [docs/media.md](docs/media.md) |
+| `gameright-img` | generic | The image commands over the imglib library, folded into the same distribution | [docs/img.md](docs/img.md) |
+| `gameright-godot` | Godot | The Godot halves of look and prove, the runtime gates, the lint writers, and the godot-qa kit, folded in | [docs/godot.md](docs/godot.md) |
+## Roadmap (README.md)
+The plan lives in [`design/roadmap.yaml`](design/roadmap.yaml), the
+single source of truth; the block below is generated from it by
+`gameright doc roadmap render`, and the full roadmap is
+[ROADMAP.md](ROADMAP.md).
+![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ViraXVespa/GameRight/main/roadmap-badge.json)
+<!-- roadmap:begin -->
+**12 of 13 pieces done (92%), and 5 in the holding pen.**
+█████████░ 92%
+- P1 — The harness: 10 of 10 done (Done)
+### `gameright doc roadmap` (generated/catalog.md)
+The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.
+... 22 line(s) omitted (stdout budget) detail=/home/hatch/workspace/GameRight-showcase/_logs/look-context/20261209-085446.txt
+RESULT INFO target=roadmap matches=12 missing="design/routes.yaml,design/codemap.md or design/code-map.md,design/*.md"

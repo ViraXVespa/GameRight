@@ -1,0 +1,5 @@
+base: 0.1.5 (from CHANGELOG.md)
+pending entries: 1
+next version: 0.1.6
+ships: no
+RESULT INFO action=next base=0.1.5 base_from=changelog version=0.1.6 ships=no

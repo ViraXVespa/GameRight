@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameRight — img</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div class="wrap">
+<nav class="crumb"><a href="index.html">← the showroom floor</a></nav>
+<h2>gameright img — Image operations on the imglib package: chroma keying, matte checks, image diffs.</h2>
+<p class="lede">For anyone checking what an image operation actually did to the pixels: keying, matte inspection and diffs with numbers, not eyeballs.</p>
+<div class="situation"><p class="visitor">The agent says it&#x27;s done and I can&#x27;t verify what actually changed.</p><p>Proof is a command, not a claim. The prove group runs the checks a change set needs and ends in one verdict; the shot and img groups produce evidence a reviewer can open — screenshots, pixel diffs, image facts; and every command in the harness ends in the same machine-readable RESULT line, so &#x27;done&#x27; always names what was checked and what it found.</p></div>
+<article class="card" id="cmd-img-about" data-command="img about">
+<h3><code>gameright img about</code></h3>
+<p>Describe the img phase group and list its commands.</p>
+<p class="label">What it looks like when it works</p>
+<pre>img — Image operations on the imglib package: chroma keying, matte checks, image diffs.
+  gameright img about          Describe the img phase group and list its commands.
+  gameright img compare        Pixel diff of two images with the imglib metrics (score, changed share, regions).
+  gameright img info           Describe one image: size, alpha, content box, palette (imglib look.describe).
+  gameright img key            Key one chroma plate to alpha with the imglib staged keyer (matte.key).
+  gameright img matte          Inspect a keyed picture: alpha facts plus the plate-bleed halo check; bleed fails.
+  gameright img remap          Repaint a generated chroma plate to exact #FF00FF (the demo&#x27;s plate-remap).
+RESULT INFO group=img</pre>
+<p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone checking what an image operation actually did to the pixels: keying, matte inspection and diffs with numbers, not eyeballs.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-img</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/img.md">the img docs</a> · <a href="https://pypi.org/project/gameright-img/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-img-compare" data-command="img compare">
+<h3><code>gameright img compare</code></h3>
+<p>Pixel diff of two images with the imglib metrics (score, changed share, regions).</p>
+<p class="label">What it looks like when it works</p>
+<pre>changed: 256 px changed (100.00%), score 0.333333, max delta 170, mean delta 170.0
+changed box [0, 0, 16, 16], 1 region(s)
+RESULT PASS verdict=changed changed_px=256 ratio=1.0 score=0.333333</pre>
+<p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone checking what an image operation actually did to the pixels: keying, matte inspection and diffs with numbers, not eyeballs.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-img</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/img.md">the img docs</a> · <a href="https://pypi.org/project/gameright-img/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-img-info" data-command="img info">
+<h3><code>gameright img info</code></h3>
+<p>Describe one image: size, alpha, content box, palette (imglib look.describe).</p>
+<p class="label">What it looks like when it works</p>
+<pre>size 16x16 RGBA | opaque 100.0% (partial 0.0%) | content box [0, 0, 16, 16] | margins L0 T0 R0 B0
+palette #C81E1E:100.0%
+RESULT PASS w=16 h=16 alpha_pct=100.0</pre>
+<p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone checking what an image operation actually did to the pixels: keying, matte inspection and diffs with numbers, not eyeballs.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-img</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/img.md">the img docs</a> · <a href="https://pypi.org/project/gameright-img/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-img-key" data-command="img key">
+<h3><code>gameright img key</code></h3>
+<p>Key one chroma plate to alpha with the imglib staged keyer (matte.key).</p>
+<p class="label">What it produces</p>
+<p>Writes the keyed PNG with its alpha matte and reports the key colour, the alpha coverage and the output path.</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone checking what an image operation actually did to the pixels: keying, matte inspection and diffs with numbers, not eyeballs.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-img</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/img.md">the img docs</a> · <a href="https://pypi.org/project/gameright-img/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-img-matte" data-command="img matte">
+<h3><code>gameright img matte</code></h3>
+<p>Inspect a keyed picture: alpha facts plus the plate-bleed halo check; bleed fails.</p>
+<p class="label">What it produces</p>
+<p>Alpha facts about the keyed picture plus the plate-bleed halo check — bleed is a FAIL, named with its extent.</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone checking what an image operation actually did to the pixels: keying, matte inspection and diffs with numbers, not eyeballs.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-img</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/img.md">the img docs</a> · <a href="https://pypi.org/project/gameright-img/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-img-remap" data-command="img remap">
+<h3><code>gameright img remap</code></h3>
+<p>Repaint a generated chroma plate to exact #FF00FF (the demo&#x27;s plate-remap).</p>
+<p class="label">What it produces</p>
+<p>Repaints the plate to exact #FF00FF and reports how many pixels moved and the file written.</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone checking what an image operation actually did to the pixels: keying, matte inspection and diffs with numbers, not eyeballs.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-img</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/img.md">the img docs</a> · <a href="https://pypi.org/project/gameright-img/">PyPI</a></p>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap">
+<p>Generated by tools/showcase.py from generated/catalog.md — do not edit by hand.<br>
+GameRight 0.1.5 · <a href="https://github.com/ViraXVespa/GameRight">github.com/ViraXVespa/GameRight</a> · <a href="https://pypi.org/project/gameright/">PyPI</a> · <a href="https://github.com/ViraXVespa/GameRight/blob/main/generated/catalog.md">the full command catalog</a></p>
+</div>
+</footer>
+</body>
+</html>

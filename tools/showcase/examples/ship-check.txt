@@ -1,0 +1,3 @@
+/home/hatch/workspace/GameRight-showcase is not a Godot project with export presets (project.godot / export_presets.cfg missing).
+There is no ship target to check here; point --root at a game repo.
+RESULT INFO found=0 target=pages
