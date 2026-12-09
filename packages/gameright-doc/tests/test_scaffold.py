@@ -96,6 +96,7 @@ rule — is a separate axis, stated in its Covers line here.
 | Doc | Covers | Status |
 |---|---|---|
 | protocol/agent-protocol.md | The core working law | open |
+| protocol/work-cycle.md | The work cycle | open |
 
 ## What is authored, generated, tool-maintained, CI-derived
 
