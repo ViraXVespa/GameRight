@@ -193,13 +193,15 @@ isn't worth much:
   wants the set enforced); the roadmaps guide
   misdescribed what `roadmap init` does with the README
   markers (#164, guide corrected); and `prove file-cap`'s
-  duplicate-basename rule fails normal Python packaging —
+  duplicate-basename rule failed normal Python packaging —
   one `__init__.py` per package, deliberate shim modules —
   with no opt-out, so the generated CI's file-cap job is red
   on the attrs tree for structural reasons (#165, fixed:
   the rule now counts duplicates in a per-type scope —
   package scope for a Python type — and the attrs tree's
-  file-cap run passes under its declared types).
+  file-cap run passes under its declared types; the fix
+  rides 0.1.7, so published 0.1.6 still carries the
+  defect).
   One boot-context measurement was taken during the proof
   (a fresh session answering five orientation questions,
   with the harness vs by hand): on this small, well-kept
