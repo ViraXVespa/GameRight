@@ -52,6 +52,8 @@ CORE_FILES = [
     "protocol/tools.md",
     "protocol/doc-library.md",
     "protocol/release.md",
+    "changelog/README.md",
+    "SETUP_NOTES.md",
     ".github/workflows/gameright.yml",
     ".github/workflows/gameright-autorender.yml",
 ]
@@ -198,6 +200,87 @@ class LayDownTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["written"], 0)
         self.assertEqual(snapshot(self.root), before)
+
+    def test_create_once_files_carry_the_record(self):
+        # Issue #234: the changelog scheme's local record and
+        # the setup record are laid down with the starter.
+        found = build_starter(self.root, modules=["graph"], code_roots=["src"])
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["create_once_written"], 2)
+        self.assertEqual(found.fields["create_once_present"], 0)
+        record = (self.root / "changelog/README.md").read_text(encoding="utf-8")
+        self.assertIn("changelog/unreleased/", record)
+        self.assertIn("bump:", record)
+        self.assertIn("ship:", record)
+        self.assertIn("**0.1.0**", record)
+        self.assertIn("reset: 0.1.0", record)
+        notes = (self.root / "SETUP_NOTES.md").read_text(encoding="utf-8")
+        self.assertIn("## What was configured", notes)
+        self.assertIn("## What was deliberately skipped, and why", notes)
+        self.assertIn("## Layout seams found", notes)
+        # The configured section is pre-filled from the run's
+        # own facts: the module and code root it was given.
+        self.assertIn("Opt-in modules: `graph`", notes)
+        self.assertIn("Code roots: `src`", notes)
+        self.assertIn("Actor surfaces: `default`", notes)
+        for rel in ("changelog/README.md", "SETUP_NOTES.md"):
+            self.assertTrue(
+                any(line.startswith(f"create-once: {rel} written") for line in found.lines),
+                found.lines,
+            )
+
+    def test_create_once_files_survive_an_edited_rerun(self):
+        build_starter(self.root)
+        notes = self.root / "SETUP_NOTES.md"
+        record = self.root / "changelog/README.md"
+        notes.write_text("# My own setup notes\n\nEdited by the adopter.\n", encoding="utf-8")
+        record.write_text("# Changelog\n\nThe anchor moved: 0.2.0.\n", encoding="utf-8")
+        found = build_starter(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["written"], 0)
+        self.assertEqual(found.fields["create_once_written"], 0)
+        self.assertEqual(found.fields["create_once_present"], 2)
+        self.assertEqual(
+            notes.read_text(encoding="utf-8"), "# My own setup notes\n\nEdited by the adopter.\n"
+        )
+        self.assertEqual(
+            record.read_text(encoding="utf-8"), "# Changelog\n\nThe anchor moved: 0.2.0.\n"
+        )
+        for rel in ("changelog/README.md", "SETUP_NOTES.md"):
+            self.assertTrue(
+                any(
+                    line.startswith(f"create-once: {rel} already exists")
+                    for line in found.lines
+                ),
+                found.lines,
+            )
+
+    def test_create_once_files_survive_a_forced_rerun(self):
+        build_starter(self.root)
+        notes = self.root / "SETUP_NOTES.md"
+        notes.write_text("# Edited notes\n", encoding="utf-8")
+        managed = self.root / "design/overview.md"
+        managed.write_text("# My own overview\n", encoding="utf-8")
+        found = build_starter(self.root, force=True)
+        self.assertEqual(found.status, "PASS", found.lines)
+        # --force replaced the managed file, as it promises...
+        self.assertIn("Status: current plan", managed.read_text(encoding="utf-8"))
+        # ...and never reached the create-once file.
+        self.assertEqual(notes.read_text(encoding="utf-8"), "# Edited notes\n")
+        self.assertEqual(found.fields["create_once_written"], 0)
+        self.assertEqual(found.fields["create_once_present"], 2)
+
+    def test_create_once_missing_one_is_recreated_alone(self):
+        build_starter(self.root)
+        notes = self.root / "SETUP_NOTES.md"
+        notes.write_text("# Edited notes\n", encoding="utf-8")
+        (self.root / "changelog/README.md").unlink()
+        found = build_starter(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["create_once_written"], 1)
+        self.assertEqual(found.fields["create_once_present"], 1)
+        self.assertIn("**0.1.0**", (self.root / "changelog/README.md").read_text(encoding="utf-8"))
+        self.assertEqual(notes.read_text(encoding="utf-8"), "# Edited notes\n")
 
     def test_absent_modules_leave_no_trace(self):
         build_starter(self.root)

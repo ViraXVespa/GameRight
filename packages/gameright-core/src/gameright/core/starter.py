@@ -21,13 +21,16 @@ into a target tree:
 - the code map, the tunables facade, the refs and benchmarks
   conventions, and the core protocol docs (working law, work
   cycle, handoff, prove, tools, doc library, release);
-- the changelog scheme's directory, ``changelog/unreleased/``.
+- the changelog scheme's directory, ``changelog/unreleased/``,
+  its local record ``changelog/README.md``, and the setup's
+  own record, ``SETUP_NOTES.md`` — the two create-once files,
+  governed by the fourth discipline below.
 
 Plus the opt-in modules of #139's menu, each individually
 selectable with ``--module``: nothing unselected is written,
 routed, or indexed.
 
-Three disciplines govern the whole run:
+Four disciplines govern the whole run:
 
 - **Generated files come from their owning commands, never
   from static starter text.** The roadmap is created by
@@ -50,6 +53,19 @@ Three disciplines govern the whole run:
   section. The root ``README.md`` is likewise only ever
   merged — the roadmap markers are added when absent, its
   prose is never the starter's to rewrite.
+- **Two files are create-once, never managed** (issue #234).
+  ``changelog/README.md`` (the changelog scheme's local
+  record: the entry scheme and the version anchor) and
+  ``SETUP_NOTES.md`` (the setup's record of itself) both
+  exist to be edited by the adopter after lay-down — the
+  notes record the actual setup; the anchor moves at the
+  project's own releases. So they stand outside the
+  comparison above entirely: written only when absent,
+  reported by name when present, and never compared,
+  overwritten or refused over on any re-run — ``--force``
+  does not reach them either. The starter's ownership of
+  them ends at their creation; its closing accounting checks
+  their presence, never their content.
 - **An existing design corpus is classified before anything
   is proposed.** A tree whose ``design/`` or ``protocol/``
   already holds docs the starter did not write is not a
@@ -86,6 +102,7 @@ from __future__ import annotations
 import io
 import re
 import tempfile
+from datetime import date
 from pathlib import Path
 
 from . import cisetup
@@ -106,6 +123,14 @@ ROADMAP_END = "<!-- roadmap:end -->"
 AGENTS_REL = "AGENTS.md"
 README_REL = "README.md"
 UNRELEASED_REL = "changelog/unreleased"
+CHANGELOG_README_REL = "changelog/README.md"
+SETUP_NOTES_REL = "SETUP_NOTES.md"
+
+# The version a new project's line starts at — the anchor the
+# laid-down changelog/README.md records. The house's new lines
+# begin at 0.1.0: GameRight's own restart did, and the game
+# versions from it.
+STARTING_VERSION = "0.1.0"
 
 # The starter task: the one piece of work every adopting tree
 # genuinely has. Creating it through `doc task new` is also
@@ -528,6 +553,8 @@ def _classification_rows(plan: _Plan) -> list[tuple[str, str, str]]:
         ("protocol/*.md", "authored", "the project"),
         ("changelog/unreleased/<entry>.md", "authored", "whoever makes the change the entry records"),
         ("CHANGELOG.md", "generated", "`doc changelog assemble`, at release time"),
+        ("changelog/README.md", "create-once", "`setup starter` writes it once, at lay-down; the project owns it from then on — never compared or replaced on re-runs"),
+        ("SETUP_NOTES.md", "create-once", "`setup starter` writes the skeleton once, at lay-down; the project keeps it as the setup's record"),
         (".github/workflows/gameright.yml", "tool-maintained", "`setup ci` generates it; the project owns it thereafter"),
         (".github/workflows/gameright-autorender.yml", "tool-maintained", "`setup ci --auto-render` generates it; it commits regenerated surfaces back"),
         ("the checks' verdicts", "CI-derived", "the workflows above, on every pull request"),
@@ -607,7 +634,7 @@ never by either axis. The vocabulary is declared here and in
 |---|---|---|
 {table}
 
-## What is authored, generated, tool-maintained, CI-derived
+## What is authored, generated, tool-maintained, create-once, CI-derived
 
 Every file the starter laid down, classified — so nobody
 hand-edits a generated file or waits for a tool to maintain
@@ -620,6 +647,154 @@ an authored one:
 The starter (`gameright setup starter`) laid this system
 down; everything in it is the project's to edit from here.
 """
+
+
+def _changelog_readme() -> str:
+    """changelog/README.md as the starter lays it down: the
+    scheme's local record (docs/adopting.md step 3) — the entry
+    scheme and the version anchor, in the folder a reader of
+    `changelog/` opens first. Create-once: the anchor moves at
+    the project's own releases, by the project's own hand, so
+    the text tells the adopter how the anchor is picked up and
+    that keeping the record true is theirs."""
+    return f"""# Changelog
+
+This repo's release record, kept on GameRight's changelog
+scheme. The tooling is `gameright doc changelog`; the full
+mechanics spec is GameRight's own `changelog/README.md`.
+This file is the scheme as this repo runs it — the local
+record a reader of this folder finds first. Nothing reads
+it: the commands work from the folder and `CHANGELOG.md`
+alone, so this record is for the humans and agents who open
+the folder.
+
+## The scheme
+
+- Every change lands as one entry file in
+  `changelog/unreleased/`, named for the version it will
+  release as (`<version>-<slug>.md`), carrying two header
+  lines — `bump:` (`patch` for routine work; `minor` and
+  `major` only on demand) and `ship:` (whether the change
+  affects the project's consumers) — a blank line, and a
+  plain-words summary of the change.
+- A release assembles the pending entries into
+  `CHANGELOG.md` as one new version section
+  (`gameright doc changelog assemble`), stamps the version
+  files it discovers, and deletes the entry files.
+
+## The version anchor
+
+This project's version line starts at **{STARTING_VERSION}**
+— the anchor the derivation starts from. The derivation
+reads its base from the newest version heading in
+`CHANGELOG.md`, or, while the changelog has no version
+heading yet, from the largest `v*` tag. This tree was laid
+down before its first release, so the anchor is picked up
+like this: give the tree its `CHANGELOG.md` (a title line is
+enough — the first assembled section is appended to it), tag
+the tree `v{STARTING_VERSION}` when the first release is
+cut, and let the first entry carry `reset: {STARTING_VERSION}`
+— the first release then takes exactly {STARTING_VERSION},
+and every later release derives from the newest heading the
+last one left.
+
+The anchor moves only when the line restarts. A restart is
+declared by a `reset:` entry; when one is declared, update
+this record in the same change, so the record and the line
+never disagree. This file is create-once: the starter wrote
+it at lay-down and never compares or replaces it — keeping
+it true is the project's, like the record it describes.
+"""
+
+
+def _setup_notes(plan: _Plan) -> str:
+    """SETUP_NOTES.md as the starter lays it down: the setup
+    record's skeleton (docs/adopting.md's closing section),
+    with the first section pre-filled from this run's own
+    facts — the one part of the record the starter can write
+    honestly, because it is the run's own work. The other two
+    sections are the adopter's, and start as prompts."""
+    if plan.modules:
+        module_line = ", ".join(f"`{name}`" for name in plan.modules)
+    else:
+        module_line = "none — the minimal core only"
+    if plan.code_roots:
+        roots_line = (
+            ", ".join(f"`{root}`" for root in plan.code_roots)
+            + " (declared in `design/routes.yaml`)"
+        )
+    else:
+        roots_line = "none declared — the checkers' default roots apply"
+    surfaces_line = ", ".join(f"`{name}`" for name in plan.surfaces)
+    return f"""# Setup notes
+
+The setup's record of itself — what was configured, what was
+deliberately skipped and why, and any layout seams found.
+Written as the setup lands and kept current by whoever
+changes it; the spoken form of this file is the report a
+setup session gives at the end of its work.
+
+This file is **create-once**: `gameright setup starter`
+wrote it at lay-down and will never compare, overwrite or
+refuse over it on a re-run — `--force` included. Its content
+is the project's from here.
+
+## What was configured
+
+Laid down by `gameright setup starter` on {date.today().isoformat()}:
+
+- The minimal core: the `AGENTS.md` router section, the
+  design index, `design/overview.md`,
+  `design/constraints.md`, the first topic door
+  (`design/{plan.topic}.md`), `design/routes.yaml`, the code
+  map, the tunables facade, the refs and benchmarks
+  conventions, and the core protocol docs.
+- Actor surfaces: {surfaces_line}.
+- Code roots: {roots_line}.
+- Opt-in modules: {module_line}.
+- Generated surfaces, through their owning commands: the
+  roadmap (`doc roadmap init`, rendered by `doc roadmap
+  render`), the start-here task and the task index
+  (`doc task new`), and the CI wiring (`setup ci
+  --auto-render`).
+- The changelog scheme: `changelog/unreleased/` for the
+  entries, and `changelog/README.md` — the scheme's local
+  record, create-once like this file.
+- The run's finishing checks (`prove load-graph`,
+  `doc code-map check`, `doc task check`,
+  `doc roadmap check`, `setup ci --check`): <their verdicts,
+  copied from the run's output by the session that ran it>.
+
+<What the project configures from here — surfaces adopted,
+declarations made, the GameRight version pinned — is added
+to this section as it lands.>
+
+## What was deliberately skipped, and why
+
+- <A surface the project has no use for yet, a tier not
+  taken, a module not selected — each named with its reason.
+  A recorded skip is a decision; a silent one is a hole the
+  next session falls into. The starter skipped nothing it was
+  asked to lay down; the project's own skips start here.>
+
+## Layout seams found
+
+- <Where the repo's shape and the kit's assumptions met
+  awkwardly, and how each was answered: declared, moved, or
+  left standing on purpose. A fresh tree has none yet; the
+  project's start here.>
+"""
+
+
+def _create_once_files(plan: _Plan) -> dict[str, str]:
+    """The create-once files (issue #234): rendered like the
+    authored files, but the run treats them by the create-once
+    discipline — written only when absent, never compared,
+    never overwritten, never a conflict."""
+    return {
+        CHANGELOG_README_REL: _changelog_readme(),
+        SETUP_NOTES_REL: _setup_notes(plan),
+    }
 
 
 def _core_files(plan: _Plan) -> dict[str, str]:
@@ -1701,6 +1876,19 @@ def build_starter(root, *, topic: str = "first-topic",
             "them deliberately. Nothing was written.",
             conflicts=len(conflicts),
         )
+
+    # Create-once files stand outside the comparison entirely:
+    # an existing one is the adopter's — reported by name and
+    # left byte-for-byte as it stands; an absent one joins the
+    # write set. They never conflict, and --force does not
+    # reach them.
+    create_once = _create_once_files(plan)
+    create_once_present: list[str] = []
+    for rel, text in sorted(create_once.items()):
+        if (root_path / rel).is_file():
+            create_once_present.append(rel)
+        else:
+            to_write[rel] = text
     readme_action = _readme_plan(root_path)
 
     # ---- write the authored files -------------------------------------
@@ -1756,6 +1944,34 @@ def build_starter(root, *, topic: str = "first-topic",
         written.append(UNRELEASED_REL + "/")
     fields["written"] = len(written)
     fields["skipped"] = skipped
+
+    # The create-once accounting: each file is named in the
+    # output — written now, or already present and left exactly
+    # as it stands — and its presence is verified. Content is
+    # never looked at: both files are the adopter's business
+    # from the moment they exist.
+    for rel in sorted(create_once):
+        if rel in create_once_present:
+            lines.append(
+                f"create-once: {rel} already exists — left exactly "
+                "as it stands (never compared or overwritten)"
+            )
+        else:
+            lines.append(
+                f"create-once: {rel} written — the starter never "
+                "touches it again"
+            )
+    fields["create_once_written"] = len(create_once) - len(create_once_present)
+    fields["create_once_present"] = len(create_once_present)
+    missing_once = [rel for rel in create_once if not (root_path / rel).is_file()]
+    if missing_once:
+        return fail(
+            "create-once-missing",
+            "A create-once file is missing after the write phase: "
+            + ", ".join(missing_once)
+            + ". The rest of the lay-down is written; fix the "
+            "cause and re-run — a re-run completes the rest.",
+        )
 
     # ---- the generated surfaces, through their owning commands --------
     generated: list[str] = []
