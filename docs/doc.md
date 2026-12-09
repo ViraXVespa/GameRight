@@ -200,7 +200,9 @@ layout from a game project's side; most of it is engine-free,
 and [non-godot.md](non-godot.md) covers the portable path.
 [adopting.md](adopting.md) covers adding the two folders to
 a project that already exists — its step 4 for the surfaces,
-its full-setup tier for the split adopted wholesale. The
+its full-setup tier for the split adopted wholesale — a tier
+it defines for a non-Godot, Python-package project as well
+as for a game (issue #132). The
 system above is also a lay-down, not only a prescription:
 `gameright setup starter` writes the minimal core (the two
 indexes in these shapes, the routes skeleton, the first
