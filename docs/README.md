@@ -43,7 +43,10 @@ Generic tooling (any project):
 - [prove.md](prove.md) — `gameright-prove`: the static checks
   and the diff-driven umbrella.
 - [doc.md](doc.md) — `gameright-doc`: patch, task, tunable,
-  code-map, prune.
+  code-map, prune — and the design-documentation system the
+  group serves: the `design/` + `protocol/` two-folder split,
+  the index and document shapes, and the layout the other
+  pages adopt from.
 - [media.md](media.md) — `gameright-media`: clip edits and
   placeholder SFX.
 - [img.md](img.md) — `gameright-img`: the image commands over
