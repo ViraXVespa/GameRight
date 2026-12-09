@@ -178,6 +178,37 @@ class ManifestTests(unittest.TestCase):
         self.assertTrue(by_name["godot"].required)
         self.assertTrue(by_name["git"].required)
 
+    def test_no_manifest_remedy_assumes_a_checkout(self):
+        # The bundled manifests travel with installed distributions,
+        # so a remedy that names a repo path (./packages/...) or says
+        # "from this repo" cannot be followed by a user who installed
+        # from PyPI (issue #116). Remedies name the published
+        # distribution, a package manager, or a download URL.
+        sources = [
+            (owner, path) for owner, _roots, path in TOOLSETS if path
+        ]
+        if not all(path.is_file() for _owner, path in sources):
+            self.skipTest(
+                "checkout per-toolset manifests not all present "
+                "(single-package context)"
+            )
+        for owner, path in sources:
+            for dep in deps.load_manifest(path):
+                self.assertNotIn("./packages", dep.get, (owner, dep.name))
+                self.assertNotIn("from this repo", dep.get, (owner, dep.name))
+        # The godot-qa remedy (the reported instance) names the
+        # published distribution.
+        godot_manifest = deps.load_manifest(
+            ROOT
+            / "packages" / "gameright-godot" / "src" / "gameright"
+            / "godot" / "data" / "deps.toml"
+        )
+        by_name = {d.name: d for d in godot_manifest}
+        self.assertIn(
+            "python3 -m pip install gameright-godot",
+            by_name["godot-qa"].get,
+        )
+
     def test_parse_rejects_bad_kind(self):
         with self.assertRaises(ValueError):
             deps.parse_manifest('[x]\nkind = "magic"\nrequired = true\n')
