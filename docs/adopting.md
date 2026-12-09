@@ -298,7 +298,10 @@ none of them loses nothing from steps 1–3.
 plus the `protocol/` folder are one prescribed system
 ([doc.md](doc.md#the-design-documentation-system)), and
 `gameright setup starter` lays that system down in one run —
-the route to take when you want the system, not the surfaces:
+the route to take when you want the system, not the surfaces.
+The `protocol/` half of the system — and the starter itself —
+is carried in GameRight 0.1.6 and later; an older pin
+(0.1.5 and earlier) has the `design/` surfaces only:
 
 ```
 gameright setup starter --root .
@@ -484,7 +487,9 @@ are all `design/`: they describe what the project *is*. The
 prescribed system has a second folder for the other half of
 a project's knowledge — **`protocol/`**, how agents work in
 and around the repo: operating procedures, machine
-protocols, checklists, standing working rules. The two never
+protocols, checklists, standing working rules. (The
+`protocol/` prescription is carried in GameRight 0.1.6 and
+later; older releases prescribe `design/` only.) The two never
 mix in one file; the test for any doc is whether it describes
 the project or how work on it is done. `protocol/` is
 à la carte like the rest of this step — no command reads its

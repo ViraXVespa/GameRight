@@ -102,7 +102,9 @@ and what they read is documents, not engine files:
 - **`protocol/`** — the project's working rules (procedures,
   checklists, standing discipline), the second folder of the
   prescribed two-folder layout in
-  [doc.md](doc.md#the-design-documentation-system). No generic
+  [doc.md](doc.md#the-design-documentation-system) (carried
+  in GameRight 0.1.6 and later; older releases prescribe
+  `design/` only). No generic
   command reads it; it is part of the layout a project adopts,
   not a surface the tools consume.
 - **`_logs/`** — run logs in the layout `look summary` reads
