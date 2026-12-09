@@ -22,7 +22,7 @@ PKG = ROOT / "packages" / "gameright-doc"
 CORE = ROOT / "packages" / "gameright-core"
 MODULES = (
     "__init__", "codemap", "definitions", "docio", "patch", "prune",
-    "tasks", "tunables",
+    "roadmap", "tasks", "tunables",
 )
 MOVED_FROM_WDBTOOLS = ("codemap", "docio", "patch", "prune", "tasks", "tunables")
 
@@ -30,7 +30,7 @@ STANDALONE_SCRIPT = r"""
 import sys
 
 from gameright.core.registry import Registry
-from gameright.doc import definitions, docio, patch, prune, tasks, tunables
+from gameright.doc import definitions, docio, patch, prune, roadmap, tasks, tunables
 from gameright.doc import codemap
 
 assert "wdbtools" not in sys.modules, "gameright-doc imported wdbtools at import time"
@@ -40,7 +40,7 @@ definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
     "doc about", "doc code-map", "doc patch", "doc prune",
-    "doc task", "doc tunable",
+    "doc roadmap", "doc task", "doc tunable",
 ], ids
 
 tf = docio.TextFile(text="a\nb\n", eol="\r\n", bom=False)
