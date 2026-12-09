@@ -195,8 +195,9 @@ isn't worth much:
   markers (#164, guide corrected); and `prove file-cap`'s
   duplicate-basename rule failed normal Python packaging —
   one `__init__.py` per package, deliberate shim modules —
-  with no opt-out, so the generated CI's file-cap job is red
-  on the attrs tree for structural reasons (#165, fixed:
+  with no opt-out, so the generated CI's file-cap job was red
+  on the attrs tree for structural reasons under the
+  published rule (#165, fixed:
   the rule now counts duplicates in a per-type scope —
   package scope for a Python type — and the attrs tree's
   file-cap run passes under its declared types; the fix

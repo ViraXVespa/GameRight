@@ -39,6 +39,28 @@ Setup is finished when the check says so:
 gameright prove deps
 ```
 
+## Starting a project: `setup starter`
+
+Machine setup is half of it; a new project also needs the
+design/protocol system the tools read. `gameright setup
+starter` lays that system down in one run instead of a
+hand-authoring exercise: the minimal core — the slim
+`AGENTS.md` router section, the design index and first design
+docs, the `design/routes.yaml` skeleton, the code map and
+tunables starter surfaces, and the core protocol docs — plus
+whichever opt-in modules (`--module`) the project names; an
+unselected module leaves no trace. Generated surfaces come
+from their owning commands (`doc roadmap`, `doc task`,
+`setup ci`), never static starter text, and the run finishes
+by passing the laid-down tree's own checks. The full
+description is in [core.md](core.md#gameright-setup-starter-the-designprotocol-system-laid-down);
+[adopting.md](adopting.md)'s step 4 walks the lay-down.
+
+```
+gameright setup starter                       # the minimal core
+gameright setup starter --module graph --module worker --language python
+```
+
 ## The checks in CI
 
 Every check is a headless command with an exit code, so CI wiring

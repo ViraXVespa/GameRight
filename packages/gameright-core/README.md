@@ -11,7 +11,7 @@ ships the `gameright` command (and its `gr` alias).
   parser, the MCP tool list, and the catalog are all generated from
   the definitions. Core registers its own definitions
   (`gameright.core.definitions`: `doc changelog`, `prove deps`,
-  `doc mcp`, `setup ci`, `status packet`) and
+  `doc mcp`, `setup ci`, `setup starter`, `status packet`) and
   discovers every other provider through the `gameright.commands`
   entry-point group — a toolset distribution declares a
   `register(registry)` callable there, exactly as a third-party
@@ -49,6 +49,12 @@ ships the `gameright` command (and its `gr` alias).
   writes the GitHub Actions workflow that runs them, one job per
   surface, with the drift read (`--check`) and the no-clobber
   refusal the house write discipline requires.
+- `gameright.core.starter` — the lay-down behind `setup starter`:
+  writes the design/protocol starter (the minimal core plus any
+  opt-in modules) into a target tree, generating its surfaces
+  through their owning commands (`doc roadmap`, `doc task`,
+  `setup ci`) rather than static text, and finishes by running
+  the laid-down tree's own checks.
 - `gameright.core.found` — the shared lookup helpers every toolset
   imports from core rather than from a sibling toolset: the `Found`
   result type, the root/relative-path/walk helpers, the `git`

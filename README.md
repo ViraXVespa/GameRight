@@ -3,8 +3,10 @@
 [![PyPI version](https://img.shields.io/pypi/v/gameright.svg)](https://pypi.org/project/gameright/)
 [![Python versions](https://img.shields.io/pypi/pyversions/gameright.svg)](https://pypi.org/project/gameright/)
 
-A portable, token-efficient **agent coding harness for game
-development**: a modular CLI with a generated MCP surface for
+A portable **agent coding harness for game development**,
+built to be token-efficient — a claim this project tests in
+the open, negative results included: a modular CLI with a
+generated MCP surface for
 lookup, proof and evidence, and design documentation — the jobs
 an AI agent doing much of the work on a game needs, behind one
 short-output command surface that leaves verifiable evidence
@@ -15,8 +17,11 @@ split into **generic** tooling — useful to any project, on any
 engine — and **Godot-specific** tooling, installable one toolset
 at a time or all together, behind one CLI: `gameright` (short
 alias `gr`). The six generic toolsets are the portable path:
-install only those and the harness works on a Unity, Unreal,
-Godot, or custom-engine project. The Godot toolsets are
+install only those and the harness is built to work on a
+Unity, Unreal, Godot, or custom-engine project — the
+portable claim is proven once, and the proof's seams are on
+the record ([docs/non-godot.md](docs/non-godot.md)). The
+Godot toolsets are
 first-class packages, but they are optional — they are not the
 identity. Every command is defined once, in its toolset; the CLI
 parser, the MCP tool list, and the command catalog are all
@@ -54,7 +59,7 @@ distributions are published on PyPI.
 
 | Distribution | Kind | What it's for | Docs |
 |---|---|---|---|
-| `gameright-core` | generic | The foundation: the CLI itself, the federated registry, the contract kit, generation, the deps and changelog machinery | [docs/core.md](docs/core.md) |
+| `gameright-core` | generic | The foundation: the CLI itself, the federated registry, the contract kit, generation, the deps and changelog machinery, the MCP server, `setup ci`/`setup starter`, and the status packet | [docs/core.md](docs/core.md) |
 | `gameright-look` | generic | Context packets and the find batch: look things up without dumping files | [docs/look.md](docs/look.md) |
 | `gameright-prove` | generic | The static checks and the diff-driven prove umbrella (the Godot runtime gates live in `gameright-godot`) | [docs/prove.md](docs/prove.md) |
 | `gameright-doc` | generic | The writing commands: patch, task, tunable, code-map, roadmap, prune | [docs/doc.md](docs/doc.md) |
@@ -82,6 +87,9 @@ external program fails in plain words naming what to install.
 Token efficiency is a design requirement, not a nicety: a fresh
 session should be able to boot, find, and prove without
 assembling context from hundreds of KB of routing docs.
+Whether the requirement is met is measured, not asserted —
+the record is [Token efficiency — the evidence, as it
+stands](#token-efficiency--the-evidence-as-it-stands) below.
 
 ## Install
 
