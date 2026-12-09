@@ -33,7 +33,10 @@ outstanding — never counts as done.)
 Items that belong to no group yet sit in the **holding pen**:
 the landing spot for new findings and ideas before anyone
 decides where they belong. Pen items count in no group's
-progress; surfaces count them separately.
+progress; surfaces count them separately — and the count a
+surface headlines is the pen's *unfinished* items, with any
+finished pen work noted beside it (like "1 in the holding pen
+(4 done)"), so done work never reads as still outstanding.
 
 ## The first decision: the mode
 
