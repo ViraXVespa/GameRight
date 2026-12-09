@@ -851,11 +851,11 @@ Arguments:
 
 ### `gameright doc roadmap`
 
-The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues.
+The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.
 
 Arguments:
 
-- `action` (positional, str) — What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), validate source and freshness (check), or reconcile the roadmap with the repo's GitHub issues, read-only (issues).
+- `action` (positional, str) — What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), validate source and freshness (check), reconcile the roadmap with the repo's GitHub issues, read-only (issues), or pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing).
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--mode` (option, str) — Init only: the roadmap's shape — milestones (sequential groups) or pillars (parallel groups).
 - `--id` (option, str) — Group id (pillar/milestone), new item id (add), or the item/group id to show or set (show/set).
@@ -864,7 +864,8 @@ Arguments:
 - `--pillar` (option, str) — The item's pillar id (add/set, pillar mode; empty on set moves the item to the holding pen).
 - `--status` (option, str) — New item status (set).
 - `--issue` (option, str) — The GitHub issue number the item tracks (add/set; empty clears it on set).
-- `--repo` (option, str) — Issues only: the GitHub repo as owner/name (default: inferred from the tree's git origin).
+- `--repo` (option, str) — Issues/sync only: the GitHub repo as owner/name (default: inferred from the tree's git origin).
+- `--dry-run` (flag) — Sync only: print what would change; write nothing.
 - `--needs` (option, str) — The item's needs note (add/set; empty clears it on set).
 - `--subgroup` (option, str) — The item's subgroup label, stored as its `group:` field (add/set; empty clears it on set). `--group` itself is the CLI's phase-group selector, so the flag is spelled --subgroup.
 - `--stretch` (option, str) — Mark the group (pillar/milestone, no --title) or item (add/set) as stretch work beyond the plan: true sets it, false or empty clears it.

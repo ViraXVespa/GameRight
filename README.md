@@ -179,13 +179,13 @@ single source of truth; the block below is generated from it by
 ![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ViraXVespa/GameRight/main/roadmap-badge.json)
 
 <!-- roadmap:begin -->
-**12 of 13 pieces done (92%), and 3 in the holding pen.**
+**12 of 13 pieces done (92%), and 5 in the holding pen.**
 
 █████████░ 92%
 
 - P1 — The harness: 10 of 10 done (Done)
 - P2 — Portability in practice: 2 of 3 done (In Progress)
-- Holding pen — 3 not yet assigned to a pillar
+- Holding pen — 5 not yet assigned to a pillar
 
 Full roadmap: [ROADMAP.md](ROADMAP.md)
 <!-- roadmap:end -->
