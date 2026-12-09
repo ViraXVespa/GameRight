@@ -45,7 +45,7 @@ def register(registry: Registry) -> None:
         Command(
             name="load-graph",
             group="prove",
-            help="Check design/routes.yaml against the design docs: routed docs exist, design docs are routed, and the declared routes buckets (conflicts_with, boot_max, fetch_ban, boot_budgets) hold.",
+            help="Check design/routes.yaml against the design docs: routed docs exist, design docs are routed, and the declared routes buckets (conflicts_with, boot_max, fetch_ban, boot_budgets) hold; and the design/protocol indexes against the filesystem: index rows resolve, docs carry rows.",
             handler="gameright.prove.prove:load_graph_cmd",
             args=(prove_root,),
         )

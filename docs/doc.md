@@ -89,12 +89,19 @@ by decisions, not by drift.
 
 `design/routes.yaml` routes the design docs; protocol docs
 are reached through the protocol index, not through routes.
+The indexes themselves are checked: `prove load-graph`
+holds each folder index against the filesystem — every
+row's Doc cell resolves to a real file, and every
+non-exempt doc in the folder (the changelog, refs and tasks
+buckets are exempt, as they are for routes) carries a row,
+with a doc rowed twice in one table failing as a duplicate.
 Stated plainly, because the prescription should not claim
-more tooling than exists: the checkers and packets today
-cover `design/` — `prove load-graph` walks the design docs,
-and `look context` assembles its packets from the design
-surfaces — so a `protocol/` folder is held true by its
-index and its readers, not yet by a check. That is the
+more tooling than exists: beyond that agreement, the
+checkers and packets today cover `design/` — `prove
+load-graph` walks the design docs, and `look context`
+assembles its packets from the design surfaces — so a
+`protocol/` folder's contents are held true by its index
+and its readers, not yet by a check. That is the
 tools' current reach, named here so nobody mistakes it for
 the rule: protocol docs are first-class project knowledge
 either way.
