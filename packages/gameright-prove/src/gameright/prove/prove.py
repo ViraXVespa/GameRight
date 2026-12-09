@@ -356,8 +356,248 @@ def file_cap(
 _ROUTE_REF_RE = re.compile(r"(?:design|docs|protocol)/[\w./-]+\.md")
 
 
+# --------------------------------------------------------------------------
+# load-graph — the status vocabularies (issue #178)
+# --------------------------------------------------------------------------
+#
+# docs/doc.md (issue #155) closes two vocabularies per tree, each
+# declared in a folder index's status key and nowhere else: a
+# design doc's *kind*, carried in its Status: header, and the
+# *lifecycle* words, carried in the indexes' Status columns and
+# repeated in a protocol doc's Status line. The axes stay
+# separate: a header is judged against the kinds, a Status column
+# or protocol Status line against the lifecycle, never the other
+# axis's words. The starter's templates (issue #139) write the
+# declarations in one shape — a "## Status key" section whose
+# Kinds / Lifecycle paragraphs list the words as backticked spans
+# with parenthesised glosses — and this section reads exactly
+# that shape. A tree whose indexes declare no vocabulary for an
+# axis is not judged on that axis: the check says so in a note
+# line rather than inventing a default (the demo's eleven
+# drifted Status strings, audit issue #141, are what an
+# undeclared, unchecked vocabulary becomes).
+
+_STATUS_KEY_HEADING_RE = re.compile(r"^#{1,6}\s+Status key\b")
+_HEADING_RE = re.compile(r"^#{1,6}\s")
+_BACKTICK_RE = re.compile(r"`([^`]+)`")
+_PARENS_RE = re.compile(r"\([^()]*\)")
+
+
+def _status_key_paragraphs(text: str) -> list[str]:
+    """The paragraphs of an index's ## Status key section, wrapped
+    lines joined; [] when the index carries no status key."""
+    lines = text.splitlines()
+    start = None
+    for i, line in enumerate(lines):
+        if _STATUS_KEY_HEADING_RE.match(line.strip()):
+            start = i + 1
+            break
+    if start is None:
+        return []
+    paragraphs: list[str] = []
+    current: list[str] = []
+    for line in lines[start:]:
+        if _HEADING_RE.match(line.strip()):
+            break
+        if line.strip():
+            current.append(line.strip())
+        elif current:
+            paragraphs.append(" ".join(current))
+            current = []
+    if current:
+        paragraphs.append(" ".join(current))
+    return paragraphs
+
+
+def _declared_words(paragraph: str) -> list[str]:
+    """The backticked words a status-key paragraph declares, its
+    parenthesised glosses removed first (a gloss may itself quote
+    a word — the `Status:` in the Kinds lead-in is not a kind).
+    The words are the list the paragraph declares: spans joined
+    by list punctuation alone. The first span whose lead-in is
+    prose ends the list — the protocol key's closing sentence
+    names `design/README.md` as the other declaring index, and
+    that cross-reference is not a fourth lifecycle word."""
+    text = _PARENS_RE.sub(" ", paragraph)
+    words: list[str] = []
+    end = 0
+    for match in _BACKTICK_RE.finditer(text):
+        if words:
+            separator = text[end:match.start()].strip(" ,;:")
+            separator = re.sub(r"^(and|or)\b", "", separator).strip(" ,;:")
+            if separator:
+                break
+        word = match.group(1).strip()
+        if word and word not in words:
+            words.append(word)
+        end = match.end()
+    return words
+
+
+def _index_vocabulary(index_path: Path) -> tuple[list[str], list[str]]:
+    """(kinds, lifecycle) declared by one folder index's status
+    key; either list is empty when the index declares nothing for
+    that axis. The protocol key names its lifecycle in the
+    paragraph about the docs' Status lines rather than under a
+    Lifecycle lead word, so that paragraph is its declaration."""
+    if not index_path.is_file():
+        return [], []
+    text = index_path.read_text(encoding="utf-8-sig", errors="replace")
+    kinds: list[str] = []
+    lifecycle: list[str] = []
+    for paragraph in _status_key_paragraphs(text):
+        lead = paragraph.lstrip("*_ ").casefold()
+        if lead.startswith("kinds"):
+            kinds = _declared_words(paragraph) or kinds
+        elif lead.startswith("lifecycle") or (
+            "status line" in lead and "lifecycle" in lead
+        ):
+            lifecycle = _declared_words(paragraph) or lifecycle
+    return kinds, lifecycle
+
+
+def _status_header(text: str) -> str | None:
+    """A doc's Status: header value, read the way the starter
+    reads it: the first Status: line in the head of the doc,
+    before the first section heading. The value is the word(s)
+    before the " — " the protocol shape hangs its decided-by
+    tail on, with any emphasis wrapping removed; None when the
+    doc carries no Status line."""
+    for line in text.splitlines()[:15]:
+        if line.startswith("Status:"):
+            value = line.split(":", 1)[1].split(" — ")[0]
+            return value.strip().strip("*_`").strip()
+        if line.startswith("## "):
+            break
+    return None
+
+
+def _index_status_rows(text: str) -> list[tuple[str, str]]:
+    """(doc, status) pairs from an index's tables that carry a
+    Status column: every body row's Status cell, verbatim."""
+    rows: list[tuple[str, str]] = []
+    status_col: int | None = None
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            status_col = None
+            continue
+        cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+        if cells and all(cell and set(cell) <= set("-: ") for cell in cells):
+            continue  # the |---|---| separator row
+        header = [i for i, cell in enumerate(cells) if cell.casefold() == "status"]
+        if header:
+            status_col = header[0]
+            continue
+        if status_col is not None and len(cells) > status_col:
+            rows.append((cells[0], cells[status_col].strip("` ")))
+    return rows
+
+
+def _status_vocabulary_problems(
+    root: Path, docs: list[str], referenced: set[str]
+) -> tuple[list[str], list[str]]:
+    """(problems, notes): the routed docs' Status headers and the
+    indexes' Status columns against the vocabularies the indexes
+    declare (issue #178). An axis with surfaces but no declaration
+    earns a note, not a judgement. The protocol index itself is
+    not Status-line-checked: it is the declaring document, and
+    its own standing is its table."""
+    problems: list[str] = []
+    notes: list[str] = []
+    kinds, design_lifecycle = _index_vocabulary(root / "design" / "README.md")
+    _, protocol_lifecycle = _index_vocabulary(root / "protocol" / "README.md")
+
+    def read(rel: str) -> str:
+        return (root / rel).read_text(encoding="utf-8-sig", errors="replace")
+
+    if kinds:
+        for rel in docs:
+            value = _status_header(read(rel))
+            if value is None:
+                problems.append(
+                    f"{rel}: no Status header — design/README.md declares "
+                    f"the kind vocabulary ({', '.join(kinds)}), and a "
+                    "routed design doc names its kind in its Status header"
+                )
+            elif value not in kinds:
+                problems.append(
+                    f"{rel}: Status header names kind '{value}', which "
+                    "design/README.md does not declare (declared kinds: "
+                    f"{', '.join(kinds)})"
+                )
+    elif docs:
+        notes.append(
+            "load-graph: design/README.md declares no kind vocabulary "
+            "in a status key — the design docs' Status headers are "
+            "not judged"
+        )
+
+    for index_rel, lifecycle in (
+        ("design/README.md", design_lifecycle),
+        ("protocol/README.md", protocol_lifecycle),
+    ):
+        if not (root / index_rel).is_file():
+            continue
+        rows = _index_status_rows(read(index_rel))
+        if lifecycle:
+            for doc, value in rows:
+                if not value:
+                    problems.append(
+                        f"{index_rel}: the row for {doc} names no lifecycle "
+                        "status (declared lifecycle: "
+                        f"{', '.join(lifecycle)})"
+                    )
+                elif value not in lifecycle:
+                    problems.append(
+                        f"{index_rel}: the row for {doc} carries lifecycle "
+                        f"status '{value}', which the index's status key "
+                        "does not declare (declared lifecycle: "
+                        f"{', '.join(lifecycle)})"
+                    )
+        elif rows:
+            notes.append(
+                f"load-graph: {index_rel} declares no lifecycle vocabulary "
+                "in a status key — its Status column is not judged"
+            )
+
+    routed_protocol = sorted(
+        rel
+        for rel in referenced
+        if rel.startswith("protocol/")
+        and rel != "protocol/README.md"
+        and (root / rel).is_file()
+    )
+    if protocol_lifecycle:
+        for rel in routed_protocol:
+            value = _status_header(read(rel))
+            if value is None:
+                problems.append(
+                    f"{rel}: no Status line — protocol/README.md declares "
+                    f"the lifecycle vocabulary "
+                    f"({', '.join(protocol_lifecycle)}), and a routed "
+                    "protocol doc repeats its lifecycle in its Status line"
+                )
+            elif value not in protocol_lifecycle:
+                problems.append(
+                    f"{rel}: Status line names lifecycle '{value}', which "
+                    "protocol/README.md does not declare (declared "
+                    f"lifecycle: {', '.join(protocol_lifecycle)})"
+                )
+    elif routed_protocol:
+        notes.append(
+            "load-graph: protocol/README.md declares no lifecycle "
+            "vocabulary in a status key — the routed protocol docs' "
+            "Status lines are not judged"
+        )
+    return problems, notes
+
+
 def load_graph(root: Path) -> Found:
-    """Routes vs docs: routed docs exist; design docs are routed."""
+    """Routes vs docs: routed docs exist; design docs are routed;
+    and where the folder indexes declare the status vocabularies,
+    the routed docs' Status headers and the indexes' Status
+    columns use only the declared words (issue #178)."""
     if not root.is_dir():
         return _missing_root(root, "routes")
     routes_path = root / "design" / "routes.yaml"
@@ -430,10 +670,15 @@ def load_graph(root: Path) -> Found:
         if problem:
             fails.append(f"door {name}: {problem}")
         job_count += len(jobs)
+    vocab_problems, vocab_notes = _status_vocabulary_problems(
+        root, docs, referenced
+    )
+    fails += vocab_problems
     lines = [
         f"load-graph: {len(doors)} doors, {job_count} jobs, {len(gates)} gates, "
         f"{len(docs)} design docs"
     ]
+    lines += vocab_notes
     lines += [f"FAIL\t{fail}" for fail in fails]
     if not fails:
         lines.append("every routed doc exists and every design doc is routed")

@@ -137,7 +137,15 @@ vocabulary drifted to eleven strings, synonyms and all, and
 nothing checked them. Pick few words, write them in the
 index, use only those. A doc's lifecycle status lives in
 its folder index; a protocol doc also repeats it in its
-Status line (below).
+Status line (below). `prove load-graph` enforces the words
+wherever the indexes declare them: a routed design doc
+whose Status header names an undeclared kind — or carries
+no header — a routed protocol doc whose Status line names
+an undeclared lifecycle, and an index row whose Status
+cell falls outside the declared lifecycle are each a
+check failure naming the file and the declared words. An
+axis the indexes do not declare is not judged, and the
+check says so in its output rather than passing silently.
 
 **A protocol doc** has a fixed shape: a title, a **Status
 line** under it ("settled — decided by <the owner>,
@@ -176,7 +184,8 @@ record.
 What keeps them in sync is checks, not care: `doc changelog
 check` in CI (every change carries an entry), `gameright
 prove load-graph` (every design doc is routed, every route
-exists), `gameright prove catalogs` (the docs name only real
+exists, and the Status headers and index lifecycle values
+use only the words the indexes declare), `gameright prove catalogs` (the docs name only real
 commands), `doc code-map check` (the map against the live
 files), `doc task check` (the task format), and `doc roadmap
 check` (the roadmap source, and that its rendered outputs are

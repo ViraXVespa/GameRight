@@ -32,7 +32,13 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   `gameright <group> <name>` reference in its docs names a real command.
 - `load-graph` — `design/routes.yaml` vs the design docs: every doc
   routes names exists, and every design doc is routed (changelog, refs,
-  and tasks folders exempt).
+  and tasks folders exempt). Where the folder indexes declare the
+  status vocabularies (the status keys of docs/doc.md), it also
+  validates the routed docs' `Status:` headers and the indexes'
+  Status columns against the declared words — kinds against the
+  kinds, lifecycle against the lifecycle, the axes kept separate;
+  an axis the indexes do not declare is reported as not judged,
+  never silently passed.
 - `docs-size` — the doc size sweep: root, `design/`, `docs/`, and
   skill docs at or over `--limit` bytes (default 8000), largest first;
   `--all` lists everything. A listing, so its result is INFO.
