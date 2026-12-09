@@ -16,7 +16,7 @@ from gameright.core.registry import Arg, Command, Registry
 
 prove_root = Arg(
     "root",
-    help="Tree to check (default: this package's checkout).",
+    help="Tree to check (default: the project tree the working directory is in).",
 )
 godot_arg = Arg(
     "godot",

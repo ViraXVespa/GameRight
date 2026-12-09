@@ -1,15 +1,20 @@
 """Shared found-machinery tests: the routes.yaml subset parser and
 the jobs-shape check its consumers share."""
+import os
 import sys
 import tempfile
 import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+import gameright.core.found as found_module
+
 from gameright.core.found import (
     DEFAULT_CODE_ROOTS,
+    RootRefusal,
     _root,
     code_roots,
     parse_routes,
@@ -40,6 +45,106 @@ class RootResolutionTests(unittest.TestCase):
     def test_absolute_root_is_unchanged(self):
         absolute = str(Path(__file__).resolve().parent)
         self.assertEqual(_root(self.ctx(absolute)), Path(absolute))
+
+
+class DefaultRootTests(unittest.TestCase):
+    """No --root: the root is the project tree the working directory
+    stands in, found by the marker walk — and outside any tree the
+    resolver refuses plainly instead of inventing a root from the
+    code's own location (issue #137: the old walk started at the
+    code's file and fell back to a counted parent, which for a pip
+    install is the venv's site-packages, so commands read — and
+    init wrote — a phantom tree there)."""
+
+    def ctx(self):
+        return types.SimpleNamespace(args=types.SimpleNamespace(root=None))
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.base = Path(self._tmp.name).resolve()
+        self._cwd = os.getcwd()
+        self.addCleanup(os.chdir, self._cwd)
+
+    def _tree(self, name, markers):
+        tree = self.base / name
+        tree.mkdir(parents=True)
+        for marker in markers:
+            if marker in (".git", "design", "changelog"):
+                (tree / marker).mkdir()
+            elif marker == "project.godot":
+                (tree / marker).write_text("", encoding="utf-8")
+            elif marker == "CHANGELOG.md":
+                (tree / marker).write_text("", encoding="utf-8")
+        return tree
+
+    def test_cwd_at_the_tree_root_resolves_there(self):
+        tree = self._tree("tree", (".git",))
+        os.chdir(tree)
+        self.assertEqual(_root(self.ctx()), tree)
+
+    def test_cwd_in_a_nested_subdir_resolves_to_the_tree(self):
+        tree = self._tree("tree", (".git",))
+        nested = tree / "a" / "b" / "c"
+        nested.mkdir(parents=True)
+        os.chdir(nested)
+        self.assertEqual(_root(self.ctx()), tree)
+
+    def test_each_marker_marks_a_tree(self):
+        shapes = (
+            (".git",),
+            ("design",),
+            ("project.godot",),
+            ("CHANGELOG.md", "changelog"),
+        )
+        for i, markers in enumerate(shapes):
+            with self.subTest(markers=markers):
+                tree = self._tree(f"tree{i}", markers)
+                os.chdir(tree)
+                self.assertEqual(_root(self.ctx()), tree)
+
+    def test_outside_any_tree_refuses_and_writes_nothing(self):
+        bare = self.base / "bare"
+        (bare / "sub").mkdir(parents=True)
+        os.chdir(bare / "sub")
+        with self.assertRaises(RootRefusal) as caught:
+            _root(self.ctx())
+        message = str(caught.exception)
+        self.assertIn("No project root found", message)
+        self.assertIn(".git", message)
+        self.assertIn("design/", message)
+        # The refusal came before anything was read or written: the
+        # bare tree is exactly as it was made.
+        self.assertEqual([p.name for p in bare.iterdir()], ["sub"])
+        self.assertEqual(list((bare / "sub").iterdir()), [])
+
+    def test_the_codes_own_location_no_longer_matters(self):
+        # The installed shape, as in test_generate's F6 pins: the
+        # package's file sits in a fake site-packages with no marker
+        # above it. Resolution ignores it — a marked tree under the
+        # working directory still resolves...
+        fake = str(
+            self.base
+            / "venv"
+            / "lib"
+            / "site-packages"
+            / "gameright"
+            / "core"
+            / "found.py"
+        )
+        tree = self._tree("tree", (".git",))
+        os.chdir(tree)
+        with mock.patch.object(found_module, "__file__", fake):
+            self.assertEqual(_root(self.ctx()), tree)
+        # ...and an unmarked working directory refuses, even though
+        # this test's own code lives inside a checkout (the old walk
+        # would have returned that checkout).
+        bare = self.base / "bare"
+        bare.mkdir()
+        os.chdir(bare)
+        with mock.patch.object(found_module, "__file__", fake):
+            with self.assertRaises(RootRefusal):
+                _root(self.ctx())
 
 
 class ParseRoutesTests(unittest.TestCase):

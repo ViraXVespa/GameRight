@@ -1,0 +1,16 @@
+# External dependencies of the gameright-doc toolset (issue #96).
+#
+# One manifest per toolset: this file declares only the deps the doc
+# toolset's commands invoke, and it is bundled inside the package as
+# data so the declaration travels with an installed distribution.
+# `gameright prove deps` aggregates the manifests of the toolsets
+# actually installed and judges that install. The field reference
+# lives in the repo-root deps.toml (gameright-core's manifest).
+
+[gh]
+kind = "program"
+required = false
+find = ["gh"]
+version_args = ["--version"]
+needed_by = "gameright doc roadmap issues — the read-only drift read reconciles roadmap items with the repo's GitHub issues through the gh CLI; without it that one action degrades to a plain-words note and everything else works"
+get = "Install the GitHub CLI from https://cli.github.com and keep it on PATH, then run `gh auth login` once."

@@ -41,7 +41,7 @@ stdlib-only at import time
 and these commands import imglib lazily — an installed package wins,
 otherwise this checkout's `packages/gameright-img/src` is used. When the
 package or one of its deps (Pillow, numpy, OpenCV — the package's
-own, per deps.toml) is missing, the command FAILs in plain words
+own, declared in its pyproject) is missing, the command FAILs in plain words
 naming what is missing and the install command
 (`python3 -m pip install ./packages/gameright-img`) — never a traceback,
 never a silent skip.

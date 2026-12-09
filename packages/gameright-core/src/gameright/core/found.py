@@ -49,6 +49,69 @@ def _clip(text: str, limit: int = MAX_LINE_CHARS) -> str:
     return text[: limit - 3] + "..."
 
 
+class RootRefusal(Exception):
+    """No --root was given and no project tree could be found from the
+    working directory: a plain-words refusal, raised before anything
+    is read or written.
+
+    The CLI and MCP dispatch catch it and turn it into a FAIL result.
+    It exists because the alternative — inventing a root — is worse:
+    the old default walked up from the code's own file and fell back
+    to a counted parent, which for a pip-installed package is the
+    venv's site-packages, so commands read (and ``init`` even wrote)
+    a phantom tree there, and one check PASSed over it (issue #137,
+    found by the #131 verification). generate.repo_root got the same
+    treatment in the round-19 audit (F6); this is that fix applied
+    to the shared resolver."""
+
+
+def _tree_root_from(start: Path) -> Path | None:
+    """The nearest ancestor of ``start`` (itself included) carrying a
+    project marker, or None when no ancestor does.
+
+    The markers are what makes a directory a project tree for these
+    tools — the sets the house's resolvers already walked for, now
+    walked from the working directory instead of from the code: a
+    ``.git`` entry (the tree is a checkout), a ``design/`` folder
+    (the design system's home — roadmap, code-map, routes and
+    tunables all live under it), a ``project.godot`` file (a Godot
+    project, with or without git), or the changelog layout
+    (``CHANGELOG.md`` beside a ``changelog/`` folder — the marker
+    pair changelog's own resolver used).
+
+    The F6 pattern (generate.repo_root): a marker walk with NO
+    fallback. No markers found means no tree — the caller refuses
+    plainly rather than inventing a root."""
+    for parent in (start, *start.parents):
+        if (
+            (parent / ".git").exists()
+            or (parent / "design").is_dir()
+            or (parent / "project.godot").is_file()
+            or (
+                (parent / "CHANGELOG.md").is_file()
+                and (parent / "changelog").is_dir()
+            )
+        ):
+            return parent
+    return None
+
+
+def _tree_root_or_refuse(start: Path) -> Path:
+    """_tree_root_from, refusing plainly when there is no tree."""
+    root = _tree_root_from(start)
+    if root is None:
+        raise RootRefusal(
+            "No project root found: no --root was given, and no "
+            f"ancestor of the working directory ({start}) carries a "
+            "project marker (a .git entry, a design/ folder, a "
+            "project.godot file, or a CHANGELOG.md beside a "
+            "changelog/ folder). Run the command from inside your "
+            "project tree, or pass --root with the tree's path. "
+            "Nothing was read or written."
+        )
+    return root
+
+
 def _root(ctx) -> Path:
     arg = getattr(ctx.args, "root", None)
     if arg:
@@ -60,16 +123,14 @@ def _root(ctx) -> Path:
         # relative --root must behave identically to the same root
         # given absolutely, everywhere.
         return Path(str(arg)).expanduser().resolve()
-    # Default: the checkout holding this code — walk up from this file
-    # to the nearest ancestor carrying a .git entry, instead of
-    # counting parents (the count changed when these helpers moved out
-    # of src/wdbtools; core's other modules walk up to a marker the
-    # same way).
-    here = Path(__file__).resolve()
-    for parent in here.parents:
-        if (parent / ".git").exists():
-            return parent
-    return here.parents[2]
+    # Default: the project tree the working directory stands in,
+    # found by the marker walk. The walk used to start from this
+    # file instead — the checkout holding the code — and fall back
+    # to a counted parent when no .git ancestor existed; for a
+    # pip-installed package that invented the venv's site-packages
+    # as the root (issue #137). Where the code lives no longer
+    # matters; where the caller stands does.
+    return _tree_root_or_refuse(Path.cwd().resolve())
 
 
 def _rel(root: Path, path: Path) -> str:

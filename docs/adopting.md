@@ -71,14 +71,21 @@ file simple adoption creates is a file full adoption uses.
 
 ## Three rules that apply at every step
 
-1. **Always pass `--root`.** A tree command's default root is
-   the checkout holding the *installed GameRight code*, not
-   your working directory and not your repo. Verified: run
-   inside a game repo without `--root`, `gameright look xref`
-   searched the Python environment's own files (1,725 of them)
-   and found nothing. Every example below runs from the repo's
-   root and passes `--root .`; substitute your repo's path from
-   anywhere else.
+1. **Pass `--root` when a script depends on the tree.** A tree
+   command's default root is the project tree the working
+   directory stands in: the nearest ancestor carrying a project
+   marker (a `.git` entry, a `design/` folder, a
+   `project.godot` file, or the changelog layout), and outside
+   any tree the command
+   refuses in plain words rather than guessing. (The default
+   used to be the checkout holding the *installed GameRight
+   code* — for a pip install, the venv's `site-packages`, so a
+   command run inside a game repo without `--root` searched the
+   Python environment's own files; issue #137 fixed the
+   default.) Interactive use inside a tree needs no `--root`;
+   every example below still runs from the repo's root and
+   passes `--root .`, so a copied command works from anywhere
+   and a script never depends on where it happens to stand.
 2. **Read the `RESULT` line.** Every command ends with one
    machine-readable `RESULT` line; `PASS` exits 0, `INFO` exits
    0 (nothing to check, or nothing found — the lines above it
@@ -107,22 +114,17 @@ Then finish the machine setup ([setup.md](setup.md)):
 gameright prove deps
 ```
 
-`prove deps` reads GameRight's **own** dependency manifest —
-declared once in GameRight's `deps.toml`, bundled inside the
-installed `gameright-core` package; your project does not
-author one. It prints one line per external program (Python,
-git, ffmpeg/ffprobe, Godot 4, Tesseract, and the optional
-ones), found with its version and location or `MISSING` with
-how to get it, and fails while any required program is absent.
-Setup is finished when it says `RESULT PASS`.
-
-One seam bites here, named plainly: the manifest is
-monorepo-shaped — Godot, Tesseract, and ffmpeg are `required`
-for the whole toolset family, so a generic-only install on a
-non-Godot project still fails the gate over Godot. No generic
-command shells out to Godot; it is a manifest-scoping
-limitation, recorded with the other portable-path seams in
-[non-godot.md](non-godot.md).
+`prove deps` reads GameRight's **own** dependency manifests —
+declared per toolset, each bundled inside its installed package;
+your project does not author one. It aggregates the manifests of
+the toolsets you actually installed and prints one line per
+external program that install needs (on a full install: Python,
+git, ffmpeg/ffprobe, Godot 4, Tesseract, and the optional ones),
+found with its version and location or `MISSING` with how to
+get it, and fails while any required program is absent. A
+generic-only install is judged on the generic toolsets' deps
+alone — Godot is not in its universe. Setup is finished when it
+says `RESULT PASS`.
 
 **Payoff:** a working CLI and a machine provably set up.
 **Cost:** one install, plus any missing programs the gate

@@ -1,0 +1,39 @@
+# External dependencies of the gameright-media toolset (issue #96).
+#
+# One manifest per toolset: this file declares only the deps the media
+# commands invoke, and it is bundled inside the package as data so the
+# declaration travels with an installed distribution. `gameright prove
+# deps` aggregates the manifests of the toolsets actually installed and
+# judges that install. The field reference lives in the repo-root
+# deps.toml (gameright-core's manifest).
+
+[ffmpeg]
+kind = "program"
+required = true
+find = ["ffmpeg"]
+version_args = ["-version"]
+needed_by = "gameright media clip — every clip operation runs ffmpeg; the media tests skip without it"
+get = "Install ffmpeg (apt: `sudo apt-get install ffmpeg`; Windows/macOS: a static build from https://ffmpeg.org/download.html) and keep it on PATH."
+
+[ffprobe]
+kind = "program"
+required = true
+find = ["ffprobe"]
+version_args = ["-version"]
+needed_by = "gameright media clip — clip info reads media through ffprobe; the media tests skip without it"
+get = "ffprobe ships with ffmpeg — installing ffmpeg (above) provides it."
+
+[fc-match]
+kind = "program"
+required = false
+find = ["fc-match"]
+version_args = ["--version"]
+needed_by = "gameright media clip caption — resolves the default caption font through fontconfig when --font is not given"
+get = "Install fontconfig (apt: `sudo apt-get install fontconfig`). Only caption commands without an explicit --font need it."
+
+[pillow]
+kind = "python-module"
+required = false
+module = "PIL"
+needed_by = "gameright media clip mark — draws its overlay with Pillow; the media test suite also uses it when present"
+get = "Install it into the Python running gameright: `python3 -m pip install Pillow`."

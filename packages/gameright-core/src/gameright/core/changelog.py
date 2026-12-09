@@ -56,6 +56,8 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
+from .found import _root
+
 BUMPS = ("patch", "minor", "major")  # in rising order of weight
 _BUMP_WEIGHT = {name: i for i, name in enumerate(BUMPS)}
 
@@ -871,20 +873,16 @@ def _stamp_version_files(root: Path, version: Version) -> None:
 
 
 def _resolve_root(ctx) -> Path:
-    root_arg = getattr(ctx.args, "root", None)
-    if root_arg:
-        # Resolved, like found._root: a relative --root behaves
-        # identically to the same root given absolutely.
-        return Path(str(root_arg)).expanduser().resolve()
-    # Default: the checkout holding this package — the nearest
-    # ancestor of this file carrying the changelog layout. Core lives
-    # at packages/gameright-core in the checkout, so walk up instead
-    # of counting parents (the count changed in the core extraction).
-    here = Path(__file__).resolve()
-    for parent in here.parents:
-        if (parent / CHANGELOG_REL).is_file() and (parent / "changelog").is_dir():
-            return parent
-    return here.parents[2]
+    """The tree to work on: found._root's resolution, shared with
+    every tree command — explicit --root, else the project tree the
+    working directory stands in, else a plain refusal.
+
+    This resolver used to keep a private copy of the old rule: walk
+    up from this file to the changelog layout, else a counted
+    parent. For a pip-installed package the counted parent is the
+    venv's site-packages — the same invented root as found._root's
+    (issue #137) — so the copy is gone: one resolver, one rule."""
+    return _root(ctx)
 
 
 def _diff_text(root: Path, ctx) -> str | None:
