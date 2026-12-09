@@ -39,6 +39,12 @@ declare them as ``task_owners`` in design/routes.yaml, and then
 ``new`` refuses any other name and ``check`` flags any task file
 naming one (the declaration is read through
 ``gameright.core.found.task_owners``, the code_roots pattern).
+The declaration orders the generated index too (issue #203):
+declared owners list in declaration order, any other owner after
+them alphabetically, and a tree that declares nothing gets a
+plain alphabetical index — the demo's built-in build/web/bot
+priority does not survive the move; a tree that wants that order
+declares those names in that order and keeps it.
 
 Two demo behaviors are deliberately not carried over. The demo's
 ``done`` wrote its line into the game repo's legacy
@@ -64,12 +70,6 @@ from gameright.core.found import Found, _missing_root, _root, task_owners
 TASKS_REL = "design/tasks"
 README = "README.md"
 BEGIN, END = "<!-- tasks:begin -->", "<!-- tasks:end -->"
-# The demo's owners, in the order its indexes list them. Nothing
-# validates against this set (issue #163 opened the vocabulary);
-# it survives only so existing trees' generated indexes keep their
-# established order — build, then web, then bot — with every other
-# owner after them, alphabetically.
-DEMO_OWNERS = ("build", "web", "bot")
 STATUSES = ("open", "active", "blocked")
 KEYS = (
     "id", "title", "owner", "status", "done-when", "resume", "needs",
@@ -155,6 +155,17 @@ def _declared_owners(root: Path) -> list[str] | None:
     if problem:
         raise _Refused(problem)
     return declared
+
+
+def _index_owner_order(root: Path) -> list[str] | None:
+    """The declared owners as the index's ordering, or None.
+
+    Ordering is presentation, not judgement, so unlike
+    _declared_owners it never refuses: a declaration that cannot
+    be read orders nothing (task_problems reports the breakage),
+    and the index falls back to plain alphabetical."""
+    declared, problem = task_owners(root)
+    return None if problem else declared
 
 
 def _task_shape_problem(tid: str, head: dict[str, str], declared: list[str] | None) -> str:
@@ -267,11 +278,20 @@ def set_section(root: Path, path: Path, title: str, body: str) -> bool:
     return True
 
 
-def index_lines(tasks: dict[str, dict[str, str]]) -> list[str]:
+def index_lines(tasks: dict[str, dict[str, str]], declared: list[str] | None = None) -> list[str]:
+    """The generated index rows for `tasks`.
+
+    Owners order the rows (issue #203): the tree's declared owners
+    (task_owners in design/routes.yaml) in declaration order, any
+    other owner after them alphabetically, tasks by id within an
+    owner. A tree that declares nothing gets a plain alphabetical
+    index — no built-in owner priority survives in the generic
+    path; a tree that wants the demo's build/web/bot order
+    declares those names in that order and keeps it."""
     if not tasks:
         return ["(no open tasks)"]
     rows = ["id | owner | status | title | needs", "--- | --- | --- | --- | ---"]
-    order = {name: i for i, name in enumerate(DEMO_OWNERS)}
+    order = {name: i for i, name in enumerate(declared or ())}
     for tid, t in sorted(
         tasks.items(),
         key=lambda kv: (
@@ -292,7 +312,7 @@ def write_index(root: Path, *, dry_run: bool = False) -> bool:
     promises the index alongside the task file, and without a creation
     path a fresh tree could never reach a passing `check`."""
     path = root / TASKS_REL / README
-    block = "\n".join([BEGIN] + index_lines(load_tasks(root)) + [END])
+    block = "\n".join([BEGIN] + index_lines(load_tasks(root), _index_owner_order(root)) + [END])
     if not path.is_file():
         if not dry_run:
             docio.write_text(path, f"# Tasks\n\n{block}\n")
@@ -379,7 +399,7 @@ def task_problems(root: Path) -> list[str]:
         if i < 0 or j < i:
             out.append(f"{TASKS_REL}/README.md has no {BEGIN} ... {END} index")
         else:
-            want = "\n".join([BEGIN] + index_lines(tasks) + [END])
+            want = "\n".join([BEGIN] + index_lines(tasks, declared) + [END])
             if text[i:j + len(END)] != want:
                 out.append(f"{TASKS_REL}/README.md index is stale: run `gameright doc task index`")
     return out
@@ -459,7 +479,7 @@ def _dispatch(root: Path, action: str, opts: dict, dry: bool) -> Found:
         owner = str(opts.get("owner") or "")
         rows = {k: v for k, v in tasks.items() if not owner or v.get("owner") == owner}
         lines = [f"# tasks under {root} ({len(rows)} open" + (f", owner {owner}" if owner else "") + ")"]
-        lines += index_lines(rows)
+        lines += index_lines(rows, _index_owner_order(root))
         return _pass(lines, count=len(rows))
 
     if action == "index":

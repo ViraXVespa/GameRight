@@ -412,7 +412,10 @@ def task_owners(root: Path) -> tuple[list[str] | None, str]:
     already declares the tree's layout to the tools (its doors, its
     code roots). doc task reads the declaration through here: when a
     tree declares owners, ``new`` refuses any other name and
-    ``check`` flags any task file naming one. Undeclared — no
+    ``check`` flags any task file naming one. The declaration also
+    orders doc task's generated index — declared owners list in
+    declaration order, any other owner after them alphabetically
+    (issue #203). Undeclared — no
     routes file, or no task_owners key in it — owners is None and
     any well-shaped owner name is accepted: the vocabulary is the
     project's to choose, never the tool's (the closed build/web/bot
