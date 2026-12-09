@@ -7,7 +7,14 @@ Since issue #112 the group serves the tree's *declared target*: a
 ``gameright.core.found.ship_config``) names pages (the Web/Pages
 flow below, the default a demo-era tree gets undeclared) or itch
 (platform builds for itch.io channels, modelled on the game repo's
-protocol/itch-ship-pipeline.md). Upload itself is deliberately NOT
+protocol/itch-ship-pipeline.md). Since issue #154 a pages tree can
+instead declare a *content source* (``source:`` in the same
+section): a folder holding a static site, which the export
+assembles into the publish folder as it stands — no Godot steps —
+for trees whose Pages site is content (docs, a showroom, a project
+page) rather than a game build. The declaration is the whole
+switch: a site folder merely existing in a tree changes nothing.
+Upload itself is deliberately NOT
 part of either path: the itch path ends at the verified, zipped
 upload unit plus a printed release-time summary — no tooling holds
 the itch account. What is NOT ported, deliberately:
@@ -34,13 +41,20 @@ The batch, mirroring the demo's Pages pipeline (pages.yml):
     export      the export for the tree's declared target. Pages:
                 mips, import, export, postexport, with every
                 tracked-file side effect restored afterwards (the
-                demo's export-web, minus --archives). Itch: import,
-                export the configured preset, verify the promised
-                artifacts, stamp the version, and with --zip pack
-                the upload unit — the tree itself is never patched.
+                demo's export-web, minus --archives) — or, when the
+                tree declares a content source, the assembly of
+                that folder into the publish folder, stamped with
+                a content build id, no Godot steps at all. Itch:
+                import, export the configured preset, verify the
+                promised artifacts, stamp the version, and with
+                --zip pack the upload unit — the tree itself is
+                never patched.
     check       prove the tree's declared target is ready to
                 export: config, preset, Godot binary, export
-                templates for its version, version source
+                templates for its version, version source — or,
+                for a declared content site, the declaration
+                itself: the source folder, its files, its index
+                page
     postexport  stamp a Web export: build id from the binary,
                 cache-busted shell, notes script, streamed music
                 (pages target only — refused on an itch tree)
@@ -760,6 +774,165 @@ def run_export(
     )
 
 
+# ---------------------------------------------------------------------------
+# content sites — the pages target's declared source (issue #154)
+#
+# A pages tree whose site is static content rather than a game build
+# declares the folder in its ship section (``source: site``). The
+# export is an assembly, not a build: the folder is copied into the
+# publish folder as it stands and stamped with a build id taken from
+# the content itself (the Web stamp's rule — the id follows the
+# bytes — with the site's files standing in for the export binary).
+# No Godot steps run, and the source is never written to. A tree
+# that declares no source is untouched by any of this: the pages
+# target keeps meaning the Web build, even when a site-shaped
+# folder happens to sit in the tree.
+# ---------------------------------------------------------------------------
+
+
+def _content_files(source_dir: Path) -> list[Path]:
+    """The site's files, sorted by tree-relative path."""
+    return sorted(
+        (p for p in source_dir.rglob("*") if p.is_file()),
+        key=lambda p: p.relative_to(source_dir).as_posix(),
+    )
+
+
+def _content_problem(source_dir: Path, source: str) -> str:
+    """Why the declared source cannot ship, or "" when it can.
+
+    Shared by the export and the check so both name the same
+    defects in the same words: the folder is not there, it holds
+    nothing, or it has no index page at its top.
+    """
+    if not source_dir.is_dir():
+        return (
+            f"the declared content source {source}/ is not in the "
+            "tree — the ship section names a folder the export "
+            "assembles, and that folder does not exist"
+        )
+    if not _content_files(source_dir):
+        return (
+            f"the declared content source {source}/ holds no "
+            "files — there is no site to assemble"
+        )
+    if not (source_dir / "index.html").is_file():
+        return (
+            f"the declared content source {source}/ has no "
+            "index.html at its top — a Pages site needs an index "
+            "page"
+        )
+    return ""
+
+
+def run_export_content(root: Path, out_dir: Path, *, source: str) -> Found:
+    """Assemble a declared content site into the publish folder.
+
+    The declared folder is copied file for file (same-named files
+    in the publish folder are overwritten; nothing there is
+    deleted), then stamped the way the Web path stamps its folder:
+    a build_id.txt whose id is the hash of the assembled content,
+    and a .nojekyll. A source that cannot ship — missing, empty,
+    no index page — FAILs before anything is written: the tree
+    declared this site, so its absence is a defect, not a degrade.
+    """
+    if not root.is_dir():
+        return _missing_root(root, "the export")
+    source_dir = root / source
+    problem = _content_problem(source_dir, source)
+    if problem:
+        return Found(
+            lines=[
+                problem + ".",
+                "Nothing was exported.",
+            ],
+            status="FAIL",
+            fields={
+                "found": 1,
+                "target": "pages",
+                "source": source,
+                "failed_step": "content-source",
+            },
+        )
+    source_resolved = source_dir.resolve()
+    out_resolved = out_dir.resolve()
+    if (
+        out_resolved == source_resolved
+        or source_resolved in out_resolved.parents
+        or out_resolved in source_resolved.parents
+    ):
+        return Found(
+            lines=[
+                f"The publish folder {out_dir} and the declared "
+                f"content source {source_dir} overlap — the export "
+                "copies the source into the publish folder, so the "
+                "two must be separate folders.",
+                "Nothing was exported; pass --out with a folder "
+                "outside the source (and the source outside it).",
+            ],
+            status="FAIL",
+            fields={
+                "found": 1,
+                "target": "pages",
+                "source": source,
+                "failed_step": "content-out",
+            },
+        )
+    files = _content_files(source_dir)
+    digest = hashlib.sha256()
+    total = 0
+    try:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for path in files:
+            rel = path.relative_to(source_dir)
+            data = path.read_bytes()
+            digest.update(rel.as_posix().encode("utf-8"))
+            digest.update(data)
+            total += len(data)
+            dest = out_dir / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
+    except OSError as exc:
+        return Found(
+            lines=[
+                f"The content site could not be assembled into "
+                f"{out_dir}: {exc.strerror or exc}.",
+                "The publish folder must be one this process can "
+                "create and write in.",
+            ],
+            status="FAIL",
+            fields={
+                "found": 1,
+                "target": "pages",
+                "source": source,
+                "failed_step": "content-copy",
+            },
+        )
+    build_id = digest.hexdigest()[:16]
+    (out_dir / "build_id.txt").write_text(build_id + "\n", encoding="utf-8")
+    (out_dir / ".nojekyll").touch()
+    listing = ", ".join(
+        f"{p.relative_to(source_dir).as_posix()} {p.stat().st_size}" for p in files
+    )
+    return Found(
+        lines=[
+            f"export content site (pages target, source {source}/) from {root}",
+            f"assembled {len(files)} file(s), {total} bytes into {out_dir}",
+            f"stamped {out_dir} with build id {build_id} (the id follows the content)",
+            "files: " + listing,
+        ],
+        status="PASS",
+        fields={
+            "found": 1,
+            "target": "pages",
+            "source": source,
+            "out": str(out_dir),
+            "build_id": build_id,
+            "files": len(files),
+        },
+    )
+
+
 def export_command(ctx) -> tuple[str, dict]:
     root = _root(ctx)
     config, problem = ship_config(root)
@@ -806,6 +979,41 @@ def export_command(ctx) -> tuple[str, dict]:
             "Nothing was exported."
         )
         return "INFO", {"found": 0, "target": "pages"}
+    if config["source"]:
+        if debug:
+            ctx.out.line(
+                "--debug exports the Web Debug preset, a Godot-build "
+                "mode; this tree's pages target is a declared "
+                f"content site (source {config['source']}/), which "
+                "has no presets. Nothing was exported."
+            )
+            return "INFO", {
+                "found": 0,
+                "target": "pages",
+                "source": config["source"],
+            }
+        if getattr(ctx.args, "preset", None):
+            ctx.out.line(
+                "--preset names a Godot export preset; this tree's "
+                "pages target is a declared content site (source "
+                f"{config['source']}/), which has no presets — its "
+                "export assembles the source as it stands. Nothing "
+                "was exported."
+            )
+            return "INFO", {
+                "found": 0,
+                "target": "pages",
+                "source": config["source"],
+            }
+        if out_arg:
+            out_dir = Path(str(out_arg)).expanduser()
+            if not out_dir.is_absolute():
+                out_dir = root / out_dir
+        else:
+            out_dir = root / "_out" / "web"
+        found = run_export_content(root, out_dir, source=config["source"])
+        ctx.out.extend(found.lines)
+        return found.status, found.fields
     if out_arg:
         out_dir = Path(str(out_arg)).expanduser()
         if not out_dir.is_absolute():
@@ -1256,6 +1464,54 @@ def run_export_itch(
     )
 
 
+def _build_ship_check_content(
+    root: Path, config: dict, config_problem: str
+) -> Found:
+    """Prove a declared content site is ready to export.
+
+    The content counterpart of the Godot readiness gate: what the
+    export stands on is the declaration itself — the config must
+    read clean, and the named source must be there, hold files, and
+    carry an index page. No Godot input is consulted: a content
+    site has no binary, no templates, no version stamp.
+    """
+    source = config["source"]
+    source_dir = root / source
+    problems: list[str] = []
+    notes: list[str] = []
+    if config_problem:
+        problems.append(config_problem)
+    problem = _content_problem(source_dir, source)
+    if problem:
+        problems.append(problem)
+    else:
+        files = _content_files(source_dir)
+        total = sum(p.stat().st_size for p in files)
+        notes.append(
+            f"source: {source}/ ({len(files)} file(s), {total} bytes, "
+            "index.html at its top)"
+        )
+    header = f"ship target: pages (content site, source {source}/)"
+    fields = {"found": 1, "target": "pages", "source": source}
+    if problems:
+        lines = [
+            header,
+            "this tree is NOT ready to export:",
+            *[f"  problem: {problem}" for problem in problems],
+            *notes,
+        ]
+        return Found(
+            lines=lines, status="FAIL", fields={**fields, "problems": len(problems)}
+        )
+    lines = [
+        header,
+        *notes,
+        "ready: `gameright ship export` assembles this site into "
+        "the publish folder (_out/web by default)",
+    ]
+    return Found(lines=lines, status="PASS", fields=fields)
+
+
 def build_ship_check(root: Path, godot: str | None = None) -> Found:
     """Prove a tree's declared ship target is ready to export.
 
@@ -1263,14 +1519,18 @@ def build_ship_check(root: Path, godot: str | None = None) -> Found:
     and every problem is listed in plain words — the ship config
     itself, the named preset (and, for itch, its export path), the
     Godot binary, the export templates for its version, and the
-    version source. PASS means the tree is genuinely ready; FAIL
-    lists what is missing, all of it, not just the first.
+    version source. A declared content site stands on its
+    declaration instead (see _build_ship_check_content). PASS
+    means the tree is genuinely ready; FAIL lists what is missing,
+    all of it, not just the first.
     """
     if not root.is_dir():
         return _missing_root(root, "the ship configuration")
     config, config_problem = ship_config(root)
     target = config["target"]
     preset = config["preset"]
+    if target == "pages" and config["source"]:
+        return _build_ship_check_content(root, config, config_problem)
     presets_file = root / "export_presets.cfg"
     if not (root / "project.godot").is_file() or not presets_file.is_file():
         return Found(
