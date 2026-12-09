@@ -171,13 +171,13 @@ single source of truth; the block below is generated from it by
 [ROADMAP.md](ROADMAP.md).
 
 <!-- roadmap:begin -->
-**11 of 13 pieces done (85%).**
+**12 of 13 pieces done (92%).**
 
-████████░░ 85%
+█████████░ 92%
 
 - M1 — Core harness: registry, contract kit, CLI/MCP/catalog generation, changelog mechanics: 4 of 4 done (Done)
 - M2 — Toolsets: 6 of 6 done (Done)
-- M3 — Portability in practice: 1 of 3 done (In Progress)
+- M3 — Portability in practice: 2 of 3 done (In Progress)
 
 Full roadmap: [ROADMAP.md](ROADMAP.md)
 <!-- roadmap:end -->

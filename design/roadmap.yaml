@@ -71,7 +71,7 @@ items:
   - id: code-map-python
     title: Code-map support for Python codebases
     milestone: M3
-    status: in-progress
+    status: done
     want: >-
       doc code-map check's live-file universe is .gd-only; Python codebases
       get no UNMAPPED/DUPLICATE verification (issue #93).
