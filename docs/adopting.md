@@ -391,6 +391,56 @@ gameright doc tunable get --key DRIFT_SPEED --root .
 gameright doc tunable set --key DRIFT_SPEED --set 240.0 --root .
 ```
 
+**The other folder — `protocol/`.** The four surfaces above
+are all `design/`: they describe what the project *is*. The
+prescribed system has a second folder for the other half of
+a project's knowledge — **`protocol/`**, how agents work in
+and around the repo: operating procedures, machine
+protocols, checklists, standing working rules. The two never
+mix in one file; the test for any doc is whether it describes
+the project or how work on it is done. `protocol/` is
+à la carte like the rest of this step — no command reads it,
+and nothing in steps 1–3 waits on it — but a project whose
+working rules currently live inside its design docs (the
+demo kept them all in the one folder, and they dissolved
+into it) gets the split the moment the rules deserve a home
+of their own. Stand the two indexes up first —
+`design/README.md` and `protocol/README.md`, in the shapes
+[doc.md](doc.md#the-design-documentation-system) specifies —
+before migrating anything into either folder. Guidance from
+the first two adopters (the WhatDwellsBelow game repo, then
+DepthDriver), recorded because a guide can't invent it:
+
+- **The index says what does NOT belong, by name.** Don't
+  restructure your legacy doc systems (an existing `docs/`
+  tree, a decisions log) to adopt the split; name each in
+  the design index's "What does not live here" section, say
+  what it is for, and give legacy notes a promotion path
+  into `design/` for when they earn one.
+- **Status vocabulary is adapted, not copied.** DepthDriver
+  uses "settled / in build / open" because its docs are
+  settled designs for a shipping tool; the game repo's words
+  differ. Pick words matching your docs' lifecycle — and
+  keep the set closed, declared in the index's status key.
+  Free-text statuses drift; that is measured, not suspected.
+- **Decide whether your indexes double as a queue.** The
+  adopters' indexes list only documents that exist, because
+  their queues live in their roadmap machinery. Listing
+  planned-but-unwritten docs is a legitimate other choice —
+  but it is a choice; make it on purpose.
+- **Name machine locations descriptively, never as absolute
+  paths — and decide that up front.** Protocol docs are
+  precisely the docs that want to cite exact paths, and a
+  repo's release or hygiene checks may ban absolute paths in
+  repo files (DepthDriver's does; the ban is what forced the
+  convention there). Decide before the first protocol doc is
+  written, not after the check fires.
+- **Run the full check suite on the first migration PR.**
+  Your repo's own hygiene gates — path bans, generated-file
+  staleness, word lists — will have opinions about protocol
+  docs, and on DepthDriver they changed a writing convention.
+  Find that out in the first PR, not the fifth.
+
 **Payoff:** context packets and checks that know your
 project's shape; docs that can't silently drift from the code
 map or the routes. **Cost:** a few small files, authored once
@@ -545,6 +595,17 @@ What full setup adds, concretely, for an existing repo:
   lived in `docs/`, in the repo root, or beside the code are
   superseded by their `design/` locations; links and
   references are updated in the same change.
+- **The two-folder split is adopted wholesale** in the same
+  pass: the docs that govern how agents work — procedures,
+  checklists, standing rules, wherever they lived, including
+  interleaved among the design docs — move under `protocol/`,
+  and each folder gains its `README.md` index in the shapes
+  [doc.md](doc.md#the-design-documentation-system) specifies,
+  the design index carrying its "What does not live here"
+  boundary section. The root `AGENTS.md` gains the one short
+  pointer section and stays slim. A doc still read from its
+  old location is promoted by copy + pointer, never by move,
+  per doc.md's moving-and-splitting rules.
 - **First-party scripts move under `scripts/`** — the layout
   the Godot checkers verify against — in the same pass as the
   docs (again with `git mv`; `gameright lint move` rewrites

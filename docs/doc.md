@@ -28,6 +28,12 @@ code, and the release record in sync:
   assembles a bounded packet from exactly these surfaces, so
   a fresh session starts from the project's own docs instead
   of re-deriving them.
+- **`protocol/`** holds how agents work in and around the
+  repo: operating procedures, machine protocols, checklists,
+  and standing working rules — the changelog mechanics, the
+  worker discipline, the diagnosis playbooks. It is the
+  second folder of the two-folder split described below, and
+  the half this system used to leave undescribed.
 - **`changelog/unreleased/`** holds one entry per change,
   each declaring its bump and whether it ships; the version
   is derived, never hand-written, and a release assembles the
@@ -37,6 +43,129 @@ code, and the release record in sync:
 - **`_logs/`** holds the run evidence: one stamped summary
   per run, read back in brief by `gameright look summary`
   and kept under a size budget by `doc prune` below.
+
+### The two folders: design/ and protocol/
+
+The system's core rule is a split. Two top-level folders,
+strictly separated:
+
+- **`design/`** holds the settled designs for the project
+  itself — what it is, how its parts are shaped, and why.
+- **`protocol/`** holds how agents work in and around the
+  repo — operating procedures, machine protocols, working
+  discipline.
+
+The two never mix in one file: a design doc describes the
+project; a protocol doc describes how agents work. Every
+filing question is answered by that one test — *does this
+doc describe the project, or how work on it is done?* A doc
+that does both is two docs waiting to be split (see
+"Moving, splitting, amending" below). The split is proven
+in two projects: the WhatDwellsBelow game repo, where the
+system originated — its changelog mechanics live at
+`protocol/changelog-mechanics.md`, the document this repo's
+own [changelog/README.md](../changelog/README.md) cites —
+and DepthDriver, the first standalone adopter, whose setup
+record this prescription is drawn from.
+
+Each folder has a `README.md` index — the front door a
+fresh session reads after the root file. The repo-root
+`AGENTS.md` stays slim: it carries the working rules in
+seed form and points at the two indexes in one short
+section — three sentences naming both folders, what each
+holds, and the never-mix rule; nothing else about the
+folders goes in the root file. Detail grows in the folders,
+by decisions, not by drift.
+
+`design/routes.yaml` routes the design docs; protocol docs
+are reached through the protocol index, not through routes.
+Stated plainly, because the prescription should not claim
+more tooling than exists: the checkers and packets today
+cover `design/` — `prove load-graph` walks the design docs,
+and `look context` assembles its packets from the design
+surfaces — so a `protocol/` folder is held true by its
+index and its readers, not yet by a check. That is the
+tools' current reach, named here so nobody mistakes it for
+the rule: protocol docs are first-class project knowledge
+either way.
+
+### The shapes: indexes and documents
+
+**The design index** (`design/README.md`): a plain-words
+intro stating what the folder is for, a status key (below),
+a short rules block that applies to every doc in the
+folder, then tables — a foundation-documents table (Doc |
+What it is) and per-area tables (Doc | Covers | Status). It
+also carries an explicit **"What does not live here"**
+section naming, by name, the neighbouring doc systems that
+stay put — a legacy `docs/` tree, a decisions log, whatever
+the project already has — and the promotion path a legacy
+note takes into `design/` when it earns one. The index says
+what does not belong as plainly as what does; a reader
+should never have to guess which system a document belongs
+to.
+
+**The protocol index** (`protocol/README.md`): a short
+intro naming the root `AGENTS.md` as the entry point and
+this folder as where protocol detail grows, then one table
+— Doc | Covers | Status — including a row for the root
+`AGENTS.md` itself.
+
+**Status runs on two axes, and they stay separate.** Every
+doc has a *kind* — what the doc is: a spec, a guide, a
+record, a procedure — and a *lifecycle status* — where it
+stands. DepthDriver's lifecycle words are **settled**
+(decided and in force), **in build** (decided, being
+built), and **open** (questions still the owner's to
+answer). Which folder a doc lives in is decided by what it
+governs — the project, or the work — never by either axis,
+and the two axes are never crammed into one word. The
+lifecycle vocabulary is the adopter's to choose, matched to
+its docs' lives (the game repo's design docs run on
+different words than DepthDriver's), but it is a **closed
+vocabulary, declared in one place**: the folder index's
+status key. That discipline is learned the hard way from
+the demo this system descends from, whose per-file
+`Status:` headers were unvalidated free text: the
+vocabulary drifted to eleven strings, synonyms and all, and
+nothing checked them. Pick few words, write them in the
+index, use only those. A doc's lifecycle status lives in
+its folder index; a protocol doc also repeats it in its
+Status line (below).
+
+**A protocol doc** has a fixed shape: a title, a **Status
+line** under it ("settled — decided by <the owner>,
+<date>"), plain-words sections, and a **Decided** record at
+the end listing the dated decisions the doc rests on. Docs
+state facts and rules; where a doc amends another, it says
+so inside the doc and names which one governs.
+
+**A design doc** follows its index's rules block; its
+standing rule is that a design choice which is the owner's
+and unmade stays an **open question in the doc** — never
+filled in by assumption. The folder is the canonical home:
+copies in agent workspaces are working detail, not the
+record.
+
+### Moving, splitting, amending
+
+- **Split** when one file starts doing both jobs: a design
+  doc that grows a procedure (how agents build, run, or
+  check the thing) splits that part into `protocol/`; a
+  protocol doc that starts settling what the project *is*
+  splits that part into `design/`. Migrate the *rule*, link
+  the *detail* — reference beats duplication, because
+  copying everything creates two sources of truth on day
+  one.
+- **Move** a doc only when what it governs has genuinely
+  changed sides. When anything still reads the old location,
+  promote by **copy + pointer, never by move**: the new
+  location becomes canonical and the old one gains a
+  one-line pointer naming it so.
+- **Amend** inside the docs: a doc that amends another says
+  so in its own text, names which one governs where they
+  disagree, and records the decision and its date (in the
+  protocol doc's Decided record, where it has one).
 
 What keeps them in sync is checks, not care: `doc changelog
 check` in CI (every change carries an entry), `gameright
@@ -54,7 +183,11 @@ project is the one those surfaces imply:
 
 ```
 design/            routes.yaml, the design docs, code-map.md,
-                   tunables*.md, tasks/, roadmap.yaml
+                   tunables*.md, tasks/, roadmap.yaml,
+                   README.md (the design index)
+protocol/          the working rules: procedures, checklists,
+                   standing discipline, README.md (the
+                   protocol index)
 changelog/         unreleased/ (one entry per change)
 tools/data/        the data files the commands read
 _logs/             run summaries, pruned to a budget
@@ -65,6 +198,9 @@ generated/         the catalog surfaces, generated, never
 [game-setup.md](game-setup.md) walks through adopting the
 layout from a game project's side; most of it is engine-free,
 and [non-godot.md](non-godot.md) covers the portable path.
+[adopting.md](adopting.md) covers adding the two folders to
+a project that already exists — its step 4 for the surfaces,
+its full-setup tier for the split adopted wholesale.
 
 ## `gameright doc prune`: automatic log pruning
 
