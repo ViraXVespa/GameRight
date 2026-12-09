@@ -15,6 +15,7 @@ from __future__ import annotations
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import NamedTuple
 
 # Directories no lookup ever descends into: VCS internals, generated or
 # cached output, and run logs. The demo skipped its archives the same way.
@@ -409,7 +410,56 @@ DEFAULT_FILE_TYPES = (
     ("gdscript", (".gd",)),
 )
 
-_FILE_TYPE_KEYS = ("extensions", "limit")
+# The duplicate-basename scopes a type's dupe rule can take
+# (issue #165): "roots" counts a basename across the type's whole
+# code-root set, "package" counts it within one directory only,
+# "off" does not check dupes for the type at all.
+DUPE_SCOPES = ("roots", "package", "off")
+
+
+class FileType(NamedTuple):
+    """One cap-checked file type: its name, its extensions, its
+    byte limit, its duplicate-basename scope (one of DUPE_SCOPES),
+    and the basenames its dupe rule allows anyway."""
+
+    name: str
+    extensions: tuple[str, ...]
+    limit: int
+    dupes: str = "roots"
+    dupe_allow: tuple[str, ...] = ()
+
+
+def _default_dupe_scope(exts: tuple[str, ...]) -> str:
+    """The dupe scope a type gets when it declares none.
+
+    The right scope is a fact about how the language resolves
+    names, so it follows the type's extensions. GDScript
+    registers ``class_name`` values project-wide, so two
+    same-named scripts anywhere in the roots are one hazard:
+    "roots". Python resolves modules by dotted path —
+    ``attr.converters`` and ``attrs.converters`` are different
+    modules — so a basename can only collide inside one
+    directory: "package". Any other type keeps "roots", the
+    conservative scope the check shipped with; a mixed type
+    carrying .gd takes "roots" too, the name-global language
+    governing the default.
+    """
+    if ".gd" in exts:
+        return "roots"
+    if ".py" in exts:
+        return "package"
+    return "roots"
+
+
+def default_file_types() -> list[FileType]:
+    """The default type set as FileType rows."""
+    return [
+        FileType(name, tuple(exts), FILE_CAP_BYTES, _default_dupe_scope(tuple(exts)))
+        for name, exts in DEFAULT_FILE_TYPES
+    ]
+
+
+_FILE_TYPE_KEYS = ("extensions", "limit", "dupes", "dupe_allow")
 
 
 def _duplicate_file_type_names(text: str) -> list[str]:
@@ -453,37 +503,45 @@ def _duplicate_file_type_names(text: str) -> list[str]:
     return dupes
 
 
-def file_types(root: Path) -> tuple[list[tuple[str, tuple[str, ...], int]], str]:
+def file_types(root: Path) -> tuple[list[FileType], str]:
     """(types, problem) for a tree's effective cap-checked file types.
 
-    Each type is (name, extensions, limit in bytes). A project
-    declares the languages it runs with a top-level ``file_types``
-    section in design/routes.yaml — the file that already declares
-    the tree's code_roots to the tools:
+    Each type is a FileType (name, extensions, limit in bytes,
+    dupe scope, allowed duplicate basenames). A project declares
+    the languages it runs with a top-level ``file_types`` section
+    in design/routes.yaml — the file that already declares the
+    tree's code_roots to the tools:
 
         file_types:
           python:
             extensions: [.py]
             limit: 10000
+            dupes: package
+            dupe_allow: [converters.py]
 
     Declaring the section replaces the default set (python +
     gdscript, 10,000 bytes each) wholesale; a declared type with
-    no limit gets the default 10,000. Undeclared — no routes file,
-    or no file_types key in it — the defaults apply and existing
-    projects behave as the Godot cap always did.
+    no limit gets the default 10,000. A type may also declare
+    ``dupes`` — the scope its duplicate-basename rule counts in
+    (``roots``, ``package`` or ``off``; ``false`` spells ``off``
+    and ``true`` spells the default scope) — and ``dupe_allow``,
+    a list of basenames the rule allows anyway. Undeclared, the
+    scope follows the type's extensions (see
+    ``_default_dupe_scope``). Undeclared file_types — no routes
+    file, or no file_types key in it — the defaults apply and
+    existing projects behave as the Godot cap always did.
 
     A routes.yaml that is present but unreadable, or a file_types
     value that is malformed (a type that is not a mapping, unknown
     keys, a missing or non-list extensions, an extension without
-    its dot, a non-numeric or negative limit, a duplicate type
-    name), comes back as a problem in plain words: the declaration
-    is the one input the cap verdicts stand on, so a broken one is
-    reported by the verdict consumers, never silently defaulted
-    past.
+    its dot, a non-numeric or negative limit, an unknown dupe
+    scope, a dupe_allow that is not a list of plain basenames, a
+    duplicate type name), comes back as a problem in plain words:
+    the declaration is the one input the cap verdicts stand on,
+    so a broken one is reported by the verdict consumers, never
+    silently defaulted past.
     """
-    defaults = [
-        (name, tuple(exts), FILE_CAP_BYTES) for name, exts in DEFAULT_FILE_TYPES
-    ]
+    defaults = default_file_types()
     routes_path = root / "design" / "routes.yaml"
     if not routes_path.exists():
         return defaults, ""
@@ -512,7 +570,7 @@ def file_types(root: Path) -> tuple[list[tuple[str, tuple[str, ...], int]], str]
             "{python: {extensions: [.py], limit: 10000}} written in "
             "block style"
         )
-    types: list[tuple[str, tuple[str, ...], int]] = []
+    types: list[FileType] = []
     for name, spec in raw.items():
         if not isinstance(spec, dict):
             return [], (
@@ -525,7 +583,7 @@ def file_types(root: Path) -> tuple[list[tuple[str, tuple[str, ...], int]], str]
             return [], (
                 f"design/routes.yaml file_types type {name!r} names "
                 f"unknown key(s): {', '.join(unknown)} — a type "
-                "declares only extensions and limit"
+                "declares only extensions, limit, dupes and dupe_allow"
             )
         exts_raw = spec.get("extensions")
         if not isinstance(exts_raw, list) or not exts_raw:
@@ -561,7 +619,58 @@ def file_types(root: Path) -> tuple[list[tuple[str, tuple[str, ...], int]], str]
                 f"design/routes.yaml file_types type {name!r} limit "
                 f"{limit} is negative — a cap is 0 bytes or more"
             )
-        types.append((str(name), tuple(exts), limit))
+        dupes_raw = spec.get("dupes")
+        if dupes_raw is None:
+            dupes = _default_dupe_scope(tuple(exts))
+        elif isinstance(dupes_raw, str):
+            word = dupes_raw.strip().lower()
+            if word in DUPE_SCOPES:
+                dupes = word
+            elif word == "false":
+                dupes = "off"
+            elif word == "true":
+                dupes = _default_dupe_scope(tuple(exts))
+            else:
+                return [], (
+                    f"design/routes.yaml file_types type {name!r} "
+                    f"dupes {dupes_raw!r} is not a scope — write "
+                    "roots (a basename counts across the whole code "
+                    "roots), package (it counts within one directory "
+                    "only), off, or false for off"
+                )
+        else:
+            return [], (
+                f"design/routes.yaml file_types type {name!r} dupes "
+                f"must be one word — roots, package or off — got "
+                f"{dupes_raw!r}"
+            )
+        allow_raw = spec.get("dupe_allow", [])
+        if not isinstance(allow_raw, list):
+            return [], (
+                f"design/routes.yaml file_types type {name!r} must "
+                "declare dupe_allow as a list of basenames the dupe "
+                "rule allows, e.g. dupe_allow: [converters.py]"
+            )
+        allow: list[str] = []
+        for entry in allow_raw:
+            if (
+                not isinstance(entry, str)
+                or not entry.strip()
+                or "/" in entry
+                or "\\" in entry
+            ):
+                return [], (
+                    f"design/routes.yaml file_types type {name!r} "
+                    f"dupe_allow entry {entry!r} is not a plain file "
+                    "name — entries are basenames the dupe rule "
+                    "allows, e.g. dupe_allow: [converters.py]"
+                )
+            base = entry.strip().lower()
+            if base not in allow:
+                allow.append(base)
+        types.append(
+            FileType(str(name), tuple(exts), limit, dupes, tuple(allow))
+        )
     return types, ""
 
 

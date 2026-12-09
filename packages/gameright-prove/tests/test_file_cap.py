@@ -64,26 +64,28 @@ class FileTypesConfigTests(unittest.TestCase):
         self.assertEqual(problem, "")
         self.assertEqual(
             types,
-            [("python", (".py",), FILE_CAP_BYTES),
-             ("gdscript", (".gd",), FILE_CAP_BYTES)],
+            [("python", (".py",), FILE_CAP_BYTES, "package", ()),
+             ("gdscript", (".gd",), FILE_CAP_BYTES, "roots", ())],
         )
 
     def test_defaults_when_routes_declare_no_file_types(self):
         types, problem = self._types("code_roots: [src]\n")
         self.assertEqual(problem, "")
-        self.assertEqual([name for name, _e, _l in types], ["python", "gdscript"])
+        self.assertEqual([entry.name for entry in types], ["python", "gdscript"])
 
     def test_declared_set_replaces_defaults_wholesale(self):
         types, problem = self._types(PY_ROUTES)
         self.assertEqual(problem, "")
-        self.assertEqual(types, [("python", (".py",), 100)])
+        self.assertEqual(types, [("python", (".py",), 100, "package", ())])
 
     def test_declared_type_without_limit_gets_the_default(self):
         types, problem = self._types(
             "file_types:\n  rust:\n    extensions: [.rs]\n"
         )
         self.assertEqual(problem, "")
-        self.assertEqual(types, [("rust", (".rs",), FILE_CAP_BYTES)])
+        self.assertEqual(
+            types, [("rust", (".rs",), FILE_CAP_BYTES, "roots", ())]
+        )
 
     def test_unknown_key_refused(self):
         _types, problem = self._types(
@@ -139,6 +141,104 @@ class FileTypesConfigTests(unittest.TestCase):
         _types, problem = self._types("file_types: [python\n")
         self.assertNotEqual(problem, "")
 
+    def test_default_dupe_scope_follows_the_extensions(self):
+        # Issue #165: the scope is a fact about name resolution —
+        # .py package, .gd roots, anything else roots, and a mixed
+        # type carrying .gd takes roots (the name-global language
+        # governs the default).
+        cases = {
+            "python": ([".py"], "package"),
+            "gdscript": ([".gd"], "roots"),
+            "rust": ([".rs"], "roots"),
+            "mixed": ([".py", ".gd"], "roots"),
+        }
+        for name, (exts, scope) in cases.items():
+            with self.subTest(type=name):
+                types, problem = self._types(
+                    "file_types:\n"
+                    f"  {name}:\n"
+                    f"    extensions: [{', '.join(exts)}]\n"
+                )
+                self.assertEqual(problem, "")
+                self.assertEqual(types[0].dupes, scope)
+
+    def test_declared_dupe_scopes_parse(self):
+        for word in ("roots", "package", "off"):
+            with self.subTest(dupes=word):
+                types, problem = self._types(
+                    "file_types:\n"
+                    "  python:\n"
+                    "    extensions: [.py]\n"
+                    f"    dupes: {word}\n"
+                )
+                self.assertEqual(problem, "")
+                self.assertEqual(types[0].dupes, word)
+
+    def test_dupes_false_spells_off_and_true_spells_the_default(self):
+        types, problem = self._types(
+            "file_types:\n"
+            "  python:\n"
+            "    extensions: [.py]\n"
+            "    dupes: false\n"
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(types[0].dupes, "off")
+        types, problem = self._types(
+            "file_types:\n"
+            "  gdscript:\n"
+            "    extensions: [.gd]\n"
+            "    dupes: true\n"
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(types[0].dupes, "roots")
+
+    def test_unknown_dupe_scope_refused(self):
+        _types, problem = self._types(
+            "file_types:\n"
+            "  python:\n"
+            "    extensions: [.py]\n"
+            "    dupes: everywhere\n"
+        )
+        self.assertIn("not a scope", problem)
+        self.assertIn("everywhere", problem)
+
+    def test_dupe_scope_that_is_not_a_word_refused(self):
+        _types, problem = self._types(
+            "file_types:\n"
+            "  python:\n"
+            "    extensions: [.py]\n"
+            "    dupes: [roots]\n"
+        )
+        self.assertIn("must be one word", problem)
+
+    def test_dupe_allow_parses_lowercased_and_deduped(self):
+        types, problem = self._types(
+            "file_types:\n"
+            "  python:\n"
+            "    extensions: [.py]\n"
+            "    dupe_allow: [Converters.py, util.py, converters.py]\n"
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(types[0].dupe_allow, ("converters.py", "util.py"))
+
+    def test_dupe_allow_that_is_not_a_list_refused(self):
+        _types, problem = self._types(
+            "file_types:\n"
+            "  python:\n"
+            "    extensions: [.py]\n"
+            "    dupe_allow: converters.py\n"
+        )
+        self.assertIn("dupe_allow as a list", problem)
+
+    def test_dupe_allow_entry_with_a_path_refused(self):
+        _types, problem = self._types(
+            "file_types:\n"
+            "  python:\n"
+            "    extensions: [.py]\n"
+            "    dupe_allow: [src/converters.py]\n"
+        )
+        self.assertIn("not a plain file name", problem)
+
 
 class FileCapTests(unittest.TestCase):
     def setUp(self):
@@ -188,8 +288,15 @@ class FileCapTests(unittest.TestCase):
         self.assertFalse(any("OVER" in line and "mid.gd" in line
                              for line in found.lines))
 
-    def test_duplicate_basenames_within_a_type_fail(self):
-        write(self.root, "design/routes.yaml", PY_ROUTES)
+    def test_duplicate_basenames_fail_under_the_roots_scope(self):
+        # The pre-#165 behaviour, now an opt-in: a python type
+        # declaring dupes: roots counts a basename across the
+        # whole root set, as every type did before the scopes.
+        write(
+            self.root,
+            "design/routes.yaml",
+            PY_ROUTES + "    dupes: roots\n",
+        )
         sized(self.root, "src/a/util.py", 10)
         sized(self.root, "src/b/util.py", 10)
         found = file_cap(self.root)
@@ -197,6 +304,126 @@ class FileCapTests(unittest.TestCase):
         self.assertEqual(found.fields["dupes"], 1)
         self.assertTrue(any("DUPE" in line and "util.py" in line
                             for line in found.lines))
+
+    def test_python_same_basename_in_different_packages_passes(self):
+        # Issue #165: python resolves modules by dotted path, so
+        # the package scope is the declared python type's default
+        # — a/util.py and b/util.py are different modules.
+        write(self.root, "design/routes.yaml", PY_ROUTES)
+        sized(self.root, "src/a/util.py", 10)
+        sized(self.root, "src/b/util.py", 10)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["dupes"], 0)
+
+    def test_init_py_is_never_a_dupe_for_python(self):
+        # The __init__.py pin (issue #165): no special case exists
+        # — under the package scope a package marker occurs once
+        # per directory by construction, so two packages' markers
+        # cannot collide. Every real Python tree has one per
+        # package; the rule must not fail it on sight.
+        write(self.root, "design/routes.yaml", PY_ROUTES)
+        sized(self.root, "src/attr/__init__.py", 10)
+        sized(self.root, "src/attrs/__init__.py", 10)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["dupes"], 0)
+
+    def test_attrs_shape_passes_under_the_default_types(self):
+        # The issue #165 regression fixture, verbatim in shape:
+        # the run that failed on the attrs tree used the default
+        # types (2 types) over code root src — a dual-package
+        # layout whose attr/ and attrs/ modules share basenames
+        # on purpose (the attrs package shims re-export attr).
+        write(self.root, "design/routes.yaml", "code_roots: [src]\n")
+        for pkg in ("attr", "attrs"):
+            for base in (
+                "__init__.py", "converters.py", "exceptions.py",
+                "filters.py", "setters.py", "validators.py",
+            ):
+                sized(self.root, f"src/{pkg}/{base}", 10)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["dupes"], 0)
+        self.assertEqual(found.fields["checked"], 12)
+
+    def test_attrs_shape_passes_with_its_declared_types(self):
+        # The adopted attrs tree's own declaration (its file_types
+        # names python alone, with a raised limit) passes the same
+        # shape — a declared python type takes the package scope
+        # by default too.
+        write(
+            self.root,
+            "design/routes.yaml",
+            "code_roots: [src]\n"
+            "file_types:\n"
+            "  python:\n"
+            "    extensions: [.py]\n"
+            "    limit: 120000\n",
+        )
+        for pkg in ("attr", "attrs"):
+            for base in ("__init__.py", "converters.py", "validators.py"):
+                sized(self.root, f"src/{pkg}/{base}", 10)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["dupes"], 0)
+
+    def test_python_case_variants_in_one_directory_still_fail(self):
+        # The package scope's honest residue: two files in ONE
+        # directory whose names differ only by case are a real
+        # collision on case-insensitive filesystems.
+        write(self.root, "design/routes.yaml", PY_ROUTES)
+        sized(self.root, "src/pkg/Util.py", 10)
+        sized(self.root, "src/pkg/util.py", 10)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["dupes"], 1)
+
+    def test_gdscript_cross_directory_dupes_still_fail_by_default(self):
+        # The Godot hard constraint: gdscript's default scope is
+        # roots — class_name registration is project-wide — so a
+        # Godot tree's verdicts do not move.
+        sized(self.root, "scripts/a/enemy.gd", 10)
+        sized(self.root, "scripts/b/enemy.gd", 10)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["dupes"], 1)
+        self.assertTrue(any("DUPE" in line and "enemy.gd" in line
+                            for line in found.lines))
+
+    def test_dupes_off_skips_the_rule_for_the_type(self):
+        write(
+            self.root,
+            "design/routes.yaml",
+            "code_roots: [src]\n"
+            "file_types:\n"
+            "  gdscript:\n"
+            "    extensions: [.gd]\n"
+            "    dupes: off\n",
+        )
+        sized(self.root, "src/a/enemy.gd", 10)
+        sized(self.root, "src/b/enemy.gd", 10)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["dupes"], 0)
+
+    def test_dupe_allow_exempts_named_basenames_only(self):
+        write(
+            self.root,
+            "design/routes.yaml",
+            PY_ROUTES + "    dupes: roots\n    dupe_allow: [util.py]\n",
+        )
+        sized(self.root, "src/a/util.py", 10)
+        sized(self.root, "src/b/util.py", 10)
+        sized(self.root, "src/a/other.py", 10)
+        sized(self.root, "src/b/other.py", 10)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["dupes"], 1)
+        self.assertTrue(any("DUPE" in line and "other.py" in line
+                            for line in found.lines))
+        self.assertFalse(any("DUPE" in line and "util.py" in line
+                             for line in found.lines))
 
     def test_same_basename_in_different_types_is_not_a_dupe(self):
         write(

@@ -38,10 +38,11 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   `--all` lists everything. A listing, so its result is INFO.
 - `file-cap` — the per-file-type size cap (issue #101): every file
   of each configured type under the tree's code roots is capped at
-  its type's limit, and duplicate basenames within a type fail.
-  The types are the tree's to declare, as a `file_types` section
-  in `design/routes.yaml` — a type name, its extensions, and its
-  own limit:
+  its type's limit, and duplicate basenames within a type fail —
+  in the scope the type declares. The types are the tree's to
+  declare, as a `file_types` section in `design/routes.yaml` — a
+  type name, its extensions, its own limit, and optionally its
+  dupe rule:
 
   ```yaml
   file_types:
@@ -57,12 +58,33 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   (`.gd`) at 10,000 bytes each — 10 KB is the default for any
   type, and a declared type with no `limit` gets it too;
   declaring `file_types` replaces the default set wholesale.
-  `--type NAME` runs one configured type; `--limit N` overrides
-  that type's cap for the run (and is refused without `--type` —
-  with independent limits a bare override has nothing to apply
-  to). A malformed declaration is refused in plain words before
-  anything is checked, and a run over no files at all is an INFO,
-  never a vacuous PASS. This is the generic answer to the Godot
+
+  The duplicate-basename rule counts in a per-type scope (issue
+  #165), because what a shared basename *means* depends on how
+  the language resolves names. The scopes are `roots` (a basename
+  counts across the type's whole code-root set), `package` (it
+  counts within one directory only), and `off` (no dupe check
+  for the type); a type declares its scope with `dupes:` —
+  `false` also spells `off` — and may name basenames the rule
+  allows anyway with `dupe_allow:`. Undeclared, the scope
+  follows the type's extensions: gdscript is `roots` (a
+  `class_name` registers project-wide, so two same-named scripts
+  anywhere are one hazard), python is `package` (modules resolve
+  by dotted path — `attr.converters` and `attrs.converters` are
+  different modules — so a basename only collides inside one
+  directory, which is also why an `__init__.py`, one per package
+  directory by construction, is never a dupe; no special case
+  exists for it), and any other type is `roots`, the scope the
+  check shipped with. A Godot tree's verdicts are therefore
+  unchanged unless its declaration opts into another scope, and
+  a Python tree's generated CI (the `setup ci` file-cap job just
+  runs this check) is green out of the box. `--type NAME` runs
+  one configured type; `--limit N` overrides that type's cap for
+  the run (and is refused without `--type` — with independent
+  limits a bare override has nothing to apply to). A malformed
+  declaration is refused in plain words before anything is
+  checked, and a run over no files at all is an INFO, never a
+  vacuous PASS. This is the generic answer to the Godot
   toolset's `script-cap`, which stays Godot-shaped by design:
   file-cap has no stray-file rule — its universe is the tree's
   `code_roots`, full stop.
