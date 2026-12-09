@@ -222,7 +222,7 @@ the sweep's verdict. **Adding a cluster shape** for a new language
 is one shape function, one registry entry, and tests; a suffix with
 no registered shape simply gets no cluster lines.
 
-## `gameright doc roadmap <init|pillar|milestone|add|set|list|show|render|check>`
+## `gameright doc roadmap <init|pillar|milestone|add|set|list|show|render|check|issues>`
 
 A project's roadmap as a single source of truth: one file,
 `design/roadmap.yaml`, that is easy to create and edit, with the
@@ -237,11 +237,12 @@ can adopt.
 gameright doc roadmap init [--root <tree>]
 gameright doc roadmap pillar --id P1 --title "Foundations" [--root <tree>]
 gameright doc roadmap milestone --id M1 --title "Core harness" [--pillar P1] [--root <tree>]
-gameright doc roadmap add --id first-piece --title "First piece" --milestone M1 [--needs gpu] [--subgroup rendering] [--want "..."] [--root <tree>]
+gameright doc roadmap add --id first-piece --title "First piece" --milestone M1 [--needs gpu] [--subgroup rendering] [--want "..."] [--issue 123] [--root <tree>]
 gameright doc roadmap add --id new-idea --title "New idea" [--root <tree>]   # no --milestone: the holding pen
 gameright doc roadmap set --id first-piece --status done [--root <tree>]
 gameright doc roadmap render [--root <tree>]
 gameright doc roadmap check [--root <tree>]
+gameright doc roadmap issues [--repo owner/name] [--root <tree>]   # read-only drift read
 ```
 
 **The format** is a strict block-style subset (the routes.yaml
@@ -259,7 +260,9 @@ line). The model is a hierarchy with a holding pen beside it:
   brings, as above.
 - **`items:`** — one item per piece of work with `id` (lowercase
   kebab), `title`, `milestone`, `status`, and optional `needs`,
-  `group`, and `want` (long text as a folded `>-` block). Statuses
+  `group`, `want` (long text as a folded `>-` block), and `issue`
+  (the GitHub issue number the item tracks — see the tie-in
+  below). Statuses
   are `planned`, `in-progress`, `done`, `pending-verification`; an
   absent status means planned.
 - **The holding pen** — an item with **no `milestone:`** is in the
@@ -299,9 +302,10 @@ and stays one.
 **Recording progress** goes through the tool, not through edits to
 generated output: `pillar`, `milestone`, and `add` append to the
 source, `set` rewrites only the target item's field lines
-(`--status`, `--milestone`, `--title`, `--needs`, `--subgroup`,
-`--want`; an empty `--needs`, `--subgroup`, or `--want` clears the
-field, and an empty `--milestone` moves the item to the holding
+(`--status`, `--milestone`, `--issue`, `--title`, `--needs`,
+`--subgroup`, `--want`; an empty `--needs`, `--subgroup`,
+`--issue`, or `--want` clears the field, and an empty
+`--milestone` moves the item to the holding
 pen). `milestone --pillar` on an existing milestone moves it
 between pillars (an empty `--pillar` clears it). One spelling
 note: the item's subgroup field is written with `--subgroup`,
@@ -338,3 +342,29 @@ same handler) — so they cannot disagree. A tree with no roadmap
 degrades to a plain-words INFO, like the rest of the group. This
 repo dogfoods it: GameRight's own `design/roadmap.yaml`, README
 block, `ROADMAP.md`, and badge are maintained with these commands.
+
+**The GitHub tie-in.** A roadmap item and a GitHub issue can name
+each other, from both sides. From the roadmap side, an item's
+`issue:` field records the number of the issue it tracks (one
+item per issue; `add --issue` and `set --issue` write it, an
+empty `set --issue ""` clears it). From the GitHub side, one
+label per milestone — **`milestone:<id>`**, e.g. `milestone:M3` —
+is applied to the milestone's issues. Creating those labels is a
+human act: the tool never writes to GitHub. Reports show the tie
+where a reader is working through items — the what-remains
+entries in `ROADMAP.md` and `list` output carry the linked issue
+as `#123` — while the README block and the badge stay at summary
+granularity.
+
+`gameright doc roadmap issues` reconciles the two sides. It is a
+**read-only drift read**: through the `gh` CLI (the repo is
+`--repo owner/name`, or inferred from the tree's git origin) it
+reads the issues carrying milestone labels and the issues items
+name, and reports, in plain words, every disagreement — an issue
+carrying a milestone label no roadmap item claims, an item naming
+an issue that does not carry its milestone's label, a closed
+issue whose item is not done, and an open issue whose item is
+done. No drift is a PASS; nothing readable to reconcile (no
+labels, no `issue:` fields) is an INFO, never a vacuous PASS;
+and a missing `gh`, a failed read, or an uninferable repo degrades
+to a plain-words INFO rather than a crash.
