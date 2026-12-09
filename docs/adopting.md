@@ -695,11 +695,16 @@ produced. The run log still lands in `_logs/shots/`, readable
 with `gameright look summary shots --root .`.
 
 One more seam, so it isn't discovered the hard way: the
-postcard command's `--scene` accepts only the fixed set
-`dungeon`, `camp`, `hub`, `title`, `splash`, `fs_gate` — the
-parser refuses a project's own scene name with exit 2. A
-project's own scenes are shot through `shot flow` with its
-own flow files (or `shot capture --steps <file>`), where the
+postcard command's scenes are the project's own declaration.
+A project names its scenes in `tools/data/scenes.json` (each
+a `name`, plus an optional `flag` for the protocol flag its
+driver knows the scene by); `shot capture --scene` accepts
+exactly those and refuses any other name in plain words,
+listing the declared ones. A tree with no scenes file keeps
+the standing behaviour — any name is accepted and shot under
+the protocol's standing flag mapping — and a project's scenes
+can always also be shot through `shot flow` with its own
+flow files (or `shot capture --steps <file>`), where the
 steps are the project's to write.
 
 **Payoff:** flow/state bookkeeping and gap coverage now;
@@ -749,6 +754,8 @@ extra.
 | `design/tasks/*.md` | `doc task` | `doc task new` (folder, file, and index) | `task list` reports `INFO` |
 | `tools/data/shot-flows/*.json` | `shot flow`, `shot flows`, `shot gaps` | you | the survey reports `INFO` |
 | `tools/data/shot-flows/states.json` | `shot gaps` | you | `gaps` reports `INFO` |
+| `tools/data/bakes.json` | `shot bake-check` | you | `bake-check` reports `INFO`, naming the file |
+| `tools/data/scenes.json` | `shot capture` | you | any scene name accepted; the protocol's standing flag mapping applies |
 | `tools/data/movies.json` | `shot movie` | you | `movie --list` reports `INFO` |
 | `tools/data/tutorial_shots.json` | `shot tutorial` | you | reports `INFO` |
 | `tools/data/text-size.json` | `shot textsize` | you; measurement runs come from the game | reports `INFO` |

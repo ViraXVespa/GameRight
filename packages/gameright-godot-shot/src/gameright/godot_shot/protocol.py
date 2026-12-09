@@ -39,9 +39,6 @@ ERROR_NEEDLES = (
 WARN_BYTES = 2048
 
 
-SCENES = ("dungeon", "camp", "hub", "title", "splash", "fs_gate")
-
-
 FLOW_KEYS = ("scene", "hud", "zoom", "settle_ms", "seed", "floor", "px", "pz", "width", "height", "fixed_fps")
 
 
@@ -51,6 +48,7 @@ FLOW_DIR = "tools/data/shot-flows"
 @dataclass
 class ShotConfig:
     scene: str = "dungeon"
+    scene_flag: str = ""  # protocol flag override from the tree's scenes.json; "" = _scene_flag's mapping
     seed: int = 42
     floor: int = 1
     zoom: float = 1.0
@@ -89,6 +87,13 @@ def godot_binary(explicit: str = "") -> str:
 
 
 def _scene_flag(scene: str) -> str:
+    """The standing scene-name -> protocol-flag mapping, for runs
+    that carry no declaration override: flow headers and captures
+    on trees with no tools/data/scenes.json. It is the demo's
+    driver vocabulary (hub is shot under its camp flag; an
+    unrecognized name is shot as the dungeon). A tree whose driver
+    knows its scenes by other names declares them in scenes.json,
+    where an entry's "flag" overrides this mapping per scene."""
     if scene in ("camp", "hub"):
         return "camp"
     if scene in ("title", "splash", "fs_gate"):
@@ -117,7 +122,7 @@ def capture_argv(binary: str, root: Path, out_png: Path, cfg: ShotConfig) -> lis
         f"--gameright-shot-out={out_png}",
         f"--gameright-shot-scale={cfg.scale}",
         f"--gameright-shot-settle-ms={max(0, cfg.settle_ms)}",
-        f"--gameright-shot-scene={_scene_flag(cfg.scene)}",
+        f"--gameright-shot-scene={cfg.scene_flag or _scene_flag(cfg.scene)}",
         f"--gameright-shot-zoom={cfg.zoom}",
     ]
     if cfg.hud >= 0:
