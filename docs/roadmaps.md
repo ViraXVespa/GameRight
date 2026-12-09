@@ -4,7 +4,7 @@ You have landed in a project that tracks its plan with
 `gameright doc roadmap`. This guide is everything you need to
 work with that roadmap — what it is, how to read it, how to
 change it — written for someone arriving cold. For the
-flag-by-flag reference, see [doc.md](doc.md#gameright-doc-roadmap-initpillarmilestoneaddsetlistshowrendercheckissues);
+flag-by-flag reference, see [doc.md](doc.md#gameright-doc-roadmap-initpillarmilestoneaddsetlistshowrendercheckissuessync);
 this guide is the concepts and the everyday loop.
 
 ## What a roadmap is here

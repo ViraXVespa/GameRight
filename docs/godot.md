@@ -82,7 +82,7 @@ the demo carried as read-only reports have landed as the godot-qa
 kit folded into this toolset — see "The godot-qa kit" at the end
 of this page. (The lint writers are the next section.)
 
-## The lint group: `gameright lint <split|move|requal|blanks>`
+## The lint group: `gameright lint <split|move|requal|blanks|about>`
 
 The demo's `lint.py` writer commands — the code-hygiene tools that
 restructure GDScript — rebuilt as registry commands. They fit no

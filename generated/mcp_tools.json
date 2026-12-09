@@ -347,7 +347,7 @@
   },
   {
     "name": "gameright_prove_contracts",
-    "description": "Check the command contract: every registered handler resolves and the CLI parser carries every command.",
+    "description": "Check the command contract: every registered handler resolves, the CLI parser carries every command, and command ids and MCP tool names are unique.",
     "inputSchema": {
       "type": "object",
       "properties": {}
