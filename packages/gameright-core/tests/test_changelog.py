@@ -1,8 +1,10 @@
 """Changelog command tests: entries, derivation, change sets, assembly."""
 import io
+import os
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 
@@ -11,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core import changelog as cl
 from gameright.core import cli
+from gameright.core.found import RootRefusal
 
 ENTRY_MINOR_SHIP = "bump: minor\nship: yes\n\nA new thing landed.\n"
 ENTRY_PATCH_QUIET = "bump: patch\nship: no\n\nA small internal fix.\n"
@@ -891,6 +894,36 @@ class HandlerTests(unittest.TestCase):
             )
             self.assertEqual(code, 0)
             self.assertIn("mode=local", stream.getvalue())
+
+
+class ResolveRootTests(unittest.TestCase):
+    """_resolve_root is found._root's resolution now (issue #137):
+    the private walk from this file to the changelog layout, with
+    its counted-parent fallback, invented a pip install's
+    site-packages as the tree. What remains is the shared rule —
+    the tree the working directory stands in, or a plain refusal."""
+
+    def ctx(self):
+        return types.SimpleNamespace(args=types.SimpleNamespace(root=None))
+
+    def setUp(self):
+        self._cwd = os.getcwd()
+        self.addCleanup(os.chdir, self._cwd)
+
+    def test_resolves_the_tree_the_working_directory_stands_in(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # make_repo's shape carries no .git and no design/ —
+            # the changelog layout itself is the marker.
+            root = make_repo(Path(tmp) / "repo")
+            nested = root / "changelog" / "unreleased"
+            os.chdir(nested)
+            self.assertEqual(cl._resolve_root(self.ctx()), root.resolve())
+
+    def test_refuses_outside_any_tree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            with self.assertRaises(RootRefusal):
+                cl._resolve_root(self.ctx())
 
 
 class NonUtf8Tests(unittest.TestCase):

@@ -19,7 +19,7 @@ from gameright.core.definitions import register_about
 
 prove_root = Arg(
     "root",
-    help="Tree to check (default: this package's checkout).",
+    help="Tree to check (default: the project tree the working directory is in).",
 )
 
 def register(registry: Registry) -> None:

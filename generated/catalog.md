@@ -19,7 +19,7 @@ Git-changed paths with sizes; --since a commit, or --history to compare paths.
 
 Arguments:
 
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--scope` (option, str) — Comma- or space-separated path prefixes to keep (default: everything).
 - `--since` (option, str) — List committed paths that differ from this commit to HEAD instead of the worktree.
 - `--history` (option, str) — Comma- or space-separated paths: latest commits for each, and which changed last.
@@ -33,7 +33,7 @@ Assemble a bounded context packet for an area, system, or keyword.
 Arguments:
 
 - `target` (positional, str) — Area, system, or keyword to assemble context for.
-- `--root` (option, str) — Tree to read routes, codemap, and docs from (default: this package's checkout).
+- `--root` (option, str) — Tree to read routes, codemap, and docs from (default: the project tree the working directory is in).
 
 ### `gameright look facade`
 
@@ -42,7 +42,7 @@ List a facade script and its cluster-folder helpers, by size.
 Arguments:
 
 - `target` (positional, str) — Facade .gd path, or a cluster folder.
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 
 ### `gameright look func`
 
@@ -51,7 +51,7 @@ Show one GDScript or Python declaration, and nothing around it.
 Arguments:
 
 - `name` (positional, str) — Declaration name to find.
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--path` (option, str) — File to read the declaration from (default: search the tree for it).
 - `--full` (flag) — Print the whole declaration (default: first 20 lines).
 
@@ -61,7 +61,7 @@ Print one routes.yaml door or job card; with neither, list the doors.
 
 Arguments:
 
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--door` (option, str) — Door name (print its card).
 - `--job` (option, str) — Job id, door.job (print its card).
 - `--digest` (flag) — With --door: one line per doc; with --job: that doc's headings with line numbers.
@@ -73,7 +73,7 @@ List .tscn nodes and attached scripts without dumping scene files.
 
 Arguments:
 
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--path` (option, str) — Scene file or folder (default: scenes).
 - `--max-nodes` (option, int, default 200) — Max nodes listed across all scenes (default 200).
 
@@ -83,7 +83,7 @@ Function inventory per .gd file: counts and the largest functions.
 
 Arguments:
 
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--path` (option, str) — One .gd file or folder (default: the live scripts/ and tools/data/ trees).
 - `--top-funcs` (option, int, default 6) — Largest functions to list per file (default 6).
 - `--names` (flag) — Print function names only, no line ranges or sizes.
@@ -96,7 +96,7 @@ Bytes, lines, BOM, EOL and indent for a path — no file-body dump.
 Arguments:
 
 - `target` (positional, str) — File to stat, or a folder with --glob.
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--glob` (option, str) — With a folder target: glob of files inside it to stat, e.g. *.gd.
 - `--max` (option, int, default 40) — Max files listed for a folder or glob (default 40).
 
@@ -107,7 +107,7 @@ A job's last run in brief: verdict, failures, and tail from its run log.
 Arguments:
 
 - `job` (positional, str) — Job name: the folder under _logs/ to summarize.
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--run` (option, int, default 1) — Which run to summarize: 1 = newest (default), 2 = the one before.
 - `--index` (flag) — Print only the job's run index, not a run summary.
 
@@ -118,7 +118,7 @@ Text search in a tree: a per-file index, or every hit when there are few.
 Arguments:
 
 - `pattern` (positional, str) — Text to find (case-insensitive).
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--path` (option, str) — One file or folder to search instead of the default source folders.
 - `--include` (option, str) — Filename glob to limit the search, e.g. *.gd (default: all files).
 - `--regex` (flag) — Treat the pattern as a regular expression.
@@ -138,7 +138,7 @@ The one batch gate: import + script-cap + load-graph + gd-load over a Godot proj
 
 Arguments:
 
-- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--timeout` (option, int, default 180) — Seconds allowed per Godot run (default 180).
 - `--baseline` (option, str) — Also run warnscan against this baseline JSON.
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
@@ -149,7 +149,7 @@ Check a tree's generated surfaces against the registry and its docs' gameright r
 
 Arguments:
 
-- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 
 ### `gameright prove contracts`
 
@@ -169,7 +169,7 @@ Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the 
 
 Arguments:
 
-- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--limit` (option, int, default 8000) — Size limit in bytes (default 8000).
 - `--all` (flag) — List every doc, not only those at or over the limit.
 
@@ -179,7 +179,7 @@ Duplicate-code sweep (godot-qa kit): duplicate functions, repeated blocks and li
 
 Arguments:
 
-- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--lang` (option, str, default all) — Which sources to scan: gd, py or all (default all).
 - `--min-lines` (option, int, default 4) — Min function body lines for exact/shape/near groups (default 4).
 - `--min-block` (option, int, default 8) — Min consecutive repeated code lines for block clones (default 8).
@@ -195,7 +195,7 @@ Cap files per configured file type: size cap and duplicate basenames for the typ
 
 Arguments:
 
-- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--type` (option, str) — Check only this configured file type (e.g. python).
 - `--limit` (option, int) — Override the cap in bytes for the --type type (requires --type).
 
@@ -205,7 +205,7 @@ Load scripts inside the real Godot project (autoloads present): a parse or compi
 
 Arguments:
 
-- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--files` (option, str) — Comma/space list of .gd paths to load (default: changed + untracked vs --base).
 - `--all` (flag) — Load every live .gd in the project (addons/ excluded).
 - `--base` (option, str) — Git ref for the default changed set (default: HEAD).
@@ -218,7 +218,7 @@ Headless editor import of a Godot project, then a static load of every live scri
 
 Arguments:
 
-- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--timeout` (option, int, default 180) — Seconds allowed per Godot run (default 180).
 - `--no-static` (flag) — Skip the static load of every live script after the import.
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
@@ -229,7 +229,7 @@ Check design/routes.yaml against the design docs: routed docs exist, design docs
 
 Arguments:
 
-- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 
 ### `gameright prove prove`
 
@@ -237,7 +237,7 @@ Diff-driven verification: pick the checks a change set needs, run them, one verd
 
 Arguments:
 
-- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--range` (option, str) — Git range to prove (e.g. origin/main...HEAD); default: the working tree.
 - `--timeout` (option, int, default 120) — Seconds allowed per selftest when selftests are selected (default 120).
 - `--gates` (flag) — Also run the Godot-runtime gate gd-load over the changed scripts.
@@ -248,7 +248,7 @@ Check a Godot tree's scripts: duplicate .gd basenames, strays outside the code r
 
 Arguments:
 
-- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--limit` (option, int, default 10000) — Size cap in bytes; a script at or over it fails (default 10000).
 
 ### `gameright prove selftests`
@@ -257,7 +257,7 @@ Run a target repo's own selftests: its unittest suite and its --selftest scripts
 
 Arguments:
 
-- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--timeout` (option, int, default 120) — Seconds allowed per selftest (default 120).
 
 ### `gameright prove smoke`
@@ -266,7 +266,7 @@ Run a Godot project's smoke phases: one surface, --mode headless (bot/CI) or dis
 
 Arguments:
 
-- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--phases` (option, str) — Phase numbers, comma list e.g. 1,2,6 (default: the routes.yaml smokes default).
 - `--door` (option, str) — Select phases from this routes.yaml door's smokes mapping.
 - `--job` (option, str) — Select phases from this routes.yaml door.job's smokes mapping.
@@ -280,7 +280,7 @@ Dead-code sweep (godot-qa kit): unreachable files, funcs and vars by reference g
 
 Arguments:
 
-- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--limit` (option, int, default 24) — Max finding rows printed; the counts always cover all (default 24).
 
 ### `gameright prove warnscan`
@@ -289,7 +289,7 @@ Warning sweep: run a Godot project headless, parse warnings/errors into findings
 
 Arguments:
 
-- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--baseline` (option, str) — Baseline JSON to diff against: any NEW finding fails.
 - `--save-baseline` (option, str) — Write the current findings as a baseline JSON here.
 - `--timeout` (option, int, default 120) — Seconds allowed per Godot run (default 120).
@@ -372,7 +372,7 @@ Committed bake PNGs vs the stamps in their light sources (the game crashes on a 
 
 Arguments:
 
-- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
 
 ### `gameright shot capture`
 
@@ -380,7 +380,7 @@ Capture a posed-camera postcard of one scene through the game's shot protocol.
 
 Arguments:
 
-- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
 - `--scene` (option, str, default dungeon) — Scene to shoot (default dungeon).
 - `--seed` (option, int, default 42) — Dungeon seed (default 42).
 - `--floor` (option, int, default 1) — Dungeon floor (default 1).
@@ -433,7 +433,7 @@ Run one scripted shot flow: scripted input, shots, and asserts in one Godot boot
 Arguments:
 
 - `flow` (positional, str) — Flow name under tools/data/shot-flows/, or a flow JSON path.
-- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
 - `--no-pixels` (flag) — Headless run: asserts only, no PNGs.
 - `--timeout` (option, int, default 300) — Godot timeout in seconds (default 300).
 - `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
@@ -445,7 +445,7 @@ Survey the shot flows in a tree: one line per flow, no pictures taken.
 
 Arguments:
 
-- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
 
 ### `gameright shot fullmap`
 
@@ -453,7 +453,7 @@ The whole dungeon floor in one PNG: the game's sweep op tiles the floor, this st
 
 Arguments:
 
-- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
 - `--seed` (option, int, default 42) — Dungeon seed (default 42).
 - `--floor` (option, int, default 1) — Dungeon floor (default 1).
 - `--zoom` (option, str) — Camera zoom (default 1.0).
@@ -470,7 +470,7 @@ UI states with no shot flow, and flow problems, from a tree's states.json.
 
 Arguments:
 
-- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
 - `--strict` (flag) — Fail on uncovered states too (default: gaps are INFO).
 - `--changed` (option, str) — Also list states that are new since this git ref (e.g. origin/main); an uncovered new state fails.
 - `--advisory` (flag) — Report failures as INFO instead of failing.
@@ -491,7 +491,7 @@ Record a catalog movie (tools/data/movies.json): scenario setup plus an input ti
 Arguments:
 
 - `--name` (option, str) — Movie name (omit, or pass --list, to list the catalog).
-- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
 - `--list` (flag) — List the catalog's movies, scenarios, views and sets.
 - `--dry-run` (flag) — Print the composed flow JSON; record nothing.
 - `--game` (option, str) — Game tree to record in (default: --root).
@@ -526,7 +526,7 @@ Arguments:
 - `--zoom` (option, str, repeatable) — Also stage an enlarged crop: N:X,Y,W,H (N = 1-based image number, box in the downsized shot).
 - `--out` (option, str) — Scratch folder (default: <root>/_logs/shot-review/<timestamp>).
 - `--timeout` (option, int, default 900) — Reviewer timeout in seconds (default 900).
-- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
 
 ### `gameright shot show`
 
@@ -538,7 +538,7 @@ Arguments:
 - `--groups` (option, str, repeatable) — A named group as NAME:PATH=desc;PATH=desc (repeatable).
 - `--ask` (option, str, default ask) — Folder name under _logs/prove-view/ (default ask).
 - `--no-open` (flag) — Stage only; do not open the first sheet.
-- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
 
 ### `gameright shot textsize`
 
@@ -546,7 +546,7 @@ On-screen text sizes per screen and viewport in CSS px, from tools/data/text-siz
 
 Arguments:
 
-- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
 - `--flow` (option, str) — Flow names, comma-separated (default: the data file's list).
 - `--viewport` (option, str) — Viewport names, comma-separated (default: gated ones with --gate, else all).
 - `--gate` (flag) — Fail when a gated viewport has under-floor text or over-limit cover.
@@ -563,7 +563,7 @@ How-to-Play screenshots from tools/data/tutorial_shots.json: check the manifest,
 
 Arguments:
 
-- `--root` (option, str) — Game repo tree to work on (default: this package's checkout).
+- `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
 - `--run` (flag) — Capture each topic's flow and stage the frames (default: check the manifest only).
 - `--out` (option, str) — Staging folder (default: <root>/_out/tutorial; never under assets/).
 - `--timeout` (option, int, default 600) — Per-flow Godot timeout in seconds (default 600).
@@ -602,7 +602,7 @@ Arguments:
 
 - `op` (positional, str) — What to do.
 - `inputs` (positional, str, one or more) — Input clip(s): one for most ops, two for sbs/wipe/pip/ba, two or more for join/montage; spec takes the JSON edit list.
-- `--root` (option, str) — Tree the default output folder and tools/data/movies.json live in (default: this package's checkout).
+- `--root` (option, str) — Tree the default output folder and tools/data/movies.json live in (default: the project tree the working directory is in).
 - `--out` (option, str) — Output path (default: <root>/_logs/clip/<op>.mp4).
 - `--start` (option, float, default 0.0) — trim / caption / zoom start seconds.
 - `--end` (option, float, default 0.0) — trim / caption / zoom end seconds (0 = to the end).
@@ -641,7 +641,7 @@ Placeholder SFX wavs from a cue spec (sine/noise/mix/cat synth graphs).
 
 Arguments:
 
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--spec` (option, str, default tools/data/sfx-cues.json) — Cue spec, relative to --root (default: tools/data/sfx-cues.json).
 - `--only` (option, str) — Cue names to include, comma or space separated (default: all cues).
 - `--prefix` (option, str, default ) — Only cues whose name starts with this, e.g. p2_.
@@ -724,7 +724,7 @@ Prove a tree's declared ship target is ready to export: config, preset, Godot bi
 
 Arguments:
 
-- `--root` (option, str) — Game tree to work on (default: this package's checkout).
+- `--root` (option, str) — Game tree to work on (default: the project tree the working directory is in).
 - `--godot` (option, str) — Godot executable (default: $GODOT_BIN, then `godot` on PATH).
 
 ### `gameright ship export`
@@ -733,7 +733,7 @@ Export the tree's declared ship target (design/routes.yaml): pages (Web build + 
 
 Arguments:
 
-- `--root` (option, str) — Game tree to work on (default: this package's checkout).
+- `--root` (option, str) — Game tree to work on (default: the project tree the working directory is in).
 - `--out` (option, str) — Pages target: export folder (default: <root>/_out/web; a relative path is taken from --root).
 - `--godot` (option, str) — Godot executable (default: $GODOT_BIN, then `godot` on PATH).
 - `--preset` (option, str) — Export preset name (default: the tree's ship config preset, else Web).
@@ -747,7 +747,7 @@ Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx
 
 Arguments:
 
-- `--root` (option, str) — Game tree to work on (default: this package's checkout).
+- `--root` (option, str) — Game tree to work on (default: the project tree the working directory is in).
 - `--check` (flag) — Report only: FAIL if any import is waiting on the flip.
 
 ### `gameright ship notes`
@@ -756,7 +756,7 @@ Publish the version/changelog JSON onto a Pages site as loose data files and a n
 
 Arguments:
 
-- `--root` (option, str) — Game tree to work on (default: this package's checkout).
+- `--root` (option, str) — Game tree to work on (default: the project tree the working directory is in).
 - `--site` (option, str) — Site folder to write data/ into (default: <root>/site).
 
 ### `gameright ship postexport`
@@ -766,7 +766,7 @@ Stamp a Godot Web export: build id from the binary, cache-busted shell, notes sc
 Arguments:
 
 - `target` (positional, str) — The export folder to stamp (the one holding index.html).
-- `--root` (option, str) — Game tree to work on (default: this package's checkout).
+- `--root` (option, str) — Game tree to work on (default: the project tree the working directory is in).
 - `--notes-only` (flag) — Only ensure the notes script tag in index.html.
 - `--music` (option, str) — Comma-separated streamed-music paths under --root (default: assets/audio/music_dungeon.mp3, assets/audio/music_hub.wav).
 
@@ -785,7 +785,7 @@ Changelog mechanics: check entries, derive the next version, assemble a release.
 Arguments:
 
 - `action` (positional, str) — What to do: check a change set, derive the next version, or assemble a release.
-- `--root` (option, str) — Repo tree to work on (default: this package's checkout).
+- `--root` (option, str) — Repo tree to work on (default: the project tree the working directory is in).
 - `--diff` (option, str) — File holding `git diff --name-status` output for the change set (check only).
 - `--range` (option, str) — Git range to diff for the change set, e.g. origin/main...HEAD (check only).
 - `--base-ref` (option, str) — Git ref the change set is measured against; base entries and changelog are read from it (check only).
@@ -799,7 +799,7 @@ The design/code-map.md table: check coverage, print a row, patch a row, sweep a 
 Arguments:
 
 - `action` (positional, str) — What to do: diff live scripts against the map (check), print one row (row), patch one row (patch), or print a coverage checklist (sweep).
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--path` (option, str) — Row only: a script path or a system name to print the row for.
 - `--system` (option, str) — Patch/sweep: the system row name (exact, else unique prefix or substring).
 - `--add` (option, str) — Patch: comma-separated live paths to add to the row (the demo's repeatable --add, respelled).
@@ -822,7 +822,7 @@ Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, repla
 Arguments:
 
 - `action` (positional, str) — The edit to make.
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--file` (option, str) — File to edit, relative to the root (replace/ensure-line/set-read-when/write/replace-file).
 - `--old` (option, str) — Text to find, first occurrence (replace). A literal \n stands for a newline.
 - `--old-file` (option, str) — File holding the text to find (replace, multi-line).
@@ -845,7 +845,7 @@ Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.
 
 Arguments:
 
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--max-mb` (option, int, default 100) — Total-size budget for _logs/ in MB (default 100).
 - `--apply` (flag) — Actually delete. Without it, prune only reports what it would delete.
 
@@ -856,7 +856,7 @@ The design/roadmap.yaml single source of truth: init, pillar, milestone, add, se
 Arguments:
 
 - `action` (positional, str) — What to do: scaffold the source (init), add a pillar (pillar), milestone (milestone) or item (add; no --milestone lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), validate source and freshness (check), or reconcile the roadmap with the repo's GitHub issues, read-only (issues).
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--id` (option, str) — Pillar id (pillar), milestone id (milestone), new item id (add), or the item/milestone/pillar id to show or set (show/set).
 - `--title` (option, str) — Pillar title (pillar), milestone title (milestone), or the item's title (add/set).
 - `--milestone` (option, str) — The item's milestone id (add/set; empty on set moves the item to the holding pen).
@@ -875,7 +875,7 @@ Shared task files in design/tasks/: list, show, new, update, done, index, check.
 Arguments:
 
 - `action` (positional, str) — What to do with the tree's task files.
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--id` (option, str) — Task id (file name without .md): show/new/update/done.
 - `--owner` (option, str) — Task owner (new), or the owner to list (list).
 - `--title` (option, str) — One-line title (new).
@@ -896,7 +896,7 @@ The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.
 Arguments:
 
 - `action` (positional, str) — What to do with the tunables rows.
-- `--root` (option, str) — Tree to look in (default: this package's checkout).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--key` (option, str) — Tunable key or alias (get/set/add), or a key fragment to filter by (list).
 - `--set` (option, str) — The new Live cell text (set), or the new row's Live cell (add).
 - `--after` (option, str) — Existing key: the new row goes below its row (add).
@@ -918,7 +918,7 @@ Generate the GitHub Actions workflow for this tree's GameRight checks (.github/w
 
 Arguments:
 
-- `--root` (option, str) — Repo tree to set up (default: this package's checkout).
+- `--root` (option, str) — Repo tree to set up (default: the project tree the working directory is in).
 - `--check` (flag) — Drift read only: PASS while the installed workflow is what this tree and version would generate; write nothing.
 - `--force` (flag) — Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).
 - `--auto-render` (flag) — Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render today) and commits any changes back, so they never sit stale on the default branch.
