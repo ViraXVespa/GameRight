@@ -44,6 +44,21 @@ established:
   sources — routes, codemap, the catalog, README/CONVENTIONS,
   and the Markdown under `design/` — naming any source that is
   absent rather than erroring.
+- **`protocol/`** — the project's working rules: operating
+  procedures, machine protocols, checklists, and standing
+  discipline, with its own `README.md` index. It is the second
+  folder of the two-folder split the design-documentation
+  system prescribes — `design/` holds what the project *is*,
+  `protocol/` holds how agents work on it, and the two never
+  mix in one file. No command reads `protocol/` today — the
+  checkers and context packets cover the `design/` surfaces —
+  so the folder is held true by its index and its readers; it
+  is prescribed because the split is what keeps working rules
+  from dissolving into the design docs, as they did in the
+  demo's single folder. The shapes (both indexes, the
+  protocol doc's Status line and Decided record, the
+  closed status vocabulary) are specified in
+  [doc.md](doc.md#the-design-documentation-system).
 - **`tools/data/`** — the data files the Godot-side tools
   read: shot flows (`shot-flows/*.json` and
   `shot-flows/states.json`), the movie catalog (`movies.json`),
