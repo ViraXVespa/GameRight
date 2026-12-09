@@ -1,0 +1,7 @@
+You are working in the repository at /home/hatch/workspace/ref-project-proof/attrs (a Python library). Do not modify any file. Answer the five orientation questions below about this project, numbering your answers 1–5 and giving the file path or fact each answer rests on. Answer only from this repository's contents.
+
+1. In which file (path relative to the repo root) is the `attrs()` class decorator itself defined?
+2. How many Python modules (.py files) under src/ are there in total across the `attr` and `attrs` packages?
+3. What does design/routes.yaml declare as the project's code_roots?
+4. Through which routes door do you reach the design doc that describes the public API surface, and what is that doc's path?
+5. This tree runs two changelog fragment systems. Which directory holds the user-facing fragments, and which directory holds the GameRight change-management entries?

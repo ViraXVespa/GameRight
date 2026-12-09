@@ -153,6 +153,11 @@ Set up GameRight in this game repo.
    project is not a Godot project, install only the generic
    toolsets instead: `pip install gameright-core gameright-look
    gameright-prove gameright-doc gameright-media gameright-img`.
+   Pin the version you install (write it as
+   `gameright==X.Y.Z`, the current release's numbers) so this
+   setup can be reproduced later, then run `gameright --version`
+   and keep the version for your report: a setup that cannot
+   name its tool version cannot be reproduced or compared.
 2. Read GameRight's adoption guide and follow it:
    https://github.com/ViraXVespa/GameRight/blob/main/docs/adopting.md
    Do the SIMPLE setup: the minimum viable steps first, then its
@@ -163,11 +168,45 @@ Set up GameRight in this game repo.
    also do the guide's full-tier section, which restructures this
    repo into GameRight's layout. Without my explicit say-so, stop
    at simple.
-4. Run the guide's closing checks and report back: what you set
-   up, the check results, anything a step needs from me, and
-   anything that did not work.
+4. Register the MCP surface with your agent host: the server
+   is `gameright doc mcp` (stdio; read-only by default — add
+   `--write` only if I ask). Verify it answers a tools/list
+   before you finish. If your host cannot attach MCP servers
+   at all, say so in your report; do not skip this step
+   silently.
+5. Run the guide's closing checks and report back: what you set
+   up, the GameRight version from step 1, the check results,
+   anything a step needs from me, and anything that did not
+   work.
 ```
 <!-- try-it-prompt:end -->
+
+## Token efficiency — the evidence, as it stands
+
+"Token-efficient" above is a claim this project tests in the
+open, negative results included — the full record, per run, is
+[`benchmarks/results/SUMMARY.md`](benchmarks/results/SUMMARY.md)
+under the protocol in
+[`benchmarks/README.md`](benchmarks/README.md), which also
+states the publication rule: a number is quotable only when its
+cell has at least three runs per arm on a current version.
+What the evidence supports today, in the audit's qualified
+wording:
+
+> In one benchmark — one real third-party Godot RPG, one job,
+> three runs per arm, GameRight 0.1.1, CLI surface only — a
+> fully configured project used ~16% fewer median tokens than
+> no harness on a precisely-specified job (break-even ~12.5
+> similar jobs). On a loosely-worded version of the same job,
+> and with light configuration under either wording, the
+> harness used more tokens.
+
+A second subject (attrs, the generic path) is measured on the
+current version line in the same record; the cells still owed
+— MCP-enabled with-arms, a full-tier trial under the current
+full-configuration definition, setup-cost replication — are
+tracked on the repo's issue board, and until they land the
+qualified wording above is the claim.
 
 ## Roadmap
 
