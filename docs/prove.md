@@ -32,7 +32,13 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   `gameright <group> <name>` reference in its docs names a real command.
 - `load-graph` — `design/routes.yaml` vs the design docs: every doc
   routes names exists, and every design doc is routed (changelog, refs,
-  and tasks folders exempt). It also enforces the routes buckets a
+  and tasks folders exempt). The same check also holds the two folder
+  indexes against the filesystem (issue #179): every Doc row in
+  `design/README.md` and `protocol/README.md` resolves to a real file,
+  and every non-exempt doc in either folder carries a row — a doc
+  rowed twice in one table fails as a duplicate, while a folder with
+  no index degrades to a plain line, the surfaces being à la carte.
+  It also enforces the routes buckets a
   tree declares (issue #187 — the demo's checker enforced all three;
   an absent or empty bucket is not judged):
   - `conflicts_with` — `{source: [target, ...]}` naming doors, jobs,

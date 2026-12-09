@@ -10,8 +10,9 @@ tree, with no Godot runtime:
     catalogs    catalog vs definitions (demo: tool-docs) — a tree's
                 generated surfaces match the registry, and ``gameright ...``
                 command references in its docs name real commands
-    load-graph  design/routes.yaml vs the design docs it routes
-                (demo: load-graph, its generic core)
+    load-graph  design/routes.yaml vs the design docs it routes,
+                and the design/protocol folder indexes vs the
+                filesystem (demo: load-graph, its generic core)
     docs-size   the doc size sweep (demo: docs-size)
     file-cap    per-file-type size cap and duplicate basenames over
                 the tree's code roots, the types declared as a
@@ -850,6 +851,17 @@ def load_graph(root: Path) -> Found:
         if rel not in referenced:
             fails.append(f"design doc not routed in routes.yaml: {rel}")
 
+    index_lines: list[str] = []
+    index_rows = 0
+    indexes = 0
+    for folder in _INDEX_FOLDERS:
+        lines_i, fails_i, rows_i, present = _index_agreement(root, folder)
+        index_lines += lines_i
+        fails += fails_i
+        index_rows += rows_i
+        if present:
+            indexes += 1
+
     job_count = 0
     for name, spec in sorted(doors.items()):
         jobs, problem = routes_jobs(spec)
@@ -862,9 +874,12 @@ def load_graph(root: Path) -> Found:
         f"load-graph: {len(doors)} doors, {job_count} jobs, {len(gates)} gates, "
         f"{len(docs)} design docs, {bucket_count} routes buckets declared"
     ]
+    lines += index_lines
     lines += [f"FAIL\t{fail}" for fail in fails]
     if not fails:
         lines.append("every routed doc exists and every design doc is routed")
+        if indexes:
+            lines.append("every index row resolves and every indexed folder's docs carry a row")
     return Found(
         lines=lines,
         status="FAIL" if fails else "PASS",
@@ -874,8 +889,210 @@ def load_graph(root: Path) -> Found:
             "docs": len(docs),
             "buckets": bucket_count,
             "problems": len(fails),
+            "indexes": indexes,
+            "index_rows": index_rows,
         },
     )
+
+
+# --------------------------------------------------------------------------
+# index agreement — the folder indexes vs the filesystem (issue #179)
+# --------------------------------------------------------------------------
+
+# The two folder indexes the design system prescribes (docs/doc.md):
+# design/README.md and protocol/README.md. The routes half of their
+# agreement has been checked since the beginning (above); the tables
+# themselves were not — a renamed or deleted doc left a dangling row
+# every check passed, and a doc added without a row was invisible to
+# the index's readers (audit #140, "what neither got right" #2).
+# load-graph owns this half because it already reads the routes and
+# index surface of the same system.
+_INDEX_FOLDERS = ("design", "protocol")
+
+# The exempt buckets, shared with the routes rule above (and with
+# the starter's corpus rule): task files belong to the task command,
+# refs are per-task evidence, changelog notes belong to the
+# changelog scheme — none of them is the folder index's business,
+# so no second exemption list is invented here.
+_INDEX_EXEMPT_BUCKETS = ("changelog", "refs", "tasks")
+
+# A path named in an index cell: a foldered path to a file, a bare
+# doc filename, or a folder path ending in a slash.
+_INDEX_REF_RE = re.compile(
+    r"(?:[\w.\-]+/)+[\w.\-]+\.[\w]+"
+    r"|[\w.\-]+\.(?:md|yaml|yml)"
+    r"|(?:[\w.\-]+/)+"
+)
+_INDEX_LINK_RE = re.compile(r"\]\(([^)\s]+)\)")
+
+
+def _index_tables(text: str) -> list[tuple[list[str], list[list[str]]]]:
+    """The markdown tables in a file: (headers, rows) per table."""
+    tables: list[list[str]] = []
+    block: list[str] = []
+    for line in text.splitlines() + [""]:
+        if line.lstrip().startswith("|"):
+            block.append(line.strip())
+        elif block:
+            tables.append(block)
+            block = []
+    out: list[tuple[list[str], list[list[str]]]] = []
+    for block in tables:
+        rows = [
+            [cell.strip() for cell in line.strip("|").split("|")]
+            for line in block
+        ]
+        if len(rows) < 2:
+            continue
+        headers, body = rows[0], rows[1:]
+        if body and all(
+            cell and set(cell) <= set("-: ") and "-" in cell for cell in body[0]
+        ):
+            body = body[1:]
+        out.append((headers, body))
+    return out
+
+
+def _index_ref(cell: str) -> str | None:
+    """The tree path an index cell names, or None when the cell
+    names no single file: prose names nothing, and a wildcard
+    (``protocol/*.md``) or placeholder (``design/tasks/<id>.md``)
+    is a pattern, not one row's claim on one doc."""
+    if "<" in cell or "*" in cell:
+        return None
+    link = _INDEX_LINK_RE.search(cell)
+    if link:
+        return link.group(1).strip("` ")
+    match = _INDEX_REF_RE.search(cell.replace("`", " "))
+    return match.group(0) if match else None
+
+
+def _index_ref_column(headers: list[str]) -> int | None:
+    """Which column of a table names the docs it governs, or None
+    when the table is not an index table. The Doc tables (``Doc |
+    What it is``, ``Doc | Covers | Status``) govern; the design
+    index's topic lookup (``When … | File``) names its docs too, so
+    it counts for agreement. The index's other tables — a status
+    key, the protocol index's authored/generated classification —
+    name vocabulary and provenance, not the folder's docs, and are
+    not this check's business."""
+    lowered = [header.strip().lower() for header in headers]
+    if "doc" in lowered:
+        return lowered.index("doc")
+    if len(lowered) == 2 and lowered[1] == "file":
+        return 1
+    return None
+
+
+def _resolve_index_ref(root: Path, folder: str, ref: str) -> str | None:
+    """Resolve an index cell's path to a tree-relative path, or
+    None when nothing it names is in the tree. A cell may spell
+    its path from the tree root (``design/overview.md``; the
+    protocol index's ``AGENTS.md`` row) or from its own folder (a
+    bare ``overview.md``); both spellings are tried, root first."""
+    candidates = [ref]
+    if "/" not in ref.rstrip("/"):
+        candidates.append(f"{folder}/{ref}")
+    for candidate in candidates:
+        target = root / candidate
+        if ref.endswith("/"):
+            if target.is_dir():
+                return candidate.rstrip("/")
+        elif target.is_file():
+            return candidate
+    return None
+
+
+def _index_agreement(
+    root: Path, folder: str
+) -> tuple[list[str], list[str], int, bool]:
+    """One folder's index vs its files: (lines, fails, rows, present).
+
+    Every governing row's Doc cell must resolve to a real file, and
+    every doc the folder carries must carry a row. A doc rowed
+    twice in one table fails as a duplicate — one table claiming a
+    doc twice leaves its Covers/Status ambiguous, the code-map's
+    duplicate discipline — while the same doc named by two
+    different tables (a foundation table and the topic lookup) is
+    the prescribed shape, not a conflict. A folder with no index
+    degrades to a plain line, not a failure: the surfaces are
+    à la carte, so an unadopted index is a fact to state, never a
+    violation, and never a vacuous PASS over an empty universe."""
+    index_rel = f"{folder}/README.md"
+    folder_path = root / folder
+    if not folder_path.is_dir():
+        return [], [], 0, False
+    index_path = folder_path / "README.md"
+    if not index_path.exists():
+        return (
+            [
+                f"index {index_rel}: not present — the {folder} index "
+                "is not adopted here, so its agreement is not checked"
+            ],
+            [],
+            0,
+            False,
+        )
+    if not index_path.is_file():
+        return (
+            [],
+            [f"index {index_rel} is a directory, not a file: no index rows were read"],
+            0,
+            False,
+        )
+    text = index_path.read_text(encoding="utf-8-sig", errors="replace")
+    covered: set[str] = set()
+    covered_dirs: list[str] = []
+    fails: list[str] = []
+    row_count = 0
+    for headers, rows in _index_tables(text):
+        column = _index_ref_column(headers)
+        if column is None:
+            continue
+        seen: dict[str, int] = {}
+        for row in rows:
+            if column >= len(row):
+                continue
+            ref = _index_ref(row[column])
+            if ref is None:
+                continue
+            row_count += 1
+            resolved = _resolve_index_ref(root, folder, ref)
+            seen[resolved or ref] = seen.get(resolved or ref, 0) + 1
+            if resolved is None:
+                fails.append(
+                    f"index row in {index_rel} names a doc that is "
+                    f"not in the tree: {ref}"
+                )
+            elif ref.endswith("/"):
+                covered_dirs.append(resolved)
+            else:
+                covered.add(resolved)
+        for target, count in sorted(seen.items()):
+            if count > 1:
+                fails.append(
+                    f"index row in {index_rel} names {target} {count} "
+                    "times in one table: one row per doc"
+                )
+    exempt = tuple(f"{folder}/{bucket}/" for bucket in _INDEX_EXEMPT_BUCKETS)
+    docs: list[str] = []
+    for path in sorted(folder_path.rglob("*.md")):
+        rel = _rel(root, path)
+        if path.name == "README.md":
+            # An index itself — this folder's, or a subfolder's own
+            # front door — is the naming system, not a doc it names.
+            continue
+        if rel.startswith(exempt):
+            continue
+        docs.append(rel)
+    for rel in docs:
+        if rel in covered or any(
+            rel == folder_row or rel.startswith(folder_row + "/")
+            for folder_row in covered_dirs
+        ):
+            continue
+        fails.append(f"doc carries no row in {index_rel}: {rel}")
+    return [f"index {index_rel}: {row_count} rows, {len(docs)} docs"], fails, row_count, True
 
 
 # --------------------------------------------------------------------------
