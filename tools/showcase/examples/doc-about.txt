@@ -3,6 +3,7 @@ doc — Docs and numbers: documentation, tunables, catalogs.
   gameright doc changelog      Changelog mechanics: check entries, derive the next version, assemble a release.
   gameright doc code-map       The design/code-map.md table: check coverage, print a row, patch a row, sweep a system.
   gameright doc mcp            Serve the command registry as an MCP server over stdio: every command as a tool, read-only unless --write.
+  gameright doc new            Scaffold one design or protocol doc in one command: the doc file with its prescribed header, its door (design) or gate (protocol) entry in design/routes.yaml, and its row in the folder index — refusing in plain words before writing anything when the name is taken or the kind/lifecycle is outside the vocabulary the tree's own index declares, and finishing by running prove load-graph over the result.
   gameright doc patch          Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.
   gameright doc prune          Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.
   gameright doc roadmap        The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.

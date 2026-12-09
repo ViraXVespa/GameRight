@@ -12,8 +12,12 @@ These tests pin the three promises the floor makes:
 - claims discipline (issue #109's rulings): no unqualified
   token-efficiency claim anywhere on the floor, the support matrix
   exactly as published (Python 3.11+ declared / CI-tested on 3.12,
-  Godot 4), and portability framed as by-structure until the
-  reference-project proof (issue #97) lands.
+  Godot 4), and portability framed as by-structure — issue #97's
+  reference-project adoption is named as the one-project evidence
+  it is, never as a broader verdict;
+- install lines (issue #198): every card's Try-it names the
+  distribution that actually ships the command, the declared
+  mapping in the framing pinned against entry-point discovery.
 
 The example blocks are captured real command output: every capture
 in tools/showcase/examples/ must carry the RESULT line the command
@@ -74,6 +78,90 @@ class ShowcaseCompletenessTests(unittest.TestCase):
             any("look about" in problem for problem in problems),
             f"validation did not name the unframed command: {problems}",
         )
+
+
+class ShowcaseInstallLineTests(unittest.TestCase):
+    """Every card's Try-it names the distribution that actually ships
+    the command (issue #198). The generator's mapping is declared in
+    framing.json (a department default plus per-command overrides)
+    because the generator also runs where no toolset is installed —
+    the Pages workflow proves the committed site fresh with a bare
+    python3 — so, exactly like core's GROUP_PROVIDERS, the declared
+    mapping is pinned here against entry-point discovery: core's own
+    definitions plus each provider loaded alone into its own
+    registry, attributed by its entry point's distribution."""
+
+    def _declared_mapping(self):
+        showcase = _load_generator()
+        groups, framing, _examples, _version = showcase.load_inputs(ROOT)
+        departments = framing["departments"]
+        mapping = {}
+        for group in groups:
+            dept = departments[group["group"]]
+            for command in group["commands"]:
+                mapping[command["id"]] = showcase.command_package(
+                    dept, framing["commands"][command["id"]]
+                )
+        return showcase, groups, mapping
+
+    def _discovered_mapping(self):
+        from importlib.metadata import entry_points
+
+        from gameright.core import definitions
+        from gameright.core.registry import ENTRY_POINT_GROUP, Registry
+
+        mapping = {}
+        core_registry = Registry()
+        definitions.register(core_registry)
+        for command in core_registry.commands():
+            mapping[command.id] = "gameright-core"
+        dists = set()
+        for ep in entry_points(group=ENTRY_POINT_GROUP):
+            dist = ep.dist.name if ep.dist is not None else ep.name
+            dists.add(dist)
+            provider_registry = Registry()
+            ep.load()(provider_registry)
+            for command in provider_registry.commands():
+                mapping[command.id] = dist
+        return mapping, dists
+
+    def test_declared_packages_match_discovery(self):
+        _showcase, _groups, declared = self._declared_mapping()
+        discovered, dists = self._discovered_mapping()
+        named = set(declared.values())
+        if not (named - {"gameright-core"}) <= dists:
+            self.skipTest("needs every toolset installed (full-install job)")
+        for command_id, package in declared.items():
+            self.assertIn(
+                command_id,
+                discovered,
+                f"{command_id} is in the catalog but no provider registers it",
+            )
+            self.assertEqual(
+                package,
+                discovered[command_id],
+                f"the {command_id} card says `pip install {package}` but "
+                f"the command ships in {discovered[command_id]}",
+            )
+
+    def test_rendered_cards_carry_the_declared_package(self):
+        showcase, _groups, declared = self._declared_mapping()
+        files, problems = showcase.build(ROOT)
+        self.assertEqual(problems, [])
+        try_lines = {}
+        for rel, content in files.items():
+            if not rel.endswith(".html"):
+                continue
+            for match in re.finditer(
+                r'data-command="([^"]+)".*?'
+                r'<p class="try"><code>pip install (\S+)</code>',
+                content,
+                re.S,
+            ):
+                try_lines[match.group(1)] = match.group(2)
+        self.assertEqual(sorted(try_lines), sorted(declared))
+        for command_id, package in declared.items():
+            self.assertEqual(try_lines[command_id], package)
 
 
 class ShowcaseFreshnessTests(unittest.TestCase):

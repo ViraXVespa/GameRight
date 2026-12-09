@@ -4,7 +4,7 @@ ok       ffprobe 8.1.2 — PATH: /usr/bin/ffprobe
 ok       gh 2.102.0 — PATH: /usr/bin/gh
 ok       git 2.43.0 — PATH: /usr/bin/git
 ok       godot 4.7.2 — $GODOT_BIN: /home/hatch/.local/share/godot/Godot_v4.7.2-stable_linux.x86_64
-ok       godot-qa (godot_qa) 0.1.5 — module godot_qa
+ok       godot-qa (godot_qa) 0.1.6 — module godot_qa
 ok       pillow (PIL) 13.0.0 — module PIL
 ok       python 3.12.3 — this interpreter
 ok       tesseract 5.3.4 — PATH: /usr/bin/tesseract

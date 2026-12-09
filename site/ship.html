@@ -11,7 +11,7 @@
 <div class="wrap">
 <nav class="crumb"><a href="index.html">← the showroom floor</a></nav>
 <h2>gameright ship — Release: exports and publishing.</h2>
-<p class="lede">For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group rides with the gameright metapackage.</p>
+<p class="lede">For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group ships in gameright-godot, with the other Godot toolsets.</p>
 <div class="situation"><p class="visitor">Every new agent project starts by reinventing the scaffolding.</p><p>One harness, installed once and reused: a modular CLI whose parser, MCP tool list and catalog are generated from a single definition per command, toolsets that plug into a federated registry through entry points, CI wiring that is generated for the tree&#x27;s actual surfaces, and a ship group that takes a tree&#x27;s declared release target instead of a hand-rolled release script.</p></div>
 <article class="card" id="cmd-ship-about" data-command="ship about">
 <h3><code>gameright ship about</code></h3>
@@ -19,30 +19,31 @@
 <p class="label">What it looks like when it works</p>
 <pre>ship — Release: exports and publishing.
   gameright ship about         Describe the ship phase group and list its commands.
-  gameright ship check         Prove a tree&#x27;s declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source.
-  gameright ship export        Export the tree&#x27;s declared ship target (design/routes.yaml): pages (Web build + postexport stamp) or itch (preset export, verified, version-stamped, optional upload zip).
+  gameright ship check         Prove a tree&#x27;s declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source — or, for a declared content site, its source folder and index page.
+  gameright ship export        Export the tree&#x27;s declared ship target (design/routes.yaml): pages (Web build + postexport stamp, or a declared content site assembled as-is), or itch (preset export, verified, version-stamped, optional upload zip).
   gameright ship mips          Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx).
   gameright ship notes         Publish the version/changelog JSON onto a Pages site as loose data files and a notes.js payload.
   gameright ship postexport    Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, streamed music.
 RESULT INFO group=ship</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
 <p class="label">Who it is for</p>
-<p class="who">For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group rides with the gameright metapackage.</p>
+<p class="who">For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group ships in gameright-godot, with the other Godot toolsets.</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-ship.md">the ship docs</a> · <a href="https://pypi.org/project/gameright/">PyPI</a></p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-ship.md">the ship docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-ship-check" data-command="ship check">
 <h3><code>gameright ship check</code></h3>
 <p>Prove a tree&#x27;s declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source — or, for a declared content site, its source folder and index page.</p>
 <p class="label">What it looks like when it works</p>
-<pre>/home/hatch/workspace/GameRight-showcase is not a Godot project with export presets (project.godot / export_presets.cfg missing).
-There is no ship target to check here; point --root at a game repo.
-RESULT INFO found=0 target=pages</pre>
+<pre>ship target: pages (content site, source site/)
+source: site/ (2 file(s), 86 bytes, index.html at its top)
+ready: `gameright ship export` assembles this site into the publish folder (_out/web by default)
+RESULT PASS found=1 target=pages source=site</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
 <p class="label">Who it is for</p>
-<p class="who">For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group rides with the gameright metapackage.</p>
+<p class="who">For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group ships in gameright-godot, with the other Godot toolsets.</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-ship.md">the ship docs</a> · <a href="https://pypi.org/project/gameright/">PyPI</a></p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-ship.md">the ship docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-ship-export" data-command="ship export">
 <h3><code>gameright ship export</code></h3>
@@ -50,9 +51,9 @@ RESULT INFO found=0 target=pages</pre>
 <p class="label">What it produces</p>
 <p>Runs the declared target&#x27;s pipeline (mips, import, export, postexport stamp) and reports each step and the output folder. A tree with no exportable project gets a plain-words INFO, never a fake build — this repo is such a tree, as the ship check capture on this page shows.</p>
 <p class="label">Who it is for</p>
-<p class="who">For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group rides with the gameright metapackage.</p>
+<p class="who">For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group ships in gameright-godot, with the other Godot toolsets.</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-ship.md">the ship docs</a> · <a href="https://pypi.org/project/gameright/">PyPI</a></p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-ship.md">the ship docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-ship-mips" data-command="ship mips">
 <h3><code>gameright ship mips</code></h3>
@@ -60,9 +61,9 @@ RESULT INFO found=0 target=pages</pre>
 <p class="label">What it produces</p>
 <p>Lists the .import files it flipped to mipmaps/generate=true — or, with --check, the ones still waiting — and counts them in the RESULT line.</p>
 <p class="label">Who it is for</p>
-<p class="who">For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group rides with the gameright metapackage.</p>
+<p class="who">For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group ships in gameright-godot, with the other Godot toolsets.</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-ship.md">the ship docs</a> · <a href="https://pypi.org/project/gameright/">PyPI</a></p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-ship.md">the ship docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-ship-notes" data-command="ship notes">
 <h3><code>gameright ship notes</code></h3>
@@ -70,9 +71,9 @@ RESULT INFO found=0 target=pages</pre>
 <p class="label">What it produces</p>
 <p>Copies the tree&#x27;s version and changelog JSON into the site&#x27;s data/ folder and writes the notes.js payload, reporting the files and the version label.</p>
 <p class="label">Who it is for</p>
-<p class="who">For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group rides with the gameright metapackage.</p>
+<p class="who">For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group ships in gameright-godot, with the other Godot toolsets.</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-ship.md">the ship docs</a> · <a href="https://pypi.org/project/gameright/">PyPI</a></p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-ship.md">the ship docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-ship-postexport" data-command="ship postexport">
 <h3><code>gameright ship postexport</code></h3>
@@ -80,9 +81,9 @@ RESULT INFO found=0 target=pages</pre>
 <p class="label">What it produces</p>
 <p>Stamps the export folder in place — build id from the binary, cache-busted shell, notes script, streamed music — and reports the build id; missing streamed music is a FAIL.</p>
 <p class="label">Who it is for</p>
-<p class="who">For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group rides with the gameright metapackage.</p>
+<p class="who">For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group ships in gameright-godot, with the other Godot toolsets.</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-ship.md">the ship docs</a> · <a href="https://pypi.org/project/gameright/">PyPI</a></p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-ship.md">the ship docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
 </div>
 </main>

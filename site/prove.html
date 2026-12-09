@@ -25,10 +25,10 @@
   gameright prove deps         Check this machine against the installed toolsets&#x27; deps.toml manifests: every external dep they need, found or missing.
   gameright prove docs-size    Sweep a tree&#x27;s docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.
   gameright prove dupes        Duplicate-code sweep (godot-qa kit): duplicate functions, repeated blocks and literal-blind repeats; --gate checks them against the tree&#x27;s allow file.
-  gameright prove file-cap     Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes).
+  gameright prove file-cap     Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope — package for python, roots for gdscript — or off, with a dupe_allow list).
   gameright prove gd-load      Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.
   gameright prove import       Headless editor import of a Godot project, then a static load of every live script.
-  gameright prove load-graph   Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.
+  gameright prove load-graph   Check design/routes.yaml against the design docs: routed docs exist, design docs are routed, and the declared routes buckets (conflicts_with, boot_max, fetch_ban, boot_budgets) hold; the design/protocol indexes against the filesystem: index rows resolve, docs carry rows; and no doc declared with the index vocabulary&#x27;s not-started word carries a filled-in Decided record.
   gameright prove prove        Diff-driven verification: pick the checks a change set needs, run them, one verdict.
   gameright prove script-cap   Check a Godot tree&#x27;s scripts: duplicate .gd basenames, strays outside the code roots (design/routes.yaml code_roots; default scripts/ + tools/data/), and the size cap.
   gameright prove selftests    Run a target repo&#x27;s own selftests: its unittest suite and its --selftest scripts.
@@ -50,15 +50,15 @@ RESULT INFO group=prove</pre>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the godot docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-prove-catalogs" data-command="prove catalogs">
 <h3><code>gameright prove catalogs</code></h3>
 <p>Check a tree&#x27;s generated surfaces against the registry and its docs&#x27; gameright references against the command list.</p>
 <p class="label">What it looks like when it works</p>
-<pre>catalogs: 354 gameright command references in docs, 0 stale generated files
+<pre>catalogs: 427 gameright command references in docs, 0 stale generated files
 generated surfaces are current and every gameright reference names a real command
-RESULT PASS refs=354 stale=0 problems=0</pre>
+RESULT PASS refs=427 stale=0 problems=0</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
@@ -69,9 +69,9 @@ RESULT PASS refs=354 stale=0 problems=0</pre>
 <h3><code>gameright prove contracts</code></h3>
 <p>Check the command contract: every registered handler resolves and the CLI parser carries every command.</p>
 <p class="label">What it looks like when it works</p>
-<pre>contracts: 76 commands checked
+<pre>contracts: 80 commands checked
 every handler resolves, every command is in the CLI parser, MCP tool names are unique
-RESULT PASS commands=76 problems=0</pre>
+RESULT PASS commands=80 problems=0</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
@@ -88,7 +88,7 @@ ok       ffprobe 8.1.2 — PATH: /usr/bin/ffprobe
 ok       gh 2.102.0 — PATH: /usr/bin/gh
 ok       git 2.43.0 — PATH: /usr/bin/git
 ok       godot 4.7.2 — $GODOT_BIN: /home/hatch/.local/share/godot/Godot_v4.7.2-stable_linux.x86_64
-ok       godot-qa (godot_qa) 0.1.5 — module godot_qa
+ok       godot-qa (godot_qa) 0.1.6 — module godot_qa
 ok       pillow (PIL) 13.0.0 — module PIL
 ok       python 3.12.3 — this interpreter
 ok       tesseract 5.3.4 — PATH: /usr/bin/tesseract
@@ -100,21 +100,25 @@ RESULT PASS checked=12 missing_required=0 missing_optional=0</pre>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/core.md">the core docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-prove-docs-size" data-command="prove docs-size">
 <h3><code>gameright prove docs-size</code></h3>
 <p>Sweep a tree&#x27;s docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.</p>
 <p class="label">What it looks like when it works</p>
-<pre>docs-size: 23 docs, 7 at or over 8000 bytes
-OVER CHANGELOG.md bytes=150044
-OVER docs/adopting.md bytes=31378
-OVER docs/doc.md bytes=25825
-OVER docs/roadmaps.md bytes=12550
-OVER README.md bytes=10242
-OVER docs/core.md bytes=8579
-OVER docs/godot-ship.md bytes=8313
-RESULT INFO files=23 over=7 limit=8000</pre>
+<pre>docs-size: 24 docs, 11 at or over 8000 bytes
+OVER CHANGELOG.md bytes=161808
+OVER docs/adopting.md bytes=52319
+OVER docs/doc.md bytes=36799
+OVER docs/roadmaps.md bytes=12850
+OVER README.md bytes=12813
+OVER docs/core.md bytes=12572
+OVER docs/godot-ship.md bytes=11294
+OVER docs/non-godot.md bytes=10529
+OVER docs/prove.md bytes=9925
+OVER docs/status.md bytes=9342
+OVER docs/game-setup.md bytes=8513
+RESULT INFO files=24 over=11 limit=8000</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
@@ -129,13 +133,13 @@ RESULT INFO files=23 over=7 limit=8000</pre>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the godot docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-prove-file-cap" data-command="prove file-cap">
 <h3><code>gameright prove file-cap</code></h3>
 <p>Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope — package for python, roots for gdscript — or off, with a dupe_allow list).</p>
 <p class="label">What it looks like when it works</p>
-<pre>No files of the configured types (python (.py), gdscript (.gd)) under the code roots (scripts, tools/data) in /home/hatch/workspace/GameRight-showcase.
+<pre>No files of the configured types (python (.py), gdscript (.gd)) under the code roots (scripts, tools/data) in /home/hatch/workspace/GameRight-showcasefix.
 File-cap examined nothing, so this is not a PASS: point the tree&#x27;s code_roots at its code, or declare its file types in design/routes.yaml.
 RESULT INFO checked=0 roots=scripts,tools/data</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
@@ -152,7 +156,7 @@ RESULT INFO checked=0 roots=scripts,tools/data</pre>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the godot docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-prove-import" data-command="prove import">
 <h3><code>gameright prove import</code></h3>
@@ -162,7 +166,7 @@ RESULT INFO checked=0 roots=scripts,tools/data</pre>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the godot docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-prove-load-graph" data-command="prove load-graph">
 <h3><code>gameright prove load-graph</code></h3>
@@ -192,7 +196,7 @@ RESULT INFO checked=0 roots=scripts,tools/data</pre>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the godot docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-prove-selftests" data-command="prove selftests">
 <h3><code>gameright prove selftests</code></h3>
@@ -212,7 +216,7 @@ RESULT INFO checked=0 roots=scripts,tools/data</pre>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the godot docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-prove-unused" data-command="prove unused">
 <h3><code>gameright prove unused</code></h3>
@@ -222,7 +226,7 @@ RESULT INFO checked=0 roots=scripts,tools/data</pre>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the godot docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-prove-warnscan" data-command="prove warnscan">
 <h3><code>gameright prove warnscan</code></h3>
@@ -232,7 +236,7 @@ RESULT INFO checked=0 roots=scripts,tools/data</pre>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the godot docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
 </div>
 </main>
