@@ -626,7 +626,10 @@ class MovieTests(unittest.TestCase):
     def test_cut_without_media_toolset_refuses_plainly(self):
         # A core+godot-shot-only install has no gameright.media: the
         # encode door returns the plain install instruction as its
-        # error instead of dying on the import (audit S1).
+        # error instead of dying on the import (audit S1). The
+        # instruction names the declared `movie` extra — the one
+        # command that completes a standalone install (issue #209) —
+        # with the direct distribution install as the alternative.
         with tempfile.TemporaryDirectory() as td:
             raw = Path(td) / "raw"
             raw.mkdir()
@@ -636,6 +639,7 @@ class MovieTests(unittest.TestCase):
                     raw, {"start": 0, "end": 0}, 30, Path(td) / "clip.mp4")
             self.assertEqual((first, count), (0, 0))
             self.assertEqual(err, record.MEDIA_MISSING)
+            self.assertIn('pip install "gameright-godot-shot[movie]"', err)
             self.assertIn("pip install gameright-media", err)
 
     def test_media_clip_found_when_media_installed(self):

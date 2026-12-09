@@ -31,6 +31,11 @@ pip install gameright-look      # …plus whichever toolsets you need
 - Godot-specific toolsets: `gameright-godot`,
   `gameright-godot-shot`. The ship group ships inside
   `gameright-godot` (see [godot-ship.md](godot-ship.md)).
+  One feature crosses toolsets: `shot movie`'s encode runs
+  through gameright-media, declared as gameright-godot-shot's
+  optional extra — `pip install "gameright-godot-shot[movie]"`
+  completes it; a plain gameright-godot-shot install works
+  without it, and only a movie encode asks for more.
 
 Installing only gameright-core gives a working `gameright` CLI
 (alias `gr`) carrying core's own commands (`gameright doc

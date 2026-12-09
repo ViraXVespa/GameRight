@@ -110,6 +110,15 @@ class PackageLayout(unittest.TestCase):
         )["project"]["version"]
         self.assertEqual(data["project"]["version"], root_version)
         self.assertEqual(data["project"]["dependencies"], ["gameright-core"])
+        # The one cross-toolset reach (shot movie's encode, through
+        # gameright-media's clip module) is declared as the optional
+        # `movie` extra, never a hard dependency (issue #209): the
+        # group stands on core alone, and the extra is what a
+        # standalone install adds to complete the feature.
+        self.assertEqual(
+            data["project"]["optional-dependencies"],
+            {"movie": ["gameright-media"]},
+        )
         entry_points = data["project"]["entry-points"]["gameright.commands"]
         self.assertEqual(
             entry_points,
