@@ -8,6 +8,7 @@ precedent from the roadmap drift read's tests — so no test ever
 touches the network. Windows are pinned by passing build_packet
 an explicit run instant.
 """
+import base64
 import io
 import json
 import subprocess
@@ -604,6 +605,268 @@ class CheckoutProvenanceTests(unittest.TestCase):
         self.assertIn("— checkout provenance unknown", summary)
 
 
+GITHUB_ROADMAP_SOURCE = """\
+milestones:
+  M1: Core
+
+items:
+  - id: a
+    title: A
+    milestone: M1
+    status: done
+  - id: b
+    title: B
+    milestone: M1
+    status: done
+  - id: c
+    title: C
+    milestone: M1
+    status: planned
+"""
+
+BLOB_SHA = "1a8e1eddb5137ffb4aaf0c8d5918e7e929dc82c1"
+
+
+class FakeGhApi(FakeGh):
+    """FakeGh plus the `gh api` calls the github roadmap read
+    makes: answers per URL path from ``api`` (already-decoded JSON
+    values); a path outside the map answers None, as a failed gh
+    call does."""
+
+    def __init__(self, *args, api=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.api = api or {}
+
+    def __call__(self, *args):
+        if args[0] != "api":
+            return super().__call__(*args)
+        self.calls.append(args)
+        if args[1] not in self.api:
+            return None
+        return json.dumps(self.api[args[1]])
+
+
+def github_api(text=GITHUB_ROADMAP_SOURCE, repo="acme/widgets"):
+    """The api fixture map for one repo whose default branch
+    carries ``text`` as its design/roadmap.yaml."""
+    raw = text.encode("utf-8")
+    return {
+        f"repos/{repo}": {"default_branch": "main"},
+        f"repos/{repo}/contents/design/roadmap.yaml": {
+            "sha": BLOB_SHA,
+            "size": len(raw),
+            "content": base64.b64encode(raw).decode("ascii"),
+        },
+    }
+
+
+def github_gh(api=None):
+    return FakeGhApi(
+        issues={"acme/widgets": WIDGET_ISSUES, "acme/gadgets": []},
+        prs={"acme/widgets": WIDGET_PRS, "acme/gadgets": []},
+        api=github_api() if api is None else api,
+    )
+
+
+class GithubRoadmapTests(unittest.TestCase):
+    """Issue #216: with `read: github` the roadmap comes from the
+    repo's default branch on GitHub — a stale local checkout
+    cannot freeze the numbers — with the source named in the
+    section's provenance, and a failed GitHub read holding the
+    watermark like any failed read."""
+
+    def setUp(self):
+        self.tmp, self.root = make_tree()
+        self.addCleanup(self.tmp.cleanup)
+        seed_state(self.root, {"default": {"acme/widgets": T0}})
+
+    def _write_config(self, text):
+        (self.root / "design").mkdir(exist_ok=True)
+        (self.root / "design" / "status.yaml").write_text(
+            text, encoding="utf-8"
+        )
+
+    def _stale_checkout(self):
+        checkout = self.root / "stale"
+        (checkout / "design").mkdir(parents=True)
+        (checkout / "design" / "roadmap.yaml").write_text(
+            ROADMAP_SOURCE, encoding="utf-8"
+        )
+        return checkout
+
+    def _summary(self, found):
+        return next(
+            line for line in found.lines if line.startswith("acme/widgets:")
+        )
+
+    def test_github_mode_reads_the_roadmap_and_names_its_source(self):
+        self._write_config("read: github\n")
+        found, packet = run_packet(
+            self.root, github_gh(), repos_override=["acme/widgets"]
+        )
+        self.assertEqual(found.status, "PASS")
+        (section,) = packet["repos"]
+        roadmap = section["roadmap"]
+        self.assertEqual(roadmap["done"], 2)
+        self.assertEqual(roadmap["total"], 3)
+        self.assertEqual(roadmap["percent"], 67)
+        self.assertEqual(
+            roadmap["github"], {"ref": "main", "sha": BLOB_SHA}
+        )
+        self.assertNotIn("checkout", roadmap)
+        self.assertNotIn("notes", section)
+        self.assertIn(
+            "— github main@1a8e1eddb513", self._summary(found)
+        )
+        marks = read_state(self.root)
+        self.assertEqual(marks["default"]["acme/widgets"], NOW_ISO)
+
+    def test_github_mode_never_consults_a_stale_checkout(self):
+        # The issue's acceptance case: the wired checkout carries
+        # the OLD roadmap (50%); GitHub carries the current one
+        # (67%). The packet must report GitHub's numbers.
+        checkout = self._stale_checkout()
+        self._write_config(
+            "read: github\ncheckouts:\n  acme/widgets: "
+            + str(checkout) + "\n"
+        )
+        found, packet = run_packet(
+            self.root, github_gh(), repos_override=["acme/widgets"]
+        )
+        (section,) = packet["repos"]
+        self.assertEqual(section["roadmap"]["percent"], 67)
+        self.assertNotIn("checkout", section["roadmap"])
+        self.assertTrue(
+            any("not used" in n for n in section["notes"]), section
+        )
+
+    def test_no_roadmap_on_github_omits_the_section_silently(self):
+        api = {
+            "repos/acme/widgets": {"default_branch": "main"},
+            "repos/acme/widgets/contents/design": [
+                {"name": "index.md", "type": "file"}
+            ],
+        }
+        self._write_config("read: github\n")
+        _found, packet = run_packet(
+            self.root, github_gh(api), repos_override=["acme/widgets"]
+        )
+        (section,) = packet["repos"]
+        self.assertNotIn("roadmap", section)
+        self.assertNotIn("notes", section)
+        marks = read_state(self.root)
+        self.assertEqual(marks["default"]["acme/widgets"], NOW_ISO)
+
+    def test_failed_github_read_degrades_and_holds_the_watermark(self):
+        self._write_config("read: github\n")
+        found, packet = run_packet(
+            self.root, github_gh({}), repos_override=["acme/widgets"]
+        )
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["advanced"], 0)
+        (section,) = packet["repos"]
+        # The issue/PR read still landed; only the roadmap degraded.
+        self.assertEqual(section["issues"]["remaining_open"], 3)
+        self.assertNotIn("roadmap", section)
+        self.assertTrue(
+            any("roadmap not read" in n for n in section["notes"]),
+            section,
+        )
+        self.assertTrue(
+            any("watermark did not move" in line for line in found.lines),
+            found.lines,
+        )
+        marks = read_state(self.root)
+        self.assertEqual(marks["default"]["acme/widgets"], T0)  # unmoved
+
+    def test_read_override_flips_a_checkout_config_for_one_run(self):
+        checkout = self._stale_checkout()
+        self._write_config(
+            "checkouts:\n  acme/widgets: " + str(checkout) + "\n"
+        )
+        _found, packet = run_packet(
+            self.root, github_gh(), repos_override=["acme/widgets"]
+        )
+        (section,) = packet["repos"]
+        self.assertEqual(section["roadmap"]["percent"], 50)
+        self.assertIn("checkout", section["roadmap"])
+        _found, packet = run_packet(
+            self.root, github_gh(), repos_override=["acme/widgets"],
+            read_override="github", now=LATER,
+        )
+        (section,) = packet["repos"]
+        self.assertEqual(section["roadmap"]["percent"], 67)
+        self.assertIn("github", section["roadmap"])
+
+    def test_read_override_back_to_checkout(self):
+        checkout = self._stale_checkout()
+        self._write_config(
+            "read: github\ncheckouts:\n  acme/widgets: "
+            + str(checkout) + "\n"
+        )
+        _found, packet = run_packet(
+            self.root, github_gh(), repos_override=["acme/widgets"],
+            read_override="checkout",
+        )
+        (section,) = packet["repos"]
+        self.assertEqual(section["roadmap"]["percent"], 50)
+        self.assertIn("checkout", section["roadmap"])
+        self.assertNotIn("notes", section)
+
+    def test_profile_read_source(self):
+        self._write_config(
+            "requesters:\n  hub:\n    read: github\n    repos:\n"
+            "      - acme/widgets\n"
+        )
+        _found, packet = run_packet(
+            self.root, github_gh(), requester="hub"
+        )
+        (section,) = packet["repos"]
+        self.assertEqual(section["roadmap"]["percent"], 67)
+        self.assertIn("github", section["roadmap"])
+
+    def test_per_repo_read_map_mixes_sources(self):
+        checkout = self._stale_checkout()
+        self._write_config(
+            "read:\n  default: checkout\n  acme/widgets: github\n"
+            "checkouts:\n  acme/widgets: " + str(checkout)
+            + "\n  acme/gadgets: " + str(checkout) + "\n"
+        )
+        _found, packet = run_packet(
+            self.root, github_gh(),
+            repos_override=["acme/widgets", "acme/gadgets"],
+        )
+        sections = {s["repo"]: s for s in packet["repos"]}
+        widgets = sections["acme/widgets"]["roadmap"]
+        self.assertEqual(widgets["percent"], 67)
+        self.assertIn("github", widgets)
+        gadgets = sections["acme/gadgets"]["roadmap"]
+        self.assertEqual(gadgets["percent"], 50)
+        self.assertIn("checkout", gadgets)
+
+    def test_bad_read_value_refuses(self):
+        tmp, root = make_tree({"design/status.yaml": "read: banana\n"})
+        self.addCleanup(tmp.cleanup)
+        found, packet = run_packet(
+            root, github_gh(), repos_override=["acme/widgets"]
+        )
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "bad-config")
+        self.assertIsNone(packet)
+
+    def test_bad_per_repo_read_value_refuses(self):
+        tmp, root = make_tree(
+            {"design/status.yaml": "read:\n  acme/widgets: banana\n"}
+        )
+        self.addCleanup(tmp.cleanup)
+        found, packet = run_packet(
+            root, github_gh(), repos_override=["acme/widgets"]
+        )
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "bad-config")
+        self.assertIsNone(packet)
+
+
 CONFIG = """\
 mode: rolling
 repos:
@@ -697,6 +960,8 @@ class ConfigExampleTests(unittest.TestCase):
         config, problems = statuspacket.load_config(root)
         self.assertEqual(problems, [])
         self.assertEqual(config.mode, "rolling")
+        self.assertEqual(config.read, "github")
+        self.assertEqual(config.read_repos, {})
         self.assertEqual(config.repos, ["acme/widgets", "acme/gadgets"])
         hub = config.requesters["hub"]
         self.assertEqual(hub.mode, "archive")
@@ -716,9 +981,11 @@ class ConfigExampleTests(unittest.TestCase):
         watch = statuspacket.resolve_watch(config, "hub", None, "")
         self.assertEqual(watch.mode, "archive")
         self.assertEqual(watch.repos, hub.repos)
+        self.assertEqual(watch.read_for("acme/widgets"), "github")
         watch = statuspacket.resolve_watch(config, "gadget-watch", None, "")
         self.assertEqual(watch.mode, "rolling")
         self.assertEqual(watch.repos, ["acme/gadgets"])
+        self.assertEqual(watch.read_for("acme/gadgets"), "github")
 
     def test_about_prints_the_example_and_the_key_lines(self):
         registry = Registry()
@@ -731,7 +998,7 @@ class ConfigExampleTests(unittest.TestCase):
         self.assertEqual(status, "INFO")
         text = "\n".join(out.buffered)
         self.assertIn(statuspacket.CONFIG_EXAMPLE.strip(), text)
-        for key in ("mode", "repos", "requesters", "checkouts"):
+        for key in ("mode", "read", "repos", "requesters", "checkouts"):
             self.assertTrue(
                 any(line.startswith(f"{key} —") for line in out.buffered),
                 f"about output explains {key}",

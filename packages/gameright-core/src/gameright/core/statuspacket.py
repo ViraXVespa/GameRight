@@ -24,10 +24,11 @@ itself keeps.
 
 Configuration is optional and lives in the watching tree at
 ``design/status.yaml``, written in the routes.yaml subset
-(:func:`gameright.core.found.parse_routes`): a default repo pool
-and output mode, named requester profiles (each with its own pool
-and mode), and a ``checkouts:`` map naming a local checkout per
-repo for the roadmap read. No config at all is fine — pass
+(:func:`gameright.core.found.parse_routes`): a default repo pool,
+output mode and roadmap read source, named requester profiles
+(each with its own pool, mode and read source), and a
+``checkouts:`` map naming a local checkout per repo for the
+checkout roadmap read. No config at all is fine — pass
 ``--repo`` for the pool. An empty pool is a plain-words refusal:
 the tool never PASSes over an empty universe. The worked example
 is ``CONFIG_EXAMPLE`` below: ``gameright status about`` prints
@@ -47,19 +48,33 @@ Reads go through the `gh` CLI (the roadmap drift read's
 discipline, mirrored): no `gh`, no network, or an unreadable repo
 degrades that repo's section to a plain-words note inside the
 packet — never a fabricated zero. The roadmap half reads the
-local checkout's ``design/roadmap.yaml`` with the summary reader
-below: a small subset scan that mirrors the roadmap model's own
-counting rules (the plan is what counts; stretch joins the counts
-only in the stretch phase; the pen never counts). Core cannot
-import the doc toolset, so the reader stands on its own; a source
-outside the subset it understands degrades the roadmap section to
-a note, never a crash and never a guessed count. A read section
-also carries its checkout's provenance — the git HEAD it was read
-at, the branch, and whether the roadmap file itself has
-uncommitted changes — so a stale copy wired into ``checkouts:``
-is visible in the packet itself (issue #171); a plain folder
-without git reads as unversioned, and a failed probe degrades
-the provenance to unknown, never the section with it.
+repo's ``design/roadmap.yaml`` with the summary reader below: a
+small subset scan that mirrors the roadmap model's own counting
+rules (the plan is what counts; stretch joins the counts only in
+the stretch phase; the pen never counts). Core cannot import the
+doc toolset, so the reader stands on its own; a source outside
+the subset it understands degrades the roadmap section to a
+note, never a crash and never a guessed count.
+
+Where the roadmap text comes from is the watch's **read source**
+(issue #216): ``checkout`` (the default) reads the local checkout
+named in ``checkouts:``; ``github`` reads the file from the
+repo's default branch on GitHub, through the same `gh` seam as
+the issue/PR reads — one parser, two transports. The source is
+chosen per watch (the config's ``read:``, a requester profile's,
+or ``--read`` for one run), with a per-repo map form at the top
+level for mixed pools. A read section carries its provenance —
+for a checkout, the git HEAD it was read at, the branch, and
+whether the roadmap file itself has uncommitted changes, so a
+stale copy wired into ``checkouts:`` is visible in the packet
+itself (issue #171); for GitHub, the ref and blob sha the API
+returned — so which copy was read is never an assumption behind
+the packet. A plain folder without git reads as unversioned, and
+a failed probe degrades the provenance to unknown, never the
+section with it. A failed GitHub roadmap read is a failed read
+in the watermark sense too: the repo's section degrades to a
+note and its watermark does not advance, so the next run
+re-covers the window.
 
 MCP classification (see ``gameright.core.mcp.ACCESS``): a packet
 run is a **write** — it writes the packet file and moves
@@ -68,6 +83,7 @@ classifies as a read.
 """
 from __future__ import annotations
 
+import base64
 import json
 import math
 import re
@@ -86,10 +102,12 @@ ARCHIVE_DIR_REL = "status-packets"
 PACKET_KIND = "gameright-status-packet"
 PACKET_VERSION = 1
 MODES = ("rolling", "archive")
+READ_SOURCES = ("checkout", "github")
+DEFAULT_READ = "checkout"
 DEFAULT_REQUESTER = "default"
 REPO_RE = re.compile(r"[^/\s]+/[^/\s]+$")
-_CONFIG_KEYS = ("mode", "repos", "requesters", "checkouts")
-_PROFILE_KEYS = ("mode", "repos")
+_CONFIG_KEYS = ("mode", "read", "repos", "requesters", "checkouts")
+_PROFILE_KEYS = ("mode", "repos", "read")
 
 
 # ---------------------------------------------------------------------------
@@ -171,6 +189,7 @@ def _parse_ts(text: object) -> datetime | None:
 class Profile:
     mode: str = ""
     repos: list[str] = field(default_factory=list)
+    read: str = ""
 
 
 @dataclass
@@ -179,6 +198,8 @@ class Config:
     repos: list[str] = field(default_factory=list)
     requesters: dict[str, Profile] = field(default_factory=dict)
     checkouts: dict[str, str] = field(default_factory=dict)
+    read: str = ""
+    read_repos: dict[str, str] = field(default_factory=dict)
 
 
 def _repo_list(raw: object, where: str, problems: list[str]) -> list[str]:
@@ -217,6 +238,59 @@ def _mode(raw: object, where: str, problems: list[str]) -> str:
     return raw.strip()
 
 
+def _read_source(raw: object, where: str, problems: list[str]) -> str:
+    """One read-source value: ``checkout`` or ``github``, or a
+    plain-words problem naming both."""
+    if raw is None:
+        return ""
+    if not isinstance(raw, str) or raw.strip() not in READ_SOURCES:
+        problems.append(
+            f"{where} is {raw!r}; the roadmap read sources are "
+            f"{' and '.join(READ_SOURCES)} — checkout reads the "
+            "local copy named in checkouts:, github reads the "
+            "repo's default branch on GitHub"
+        )
+        return ""
+    return raw.strip()
+
+
+def _read_setting(
+    raw: object, config: Config, problems: list[str]
+) -> None:
+    """The top-level ``read:`` setting: a scalar naming the source
+    for every repo, or a map — ``default:`` plus one entry per
+    repo it overrides — for a mixed pool (the per-repo shape
+    ``checkouts:`` already establishes in this config)."""
+    if raw is None:
+        return
+    if isinstance(raw, str):
+        config.read = _read_source(raw, f"{CONFIG_REL} read", problems)
+        return
+    if not isinstance(raw, dict):
+        problems.append(
+            f"{CONFIG_REL} read must be a read source "
+            f"({' or '.join(READ_SOURCES)}), or a mapping with a "
+            "default: entry and one entry per repo it overrides, "
+            f"not {raw!r}"
+        )
+        return
+    for key, value in raw.items():
+        source = _read_source(
+            value, f"{CONFIG_REL} read for {key!r}", problems
+        )
+        if not source:
+            continue
+        if key == "default":
+            config.read = source
+        elif REPO_RE.fullmatch(str(key)):
+            config.read_repos[str(key)] = source
+        else:
+            problems.append(
+                f"{CONFIG_REL} read names {key!r}; a read map's "
+                "keys are `default` or a repo (owner/name)"
+            )
+
+
 def load_config(root: Path) -> tuple[Config, list[str]]:
     """(config, problems) for the tree's design/status.yaml.
 
@@ -245,6 +319,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                 f"config declares only {', '.join(_CONFIG_KEYS)}"
             )
     config.mode = _mode(data.get("mode"), f"{CONFIG_REL} mode", problems)
+    _read_setting(data.get("read"), config, problems)
     config.repos = _repo_list(data.get("repos"), f"{CONFIG_REL} repos", problems)
     raw_profiles = data.get("requesters")
     if raw_profiles is not None:
@@ -259,7 +334,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                 if not isinstance(raw_profile, dict):
                     problems.append(
                         f"{CONFIG_REL} requester {name!r} must be a "
-                        "mapping with mode and/or repos"
+                        "mapping with mode, repos and/or read"
                     )
                 else:
                     for key in raw_profile:
@@ -274,6 +349,21 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                         f"{CONFIG_REL} requester {name!r} mode",
                         problems,
                     )
+                    raw_read = raw_profile.get("read")
+                    if isinstance(raw_read, dict):
+                        problems.append(
+                            f"{CONFIG_REL} requester {name!r} read is "
+                            "a mapping; a profile names one read "
+                            "source for its whole pool — per-repo "
+                            "read sources live in the top-level "
+                            "read: map"
+                        )
+                    else:
+                        profile.read = _read_source(
+                            raw_read,
+                            f"{CONFIG_REL} requester {name!r} read",
+                            problems,
+                        )
                     profile.repos = _repo_list(
                         raw_profile.get("repos"),
                         f"{CONFIG_REL} requester {name!r} repos",
@@ -307,11 +397,19 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
 
 @dataclass
 class Watch:
-    """One run's resolved watch: who is asking, what pool, what mode."""
+    """One run's resolved watch: who is asking, what pool, what
+    mode, and where each repo's roadmap is read from."""
 
     requester: str
     mode: str
     repos: list[str]
+    read: str = DEFAULT_READ
+    read_repos: dict[str, str] = field(default_factory=dict)
+
+    def read_for(self, repo: str) -> str:
+        """The read source for one repo: its per-repo entry when
+        the run carries one, else the run's source."""
+        return self.read_repos.get(repo, self.read)
 
 
 def resolve_watch(
@@ -319,11 +417,18 @@ def resolve_watch(
     requester: str,
     repos_override: list[str] | None,
     mode_override: str,
+    read_override: str = "",
 ) -> Watch:
-    """The profile layer: --repo/--mode win, then the requester's
-    saved profile, then the config's defaults. A requester with no
-    saved profile is still a requester — it watches the default
-    pool under its own watermarks."""
+    """The profile layer: --repo/--mode/--read win, then the
+    requester's saved profile, then the config's defaults. A
+    requester with no saved profile is still a requester — it
+    watches the default pool under its own watermarks.
+
+    The read source layers the same way, with one refinement:
+    the top-level ``read:`` map's per-repo entries are pool
+    defaults, so a profile's scalar ``read:`` (and a ``--read``
+    override) replaces the whole map for the run — a watcher
+    that declares its source reads every repo that way."""
     profile = config.requesters.get(requester)
     repos = repos_override or (profile.repos if profile else []) or config.repos
     mode = (
@@ -332,11 +437,21 @@ def resolve_watch(
         or config.mode
         or "rolling"
     )
+    if read_override:
+        read, read_repos = read_override, {}
+    elif profile is not None and profile.read:
+        read, read_repos = profile.read, {}
+    else:
+        read = config.read or DEFAULT_READ
+        read_repos = dict(config.read_repos)
     deduped: list[str] = []
     for repo in repos:
         if repo not in deduped:
             deduped.append(repo)
-    return Watch(requester=requester, mode=mode, repos=deduped)
+    return Watch(
+        requester=requester, mode=mode, repos=deduped,
+        read=read, read_repos=read_repos,
+    )
 
 
 # The one worked example of the config's shape. `gameright status
@@ -347,6 +462,7 @@ def resolve_watch(
 # two lines, as an earlier docs example had it, does NOT parse).
 CONFIG_EXAMPLE = """\
 mode: rolling
+read: github
 repos:
   - acme/widgets
   - acme/gadgets
@@ -382,9 +498,10 @@ def about_lines() -> list[str]:
         *CONFIG_EXAMPLE.splitlines(),
         "",
         "mode — the default output mode: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.",
+        "read — where each repo's roadmap is read from: checkout (the default when no read is declared) reads the local copy named in checkouts:, github reads the file from the repo's default branch on GitHub through gh, so no stale local copy can freeze the numbers. A profile may name its own read, --read overrides one run, and the top-level read: may instead be a map — a default: entry plus one entry per repo — for a mixed pool.",
         "repos — the default pool: the repos the default requester watches, one `- owner/name` line each.",
-        "requesters — saved profiles, by name: a profile declares only its own mode and/or repos, every requester tracks its own watermarks, and --requester <name> selects a profile (an unconfigured name watches the default pool).",
-        "checkouts — owner/name → the path of that repo's local checkout; the roadmap read stands on it, and a repo with no checkout configured gets no roadmap section. The packet names the checkout's HEAD and whether its roadmap file has uncommitted changes, so a stale copy is visible in the packet itself.",
+        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, every requester tracks its own watermarks, and --requester <name> selects a profile (an unconfigured name watches the default pool).",
+        "checkouts — owner/name → the path of that repo's local checkout; the checkout roadmap read stands on it, and in checkout mode a repo with no checkout configured gets no roadmap section. The packet names the checkout's HEAD and whether its roadmap file has uncommitted changes, so a stale copy is visible in the packet itself. In github mode a checkouts: entry is not used for the roadmap read at all.",
     ]
 
 
@@ -804,25 +921,32 @@ def _provenance_words(prov: dict) -> str:
 
 
 def _roadmap_section(
-    root: Path, config: Config, repo: str, today: date
-) -> tuple[dict | None, str]:
-    """(section, note) for one repo's roadmap.
+    root: Path, config: Config, repo: str, today: date,
+    read: str = DEFAULT_READ,
+) -> tuple[dict | None, str, bool]:
+    """(section, note, read_failed) for one repo's roadmap.
 
-    The read stands on a configured local checkout — the tool does
-    not invent a remote roadmap read. No checkout: a note, no
-    section. A checkout with no design/roadmap.yaml: no section
-    and no note — the repo simply has no roadmap, and the packet
-    omits the section entirely. A checkout that is not there, or a
-    source outside the summary subset: a note naming why. A read
-    section carries the checkout's provenance (see
-    :func:`_checkout_provenance`), so which copy was read is part
-    of the packet, not an assumption behind it."""
+    The transport is the run's read source for the repo. The
+    checkout read stands on a configured local checkout. No
+    checkout: a note, no section. A checkout with no
+    design/roadmap.yaml: no section and no note — the repo simply
+    has no roadmap, and the packet omits the section entirely. A
+    checkout that is not there, or a source outside the summary
+    subset: a note naming why. A read section carries its
+    provenance (see :func:`_checkout_provenance` and
+    :func:`_github_roadmap`), so which copy was read is part of
+    the packet, not an assumption behind it. ``read_failed`` is
+    the GitHub transport's failure signal — a checkout read never
+    sets it, so checkout-mode watermark behaviour is exactly what
+    it has always been."""
+    if read == "github":
+        return _github_roadmap(repo, today)
     raw_path = config.checkouts.get(repo)
     if not raw_path:
         return None, (
             f"roadmap not read for {repo}: no local checkout is "
             f"configured for it in {CONFIG_REL} (checkouts:)"
-        )
+        ), False
     checkout = Path(raw_path).expanduser()
     if not checkout.is_absolute():
         checkout = root / checkout
@@ -831,23 +955,123 @@ def _roadmap_section(
         return None, (
             f"roadmap not read for {repo}: the configured checkout "
             f"{checkout} is not a directory"
-        )
+        ), False
     source = checkout / "design" / "roadmap.yaml"
     if not source.exists():
-        return None, ""
+        return None, "", False
     try:
         text = source.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError):
-        return None, f"roadmap not read for {repo}: {source} cannot be read as UTF-8 text"
+        return None, f"roadmap not read for {repo}: {source} cannot be read as UTF-8 text", False
     section, problem = roadmap_summary(text, today)
     if problem:
         return None, (
             f"roadmap not summarised for {repo}: design/roadmap.yaml "
             f"is outside the summary reader's subset ({problem})"
-        )
+        ), False
     assert section is not None
     section["checkout"] = _checkout_provenance(checkout)
-    return section, ""
+    return section, "", False
+
+
+ROADMAP_REPO_PATH = "design/roadmap.yaml"
+
+
+def _github_roadmap_absent(repo: str) -> bool:
+    """Whether GitHub positively shows the repo carries no
+    design/roadmap.yaml: the design/ listing answers without the
+    file in it, or the root listing answers without a design/
+    entry at all. A `gh` call answers None for a 404 and for a
+    network failure alike, so absence is only ever claimed from a
+    listing that DID answer — anything less is a failed read,
+    never a silent omission."""
+    listing = _gh_json("api", f"repos/{repo}/contents/design")
+    if isinstance(listing, list):
+        return all(
+            not (isinstance(entry, dict) and entry.get("name") == "roadmap.yaml")
+            for entry in listing
+        )
+    root_listing = _gh_json("api", f"repos/{repo}/contents")
+    if isinstance(root_listing, list):
+        return all(
+            not (isinstance(entry, dict) and entry.get("name") == "design")
+            for entry in root_listing
+        )
+    return False
+
+
+def _github_roadmap(
+    repo: str, today: date
+) -> tuple[dict | None, str, bool]:
+    """(section, note, read_failed): the roadmap read from the
+    repo's default branch on GitHub, through the same `gh` seam
+    as the issue/PR reads — the contents API returns the file's
+    text (base64) and its blob sha in one call, and the summary
+    reader above does the counting, exactly as for a checkout:
+    one parser, two transports. No local checkout is consulted,
+    so a stale or missing one cannot freeze the numbers (#216).
+
+    The section carries ``github`` provenance — the default
+    branch's name and the blob sha the API returned — and never a
+    ``checkout`` key, so the two sources cannot be mistaken for
+    each other. A repo GitHub shows carrying no roadmap omits the
+    section silently, as in checkout mode. A transport failure
+    (no `gh`, no network, an undecodable answer) degrades the
+    section to a note and reports ``read_failed`` — the caller
+    holds the repo's watermark, the anti-silent-loss rule."""
+    failed = (
+        f"roadmap not read for {repo}: the GitHub read of "
+        f"{ROADMAP_REPO_PATH} failed (no network, or `gh` is not "
+        "signed in)"
+    )
+    if not _gh_on_path():
+        return None, (
+            f"roadmap not read for {repo}: the GitHub CLI (`gh`) "
+            "is not on PATH; the github roadmap read goes through "
+            "it. Install gh from https://cli.github.com and run "
+            "`gh auth login` once"
+        ), True
+    info = _gh_json("api", f"repos/{repo}")
+    ref = None
+    if isinstance(info, dict) and isinstance(info.get("default_branch"), str):
+        ref = info["default_branch"]
+    blob = _gh_json("api", f"repos/{repo}/contents/{ROADMAP_REPO_PATH}")
+    content = blob.get("content") if isinstance(blob, dict) else None
+    if not isinstance(content, str) or (not content and blob.get("size")):
+        if _github_roadmap_absent(repo):
+            return None, "", False
+        return None, failed, True
+    try:
+        text = base64.b64decode(content).decode("utf-8-sig")
+    except (ValueError, UnicodeDecodeError):
+        return None, failed, True
+    section, problem = roadmap_summary(text, today)
+    if problem:
+        return None, (
+            f"roadmap not summarised for {repo}: design/roadmap.yaml "
+            f"is outside the summary reader's subset ({problem})"
+        ), False
+    assert section is not None
+    sha = blob.get("sha")
+    section["github"] = {
+        "ref": ref,
+        "sha": sha if isinstance(sha, str) and sha else None,
+    }
+    return section, "", False
+
+
+def _github_words(prov: dict) -> str:
+    """The GitHub provenance in one compact clause for the summary
+    line, e.g. ``github main@1a8e1eddb513`` — the ref and blob sha
+    the API returned, each degrading to absent rather than
+    invented."""
+    ref = prov.get("ref")
+    sha = prov.get("sha")
+    if sha:
+        return f"github {ref}@{sha[:12]}" if ref else f"github @{sha[:12]}"
+    if ref:
+        return f"github {ref}"
+    return "github provenance unknown"
 
 
 # ---------------------------------------------------------------------------
@@ -975,6 +1199,7 @@ def build_packet(
     requester: str = DEFAULT_REQUESTER,
     repos_override: list[str] | None = None,
     mode_override: str = "",
+    read_override: str = "",
     dry_run: bool = False,
     now: datetime | None = None,
 ) -> tuple[Found, dict | None]:
@@ -985,7 +1210,10 @@ def build_packet(
     The watermark for a repo advances to the run's start instant,
     and only for repos that read successfully, and only after the
     packet file is written — a failed read or a failed write
-    leaves every window where it was."""
+    leaves every window where it was. A failed GitHub roadmap
+    read counts as a failed read for this purpose: the repo's
+    issues/PRs still land in the packet, but its watermark stays,
+    so the next run re-covers the window."""
     moment = now if now is not None else datetime.now(timezone.utc)
     config, problems = load_config(root)
     if problems:
@@ -1001,7 +1229,9 @@ def build_packet(
             status="FAIL",
             fields={"requester": requester, "error": "bad-state"},
         ), None
-    watch = resolve_watch(config, requester, repos_override, mode_override)
+    watch = resolve_watch(
+        config, requester, repos_override, mode_override, read_override
+    )
     if not watch.repos:
         return Found(
             lines=[
@@ -1019,6 +1249,7 @@ def build_packet(
     sections: list[dict] = []
     read_ok: list[str] = []
     failed: list[str] = []
+    held: list[str] = []
     lines: list[str] = [
         f"status packet for requester {watch.requester!r} "
         f"({watch.mode} mode, {len(watch.repos)} repo(s))"
@@ -1039,11 +1270,22 @@ def build_packet(
                 "until": _iso(moment),
                 "baseline": since is None,
             }
-            roadmap, note = _roadmap_section(root, config, repo, moment.date())
+            roadmap, note, roadmap_failed = _roadmap_section(
+                root, config, repo, moment.date(), watch.read_for(repo)
+            )
             if roadmap is not None:
                 section["roadmap"] = roadmap
             if note:
                 notes.append(note)
+            if roadmap_failed:
+                held.append(repo)
+            if watch.read_for(repo) == "github" and repo in config.checkouts:
+                notes.append(
+                    f"the checkouts: entry for {repo} is not used "
+                    "for its roadmap read: this run reads roadmaps "
+                    "from GitHub (read: github), so the entry is "
+                    "unnecessary while that source stands"
+                )
             issues = section["issues"]
             prs = section["prs"]
             summary = (
@@ -1056,11 +1298,19 @@ def build_packet(
             if "roadmap" in section:
                 rm = section["roadmap"]
                 summary += f"; roadmap {rm['done']} of {rm['total']} done ({rm['percent']}%)"
-                if "checkout" in rm:
+                if "github" in rm:
+                    summary += f" — {_github_words(rm['github'])}"
+                elif "checkout" in rm:
                     summary += f" — {_provenance_words(rm['checkout'])}"
             if since is None:
                 summary += " (first packet for this requester: baseline set, deltas count from this run)"
             lines.append(summary + ".")
+            if roadmap_failed:
+                lines.append(
+                    f"{repo}: its roadmap read from GitHub failed, "
+                    "so its watermark did not move — the next run "
+                    "re-covers the window."
+                )
         if notes:
             section["notes"] = notes
         sections.append(section)
@@ -1102,9 +1352,10 @@ def build_packet(
     fields["packet"] = str(out_path)
 
     advanced = 0
-    if read_ok:
+    advancing = [repo for repo in read_ok if repo not in held]
+    if advancing:
         per = dict(per_requester)
-        for repo in read_ok:
+        for repo in advancing:
             per[repo] = _iso(moment)
             advanced += 1
         marks[watch.requester] = per
@@ -1135,6 +1386,7 @@ def packet(ctx) -> tuple[str, dict]:
         requester=str(getattr(ctx.args, "requester", "") or DEFAULT_REQUESTER),
         repos_override=getattr(ctx.args, "repo", None) or None,
         mode_override=str(getattr(ctx.args, "mode", "") or ""),
+        read_override=str(getattr(ctx.args, "read", "") or ""),
         dry_run=bool(getattr(ctx.args, "dry_run", False)),
     )
     ctx.out.extend(found.lines)
