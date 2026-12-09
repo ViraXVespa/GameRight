@@ -107,10 +107,10 @@ pip install -e packages/gameright-godot-shot     # editable, for development
 The only declared Python dependency is gameright-core
 (`pyproject.toml`). Running captures also needs a Godot 4 binary,
 Tesseract for `shot ocr`, and a viewer for `shot show` — external
-deps, declared in the repo's `deps.toml` (`gameright prove deps`
+deps, declared in this toolset's own `deps.toml` (`gameright prove deps`
 reports them), never Python dependencies. The movie mode's encode
 additionally reaches gameright-media's clip module lazily (and
-ffmpeg under it, also in deps.toml); without gameright-media the
+ffmpeg under it, also declared in this manifest); without gameright-media the
 rest of the group works and only a movie encode cannot run.
 
 ## Tests

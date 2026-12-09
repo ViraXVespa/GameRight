@@ -42,3 +42,9 @@ Issues = "https://github.com/ViraXVespa/GameRight/issues"
 [tool.setuptools.packages.find]
 where = ["src"]
 namespaces = true
+
+# The toolset's own deps manifest (issue #96) ships inside the package
+# so `gameright prove deps` can aggregate the manifests of the toolsets
+# actually installed.
+[tool.setuptools.package-data]
+"gameright.media" = ["data/deps.toml"]

@@ -107,22 +107,17 @@ Then finish the machine setup ([setup.md](setup.md)):
 gameright prove deps
 ```
 
-`prove deps` reads GameRight's **own** dependency manifest —
-declared once in GameRight's `deps.toml`, bundled inside the
-installed `gameright-core` package; your project does not
-author one. It prints one line per external program (Python,
-git, ffmpeg/ffprobe, Godot 4, Tesseract, and the optional
-ones), found with its version and location or `MISSING` with
-how to get it, and fails while any required program is absent.
-Setup is finished when it says `RESULT PASS`.
-
-One seam bites here, named plainly: the manifest is
-monorepo-shaped — Godot, Tesseract, and ffmpeg are `required`
-for the whole toolset family, so a generic-only install on a
-non-Godot project still fails the gate over Godot. No generic
-command shells out to Godot; it is a manifest-scoping
-limitation, recorded with the other portable-path seams in
-[non-godot.md](non-godot.md).
+`prove deps` reads GameRight's **own** dependency manifests —
+declared per toolset, each bundled inside its installed package;
+your project does not author one. It aggregates the manifests of
+the toolsets you actually installed and prints one line per
+external program that install needs (on a full install: Python,
+git, ffmpeg/ffprobe, Godot 4, Tesseract, and the optional ones),
+found with its version and location or `MISSING` with how to
+get it, and fails while any required program is absent. A
+generic-only install is judged on the generic toolsets' deps
+alone — Godot is not in its universe. Setup is finished when it
+says `RESULT PASS`.
 
 **Payoff:** a working CLI and a machine provably set up.
 **Cost:** one install, plus any missing programs the gate

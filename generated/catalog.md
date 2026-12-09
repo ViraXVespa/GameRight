@@ -159,7 +159,7 @@ Arguments: none.
 
 ### `gameright prove deps`
 
-Check this machine against deps.toml: every external dep the tools need, found or missing.
+Check this machine against the installed toolsets' deps.toml manifests: every external dep they need, found or missing.
 
 Arguments: none.
 
