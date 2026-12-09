@@ -35,7 +35,7 @@ def register(registry: Registry) -> None:
         Command(
             name="export",
             group="ship",
-            help="Export the tree's declared ship target (design/routes.yaml): pages (Web build + postexport stamp) or itch (preset export, verified, version-stamped, optional upload zip).",
+            help="Export the tree's declared ship target (design/routes.yaml): pages (Web build + postexport stamp, or a declared content site assembled as-is), or itch (preset export, verified, version-stamped, optional upload zip).",
             handler="gameright.godot.ship:export_command",
             args=(
                 ship_root_arg,
@@ -52,7 +52,7 @@ def register(registry: Registry) -> None:
         Command(
             name="check",
             group="ship",
-            help="Prove a tree's declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source.",
+            help="Prove a tree's declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source — or, for a declared content site, its source folder and index page.",
             handler="gameright.godot.ship:check_command",
             args=(
                 ship_root_arg,
