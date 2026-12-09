@@ -162,8 +162,11 @@ isn't worth much:
   is on issue #97. The friction it found, stated plainly:
   the design index itself needs a routes door or load-graph
   fails (#162, docs now say so); `doc task`'s owner
-  vocabulary is the origin project's closed set
-  (`build`/`web`/`bot`) (#163, open); the roadmaps guide
+  vocabulary was the origin project's closed set
+  (`build`/`web`/`bot`) (#163, fixed: an owner is now any
+  kebab name the project chooses, declared as
+  `task_owners` in `design/routes.yaml` when the tree
+  wants the set enforced); the roadmaps guide
   misdescribed what `roadmap init` does with the README
   markers (#164, guide corrected); and `prove file-cap`'s
   duplicate-basename rule fails normal Python packaging —
@@ -175,5 +178,5 @@ isn't worth much:
   with the harness vs by hand): on this small, well-kept
   tree the harness boot cost *more*, not less — the numbers
   are recorded on #97 in the benchmark style. Portable is
-  proven; the remaining seams are the two open issues, not
-  fine print.
+  proven; the remaining seam is the one open issue (#165),
+  not fine print.

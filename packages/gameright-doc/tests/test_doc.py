@@ -592,9 +592,12 @@ class TaskTests(TaskCase):
 
     def test_check_catches_problems(self):
         self.new_task()
-        # Break three rules by hand: bad owner, stale index, blocked w/o needs.
+        # Break three rules by hand: misshapen owner, stale index,
+        # blocked w/o needs. (Since #163 the owner vocabulary is
+        # open — "nobody" would be a valid name here; a name that
+        # is not a lowercase kebab name is the broken shape now.)
         path = self.root / "design/tasks/first-task.md"
-        text = path.read_text(encoding="utf-8").replace("owner: web", "owner: nobody")
+        text = path.read_text(encoding="utf-8").replace("owner: web", "owner: Web Team")
         path.write_text(text, encoding="utf-8")
         self.write("design/tasks/stuck.md", "# Stuck\n\nid: stuck\nowner: bot\nstatus: blocked\ndone-when: x\n")
         found = self.task("check")
@@ -603,6 +606,72 @@ class TaskTests(TaskCase):
         self.assertIn("owner:", joined)
         self.assertIn("blocked with no", joined)
         self.assertIn("stale", joined)
+
+    def test_new_accepts_the_projects_own_owner(self):
+        # Issue #163: the owner vocabulary is the project's, not the
+        # tool's — a name from no shipped list is accepted as-is.
+        found = self.new_task(owner="library")
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("owner: library", self.read("design/tasks/first-task.md").decode())
+        self.assertEqual(self.task("check").status, "PASS")
+        self.assertEqual(self.task("list", owner="library").fields["count"], 1)
+
+    def test_new_refuses_a_misshapen_owner(self):
+        for bad in ("Web Team", "Library!", "two words", ""):
+            found = self.new_task("bad-owner-task", owner=bad)
+            self.assertEqual(found.status, "FAIL", bad)
+            self.assertIn("kebab", found.lines[0], bad)
+        self.assertFalse((self.root / "design/tasks/bad-owner-task.md").exists())
+
+    def test_legacy_owners_still_pass_undeclared(self):
+        # Backwards compat: the demo's three names validate exactly
+        # as before in a tree that declares nothing.
+        for i, owner in enumerate(("build", "web", "bot")):
+            self.assertEqual(self.new_task(f"task-{i}", owner=owner).status, "PASS")
+        self.assertEqual(self.task("check").status, "PASS")
+
+    def test_declared_owners_are_enforced(self):
+        self.write("design/routes.yaml", "task_owners: [library, docs]\n")
+        self.assertEqual(self.new_task(owner="library").status, "PASS")
+        refused = self.new_task("other-task", owner="build")
+        self.assertEqual(refused.status, "FAIL")
+        self.assertIn("library", refused.lines[0])
+        self.assertFalse((self.root / "design/tasks/other-task.md").exists())
+        # A hand-written file naming an undeclared owner fails check.
+        self.write(
+            "design/tasks/stray.md",
+            "# Stray\n\nid: stray\nowner: build\nstatus: open\ndone-when: x\n",
+        )
+        self.task("index")
+        found = self.task("check")
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("task_owners", "\n".join(found.lines))
+
+    def test_declared_owners_block_form_and_legacy_names(self):
+        # The declaration is the project's list, in either list
+        # shape routes.yaml allows; the demo's names work when the
+        # project declares them for itself.
+        self.write("design/routes.yaml", "task_owners:\n  - build\n  - library\n")
+        self.assertEqual(self.new_task(owner="build").status, "PASS")
+        self.assertEqual(self.new_task("second-task", owner="library").status, "PASS")
+        self.assertEqual(self.task("check").status, "PASS")
+
+    def test_broken_owner_declaration_is_reported_not_defaulted(self):
+        self.write("design/routes.yaml", "task_owners: library\n")
+        refused = self.new_task(owner="library")
+        self.assertEqual(refused.status, "FAIL")
+        self.assertIn("task_owners", refused.lines[0])
+        checked = self.task("check")
+        self.assertEqual(checked.status, "FAIL")
+        self.assertIn("task_owners", "\n".join(checked.lines))
+
+    def test_index_orders_demo_owners_first_then_alphabetical(self):
+        self.new_task("a-task", owner="web")
+        self.new_task("b-task", owner="docs")
+        self.new_task("c-task", owner="build")
+        readme = self.read("design/tasks/README.md").decode()
+        positions = [readme.index(f"{t}-task") for t in ("c", "a", "b")]
+        self.assertEqual(positions, sorted(positions))
 
     def test_check_missing_folder_fails_but_list_degrades(self):
         bare = Path(tempfile.mkdtemp())
@@ -887,6 +956,17 @@ class CliDispatchTests(TreeCase):
         code, out = self.run_cli(
             ["doc", "task", "new", "--root", str(self.root), "--id", "cli-task",
              "--owner", "bot", "--title", "CLI", "--done-when", "done", "--resume", "read it"]
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("RESULT PASS", out)
+
+    def test_task_via_cli_with_a_projects_own_owner(self):
+        # Issue #163 at the surface the adopter hit: argparse itself
+        # refused --owner library before the handler ever ran.
+        self.write("design/tasks/README.md", TASKS_README)
+        code, out = self.run_cli(
+            ["doc", "task", "new", "--root", str(self.root), "--id", "typing-doc",
+             "--owner", "library", "--title", "CLI", "--done-when", "done", "--resume", "read it"]
         )
         self.assertEqual(code, 0)
         self.assertIn("RESULT PASS", out)

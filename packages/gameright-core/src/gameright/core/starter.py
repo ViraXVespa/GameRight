@@ -1758,7 +1758,7 @@ def build_starter(root, *, topic: str = "first-topic",
     if not (root_path / "design/tasks").is_dir():
         code, glines = _run_cli([
             "doc", "task", "new",
-            "--id", STARTER_TASK_ID, "--owner", "build",
+            "--id", STARTER_TASK_ID, "--owner", "docs",
             "--title", STARTER_TASK_TITLE,
             "--done-when",
             "design/overview.md, design/constraints.md and the "
