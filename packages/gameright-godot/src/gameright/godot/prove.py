@@ -170,9 +170,8 @@ def _godot_qa_missing(what: str) -> Found:
             f"{what} needs the godot_qa kit (folded into the "
             "gameright-godot package), which is not importable for "
             "this Python.",
-            "Install it with: python3 -m pip install ./packages/gameright-godot "
-            "(from the tools repo), or run the checker standalone: "
-            "python -m godot_qa.",
+            "Install it with: python3 -m pip install gameright-godot, "
+            "or run the checker standalone: python -m godot_qa.",
         ],
         fields={"godot_qa": "missing"},
     )
