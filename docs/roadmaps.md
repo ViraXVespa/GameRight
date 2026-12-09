@@ -69,12 +69,14 @@ gameright doc roadmap init --mode pillars      # pillar mode
 ```
 
 `init` writes a starter `design/roadmap.yaml` (declaring the
-mode, so the choice is on the record) and places the README
-progress markers — `<!-- roadmap:begin -->` /
-`<!-- roadmap:end -->` — where the rendered block will live
-(before the first `##` heading, or at the end of the README).
-It refuses, writing nothing, when a roadmap already exists or
-the README already carries the markers.
+mode, so the choice is on the record). It refuses, writing
+nothing, when a roadmap already exists. The README progress
+markers are yours to place: put the pair
+`<!-- roadmap:begin -->` / `<!-- roadmap:end -->` where the
+rendered block should live in your README (before the first
+`##` heading, or at the end, are the usual spots) before the
+first `render` — `render` refuses in plain words while they
+are absent and writes nothing.
 
 Then declare the groups and the first items:
 

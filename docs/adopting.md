@@ -309,7 +309,11 @@ The rule load-graph enforces, both ways: every `design/*.md`
 path named anywhere in `routes.yaml` must exist, and every
 Markdown file under `design/` must be named in `routes.yaml`
 (`design/changelog/`, `design/refs/`, and `design/tasks/` are
-exempt). Verified consequence: the moment you add a second
+exempt). The folder index is no exception: `design/README.md`
+counts as a design doc for this rule, so give it a door like
+any other (a door named `index` is the shape the worked
+examples use) — an unrouted index is the first load-graph
+failure most adopters meet. Verified consequence: the moment you add a second
 design doc — the code map below, say — load-graph fails with
 `design doc not routed in routes.yaml` until you route it.
 Give each doc a door, as the example project did for its map:
