@@ -37,12 +37,26 @@ The format, exactly as the demo defines it (do not invent a new one):
   already lists joins that folder's run as a bare basename; a second
   same-folder file is joined with `` + ``, later ones with ``, ``).
 - ``sweep`` prints a per-system coverage checklist: every listed path
-  with exists yes/NO, the cluster-folder helpers beside each facade,
+  with exists yes/NO, the cluster members beside each listed file,
   and the system's design doc when one exists. One demo wart is kept
   on purpose: sweep checks every resolved tick with ``is_file()``, so
   a folder tick reports exists: NO and fails the sweep (the demo's own
   Combat sweep FAILs on exactly its two folder ticks). Recorded here
   so a future fix is a deliberate behaviour change, not a port drift.
+- Sweep's cluster detection is per-language, by design (issue #106):
+  ``CLUSTER_SHAPES`` maps a file suffix to one shape function with
+  the contract ``(root, listed rel path) -> [cluster-member rel
+  paths]``, and ``build_sweep`` consults that registry — it holds no
+  per-language conditionals of its own. Two shapes are registered:
+  GDScript (the demo's facade shape: the sibling ``<stem>/`` folder's
+  ``*.gd`` helpers) and Python (the package is the cluster unit: a
+  listed ``__init__.py`` anchor clusters its package's direct ``*.py``
+  modules and its direct subpackages' ``__init__.py`` anchors; a
+  listed module with a same-stem package directory clusters that
+  package's direct ``*.py`` modules). Cluster lines never affect the
+  sweep's verdict. Adding a language is one shape function, one
+  registry entry, and tests; a suffix with no registered shape
+  simply gets no cluster lines.
 
 Rebuilt, not copied: the demo's modules lean on its boot/agent_log/
 gd_lib/md_format_lib stack; here everything is stdlib-only, the
@@ -66,6 +80,7 @@ only place rows are parsed for coverage or mutated.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
 
@@ -861,6 +876,68 @@ def _sweep_resolved(live_cell: str) -> list[str]:
     return uniq
 
 
+# ---------------------------------------------------------------------------
+# cluster shapes — one per language, registered by file suffix (issue #106)
+#
+# A shape function takes the tree root and one listed path (repo-relative
+# posix) and returns the cluster-member paths (repo-relative posix) that
+# belong with it — the files a reader navigates to from the listed one.
+# build_sweep consults CLUSTER_SHAPES by suffix and holds no per-language
+# conditionals; a suffix with no registered shape gets no cluster lines.
+# Cluster lines are a coverage aid only: they never affect the verdict.
+# To add a language: write one shape function, register it here, add
+# tests. A shape never returns the listed path itself (the sweep already
+# prints it as a path line).
+# ---------------------------------------------------------------------------
+
+
+def _gdscript_cluster(root: Path, listed: str) -> list[str]:
+    """The GDScript facade shape (the demo's): the helpers in the
+    sibling folder named after the listed file's stem."""
+    folder = root / Path(listed).parent / Path(listed).stem
+    if not folder.is_dir():
+        return []
+    return [h.relative_to(root).as_posix() for h in sorted(folder.glob("*.gd"))]
+
+
+def _python_cluster(root: Path, listed: str) -> list[str]:
+    """The Python shape: the package is the cluster unit.
+
+    A listed package anchor (``<pkg>/__init__.py``) clusters the
+    package's own modules — the ``*.py`` files directly in ``<pkg>/`` —
+    plus the ``__init__.py`` of each direct subpackage. A listed module
+    with a sibling package directory of the same stem (containing
+    ``__init__.py``) clusters that package's direct ``*.py`` modules,
+    the mirror of the GDScript facade shape. A plain module with
+    neither has no cluster.
+    """
+    path = Path(listed)
+    if path.name == "__init__.py":
+        pkg = root / path.parent
+        if not pkg.is_dir():
+            return []
+        members = [
+            m.relative_to(root).as_posix()
+            for m in sorted(pkg.glob("*.py"))
+            if m.relative_to(root).as_posix() != listed
+        ]
+        for sub in sorted(d for d in pkg.iterdir() if d.is_dir()):
+            anchor = sub / "__init__.py"
+            if anchor.is_file():
+                members.append(anchor.relative_to(root).as_posix())
+        return members
+    sibling = root / path.parent / path.stem
+    if sibling.is_dir() and (sibling / "__init__.py").is_file():
+        return [m.relative_to(root).as_posix() for m in sorted(sibling.glob("*.py"))]
+    return []
+
+
+CLUSTER_SHAPES: dict[str, Callable[[Path, str], list[str]]] = {
+    ".gd": _gdscript_cluster,
+    ".py": _python_cluster,
+}
+
+
 def build_sweep(root: Path, system: str = "") -> Found:
     """A coverage checklist for one system, or every system."""
     if not root.is_dir():
@@ -897,13 +974,12 @@ def build_sweep(root: Path, system: str = "") -> Found:
             if not exists:
                 missing_total += 1
         for p in uniq:
-            if p.endswith(".gd"):
-                stem = Path(p).stem
-                folder = root / Path(p).parent / stem
-                if folder.is_dir():
-                    for helper in sorted(folder.glob("*.gd")):
-                        rel = helper.relative_to(root).as_posix()
-                        lines.append(f"  cluster: {rel}")
+            shape = CLUSTER_SHAPES.get(Path(p).suffix)
+            if shape is None:
+                continue
+            for rel in shape(root, p):
+                if rel != p:
+                    lines.append(f"  cluster: {rel}")
         design = root / "design" / f"{r.system.lower().replace(' ', '-')}.md"
         if design.is_file():
             lines.append(f"  design: {design.relative_to(root).as_posix()}")

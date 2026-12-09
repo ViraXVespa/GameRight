@@ -207,6 +207,21 @@ demo's results including its folder-tick wart (a folder tick is
 checked with `is_file()`, so it reports missing — kept deliberately,
 not silently fixed).
 
+Sweep's cluster lines — the files that belong with a listed file —
+are per-language by design. `CLUSTER_SHAPES` in
+`gameright.doc.codemap` maps a file suffix to one shape function
+with the contract *(root, listed path) → cluster-member paths*;
+`sweep` consults the registry and holds no per-language conditionals
+of its own. Two shapes are registered: GDScript (the sibling
+`<stem>/` folder's `*.gd` helpers — the facade shape) and Python
+(the package is the cluster unit: a listed `__init__.py` anchor
+clusters its package's direct modules and its direct subpackages'
+anchors; a listed module with a same-stem package directory
+clusters that package's direct modules). Cluster lines never affect
+the sweep's verdict. **Adding a cluster shape** for a new language
+is one shape function, one registry entry, and tests; a suffix with
+no registered shape simply gets no cluster lines.
+
 ## `gameright doc roadmap <init|milestone|add|set|list|show|render|check>`
 
 A project's roadmap as a single source of truth: one file,
