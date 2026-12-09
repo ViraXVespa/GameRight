@@ -1,0 +1,3 @@
+changed: 256 px changed (100.00%), score 0.333333, max delta 170, mean delta 170.0
+changed box [0, 0, 16, 16], 1 region(s)
+RESULT PASS verdict=changed changed_px=256 ratio=1.0 score=0.333333

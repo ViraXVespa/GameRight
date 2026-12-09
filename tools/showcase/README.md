@@ -1,0 +1,92 @@
+# The showcase site — how it is built
+
+`site/` at the repo root is GameRight's feature showcase (issue
+#145): a showroom floor whose job is one question for a visitor —
+*is what this offers something I would want?* It is an alternative
+landing page to the README, organized by the visitor's problem (the
+four canonical agent-project situations), with one page per toolset
+department and one feature card per command.
+
+## The floor is generated, never hand-written
+
+```bash
+python3 tools/showcase.py            # rewrite site/
+python3 tools/showcase.py --check    # RESULT FAIL if site/ is stale
+```
+
+The generator (`tools/showcase.py`, stdlib-only) builds the site
+from three inputs:
+
+- **`generated/catalog.md`** — the define-once registry's index.
+  Departments and cards come from here and nowhere else, so the
+  showroom can never claim a command the tool does not have.
+- **`tools/showcase/framing.json`** — the curated layer: the four
+  situations and their proof status, each department's who-it-is-for
+  and situation, the try-it routes, the support lines, and a
+  plain-words *produces* line for every command that has no captured
+  example.
+- **`tools/showcase/examples/*.txt`** — the "what it looks like when
+  it works" blocks: real captured command output (see below).
+
+Generation validates as it goes: a catalog command with no framing
+entry, a framing entry naming a command or department the catalog
+does not have, or an example with no RESULT line all fail the build
+in plain words. A registry change therefore cannot land without its
+showroom card, and `tests/test_showcase.py` pins the completeness,
+the freshness (committed site == fresh generation) and the claims
+discipline: no unqualified token-efficiency claim anywhere on the
+floor, the support matrix exactly as published (Python 3.11+
+declared / CI-tested on 3.12, Godot 4), and portability framed as
+by-structure until issue #97's proof lands.
+
+## Captures are real runs
+
+Every example block is the verbatim stdout of an actual run —
+against this repo where the command works here, or against a small
+fixture built for the purpose (a generated PNG pair for `img`, a
+testsrc clip and a one-cue spec for `media`, a messy `.gd` file for
+`lint`). Captures are refreshed by hand when a command's output
+changes on purpose; each must keep its RESULT line, and the tests
+fail a capture that loses it. Captures may show the capturing
+machine's paths and dependency versions — they are records of real
+runs, not illustrations.
+
+Commands whose honest output needs a Godot game project (most of
+`shot`, the Godot halves of `prove` and `lint`) carry the framing's
+produces line instead of a block. Nothing on the floor is a
+mock-up of output.
+
+## Why this is not a `gameright ship` export
+
+The issue asked for the showroom to be produced by GameRight's own
+ship Pages export — the dogfood being the point. It cannot be,
+today: the ship pages target exports a *Godot Web build* (mips →
+import → `--export-release` → postexport stamp) and degrades to a
+plain-words INFO on any tree that is not a Godot project — this
+repo included, as the `ship check` capture on the ship department
+page shows. There is no ship route that publishes a *content* site.
+That gap is filed as issue #154 with the evidence and a sketch of
+the fix.
+
+What the showroom does take from the ship machinery is its
+assumption about where a tree's Pages site lives: `ship notes`
+publishes into `<root>/site` by default, so the generated site
+lives in `site/`.
+
+## Deployment (a later, separate step — not done by any PR)
+
+The workflow `.github/workflows/pages.yml` is **manual-trigger
+only**; merging anything in this repo deploys nothing. When the
+site is to go live, a human:
+
+1. Repo **Settings → Pages → Build and deployment → Source**:
+   choose **GitHub Actions**.
+2. **Actions → “Pages (showcase)” → Run workflow.** The workflow
+   first proves the committed site is fresh
+   (`tools/showcase.py --check`), then uploads `site/` as the
+   Pages artifact and deploys it.
+
+To make pushes to main redeploy automatically afterwards, add a
+`push` trigger for the `site/**` and `tools/showcase/**` paths to
+that workflow — deliberately left off until the site is live and
+wanted.

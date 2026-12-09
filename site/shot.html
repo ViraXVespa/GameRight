@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameRight — shot</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div class="wrap">
+<nav class="crumb"><a href="index.html">← the showroom floor</a></nav>
+<h2>gameright shot — Produce evidence: screenshots, bake checks, perf visuals.</h2>
+<p class="lede">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<div class="situation"><p class="visitor">The agent says it&#x27;s done and I can&#x27;t verify what actually changed.</p><p>Proof is a command, not a claim. The prove group runs the checks a change set needs and ends in one verdict; the shot and img groups produce evidence a reviewer can open — screenshots, pixel diffs, image facts; and every command in the harness ends in the same machine-readable RESULT line, so &#x27;done&#x27; always names what was checked and what it found.</p></div>
+<article class="card" id="cmd-shot-about" data-command="shot about">
+<h3><code>gameright shot about</code></h3>
+<p>Describe the shot phase group and list its commands.</p>
+<p class="label">What it looks like when it works</p>
+<pre>shot — Produce evidence: screenshots, bake checks, perf visuals.
+  gameright shot about         Describe the shot phase group and list its commands.
+  gameright shot bake-check    Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).
+  gameright shot capture       Capture a posed-camera postcard of one scene through the game&#x27;s shot protocol.
+  gameright shot crop          Crop one region of a PNG and enlarge it (nearest-neighbour).
+  gameright shot diff          Before/after pixel diff of two PNGs, or two folders paired by file name.
+  gameright shot flow          Run one scripted shot flow: scripted input, shots, and asserts in one Godot boot.
+  gameright shot flows         Survey the shot flows in a tree: one line per flow, no pictures taken.
+  gameright shot fullmap       The whole dungeon floor in one PNG: the game&#x27;s sweep op tiles the floor, this stitches the tiles and scores the seams.
+  gameright shot gaps          UI states with no shot flow, and flow problems, from a tree&#x27;s states.json.
+  gameright shot inspect       Named image facts about one PNG: describe, blank, contrast.
+  gameright shot movie         Record a catalog movie (tools/data/movies.json): scenario setup plus an input timeline, cut between its marks into an MP4.
+  gameright shot ocr           Read a PNG (or one box in it) with the local Tesseract and rate the read ok/weak/fail (confidence, x-height, contrast, optional expected text).
+  gameright shot review        A second opinion on PNGs: stage them with a job file in a scratch folder and run an external reviewer program over them; its report.md verdict is the result.
+  gameright shot show          Stage picture sheets in one prove-view folder (one sheet per group) and open the first sheet.
+  gameright shot textsize      On-screen text sizes per screen and viewport in CSS px, from tools/data/text-size.json; --gate fails on under-floor text in gated viewports.
+  gameright shot tutorial      How-to-Play screenshots from tools/data/tutorial_shots.json: check the manifest, or --run to capture and stage every topic&#x27;s frame.
+  gameright shot zoom          Enlarge regions of a shot, from its full-size original in full/ when one is kept; several regions become one labeled montage.
+RESULT INFO group=shot</pre>
+<p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-bake-check" data-command="shot bake-check">
+<h3><code>gameright shot bake-check</code></h3>
+<p>Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).</p>
+<p class="label">What it produces</p>
+<p>Compares each committed bake PNG against the stamp in its light source and fails on any mismatch — the same mismatch the game itself crashes on.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-capture" data-command="shot capture">
+<h3><code>gameright shot capture</code></h3>
+<p>Capture a posed-camera postcard of one scene through the game&#x27;s shot protocol.</p>
+<p class="label">What it produces</p>
+<p>Stages the scene&#x27;s postcard PNG in the prove-view folder and reports the path and size — a picture a reviewer can open.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-crop" data-command="shot crop">
+<h3><code>gameright shot crop</code></h3>
+<p>Crop one region of a PNG and enlarge it (nearest-neighbour).</p>
+<p class="label">What it produces</p>
+<p>Writes the cropped, enlarged PNG and reports its new dimensions and path.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-diff" data-command="shot diff">
+<h3><code>gameright shot diff</code></h3>
+<p>Before/after pixel diff of two PNGs, or two folders paired by file name.</p>
+<p class="label">What it produces</p>
+<p>Pairs the PNGs and reports per pair the changed share and score, with diff images written for the pairs that moved.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-flow" data-command="shot flow">
+<h3><code>gameright shot flow</code></h3>
+<p>Run one scripted shot flow: scripted input, shots, and asserts in one Godot boot.</p>
+<p class="label">What it produces</p>
+<p>Boots the game once, plays the flow&#x27;s scripted input, and reports each shot and assert as it passes or fails.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-flows" data-command="shot flows">
+<h3><code>gameright shot flows</code></h3>
+<p>Survey the shot flows in a tree: one line per flow, no pictures taken.</p>
+<p class="label">What it produces</p>
+<p>One line per shot flow in the tree — its name, its shots, its asserts — a survey with no pictures taken.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-fullmap" data-command="shot fullmap">
+<h3><code>gameright shot fullmap</code></h3>
+<p>The whole dungeon floor in one PNG: the game&#x27;s sweep op tiles the floor, this stitches the tiles and scores the seams.</p>
+<p class="label">What it produces</p>
+<p>Stitches the floor sweep into one PNG and reports the seam scores, so a bad stitch is a number, not a surprise.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-gaps" data-command="shot gaps">
+<h3><code>gameright shot gaps</code></h3>
+<p>UI states with no shot flow, and flow problems, from a tree&#x27;s states.json.</p>
+<p class="label">What it produces</p>
+<p>Lists the UI states with no shot flow, and any flow problems, from the tree&#x27;s states.json — the coverage holes, named.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-inspect" data-command="shot inspect">
+<h3><code>gameright shot inspect</code></h3>
+<p>Named image facts about one PNG: describe, blank, contrast.</p>
+<p class="label">What it produces</p>
+<p>Named facts about one PNG — dimensions, blank-or-not, contrast figures — as a short list with a RESULT line.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-movie" data-command="shot movie">
+<h3><code>gameright shot movie</code></h3>
+<p>Record a catalog movie (tools/data/movies.json): scenario setup plus an input timeline, cut between its marks into an MP4.</p>
+<p class="label">What it produces</p>
+<p>Cuts the recorded scenario between its marks into an MP4 and reports the file, its length and its size.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-ocr" data-command="shot ocr">
+<h3><code>gameright shot ocr</code></h3>
+<p>Read a PNG (or one box in it) with the local Tesseract and rate the read ok/weak/fail (confidence, x-height, contrast, optional expected text).</p>
+<p class="label">What it produces</p>
+<p>The text Tesseract read, with its ok/weak/fail rating and the confidence, x-height and contrast behind the rating.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-review" data-command="shot review">
+<h3><code>gameright shot review</code></h3>
+<p>A second opinion on PNGs: stage them with a job file in a scratch folder and run an external reviewer program over them; its report.md verdict is the result.</p>
+<p class="label">What it produces</p>
+<p>Stages the PNGs with a job file in a scratch folder and reports the external reviewer&#x27;s verdict from its report.md.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-show" data-command="shot show">
+<h3><code>gameright shot show</code></h3>
+<p>Stage picture sheets in one prove-view folder (one sheet per group) and open the first sheet.</p>
+<p class="label">What it produces</p>
+<p>Builds one picture sheet per group in the prove-view folder and opens the first sheet for the reviewer.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-textsize" data-command="shot textsize">
+<h3><code>gameright shot textsize</code></h3>
+<p>On-screen text sizes per screen and viewport in CSS px, from tools/data/text-size.json; --gate fails on under-floor text in gated viewports.</p>
+<p class="label">What it produces</p>
+<p>A per-screen table of on-screen text sizes in CSS px for each viewport; --gate fails any gated viewport with under-floor text.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-tutorial" data-command="shot tutorial">
+<h3><code>gameright shot tutorial</code></h3>
+<p>How-to-Play screenshots from tools/data/tutorial_shots.json: check the manifest, or --run to capture and stage every topic&#x27;s frame.</p>
+<p class="label">What it produces</p>
+<p>Checks the tutorial-shots manifest against the tree — or, with --run, captures and stages every topic&#x27;s frame and reports each one.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-zoom" data-command="shot zoom">
+<h3><code>gameright shot zoom</code></h3>
+<p>Enlarge regions of a shot, from its full-size original in full/ when one is kept; several regions become one labeled montage.</p>
+<p class="label">What it produces</p>
+<p>Writes the enlarged region crops — several regions become one labelled montage — and reports the output paths.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap">
+<p>Generated by tools/showcase.py from generated/catalog.md — do not edit by hand.<br>
+GameRight 0.1.5 · <a href="https://github.com/ViraXVespa/GameRight">github.com/ViraXVespa/GameRight</a> · <a href="https://pypi.org/project/gameright/">PyPI</a> · <a href="https://github.com/ViraXVespa/GameRight/blob/main/generated/catalog.md">the full command catalog</a></p>
+</div>
+</footer>
+</body>
+</html>

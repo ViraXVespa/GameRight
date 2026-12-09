@@ -1,0 +1,9 @@
+docs-size: 23 docs, 7 at or over 8000 bytes
+OVER CHANGELOG.md bytes=150044
+OVER docs/adopting.md bytes=31378
+OVER docs/doc.md bytes=25825
+OVER docs/roadmaps.md bytes=12550
+OVER README.md bytes=10242
+OVER docs/core.md bytes=8579
+OVER docs/godot-ship.md bytes=8313
+RESULT INFO files=23 over=7 limit=8000

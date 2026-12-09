@@ -1,0 +1,3 @@
+No files of the configured types (python (.py), gdscript (.gd)) under the code roots (scripts, tools/data) in /home/hatch/workspace/GameRight-showcase.
+File-cap examined nothing, so this is not a PASS: point the tree's code_roots at its code, or declare its file types in design/routes.yaml.
+RESULT INFO checked=0 roots=scripts,tools/data

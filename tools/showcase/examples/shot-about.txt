@@ -1,0 +1,19 @@
+shot — Produce evidence: screenshots, bake checks, perf visuals.
+  gameright shot about         Describe the shot phase group and list its commands.
+  gameright shot bake-check    Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).
+  gameright shot capture       Capture a posed-camera postcard of one scene through the game's shot protocol.
+  gameright shot crop          Crop one region of a PNG and enlarge it (nearest-neighbour).
+  gameright shot diff          Before/after pixel diff of two PNGs, or two folders paired by file name.
+  gameright shot flow          Run one scripted shot flow: scripted input, shots, and asserts in one Godot boot.
+  gameright shot flows         Survey the shot flows in a tree: one line per flow, no pictures taken.
+  gameright shot fullmap       The whole dungeon floor in one PNG: the game's sweep op tiles the floor, this stitches the tiles and scores the seams.
+  gameright shot gaps          UI states with no shot flow, and flow problems, from a tree's states.json.
+  gameright shot inspect       Named image facts about one PNG: describe, blank, contrast.
+  gameright shot movie         Record a catalog movie (tools/data/movies.json): scenario setup plus an input timeline, cut between its marks into an MP4.
+  gameright shot ocr           Read a PNG (or one box in it) with the local Tesseract and rate the read ok/weak/fail (confidence, x-height, contrast, optional expected text).
+  gameright shot review        A second opinion on PNGs: stage them with a job file in a scratch folder and run an external reviewer program over them; its report.md verdict is the result.
+  gameright shot show          Stage picture sheets in one prove-view folder (one sheet per group) and open the first sheet.
+  gameright shot textsize      On-screen text sizes per screen and viewport in CSS px, from tools/data/text-size.json; --gate fails on under-floor text in gated viewports.
+  gameright shot tutorial      How-to-Play screenshots from tools/data/tutorial_shots.json: check the manifest, or --run to capture and stage every topic's frame.
+  gameright shot zoom          Enlarge regions of a shot, from its full-size original in full/ when one is kept; several regions become one labeled montage.
+RESULT INFO group=shot

@@ -1,0 +1,3 @@
+catalogs: 354 gameright command references in docs, 0 stale generated files
+generated surfaces are current and every gameright reference names a real command
+RESULT PASS refs=354 stale=0 problems=0

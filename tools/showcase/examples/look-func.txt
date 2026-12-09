@@ -1,0 +1,23 @@
+# ship_config — packages/gameright-core/src/gameright/core/found.py L586-675 (90 line(s))
+def ship_config(root: Path) -> tuple[dict, str]:
+    """(config, problem) for a tree's declared ship target.
+
+    The config always carries the three keys, with defaults filled:
+
+        target   "pages" (the default) or "itch"
+        preset   the export preset name for the target
+                 ("Web" when a pages tree declares none)
+        channel  the itch channel / platform label ("" when a tree
+                 declares none; an itch tree must declare one)
+
+    A project declares its release target with a top-level ``ship``
+    section in design/routes.yaml — the file that already declares
+    the tree's layout to the tools (code_roots, file_types):
+
+        ship:
+          target: itch
+          preset: "Windows Desktop"
+          channel: windows
+
+... 70 more line(s); --full prints the whole declaration
+RESULT PASS name=ship_config found=1 path=packages/gameright-core/src/gameright/core/found.py

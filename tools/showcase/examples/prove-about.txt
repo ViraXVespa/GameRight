@@ -1,0 +1,19 @@
+prove — Verify changes: gates, checks, smokes.
+  gameright prove about        Describe the prove phase group and list its commands.
+  gameright prove build        The one batch gate: import + script-cap + load-graph + gd-load over a Godot project, one verdict.
+  gameright prove catalogs     Check a tree's generated surfaces against the registry and its docs' gameright references against the command list.
+  gameright prove contracts    Check the command contract: every registered handler resolves and the CLI parser carries every command.
+  gameright prove deps         Check this machine against the installed toolsets' deps.toml manifests: every external dep they need, found or missing.
+  gameright prove docs-size    Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.
+  gameright prove dupes        Duplicate-code sweep (godot-qa kit): duplicate functions, repeated blocks and literal-blind repeats; --gate checks them against the tree's allow file.
+  gameright prove file-cap     Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes).
+  gameright prove gd-load      Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.
+  gameright prove import       Headless editor import of a Godot project, then a static load of every live script.
+  gameright prove load-graph   Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.
+  gameright prove prove        Diff-driven verification: pick the checks a change set needs, run them, one verdict.
+  gameright prove script-cap   Check a Godot tree's scripts: duplicate .gd basenames, strays outside the code roots (design/routes.yaml code_roots; default scripts/ + tools/data/), and the size cap.
+  gameright prove selftests    Run a target repo's own selftests: its unittest suite and its --selftest scripts.
+  gameright prove smoke        Run a Godot project's smoke phases: one surface, --mode headless (bot/CI) or display (PC).
+  gameright prove unused       Dead-code sweep (godot-qa kit): unreachable files, funcs and vars by reference graph from the project's real roots (report only; nothing is deleted).
+  gameright prove warnscan     Warning sweep: run a Godot project headless, parse warnings/errors into findings, diff against a baseline.
+RESULT INFO group=prove
