@@ -8,6 +8,549 @@ entries into this file under the new version's heading. The format
 and mechanics are documented in `changelog/README.md`; the tooling is
 `gameright doc changelog`.
 
+## 0.1.2 — 2026-12-08
+
+- The token-benchmark recorder (`benchmarks/runner/record.py`) gains
+  an honest third MCP environment state: `env_mcp` now accepts
+  `unavailable` alongside `absent` and `verified`. Some agent
+  runtimes cannot attach an MCP server to a session at all, so
+  with-arm trials there can only exercise the CLI surface (the same
+  generated registry the MCP surface serves) — until now the suite
+  forced a choice between claiming a verification that never happened
+  and not recording the run. With-arm rows accept `verified` or
+  `unavailable`; WITHOUT rows still require `absent`, and refusals
+  stay plain and specific. The rendered summary flags every
+  unavailable run with a † marker and carries a standing header note
+  when any exist: those runs measure the CLI surface, and the
+  MCP-enabled comparison for those cells is still owed. Medians and
+  the payback math are unchanged — the flag is provenance, not a
+  scoring change. The protocol README's Environment control section
+  states the new state and when it applies, and new recorder tests
+  pin the accept/refuse matrix and the summary flagging.
+
+- Benchmarks: the first measured trials are recorded — godot-open-rpg Guard job, 18 runs across the three arms and both prompts, with setup costs for both tiers, per-run wall-clock durations, and the rendered summary. record.py learns an optional duration_seconds field (turns likewise optional — a runtime may expose no trustworthy turn count), and the subject check now accepts any matching changelog entry instead of only the first glob match, which failed every configured-tree run by construction.
+
+- The benchmark summary now reports the input/output token split
+  beside every headline total (issue #88). The recorder has always
+  required `--input-tokens` and `--output-tokens` per row and stored
+  both in `results.jsonl`; only the rendering headlined totals. The
+  per-arm tables gain median input and median output columns over
+  the same successful-run population as the median total, and the
+  setup-cost line reports each tier's total with its input/output
+  medians beside it. No measured number changes — the regenerated
+  `benchmarks/results/SUMMARY.md` carries identical totals, with
+  the split as the only delta — and a new recorder test pins the
+  split's presence in the rendered summary.
+
+- `doc changelog` version derivation now recognizes the common
+  version-heading shapes — `## 1.2.3`, `## v1.2.3`, `## [1.2.3]`,
+  `## [v1.2.3]`, with or without a date suffix — instead of only
+  GameRight's own plain shape (issue #65). Recognition is
+  read-only: a foreign heading is read as the version it names and
+  never rewritten, and `assemble` inserts the new section before
+  the newest recognized heading, so a Keep-a-Changelog file's
+  first assembled release lands at the top of the record rather
+  than appended below it. The silent fallback is gone: when a
+  changelog carries headings that look like version headings but
+  parse under no recognized shape, derivation refuses in plain
+  words, naming the heading, instead of quietly adopting the
+  largest git tag as the base — the fallback now serves only a
+  changelog with no version-looking headings at all, and `next`
+  reports that origin in its RESULT line (`base_from=tag` beside
+  `base_from=changelog`). The adoption guide's derivation and
+  placement passages and the changelog README describe the new
+  shapes and the refusal.
+
+- Issue #64: the code roots are a project's to declare, and no
+  check passes over an empty universe anymore. A tree declares
+  where its own code lives with a top-level `code_roots` list in
+  `design/routes.yaml` — the file that already declares the
+  tree's layout to the tools — read through one new core helper
+  (`gameright.core.found.code_roots`) so every consumer sees the
+  same universe: `doc code-map check`'s live set, `prove
+  script-cap`'s stray homes (still judged by top-level folder,
+  so the default tops are exactly the demo's scripts / tools /
+  addons), and the lint group's live set, whose copy of the same
+  constant now resolves through the declaration too. Undeclared,
+  the roots are the demo's live set (`scripts/`, `tools/data/`)
+  and existing projects behave exactly as before; a routes.yaml
+  that cannot be read, or a `code_roots` value that is not a
+  list of tree-relative directories, is refused plainly by the
+  verdict consumers instead of being silently defaulted past.
+  And the vacuous PASS is gone: a code-map check whose roots
+  hold no live `.gd` reports INFO saying the UNMAPPED half
+  examined nothing, and a script-cap over a tree whose only
+  scripts are vendored reports INFO instead of passing over
+  none of the project's own code. Both checks carry the
+  effective roots in their RESULT fields. Verified live against
+  the benchmark's full-setup tree (a `src/` layout): code-map
+  check went from PASS with `scripts=0` to a real diff (79
+  scripts, one genuinely UNMAPPED file the setup had added
+  after the map was drawn), and script-cap's 79 layout strays
+  resolved to the one real finding, an over-cap script. The
+  adoption guide's simple-tier seam note is now the declaration
+  mechanism, and the doc / Godot / portable-path / game-setup
+  pages describe it.
+
+- The adoption guide's full tier now means what it says (project
+  owner's ruling, 2026-12-08: "We'll want full script and design
+  setup as part of the full configuration so everything works
+  properly. A partial configuration is not a full configuration.").
+  The token benchmark's full-tier setup of godot-open-rpg authored
+  the design surfaces — routes, code map — but deliberately left
+  the game's scripts in `src/`, recording the move as an open
+  decision; on that tree `doc code-map check` passed vacuously
+  (its live-file universe, `scripts/` + `tools/data/`, held no
+  game scripts) and `prove script-cap` reported every script as
+  a stray. The guide's full section now defines full
+  configuration to include full script and design organization:
+  first-party scripts move under `scripts/`, design docs into
+  their `design/` homes, and the tier's completion checks are
+  stated so none can pass over an empty tree — `doc code-map
+  check` passing non-vacuously (the reader is told how to
+  confirm the check's universe contains the project's scripts),
+  `prove script-cap` free of layout strays, `prove load-graph`
+  passing, `look xref` resolving with default paths. Deferring
+  the layout question is named as what it now is: a partial
+  configuration. The simple tier is untouched — no restructuring
+  there, its seams still documented as seams. The benchmark
+  suite follows: the open-rpg-guard setup yardstick
+  (`benchmarks/subjects/open-rpg-guard/setup-manifest.md`) gains
+  the organization requirements for a full snapshot, and the
+  protocol README records that the 2026-12-08 full-tier rows
+  predate the ruling — their setup is a partial configuration by
+  the current definition, and the with-full numbers stand as
+  measured under that note. No tool behaviour changes; the
+  canonical Try-it prompt is unchanged (its full-setup wording
+  already defers to the guide's full-tier section).
+
+- GameRight's MCP surface is now served, not just generated. A new
+  core command, `gameright doc mcp`, runs an MCP server over stdio
+  (JSON-RPC 2.0, one message per line, standard library only):
+  `tools/list` answers with the same generated definitions the
+  generator commits to `generated/mcp_tools.json`, and `tools/call`
+  dispatches into the same handlers the CLI dispatches to, through
+  the CLI's own parser, returning the command's contract output as
+  the tool result. The posture mirrors DepthDriver's `dd mcp`:
+  read-only by default — a call whose command writes refuses
+  plainly in the result — with `--write` allowing the full set.
+  The registry carries no read/write metadata, so the server
+  classifies every command in one table, keyed on the deciding
+  argument for the action-polymorphic commands (a `doc changelog
+  check` reads, an `assemble` writes, a writer's `--dry-run` writes
+  nothing); a command with no classification counts as writing,
+  and a new test pins the table against the registry so a future
+  command cannot ship unclassified. The registry grows 70 → 71
+  commands and both generated surfaces are regenerated. Docs
+  (core, the docs index, the portable-path page, the core package
+  README, the front-door README) name the serve command and its
+  posture, the adoption guide's contracts example reads 71, and
+  the benchmark protocol records that the MCP cells' GameRight-side
+  blocker is closed — the remaining blocker is an agent harness
+  that can attach an MCP server to its sessions.
+
+- Round-10 audit fixes — five proven defects and one strong one,
+  headlined by a systemic relative-`--root` defect. The shared root
+  helper (`found._root`, and the changelog's own copy) now resolves
+  the root to an absolute path, and every Godot gate (import, gd-load,
+  warnscan, smoke, build) resolves at its entry too: the gates run
+  Godot with the root as both the working directory and the `--path`
+  argument, so a relative root was applied twice (`proj1/proj1`) —
+  import, gd-load, and build FAILed a healthy project, `lint split`'s
+  embedded compile check (which resolves its root) disagreed with the
+  standalone gate on the same tree, and warnscan vacuously PASSed the
+  dead run because it never checked the import run's outcome. warnscan
+  now also fails plainly whenever one of its runs dies (nonzero exit
+  or timeout), with or without a baseline: a run that did not finish
+  cleanly cannot give a clean scan. In the same sweep, `shot review`
+  resolves its staging folder before handing it to the reviewer
+  subprocess as both working directory and `{dir}` argument (a
+  relative `--out` was doubled the same way, and a correct reviewer
+  "left no report.md"). `ship notes` no longer joins the root onto
+  its default site a second time — with a relative root the notes
+  landed in `root/root/site` and the RESULT named that wrong path;
+  an explicit relative `--site` stays root-relative, as before.
+  `doc changelog assemble --date` validates the date as a real
+  YYYY-MM-DD calendar date before anything is written or deleted:
+  any string ("bogus", "2026-13-45", "2026-1-1") was previously
+  written verbatim into the permanent release heading in the same
+  pass that deleted the entry files. `media clip spec` validates the
+  top-level `"in"` field at load (a non-string died as a raw pathlib
+  TypeError, exit 120, no RESULT line, where every sibling field
+  refuses plainly). And `media sfx` validates graph-node shapes and
+  numbers at load — node kinds, arities, and the numeric fields
+  inside sine/noise/mix/cat nodes — in the same plain words the
+  sibling `scale` check uses, instead of failing at render time
+  quoting raw Python errors ("can't multiply sequence by non-int of
+  type 'float'", "list index out of range"); a non-list graph also
+  refuses at load instead of dying on an uncaught KeyError in
+  render.
+
+- Round-11 audit fixes — output paths and failure-path writes.
+  The img group's output side is validated before any work: `img key`,
+  `img remap` (and its `--mask`) and `img compare --heatmap` refuse a
+  destination that is a folder, or whose extension names no format
+  PIL can save, in plain words with a RESULT line, instead of dying
+  inside PIL's save as a raw traceback. The shot group refuses a
+  folder as the `--out` file path in `shot crop`, `shot zoom` and
+  `shot fullmap` the same way, before any write or Godot launch.
+  `media clip` renders beside its destination and renames into place
+  only once the result probes as a real clip, so a failed render no
+  longer overwrites the previous good output with a corrupt husk;
+  an output path that is a folder refuses plainly. `shot flow`
+  refuses a flow whose "steps" is missing, not a list, empty, or
+  holds non-step entries at load — the surveys already counted such
+  flows as broken; the runner no longer launches Godot and burns
+  the whole per-flow timeout on one. `prove dupes --top` and
+  `prove unused --limit` refuse negative values instead of slicing
+  from the end and inventing elided rows that do not exist.
+
+- Round-12 audit fixes — uncreatable destinations, unvalidated
+  ranges, and one escape. Output writers across the toolset prepared
+  their destination with an unguarded folder-create, so a path
+  running through an existing file (or into an uncreatable place)
+  died as a raw traceback with no RESULT line: `img key`,
+  `img compare --heatmap`, `shot crop`, `media clip trim`,
+  `media sfx --out-dir` and `ship notes --site` were each reproduced
+  that way. The guards now live at the shared writers — the img
+  save path, the PNG writer, the clip and sfx write paths, the ship
+  notes publisher, and the doc group's single text writer — so an
+  uncreatable destination is a plain RESULT FAIL naming the
+  destination and why, and the sweep found and covered the same
+  shape in the warnscan baseline save, the ship export output
+  folder, the fullmap tile folder, and the shot review staging.
+  `media clip` validates ranges where it already validated types:
+  `export --width` must be 0 or positive (in a spec step too),
+  `pip --scale` must be positive, and a `--size` of 0 refuses
+  instead of reaching ffmpeg. `lint blanks` fails plainly when an
+  explicitly named path exists but sits outside the tree, matching
+  its missing-path refusal, instead of PASSing over zero scanned
+  files. `shot crop --zoom 0` and `shot zoom --scale 0`/negative
+  refuse plainly instead of silently running at a different zoom or
+  scale — the audit's sweep of the shot group's numeric options
+  found the same silent-default shape in the capture seed, floor
+  and scale, which now honour an explicit 0 the same way.
+  `media sfx --out-dir` is held to the containment its cue names
+  already had: a resolved folder outside `--root` refuses before
+  anything is written.
+
+- Round-13 audit fixes — twelve proven verdict-honesty defects. `prove
+  load-graph` and `look route` now report an unreadable or unparseable
+  routes.yaml as a problem in its own right (a shared honest reader,
+  `read_routes`, replaces read-as-empty parsing); an absent file still
+  degrades to INFO. `prove catalogs` no longer scans assembled release
+  history in CHANGELOG.md — retired commands recorded there are history,
+  not current state — while live docs and unreleased entries are still
+  checked in full, and GameRight's own tree passes again. Shot-group
+  argument refusals (crop --box/--zoom, zoom --scale, diff --tol/
+  --max-ratio, capture --zoom/--scale/--seed/--floor) are RESULT FAIL
+  with exit 1, matching `img compare`, instead of INFO with exit 0.
+  `doc task done`/`update`/`show` validate that the target parses as a
+  task before deleting or mutating anything — a plain notes file or a
+  binary file in design/tasks/ is refused and left untouched. `doc
+  tunable` list/get/diff on a tree with no tunables file degrade to the
+  adoption guide's promised INFO "no rows to read" instead of FAIL.
+  `doc code-map patch` refuses tree-escaping and absolute --add/rename
+  paths and writes nothing. `doc prune --max-mb` refuses a negative
+  budget instead of silently clamping it to zero. `media sfx` refuses
+  duplicate cue names at load (they silently overwrote each other's
+  wavs) and range-checks sine frequencies to (0, 11025] Hz — the
+  Nyquist limit of the 22050 Hz render rate. `media clip caption`
+  refuses having nothing to caption and reversed caption/cue ranges, in
+  the CLI and in compose specs alike; `clip trim` refuses negative
+  times and `clip zoom` refuses reversed ranges instead of silently
+  running a different command; `clip info` fails on a zero-dimension
+  "video" stream (a text file named .png) instead of passing w=0 h=0.
+  The shot surveys (gaps, movie, textsize, tutorial) report a present
+  but unreadable state file as FAIL found=1 unreadable=1, mirroring
+  `shot flows`, never as found=0.
+
+- Round-14 audit fixes — three proven consistency defects. `prove
+  dupes` threshold options (`--min-lines`, `--min-block`, `--min-run`,
+  `--min-clone`, `--gate-score`) refused nothing: a negative threshold
+  counted from below zero and changed the findings (`--min-lines -2`
+  reported rows the default and 0/unset never would). They now refuse
+  plainly, in the shape `--top` already used; the same refusal covers
+  `prove docs-size --limit` (a negative limit put every doc "at or
+  over" it), `prove script-cap --limit` (a negative cap put every
+  script over it), and a negative `--timeout` in `prove selftests`,
+  the `prove` umbrella, and the Godot gates (gd-load, import,
+  warnscan, smoke, build) — a negative timeout expired instantly and
+  reported a timeout that never happened. `media clip join` and
+  `media clip montage` accepted a single input and PASSed a plain
+  re-encode — nothing was joined — contradicting their own help and
+  their two-input siblings (sbs/wipe/pip/ba); they now refuse fewer
+  than two inputs in the siblings' shape, and a compose spec whose
+  "montage" list names fewer than two clips refuses at load (zero
+  segments previously died inside the montage as a raw IndexError
+  traceback). `shot flow` refusals — flow not found, unreadable JSON,
+  bad header, bad steps — are RESULT FAIL with exit 1 instead of
+  RESULT INFO with exit 0, matching every sibling shot refusal, so a
+  driver can tell "the flow ran" from "the flow never ran" by exit
+  code.
+
+- Round-15 audit fix — one proven verdict defect. The `shot` file
+  commands (`crop`, `zoom`, `diff`, `inspect`, `ocr`) answered a
+  missing or unreadable explicitly named input with RESULT INFO
+  found=0 and exit 0, so a driver could not distinguish "the input
+  was missing" from success; `shot show` and the whole `img` group
+  refuse the identical condition with RESULT FAIL and exit 1. Those
+  five commands now refuse the same way: a named input that is
+  missing, a directory where a file is required, or unreadable /
+  corrupt is RESULT FAIL with exit 1 (for `diff`, a file paired
+  against a folder and an unreadable side refuse too). The sweep of
+  the rest of the group found the same shape in two more places,
+  both fixed: `shot ocr`'s bad `--min-conf` argument refusal now
+  exits 1 as FAIL, and `shot capture` with a `--steps` file that
+  does not exist refuses as FAIL instead of INFO (the `shot flow`
+  not-found refusal is the model). Genuine survey commands (gaps,
+  flows, textsize, movie --list, tutorial, bake-check) keep their
+  INFO posture on stateless trees — they name no input file.
+
+- Round-16 audit fixes — two proven defects, both in `shot crop` /
+  `shot zoom`'s output handling. (F1) Their output refusals answered
+  RESULT INFO found=0 with exit 0: `--out` naming a folder (both
+  commands), a crop box that does not overlap the image, and an
+  unwritable destination all produced nothing while telling a
+  driver chaining on the exit code that the run was fine. The
+  identical conditions are FAIL + exit 1 in the img group and in
+  the shot group's own input and argument refusals. Those refusals
+  are FAIL now — the folder and non-overlap INFO shapes were
+  deliberate leaves in rounds 13/15, overruled this round: an
+  operation that produces no output because the request cannot be
+  satisfied is a refusal. (F2) crop/zoom wrote PNG bytes under any
+  `--out` name (`crop.jpg`, no extension) and reported PASS,
+  contradicting the name the user pointed at — despite the
+  commands' own refusal text stating the .png contract and the img
+  group refusing unknown extensions plainly. The shared output
+  guard now requires a .png name up front (any case) and refuses
+  anything else as FAIL with error=output-extension, writing
+  nothing. The F2 sweep covered the group's other PNG writers:
+  `shot fullmap`'s user-named `--out` and `shot capture`'s
+  user-named `--out` go through the same guard and refuse the same
+  way before any launch; deliberately left are the writers whose
+  file names the tool derives itself (diff heatmaps inside their
+  folder, show's sheets, review's staged tiles, tutorial's staged
+  frames) and `shot movie`'s `--out`, which names a video the
+  encoder formats by extension, not PNG bytes.
+
+- Round-17 audit fixes — seven proven defects, one family in one
+  file: `shot` refusals in the record modes (`fullmap`, `textsize`,
+  `movie`) printed plain refusal text but answered RESULT INFO
+  found=0 with exit 0, so a driver chaining on the exit code
+  proceeded as if the command had succeeded. All seven are FAIL +
+  exit 1 now, matching the rest of the shot group and the img
+  group: `shot fullmap` with a `--zoom` that is not a number and
+  with a tiles folder that cannot be created; `shot textsize`
+  with a `--min` that is not a number, a config or cover that
+  fails validation, and an unknown viewport or flow name; and
+  `shot movie` with a movie name that resolves to nothing in the
+  catalog. The decisive evidence was internal: within the same
+  functions, an unreadable textsize config already refused FAIL
+  while a config failing validation answered INFO, and a malformed
+  movie catalog already refused FAIL while an unknown movie name
+  answered INFO. The sweep of the same file found two more of the
+  class, also fixed: textsize refusing a config-named flow whose
+  header is bad, and movie refusing a composed flow whose
+  inherited header is bad. The rounds-13/15 deliberate leaves on
+  these INFO shapes are overruled, as round 16 overruled the
+  crop/zoom ones. Genuine survey answers stay INFO: textsize or
+  movie on a tree whose config/catalog file is absent, movie's
+  dry-run composition print, and the textsize measurement verdict
+  (screens measured, some under the floor, no gate applied) are
+  unchanged. The sweep also enumerated every INFO return in the
+  rest of the shot group and classified each: the flows and gaps
+  surveys' INFO verdicts (unreadable flows counted, gaps reported
+  advisory-style or under an explicit --advisory), diff's
+  changed-within-tolerance verdict, review's no-verdict-stated
+  answer, the preflight missing-Godot posture, and the run
+  outcome's cannot-start fallback (the reachable bad-binary cases
+  already end FAIL through the run assessment) — none is a
+  refusal of a named thing, so none changed.
+
+- Round-18 audit fixes — 2 proven defects, both in the media
+  group's clip commands. F1 (the real one): `media clip join` and
+  `media clip montage` with a fade of 0 silently dropped every clip
+  after the first under RESULT PASS — an xfade of duration 0 ends
+  ffmpeg's output at the first cut's offset, so a 1 s + 1 s join
+  came out at ~1.04 s. The fix refuses fade 0 or less plainly,
+  because neither surface has a fade-less join to route it to:
+  the join op crossfades on every run (its default fade is 0.5,
+  and omitting --fade still crossfades), and the montage's hard
+  cut is selected by its "cut" join style, not by a zero fade.
+  The refusal sits in `clip.join` itself (the xfade builder every
+  consumer funnels through), at `compose.montage`'s entry for the
+  seams that would spend the fade, and at the spec loader beside
+  the existing fade type check — each in plain words naming the
+  value and the drop it would cause. The scoping is precise: a
+  montage whose seams are all "cut" with no end card never spends
+  its fade, so a fade of 0 there is dead config and still runs;
+  an end card is joined with an xfade seam even in a "cut"
+  montage, so that combination refuses. A negative fade, which
+  previously died as raw ffmpeg text, refuses in the same words.
+  F2 (minor): `media clip trim` with a reversed range (--start 2
+  --end 1) failed with ffmpeg's raw "Error opening output files:
+  Invalid argument"; trim now refuses the reversed range at load
+  in the same plain words as caption and zoom (end 0 keeps its
+  to-the-end meaning). Regression tests cover each refusal plus
+  its happy-path control, including a spec control proving both
+  clips survive whole when a dead fade of 0 rides an all-"cut"
+  montage. The round's two labelled suspicions (shot gaps on a
+  states.json with no "sources" key; doc changelog check
+  --base-ref inert without --diff/--range) were not chased.
+
+- Round-19 audit fixes — 6 proven defects, one theme: success
+  verdicts issued over data that was never actually read. F1:
+  `doc tunable` read a present-but-unreadable tunables doc
+  (non-UTF-8 bytes, or a folder at the file's path) as an empty
+  table — list PASSed rows=0 over a valid table and diff
+  reported "no drift". The doc readers now collect unreadable
+  files and every action FAILs naming the file
+  (error=unreadable-tunables, the code-map posture); the write
+  actions refuse too, since match counts over unread rows are
+  unsound. An absent file keeps the guide's INFO/no-rows
+  posture, and an empty file honestly reads as zero rows. F2:
+  `doc changelog check --base-ref <garbage>` was silently
+  inert in local mode (no --diff/--range), where the ref was
+  never consulted; the check now verifies an explicitly given
+  base ref resolves in every mode, before running, through the
+  same helper gather_changeset uses. F3: `shot gaps` treated a
+  states.json with no "sources" key at all as the sanctioned
+  empty list and PASSed having examined nothing, and reported
+  a directory at the states.json path as "absent"; a missing
+  key now FAILs plainly, and a folder at the path FAILs as
+  present-but-unreadable. F4: three img options silently
+  reinterpreted negatives their siblings refuse — `img key
+  --band`, `img remap --edge`, `img info --colors` — and the
+  sweep found remap's `--tol` and `--wand` had the same gap;
+  all five now refuse in compare's plain shape, nothing
+  written. F5: `media clip` destinations with no extension
+  (or one ffmpeg cannot mux) died as raw ffmpeg text; the
+  destination is now validated up front in build_clip for
+  every op, with the writable-extension set asked of ffmpeg's
+  own muxer list, the way img's validator asks PIL. F6:
+  `gameright.core.generate` from a pip-installed package fell
+  back to counting parents for its repo root and landed in
+  site-packages — --check cried "stale" over current files
+  and write mode created generated/ inside the venv;
+  repo_root now returns None when no checkout markers are
+  found and main refuses plainly (error=no-checkout), while
+  an explicit --root and the CI-way source invocation behave
+  exactly as before. Regression tests cover each refusal plus
+  its happy-path control. The round's three labelled
+  suspicions (dupes files= counter semantics, doc task list
+  headerless rows, default staging roots in site-packages)
+  were not chased.
+
+- Round-6 audit fixes — five proven defects, all in the plain-refusal
+  and bootstrap classes. (1) `doc task new` now actually creates
+  `design/tasks/README.md` holding the index marker block when it is
+  absent: it always claimed to write the index, but on a fresh tree no
+  command could create the README, so `doc task check` failed forever
+  and the adoption guide's step-4 promise was untrue; `check` now
+  passes on a tree `new` bootstrapped, including after the last task
+  completes. (2) `media clip spec` load-time validation now checks key
+  presence as well as numeric types: a step without `op`, a callout
+  without `text`, a hold without `at`, a lower_third without `title`,
+  a ba without `after`, and a montage segment without `clip` each
+  refuse with the established "… is not usable: …" ClipError instead
+  of dying as KeyError tracebacks mid-run. (3) `doc changelog check
+  --diff` refuses plainly when the diff file is missing, a directory,
+  or not UTF-8, instead of tracebacking — this is the CI-facing path.
+  (4) `prove selftests` discovery now excludes any path with a `tests`
+  component, not just a leading `tests/` prefix: a package test file
+  whose fixtures embed `--selftest` text (this repo's own
+  `packages/gameright-prove/tests/test_prove.py`) was mistaken for a
+  standalone selftest script and failed the dogfood command on a
+  healthy tree; `prove selftests` passes on this repo again. (5) The
+  benchmarks tooling refuses corrupt state plainly: `record.py`
+  reports the offending line of a malformed `results.jsonl` instead of
+  a JSONDecodeError traceback, `runner.py prepare` refuses an
+  unreadable golden snapshot record in its `runner: FAIL` shape, and
+  `record.py add` rejects negative token counts. Regression tests
+  cover every variant beside their controls.
+
+- Round-7 audit fixes — two proven defects in one class, plus the
+  surviving instances of the same class the sweep found beside them:
+  unguarded UTF-8 reads of hand-authored files crashed with a raw
+  UnicodeDecodeError traceback instead of the plain-words refusal the
+  sibling loaders already produce. `doc code-map` now refuses plainly
+  on a non-UTF-8 `design/code-map.md` in check, row, sweep, and patch
+  (FAIL with an `unreadable-code-map` error field; patch writes
+  nothing). `doc changelog` reports a non-UTF-8 entry file in
+  `changelog/unreleased/` as a problem line in check, next, and
+  assemble, and refuses plainly on a non-UTF-8 `CHANGELOG.md` in next,
+  assemble, and the change-set check; the release stamper's version
+  discovery now passes by files it cannot read as UTF-8 (they report
+  as carrying no version, so a desync surfaces in the lockstep check
+  rather than as a traceback mid-assemble — previously the crash
+  landed after the changelog was rewritten and the entries deleted).
+  The same guard now covers the doc group's other user-file reads:
+  `doc patch` refuses a non-UTF-8 `--old-file`/`--new-file`/
+  `--text-file` argument and a non-UTF-8 `--plan` file; `doc task`
+  refuses a non-UTF-8 task file, tasks README, `--body-file`, and
+  `done --changelog` target — the last read now happens before the
+  task file is deleted, so the refusal leaves the tree untouched.
+  Regression tests pin every site, with happy-path controls.
+
+- Round-8 audit fixes — six proven defects and one strong one, in two
+  clusters. In the media group, `media sfx` now refuses plainly at spec
+  load instead of crashing or writing astray: a cue `scale` that is not
+  a number (it multiplied samples with it, tracebacking), a cue `name`
+  that is not a plain file name (it became the output path verbatim, so
+  `../evil` wrote above the output folder and a longer traversal wrote
+  outside the tree entirely, both reported as PASS), and a synth-graph
+  duration that is not positive (it rendered a 0-frame wav that
+  `--check` then verified as matching). In `media clip spec`, the load
+  now validates the step fields it previously left bare — a caption's
+  `text` and a lower-third's `title`/`sub` must be text, an export
+  step's `width` must be a number (a numeric string is read as the
+  number it names, as with the other numeric fields), and an export
+  step's kind (spelled `for`, or a stray `kind`) must be one of x, gif,
+  portrait, the choices the clip command's own `--kind` flag allows —
+  each previously tracebacked mid-run or silently produced the default
+  MP4 export with a PASS. In `doc changelog check`, git failure is no
+  longer folded into "nothing given": an explicitly passed `--range`
+  that git cannot read now FAILs naming the range (it previously fell
+  back to the weaker local check and could report PASS for a check that
+  never ran), and an unreadable `--base-ref` refuses plainly instead of
+  silently emptying the base side (which changed the derived version
+  the verdict was computed from). Regression tests pin every refusal,
+  with happy-path controls; write paths write nothing on refusal.
+
+- Round-9 audit fixes — five proven defects and one strong one. In
+  routes.yaml, a `jobs:` value written as a list (flow `[pause]` or
+  block `- pause`) or a bare scalar is no longer silently mishandled:
+  the parser now surfaces list shapes as lists, and `prove load-graph`
+  plus the `look route` cards refuse the shape in plain words — before,
+  the flow style iterated the literal text per character (17 phantom
+  jobs for `[pause, settings]`) and the block style dropped the entries
+  entirely, either way returning PASS while the job docs escaped the
+  existence check the mapping shape enforces. In `media clip spec`,
+  the montage surface validates at load what the runner consumes,
+  matching the steps surface: segment `clip`/`title`/`sub`/`movie`
+  types, `trim` as an [in, out] pair of numbers, segment and top-level
+  `join` against the joins the runner implements (fade, cut, dip,
+  whip), `callouts` as a list of step objects, and the montage-level
+  `fade`, `titles`, `title_style`, `font`, and `end_card` (a
+  [title, sub] pair of text) — each previously tracebacked mid-run or
+  was silently ignored under a PASS. In `shot gaps`, states-source
+  entries are validated at load: a missing or wrong-typed `glob` or
+  `regex`, an uncompilable regex, and a regex with no capture group
+  now surface as reported problems and a FAIL, instead of tracebacks
+  or a silent drop into a green states=0 verdict. `lint blanks` fails
+  plainly when an explicitly named `--path` does not exist, the way
+  its sibling writers already did, instead of PASS with scanned=0.
+  `img compare` and `shot diff` refuse negative `--tol`/`--max-ratio`
+  values in the same words: a negative tolerance inverted the img
+  comparison (an image against itself reported 100% changed) and a
+  negative ratio gate failed identical images in one tool while the
+  other silently dropped it to no limit. And `prove selftests` now
+  says when its dirty-tree guard could not run: outside a git working
+  tree the sweep carries a plain-words caveat and `tree_guard=none`
+  instead of an unmarked PASS, with the prove doc's wording corrected
+  to match.
+
 ## 0.1.1 — 2026-12-08
 
 - A new adoption guide for existing game projects

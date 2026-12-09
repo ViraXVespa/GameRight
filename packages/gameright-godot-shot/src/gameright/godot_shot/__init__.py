@@ -12,4 +12,4 @@ is decomposed here along its own seams: ``protocol`` (the
 on — the group's deliberate duplication, never imglib).
 """
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
