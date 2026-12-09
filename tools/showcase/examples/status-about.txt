@@ -1,0 +1,4 @@
+status — Report progress: watched-repo packets a coordinator turns into a status report.
+  gameright status about       Describe the status phase group and list its commands.
+  gameright status packet      Poll the watched repos (issues, PRs, roadmap progress) and write one report-ready status packet, windowed per requester since that requester's last run.
+RESULT INFO group=status
