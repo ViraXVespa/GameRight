@@ -14,7 +14,7 @@ covered in [core.md](core.md) and [setup.md](setup.md).
 
 The first batch of the prove group: the demo's `check.py` static checks
 rebuilt as one verification surface. Each takes `--root <tree>` the
-same way (default: this package's checkout) and speaks the same RESULT
+same way (default: the project tree the working directory is in) and speaks the same RESULT
 grammar; a tree that legitimately lacks the thing being checked
 degrades to a plain-words INFO result with exit 0, and a real violation
 is FAIL with exit 1.

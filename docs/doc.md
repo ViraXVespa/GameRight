@@ -246,18 +246,21 @@ gameright doc roadmap issues [--repo owner/name] [--root <tree>]   # read-only d
 ```
 
 **Which tree `--root` defaults to.** Like every tree command in
-the CLI, the default root is the checkout holding the gameright
-code itself: the nearest ancestor of the installed package that
-carries a `.git`. When gameright runs from a source checkout (or
-a copy vendored inside your project), that is your tree, and no
-`--root` is needed from any working directory. When gameright
-was pip-installed into a virtualenv, there is no such checkout —
-the default lands inside the venv's `site-packages`, which is
-never your project. **A pip-installed gameright therefore needs
-`--root <tree>` on every roadmap command** (the workflows
-`gameright setup ci` generates pass `--root .` for exactly this
-reason). If a roadmap command reports on a path inside a
-`site-packages` folder, it resolved the default — pass `--root`.
+the CLI, the default root is the project tree the working
+directory stands in: the nearest ancestor of the current
+directory (itself included) carrying a project marker — a `.git`
+entry, a `design/` folder, a `project.godot` file, or the
+changelog layout (`CHANGELOG.md` beside a `changelog/` folder).
+Run a
+roadmap command from anywhere inside your tree, root or nested
+subdirectory, and no `--root` is needed, pip-installed or not.
+Outside any project tree the command refuses in plain words,
+naming the markers it looked for, rather than guessing a root —
+an invented root once made these commands read (and `init`
+write) a venv's `site-packages` as if it were a project
+(issue #137). `--root` always wins when given; the workflows
+`gameright setup ci` generates pass `--root .` so CI never
+depends on where it happens to stand.
 
 **The format** is a strict block-style subset (the routes.yaml
 discipline — this repo is stdlib-only, so there is no YAML library;

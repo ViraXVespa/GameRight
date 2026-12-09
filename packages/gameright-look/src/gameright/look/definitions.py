@@ -17,7 +17,7 @@ from gameright.core.definitions import register_about
 
 root_arg = Arg(
     "root",
-    help="Tree to look in (default: this package's checkout).",
+    help="Tree to look in (default: the project tree the working directory is in).",
 )
 
 def register(registry: Registry) -> None:
@@ -36,7 +36,7 @@ def register(registry: Registry) -> None:
                 Arg(
                     "root",
                     help="Tree to read routes, codemap, and docs from "
-                    "(default: this package's checkout).",
+                    "(default: the project tree the working directory is in).",
                 ),
             ),
         )

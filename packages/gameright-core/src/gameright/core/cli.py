@@ -17,7 +17,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import TextIO
 
-from . import __version__, contract
+from . import __version__, contract, found
 from .registry import Arg, Command, Context, Registry, load_registry
 
 _PY_TYPES = {"str": str, "int": int, "float": float}
@@ -120,6 +120,14 @@ def main(
 
     def body(out: contract.Reporter) -> tuple[str, dict]:
         ctx = Context(command, args, out, registry)
-        return handler(ctx)
+        try:
+            return handler(ctx)
+        except found.RootRefusal as exc:
+            # No --root and no project tree under the working
+            # directory: the handler refused before reading or
+            # writing anything (issue #137). A plain-words FAIL,
+            # never an invented root.
+            out.line(str(exc))
+            return "FAIL", {"error": "no-root"}
 
     return contract.run(body, stream=stream, overflow_path=overflow)
