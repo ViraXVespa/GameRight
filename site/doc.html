@@ -22,6 +22,7 @@
   gameright doc changelog      Changelog mechanics: check entries, derive the next version, assemble a release.
   gameright doc code-map       The design/code-map.md table: check coverage, print a row, patch a row, sweep a system.
   gameright doc mcp            Serve the command registry as an MCP server over stdio: every command as a tool, read-only unless --write.
+  gameright doc new            Scaffold one design or protocol doc in one command: the doc file with its prescribed header, its door (design) or gate (protocol) entry in design/routes.yaml, and its row in the folder index — refusing in plain words before writing anything when the name is taken or the kind/lifecycle is outside the vocabulary the tree&#x27;s own index declares, and finishing by running prove load-graph over the result.
   gameright doc patch          Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.
   gameright doc prune          Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.
   gameright doc roadmap        The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.
@@ -38,16 +39,16 @@ RESULT INFO group=doc</pre>
 <h3><code>gameright doc changelog</code></h3>
 <p>Changelog mechanics: check entries, derive the next version, assemble a release.</p>
 <p class="label">What it looks like when it works</p>
-<pre>base: 0.1.5 (from CHANGELOG.md)
-pending entries: 1
-next version: 0.1.6
-ships: no
-RESULT INFO action=next base=0.1.5 base_from=changelog version=0.1.6 ships=no</pre>
+<pre>base: 0.1.6 (from CHANGELOG.md)
+pending entries: 24
+next version: 0.2.0
+ships: yes
+RESULT INFO action=next base=0.1.6 base_from=changelog version=0.2.0 ships=yes</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
 <p class="label">Who it is for</p>
 <p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright-doc</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/doc.md">the doc docs</a> · <a href="https://pypi.org/project/gameright-doc/">PyPI</a></p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/core.md">the core docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-doc-code-map" data-command="doc code-map">
 <h3><code>gameright doc code-map</code></h3>
@@ -67,7 +68,7 @@ RESULT INFO action=next base=0.1.5 base_from=changelog version=0.1.6 ships=no</p
 <p class="label">Who it is for</p>
 <p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
 <p class="label">Try it</p>
-<p class="try"><code>pip install gameright-doc</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/doc.md">the doc docs</a> · <a href="https://pypi.org/project/gameright-doc/">PyPI</a></p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/core.md">the core docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-doc-new" data-command="doc new">
 <h3><code>gameright doc new</code></h3>
@@ -103,19 +104,24 @@ RESULT INFO action=next base=0.1.5 base_from=changelog version=0.1.6 ships=no</p
 <h3><code>gameright doc roadmap</code></h3>
 <p>The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.</p>
 <p class="label">What it looks like when it works</p>
-<pre># roadmap under /home/hatch/workspace/GameRight-showcase (2 pillars, 13 items, 12 done, 5 in the holding pen)
+<pre># roadmap under /home/hatch/workspace/GameRight-showcasefix (3 pillars, 13 items, 12 done, 1 in the holding pen (4 done), 3 stretch beyond the plan)
 P1 — The harness: 10 of 10 done (Done)
 P2 — Portability in practice: 2 of 3 done (In Progress)
   open: second-reference-project — A second, non-WDB reference project on the generic path (planned)
+P3 — Reach and discovery: 0 of 0 done (Stretch)
 Holding pen
   done: roadmap-model-v2 — Roadmap model v2: pillars, holding pen, subgroups, audited, badge (done) — #118
   done: roadmap-issue-labels — Roadmap reports: GitHub issue labels tie issues to milestones (done) — #119
   done: roadmap-model-v3 — Roadmap model v3: milestone-mode or pillar-mode, stretch, deadlines and pace (done) — #134
   done: roadmap-sync — Roadmap sync: pull tagged GitHub issues into the source (done) — #144
   open: status-packet — Status packet tool: watched-repo progress packets for report generation (planned) — #148
-RESULT PASS action=list milestones=0 pillars=2 items=13 done=12 pen=5</pre>
-<pre>roadmap ok: 2 pillar(s), 13 item(s), 12 done, 5 in the holding pen
-RESULT PASS action=check milestones=0 items=13 done=12 pen=5 problems=0</pre>
+Stretch — beyond the plan
+  open: sample-project — Sample project: a clone-in-two-minutes worked example (planned) — #124
+  open: directory-listings — Directory listings: MCP registries, PyPI discovery, relevant awesome-lists (planned) — #125
+  open: social-preview — Repo social preview image (planned) — #126
+RESULT PASS action=list milestones=0 pillars=3 items=13 done=12 pen=1 pen_done=4</pre>
+<pre>roadmap ok: 3 pillar(s), 13 item(s), 12 done, 1 in the holding pen (4 done), 3 stretch beyond the plan
+RESULT PASS action=check milestones=0 items=13 done=12 pen=1 pen_done=4 problems=0</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
 <p class="label">Who it is for</p>
 <p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>

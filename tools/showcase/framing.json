@@ -8,13 +8,17 @@
     "doc changelog": {
       "examples": [
         "doc-changelog-next"
-      ]
+      ],
+      "package": "gameright-core",
+      "docs": "docs/core.md"
     },
     "doc code-map": {
       "produces": "For check: the coverage verdict — live scripts with no map row, rows naming dead files — each gap listed by name. The map is a claim about the tree, and this is the claim being tested."
     },
     "doc mcp": {
-      "produces": "Serves the registry as MCP tools over stdio — this catalog's commands, as tools — read-only by default; write commands refuse plainly unless --write is passed."
+      "produces": "Serves the registry as MCP tools over stdio — this catalog's commands, as tools — read-only by default; write commands refuse plainly unless --write is passed.",
+      "package": "gameright-core",
+      "docs": "docs/core.md"
     },
     "doc new": {
       "produces": "Scaffolds one design or protocol doc in a single command — the doc file with its prescribed header, its door or gate entry in design/routes.yaml, and its row in the folder index — refusing in plain words before writing anything when the name is taken or the kind is outside the tree's declared vocabulary, and finishing by running the routing check over its own work."
@@ -96,7 +100,9 @@
       ]
     },
     "look facade": {
-      "produces": "Lists the facade script and each helper in its cluster folder with byte sizes, largest first, under one RESULT line."
+      "produces": "Lists the facade script and each helper in its cluster folder with byte sizes, largest first, under one RESULT line.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
     },
     "look func": {
       "examples": [
@@ -107,10 +113,14 @@
       "produces": "Prints the named door or job card from design/routes.yaml — the docs it routes to and its gates — or the list of doors when neither is named."
     },
     "look scenes": {
-      "produces": "Lists each scene's nodes and attached scripts as a compact outline — the scene's shape without opening the scene file."
+      "produces": "Lists each scene's nodes and attached scripts as a compact outline — the scene's shape without opening the scene file.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
     },
     "look scripts": {
-      "produces": "Per GDScript file: the function count and the largest functions by line count, so the heavy files surface first."
+      "produces": "Per GDScript file: the function count and the largest functions by line count, so the heavy files surface first.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
     },
     "look stat": {
       "produces": "One small table per path: bytes, lines, BOM, line endings and indent style — the facts, never the file body."
@@ -142,7 +152,9 @@
       ]
     },
     "prove build": {
-      "produces": "One verdict for the batch: import, script-cap, load-graph and gd-load over a Godot project, each check named with its own result."
+      "produces": "One verdict for the batch: import, script-cap, load-graph and gd-load over a Godot project, each check named with its own result.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
     },
     "prove catalogs": {
       "examples": [
@@ -157,7 +169,9 @@
     "prove deps": {
       "examples": [
         "prove-deps"
-      ]
+      ],
+      "package": "gameright-core",
+      "docs": "docs/core.md"
     },
     "prove docs-size": {
       "examples": [
@@ -165,7 +179,9 @@
       ]
     },
     "prove dupes": {
-      "produces": "A findings list: duplicate functions, repeated blocks and literal-blind repeats, each with its locations; --gate checks the findings against the tree's allow file."
+      "produces": "A findings list: duplicate functions, repeated blocks and literal-blind repeats, each with its locations; --gate checks the findings against the tree's allow file.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
     },
     "prove file-cap": {
       "examples": [
@@ -173,10 +189,14 @@
       ]
     },
     "prove gd-load": {
-      "produces": "Loads the project's scripts inside the real Godot project and reports any parse or compile error by file — PASS when every script loads."
+      "produces": "Loads the project's scripts inside the real Godot project and reports any parse or compile error by file — PASS when every script loads.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
     },
     "prove import": {
-      "produces": "Runs the headless editor import, then a static load of every live script; problems are listed per file under one RESULT line."
+      "produces": "Runs the headless editor import, then a static load of every live script; problems are listed per file under one RESULT line.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
     },
     "prove load-graph": {
       "produces": "Checks design/routes.yaml against the design docs both ways — routed docs exist, design docs are routed — and lists every mismatch it finds."
@@ -185,19 +205,27 @@
       "produces": "Reads the change set, names the checks it picked and why, runs them, and ends in one verdict for the whole diff."
     },
     "prove script-cap": {
-      "produces": "Reports duplicate GDScript basenames, strays outside the code roots, and scripts over the size cap — PASS when the tree is clean."
+      "produces": "Reports duplicate GDScript basenames, strays outside the code roots, and scripts over the size cap — PASS when the tree is clean.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
     },
     "prove selftests": {
       "produces": "Runs the tree's own unittest suite and --selftest scripts and reports each suite's verdict under one RESULT line."
     },
     "prove smoke": {
-      "produces": "Runs the project's smoke phases and reports per-phase verdicts; --mode picks headless (bot/CI) or display (PC) runs."
+      "produces": "Runs the project's smoke phases and reports per-phase verdicts; --mode picks headless (bot/CI) or display (PC) runs.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
     },
     "prove unused": {
-      "produces": "A report-only list of unreachable files, functions and vars from the project's reference graph — nothing is deleted."
+      "produces": "A report-only list of unreachable files, functions and vars from the project's reference graph — nothing is deleted.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
     },
     "prove warnscan": {
-      "produces": "Parses a headless run's warnings and errors into findings and diffs them against the baseline, so only new warnings speak."
+      "produces": "Parses a headless run's warnings and errors into findings and diffs them against the baseline, so only new warnings speak.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
     },
     "setup about": {
       "examples": [
@@ -243,7 +271,7 @@
       "produces": "Compares each committed bake PNG against the stamp in its light source and fails on any mismatch — the same mismatch the game itself crashes on."
     },
     "shot capture": {
-      "produces": "Stages the scene's postcard PNG in the prove-view folder and reports the path and size — a picture a reviewer can open."
+      "produces": "Runs one scene through the game's shot protocol and writes the postcard PNG where --out names it (by default <root>/_logs/shots/<scene>-s<seed>-f<floor>.png), reporting the path and size — a picture a reviewer can open."
     },
     "shot crop": {
       "produces": "Writes the cropped, enlarged PNG and reports its new dimensions and path."
@@ -343,9 +371,9 @@
     },
     "ship": {
       "docs": "docs/godot-ship.md",
-      "package": "gameright",
+      "package": "gameright-godot",
       "situation": 4,
-      "who": "For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group rides with the gameright metapackage."
+      "who": "For Godot games with a declared release target — a Pages site or itch channels — instead of a hand-rolled release script. The ship group ships in gameright-godot, with the other Godot toolsets."
     },
     "shot": {
       "docs": "docs/godot-shot.md",
@@ -362,7 +390,7 @@
   },
   "headline": "The design-doc system, with a harness around it",
   "intro": "GameRight is a lightweight structure for agentic project organization: the project's knowledge lives in the project — in design docs, a roadmap, a code map, tunables and task files — and a modular command harness keeps that knowledge current, checkable and cheap to consult. An agent working in a GameRight tree looks things up instead of re-reading the tree, proves its work instead of asserting it, and leaves the project's memory in the project when the session ends.",
-  "portability_line": "Portability is by structure, and stated that way until it is proven otherwise: the generic toolsets know nothing about any one project, toolsets install one at a time through the same entry point a third-party toolset would use, and the Godot toolsets are separate distributions. A second, non-WDB reference project on the generic path is the in-progress proof (issue #97).",
+  "portability_line": "Portability is by structure, and stated that way: the generic toolsets know nothing about any one project, toolsets install one at a time through the same entry point a third-party toolset would use, and the Godot toolsets are separate distributions. The second, non-WDB reference project has since been adopted on the generic path (issue #97, landed: attrs, from the published packages and docs alone) — one project is the evidence there is, so this floor claims the structure and names that adoption, not a broader verdict.",
   "product": "GameRight",
   "situations": [
     {
@@ -415,7 +443,7 @@
   ],
   "try_lines": [
     "Everything at once: pip install gameright",
-    "Or only the toolset you need: pip install gameright-look, gameright-prove, gameright-doc, gameright-media, gameright-img, gameright-godot, gameright-godot-shot (the ship group rides with the metapackage)",
+    "Or only the toolset you need: pip install gameright-look, gameright-prove, gameright-doc, gameright-media, gameright-img, gameright-godot, gameright-godot-shot (gameright-godot carries the lint and ship groups and the Godot halves of look and prove)",
     "A clone-and-run sample project is planned — it is stretch work on this repo's own roadmap — so until it lands, the adopting guide in the docs is the worked path into a real project"
   ]
 }

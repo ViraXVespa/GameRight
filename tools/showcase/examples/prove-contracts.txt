@@ -1,3 +1,3 @@
-contracts: 76 commands checked
+contracts: 80 commands checked
 every handler resolves, every command is in the CLI parser, MCP tool names are unique
-RESULT PASS commands=76 problems=0
+RESULT PASS commands=80 problems=0

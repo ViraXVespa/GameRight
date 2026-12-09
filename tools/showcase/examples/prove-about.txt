@@ -6,10 +6,10 @@ prove — Verify changes: gates, checks, smokes.
   gameright prove deps         Check this machine against the installed toolsets' deps.toml manifests: every external dep they need, found or missing.
   gameright prove docs-size    Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.
   gameright prove dupes        Duplicate-code sweep (godot-qa kit): duplicate functions, repeated blocks and literal-blind repeats; --gate checks them against the tree's allow file.
-  gameright prove file-cap     Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes).
+  gameright prove file-cap     Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope — package for python, roots for gdscript — or off, with a dupe_allow list).
   gameright prove gd-load      Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.
   gameright prove import       Headless editor import of a Godot project, then a static load of every live script.
-  gameright prove load-graph   Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.
+  gameright prove load-graph   Check design/routes.yaml against the design docs: routed docs exist, design docs are routed, and the declared routes buckets (conflicts_with, boot_max, fetch_ban, boot_budgets) hold; the design/protocol indexes against the filesystem: index rows resolve, docs carry rows; and no doc declared with the index vocabulary's not-started word carries a filled-in Decided record.
   gameright prove prove        Diff-driven verification: pick the checks a change set needs, run them, one verdict.
   gameright prove script-cap   Check a Godot tree's scripts: duplicate .gd basenames, strays outside the code roots (design/routes.yaml code_roots; default scripts/ + tools/data/), and the size cap.
   gameright prove selftests    Run a target repo's own selftests: its unittest suite and its --selftest scripts.

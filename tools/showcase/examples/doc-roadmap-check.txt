@@ -1,2 +1,2 @@
-roadmap ok: 2 pillar(s), 13 item(s), 12 done, 5 in the holding pen
-RESULT PASS action=check milestones=0 items=13 done=12 pen=5 problems=0
+roadmap ok: 3 pillar(s), 13 item(s), 12 done, 1 in the holding pen (4 done), 3 stretch beyond the plan
+RESULT PASS action=check milestones=0 items=13 done=12 pen=1 pen_done=4 problems=0
