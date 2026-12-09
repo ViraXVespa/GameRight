@@ -2,9 +2,10 @@
 
 Part of [GameRight](../README.md). `gameright-godot` (PyPI) is
 the Godot-specific toolset: the Godot-shaped halves of the look
-and prove groups, the runtime gates, the lint writers, and the
-godot-qa hygiene kit, folded into the same distribution (the
-kit's `godot_qa` import name unchanged). It stands on
+and prove groups, the runtime gates, the lint writers, the ship
+group entire (covered in [godot-ship.md](godot-ship.md)), and
+the godot-qa hygiene kit, folded into the same distribution
+(the kit's `godot_qa` import name unchanged). It stands on
 gameright-core, gameright-doc, and gameright-prove; the generic
 halves of look and prove are covered in [look.md](look.md) and
 [prove.md](prove.md).

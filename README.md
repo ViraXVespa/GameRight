@@ -60,9 +60,9 @@ distributions are published on PyPI.
 | `gameright-doc` | generic | The writing commands: patch, task, tunable, code-map, roadmap, prune | [docs/doc.md](docs/doc.md) |
 | `gameright-media` | generic | ffmpeg clip edits (with the compose layer) and placeholder SFX | [docs/media.md](docs/media.md) |
 | `gameright-img` | generic | The image commands over the imglib library, folded into the same distribution | [docs/img.md](docs/img.md) |
-| `gameright-godot` | Godot | The Godot halves of look and prove, the runtime gates, the lint writers, and the godot-qa kit, folded in | [docs/godot.md](docs/godot.md) |
+| `gameright-godot` | Godot | The Godot halves of look and prove, the runtime gates, the lint writers, the ship group (release exports: Pages and itch.io targets), and the godot-qa kit, folded in | [docs/godot.md](docs/godot.md) |
 | `gameright-godot-shot` | Godot | Screenshots and image evidence through the shot protocol | [docs/godot-shot.md](docs/godot-shot.md) |
-| `gameright` (metapackage) | — | Installs every toolset at the unified version; also carries the ship group (release exports: Pages and itch.io targets) itself | [docs/godot-ship.md](docs/godot-ship.md) |
+| `gameright` (metapackage) | — | Installs every toolset at the unified version; a pure metapackage — pins only, no code of its own | — |
 
 Installing only gameright-core gives a working CLI carrying core's
 own commands; each installed toolset adds its groups, and every

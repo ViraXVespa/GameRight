@@ -7,11 +7,11 @@ toolset — the contributor guide. The working conventions are in
 A command is defined **once**; every surface is generated from that
 definition. To add one:
 
-1. **Define it** in its toolset's definitions module. Built-ins still
-   in the root distribution live in `src/wdbtools/definitions/<group>.py`,
-   whose `register(registry)` the root distribution plugs into core's
-   federated registry through the `gameright.commands` entry point;
-   a toolset in its own subpackage does exactly the same from there
+1. **Define it** in its toolset's definitions module. Every built-in
+   toolset lives in its own distribution under `packages/` (the root
+   `gameright` distribution is a pure metapackage and carries no
+   commands), and each plugs its `register(registry)` into core's
+   federated registry through the `gameright.commands` entry point
    (the doc group's definitions live in `gameright.doc.definitions`,
    in `packages/gameright-doc`), and a third-party toolset does the
    same from its own distribution. Give the command a
@@ -27,7 +27,7 @@ definition. To add one:
 3. **Regenerate** the derived surfaces and commit them with your change:
 
    ```
-   PYTHONPATH=src:packages/gameright-core/src python3 -m gameright.core.generate
+   PYTHONPATH=packages/gameright-core/src python3 -m gameright.core.generate
    ```
 
    This rewrites `generated/mcp_tools.json` (the MCP tool list) and

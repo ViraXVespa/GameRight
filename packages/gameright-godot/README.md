@@ -34,6 +34,13 @@ yields a working CLI without these groups.
   blanks`. They live in this package because a split's post-write
   verification runs the gates' gd-load — the functional dependency
   and the code it depends on ship together.
+- `gameright.godot.ship` — the ship group entire: `ship mips`,
+  `ship export`, `ship check`, `ship postexport`, `ship notes` —
+  release exports for a Godot tree's declared target (Pages or
+  itch.io). It is the one group that is Godot-shaped whole rather
+  than in part, and the last to leave the root distribution: it
+  lived in the old `wdbtools` package until issue #98 moved it
+  here and made the root `gameright` dist a pure metapackage.
 - `godot_qa` — the hygiene kit itself, a top-level import package
   in this same distribution, its import name unchanged:
 

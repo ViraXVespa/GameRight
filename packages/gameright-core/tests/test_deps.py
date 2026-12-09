@@ -29,11 +29,6 @@ TOOLSETS = (
         ROOT / "deps.toml",
     ),
     (
-        "gameright (ship)",
-        (ROOT / "src" / "wdbtools",),
-        ROOT / "src" / "wdbtools" / "data" / "deps.toml",
-    ),
-    (
         "gameright-media",
         (ROOT / "packages" / "gameright-media" / "src" / "gameright" / "media",),
         ROOT / "packages" / "gameright-media" / "src" / "gameright" / "media" / "data" / "deps.toml",
@@ -171,11 +166,13 @@ class ManifestTests(unittest.TestCase):
         ):
             self.assertIn(expected, names)
         by_name = {d.name: d for d in manifest}
-        # Godot is declared by the three toolsets whose commands run
-        # it, and merges into one required entry.
+        # Godot is declared by the two toolsets whose commands run
+        # it, and merges into one required entry. (The ship group's
+        # declaration was the third until issue #98 folded it into
+        # gameright-godot's manifest with the group itself.)
         self.assertEqual(
             set(by_name["godot"].owners),
-            {"gameright-godot", "gameright-godot-shot", "gameright (ship)"},
+            {"gameright-godot", "gameright-godot-shot"},
         )
         self.assertTrue(by_name["godot"].required)
         self.assertTrue(by_name["git"].required)

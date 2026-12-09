@@ -23,23 +23,21 @@ classifiers = [
 
 dependencies = ["gameright-core==0.1.5", "gameright-doc==0.1.5", "gameright-media==0.1.5", "gameright-look==0.1.5", "gameright-prove==0.1.5", "gameright-img==0.1.5", "gameright-godot==0.1.5", "gameright-godot-shot==0.1.5"]
 
-# The federated registry: gameright-core discovers these entry points
-# (group "gameright.commands") and calls each register(registry) to
-# build the CLI/MCP/catalog surface from whatever is installed. This is
-# the same mechanism a third-party toolset uses — no hardcoded list.
-[project.entry-points."gameright.commands"]
-ship = "wdbtools.definitions.ship:register"
+# This distribution is a pure metapackage: it carries no code and
+# declares no entry points of its own. Every toolset registers itself
+# through the federated registry (group "gameright.commands") from its
+# own distribution — gameright-core discovers those entry points and
+# calls each register(registry) to build the CLI/MCP/catalog surface
+# from whatever is installed. The last group to leave was ship, which
+# moved into gameright-godot in issue #98, retiring the old wdbtools
+# package the root used to ship.
 
 [project.urls]
 Homepage = "https://github.com/ViraXVespa/GameRight"
 Repository = "https://github.com/ViraXVespa/GameRight"
 Issues = "https://github.com/ViraXVespa/GameRight/issues"
 
-[tool.setuptools.packages.find]
-where = ["src"]
-
-# The root distribution's own deps manifest (issue #96: the ship
-# group's Godot) ships inside the package so `gameright prove deps`
-# can aggregate the manifests of the toolsets actually installed.
-[tool.setuptools.package-data]
-"wdbtools" = ["data/deps.toml"]
+# No packages: the metapackage ships metadata (its exact pins on the
+# toolset distributions) and nothing else.
+[tool.setuptools]
+packages = []

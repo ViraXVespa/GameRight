@@ -911,13 +911,12 @@ def prove_diff(
     # catalogs checks apply to. The sniff used to test only for a
     # generated/ folder or the old src/wdbtools layout; since step 4
     # the toolsets live in packages/gameright-* beside the root
-    # distribution, so a packages/ row of them is the same signal (the
-    # src/wdbtools clause stays: the root distribution lives there
-    # until the later steps move it).
+    # distribution, so a packages/ row of them is the same signal.
+    # (The src/wdbtools clause went with issue #98: the root
+    # distribution is a pure metapackage now and lives nowhere.)
     packages_dir = root / "packages"
     tools_shaped = (
         (root / "generated").is_dir()
-        or (root / "src" / "wdbtools").is_dir()
         or (packages_dir.is_dir() and any(packages_dir.glob("gameright-*")))
     )
 
