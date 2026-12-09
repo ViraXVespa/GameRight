@@ -8,6 +8,72 @@ entries into this file under the new version's heading. The format
 and mechanics are documented in `changelog/README.md`; the tooling is
 `gameright doc changelog`.
 
+## 0.1.3 — 2026-12-09
+
+- Issue #93: `doc code-map check`'s live-file universe is no
+  longer .gd-only. The assessment behind it found the code-map's
+  read side already language-agnostic — the map format accepts
+  `.py` ticks (they were in `FILE_SUFFIXES` all along, so the
+  MISSING half already verified them), `look func` already reads
+  Python `def`/`class` declarations, and `look xref` / `look
+  context` are plain text machinery — but `check` built its live
+  set with a `*.gd` glob, so on a Python codebase the UNMAPPED
+  and DUPLICATE halves examined nothing: a Python project could
+  never reach a verifying PASS, only the honest INFO that the
+  diff had nothing to diff (verified live on a scratch tree of
+  real DepthDriver modules: `scripts=0`, a deliberately unmapped
+  module invisible). The live set now counts `.py` alongside
+  `.gd` — `live_gd` is `live_code`, globbing both suffixes under
+  the tree's code roots — and the suffix-agnostic machinery
+  behind it (row matching, folder ticks, duplicate detection)
+  needed no other change. Wording that named the old universe
+  ("live .gd") now names both, in the check's output and in
+  doc.md / adopting.md; non-godot.md's known-seams entry for
+  this seam is rewritten to record the fix and the two
+  neighbours that stay Godot-shaped by design (`prove
+  script-cap`, in the Godot toolset; `code-map sweep`'s
+  GDScript-facade cluster detection). Tests gain a Python-tree
+  fixture: a `src/` Python tree with declared `code_roots`
+  PASSes with real counts, and its unmapped module, duplicated
+  module, and missing listing each FAIL by name; a mixed tree
+  counts `.gd` and `.py` together. Post-fix, the same
+  DepthDriver scratch tree FAILs naming the unmapped module
+  and PASSes once the map covers it.
+
+- New command `gameright doc roadmap`: a project's roadmap gets a single source of truth in `design/roadmap.yaml` (milestones plus items with statuses), edited through the tool (init, milestone, add, set), read back in brief (list, show), and rendered dynamically — a progress block between markers in the README and a full generated `ROADMAP.md` — with milestone state derived from the items' done counts, never stored. `check` validates the source and fails when either rendered output is stale. GameRight's own repo dogfoods it.
+
+- Issue #101: new generic command `gameright prove file-cap` — the
+  file-type-configured size and duplicate-basename cap. `prove
+  script-cap` is .gd-only by design (it lives in the Godot toolset
+  and checks a Godot tree), so a Python codebase had no cap at all;
+  file-cap is not a Python port of it but the configured surface
+  Vira directed: a tree declares its file types — name, extensions,
+  an independent byte limit per type — as a `file_types` section
+  in `design/routes.yaml`, parsed through core's shared routes
+  machinery beside the `code_roots` declaration it already carries.
+  Undeclared, the types are python (.py) and gdscript (.gd) at
+  10,000 bytes each — 10 KB is the default limit for any type, and
+  a declared type with no limit gets it too; declaring the section
+  replaces the default set wholesale. The checks are script-cap's
+  proven pair, generalized: a file at or over its type's limit
+  FAILs named with its size and limit, and duplicate basenames
+  within a type FAIL; the stray-file rule does not carry over (the
+  universe is the tree's code roots, full stop). `--type NAME`
+  runs one type and `--limit N` overrides that type's cap — refused
+  in plain words without `--type`, as are malformed declarations
+  (unknown keys, non-numeric limits, extensions without their dot,
+  duplicate type names), all before any checking. A run whose types
+  hold no files is a plain-words INFO, never a vacuous PASS. The
+  diff-driven `prove` umbrella selects file-cap when a change set
+  touches a configured type's extensions, with the .gd overlap
+  left to script-cap when the Godot toolset is installed. The
+  registry gains one command (73 total); tests cover the config
+  refusals, per-type independent limits, the default and declared
+  sets, duplicates, the empty universe, and the umbrella's
+  selection.
+
+- The repo's own roadmap records the code-map Python work (issue #93, PR #100) as done: `doc roadmap set` flipped the item and `doc roadmap render` refreshed the README block and ROADMAP.md — 12 of 13 pieces done. The dogfood keeping itself true, through the shipped commands.
+
 ## 0.1.2 — 2026-12-08
 
 - The token-benchmark recorder (`benchmarks/runner/record.py`) gains
