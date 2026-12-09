@@ -66,7 +66,7 @@ page step). The upload itself is browser work at release time,
 deliberately: no tooling holds the itch account — no butler,
 no API keys, no credentials anywhere in this group.
 
-## The ship group: `gameright ship <mips|export|check|postexport|notes>`
+## The ship group: `gameright ship <mips|export|check|postexport|notes|about>`
 
 The demo's `release.py` — web export and Pages — rebuilt as
 registry commands, minus the week ritual (week-start / week-pin /

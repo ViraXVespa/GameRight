@@ -27,7 +27,7 @@ def register(registry: Registry) -> None:
         Command(
             name="contracts",
             group="prove",
-            help="Check the command contract: every registered handler resolves and the CLI parser carries every command.",
+            help="Check the command contract: every registered handler resolves, the CLI parser carries every command, and command ids and MCP tool names are unique.",
             handler="gameright.prove.prove:contracts",
             args=(),
         )
