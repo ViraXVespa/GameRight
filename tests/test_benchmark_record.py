@@ -33,13 +33,14 @@ def _load_record():
     return module
 
 
-def _setup_argv(tier: str, input_tokens: int, output_tokens: int) -> list:
+def _setup_argv(tier: str, input_tokens: int, output_tokens: int,
+                version: str = "0.1.1") -> list:
     return [
         "add", "--kind", "setup", "--subject", "test-subject",
         "--tier", tier, "--agent-id", "agent-1", "--model", "test-model",
         "--input-tokens", str(input_tokens),
         "--output-tokens", str(output_tokens),
-        "--tool-calls", "5", "--gameright-version", "0.1.1",
+        "--tool-calls", "5", "--gameright-version", version,
         "--prompt-sha256", "abc123",
     ]
 
@@ -143,6 +144,27 @@ class BenchmarkRecordTests(unittest.TestCase):
         self.assertIn("Median input tokens (successful runs)", text)
         self.assertIn("Median output tokens (successful runs)", text)
         self.assertIn("| without | 1 | 1 | 110 | 100 | 10 |", text)
+
+    def test_summary_setup_medians_never_blend_versions(self):
+        # One stale session at 0.1.1 and three at 0.1.6: the current
+        # line is the median over the 0.1.6 sessions alone, the 0.1.1
+        # session renders as its own labelled historical line, and
+        # the blended median (2,500) appears nowhere.
+        self._add(_setup_argv("simple", 1000, 200, version="0.1.1"))
+        for ins, outs in ((1900, 100), (2900, 100), (3900, 100)):
+            self._add(_setup_argv("simple", ins, outs, version="0.1.6"))
+        self._add(["render"])
+        text = self.summary.read_text(encoding="utf-8")
+        self.assertIn(
+            "GameRight 0.1.6 (current): simple: 3,000 "
+            "(input 2,900 · output 100)", text)
+        self.assertIn(
+            "GameRight 0.1.1 (historical record): simple: 1,200 "
+            "(input 1,000 · output 200)", text)
+        self.assertIn(
+            "Setup sessions per tier: simple — 3 at GameRight 0.1.6, "
+            "1 at GameRight 0.1.1", text)
+        self.assertNotIn("simple: 2,500", text)
 
     def _boot_argv(self, arm: str, env_cli: str, env_mcp: str,
                    run: int = 1, battery: bool = True) -> list:

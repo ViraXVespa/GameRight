@@ -26,9 +26,15 @@ Direction (medians, successful runs): the with-boot median is 334,317 tokens HIG
 
 ## open-rpg-guard
 
-Setup cost (one-time per project, median tokens): simple: 5,893,236 (input 5,875,966 · output 17,270) · full: 10,927,167 (input 10,767,423 · output 159,744)
+Setup cost (one-time per project, median tokens) — GameRight 0.1.6 (current): simple: 4,014,265 (input 3,998,547 · output 15,718) · full: 4,243,146 (input 4,237,383 · output 5,763)
 
-Setup wall-clock (median seconds): simple: 280 · full: 1,221
+Setup cost (one-time per project, median tokens) — GameRight 0.1.1 (historical record): simple: 5,893,236 (input 5,875,966 · output 17,270) · full: 10,927,167 (input 10,767,423 · output 159,744)
+
+Setup sessions per tier: simple — 3 at GameRight 0.1.6, 1 at GameRight 0.1.1 · full — 3 at GameRight 0.1.6, 1 at GameRight 0.1.1
+
+Setup wall-clock (median seconds) — GameRight 0.1.6 (current): simple: 993 · full: 1,899
+
+Setup wall-clock (median seconds) — GameRight 0.1.1 (historical record): simple: 280 · full: 1,221
 
 ### Prompt A — direct
 
@@ -50,7 +56,7 @@ MCP-unavailable runs († — the runtime that ran them cannot attach MCP server
 | Tier | Savings per job vs WITHOUT (this prompt) | Break-even repetitions |
 | --- | --- | --- |
 | simple | -39,579 | no payback at current savings |
-| full | 877,233 | 12.5 |
+| full | 877,233 | 4.8 |
 
 ### Prompt B — loose
 
