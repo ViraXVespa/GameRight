@@ -20,7 +20,11 @@ chat history — and the tools exist to keep those files, the
 code, and the release record in sync:
 
 - **`design/`** holds the living documents: `routes.yaml`
-  (the doors between design docs), the design Markdown
+  (the doors between design docs — and the routes buckets:
+  `conflicts_with`, `boot_max` and `fetch_ban`, plus the
+  `boot_budgets` byte budgets, all enforced by
+  `gameright prove load-graph` when a tree declares them;
+  see docs/prove.md), the design Markdown
   itself, `code-map.md` (one row per system, naming its live
   files), `tunables*.md` (the numbers layer), `tasks/`
   (one file per open task), and `roadmap.yaml` (the plan:

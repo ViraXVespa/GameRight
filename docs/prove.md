@@ -38,6 +38,34 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   and every non-exempt doc in either folder carries a row — a doc
   rowed twice in one table fails as a duplicate, while a folder with
   no index degrades to a plain line, the surfaces being à la carte.
+  It also enforces the routes buckets a
+  tree declares (issue #187 — the demo's checker enforced all three;
+  an absent or empty bucket is not judged):
+  - `conflicts_with` — `{source: [target, ...]}` naming doors, jobs,
+    gates or routed docs that must never be read together. An
+    unknown source or target fails, and a declared pair whose
+    trigger phrases (`read_when`, a gate's `when`) share a content
+    token fails: the pair is declared un-readable-together
+    precisely because their triggers overlap. A job's trigger
+    tokens are its owning door's; a doc named by path takes the
+    tokens of the doors and gates that route it.
+  - `boot_max` — `{boot path: [doc, ...]}`, the maximal read set
+    for one of the tree's `boot.paths`. A key naming no boot path,
+    a boot path with no entry, a listed doc missing from the tree,
+    or an entry missing the boot doc itself or the agents file
+    fails; and a boot doc that instructs its reader to open a doc
+    outside its set fails (citations of recipes, gates, indexes,
+    skills, worker jobs and exempt docs stand outside any one
+    boot read, as in the demo).
+  - `boot_budgets` — the byte budgets for the boot files, declared
+    in routes.yaml beside `boot_max`: `files` caps one file's
+    size, `sets` caps the summed size of files read together
+    (`{name: {bytes, files}}`), and `unbudgeted` names boot files
+    deliberately left without a per-file cap. When budgets are
+    declared, every `boot_max` file needs a cap or an
+    `unbudgeted` entry, and a file or set over its budget fails.
+  - `fetch_ban` — `{doc: [phrase, ...]}`: a banned phrase found
+    in its named doc fails, naming the phrase and the doc.
 - `docs-size` — the doc size sweep: root, `design/`, `docs/`, and
   skill docs at or over `--limit` bytes (default 8000), largest first;
   `--all` lists everything. A listing, so its result is INFO.
