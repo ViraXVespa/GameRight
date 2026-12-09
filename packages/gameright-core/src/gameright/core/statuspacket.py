@@ -1,0 +1,1003 @@
+"""``gameright status packet``: a report-ready progress packet.
+
+One run polls a pool of watched GitHub repos and writes one tight
+JSON packet holding everything a coordinator needs to produce a
+status report in Vira's format, without re-deriving any of it by
+hand: per repo, the issues created and closed since the last run,
+the issues still open, the PRs merged since the last run, the PRs
+currently open (the stall-watching list), and — when the repo
+carries a GameRight roadmap and a local checkout is configured —
+the roadmap's progress (counted done/total and percent, the
+holding pen, stretch state, and the deadline/pace read).
+
+The "since the last run" windows are per **requester**: the tool's
+only state is a watermark file mapping each (requester, repo) pair
+to the instant its last successful run began. One agent's pull
+never consumes another agent's delta. The anti-silent-loss rule:
+a repo whose GitHub read fails does NOT advance its watermark —
+the next run re-covers the gap — and a failed read never poisons
+the other repos' sections. A requester's first run on a repo is a
+**baseline**: it reports the current snapshot (open issues, open
+PRs, roadmap) with empty delta lists, and deltas count from that
+run on — the same baseline discipline the status-report format
+itself keeps.
+
+Configuration is optional and lives in the watching tree at
+``design/status.yaml``, written in the routes.yaml subset
+(:func:`gameright.core.found.parse_routes`): a default repo pool
+and output mode, named requester profiles (each with its own pool
+and mode), and a ``checkouts:`` map naming a local checkout per
+repo for the roadmap read. No config at all is fine — pass
+``--repo`` for the pool. An empty pool is a plain-words refusal:
+the tool never PASSes over an empty universe.
+
+Output modes govern persistence only; the packet content is the
+same. **Rolling** keeps one file, ``status-packet.json`` in the
+watching tree, always holding the latest run. **Archive** keeps
+one stamped file per run under ``status-packets/``, so
+timer-driven runs leave a browsable trail. Watermarks live apart
+from the packets, in ``design/status-watermarks.json`` — state
+and output stay separate concerns.
+
+Reads go through the `gh` CLI (the roadmap drift read's
+discipline, mirrored): no `gh`, no network, or an unreadable repo
+degrades that repo's section to a plain-words note inside the
+packet — never a fabricated zero. The roadmap half reads the
+local checkout's ``design/roadmap.yaml`` with the summary reader
+below: a small subset scan that mirrors the roadmap model's own
+counting rules (the plan is what counts; stretch joins the counts
+only in the stretch phase; the pen never counts). Core cannot
+import the doc toolset, so the reader stands on its own; a source
+outside the subset it understands degrades the roadmap section to
+a note, never a crash and never a guessed count.
+
+MCP classification (see ``gameright.core.mcp.ACCESS``): a packet
+run is a **write** — it writes the packet file and moves
+watermarks — except a ``--dry-run`` run, which writes nothing and
+classifies as a read.
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+import shutil
+import subprocess
+from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+from .found import Found, _root, _yaml_scalar, parse_routes
+
+CONFIG_REL = "design/status.yaml"
+STATE_REL = "design/status-watermarks.json"
+ROLLING_REL = "status-packet.json"
+ARCHIVE_DIR_REL = "status-packets"
+PACKET_KIND = "gameright-status-packet"
+PACKET_VERSION = 1
+MODES = ("rolling", "archive")
+DEFAULT_REQUESTER = "default"
+REPO_RE = re.compile(r"[^/\s]+/[^/\s]+$")
+_CONFIG_KEYS = ("mode", "repos", "requesters", "checkouts")
+_PROFILE_KEYS = ("mode", "repos")
+
+
+# ---------------------------------------------------------------------------
+# the gh seam — the roadmap drift read's discipline, mirrored: one
+# call's stdout, or None on any failure; callers degrade, never crash.
+# ---------------------------------------------------------------------------
+
+
+def _gh_on_path() -> bool:
+    return shutil.which("gh") is not None
+
+
+def _gh(*args: str) -> str | None:
+    try:
+        result = subprocess.run(
+            ["gh", *args], capture_output=True, text=True, timeout=60,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout
+
+
+def _gh_json(*args: str) -> object | None:
+    out = _gh(*args)
+    if out is None:
+        return None
+    try:
+        return json.loads(out)
+    except ValueError:
+        return None
+
+
+# ---------------------------------------------------------------------------
+# time — gh answers ISO-8601 UTC; watermarks are stored the same way.
+# ---------------------------------------------------------------------------
+
+
+def _iso(moment: datetime) -> str:
+    return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _parse_ts(text: object) -> datetime | None:
+    if not isinstance(text, str) or not text.strip():
+        return None
+    try:
+        moment = datetime.fromisoformat(text.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment
+
+
+# ---------------------------------------------------------------------------
+# the config — design/status.yaml in the routes subset.
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Profile:
+    mode: str = ""
+    repos: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Config:
+    mode: str = ""
+    repos: list[str] = field(default_factory=list)
+    requesters: dict[str, Profile] = field(default_factory=dict)
+    checkouts: dict[str, str] = field(default_factory=dict)
+
+
+def _repo_list(raw: object, where: str, problems: list[str]) -> list[str]:
+    """A pool of repos from the parsed config: a list of owner/name
+    strings. Any other shape is a problem in plain words."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        problems.append(
+            f"{where} must be a list of repos, one `- owner/name` line "
+            f"each (or a flow list, [owner/name, ...]), not {raw!r}"
+        )
+        return []
+    repos: list[str] = []
+    for entry in raw:
+        if not isinstance(entry, str) or not REPO_RE.fullmatch(entry.strip()):
+            problems.append(
+                f"{where} names {entry!r}; a repo is owner/name "
+                "(e.g. ViraXVespa/GameRight)"
+            )
+            continue
+        if entry.strip() not in repos:
+            repos.append(entry.strip())
+    return repos
+
+
+def _mode(raw: object, where: str, problems: list[str]) -> str:
+    if raw is None:
+        return ""
+    if not isinstance(raw, str) or raw.strip() not in MODES:
+        problems.append(
+            f"{where} is {raw!r}; the output modes are "
+            f"{' and '.join(MODES)}"
+        )
+        return ""
+    return raw.strip()
+
+
+def load_config(root: Path) -> tuple[Config, list[str]]:
+    """(config, problems) for the tree's design/status.yaml.
+
+    An absent file is an empty config, not a problem — profiles are
+    a layer over the simple case. A present file whose shape the
+    subset cannot carry, or whose values are not what the keys
+    mean, comes back as problems in plain words: the config is the
+    one input the watch stands on, so a broken one is reported,
+    never silently defaulted past."""
+    config = Config()
+    path = root / CONFIG_REL
+    if not path.exists():
+        return config, []
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        return config, [f"{CONFIG_REL} cannot be read as UTF-8 text"]
+    data = parse_routes(text)
+    problems: list[str] = []
+    if not isinstance(data, dict):
+        return config, [f"{CONFIG_REL} must be a mapping of settings, not a list"]
+    for key in data:
+        if key not in _CONFIG_KEYS:
+            problems.append(
+                f"{CONFIG_REL} names unknown key {key!r} — a status "
+                f"config declares only {', '.join(_CONFIG_KEYS)}"
+            )
+    config.mode = _mode(data.get("mode"), f"{CONFIG_REL} mode", problems)
+    config.repos = _repo_list(data.get("repos"), f"{CONFIG_REL} repos", problems)
+    raw_profiles = data.get("requesters")
+    if raw_profiles is not None:
+        if not isinstance(raw_profiles, dict):
+            problems.append(
+                f"{CONFIG_REL} requesters must be a mapping of "
+                "requester name to its profile (mode, repos)"
+            )
+        else:
+            for name, raw_profile in raw_profiles.items():
+                profile = Profile()
+                if not isinstance(raw_profile, dict):
+                    problems.append(
+                        f"{CONFIG_REL} requester {name!r} must be a "
+                        "mapping with mode and/or repos"
+                    )
+                else:
+                    for key in raw_profile:
+                        if key not in _PROFILE_KEYS:
+                            problems.append(
+                                f"{CONFIG_REL} requester {name!r} names "
+                                f"unknown key {key!r} — a profile declares "
+                                f"only {', '.join(_PROFILE_KEYS)}"
+                            )
+                    profile.mode = _mode(
+                        raw_profile.get("mode"),
+                        f"{CONFIG_REL} requester {name!r} mode",
+                        problems,
+                    )
+                    profile.repos = _repo_list(
+                        raw_profile.get("repos"),
+                        f"{CONFIG_REL} requester {name!r} repos",
+                        problems,
+                    )
+                config.requesters[str(name)] = profile
+    raw_checkouts = data.get("checkouts")
+    if raw_checkouts is not None:
+        if not isinstance(raw_checkouts, dict):
+            problems.append(
+                f"{CONFIG_REL} checkouts must be a mapping of "
+                "owner/name to the local checkout's path"
+            )
+        else:
+            for repo, raw_path in raw_checkouts.items():
+                if not REPO_RE.fullmatch(str(repo)):
+                    problems.append(
+                        f"{CONFIG_REL} checkouts names {repo!r}; "
+                        "a repo is owner/name"
+                    )
+                    continue
+                if not isinstance(raw_path, str) or not raw_path.strip():
+                    problems.append(
+                        f"{CONFIG_REL} checkouts for {repo} must be a "
+                        f"path, not {raw_path!r}"
+                    )
+                    continue
+                config.checkouts[str(repo)] = raw_path.strip()
+    return config, problems
+
+
+@dataclass
+class Watch:
+    """One run's resolved watch: who is asking, what pool, what mode."""
+
+    requester: str
+    mode: str
+    repos: list[str]
+
+
+def resolve_watch(
+    config: Config,
+    requester: str,
+    repos_override: list[str] | None,
+    mode_override: str,
+) -> Watch:
+    """The profile layer: --repo/--mode win, then the requester's
+    saved profile, then the config's defaults. A requester with no
+    saved profile is still a requester — it watches the default
+    pool under its own watermarks."""
+    profile = config.requesters.get(requester)
+    repos = repos_override or (profile.repos if profile else []) or config.repos
+    mode = (
+        mode_override
+        or (profile.mode if profile else "")
+        or config.mode
+        or "rolling"
+    )
+    deduped: list[str] = []
+    for repo in repos:
+        if repo not in deduped:
+            deduped.append(repo)
+    return Watch(requester=requester, mode=mode, repos=deduped)
+
+
+# ---------------------------------------------------------------------------
+# the watermark state — the tool's only state, kept apart from output.
+# ---------------------------------------------------------------------------
+
+
+def load_watermarks(root: Path) -> tuple[dict[str, dict[str, str]], str]:
+    """(watermarks, problem): {requester: {repo: iso instant}}.
+
+    A missing file is an empty state. A present file that cannot
+    be read or is not the state's shape is a problem, never a
+    silent reset — resetting would quietly widen every window the
+    state exists to bound."""
+    path = root / STATE_REL
+    if not path.exists():
+        return {}, ""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        return {}, (
+            f"{STATE_REL} cannot be read as the watermark state "
+            "(JSON mapping requesters to repos to instants). Nothing "
+            "was written; fix or remove the file to start over."
+        )
+    if not isinstance(data, dict) or not isinstance(data.get("watermarks", {}), dict):
+        return {}, (
+            f"{STATE_REL} is not the watermark state's shape "
+            "({'watermarks': {requester: {repo: instant}}}). Nothing "
+            "was written; fix or remove the file to start over."
+        )
+    marks: dict[str, dict[str, str]] = {}
+    for requester, per_repo in data.get("watermarks", {}).items():
+        if not isinstance(per_repo, dict):
+            continue
+        marks[str(requester)] = {
+            str(repo): str(instant)
+            for repo, instant in per_repo.items()
+            if isinstance(instant, str) and _parse_ts(instant) is not None
+        }
+    return marks, ""
+
+
+def save_watermarks(root: Path, marks: dict[str, dict[str, str]]) -> None:
+    path = root / STATE_REL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    body = json.dumps({"version": 1, "watermarks": marks}, indent=2) + "\n"
+    path.write_text(body, encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# the roadmap summary reader — a subset scan of design/roadmap.yaml
+# that mirrors the roadmap model's counting rules. It reads only
+# what the packet reports: mode, dates, groups (id + stretch), and
+# items (status, group, stretch). Anything outside that subset is a
+# plain-words problem, so the section degrades to a note instead of
+# a guessed count.
+# ---------------------------------------------------------------------------
+
+_ROADMAP_SCALARS = ("mode", "start", "deadline")
+_ROADMAP_SECTIONS = ("pillars", "milestones", "items")
+_ROADMAP_ITEM_KEYS = {
+    "id", "title", "milestone", "pillar", "issue", "status",
+    "needs", "group", "stretch", "want",
+}
+_ROADMAP_GROUP_KEYS = {"title", "stretch", "by", "pillar"}
+_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}$")
+
+
+def _summary_value(
+    lines: list[str], i: int, raw_value: str, indent: int
+) -> tuple[str, int, str]:
+    """One entry's value on line ``i`` → (text, next line, problem).
+
+    Mirrors the roadmap parser's folded-block handling: a ``>`` /
+    ``>-`` value consumes the following deeper-indented lines and
+    folds them to one string; a literal block is outside the subset."""
+    value = raw_value.strip()
+    if value.startswith("|"):
+        return "", i + 1, (
+            f"line {i + 1}: literal blocks (`|`) are outside the "
+            "roadmap subset the summary reader understands"
+        )
+    if value not in (">", ">-"):
+        return _yaml_scalar(value), i + 1, ""
+    parts: list[str] = []
+    j = i + 1
+    last = i
+    while j < len(lines):
+        line = lines[j]
+        if not line.strip():
+            j += 1
+            continue
+        if len(line) - len(line.lstrip(" ")) <= indent:
+            break
+        parts.append(line.strip())
+        last = j
+        j += 1
+    return " ".join(parts), last + 1, ""
+
+
+def _truthy(value: str) -> bool:
+    return value.strip().lower() == "true"
+
+
+def _pace(
+    start_s: str, deadline_s: str, done: int, total: int, today: date
+) -> dict | None:
+    """The structured pace read, mirroring gameright.doc.roadmap's
+    pace_lines rules with every piece weighing 1: counted items
+    only, verdict by the rounded delta against the schedule's
+    expectation, the ETA from the burn rate with the same epsilon
+    guard against float dust rounding an exact projection up."""
+    if not start_s and not deadline_s:
+        return None
+    open_count = total - done
+    start = date.fromisoformat(start_s) if start_s else None
+    deadline = date.fromisoformat(deadline_s) if deadline_s else None
+    if deadline is not None and start is None:
+        days = (deadline - today).days
+        pace: dict = {"deadline": deadline_s, "days_remaining": days}
+        if open_count <= 0:
+            pace["state"] = "done"
+        elif days > 0:
+            pace.update(
+                state="open",
+                open_pieces=open_count,
+                needed_per_day=round(open_count / days, 2),
+            )
+        elif days == 0:
+            pace.update(state="due-today", open_pieces=open_count)
+        else:
+            pace.update(
+                state="passed", open_pieces=open_count, days_overdue=-days
+            )
+        return pace
+    assert start is not None
+    pace = {"start": start_s}
+    if deadline is not None:
+        pace["deadline"] = deadline_s
+    elapsed = (today - start).days
+    if elapsed < 0:
+        pace["state"] = "not-started"
+        return pace
+    if deadline is not None and deadline <= start:
+        pace["state"] = "no-pace"
+        return pace
+    if open_count <= 0:
+        pace["state"] = "complete"
+        return pace
+    if elapsed == 0 or done <= 0:
+        pace["state"] = "no-pace-yet"
+        return pace
+    rate = done / elapsed
+    eta = date.fromordinal(
+        today.toordinal() + math.ceil(open_count / rate - 1e-9)
+    ).isoformat()
+    pace["eta"] = eta
+    pace["rate_per_day"] = round(rate, 2)
+    if deadline is not None:
+        period = (deadline - start).days
+        expected = total * min(elapsed, period) / period
+        delta = done - expected
+        if round(delta) == 0:
+            pace["state"] = "on-pace"
+        elif delta > 0:
+            pace.update(state="ahead", by_pieces=int(round(delta)))
+        else:
+            pace.update(state="behind", by_pieces=int(round(-delta)))
+        if today > deadline:
+            pace["deadline_passed"] = True
+    else:
+        pace["state"] = "no-deadline"
+    return pace
+
+
+def roadmap_summary(text: str, today: date) -> tuple[dict | None, str]:
+    """(section, problem) for one roadmap source's text.
+
+    The counting mirrors the roadmap model: an item's group is its
+    ``pillar:`` in pillar mode, its ``milestone:`` otherwise; an
+    item is stretch when it or its group is marked; the counted
+    total is the plan (assigned, non-stretch), with stretch joining
+    once every plan item is done (the stretch phase); pen items
+    never count."""
+    lines = text.split("\n")
+    mode_value = ""
+    start_s = ""
+    deadline_s = ""
+    groups: list[dict] = []
+    items: list[dict] = []
+    section: str | None = None
+    cur_group: dict | None = None
+    cur_item: dict | None = None
+
+    def group_field(i: int, content: str) -> tuple[int, str]:
+        key, sep, value = content.partition(":")
+        key = key.strip()
+        if not sep or key not in _ROADMAP_GROUP_KEYS:
+            return i + 1, (
+                f"line {i + 1}: a group field is one of "
+                f"{', '.join(sorted(_ROADMAP_GROUP_KEYS))}, not {content!r}"
+            )
+        text, nxt, problem = _summary_value(lines, i, value, 4)
+        if problem:
+            return nxt, problem
+        if key == "stretch" and cur_group is not None:
+            cur_group["stretch"] = text
+        return nxt, ""
+
+    def item_field(i: int, content: str) -> tuple[int, str]:
+        key, sep, value = content.partition(":")
+        key = key.strip()
+        if not sep or key not in _ROADMAP_ITEM_KEYS:
+            return i + 1, (
+                f"line {i + 1}: an item field is one of "
+                f"{', '.join(sorted(_ROADMAP_ITEM_KEYS))}, not {content!r}"
+            )
+        text, nxt, problem = _summary_value(lines, i, value, 4)
+        if problem:
+            return nxt, problem
+        if key in ("status", "milestone", "pillar", "stretch") and cur_item is not None:
+            cur_item[key] = text
+        return nxt, ""
+
+    i = 0
+    while i < len(lines):
+        raw = lines[i]
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            i += 1
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        if indent == 0:
+            key, sep, value = stripped.partition(":")
+            key = key.strip()
+            if not sep or key not in _ROADMAP_SCALARS + _ROADMAP_SECTIONS:
+                return None, (
+                    f"line {i + 1}: expected a roadmap top-level line "
+                    f"(mode/start/deadline/pillars/milestones/items), "
+                    f"not {stripped!r}"
+                )
+            if key in _ROADMAP_SCALARS:
+                text, nxt, problem = _summary_value(lines, i, value, 0)
+                if problem:
+                    return None, problem
+                if key == "mode":
+                    mode_value = text
+                elif key == "start":
+                    start_s = text
+                else:
+                    deadline_s = text
+                section = None
+                cur_group = None
+                cur_item = None
+                i = nxt
+                continue
+            section = key
+            cur_group = None
+            cur_item = None
+            i += 1
+            continue
+        if section in ("pillars", "milestones"):
+            if indent == 2:
+                key, sep, value = stripped.partition(":")
+                gid = key.strip()
+                if not sep or not gid:
+                    return None, f"line {i + 1}: a group entry is `ID: title`"
+                cur_group = {"id": gid, "stretch": ""}
+                groups.append(cur_group)
+                if value.strip():
+                    _text, nxt, problem = _summary_value(lines, i, value, 2)
+                    if problem:
+                        return None, problem
+                    i = nxt
+                else:
+                    i += 1
+                continue
+            if indent == 4 and cur_group is not None:
+                nxt, problem = group_field(i, stripped)
+                if problem:
+                    return None, problem
+                i = nxt
+                continue
+            return None, f"line {i + 1}: unexpected indentation in the {section} section"
+        if section == "items":
+            if indent == 2 and (stripped == "-" or stripped.startswith("- ")):
+                cur_item = {
+                    "status": "planned", "milestone": "", "pillar": "",
+                    "stretch": "",
+                }
+                items.append(cur_item)
+                rest = stripped[1:].strip()
+                if rest:
+                    nxt, problem = item_field(i, rest)
+                    if problem:
+                        return None, problem
+                    i = nxt
+                else:
+                    i += 1
+                continue
+            if indent == 4 and cur_item is not None:
+                nxt, problem = item_field(i, stripped)
+                if problem:
+                    return None, problem
+                i = nxt
+                continue
+            return None, f"line {i + 1}: unexpected indentation in the items section"
+        return None, f"line {i + 1}: content before any roadmap section"
+
+    for label, value in (("start", start_s), ("deadline", deadline_s)):
+        if value and not _DATE_RE.fullmatch(value):
+            return None, f"`{label}:` is {value!r}; a YYYY-MM-DD date is expected"
+        if value:
+            try:
+                date.fromisoformat(value)
+            except ValueError:
+                return None, f"`{label}:` is {value!r}; not a real calendar date"
+
+    mode = "pillars" if mode_value == "pillars" else "milestones"
+    group_key = "pillar" if mode == "pillars" else "milestone"
+    by_id = {g["id"]: g for g in groups}
+
+    def is_stretch(it: dict) -> bool:
+        if _truthy(it["stretch"]):
+            return True
+        group = by_id.get(it[group_key])
+        return group is not None and _truthy(group["stretch"])
+
+    assigned = [it for it in items if it[group_key]]
+    pen = [it for it in items if not it[group_key]]
+    plan = [it for it in assigned if not is_stretch(it)]
+    stretch = [it for it in assigned if is_stretch(it)]
+    stretch_phase = all(it["status"] == "done" for it in plan)
+    counted = assigned if stretch_phase else plan
+    done = sum(1 for it in counted if it["status"] == "done")
+    total = len(counted)
+    summary: dict = {
+        "mode": mode,
+        "done": done,
+        "total": total,
+        "percent": int(100 * done / total + 0.5) if total else 0,
+        "holding_pen": {
+            "items": len(pen),
+            "done": sum(1 for it in pen if it["status"] == "done"),
+        },
+        "stretch": {
+            "items": len(stretch),
+            "done": sum(1 for it in stretch if it["status"] == "done"),
+            "phase": stretch_phase,
+        },
+    }
+    if start_s:
+        summary["start"] = start_s
+    if deadline_s:
+        summary["deadline"] = deadline_s
+    pace = _pace(start_s, deadline_s, done, total, today)
+    if pace is not None:
+        summary["pace"] = pace
+    return summary, ""
+
+
+def _roadmap_section(
+    root: Path, config: Config, repo: str, today: date
+) -> tuple[dict | None, str]:
+    """(section, note) for one repo's roadmap.
+
+    The read stands on a configured local checkout — the tool does
+    not invent a remote roadmap read. No checkout: a note, no
+    section. A checkout with no design/roadmap.yaml: no section
+    and no note — the repo simply has no roadmap, and the packet
+    omits the section entirely. A checkout that is not there, or a
+    source outside the summary subset: a note naming why."""
+    raw_path = config.checkouts.get(repo)
+    if not raw_path:
+        return None, (
+            f"roadmap not read for {repo}: no local checkout is "
+            f"configured for it in {CONFIG_REL} (checkouts:)"
+        )
+    checkout = Path(raw_path).expanduser()
+    if not checkout.is_absolute():
+        checkout = root / checkout
+    checkout = checkout.resolve()
+    if not checkout.is_dir():
+        return None, (
+            f"roadmap not read for {repo}: the configured checkout "
+            f"{checkout} is not a directory"
+        )
+    source = checkout / "design" / "roadmap.yaml"
+    if not source.exists():
+        return None, ""
+    try:
+        text = source.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        return None, f"roadmap not read for {repo}: {source} cannot be read as UTF-8 text"
+    section, problem = roadmap_summary(text, today)
+    if problem:
+        return None, (
+            f"roadmap not summarised for {repo}: design/roadmap.yaml "
+            f"is outside the summary reader's subset ({problem})"
+        )
+    return section, ""
+
+
+# ---------------------------------------------------------------------------
+# one repo's GitHub read — issues and PRs through gh.
+# ---------------------------------------------------------------------------
+
+
+def _entries(records: object) -> list[dict]:
+    """gh's JSON list → the dict records with an integer number."""
+    if not isinstance(records, list):
+        return []
+    return [
+        rec for rec in records
+        if isinstance(rec, dict) and isinstance(rec.get("number"), int)
+    ]
+
+
+def _brief(rec: dict) -> dict:
+    return {"number": rec["number"], "title": str(rec.get("title") or "")}
+
+
+def _read_repo(repo: str, since: datetime | None) -> tuple[dict, str]:
+    """(section, problem) for one repo's issues and PRs.
+
+    The window is (since, now]: created/closed/merged strictly
+    after the watermark. A baseline read (since is None) reports
+    the snapshot with empty delta lists — deltas count from the
+    baseline run on. Any failed read is a problem and no section:
+    never a fabricated zero."""
+    if not _gh_on_path():
+        return {}, (
+            "the GitHub CLI (`gh`) is not on PATH; the packet reads "
+            "issues and PRs through it. Install gh from "
+            "https://cli.github.com and run `gh auth login` once"
+        )
+    issues = _gh_json(
+        "issue", "list", "--repo", repo, "--state", "all",
+        "--limit", "1000",
+        "--json", "number,title,state,createdAt,closedAt",
+    )
+    if not isinstance(issues, list):
+        return {}, (
+            f"could not read issues from {repo} through `gh` "
+            "(no network, or `gh` is not signed in)"
+        )
+    prs = _gh_json(
+        "pr", "list", "--repo", repo, "--state", "all",
+        "--limit", "1000",
+        "--json", "number,title,state,createdAt,mergedAt",
+    )
+    if not isinstance(prs, list):
+        return {}, (
+            f"could not read PRs from {repo} through `gh` "
+            "(no network, or `gh` is not signed in)"
+        )
+    issue_records = _entries(issues)
+    pr_records = _entries(prs)
+
+    def after(rec: dict, key: str) -> bool:
+        if since is None:
+            return False
+        moment = _parse_ts(rec.get(key))
+        return moment is not None and moment > since
+
+    new_issues = sorted(
+        (_brief(r) for r in issue_records if after(r, "createdAt")),
+        key=lambda e: e["number"],
+    )
+    closed_issues = sorted(
+        (
+            _brief(r) for r in issue_records
+            if str(r.get("state")) == "CLOSED" and after(r, "closedAt")
+        ),
+        key=lambda e: e["number"],
+    )
+    open_issues = sum(1 for r in issue_records if str(r.get("state")) == "OPEN")
+    merged_prs = sorted(
+        (_brief(r) for r in pr_records if after(r, "mergedAt")),
+        key=lambda e: e["number"],
+    )
+    open_prs = sorted(
+        (_brief(r) for r in pr_records if str(r.get("state")) == "OPEN"),
+        key=lambda e: e["number"],
+    )
+    section = {
+        "repo": repo,
+        "issues": {
+            "new": new_issues,
+            "closed": closed_issues,
+            "new_count": len(new_issues),
+            "closed_count": len(closed_issues),
+            "remaining_open": open_issues,
+        },
+        "prs": {
+            "merged": merged_prs,
+            "open": open_prs,
+            "merged_count": len(merged_prs),
+            "open_count": len(open_prs),
+        },
+    }
+    return section, ""
+
+
+# ---------------------------------------------------------------------------
+# the packet run.
+# ---------------------------------------------------------------------------
+
+
+def _packet_path(root: Path, watch: Watch, moment: datetime) -> Path:
+    if watch.mode == "rolling":
+        return root / ROLLING_REL
+    stamp = moment.astimezone(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    folder = root / ARCHIVE_DIR_REL
+    candidate = folder / f"{watch.requester}-{stamp}.json"
+    counter = 2
+    while candidate.exists():
+        candidate = folder / f"{watch.requester}-{stamp}-{counter}.json"
+        counter += 1
+    return candidate
+
+
+def build_packet(
+    root: Path,
+    *,
+    requester: str = DEFAULT_REQUESTER,
+    repos_override: list[str] | None = None,
+    mode_override: str = "",
+    dry_run: bool = False,
+    now: datetime | None = None,
+) -> tuple[Found, dict | None]:
+    """Build one packet over the resolved watch. Returns
+    (Found, packet) — the packet dict is None when the run refused
+    before building one (bad config, unreadable state, empty pool).
+
+    The watermark for a repo advances to the run's start instant,
+    and only for repos that read successfully, and only after the
+    packet file is written — a failed read or a failed write
+    leaves every window where it was."""
+    moment = now if now is not None else datetime.now(timezone.utc)
+    config, problems = load_config(root)
+    if problems:
+        return Found(
+            lines=problems + ["Nothing was written."],
+            status="FAIL",
+            fields={"requester": requester, "error": "bad-config"},
+        ), None
+    marks, problem = load_watermarks(root)
+    if problem:
+        return Found(
+            lines=[problem],
+            status="FAIL",
+            fields={"requester": requester, "error": "bad-state"},
+        ), None
+    watch = resolve_watch(config, requester, repos_override, mode_override)
+    if not watch.repos:
+        return Found(
+            lines=[
+                f"no repos are configured for requester "
+                f"{watch.requester!r}: pass --repo owner/name, or "
+                f"name a pool in {CONFIG_REL} (a top-level repos: "
+                "list, or the requester's own). A packet over an "
+                "empty pool would say nothing, so nothing was written."
+            ],
+            status="FAIL",
+            fields={"requester": watch.requester, "error": "no-repos"},
+        ), None
+
+    per_requester = marks.get(watch.requester, {})
+    sections: list[dict] = []
+    read_ok: list[str] = []
+    failed: list[str] = []
+    lines: list[str] = [
+        f"status packet for requester {watch.requester!r} "
+        f"({watch.mode} mode, {len(watch.repos)} repo(s))"
+    ]
+    for repo in watch.repos:
+        since = _parse_ts(per_requester.get(repo, ""))
+        section, read_problem = _read_repo(repo, since)
+        notes: list[str] = []
+        if read_problem:
+            failed.append(repo)
+            section = {"repo": repo, "read": "failed", "problem": read_problem}
+            lines.append(f"{repo}: not read — {read_problem}; its watermark did not move.")
+        else:
+            read_ok.append(repo)
+            section["read"] = "ok"
+            section["window"] = {
+                "since": _iso(since) if since is not None else None,
+                "until": _iso(moment),
+                "baseline": since is None,
+            }
+            roadmap, note = _roadmap_section(root, config, repo, moment.date())
+            if roadmap is not None:
+                section["roadmap"] = roadmap
+            if note:
+                notes.append(note)
+            issues = section["issues"]
+            prs = section["prs"]
+            summary = (
+                f"{repo}: {issues['new_count']} new issue(s), "
+                f"{issues['closed_count']} closed, "
+                f"{issues['remaining_open']} open; "
+                f"{prs['merged_count']} PR(s) merged, "
+                f"{prs['open_count']} open"
+            )
+            if "roadmap" in section:
+                rm = section["roadmap"]
+                summary += f"; roadmap {rm['done']} of {rm['total']} done ({rm['percent']}%)"
+            if since is None:
+                summary += " (first packet for this requester: baseline set, deltas count from this run)"
+            lines.append(summary + ".")
+        if notes:
+            section["notes"] = notes
+        sections.append(section)
+
+    packet = {
+        "kind": PACKET_KIND,
+        "version": PACKET_VERSION,
+        "requester": watch.requester,
+        "mode": watch.mode,
+        "generated_at": _iso(moment),
+        "repos": sections,
+    }
+    fields: dict = {
+        "requester": watch.requester,
+        "repos": len(watch.repos),
+        "read": len(read_ok),
+        "failed": len(failed),
+        "mode": watch.mode,
+    }
+    if dry_run:
+        lines.append("dry run: the packet was built but nothing was written — no packet file, no watermark movement.")
+        fields["advanced"] = 0
+        fields["packet"] = ""
+        status = "PASS" if read_ok else "INFO"
+        return Found(lines=lines, status=status, fields=fields), packet
+
+    out_path = _packet_path(root, watch, moment)
+    try:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(packet, indent=2) + "\n", encoding="utf-8")
+    except OSError as exc:
+        lines.append(
+            f"the packet could not be written to {out_path} "
+            f"({exc.strerror or exc}); no watermark moved."
+        )
+        fields["advanced"] = 0
+        fields["packet"] = ""
+        return Found(lines=lines, status="FAIL", fields=fields), packet
+    fields["packet"] = str(out_path)
+
+    advanced = 0
+    if read_ok:
+        per = dict(per_requester)
+        for repo in read_ok:
+            per[repo] = _iso(moment)
+            advanced += 1
+        marks[watch.requester] = per
+        try:
+            save_watermarks(root, marks)
+        except OSError as exc:
+            lines.append(
+                f"the packet was written to {out_path}, but the "
+                f"watermark state could not be saved "
+                f"({exc.strerror or exc}); the next run re-covers "
+                "these windows."
+            )
+            fields["advanced"] = 0
+            return Found(lines=lines, status="FAIL", fields=fields), packet
+    fields["advanced"] = advanced
+    lines.append(
+        f"packet written to {out_path}; watermarks advanced for "
+        f"{advanced} of {len(watch.repos)} repo(s)."
+    )
+    status = "PASS" if read_ok else "INFO"
+    return Found(lines=lines, status=status, fields=fields), packet
+
+
+def packet(ctx) -> tuple[str, dict]:
+    """Handler for ``gameright status packet``."""
+    found, _packet = build_packet(
+        _root(ctx),
+        requester=str(getattr(ctx.args, "requester", "") or DEFAULT_REQUESTER),
+        repos_override=getattr(ctx.args, "repo", None) or None,
+        mode_override=str(getattr(ctx.args, "mode", "") or ""),
+        dry_run=bool(getattr(ctx.args, "dry_run", False)),
+    )
+    ctx.out.extend(found.lines)
+    return found.status, dict(found.fields)

@@ -1,13 +1,13 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``status packet``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
-register through the ``gameright.commands`` entry point, but these four
+register through the ``gameright.commands`` entry point, but these five
 commands are core's own — their handlers live in this package
-(``changelog``, ``deps``, ``mcp`` and ``cisetup``), they are the load-bearing mechanics every
+(``changelog``, ``deps``, ``mcp``, ``cisetup`` and ``statuspacket``), they are the load-bearing mechanics every
 consumer repo needs, and they must work with nothing but gameright-core
 installed. Core registers them itself, before any discovered provider.
-The ``setup`` group is core's own too, so core registers its ``about``
-itself (no toolset provider carries that group).
+The ``setup`` and ``status`` groups are core's own too, so core registers
+their ``about`` commands itself (no toolset provider carries them).
 
 This module also carries the one handler every group shares:
 ``about``, which describes its group and lists the group's commands
@@ -134,6 +134,40 @@ def register(registry: Registry) -> None:
                     "write",
                     kind="flag",
                     help="Allow write commands; without it the server is read-only and write commands refuse plainly.",
+                ),
+            ),
+        )
+    )
+    register_about(registry, "status")
+    registry.register(
+        Command(
+            name="packet",
+            group="status",
+            help="Poll the watched repos (issues, PRs, roadmap progress) and write one report-ready status packet, windowed per requester since that requester's last run.",
+            handler="gameright.core.statuspacket:packet",
+            args=(
+                Arg(
+                    "root",
+                    help="The watching tree: holds design/status.yaml, the watermark state, and the packet output (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "requester",
+                    help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool and output mode — and its own watermarks, so one agent's pull never consumes another's delta. An unconfigured name watches the default pool under its own watermarks.",
+                ),
+                Arg(
+                    "repo",
+                    many=True,
+                    help="Watch this repo (owner/name) instead of the configured pool; repeatable.",
+                ),
+                Arg(
+                    "mode",
+                    choices=("rolling", "archive"),
+                    help="Output mode for this run, overriding the profile's: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.",
+                ),
+                Arg(
+                    "dry-run",
+                    kind="flag",
+                    help="Build the packet and print the summary, but write nothing: no packet file, no watermark movement.",
                 ),
             ),
         )

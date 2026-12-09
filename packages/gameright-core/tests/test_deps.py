@@ -134,11 +134,12 @@ def fake_seams(**overrides):
 class ManifestTests(unittest.TestCase):
     def test_repo_manifest_parses_and_is_complete(self):
         # The repo-root deps.toml is now gameright-core's manifest
-        # (issue #96): the interpreter, and git for core's shared
-        # helper and its own commands.
+        # (issue #96): the interpreter, git for core's shared
+        # helper and its own commands, and gh for status packet's
+        # watched-repo reads (issue #148).
         manifest = deps.load_manifest(ROOT / "deps.toml")
         names = {d.name for d in manifest}
-        self.assertEqual(names, {"python", "git"})
+        self.assertEqual(names, {"python", "git", "gh"})
         for dep in manifest:
             self.assertTrue(dep.needed_by, dep.name)
             self.assertTrue(dep.get, dep.name)

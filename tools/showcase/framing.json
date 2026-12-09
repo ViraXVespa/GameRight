@@ -278,6 +278,16 @@
     },
     "shot zoom": {
       "produces": "Writes the enlarged region crops — several regions become one labelled montage — and reports the output paths."
+    },
+    "status about": {
+      "examples": [
+        "status-about"
+      ]
+    },
+    "status packet": {
+      "examples": [
+        "status-packet"
+      ]
     }
   },
   "departments": {
@@ -334,6 +344,12 @@
       "package": "gameright-godot-shot",
       "situation": 2,
       "who": "For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder."
+    },
+    "status": {
+      "docs": "docs/status.md",
+      "package": "gameright-core",
+      "situation": 2,
+      "who": "For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching."
     }
   },
   "headline": "The design-doc system, with a harness around it",
@@ -356,7 +372,8 @@
         "prove",
         "shot",
         "img",
-        "media"
+        "media",
+        "status"
       ],
       "n": 2,
       "proof": "Proved in daily use on two repos: every change to this repo and to the game repo it serves lands behind these gates.",
