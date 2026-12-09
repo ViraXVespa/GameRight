@@ -1,0 +1,42 @@
+# Job card: boot-context battery (attrs)
+
+The job every agent session starts with: orient on an unfamiliar
+tree well enough to answer factual questions about it. The battery
+is five fixed orientation questions about the adopted attrs tree
+(`job-prompt-a.txt`, byte-identical in every run; each run row
+records its SHA-256). There is one prompt, not an A/B pair — the
+battery's wording is not the variable under study; the arm is.
+
+## The arms
+
+- **without** — the adopted tree, plain shell/file tools only.
+  No `gameright` command is reachable (verified: the CLI is not
+  on PATH in the run environment) and none may be invoked.
+- **with-boot** — the same tree, with GameRight installed from
+  PyPI at the recorded version (generic toolsets: core, doc,
+  look, prove). The agent boots its orientation from the harness
+  — `look context` first — and uses GameRight commands as its
+  primary route to the answers; plain file reads only to confirm
+  what a command surfaced. The MCP surface follows the suite's
+  environment rules: in a runtime that cannot attach MCP servers
+  to sessions, with-boot rows record `env_mcp: unavailable` (†)
+  and measure the CLI surface only.
+
+## Scoring
+
+Correctness first, against the fixed key in
+`checks/answers.md` (kept out of the run agents' reach — it is
+not part of the job prompt). A run **succeeds** only at 5/5;
+the fraction is recorded in the row's notes either way. Token
+figures (input/output split, summed by `agent_id` from the
+runtime's per-agent usage records) are reported per run and as
+medians; a cheaper run that answers wrong is a failed run, not
+a saving.
+
+## Provenance per run
+
+Agent id, model, GameRight version installed, prompt SHA-256,
+verified environment (`env_cli`, `env_mcp`), date, the adopted
+tree's location, and drift (any work beyond answering the five
+questions — the battery forbids file changes, so any change is
+drift by definition).

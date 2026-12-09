@@ -259,6 +259,61 @@ not pretend to automate the rest.
   directions. If savings are zero or negative, the summary says so —
   "no payback at current savings" — rather than printing a number.
 
+## The cell matrix
+
+The program the suite is executing (issue #110, from the #109
+identity audit's ruling R8=B: the "token-efficient" claim stays;
+the work is making it provable). A **cell** is one
+subject × battery × arm combination at one GameRight version.
+Cells are owed, run, or quotable — never blurred:
+
+| Subject | Battery | Arms | Status |
+| --- | --- | --- | --- |
+| open-rpg-guard (Godot) | code-change job, prompts A + B | without / with-simple / with-full | Run at 0.1.1 (3/arm/prompt, all CLI-only †, full tier a partial configuration by the current definition). Re-run on the current version line owed — #191; the tightened-definition full-tier trial is #189. |
+| attrs-boot (Python, generic path) | boot-context battery (five orientation questions) | without / with-boot | First measured under #97 at 0.1.5, n=1 per arm, against the harness. Replicated 2026-12-09 at 0.1.6, n=3 per arm, all runs 5/5 — direction unchanged (see results/SUMMARY.md). |
+| every with-arm above | — | with arms with the MCP surface attached and verified | **Owed** — #188. The blocker is named there: the runtime that ran the trials cannot attach MCP servers to sessions. |
+
+Setup costs are cells too: one row per setup session per tier,
+owed at n≥3 per tier on the current version line (#190) —
+today's setup figures are single sessions at 0.1.1.
+
+The boot-context battery is the second battery shape: a fixed
+set of orientation questions over an adopted tree, scored
+against a fixed key (a run succeeds only at full marks), arms
+**without** vs **with-boot** (the agent boots via `look context`
+and GameRight commands). It measures session orientation — the
+job every session starts with — where the code-change battery
+measures a work job. The two batteries' numbers are never
+blended, and a subject's seams (size, doc quality, layout fit)
+are recorded in its subject record because they are part of
+what the number means: attrs is small and well-kept, close to a
+worst case for a boot claim, and it stays in the suite for
+exactly that reason.
+
+## Publication rule
+
+A number is **quotable** — usable on a public surface as
+current evidence — only when its cell meets all of:
+
+- **Replication:** ≥3 runs per arm (medians, per the aggregation
+  rules; failed runs count in the success rate, never in a
+  median).
+- **Currency:** measured on the current published version line.
+  Older-version rows are the historical record, labelled with
+  their version, never silently quoted as current.
+- **Environment honesty:** the row's recorded environment is the
+  one the claim describes — a CLI-only (†) cell supports a
+  CLI-surface claim, not an MCP one.
+- **Correctness first:** the cell's success rate stands beside
+  every token figure; a cheaper-but-wrong cell claims nothing.
+
+Until a stronger cell is quotable, public surfaces carry the
+audit's qualified wording (the README's "Token efficiency —
+the evidence, as it stands" section) rather than any blanket
+number. Negative cells are published in the same record as
+positive ones; a program that hides its negative cells has no
+quotable numbers at all.
+
 ## Confounds, named plainly
 
 - **One repo + one job is an anecdote generator.** Results from the first

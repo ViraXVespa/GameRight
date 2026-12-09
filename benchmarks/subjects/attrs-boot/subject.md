@@ -1,0 +1,49 @@
+# Subject: attrs — the boot-context battery (generic path)
+
+- **Repo:** https://github.com/python-attrs/attrs
+- **Pinned commit:** `024bf01` (the tree adopted under #97)
+- **License:** MIT (verified from its LICENSE file during #97)
+- **Size at the pin:** 19 Python modules under `src/` (13 in
+  `src/attr/`, 6 in `src/attrs/`), plus tests and docs.
+- **GameRight version for trials:** the current published line —
+  0.1.6 for the 2026-12-09 replication (the version actually
+  installed is recorded in every result row).
+- **Starting state:** the tree as adopted under #97 — the generic
+  path only (core + doc + look + prove from PyPI), the prescribed
+  `design/` + `protocol/` layout stood up, its design-system
+  checks green. The adopted tree is a scratch clone kept outside
+  this repo (fetch-don't-vendor, as with every subject); its
+  location is named in each run's provenance notes.
+
+**Why this subject, in one line:** it is the suite's generic-path
+subject — a real, popular, non-Godot Python project that owes
+WhatDwellsBelow nothing — and its battery is the boot-context job:
+the orientation work every fresh agent session does before it can
+do anything else, which is exactly where the harness claims its
+context savings.
+
+## Known seams (recorded, not smoothed over)
+
+- **The tree is small and well-kept.** 19 modules, compact adopted
+  docs. Reading the docs directly is cheap here, so this subject
+  is close to a worst case for the harness's boot claim — that is
+  why it is in the suite: a claim that only holds on favourable
+  trees is not a claim. The first measurement (under #97, one run
+  per arm, GameRight 0.1.5) came out against the harness on this
+  tree; the battery exists to replicate that result properly, not
+  to shop for a better one.
+- **The battery is orientation, not code change.** It does not
+  exercise the code-change job shape the open-rpg-guard subject
+  measures; the two subjects answer different questions and their
+  numbers are never blended.
+- **Adoption findings from #97 that touched this tree** (#163's
+  owner vocabulary, #165's file-cap rule) were fixed after the
+  adoption; the adopted tree predates those fixes and was not
+  re-adopted for these trials — the battery's questions do not
+  touch either surface.
+
+## The job
+
+See `job.md`. In one line: five orientation questions about the
+adopted tree, answered from the tree alone, scored against a
+fixed key.

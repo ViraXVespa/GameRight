@@ -527,7 +527,7 @@
   },
   {
     "name": "gameright_prove_load_graph",
-    "description": "Check design/routes.yaml against the design docs: routed docs exist, design docs are routed.",
+    "description": "Check design/routes.yaml against the design docs: routed docs exist, design docs are routed, and the declared routes buckets (conflicts_with, boot_max, fetch_ban, boot_budgets) hold.",
     "inputSchema": {
       "type": "object",
       "properties": {
