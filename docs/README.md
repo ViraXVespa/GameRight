@@ -25,6 +25,10 @@ why, and worked examples.
   project that already exists: the copy-paste prompt for your
   agent, the incremental steps, the state file by file, and
   the opt-in full setup.
+- [roadmaps.md](roadmaps.md) — the roadmap system as a worker's
+  guide: the mode choice, the editing loop, stretch work and
+  deadlines, recreating a roadmap from its renders, and the
+  MCP path.
 
 ## The toolsets
 
