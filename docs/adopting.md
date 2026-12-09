@@ -313,7 +313,10 @@ human When → File topic index, explicitly not a boot file);
 questions, as prompts — the starter invents no project
 content); the `design/routes.yaml` skeleton (boot / requires /
 indexes / doors / gates / recipes / worker jobs / skills /
-human / exemptions / conflicts / boot maxima / fetch bans);
+human / exemptions / conflicts / boot maxima / fetch bans —
+the three buckets ship empty, and `prove load-graph` enforces
+each one, plus the `boot_budgets` byte budgets, as soon as a
+tree declares it);
 one first-topic door (`design/first-topic.md`, renamed by the
 `--topic` flag); the code map and tunables starter surfaces;
 the refs and benchmarks conventions; and the core protocol
