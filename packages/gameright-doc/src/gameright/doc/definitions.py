@@ -76,7 +76,7 @@ def register(registry: Registry) -> None:
                 ),
                 root_arg,
                 Arg("id", help="Task id (file name without .md): show/new/update/done."),
-                Arg("owner", help="Task owner (new), or the owner to list (list).", choices=("build", "web", "bot")),
+                Arg("owner", help="Task owner (new), or the owner to list (list). Any lowercase kebab name; a tree can declare its owners as task_owners in design/routes.yaml."),
                 Arg("title", help="One-line title (new)."),
                 Arg("status", help="New status (update).", choices=("open", "active", "blocked")),
                 Arg("needs", help="Comma-separated task ids this waits on (new/update; 'none' clears)."),

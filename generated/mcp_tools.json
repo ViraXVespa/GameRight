@@ -2517,12 +2517,7 @@
         },
         "owner": {
           "type": "string",
-          "enum": [
-            "build",
-            "web",
-            "bot"
-          ],
-          "description": "Task owner (new), or the owner to list (list)."
+          "description": "Task owner (new), or the owner to list (list). Any lowercase kebab name; a tree can declare its owners as task_owners in design/routes.yaml."
         },
         "title": {
           "type": "string",
