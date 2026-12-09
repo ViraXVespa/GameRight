@@ -329,3 +329,176 @@ def code_roots(root: Path) -> tuple[list[str], str]:
         if rel not in roots:
             roots.append(rel)
     return roots, ""
+
+
+# --------------------------------------------------------------------------
+# file types — the project's declared cap-checked file types
+# --------------------------------------------------------------------------
+
+# The default cap for one file type, in bytes (issue #101, Vira's
+# call): 10 KB is the default limit for any type, not a special case
+# for one language — the same floor the Godot script-cap started from.
+FILE_CAP_BYTES = 10_000
+
+# The default type set, in order: (name, extensions). A tree that
+# declares no file_types is capped on these; declaring the section
+# replaces the set wholesale.
+DEFAULT_FILE_TYPES = (
+    ("python", (".py",)),
+    ("gdscript", (".gd",)),
+)
+
+_FILE_TYPE_KEYS = ("extensions", "limit")
+
+
+def _duplicate_file_type_names(text: str) -> list[str]:
+    """Type names declared twice in the file_types section, or [].
+
+    parse_routes builds a mapping, so a repeated type name silently
+    overwrites its first declaration — the one shape the parser
+    cannot report. This scan reads the section's own lines: the
+    type names are the keys at the section's shallowest indent."""
+    names: list[str] = []
+    in_section = False
+    section_indent = 0
+    type_indent: int | None = None
+    for raw in text.splitlines():
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        stripped = raw.strip()
+        if stripped == "-" or stripped.startswith("- "):
+            continue
+        key, sep, _value = stripped.partition(":")
+        if not sep:
+            continue
+        if not in_section:
+            if indent == 0 and _yaml_scalar(key) == "file_types":
+                in_section = True
+                section_indent = indent
+            continue
+        if indent <= section_indent:
+            break
+        if type_indent is None:
+            type_indent = indent
+        if indent == type_indent:
+            names.append(_yaml_scalar(key))
+    seen: set[str] = set()
+    dupes: list[str] = []
+    for name in names:
+        if name in seen and name not in dupes:
+            dupes.append(name)
+        seen.add(name)
+    return dupes
+
+
+def file_types(root: Path) -> tuple[list[tuple[str, tuple[str, ...], int]], str]:
+    """(types, problem) for a tree's effective cap-checked file types.
+
+    Each type is (name, extensions, limit in bytes). A project
+    declares the languages it runs with a top-level ``file_types``
+    section in design/routes.yaml — the file that already declares
+    the tree's code_roots to the tools:
+
+        file_types:
+          python:
+            extensions: [.py]
+            limit: 10000
+
+    Declaring the section replaces the default set (python +
+    gdscript, 10,000 bytes each) wholesale; a declared type with
+    no limit gets the default 10,000. Undeclared — no routes file,
+    or no file_types key in it — the defaults apply and existing
+    projects behave as the Godot cap always did.
+
+    A routes.yaml that is present but unreadable, or a file_types
+    value that is malformed (a type that is not a mapping, unknown
+    keys, a missing or non-list extensions, an extension without
+    its dot, a non-numeric or negative limit, a duplicate type
+    name), comes back as a problem in plain words: the declaration
+    is the one input the cap verdicts stand on, so a broken one is
+    reported by the verdict consumers, never silently defaulted
+    past.
+    """
+    defaults = [
+        (name, tuple(exts), FILE_CAP_BYTES) for name, exts in DEFAULT_FILE_TYPES
+    ]
+    routes_path = root / "design" / "routes.yaml"
+    if not routes_path.exists():
+        return defaults, ""
+    data, problem = read_routes(routes_path)
+    if problem:
+        return [], problem
+    if not isinstance(data, dict) or "file_types" not in data:
+        return defaults, ""
+    try:
+        text = routes_path.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        return [], "design/routes.yaml cannot be read for its file_types"
+    dupes = _duplicate_file_type_names(text)
+    if dupes:
+        return [], (
+            "design/routes.yaml file_types declares the type "
+            + ", ".join(repr(name) for name in dupes)
+            + " more than once; each type may be declared once "
+            "(the later declaration would silently replace the first)"
+        )
+    raw = data["file_types"]
+    if not isinstance(raw, dict) or not raw:
+        return [], (
+            "design/routes.yaml file_types must be a mapping of type "
+            "name to its extensions and limit, e.g. file_types: "
+            "{python: {extensions: [.py], limit: 10000}} written in "
+            "block style"
+        )
+    types: list[tuple[str, tuple[str, ...], int]] = []
+    for name, spec in raw.items():
+        if not isinstance(spec, dict):
+            return [], (
+                f"design/routes.yaml file_types type {name!r} must be a "
+                "mapping with extensions and an optional limit, got "
+                f"{spec!r}"
+            )
+        unknown = [key for key in spec if key not in _FILE_TYPE_KEYS]
+        if unknown:
+            return [], (
+                f"design/routes.yaml file_types type {name!r} names "
+                f"unknown key(s): {', '.join(unknown)} — a type "
+                "declares only extensions and limit"
+            )
+        exts_raw = spec.get("extensions")
+        if not isinstance(exts_raw, list) or not exts_raw:
+            return [], (
+                f"design/routes.yaml file_types type {name!r} must "
+                "declare extensions as a list of one or more file "
+                "extensions, e.g. extensions: [.py]"
+            )
+        exts: list[str] = []
+        for entry in exts_raw:
+            if not isinstance(entry, str) or not entry.strip().startswith("."):
+                return [], (
+                    f"design/routes.yaml file_types type {name!r} "
+                    f"extension {entry!r} does not start with a dot — "
+                    "extensions are written with their dot, e.g. .py"
+                )
+            ext = entry.strip().lower()
+            if ext not in exts:
+                exts.append(ext)
+        limit_raw = spec.get("limit", FILE_CAP_BYTES)
+        if isinstance(limit_raw, str) and limit_raw.strip().lstrip("-").isdigit():
+            limit = int(limit_raw.strip())
+        elif isinstance(limit_raw, int) and not isinstance(limit_raw, bool):
+            limit = limit_raw
+        else:
+            return [], (
+                f"design/routes.yaml file_types type {name!r} limit "
+                f"{limit_raw!r} is not a number of bytes — write the "
+                f"cap as a plain number, e.g. limit: {FILE_CAP_BYTES}"
+            )
+        if limit < 0:
+            return [], (
+                f"design/routes.yaml file_types type {name!r} limit "
+                f"{limit} is negative — a cap is 0 bytes or more"
+            )
+        types.append((str(name), tuple(exts), limit))
+    return types, ""

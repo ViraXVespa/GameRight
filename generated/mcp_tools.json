@@ -443,6 +443,27 @@
     }
   },
   {
+    "name": "gameright_prove_file_cap",
+    "description": "Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Tree to check (default: this package's checkout)."
+        },
+        "type": {
+          "type": "string",
+          "description": "Check only this configured file type (e.g. python)."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Override the cap in bytes for the --type type (requires --type)."
+        }
+      }
+    }
+  },
+  {
     "name": "gameright_prove_gd_load",
     "description": "Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.",
     "inputSchema": {

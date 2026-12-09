@@ -10,7 +10,7 @@ godot-qa bridges) ships in the Godot toolset and is covered in
 [godot.md](godot.md); `gameright prove deps` is core's and is
 covered in [core.md](core.md) and [setup.md](setup.md).
 
-## The prove static checks: `gameright prove <contracts|catalogs|load-graph|docs-size|selftests|prove>`
+## The prove static checks: `gameright prove <contracts|catalogs|load-graph|docs-size|file-cap|selftests|prove>`
 
 The first batch of the prove group: the demo's `check.py` static checks
 rebuilt as one verification surface. Each takes `--root <tree>` the
@@ -36,6 +36,36 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
 - `docs-size` — the doc size sweep: root, `design/`, `docs/`, and
   skill docs at or over `--limit` bytes (default 8000), largest first;
   `--all` lists everything. A listing, so its result is INFO.
+- `file-cap` — the per-file-type size cap (issue #101): every file
+  of each configured type under the tree's code roots is capped at
+  its type's limit, and duplicate basenames within a type fail.
+  The types are the tree's to declare, as a `file_types` section
+  in `design/routes.yaml` — a type name, its extensions, and its
+  own limit:
+
+  ```yaml
+  file_types:
+    python:
+      extensions: [.py]
+      limit: 10000
+    gdscript:
+      extensions: [.gd]
+      limit: 12000
+  ```
+
+  Undeclared, the defaults are python (`.py`) and gdscript
+  (`.gd`) at 10,000 bytes each — 10 KB is the default for any
+  type, and a declared type with no `limit` gets it too;
+  declaring `file_types` replaces the default set wholesale.
+  `--type NAME` runs one configured type; `--limit N` overrides
+  that type's cap for the run (and is refused without `--type` —
+  with independent limits a bare override has nothing to apply
+  to). A malformed declaration is refused in plain words before
+  anything is checked, and a run over no files at all is an INFO,
+  never a vacuous PASS. This is the generic answer to the Godot
+  toolset's `script-cap`, which stays Godot-shaped by design:
+  file-cap has no stray-file rule — its universe is the tree's
+  `code_roots`, full stop.
 - `selftests` — run a target repo's own selftests: its `tests/`
   unittest suite plus any standalone `--selftest` scripts. A missing
   optional executable or module is a SKIP, never a FAIL; a sweep that
@@ -45,7 +75,10 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   as if the guard had run.
 - `prove` — diff-driven verification (the demo's `prove`): read the
   change set from git (the working tree, or `--range`), select the
-  checks it needs — `.gd` → script-cap, design/docs → load-graph +
-  docs-size, `.py` → selftests (plus contracts/catalogs in a
-  tools-shaped tree) — run them, and report one verdict. `--gates`
+  checks it needs — `.gd` → script-cap, a configured file type's
+  extensions → file-cap (the `.gd` overlap stays script-cap's
+  when the Godot toolset is installed; file-cap covers the rest),
+  design/docs → load-graph + docs-size, `.py` → selftests (plus
+  contracts/catalogs in a tools-shaped tree) — run them, and
+  report one verdict. `--gates`
   adds the runtime gate below (gd-load) when scripts change.
