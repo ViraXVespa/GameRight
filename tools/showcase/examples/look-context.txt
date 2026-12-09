@@ -1,9 +1,11 @@
 # Context packet: roadmap
 root: .
-sources read: generated/catalog.md, README.md, CONVENTIONS.md
-sources missing: design/routes.yaml, design/codemap.md or design/code-map.md, design/*.md
+sources read: design/routes.yaml, generated/catalog.md, README.md, CONVENTIONS.md
+sources missing: design/codemap.md or design/code-map.md, design/*.md
 ## Commands
   gameright doc roadmap — The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.
+  gameright setup starter — Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs) plus any opt-in modules ...
+  gameright status packet — Poll the watched repos (issues, PRs, roadmap progress) and write one report-ready status packet, windowed per requester since that requester's last run. Run `gameright status about` for the design/status.yaml ...
   gameright setup ci — Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch.
 ## Docs
 ## The toolsets (README.md)
@@ -15,7 +17,7 @@ sources missing: design/routes.yaml, design/codemap.md or design/code-map.md, de
 | `gameright-doc` | generic | The writing commands: patch, task, tunable, code-map, roadmap, prune | [docs/doc.md](docs/doc.md) |
 | `gameright-media` | generic | ffmpeg clip edits (with the compose layer) and placeholder SFX | [docs/media.md](docs/media.md) |
 | `gameright-img` | generic | The image commands over the imglib library, folded into the same distribution | [docs/img.md](docs/img.md) |
-| `gameright-godot` | Godot | The Godot halves of look and prove, the runtime gates, the lint writers, and the godot-qa kit, folded in | [docs/godot.md](docs/godot.md) |
+| `gameright-godot` | Godot | The Godot halves of look and prove, the runtime gates, the lint writers, the ship group (release exports: Pages and itch.io targets), and the godot-qa kit, folded in | [docs/godot.md](docs/godot.md) |
 ## Roadmap (README.md)
 The plan lives in [`design/roadmap.yaml`](design/roadmap.yaml), the
 single source of truth; the block below is generated from it by
@@ -23,10 +25,8 @@ single source of truth; the block below is generated from it by
 [ROADMAP.md](ROADMAP.md).
 ![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ViraXVespa/GameRight/main/roadmap-badge.json)
 <!-- roadmap:begin -->
-**12 of 13 pieces done (92%), and 5 in the holding pen.**
+**12 of 13 pieces done (92%), and 1 in the holding pen (4 done), and 3 stretch items beyond the plan.**
 █████████░ 92%
 - P1 — The harness: 10 of 10 done (Done)
-### `gameright doc roadmap` (generated/catalog.md)
-The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.
-... 22 line(s) omitted (stdout budget) detail=/home/hatch/workspace/GameRight-showcase/_logs/look-context/20261209-085446.txt
-RESULT INFO target=roadmap matches=12 missing="design/routes.yaml,design/codemap.md or design/code-map.md,design/*.md"
+... 40 line(s) omitted (stdout budget) detail=/home/hatch/workspace/GameRight-showcasefix/_logs/look-context/20261209-191722.txt
+RESULT INFO target=roadmap matches=21 missing="design/codemap.md or design/code-map.md,design/*.md"

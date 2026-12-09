@@ -24,7 +24,19 @@ from three inputs:
   situations and their proof status, each department's who-it-is-for
   and situation, the try-it routes, the support lines, and a
   plain-words *produces* line for every command that has no captured
-  example.
+  example. It also declares which distribution each card's try-it
+  names: a department's `package` is the default for its commands,
+  and a command served by a different distribution than its
+  department's default (the Godot halves of `look` and `prove`,
+  core's commands inside the `doc` and `prove` groups) carries its
+  own `package` — and, where its department's docs page defers to
+  another page, its own `docs`. The mapping is declared here
+  because the generator also runs where no toolset is installed
+  (the Pages workflow proves the committed site fresh with a bare
+  python3, so it cannot discover entry points); like core's
+  GROUP_PROVIDERS, it is pinned against entry-point discovery in
+  `tests/test_showcase.py`, so a command that changes distribution
+  fails a test rather than quietly misdirecting the card.
 - **`tools/showcase/examples/*.txt`** — the "what it looks like when
   it works" blocks: real captured command output (see below).
 
@@ -37,7 +49,10 @@ the freshness (committed site == fresh generation) and the claims
 discipline: no unqualified token-efficiency claim anywhere on the
 floor, the support matrix exactly as published (Python 3.11+
 declared / CI-tested on 3.12, Godot 4), and portability framed as
-by-structure until issue #97's proof lands.
+by-structure — issue #97's reference-project adoption is named as
+the one-project evidence it is, never as a broader verdict. The
+tests also pin every card's install line against entry-point
+discovery (issue #198).
 
 ## Captures are real runs
 
@@ -56,22 +71,28 @@ Commands whose honest output needs a Godot game project (most of
 produces line instead of a block. Nothing on the floor is a
 mock-up of output.
 
-## Why this is not a `gameright ship` export
+## How the showroom meets `gameright ship`
 
 The issue asked for the showroom to be produced by GameRight's own
-ship Pages export — the dogfood being the point. It cannot be,
-today: the ship pages target exports a *Godot Web build* (mips →
-import → `--export-release` → postexport stamp) and degrades to a
-plain-words INFO on any tree that is not a Godot project — this
-repo included, as the `ship check` capture on the ship department
-page shows. There is no ship route that publishes a *content* site.
-That gap is filed as issue #154 with the evidence and a sketch of
-the fix.
+ship Pages export — the dogfood being the point. When the floor was
+built, it could not be: the ship pages target exported only a
+*Godot Web build*, and no ship route published a *content* site.
+That gap was filed as issue #154 and has since landed: a tree may
+declare a content source for its pages target, and this repo does —
+`design/routes.yaml` declares the showcase itself (`ship: target:
+pages, source: site`), so `gameright ship check` proves the floor
+ready and `gameright ship export` assembles it into the publish
+folder. Generation still belongs to this generator (ship assembles
+what generation wrote; it does not generate), and deployment stays
+the manual Pages workflow below — ship assembles, it does not
+publish. The `ship check` capture on the ship department page is a
+PASS run against a small declared fixture tree, not against this
+repo: run here, the check would quote the site folder's own byte
+total, which the capture itself then changes.
 
-What the showroom does take from the ship machinery is its
-assumption about where a tree's Pages site lives: `ship notes`
-publishes into `<root>/site` by default, so the generated site
-lives in `site/`.
+What the showroom takes from the ship machinery is its assumption
+about where a tree's Pages site lives: `ship notes` publishes into
+`<root>/site` by default, so the generated site lives in `site/`.
 
 ## Deployment (a later, separate step — not done by any PR)
 

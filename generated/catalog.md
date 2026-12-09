@@ -358,7 +358,7 @@ Arguments:
 - `--in-folder` (flag) — The file is a helper in a facade-less cluster folder: new helpers go beside it.
 - `--dry-run` (flag) — Run the full checks and report what would be written; write nothing.
 
-## shot — Produce evidence: screenshots, bake checks, perf visuals.
+## shot — Produce evidence: screenshots, flow captures, bake checks.
 
 ### `gameright shot about`
 
