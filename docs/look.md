@@ -20,9 +20,13 @@ gameright look context registry
 gameright look context combat --root ~/path/to/game-repo
 ```
 
-`--root` is the tree to read from; it defaults to this package's own
-checkout. Point it at a game repo to assemble context from that repo's
-routes, codemap, and design docs. The declared sources are
+`--root` is the tree to read from; it defaults to the project tree
+the working directory is in — the nearest ancestor carrying a
+project marker (a `.git` entry, a `design/` folder, a
+`project.godot` file, or a `CHANGELOG.md` beside a `changelog/`
+folder) — and refuses in plain words when no tree stands over the
+working directory. Point it at a game repo to assemble context from
+that repo's routes, codemap, and design docs. The declared sources are
 `design/routes.yaml`, `design/codemap.md` (or `design/code-map.md`),
 `generated/catalog.md`, `README.md`, `CONVENTIONS.md`, and every other
 Markdown file under `design/`; a source that is absent is named in the
@@ -69,9 +73,14 @@ gameright look route --job ui.pause --root ~/path/to/game-repo
 - `route` — one `design/routes.yaml` door or job card (`--door`,
   `--job door.job`, `--digest`, `--gates`); with neither, the door list.
 - `stat <path>` — bytes, lines, BOM, EOL, and indent counts; a folder
-  needs `--glob`.
-- `changed` — git-changed paths with sizes; `--since REV` for a commit
-  range, `--history PATHS` for per-path history and which changed last,
+  needs `--glob`, and `--max N` caps the files listed for a folder or
+  glob (default 40; any files past the cap are reported as a count).
+- `changed` — git-changed paths with sizes; `--scope PREFIXES` keeps
+  only the paths equal to or under the given comma- or space-separated
+  prefixes (it filters a `--since` range too, and the kept scope is
+  named in the output), `--since REV` for a commit range,
+  `--history PATHS` for per-path history and which changed last
+  (`--per-path N` sets the commits listed per path, default 5),
   `--head` for the HEAD sha and log. (The demo's `--prior-week` mode is
   not carried over: the week system stays with the game repos.)
 
