@@ -32,7 +32,13 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   `gameright <group> <name>` reference in its docs names a real command.
 - `load-graph` — `design/routes.yaml` vs the design docs: every doc
   routes names exists, and every design doc is routed (changelog, refs,
-  and tasks folders exempt). The same check also holds the two folder
+  and tasks folders exempt). Where the folder indexes declare the
+  status vocabularies (the status keys of docs/doc.md), it also
+  validates the routed docs' `Status:` headers and the indexes'
+  Status columns against the declared words — kinds against the
+  kinds, lifecycle against the lifecycle, the axes kept separate;
+  an axis the indexes do not declare is reported as not judged,
+  never silently passed. The same check also holds the two folder
   indexes against the filesystem (issue #179): every Doc row in
   `design/README.md` and `protocol/README.md` resolves to a real file,
   and every non-exempt doc in either folder carries a row — a doc
