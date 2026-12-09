@@ -1,24 +1,42 @@
-# External dependencies — the tools' requirements, declared once.
+# External dependencies — declared per toolset, one manifest each.
 #
 # The gameright tools shell out to a handful of external programs and lean on
-# a couple of Python modules. Those are REQUIREMENTS of this repo, not
-# optional extras: a machine (or CI runner) without them gets silent
-# test skips and confusing failures instead of working tools.
+# a couple of Python modules. Those are REQUIREMENTS, not optional extras:
+# a machine (or CI runner) without them gets silent test skips and confusing
+# failures instead of working tools.
 #
-# This file is the single declaration. `gameright prove deps` reads it and
-# reports every entry as found or missing, in plain words, failing when
-# a required dep is absent. Setup (README, "Setup") means: install
-# everything marked required here, then run `gameright prove deps` to prove
-# it. A test in packages/gameright-core/tests/test_deps.py scans the
-# tools' sources (src/wdbtools and gameright-core) for subprocess
-# call sites and fails if a program is invoked that is not declared
-# here — add the dep here in the same change that adds the call site.
+# Since issue #96 the declaration is PER TOOLSET: every distribution that
+# invokes an external program or a non-stdlib module bundles its own
+# deps.toml as package data (data/deps.toml inside its package), declaring
+# only the deps its own commands need. `gameright prove deps` aggregates
+# the manifests of the toolsets actually installed — discovered through
+# the same `gameright.commands` entry points the registry federates
+# through — and judges that install: a dep is required only when a
+# toolset that needs it is installed. A generic-only install never hears
+# about Godot; a full install is checked against everything.
+#
+# THIS file is gameright-core's manifest: the deps of core's own commands
+# and of the shared helpers every toolset stands on. A byte-identical
+# copy is bundled inside the core package
+# (packages/gameright-core/src/gameright/core/data/deps.toml) so the
+# declaration travels with an installed distribution too; a test in
+# packages/gameright-core/tests/test_deps.py keeps the two from drifting,
+# and the same test's call-site guard scans each toolset's sources and
+# fails if a program is invoked that the owning toolset's manifest does
+# not declare — add the dep to that toolset's manifest in the same
+# change that adds the call site. The other manifests live at:
+#   packages/gameright-media/src/gameright/media/data/deps.toml
+#   packages/gameright-doc/src/gameright/doc/data/deps.toml
+#   packages/gameright-godot/src/gameright/godot/data/deps.toml
+#   packages/gameright-godot-shot/src/gameright/godot_shot/data/deps.toml
+#   src/wdbtools/data/deps.toml            (the root distribution: ship)
 #
 # Entry fields:
 #   kind        "program" (found on PATH / via env / via home_glob),
 #               "python" (the interpreter itself), or "python-module"
 #               (an importable module).
-#   required    true: `gameright prove deps` FAILs while it is missing.
+#   required    true: `gameright prove deps` FAILs while it is missing
+#               (and the declaring toolset is installed).
 #               false: reported, but the check still passes — only the
 #               named commands degrade.
 #   find        program only: PATH names tried, in order.
@@ -32,6 +50,12 @@
 #   min_version dotted version floor, where one applies.
 #   needed_by   the commands that need this dep — keep it honest.
 #   get         how to get it, in plain words.
+#
+# A dep several toolsets need is declared in each of their manifests;
+# the declarations must agree on the structural fields (kind, find,
+# env, home_glob, version_args, module, min_version) or the aggregate
+# refuses in plain words, and the merged dep is required when any
+# declaring toolset requires it.
 
 [python]
 kind = "python"
@@ -45,84 +69,5 @@ kind = "program"
 required = true
 find = ["git"]
 version_args = ["--version"]
-needed_by = "gameright look changed, gameright doc changelog (diff/range handling), every changelog check, and the setup ci auto-render runner (status, commit, push)"
+needed_by = "gameright look changed, gameright doc changelog (diff/range handling), every changelog check, and the setup ci auto-render runner (status, commit, push) — all through the shared git helper in gameright.core.found and core's own call sites"
 get = "Install git from your package manager or https://git-scm.com and keep it on PATH."
-
-[gh]
-kind = "program"
-required = false
-find = ["gh"]
-version_args = ["--version"]
-needed_by = "gameright doc roadmap issues — the read-only drift read reconciles roadmap items with the repo's GitHub issues through the gh CLI; without it that one action degrades to a plain-words note and everything else works"
-get = "Install the GitHub CLI from https://cli.github.com and keep it on PATH, then run `gh auth login` once."
-
-[ffmpeg]
-kind = "program"
-required = true
-find = ["ffmpeg"]
-version_args = ["-version"]
-needed_by = "gameright media clip — every clip operation runs ffmpeg; the media tests skip without it"
-get = "Install ffmpeg (apt: `sudo apt-get install ffmpeg`; Windows/macOS: a static build from https://ffmpeg.org/download.html) and keep it on PATH."
-
-[ffprobe]
-kind = "program"
-required = true
-find = ["ffprobe"]
-version_args = ["-version"]
-needed_by = "gameright media clip — clip info reads media through ffprobe; the media tests skip without it"
-get = "ffprobe ships with ffmpeg — installing ffmpeg (above) provides it."
-
-[godot]
-kind = "program"
-required = true
-find = ["godot"]
-env = "GODOT_BIN"
-home_glob = ".local/share/godot/Godot_v*-stable_linux.x86_64"
-version_args = ["--version"]
-min_version = "4"
-needed_by = "gameright prove gates (gd-load, import, smoke, warnscan, build), gameright shot capture/flow, gameright ship export — the gates and shot tests skip without it"
-get = "Install Godot 4 (the game repos pin 4.7.2): download from https://godotengine.org/download, then either put `godot` on PATH or set GODOT_BIN to the binary."
-
-[tesseract]
-kind = "program"
-required = true
-find = ["tesseract"]
-version_args = ["--version"]
-needed_by = "gameright shot ocr — OCR of shot text; a missing Tesseract fails the command in plain words, never a silent skip"
-get = "Install Tesseract OCR (apt: `sudo apt-get install tesseract-ocr`; Homebrew: `brew install tesseract`; Windows: the UB Mannheim installer from https://github.com/UB-Mannheim/tesseract/wiki) and keep it on PATH."
-
-[xvfb-run]
-kind = "program"
-required = false
-find = ["xvfb-run"]
-needed_by = "display-mode runs on headless Linux: gameright prove smoke --mode display and gameright shot capture wrap the renderer in xvfb-run when there is no display"
-get = "Install the xvfb package (apt: `sudo apt-get install xvfb`). Not needed on a machine with a real display."
-
-[fc-match]
-kind = "program"
-required = false
-find = ["fc-match"]
-version_args = ["--version"]
-needed_by = "gameright media clip caption — resolves the default caption font through fontconfig when --font is not given"
-get = "Install fontconfig (apt: `sudo apt-get install fontconfig`). Only caption commands without an explicit --font need it."
-
-[pillow]
-kind = "python-module"
-required = false
-module = "PIL"
-needed_by = "gameright media clip mark — draws its overlay with Pillow; the media test suite also uses it when present"
-get = "Install it into the Python running gameright: `python3 -m pip install Pillow`."
-
-[godot-qa]
-kind = "python-module"
-required = false
-module = "godot_qa"
-needed_by = "gameright prove dupes / prove unused — the GDScript hygiene checkers live in the godot_qa kit, folded into the gameright-godot package (packages/gameright-godot); without it the two commands print a plain-words note instead of checking"
-get = "Install it into the Python running gameright: `python3 -m pip install ./packages/gameright-godot` (from this repo)."
-
-[viewer]
-kind = "program"
-required = false
-find = ["xdg-open", "open"]
-needed_by = "gameright shot show — opens the first staged sheet (Windows uses the shell's file association instead)"
-get = "xdg-open ships with xdg-utils on Linux (apt: `sudo apt-get install xdg-utils`); open is built into macOS."

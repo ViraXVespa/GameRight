@@ -37,3 +37,9 @@ Issues = "https://github.com/ViraXVespa/GameRight/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+# The root distribution's own deps manifest (issue #96: the ship
+# group's Godot) ships inside the package so `gameright prove deps`
+# can aggregate the manifests of the toolsets actually installed.
+[tool.setuptools.package-data]
+"wdbtools" = ["data/deps.toml"]

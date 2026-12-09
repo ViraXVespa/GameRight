@@ -38,8 +38,11 @@ definition. To add one:
 4. **Test it**: handler behavior in `tests/`, in the style of the
    existing suites.
 5. **Declare its external deps.** If the handler shells out to a
-   program or imports a non-stdlib module, declare it in `deps.toml`
-   in the same change. A guard test scans the tools' sources for
-   subprocess call sites and fails the suite while an invoked program
-   is undeclared — deps are a requirement (see [Setup](setup.md)), never a
-   surprise on someone else's machine.
+   program or imports a non-stdlib module, declare it in the same
+   change, in the owning toolset's own `deps.toml` (the
+   `data/deps.toml` bundled inside its package; core's is the
+   repo-root `deps.toml`). A guard test scans each toolset's sources
+   for subprocess call sites and fails the suite while a program a
+   toolset invokes is undeclared in that toolset's manifest — deps
+   are a requirement (see [Setup](setup.md)), never a surprise on
+   someone else's machine.
