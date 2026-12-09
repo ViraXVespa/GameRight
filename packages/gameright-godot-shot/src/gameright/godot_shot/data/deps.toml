@@ -55,3 +55,10 @@ required = false
 find = ["xdg-open", "open"]
 needed_by = "gameright shot show — opens the first staged sheet (Windows uses the shell's file association instead)"
 get = "xdg-open ships with xdg-utils on Linux (apt: `sudo apt-get install xdg-utils`); open is built into macOS."
+
+[gameright-media]
+kind = "python-module"
+required = false
+module = "gameright.media"
+needed_by = "gameright shot movie — the recorded frames are encoded through gameright-media's clip module; it is declared as gameright-godot-shot's optional `movie` extra, not a hard dependency, so without it the group works and only a movie encode refuses, in plain words"
+get = "Install it into the Python running gameright: `python3 -m pip install \"gameright-godot-shot[movie]\"` (or `python3 -m pip install gameright-media`)."

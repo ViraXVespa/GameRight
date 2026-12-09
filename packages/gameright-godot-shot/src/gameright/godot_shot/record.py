@@ -481,15 +481,19 @@ def movie_marks(lines: list[str]) -> dict[str, int]:
     return out
 
 
-MEDIA_MISSING = "shot movie encoding needs gameright-media: pip install gameright-media"
+MEDIA_MISSING = (
+    "shot movie encoding needs gameright-media: "
+    'pip install "gameright-godot-shot[movie]" (or pip install gameright-media)'
+)
 
 
 def _media_clip():
     """gameright-media's clip module, or None when that toolset is not
-    installed. The movie encode reaches it lazily — godot-shot does
-    not declare gameright-media (see its pyproject): without it the
-    group works and only a movie encode cannot run, so the encode
-    door refuses plainly instead of dying on the import."""
+    installed. The movie encode reaches it lazily — godot-shot
+    declares gameright-media only as its optional `movie` extra (see
+    its pyproject), never a hard dependency: without it the group
+    works and only a movie encode cannot run, so the encode door
+    refuses plainly instead of dying on the import."""
     try:
         from gameright.media import clip
     except ImportError:
@@ -657,7 +661,10 @@ def movie(ctx) -> tuple[str, dict]:
         return "FAIL", {"found": 0}
     if _media_clip() is None:
         ctx.out.line("gameright-media is not installed; the recorded frames cannot be encoded without it.")
-        ctx.out.line("Shot movie encoding needs gameright-media: pip install gameright-media.")
+        ctx.out.line(
+            "Shot movie encoding needs gameright-media: "
+            'pip install "gameright-godot-shot[movie]" (or pip install gameright-media).'
+        )
         return "FAIL", {"found": 0}
     log_dir_arg = getattr(args, "log_dir", None)
     log_base = Path(str(log_dir_arg)).expanduser() if log_dir_arg else root / "_logs" / "movie"

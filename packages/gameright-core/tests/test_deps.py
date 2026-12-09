@@ -177,6 +177,17 @@ class ManifestTests(unittest.TestCase):
         )
         self.assertTrue(by_name["godot"].required)
         self.assertTrue(by_name["git"].required)
+        # gameright-media is godot-shot's one cross-toolset reach
+        # (shot movie's encode, issue #209): declared in godot-shot's
+        # own manifest as an optional python-module — the deps face of
+        # the package's optional `movie` extra — and its remedy names
+        # the published extra, never a checkout path.
+        media_dep = by_name["gameright-media"]
+        self.assertEqual(set(media_dep.owners), {"gameright-godot-shot"})
+        self.assertFalse(media_dep.required)
+        self.assertEqual(media_dep.kind, "python-module")
+        self.assertEqual(media_dep.module, "gameright.media")
+        self.assertIn("gameright-godot-shot[movie]", media_dep.get)
 
     def test_no_manifest_remedy_assumes_a_checkout(self):
         # The bundled manifests travel with installed distributions,

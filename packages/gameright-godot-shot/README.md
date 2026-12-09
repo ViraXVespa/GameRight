@@ -34,7 +34,8 @@ this group.
   setup plus an input timeline, recorded with Godot's movie maker
   and cut between its `SHOT:` marks into an MP4 — the encode
   reaches gameright-media's clip module lazily, so that package is
-  not a declared dependency), `shot fullmap` (the whole dungeon
+  declared as the optional `movie` extra, not a hard dependency),
+  `shot fullmap` (the whole dungeon
   floor in one stitched PNG, seams scored), and `shot tutorial`
   (How-to-Play screenshots from the tutorial manifest).
 - `gameright.godot_shot.images` — post-capture PNG work: `shot
@@ -104,14 +105,18 @@ pip install packages/gameright-godot-shot        # from the GameRight repo
 pip install -e packages/gameright-godot-shot     # editable, for development
 ```
 
-The only declared Python dependency is gameright-core
+The only hard Python dependency is gameright-core
 (`pyproject.toml`). Running captures also needs a Godot 4 binary,
 Tesseract for `shot ocr`, and a viewer for `shot show` — external
 deps, declared in this toolset's own `deps.toml` (`gameright prove deps`
 reports them), never Python dependencies. The movie mode's encode
 additionally reaches gameright-media's clip module lazily (and
-ffmpeg under it, also declared in this manifest); without gameright-media the
-rest of the group works and only a movie encode cannot run.
+ffmpeg under it, also declared in this manifest); gameright-media
+is declared as this package's optional `movie` extra, so
+`pip install "gameright-godot-shot[movie]"` completes a
+standalone install for movie work — without it the rest of the
+group works and only a movie encode cannot run, refusing in
+plain words that name the extra.
 
 ## Tests
 

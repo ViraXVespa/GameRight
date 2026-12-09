@@ -23,13 +23,24 @@ classifiers = [
 
 dependencies = ["gameright-core"]
 
+# The one cross-toolset reach: shot movie's encode, which runs
+# through gameright-media's clip module. It is NOT a hard dependency
+# — this group is dependency-light by design (stdlib PNG codec, core
+# only) and every other mode works without gameright-media — so the
+# reach is declared as the optional `movie` extra instead:
+# `pip install "gameright-godot-shot[movie]"` completes the feature,
+# and the encode door's plain-words refusal names that command.
+[project.optional-dependencies]
+movie = ["gameright-media"]
+
 # The federated registry: gameright-core discovers this entry point
 # (group "gameright.commands") and calls register(registry) to build
 # the CLI/MCP/catalog surface from whatever is installed. This is
 # the same mechanism a third-party toolset uses — no hardcoded list.
 # The movie mode reaches gameright-media's clip module lazily (the
-# godot_qa pattern), so gameright-media is not a declared dependency:
-# without it the group works, and only a movie encode cannot run.
+# godot_qa pattern); gameright-media is declared as the optional
+# `movie` extra above, not a hard dependency: without it the group
+# works, and only a movie encode cannot run.
 [project.entry-points."gameright.commands"]
 shot = "gameright.godot_shot.definitions:register"
 
