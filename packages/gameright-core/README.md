@@ -11,7 +11,7 @@ ships the `gameright` command (and its `gr` alias).
   parser, the MCP tool list, and the catalog are all generated from
   the definitions. Core registers its own definitions
   (`gameright.core.definitions`: `doc changelog`, `prove deps`,
-  `doc mcp`) and
+  `doc mcp`, `setup ci`) and
   discovers every other provider through the `gameright.commands`
   entry-point group — a toolset distribution declares a
   `register(registry)` callable there, exactly as a third-party
@@ -42,6 +42,12 @@ ships the `gameright` command (and its `gr` alias).
 - `gameright.core.changelog` — the changelog mechanics (entry check,
   next-version derivation, release assembly) that this repo — and
   the game repos that adopt the same scheme — run.
+- `gameright.core.cisetup` — the generator behind `setup ci`:
+  detects the check surfaces a tree carries (changelog scheme,
+  roadmap, code map, routes, capped code, a deps manifest) and
+  writes the GitHub Actions workflow that runs them, one job per
+  surface, with the drift read (`--check`) and the no-clobber
+  refusal the house write discipline requires.
 - `gameright.core.found` — the shared lookup helpers every toolset
   imports from core rather than from a sibling toolset: the `Found`
   result type, the root/relative-path/walk helpers, the `git`

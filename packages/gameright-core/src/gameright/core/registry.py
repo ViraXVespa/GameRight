@@ -30,6 +30,7 @@ GROUPS: tuple[tuple[str, str], ...] = (
     ("img", "Image operations on the imglib package: chroma keying, matte checks, image diffs."),
     ("ship", "Release: exports and publishing."),
     ("doc", "Docs and numbers: documentation, tunables, catalogs."),
+    ("setup", "Set up a tree: generated wiring that puts the tools' checks to work."),
 )
 
 GROUP_NAMES: tuple[str, ...] = tuple(name for name, _ in GROUPS)
