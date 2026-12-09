@@ -269,6 +269,20 @@ The shapes do not layer. The #118 shape — milestones carrying a
 retired in model v3: such a source is refused in plain words
 naming the conversion, never silently reinterpreted.
 
+**Which tree `--root` defaults to.** Like every tree command in
+the CLI, the default root is the checkout holding the gameright
+code itself: the nearest ancestor of the installed package that
+carries a `.git`. When gameright runs from a source checkout (or
+a copy vendored inside your project), that is your tree, and no
+`--root` is needed from any working directory. When gameright
+was pip-installed into a virtualenv, there is no such checkout —
+the default lands inside the venv's `site-packages`, which is
+never your project. **A pip-installed gameright therefore needs
+`--root <tree>` on every roadmap command** (the workflows
+`gameright setup ci` generates pass `--root .` for exactly this
+reason). If a roadmap command reports on a path inside a
+`site-packages` folder, it resolved the default — pass `--root`.
+
 **The format** is a strict block-style subset (the routes.yaml
 discipline — this repo is stdlib-only, so there is no YAML
 library; anything outside the subset is a plain-words refusal
