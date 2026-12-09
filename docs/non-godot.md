@@ -135,15 +135,19 @@ isn't worth much:
   adopting the map) gets the full UNMAPPED / MISSING /
   DUPLICATE diff. On a tree whose code is neither, `check`
   says so (INFO) instead of passing over the empty
-  universe. One neighbour stays Godot-shaped by design:
-  `code-map sweep`'s cluster-helper detection follows the
-  GDScript facade shape. The other neighbour got its generic
-  answer in issue #101: `prove script-cap` still lives in
-  the Godot toolset and checks Godot trees, and the generic
-  surface beside it is `prove file-cap` — a size and
-  duplicate-basename cap over whatever file types a tree
-  declares in `design/routes.yaml` (python and gdscript at
-  10,000 bytes by default), with no Godot layout assumptions.
+  universe. `code-map sweep`'s cluster detection is
+  per-language by design: shapes are registered per file
+  suffix — GDScript's facade helpers and Python's packages
+  today (issue #106), one function and one registry entry
+  per language — and a language with no registered shape
+  simply gets no cluster lines. The one neighbour that
+  stays Godot-shaped by design is `prove script-cap`: it
+  still lives in the Godot toolset and checks Godot trees,
+  and the generic surface beside it is `prove file-cap`
+  (issue #101) — a size and duplicate-basename cap over
+  whatever file types a tree declares in
+  `design/routes.yaml` (python and gdscript at 10,000 bytes
+  by default), with no Godot layout assumptions.
 - **The portable claim is structural so far.** The generic
   toolsets were split out along a real generic/Godot line and
   install and run without the Godot packages, but they have
