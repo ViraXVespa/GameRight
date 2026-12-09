@@ -5,7 +5,7 @@ This package registers through the ``gameright.commands`` entry point
 definitions with every other installed provider; nothing here is
 imported by core. The prove group is split across two providers:
 this package carries the generic half (contracts, catalogs,
-load-graph, docs-size, selftests, the prove umbrella, and the
+load-graph, docs-size, file-cap, selftests, the prove umbrella, and the
 group's ``about``), while the Godot toolset's
 ``gameright.godot.definitions.prove`` carries the Godot half
 (script-cap, the runtime gates, dupes, unused) since step 5. The
@@ -60,6 +60,19 @@ def register(registry: Registry) -> None:
                 prove_root,
                 Arg("limit", type="int", default=8000, help="Size limit in bytes (default 8000)."),
                 Arg("all", kind="flag", help="List every doc, not only those at or over the limit."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="file-cap",
+            group="prove",
+            help="Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes).",
+            handler="gameright.prove.prove:file_cap_cmd",
+            args=(
+                prove_root,
+                Arg("type", help="Check only this configured file type (e.g. python)."),
+                Arg("limit", type="int", help="Override the cap in bytes for the --type type (requires --type)."),
             ),
         )
     )

@@ -189,6 +189,16 @@ Arguments:
 - `--gate-score` (option, int, default 12) — Non-run rows at or above this score are gated (default 12).
 - `--top` (option, int, default 40) — Ranked rows printed after the summary (default 40).
 
+### `gameright prove file-cap`
+
+Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes).
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: this package's checkout).
+- `--type` (option, str) — Check only this configured file type (e.g. python).
+- `--limit` (option, int) — Override the cap in bytes for the --type type (requires --type).
+
 ### `gameright prove gd-load`
 
 Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.
