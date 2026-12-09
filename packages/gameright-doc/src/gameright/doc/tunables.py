@@ -32,6 +32,14 @@ game repos; this command owns the doc layer every game repo shares.
 ``diff`` here therefore checks the docs against *each other*: the
 same key defined twice with different Live values is drift, in
 exactly the spirit of the demo's prove-time diff.
+
+Which files take part is the tree's own declaration, discovered by
+filename alone: ``design/tunables.md`` is the ``main`` system, and
+every ``design/tunables-<system>.md`` declares a system named by its
+suffix — nothing else (routes, an index, a shipped list) is
+consulted, so a tree's fifth tunables file is read like any other.
+``--system`` names one of the systems the tree declares; naming one
+it does not refuse in plain words rather than read nothing.
 """
 from __future__ import annotations
 
@@ -42,13 +50,13 @@ from pathlib import Path
 from . import docio
 from gameright.core.found import Found, _missing_root, _root
 
-FILES = ("tunables.md", "tunables-combat.md", "tunables-world.md", "tunables-economy.md")
-SYSTEM_FILES = {
-    "main": "tunables.md",
-    "combat": "tunables-combat.md",
-    "world": "tunables-world.md",
-    "economy": "tunables-economy.md",
-}
+MAIN_FILE = "tunables.md"
+# The demo's systems keep their shipped relative order in a merged
+# read (the old hardcoded list read combat, then world, then
+# economy — not alphabetical); any further system a tree declares
+# sorts after them, suffix-alphabetical, so a merged read over a
+# demo-shaped tree is byte-for-byte the read it has always been.
+PREFERRED_ORDER = ("combat", "world", "economy")
 ACTIONS = ("get", "set", "add", "list", "diff")
 KEY_RE = re.compile(r"`([^`]+)`")
 SLASH_RE = re.compile(r"\s*/\s*")
@@ -190,12 +198,73 @@ def insert_row(lines: list[str], after: Hit, key_cell: str, live: str) -> list[s
     return lines[: after.index + 1] + [row] + lines[after.index + 1:]
 
 
+def _system_of(name: str) -> str | None:
+    """The system a tunables file name declares, or None:
+    ``tunables.md`` is ``main``; ``tunables-<system>.md`` declares
+    ``<system>`` (an empty suffix declares nothing)."""
+    if name == MAIN_FILE:
+        return "main"
+    if name.startswith("tunables-") and name.endswith(".md"):
+        return name[len("tunables-") : -len(".md")] or None
+    return None
+
+
+def discover_systems(root: Path) -> list[tuple[str, str]]:
+    """(system, file name) for every tunables doc the tree declares,
+    in merged-read order: ``tunables.md`` first, then the demo's
+    systems in their shipped order, then any other declared system
+    suffix-alphabetical.
+
+    Discovery is by filename alone — a name in ``design/`` declares
+    its system whether or not routes or any other file mentions it.
+    File names in a directory are unique and the name→system mapping
+    is one-to-one, so no system can be declared twice."""
+    design = root / "design"
+    found: dict[str, str] = {}
+    if design.is_dir():
+        for entry in design.iterdir():
+            system = _system_of(entry.name)
+            if system is not None:
+                found[system] = entry.name
+    ordered: list[tuple[str, str]] = []
+    if "main" in found:
+        ordered.append(("main", found.pop("main")))
+    for system in PREFERRED_ORDER:
+        if system in found:
+            ordered.append((system, found.pop(system)))
+    for system in sorted(found):
+        ordered.append((system, found[system]))
+    return ordered
+
+
 def _files_for(root: Path, system: str) -> tuple[list[str], str]:
-    """(file names to read, the name whose absence is an error)."""
+    """(file names to read in order, the anchor name for messages).
+
+    With ``--system``, exactly that system's file — and the system
+    must be one the tree declares: an undeclared system refuses in
+    plain words naming the declared ones, never a silent empty read
+    over a vocabulary the caller invented (#64). Without it, every
+    discovered file in merged-read order, anchored on
+    ``tunables.md`` (the name the absent-tree messages have always
+    used)."""
+    declared = discover_systems(root)
     if system:
-        name = SYSTEM_FILES[system]
-        return [name], name
-    return list(FILES), FILES[0]
+        for name_sys, fname in declared:
+            if name_sys == system:
+                return [fname], fname
+        if declared:
+            names = ", ".join(f"{s} (design/{f})" for s, f in declared)
+            raise _Refused(
+                f"--system {system!r} matches no tunables file under {root}: "
+                f"this tree's tunables systems are {names}. "
+                "A system is the suffix of its design/tunables-<system>.md file; "
+                "design/tunables.md is 'main'."
+            )
+        raise _Refused(
+            f"--system {system!r} matches no tunables file under {root}: "
+            "this tree declares no tunables systems — it has no design/tunables*.md files."
+        )
+    return [fname for _s, fname in declared], MAIN_FILE
 
 
 def _read_docs(
@@ -239,38 +308,42 @@ def _unreadable_found(root: Path, unreadable: list[tuple[Path, str]], **fields: 
 
 
 def _find(
-    root: Path, key: str, system: str
+    root: Path, key: str, names: list[str]
 ) -> tuple[list[tuple[Path, Hit]], bool, list[tuple[Path, str]]]:
-    """((path, hit) for every row matching key, whether the main file
+    """((path, hit) for every row matching key, whether any named file
     exists, the present-but-unreadable docs)."""
-    names, anchor = _files_for(root, system)
     docs, unreadable = _read_docs(root, names)
     found: list[tuple[Path, Hit]] = []
     for path, text in docs:
         found += [(path, h) for h in find_hits(parse_hits(text), key)]
-    return found, (root / "design" / anchor).is_file(), unreadable
+    return found, _any_exists(root, names), unreadable
 
 
 def _all_rows(
-    root: Path, system: str
+    root: Path, names: list[str]
 ) -> tuple[list[tuple[Path, Hit]], bool, list[tuple[Path, str]]]:
-    names, anchor = _files_for(root, system)
     docs, unreadable = _read_docs(root, names)
     rows: list[tuple[Path, Hit]] = []
     for path, text in docs:
         rows += [(path, h) for h in parse_hits(text)]
-    return rows, (root / "design" / anchor).is_file(), unreadable
+    return rows, _any_exists(root, names), unreadable
 
 
-def _no_tunables(root: Path, system: str, **fields: object) -> Found:
+def _any_exists(root: Path, names: list[str]) -> bool:
+    """The tunables layer is present when any discovered file is a
+    file — a tree whose only tunables doc is tunables-ai.md has a
+    numbers layer, whatever tunables.md's absence says."""
+    return any((root / "design" / name).is_file() for name in names)
+
+
+def _no_tunables(anchor: str, root: Path, **fields: object) -> Found:
     """The read actions' answer when the tree carries no tunables doc:
     the adoption guide's state table promises "no rows to read" for an
     absent design/tunables*.md, so list/get/diff degrade to a
     plain-words INFO with zero rows. The write actions (set/add) keep
     refusing — there is no row to write to."""
-    name = _files_for(root, system)[1]
     return Found(
-        lines=[f"no design/{name} under {root} — no tunables rows to read."],
+        lines=[f"no design/{anchor} under {root} — no tunables rows to read."],
         fields=fields,
     )
 
@@ -298,17 +371,16 @@ def build_tunable(root: Path, action: str, opts: dict) -> Found:
 
 def _dispatch(root: Path, action: str, opts: dict) -> Found:
     system = str(opts.get("system") or "")
-    if system and system not in SYSTEM_FILES:
-        raise _Refused(f"--system must be one of {', '.join(SYSTEM_FILES)}.")
+    names, anchor = _files_for(root, system)
     key = str(opts.get("key") or "")
     dry = bool(opts.get("dry_run"))
 
     if action == "list":
-        rows, exists, unreadable = _all_rows(root, system)
+        rows, exists, unreadable = _all_rows(root, names)
         if unreadable:
             return _unreadable_found(root, unreadable, rows=len(rows), total=len(rows))
         if not exists:
-            return _no_tunables(root, system, rows=0, total=0)
+            return _no_tunables(anchor, root, rows=0, total=0)
         shown = rows
         if key:
             want = key.lower()
@@ -321,11 +393,11 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
         return _pass(lines, rows=len(shown), total=len(rows))
 
     if action == "diff":
-        rows, exists, unreadable = _all_rows(root, system)
+        rows, exists, unreadable = _all_rows(root, names)
         if unreadable:
             return _unreadable_found(root, unreadable, rows=len(rows), conflicts=0)
         if not exists:
-            return _no_tunables(root, system, rows=0, conflicts=0)
+            return _no_tunables(anchor, root, rows=0, conflicts=0)
         by_key: dict[str, list[tuple[Path, Hit]]] = {}
         for path, hit in rows:
             by_key.setdefault(_norm(hit.key_cell), []).append((path, hit))
@@ -349,11 +421,11 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
         raise _Refused(f"tunable {action}: pass --key (example: `gameright doc tunable {action} --key move_speed`).")
 
     if action == "get":
-        found, exists, unreadable = _find(root, key, system)
+        found, exists, unreadable = _find(root, key, names)
         if unreadable:
             return _unreadable_found(root, unreadable, matches=len(found))
         if not exists:
-            return _no_tunables(root, system, matches=0)
+            return _no_tunables(anchor, root, matches=0)
         if not found:
             return _fail(
                 [f"no tunable row matches {key!r}; --key matches a name or alias in design/tunables*.md (try a shorter fragment)"],
@@ -373,7 +445,7 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
         if value is None:
             raise _Refused("tunable set: pass --set with the new Live cell text.")
         value = str(value)
-        found, exists, unreadable = _find(root, key, system)
+        found, exists, unreadable = _find(root, key, names)
         if unreadable:
             path, detail = unreadable[0]
             raise _Refused(
@@ -381,7 +453,7 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
                 "Its rows cannot be counted, so no match is safe to patch. Nothing was written."
             )
         if not exists:
-            raise _Refused(f"no design/{_files_for(root, system)[1]} under {root} — this tree has no tunables doc layer.")
+            raise _Refused(f"no design/{anchor} under {root} — this tree has no tunables doc layer.")
         if len(found) != 1:
             where = ", ".join(f"{_rel(root, p)} [{h.section}]" for p, h in found) or "nowhere"
             raise _Refused(
@@ -411,7 +483,7 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
             raise _Refused("tunable add: pass --set with the new row's Live cell text.")
         if not after_key:
             raise _Refused("tunable add: pass --after with the key of the row to insert below.")
-        existing, exists, unreadable = _find(root, key, system)
+        existing, exists, unreadable = _find(root, key, names)
         if unreadable:
             path, detail = unreadable[0]
             raise _Refused(
@@ -419,11 +491,11 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
                 "Its rows cannot be counted, so no match is safe to patch. Nothing was written."
             )
         if not exists:
-            raise _Refused(f"no design/{_files_for(root, system)[1]} under {root} — this tree has no tunables doc layer.")
+            raise _Refused(f"no design/{anchor} under {root} — this tree has no tunables doc layer.")
         if existing:
             where = ", ".join(f"{_rel(root, p)}:{_h.index + 1}" for p, _h in existing)
             return _pass([f"skip: a row for {key!r} already exists ({where})"], matches=len(existing), changed=0, dry_run=dry)
-        anchors, _, anchor_unreadable = _find(root, after_key, system)
+        anchors, _, anchor_unreadable = _find(root, after_key, names)
         if anchor_unreadable:
             path, detail = anchor_unreadable[0]
             raise _Refused(

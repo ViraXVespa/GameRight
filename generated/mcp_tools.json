@@ -2660,13 +2660,7 @@
         },
         "system": {
           "type": "string",
-          "enum": [
-            "main",
-            "combat",
-            "world",
-            "economy"
-          ],
-          "description": "Read only this system's file (default: all four tunables files)."
+          "description": "Read only this system's file (default: every design/tunables*.md file). The vocabulary is the tree's own files: design/tunables.md is 'main', design/tunables-<name>.md is '<name>'."
         },
         "verbose": {
           "type": "boolean",
