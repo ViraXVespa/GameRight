@@ -1,9 +1,9 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``status packet``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
-register through the ``gameright.commands`` entry point, but these five
+register through the ``gameright.commands`` entry point, but these six
 commands are core's own — their handlers live in this package
-(``changelog``, ``deps``, ``mcp``, ``cisetup`` and ``statuspacket``), they are the load-bearing mechanics every
+(``changelog``, ``deps``, ``mcp``, ``cisetup``, ``starter`` and ``statuspacket``), they are the load-bearing mechanics every
 consumer repo needs, and they must work with nothing but gameright-core
 installed. Core registers them itself, before any discovered provider.
 The ``setup`` and ``status`` groups are core's own too, so core registers
@@ -78,6 +78,69 @@ def register(registry: Registry) -> None:
                     "auto-render",
                     kind="flag",
                     help="Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render today) and commits any changes back, so they never sit stale on the default branch.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="starter",
+            group="setup",
+            help="Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).",
+            handler="gameright.core.starter:starter",
+            args=(
+                Arg(
+                    "root",
+                    help="Repo tree to lay the starter into (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "topic",
+                    help="Slug of the first design topic; names its door file design/<topic>.md (default: first-topic).",
+                ),
+                Arg(
+                    "surface",
+                    many=True,
+                    help="An actor surface to record in the AGENTS.md path table and the routes boot paths (repeatable; default: a single surface named 'default').",
+                ),
+                Arg(
+                    "code-root",
+                    many=True,
+                    help="A folder holding the project's own code, declared as code_roots in design/routes.yaml (repeatable; omitted: the checkers' default roots apply and no line is written).",
+                ),
+                Arg(
+                    "module",
+                    many=True,
+                    help="An opt-in starter module to lay down beside the core (repeatable): graph, sessions, phases, worker, language, refactor, tools-code-map, tool-catalogues, machine, media, coverage, freeze, archives, automation, skills. None is forced; an unselected module leaves no file, route or index row.",
+                ),
+                Arg(
+                    "language",
+                    many=True,
+                    help="A language the language module writes a law doc for, protocol/language-<name>.md (repeatable; required by --module language).",
+                ),
+                Arg(
+                    "machine",
+                    many=True,
+                    help="A machine the machine module writes a protocol for, protocol/machine-<name>.md — a descriptive name, never a path (repeatable; required by --module machine).",
+                ),
+                Arg(
+                    "tool-area",
+                    many=True,
+                    help="A tool area the tool-catalogues module writes a catalogue for, protocol/tools-<area>.md (repeatable; required by --module tool-catalogues).",
+                ),
+                Arg(
+                    "roadmap-mode",
+                    help="The roadmap mode the starter's `doc roadmap init` scaffolds: milestones (default) or pillars.",
+                    choices=("milestones", "pillars"),
+                ),
+                Arg(
+                    "classify",
+                    kind="flag",
+                    help="Worksheet only: classify the tree's existing design/ and protocol/ docs (routes role, header status, functional class, proposed destination) and write nothing. The migration path for a tree that already has a corpus.",
+                ),
+                Arg(
+                    "force",
+                    kind="flag",
+                    help="Replace starter-managed files that already exist with different content (without it, a differing file is a refusal and nothing is written).",
                 ),
             ),
         )

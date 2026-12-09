@@ -11,7 +11,7 @@
 <div class="wrap">
 <h1>GameRight</h1>
 <p class="tagline">The design-doc system, with a harness around it</p>
-<p class="meta">Version 0.1.5 · 78 commands in 10 departments · every card on this floor is generated from the command registry's own catalog, so nothing here can promise a command the tool does not have.</p>
+<p class="meta">Version 0.1.5 · 79 commands in 10 departments · every card on this floor is generated from the command registry's own catalog, so nothing here can promise a command the tool does not have.</p>
 </div>
 </header>
 <main>
@@ -44,7 +44,7 @@
 <p class="visitor">Every new agent project starts by reinventing the scaffolding.</p>
 <p>One harness, installed once and reused: a modular CLI whose parser, MCP tool list and catalog are generated from a single definition per command, toolsets that plug into a federated registry through entry points, CI wiring that is generated for the tree&#x27;s actual surfaces, and a ship group that takes a tree&#x27;s declared release target instead of a hand-rolled release script.</p>
 <p class="proof"><strong>Proof status</strong> — Portable by structure (see the portability note below); the generated-surfaces discipline is proved in this repo, where a stale generated file fails CI.</p>
-<div class="depts"><a href="setup.html">setup — 2 commands</a>
+<div class="depts"><a href="setup.html">setup — 3 commands</a>
 <a href="ship.html">ship — 6 commands</a>
 <a href="lint.html">lint — 5 commands</a></div>
 </section>
@@ -58,7 +58,7 @@
 <div class="dept"><h3><a href="img.html">gameright img</a></h3><p>Image operations on the imglib package: chroma keying, matte checks, image diffs.</p><p>6 commands · answers situation 2 · <code>pip install gameright-img</code></p></div>
 <div class="dept"><h3><a href="ship.html">gameright ship</a></h3><p>Release: exports and publishing.</p><p>6 commands · answers situation 4 · <code>pip install gameright</code></p></div>
 <div class="dept"><h3><a href="doc.html">gameright doc</a></h3><p>Docs and numbers: documentation, tunables, catalogs.</p><p>9 commands · answers situation 3 · <code>pip install gameright-doc</code></p></div>
-<div class="dept"><h3><a href="setup.html">gameright setup</a></h3><p>Set up a tree: generated wiring that puts the tools&#x27; checks to work.</p><p>2 commands · answers situation 4 · <code>pip install gameright-core</code></p></div>
+<div class="dept"><h3><a href="setup.html">gameright setup</a></h3><p>Set up a tree: generated wiring that puts the tools&#x27; checks to work.</p><p>3 commands · answers situation 4 · <code>pip install gameright-core</code></p></div>
 <div class="dept"><h3><a href="status.html">gameright status</a></h3><p>Report progress: watched-repo packets a coordinator turns into a status report.</p><p>2 commands · answers situation 2 · <code>pip install gameright-core</code></p></div>
 </div>
 <div class="strip"><h2>What it runs on</h2>

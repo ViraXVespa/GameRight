@@ -68,7 +68,7 @@ assert ids == [
     "look facade", "look scenes", "look scripts",
     "prove build", "prove deps", "prove dupes", "prove gd-load",
     "prove import", "prove script-cap", "prove smoke", "prove unused",
-    "prove warnscan", "setup about", "setup ci",
+    "prove warnscan", "setup about", "setup ci", "setup starter",
     "ship about", "ship check", "ship export", "ship mips",
     "ship notes", "ship postexport", "status about", "status packet",
 ], ids

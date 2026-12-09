@@ -204,6 +204,11 @@
     "setup ci": {
       "produces": "Writes .github/workflows/gameright.yml tailored to the tree's surfaces — plus the auto-render workflow with --auto-render; --check reports drift instead of writing."
     },
+    "setup starter": {
+      "examples": [
+        "setup-starter"
+      ]
+    },
     "ship about": {
       "examples": [
         "ship-about"
