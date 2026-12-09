@@ -28,7 +28,14 @@ What core carries:
 
 Installing only gameright-core gives a working CLI carrying
 core's own five commands (documented below) plus the `about`
-command of every group whose toolset is installed. The
+command of every group whose toolset is installed. A group
+no installed toolset serves is still on the bare menu,
+marked not installed with the distribution that provides
+it — the registry's declared provider table, pinned against
+entry-point discovery by the federation tests — and
+invoking it degrades to a plain-words INFO naming that
+distribution, so a partial install never meets an empty
+argparse choice list. The
 package's module map lives in its
 [package README](../packages/gameright-core/README.md).
 

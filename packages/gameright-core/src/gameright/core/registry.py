@@ -36,6 +36,34 @@ GROUPS: tuple[tuple[str, str], ...] = (
 
 GROUP_NAMES: tuple[str, ...] = tuple(name for name, _ in GROUPS)
 
+#: Which distributions provide each phase group, in install-suggestion
+#: order: the first entry is the distribution the CLI names when a
+#: group has no installed commands (a partial install — pick-and-choose
+#: is a supported configuration, so an absent group must say what
+#: would add it, in plain words). The table is core's one declaration
+#: of the federation's shape; the federation tests pin it against
+#: entry-point discovery (each provider is loaded alone and the
+#: groups it registers must name its distribution here), so a toolset
+#: that starts or stops serving a group fails a test rather than
+#: quietly drifting the hint.
+GROUP_PROVIDERS: dict[str, tuple[str, ...]] = {
+    "look": ("gameright-look", "gameright-godot"),
+    "prove": ("gameright-core", "gameright-prove", "gameright-godot"),
+    "lint": ("gameright-godot",),
+    "shot": ("gameright-godot-shot",),
+    "media": ("gameright-media",),
+    "img": ("gameright-img",),
+    "ship": ("gameright-godot",),
+    "doc": ("gameright-core", "gameright-doc"),
+    "setup": ("gameright-core",),
+    "status": ("gameright-core",),
+}
+
+
+def group_provider(group: str) -> str:
+    """The distribution to install for a group with no commands."""
+    return GROUP_PROVIDERS[group][0]
+
 ARG_KINDS = ("positional", "option", "flag")
 ARG_TYPES = ("str", "int", "float")
 

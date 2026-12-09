@@ -10,8 +10,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
+from unittest import mock
+
 from gameright.core import cli
-from gameright.core.registry import GROUP_NAMES, load_registry
+from gameright.core import registry as registry_module
+from gameright.core.registry import (
+    GROUP_NAMES,
+    GROUPS,
+    Command,
+    Registry,
+    load_registry,
+)
 
 
 def run_cli(argv, log_root):
@@ -81,11 +90,15 @@ class DispatchTests(unittest.TestCase):
         self.assertTrue(any("gameright.core.definitions:about" in line for line in lines))
 
     def test_unknown_command_is_a_usage_error(self):
+        # The group must be one every install carries (setup is core's
+        # own): an unknown command under a group the install does NOT
+        # carry is the missing-group INFO instead (issue #115, pinned
+        # in PartialInstallTests below).
         # argparse prints its rejection to stderr before exiting; capture
         # it so a green suite's log carries no stray error lines.
         with contextlib.redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit) as caught:
-                run_cli(["look", "nope"], self.log_root)
+                run_cli(["setup", "nope"], self.log_root)
         self.assertEqual(caught.exception.code, 2)
 
     def test_unknown_group_is_a_usage_error(self):
@@ -128,6 +141,171 @@ class RootRefusalDispatchTests(unittest.TestCase):
         )
         self.assertTrue(lines[-1].startswith("RESULT FAIL"), lines)
         self.assertIn("error=no-root", lines[-1])
+
+
+def _fake_provider(group, *names):
+    """A registrar standing in for an installed toolset's provider."""
+
+    def register(registry: Registry) -> None:
+        for name in names:
+            registry.register(
+                Command(
+                    name=name,
+                    group=group,
+                    help=f"A {group} command from a fake toolset.",
+                    handler="fake_toolset:handler",
+                )
+            )
+
+    return register
+
+
+# The three documented install shapes, as provider sets over core's
+# own commands: nothing extra (core-only), the generic toolsets'
+# groups (doc/look/prove providers), and every group served (full).
+GENERIC_PROVIDERS = [
+    _fake_provider("doc", "about", "roadmap"),
+    _fake_provider("look", "about", "context"),
+    _fake_provider("prove", "about", "contracts"),
+]
+FULL_PROVIDERS = GENERIC_PROVIDERS + [
+    _fake_provider("lint", "about", "split"),
+    _fake_provider("shot", "about", "inspect"),
+    _fake_provider("media", "about", "clip"),
+    _fake_provider("img", "about", "info"),
+    _fake_provider("ship", "about", "export"),
+    _fake_provider("look", "scenes"),  # a second provider in one group
+]
+
+
+class PartialInstallTests(unittest.TestCase):
+    """Partial installs (issue #115): the menu says what is installed,
+    and reaching for a group the install does not carry degrades to a
+    plain-words INFO naming the distribution that provides it — never
+    an argparse rejection with an empty choice list."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.log_root = self._tmp.name
+
+    def run_with(self, providers, argv):
+        with mock.patch.object(
+            registry_module, "_provider_registrars", return_value=list(providers)
+        ):
+            return run_cli(argv, self.log_root)
+
+    @staticmethod
+    def group_line(lines, group):
+        return next(line for line in lines if line.startswith(f"  {group}"))
+
+    # -- core-only: no providers at all ------------------------------
+
+    def test_core_only_menu_marks_unserved_groups(self):
+        code, lines = self.run_with([], [])
+        self.assertEqual(code, 0)
+        for group, dist in (
+            ("look", "gameright-look"),
+            ("lint", "gameright-godot"),
+            ("shot", "gameright-godot-shot"),
+            ("media", "gameright-media"),
+            ("img", "gameright-img"),
+            ("ship", "gameright-godot"),
+        ):
+            line = self.group_line(lines, group)
+            self.assertIn("not installed", line, line)
+            self.assertIn(f"pip install {dist}", line, line)
+        for group in ("prove", "doc", "setup", "status"):
+            self.assertNotIn("not installed", self.group_line(lines, group))
+        self.assertEqual(lines[-1], "RESULT INFO commands=8")
+
+    def test_core_only_missing_group_bare(self):
+        code, lines = self.run_with([], ["look"])
+        self.assertEqual(code, 0)
+        self.assertTrue(
+            any("The look toolset is not installed" in line for line in lines),
+            lines,
+        )
+        self.assertTrue(any("pip install gameright-look" in line for line in lines))
+        self.assertEqual(lines[-1], "RESULT INFO group=look missing=gameright-look")
+
+    def test_core_only_missing_group_command_attempt(self):
+        # The issue's exact repro shape: a command attempt under an
+        # absent group must not die in argparse (exit 2, empty
+        # choices) — it gets the same plain-words INFO as the bare
+        # group invocation.
+        code, lines = self.run_with([], ["look", "xref", "add_score", "--root", "."])
+        self.assertEqual(code, 0)
+        self.assertEqual(lines[-1], "RESULT INFO group=look missing=gameright-look")
+
+    def test_core_only_missing_groups_name_their_distributions(self):
+        for group, dist in (
+            ("lint", "gameright-godot"),
+            ("ship", "gameright-godot"),
+            ("shot", "gameright-godot-shot"),
+            ("media", "gameright-media"),
+            ("img", "gameright-img"),
+        ):
+            with self.subTest(group=group):
+                code, lines = self.run_with([], [group])
+                self.assertEqual(code, 0)
+                self.assertEqual(
+                    lines[-1], f"RESULT INFO group={group} missing={dist}"
+                )
+
+    def test_core_only_installed_group_still_lists(self):
+        code, lines = self.run_with([], ["setup"])
+        self.assertEqual(code, 0)
+        self.assertTrue(any("gameright setup ci" in line for line in lines))
+        self.assertEqual(lines[-1], "RESULT INFO group=setup")
+
+    # -- generic-only: doc/look/prove providers over core ------------
+
+    def test_generic_only_menu_marks_only_the_absent_groups(self):
+        code, lines = self.run_with(GENERIC_PROVIDERS, [])
+        self.assertEqual(code, 0)
+        for group in ("look", "prove", "doc", "setup", "status"):
+            self.assertNotIn("not installed", self.group_line(lines, group))
+        for group, dist in (
+            ("lint", "gameright-godot"),
+            ("shot", "gameright-godot-shot"),
+            ("media", "gameright-media"),
+            ("img", "gameright-img"),
+            ("ship", "gameright-godot"),
+        ):
+            line = self.group_line(lines, group)
+            self.assertIn("not installed", line, line)
+            self.assertIn(f"pip install {dist}", line, line)
+
+    def test_generic_only_missing_group_invocation(self):
+        code, lines = self.run_with(GENERIC_PROVIDERS, ["media", "clip"])
+        self.assertEqual(code, 0)
+        self.assertEqual(lines[-1], "RESULT INFO group=media missing=gameright-media")
+
+    def test_generic_only_installed_group_lists_its_commands(self):
+        code, lines = self.run_with(GENERIC_PROVIDERS, ["look"])
+        self.assertEqual(code, 0)
+        self.assertTrue(any("gameright look context" in line for line in lines))
+        self.assertEqual(lines[-1], "RESULT INFO group=look")
+
+    # -- full: every group served ------------------------------------
+
+    def test_full_menu_is_the_legacy_menu_byte_for_byte(self):
+        code, lines = self.run_with(FULL_PROVIDERS, [])
+        self.assertEqual(code, 0)
+        expected = [
+            "Phase groups (run `gameright <group>` to list a group's commands):"
+        ]
+        expected += [f"  {name:<6} {purpose}" for name, purpose in GROUPS]
+        self.assertEqual(lines[:-1], expected)
+        self.assertTrue(lines[-1].startswith("RESULT INFO commands="))
+
+    def test_full_every_group_lists(self):
+        for group in GROUP_NAMES:
+            with self.subTest(group=group):
+                code, lines = self.run_with(FULL_PROVIDERS, [group])
+                self.assertEqual(code, 0)
+                self.assertEqual(lines[-1], f"RESULT INFO group={group}")
 
 
 class ParserShapeTests(unittest.TestCase):

@@ -6,7 +6,11 @@ and, after regeneration, the MCP list and the catalog — with no edits here.
 
 Every invocation ends with the contract's RESULT line, including bare
 ``gameright`` (group listing) and ``gameright <group>`` (command listing).
-Bad usage exits 2 via argparse, per the contract.
+Bad usage exits 2 via argparse, per the contract. A group the install
+does not carry (a partial install) is not bad usage: the bare menu
+marks it not installed, and invoking it — with or without a command
+under it — degrades to a plain-words INFO naming the distribution
+that provides it (issue #115).
 """
 from __future__ import annotations
 
@@ -18,7 +22,15 @@ from pathlib import Path
 from typing import TextIO
 
 from . import __version__, contract, found
-from .registry import Arg, Command, Context, Registry, load_registry
+from .registry import (
+    GROUP_NAMES,
+    Arg,
+    Command,
+    Context,
+    Registry,
+    group_provider,
+    load_registry,
+)
 
 _PY_TYPES = {"str": str, "int": int, "float": float}
 
@@ -78,11 +90,38 @@ def build_parser(registry: Registry) -> argparse.ArgumentParser:
 def _list_groups(registry: Registry, out: contract.Reporter) -> int:
     out.line("Phase groups (run `gameright <group>` to list a group's commands):")
     for name, purpose in registry.groups():
-        out.line(f"  {name:<6} {purpose}")
+        line = f"  {name:<6} {purpose}"
+        if not registry.commands(name):
+            # A partial install: the group exists in the federation's
+            # shape but no installed toolset serves it. Say so on the
+            # menu itself, with the way to add it — the menu is the
+            # new user's map, and a group that silently lists nothing
+            # (or errors) reads as a bug, not an install choice.
+            line += f" (not installed — `pip install {group_provider(name)}` adds it)"
+        out.line(line)
     return out.finish("INFO", commands=len(registry.commands()))
 
 
+def _missing_group(registry: Registry, group: str, out: contract.Reporter) -> int:
+    """Plain-words result for invoking a group no toolset here serves.
+
+    Pick-and-choose installs are supported, so reaching for an absent
+    group is a normal move, not a usage error: it degrades to an INFO
+    naming the distribution that provides the group and how to
+    install it — never an argparse rejection with an empty choice
+    list (issue #115).
+    """
+    purpose = dict(registry.groups())[group]
+    dist = group_provider(group)
+    out.line(f"{group} — {purpose}")
+    out.line(f"The {group} toolset is not installed, so this install has no {group} commands.")
+    out.line(f"Install it with: pip install {dist}")
+    return out.finish("INFO", group=group, missing=dist)
+
+
 def _list_commands(registry: Registry, group: str, out: contract.Reporter) -> int:
+    if not registry.commands(group):
+        return _missing_group(registry, group, out)
     purpose = dict(registry.groups())[group]
     out.line(f"{group} — {purpose}")
     for command in registry.commands(group):
@@ -103,9 +142,17 @@ def main(
     log_root: Path | None = None,
 ) -> int:
     registry = load_registry()
+    stream = stream if stream is not None else sys.stdout
+    tokens = sys.argv[1:] if argv is None else argv
+    if tokens and tokens[0] in GROUP_NAMES and not registry.commands(tokens[0]):
+        # The first word names a group this install does not carry
+        # (a partial install): answer in plain words before argparse
+        # can meet it — the group's subparser has no commands, so a
+        # command attempt under it would die on an empty choice list
+        # instead of naming the missing toolset (issue #115).
+        return _missing_group(registry, tokens[0], contract.Reporter(stream))
     parser = build_parser(registry)
     args = parser.parse_args(argv)
-    stream = stream if stream is not None else sys.stdout
 
     if not getattr(args, "group", None):
         return _list_groups(registry, contract.Reporter(stream))
