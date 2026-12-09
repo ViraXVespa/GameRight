@@ -268,7 +268,7 @@
       ]
     },
     "shot bake-check": {
-      "produces": "Compares each committed bake PNG against the stamp in its light source and fails on any mismatch — the same mismatch the game itself crashes on."
+      "produces": "Compares each committed bake PNG the tree declares in tools/data/bakes.json against the stamp in its light source and fails on any mismatch — the same mismatch the game itself crashes on."
     },
     "shot capture": {
       "produces": "Runs one scene through the game's shot protocol and writes the postcard PNG where --out names it (by default <root>/_logs/shots/<scene>-s<seed>-f<floor>.png), reporting the path and size — a picture a reviewer can open."
