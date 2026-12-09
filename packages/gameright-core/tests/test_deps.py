@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 # The per-toolset layout (issue #96): each toolset's source roots and
 # the manifest that must declare what those sources invoke — or None
-# for a toolset that invokes nothing external itself (look/doc ride
+# for a toolset that invokes nothing external itself (look rides
 # core's shared git helper; prove's runner executes other programs'
 # own argv; img's module deps are its pyproject's, by the standing
 # boundary) and therefore bundles no manifest.
@@ -59,7 +59,7 @@ TOOLSETS = (
     (
         "gameright-doc",
         (ROOT / "packages" / "gameright-doc" / "src" / "gameright" / "doc",),
-        None,
+        ROOT / "packages" / "gameright-doc" / "src" / "gameright" / "doc" / "data" / "deps.toml",
     ),
     (
         "gameright-prove",
@@ -167,7 +167,7 @@ class ManifestTests(unittest.TestCase):
         names = {d.name for d in manifest}
         for expected in (
             "python", "git", "ffmpeg", "ffprobe", "godot", "tesseract",
-            "xvfb-run", "fc-match", "pillow", "godot-qa", "viewer",
+            "xvfb-run", "fc-match", "pillow", "godot-qa", "viewer", "gh",
         ):
             self.assertIn(expected, names)
         by_name = {d.name: d for d in manifest}

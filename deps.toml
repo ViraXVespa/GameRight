@@ -26,6 +26,7 @@
 # not declare — add the dep to that toolset's manifest in the same
 # change that adds the call site. The other manifests live at:
 #   packages/gameright-media/src/gameright/media/data/deps.toml
+#   packages/gameright-doc/src/gameright/doc/data/deps.toml
 #   packages/gameright-godot/src/gameright/godot/data/deps.toml
 #   packages/gameright-godot-shot/src/gameright/godot_shot/data/deps.toml
 #   src/wdbtools/data/deps.toml            (the root distribution: ship)
