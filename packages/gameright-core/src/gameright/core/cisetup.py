@@ -26,6 +26,16 @@ on the tree never gets a job:
 - **contracts** — the tree declares its layout in
   ``design/routes.yaml`` (``prove contracts`` validates the
   registry those routes route through).
+- **load-graph** — the same ``design/routes.yaml`` (``prove
+  load-graph`` checks the routing graph itself: every doc the
+  routes name exists, every design doc is routed). Wired beside
+  contracts since the starter (issue #139) made the routing
+  check a CI citizen: the demo's graph checker had no automated
+  trigger at all, and its rot was invisible until someone
+  remembered to run it (issue #141).
+- **tasks** — ``design/tasks/`` exists (``doc task check``
+  lints the task files' format; it fails over a missing folder,
+  so the folder's presence is the surface).
 - **file-cap** — the tree's effective code roots hold at least
   one file of a configured file type (``prove file-cap`` INFOs
   over an empty universe — issue #64's no-vacuous-PASS rule).
@@ -95,11 +105,15 @@ UNRELEASED_REL = "changelog/unreleased"
 ROADMAP_REL = "design/roadmap.yaml"
 CODE_MAP_REL = "design/code-map.md"
 ROUTES_REL = "design/routes.yaml"
+TASKS_REL = "design/tasks"
 DEPS_REL = "deps.toml"
 
 # Surface keys in job order: the order jobs appear in the generated
 # workflow and in this command's report lines.
-SURFACE_ORDER = ("changelog", "roadmap", "code-map", "contracts", "file-cap", "deps")
+SURFACE_ORDER = (
+    "changelog", "roadmap", "code-map", "contracts", "load-graph",
+    "tasks", "file-cap", "deps",
+)
 
 # What each surface's job is called, for the report lines.
 SURFACE_TITLES = {
@@ -107,6 +121,8 @@ SURFACE_TITLES = {
     "roadmap": "roadmap check (doc roadmap check)",
     "code-map": "code-map check (doc code-map check)",
     "contracts": "CLI contracts check (prove contracts)",
+    "load-graph": "routing check (prove load-graph)",
+    "tasks": "task check (doc task check)",
     "file-cap": "file cap check (prove file-cap)",
     "deps": "dependency check (prove deps)",
 }
@@ -144,6 +160,8 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         surfaces.add("roadmap")
     if (root / CODE_MAP_REL).is_file():
         surfaces.add("code-map")
+    if (root / TASKS_REL).is_dir():
+        surfaces.add("tasks")
     if (root / DEPS_REL).is_file():
         surfaces.add("deps")
 
@@ -154,6 +172,7 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
             problems.append(problem)
         else:
             surfaces.add("contracts")
+            surfaces.add("load-graph")
 
     roots, roots_problem = code_roots(root)
     if roots_problem and roots_problem not in problems:
@@ -243,6 +262,12 @@ _JOB_BUILDERS = {
     ),
     "contracts": lambda version: _plain_job(
         "contracts", "Check the CLI contracts", "gameright prove contracts", version
+    ),
+    "load-graph": lambda version: _plain_job(
+        "load-graph", "Check the routing graph", "gameright prove load-graph --root .", version
+    ),
+    "tasks": lambda version: _plain_job(
+        "tasks", "Check the task files", "gameright doc task check --root .", version
     ),
     "file-cap": lambda version: _plain_job(
         "file-cap", "Check the file caps", "gameright prove file-cap --root .", version
@@ -385,7 +410,8 @@ def build_ci(
             f"No GameRight check surfaces found under {root}: no "
             f"{CHANGELOG_REL} or {UNRELEASED_REL}/ (the changelog scheme), "
             f"no {ROADMAP_REL}, no {CODE_MAP_REL}, no {ROUTES_REL}, no "
-            f"{DEPS_REL}, and no code files under the tree's code roots.",
+            f"{TASKS_REL}/, no {DEPS_REL}, and no code files under the "
+            "tree's code roots.",
             "There is nothing to wire into CI yet. Adopt a surface first "
             "(docs/adopting.md walks through them), then run "
             "`gameright setup ci` again. Nothing was written.",

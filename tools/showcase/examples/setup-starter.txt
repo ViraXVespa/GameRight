@@ -1,0 +1,17 @@
+starter: 20 file(s) written, 0 already in place, 3 generated surface(s) via their owning commands
+ci: Wrote .github/workflows/gameright.yml: one job per check surface this tree carries (gameright pinned to 0.1.5):
+ci:   changelog: changelog entry check (doc changelog check)
+ci:   roadmap: roadmap check (doc roadmap check)
+ci:   code-map: code-map check (doc code-map check)
+ci:   contracts: CLI contracts check (prove contracts)
+ci:   load-graph: routing check (prove load-graph)
+ci:   tasks: task check (doc task check)
+ci: Wrote .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces and commits any changes back, so they never sit stale on the default branch:
+ci:   roadmap: doc roadmap render
+ci: The files are yours from here: edit them freely, and run `gameright setup ci --check` any time to see the drift from a fresh generation.
+check prove load-graph: RESULT PASS doors=2 jobs=0 docs=7 problems=0
+check doc code-map check: RESULT INFO action=check rows=0 scripts=0 mapped=0 unmapped=0 missing=0 duplicate=0 roots=scripts,tools/data found=1
+check doc task check: RESULT PASS action=check tasks=1 problems=0
+check doc roadmap check: RESULT PASS action=check milestones=0 items=0 done=0 pen=0 problems=0
+check setup ci --check: RESULT PASS workflow=.github/workflows/gameright.yml autorender_workflow=.github/workflows/gameright-autorender.yml surfaces=changelog,roadmap,code-map,contracts,load-graph,tasks jobs=6 version=0.1.5 changed=0
+RESULT PASS topic=first-topic modules=none written=20 skipped=0 generated=3 checks=5/5 changed=23

@@ -200,7 +200,17 @@ layout from a game project's side; most of it is engine-free,
 and [non-godot.md](non-godot.md) covers the portable path.
 [adopting.md](adopting.md) covers adding the two folders to
 a project that already exists — its step 4 for the surfaces,
-its full-setup tier for the split adopted wholesale.
+its full-setup tier for the split adopted wholesale. The
+system above is also a lay-down, not only a prescription:
+`gameright setup starter` writes the minimal core (the two
+indexes in these shapes, the routes skeleton, the first
+doors, the core protocol docs) plus any opt-in modules,
+generates the surfaces a generator owns through their
+commands, wires the checks into CI, and proves the result
+against its own checkers before reporting — and for a tree
+that already has a corpus, its `--classify` worksheet is
+the migration's first step ([core.md](core.md) carries the
+command's reference).
 
 ## `gameright doc prune`: automatic log pruning
 
