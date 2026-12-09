@@ -1,0 +1,20 @@
+# External dependencies of the root distribution (the ship group,
+# issue #96).
+#
+# One manifest per toolset: this file declares only the deps the ship
+# commands invoke, and it is bundled inside the distribution as data so
+# the declaration travels with an installed gameright. `gameright prove
+# deps` aggregates the manifests of the toolsets actually installed and
+# judges that install. The field reference lives in the repo-root
+# deps.toml (gameright-core's manifest).
+
+[godot]
+kind = "program"
+required = true
+find = ["godot"]
+env = "GODOT_BIN"
+home_glob = ".local/share/godot/Godot_v*-stable_linux.x86_64"
+version_args = ["--version"]
+min_version = "4"
+needed_by = "gameright ship export — the export runs the Godot binary headless"
+get = "Install Godot 4 (the game repos pin 4.7.2): download from https://godotengine.org/download, then either put `godot` on PATH or set GODOT_BIN to the binary."

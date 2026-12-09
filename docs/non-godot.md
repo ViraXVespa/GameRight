@@ -41,8 +41,9 @@ an engine install of any kind.
   serves them (`gameright doc mcp`, read-only unless
   `--write`), the changelog machinery
   (`gameright doc changelog`), and the deps gate
-  (`gameright prove deps`, with the caveat under *Known
-  seams* below).
+  (`gameright prove deps`, which judges the toolsets actually
+  installed — on this path its universe is the generic toolsets'
+  own deps, and Godot is never in it).
 - **look** — context packets and the find batch: assemble a
   bounded packet from a tree's declared sources instead of
   dumping files into a session, find definitions and
@@ -112,18 +113,6 @@ path.
 Named plainly, because a portable claim that hides its seams
 isn't worth much:
 
-- **The deps gate is one repo-wide manifest.** `gameright
-  prove deps` reads the single `deps.toml` declaration, in
-  which **Godot is `required = true`** — as are Tesseract
-  (needed only by `shot ocr`, in the Godot shot toolset) and
-  ffmpeg/ffprobe (needed only by `gameright-media`'s clip
-  commands). The manifest is not scoped per toolset, so on a
-  machine without Godot the gate **fails** even with only the
-  generic toolsets installed, although no generic command
-  shells out to Godot. On this path, read `prove deps` as a
-  full-machine checklist, not as a generic-path gate;
-  per-toolset manifests are future work, not a hidden fix in
-  this page.
 - **`doc code-map check` diffs `.gd` and `.py` code.**
   The code-map table itself — rows, `row`, `patch`, `sweep`
   — is a Markdown format any project can keep, and `check`

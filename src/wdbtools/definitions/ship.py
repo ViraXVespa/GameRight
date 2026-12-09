@@ -12,7 +12,7 @@ from gameright.core.definitions import register_about
 
 ship_root_arg = Arg(
     "root",
-    help="Game tree to work on (default: this package's checkout).",
+    help="Game tree to work on (default: the project tree the working directory is in).",
 )
 
 def register(registry: Registry) -> None:

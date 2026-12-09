@@ -1,10 +1,13 @@
-"""Deps tests: the manifest, the check logic on a fixtured host, and
-the guard that every program the tools invoke is declared."""
+"""Deps tests: the manifests, the aggregation, the check logic on a
+fixtured host, and the guard that every program a toolset invokes is
+declared in that toolset's own manifest (issue #96)."""
 import ast
 import io
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
@@ -12,38 +15,65 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 from gameright.core import cli, deps
 
 ROOT = Path(__file__).resolve().parents[3]
-SCAN_ROOTS = (
-    ROOT / "src" / "wdbtools",
-    ROOT / "packages" / "gameright-core" / "src" / "gameright" / "core",
-    # gameright-media holds the ffmpeg/ffprobe call sites; when the
-    # media toolset split out of src/wdbtools (step 4), its src dir
-    # joined the scan so the undeclared-call-site guarantee covers it.
-    ROOT / "packages" / "gameright-media" / "src" / "gameright" / "media",
-    # gameright-prove holds the selftests runner's subprocess call
-    # sites; its src dir joined the scan when the prove toolset's
-    # generic half split out (step 4), for the same reason.
-    ROOT / "packages" / "gameright-prove" / "src" / "gameright" / "prove",
-    # gameright-img holds the img surface and the folded imglib
-    # library; both src dirs joined the scan when the img toolset
-    # split out and the library folded in (steps 4+6), for the
-    # same reason.
-    ROOT / "packages" / "gameright-img" / "src" / "gameright" / "img",
-    ROOT / "packages" / "gameright-img" / "src" / "imglib",
-    # gameright-godot holds the gates' and lint's subprocess call
-    # sites, and the folded godot_qa kit; both src dirs joined the
-    # scan when the Godot toolset split out and the kit folded in
-    # (step 5), for the same reason.
-    ROOT / "packages" / "gameright-godot" / "src" / "gameright" / "godot",
-    ROOT / "packages" / "gameright-godot" / "src" / "godot_qa",
-    # gameright-godot-shot holds the shot group's subprocess call
-    # sites (the Godot launch, tesseract, the reviewer, the viewer);
-    # its src dir joined the scan when the shot toolset split out
-    # (step 5), for the same reason.
-    ROOT / "packages" / "gameright-godot-shot" / "src" / "gameright" / "godot_shot",
-    # gameright-doc holds the roadmap drift read's gh call sites;
-    # its src dir joined the scan when `doc roadmap issues` landed
-    # (issue #119), for the same reason.
-    ROOT / "packages" / "gameright-doc" / "src" / "gameright" / "doc",
+
+# The per-toolset layout (issue #96): each toolset's source roots and
+# the manifest that must declare what those sources invoke — or None
+# for a toolset that invokes nothing external itself (look rides
+# core's shared git helper; prove's runner executes other programs'
+# own argv; img's module deps are its pyproject's, by the standing
+# boundary) and therefore bundles no manifest.
+TOOLSETS = (
+    (
+        "gameright-core",
+        (ROOT / "packages" / "gameright-core" / "src" / "gameright" / "core",),
+        ROOT / "deps.toml",
+    ),
+    (
+        "gameright (ship)",
+        (ROOT / "src" / "wdbtools",),
+        ROOT / "src" / "wdbtools" / "data" / "deps.toml",
+    ),
+    (
+        "gameright-media",
+        (ROOT / "packages" / "gameright-media" / "src" / "gameright" / "media",),
+        ROOT / "packages" / "gameright-media" / "src" / "gameright" / "media" / "data" / "deps.toml",
+    ),
+    (
+        "gameright-godot",
+        (
+            ROOT / "packages" / "gameright-godot" / "src" / "gameright" / "godot",
+            ROOT / "packages" / "gameright-godot" / "src" / "godot_qa",
+        ),
+        ROOT / "packages" / "gameright-godot" / "src" / "gameright" / "godot" / "data" / "deps.toml",
+    ),
+    (
+        "gameright-godot-shot",
+        (ROOT / "packages" / "gameright-godot-shot" / "src" / "gameright" / "godot_shot",),
+        ROOT / "packages" / "gameright-godot-shot" / "src" / "gameright" / "godot_shot" / "data" / "deps.toml",
+    ),
+    (
+        "gameright-look",
+        (ROOT / "packages" / "gameright-look" / "src" / "gameright" / "look",),
+        None,
+    ),
+    (
+        "gameright-doc",
+        (ROOT / "packages" / "gameright-doc" / "src" / "gameright" / "doc",),
+        ROOT / "packages" / "gameright-doc" / "src" / "gameright" / "doc" / "data" / "deps.toml",
+    ),
+    (
+        "gameright-prove",
+        (ROOT / "packages" / "gameright-prove" / "src" / "gameright" / "prove",),
+        None,
+    ),
+    (
+        "gameright-img",
+        (
+            ROOT / "packages" / "gameright-img" / "src" / "gameright" / "img",
+            ROOT / "packages" / "gameright-img" / "src" / "imglib",
+        ),
+        None,
+    ),
 )
 
 MANIFEST = """
@@ -108,17 +138,47 @@ def fake_seams(**overrides):
 
 class ManifestTests(unittest.TestCase):
     def test_repo_manifest_parses_and_is_complete(self):
+        # The repo-root deps.toml is now gameright-core's manifest
+        # (issue #96): the interpreter, and git for core's shared
+        # helper and its own commands.
         manifest = deps.load_manifest(ROOT / "deps.toml")
         names = {d.name for d in manifest}
-        # The deps the shipped tools are known to invoke (see the call
-        # sites named in deps.toml's needed_by fields).
-        for expected in ("python", "git", "ffmpeg", "ffprobe", "godot"):
-            self.assertIn(expected, names)
+        self.assertEqual(names, {"python", "git"})
         for dep in manifest:
             self.assertTrue(dep.needed_by, dep.name)
             self.assertTrue(dep.get, dep.name)
             if dep.kind == "program":
                 self.assertTrue(dep.find or dep.env, dep.name)
+
+    def test_checkout_manifests_together_declare_the_full_set(self):
+        # Aggregating the checkout's per-toolset manifests by hand
+        # (the runtime aggregation discovers the installed copies)
+        # must reproduce the universe the old single manifest
+        # declared: the deps the shipped tools are known to invoke.
+        sources = [
+            (owner, path) for owner, _roots, path in TOOLSETS if path
+        ]
+        if not all(path.is_file() for _owner, path in sources):
+            self.skipTest(
+                "checkout per-toolset manifests not all present "
+                "(single-package context)"
+            )
+        manifest = deps.load_manifests(sources)
+        names = {d.name for d in manifest}
+        for expected in (
+            "python", "git", "ffmpeg", "ffprobe", "godot", "tesseract",
+            "xvfb-run", "fc-match", "pillow", "godot-qa", "viewer", "gh",
+        ):
+            self.assertIn(expected, names)
+        by_name = {d.name: d for d in manifest}
+        # Godot is declared by the three toolsets whose commands run
+        # it, and merges into one required entry.
+        self.assertEqual(
+            set(by_name["godot"].owners),
+            {"gameright-godot", "gameright-godot-shot", "gameright (ship)"},
+        )
+        self.assertTrue(by_name["godot"].required)
+        self.assertTrue(by_name["git"].required)
 
     def test_parse_rejects_bad_kind(self):
         with self.assertRaises(ValueError):
@@ -136,6 +196,182 @@ class ManifestTests(unittest.TestCase):
             deps.parse_manifest(
                 '[x]\nkind = "program"\nrequired = true\nfind = ["x"]\n'
             )
+
+
+CORE_TEXT = """
+[python]
+kind = "python"
+required = true
+min_version = "3.11"
+needed_by = "everything"
+get = "Install Python."
+
+[git]
+kind = "program"
+required = true
+find = ["git"]
+version_args = ["--version"]
+needed_by = "core's commands"
+get = "Install git."
+"""
+
+MEDIA_TEXT = """
+[ffmpeg]
+kind = "program"
+required = true
+find = ["ffmpeg"]
+version_args = ["-version"]
+needed_by = "media clip"
+get = "Install ffmpeg."
+"""
+
+GODOT_TEXT = """
+[godot]
+kind = "program"
+required = true
+find = ["godot"]
+env = "GODOT_BIN"
+version_args = ["--version"]
+needed_by = "the prove gates"
+get = "Install Godot."
+
+[git]
+kind = "program"
+required = true
+find = ["git"]
+version_args = ["--version"]
+needed_by = "the lint writers"
+get = "Install git."
+
+[xvfb-run]
+kind = "program"
+required = false
+find = ["xvfb-run"]
+needed_by = "display-mode gates"
+get = "Install xvfb."
+"""
+
+SHOT_TEXT = """
+[xvfb-run]
+kind = "program"
+required = true
+find = ["xvfb-run"]
+needed_by = "shot capture in this fixture"
+get = "Install xvfb."
+"""
+
+
+class AggregationTests(unittest.TestCase):
+    """The per-toolset aggregation (issue #96): the check judges the
+    install that is actually running — a dep enters the universe only
+    while a toolset declaring it is installed."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.base = Path(self._tmp.name)
+
+    def source(self, owner: str, text: str) -> tuple[str, Path]:
+        path = self.base / f"{owner}.toml"
+        path.write_text(text, encoding="utf-8")
+        return owner, path
+
+    def test_partial_install_scopes_the_universe(self):
+        # Core + media installed, no Godot toolsets: godot is simply
+        # not in the universe — the generic-only install the old
+        # single manifest failed for lacking it.
+        manifest = deps.load_manifests([
+            self.source("gameright-core", CORE_TEXT),
+            self.source("gameright-media", MEDIA_TEXT),
+        ])
+        self.assertEqual(
+            {d.name for d in manifest}, {"python", "git", "ffmpeg"}
+        )
+
+    def test_full_install_scopes_everything(self):
+        manifest = deps.load_manifests([
+            self.source("gameright-core", CORE_TEXT),
+            self.source("gameright-media", MEDIA_TEXT),
+            self.source("gameright-godot", GODOT_TEXT),
+        ])
+        by_name = {d.name: d for d in manifest}
+        self.assertIn("godot", by_name)
+        self.assertTrue(by_name["godot"].required)
+        # git is declared by both core and the Godot toolset and
+        # merges: both owners, both prose texts, still required.
+        git = by_name["git"]
+        self.assertEqual(git.owners, ("gameright-core", "gameright-godot"))
+        self.assertIn("core's commands", git.needed_by)
+        self.assertIn("the lint writers", git.needed_by)
+        self.assertTrue(git.required)
+
+    def test_required_when_any_declaring_toolset_requires(self):
+        # Scoping is not softening: xvfb-run is optional for the gates
+        # but required by the shot fixture — merged, it is required.
+        manifest = deps.load_manifests([
+            self.source("gameright-godot", GODOT_TEXT),
+            self.source("gameright-godot-shot", SHOT_TEXT),
+        ])
+        xvfb = {d.name: d for d in manifest}["xvfb-run"]
+        self.assertTrue(xvfb.required)
+
+    def test_conflicting_declarations_refused_in_plain_words(self):
+        bad = GODOT_TEXT.replace('find = ["git"]', 'find = ["git", "git.exe"]')
+        with self.assertRaises(ValueError) as caught:
+            deps.load_manifests([
+                self.source("gameright-core", CORE_TEXT),
+                self.source("gameright-godot", bad),
+            ])
+        self.assertIn("'git'", str(caught.exception))
+        self.assertIn("gameright-godot", str(caught.exception))
+
+    def test_unknown_dep_kind_refused_in_plain_words(self):
+        bad = '[x]\nkind = "magic"\nrequired = true\n'
+        with self.assertRaises(ValueError) as caught:
+            deps.load_manifests([self.source("gameright-fake", bad)])
+        self.assertIn("gameright-fake", str(caught.exception))
+        self.assertIn("kind must be one of", str(caught.exception))
+
+    def test_missing_manifest_file_refused_in_plain_words(self):
+        with self.assertRaises(ValueError) as caught:
+            deps.load_manifests(
+                [("gameright-fake", self.base / "nope.toml")]
+            )
+        self.assertIn("gameright-fake", str(caught.exception))
+
+
+class _FakeOut:
+    def __init__(self):
+        self.lines: list[str] = []
+
+    def line(self, text):
+        self.lines.append(text)
+
+
+class _FakeCtx:
+    def __init__(self):
+        self.out = _FakeOut()
+
+
+class HandlerScopeTests(unittest.TestCase):
+    def test_empty_universe_is_info_never_a_vacuous_pass(self):
+        # Issue #64's rule: nothing applicable to check is an INFO in
+        # plain words, not a green PASS over an empty universe.
+        ctx = _FakeCtx()
+        with mock.patch.object(deps, "load_manifests", return_value=[]):
+            status, fields = deps.deps(ctx)
+        self.assertEqual(status, "INFO")
+        self.assertEqual(fields["checked"], 0)
+        self.assertTrue(any("nothing to check" in line for line in ctx.out.lines))
+
+    def test_unreadable_manifest_is_a_fail(self):
+        ctx = _FakeCtx()
+        with mock.patch.object(
+            deps, "load_manifests", side_effect=ValueError("boom")
+        ):
+            status, fields = deps.deps(ctx)
+        self.assertEqual(status, "FAIL")
+        self.assertEqual(fields, {"manifest": "unreadable"})
 
 
 class ManifestPathTests(unittest.TestCase):
@@ -372,17 +608,21 @@ class HandlerTests(unittest.TestCase):
         self.assertIn(code, (0, 1))
 
 
-def invoked_programs() -> set[str]:
-    """Program names the shipped code invokes, from its AST.
+def invoked_programs(roots) -> tuple[set[str], set[str]]:
+    """(program names, find_program dep names) the code under ``roots``
+    invokes, from its AST.
 
-    Covers the two shapes the codebase uses: a literal argv list whose
-    first element is a string (``subprocess.run(["git", ...])``) and a
-    literal ``shutil.which("name")`` lookup. Programs reached through a
-    variable (the resolved Godot path, say) are not literal call sites
-    — see the deps PR for that limit.
+    Covers the shapes the codebase uses: a literal argv list whose
+    first element is a string (``subprocess.run(["git", ...])``), a
+    literal ``shutil.which("name")`` lookup, and a literal
+    ``find_program("name")`` resolution (the manifest-driven finder —
+    the dep name, not a program name). Programs reached through a
+    variable that is none of those are not literal call sites — see
+    the deps PR for that limit.
     """
-    found: set[str] = set()
-    paths = [p for root in SCAN_ROOTS for p in sorted(root.glob("*.py"))]
+    programs: set[str] = set()
+    finder_names: set[str] = set()
+    paths = [p for root in roots for p in sorted(root.rglob("*.py"))]
     for path in paths:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
@@ -390,40 +630,80 @@ def invoked_programs() -> set[str]:
                 continue
             func = node.func
             attr = func.attr if isinstance(func, ast.Attribute) else ""
+            bare = func.id if isinstance(func, ast.Name) else ""
             owner = ""
             if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
                 owner = func.value.id
             first = node.args[0]
+            literal = (
+                first.value
+                if isinstance(first, ast.Constant)
+                and isinstance(first.value, str)
+                else None
+            )
             if owner == "shutil" and attr == "which":
-                if isinstance(first, ast.Constant) and isinstance(first.value, str):
-                    found.add(first.value)
+                if literal is not None:
+                    programs.add(literal)
             elif owner == "subprocess" and attr in (
                 "run", "Popen", "call", "check_call", "check_output",
             ):
                 if isinstance(first, (ast.List, ast.Tuple)) and first.elts:
                     head = first.elts[0]
                     if isinstance(head, ast.Constant) and isinstance(head.value, str):
-                        found.add(head.value)
-    return found
+                        programs.add(head.value)
+            elif attr == "find_program" or bare == "find_program":
+                if literal is not None:
+                    finder_names.add(literal)
+    return programs, finder_names
 
 
 class GuardTests(unittest.TestCase):
-    def test_every_invoked_program_is_declared(self):
-        manifest = deps.load_manifest(ROOT / "deps.toml")
-        declared: set[str] = set()
-        for dep in manifest:
-            declared.update(dep.find)
-        undeclared = invoked_programs() - declared
-        self.assertEqual(
-            undeclared, set(),
-            "programs invoked in the tools' sources but not declared in "
-            f"deps.toml: {sorted(undeclared)} — declare them there",
-        )
+    """The call-site guard, per toolset (issue #96): a call site in a
+    toolset's sources must be declared in that toolset's manifest —
+    and a toolset with no manifest must invoke nothing at all."""
 
-    def test_scan_actually_sees_the_known_call_site(self):
+    def test_every_invoked_program_is_declared_by_its_own_toolset(self):
+        for owner, roots, manifest_path in TOOLSETS:
+            with self.subTest(toolset=owner):
+                programs, finder_names = invoked_programs(roots)
+                if manifest_path is None:
+                    self.assertEqual(
+                        programs | finder_names, set(),
+                        f"{owner} bundles no deps manifest but its "
+                        f"sources invoke {sorted(programs | finder_names)} "
+                        "— declare them in a manifest of its own, or "
+                        "route the call through the owning toolset",
+                    )
+                    continue
+                manifest = deps.load_manifest(manifest_path)
+                declared_programs: set[str] = set()
+                for dep in manifest:
+                    declared_programs.update(dep.find)
+                declared_names = {dep.name for dep in manifest}
+                self.assertEqual(
+                    programs - declared_programs, set(),
+                    f"programs invoked in {owner}'s sources but not "
+                    f"declared in its manifest ({manifest_path}): "
+                    f"{sorted(programs - declared_programs)}",
+                )
+                self.assertEqual(
+                    finder_names - declared_names, set(),
+                    f"deps resolved through find_program in {owner}'s "
+                    f"sources but not declared in its manifest "
+                    f"({manifest_path}): "
+                    f"{sorted(finder_names - declared_names)}",
+                )
+
+    def test_scan_actually_sees_the_known_call_sites(self):
         # The guard is only worth anything if it finds git, which
-        # look.py and changelog.py invoke by literal argv.
-        self.assertIn("git", invoked_programs())
+        # core invokes by literal argv, and the Godot resolution,
+        # which the gates reach through find_program.
+        core_roots = next(roots for name, roots, _ in TOOLSETS if name == "gameright-core")
+        programs, _ = invoked_programs(core_roots)
+        self.assertIn("git", programs)
+        godot_roots = next(roots for name, roots, _ in TOOLSETS if name == "gameright-godot")
+        _, finder_names = invoked_programs(godot_roots)
+        self.assertIn("godot", finder_names)
 
 
 if __name__ == "__main__":

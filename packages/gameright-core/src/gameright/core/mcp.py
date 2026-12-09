@@ -41,7 +41,7 @@ import sys
 import traceback
 from typing import TextIO
 
-from . import __version__, contract, generate
+from . import __version__, contract, found, generate
 from .registry import Command, Context, Registry
 
 PROTOCOL_VERSION = "2024-11-05"
@@ -306,7 +306,14 @@ def _dispatch(registry: Registry, command: Command, arguments: dict) -> dict:
 
     def body(out: contract.Reporter) -> tuple[str, dict]:
         ctx = Context(command, parsed, out, registry)
-        return handler(ctx)
+        try:
+            return handler(ctx)
+        except found.RootRefusal as exc:
+            # The CLI dispatch's refusal, same words, same verdict:
+            # no --root and no project tree under the working
+            # directory (issue #137).
+            out.line(str(exc))
+            return "FAIL", {"error": "no-root"}
 
     # The reporter writes to the buffer; stray prints land there too,
     # never on the protocol stream.

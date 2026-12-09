@@ -1,6 +1,7 @@
 """CLI tests: the parser is built from the registry and dispatch works."""
 import contextlib
 import io
+import os
 import sys
 import tempfile
 import unittest
@@ -101,6 +102,32 @@ class DispatchTests(unittest.TestCase):
             with self.assertRaises(SystemExit) as caught:
                 cli.main(["--version"], stream=stream, log_root=Path(self.log_root))
         self.assertEqual(caught.exception.code, 0)
+
+
+class RootRefusalDispatchTests(unittest.TestCase):
+    """A tree command run with no --root from outside any project
+    tree ends in a plain-words FAIL (error=no-root): the dispatch
+    turns found.RootRefusal into the contract's verdict, so the
+    command never runs against an invented root (issue #137 — the
+    old default resolved a pip install's site-packages and one
+    check even PASSed over it)."""
+
+    def test_tree_command_refuses_outside_any_tree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cwd = os.getcwd()
+            os.chdir(tmp)
+            try:
+                code, lines = run_cli(["doc", "changelog", "next"], tmp)
+                # The refusal wrote nothing into the bare directory.
+                self.assertEqual(list(Path(tmp).iterdir()), [])
+            finally:
+                os.chdir(cwd)
+        self.assertEqual(code, 1)
+        self.assertTrue(
+            any("No project root found" in line for line in lines), lines
+        )
+        self.assertTrue(lines[-1].startswith("RESULT FAIL"), lines)
+        self.assertIn("error=no-root", lines[-1])
 
 
 class ParserShapeTests(unittest.TestCase):

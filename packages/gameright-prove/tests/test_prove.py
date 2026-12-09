@@ -5,6 +5,7 @@ The Godot half's tests (script-cap, the runtime gates, the godot-qa
 bridges) stay in the root distribution's tests/test_prove.py and
 tests/test_gates.py until step 5, mirroring the split."""
 import io
+import os
 import subprocess
 import sys
 import tempfile
@@ -16,9 +17,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 from gameright.core import cli, generate
-from gameright.core.found import Found
+from gameright.core.found import Found, RootRefusal
 from gameright.core.registry import GROUP_NAMES, Arg, Command, Registry, load_registry
 from gameright.prove.prove import (
+    catalogs,
     catalogs_check,
     contracts_check,
     discover_selftests,
@@ -732,6 +734,29 @@ class DispatchTests(unittest.TestCase):
         code, lines = self.run_cli(["prove", "contracts"])
         self.assertEqual(code, 0)
         self.assertTrue(lines[-1].startswith("RESULT PASS"))
+
+
+class CatalogsRootRefusalTests(unittest.TestCase):
+    """prove catalogs with no --root outside any project tree
+    refuses (issue #137): the old default resolved a pip install's
+    site-packages as the root, and the check PASSed vacuously over
+    the empty universe it found there — 0 refs, 0 stale. A check
+    that cannot find its tree must never report PASS."""
+
+    def test_catalogs_refuses_outside_any_tree(self):
+        ctx = types.SimpleNamespace(
+            args=types.SimpleNamespace(root=None),
+            registry=None,
+            out=None,
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            cwd = os.getcwd()
+            os.chdir(tmp)
+            try:
+                with self.assertRaises(RootRefusal):
+                    catalogs(ctx)
+            finally:
+                os.chdir(cwd)
 
 
 if __name__ == "__main__":
