@@ -144,12 +144,36 @@ isn't worth much:
   whatever file types a tree declares in
   `design/routes.yaml` (python and gdscript at 10,000 bytes
   by default), with no Godot layout assumptions.
-- **The portable claim is structural so far.** The generic
-  toolsets were split out along a real generic/Godot line and
-  install and run without the Godot packages, but they have
-  been exercised end-to-end only inside Godot projects —
-  WhatDwellsBelow is the one worked example. A second,
-  non-WhatDwellsBelow reference project exercising the
-  generic path is the named follow-up that makes "portable"
-  proven rather than structural. It is future work, recorded
-  here rather than built into this page's claims.
+- **The portable claim is proven once, and the proof's
+  seams are on the record.** The generic path has now been
+  exercised end to end on a project that owes WDB nothing:
+  **attrs** (python-attrs/attrs — the Python classes-without-
+  boilerplate library, MIT-licensed, ~5,900 GitHub stars),
+  adopted from the published 0.1.5 packages and these docs
+  alone, issue #97. The adoption stood up the prescribed
+  layout in an attrs checkout — `design/` + `protocol/`
+  split, a code map over `src/` (19 of 19 modules mapped,
+  check passing non-vacuously), routed design docs, task
+  files, a roadmap, the changelog entry discipline running
+  alongside attrs' own towncrier fragments, and a CI
+  workflow from `gameright setup ci` — and every check the
+  adoption names ran green: deps, code-map, task, load-graph,
+  changelog (the CI way), catalogs, roadmap. The full record
+  is on issue #97. The friction it found, stated plainly:
+  the design index itself needs a routes door or load-graph
+  fails (#162, docs now say so); `doc task`'s owner
+  vocabulary is the origin project's closed set
+  (`build`/`web`/`bot`) (#163, open); the roadmaps guide
+  misdescribed what `roadmap init` does with the README
+  markers (#164, guide corrected); and `prove file-cap`'s
+  duplicate-basename rule fails normal Python packaging —
+  one `__init__.py` per package, deliberate shim modules —
+  with no opt-out, so the generated CI's file-cap job is red
+  on the attrs tree for structural reasons (#165, open).
+  One boot-context measurement was taken during the proof
+  (a fresh session answering five orientation questions,
+  with the harness vs by hand): on this small, well-kept
+  tree the harness boot cost *more*, not less — the numbers
+  are recorded on #97 in the benchmark style. Portable is
+  proven; the remaining seams are the two open issues, not
+  fine print.
