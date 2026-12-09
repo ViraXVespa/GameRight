@@ -10,6 +10,7 @@ an explicit run instant.
 """
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -471,6 +472,136 @@ class RoadmapReadTests(unittest.TestCase):
         self.assertTrue(
             any("not a directory" in n for n in section["notes"]), section
         )
+
+
+def _git(repo, *args):
+    """One git command in a fixture repo, identity supplied per
+    command (-c flags) so no global or repo config is touched."""
+    return subprocess.run(
+        [
+            "git", "-C", str(repo),
+            "-c", "user.name=Packet Tests",
+            "-c", "user.email=packet-tests@example.invalid",
+            *args,
+        ],
+        capture_output=True, text=True, check=True,
+    ).stdout.strip()
+
+
+def make_git_checkout(base, roadmap_text=ROADMAP_SOURCE):
+    """A real git repo under ``base`` with the roadmap committed
+    on branch main; returns (repo, head short sha)."""
+    repo = base / "gitcheckout"
+    (repo / "design").mkdir(parents=True)
+    _git(repo, "init", "-b", "main")
+    (repo / "design" / "roadmap.yaml").write_text(
+        roadmap_text, encoding="utf-8"
+    )
+    _git(repo, "add", "design/roadmap.yaml")
+    _git(repo, "commit", "-m", "roadmap")
+    return repo, _git(repo, "rev-parse", "--short", "HEAD")
+
+
+class CheckoutProvenanceTests(unittest.TestCase):
+    """Issue #171: a roadmap section names the checkout copy it
+    was read from — HEAD, branch, and whether the roadmap file
+    itself has uncommitted changes — so a stale copy wired into
+    checkouts: is visible in the packet, not hidden by a PASS."""
+
+    def setUp(self):
+        self.tmp, self.root = make_tree()
+        self.addCleanup(self.tmp.cleanup)
+
+    def _packet_for(self, checkout):
+        (self.root / "design").mkdir(exist_ok=True)
+        (self.root / "design" / "status.yaml").write_text(
+            "checkouts:\n  acme/widgets: " + str(checkout) + "\n",
+            encoding="utf-8",
+        )
+        found, packet = run_packet(
+            self.root, clean_gh(), repos_override=["acme/widgets"]
+        )
+        (section,) = packet["repos"]
+        summary = next(
+            line for line in found.lines if line.startswith("acme/widgets:")
+        )
+        return section, summary
+
+    def test_clean_git_checkout_reports_head_branch_and_clean(self):
+        repo, head = make_git_checkout(self.root)
+        prov = statuspacket._checkout_provenance(repo)
+        self.assertEqual(
+            prov,
+            {
+                "versioned": True, "head": head, "branch": "main",
+                "roadmap_dirty": False,
+            },
+        )
+        section, summary = self._packet_for(repo)
+        self.assertEqual(section["roadmap"]["checkout"], prov)
+        self.assertIn(f"— checkout main@{head}, clean", summary)
+
+    def test_dirty_scope_is_the_roadmap_file_not_the_tree(self):
+        repo, _head = make_git_checkout(self.root)
+        # Unrelated work in progress does not stale the roadmap.
+        (repo / "other.txt").write_text("wip\n", encoding="utf-8")
+        prov = statuspacket._checkout_provenance(repo)
+        self.assertFalse(prov["roadmap_dirty"])
+        # The roadmap file itself carrying uncommitted changes does.
+        source = repo / "design" / "roadmap.yaml"
+        source.write_text(
+            source.read_text(encoding="utf-8") + "\n# edited\n",
+            encoding="utf-8",
+        )
+        prov = statuspacket._checkout_provenance(repo)
+        self.assertTrue(prov["roadmap_dirty"])
+        section, summary = self._packet_for(repo)
+        self.assertTrue(section["roadmap"]["checkout"]["roadmap_dirty"])
+        self.assertIn("roadmap file has uncommitted changes", summary)
+
+    def test_detached_head_reports_no_branch(self):
+        repo, head = make_git_checkout(self.root)
+        _git(repo, "checkout", head)
+        prov = statuspacket._checkout_provenance(repo)
+        self.assertEqual(prov["head"], head)
+        self.assertIsNone(prov["branch"])
+        self.assertFalse(prov["roadmap_dirty"])
+        _section, summary = self._packet_for(repo)
+        self.assertIn(f"— checkout detached@{head}, clean", summary)
+
+    def test_non_git_folder_is_unversioned_and_still_reads(self):
+        checkout = self.root / "plain"
+        (checkout / "design").mkdir(parents=True)
+        (checkout / "design" / "roadmap.yaml").write_text(
+            ROADMAP_SOURCE, encoding="utf-8"
+        )
+        self.assertEqual(
+            statuspacket._checkout_provenance(checkout),
+            {"versioned": False},
+        )
+        section, summary = self._packet_for(checkout)
+        self.assertEqual(section["roadmap"]["percent"], 50)
+        self.assertEqual(
+            section["roadmap"]["checkout"], {"versioned": False}
+        )
+        self.assertIn("— checkout unversioned", summary)
+
+    def test_failed_probe_degrades_to_unknown_not_a_failed_section(self):
+        checkout = self.root / "broken-git"
+        (checkout / "design").mkdir(parents=True)
+        (checkout / ".git").mkdir()  # a .git that no probe can read
+        (checkout / "design" / "roadmap.yaml").write_text(
+            ROADMAP_SOURCE, encoding="utf-8"
+        )
+        prov = statuspacket._checkout_provenance(checkout)
+        self.assertTrue(prov["versioned"])
+        self.assertIsNone(prov["head"])
+        self.assertIsNone(prov["branch"])
+        self.assertIsNone(prov["roadmap_dirty"])
+        section, summary = self._packet_for(checkout)
+        self.assertEqual(section["roadmap"]["percent"], 50)
+        self.assertEqual(section["roadmap"]["checkout"], prov)
+        self.assertIn("— checkout provenance unknown", summary)
 
 
 CONFIG = """\
