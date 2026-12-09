@@ -1,0 +1,64 @@
+# Roadmap — the single source of truth for this project's plan.
+#
+# Edit through `gameright doc roadmap` (pillar / milestone / add /
+# set), or by hand in this exact block style; refresh the README
+# progress block and ROADMAP.md with `gameright doc roadmap render`,
+# and let `gameright doc roadmap check` catch a stale render.
+#
+# The first choice is the mode (the `mode:` line below):
+#   milestones — the groups are worked primarily in sequence,
+#     toward the final milestone by the end of the period.
+#   pillars — work runs across all the pillars at once; items
+#     name their pillar directly and there is no milestone layer.
+# A roadmap is one shape or the other; convert by hand (change
+# `mode:`, regroup the items), never by layering the two.
+#
+# Optional lines beside `mode:`: `start:` and `deadline:` (dates,
+# YYYY-MM-DD) give the roadmap a period; list/show and ROADMAP.md
+# then read a fussy pace estimate against them. A group may carry
+# `stretch: true` (bonus work beyond the plan — it counts only
+# once every non-stretch item is done) and a display-only
+# `by: YYYY-MM-DD` date, by taking the nested shape:
+#   M1:
+#     title: What the milestone brings
+#     by: 2026-02-01
+#
+# items: the pieces of work — id (lowercase kebab), title, the
+# group it belongs to (`milestone:` or `pillar:`, by mode), status,
+# and optional needs, group, stretch, want and issue (the GitHub
+# issue number the item tracks). An item with no group sits in the
+# holding pen until it is assigned. Statuses: planned, in-progress,
+# done, pending-verification (an absent status means planned).
+#
+# A group's state is DERIVED from its items, never written here:
+# planned = no items yet, audited = items exist and none has
+# started, in-progress = some pieces done or started but not all
+# done, done = every piece done. pending-verification does not
+# count as done.
+
+mode: milestones
+
+milestones:
+  M1: First playable
+  M2: Polish and release
+
+items:
+  - id: first-room
+    title: Outer Garden room, greyboxed
+    milestone: M1
+    status: done
+  - id: lantern-toggle
+    title: Lantern shutter/open at braziers
+    milestone: M1
+    status: in-progress
+  - id: sound-pass
+    title: Garden ambience and gate sounds
+    milestone: M2
+    status: planned
+  - id: store-page
+    title: Store page and release build
+    milestone: M2
+    status: planned
+  - id: second-garden
+    title: "Idea: a second garden after release"
+    status: planned

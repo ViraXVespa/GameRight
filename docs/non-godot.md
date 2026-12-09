@@ -102,7 +102,9 @@ and what they read is documents, not engine files:
 - **`protocol/`** — the project's working rules (procedures,
   checklists, standing discipline), the second folder of the
   prescribed two-folder layout in
-  [doc.md](doc.md#the-design-documentation-system). No generic
+  [doc.md](doc.md#the-design-documentation-system) (carried
+  in GameRight 0.1.6 and later; older releases prescribe
+  `design/` only). No generic
   command reads it; it is part of the layout a project adopts,
   not a surface the tools consume.
 - **`_logs/`** — run logs in the layout `look summary` reads
@@ -113,6 +115,20 @@ exit 0, never a stack trace — so a project can adopt the
 surfaces one at a time. For an existing project adopting them
 incrementally, [adopting.md](adopting.md) is the step-by-step
 path.
+
+Adopting *fully* — every surface, held by the checks — has a
+prescribed shape on this path too:
+[adopting.md](adopting.md#full-setup-for-a-non-godot-python-package-project)
+defines the full tier for a Python-package project — the
+`code_roots` declaration standing in for any layout move
+(a packaged layout is never moved to suit the checkers),
+code-map completion over the declared roots' `.py` universe,
+file-cap with per-type scopes, the remaining surfaces
+restated per surface, and the engine-only pieces (the shot
+protocol, `script-cap`, the runtime gates) named not
+applicable rather than silently unmet. DepthDriver is the
+project whose adoption asked the question (issue #132);
+attrs, below, is the worked example that satisfies the tier.
 
 ## Known seams
 
@@ -129,7 +145,15 @@ isn't worth much:
   issue #93; it now counts `.py` modules as the same kind of
   mappable unit, so a Python codebase (DepthDriver, which is
   adopting the map) gets the full UNMAPPED / MISSING /
-  DUPLICATE diff. On a tree whose code is neither, `check`
+  DUPLICATE diff. One half of that diff is not yet exact:
+  MISSING and DUPLICATE resolve listings to exact paths, but
+  UNMAPPED coverage still matches by basename, so on a
+  package tree — where basenames repeat by design — an
+  omitted `__init__.py` or `cli.py` can pass silently while
+  a sibling listing stands (issue #147, open; exact-path
+  coverage is the check's contract, and the completion
+  checks in adopting.md's non-Godot full tier are stated
+  against that contract). On a tree whose code is neither, `check`
   says so (INFO) instead of passing over the empty
   universe. `code-map sweep`'s cluster detection is
   per-language by design: shapes are registered per file
@@ -171,19 +195,18 @@ isn't worth much:
   markers (#164, guide corrected); and `prove file-cap`'s
   duplicate-basename rule failed normal Python packaging —
   one `__init__.py` per package, deliberate shim modules —
-  with no opt-out, so the generated CI's file-cap job was
-  red on the attrs tree for structural reasons (#165,
-  fixed: the rule now counts duplicates in a per-type
-  scope — Python types default to within-package counting,
-  GDScript keeps whole-tree counting, and a tree can
-  declare `dupes:` per type in `file_types` — and the
-  attrs tree passes by default under the fixed code; the
-  fix is in the 0.1.7 pool, so published 0.1.6 still
-  carries the defect).
+  with no opt-out, so the generated CI's file-cap job is red
+  on the attrs tree for structural reasons (#165, fixed:
+  the rule now counts duplicates in a per-type scope —
+  package scope for a Python type — and the attrs tree's
+  file-cap run passes under its declared types; the fix
+  rides 0.1.7, so published 0.1.6 still carries the
+  defect).
   One boot-context measurement was taken during the proof
   (a fresh session answering five orientation questions,
   with the harness vs by hand): on this small, well-kept
   tree the harness boot cost *more*, not less — the numbers
   are recorded on #97 in the benchmark style. Portable is
-  proven; every seam the proof found is fixed or closed on
-  the record above, not fine print.
+  proven, and every seam the proof itself found has since
+  been fixed — #162 and #164 in the docs, #163 and #165 in
+  the tools.
