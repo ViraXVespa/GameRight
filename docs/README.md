@@ -76,3 +76,6 @@ Godot-specific tooling:
   record itself is [CHANGELOG.md](../CHANGELOG.md).
 - The subpackage index — what each package in `packages/` is —
   lives at [packages/README.md](../packages/README.md).
+- The feature showcase site in [site/](../site/) is generated
+  from the command catalog; how it is built and deployed is
+  [tools/showcase/README.md](../tools/showcase/README.md).

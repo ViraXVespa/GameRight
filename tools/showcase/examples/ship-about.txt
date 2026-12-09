@@ -1,0 +1,8 @@
+ship — Release: exports and publishing.
+  gameright ship about         Describe the ship phase group and list its commands.
+  gameright ship check         Prove a tree's declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source.
+  gameright ship export        Export the tree's declared ship target (design/routes.yaml): pages (Web build + postexport stamp) or itch (preset export, verified, version-stamped, optional upload zip).
+  gameright ship mips          Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx).
+  gameright ship notes         Publish the version/changelog JSON onto a Pages site as loose data files and a notes.js payload.
+  gameright ship postexport    Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, streamed music.
+RESULT INFO group=ship
