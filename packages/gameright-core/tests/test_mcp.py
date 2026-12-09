@@ -239,6 +239,12 @@ class ClassificationTests(unittest.TestCase):
         self.assertFalse(
             self._writes("doc changelog", {"action": "assemble", "dry_run": True})
         )
+
+    @requires_full_surface
+    def test_roadmap_classification(self):
+        # doc roadmap is a doc-toolset command: absent from a core-only
+        # registry, so this half of the classification pin needs the
+        # full surface installed.
         self.assertFalse(self._writes("doc roadmap", {"action": "list"}))
         self.assertFalse(self._writes("doc roadmap", {"action": "show"}))
         self.assertFalse(self._writes("doc roadmap", {"action": "check"}))
