@@ -32,15 +32,28 @@ def register(registry: Registry) -> None:
         Command(
             name="export",
             group="ship",
-            help="Export the Web build: mips, import, Godot export, and the postexport stamp.",
+            help="Export the tree's declared ship target (design/routes.yaml): pages (Web build + postexport stamp) or itch (preset export, verified, version-stamped, optional upload zip).",
             handler="wdbtools.ship:export_command",
             args=(
                 ship_root_arg,
-                Arg("out", help="Export folder (default: <root>/_out/web; a relative path is taken from --root)."),
+                Arg("out", help="Pages target: export folder (default: <root>/_out/web; a relative path is taken from --root)."),
                 Arg("godot", help="Godot executable (default: $GODOT_BIN, then `godot` on PATH)."),
-                Arg("preset", default="Web", help="Export preset name (default: Web)."),
-                Arg("debug", kind="flag", help="Export the 'Web Debug' preset instead; needs --out (a scratch folder)."),
+                Arg("preset", help="Export preset name (default: the tree's ship config preset, else Web)."),
+                Arg("debug", kind="flag", help="Pages target: export the 'Web Debug' preset instead; needs --out (a scratch folder)."),
+                Arg("zip", kind="flag", help="Itch target: also pack the export folder's contents as the upload zip, named with project, version and channel."),
                 Arg("timeout", type="int", default=900, help="Per-step timeout in seconds (default 900)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="check",
+            group="ship",
+            help="Prove a tree's declared ship target is ready to export: config, preset, Godot binary, export templates for its version, version source.",
+            handler="wdbtools.ship:check_command",
+            args=(
+                ship_root_arg,
+                Arg("godot", help="Godot executable (default: $GODOT_BIN, then `godot` on PATH)."),
             ),
         )
     )
