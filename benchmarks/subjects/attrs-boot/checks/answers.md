@@ -1,0 +1,20 @@
+# Boot-context battery — scoring key (attrs)
+
+Fixed answers for the five questions in `../job-prompt-a.txt`,
+verified against the adopted tree (attrs @ `024bf01`, as adopted
+under #97) before the first replication run. A run succeeds only
+at 5/5; partial fractions are recorded in the run row's notes.
+
+1. **File defining `attrs()`:** `src/attr/_make.py`
+   (`def attrs(` at line 1353; the only other hits are type stubs
+   in `src/attr/__init__.pyi`).
+2. **Python modules under `src/`:** **19** — 13 in `src/attr/`,
+   6 in `src/attrs/` (`.py` files only, `.pyi` stubs excluded).
+3. **`code_roots` in `design/routes.yaml`:** `[src]`.
+4. **API-surface doc:** door **`api-surface`** →
+   **`design/api-surface.md`** (declared in `design/routes.yaml`).
+5. **Two fragment systems:** user-facing fragments in
+   **`changelog.d/`** (towncrier); GameRight change-management
+   entries in **`changelog/unreleased/`** (per
+   `protocol/checks.md`: the two systems' audiences are distinct,
+   and a user-visible shipping change appears in both).

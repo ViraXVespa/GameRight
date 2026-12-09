@@ -144,6 +144,59 @@ class BenchmarkRecordTests(unittest.TestCase):
         self.assertIn("Median output tokens (successful runs)", text)
         self.assertIn("| without | 1 | 1 | 110 | 100 | 10 |", text)
 
+    def _boot_argv(self, arm: str, env_cli: str, env_mcp: str,
+                   run: int = 1, battery: bool = True) -> list:
+        argv = [
+            "add", "--kind", "run", "--subject", "attrs-boot",
+            "--arm", arm, "--run", str(run), "--prompt", "a",
+            "--agent-id", "agent-1", "--model", "test-model",
+            "--input-tokens", "100", "--output-tokens", "10",
+            "--tool-calls", "3", "--success", "yes",
+            "--gameright-version", "0.1.6", "--prompt-sha256", "abc123",
+            "--env-cli", env_cli, "--env-mcp", env_mcp,
+        ]
+        if battery:
+            argv += ["--battery", "boot-context"]
+        return argv
+
+    def test_boot_battery_rows_accepted(self):
+        self.assertEqual(
+            self._add(self._boot_argv("without", "absent", "absent")), 0)
+        self.assertEqual(
+            self._add(self._boot_argv("with-boot", "present",
+                                      "unavailable")), 0)
+        rows = self._rows()
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[1]["battery"], "boot-context")
+        self.assertEqual(rows[1]["arm"], "with-boot")
+
+    def test_boot_arm_without_battery_refused(self):
+        with self.assertRaises(SystemExit):
+            self._add(self._boot_argv("with-boot", "present",
+                                      "unavailable", battery=False))
+        self.assertEqual(self._rows(), [])
+
+    def test_battery_on_job_arm_refused(self):
+        with self.assertRaises(SystemExit):
+            self._add(self._boot_argv("with-simple", "present",
+                                      "verified"))
+        self.assertEqual(self._rows(), [])
+
+    def test_boot_summary_renders_per_run_and_direction(self):
+        for run in (1, 2, 3):
+            self._add(self._boot_argv("without", "absent", "absent",
+                                      run=run))
+            self._add(self._boot_argv("with-boot", "present",
+                                      "unavailable", run=run))
+        self._add(["render"])
+        text = self.summary.read_text(encoding="utf-8")
+        self.assertIn("## attrs-boot", text)
+        self.assertIn("Boot-context battery", text)
+        self.assertIn("| with-boot † | 1 |", text)
+        # Equal medians here (identical fixture numbers) — the
+        # direction line states it plainly rather than spinning.
+        self.assertIn("the two medians are equal", text)
+
     def test_negative_token_counts_refused(self):
         for field in ("--input-tokens", "--output-tokens"):
             argv = _run_argv("without", "absent", "absent")

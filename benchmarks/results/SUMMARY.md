@@ -4,6 +4,26 @@ Rendered by `runner/record.py render` from `results.jsonl`. Do not edit by hand 
 
 **MCP-unavailable runs present (†).** Some with-arm runs below were recorded with `env_mcp: unavailable`: the runtime that ran them cannot attach MCP servers to agent sessions, so those runs measure the CLI surface only (the same generated registry the MCP surface serves). The MCP-enabled comparison for those cells is still owed.
 
+## attrs-boot
+
+Boot-context battery: five fixed orientation questions, scored against a fixed key; a run succeeds only at 5/5. Per-run numbers are the record — medians are headline figures only at 3+ runs per arm.
+
+| Arm | Run | Agent | Input tokens | Output tokens | Total tokens | Succeeded |
+| --- | --- | --- | --- | --- | --- | --- |
+| without | 1 | 41c6bd80 | 270,375 | 1,114 | 271,489 | yes |
+| without | 2 | 8e99d5dd | 177,714 | 985 | 178,699 | yes |
+| without | 3 | af599aeb | 181,355 | 990 | 182,345 | yes |
+| with-boot † | 1 | fa61c0b1 | 514,300 | 2,362 | 516,662 | yes |
+| with-boot † | 2 | baf8355d | 418,745 | 1,895 | 420,640 | yes |
+| with-boot † | 3 | 47daccd3 | 795,350 | 2,896 | 798,246 | yes |
+
+| Arm | Runs | Succeeded | Median total (successful) | Median input | Median output |
+| --- | --- | --- | --- | --- | --- |
+| without | 3 | 3 | 182,345 | 181,355 | 990 |
+| with-boot | 3 | 3 | 516,662 | 514,300 | 2,362 |
+
+Direction (medians, successful runs): the with-boot median is 334,317 tokens HIGHER than without on this battery — the harness boot cost more here, as recorded.
+
 ## open-rpg-guard
 
 Setup cost (one-time per project, median tokens): simple: 5,893,236 (input 5,875,966 · output 17,270) · full: 10,927,167 (input 10,767,423 · output 159,744)
