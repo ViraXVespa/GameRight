@@ -380,17 +380,16 @@ class CliDispatchTests(TreeCase):
         self.assertEqual(code, 0)
         self.assertIn("1 of 1 done (Done)", out)
 
-    def test_v2_pillar_and_holding_pen_via_cli(self):
+    def test_v3_pillar_mode_via_cli(self):
         base = ["doc", "roadmap"]
-        self.run_cli(base + ["init", "--root", str(self.root)])
+        code, out = self.run_cli(
+            base + ["init", "--mode", "pillars", "--root", str(self.root)]
+        )
+        self.assertEqual(code, 0, out)
+        self.assertIn("mode: pillars", self.source_text())
         code, out = self.run_cli(
             base + ["pillar", "--root", str(self.root),
                     "--id", "P1", "--title", "Foundations"]
-        )
-        self.assertEqual(code, 0, out)
-        code, out = self.run_cli(
-            base + ["milestone", "--root", str(self.root), "--id", "M1",
-                    "--title", "Core", "--pillar", "P1"]
         )
         self.assertEqual(code, 0, out)
         # --subgroup is the CLI spelling of the item's `group:` field.
@@ -402,20 +401,32 @@ class CliDispatchTests(TreeCase):
         self.assertIn("holding pen", out)
         code, out = self.run_cli(
             base + ["set", "--root", str(self.root), "--id", "pen-piece",
-                    "--milestone", "M1"]
+                    "--pillar", "P1"]
         )
         self.assertEqual(code, 0, out)
         rm = parse_roadmap(self.source_text())
-        self.assertEqual(rm.milestones[0].pillar, "P1")
-        self.assertEqual(rm.item_by_id("pen-piece").milestone, "M1")
+        self.assertEqual(rm.mode, "pillars")
+        self.assertEqual(rm.item_by_id("pen-piece").pillar, "P1")
         self.assertEqual(rm.item_by_id("pen-piece").group, "triage")
+        # The milestone action refuses in pillar mode, in plain words.
+        code, out = self.run_cli(
+            base + ["milestone", "--root", str(self.root), "--id", "M1",
+                    "--title", "Core"]
+        )
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("pillars mode", out)
 
 
 # ---------------------------------------------------------------------------
-# v2 (#118): pillars, holding pen, conditional subgroups, audited, badge
+# v2 (#118) as converted by v3 (#134): the layered pillars-over-
+# milestones shape is retired. LAYERED_SOURCE is the old v2 fixture
+# verbatim — it still parses (the parser records what it must
+# refuse), and validation refuses it in plain words. PILLAR_SOURCE
+# is the same roadmap converted to pillar mode: the pillars are the
+# groups, the items name theirs directly.
 # ---------------------------------------------------------------------------
 
-V2_SOURCE = """\
+LAYERED_SOURCE = """\
 # A v2 comment that must survive edits.
 pillars:
   P1: Foundations
@@ -454,20 +465,77 @@ items:
     needs: gpu
 """
 
+PILLAR_SOURCE = """\
+# A v3 comment that must survive edits.
+mode: pillars
 
-class V2ParserTests(unittest.TestCase):
-    def test_pillars_nested_milestones_group_and_pen_parse(self):
-        rm = parse_roadmap(V2_SOURCE)
-        self.assertEqual([p.id for p in rm.pillars], ["P1", "P2"])
-        self.assertEqual(rm.pillars[1].title, "Later: the rest")
-        m1, m2, m3 = rm.milestones
-        self.assertEqual((m1.title, m1.pillar), ("Core: the foundation", "P1"))
-        self.assertEqual((m2.title, m2.pillar), ("Toolsets", ""))
-        self.assertEqual((m3.title, m3.pillar), ("Later work", "P2"))
+pillars:
+  P1: Foundations
+  P2: Tooling
+  P3: "Later: the rest"
+
+items:
+  - id: done-piece
+    title: Done piece
+    pillar: P1
+    status: done
+  - id: audited-piece
+    title: Audited piece
+    pillar: P2
+  - id: cpu-piece
+    title: CPU piece
+    pillar: P3
+    status: in-progress
+    needs: none
+  - id: gpu-piece
+    title: GPU piece
+    pillar: P3
+    needs: gpu
+  - id: pen-piece
+    title: Pen piece
+  - id: pen-wip
+    title: Pen wip
+    needs: gpu
+"""
+
+
+class V3ParserTests(unittest.TestCase):
+    def test_pillar_mode_source_parses(self):
+        rm = parse_roadmap(PILLAR_SOURCE)
+        self.assertEqual(rm.mode, "pillars")
+        self.assertEqual([p.id for p in rm.pillars], ["P1", "P2", "P3"])
+        self.assertEqual(rm.pillars[2].title, "Later: the rest")
         self.assertEqual(
             [it.id for it in rm.pen_items()], ["pen-piece", "pen-wip"]
         )
+        self.assertEqual(rm.item_by_id("gpu-piece").pillar, "P3")
         self.assertEqual(rm.item_by_id("gpu-piece").needs, "gpu")
+        self.assertEqual(
+            [it.id for it in rm.items_of_group("P2")], ["audited-piece"]
+        )
+
+    def test_layered_source_still_parses_for_the_refusal(self):
+        rm = parse_roadmap(LAYERED_SOURCE)
+        self.assertEqual(rm.mode, "milestones")  # absent mode = milestones
+        self.assertEqual(rm.milestones[0].pillar, "P1")
+
+    def test_mode_and_dates_parse(self):
+        rm = parse_roadmap(
+            "mode: pillars\nstart: 2026-01-01\ndeadline: 2026-03-01\n\n"
+            "pillars:\n  P1: X\n\nitems:\n"
+        )
+        self.assertEqual((rm.mode, rm.start, rm.deadline),
+                         ("pillars", "2026-01-01", "2026-03-01"))
+
+    def test_nested_pillar_entry_parses(self):
+        rm = parse_roadmap(
+            "mode: pillars\n\npillars:\n  P1:\n    title: Foundations\n"
+            "    stretch: true\n    by: 2026-02-01\n\nitems:\n"
+        )
+        p = rm.pillars[0]
+        self.assertEqual((p.title, p.stretch, p.by),
+                         ("Foundations", "true", "2026-02-01"))
+        self.assertTrue(p.nested)
 
     def test_group_field_parses(self):
         rm = parse_roadmap(
@@ -501,12 +569,26 @@ class V2ParserTests(unittest.TestCase):
         self.assertRefused("bogus:\n", "line 1")
 
 
-class V2ValidationTests(TreeCase):
-    def test_unknown_pillar_and_duplicate_pillar_are_problems(self):
+class V3ValidationTests(TreeCase):
+    def test_layered_shape_is_refused_naming_the_migration(self):
+        self.write("design/roadmap.yaml", LAYERED_SOURCE)
+        found = self.roadmap("check")
+        self.assertEqual(found.status, "FAIL")
+        joined = "\n".join(found.lines)
+        self.assertIn("declares a `pillars:` section in milestone mode", joined)
+        self.assertIn("milestone M1 carries `pillar: P1`", joined)
+        self.assertIn("roadmap model v3", joined)
+        self.assertIn("set `mode: pillars`", joined)
+        # And every other action refuses the same way, in plain words.
+        listed = self.roadmap("list")
+        self.assertEqual(listed.status, "FAIL")
+        self.assertIn("refusing to edit", listed.lines[0])
+
+    def test_duplicate_pillar_and_unknown_item_pillar_are_problems(self):
         self.write(
             "design/roadmap.yaml",
-            "pillars:\n  P1: One\n  P1: Again\n\nmilestones:\n  M1:\n"
-            "    title: X\n    pillar: P9\n",
+            "mode: pillars\n\npillars:\n  P1: One\n  P1: Again\n\nitems:\n"
+            "  - id: a\n    title: A\n    pillar: P9\n",
         )
         found = self.roadmap("check")
         self.assertEqual(found.status, "FAIL")
@@ -514,59 +596,94 @@ class V2ValidationTests(TreeCase):
         self.assertIn("pillar P1 is declared twice", joined)
         self.assertIn("pillar P9 is not declared", joined)
 
+    def test_milestones_section_in_pillar_mode_is_a_problem(self):
+        rm = parse_roadmap(
+            "mode: pillars\n\npillars:\n  P1: X\n\nmilestones:\n  M1: Y\n"
+        )
+        problems = roadmap_problems(rm)
+        self.assertTrue(
+            any("no milestone layer" in p for p in problems), problems
+        )
+
+    def test_wrong_group_field_for_the_mode_is_a_problem(self):
+        rm = parse_roadmap(
+            "milestones:\n  M1: X\n\nitems:\n  - id: a\n    title: A\n"
+            "    pillar: P1\n"
+        )
+        self.assertTrue(
+            any("names `pillar: P1` in milestone mode" in p
+                for p in roadmap_problems(rm))
+        )
+        rm = parse_roadmap(
+            "mode: pillars\n\npillars:\n  P1: X\n\nitems:\n"
+            "  - id: a\n    title: A\n    milestone: M1\n"
+        )
+        self.assertTrue(
+            any("names `milestone: M1` in pillar mode" in p
+                for p in roadmap_problems(rm))
+        )
+
+    def test_bad_mode_and_bad_dates_are_problems(self):
+        rm = parse_roadmap("mode: sideways\nstart: Jan 1\ndeadline: 2026-13-01\n")
+        problems = roadmap_problems(rm)
+        self.assertTrue(any("`mode:` is 'sideways'" in p for p in problems))
+        self.assertTrue(any("`start:` is 'Jan 1'" in p for p in problems))
+        self.assertTrue(any("`deadline:` is '2026-13-01'" in p for p in problems))
+
     def test_pen_item_is_not_a_problem(self):
-        self.write("design/roadmap.yaml", V2_SOURCE)
+        self.write("design/roadmap.yaml", PILLAR_SOURCE)
         found = self.roadmap("check")
         self.assertEqual(found.status, "PASS")
+        self.assertIn("3 pillar(s)", found.lines[0])
         self.assertIn("2 in the holding pen", found.lines[0])
 
 
-class V2StateTests(TreeCase):
+class V3StateTests(TreeCase):
     def setUp(self):
         super().setUp()
-        self.write("design/roadmap.yaml", V2_SOURCE)
+        self.write("design/roadmap.yaml", PILLAR_SOURCE)
 
     def test_audited_and_skip_audit_states(self):
         found = self.roadmap("list")
-        self.assertIn("M2 — Toolsets: 0 of 1 done (Audited)", found.lines)
-        self.assertIn("M1 — Core: the foundation: 1 of 1 done (Done)", [
-            ln.strip() for ln in found.lines
-        ] or found.lines)
-        # Skip-audit: an item starting moves its milestone straight
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("P2 — Tooling: 0 of 1 done (Audited)", found.lines)
+        self.assertIn("P1 — Foundations: 1 of 1 done (Done)", found.lines)
+        self.assertIn(
+            "P3 — Later: the rest: 0 of 2 done (In Progress)", found.lines
+        )
+        # Skip-audit: an item starting moves its pillar straight
         # from audited to in-progress.
         self.assertEqual(
             self.roadmap("set", id="audited-piece", status="in-progress").status,
             "PASS",
         )
         found = self.roadmap("list")
-        self.assertIn("M2 — Toolsets: 0 of 1 done (In Progress)", found.lines)
+        self.assertIn("P2 — Tooling: 0 of 1 done (In Progress)", found.lines)
 
 
-class V2RenderTests(TreeCase):
+class V3RenderTests(TreeCase):
     def setUp(self):
         super().setUp()
-        self.write("design/roadmap.yaml", V2_SOURCE)
+        self.write("design/roadmap.yaml", PILLAR_SOURCE)
         self.write("README.md", README)
 
-    def test_render_groups_pillars_pen_subgroups_and_badge(self):
+    def test_render_pillars_pen_subgroups_and_badge(self):
         found = self.roadmap("render")
         self.assertEqual(found.status, "PASS")
         readme = (self.root / "README.md").read_text(encoding="utf-8")
         self.assertIn(
             "**1 of 4 pieces done (25%), and 2 in the holding pen.**", readme
         )
-        self.assertIn("- P1 — Foundations", readme)
+        self.assertIn("- P1 — Foundations: 1 of 1 done (Done)", readme)
+        self.assertIn("- P2 — Tooling: 0 of 1 done (Audited)", readme)
         self.assertIn(
-            "  - M1 — Core: the foundation: 1 of 1 done (Done)", readme
+            "- P3 — Later: the rest: 0 of 2 done (In Progress)", readme
         )
-        self.assertIn("- M2 — Toolsets: 0 of 1 done (Audited)", readme)
-        self.assertIn("- P2 — Later: the rest", readme)
-        self.assertIn("- Holding pen — 2 not yet assigned to a milestone", readme)
+        self.assertIn("- Holding pen — 2 not yet assigned to a pillar", readme)
         doc = (self.root / "ROADMAP.md").read_text(encoding="utf-8")
-        self.assertIn("| Pillar | Milestone | Brings | State | Progress |", doc)
-        self.assertIn("| P1 | M1 | Core: the foundation | Done |", doc)
-        self.assertIn("### P2 — Later: the rest", doc)
-        self.assertIn("#### M3 (2)", doc)
+        self.assertIn("| Pillar | Brings | State | Progress |", doc)
+        self.assertIn("| P1 | Foundations | Done |", doc)
+        self.assertIn("### P3 — Later: the rest (2)", doc)
         # Subgroups: no-hardware first, then the gpu group.
         self.assertLess(doc.index("**needs none**"), doc.index("**needs gpu**"))
         self.assertIn("## Holding pen (2)", doc)
@@ -644,14 +761,14 @@ class V2RenderTests(TreeCase):
         self.assertIn("**needs gpu**", doc)
 
 
-class V2SurfacesAgreeTests(TreeCase):
+class V3SurfacesAgreeTests(TreeCase):
     """One fixture; the README block, ROADMAP.md, list, and the MCP
     tool output must report the same states and counts — they all
     render through the one model in gameright.doc.roadmap."""
 
     def setUp(self):
         super().setUp()
-        self.write("design/roadmap.yaml", V2_SOURCE)
+        self.write("design/roadmap.yaml", PILLAR_SOURCE)
         self.write("README.md", README)
         self.roadmap("render")
 
@@ -685,12 +802,12 @@ class V2SurfacesAgreeTests(TreeCase):
         for text in (readme, doc):
             self.assertIn("1 of 4", text)
             self.assertIn("Audited", text)
-            self.assertIn("M2", text)
+            self.assertIn("P2", text)
         for text in (list_text, mcp_text):
             # The list header counts in its own phrasing — same numbers.
             self.assertIn("4 items, 1 done", text)
             self.assertIn("Audited", text)
-            self.assertIn("M2 — Toolsets: 0 of 1 done (Audited)", text)
+            self.assertIn("P2 — Tooling: 0 of 1 done (Audited)", text)
             self.assertIn("Holding pen", text)
         badge = json.loads(
             (self.root / "roadmap-badge.json").read_text(encoding="utf-8")
@@ -698,55 +815,120 @@ class V2SurfacesAgreeTests(TreeCase):
         self.assertEqual(badge["message"], "1 of 4 done · 25%")
 
 
-class V2EditTests(TreeCase):
+class V3EditTests(TreeCase):
     def setUp(self):
         super().setUp()
         self.write("design/roadmap.yaml", SOURCE)
 
-    def test_pillar_add_appends_section_before_milestones(self):
+    def test_pillar_action_refuses_in_milestone_mode(self):
+        before = self.source_text()
         found = self.roadmap("pillar", id="P1", title="Foundations")
-        self.assertEqual(found.status, "PASS")
-        text = self.source_text()
-        self.assertLess(text.index("pillars:"), text.index("milestones:"))
-        self.assertIn("  P1: Foundations", text)
-        self.assertIn("# A comment that must survive edits.", text)
-        dup = self.roadmap("pillar", id="P1", title="Again")
-        self.assertEqual(dup.status, "FAIL")
-        self.assertEqual(self.source_text(), text)
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("in milestones mode", found.lines[0])
+        self.assertEqual(self.source_text(), before)
 
-    def test_milestone_with_pillar_writes_nested_block(self):
-        self.roadmap("pillar", id="P1", title="Foundations")
-        found = self.roadmap("milestone", id="M3", title="Later", pillar="P1")
-        self.assertEqual(found.status, "PASS")
-        self.assertIn("  M3:\n    title: Later\n    pillar: P1", self.source_text())
-        rm = parse_roadmap(self.source_text())
-        self.assertEqual(rm.milestone_by_id("M3").pillar, "P1")
+    def test_milestone_pillar_flag_is_the_retired_shape(self):
+        before = self.source_text()
+        found = self.roadmap("milestone", id="M3", title="X", pillar="P1")
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("no longer join pillars", found.lines[0])
+        self.assertEqual(self.source_text(), before)
 
-    def test_set_pillar_on_existing_milestone_and_clear(self):
-        self.roadmap("pillar", id="P1", title="Foundations")
-        found = self.roadmap("milestone", id="M2", pillar="P1")
+    def test_group_extras_set_on_existing_milestone(self):
+        found = self.roadmap("milestone", id="M2", stretch="true", by="2026-02-01")
         self.assertEqual(found.status, "PASS")
         text = self.source_text()
         # The scalar milestone converted to the nested shape, its
         # title carried over, the comment above untouched.
-        self.assertIn("  M2:\n    title: Toolsets\n    pillar: P1", text)
+        self.assertIn(
+            "  M2:\n    title: Toolsets\n    stretch: true\n    by: 2026-02-01",
+            text,
+        )
         self.assertIn("# A comment that must survive edits.", text)
-        cleared = self.roadmap("milestone", id="M2", pillar="")
+        rm = parse_roadmap(text)
+        self.assertEqual(rm.milestone_by_id("M2").stretch, "true")
+        self.assertEqual(rm.milestone_by_id("M2").by, "2026-02-01")
+        cleared = self.roadmap("milestone", id="M2", stretch="false", by="")
         self.assertEqual(cleared.status, "PASS")
         rm = parse_roadmap(self.source_text())
-        self.assertEqual(rm.milestone_by_id("M2").pillar, "")
+        self.assertEqual(rm.milestone_by_id("M2").stretch, "")
+        self.assertEqual(rm.milestone_by_id("M2").by, "")
         self.assertEqual(rm.milestone_by_id("M2").title, "Toolsets")
 
-    def test_milestone_pillar_refusals_leave_file_unchanged(self):
+    def test_group_create_with_extras_writes_nested_block(self):
+        found = self.roadmap(
+            "milestone", id="M3", title="Bonus round", stretch="true"
+        )
+        self.assertEqual(found.status, "PASS")
+        self.assertIn(
+            "  M3:\n    title: Bonus round\n    stretch: true",
+            self.source_text(),
+        )
+
+    def test_bad_stretch_and_by_values_refuse(self):
         before = self.source_text()
         self.assertEqual(
-            self.roadmap("milestone", id="M3", title="X", pillar="P9").status,
-            "FAIL",
+            self.roadmap("milestone", id="M2", stretch="maybe").status, "FAIL"
         )
         self.assertEqual(
-            self.roadmap("milestone", id="M2", pillar="P9").status, "FAIL"
+            self.roadmap("milestone", id="M2", by="next spring").status, "FAIL"
         )
         self.assertEqual(self.source_text(), before)
+
+
+class V3PillarEditTests(TreeCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/roadmap.yaml", PILLAR_SOURCE)
+
+    def test_pillar_add_appends_and_refuses_dup(self):
+        found = self.roadmap("pillar", id="P4", title="Someday")
+        self.assertEqual(found.status, "PASS")
+        text = self.source_text()
+        self.assertIn("  P4: Someday", text)
+        self.assertIn("# A v3 comment that must survive edits.", text)
+        dup = self.roadmap("pillar", id="P4", title="Again")
+        self.assertEqual(dup.status, "FAIL")
+        self.assertEqual(self.source_text(), text)
+
+    def test_milestone_action_refuses_in_pillar_mode(self):
+        before = self.source_text()
+        found = self.roadmap("milestone", id="M1", title="Nope")
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("in pillars mode", found.lines[0])
+        self.assertEqual(self.source_text(), before)
+
+    def test_add_assign_and_unassign_by_pillar(self):
+        found = self.roadmap("add", id="new-piece", title="New piece", pillar="P2")
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("    pillar: P2", self.source_text())
+        moved = self.roadmap("set", id="new-piece", pillar="P3")
+        self.assertEqual(moved.status, "PASS")
+        rm = parse_roadmap(self.source_text())
+        self.assertEqual(rm.item_by_id("new-piece").pillar, "P3")
+        back = self.roadmap("set", id="new-piece", pillar="")
+        self.assertEqual(back.status, "PASS")
+        rm = parse_roadmap(self.source_text())
+        self.assertEqual(rm.item_by_id("new-piece").pillar, "")
+        self.assertIn("new-piece", [it.id for it in rm.pen_items()])
+
+    def test_wrong_mode_group_flags_refuse(self):
+        before = self.source_text()
+        self.assertEqual(
+            self.roadmap("add", id="x", title="X", milestone="M1").status, "FAIL"
+        )
+        self.assertEqual(
+            self.roadmap("set", id="done-piece", milestone="M1").status, "FAIL"
+        )
+        self.assertEqual(self.source_text(), before)
+
+
+class V3PenEditTests(TreeCase):
+    """The holding-pen edit loop, in milestone mode (SOURCE)."""
+
+    def setUp(self):
+        super().setUp()
+        self.write("design/roadmap.yaml", SOURCE)
 
     def test_add_to_holding_pen_assign_and_back(self):
         found = self.roadmap("add", id="pen-piece", title="Pen piece")
@@ -1156,6 +1338,377 @@ class DriftReadTests(TreeCase):
             lambda root, *a: (0, "https://gitlab.com/Owner/Repo.git\n"),
         ):
             self.assertIsNone(roadmap_mod._repo_from_origin(self.root))
+
+
+# ---------------------------------------------------------------------------
+# v3 (#134): stretch work — excluded from every count while the
+# plan is unfinished, counted once the plan completes.
+# ---------------------------------------------------------------------------
+
+STRETCH_SOURCE = """\
+milestones:
+  M1: Core
+  M2:
+    title: Bonus round
+    stretch: true
+
+items:
+  - id: core-piece
+    title: Core piece
+    milestone: M1
+    status: in-progress
+  - id: core-open
+    title: Core open
+    milestone: M1
+  - id: bonus-piece
+    title: Bonus piece
+    milestone: M2
+  - id: bonus-done
+    title: Bonus done
+    milestone: M2
+    status: done
+  - id: loose-stretch
+    title: Loose stretch
+    milestone: M1
+    stretch: true
+"""
+
+
+class StretchTests(TreeCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/roadmap.yaml", STRETCH_SOURCE)
+        self.write("README.md", README)
+
+    def test_stretch_excluded_from_every_surface_while_plan_open(self):
+        rm = parse_roadmap(STRETCH_SOURCE)
+        self.assertEqual(
+            [it.id for it in rm.plan_items()], ["core-piece", "core-open"]
+        )
+        self.assertEqual(len(rm.stretch_items()), 3)
+        self.assertFalse(rm.stretch_phase())
+        # Progress line + badge: plan counts only, stretch named apart.
+        self.assertIn(
+            "**0 of 2 pieces done (0%), and 3 stretch items beyond the plan.**",
+            roadmap_mod._progress_line(rm),
+        )
+        badge = json.loads(badge_text(rm))
+        self.assertEqual(badge["message"], "0 of 2 done · 0%")
+        # README block: the stretch group reads Stretch at 0 of 0.
+        block = readme_block(rm)
+        self.assertIn("M1 — Core: 0 of 2 done (In Progress)", block)
+        self.assertIn("M2 — Bonus round: 0 of 0 done (Stretch)", block)
+        # ROADMAP.md: stretch items are in their own section, never
+        # in what-remains or the completed count.
+        doc = roadmap_doc(rm)
+        self.assertIn("## What remains (2)", doc)
+        self.assertIn("## Stretch (3)", doc)
+        self.assertIn("## Completed (0)", doc)
+        stretch_section = doc.split("## Stretch", 1)[1].split("## ", 1)[0]
+        self.assertIn("**Bonus piece**", stretch_section)
+        self.assertIn("**Loose stretch**", stretch_section)
+        self.assertIn("**Bonus done**", stretch_section)
+        remains = doc.split("## What remains", 1)[1].split("## Stretch", 1)[0]
+        self.assertNotIn("Bonus piece", remains)
+        # list: header counts the plan, stretch named in the header
+        # and listed in its own section.
+        listed = self.roadmap("list")
+        self.assertIn("2 items, 0 done, 3 stretch beyond the plan",
+                      listed.lines[0])
+        self.assertIn("Stretch — beyond the plan", listed.lines)
+
+    def test_stretch_phase_flip_counts_stretch_everywhere(self):
+        self.roadmap("set", id="core-piece", status="done")
+        self.roadmap("set", id="core-open", status="done")
+        rm = parse_roadmap(self.source_text())
+        self.assertTrue(rm.stretch_phase())
+        self.assertEqual(len(rm.counted_items()), 5)
+        line = roadmap_mod._progress_line(rm)
+        self.assertIn("**3 of 5 pieces done (60%)", line)
+        self.assertIn("stretch phase", line)
+        badge = json.loads(badge_text(rm))
+        self.assertEqual(badge["message"], "3 of 5 done · 60%")
+        doc = roadmap_doc(rm)
+        self.assertNotIn("## Stretch (", doc)
+        self.assertIn("## What remains (2)", doc)
+        self.assertIn("## Completed (3)", doc)
+        block = readme_block(rm)
+        self.assertIn("M2 — Bonus round: 1 of 2 done (In Progress)", block)
+
+    def test_item_and_group_stretch_flags_via_commands(self):
+        # An item-level flag removes the item from the plan.
+        found = self.roadmap("set", id="core-open", stretch="true")
+        self.assertEqual(found.status, "PASS")
+        rm = parse_roadmap(self.source_text())
+        self.assertEqual([it.id for it in rm.plan_items()], ["core-piece"])
+        self.assertIn("    stretch: true", self.source_text())
+        found = self.roadmap("set", id="core-open", stretch="false")
+        self.assertEqual(found.status, "PASS")
+        rm = parse_roadmap(self.source_text())
+        self.assertEqual(len(rm.plan_items()), 2)
+        # Clearing the group's flag brings its items into the plan.
+        found = self.roadmap("milestone", id="M2", stretch="false")
+        self.assertEqual(found.status, "PASS")
+        rm = parse_roadmap(self.source_text())
+        self.assertEqual(len(rm.plan_items()), 4)
+        self.assertEqual(len(rm.stretch_items()), 1)  # loose-stretch only
+
+    def test_bad_stretch_value_is_a_problem(self):
+        rm = parse_roadmap(
+            "milestones:\n  M1: X\n\nitems:\n  - id: a\n    title: A\n"
+            "    milestone: M1\n    stretch: maybe\n"
+        )
+        self.assertTrue(
+            any("`stretch:` is 'maybe'" in p for p in roadmap_problems(rm))
+        )
+
+
+# ---------------------------------------------------------------------------
+# v3 (#134): deadlines and pace. The clock is pinned by passing
+# `today` explicitly — pace_lines / roadmap_doc take it as an
+# argument, and build_roadmap threads an opts["today"] seam — so
+# no test depends on the wall clock.
+# ---------------------------------------------------------------------------
+
+from datetime import date  # noqa: E402
+
+
+def pace_source(done_count, total=10, head="start: 2026-01-01\ndeadline: 2026-01-31\n"):
+    items = []
+    for n in range(total):
+        status = "done" if n < done_count else "planned"
+        items.append(
+            f"  - id: piece-{n}\n    title: Piece {n}\n"
+            f"    milestone: M1\n    status: {status}\n"
+        )
+    return head + "milestones:\n  M1: Core\n\nitems:\n" + "".join(items)
+
+
+class PaceTests(unittest.TestCase):
+    def pace(self, done_count, today, **kw):
+        rm = parse_roadmap(pace_source(done_count, **kw))
+        return roadmap_mod.pace_lines(rm, today)
+
+    def test_ahead_on_pace_behind(self):
+        # Period 2026-01-01..31 (30 days); on day 15 the schedule
+        # expects 5 of 10.
+        ahead = "\n".join(self.pace(8, date(2026, 1, 16)))
+        self.assertIn("ahead by ~3 piece(s)", ahead)
+        self.assertIn("around 2026-01-20", ahead)
+        self.assertIn("fussy estimation", ahead)
+        on_pace = "\n".join(self.pace(5, date(2026, 1, 16)))
+        self.assertIn("on pace", on_pace)
+        self.assertIn("around 2026-01-31", on_pace)
+        behind = "\n".join(self.pace(2, date(2026, 1, 16)))
+        self.assertIn("behind by ~3 piece(s)", behind)
+
+    def test_no_pace_yet_and_all_done(self):
+        self.assertIn("No pace yet", "\n".join(self.pace(0, date(2026, 1, 16))))
+        done = "\n".join(self.pace(10, date(2026, 1, 16)))
+        self.assertIn("Every counted piece is done", done)
+
+    def test_deadline_only_read_has_no_verdict(self):
+        text = "\n".join(self.pace(
+            6, date(2026, 1, 16), head="deadline: 2026-01-31\n"
+        ))
+        self.assertIn("15 day(s) left", text)
+        self.assertIn("4 piece(s) still open", text)
+        self.assertNotIn("ahead", text)
+        self.assertNotIn("behind", text)
+
+    def test_deadline_passed_is_named(self):
+        text = "\n".join(self.pace(
+            6, date(2026, 1, 16), head="deadline: 2026-01-10\n"
+        ))
+        self.assertIn("passed 6 day(s) ago", text)
+
+    def test_start_only_read_has_rate_but_no_verdict(self):
+        text = "\n".join(self.pace(
+            5, date(2026, 1, 16), head="start: 2026-01-01\n"
+        ))
+        self.assertIn("No deadline is set", text)
+        self.assertNotIn("ahead by", text)
+        self.assertNotIn("behind by", text)
+
+    def test_before_the_period_and_no_dates(self):
+        text = "\n".join(self.pace(
+            0, date(2026, 1, 16),
+            head="start: 2026-02-01\ndeadline: 2026-02-28\n",
+        ))
+        self.assertIn("no pace can be read yet", text)
+        rm = parse_roadmap(pace_source(3, head=""))
+        self.assertEqual(roadmap_mod.pace_lines(rm, date(2026, 1, 16)), [])
+        self.assertNotIn("## Pace", roadmap_doc(rm, today=date(2026, 1, 16)))
+
+    def test_item_weight_defaults_to_one(self):
+        self.assertEqual(roadmap_mod.item_weight(item("done")), 1.0)
+
+
+class PaceSurfaceTests(TreeCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/roadmap.yaml", pace_source(8))
+        self.write("README.md", README)
+
+    def test_doc_carries_the_pace_read_for_a_pinned_today(self):
+        rm = parse_roadmap(pace_source(8))
+        doc = roadmap_doc(rm, today=date(2026, 1, 16))
+        self.assertIn("## Pace (estimate)", doc)
+        self.assertIn("ahead by ~3 piece(s)", doc)
+
+    def test_list_and_show_carry_the_pace_read(self):
+        listed = self.roadmap("list", today=date(2026, 1, 16))
+        self.assertEqual(listed.status, "PASS")
+        text = "\n".join(listed.lines)
+        self.assertIn("Pace (estimate)", text)
+        self.assertIn("ahead by ~3 piece(s)", text)
+        shown = self.roadmap("show", id="", today=date(2026, 1, 16))
+        self.assertEqual(shown.status, "PASS")
+        self.assertIn("mode: milestones", shown.lines)
+        self.assertTrue(any("ahead by ~3" in ln for ln in shown.lines))
+
+    def test_check_tolerates_an_older_pace_snapshot_only(self):
+        self.roadmap("render")
+        rm = parse_roadmap(pace_source(8))
+        # A ROADMAP.md whose pace snapshot was rendered on another
+        # day is still current: the section is dated, and exempt.
+        stale_pace = roadmap_doc(rm, today=date(2026, 1, 16))
+        (self.root / "ROADMAP.md").write_text(stale_pace, encoding="utf-8")
+        self.assertEqual(self.roadmap("check").status, "PASS")
+        # But a change outside the pace section is still staleness.
+        tampered = stale_pace.replace("Piece 0", "Tampered 0")
+        (self.root / "ROADMAP.md").write_text(tampered, encoding="utf-8")
+        found = self.roadmap("check")
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("ROADMAP.md is stale" in ln for ln in found.lines))
+
+    def test_adding_dates_to_a_rendered_roadmap_is_staleness(self):
+        self.write("design/roadmap.yaml", pace_source(8, head=""))
+        self.roadmap("render")
+        self.assertEqual(self.roadmap("check").status, "PASS")
+        self.write("design/roadmap.yaml", pace_source(8))
+        found = self.roadmap("check")
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(any("ROADMAP.md is stale" in ln for ln in found.lines))
+
+
+# ---------------------------------------------------------------------------
+# v3 (#134): the drift read in pillar mode — the label convention
+# follows the mode (pillar:<id>), through the same read.
+# ---------------------------------------------------------------------------
+
+PILLAR_ISSUES_SOURCE = """\
+mode: pillars
+
+pillars:
+  P1: Core
+
+items:
+  - id: claimed-piece
+    title: Claimed piece
+    pillar: P1
+    issue: 11
+    status: in-progress
+"""
+
+
+class PillarDriftReadTests(TreeCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/roadmap.yaml", PILLAR_ISSUES_SOURCE)
+
+    def run_issues(self, gh, **opts):
+        opts.setdefault("repo", "Owner/Repo")
+        with mock.patch.object(roadmap_mod, "_gh", gh), mock.patch.object(
+            roadmap_mod, "_gh_on_path", lambda: True
+        ):
+            return self.roadmap("issues", **opts)
+
+    def test_pillar_labels_reconcile(self):
+        gh = FakeGh(
+            labelled={
+                "pillar:P1": [gh_issue(11, "OPEN", ["pillar:P1"], "Claimed")]
+            }
+        )
+        found = self.run_issues(gh)
+        self.assertEqual(found.status, "PASS")
+        labels = {call[call.index("--label") + 1] for call in gh.calls}
+        self.assertEqual(labels, {"pillar:P1"})
+
+    def test_unclaimed_pillar_label_drifts(self):
+        gh = FakeGh(
+            labelled={
+                "pillar:P1": [
+                    gh_issue(11, "OPEN", ["pillar:P1"], "Claimed"),
+                    gh_issue(99, "OPEN", ["pillar:P1"], "Stray"),
+                ]
+            }
+        )
+        found = self.run_issues(gh)
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn(
+            "issue #99 (Stray) carries pillar:P1", "\n".join(found.lines)
+        )
+
+
+# ---------------------------------------------------------------------------
+# v3 (#134, scope addition): the MCP surface must expose doc
+# roadmap's full action set with its read/write split, so the MCP
+# path a worker uses to create and adjust a roadmap cannot
+# silently narrow.
+# ---------------------------------------------------------------------------
+
+class McpSurfaceTests(unittest.TestCase):
+    def _server(self):
+        registry = Registry()
+        doc_definitions.register(registry)
+        return registry, mcp.Server(registry)
+
+    def test_tools_list_exposes_every_action(self):
+        _registry, server = self._server()
+        reply = json.loads(
+            server.handle(
+                json.dumps(
+                    {"jsonrpc": "2.0", "id": 1, "method": "tools/list",
+                     "params": {}}
+                )
+            )
+        )
+        tools = {t["name"]: t for t in reply["result"]["tools"]}
+        tool = tools["gameright_doc_roadmap"]
+        enum = tool["inputSchema"]["properties"]["action"]["enum"]
+        self.assertEqual(set(enum), set(roadmap_mod.ACTIONS))
+
+    def test_read_write_split_per_action(self):
+        registry, _server = self._server()
+        command = registry.get("doc", "roadmap")
+        writes = {"init", "pillar", "milestone", "add", "set", "render"}
+        for action in roadmap_mod.ACTIONS:
+            self.assertEqual(
+                mcp.command_writes(command, {"action": action}),
+                action in writes,
+                action,
+            )
+
+    def test_read_only_server_refuses_a_write_action_in_plain_words(self):
+        _registry, server = self._server()
+        reply = json.loads(
+            server.handle(
+                json.dumps(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 1,
+                        "method": "tools/call",
+                        "params": {
+                            "name": "gameright_doc_roadmap",
+                            "arguments": {"action": "init"},
+                        },
+                    }
+                )
+            )
+        )
+        text = reply["result"]["content"][0]["text"]
+        self.assertIn("read-only", text)
 
 
 class IssueCliTests(CliDispatchTests):

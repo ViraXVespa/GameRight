@@ -224,6 +224,10 @@ no registered shape simply gets no cluster lines.
 
 ## `gameright doc roadmap <init|pillar|milestone|add|set|list|show|render|check|issues>`
 
+**New to roadmaps? Read [roadmaps.md](roadmaps.md) first** — the
+worker guide: what a roadmap is here, which mode to choose, and
+the everyday loop. This section is the flag-by-flag reference.
+
 A project's roadmap as a single source of truth: one file,
 `design/roadmap.yaml`, that is easy to create and edit, with the
 progress rendered from it dynamically — into the README, into a
@@ -234,137 +238,201 @@ mechanical milestone-state rule), rebuilt as a format any project
 can adopt.
 
 ```bash
-gameright doc roadmap init [--root <tree>]
-gameright doc roadmap pillar --id P1 --title "Foundations" [--root <tree>]
-gameright doc roadmap milestone --id M1 --title "Core harness" [--pillar P1] [--root <tree>]
-gameright doc roadmap add --id first-piece --title "First piece" --milestone M1 [--needs gpu] [--subgroup rendering] [--want "..."] [--issue 123] [--root <tree>]
-gameright doc roadmap add --id new-idea --title "New idea" [--root <tree>]   # no --milestone: the holding pen
+gameright doc roadmap init [--mode pillars] [--root <tree>]
+gameright doc roadmap milestone --id M1 --title "Core harness" [--root <tree>]   # milestone mode
+gameright doc roadmap pillar --id P1 --title "Foundations" [--root <tree>]       # pillar mode
+gameright doc roadmap add --id first-piece --title "First piece" --milestone M1 [--needs gpu] [--subgroup rendering] [--want "..."] [--issue 123] [--stretch true] [--root <tree>]
+gameright doc roadmap add --id side-quest --title "Side quest" --pillar P1 [--root <tree>]   # pillar mode names the pillar
+gameright doc roadmap add --id new-idea --title "New idea" [--root <tree>]   # no group flag: the holding pen
 gameright doc roadmap set --id first-piece --status done [--root <tree>]
 gameright doc roadmap render [--root <tree>]
 gameright doc roadmap check [--root <tree>]
 gameright doc roadmap issues [--repo owner/name] [--root <tree>]   # read-only drift read
 ```
 
+**The first choice is the mode.** A roadmap is one shape or the
+other, declared by its `mode:` line (absent means milestones):
+
+- **`mode: milestones`** — the groups are milestones, worked
+  primarily in sequence (M1, then M2, then M3) toward the final
+  milestone by the end of the roadmap period. Items name theirs
+  with `milestone:`. Choose it when the work is a path: each
+  stage unlocking the next, a deadline at the end.
+- **`mode: pillars`** — the groups are pillars, worked across
+  simultaneously; completing all of them by the end of the
+  period is the goal. Items name theirs with `pillar:`; there is
+  no milestone layer. Choose it when the work is a front:
+  parallel themes with no real sequence between them.
+
+The shapes do not layer. The #118 shape — milestones carrying a
+`pillar:` field, pillars as a layer over milestones — was
+retired in model v3: such a source is refused in plain words
+naming the conversion, never silently reinterpreted.
+
 **The format** is a strict block-style subset (the routes.yaml
-discipline — this repo is stdlib-only, so there is no YAML library;
-anything outside the subset is a plain-words refusal naming the
-line). The model is a hierarchy with a holding pen beside it:
+discipline — this repo is stdlib-only, so there is no YAML
+library; anything outside the subset is a plain-words refusal
+naming the line):
 
-- **`pillars:`** (optional) — the top layer: a map of pillar id →
-  what the pillar is. A milestone joins a pillar by taking the
-  nested shape (`M1:` with `title:` and `pillar:` fields under it)
-  instead of the plain `M1: title` line. A roadmap with no pillars
-  renders exactly as one without the layer — pillars are an
-  organizing layer, not a tax on small roadmaps.
-- **`milestones:`** — a map of milestone id → what the milestone
-  brings, as above.
+- **Top lines** — `mode:` as above, plus optional `start:` and
+  `deadline:` dates (YYYY-MM-DD) giving the roadmap a period
+  (see deadlines and pace, below).
+- **The groups** — a `milestones:` or `pillars:` map of group id
+  → what the group brings, as a plain `M1: title` line, or the
+  nested shape (`M1:` with `title:` under it) when the group
+  carries extras: `stretch: true` (the group is bonus work
+  beyond the plan) and/or a display-only `by: YYYY-MM-DD` target
+  date. Group extras are set through the group actions:
+  `milestone --id M1 --stretch true --by 2026-02-01` (no
+  `--title`, which is what makes it an update, not a create).
 - **`items:`** — one item per piece of work with `id` (lowercase
-  kebab), `title`, `milestone`, `status`, and optional `needs`,
-  `group`, `want` (long text as a folded `>-` block), and `issue`
-  (the GitHub issue number the item tracks — see the tie-in
-  below). Statuses
-  are `planned`, `in-progress`, `done`, `pending-verification`; an
-  absent status means planned.
-- **The holding pen** — an item with **no `milestone:`** is in the
+  kebab), `title`, its group (`milestone:` or `pillar:`, by
+  mode), `status`, and optional `needs`, `group`, `stretch`,
+  `want` (long text as a folded `>-` block), and `issue` (the
+  GitHub issue number the item tracks — see the tie-in below).
+  Statuses are `planned`, `in-progress`, `done`,
+  `pending-verification`; an absent status means planned.
+- **The holding pen** — an item with **no group** is in the
   holding pen: the landing spot for new issues and findings that
-  come up along the way, before anyone decides which milestone
-  they belong to. It renders as its own section in the README block
-  and in `ROADMAP.md`, after the pillars, and its items count in
-  **no** milestone's progress — the overall line counts them
-  separately ("…and N in the holding pen"). Assigning one is a
-  `set --milestone` away; `set --milestone ""` moves an item back.
+  come up along the way, before anyone decides which group they
+  belong to. It renders as its own section in the README block
+  and in `ROADMAP.md`, and its items count in **no** group's
+  progress — the overall line counts them separately ("…and N
+  in the holding pen"). Assigning one is a `set --milestone` (or
+  `set --pillar`) away; an empty group flag on `set` moves an
+  item back.
 
-**Milestone state is derived, never stored.** A milestone is
-`planned` when it has no work items yet, `audited` when it has
-items and none has started, `in-progress` when at least one piece
-is started or done but not all are done, and `done` when every
+**Group state is derived, never stored.** A group is `planned`
+when it has no work items yet, `audited` when it has items and
+none has started, `in-progress` when at least one piece is
+started or done but not all are done, and `done` when every
 piece is done — the state counts done pieces only, and
 `pending-verification` (built, confirmation outstanding) never
 counts as done. **Audited is the recommended — but optional —
-step** between planning a milestone and working it: the pass that
-splits the milestone into separate, planned, independently
-tackleable work items. Nothing forces a milestone to pause there;
-an item moving straight to `in-progress` moves its milestone with
-it. Because the state is computed from the items at read time, it
-cannot drift from them.
+step** between planning a group and working it: the pass that
+splits the group into separate, planned, independently
+tackleable work items. Nothing forces a group to pause there;
+an item moving straight to `in-progress` moves its group with
+it. Because the state is computed from the items at read time,
+it cannot drift from them.
 
-**Conditional subgroups.** Within a milestone, the open work in
+**Stretch work** is the bonus beyond the plan: a group or an
+item marked `stretch: true` (an item is stretch when it or its
+group is). While any non-stretch item is open, stretch work is
+excluded from every total, percentage, summary line and the
+badge; surfaces show it separately ("…and N stretch items
+beyond the plan", a Stretch section in `ROADMAP.md`, a group
+whose items are all stretch reading **Stretch**). When the last
+non-stretch item completes, the roadmap enters its **stretch
+phase**: stretch work joins the counts and the summaries say
+so. In milestone mode this is the set-milestone-plus-bonus
+shape — the plan is the non-stretch sequence, stretch
+milestones sit beyond it; in pillar mode, stretch pillars track
+side work that can be picked up opportunistically or after the
+normal pillars clear.
+
+**Deadlines and pace.** With `start:` and `deadline:` set,
+`list`, `show` (with no `--id`, the roadmap summary) and
+`ROADMAP.md` gain a pace read, always labelled an estimate:
+expected progress by now (counted items × the elapsed fraction
+of the period) against actual — **ahead / on pace / behind by
+~N items** — and an estimated completion date projected from
+the current burn rate. With only a `deadline:`, the read gives
+days remaining, items remaining, and the rate needed to land on
+time, with no verdict (there is no start to measure against);
+with nothing completed yet it says "no pace yet" rather than
+inventing a date. Pace counts the plan (non-stretch work)
+until the stretch phase, then stretch work. It is a **fussy
+estimation** by design — it counts pieces, not difficulty; an
+item's weight flows through one function (default 1) so
+difficulty ratings can land later without a rewrite. The pace
+section of `ROADMAP.md` is a dated snapshot: it is exempt from
+the staleness check (everything else in the file is checked as
+before), and re-rendering refreshes it.
+
+**Conditional subgroups.** Within a group, the open work in
 `ROADMAP.md`'s what-remains list and in `list` output renders
-grouped when — and only when — the milestone's items actually
+grouped when — and only when — the group's items actually
 split across more than one subgroup key. The key is an item's
 `group:` when set, else its `needs:` (the CPU/GPU split is the
-motivating case: `needs: none` work and `needs: gpu` work land in
-different subgroups). Groups order no-hardware first, then
-alphabetical. A milestone whose items share one key renders flat.
-The README block stays at milestone granularity — it is a summary,
+motivating case: `needs: none` work and `needs: gpu` work land
+in different subgroups). Groups order no-hardware first, then
+alphabetical. A group whose items share one key renders flat.
+The README block stays at group granularity — it is a summary,
 and stays one.
 
-**Recording progress** goes through the tool, not through edits to
-generated output: `pillar`, `milestone`, and `add` append to the
-source, `set` rewrites only the target item's field lines
-(`--status`, `--milestone`, `--issue`, `--title`, `--needs`,
-`--subgroup`, `--want`; an empty `--needs`, `--subgroup`,
-`--issue`, or `--want` clears the field, and an empty
-`--milestone` moves the item to the holding
-pen). `milestone --pillar` on an existing milestone moves it
-between pillars (an empty `--pillar` clears it). One spelling
+**Recording progress** goes through the tool, not through edits
+to generated output: `pillar` / `milestone` and `add` append to
+the source, `set` rewrites only the target item's field lines
+(`--status`, `--milestone`, `--pillar`, `--issue`, `--title`,
+`--needs`, `--subgroup`, `--stretch`, `--want`; an empty
+`--needs`, `--subgroup`, `--issue`, or `--want` clears the
+field, an empty group flag moves the item to the holding pen,
+and `--stretch false` clears an item's stretch mark). Using the
+other mode's group flag refuses in plain words. One spelling
 note: the item's subgroup field is written with `--subgroup`,
 because `--group` is the CLI's own phase-group selector. Edits
 are in place — comments and unrelated lines survive, as do the
 file's BOM and line endings.
 
-**Rendering** (`render`) regenerates every output from the source
-alone: the progress block between `<!-- roadmap:begin -->` /
-`<!-- roadmap:end -->` markers in the tree's README.md — overall
-progress with a bar, milestones grouped under their pillars, the
-holding-pen count — a full `ROADMAP.md` at the tree root
-(progress, milestone table, the sequential what-remains list with
-any subgroups, the holding pen, and completed work grouped by
-milestone), and `roadmap-badge.json`, a
+**Rendering** (`render`) regenerates every output from the
+source alone: the progress block between
+`<!-- roadmap:begin -->` / `<!-- roadmap:end -->` markers in the
+tree's README.md — overall progress with a bar, the groups with
+their derived states, the holding-pen count — a full
+`ROADMAP.md` at the tree root (progress, the group table, the
+pace read when the roadmap carries dates, the sequential
+what-remains list with any subgroups, stretch and holding-pen
+sections, and completed work grouped by group), and
+`roadmap-badge.json`, a
 [shields.io endpoint](https://shields.io/badges/endpoint-badge)
-badge carrying the same derived counts (holding pen excluded).
-Embed the badge in any README with one line:
+badge carrying the same derived counts (holding pen and
+not-yet-counted stretch excluded). Embed the badge in any
+README with one line:
 
 ```markdown
 ![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/<owner>/<repo>/main/roadmap-badge.json)
 ```
 
 The project places the markers where the progress belongs; when
-they are absent, render refuses in plain words and writes nothing.
-`check` validates the source (unique kebab ids, declared
-milestones and pillars, known statuses) and fails when any
-rendered output — block, `ROADMAP.md`, or badge — has drifted
-from it, so a hand-edited render is caught the way a stale catalog
-is. Every surface renders through the one model and derivation in
-`gameright.doc.roadmap` — the README block, `ROADMAP.md`, the
-badge, `list`/`show`, and the MCP tool (which dispatches to the
-same handler) — so they cannot disagree. A tree with no roadmap
-degrades to a plain-words INFO, like the rest of the group. This
-repo dogfoods it: GameRight's own `design/roadmap.yaml`, README
-block, `ROADMAP.md`, and badge are maintained with these commands.
+they are absent, render refuses in plain words and writes
+nothing. `check` validates the source (mode rules, unique kebab
+ids, declared groups, known statuses, well-formed dates) and
+fails when any rendered output — block, `ROADMAP.md`, or
+badge — has drifted from it, so a hand-edited render is caught
+the way a stale catalog is. Every surface renders through the
+one model and derivation in `gameright.doc.roadmap` — the
+README block, `ROADMAP.md`, the badge, `list`/`show`, and the
+MCP tool (which dispatches to the same handler) — so they
+cannot disagree. A tree with no roadmap degrades to a
+plain-words INFO, like the rest of the group. This repo
+dogfoods it: GameRight's own `design/roadmap.yaml`, README
+block, `ROADMAP.md`, and badge are maintained with these
+commands.
 
-**The GitHub tie-in.** A roadmap item and a GitHub issue can name
-each other, from both sides. From the roadmap side, an item's
-`issue:` field records the number of the issue it tracks (one
-item per issue; `add --issue` and `set --issue` write it, an
-empty `set --issue ""` clears it). From the GitHub side, one
-label per milestone — **`milestone:<id>`**, e.g. `milestone:M3` —
-is applied to the milestone's issues. Creating those labels is a
-human act: the tool never writes to GitHub. Reports show the tie
-where a reader is working through items — the what-remains
-entries in `ROADMAP.md` and `list` output carry the linked issue
-as `#123` — while the README block and the badge stay at summary
-granularity.
+**The GitHub tie-in.** A roadmap item and a GitHub issue can
+name each other, from both sides. From the roadmap side, an
+item's `issue:` field records the number of the issue it
+tracks (one item per issue; `add --issue` and `set --issue`
+write it, an empty `set --issue ""` clears it). From the
+GitHub side, one label per group — **`milestone:<id>`** in
+milestone mode, e.g. `milestone:M3`; **`pillar:<id>`** in
+pillar mode — is applied to the group's issues. Creating those
+labels is a human act: the tool never writes to GitHub.
+Reports show the tie where a reader is working through items —
+the what-remains entries in `ROADMAP.md` and `list` output
+carry the linked issue as `#123` — while the README block and
+the badge stay at summary granularity.
 
-`gameright doc roadmap issues` reconciles the two sides. It is a
-**read-only drift read**: through the `gh` CLI (the repo is
-`--repo owner/name`, or inferred from the tree's git origin) it
-reads the issues carrying milestone labels and the issues items
-name, and reports, in plain words, every disagreement — an issue
-carrying a milestone label no roadmap item claims, an item naming
-an issue that does not carry its milestone's label, a closed
-issue whose item is not done, and an open issue whose item is
-done. No drift is a PASS; nothing readable to reconcile (no
-labels, no `issue:` fields) is an INFO, never a vacuous PASS;
-and a missing `gh`, a failed read, or an uninferable repo degrades
-to a plain-words INFO rather than a crash.
+`gameright doc roadmap issues` reconciles the two sides. It is
+a **read-only drift read**: through the `gh` CLI (the repo is
+`--repo owner/name`, or inferred from the tree's git origin)
+it reads the issues carrying group labels and the issues items
+name, and reports, in plain words, every disagreement — an
+issue carrying a group label no roadmap item claims, an item
+naming an issue that does not carry its group's label, a
+closed issue whose item is not done, and an open issue whose
+item is done. No drift is a PASS; nothing readable to reconcile
+(no labels, no `issue:` fields) is an INFO, never a vacuous
+PASS; and a missing `gh`, a failed read, or an uninferable
+repo degrades to a plain-words INFO rather than a crash.
