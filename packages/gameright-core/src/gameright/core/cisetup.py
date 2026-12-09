@@ -181,7 +181,7 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
     if types_problem and types_problem not in problems:
         problems.append(types_problem)
     if not roots_problem and not types_problem:
-        extensions = tuple(ext for _name, exts, _limit in types for ext in exts)
+        extensions = tuple(ext for entry in types for ext in entry.extensions)
         if _typed_file_count(root, roots, extensions):
             surfaces.add("file-cap")
 
