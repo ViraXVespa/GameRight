@@ -53,6 +53,16 @@ gameright look route --job ui.pause --root ~/path/to/game-repo
 - `xref <pattern>` — text search. A few hits print directly; many hits
   print a per-file index (most hits first) and `--expand FILE` lists one
   file's hits. `--path`, `--include GLOB`, and `--regex` narrow it.
+  The default search folders follow the tree: a tree that declares
+  `code_roots` in `design/routes.yaml` is searched under those roots,
+  leading in declaration order, plus `design/` and `data/` — the
+  content folders the declaration does not govern (it says where the
+  code lives, not where the docs or data live). A tree that declares
+  nothing gets the Godot layout's folders (`scripts/`, `scenes/`,
+  `tools/`, `design/`, `data/`), exactly as before. A declaration
+  that cannot be read is reported in plain words with nothing
+  searched, never silently defaulted past; an explicit `--path`
+  names the whole search universe on any tree.
 - `func <name>` — one GDScript or Python declaration and nothing around
   it; without `--path` the tree is searched and multiple declarations
   are listed for a pick. `--full` prints past the 20-line preview.

@@ -16,6 +16,9 @@
     "doc mcp": {
       "produces": "Serves the registry as MCP tools over stdio — this catalog's commands, as tools — read-only by default; write commands refuse plainly unless --write is passed."
     },
+    "doc new": {
+      "produces": "Scaffolds one design or protocol doc in a single command — the doc file with its prescribed header, its door or gate entry in design/routes.yaml, and its row in the folder index — refusing in plain words before writing anything when the name is taken or the kind is outside the tree's declared vocabulary, and finishing by running the routing check over its own work."
+    },
     "doc patch": {
       "produces": "Applies the bounded edit and reports the file and the change made; an edit that would change nothing is reported, not forced."
     },
