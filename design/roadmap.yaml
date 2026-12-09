@@ -111,9 +111,17 @@ items:
   - id: roadmap-model-v3
     title: "Roadmap model v3: milestone-mode or pillar-mode, stretch, deadlines and pace"
     issue: 134
-    status: in-progress
+    status: done
     want: >-
       The roadmap is one shape or the other (issue #134): milestone mode works
       its groups in sequence, pillar mode works across its pillars at once;
       stretch work counts only once the plan is done; deadlines read a fussy
       pace estimate. Plus the worker guide, docs/roadmaps.md.
+  - id: roadmap-sync
+    title: "Roadmap sync: pull tagged GitHub issues into the source"
+    issue: 144
+    status: done
+  - id: status-packet
+    title: "Status packet tool: watched-repo progress packets for report generation"
+    issue: 148
+    status: planned
