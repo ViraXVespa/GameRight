@@ -23,6 +23,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from gameright.core.found import _tree_root_or_refuse
+
 # Per-section caps. Together with MAX_PACKET_BYTES they keep the full
 # packet ≲12 KB — the detail file included — versus the ~152 KB manual
 # assembly this replaces.
@@ -358,16 +360,16 @@ def build_packet(root, target: str, registry) -> Packet:
 
 
 def _default_root() -> Path:
-    """The checkout holding this code: walk up from this file to the
-    nearest ancestor carrying a .git entry — the pattern core's
-    ``found._root`` uses. (This handler used to count parents; the
-    count silently changed meaning when the module moved out of
-    ``src/wdbtools`` into this package.)"""
-    here = Path(__file__).resolve()
-    for parent in here.parents:
-        if (parent / ".git").exists():
-            return parent
-    return here.parents[2]
+    """The project tree the working directory stands in, by core's
+    shared marker walk (``found._tree_root_or_refuse``), which
+    refuses plainly when no ancestor carries a project marker.
+
+    This handler used to keep a private copy of the old rule — walk
+    up from this file to a .git entry, else a counted parent — which
+    for a pip-installed package invented the venv's site-packages
+    as the tree, the defect issue #137 fixed in ``found._root``.
+    The copy is gone: one walk, one refusal."""
+    return _tree_root_or_refuse(Path.cwd().resolve())
 
 
 def context(ctx) -> tuple[str, dict]:

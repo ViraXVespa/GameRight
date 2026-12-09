@@ -1,5 +1,6 @@
 """Context command tests: packet assembly, budgets, and degradation."""
 import io
+import os
 import sys
 import tempfile
 import unittest
@@ -9,7 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 from gameright.core import cli
-from gameright.look.context import MAX_PACKET_BYTES, build_packet
+from gameright.core.found import RootRefusal
+from gameright.look.context import MAX_PACKET_BYTES, _default_root, build_packet
 from gameright.core.registry import load_registry
 
 
@@ -172,6 +174,32 @@ class CliBudgetTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("No matches", output)
         self.assertTrue(output.splitlines()[-1].startswith("RESULT INFO"))
+
+
+class DefaultRootTests(unittest.TestCase):
+    """look context's default root is the shared marker walk now
+    (issue #137): this handler used to keep a private copy of the
+    old rule — walk up from the code's file, else a counted parent —
+    which invented a pip install's site-packages as the tree."""
+
+    def setUp(self):
+        self._cwd = os.getcwd()
+        self.addCleanup(os.chdir, self._cwd)
+
+    def test_resolves_the_tree_the_working_directory_stands_in(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp) / "tree"
+            (tree / "design").mkdir(parents=True)
+            nested = tree / "scripts" / "ui"
+            nested.mkdir(parents=True)
+            os.chdir(nested)
+            self.assertEqual(_default_root(), tree.resolve())
+
+    def test_refuses_outside_any_tree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            with self.assertRaises(RootRefusal):
+                _default_root()
 
 
 if __name__ == "__main__":

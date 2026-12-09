@@ -71,14 +71,21 @@ file simple adoption creates is a file full adoption uses.
 
 ## Three rules that apply at every step
 
-1. **Always pass `--root`.** A tree command's default root is
-   the checkout holding the *installed GameRight code*, not
-   your working directory and not your repo. Verified: run
-   inside a game repo without `--root`, `gameright look xref`
-   searched the Python environment's own files (1,725 of them)
-   and found nothing. Every example below runs from the repo's
-   root and passes `--root .`; substitute your repo's path from
-   anywhere else.
+1. **Pass `--root` when a script depends on the tree.** A tree
+   command's default root is the project tree the working
+   directory stands in: the nearest ancestor carrying a project
+   marker (a `.git` entry, a `design/` folder, a
+   `project.godot` file, or the changelog layout), and outside
+   any tree the command
+   refuses in plain words rather than guessing. (The default
+   used to be the checkout holding the *installed GameRight
+   code* — for a pip install, the venv's `site-packages`, so a
+   command run inside a game repo without `--root` searched the
+   Python environment's own files; issue #137 fixed the
+   default.) Interactive use inside a tree needs no `--root`;
+   every example below still runs from the repo's root and
+   passes `--root .`, so a copied command works from anywhere
+   and a script never depends on where it happens to stand.
 2. **Read the `RESULT` line.** Every command ends with one
    machine-readable `RESULT` line; `PASS` exits 0, `INFO` exits
    0 (nothing to check, or nothing found — the lines above it

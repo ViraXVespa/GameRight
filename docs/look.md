@@ -42,7 +42,7 @@ and what was missing, with status INFO and exit 0.
 
 The demo's `find.py` — the read-only lookup set — rebuilt as registry
 commands, each taking `--root <tree>` the way `look context` does
-(default: this package's checkout). Point them at a game repo:
+(default: the project tree the working directory is in). Point them at a game repo:
 
 ```
 gameright look xref crystal --path design --root ~/path/to/game-repo
