@@ -1,0 +1,91 @@
+# Roadmap — the single source of truth for this project's plan.
+#
+# Edit through `gameright doc roadmap` (milestone / add / set), or by
+# hand in this exact block style; refresh the README progress block
+# and ROADMAP.md with `gameright doc roadmap render`, and let
+# `gameright doc roadmap check` catch a stale render.
+#
+# milestones: maps each milestone id to what the milestone brings.
+# items: the pieces of work — id (lowercase kebab), title, milestone,
+# status, and an optional needs and want. Statuses: planned,
+# in-progress, done, pending-verification (an absent status means
+# planned).
+#
+# A milestone's state is DERIVED from its items, never written here:
+# planned = nothing done or started, in-progress = some pieces done
+# or started but not all done, done = every piece done.
+# pending-verification does not count as done.
+
+milestones:
+  M1: "Core harness: registry, contract kit, CLI/MCP/catalog generation, changelog mechanics"
+  M2: Toolsets
+  M3: Portability in practice
+
+items:
+  - id: define-once-registry
+    title: Define-once command registry
+    milestone: M1
+    status: done
+    want: >-
+      Every command is defined once in its toolset; core discovers toolsets
+      through the gameright.commands entry point and never imports one.
+  - id: contract-kit
+    title: "Contract kit: RESULT grammar, stdout budgets"
+    milestone: M1
+    status: done
+  - id: generated-surfaces
+    title: Generated CLI, MCP and catalog surfaces
+    milestone: M1
+    status: done
+    want: >-
+      The CLI parser, the MCP tool list and the command catalog all generate
+      from the one registry definition, with a staleness check in CI.
+  - id: changelog-mechanics
+    title: Changelog mechanics and derived versions
+    milestone: M1
+    status: done
+  - id: doc-toolset
+    title: Doc toolset
+    milestone: M2
+    status: done
+  - id: look-toolset
+    title: Look toolset
+    milestone: M2
+    status: done
+  - id: prove-toolset
+    title: Prove toolset
+    milestone: M2
+    status: done
+  - id: media-toolset
+    title: Media toolset
+    milestone: M2
+    status: done
+  - id: img-toolset
+    title: Img toolset
+    milestone: M2
+    status: done
+  - id: godot-toolsets
+    title: Godot and Godot shot toolsets (optional)
+    milestone: M2
+    status: done
+  - id: code-map-python
+    title: Code-map support for Python codebases
+    milestone: M3
+    status: in-progress
+    want: >-
+      doc code-map check's live-file universe is .gd-only; Python codebases
+      get no UNMAPPED/DUPLICATE verification (issue #93).
+  - id: roadmap-support
+    title: "Roadmap support: single source of truth, dynamic README progress"
+    milestone: M3
+    status: done
+    want: >-
+      This roadmap: design/roadmap.yaml as the one source, gameright doc
+      roadmap to edit and render it (issue #94).
+  - id: second-reference-project
+    title: A second, non-WDB reference project on the generic path
+    milestone: M3
+    status: planned
+    want: >-
+      The reframe's named follow-up: portability proven against a project that
+      is not WhatDwellsBelow, not just structural.

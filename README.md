@@ -163,6 +163,25 @@ Set up GameRight in this game repo.
 ```
 <!-- try-it-prompt:end -->
 
+## Roadmap
+
+The plan lives in [`design/roadmap.yaml`](design/roadmap.yaml), the
+single source of truth; the block below is generated from it by
+`gameright doc roadmap render`, and the full roadmap is
+[ROADMAP.md](ROADMAP.md).
+
+<!-- roadmap:begin -->
+**11 of 13 pieces done (85%).**
+
+████████░░ 85%
+
+- M1 — Core harness: registry, contract kit, CLI/MCP/catalog generation, changelog mechanics: 4 of 4 done (Done)
+- M2 — Toolsets: 6 of 6 done (Done)
+- M3 — Portability in practice: 1 of 3 done (In Progress)
+
+Full roadmap: [ROADMAP.md](ROADMAP.md)
+<!-- roadmap:end -->
+
 ## Documentation
 
 - [docs/](docs/README.md) — the usage documentation, one page
