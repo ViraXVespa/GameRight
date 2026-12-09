@@ -259,7 +259,13 @@ class ProveSurface(unittest.TestCase):
             found = prove.dupes_check(self._tree())
         self.assertEqual(found.status, "INFO")
         self.assertEqual(found.fields.get("godot_qa"), "missing")
-        self.assertIn("pip install", found.lines[1])
+        # The remedy names the published distribution: the note is
+        # printed for users who installed from PyPI, who have no
+        # repo checkout to install from (issue #116).
+        self.assertIn(
+            "python3 -m pip install gameright-godot", found.lines[1]
+        )
+        self.assertNotIn("./packages", found.lines[1])
 
 
 if __name__ == "__main__":

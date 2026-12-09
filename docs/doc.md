@@ -46,6 +46,12 @@ code, and the release record in sync:
 
 ### The two folders: design/ and protocol/
 
+**Version floor: the `protocol/` half of this system is
+carried in GameRight 0.1.6 and later.** Adopters pinning an
+older release (0.1.5 and earlier) get the `design/` half
+only — those releases' docs contain no `protocol/`
+prescription.
+
 The system's core rule is a split. Two top-level folders,
 strictly separated:
 
@@ -200,7 +206,9 @@ layout from a game project's side; most of it is engine-free,
 and [non-godot.md](non-godot.md) covers the portable path.
 [adopting.md](adopting.md) covers adding the two folders to
 a project that already exists — its step 4 for the surfaces,
-its full-setup tier for the split adopted wholesale. The
+its full-setup tier for the split adopted wholesale — a tier
+it defines for a non-Godot, Python-package project as well
+as for a game (issue #132). The
 system above is also a lay-down, not only a prescription:
 `gameright setup starter` writes the minimal core (the two
 indexes in these shapes, the routes skeleton, the first

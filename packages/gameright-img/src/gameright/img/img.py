@@ -51,7 +51,7 @@ from pathlib import Path
 
 from gameright.core.found import Found
 
-INSTALL = "python3 -m pip install ./packages/gameright-img"
+INSTALL = "python3 -m pip install gameright-img"
 _DEPS = (("OpenCV (cv2)", "cv2"), ("numpy", "numpy"), ("Pillow (PIL)", "PIL"))
 
 
@@ -108,9 +108,8 @@ def _load_imglib():
     raise ImgError(
         f"imglib is not available: missing {missing}. "
         "The img commands run on the imglib package, folded into the "
-        "gameright-img distribution (packages/gameright-img), whose "
-        "dependencies are its own. "
-        f"Install it with: {INSTALL} (from the GameRight checkout)."
+        "gameright-img distribution, whose dependencies are its own. "
+        f"Install it with: {INSTALL}."
     )
 
 
