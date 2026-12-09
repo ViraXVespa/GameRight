@@ -214,6 +214,14 @@ class CoverageTests(unittest.TestCase):
         self.assertTrue(file_is_mapped("scripts/beta/beta_run.gd", self.ROWS))
         self.assertFalse(file_is_mapped("scripts/elsewhere.gd", self.ROWS))
 
+    def test_coverage_is_the_exact_listed_path_not_the_basename(self):
+        # Issue #147: matches()' basename tolerance is for lookups.
+        # A file whose basename a row lists *elsewhere* is not
+        # covered — only its own exact path (or a folder tick) maps it.
+        self.assertTrue(file_is_mapped("scripts/alpha_hud.gd", self.ROWS))
+        self.assertFalse(file_is_mapped("scripts/other/alpha_hud.gd", self.ROWS))
+        self.assertFalse(file_is_mapped("scripts/alpha_util.py", self.ROWS))
+
     def test_listed_file_paths_resolves_and_filters(self):
         paths = listed_file_paths(self.ROWS)
         self.assertIn("scripts/alpha_hud.gd", paths)
@@ -476,6 +484,111 @@ class PythonTreeCheckTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["scripts"], len(PY_FILES) + 1)
         self.assertIn("UNMAPPED src/main.gd", found.lines)
+
+
+PKG_MAP = """# Live code map
+
+| System | Live files |
+|--------|------------|
+| PkgA | `src/pkg_a/__init__.py`, `src/pkg_a/cli.py`, `src/pkg_a/core.py` |
+| PkgB | `src/pkg_b/__init__.py`, `src/pkg_b/cli.py`, `src/pkg_b/core.py` |
+| PkgC | `src/pkg_c/__init__.py` |
+"""
+
+PKG_FILES = (
+    "src/pkg_a/__init__.py",
+    "src/pkg_a/cli.py",
+    "src/pkg_a/core.py",
+    "src/pkg_b/__init__.py",
+    "src/pkg_b/cli.py",
+    "src/pkg_b/core.py",
+    "src/pkg_c/__init__.py",
+)
+
+# The issue #147 proof, rebuilt small: the same tree with exactly
+# two listings dropped — one package's cli.py, one package's
+# __init__.py — each sharing its basename with listings that stay.
+PKG_MAP_DROPPED = PKG_MAP.replace(
+    "| PkgB | `src/pkg_b/__init__.py`, `src/pkg_b/cli.py`, `src/pkg_b/core.py` |",
+    "| PkgB | `src/pkg_b/__init__.py`, `src/pkg_b/core.py` |",
+).replace(
+    "| PkgC | `src/pkg_c/__init__.py` |",
+    "| PkgC | No live files. |",
+)
+
+
+def make_package_tree(root: Path, map_text: str = PKG_MAP, files=PKG_FILES) -> Path:
+    make_tree(root, map_text=map_text, scripts=())
+    (root / "design" / "routes.yaml").write_text(
+        "code_roots: [src]\n", encoding="utf-8")
+    for rel in files:
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("def main():\n    pass\n", encoding="utf-8")
+    return root
+
+
+class ExactCoverageTests(unittest.TestCase):
+    """Issue #147: UNMAPPED coverage is exact-path. On a package
+    tree every package repeats the same basenames, so the old
+    basename/stem coverage reported a map with listings dropped
+    as fully mapped (DD's 189-file proof: 189/189 with two gone)."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_complete_package_map_passes(self):
+        make_package_tree(self.root)
+        found = build_check(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["scripts"], len(PKG_FILES))
+        self.assertEqual(found.fields["mapped"], len(PKG_FILES))
+
+    def test_dropped_same_basename_listings_are_unmapped(self):
+        make_package_tree(self.root, map_text=PKG_MAP_DROPPED)
+        found = build_check(self.root)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["unmapped"], 2)
+        self.assertEqual(found.fields["mapped"], len(PKG_FILES) - 2)
+        unmapped_lines = [line for line in found.lines if line.startswith("UNMAPPED")]
+        self.assertEqual(
+            unmapped_lines,
+            ["UNMAPPED src/pkg_b/cli.py", "UNMAPPED src/pkg_c/__init__.py"],
+        )
+
+    def test_a_same_basename_listing_elsewhere_does_not_cover(self):
+        rows = parse_rows(PKG_MAP_DROPPED)
+        self.assertTrue(file_is_mapped("src/pkg_a/cli.py", rows))
+        self.assertTrue(file_is_mapped("src/pkg_a/__init__.py", rows))
+        self.assertFalse(file_is_mapped("src/pkg_b/cli.py", rows))
+        self.assertFalse(file_is_mapped("src/pkg_c/__init__.py", rows))
+
+    def test_listed_python_does_not_cover_a_same_stem_gdscript(self):
+        # The stem half of matches() crossed languages: a listed
+        # store.py stem-matched a live store.gd. Exact coverage
+        # keeps the two apart.
+        make_package_tree(
+            self.root,
+            map_text=(
+                "# Live code map\n\n| System | Live files |\n"
+                "|--------|------------|\n| Store | `src/store.py` |\n"
+            ),
+            files=(),
+        )
+        (self.root / "src").mkdir(parents=True, exist_ok=True)
+        (self.root / "src" / "store.py").write_text(
+            "def main():\n    pass\n", encoding="utf-8")
+        (self.root / "src" / "store.gd").write_text(
+            "extends Node\n", encoding="utf-8")
+        found = build_check(self.root)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["scripts"], 2)
+        self.assertEqual(found.fields["mapped"], 1)
+        self.assertIn("UNMAPPED src/store.gd", found.lines)
 
 
 class RowTests(TreeCase):
