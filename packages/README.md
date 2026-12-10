@@ -39,10 +39,15 @@ importable without the `gameright` CLI or the rest of this repo.
   command registry, the tool contract kit, CLI/MCP/catalog
   generation, the CLI framework (this package ships the `gameright`
   / `gr` commands), the external-deps machinery, and the changelog
-  mechanics. The foundation every toolset stands on; toolsets plug
-  into its registry through the `gameright.commands` entry point,
-  and the GameRight reorganization's later steps extract the
-  built-in toolsets beside it.
+  mechanics. Core also serves four groups directly: the whole
+  setup group (`setup about` / `ci` / `starter`), the status
+  group's coordinator half (`status about` / `packet`), and its
+  own entries in the prove group (`prove deps`) and the doc group
+  (`doc changelog` / `doc mcp`). The foundation every toolset
+  stands on; toolsets plug into its registry through the
+  `gameright.commands` entry point, and the GameRight
+  reorganization's later steps extract the built-in toolsets
+  beside it.
 - `gameright-doc/` — the doc toolset: the document-writing commands
   (`doc patch` / `task` / `tunable` / `code-map` / `roadmap` /
   `new` / `prune`) and
@@ -66,13 +71,17 @@ importable without the `gameright` CLI or the rest of this repo.
   in `gameright-godot` (step 5).
 - `gameright-prove/` — the prove toolset's generic half: the
   engine-free static checks (`prove contracts` / `catalogs` /
-  `load-graph` / `docs-size` / `selftests` / `file-cap`) and the
-  diff-driven `prove` umbrella, registered through the same entry point. The
-  fourth built-in toolset to split out (step 4) — the second to
-  split a single module: the prove group's Godot half (`prove
-  script-cap`, the runtime gates, the godot-qa bridges) ships in
-  `gameright-godot` (step 5), and the umbrella reaches it through
-  an optional import of the Godot toolset.
+  `load-graph` / `docs-size` / `selftests` / `file-cap`), the
+  diff-driven `prove` umbrella, and the status group's Refactorer
+  half (`status bot-status` / `cluster-report` — the tree's own
+  worklist and the checker for its reports; the status group's
+  coordinator half ships in `gameright-core`), registered through
+  the same entry point. The fourth built-in toolset to split out
+  (step 4) — the second to split a single module: the prove
+  group's Godot half (`prove script-cap`, the runtime gates, the
+  godot-qa bridges) ships in `gameright-godot` (step 5), and the
+  umbrella reaches it through an optional import of the Godot
+  toolset.
 - `gameright-img/` — the img toolset (`img key` / `remap` /
   `matte` / `compare` / `info`) with the imglib image library
   folded into the same distribution: the surface registers through

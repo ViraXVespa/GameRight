@@ -6,7 +6,12 @@ that split: with no providers discovered the surface is core's alone,
 a provider's commands merge in, a duplicate id across providers is a
 hard error, and discovery really is importlib.metadata over installed
 distributions (a fake dist-info on the path is enough).
+
+The last class extends the GROUP_PROVIDERS comparison to the human
+index, ``packages/README.md``: the groups each distribution's
+paragraph names must be the groups the table attributes to it.
 """
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -135,6 +140,107 @@ class GroupProviderTableTests(unittest.TestCase):
                     f"GROUP_PROVIDERS names {dist} for {group}, but no "
                     f"installed provider from {dist} registers there",
                 )
+
+
+class PackagesIndexGroupClaims(unittest.TestCase):
+    """packages/README.md restates, per distribution, which command
+    groups it serves — a hand-mirror of GROUP_PROVIDERS with, until
+    now, no check against it (SSOT audit Domain 6, issue #289). The
+    mirror has drifted twice: the ship group was missing from
+    gameright-godot's paragraph from 0.1.6 until #266 restored the
+    text, and the status group was missing from gameright-prove's
+    paragraph (bot-status and cluster-report landed there after the
+    paragraph was written) when this guard was built. GROUP_PROVIDERS
+    is itself pinned against entry-point discovery by
+    GroupProviderTableTests above, so pinning the index against the
+    table pins it against discovery transitively.
+
+    A paragraph names a group in the index's own phrasing — "the
+    <group> group" / "the <group> group's", "the <group> toolset" /
+    "the <group> toolset's" — so the parse looks for exactly those
+    two shapes per group. The index's prose stays hand-written (its
+    paragraphs carry history and caveats no generator should own);
+    only the group claims are mechanical, so only they are guarded.
+    """
+
+    def _index(self):
+        root = Path(__file__).resolve().parents[3]
+        index = root / "packages" / "README.md"
+        if not index.is_file():
+            self.skipTest("needs the source tree (the index lives outside the package)")
+        return root, index.read_text(encoding="utf-8")
+
+    def _bullets(self, text):
+        """Each ``- `name/` `` bullet's full text, continuations included."""
+        bullets = {}
+        current = None
+        for line in text.splitlines():
+            start = re.match(r"^- `([a-z0-9-]+)/`", line)
+            if start:
+                current = start.group(1)
+                bullets[current] = [line]
+            elif current is not None and line.startswith("  "):
+                bullets[current].append(line)
+            else:
+                current = None
+        return {name: "\n".join(lines) for name, lines in bullets.items()}
+
+    def _claims(self, paragraph):
+        return {
+            group
+            for group in GROUP_NAMES
+            if re.search(rf"\b{group}\s+(?:group|toolset)\b", paragraph)
+        }
+
+    def _attributed(self):
+        attributed = {}
+        for group, dists in GROUP_PROVIDERS.items():
+            for dist in dists:
+                attributed.setdefault(dist, set()).add(group)
+        return attributed
+
+    def test_index_bullets_match_the_federation(self):
+        root, text = self._index()
+        bullets = self._bullets(text)
+        on_disk = {
+            path.name
+            for path in (root / "packages").iterdir()
+            if path.is_dir()
+        }
+        attributed = self._attributed()
+        self.assertEqual(
+            sorted(bullets),
+            sorted(on_disk),
+            "packages/README.md's bullets and the packages/ tree name "
+            "different distributions — a package was added, renamed or "
+            "removed without its index entry following",
+        )
+        self.assertEqual(
+            sorted(bullets),
+            sorted(attributed),
+            "packages/README.md's bullets and GROUP_PROVIDERS name "
+            "different distributions — the index and the federation "
+            "table disagree about which distributions exist",
+        )
+
+    def test_index_group_claims_match_group_providers(self):
+        _, text = self._index()
+        bullets = self._bullets(text)
+        attributed = self._attributed()
+        for dist, paragraph in sorted(bullets.items()):
+            claims = self._claims(paragraph)
+            expected = attributed.get(dist, set())
+            missing = sorted(expected - claims)
+            extra = sorted(claims - expected)
+            self.assertEqual(
+                claims,
+                expected,
+                f"packages/README.md names groups {sorted(claims)} for "
+                f"{dist}, but GROUP_PROVIDERS attributes "
+                f"{sorted(expected)} to it"
+                + (f"; the index does not name: {', '.join(missing)}" if missing else "")
+                + (f"; the index names groups it does not serve: {', '.join(extra)}" if extra else ""),
+            )
 
 
 class EntryPointDiscovery(unittest.TestCase):
