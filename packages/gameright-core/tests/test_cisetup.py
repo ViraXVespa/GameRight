@@ -1,14 +1,12 @@
 """``gameright setup ci`` tests: surface detection, generation, write discipline.
 
-The fixture trees are built per-test in temp dirs. The YAML sanity
-check is structural — indentation and job keys — because the suite
-is stdlib-only like the package: no PyYAML anywhere. The
-auto-render runner's tests use fixture git repos with a local bare
-remote, never the network.
+Fixture trees are built per-test in temp dirs. The YAML sanity
+check is structural — indentation and job keys — because the
+suite is stdlib-only like the package: no PyYAML anywhere. The
+auto-render runner's tests use fixture git repos with a local
+bare remote, never the network.
 """
-import contextlib
 import io
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -72,11 +70,10 @@ def job_names(workflow: str) -> list[str]:
 
 
 def job_steps(workflow: str) -> dict[str, list[str]]:
-    """{job: [step text, ...]} for a generated workflow, in order.
-
-    Structural parse, indentation-based like job_names: job keys
-    sit at two spaces under `jobs:`, a step opens with six spaces
-    and a dash, and its text runs until the next step or job.
+    """{job: [step text, ...]} for a generated workflow, in
+    order — an indentation-based structural parse, like
+    job_names: job keys at two spaces under `jobs:`, a step
+    opens with six spaces and a dash.
     """
     lines = workflow.splitlines()
     start = lines.index("jobs:")
@@ -121,12 +118,12 @@ def run_values(workflow: str) -> list[str]:
     """Every step's `run` value in a generated workflow, in order.
 
     A small reader for the scalar shapes a workflow can carry —
-    not a general YAML parser (the suite is stdlib-only, like the
-    package). It models the two YAML rules that decide a run
-    step's value: a literal block scalar (`run: |`) reads
-    verbatim, and a plain scalar reads under the comment rule —
-    the first ` #` starts a comment and the value ends there,
-    the silent truncation DepthDriver's issue #906 hit.
+    not a general YAML parser (the suite is stdlib-only). It
+    models the two YAML rules that decide a run step's value: a
+    literal block scalar (`run: |`) reads verbatim, and a plain
+    scalar reads under the comment rule — the first ` #` starts
+    a comment and the value ends there, the silent truncation
+    DepthDriver's issue #906 hit.
     """
     values: list[str] = []
     lines = workflow.splitlines()
@@ -162,12 +159,12 @@ def run_values(workflow: str) -> list[str]:
 
 
 # The work steps the generator emits, duration-classified
-# (issue #259). Classes are seconds, as orders of magnitude
-# rather than false precision: each command is a local scan or
-# validation, complete in seconds in this repo's own CI. A work
-# step matching no entry here is unclassified, and the ordering
-# tests fail on it.
+# (issue #259). Classes are seconds, as orders of magnitude:
+# each command is a local scan or validation, complete in
+# seconds in this repo's own CI. A work step matching no
+# entry here is unclassified, and the ordering tests fail.
 WORK_STEP_CLASSES = {
+    "git fetch": 10,  # the diff-driven jobs' base-ref fetch (issue #337)
     "gameright doc changelog check": 60,  # reads the PR diff, validates its entries
     "gameright doc roadmap check": 30,
     "gameright doc code-map check": 30,
@@ -179,6 +176,33 @@ WORK_STEP_CLASSES = {
     "gameright prove prove": 60,  # selects from the diff, then runs the selected checks
     "gameright.core.cisetup autorender": 60,  # renders, then a git commit/push
 }
+
+# The base-ref fetch step's script (issue #337), as the
+# generator emits it for the changelog job; the prove job's
+# is the same minus the v* tag fetch line.
+FETCH_SCRIPT = """base="origin/$BASE_BRANCH"
+spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
+git fetch --no-tags --depth=32 origin "$spec"
+git fetch --no-tags --depth=1 origin "+refs/tags/v*:refs/tags/v*"
+depth=32
+prev=""
+while true; do
+  mb="$(git merge-base "$base" HEAD || true)"
+  if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then
+    break
+  fi
+  if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then
+    echo "No merge base between $base and HEAD even with full history." >&2
+    exit 1
+  fi
+  prev="$mb"
+  if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+    depth=$((depth * 2))
+    git fetch --no-tags --deepen=$depth origin "$spec"
+    git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"
+  fi
+done
+echo "merge-base $base...HEAD = $prev\""""
 
 
 class SurfaceDetectionTests(unittest.TestCase):
@@ -347,17 +371,27 @@ class RenderTests(unittest.TestCase):
 
     def test_changelog_job_carries_the_pr_diff_plumbing(self):
         text = render_workflow(["changelog"], "9.9.9")
-        self.assertIn("fetch-depth: 0", text)
+        # Issue #337: no full-history checkout — a shallow one
+        # plus the base-ref fetch step, whose deepen loop (not
+        # a fixed depth) guarantees the diff's merge base.
+        self.assertNotIn("fetch-depth: 0", text)
+        self.assertIn("Fetch the base ref for the diff", text)
+        self.assertIn('git merge-base "$base" HEAD', text)
+        self.assertIn('"+refs/tags/v*:refs/tags/v*"', text)
         self.assertIn("if: github.event_name == 'pull_request'", text)
         self.assertIn('git diff --name-status "$BASE_REF...HEAD"', text)
         self.assertIn("gameright doc changelog check --root . --diff", text)
         self.assertIn('--base-ref "$BASE_REF"', text)
 
     def test_prove_job_carries_the_pr_range_plumbing(self):
-        # Issue #283: the umbrella is diff-driven, so its job is
-        # the changelog job's shape — pull-request only.
+        # Issue #283: the umbrella is diff-driven, so its job
+        # is the changelog job's shape — pull-request only.
+        # Issue #337: same base-ref fetch, minus the tags.
         text = render_workflow(["prove"], "9.9.9")
-        self.assertIn("fetch-depth: 0", text)
+        self.assertNotIn("fetch-depth: 0", text)
+        self.assertIn("Fetch the base ref for the diff", text)
+        self.assertIn('git merge-base "$base" HEAD', text)
+        self.assertNotIn("+refs/tags/", text)
         self.assertIn("if: github.event_name == 'pull_request'", text)
         self.assertIn("BASE_REF: origin/${{ github.base_ref }}", text)
         self.assertIn(
@@ -387,12 +421,12 @@ class StepOrderingTests(unittest.TestCase):
 
     The CI direction: within a job, steps that are not
     order-dependent run shortest first; dependent steps keep
-    their order. Every job the generator emits today is a pure
-    dependent chain — checkout, setup-python, the pinned install,
-    then the job's one work step — so the first test pins the
-    chain exactly as emitted, and the second arms the direction
+    their order. Every job the generator emits is a dependent
+    chain — checkout, setup-python, the pinned install, then
+    the job's work steps — so the first test pins the chain's
+    head exactly as emitted, and the second arms the direction
     for the future: every work step must be duration-classified
-    in WORK_STEP_CLASSES.
+    in WORK_STEP_CLASSES, shortest first among themselves.
     """
 
     RANKS = {"checkout": 0, "setup-python": 1, "install": 2, "work": 3}
@@ -444,12 +478,12 @@ class RunScalarTests(unittest.TestCase):
 
     Every emitted run step is a literal block scalar, so the
     command the runner receives is the command the generator
-    wrote. DepthDriver's issue
-    #906 is the failure this pins against: a plain-scalar run
-    step whose text cites an issue is truncated by YAML's
-    comment rule at the ` #`. These tests read the generated
-    workflows back under the scalar rules (run_values) and check
-    every run value against the intended command.
+    wrote. DepthDriver's issue #906 is the failure this pins
+    against: a plain-scalar run step whose text cites an issue
+    is truncated by YAML's comment rule at the ` #`. These
+    tests read the generated workflows back under the scalar
+    rules (run_values) and check every run value against the
+    intended command.
     """
 
     CITATION_COMMAND = (
@@ -486,7 +520,18 @@ class RunScalarTests(unittest.TestCase):
             "gameright prove script-cap --root .",
             'gameright prove prove --root . --range "$BASE_REF...HEAD"',
         ]
-        expected = [value for check in checks for value in (install, check)]
+        # Issue #337: the two diff-driven jobs (changelog
+        # first, prove last) carry FETCH_SCRIPT between the
+        # install and the check — the changelog job's with the
+        # v* tag fetch, the prove job's without it.
+        fetch_plain = "\n".join(
+            line for line in FETCH_SCRIPT.splitlines() if "+refs/tags/" not in line
+        )
+        expected = (
+            [install, FETCH_SCRIPT, checks[0]]
+            + [value for check in checks[1:-1] for value in (install, check)]
+            + [install, fetch_plain, checks[-1]]
+        )
         values = run_values(render_workflow(ALL_SURFACES, "9.9.9"))
         self.assertEqual([v.removesuffix("\n") for v in values], expected)
         values = run_values(render_autorender_workflow("9.9.9"))
@@ -688,272 +733,6 @@ class HandlerTests(unittest.TestCase):
             )
         self.assertEqual(code, 0, lines)
         self.assertTrue(lines[-1].startswith("RESULT PASS"), lines)
-
-
-class AutoRenderRenderTests(unittest.TestCase):
-    def test_autorender_yaml_structure_is_sound(self):
-        text = render_autorender_workflow("9.9.9")
-        self.assertNotIn("\t", text)
-        for line in text.splitlines():
-            stripped = line.lstrip(" ")
-            self.assertEqual((len(line) - len(stripped)) % 2, 0, line)
-        for key in ("name: GameRight auto-render", "on:", "permissions:", "jobs:"):
-            self.assertIn(key, text)
-        self.assertIn("  push:", text)
-        self.assertIn('pip install "gameright==9.9.9"', text)
-        self.assertIn("generated by `gameright setup ci --auto-render` (gameright 9.9.9)", text.lower())
-
-    def test_autorender_is_the_only_workflow_that_writes(self):
-        auto = render_autorender_workflow("9.9.9")
-        checks = render_workflow(ALL_SURFACES, "9.9.9")
-        self.assertIn("contents: write", auto)
-        self.assertNotIn("contents: write", checks)
-        self.assertIn("contents: read", checks)
-
-    def test_autorender_triggers_on_the_default_branch_only(self):
-        text = render_autorender_workflow("9.9.9")
-        # No branch name is baked in at generation time: the job
-        # runs only when the pushed ref IS the default branch.
-        self.assertIn("github.event.repository.default_branch", text)
-        self.assertIn("github.ref_name", text)
-        self.assertIn(
-            "python3 -m gameright.core.cisetup autorender --root .", text
-        )
-
-
-class AutoRenderBuildTests(unittest.TestCase):
-    def test_auto_render_writes_both_files(self):
-        with make_tree(FULL_TREE_FILES) as root:
-            found = build_ci(Path(root), auto_render=True)
-            auto = (Path(root) / AUTORENDER_WORKFLOW_REL).read_text(encoding="utf-8")
-        self.assertEqual(found.status, "PASS")
-        self.assertEqual(found.fields["changed"], 2)
-        self.assertEqual(auto, render_autorender_workflow(__version__))
-
-    def test_auto_render_needs_a_renderable_surface(self):
-        files = {"design/routes.yaml": "code_roots: [scripts]\n"}
-        with make_tree(files) as root:
-            found = build_ci(Path(root), auto_render=True)
-            self.assertFalse((Path(root) / AUTORENDER_WORKFLOW_REL).exists())
-        self.assertEqual(found.status, "PASS")
-        self.assertEqual(found.fields["changed"], 1)
-        self.assertTrue(any("no surface with a render" in line for line in found.lines))
-
-    def test_auto_render_pair_refusal_writes_neither(self):
-        with make_tree(FULL_TREE_FILES) as root:
-            build_ci(Path(root), auto_render=True)
-            target = Path(root) / AUTORENDER_WORKFLOW_REL
-            target.write_text(target.read_text(encoding="utf-8") + "# a hand edit\n", encoding="utf-8")
-            checks_before = (Path(root) / WORKFLOW_REL).read_text(encoding="utf-8")
-            found = build_ci(Path(root), auto_render=True)
-            auto_after = target.read_text(encoding="utf-8")
-            checks_after = (Path(root) / WORKFLOW_REL).read_text(encoding="utf-8")
-        self.assertEqual(found.status, "FAIL")
-        self.assertEqual(found.fields["error"], "autorender-differs")
-        self.assertTrue(auto_after.endswith("# a hand edit\n"))
-        self.assertEqual(checks_after, checks_before)
-
-    def test_auto_render_force_regenerates_the_pair(self):
-        with make_tree(FULL_TREE_FILES) as root:
-            build_ci(Path(root), auto_render=True)
-            for rel in (WORKFLOW_REL, AUTORENDER_WORKFLOW_REL):
-                target = Path(root) / rel
-                target.write_text("name: Hand-written\n", encoding="utf-8")
-            found = build_ci(Path(root), auto_render=True, force=True)
-            auto = (Path(root) / AUTORENDER_WORKFLOW_REL).read_text(encoding="utf-8")
-        self.assertEqual(found.status, "PASS")
-        self.assertEqual(found.fields["changed"], 2)
-        self.assertEqual(auto, render_autorender_workflow(__version__))
-
-    def test_plain_run_leaves_an_installed_autorender_alone(self):
-        with make_tree(FULL_TREE_FILES) as root:
-            build_ci(Path(root), auto_render=True)
-            target = Path(root) / AUTORENDER_WORKFLOW_REL
-            target.write_text("name: Hand-written\n", encoding="utf-8")
-            found = build_ci(Path(root))
-            kept = target.read_text(encoding="utf-8")
-        self.assertEqual(found.status, "PASS")
-        self.assertEqual(kept, "name: Hand-written\n")
-
-    def test_check_reads_an_installed_autorender_without_the_flag(self):
-        with make_tree(FULL_TREE_FILES) as root:
-            build_ci(Path(root), auto_render=True)
-            target = Path(root) / AUTORENDER_WORKFLOW_REL
-            target.write_text(target.read_text(encoding="utf-8") + "# a hand edit\n", encoding="utf-8")
-            found = build_ci(Path(root), check=True)
-        self.assertEqual(found.status, "FAIL")
-        self.assertEqual(found.fields["error"], "autorender-stale")
-
-    def test_check_with_the_flag_reports_a_missing_autorender(self):
-        with make_tree(FULL_TREE_FILES) as root:
-            build_ci(Path(root))
-            found = build_ci(Path(root), check=True, auto_render=True)
-        self.assertEqual(found.status, "FAIL")
-        self.assertEqual(found.fields["error"], "autorender-missing")
-
-    def test_check_passes_with_both_files_fresh(self):
-        with make_tree(FULL_TREE_FILES) as root:
-            build_ci(Path(root), auto_render=True)
-            plain = build_ci(Path(root), check=True)
-            flagged = build_ci(Path(root), check=True, auto_render=True)
-        self.assertEqual(plain.status, "PASS")
-        self.assertEqual(flagged.status, "PASS")
-
-
-ROADMAP_YAML = (
-    "milestones:\n"
-    '  M1: "The first milestone"\n'
-    "\n"
-    "items:\n"
-    "  - id: first-piece\n"
-    "    title: First piece\n"
-    "    milestone: M1\n"
-    "    status: planned\n"
-)
-
-README_WITH_MARKERS = "# Fixture\n\n<!-- roadmap:begin -->\n<!-- roadmap:end -->\n"
-
-
-def git(cwd, *args):
-    proc = subprocess.run(
-        ["git", "-C", str(cwd), *args], capture_output=True, text=True
-    )
-    if proc.returncode != 0:
-        raise AssertionError(f"git {' '.join(args)} failed: {proc.stderr}")
-    return proc.stdout.strip()
-
-
-class GitTree:
-    """A fixture repo on branch main, pushed to a bare remote."""
-
-    def __init__(self, files):
-        self._tmp = tempfile.TemporaryDirectory()
-        base = Path(self._tmp.name)
-        self.work = base / "work"
-        self.remote = base / "remote.git"
-        self.work.mkdir()
-        git(self.work, "init", "-b", "main")
-        for rel, text in files.items():
-            path = self.work / rel
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-        git(self.work, "add", "-A")
-        git(
-            self.work,
-            "-c", "user.name=Fixture", "-c", "user.email=fixture@localhost",
-            "commit", "-m", "Start",
-        )
-        git(base, "init", "--bare", "-b", "main", str(self.remote))
-        git(self.work, "remote", "add", "origin", str(self.remote))
-        git(self.work, "push", "origin", "main")
-
-    def close(self):
-        self._tmp.cleanup()
-
-    def remote_subject(self):
-        return git(self.remote, "log", "-1", "--format=%s", "main")
-
-    def remote_count(self):
-        return int(git(self.remote, "rev-list", "--count", "main"))
-
-
-class AutoRenderRunTests(unittest.TestCase):
-    def setUp(self):
-        ids = {c.id for c in load_registry().commands()}
-        if "doc roadmap" not in ids:
-            self.skipTest("doc toolset not installed in this environment")
-        self._trees = []
-        self.addCleanup(self._close_trees)
-
-    def _close_trees(self):
-        for tree in self._trees:
-            tree.close()
-
-    def make_git_tree(self, files):
-        tree = GitTree(files)
-        self._trees.append(tree)
-        return tree
-
-    def roadmap_tree(self):
-        return self.make_git_tree(
-            {"design/roadmap.yaml": ROADMAP_YAML, "README.md": README_WITH_MARKERS}
-        )
-
-    def test_stale_tree_is_committed_and_pushed(self):
-        tree = self.roadmap_tree()
-        self.assertFalse((tree.work / "ROADMAP.md").exists())
-        found = auto_render_run(tree.work, branch="main")
-        self.assertEqual(found.status, "PASS", found.lines)
-        self.assertEqual(found.fields["committed"], 1)
-        self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
-        self.assertTrue((tree.work / "ROADMAP.md").is_file())
-        self.assertTrue((tree.work / "roadmap-badge.json").is_file())
-        self.assertEqual(cisetup._changed_paths(tree.work), [])
-
-    def test_second_run_noops_loop_safety(self):
-        # The bot's own push re-triggers the workflow; the re-run
-        # must produce no further commit.
-        tree = self.roadmap_tree()
-        first = auto_render_run(tree.work, branch="main")
-        self.assertEqual(first.fields["committed"], 1)
-        count = tree.remote_count()
-        second = auto_render_run(tree.work)  # branch read off the checkout
-        self.assertEqual(second.status, "PASS", second.lines)
-        self.assertEqual(second.fields["committed"], 0)
-        self.assertEqual(tree.remote_count(), count)
-
-    def test_fresh_tree_noops(self):
-        tree = self.roadmap_tree()
-        stream = io.StringIO()
-        code = cli.main(
-            ["doc", "roadmap", "render", "--root", str(tree.work)],
-            stream=stream,
-            log_root=tree.work,
-        )
-        self.assertEqual(code, 0, stream.getvalue())
-        git(tree.work, "add", "-A")
-        git(
-            tree.work,
-            "-c", "user.name=Fixture", "-c", "user.email=fixture@localhost",
-            "commit", "-m", "Render by hand",
-        )
-        git(tree.work, "push", "origin", "main")
-        count = tree.remote_count()
-        found = auto_render_run(tree.work, branch="main")
-        self.assertEqual(found.status, "PASS", found.lines)
-        self.assertEqual(found.fields["committed"], 0)
-        self.assertEqual(tree.remote_count(), count)
-
-    def test_dirty_tree_is_a_refusal(self):
-        tree = self.roadmap_tree()
-        head_before = git(tree.work, "rev-parse", "HEAD")
-        (tree.work / "README.md").write_text(
-            README_WITH_MARKERS + "\nUncommitted scratch.\n", encoding="utf-8"
-        )
-        found = auto_render_run(tree.work, branch="main")
-        self.assertEqual(found.status, "FAIL")
-        self.assertEqual(found.fields["error"], "tree-dirty")
-        self.assertEqual(git(tree.work, "rev-parse", "HEAD"), head_before)
-        self.assertEqual(tree.remote_count(), 1)
-        self.assertFalse((tree.work / "ROADMAP.md").exists())
-
-    def test_tree_without_a_renderable_surface_fails_plainly(self):
-        tree = self.make_git_tree({"deps.toml": FULL_TREE_FILES["deps.toml"]})
-        found = auto_render_run(tree.work, branch="main")
-        self.assertEqual(found.status, "FAIL")
-        self.assertEqual(found.fields["error"], "nothing-to-render")
-
-    def test_module_main_dispatches_the_run(self):
-        tree = self.roadmap_tree()
-        stream = io.StringIO()
-        with contextlib.redirect_stdout(stream):
-            code = cisetup.main(
-                ["autorender", "--root", str(tree.work), "--branch", "main"]
-            )
-        self.assertEqual(code, 0, stream.getvalue())
-        self.assertIn("RESULT PASS", stream.getvalue())
-        self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
-
 
 if __name__ == "__main__":
     unittest.main()

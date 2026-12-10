@@ -23,12 +23,11 @@ is read under YAML's comment rule — a ` #` in the text starts a
 comment and silently truncates the value — so any step text
 carrying an issue citation reaches the runner cut in half (the
 failure DepthDriver's issue #906 found, in hand-added guard
-steps; the generator's own steps were plain scalars too,
-modelling exactly the shape that broke). The block-scalar
-discipline removes the shape: whatever a step's text contains,
-the command the runner receives is the command the generator
-wrote. The test suite pins the round-trip, including a step
-whose text cites an issue.
+steps; the generator's own steps were plain scalars too). The
+block-scalar discipline removes the shape: whatever a step's
+text contains, the command the runner receives is the command
+the generator wrote. The test suite pins the round-trip,
+including a step whose text cites an issue.
 """
 from __future__ import annotations
 
@@ -42,14 +41,12 @@ SURFACE_ORDER = (
 # Surfaces detected and reported but deliberately given no job:
 # wiring one would ship a job that cannot tell the truth on a
 # stock runner. deps is the one (issue #361): `prove deps` proves
-# a machine is set up for the tools — the declared external
-# programs actually installed — and a stock runner never is that
-# machine, so the job would be red from its first run without
-# saying anything about the tree. The decision is named wherever
-# it lands — in cisetup's report (DEPS_NOTE) and in the
-# generated workflow where the job would have stood
-# (DEPS_WORKFLOW_COMMENT) — never silently: silence is how the
-# red-by-design job shipped in the first place.
+# a machine is set up for the tools, and a stock runner never is
+# that machine, so its job would be red from its first run
+# without saying anything about the tree. The decision is named
+# wherever it lands — in cisetup's report (DEPS_NOTE) and in
+# the generated workflow where the job would have stood
+# (DEPS_WORKFLOW_COMMENT) — never silently.
 NO_JOB_SURFACES = ("deps",)
 
 # The comment the generated workflow carries where the deps job
@@ -65,12 +62,10 @@ DEPS_WORKFLOW_COMMENT = [
 
 
 def _run_lines(command: str) -> list[str]:
-    """A step's ``run`` lines: the command as a literal block scalar.
-
-    Never a plain scalar (the module docstring tells why: YAML's
-    comment rule would truncate the value at a ` #`). A literal
-    block scalar carries the text verbatim, so the command a step
-    runs is the command the generator wrote.
+    """A step's ``run`` lines: the command as a literal block
+    scalar — never a plain scalar (the module docstring tells
+    why: YAML's comment rule would truncate the value at a
+    ` #`), so the command a step runs is the one written here.
     """
     return ["        run: |", *[f"          {line}" for line in command.splitlines()]]
 
@@ -97,22 +92,69 @@ def _plain_job(job: str, step_name: str, command: str, version: str) -> list[str
     ]
 
 
+def _fetch_base_step(with_tags: bool) -> list[str]:
+    # The diff-driven jobs' fetch (issue #337): the checkout is
+    # shallow, so the step fetches the PR base branch at depth
+    # 32 and deepens both sides, doubling, until the diff's
+    # merge base is present and unchanged by a deepening — a
+    # fixed depth could strand an old merge base, so the loop,
+    # not a number, is the guarantee. The changelog job also
+    # fetches the v* tags: the check reads the tag list for
+    # its base-version fallback.
+    script = [
+        'base="origin/$BASE_BRANCH"',
+        'spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"',
+        'git fetch --no-tags --depth=32 origin "$spec"',
+    ]
+    if with_tags:
+        script.append(
+            'git fetch --no-tags --depth=1 origin "+refs/tags/v*:refs/tags/v*"'
+        )
+    script += [
+        "depth=32",
+        'prev=""',
+        "while true; do",
+        '  mb="$(git merge-base "$base" HEAD || true)"',
+        '  if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then',
+        "    break",
+        "  fi",
+        '  if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then',
+        '    echo "No merge base between $base and HEAD even with full history." >&2',
+        "    exit 1",
+        "  fi",
+        '  prev="$mb"',
+        '  if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then',
+        "    depth=$((depth * 2))",
+        '    git fetch --no-tags --deepen=$depth origin "$spec"',
+        '    git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"',
+        "  fi",
+        "done",
+        'echo "merge-base $base...HEAD = $prev"',
+    ]
+    return [
+        "      - name: Fetch the base ref for the diff",
+        "        env:",
+        "          BASE_BRANCH: ${{ github.base_ref }}",
+        "          HEAD_REF: ${{ github.ref }}",
+        *_run_lines("\n".join(script)),
+    ]
+
+
 def _changelog_job(version: str) -> list[str]:
-    # The changelog-pr pattern, generalized: the check needs the PR
-    # base ref and the change set's diff, so the checkout is
-    # full-history and the job only runs on pull_request events.
+    # The changelog-pr pattern, generalized: the check needs the
+    # PR base ref and the change set's diff, fetched by the
+    # base-ref step; pull_request events only.
     return [
         "  changelog:",
         "    if: github.event_name == 'pull_request'",
         "    runs-on: ubuntu-latest",
         "    steps:",
         "      - uses: actions/checkout@v4",
-        "        with:",
-        "          fetch-depth: 0",
         "      - uses: actions/setup-python@v5",
         "        with:",
         '          python-version: "3.12"',
         *_install_step(version),
+        *_fetch_base_step(with_tags=True),
         "      - name: Check the change set's changelog entry",
         "        env:",
         "          BASE_REF: origin/${{ github.base_ref }}",
@@ -125,21 +167,20 @@ def _changelog_job(version: str) -> list[str]:
 
 
 def _prove_job(version: str) -> list[str]:
-    # The changelog job's shape, for the same reason: the umbrella
-    # is diff-driven, so it needs the PR base ref and a full-history
-    # checkout to read the range.
+    # The changelog job's shape, for the same reason: the
+    # umbrella is diff-driven, so it reads the range against
+    # the fetched base ref.
     return [
         "  prove:",
         "    if: github.event_name == 'pull_request'",
         "    runs-on: ubuntu-latest",
         "    steps:",
         "      - uses: actions/checkout@v4",
-        "        with:",
-        "          fetch-depth: 0",
         "      - uses: actions/setup-python@v5",
         "        with:",
         '          python-version: "3.12"',
         *_install_step(version),
+        *_fetch_base_step(with_tags=False),
         "      - name: Prove the change set under the tree's ruleset",
         "        env:",
         "          BASE_REF: origin/${{ github.base_ref }}",
