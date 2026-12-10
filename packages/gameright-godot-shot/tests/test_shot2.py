@@ -1139,6 +1139,14 @@ class FlowHeaderTests(unittest.TestCase):
 
 
 class CaptureArgvTests(unittest.TestCase):
+    def test_flow_header_scene_passes_through(self):
+        # A flow header's scene reaches the protocol argument
+        # unchanged, like a capture's: flow files are the tree's
+        # own data, and the tree's driver resolves its own names.
+        cfg = shot_flows._cfg_from_flow({"scene": "arena"})
+        argv = protocol.capture_argv("godot", Path("/game"), Path("/tmp/o.png"), cfg)
+        self.assertIn("--gameright-shot-scene=arena", argv)
+
     def test_movie_texts_dpr_args(self):
         cfg = protocol.ShotConfig(movie="/tmp/raw/f.png", texts=True, dpr=1.5)
         argv = protocol.capture_argv(Path("/game"), "godot", Path("/tmp/o.png"), cfg)
@@ -1996,8 +2004,8 @@ class CliDispatch2Tests(unittest.TestCase):
 class SceneDeclarationTests(unittest.TestCase):
     """`shot capture`'s scenes are the tree's declaration in
     tools/data/scenes.json (#207): a declaring tree's vocabulary is
-    enforced before any launch, an undeclaring tree keeps the
-    standing behaviour."""
+    enforced before any launch, an undeclaring tree accepts any
+    name, passed through verbatim (#239)."""
 
     def run_cli(self, argv):
         stream = io.StringIO()
@@ -2120,20 +2128,19 @@ class SceneDeclarationTests(unittest.TestCase):
             self.assertFalse((root / "_logs").exists())
 
     def test_undeclaring_tree_accepts_any_name(self):
-        # No scenes.json: any name is accepted and shot under the
-        # protocol's standing flag mapping (hub -> camp, an
-        # unrecognized name -> dungeon).
+        # No scenes.json: any name is accepted and passed to the
+        # driver verbatim — GameRight maps no name to another.
         with tempfile.TemporaryDirectory() as td:
             root = self._tree(td)
             fake = self._fake_godot(root)
             code, out = self._capture(root, fake, "--scene", "hub")
             self.assertEqual(code, 0, out)
             sidecar = root / "_logs" / "shots" / "hub-s42-f1.png.scene"
-            self.assertEqual(sidecar.read_text(encoding="utf-8"), "camp")
+            self.assertEqual(sidecar.read_text(encoding="utf-8"), "hub")
             code, out = self._capture(root, fake, "--scene", "arena")
             self.assertEqual(code, 0, out)
             sidecar = root / "_logs" / "shots" / "arena-s42-f1.png.scene"
-            self.assertEqual(sidecar.read_text(encoding="utf-8"), "dungeon")
+            self.assertEqual(sidecar.read_text(encoding="utf-8"), "arena")
 
 
 if __name__ == "__main__":

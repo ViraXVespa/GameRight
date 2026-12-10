@@ -628,7 +628,7 @@ def load_scenes(root: Path) -> tuple[list[tuple[str, str]] | None, str]:
     "" when the entry names none, meaning the scene's own name is
     the protocol flag it is shot under. (None, "") when the tree
     declares no scenes file: capture then accepts any scene name
-    and the protocol's standing flag mapping applies. A present
+    and passes it to the driver verbatim. A present
     but unreadable or misshapen file comes back as an error, never
     as a silent fall back to no declaration."""
     path = root / SCENE_DATA

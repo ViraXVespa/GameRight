@@ -709,13 +709,15 @@ class CapturePlumbingTests(unittest.TestCase):
         self.assertEqual(argv[0], "/opt/godot")
         self.assertIn("--path", argv)
         self.assertIn("--gameright-shot", argv)
-        self.assertIn("--gameright-shot-scene=camp", argv)  # hub maps to camp
+        self.assertIn("--gameright-shot-scene=hub", argv)  # the name passes through verbatim
         self.assertIn("--gameright-shot-seed=7", argv)
         self.assertIn("--gameright-shot-aim=0", argv)  # aim line off unless asked
 
-    def test_scene_flag_override_wins_over_the_standing_mapping(self):
+    def test_scene_flag_override_wins_and_names_pass_through(self):
         # A scenes.json entry's "flag" is the protocol flag verbatim;
-        # without one, the standing mapping applies (hub -> camp).
+        # without one, the scene name itself reaches the driver
+        # unchanged — no name is mapped to another, not even to
+        # "dungeon" (the retired table's fallback).
         argv = capture_argv(
             "/opt/godot", Path("/game"), Path("/out/p.png"),
             ShotConfig(scene="lobby", scene_flag="menu"),
@@ -724,6 +726,11 @@ class CapturePlumbingTests(unittest.TestCase):
         argv = capture_argv(
             "/opt/godot", Path("/game"), Path("/out/p.png"),
             ShotConfig(scene="arena"),
+        )
+        self.assertIn("--gameright-shot-scene=arena", argv)
+        argv = capture_argv(
+            "/opt/godot", Path("/game"), Path("/out/p.png"),
+            ShotConfig(scene="dungeon"),
         )
         self.assertIn("--gameright-shot-scene=dungeon", argv)
 
