@@ -75,8 +75,8 @@ gameright setup ci
 ```
 
 It detects the check surfaces the tree carries and writes
-`.github/workflows/gameright.yml` with one job per surface (see
-[core.md](core.md)). Other CI systems get no generator — the
+`.github/workflows/gameright.yml` with one job per wired surface
+(see [core.md](core.md)). Other CI systems get no generator — the
 workflow is a thin shell over these raw commands, run from the
 repo root on each pull request, and any CI can run them as-is
 (install `gameright` pinned to your project's version first):
@@ -94,13 +94,22 @@ gameright prove load-graph --root .     # when design/routes.yaml exists
 gameright doc task check --root .       # when design/tasks/ exists
 gameright prove file-cap --root .       # when the code roots hold code
 gameright prove script-cap --root .     # when the tree carries .gd files
-gameright prove deps                    # when the tree carries deps.toml
 
 # the diff-driven umbrella — the changelog job's shape: pull
 # requests only, full-history checkout, the range against the base
 gameright prove prove --root . --range "origin/<base>...HEAD"
                                         # when design/prove_rules.yaml exists
 ```
+
+`gameright prove deps` is deliberately not among them, on any CI
+system: it proves a machine is set up for the tools — the
+external programs the dependency manifests declare, actually
+installed — and a stock CI runner is never that machine, so
+wiring it would ship a job that is red from its first run
+without saying anything about the tree (issue #361). The
+generated workflow carries a comment saying so where the job
+would have stood. Run the check on a set-up machine instead —
+it is the setup gate this page opened with.
 
 ### Keeping generated surfaces fresh: the auto-render
 
