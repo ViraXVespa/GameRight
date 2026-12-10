@@ -218,6 +218,54 @@ class ShowcaseClaimsTests(unittest.TestCase):
             )
 
 
+class ShowcaseStampTests(unittest.TestCase):
+    """R4: every page carries the producer stamp of the catalog it
+    was generated from, so a floor regenerated from a stale or
+    truncated catalog is detectable from the pages themselves."""
+
+    def _catalog_stamp(self, showcase):
+        text = (ROOT / "generated" / "catalog.md").read_text(encoding="utf-8")
+        stamp = showcase.catalog_stamp(text)
+        self.assertIsNotNone(stamp, "generated/catalog.md carries no producer stamp")
+        return stamp
+
+    def test_committed_pages_carry_the_catalog_stamp(self):
+        showcase = _load_generator()
+        stamp = self._catalog_stamp(showcase)
+        pages = sorted(SITE.glob("*.html"))
+        self.assertTrue(pages, "no pages found")
+        for path in pages:
+            self.assertEqual(
+                showcase.catalog_stamp(path.read_text(encoding="utf-8")),
+                stamp,
+                f"site/{path.name} does not carry the catalog's producer stamp",
+            )
+
+    def test_fresh_generation_pages_carry_the_stamp(self):
+        showcase = _load_generator()
+        stamp = self._catalog_stamp(showcase)
+        files, problems = showcase.build(ROOT)
+        self.assertEqual(problems, [])
+        for rel, content in files.items():
+            if rel.endswith(".html"):
+                self.assertEqual(
+                    showcase.catalog_stamp(content),
+                    stamp,
+                    f"a fresh site/{rel} does not carry the catalog's stamp",
+                )
+
+    def test_stamp_round_trips_and_unstamped_text_has_none(self):
+        showcase = _load_generator()
+        stamp = {
+            "gameright": "0.2.0",
+            "commands": 80,
+            "registry_sha256": "a" * 64,
+        }
+        text = f"<!-- producer: {showcase.stamp_text(stamp)} -->\n<html></html>\n"
+        self.assertEqual(showcase.catalog_stamp(text), stamp)
+        self.assertIsNone(showcase.catalog_stamp("<html>no stamp here</html>"))
+
+
 class ShowcaseExampleTests(unittest.TestCase):
     def test_every_capture_carries_its_result_line(self):
         captures = sorted(EXAMPLES.glob("*.txt"))
