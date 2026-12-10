@@ -138,16 +138,10 @@ class CliDispatchTests(unittest.TestCase):
         self.assertIn("RESULT INFO", stream.getvalue())
 
 
-@unittest.skipUnless(HAVE_DEPS, "imglib dependencies (numpy, Pillow, OpenCV) not installed")
-class GoldenSurfaceTests(unittest.TestCase):
-    """The golden plate through the real CLI, against the real keyer."""
-
-    def setUp(self):
-        self._td = tempfile.TemporaryDirectory()
-        self.dir = Path(self._td.name)
-        self.src = self.dir / "nail.png"
-        self.src.write_bytes((GOLDEN / "sources" / "nail.png").read_bytes())
-        self.truth = GOLDEN / "truth" / "nail.png"
+class _TempDirRunMixin:
+    """Shared temp-dir teardown + CLI runner for the deps-present classes
+    below: each class's setUp builds self._td (a TemporaryDirectory) and
+    self.dir inside it; the mixin owns the identical tearDown/_run pair."""
 
     def tearDown(self):
         self._td.cleanup()
@@ -156,6 +150,18 @@ class GoldenSurfaceTests(unittest.TestCase):
         stream = io.StringIO()
         code = cli.main(argv, stream=stream)
         return code, stream.getvalue()
+
+
+@unittest.skipUnless(HAVE_DEPS, "imglib dependencies (numpy, Pillow, OpenCV) not installed")
+class GoldenSurfaceTests(_TempDirRunMixin, unittest.TestCase):
+    """The golden plate through the real CLI, against the real keyer."""
+
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.dir = Path(self._td.name)
+        self.src = self.dir / "nail.png"
+        self.src.write_bytes((GOLDEN / "sources" / "nail.png").read_bytes())
+        self.truth = GOLDEN / "truth" / "nail.png"
 
     def test_key_reaches_the_real_keyer(self):
         out = self.dir / "keyed.png"
@@ -297,7 +303,7 @@ class GoldenSurfaceTests(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_DEPS, "imglib dependencies (numpy, Pillow, OpenCV) not installed")
-class UnreadableInputTests(unittest.TestCase):
+class UnreadableInputTests(_TempDirRunMixin, unittest.TestCase):
     """An existing-but-unreadable image refuses plainly, in every command.
 
     The round-2 audit's finding: a text file named .png (and a PNG
@@ -318,14 +324,6 @@ class UnreadableInputTests(unittest.TestCase):
         self.trunc.write_bytes(good_bytes[:40])  # signature + partial header
         self.good = self.dir / "nail.png"
         self.good.write_bytes(good_bytes)
-
-    def tearDown(self):
-        self._td.cleanup()
-
-    def _run(self, argv: list[str]) -> tuple[int, str]:
-        stream = io.StringIO()
-        code = cli.main(argv, stream=stream)
-        return code, stream.getvalue()
 
     def _assert_refused(self, argv: list[str], named: Path):
         code, text = self._run(argv)
@@ -390,7 +388,7 @@ class UnreadableInputTests(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_DEPS, "imglib dependencies (numpy, Pillow, OpenCV) not installed")
-class UnusableOutputTests(unittest.TestCase):
+class UnusableOutputTests(_TempDirRunMixin, unittest.TestCase):
     """An unusable --out path refuses plainly, before any work.
 
     The round-11 audit's F1: a destination that is a folder, or whose
@@ -406,14 +404,6 @@ class UnusableOutputTests(unittest.TestCase):
         self.dir = Path(self._td.name)
         self.src = self.dir / "nail.png"
         self.src.write_bytes((GOLDEN / "sources" / "nail.png").read_bytes())
-
-    def tearDown(self):
-        self._td.cleanup()
-
-    def _run(self, argv: list[str]) -> tuple[int, str]:
-        stream = io.StringIO()
-        code = cli.main(argv, stream=stream)
-        return code, stream.getvalue()
 
     def _assert_refused(self, argv: list[str], error: str):
         code, text = self._run(argv)
@@ -479,7 +469,7 @@ class UnusableOutputTests(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_DEPS, "imglib dependencies (numpy, Pillow, OpenCV) not installed")
-class UncreatableOutputTests(unittest.TestCase):
+class UncreatableOutputTests(_TempDirRunMixin, unittest.TestCase):
     """Round-12 audit F1: a destination whose PARENT cannot be
     created — the path runs through an existing file, or into a
     place like /proc — passed the folder/extension checks and then
@@ -497,14 +487,6 @@ class UncreatableOutputTests(unittest.TestCase):
         # it can ever be created.
         self.blocker = self.dir / "blocker"
         self.blocker.write_bytes(b"a file, not a folder")
-
-    def tearDown(self):
-        self._td.cleanup()
-
-    def _run(self, argv: list[str]) -> tuple[int, str]:
-        stream = io.StringIO()
-        code = cli.main(argv, stream=stream)
-        return code, stream.getvalue()
 
     def _assert_unwritable(self, argv: list[str]):
         code, text = self._run(argv)

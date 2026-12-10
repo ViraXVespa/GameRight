@@ -162,25 +162,6 @@ def shrink(im: Image.Image, cap: int) -> Image.Image:
     s = cap / m
     return resize_rgba(im, (max(1, int(w * s)), max(1, int(h * s))))
 
-def fit_axis(im: Image.Image, *, width: int | None = None, height: int | None = None, to_int=int, empty: str = "none"):
-    """Crop to `im.getbbox()` and scale so the width (or the height) equals the given size.
-
-    Nearest when sizing up, premultiplied box average when sizing down. The other side follows the aspect
-    (at least 1 px, `to_int` turns it into pixels). Empty image: None, or the whole image as the box
-    when `empty="whole"`.
-    """
-    box = im.getbbox()
-    if box is None and empty != "whole":
-        return None
-    cropped = im.crop(box) if box is not None else im.copy()
-    if width is not None:
-        scale = width / max(1, cropped.size[0])
-        size = (width, max(1, to_int(cropped.size[1] * scale)))
-    else:
-        scale = height / max(1, cropped.size[1])
-        size = (max(1, to_int(cropped.size[0] * scale)), height)
-    return resize_rgba(cropped, size)
-
 def core_box(im: Image.Image, alpha_min: int = 128):
     """Box of the solid body (alpha >= alpha_min), falling back to any alpha."""
     return bbox(im, alpha_min) or im.convert("RGBA").getbbox()
