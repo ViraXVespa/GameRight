@@ -12,7 +12,10 @@ this group.
 
 - `gameright.godot_shot.protocol` — the shot protocol itself:
   `ShotConfig`, `capture_argv` (the `--gameright-shot-*` user args
-  a capture launches Godot with), the return-contract verdict
+  a capture launches Godot with — the scene name among them goes
+  verbatim: the tree's own driver resolves names to scenes, and a
+  `tools/data/scenes.json` entry's `flag` is the one declared
+  override), the return-contract verdict
   (`scan_output` / `assess_run`: the game writes the PNG to the
   `--gameright-shot-out=` path and prints `SHOT:` mark lines;
   PASS only on no timeout, no error lines, a sane PNG size band,
