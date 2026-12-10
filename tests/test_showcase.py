@@ -9,6 +9,10 @@ These tests pin the three promises the floor makes:
   catalog does not have;
 - freshness: the committed site is byte-identical to a fresh
   generation (the generate --check discipline, applied to the site);
+- currency: the header and footers name the version and command
+  count the generator derives from pyproject.toml and the
+  catalog, pinned against the catalog's producer stamp, so the
+  floor cannot name a superseded release or registry;
 - claims discipline (issue #109's rulings): no unqualified
   token-efficiency claim anywhere on the floor, the support matrix
   exactly as published (Python 3.11+ declared / CI-tested on 3.12,
@@ -264,6 +268,38 @@ class ShowcaseStampTests(unittest.TestCase):
         text = f"<!-- producer: {showcase.stamp_text(stamp)} -->\n<html></html>\n"
         self.assertEqual(showcase.catalog_stamp(text), stamp)
         self.assertIsNone(showcase.catalog_stamp("<html>no stamp here</html>"))
+
+
+class ShowcaseHeaderTests(unittest.TestCase):
+    """The index header and every footer name the version and the
+    command count the generator derives — the version from
+    pyproject.toml, the count from the catalog it parsed (issue
+    #251) — never hand-carried text. This test pins the rendered
+    line to those derived values and to the catalog's producer
+    stamp, so a future edit that hand-carries a version or a
+    count into the template fails here when the values move,
+    instead of quietly leaving the floor naming a superseded
+    release or registry."""
+
+    def test_header_and_footer_carry_the_derived_version_and_count(self):
+        showcase = _load_generator()
+        groups, _framing, _examples, version = showcase.load_inputs(ROOT)
+        total = sum(len(g["commands"]) for g in groups)
+        stamp = showcase.catalog_stamp(
+            (ROOT / "generated" / "catalog.md").read_text(encoding="utf-8")
+        )
+        self.assertIsNotNone(stamp, "generated/catalog.md carries no producer stamp")
+        self.assertEqual(version, stamp["gameright"])
+        self.assertEqual(total, stamp["commands"])
+        files, problems = showcase.build(ROOT)
+        self.assertEqual(problems, [])
+        index = files["index.html"]
+        self.assertIn(
+            f"Version {version} · {total} commands in "
+            f"{len(groups)} departments",
+            index,
+        )
+        self.assertIn(f"GameRight {version} ·", index)
 
 
 class ShowcaseExampleTests(unittest.TestCase):
