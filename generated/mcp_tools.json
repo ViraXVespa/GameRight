@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.2.1",
-    "commands": 80,
-    "registry_sha256": "91b4ba0131b9a6c4a0f9d92143a89700a5085039266d45464142189071710e04"
+    "commands": 81,
+    "registry_sha256": "d1e3fc1e4b5df9100987960007a365b6e6ece86d9f10129c14aec661b88ec9d4"
   },
   "tools": [
     {
@@ -2809,6 +2809,24 @@
       "inputSchema": {
         "type": "object",
         "properties": {}
+      }
+    },
+    {
+      "name": "gameright_status_bot_status",
+      "description": "The Refactorer's standing worklist for a tree: read the job table its constitution (protocol/refactorer.md) lays down, measure every job's punch list with the checks the table names (over-floor files and the sweep band, unconfessed duplicates, unmapped files, over-budget docs, the warnscan baseline), report whether main moved since the last measurement, and name the next job \u2014 one job, one change, then stop.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "root": {
+            "type": "string",
+            "description": "Tree to check (default: the project tree the working directory is in)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "default": false,
+            "description": "Measure and report, but record nothing: the wake state in design/bot-status.json does not move."
+          }
+        }
       }
     },
     {
