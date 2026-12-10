@@ -152,6 +152,15 @@ bridges to:
   CLI surfaces over the kit: duplicate-code detection and
   dead-code reporting for GDScript projects, imported lazily so
   a missing kit is a plain-words INFO, never a crash.
+- `gameright prove extract` is the kit's gated extract flow: name
+  a dupes cluster (by the key `prove dupes --gate` prints) and
+  one receiving owner, and it rules on the proposal — the
+  duplication measured and over the near-identical bar, no
+  do-not-merge pair (`tools/data/do_not_merge.json`) spanned,
+  the owner still under the floor with the moved code inside
+  it. A cluster the allow file confesses is reported as
+  resolved, not refused. The gate moves nothing; the moving
+  stays the cutter's work.
 - The kit also runs standalone (`python -m godot_qa`), and its
   checker registry, allow files, and project-layout
   configuration are documented in the
