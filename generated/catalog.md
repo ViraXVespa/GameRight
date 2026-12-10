@@ -3,8 +3,6 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.0 · registry: 80 commands · sha256: d5292d9d99c5f90fbda5a2101e38a2293f7d2cdd3bdcd963d8ffe1765bab2932
-
 ## look — Find things: lookups, summaries, route cards (read-only).
 
 ### `gameright look about`
@@ -155,7 +153,7 @@ Arguments:
 
 ### `gameright prove contracts`
 
-Check the command contract: every registered handler resolves, the CLI parser carries every command, and command ids and MCP tool names are unique.
+Check the command contract: every registered handler resolves and the CLI parser carries every command.
 
 Arguments: none.
 
@@ -370,7 +368,7 @@ Arguments: none.
 
 ### `gameright shot bake-check`
 
-Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch); the pairs are the tree's declaration in tools/data/bakes.json.
+Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch).
 
 Arguments:
 
@@ -383,7 +381,7 @@ Capture a posed-camera postcard of one scene through the game's shot protocol.
 Arguments:
 
 - `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
-- `--scene` (option, str) — Scene to shoot: a name the tree declares in tools/data/scenes.json (default: the first declared scene; on a tree that declares none, any name, default dungeon). The name reaches the game's driver verbatim, unless the declaration gives the scene a flag.
+- `--scene` (option, str, default dungeon) — Scene to shoot (default dungeon).
 - `--seed` (option, int, default 42) — Dungeon seed (default 42).
 - `--floor` (option, int, default 1) — Dungeon floor (default 1).
 - `--zoom` (option, str) — Camera zoom (default 1.0).
@@ -394,7 +392,6 @@ Arguments:
 - `--height` (option, int, default 0) — Window height px (0 keeps the project size).
 - `--settle-ms` (option, int, default 1000) — Milliseconds to settle before the capture (default 1000).
 - `--hud` (option, int, default -1) — 1 = HUD on, 0 = off, -1 = the game's default.
-- `--show` (option, int, default 0) — 1 = present the game in its window while shooting, 0 = hidden (default). A host that mounts the game in an uncontained viewport needs 1 for movie recording: Godot's movie maker records the root viewport, so a hidden game records black.
 - `--fixed-fps` (option, int, default 0) — Fixed engine frame delta, e.g. 60 (0 = real time).
 - `--aim-line` (flag) — Draw the player's aim line (default off in shots).
 - `--no-pixels` (flag) — Headless run: steps and asserts only, no PNGs.
@@ -500,8 +497,6 @@ Arguments:
 - `--game` (option, str) — Game tree to record in (default: --root).
 - `--out` (option, str) — MP4 path (default: <log-dir>/<name>/<name>.mp4).
 - `--keep-raw` (flag) — Keep the raw movie-maker frames.
-- `--show` (option, int, default -1) — 1 = present the game in its window while recording, 0 = hidden, -1 = the movie's own show value from the catalog, else hidden (default). Present it when the game's shot host mounts the game in an uncontained viewport: Godot's movie maker records the root viewport, so a hidden game records black frames.
-- `--lenient` (flag) — Cut the clip even when the run's verdict fails, if the recording reached its end mark; the result stays FAIL and reports the failures it was cut over.
 - `--timeout` (option, int, default 1800) — Godot timeout in seconds (default 1800).
 - `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
 - `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/movie).
@@ -748,7 +743,7 @@ Arguments:
 
 ### `gameright ship mips`
 
-Enable texture mipmaps on the 3D world imports (folders: the ship section's mip_dirs in design/routes.yaml, defaulting to assets/sprites, assets/tiles, assets/props, assets/fx).
+Enable texture mipmaps on the 3D world imports (assets/sprites, tiles, props, fx).
 
 Arguments:
 
@@ -766,14 +761,14 @@ Arguments:
 
 ### `gameright ship postexport`
 
-Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, and the streamed music the tree declares (ship section's music in design/routes.yaml, or --music) copied in; a tree that declares no music stamps without it.
+Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, streamed music.
 
 Arguments:
 
 - `target` (positional, str) — The export folder to stamp (the one holding index.html).
 - `--root` (option, str) — Game tree to work on (default: the project tree the working directory is in).
 - `--notes-only` (flag) — Only ensure the notes script tag in index.html.
-- `--music` (option, str) — Comma-separated streamed-music paths under --root, overriding the tree's declaration (default: the music declared in the ship section of design/routes.yaml; a tree that declares none stamps with no streamed music).
+- `--music` (option, str) — Comma-separated streamed-music paths under --root (default: assets/audio/music_dungeon.mp3, assets/audio/music_hub.wav).
 
 ## doc — Docs and numbers: documentation, tunables, catalogs.
 
@@ -884,9 +879,8 @@ Arguments:
 - `--milestone` (option, str) — The item's milestone id (add/set, milestone mode; empty on set moves the item to the holding pen).
 - `--pillar` (option, str) — The item's pillar id (add/set, pillar mode; empty on set moves the item to the holding pen).
 - `--status` (option, str) — New item status (set).
-- `--issue` (option, str) — The GitHub issue(s) the item tracks — one number or a comma-separated list (add/set; empty clears it on set). A cited item's state derives from its issues at generation time.
-- `--manual` (option, str) — Mark the item as kept by hand, with the reason (add/set; empty clears it on set). An item citing no issue must carry this mark — check fails an item with neither, since its state would have no source of truth.
-- `--repo` (option, str) — The GitHub repo as owner/name for board reads — derivation in list/show/render/check, plus issues and sync (default: inferred from the tree's git origin).
+- `--issue` (option, str) — The GitHub issue number the item tracks (add/set; empty clears it on set).
+- `--repo` (option, str) — Issues/sync only: the GitHub repo as owner/name (default: inferred from the tree's git origin).
 - `--dry-run` (flag) — Sync only: print what would change; write nothing.
 - `--needs` (option, str) — The item's needs note (add/set; empty clears it on set).
 - `--subgroup` (option, str) — The item's subgroup label, stored as its `group:` field (add/set; empty clears it on set). `--group` itself is the CLI's phase-group selector, so the flag is spelled --subgroup.
@@ -926,7 +920,7 @@ Arguments:
 - `--key` (option, str) — Tunable key or alias (get/set/add), or a key fragment to filter by (list).
 - `--set` (option, str) — The new Live cell text (set), or the new row's Live cell (add).
 - `--after` (option, str) — Existing key: the new row goes below its row (add).
-- `--system` (option, str) — Read only this system's file (default: every design/tunables*.md file). The vocabulary is the tree's own files: design/tunables.md is 'main', design/tunables-<name>.md is '<name>'.
+- `--system` (option, str) — Read only this system's file (default: all four tunables files).
 - `--verbose` (flag) — With get: every matching row with all its fields.
 - `--dry-run` (flag) — Report what would change; write nothing (set/add).
 
@@ -951,7 +945,7 @@ Arguments:
 
 ### `gameright setup starter`
 
-Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).
+Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).
 
 Arguments:
 
@@ -965,7 +959,7 @@ Arguments:
 - `--tool-area` (option, str, repeatable) — A tool area the tool-catalogues module writes a catalogue for, protocol/tools-<area>.md (repeatable; required by --module tool-catalogues).
 - `--roadmap-mode` (option, str) — The roadmap mode the starter's `doc roadmap init` scaffolds: milestones (default) or pillars.
 - `--classify` (flag) — Worksheet only: classify the tree's existing design/ and protocol/ docs (routes role, header status, functional class, proposed destination) and write nothing. The migration path for a tree that already has a corpus.
-- `--force` (flag) — Replace starter-managed files that already exist with different content (without it, a differing file is a refusal and nothing is written). Create-once files (changelog/README.md, SETUP_NOTES.md) are never replaced, with or without --force.
+- `--force` (flag) — Replace starter-managed files that already exist with different content (without it, a differing file is a refusal and nothing is written).
 
 ## status — Report progress: watched-repo packets a coordinator turns into a status report.
 
