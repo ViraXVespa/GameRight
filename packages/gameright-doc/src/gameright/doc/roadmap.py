@@ -90,36 +90,61 @@ is a plain-words refusal naming the line, never a stack trace or a
 silent misparse. There is no YAML library to lean on: core and this
 package are stdlib-only by design.
 
-An item may carry an ``issue:`` field — the number of the GitHub
-issue it tracks in the project's repo. That is the tie from the
-roadmap side; the tie from the GitHub side is a label per group —
-``milestone:<id>`` in milestone mode (e.g. ``milestone:M3``),
-``pillar:<id>`` in pillar mode — applied to issues by hand
-(creating labels is a human act; this tool never writes to
-GitHub). The ``issues`` action reconciles the two sides read-only,
-through the ``gh`` CLI: it reports issues carrying a group label
-no item claims, items naming an issue that lacks their group's
-label, and issue/item state mismatches (a closed issue whose item
-is not done, an open issue whose item is done). The what-remains
+An item may carry an ``issue:`` field — the GitHub issue(s) it
+tracks in the project's repo: one number, or a comma-separated
+list of them. That is the tie from the roadmap side; the tie
+from the GitHub side is a label per group — ``milestone:<id>``
+in milestone mode (e.g. ``milestone:M3``), ``pillar:<id>`` in
+pillar mode — applied to issues by hand (creating labels is a
+human act; this tool never writes to GitHub). The what-remains
 entries in ROADMAP.md and ``list`` output show an item's linked
-issue as ``#123``; the README block and the badge stay at summary
-granularity and do not.
+issues as ``#123``; the README block and the badge stay at
+summary granularity and do not.
 
-The ``sync`` action is the one deliberate bridge from GitHub back
-into the source (Vira's automation loop: tag on GitHub, sync,
-render). It reads the same universe as the drift read, through the
-same ``gh`` discipline and degradations, and writes only the
-local source: a linked issue that has closed pulls its item to
-done, and a labelled issue no item claims is imported into the
-holding pen (title and ``issue:`` from the issue, status from its
-state) with its group label reported as the suggested assignment
-— sync never assigns a group itself. An open issue under a done
-item is reported as a conflict for a human, never silently
-flipped back. ``--dry-run`` prints exactly what would change and
-writes nothing; a degraded sync (no ``gh``, no repo, no network)
-writes nothing either. ``render`` and ``check`` stay purely
-local and deterministic — sync is the only action whose result
-depends on GitHub state.
+**An item's state derives from the board** (#260, Vira's
+ruling): the stored ``status:`` is not authoritative for an
+item that cites issues. At generation time — ``list``,
+``show``, ``render`` and ``check`` — a cited item's state is
+computed from its issues' live states, read through the same
+``gh`` discipline as the drift read: done when every cited
+issue is closed, in-progress when some are closed, planned
+when none is. An item that cites no issue must instead carry
+``manual:`` — the reason its state is kept by hand — and its
+stored status is then its state by declaration. ``check``
+fails an item with neither: every item's state needs a source
+of truth, the board or a stated reason. When the board cannot
+be read (no ``gh``, no inferable repo, no network), derivation
+cannot run: the generation actions fall back to the stored
+statuses and SAY so — the output names itself source-state,
+UNMEASURED against the board — and ``check`` degrades to INFO
+for the derivation pass rather than failing an offline run or
+silently passing it. A partial read is no read: one unreadable
+cited issue degrades the whole derivation.
+
+The ``issues`` action reconciles the two sides read-only,
+through the ``gh`` CLI: it reports issues carrying a group
+label no item claims, items naming an issue that lacks their
+group's label, and disagreements between the board and the
+stored fallback statuses (a closed issue whose item's stored
+status is not done, an open issue whose item's stored status
+is done).
+
+The ``sync`` action is the one deliberate bridge from GitHub
+back into the source (Vira's automation loop: tag on GitHub,
+sync, render). It reads the same universe as the drift read,
+through the same ``gh`` discipline and degradations, and
+writes only the local source: a linked issue that has closed
+pulls its item's stored status to done (keeping the offline
+fallback fresh), and a labelled issue no item claims is
+imported into the holding pen (title and ``issue:`` from the
+issue, status from its state) with its group label reported
+as the suggested assignment — sync never assigns a group
+itself. An open issue under a done item is reported as a
+conflict for a human, never silently flipped back.
+``--dry-run`` prints exactly what would change and writes
+nothing; a degraded sync (no ``gh``, no repo, no network)
+writes nothing either. Sync is the only action that WRITES
+based on GitHub state; the generation actions only read it.
 
 Rendered outputs, all regenerated by ``render`` from the source
 alone: the progress block between ``<!-- roadmap:begin -->`` /
@@ -167,8 +192,8 @@ BADGE_REL = "roadmap-badge.json"
 BEGIN, END = "<!-- roadmap:begin -->", "<!-- roadmap:end -->"
 STATUSES = ("planned", "in-progress", "done", "pending-verification")
 ITEM_KEYS = (
-    "id", "title", "milestone", "pillar", "issue", "status", "needs",
-    "group", "stretch", "want",
+    "id", "title", "milestone", "pillar", "issue", "manual", "status",
+    "needs", "group", "stretch", "want",
 )
 MILESTONE_KEYS = ("title", "pillar", "stretch", "by")
 PILLAR_KEYS = ("title", "stretch", "by")
@@ -218,9 +243,18 @@ _SCAFFOLD_HEAD = """\
 # items: the pieces of work — id (lowercase kebab), title, the
 # group it belongs to (`milestone:` or `pillar:`, by mode), status,
 # and optional needs, group, stretch, want and issue (the GitHub
-# issue number the item tracks). An item with no group sits in the
+# issue number(s) the item tracks — one number, or a
+# comma-separated list). An item with no group sits in the
 # holding pen until it is assigned. Statuses: planned, in-progress,
 # done, pending-verification (an absent status means planned).
+#
+# An item's state DERIVES from the board: at generation time a
+# cited item's state is computed from its issues' live states
+# (done when every cited issue is closed, in-progress when some
+# are, planned when none is), and the stored status is only the
+# offline fallback. An item that cites no issue must carry
+# `manual:` — the reason its state is kept by hand — and `check`
+# fails an item with neither.
 #
 # A group's state is DERIVED from its items, never written here:
 # planned = no items yet, audited = items exist and none has
@@ -318,6 +352,23 @@ class Item:
     @property
     def issue(self) -> str:
         return self.fields.get("issue", "")
+
+    @property
+    def issues(self) -> list[int]:
+        """The GitHub issues this item cites, as numbers: the
+        `issue:` field is one number or a comma-separated list.
+        Malformed parts are skipped here — naming them is
+        `roadmap_problems`' job, not the reader's."""
+        out: list[int] = []
+        for part in self.issue.split(","):
+            part = part.strip()
+            if part.isdigit() and int(part) >= 1:
+                out.append(int(part))
+        return out
+
+    @property
+    def manual(self) -> str:
+        return self.fields.get("manual", "")
 
     @property
     def status(self) -> str:
@@ -751,18 +802,29 @@ def roadmap_problems(rm: Roadmap) -> list[str]:
             out.append(f"item {it.id} is declared twice")
         seen_items.add(it.id)
         if it.issue:
-            if not it.issue.isdigit() or int(it.issue) < 1:
+            nums: list[int] = []
+            bad = False
+            for part in it.issue.split(","):
+                part = part.strip()
+                if not part.isdigit() or int(part) < 1:
+                    bad = True
+                    break
+                nums.append(int(part))
+            if bad:
                 out.append(
                     f"{where}: `issue:` is {it.issue!r}; an issue number "
-                    "is expected (e.g. `issue: 119`)"
-                )
-            elif int(it.issue) in seen_issues:
-                out.append(
-                    f"{where}: issue #{it.issue} is also named by item "
-                    f"{seen_issues[int(it.issue)]}; the tie is one item per issue"
+                    "or comma-separated issue numbers are expected "
+                    "(e.g. `issue: 119` or `issue: 119, 120`)"
                 )
             else:
-                seen_issues[int(it.issue)] = it.id
+                for num in nums:
+                    if num in seen_issues:
+                        out.append(
+                            f"{where}: issue #{num} is also named by item "
+                            f"{seen_issues[num]}; the tie is one item per issue"
+                        )
+                    else:
+                        seen_issues[num] = it.id
         if not it.title:
             out.append(f"{where}: `title:` is empty")
         if rm.mode == "pillars":
@@ -792,6 +854,38 @@ def roadmap_problems(rm: Roadmap) -> list[str]:
             out.append(
                 f"{where}: `status:` is {it.fields.get('status')!r}; "
                 f"must be one of {', '.join(STATUSES)}"
+            )
+    return out
+
+
+def citation_problems(rm: Roadmap) -> list[str]:
+    """The #260 citation rule, enforced by `check` (not by the
+    format validation above, so the edit commands stay usable on a
+    roadmap that still has items to cite): every item either cites
+    the GitHub issue(s) it tracks — its state derives from the
+    board — or is marked `manual:` with the reason its state is
+    kept by hand. An item with neither has no source of truth for
+    its state, which is how a roadmap freezes while work lands."""
+    out: list[str] = []
+    for it in rm.items:
+        where = f"item {it.id or '(no id)'}"
+        if "manual" in it.fields and not it.manual.strip():
+            out.append(
+                f"{where} is marked `manual:` with no reason — the "
+                "marker must state why the item is kept by hand"
+            )
+        elif it.issues and it.manual:
+            out.append(
+                f"{where} cites issue(s) and is marked `manual:` — "
+                "the two state sources fight; cite the issue(s) or "
+                "mark it manual, not both"
+            )
+        elif not it.issues and not it.manual:
+            out.append(
+                f"{where} cites no issue and is not marked `manual:` "
+                "— its state has no source of truth: name the "
+                "issue(s) it tracks (`issue:`), or mark it `manual:` "
+                "with the reason it is kept by hand"
             )
     return out
 
@@ -1527,12 +1621,12 @@ def _field_lines(key: str, value: str, *, dash: bool) -> list[str]:
         # Only `true` is ever stored (absence is false); it is
         # written literally, not through the quoting scalar writer.
         return [first + "stretch: true"]
-    if key == "want":
+    if key in ("want", "manual"):
         wrapped = textwrap.wrap(
             " ".join(value.split()), width=72,
             break_long_words=False, break_on_hyphens=False,
         ) or [""]
-        return [first + "want: >-"] + ["      " + w for w in wrapped]
+        return [first + f"{key}: >-"] + ["      " + w for w in wrapped]
     return [first + f"{key}: {_scalar_text(value)}"]
 
 
@@ -1678,7 +1772,7 @@ def _append_section(lines: list[str], header: str, block: list[str]) -> None:
 
 def _item_block(
     iid: str, title: str, mid: str, pid: str, issue: str, needs: str,
-    group: str, stretch: str, want: str,
+    group: str, stretch: str, want: str, manual: str = "",
 ) -> list[str]:
     block = [
         f"  - id: {_scalar_text(iid)}",
@@ -1690,6 +1784,8 @@ def _item_block(
         block.append(f"    pillar: {_scalar_text(pid)}")
     if issue:
         block.append(f"    issue: {_scalar_text(issue)}")
+    if manual:
+        block += _field_lines("manual", manual, dash=False)
     block.append("    status: planned")
     if needs:
         block.append(f"    needs: {_scalar_text(needs)}")
@@ -1841,12 +1937,21 @@ def _do_milestone(root: Path, opts: dict) -> Found:
 
 
 def _issue_value(raw: str) -> str:
-    """A --issue value, canonical: digits naming an issue number >= 1."""
-    if not raw.isdigit() or int(raw) < 1:
-        raise _Refused(
-            f"--issue is {raw!r}; an issue number is expected (e.g. --issue 119)."
-        )
-    return str(int(raw))
+    """A --issue value, canonical: one issue number or a
+    comma-separated list of them, each >= 1, none repeated."""
+    nums: list[int] = []
+    for part in raw.split(","):
+        part = part.strip()
+        if not part.isdigit() or int(part) < 1:
+            raise _Refused(
+                f"--issue is {raw!r}; an issue number or comma-separated "
+                "issue numbers are expected (e.g. --issue 119 or "
+                "--issue 119,120)."
+            )
+        if int(part) in nums:
+            raise _Refused(f"--issue is {raw!r}; issue #{int(part)} repeats.")
+        nums.append(int(part))
+    return ", ".join(str(n) for n in nums)
 
 
 def _do_add(root: Path, opts: dict) -> Found:
@@ -1855,6 +1960,7 @@ def _do_add(root: Path, opts: dict) -> Found:
     mid = str(opts.get("milestone") or "")
     pid = str(opts.get("pillar") or "")
     issue = str(opts.get("issue") or "")
+    manual = str(opts.get("manual") or "")
     needs = str(opts.get("needs") or "")
     group = str(opts.get("group") or "")
     want = str(opts.get("want") or "")
@@ -1890,16 +1996,18 @@ def _do_add(root: Path, opts: dict) -> Found:
             known = ", ".join(m.id for m in rm.milestones) or "none"
             raise _Refused(f"milestone {mid} is not declared; milestones: {known}.")
         gid, gfield = mid, "milestone"
-    if issue and any(it.issue and int(it.issue) == int(issue) for it in rm.items):
-        raise _Refused(
-            f"issue #{issue} is already named by another item; "
-            "the tie is one item per issue."
-        )
+    if issue:
+        wanted = {int(p) for p in issue.split(", ")}
+        if any(wanted & set(it.issues) for it in rm.items):
+            raise _Refused(
+                f"issue #{issue} is already named by another item; "
+                "the tie is one item per issue."
+            )
     lines = before.text.split("\n")
     block = _item_block(
         iid, title, mid if rm.mode == "milestones" else "",
         pid if rm.mode == "pillars" else "", issue, needs, group,
-        stretch, want,
+        stretch, want, manual=manual,
     )
     at = _items_insert_at(rm)
     if at is None:
@@ -1929,8 +2037,8 @@ def _do_set(root: Path, opts: dict) -> Found:
         raise _Refused(f"no item {iid or '(none named)'}; items: {known}.")
     changes: list[tuple[str, str | None]] = []
     for key in (
-        "status", "milestone", "pillar", "issue", "title", "needs",
-        "group", "stretch", "want",
+        "status", "milestone", "pillar", "issue", "manual", "title",
+        "needs", "group", "stretch", "want",
     ):
         val = opts.get(key)
         if val is None:
@@ -1947,9 +2055,10 @@ def _do_set(root: Path, opts: dict) -> Found:
             continue
         if key == "issue":
             val = _issue_value(val)
+            wanted = {int(p) for p in val.split(", ")}
             holder = next(
                 (it for it in rm.items
-                 if it.id != iid and it.issue and int(it.issue) == int(val)),
+                 if it.id != iid and wanted & set(it.issues)),
                 None,
             )
             if holder is not None:
@@ -1984,14 +2093,14 @@ def _do_set(root: Path, opts: dict) -> Found:
             continue
         if key == "title" and not val.strip():
             raise _Refused("--title cannot be empty.")
-        if key in ("needs", "group", "want") and val == "":
+        if key in ("needs", "group", "want", "manual") and val == "":
             changes.append((key, None))
         else:
             changes.append((key, val))
     if not changes:
         raise _Refused(
             "set needs --status, --milestone, --pillar, --issue, "
-            "--title, --needs, --group, --stretch, or --want."
+            "--manual, --title, --needs, --group, --stretch, or --want."
         )
     lines = before.text.split("\n")
     changed: list[str] = []
@@ -2118,6 +2227,8 @@ def _do_show(rm: Roadmap, target: str, today: date) -> Found:
             lines.append(f"stretch: yes{via}")
         if item.issue:
             lines.append(f"issue: #{item.issue}")
+        if item.manual:
+            lines.append(f"manual: {item.manual}")
         if item.needs:
             lines.append(f"needs: {item.needs}")
         if item.group:
@@ -2215,8 +2326,19 @@ def _do_render(root: Path, rm: Roadmap) -> Found:
     return _pass(lines, changed=changed)
 
 
-def _do_check(root: Path, rm: Roadmap) -> Found:
+def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
+    """`check`: the format is valid, every item's state has a
+    source (citation or manual mark), and the rendered surfaces
+    agree with the state they should carry — the DERIVED state
+    when the board was read, the stored fallback when it was
+    not. The file↔source comparison stays as the floor; the
+    derivation pass is the ceiling, and when it cannot run the
+    check degrades to INFO (never a silent PASS over unread
+    reality, never a FAIL for being offline)."""
     problems = roadmap_problems(rm)
+    problems += citation_problems(rm)
+    eff = d.rm
+    cited = sum(1 for it in rm.items if it.issues)
     readme_path = root / README_REL
     readme_text: str | None = None
     if readme_path.is_file():
@@ -2238,7 +2360,7 @@ def _do_check(root: Path, rm: Roadmap) -> Found:
             except (OSError, UnicodeDecodeError):
                 current = None
                 problems.append(f"{DOC_REL} is not readable UTF-8 text")
-            if current is not None and not _doc_current(current, roadmap_doc(rm)):
+            if current is not None and not _doc_current(current, roadmap_doc(eff)):
                 problems.append(f"{DOC_REL} is stale: run `gameright doc roadmap render`")
         if not badge_exists:
             problems.append(f"{BADGE_REL} is missing: run `gameright doc roadmap render`")
@@ -2248,7 +2370,7 @@ def _do_check(root: Path, rm: Roadmap) -> Found:
             except (OSError, UnicodeDecodeError):
                 current_badge = None
                 problems.append(f"{BADGE_REL} is not readable UTF-8 text")
-            if current_badge is not None and current_badge != badge_text(rm):
+            if current_badge is not None and current_badge != badge_text(eff):
                 problems.append(
                     f"{BADGE_REL} is stale: run `gameright doc roadmap render`"
                 )
@@ -2259,15 +2381,23 @@ def _do_check(root: Path, rm: Roadmap) -> Found:
             )
         else:
             assert readme_text is not None
-            want = "\n".join([BEGIN, readme_block(rm), END])
+            want = "\n".join([BEGIN, readme_block(eff), END])
             if readme_text[span[0]:span[1]] != want:
                 problems.append(
                     f"{README_REL} roadmap block is stale: run `gameright doc roadmap render`"
                 )
     if problems:
-        return _problems_found(problems, rm)
-    done, total = _counts(rm.counted_items())
-    pen, pen_done = _pen_split(rm)
+        found = _problems_found(problems, rm)
+        if not d.live and cited:
+            found.lines.append(
+                "the derivation pass did not run: " + d.note
+                + " — the rendered surfaces were compared against "
+                "the source's stored status (source-state, "
+                "UNMEASURED against the board)"
+            )
+        return found
+    done, total = _counts(eff.counted_items())
+    pen, pen_done = _pen_split(eff)
     lines = [
         f"roadmap ok: {len(rm.groups())} {rm.group_noun}(s), "
         f"{total} item(s), {done} done"
@@ -2276,13 +2406,21 @@ def _do_check(root: Path, rm: Roadmap) -> Found:
         lines[0] += f", {pen} in the holding pen"
         if pen_done:
             lines[0] += f" ({pen_done} done)"
-    stretch = rm.stretch_items()
-    if stretch and not rm.stretch_phase():
+    stretch = eff.stretch_items()
+    if stretch and not eff.stretch_phase():
         lines[0] += f", {len(stretch)} stretch beyond the plan"
+    note = _derivation_line(d, cited)
+    if note:
+        lines.append(note)
     if span is None and not doc_exists and not badge_exists:
         lines.append("not rendered yet (no README markers, no ROADMAP.md)")
-    return _pass(lines, milestones=len(rm.milestones), items=total,
-                 done=done, pen=pen, pen_done=pen_done, problems=0)
+    fields = dict(
+        milestones=len(rm.milestones), items=total, done=done, pen=pen,
+        pen_done=pen_done, problems=0,
+    )
+    if not d.live and cited:
+        return Found(lines=lines, status="INFO", fields=fields)
+    return _pass(lines, **fields)
 
 
 # ---------------------------------------------------------------------------
@@ -2434,23 +2572,165 @@ def _read_universe(
             if rec is not None:
                 known[rec[0]] = rec[1]
     # Then the issues the items name, for the ones the label reads
-    # did not already surface.
+    # did not already surface. An item citing several issues needs
+    # every one of them read; one failed view makes the item
+    # unreadable.
     unreadable: list[Item] = []
     for it in rm.items:
-        if not it.issue:
-            continue
-        num = int(it.issue)
-        if num in known:
-            continue
-        rec = _issue_record(_gh_json(
-            "issue", "view", str(num), "--repo", repo,
-            "--json", "number,state,labels,title",
-        ))
-        if rec is None:
-            unreadable.append(it)
-        else:
-            known[rec[0]] = rec[1]
+        for num in it.issues:
+            if num in known:
+                continue
+            rec = _issue_record(_gh_json(
+                "issue", "view", str(num), "--repo", repo,
+                "--json", "number,state,labels,title",
+            ))
+            if rec is None:
+                if it not in unreadable:
+                    unreadable.append(it)
+            else:
+                known[rec[0]] = rec[1]
     return repo, known, unreadable
+
+
+def _claimed_by_issue(named: list[Item]) -> dict[int, Item]:
+    """Issue number → the item citing it, for every cited number
+    (an item citing several issues claims each of them)."""
+    claimed: dict[int, Item] = {}
+    for it in named:
+        for num in it.issues:
+            claimed[num] = it
+    return claimed
+
+
+# ---------------------------------------------------------------------------
+# derivation — item state read off the board (#260): a cited item's
+# state is computed from its issues' live states at generation
+# time; the stored `status:` is the offline fallback and the
+# manual items' declared state, never the authority for a cited
+# item. The read is the drift read's universe and discipline.
+# ---------------------------------------------------------------------------
+
+
+def _derived_status(states: list[str]) -> str:
+    """One cited item's state from its issues' live states: done
+    when every cited issue is closed, in-progress when some are
+    closed, planned when none is."""
+    if states and all(s == "CLOSED" for s in states):
+        return "done"
+    if any(s == "CLOSED" for s in states):
+        return "in-progress"
+    return "planned"
+
+
+def _read_issue_states(
+    root: Path, rm: Roadmap, opts: dict,
+) -> tuple[dict[int, str] | None, str]:
+    """(states, "") — the live state of every issue the roadmap's
+    items cite — or (None, reason) when the board cannot be read
+    whole. The read is `_read_universe` itself (the drift read's
+    universe: group labels plus the issues items name), so
+    derivation stands on exactly the read `issues` and `sync`
+    already trust. A partial read is no read: a cited issue that
+    could not be read degrades the whole derivation, with the
+    reason named."""
+    captured: list[str] = []
+
+    def info(lines: list[str], repo: str = "") -> Found:
+        captured.extend(lines)
+        return Found(lines=lines, status="INFO", fields={})
+
+    got = _read_universe(root, rm, opts, "derivation", "", info)
+    if isinstance(got, Found):
+        line = captured[0] if captured else "the GitHub read did not run"
+        reason = line.removesuffix(" The derivation was not run.")
+        return None, reason.rstrip()
+    repo, known, unreadable = got
+    if unreadable:
+        names = ", ".join(
+            f"item {it.id} (issue {it.issue})" for it in unreadable
+        )
+        return None, (
+            f"the issue(s) cited by {names} could not be read on "
+            f"{repo} through `gh` — the issue(s) may not exist"
+        )
+    return {num: rec["state"] for num, rec in known.items()}, ""
+
+
+@dataclass
+class Derivation:
+    """One derivation attempt's outcome: the roadmap to render
+    (derived when live, the source itself when not), whether the
+    board was read, the degradation reason when it was not, and
+    the items whose derived state differs from the stored one."""
+
+    rm: Roadmap
+    live: bool
+    note: str = ""
+    changed: list[str] = dc_field(default_factory=list)
+
+
+def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
+    """The roadmap with cited items' states derived from the
+    board. Manual items — and a roadmap citing nothing — keep
+    their stored states: there is nothing to derive, so the
+    result is live by construction. When the board cannot be
+    read whole, the source comes back unchanged and `live` is
+    False: the caller renders the fallback and names it."""
+    if not any(it.issues for it in rm.items):
+        return Derivation(rm=rm, live=True)
+    states, reason = _read_issue_states(root, rm, opts)
+    if states is None:
+        return Derivation(rm=rm, live=False, note=reason)
+    items: list[Item] = []
+    changed: list[str] = []
+    for it in rm.items:
+        if not it.issues:
+            items.append(it)
+            continue
+        derived = _derived_status([states[num] for num in it.issues])
+        if derived == it.status:
+            items.append(it)
+            continue
+        fields = dict(it.fields)
+        fields["status"] = derived
+        items.append(Item(fields=fields, spans=it.spans,
+                          start=it.start, end=it.end))
+        changed.append(it.id)
+    return Derivation(
+        rm=Roadmap(
+            pillars=rm.pillars, milestones=rm.milestones, items=items,
+            section_lines=rm.section_lines, mode_value=rm.mode_value,
+            start=rm.start, deadline=rm.deadline, top_lines=rm.top_lines,
+        ),
+        live=True, changed=changed,
+    )
+
+
+def _derivation_line(d: Derivation, cited: int) -> str | None:
+    """The provenance line a generation surface prints about the
+    state it just rendered: that the board was read (and where
+    it disagrees with the stored fallback), or that it could not
+    be and the state shown is source-state, UNMEASURED. None
+    when the roadmap cites nothing — there is nothing to derive
+    and nothing to confess."""
+    if not cited:
+        return None
+    if d.live:
+        if d.changed:
+            return (
+                "state derived live from GitHub issues: "
+                f"{len(d.changed)} item(s) differ from the source's "
+                f"stored status ({', '.join(d.changed)})"
+            )
+        return (
+            "state derived live from GitHub issues: every cited "
+            "item's derived state agrees with the source"
+        )
+    return (
+        f"state NOT derived: {d.note}; the state shown is the "
+        "source's stored status — source-state, UNMEASURED "
+        "against the board"
+    )
 
 
 def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
@@ -2469,7 +2749,7 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
             f"{prefix}<id> label and no roadmap item names an issue."
         ], repo)
     drift: list[str] = []
-    claimed = {int(it.issue): it for it in named}
+    claimed = _claimed_by_issue(named)
     declared = {g.id for g in rm.groups()}
     for num in sorted(known):
         rec = known[num]
@@ -2527,13 +2807,16 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
                 )
         if rec["state"] == "CLOSED" and it.status != "done":
             drift.append(
-                f"issue #{num} is closed but item {it.id} is {it.status}, "
-                "not done — mark the item done, or reopen the issue"
+                f"issue #{num} is closed, so item {it.id} derives done, "
+                f"but the source stores {it.status} — the stored status "
+                "is only the offline fallback now; `sync` pulls it "
+                "forward, and generation derives live either way"
             )
         elif rec["state"] == "OPEN" and it.status == "done":
             drift.append(
-                f"item {it.id} is done but issue #{num} is still open — "
-                "close the issue, or move the item back"
+                f"item {it.id} derives not-done from issue #{num}, "
+                "which is still open, but the source stores done — "
+                "close the issue, or correct the stored fallback"
             )
     for it in unreadable:
         drift.append(
@@ -2594,7 +2877,7 @@ def _do_sync(root: Path, opts: dict) -> Found:
     prefix = _group_label_prefix(rm)
     noun = rm.group_noun
     named = [it for it in rm.items if it.issue]
-    claimed = {int(it.issue): it for it in named}
+    claimed = _claimed_by_issue(named)
     if not known and not unreadable:
         # The #64 rule, as in the drift read: nothing was read, so
         # there is nothing a PASS could honestly claim.
@@ -2603,18 +2886,29 @@ def _do_sync(root: Path, opts: dict) -> Found:
             f"{prefix}<id> label and no roadmap item names an issue. "
             "The sync changed nothing."
         ], repo)
-    # Status pull: a closed linked issue moves its item to done.
-    # The reverse — an open issue under a done item — is a conflict
-    # for a human, never a silent flip back.
+    # Status pull: a closed linked issue moves its item to done —
+    # for an item citing several issues, only when ALL of them
+    # have closed (the derivation rule: done means the whole
+    # citation is closed). The reverse — an open issue under a
+    # done item — is a conflict for a human, never a silent flip
+    # back.
     pulls: list[Item] = []
     conflicts: list[str] = []
+    pulled_ids: set[str] = set()
     for num in sorted(claimed):
         it = claimed[num]
         rec = known.get(num)
         if rec is None:
             continue
         if rec["state"] == "CLOSED" and it.status != "done":
-            pulls.append(it)
+            if it.id in pulled_ids:
+                continue
+            states = [known[n]["state"] for n in it.issues if n in known]
+            if len(states) == len(it.issues) and all(
+                s == "CLOSED" for s in states
+            ):
+                pulls.append(it)
+                pulled_ids.add(it.id)
         elif rec["state"] == "OPEN" and it.status == "done":
             conflicts.append(
                 f"item {it.id} is done but issue #{num} is open — "
@@ -2647,9 +2941,13 @@ def _do_sync(root: Path, opts: dict) -> Found:
         target = fresh.item_by_id(it.id)
         assert target is not None
         if _set_field(lines, target, "status", "done"):
+            if len(it.issues) == 1:
+                evidence = f"(issue #{it.issues[0]} is closed)"
+            else:
+                cited = ", ".join(f"#{n}" for n in it.issues)
+                evidence = f"(issues {cited} are closed)"
             applied.append(
-                f"item {it.id}: status {it.status} -> done "
-                f"(issue #{int(it.issue)} is closed)"
+                f"item {it.id}: status {it.status} -> done {evidence}"
             )
     taken = {it.id for it in rm.items}
     for num, rec, glabels in imports:
@@ -2772,15 +3070,27 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     today = opts.get("today")
     if not isinstance(today, date):
         today = date.today()
-    if action == "list":
-        return _do_list(root, rm, today)
-    if action == "show":
-        return _do_show(rm, str(opts.get("id") or ""), today)
-    if action == "render":
-        return _do_render(root, rm)
     if action == "issues":
         return _do_issues(root, rm, opts)
-    return _do_check(root, rm)
+    # The generation actions derive item state from the board
+    # (#260): list, show, render and check all work on the derived
+    # roadmap when the board reads whole, and on the stored
+    # fallback — named as such in the output — when it does not.
+    d = _derive(root, rm, opts)
+    if action == "check":
+        return _do_check(root, rm, d)
+    if action == "list":
+        found = _do_list(root, d.rm, today)
+    elif action == "show":
+        found = _do_show(d.rm, str(opts.get("id") or ""), today)
+    else:  # render
+        found = _do_render(root, d.rm)
+    note = _derivation_line(
+        d, sum(1 for it in rm.items if it.issues)
+    )
+    if note:
+        found.lines.append(note)
+    return found
 
 
 def roadmap(ctx) -> tuple[str, dict]:
@@ -2789,7 +3099,7 @@ def roadmap(ctx) -> tuple[str, dict]:
         name: getattr(args, name, None)
         for name in (
             "id", "title", "milestone", "pillar", "status", "needs", "want",
-            "issue", "repo", "mode", "stretch", "by", "dry_run",
+            "issue", "manual", "repo", "mode", "stretch", "by", "dry_run",
         )
     }
     # The CLI flag is --subgroup (the CLI's --group is its phase-group

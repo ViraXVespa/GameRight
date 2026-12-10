@@ -2,7 +2,7 @@
   "producer": {
     "gameright": "0.2.0",
     "commands": 80,
-    "registry_sha256": "f12342fbcb35367c8fc5dba4bd6c3ac7eb2fc6ea56840481e8b4c698618beec2"
+    "registry_sha256": "d5292d9d99c5f90fbda5a2101e38a2293f7d2cdd3bdcd963d8ffe1765bab2932"
   },
   "tools": [
     {
@@ -2517,11 +2517,15 @@
           },
           "issue": {
             "type": "string",
-            "description": "The GitHub issue number the item tracks (add/set; empty clears it on set)."
+            "description": "The GitHub issue(s) the item tracks \u2014 one number or a comma-separated list (add/set; empty clears it on set). A cited item's state derives from its issues at generation time."
+          },
+          "manual": {
+            "type": "string",
+            "description": "Mark the item as kept by hand, with the reason (add/set; empty clears it on set). An item citing no issue must carry this mark \u2014 check fails an item with neither, since its state would have no source of truth."
           },
           "repo": {
             "type": "string",
-            "description": "Issues/sync only: the GitHub repo as owner/name (default: inferred from the tree's git origin)."
+            "description": "The GitHub repo as owner/name for board reads \u2014 derivation in list/show/render/check, plus issues and sync (default: inferred from the tree's git origin)."
           },
           "dry_run": {
             "type": "boolean",
