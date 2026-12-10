@@ -64,12 +64,15 @@ def register(registry: Registry) -> None:
         Command(
             name="docs-size",
             group="prove",
-            help="Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.",
+            help="Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first. With --dupes, run the repeated-sentence sweep instead (the demo's doc signal-to-noise half): sentences standing in two or more docs, each a candidate for one canonical home — a repeat confessed in the allow file with a written why stands resolved.",
             handler="gameright.prove.prove:docs_size_cmd",
             args=(
                 prove_root,
                 Arg("limit", type="int", default=8000, help="Size limit in bytes (default 8000)."),
                 Arg("all", kind="flag", help="List every doc, not only those at or over the limit."),
+                Arg("dupes", kind="flag", help="Run the repeated-sentence sweep over the same doc set instead of the size sweep (--limit and --all do not apply)."),
+                Arg("min-chars", type="int", default=60, help="--dupes: minimum normalized sentence length to compare (default 60)."),
+                Arg("allow", help="--dupes: allow file naming the confessed repeats (default design/doc-dupes-allow.json)."),
             ),
         )
     )

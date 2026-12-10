@@ -110,7 +110,20 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   each doc is judged under the first declared tier whose path
   patterns claim it, at that tier's limit, and the check FAILs
   while any doc stands over its budget — each listed row names
-  the tier it was judged under.
+  the tier it was judged under. With `--dupes`, docs-size runs
+  the repeated-sentence sweep over the same doc set instead
+  (the demo's doc signal-to-noise half): sentences of
+  `--min-chars` or more normalized characters (default 60)
+  standing in two or more docs, each a candidate for one
+  canonical home with pointers elsewhere. Sameness is the
+  demo's normalization — lowercase, non-alphanumerics to single
+  spaces — over prose with fenced code blocks blanked out. A
+  repeat confessed in `design/doc-dupes-allow.json` (a JSON
+  list of `{"sentence", "why"}` entries; `--allow` names
+  another file) stands resolved as INFO with its why quoted;
+  an unconfessed repeat FAILs, and so does an allow entry
+  naming a sentence no longer repeated — the file is the exact
+  list of kept confessions.
 - `file-cap` — the per-file-type size cap (issue #101): every file
   of each configured type under the tree's code roots is capped at
   its type's limit, and duplicate basenames within a type fail —
