@@ -91,7 +91,7 @@ def register(registry: Registry) -> None:
             handler="gameright.godot.gates:warnscan_cmd",
             args=(
                 prove_root,
-                Arg("baseline", help="Baseline JSON to diff against: any NEW finding fails."),
+                Arg("baseline", help="Baseline JSON to diff against, per area: any NEW finding fails; FIXED findings are reported, never fail."),
                 Arg("save-baseline", help="Write the current findings as a baseline JSON here."),
                 Arg("timeout", type="int", default=120, help="Seconds allowed per Godot run (default 120)."),
                 godot_arg,
