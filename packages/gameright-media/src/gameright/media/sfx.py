@@ -33,6 +33,8 @@ from pathlib import Path
 
 from gameright.core.found import Found, _rel, _root
 
+from .track import _is_number
+
 SR = 22050
 DEFAULT_SPEC = "tools/data/sfx-cues.json"
 DEFAULT_OUT_DIR = "assets/audio"
@@ -139,10 +141,6 @@ def write_wav(path: Path, samples: list[float], scale: int = 32000) -> None:
 # ---------------------------------------------------------------------------
 # cue spec
 # ---------------------------------------------------------------------------
-
-
-def _is_number(value) -> bool:
-    return not isinstance(value, bool) and isinstance(value, (int, float))
 
 
 def _graph_error(node, prefix: str = "") -> str | None:
