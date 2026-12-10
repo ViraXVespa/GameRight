@@ -952,6 +952,11 @@
           "default": -1,
           "description": "1 = HUD on, 0 = off, -1 = the game's default."
         },
+        "show": {
+          "type": "integer",
+          "default": 0,
+          "description": "1 = present the game in its window while shooting, 0 = hidden (default). A host that mounts the game in an uncontained viewport needs 1 for movie recording: Godot's movie maker records the root viewport, so a hidden game records black."
+        },
         "fixed_fps": {
           "type": "integer",
           "default": 0,
@@ -1258,6 +1263,11 @@
           "type": "boolean",
           "default": false,
           "description": "Keep the raw movie-maker frames."
+        },
+        "show": {
+          "type": "integer",
+          "default": -1,
+          "description": "1 = present the game in its window while recording, 0 = hidden, -1 = the movie's own show value from the catalog, else hidden (default). Present it when the game's shot host mounts the game in an uncontained viewport: Godot's movie maker records the root viewport, so a hidden game records black frames."
         },
         "lenient": {
           "type": "boolean",

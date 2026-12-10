@@ -247,6 +247,7 @@ def _cfg_from_args(args, zoom_default: float = 1.0) -> tuple[ShotConfig, str]:
         height=int(getattr(args, "height", 0) or 0),
         settle_ms=int(getattr(args, "settle_ms", 1000) or 0),
         hud=int(getattr(args, "hud", -1) if getattr(args, "hud", None) is not None else -1),
+        show=_int_arg(args, "show", 0),
         fixed_fps=int(getattr(args, "fixed_fps", 0) or 0),
         aim_line=bool(getattr(args, "aim_line", False)),
         no_pixels=bool(getattr(args, "no_pixels", False)),
@@ -275,6 +276,10 @@ def capture(ctx) -> tuple[str, dict]:
         return "FAIL", {"found": 0}
     if cfg.floor < 1:
         ctx.out.line(f"Bad --floor: {cfg.floor} is not a positive whole number. Floors are 1-based.")
+        return "FAIL", {"found": 0}
+    if cfg.show not in (0, 1):
+        ctx.out.line(f"Bad --show: {cfg.show} is not 0 or 1. "
+                     "1 presents the game window while shooting, 0 keeps it hidden.")
         return "FAIL", {"found": 0}
     scenes, scene_err = load_scenes(root)
     if scene_err:

@@ -739,6 +739,8 @@ def _cfg_from_flow(data: dict) -> ShotConfig:
             cfg.scene = str(value)
         elif key == "hud":
             cfg.hud = 1 if value else 0
+        elif key == "show":
+            cfg.show = 1 if value else 0
         elif key == "zoom":
             cfg.zoom, _ = _float(value, cfg.zoom)
         elif key == "settle_ms":
