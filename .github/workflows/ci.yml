@@ -1,0 +1,323 @@
+name: CI
+
+# The repo's CI: the full install chain, the nine test suites, the
+# wheel builds, the per-package independence matrix and the
+# wheelhouse install smoke. These jobs lived in changelog-pr.yml
+# until issue #330 — that file claimed to check changelog entries
+# while running all of this — and moved here unchanged: same steps,
+# same trigger, same matrix. The changelog-entry check itself stays
+# in changelog-pr.yml ("Changelog (PR check)").
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # External deps are a repo requirement (deps.toml), not optional
+      # extras: install them before running the suite, so dep-backed
+      # tests (media clip's ffmpeg/ffprobe work, the prove gates'
+      # Godot work) actually run instead of silently skipping.
+      - name: Install declared external deps (deps.toml)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb fontconfig tesseract-ocr
+          python3 -m pip install Pillow
+      # gameright-core (packages/gameright-core) is the foundation
+      # package the built-in toolsets now stand on — stdlib-only, so
+      # installing it costs nothing — and the CLI imports it on every
+      # run, while the bridge test and the package's own suite below
+      # actually run.
+      - name: Install the gameright-core package (stdlib-only)
+        run: python3 -m pip install ./packages/gameright-core
+      # gameright-img (packages/gameright-img) carries the imglib
+      # library folded in; the library's deps are declared in that
+      # package's own pyproject, not in deps.toml — that boundary
+      # stands. But its tests are this repo's tests too: install the
+      # package itself (one place for the pins: its own metadata) so
+      # the bridge test in tests/ and the package's own suite below
+      # actually run instead of skipping for want of numpy/OpenCV.
+      # (This install also puts the img group's `gameright.commands`
+      # entry point on the machine, like the other toolset installs
+      # below; the root distribution declares it as a dependency.)
+      - name: Install the gameright-img package (the folded imglib library's declared deps)
+        run: python3 -m pip install ./packages/gameright-img
+      # gameright-doc (packages/gameright-doc) is the first built-in
+      # toolset split into its own distribution (step 4) — stdlib-only
+      # over gameright-core. Installing it puts the doc group's
+      # `gameright.commands` entry point on the machine, and the root
+      # distribution below declares it as a dependency.
+      - name: Install the gameright-doc package (stdlib-only)
+        run: python3 -m pip install ./packages/gameright-doc
+      # gameright-media (packages/gameright-media) is the second
+      # built-in toolset split into its own distribution (step 4) —
+      # over gameright-core plus Pillow (declared in its pyproject
+      # since step 7; ffmpeg/ffprobe are external deps, installed
+      # above). Installing it puts the media group's
+      # `gameright.commands` entry point on the machine, and the root
+      # distribution below declares it as a dependency.
+      - name: Install the gameright-media package
+        run: python3 -m pip install ./packages/gameright-media
+      # gameright-look (packages/gameright-look) is the third built-in
+      # toolset split into its own distribution (step 4) — stdlib-only
+      # over gameright-core. Installing it puts the look group's
+      # generic commands' `gameright.commands` entry point on the
+      # machine, and the root distribution below declares it as a
+      # dependency. (The look group's Godot third ships in the
+      # gameright-godot package, installed below.)
+      - name: Install the gameright-look package (stdlib-only)
+        run: python3 -m pip install ./packages/gameright-look
+      # gameright-prove (packages/gameright-prove) is the fourth
+      # built-in toolset split into its own distribution (step 4) —
+      # stdlib-only over gameright-core. Installing it puts the prove
+      # group's generic commands' `gameright.commands` entry point on
+      # the machine, and the root distribution below declares it as a
+      # dependency. (The prove group's Godot half ships in the
+      # gameright-godot package, installed below.)
+      - name: Install the gameright-prove package (stdlib-only)
+        run: python3 -m pip install ./packages/gameright-prove
+      # gameright-godot (packages/gameright-godot) is the Godot
+      # toolset split (step 5) — stdlib-only over gameright-core,
+      # gameright-doc and gameright-prove (all installed above, since
+      # pip must find those declared deps already present). It also
+      # carries the godot_qa kit folded in, so installing it is what
+      # makes `gameright prove deps` below find the godot_qa module
+      # present, while the bridge test and the package's own suite
+      # (the kit's included) actually run.
+      - name: Install the gameright-godot package (stdlib-only)
+        run: python3 -m pip install ./packages/gameright-godot
+      # gameright-godot-shot (packages/gameright-godot-shot) is the
+      # Godot shot toolset split (step 5) — stdlib-only over
+      # gameright-core (its movie encode reaches gameright-media's
+      # clip module lazily, and gameright-media is installed above).
+      # Installing it puts the shot group's `gameright.commands`
+      # entry point on the machine, and the root distribution below
+      # declares it as a dependency.
+      - name: Install the gameright-godot-shot package (stdlib-only)
+        run: python3 -m pip install ./packages/gameright-godot-shot
+      # The gameright distribution (repo root) is a pure metapackage
+      # since issue #98: exact pins on the toolsets above, no code or
+      # entry points of its own — each toolset install above is what
+      # put that toolset's `gameright.commands` entry points on the
+      # machine. Installing the metapackage here proves the umbrella
+      # itself installs cleanly over them.
+      - name: Install the gameright package (the pure metapackage)
+        run: python3 -m pip install .
+      # Godot is a declared dep too (deps.toml): fetch the pinned
+      # release from the Godot project's official GitHub releases,
+      # verify the archive against the release's own SHA512 checksums
+      # before unpacking it, and install the binary at the pinned
+      # layout the tools discover (~/.local/share/godot/), with
+      # GODOT_BIN naming it explicitly for the steps that follow.
+      # No workflow in this repo caches downloads, so the archive is
+      # fetched fresh each run (~60 MB, a few seconds).
+      - name: Install Godot (deps.toml)
+        env:
+          GODOT_VERSION: "4.7.2"
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          archive="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          install_dir="$HOME/.local/share/godot"
+          mkdir -p "$install_dir" "$RUNNER_TEMP/godot"
+          cd "$RUNNER_TEMP/godot"
+          curl -fsSLO "$base/$archive"
+          curl -fsSLO "$base/SHA512-SUMS.txt"
+          grep "  $archive\$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$archive"
+          install -m 0755 "Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$install_dir/"
+          echo "GODOT_BIN=$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+          "$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --version
+      - name: Prove the declared deps are present
+        run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps
+      # Suite steps run shortest → longest (Vira's direction,
+      # 2026-12-09; medians measured over five recent PR runs —
+      # see PR for #258): generated-surfaces ~0s, look ~0s, doc ~1s,
+      # prove ~1s, root ~2s, img ~3s, godot-shot ~4s, core ~7s,
+      # media ~25s, godot ~52s. The generated-surfaces check needs
+      # the installs above, not the suites, so it leads: a stale
+      # surface fails in seconds instead of after every suite.
+      - name: Generated surfaces are current
+        run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright.core.generate --check
+      - name: gameright-look package tests
+        run: python3 -m unittest discover -s packages/gameright-look/tests
+      - name: gameright-doc package tests
+        run: python3 -m unittest discover -s packages/gameright-doc/tests
+      - name: gameright-prove package tests
+        run: python3 -m unittest discover -s packages/gameright-prove/tests
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests
+      - name: gameright-img package tests
+        run: python3 -m unittest discover -s packages/gameright-img/tests
+      - name: gameright-godot-shot package tests
+        run: python3 -m unittest discover -s packages/gameright-godot-shot/tests
+      - name: gameright-core package tests
+        run: python3 -m unittest discover -s packages/gameright-core/tests
+      - name: gameright-media package tests
+        run: python3 -m unittest discover -s packages/gameright-media/tests
+      - name: gameright-godot package tests
+        run: python3 -m unittest discover -s packages/gameright-godot/tests
+
+  # Step 7: the matrix is generated from the packages/ tree, never
+  # hand-listed — a new toolset directory joins every leg below by
+  # existing, which is the organic-growth premise made mechanical.
+  list-packages:
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.list.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PYEOF'
+          import json
+          from pathlib import Path
+          names = sorted(
+              p.name for p in Path("packages").iterdir()
+              if (p / "pyproject.toml").is_file()
+          )
+          print(f"packages={json.dumps(names)}")
+          PYEOF
+
+  # Build every distribution (root metapackage + each package) as
+  # sdist + wheel and check the metadata the way PyPI will. Nothing
+  # before step 7 ever built a wheel: this job is the difference
+  # between "PyPI-ready" as a claim and as a fact. Publication is a
+  # separate, later decision — this job builds and checks only.
+  build-wheels:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the build tooling
+        run: python3 -m pip install build twine
+      - name: Build every distribution into the wheelhouse
+        run: |
+          set -euo pipefail
+          mkdir -p wheelhouse
+          python3 -m build --outdir wheelhouse .
+          for pkg in packages/*/; do
+            python3 -m build --outdir wheelhouse "$pkg"
+          done
+          ls -1 wheelhouse
+      - name: Check the built metadata (twine check)
+        run: python3 -m twine check wheelhouse/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheelhouse
+          path: wheelhouse/
+
+  # Per-package independence: the pick-and-choose promise, tested.
+  # Each leg installs ONLY its package (plus its declared GameRight
+  # deps) from the wheelhouse into a clean venv and runs that
+  # package's own suite from the checkout. The GameRight dists must
+  # come from the wheelhouse, never the index: the published dists
+  # carry the same version numbers, and with the index enabled pip
+  # silently downloads the last release instead — the leg then tests
+  # published code against this change's suites (the gameright-godot
+  # leg ran red from PR #59 on exactly that). So the install mirrors
+  # the wheelhouse job: third-party deps (Pillow/numpy/OpenCV) from
+  # the index first, then the package with --no-index.
+  package-independence:
+    needs: [list-packages, build-wheels]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.list-packages.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheelhouse
+          path: wheelhouse
+      # Same external-deps story as the tests job: some suites drive
+      # ffmpeg/Godot/tesseract-backed behaviour and must not silently
+      # skip for want of a binary.
+      - name: Install declared external deps (deps.toml)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb fontconfig tesseract-ocr
+      # Only the two Godot toolsets' suites ever invoke the Godot
+      # binary. The other six packages' suites were verified to run
+      # identically (same test count, same skips, all passing) with
+      # no Godot on the machine — their godot mentions are fixture
+      # strings, injected fakes, or stubs for the absent toolset
+      # (evidence in the PR for #258) — so their legs skip this
+      # install instead of paying for a binary they cannot use.
+      - name: Install Godot (deps.toml)
+        if: matrix.package == 'gameright-godot' || matrix.package == 'gameright-godot-shot'
+        env:
+          GODOT_VERSION: "4.7.2"
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          archive="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          install_dir="$HOME/.local/share/godot"
+          mkdir -p "$install_dir" "$RUNNER_TEMP/godot"
+          cd "$RUNNER_TEMP/godot"
+          curl -fsSLO "$base/$archive"
+          curl -fsSLO "$base/SHA512-SUMS.txt"
+          grep "  $archive\$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$archive"
+          install -m 0755 "Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$install_dir/"
+          echo "GODOT_BIN=$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Install only this package into a clean venv
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install Pillow numpy opencv-python-headless
+          "$RUNNER_TEMP/venv/bin/pip" install --no-index --find-links wheelhouse "${{ matrix.package }}"
+      - name: Run this package's suite alone
+        run: |
+          if [ -d "packages/${{ matrix.package }}/tests" ]; then
+            "$RUNNER_TEMP/venv/bin/python" -m unittest discover -s "packages/${{ matrix.package }}/tests"
+          fi
+
+  # The wheelhouse install test: the metapackage, installed from the
+  # built wheels with no index for the GameRight distributions
+  # themselves (third-party deps — Pillow/numpy/OpenCV — are installed
+  # from the index first; the GameRight set comes only from the
+  # wheelhouse), must yield the full federated registry.
+  wheelhouse:
+    needs: build-wheels
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheelhouse
+          path: wheelhouse
+      - name: Install the metapackage from the wheelhouse alone
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install Pillow numpy opencv-python-headless
+          "$RUNNER_TEMP/venv/bin/pip" install --no-index --find-links wheelhouse gameright
+      - name: Smoke the full registry from the installed metapackage
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" - <<'PYEOF'
+          from gameright.core.registry import load_registry
+          count = len(load_registry().commands())
+          assert count == 83, f"expected the full 83-command registry, got {count}"
+          print(f"registry OK: {count} commands")
+          PYEOF
+          for group in look prove doc media img ship shot lint setup status; do
+            "$RUNNER_TEMP/venv/bin/gameright" "$group" about > /dev/null
+            echo "group OK: $group"
+          done
