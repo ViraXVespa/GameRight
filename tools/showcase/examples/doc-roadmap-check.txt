@@ -1,2 +1,3 @@
-roadmap ok: 3 pillar(s), 13 item(s), 12 done, 1 in the holding pen (4 done), 3 stretch beyond the plan
-RESULT PASS action=check milestones=0 items=13 done=12 pen=1 pen_done=4 problems=0
+roadmap ok: 3 pillar(s), 16 item(s), 15 done, 0 in the holding pen (5 done)
+state derived live from GitHub issues: every cited item's derived state agrees with the source
+RESULT PASS action=check milestones=0 items=16 done=15 pen=0 pen_done=5 problems=0

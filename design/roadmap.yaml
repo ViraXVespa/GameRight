@@ -30,6 +30,9 @@ items:
   - id: define-once-registry
     title: Define-once command registry
     pillar: P1
+    manual: >-
+      landed in the pre-issue-tracking build-out (0.1.0); its state is
+      certified by the shipped packages and the changelog, not by an issue
     status: done
     want: >-
       Every command is defined once in its toolset; core discovers toolsets
@@ -37,10 +40,16 @@ items:
   - id: contract-kit
     title: "Contract kit: RESULT grammar, stdout budgets"
     pillar: P1
+    manual: >-
+      landed in the pre-issue-tracking build-out (0.1.0); its state is
+      certified by the shipped packages and the changelog, not by an issue
     status: done
   - id: generated-surfaces
     title: Generated CLI, MCP and catalog surfaces
     pillar: P1
+    manual: >-
+      landed in the pre-issue-tracking build-out (0.1.0); its state is
+      certified by the shipped packages and the changelog, not by an issue
     status: done
     want: >-
       The CLI parser, the MCP tool list and the command catalog all generate
@@ -48,30 +57,51 @@ items:
   - id: changelog-mechanics
     title: Changelog mechanics and derived versions
     pillar: P1
+    manual: >-
+      landed in the pre-issue-tracking build-out (0.1.0); its state is
+      certified by the shipped packages and the changelog, not by an issue
     status: done
   - id: doc-toolset
     title: Doc toolset
     pillar: P1
+    manual: >-
+      landed in the pre-issue-tracking build-out (0.1.0); its state is
+      certified by the shipped packages and the changelog, not by an issue
     status: done
   - id: look-toolset
     title: Look toolset
     pillar: P1
+    manual: >-
+      landed in the pre-issue-tracking build-out (0.1.0); its state is
+      certified by the shipped packages and the changelog, not by an issue
     status: done
   - id: prove-toolset
     title: Prove toolset
     pillar: P1
+    manual: >-
+      landed in the pre-issue-tracking build-out (0.1.0); its state is
+      certified by the shipped packages and the changelog, not by an issue
     status: done
   - id: media-toolset
     title: Media toolset
     pillar: P1
+    manual: >-
+      landed in the pre-issue-tracking build-out (0.1.0); its state is
+      certified by the shipped packages and the changelog, not by an issue
     status: done
   - id: img-toolset
     title: Img toolset
     pillar: P1
+    manual: >-
+      landed in the pre-issue-tracking build-out (0.1.0); its state is
+      certified by the shipped packages and the changelog, not by an issue
     status: done
   - id: godot-toolsets
     title: Godot and Godot shot toolsets (optional)
     pillar: P1
+    manual: >-
+      landed in the pre-issue-tracking build-out (0.1.0); its state is
+      certified by the shipped packages and the changelog, not by an issue
     status: done
   - id: code-map-python
     title: Code-map support for Python codebases
@@ -92,6 +122,7 @@ items:
   - id: second-reference-project
     title: A second, non-WDB reference project on the generic path
     pillar: P2
+    issue: 97
     status: done
     want: >-
       The reframe's named follow-up: portability proven against a project that

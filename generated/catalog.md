@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.0 · registry: 80 commands · sha256: f12342fbcb35367c8fc5dba4bd6c3ac7eb2fc6ea56840481e8b4c698618beec2
+Producer: gameright 0.2.0 · registry: 80 commands · sha256: d5292d9d99c5f90fbda5a2101e38a2293f7d2cdd3bdcd963d8ffe1765bab2932
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -884,8 +884,9 @@ Arguments:
 - `--milestone` (option, str) — The item's milestone id (add/set, milestone mode; empty on set moves the item to the holding pen).
 - `--pillar` (option, str) — The item's pillar id (add/set, pillar mode; empty on set moves the item to the holding pen).
 - `--status` (option, str) — New item status (set).
-- `--issue` (option, str) — The GitHub issue number the item tracks (add/set; empty clears it on set).
-- `--repo` (option, str) — Issues/sync only: the GitHub repo as owner/name (default: inferred from the tree's git origin).
+- `--issue` (option, str) — The GitHub issue(s) the item tracks — one number or a comma-separated list (add/set; empty clears it on set). A cited item's state derives from its issues at generation time.
+- `--manual` (option, str) — Mark the item as kept by hand, with the reason (add/set; empty clears it on set). An item citing no issue must carry this mark — check fails an item with neither, since its state would have no source of truth.
+- `--repo` (option, str) — The GitHub repo as owner/name for board reads — derivation in list/show/render/check, plus issues and sync (default: inferred from the tree's git origin).
 - `--dry-run` (flag) — Sync only: print what would change; write nothing.
 - `--needs` (option, str) — The item's needs note (add/set; empty clears it on set).
 - `--subgroup` (option, str) — The item's subgroup label, stored as its `group:` field (add/set; empty clears it on set). `--group` itself is the CLI's phase-group selector, so the flag is spelled --subgroup.

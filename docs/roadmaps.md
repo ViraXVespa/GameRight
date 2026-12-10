@@ -9,26 +9,43 @@ this guide is the concepts and the everyday loop.
 
 ## What a roadmap is here
 
-One file, `design/roadmap.yaml`, is the single source of truth
-for the project's plan. Everything else — the progress block in
-the README, the full `ROADMAP.md`, the badge — is **generated
-from that file**. Never edit a generated output to change the
+One file, `design/roadmap.yaml`, holds the plan itself — the
+items, their prose, and the issues they cite. Everything else
+— the progress block in the README, the full `ROADMAP.md`,
+the badge — is **generated**: the plan from that file, and
+each cited item's state derived live from the board (see the
+next section). Never edit a generated output to change the
 plan; edit the source (through the commands below) and
 re-render. The commands are the same ones a human runs; there
 is no separate agent API to learn, though the MCP path at the
 end of this guide reaches the same handler.
 
 The plan is made of **items** — one per piece of work — and
-**groups** that items belong to. An item's state is what you
-record; a group's state is **derived** from its items, never
-written down: a group with no items is *planned*, with items
-none of which has started is *audited*, with some pieces
-started or done is *in progress*, and with every piece done is
-*done*. (The *audited* step — splitting a planned group into
-separate, planned, independently tackleable items — is
-recommended but optional; nothing forces a group to pause
-there. And *pending-verification* — built, confirmation
+**groups** that items belong to. A group's state is **derived**
+from its items, never written down: a group with no items is
+*planned*, with items none of which has started is *audited*,
+with some pieces started or done is *in progress*, and with
+every piece done is *done*. (The *audited* step — splitting a
+planned group into separate, planned, independently tackleable
+items — is recommended but optional; nothing forces a group to
+pause there. And *pending-verification* — built, confirmation
 outstanding — never counts as done.)
+
+An item's state **derives from the board**: an item cites the
+GitHub issue(s) it tracks (`issue: 123`, or a list —
+`issue: 123, 124`), and at generation time its state is
+computed from those issues' live states — *done* when every
+cited issue is closed, *in progress* when some are closed,
+*planned* when none is. The board is the source of truth; the
+roadmap is a view of it, and the `status:` stored in the
+source is only the offline fallback. An item that cites no
+issue must say why not: `manual:` carries the reason its state
+is kept by hand, and its stored status is then its state by
+declaration. `check` fails an item with neither — every
+item's state needs a source of truth, the board or a stated
+reason. (This is issue #260: a roadmap whose state is kept by
+hand in the source freezes while work lands — the renders
+agree with the source, and both disagree with reality.)
 
 Items that belong to no group yet sit in the **holding pen**:
 the landing spot for new findings and ideas before anyone
@@ -108,25 +125,32 @@ gameright doc roadmap show          # the roadmap itself: mode, counts, pace
 gameright doc roadmap check         # source valid? renders current?
 ```
 
-Record work as it happens — through `set`, never by editing a
-render:
+Record work as it happens. For an item that cites issues,
+the recording act is on GitHub — **close the issue**; the
+item's state follows at the next generation, and there is no
+status to remember to flip. Through `set` you maintain
+everything else — the citation itself, the fallback status,
+manual items' state — never by editing a render:
 
 ```bash
-gameright doc roadmap set --id first-piece --status in-progress
-gameright doc roadmap set --id first-piece --status done
-gameright doc roadmap set --id new-idea --milestone M2     # out of the pen
 gameright doc roadmap set --id first-piece --issue 123     # tie to a GitHub issue
-gameright doc roadmap render        # refresh every surface
+gameright doc roadmap set --id first-piece --issue 123,124 # or to several
+gameright doc roadmap set --id new-idea --milestone M2     # out of the pen
+gameright doc roadmap set --id hand-kept --manual "no board for this; reviewed weekly"
+gameright doc roadmap set --id hand-kept --status done     # a manual item's state is its stored status
+gameright doc roadmap render        # refresh every surface (derives live when it can)
 gameright doc roadmap check         # prove nothing drifted
 ```
 
-Useful `set` facts: an empty `--issue ""`, `--needs ""`,
-`--subgroup ""`, or `--want ""` clears that field; an empty
-group flag (`--milestone ""`) moves the item back to the
-holding pen; `--stretch false` clears a stretch mark. Edits
-are surgical — comments and unrelated lines in the source
-survive. Run `check` in CI: it fails when a render is stale,
-which is how a hand-edited README block gets caught.
+Useful `set` facts: an empty `--issue ""`, `--manual ""`,
+`--needs ""`, `--subgroup ""`, or `--want ""` clears that
+field; an empty group flag (`--milestone ""`) moves the item
+back to the holding pen; `--stretch false` clears a stretch
+mark. Edits are surgical — comments and unrelated lines in
+the source survive. Run `check` in CI: it fails when a render
+disagrees with the derived state, which is how a hand-edited
+README block — or a roadmap frozen while its issues closed —
+gets caught.
 
 Two more item fields worth knowing: `needs:` records what an
 item waits on (the CPU/GPU split is the motivating case), and
@@ -135,25 +159,42 @@ a group's open work renders grouped by subgroup **only when**
 its items actually split across more than one key — otherwise
 it renders flat.
 
-## The automated loop: tag → sync → render
+## The automated loop: tag → render
 
-The loop above is the manual one — you flip each status
-yourself. Once a roadmap is tied to GitHub (items carrying
-`issue:`, group labels — `milestone:<id>` or `pillar:<id>` —
-applied to the repo's issues), GitHub can drive it instead:
+The loop above is the by-hand one. Once a roadmap is tied to
+GitHub (items carrying `issue:`, group labels —
+`milestone:<id>` or `pillar:<id>` — applied to the repo's
+issues), GitHub drives the state itself:
 
 ```bash
 # on GitHub: label new work with its group label; close issues as work lands
-gameright doc roadmap sync          # pull that state into the source
-gameright doc roadmap render        # refresh every surface
-gameright doc roadmap check         # prove nothing drifted
+gameright doc roadmap render        # state derives live from the board
+gameright doc roadmap check         # prove the surfaces carry the derived state
 ```
 
-`sync` reads the labelled issues and the issues your items
-name, through the `gh` CLI, and writes only the source:
+`list`, `show`, `render` and `check` read the board through
+the `gh` CLI (the repo is `--repo owner/name`, or inferred
+from the tree's git origin) and compute each cited item's
+state on the spot; every output names the derivation — which
+items' derived states differ from the stored fallback, or
+that the board agrees. When the board cannot be read whole
+(no `gh`, no inferable repo, no network, a cited issue that
+does not answer), derivation degrades honestly: the surfaces
+fall back to the stored statuses and the output **says so** —
+"state NOT derived … source-state, UNMEASURED against the
+board" — and `check` returns INFO for the derivation pass
+instead of failing an offline run or silently passing it.
+The stored statuses are the fallback, so keep them roughly
+fresh: that is the one job `sync` still does on the status
+side.
 
-- a linked issue that has **closed** pulls its item to
-  `done` — no more remembering to flip statuses by hand;
+`sync` reads the same universe, through the same `gh`
+discipline, and writes only the source:
+
+- a linked issue that has **closed** pulls its item's stored
+  status to `done` (for a multi-issue item, only when **all**
+  its cited issues have closed) — the fallback stays fresh
+  for offline reads;
 - a labelled issue **no item claims** is imported into the
   holding pen (title and `issue:` from the issue, status
   from its state), with its group label reported as the
@@ -168,11 +209,10 @@ before it lands — it prints exactly what would change and
 writes nothing. Sync is idempotent (a second run over
 unchanged GitHub state changes nothing and says so), and a
 degraded sync — no `gh`, no network, no inferable repo —
-reports a plain-words INFO and writes nothing. `render` and
-`check` never touch the network: sync is the deliberate act
-that pulls GitHub in, and the drift read (`issues`) stays
-the read-only way to see disagreements without acting on
-them.
+reports a plain-words INFO and writes nothing. The drift
+read (`issues`) stays the read-only way to see disagreements
+— labels, citations, and board-vs-fallback state — without
+acting on them.
 
 ## Stretch work and deadlines
 
@@ -238,8 +278,10 @@ snapshot shows the read as of its date, not the inputs).
 
 To recreate: write a fresh `design/roadmap.yaml` in the
 documented block style — mode first, groups, then items with
-the fields the renders preserved — set statuses as best the
-renders support, then `render` and `check`. The recreated
+the fields the renders preserved — restore each item's
+`issue:` from the numbers the renders carried (the state then
+derives again on its own), set the remaining statuses as best
+the renders support, then `render` and `check`. The recreated
 source will not reproduce the old renders byte-for-byte where
 detail was lost; that gap is the honest cost, and `check`
 passing on the new source is the bar.
