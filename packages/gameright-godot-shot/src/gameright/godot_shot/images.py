@@ -358,23 +358,16 @@ def build_crop(png: Path, box_text: str, zoom: int = 2, out: Path | None = None)
         )
     clamped = (cx0, cy0, cx1 - cx0, cy1 - cy0) != (x, y, w, h)
     cw, ch = cx1 - cx0, cy1 - cy0
-    src = image.pixels
-    out_w, out_h = cw * zoom, ch * zoom
-    out_px = bytearray(out_w * out_h * 4)
-    for oy in range(out_h):
-        sy = cy0 + oy // zoom
-        src_row = sy * image.width * 4
-        dst_row = oy * out_w * 4
-        for ox in range(out_w):
-            sx = cx0 + ox // zoom
-            s = src_row + sx * 4
-            d = dst_row + ox * 4
-            out_px[d : d + 4] = src[s : s + 4]
+    # The clamped region, enlarged by the whole-number zoom: exactly
+    # imgops' crop + exact scale (the per-pixel loop that stood here
+    # duplicated those two operations).
+    scaled = scale_exact(crop_region(image, (cx0, cy0, cw, ch)), zoom)
+    out_w, out_h = scaled.width, scaled.height
     target = out if out is not None else png.with_name(png.stem + ".crop.png")
     bad = _bad_png_out(target)
     if bad is not None:
         return bad
-    bad = _write_or_fail(target, pngimg.Image(out_w, out_h, bytes(out_px)))
+    bad = _write_or_fail(target, scaled)
     if bad is not None:
         return bad
     lines = [
