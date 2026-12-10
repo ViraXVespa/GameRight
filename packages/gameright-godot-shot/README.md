@@ -47,7 +47,25 @@ this group.
   declared as the optional `movie` extra, not a hard dependency),
   `shot fullmap` (the whole dungeon
   floor in one stitched PNG, seams scored), and `shot tutorial`
-  (How-to-Play screenshots from the tutorial manifest).
+  (How-to-Play screenshots from the tutorial manifest). The
+  record modes' command registrations — and `shot timeline`'s —
+  live in `gameright.godot_shot.definitions_record`, called from
+  `definitions`: definitions.py stands at its recorded file-cap
+  size, so the group grows along that seam instead.
+- `gameright.godot_shot.timeline_data` + `gameright.godot_shot.timeline`
+  — `shot timeline`, the second subject shape: a deterministic
+  timeline stage (a frame-driven director with no shot-protocol
+  handler; Vira's ruling, 2026-12-10, issue #354). The data
+  module holds the declaration side — the `tools/data/timelines.json`
+  catalog and its validation, the run's command line (the
+  engine's movie maker at a fixed fps, the stage's args after
+  `--`, no protocol flags), frame facts, the per-frame sha256
+  manifest, and the verdict reasons; the handler runs the stage,
+  checks the recording against its declaration (exact frame
+  count, no gaps, declared size, no error lines), optionally
+  re-runs it under `--verify` as the determinism proof, and
+  encodes the MP4 through the same lazy gameright-media reach
+  as movie.
 - `gameright.godot_shot.images` — post-capture PNG work: `shot
   diff`, `crop`, `inspect`, `zoom`, `ocr` (local Tesseract, rated
   ok/weak/fail), `review` (stage PNGs with a job file and run an
@@ -143,6 +161,12 @@ python3 -m unittest discover -s packages/gameright-godot-shot/tests
   and OCR analysis, the review staging, show sheets, the movie
   composition and marks, the fullmap stitch, textsize tables, and
   the tutorial manifest checks.
+- `test_shot3.py` + `test_timeline_cli.py` + `test_timeline_stage.py`
+  — the timeline mode: the catalog validation, entry resolution,
+  argv shape, verdict reasons and manifest (pure); the CLI
+  verdict shapes over a fake Godot; and the real-Godot end-to-end
+  over a built stage fixture (a frame-keyed director), skipped
+  where no Godot binary resolves.
 
 ## Provenance and licence
 

@@ -10,6 +10,8 @@ from gameright.core.registry import Arg, Command, Registry
 
 from gameright.core.definitions import register_about
 
+from .definitions_record import register_record
+
 shot_root_arg = Arg(
     "root",
     help="Game repo tree to work on (default: the project tree the working directory is in).",
@@ -164,68 +166,7 @@ def register(registry: Registry) -> None:
             ),
         )
     )
-    registry.register(
-        Command(
-            name="textsize",
-            group="shot",
-            help="On-screen text sizes per screen and viewport in CSS px, from tools/data/text-size.json; --gate fails on under-floor text in gated viewports.",
-            handler="gameright.godot_shot.record:textsize",
-            args=(
-                shot_root_arg,
-                Arg("flow", help="Flow names, comma-separated (default: the data file's list)."),
-                Arg("viewport", help="Viewport names, comma-separated (default: gated ones with --gate, else all)."),
-                Arg("gate", kind="flag", help="Fail when a gated viewport has under-floor text or over-limit cover."),
-                Arg("min", help="Override the data file's min_css floor."),
-                Arg("out", help="Run folder (default: <root>/_logs/textsize/run)."),
-                Arg("from-dir", help="Read an existing run folder instead of capturing (--from)."),
-                Arg("compare", help="Older run folder: print (was X) next to each screen's min."),
-                Arg("timeout", type="int", default=300, help="Per-flow Godot timeout in seconds (default 300)."),
-                Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
-            ),
-        )
-    )
-    registry.register(
-        Command(
-            name="movie",
-            group="shot",
-            help="Record a catalog movie (tools/data/movies.json): scenario setup plus an input timeline, cut between its marks into an MP4.",
-            handler="gameright.godot_shot.record:movie",
-            args=(
-                Arg("name", help="Movie name (omit, or pass --list, to list the catalog)."),
-                shot_root_arg,
-                Arg("list", kind="flag", help="List the catalog's movies, scenarios, views and sets."),
-                Arg("dry-run", kind="flag", help="Print the composed flow JSON; record nothing."),
-                Arg("game", help="Game tree to record in (default: --root)."),
-                Arg("out", help="MP4 path (default: <log-dir>/<name>/<name>.mp4)."),
-                Arg("keep-raw", kind="flag", help="Keep the raw movie-maker frames."),
-                Arg("show", type="int", default=-1, help="1 = present the game in its window while recording, 0 = hidden, -1 = the movie's own show value from the catalog, else hidden (default). Present it when the game's shot host mounts the game in an uncontained viewport: Godot's movie maker records the root viewport, so a hidden game records black frames."),
-                Arg("lenient", kind="flag", help="Cut the clip even when the run's verdict fails, if the recording reached its end mark; the result stays FAIL and reports the failures it was cut over."),
-                Arg("timeout", type="int", default=1800, help="Godot timeout in seconds (default 1800)."),
-                Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
-                Arg("log-dir", help="Run-log folder (default: <root>/_logs/movie)."),
-            ),
-        )
-    )
-    registry.register(
-        Command(
-            name="fullmap",
-            group="shot",
-            help="The whole dungeon floor in one PNG: the game's sweep op tiles the floor, this stitches the tiles and scores the seams.",
-            handler="gameright.godot_shot.record:fullmap",
-            args=(
-                shot_root_arg,
-                Arg("seed", type="int", default=42, help="Dungeon seed (default 42)."),
-                Arg("floor", type="int", default=1, help="Dungeon floor (default 1)."),
-                Arg("zoom", help="Camera zoom (default 1.0)."),
-                Arg("max-px", type="int", default=8192, help="Longest side of the stitched map (0 = full size; default 8192)."),
-                Arg("keep-tiles", kind="flag", help="Keep the sweep tiles folder after stitching."),
-                Arg("out", help="PNG path (default: <log-dir>/fullmap-s<seed>-f<floor>.png)."),
-                Arg("timeout", type="int", default=900, help="Godot timeout in seconds (default 900)."),
-                Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
-                Arg("log-dir", help="Run-log folder (default: <root>/_logs/shots)."),
-            ),
-        )
-    )
+    register_record(registry, shot_root_arg)
     registry.register(
         Command(
             name="review",
@@ -256,22 +197,6 @@ def register(registry: Registry) -> None:
                 Arg("ask", default="ask", help="Folder name under _logs/prove-view/ (default ask)."),
                 Arg("no-open", kind="flag", help="Stage only; do not open the first sheet."),
                 shot_root_arg,
-            ),
-        )
-    )
-    registry.register(
-        Command(
-            name="tutorial",
-            group="shot",
-            help="How-to-Play screenshots from tools/data/tutorial_shots.json: check the manifest, or --run to capture and stage every topic's frame.",
-            handler="gameright.godot_shot.record:tutorial",
-            args=(
-                shot_root_arg,
-                Arg("run", kind="flag", help="Capture each topic's flow and stage the frames (default: check the manifest only)."),
-                Arg("out", help="Staging folder (default: <root>/_out/tutorial; never under assets/)."),
-                Arg("timeout", type="int", default=600, help="Per-flow Godot timeout in seconds (default 600)."),
-                Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
-                Arg("log-dir", help="Run-log folder (default: <root>/_logs/shots)."),
             ),
         )
     )

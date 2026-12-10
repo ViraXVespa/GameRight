@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.2.2",
-    "commands": 83,
-    "registry_sha256": "fb88d3a8947c58af3b863646b3f7d198189278ef6877509e4ada90d51013b427"
+    "commands": 84,
+    "registry_sha256": "08cbd29b7132a4d84f4339ba734db2d7da7e87d3eca5b92dcc766674acecec29"
   },
   "tools": [
     {
@@ -1567,6 +1567,60 @@
           "godot": {
             "type": "string",
             "description": "Godot binary (default: $GODOT_BIN, then PATH)."
+          }
+        }
+      }
+    },
+    {
+      "name": "gameright_shot_timeline",
+      "description": "Capture a deterministic timeline stage (tools/data/timelines.json): a frame-driven director with no shot-protocol handler, recorded with Godot's movie maker at a fixed fps and checked against its declared frame count and size, with a per-frame sha256 manifest.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Timeline name (omit, or pass --list, to list the catalog)."
+          },
+          "root": {
+            "type": "string",
+            "description": "Game repo tree to work on (default: the project tree the working directory is in)."
+          },
+          "list": {
+            "type": "boolean",
+            "default": false,
+            "description": "List the catalog's timelines."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "default": false,
+            "description": "Print the resolved entry and the Godot command line; record nothing."
+          },
+          "frames_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "Keep the numbered frames as the product and skip the MP4 encode (the encode's deps are not needed)."
+          },
+          "verify": {
+            "type": "boolean",
+            "default": false,
+            "description": "Run the stage a second time and fail unless every frame is byte-identical to the first run (sha256 per frame) \u2014 the determinism proof."
+          },
+          "out": {
+            "type": "string",
+            "description": "MP4 path (default: <log-dir>/<name>/<name>.mp4)."
+          },
+          "timeout": {
+            "type": "integer",
+            "default": 900,
+            "description": "Godot timeout in seconds (default 900)."
+          },
+          "godot": {
+            "type": "string",
+            "description": "Godot binary (default: $GODOT_BIN, then PATH)."
+          },
+          "log_dir": {
+            "type": "string",
+            "description": "Run-log folder (default: <root>/_logs/timeline)."
           }
         }
       }
