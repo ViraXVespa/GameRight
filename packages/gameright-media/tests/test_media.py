@@ -377,6 +377,24 @@ class TestSfxCommand(unittest.TestCase):
         self.assertIn("cannot write", str(caught.exception))
 
 
+class TestIsNumberShared(unittest.TestCase):
+    """Issue #324: sfx and track carried the same bool-excluding number
+    predicate twice; track's definition (with the rationale docstring)
+    is the one survivor and sfx imports it."""
+
+    def test_sfx_uses_tracks_definition(self):
+        self.assertIs(sfx._is_number, track._is_number)
+
+    def test_edges(self):
+        is_number = track._is_number
+        for value in (0, 1, -3, 1.5, -0.25, float("nan"), float("inf")):
+            self.assertTrue(is_number(value), repr(value))
+        # bools are not numbers, and a numeric string is a wrong type,
+        # not a coercion — the edges both copies always agreed on.
+        for value in (True, False, None, "1e3", "nan", "0x10", "12", [], {}):
+            self.assertFalse(is_number(value), repr(value))
+
+
 @unittest.skipUnless(HAVE_FFMPEG, "ffmpeg/ffprobe not on PATH")
 class TestClipCommand(unittest.TestCase):
     def setUp(self):
