@@ -35,8 +35,9 @@ The measurements are the checks' own, never re-derived here:
                 DUPLICATE rows, plus script-cap's STRAY scripts
                 (a file outside the code roots is a file not
                 living where its system claims).
-    docs-sweep  ``prove docs-size`` at the limit the tree's
-                prove ruleset declares (the built-in default
+    docs-sweep  ``prove docs-size`` at the limit — and under
+                the tiers, where it declares them — the tree's
+                prove ruleset declares (the built-in defaults
                 where it declares none).
     warnscan    the saved baseline the constitution's Boot
                 names: ``design/warnscan-baseline.json``. A
@@ -566,6 +567,7 @@ def _measure_relocate(tree: _Tree) -> JobMeasure:
 def _measure_docs_sweep(tree: _Tree) -> JobMeasure:
     rules, problem = prove_ruleset(tree.root)
     limit = DOCS_SIZE_BYTES
+    tiers: tuple = ()
     note = ""
     if problem:
         note = (
@@ -576,7 +578,8 @@ def _measure_docs_sweep(tree: _Tree) -> JobMeasure:
         declared = rules.get("docs-size", {}).get("limit")
         if declared is not None:
             limit = int(declared)
-    found = docs_size(tree.root, limit=limit)
+        tiers = tuple(rules.get("docs-size", {}).get("tiers") or ())
+    found = docs_size(tree.root, limit=limit, tiers=tiers)
     if not found.fields.get("files"):
         return JobMeasure(
             "unmeasured",
@@ -589,11 +592,18 @@ def _measure_docs_sweep(tree: _Tree) -> JobMeasure:
         line[len("OVER "):] for line in found.lines[1:]
         if line.startswith("OVER ")
     ]
+    if tiers:
+        headline = f"{over} of {files} docs over their tier budgets"
+        counts = {"over": over, "files": files, "limit": limit,
+                  "tiers": len(tiers)}
+    else:
+        headline = f"{over} of {files} docs over the {limit}-byte budget"
+        counts = {"over": over, "files": files, "limit": limit}
     return JobMeasure(
         "items" if items else "quiet",
-        f"{over} of {files} docs over the {limit}-byte budget" + note,
+        headline + note,
         items=items,
-        counts={"over": over, "files": files, "limit": limit},
+        counts=counts,
     )
 
 

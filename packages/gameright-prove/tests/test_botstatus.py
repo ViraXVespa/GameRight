@@ -381,6 +381,40 @@ class MeasureTests(unittest.TestCase):
             self.assertEqual(measure.counts["limit"], 100)
             self.assertTrue(any("docs/big.md" in item for item in measure.items))
 
+    def test_docs_sweep_uses_the_trees_declared_tiers(self):
+        # Issue #279: where the ruleset declares tiers, the
+        # docs-sweep measure judges under them — the item names
+        # the tier its doc was judged under, and a doc within
+        # its tier's budget is quiet even over the flat limit.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "design/prove_rules.yaml",
+                  "checks:\n"
+                  "  docs-size:\n"
+                  "    limit: 100\n"
+                  "    tiers:\n"
+                  "      guide:\n"
+                  "        limit: 300\n"
+                  '        when: ["docs/*.md"]\n')
+            write(root, "docs/big.md", "word " * 100)  # 500 bytes
+            write(root, "docs/manual.md", "word " * 40)  # 200 bytes
+            tree = botstatus._Tree(root)
+            measure = botstatus._measure_docs_sweep(tree)
+            self.assertEqual(measure.state, "items")
+            self.assertEqual(measure.counts["tiers"], 1)
+            self.assertIn("tier budgets", measure.headline)
+            self.assertTrue(
+                any("docs/big.md" in item and "tier guide" in item
+                    for item in measure.items),
+                measure.items,
+            )
+            # manual.md (200 bytes) is over the flat limit of
+            # 100 but within its guide budget of 300: no item.
+            self.assertFalse(
+                any("docs/manual.md" in item for item in measure.items),
+                measure.items,
+            )
+
     def test_warnscan_godot_tree_without_baseline_has_an_item(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
