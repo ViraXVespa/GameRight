@@ -139,7 +139,7 @@ jobs:
           "$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --version
       - name: Prove the declared deps are present
         run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps
-      # Suite steps run shortest → longest (Vira's direction,
+      # The suites run shortest → longest (Vira's direction,
       # 2026-12-09; medians measured over five recent PR runs —
       # see PR for #258): generated-surfaces ~0s, look ~0s, doc ~1s,
       # prove ~1s, root ~2s, img ~3s, godot-shot ~4s, core ~7s,
@@ -148,24 +148,55 @@ jobs:
       # surface fails in seconds instead of after every suite.
       - name: Generated surfaces are current
         run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright.core.generate --check
-      - name: gameright-look package tests
-        run: python3 -m unittest discover -s packages/gameright-look/tests
-      - name: gameright-doc package tests
-        run: python3 -m unittest discover -s packages/gameright-doc/tests
-      - name: gameright-prove package tests
-        run: python3 -m unittest discover -s packages/gameright-prove/tests
-      - name: Unit tests
-        run: python3 -m unittest discover -s tests
-      - name: gameright-img package tests
-        run: python3 -m unittest discover -s packages/gameright-img/tests
-      - name: gameright-godot-shot package tests
-        run: python3 -m unittest discover -s packages/gameright-godot-shot/tests
-      - name: gameright-core package tests
-        run: python3 -m unittest discover -s packages/gameright-core/tests
-      - name: gameright-media package tests
-        run: python3 -m unittest discover -s packages/gameright-media/tests
-      - name: gameright-godot package tests
-        run: python3 -m unittest discover -s packages/gameright-godot/tests
+      # The nine suites run as ONE aggregating step (issue #331, CI
+      # audit S4). As nine sequential steps, the first red suite
+      # ended the job and the remaining suites never ran — a red run
+      # reported exactly one suite and silence on the other eight.
+      # This step runs every suite in the shortest-first order
+      # above, collects each suite's verdict, and fails at the end
+      # naming EVERY failing suite in plain words. The shape is one
+      # step, not nine parallel jobs: the install chain above (apt
+      # deps, nine package installs, the Godot fetch) is the
+      # expensive part and is paid once, the check list keeps its
+      # single "tests" entry, and per-suite isolation already
+      # exists in this file — the package-independence matrix runs
+      # each package's suite alone in a clean venv. `if: always()`
+      # so the suites still report when the generated-surfaces gate
+      # above them fails. Each suite's invocation is unchanged:
+      # the same unittest discover over the same directory.
+      - name: All nine suites (aggregated — every suite reports)
+        if: always()
+        run: |
+          set +e
+          failed=""
+          run_suite() {
+            echo "::group::Suite: $1 ($2)"
+            python3 -m unittest discover -s "$2"
+            rc=$?
+            echo "::endgroup::"
+            if [ $rc -ne 0 ]; then
+              echo "SUITE FAIL: $1"
+              failed="${failed:+$failed, }$1"
+            else
+              echo "SUITE PASS: $1"
+            fi
+          }
+          run_suite "gameright-look" "packages/gameright-look/tests"
+          run_suite "gameright-doc" "packages/gameright-doc/tests"
+          run_suite "gameright-prove" "packages/gameright-prove/tests"
+          run_suite "root" "tests"
+          run_suite "gameright-img" "packages/gameright-img/tests"
+          run_suite "gameright-godot-shot" "packages/gameright-godot-shot/tests"
+          run_suite "gameright-core" "packages/gameright-core/tests"
+          run_suite "gameright-media" "packages/gameright-media/tests"
+          run_suite "gameright-godot" "packages/gameright-godot/tests"
+          echo "---- suite summary ----"
+          if [ -n "$failed" ]; then
+            echo "::error::Failing suites: $failed"
+            echo "Failing suites: $failed — every suite ran; this is the full list, not the first failure."
+            exit 1
+          fi
+          echo "All nine suites passed."
 
   # Step 7: the matrix is generated from the packages/ tree, never
   # hand-listed — a new toolset directory joins every leg below by
