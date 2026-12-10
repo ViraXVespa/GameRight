@@ -11,7 +11,7 @@ import re
 import shutil
 from pathlib import Path
 
-from gameright.core.found import Found, _missing_root, _rel, _root
+from gameright.core.found import Found, _clip, _missing_root, _rel, _root
 
 from . import pngimg
 from .driver import (
@@ -26,7 +26,7 @@ from .flows import _cfg_from_flow, _flows_by_name, flow_header_error, load_flow
 from .images import _bad_png_out
 from .imgops import _downscale_exact, _paste, crop_region
 from .parse import _float, _int
-from .protocol import FLOW_DIR
+from .protocol import FLOW_DIR, scan_output
 
 TEXTSIZE_DATA = "tools/data/text-size.json"
 
@@ -594,6 +594,59 @@ def build_movie_list(data: dict) -> list[str]:
     return lines
 
 
+def _movie_verdict_reasons(outcome) -> list[str]:
+    """Why a movie run's verdict is not a clean PASS, in plain words
+    (pure). The cut gate reports these rather than blaming the
+    marks: the error lines the verdict counted (the first quoted),
+    a closing still that never landed, a non-zero exit, a timeout.
+    Empty when the verdict passed — then only the marks can have
+    stopped the cut."""
+    fields = outcome.fields
+    reasons: list[str] = []
+    errors = int(fields.get("errors", 0) or 0)
+    if errors:
+        _shots, err_lines = scan_output(outcome.output)
+        first = _clip(err_lines[0]) if err_lines else ""
+        reasons.append(
+            f"{errors} error line(s) in the run output"
+            + (f"; first: {first}" if first else ""))
+    if fields.get("band") == "fail":
+        reasons.append("the closing still (end.png) is missing or not a readable PNG")
+    rc = fields.get("rc")
+    if rc not in (0, None):
+        if rc == -1:
+            reasons.append("godot did not finish inside the timeout; the run was stopped")
+        else:
+            reasons.append(f"godot exited with code {rc}")
+    if not reasons and outcome.status != "PASS":
+        reasons.append(f"the run's verdict is {outcome.status}")
+    return reasons
+
+
+def _movie_marks_line(at: dict[str, int]) -> str:
+    """The marks' true state, in plain words: which of the composed
+    flow's start/end marks the run printed, and at which frames. A
+    recording that reached its end mark is never reported as
+    missing it (#230)."""
+    seen = [f"{name} mark at frame {at[name]}"
+            for name in ("start", "end") if name in at]
+    if len(seen) == 2:
+        return ("marks: " + " and ".join(seen)
+                + " — the recording ran to its end mark.")
+    if seen:
+        missing = "end" if "end" not in at else "start"
+        return (f"marks: {seen[0]}; the {missing} mark was never printed"
+                " — the recording is incomplete.")
+    return ("marks: neither the start nor the end mark was printed"
+            " — the recording is incomplete.")
+
+
+def _raw_frame_numbers(raw: Path) -> list[int]:
+    """The frame numbers movie maker wrote into the raw folder."""
+    return sorted(int(p.stem[1:]) for p in raw.glob("f[0-9]*.png")
+                  if p.stem[1:].isdigit())
+
+
 def movie(ctx) -> tuple[str, dict]:
     args = ctx.args
     root = _root(ctx)
@@ -703,13 +756,50 @@ def movie(ctx) -> tuple[str, dict]:
     lines = [f"# shot movie: {name} scenario={data['movies'][name].get('scenario')} game={game}"]
     lines += ref_notes
     lines += outcome.lines
-    if outcome.status != "PASS" or "end" not in at:
-        lines.append("the recording did not reach its end mark; no clip was cut.")
-        ctx.out.extend(lines)
-        fields = dict(outcome.fields)
-        fields["movie"] = name
-        _write_run_log(root, log_base, lines, "FAIL", fields)
-        return "FAIL", fields
+    lenient = bool(getattr(args, "lenient", False))
+    end_reached = "end" in at
+    over_failure = False
+    if outcome.status != "PASS" or not end_reached:
+        reasons = _movie_verdict_reasons(outcome)
+        if lenient and end_reached and outcome.status != "PASS":
+            # --lenient (#233): the recording is complete; only the
+            # verdict stands in the way. Cut anyway, with the
+            # failures stated in the output and the result — the
+            # clip never poses as a clean PASS.
+            lines.append(
+                "--lenient: cutting the clip anyway, over the failed verdict: "
+                + "; ".join(reasons) + ".")
+            over_failure = True
+        else:
+            # A refused cut says what actually stopped it (#230):
+            # the verdict's real reasons, and the marks' true
+            # state — never a missed end mark that was reached.
+            if outcome.status != "PASS":
+                lines.append(
+                    f"no clip was cut: the run's verdict is {outcome.status}: "
+                    + "; ".join(reasons) + ".")
+            else:
+                lines.append(
+                    "no clip was cut: the run passed its verdict, but the "
+                    "recording never reached its end mark.")
+            lines.append(_movie_marks_line(at))
+            kept = _raw_frame_numbers(raw)
+            if kept:
+                hint = ("re-run with --lenient to cut over the failed verdict, or "
+                        "re-encode the frames with gameright-media's clip tools"
+                        if outcome.status != "PASS" and end_reached else
+                        "re-encode the frames with gameright-media's clip tools")
+                lines.append(
+                    f"raw frames kept: {len(kept)} frame(s) in {_rel(root, raw)}"
+                    f" — the footage is not lost: {hint}.")
+            else:
+                lines.append("no raw frames were written; there is no footage to recover.")
+            ctx.out.extend(lines)
+            fields = dict(outcome.fields)
+            fields["movie"] = name
+            fields["raw_frames"] = len(kept)
+            _write_run_log(root, log_base, lines, "FAIL", fields)
+            return "FAIL", fields
     first, count, cut_err = movie_cut(
         raw, at, int(flow["fixed_fps"]), out, (int(flow["width"]), int(flow["height"])))
     if cut_err:
@@ -729,6 +819,15 @@ def movie(ctx) -> tuple[str, dict]:
     lines.append(f"frames {first}..{first + count - 1} ({count}) -> {out}")
     lines.append(info_line)
     ctx.out.extend(lines)
+    if over_failure:
+        # The clip exists, but the run's verdict stands: the result
+        # stays FAIL and carries the failures the cut was made over.
+        fields = {"movie": name, "out": str(out), "frames": count, "found": 1,
+                  "lenient": 1, "verdict": outcome.status,
+                  "errors": int(outcome.fields.get("errors", 0) or 0)}
+        _write_run_log(root, log_base, lines, "FAIL", fields)
+        ctx.out.line(f"run log: {_rel(root, log_base)} (read it back with `gameright look summary movie`)")
+        return "FAIL", fields
     fields = {"movie": name, "out": str(out), "frames": count, "found": 1}
     _write_run_log(root, log_base, lines, "PASS", fields)
     ctx.out.line(f"run log: {_rel(root, log_base)} (read it back with `gameright look summary movie`)")

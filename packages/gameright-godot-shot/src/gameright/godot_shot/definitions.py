@@ -199,6 +199,7 @@ def register(registry: Registry) -> None:
                 Arg("out", help="MP4 path (default: <log-dir>/<name>/<name>.mp4)."),
                 Arg("keep-raw", kind="flag", help="Keep the raw movie-maker frames."),
                 Arg("show", type="int", default=-1, help="1 = present the game in its window while recording, 0 = hidden, -1 = the movie's own show value from the catalog, else hidden (default). Present it when the game's shot host mounts the game in an uncontained viewport: Godot's movie maker records the root viewport, so a hidden game records black frames."),
+                Arg("lenient", kind="flag", help="Cut the clip even when the run's verdict fails, if the recording reached its end mark; the result stays FAIL and reports the failures it was cut over."),
                 Arg("timeout", type="int", default=1800, help="Godot timeout in seconds (default 1800)."),
                 Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
                 Arg("log-dir", help="Run-log folder (default: <root>/_logs/movie)."),

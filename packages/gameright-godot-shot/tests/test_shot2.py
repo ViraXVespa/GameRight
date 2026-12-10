@@ -649,6 +649,175 @@ class MovieTests(unittest.TestCase):
         self.assertIs(record._media_clip(), media_clip)
 
 
+@unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg not installed")
+class MovieCutGateTests(unittest.TestCase):
+    """The movie cut gate (#230, #233): a refused cut reports the
+    verdict's real reasons and the marks' true state — never a
+    missed end mark that was reached — and names the raw frames it
+    kept; --lenient cuts over a failed verdict when the end mark
+    was reached, labelled, and still refuses when it was not."""
+
+    DATA = {
+        "movies": {"intro": {"scenario": "at-camp", "about": "walk in",
+                             "width": 16, "height": 16, "fps": 30}},
+        "scenarios": {"at-camp": {"scene": "camp", "steps": []}},
+        "views": {}, "sets": {},
+    }
+    ERROR_LINE = ("ERROR: Failed to instantiate an autoload, "
+                  "can't load from path: res://addons/godot_ai/helper.gd")
+    MARKS = ["SHOT: mark name=start frame=0", "SHOT: mark name=end frame=4"]
+
+    def run_cli(self, argv):
+        stream = io.StringIO()
+        code = cli.main(argv, stream=stream)
+        return code, stream.getvalue()
+
+    def _tree(self, td):
+        root = Path(td) / "tree"
+        (root / "tools" / "data").mkdir(parents=True)
+        (root / "project.godot").write_text("; fake project\n", encoding="utf-8")
+        (root / "tools" / "data" / "movies.json").write_text(
+            json.dumps(self.DATA), encoding="utf-8")
+        return root
+
+    def _fake_godot(self, folder, *, marks, errors=()):
+        png = write_png(folder / "seed.png", solid(64, 64))
+        blob = base64.b64encode(png.read_bytes()).decode("ascii")
+        prints = "".join(f"    print({ln!r})\n" for ln in [*marks, *errors])
+        script = folder / "fake-godot.py"
+        script.write_text(
+            "#!/usr/bin/env python3\n"
+            "import base64, sys\n"
+            "from pathlib import Path\n"
+            f"BLOB = {blob!r}\n"
+            "argv = sys.argv[1:]\n"
+            "if '--write-movie' not in argv:\n"
+            "    sys.exit(0)  # the import pass: nothing to record\n"
+            "stem = Path(argv[argv.index('--write-movie') + 1])\n"
+            "out = None\n"
+            "for arg in argv:\n"
+            "    if arg.startswith('--gameright-shot-out='):\n"
+            "        out = Path(arg.split('=', 1)[1])\n"
+            "stem.parent.mkdir(parents=True, exist_ok=True)\n"
+            "for i in range(5):\n"
+            "    (stem.parent / ('f%08d.png' % i)).write_bytes(base64.b64decode(BLOB))\n"
+            "if out:\n"
+            "    out.parent.mkdir(parents=True, exist_ok=True)\n"
+            "    out.write_bytes(base64.b64decode(BLOB))\n"
+            + prints,
+            encoding="utf-8")
+        script.chmod(0o755)
+        return script
+
+    def _movie(self, root, fake, *extra):
+        return self.run_cli(
+            ["shot", "movie", "--name", "intro", "--root", str(root),
+             "--godot", str(fake), "--out", str(root / "clip.mp4"), *extra])
+
+    def test_failed_verdict_refusal_names_the_real_reason(self):
+        # The GR-F1 case: the end mark was reached and the movie
+        # recorded completely; one autoload ERROR failed the verdict.
+        with tempfile.TemporaryDirectory() as td:
+            root = self._tree(td)
+            fake = self._fake_godot(root, marks=self.MARKS, errors=[self.ERROR_LINE])
+            code, out = self._movie(root, fake)
+            self.assertEqual(code, 1, out)
+            self.assertIn("no clip was cut: the run's verdict is FAIL", out)
+            self.assertIn("1 error line(s) in the run output", out)
+            self.assertIn("Failed to instantiate an autoload", out)
+            self.assertIn("end mark at frame 4", out)
+            self.assertIn("the recording ran to its end mark", out)
+            self.assertNotIn("did not reach its end mark", out)
+            self.assertIn("raw frames kept: 5 frame(s) in raw", out)
+            self.assertIn("re-run with --lenient", out)
+            self.assertIn("RESULT FAIL", out)
+            self.assertIn("raw_frames=5", out)
+            self.assertFalse((root / "clip.mp4").exists())
+            self.assertTrue((root / "raw" / "f00000004.png").is_file())
+
+    def test_lenient_cuts_over_a_failed_verdict_labelled(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._tree(td)
+            fake = self._fake_godot(root, marks=self.MARKS, errors=[self.ERROR_LINE])
+            code, out = self._movie(root, fake, "--lenient")
+            # The clip is cut, but the verdict stands: exit and
+            # RESULT stay FAIL, carrying the failures it cut over.
+            self.assertEqual(code, 1, out)
+            self.assertTrue((root / "clip.mp4").is_file())
+            self.assertIn("--lenient: cutting the clip anyway, over the failed verdict", out)
+            self.assertIn("1 error line(s) in the run output", out)
+            self.assertIn("frames 0..4 (5)", out)
+            self.assertIn("RESULT FAIL", out)
+            self.assertIn("lenient=1", out)
+            self.assertIn("errors=1", out)
+            self.assertIn("frames=5", out)
+            self.assertNotIn("RESULT PASS", out)
+
+    def test_missing_end_mark_refuses_with_and_without_lenient(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._tree(td)
+            fake = self._fake_godot(root, marks=self.MARKS[:1])
+            code, out = self._movie(root, fake)
+            self.assertEqual(code, 1, out)
+            self.assertIn("no clip was cut: the run passed its verdict", out)
+            self.assertIn("the end mark was never printed", out)
+            self.assertFalse((root / "clip.mp4").exists())
+            code, out = self._movie(root, fake, "--lenient")
+            self.assertEqual(code, 1, out)
+            self.assertNotIn("cutting the clip anyway", out)
+            self.assertIn("the end mark was never printed", out)
+            self.assertFalse((root / "clip.mp4").exists())
+
+    def test_failed_verdict_without_end_mark_refuses_under_lenient(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._tree(td)
+            fake = self._fake_godot(root, marks=self.MARKS[:1],
+                                    errors=[self.ERROR_LINE])
+            code, out = self._movie(root, fake, "--lenient")
+            self.assertEqual(code, 1, out)
+            self.assertIn("no clip was cut: the run's verdict is FAIL", out)
+            self.assertNotIn("cutting the clip anyway", out)
+            self.assertNotIn("re-run with --lenient", out)
+            self.assertFalse((root / "clip.mp4").exists())
+
+    def test_clean_run_cuts_as_before(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._tree(td)
+            fake = self._fake_godot(root, marks=self.MARKS)
+            code, out = self._movie(root, fake)
+            self.assertEqual(code, 0, out)
+            self.assertIn("RESULT PASS", out)
+            self.assertIn("frames 0..4 (5)", out)
+            self.assertTrue((root / "clip.mp4").is_file())
+            self.assertFalse((root / "raw").exists())  # cut consumes the frames
+
+    def test_verdict_reasons_and_marks_line_units(self):
+        outcome = protocol.RunOutcome(
+            lines=[], status="FAIL",
+            output="SHOT: hi\nERROR: Failed to load res://x.gd\n",
+            fields={"errors": 1, "band": "good", "rc": 0})
+        reasons = record._movie_verdict_reasons(outcome)
+        self.assertEqual(len(reasons), 1)
+        self.assertIn("1 error line(s) in the run output", reasons[0])
+        self.assertIn("Failed to load", reasons[0])
+        outcome = protocol.RunOutcome(
+            lines=[], status="FAIL", output="",
+            fields={"errors": 0, "band": "fail", "rc": 3})
+        reasons = record._movie_verdict_reasons(outcome)
+        self.assertTrue(any("closing still" in r for r in reasons))
+        self.assertTrue(any("exited with code 3" in r for r in reasons))
+        outcome = protocol.RunOutcome(
+            lines=[], status="PASS", output="",
+            fields={"errors": 0, "band": "good", "rc": 0})
+        self.assertEqual(record._movie_verdict_reasons(outcome), [])
+        self.assertIn("ran to its end mark",
+                      record._movie_marks_line({"start": 0, "end": 99}))
+        self.assertIn("end mark was never printed",
+                      record._movie_marks_line({"start": 3}))
+        self.assertIn("neither the start nor the end mark",
+                      record._movie_marks_line({}))
+
+
 class FullmapTests(unittest.TestCase):
     def _sweep(self, td: str) -> Path:
         tiles = Path(td) / "tiles"
