@@ -1,4 +1,4 @@
-"""Chroma-plate helpers: plate mask, plate remap to #FF00FF, rim strip, and the key entry points.
+"""Chroma-plate helpers: plate mask, plate remap to #FF00FF, and the key entry points.
 
 The keyer itself is imglib.matte (staged: denoise, plate, trimap, unmix, despill). key_to_alpha and punch
 call it. remap_plate and plate_mask stay for media.py plate-remap and media.py keyed-region.
@@ -21,8 +21,6 @@ POCKET_FRAC = 0.07
 LAB_TOL = 20.0
 MATTE_CUT = 128
 PLATE_HUE = 310.0
-RIM_HUE_WIDTH = 40.0
-RIM_SPILL_MIN = 8
 
 def components(mask: np.ndarray):
     """8-connected labels of a bool mask: (count, labels int32, areas list indexed by label, border-touch set)."""
@@ -247,43 +245,6 @@ def remap_plate(im: Image.Image, tol: float = LAB_TOL, wand_dist: float = 48.0, 
         "pocket_frac": pocket_frac,
     }
     return Image.fromarray(arr, "RGBA"), Image.fromarray(vis, "RGBA"), info
-
-def looks_like_plate(rgb) -> bool:
-    """True when one RGB colour is the magenta plate (near #FF00FF or the same hue)."""
-    pix = np.array(rgb, dtype=np.uint8).reshape(1, 1, 3)
-    if float(rgb_dist(pix, [KEY_RGB])[0, 0]) < 90.0:
-        return True
-    h, s, v = hsv(pix)
-    return bool(float(hue_gap(h, 300.0)[0, 0]) <= 28.0 and float(s[0, 0]) >= 0.35 and float(v[0, 0]) >= 0.35)
-
-def strip_rim(arr: np.ndarray, hue_width: float = RIM_HUE_WIDTH, passes: int = 12) -> np.ndarray:
-    """Delete a chroma lip on the matte edge. Interior cloth (maroon, skin, green) stays.
-
-    A light pink fringe such as (240, 200, 220) is still the plate: hue near 300 and both red and blue
-    above green. Maroon sits nearer red, so a hue width of 40 leaves it. Each pass peels one pixel.
-    Removed pixels are (0, 0, 0, 0) so a later resize cannot bleed pink RGB back in.
-    """
-    width = float(hue_width)
-    for _ in range(max(0, passes)):
-        arr[arr[:, :, 3] < 16] = 0
-        clear = arr[:, :, 3] == 0
-        if not clear.any():
-            break
-        rim = dilate(clear, 1) & ~clear
-        rgb = arr[:, :, :3]
-        r = rgb[:, :, 0].astype(np.int16)
-        g = rgb[:, :, 1].astype(np.int16)
-        b = rgb[:, :, 2].astype(np.int16)
-        spill = np.maximum(0, np.minimum(r, b) - g)
-        h, s, v = hsv(rgb)
-        near = hue_gap(h, 300.0) <= width
-        lip = rim & near & (v >= 0.45) & (spill >= RIM_SPILL_MIN) & ((s >= 0.08) | (spill >= 18))
-        bright = rim & (hue_gap(h, PLATE_HUE) <= 30.0) & (s >= 0.55) & (v >= 0.55)
-        hit = lip | bright
-        if not hit.any():
-            break
-        arr[hit] = 0
-    return arr
 
 def key_to_alpha(im: Image.Image, plate=None) -> Image.Image:
     """Key an opaque magenta-plate picture with the staged keyer (imglib.matte). `plate` pins the plate RGB."""

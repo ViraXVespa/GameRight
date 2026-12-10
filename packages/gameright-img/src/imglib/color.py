@@ -1,16 +1,10 @@
 """Colour helpers: distance, background references, palette, WCAG contrast."""
 from __future__ import annotations
 
-import math
-
 import numpy as np
 from PIL import Image
 
 from . import HAVE_CV2, cv2
-
-def dist(a, b) -> float:
-    """Euclidean distance between two equal-length colour tuples."""
-    return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
 
 def rgb_to_lab(rgb: np.ndarray) -> np.ndarray:
     """uint8 H x W x 3 (or N x 3) RGB -> float32 Lab (L 0-100). cv2 when present, else the D65 formula."""
