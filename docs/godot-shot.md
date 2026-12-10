@@ -40,7 +40,15 @@ needs `--show 1` for movie runs. Stills are unaffected.
 Runs land in a demo-layout run log (`_logs/shots/` by
 default), readable with `gameright look summary shots`; a fresh tree gets a
 Godot import pass first, and a pixel run with no display is wrapped
-in xvfb-run when one is available. `flows` surveys a tree's flows
+in xvfb-run when one is available. Before a run, the tool reads
+`project.godot`'s declarations: an autoload — or an enabled editor
+plugin — whose file is not in the tree gets a plain-words preflight
+line naming the missing path, since its engine ERROR lines would
+otherwise fail the verdict with no hint at the cause (the
+fresh-clone shape: an addon like godot_ai is fetched by the
+project's own setup, not committed). The note is information, not
+a refusal; the run proceeds, and providing the file or dropping
+the declaration is the tree's call. `flows` surveys a tree's flows
 without taking pictures. `diff`, `crop`, and `inspect` are pure
 stdlib image work (the codec is the toolset's own stdlib PNG codec,
 `gameright.godot_shot.pngimg` — no Pillow): before/after

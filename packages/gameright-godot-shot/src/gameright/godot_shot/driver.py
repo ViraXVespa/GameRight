@@ -3,6 +3,7 @@ itself (with its run log), and the capture / flow command handlers
 on top of that machinery."""
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 from datetime import datetime
@@ -115,6 +116,71 @@ def _ensure_imported(root: Path, binary: str, timeout: int) -> str:
     if proc.returncode != 0:
         return f"import pass exited {proc.returncode}; the shot run may fail."
     return "first boot on this tree: ran a Godot import pass first."
+
+
+_AUTOLOAD_ENTRY = re.compile(r'^([A-Za-z_]\w*)\s*=\s*"\*?(res://[^"]+)"')
+_PLUGIN_ENABLED = re.compile(r"enabled\s*=\s*PackedStringArray\((.*?)\)", re.S)
+_PLUGIN_PATH = re.compile(r'"(res://[^"]+)"')
+
+
+def _project_section(text: str, section: str) -> str:
+    """One [section]'s body text from project.godot ("" when absent)."""
+    body: list[str] = []
+    current = ""
+    for raw in text.splitlines():
+        stripped = raw.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            current = stripped[1:-1].strip()
+            continue
+        if current == section:
+            body.append(raw)
+    return "\n".join(body)
+
+
+def _absent_ref_notes(root: Path) -> list[str]:
+    """Preflight notes for project.godot entries pointing outside the tree.
+
+    An autoload whose file is not in the tree makes every run print
+    an engine ERROR, and the verdict counts errors — so a fresh
+    clone whose project registers an addon the tree does not carry
+    (the godot_ai helper, fetched by the project's own setup rather
+    than committed) fails every shot with no hint at the cause. An
+    enabled editor plugin in the same state breaks the import pass,
+    which runs the editor. Name each missing path before the run so
+    the ERROR lines are expected, not opaque. The run still
+    proceeds: providing the file, or dropping the declaration, is
+    the tree's call.
+    """
+    project = root / "project.godot"
+    if not project.is_file():
+        return []
+    text = project.read_text(encoding="utf-8", errors="replace")
+    notes: list[str] = []
+    for raw in _project_section(text, "autoload").splitlines():
+        entry = _AUTOLOAD_ENTRY.match(raw.strip())
+        if entry is None:
+            continue
+        name, res_path = entry.groups()
+        if not (root / res_path[len("res://"):]).exists():
+            notes.append(
+                f"preflight: project.godot declares autoload {name} at {res_path}, "
+                "which is not in this tree. Every run will print an autoload ERROR "
+                "for it, and the shot verdict counts errors, so expect this run to "
+                "fail on that line unless the tree provides the file (an addon "
+                "fetched by the project's own setup, not committed, is the usual "
+                "cause on a fresh clone)."
+            )
+    enabled = _PLUGIN_ENABLED.search(_project_section(text, "editor_plugins"))
+    if enabled is not None:
+        for res_path in _PLUGIN_PATH.findall(enabled.group(1)):
+            if not (root / res_path[len("res://"):]).exists():
+                notes.append(
+                    f"preflight: project.godot enables the editor plugin at {res_path}, "
+                    "which is not in this tree. The import pass runs the editor, so "
+                    "expect ERROR lines for the missing plugin there unless the tree "
+                    "provides the file."
+                )
+    return notes
 
 
 def _run_godot(
@@ -282,10 +348,12 @@ def capture(ctx) -> tuple[str, dict]:
         cfg.frames_dir = str(Path(str(frames)).expanduser()) if frames else str(out_png.parent)
     timeout = int(getattr(ctx.args, "timeout", 180) or 180)
     import_note = _ensure_imported(root, binary, timeout)
+    ref_notes = _absent_ref_notes(root)
     outcome = _run_godot(root, binary, out_png, cfg, timeout)
     lines = [f"# shot capture: scene={cfg.scene} seed={cfg.seed} floor={cfg.floor}"]
     if import_note:
         lines.append(import_note)
+    lines += ref_notes
     lines += outcome.lines
     ctx.out.extend(lines)
     if outcome.fields.get("found", 1):
@@ -339,6 +407,7 @@ def flow(ctx) -> tuple[str, dict]:
     out_png = frames_dir / "last.png"
     timeout = int(getattr(ctx.args, "timeout", 300) or 300)
     import_note = _ensure_imported(root, binary, timeout)
+    ref_notes = _absent_ref_notes(root)
     outcome = _run_godot(root, binary, out_png, cfg, timeout)
     if cfg.no_pixels and outcome.fields.get("band") == "fail" and not outcome.fields.get("errors"):
         # Asserts-only run: no PNG is expected, so the missing last
@@ -355,6 +424,7 @@ def flow(ctx) -> tuple[str, dict]:
     ]
     if import_note:
         lines.append(import_note)
+    lines += ref_notes
     lines += outcome.lines + [
         f"frames: {len(frames)} in {_rel(root, frames_dir)}/"
         + (f" ({', '.join(frames[:8])}" + (f", +{len(frames) - 8} more" if len(frames) > 8 else "") + ")" if frames else ""),
