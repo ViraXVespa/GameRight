@@ -9,7 +9,14 @@ load-graph, docs-size, file-cap, selftests, the prove umbrella, and the
 group's ``about``), while the Godot toolset's
 ``gameright.godot.definitions.prove`` carries the Godot half
 (script-cap, the runtime gates, dupes, unused) since step 5. The
-``deps`` command is core's own definition, not this group's."""
+``deps`` command is core's own definition, not this group's.
+
+This package also registers the status group's ``bot-status``: the
+Refactorer job loop's measurements are this package's own checks
+(file-cap, docs-size, the prove ruleset) plus its lazy reads of the
+Godot and doc toolsets, so the loop lives where its measurements
+do — the status group's other command (``packet``) and its
+``about`` stay core's own."""
 
 from __future__ import annotations
 
@@ -99,6 +106,19 @@ def register(registry: Registry) -> None:
                 Arg("range", help="Git range to prove (e.g. origin/main...HEAD); default: the working tree."),
                 Arg("timeout", type="int", default=120, help="Seconds allowed per selftest when selftests are selected (default 120)."),
                 Arg("gates", kind="flag", help="Also run the Godot-runtime gate gd-load over the changed scripts."),
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
+            name="bot-status",
+            group="status",
+            help="The Refactorer's standing worklist for a tree: read the job table its constitution (protocol/refactorer.md) lays down, measure every job's punch list with the checks the table names (over-floor files and the sweep band, unconfessed duplicates, unmapped files, over-budget docs, the warnscan baseline), report whether main moved since the last measurement, and name the next job — one job, one change, then stop.",
+            handler="gameright.prove.botstatus:bot_status_cmd",
+            args=(
+                prove_root,
+                Arg("dry-run", kind="flag", help="Measure and report, but record nothing: the wake state in design/bot-status.json does not move."),
             ),
         )
     )

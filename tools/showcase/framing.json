@@ -320,6 +320,10 @@
         "status-about"
       ]
     },
+    "status bot-status": {
+      "package": "gameright-prove",
+      "produces": "The Refactorer's standing worklist for the tree: whether main moved since the last measurement, the next job routed by the tree's own constitution (its goal quoted, its first punch item named), and every job's measured punch list — over-floor files, unconfessed duplicates, unmapped files, over-budget docs, the warnscan baseline."
+    },
     "status packet": {
       "examples": [
         "status-packet"
