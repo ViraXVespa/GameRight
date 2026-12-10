@@ -5,7 +5,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 35703
+    "bytes": 35693
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
@@ -45,7 +45,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 31918
+    "bytes": 26922
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
