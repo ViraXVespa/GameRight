@@ -497,6 +497,7 @@ Arguments:
 - `--game` (option, str) — Game tree to record in (default: --root).
 - `--out` (option, str) — MP4 path (default: <log-dir>/<name>/<name>.mp4).
 - `--keep-raw` (flag) — Keep the raw movie-maker frames.
+- `--lenient` (flag) — Cut the clip even when the run's verdict fails, if the recording reached its end mark; the result stays FAIL and reports the failures it was cut over.
 - `--timeout` (option, int, default 1800) — Godot timeout in seconds (default 1800).
 - `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
 - `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/movie).
