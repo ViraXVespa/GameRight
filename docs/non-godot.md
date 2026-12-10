@@ -145,15 +145,21 @@ isn't worth much:
   issue #93; it now counts `.py` modules as the same kind of
   mappable unit, so a Python codebase (DepthDriver, which is
   adopting the map) gets the full UNMAPPED / MISSING /
-  DUPLICATE diff. One half of that diff is not yet exact:
-  MISSING and DUPLICATE resolve listings to exact paths, but
-  UNMAPPED coverage still matches by basename, so on a
+  DUPLICATE diff. The whole diff is exact: MISSING and
+  DUPLICATE resolve listings to exact paths, and UNMAPPED
+  coverage does too — a live file counts as mapped only
+  when a row lists its exact resolved path (bare ticks
+  resolving against their folder, as everywhere in the
+  format) or a folder tick stands above it, so on a
   package tree — where basenames repeat by design — an
-  omitted `__init__.py` or `cli.py` can pass silently while
-  a sibling listing stands (issue #147, open; exact-path
-  coverage is the check's contract, and the completion
-  checks in adopting.md's non-Godot full tier are stated
-  against that contract). On a tree whose code is neither, `check`
+  omitted `__init__.py` or `cli.py` is named UNMAPPED even
+  while a same-named sibling listing stands (issue #147,
+  closed; the exact-path fix shipped in 0.2.0 — the
+  basename tolerance survives only where it belongs, in
+  the `row` and `patch` lookups). Exact-path coverage is
+  the check's contract, and the completion checks in
+  adopting.md's non-Godot full tier are stated against
+  that contract. On a tree whose code is neither, `check`
   says so (INFO) instead of passing over the empty
   universe. `code-map sweep`'s cluster detection is
   per-language by design: shapes are registered per file

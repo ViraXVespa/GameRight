@@ -63,9 +63,25 @@ ships the `gameright` command (and its `gr` alias).
 - `gameright.core.statuspacket` — the status packet tool behind
   `status packet`: polls the watched repos through `gh` (issues
   and PRs since each requester's own watermark, open PRs, and a
-  roadmap summary read from a configured local checkout) and
+  roadmap summary) and
   writes one report-ready JSON packet per run — rolling or
   archived — with the watermark state kept apart from the output.
+  Where the roadmap text comes from is the watch's *read source*
+  (issue #216), chosen per watch (the config's `read:`, a
+  requester profile's, or `--read` for one run): `checkout`
+  (the default) reads the local checkout named in `checkouts:`;
+  `github` reads the file from the repo's default branch on
+  GitHub, through the same `gh` seam as the issue/PR reads —
+  and either way the section carries its provenance (the git
+  HEAD and branch it was read at, or the ref and blob sha the
+  API returned). In `github` mode the summary's item states are
+  *derived* from that run's live issue read — every cited
+  issue closed derives done, some closed derives in-progress,
+  none derives planned, and a `manual:` item keeps its
+  declared state — while a `checkout` read cannot derive, and
+  its summary line says so in plain words: the state shown is
+  the source's stored status, source-state, UNMEASURED
+  against the board.
 - `gameright.core.session` — the run-log surface (`_logs/` index
   rows, stamps, the legacy fallback) shared by `gameright look
   summary` (the read side) and `gameright doc prune` (the write
