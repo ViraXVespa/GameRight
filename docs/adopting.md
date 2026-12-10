@@ -711,8 +711,9 @@ a `name`, plus an optional `flag` for the protocol flag its
 driver knows the scene by); `shot capture --scene` accepts
 exactly those and refuses any other name in plain words,
 listing the declared ones. A tree with no scenes file keeps
-the standing behaviour — any name is accepted and shot under
-the protocol's standing flag mapping — and a project's scenes
+the standing behaviour — any name is accepted and passed to
+the project's driver verbatim, which resolves its own names —
+and a project's scenes
 can always also be shot through `shot flow` with its own
 flow files (or `shot capture --steps <file>`), where the
 steps are the project's to write.
@@ -765,7 +766,7 @@ extra.
 | `tools/data/shot-flows/*.json` | `shot flow`, `shot flows`, `shot gaps` | you | the survey reports `INFO` |
 | `tools/data/shot-flows/states.json` | `shot gaps` | you | `gaps` reports `INFO` |
 | `tools/data/bakes.json` | `shot bake-check` | you | `bake-check` reports `INFO`, naming the file |
-| `tools/data/scenes.json` | `shot capture` | you | any scene name accepted; the protocol's standing flag mapping applies |
+| `tools/data/scenes.json` | `shot capture` | you | any scene name accepted, passed to the driver verbatim |
 | `tools/data/movies.json` | `shot movie` | you | `movie --list` reports `INFO` |
 | `tools/data/tutorial_shots.json` | `shot tutorial` | you | reports `INFO` |
 | `tools/data/text-size.json` | `shot textsize` | you; measurement runs come from the game | reports `INFO` |

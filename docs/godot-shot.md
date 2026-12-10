@@ -21,7 +21,12 @@ declaration: `tools/data/scenes.json` names them, each a `name`
 plus an optional `flag` for the protocol flag the project's driver
 knows the scene by, and an undeclared `--scene` refuses in plain
 words listing the declared ones; with no scenes file, any name is
-accepted under the protocol's standing flag mapping. Runs land in a demo-layout run log (`_logs/shots/` by
+accepted. Either way, the name GameRight was given is the name
+the game's driver receives: `--gameright-shot-scene=` carries it
+verbatim — GameRight keeps no scene-name mapping of its own, and
+the tree's driver resolves names to scenes. A scenes.json
+entry's `flag` is the declared exception, for a driver that
+knows a scene by another name. Runs land in a demo-layout run log (`_logs/shots/` by
 default), readable with `gameright look summary shots`; a fresh tree gets a
 Godot import pass first, and a pixel run with no display is wrapped
 in xvfb-run when one is available. `flows` surveys a tree's flows
