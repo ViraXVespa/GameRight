@@ -557,16 +557,33 @@ def save_watermarks(root: Path, marks: dict[str, dict[str, str]]) -> None:
 # the roadmap summary reader — a subset scan of design/roadmap.yaml
 # that mirrors the roadmap model's counting rules. It reads only
 # what the packet reports: mode, dates, groups (id + stretch), and
-# items (status, group, stretch). Anything outside that subset is a
-# plain-words problem, so the section degrades to a note instead of
-# a guessed count.
+# items (status, group, stretch, and the citation fields the
+# derivation below stands on). Anything outside that subset is a
+# plain-words problem, so the section degrades to a note instead
+# of a guessed count.
+#
+# The derivation mirrors gameright.doc.roadmap's (#260): a cited
+# item's state is computed from its issues' live states, a
+# `manual:` item keeps its declared state, and the stored
+# `status:` is only the fallback for when no board read stands
+# behind the summary. Core cannot import the doc toolset, so the
+# rule is mirrored here — and the mirror is pinned, not trusted:
+# gameright-doc's test suite runs shared roadmap fixtures through
+# both readers and asserts the same derived counts
+# (test_roadmap_packet_parity.py). Citation collection is part of
+# the mirror: the `issue:` field plus the "also cites #N" clauses
+# in an item's `title`/`want` prose, consumed with the doc
+# reader's strict list rule (DepthDriver's recorded convention
+# for multi-issue items, #268) — the same source must yield the
+# same citation set in both readers, or the two derivations can
+# disagree while each looks complete.
 # ---------------------------------------------------------------------------
 
 _ROADMAP_SCALARS = ("mode", "start", "deadline")
 _ROADMAP_SECTIONS = ("pillars", "milestones", "items")
 _ROADMAP_ITEM_KEYS = {
     "id", "title", "milestone", "pillar", "issue", "status",
-    "needs", "group", "stretch", "want",
+    "needs", "group", "stretch", "want", "manual",
 }
 _ROADMAP_GROUP_KEYS = {"title", "stretch", "by", "pillar"}
 _DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}$")
@@ -679,7 +696,119 @@ def _pace(
     return pace
 
 
-def roadmap_summary(text: str, today: date) -> tuple[dict | None, str]:
+_ALSO_CITES_RE = re.compile(r"also\s+(?:cites?|citing)\b", re.IGNORECASE)
+_CITE_STEP_RE = re.compile(r"\s*(?:,|&|\band\b)?\s*#(\d+)")
+
+
+def _issue_numbers(raw: str) -> list[int]:
+    """The ``issue:`` field as numbers — one number or a
+    comma-separated list. Mirrors gameright.doc.roadmap's
+    ``Item.issues`` exactly: malformed parts are skipped here
+    (naming them is the doc check's job, not a reader's)."""
+    out: list[int] = []
+    for part in raw.split(","):
+        part = part.strip()
+        if part.isdigit() and int(part) >= 1:
+            out.append(int(part))
+    return out
+
+
+def _consume_cites(rest: str) -> list[int]:
+    """The #N list an "also cites" clause names, consumed from
+    the start of ``rest``: numbers joined by commas, "and" or
+    "&", stopping at the first word that is not part of the
+    list — so "also cites #729 and #730" collects both, while
+    the #731 in "also cites #729, the related #731 work" is a
+    mention, not a citation, and is left alone. Mirrors
+    gameright.doc.roadmap's consumer (#268) exactly: the same
+    prose must yield the same numbers in both readers. A clause
+    naming no consumable number contributes nothing here —
+    naming that garbled shape is the doc check's job, not a
+    reader's (the doc derivation likewise reads what it can)."""
+    out: list[int] = []
+    pos = 0
+    while True:
+        m = _CITE_STEP_RE.match(rest, pos)
+        if m is None:
+            break
+        out.append(int(m.group(1)))
+        pos = m.end()
+    return out
+
+
+def _prose_citations(text: str) -> list[int]:
+    """One prose field's citations: every "also cites" clause's
+    numbers, in order — the extra citations an item's prose
+    carries under DepthDriver's recorded convention for
+    multi-issue items (roadmap model v3's ``issue:`` field
+    named one issue; DD PR #887, GameRight #268). Any other
+    issue number in prose ("carries #731") is a mention, not a
+    citation, and is not collected."""
+    out: list[int] = []
+    for m in _ALSO_CITES_RE.finditer(text):
+        out.extend(_consume_cites(text[m.end():]))
+    return out
+
+
+def _citations(item: dict) -> list[int]:
+    """Every issue an item cites, in gameright.doc.roadmap's
+    ``cited_issues`` order: the ``issue:`` field's numbers,
+    then the prose citations from ``title`` and ``want`` (the
+    prose fields #268 reads), each once — a repeat changes no
+    derived state, and the missing-citation read names each
+    number once."""
+    out: list[int] = []
+    nums = _issue_numbers(item["issue"])
+    for key in ("title", "want"):
+        nums += _prose_citations(item[key])
+    for num in nums:
+        if num not in out:
+            out.append(num)
+    return out
+
+
+def _derived_status(states: list[str]) -> str:
+    """One cited item's state from its issues' live states —
+    gameright.doc.roadmap's rule, mirrored: done when every
+    cited issue is closed, in-progress when some are closed,
+    planned when none is."""
+    if states and all(s == "CLOSED" for s in states):
+        return "done"
+    if any(s == "CLOSED" for s in states):
+        return "in-progress"
+    return "planned"
+
+
+def _derivation_words(derivation: dict) -> str:
+    """The derivation's honesty in one clause for the summary
+    line — gameright.doc.roadmap's derivation line, word for
+    word where the packet's structured form carries the same
+    facts, so a reader who knows one surface reads the other.
+    The clause rides on the summary line itself, after the
+    provenance: a ``main@<sha>`` must never silently cover a
+    figure that was not derived."""
+    if derivation["state"] == "live":
+        changed = derivation["changed"]
+        if changed:
+            return (
+                "state derived live from GitHub issues: "
+                f"{len(changed)} item(s) differ from the source's "
+                f"stored status ({', '.join(changed)})"
+            )
+        return (
+            "state derived live from GitHub issues: every cited "
+            "item's derived state agrees with the source"
+        )
+    return (
+        f"state NOT derived: {derivation['reason']}; the state "
+        "shown is the source's stored status — source-state, "
+        "UNMEASURED against the board"
+    )
+
+
+def roadmap_summary(
+    text: str, today: date, issue_states: dict[int, str] | None = None
+) -> tuple[dict | None, str]:
     """(section, problem) for one roadmap source's text.
 
     The counting mirrors the roadmap model: an item's group is its
@@ -687,7 +816,24 @@ def roadmap_summary(text: str, today: date) -> tuple[dict | None, str]:
     item is stretch when it or its group is marked; the counted
     total is the plan (assigned, non-stretch), with stretch joining
     once every plan item is done (the stretch phase); pen items
-    never count."""
+    never count.
+
+    The states counted are DERIVED, like the model's (#260,
+    #264): an item citing issues takes its state from
+    ``issue_states`` — the run's own live read of the repo's
+    issues, {number: state} — a ``manual:`` item keeps its
+    declared (stored) state, and an item citing nothing has
+    nothing to derive. The section then carries a ``derivation``
+    entry: ``{"state": "live", "changed": [...]}`` naming the
+    items whose derived state differs from the stored fallback,
+    or ``{"state": "source-state", "reason": ...}`` when the
+    derivation could not run — no board read stands behind the
+    summary (``issue_states`` is None, the checkout transport),
+    or a cited issue is missing from the read (a partial read is
+    no read: the whole derivation degrades, never half of it).
+    A roadmap citing no issues carries no ``derivation`` entry —
+    there is nothing to derive and nothing to confess, exactly
+    as the doc surfaces print no derivation line for one."""
     lines = text.split("\n")
     mode_value = ""
     start_s = ""
@@ -724,7 +870,10 @@ def roadmap_summary(text: str, today: date) -> tuple[dict | None, str]:
         text, nxt, problem = _summary_value(lines, i, value, 4)
         if problem:
             return nxt, problem
-        if key in ("status", "milestone", "pillar", "stretch") and cur_item is not None:
+        if key in (
+            "id", "title", "status", "milestone", "pillar",
+            "stretch", "issue", "manual", "want",
+        ) and cur_item is not None:
             cur_item[key] = text
         return nxt, ""
 
@@ -791,8 +940,9 @@ def roadmap_summary(text: str, today: date) -> tuple[dict | None, str]:
         if section == "items":
             if indent == 2 and (stripped == "-" or stripped.startswith("- ")):
                 cur_item = {
-                    "status": "planned", "milestone": "", "pillar": "",
-                    "stretch": "",
+                    "id": "", "title": "", "status": "planned",
+                    "milestone": "", "pillar": "", "stretch": "",
+                    "issue": "", "manual": "", "want": "",
                 }
                 items.append(cur_item)
                 rest = stripped[1:].strip()
@@ -821,6 +971,61 @@ def roadmap_summary(text: str, today: date) -> tuple[dict | None, str]:
                 date.fromisoformat(value)
             except ValueError:
                 return None, f"`{label}:` is {value!r}; not a real calendar date"
+
+    # Derivation, before any counting: cited items take their
+    # state from the board read; the rest keep the stored state
+    # (a manual item's declared state, or an uncited item's —
+    # there is nothing to derive for either). When the read
+    # cannot cover every citation, nothing is derived: the
+    # counts below stand on the stored statuses and the section
+    # says so, so the provenance printed beside them never
+    # covers a non-derived figure.
+    cited = [(it, _citations(it)) for it in items]
+    cited = [(it, nums) for it, nums in cited if nums]
+    derivation: dict | None = None
+    if cited:
+        if issue_states is None:
+            derivation = {
+                "state": "source-state",
+                "reason": (
+                    "the roadmap was read from a local checkout; "
+                    "the packet derives item state only from the "
+                    "live issue read that stands behind a GitHub "
+                    "roadmap read, and no such read stands behind "
+                    "this summary"
+                ),
+            }
+        else:
+            missing = [
+                (it, [n for n in nums if n not in issue_states])
+                for it, nums in cited
+            ]
+            missing = [(it, nums) for it, nums in missing if nums]
+            if missing:
+                names = ", ".join(
+                    f"item {it['id']} (issue "
+                    f"{', '.join(str(n) for n in nums)})"
+                    for it, nums in missing
+                )
+                derivation = {
+                    "state": "source-state",
+                    "reason": (
+                        f"the issue(s) cited by {names} could not "
+                        "be read in this run's GitHub read of the "
+                        "repo's issues — the issue(s) may not "
+                        "exist; a partial read is no read"
+                    ),
+                }
+            else:
+                changed: list[str] = []
+                for it, nums in cited:
+                    derived = _derived_status(
+                        [issue_states[n] for n in nums]
+                    )
+                    if derived != it["status"]:
+                        it["status"] = derived
+                        changed.append(it["id"])
+                derivation = {"state": "live", "changed": changed}
 
     mode = "pillars" if mode_value == "pillars" else "milestones"
     group_key = "pillar" if mode == "pillars" else "milestone"
@@ -855,6 +1060,8 @@ def roadmap_summary(text: str, today: date) -> tuple[dict | None, str]:
             "phase": stretch_phase,
         },
     }
+    if derivation is not None:
+        summary["derivation"] = derivation
     if start_s:
         summary["start"] = start_s
     if deadline_s:
@@ -923,6 +1130,7 @@ def _provenance_words(prov: dict) -> str:
 def _roadmap_section(
     root: Path, config: Config, repo: str, today: date,
     read: str = DEFAULT_READ,
+    issue_states: dict[int, str] | None = None,
 ) -> tuple[dict | None, str, bool]:
     """(section, note, read_failed) for one repo's roadmap.
 
@@ -938,9 +1146,16 @@ def _roadmap_section(
     the packet, not an assumption behind it. ``read_failed`` is
     the GitHub transport's failure signal — a checkout read never
     sets it, so checkout-mode watermark behaviour is exactly what
-    it has always been."""
+    it has always been.
+
+    ``issue_states`` is the run's live read of the repo's issues
+    (from :func:`_read_repo`); it threads to the GitHub transport
+    only. The checkout transport deliberately derives nothing:
+    its text is a local copy whose relationship to the live
+    board is exactly what is unmeasured, so its figures carry
+    the source-state naming whenever the roadmap cites issues."""
     if read == "github":
-        return _github_roadmap(repo, today)
+        return _github_roadmap(repo, today, issue_states)
     raw_path = config.checkouts.get(repo)
     if not raw_path:
         return None, (
@@ -1001,7 +1216,8 @@ def _github_roadmap_absent(repo: str) -> bool:
 
 
 def _github_roadmap(
-    repo: str, today: date
+    repo: str, today: date,
+    issue_states: dict[int, str] | None = None,
 ) -> tuple[dict | None, str, bool]:
     """(section, note, read_failed): the roadmap read from the
     repo's default branch on GitHub, through the same `gh` seam
@@ -1010,6 +1226,12 @@ def _github_roadmap(
     reader above does the counting, exactly as for a checkout:
     one parser, two transports. No local checkout is consulted,
     so a stale or missing one cannot freeze the numbers (#216).
+
+    ``issue_states`` (the run's issue read of this same repo)
+    lets the summary derive cited items' states from the board:
+    the roadmap text and the issue states then come from the
+    same GitHub universe in the same run, which is the only
+    pairing derivation is honest over.
 
     The section carries ``github`` provenance — the default
     branch's name and the blob sha the API returned — and never a
@@ -1045,7 +1267,7 @@ def _github_roadmap(
         text = base64.b64decode(content).decode("utf-8-sig")
     except (ValueError, UnicodeDecodeError):
         return None, failed, True
-    section, problem = roadmap_summary(text, today)
+    section, problem = roadmap_summary(text, today, issue_states)
     if problem:
         return None, (
             f"roadmap not summarised for {repo}: design/roadmap.yaml "
@@ -1093,20 +1315,26 @@ def _brief(rec: dict) -> dict:
     return {"number": rec["number"], "title": str(rec.get("title") or "")}
 
 
-def _read_repo(repo: str, since: datetime | None) -> tuple[dict, str]:
-    """(section, problem) for one repo's issues and PRs.
+def _read_repo(
+    repo: str, since: datetime | None
+) -> tuple[dict, str, dict[int, str]]:
+    """(section, problem, issue_states) for one repo's issues
+    and PRs.
 
     The window is (since, now]: created/closed/merged strictly
     after the watermark. A baseline read (since is None) reports
     the snapshot with empty delta lists — deltas count from the
     baseline run on. Any failed read is a problem and no section:
-    never a fabricated zero."""
+    never a fabricated zero. ``issue_states`` is the read's
+    {number: state} map over every issue it returned — the board
+    the roadmap derivation stands on; a cited issue absent from
+    it is a partial read, and the summary degrades accordingly."""
     if not _gh_on_path():
         return {}, (
             "the GitHub CLI (`gh`) is not on PATH; the packet reads "
             "issues and PRs through it. Install gh from "
             "https://cli.github.com and run `gh auth login` once"
-        )
+        ), {}
     issues = _gh_json(
         "issue", "list", "--repo", repo, "--state", "all",
         "--limit", "1000",
@@ -1116,7 +1344,7 @@ def _read_repo(repo: str, since: datetime | None) -> tuple[dict, str]:
         return {}, (
             f"could not read issues from {repo} through `gh` "
             "(no network, or `gh` is not signed in)"
-        )
+        ), {}
     prs = _gh_json(
         "pr", "list", "--repo", repo, "--state", "all",
         "--limit", "1000",
@@ -1126,7 +1354,7 @@ def _read_repo(repo: str, since: datetime | None) -> tuple[dict, str]:
         return {}, (
             f"could not read PRs from {repo} through `gh` "
             "(no network, or `gh` is not signed in)"
-        )
+        ), {}
     issue_records = _entries(issues)
     pr_records = _entries(prs)
 
@@ -1172,7 +1400,10 @@ def _read_repo(repo: str, since: datetime | None) -> tuple[dict, str]:
             "open_count": len(open_prs),
         },
     }
-    return section, ""
+    issue_states = {
+        rec["number"]: str(rec.get("state")) for rec in issue_records
+    }
+    return section, "", issue_states
 
 
 # ---------------------------------------------------------------------------
@@ -1256,7 +1487,7 @@ def build_packet(
     ]
     for repo in watch.repos:
         since = _parse_ts(per_requester.get(repo, ""))
-        section, read_problem = _read_repo(repo, since)
+        section, read_problem, issue_states = _read_repo(repo, since)
         notes: list[str] = []
         if read_problem:
             failed.append(repo)
@@ -1271,7 +1502,8 @@ def build_packet(
                 "baseline": since is None,
             }
             roadmap, note, roadmap_failed = _roadmap_section(
-                root, config, repo, moment.date(), watch.read_for(repo)
+                root, config, repo, moment.date(), watch.read_for(repo),
+                issue_states,
             )
             if roadmap is not None:
                 section["roadmap"] = roadmap
@@ -1302,6 +1534,8 @@ def build_packet(
                     summary += f" — {_github_words(rm['github'])}"
                 elif "checkout" in rm:
                     summary += f" — {_provenance_words(rm['checkout'])}"
+                if "derivation" in rm:
+                    summary += f"; {_derivation_words(rm['derivation'])}"
             if since is None:
                 summary += " (first packet for this requester: baseline set, deltas count from this run)"
             lines.append(summary + ".")
