@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.0 · registry: 80 commands · sha256: d5292d9d99c5f90fbda5a2101e38a2293f7d2cdd3bdcd963d8ffe1765bab2932
+Producer: gameright 0.2.0 · registry: 80 commands · sha256: 5c250676d4ce08c35bac01685eb7ad2b65ee62004c6bcc53767adc734bdf9309
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -609,13 +609,13 @@ Arguments:
 - `inputs` (positional, str, one or more) — Input clip(s): one for most ops, two for sbs/wipe/pip/ba, two or more for join/montage; spec takes the JSON edit list.
 - `--root` (option, str) — Tree the default output folder and tools/data/movies.json live in (default: the project tree the working directory is in).
 - `--out` (option, str) — Output path (default: <root>/_logs/clip/<op>.mp4).
-- `--start` (option, float, default 0.0) — trim / caption / zoom start seconds.
+- `--start` (option, float) — trim / caption / zoom start seconds (default: 0; punch: 0.5).
 - `--end` (option, float, default 0.0) — trim / caption / zoom end seconds (0 = to the end).
 - `--fade` (option, float, default 0.5) — join: crossfade seconds.
 - `--text` (option, str, default ) — caption text.
 - `--pos` (option, str, default bottom) — caption position.
 - `--cue` (option, str, repeatable) — caption: timed cue START,END,TEXT (repeatable; END 0 = to the end).
-- `--labels` (option, str, default Before,After) — sbs/wipe: the two labels, comma separated.
+- `--labels` (option, str) — sbs/wipe/ba: the two labels, comma separated (default: Before,After); montage: chip titles (default: none).
 - `--font` (option, str, default ) — caption font file (default: fontconfig sans).
 - `--kind` (option, str, default x) — export target (portrait: 720x1280 box fit, blurred fill unless --fill is set).
 - `--width` (option, int, default 0) — export width (x: max 1280; gif: default 640).
@@ -626,8 +626,8 @@ Arguments:
 - `--fill` (option, str, default pad) — fit/export/montage: pad, crop, or blurred fill, or a portrait subject-tracking fill (track/focus crop to the callout regions, box needs --box).
 - `--transition` (option, str, default fade) — join: xfade transition.
 - `--stack` (option, str, default h) — sbs: h side by side, v before over after.
-- `--hold` (option, float, default 0.6) — wipe: seconds on before before the sweep.
-- `--sweep` (option, float, default 1.6) — wipe: seconds per sweep.
+- `--hold` (option, float) — wipe: seconds on before before the sweep (default: 0.6; punch: 1.2).
+- `--sweep` (option, float) — wipe: seconds per sweep (default: 1.6; punch: 0.4).
 - `--once` (flag) — wipe: sweep once (no sweep back).
 - `--corner` (option, str, default tr) — pip corner.
 - `--scale` (option, float, default 0.33) — pip inset width share.
