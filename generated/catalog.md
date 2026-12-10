@@ -499,6 +499,7 @@ Arguments:
 - `--out` (option, str) — MP4 path (default: <log-dir>/<name>/<name>.mp4).
 - `--keep-raw` (flag) — Keep the raw movie-maker frames.
 - `--show` (option, int, default -1) — 1 = present the game in its window while recording, 0 = hidden, -1 = the movie's own show value from the catalog, else hidden (default). Present it when the game's shot host mounts the game in an uncontained viewport: Godot's movie maker records the root viewport, so a hidden game records black frames.
+- `--lenient` (flag) — Cut the clip even when the run's verdict fails, if the recording reached its end mark; the result stays FAIL and reports the failures it was cut over.
 - `--timeout` (option, int, default 1800) — Godot timeout in seconds (default 1800).
 - `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
 - `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/movie).
