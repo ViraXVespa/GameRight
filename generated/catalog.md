@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.1 · registry: 82 commands · sha256: 969fee3c9b860c422f9a79277604252f07032defdfdc60591103d4ae2753a7b3
+Producer: gameright 0.2.1 · registry: 82 commands · sha256: 9706c1a752287ac49179984733fbbde8eac0e83f126cee811ac79d10d544ee46
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -292,7 +292,7 @@ Warning sweep: run a Godot project headless, parse warnings/errors into findings
 Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
-- `--baseline` (option, str) — Baseline JSON to diff against: any NEW finding fails.
+- `--baseline` (option, str) — Baseline JSON to diff against, per area: any NEW finding fails; FIXED findings are reported, never fail.
 - `--save-baseline` (option, str) — Write the current findings as a baseline JSON here.
 - `--timeout` (option, int, default 120) — Seconds allowed per Godot run (default 120).
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
