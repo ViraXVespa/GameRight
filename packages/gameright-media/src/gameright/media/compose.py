@@ -27,7 +27,27 @@ from .clip import (
     wipe as _fx_wipe, zoom,
 )
 
-LAST_CHIP: list[float] = []  # the last static callout's chip rect (x, y, w, h): spec nudges later chips off it
+class Run:
+    """The state one compose run's steps share. spec() and
+    montage() create one per run (a caller driving the steps itself
+    may pass its own) and every step of the run receives it, so the
+    state's lifetime is the run's: nothing survives into the next
+    run, and no step can see another run's leftovers. This object
+    replaces the module globals LAST_CHIP / REGIONS, whose clearing
+    ritual (spec() emptied REGIONS on entry; montage() never did)
+    let one run's state leak into any later reader that did not
+    know to clear it first (issue #294).
+
+    last_chip: the last static callout's chip rect (x, y, w, h) —
+    callout() records it, _step reads it into the run's `placed`
+    records, and later callouts nudge their chips off those.
+    regions: the run's callout / track regions — a portrait
+    --fill track|focus export crops to their union.
+    """
+
+    def __init__(self) -> None:
+        self.last_chip: list[float] = []
+        self.regions: list[list[float]] = []
 
 
 def punch(src: Path, box, out: Path, start: float = 0.5, dur: float = 0.4, hold: float = 1.2) -> Path:
@@ -36,11 +56,13 @@ def punch(src: Path, box, out: Path, start: float = 0.5, dur: float = 0.4, hold:
 
 
 def callout(src: Path, box, text: str, out: Path, start: float = 0.0, end: float = 0.0, color: str = "#ffd23f", font: str = "",
-            shape: str = "box", leader: bool = False, avoid=()) -> Path:
+            shape: str = "box", leader: bool = False, avoid=(), run: Run | None = None) -> Path:
     """Box or ring outline + chip: the chip sits below the shape (above
     it when it is in the lower half), kept inside the frame, offset by
     a leader line when `leader`; the shape fades in first and the chip
-    0.2 s later (out in reverse)."""
+    0.2 s later (out in reverse). The placed chip's rect is recorded
+    on `run` (a throwaway Run when the caller passes none)."""
+    run = run if run is not None else Run()
     Image, ImageColor, ImageDraw, _, _ = promo._pil()
     i = info(src)
     w, h = i["w"], i["h"]
@@ -65,7 +87,7 @@ def callout(src: Path, box, text: str, out: Path, start: float = 0.0, end: float
         cx, cy = track.place_chip(c.width, c.height, (x + (bw // 2 if leader else 0), y, bw, bh), w, h,
                                         track.corners(w, h) + list(avoid), gap)
         below = cy > y
-        LAST_CHIP[:] = [cx, cy, c.width, c.height]
+        run.last_chip = [cx, cy, c.width, c.height]
         if leader:
             d.line([(x + bw // 2, y + bh if below else y), (cx + th, cy if below else cy + c.height)], fill=rgb, width=th)
         lab.alpha_composite(c, (cx, cy))
@@ -126,7 +148,7 @@ def _fade_spent(join_style: str, segments: list, has_end_card: bool) -> bool:
 
 def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float = 0.4, end: tuple[str, str] | None = None, font: str = "",
             join: str = "fade", title_style: str = "chip", hold_end: float = 0.0, root: Path | None = None, base: Path = Path("."),
-            size=(0, 0), fill: str = "pad", box=None, movie: str = "") -> Path:
+            size=(0, 0), fill: str = "pad", box=None, movie: str = "", run: Run | None = None) -> Path:
     """Each clip at size (else first clip size), title over its first
     1.6 s (portrait chip centred), joined by `join` (track.JOINS:
     fade, cut, dip, whip); then the optional end card. A src may be a
@@ -153,6 +175,7 @@ def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float 
             "a crossfade of 0 or less drops every clip after the first "
             "(the \"cut\" join makes a hard cut)"
         )
+    run = run if run is not None else Run()
     srcs = [Path(s["clip"]) for s in segs_in]
     a = info(srcs[0])
     if fill in ("track", "focus", "box") and not size[0]:
@@ -196,7 +219,7 @@ def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float 
                 fitted = fit(s, (w, h), T / ("f%d.mp4" % k), fill) if (source_info["w"], source_info["h"]) != (w, h) else s
             seg_placed: list = [((0, h - identity_pad, w, identity_pad), 0, info(fitted)["sec"], object())] if identity_pad else []
             for j, st in enumerate(steps):
-                fitted = _step(st, fitted, T / ("c%d_%d.mp4" % (k, j)), T, root, font, base, seg_placed)
+                fitted = _step(st, fitted, T / ("c%d_%d.mp4" % (k, j)), T, root, font, base, seg_placed, run)
             title = segs_in[k].get("title", titles[k])
             if title and title_style == "lower":
                 fitted = track.lower_third(fitted, title, T / ("l%d.mp4" % k), segs_in[k].get("sub", ""), 0.1, 2.2, font,
@@ -282,17 +305,15 @@ def ba(before: Path, after: Path, out: Path, box=None, layout: str = "auto", lab
     return pick
 
 
-REGIONS: list[list[float]] = []  # callout / track regions of the current spec run (portrait --fill track|focus crops to them)
-
-
 def _union(boxes) -> list[float]:
     x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
     return [x0, y0, max(b[0] + b[2] for b in boxes) - x0, max(b[1] + b[3] for b in boxes) - y0]
 
 
-def _step(s: dict, cur: Path, nxt: Path, T: Path, root, font: str, base: Path, placed: list) -> Path:
+def _step(s: dict, cur: Path, nxt: Path, T: Path, root, font: str, base: Path, placed: list, run: Run) -> Path:
     """One spec step from cur into nxt. placed: owned (chip rect, start,
-    end, owner) records; legacy 3-tuples accepted."""
+    end, owner) records; legacy 3-tuples accepted. run: the Run whose
+    regions/last_chip this step reads and appends to."""
     op = s["op"]
     i = info(cur)
     rel = lambda p: p if Path(p).is_absolute() else base / p  # noqa: E731
@@ -304,11 +325,11 @@ def _step(s: dict, cur: Path, nxt: Path, T: Path, root, font: str, base: Path, p
     elif op == "callout" and "track" in s:
         rows = track.keys(s["track"], i["w"], i["h"], root, s.get("movie", ""), base)
         track.tracked(cur, rows, s["text"], nxt, st, en, s.get("color", "#ffd23f"), font, [], placed)
-        REGIONS.append(_union([track.at(rows, r[0]) for r in rows]))
+        run.regions.append(_union([track.at(rows, r[0]) for r in rows]))
     elif op == "callout":
-        callout(cur, box, s["text"], nxt, st, en, s.get("color", "#ffd23f"), font, s.get("style", "box"), bool(s.get("leader", False)), avoid)
-        REGIONS.append(list(box))
-        placed.append((tuple(LAST_CHIP), st, en, object()))
+        callout(cur, box, s["text"], nxt, st, en, s.get("color", "#ffd23f"), font, s.get("style", "box"), bool(s.get("leader", False)), avoid, run=run)
+        run.regions.append(list(box))
+        placed.append((tuple(run.last_chip), st, en, object()))
     elif op == "hold":
         track.hold(cur, float(s["at"]), float(s.get("dur", 1.0)), nxt)
     elif op == "lower_third":
@@ -326,7 +347,7 @@ def _step(s: dict, cur: Path, nxt: Path, T: Path, root, font: str, base: Path, p
             if s.get("fill") == "box" and "box" not in s:
                 raise ClipError("portrait fill box needs box")
             reg = box_px(s["box"], i["w"], i["h"], root, s.get("movie", "")) if "box" in s else (
-                _union(REGIONS) if REGIONS else [i["w"] * 0.25, 0, i["w"] * 0.5, i["h"]])
+                _union(run.regions) if run.regions else [i["w"] * 0.25, 0, i["w"] * 0.5, i["h"]])
             src = track.portrait(cur, reg, T / "portrait_focus.mp4", s.get("title", ""), s.get("sub", ""), font, size_of(s.get("size", "x-portrait")))
         elif s.get("for") == "portrait":
             target = size_of(s.get("size", "x-portrait"))
@@ -656,7 +677,6 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
     or title_style outside their sets, titles not a list of text,
     end_card not a [title, sub] pair of text)), refuses with a
     ClipError naming the file instead of a traceback."""
-    REGIONS.clear()
     try:
         d = json.loads(path.read_text(encoding="utf-8"))
     except ValueError:
@@ -714,6 +734,7 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
         )
     rel = lambda p: p if Path(p).is_absolute() else path.parent / p  # noqa: E731
     font = d.get("font", "")
+    run = Run()
     rows, placed = [], []
     steps = list(d.get("steps", []))
     native = steps[-1] if steps and steps[-1].get("op") == "export" and steps[-1].get("for") == "portrait" and steps[-1].get("fill") in ("track", "focus", "box") else None
@@ -724,20 +745,21 @@ def spec(path: Path, out: Path, root: Path | None = None) -> list[dict]:
             segs = [dict(m, clip=str(rel(m["clip"]))) if isinstance(m, dict) else rel(m) for m in d["montage"]]
             cur = montage(segs, T / "m.mp4", d.get("titles"), d.get("fade", 0.4), tuple(d["end_card"]) if d.get("end_card") else None, font,
                           d.get("join", "fade"), d.get("title_style", "chip"), float(d.get("hold_end", 0.0)), root, path.parent,
-                          native_size, native["fill"] if native else "pad", native.get("box") if native else None, native.get("movie", "") if native else "")
+                          native_size, native["fill"] if native else "pad", native.get("box") if native else None, native.get("movie", "") if native else "",
+                          run=run)
             rows.append({"op": "montage", "sec": info(cur)["sec"]})
         else:
             cur = rel(d["in"])
         if native and "montage" not in d and all(s["op"] in ("callout", "caption", "lower_third") for s in steps[:-1]):
             cur = montage([{"clip": cur, "callouts": steps[:-1], "title": native.get("title", ""), "sub": native.get("sub", "")}], T / "native.mp4", font=font, root=root, base=path.parent,
-                          size=native_size, fill=native["fill"], box=native.get("box"), movie=native.get("movie", ""))
+                          size=native_size, fill=native["fill"], box=native.get("box"), movie=native.get("movie", ""), run=run)
             steps = [native]
         for k, s in enumerate(steps):
             if native is s and ("montage" in d or cur == T / "native.mp4"):
                 s = dict(s, fill="pad")  # already composed at native size; never crop the chips or card again
 
             try:
-                cur = _step(s, cur, T / ("s%d.mp4" % k), T, root, font, path.parent, placed)
+                cur = _step(s, cur, T / ("s%d.mp4" % k), T, root, font, path.parent, placed, run)
             except ClipError as e:
                 raise ClipError("spec step %d: %s" % (k, e)) from None
             rows.append({"op": s["op"], "sec": info(cur)["sec"] if cur.suffix == ".mp4" else None})
