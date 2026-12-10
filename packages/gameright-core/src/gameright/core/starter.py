@@ -21,6 +21,18 @@ into a target tree:
 - the code map, the tunables facade, the refs and benchmarks
   conventions, and the core protocol docs (working law, work
   cycle, handoff, prove, tools, doc library, release);
+- the Refactorer constitution, ``protocol/refactorer.md`` —
+  the operating layer the demo's BOT.md chartered and the
+  harness audit found missing (issue #274): the chartered
+  cutter role (builders never measure), its job table stated
+  as goal statements with the serving tools named — in prose
+  and as a machine-readable data block in the routes /
+  prove-rules subset shape, for the job loop that routes by
+  it — and the per-job report format;
+- ``design/prove_rules.yaml``, the prove umbrella's
+  selection declared as the tree's own data (issue #277),
+  with the default selection written out in full, so the
+  selection a tree runs is the selection it can read;
 - the changelog scheme's directory, ``changelog/unreleased/``,
   its local record ``changelog/README.md``, and the setup's
   own record, ``SETUP_NOTES.md`` — the two create-once files,
@@ -252,6 +264,7 @@ def _agents_section(plan: _Plan) -> str:
     for surface in plan.surfaces:
         target = plan.session_file(surface) if plan.has("sessions") else "protocol/work-cycle.md"
         rows.append(f"| The {surface} surface | `{target}` |")
+    rows.append("| The Refactorer (size and clutter work only) | `protocol/refactorer.md` |")
     paths = "\n".join(rows)
     return f"""{STARTER_BEGIN}
 ## Working in this repo — the design/protocol system
@@ -370,6 +383,9 @@ def _routes_text(plan: _Plan) -> str:
         "  release:",
         "    file: protocol/release.md",
         "    when: ship_or_release_a_version",
+        "  refactorer:",
+        "    file: protocol/refactorer.md",
+        "    when: size_or_clutter_work_is_assigned_or_reported",
     ]
     module_gates: list[tuple[str, str, str]] = []
     if plan.has("refactor"):
@@ -539,6 +555,7 @@ def _classification_rows(plan: _Plan) -> list[tuple[str, str, str]]:
         ("design/overview.md", "authored", "the project"),
         ("design/constraints.md", "authored", "the project"),
         ("design/routes.yaml", "authored", "the project, in the same change as the docs it routes"),
+        ("design/prove_rules.yaml", "authored", "the project, in the same change as the checks it retunes"),
         (f"design/{plan.topic}.md", "authored", "the project"),
         ("design/code-map.md", "tool-maintained", "new system rows written into the table; membership by `doc code-map patch`, in the same change as the code"),
         ("design/tunables.md", "tool-maintained", "`doc tunable set/add`, one row at a time"),
@@ -551,6 +568,7 @@ def _classification_rows(plan: _Plan) -> list[tuple[str, str, str]]:
         ("design/tasks/README.md (the index block)", "generated", "`doc task` — the block between its markers"),
         ("protocol/README.md", "authored", "the project"),
         ("protocol/*.md", "authored", "the project"),
+        ("protocol/refactorer.md", "authored", "the project — amended by decision, never by drift; its job table's data block is the part a job loop reads"),
         ("changelog/unreleased/<entry>.md", "authored", "whoever makes the change the entry records"),
         ("CHANGELOG.md", "generated", "`doc changelog assemble`, at release time"),
         ("changelog/README.md", "create-once", "`setup starter` writes it once, at lay-down; the project owns it from then on — never compared or replaced on re-runs"),
@@ -576,6 +594,7 @@ def _protocol_index(plan: _Plan) -> str:
         ("protocol/tools.md", "The tool facade: jobs, starting tools, ownership", "open"),
         ("protocol/doc-library.md", "Scripted document edits: the editors, idempotence, refusal before write", "open"),
         ("protocol/release.md", "The release procedure, on GameRight's changelog scheme", "open"),
+        ("protocol/refactorer.md", "The Refactorer constitution: the chartered cutter role, its job table of goal statements, and the per-job report format", "open"),
     ]
     if plan.has("graph"):
         rows.append(("protocol/load-graph.md", "The human sketch of the routing graph and its citation rules", "open"))
@@ -749,6 +768,12 @@ Laid down by `gameright setup starter` on {date.today().isoformat()}:
   (`design/{plan.topic}.md`), `design/routes.yaml`, the code
   map, the tunables facade, the refs and benchmarks
   conventions, and the core protocol docs.
+- The operating layer: `protocol/refactorer.md`, the
+  Refactorer constitution (the chartered cutter role, its
+  job table of goal statements, and the per-job report
+  format), and `design/prove_rules.yaml` — the prove
+  umbrella's selection declared as this tree's own data,
+  with the default selection written out in full.
 - Actor surfaces: {surfaces_line}.
 - Code roots: {roots_line}.
 - Opt-in modules: {module_line}.
@@ -795,6 +820,319 @@ def _create_once_files(plan: _Plan) -> dict[str, str]:
         CHANGELOG_README_REL: _changelog_readme(),
         SETUP_NOTES_REL: _setup_notes(plan),
     }
+
+
+# The Refactorer's job table (issue #274): the jobs the
+# constitution charters, each stated as a goal — the outcome
+# sentence that stands true when the job is done — with the
+# commands that serve it named under it. The constitution
+# renders this table twice from this one source: as prose for
+# the reader, and as a data block in the routes / prove-rules
+# subset shape for the job loop that routes by it (the loop
+# is issue #275's work; the table it reads is laid down
+# here). One source, two renderings, so the two can never
+# disagree. Job ids are stable: a tree's reports and records
+# name jobs by them, so an id, once laid down, is not renamed
+# lightly.
+REFACTORER_JOBS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    (
+        "size-sweep",
+        "Every live source file stands under the ship floor this repo "
+        "declares, and every file in the sweep band has been split "
+        "wherever whole functions could move without changing behaviour.",
+        (
+            "gameright prove file-cap",
+            "gameright prove script-cap",
+            "gameright lint split",
+            "gameright look facade",
+        ),
+    ),
+    (
+        "extract",
+        "Every duplicate the dupes check names has one owner, or stands "
+        "confessed in the dupes allowlist with a written why, and the "
+        "receiving owner stands under the floor with the moved code "
+        "inside it.",
+        (
+            "gameright prove dupes",
+            "gameright prove unused",
+            "gameright lint split",
+        ),
+    ),
+    (
+        "relocate",
+        "Every file lives in the folder its owning system claims, and "
+        "the code map, the routes and every reference name the tree "
+        "as it now stands.",
+        (
+            "gameright lint move",
+            "gameright doc code-map patch",
+            "gameright doc code-map check",
+        ),
+    ),
+    (
+        "docs-sweep",
+        "Every doc stands under the byte budget of its tier, and every "
+        "standing rule has exactly one canonical home, with pointers — "
+        "never copies — everywhere else.",
+        (
+            "gameright prove docs-size",
+            "gameright prove load-graph",
+            "gameright doc patch",
+        ),
+    ),
+    (
+        "warnscan",
+        "The saved baseline names every warning the tree carries, and "
+        "the work leaves no new warning against it — fixed warnings "
+        "are reported as fixed, never silently dropped.",
+        ("gameright prove warnscan",),
+    ),
+)
+
+
+def _job_table_prose() -> str:
+    """The job table as the constitution's reader meets it: one
+    row per job — the id, the goal statement, the serving
+    tools."""
+    return "\n".join(
+        f"| {job_id} | {goal} | {', '.join(f'`{tool}`' for tool in tools)} |"
+        for job_id, goal, tools in REFACTORER_JOBS
+    )
+
+
+def _job_table_data() -> str:
+    """The same table as data, in the subset shape
+    `gameright.core.found.parse_routes` reads (the shape
+    design/routes.yaml and design/prove_rules.yaml are written
+    in): a `jobs` mapping of job id to its goal and tools. This
+    is the block a job loop parses out of the constitution —
+    the prose table above it is for humans, and the two are
+    rendered from the same source so they cannot drift."""
+    lines = ["jobs:"]
+    for job_id, goal, tools in REFACTORER_JOBS:
+        lines.append(f"  {job_id}:")
+        lines.append(f"    goal: {goal}")
+        lines.append(f"    tools: [{', '.join(tools)}]")
+    return "\n".join(lines)
+
+
+def _refactorer_doc() -> str:
+    """The Refactorer constitution (issue #274): the demo's
+    BOT.md, carried into the starter as this repo's own
+    charter — the chartered cutter role and its separation
+    from building, the job table of goal statements, the caps
+    doctrine, the proof discipline, the hard stops, and the
+    per-job report format. Written as the adopting repo's
+    constitution, addressed to whatever agent works there —
+    not as a description of GameRight."""
+    return _protocol_doc(
+        "Refactorer constitution",
+        "chartered as this repo's Refactorer; assigning, running or reporting size and clutter work",
+        f"""The charter of this repo's Refactorer: the one role
+that owns size and clutter here. The demo harness kept this
+constitution as its BOT.md, with the role named Grok Bot,
+the Refactorer; the starter carries the operator over with
+the instruments, so this repo gets both.
+
+## The role
+
+The Refactorer keeps the tree's shape honest: files under
+their caps, duplicates owned, docs under their budgets,
+warnings baselined. The separation is the point of the role:
+
+- **Builders never measure.** The agent that writes code
+  does not grade its size, split it, or declare it tidy.
+  That is this role's work, done by a session that did not
+  build the thing it is cutting.
+- **The Refactorer never builds.** No features, no
+  behaviour changes, no new systems. A sweep that turns out
+  to need one stops and reports; the building is someone
+  else's work, chartered separately.
+
+One job at a time, from the job table below, on a branch
+named for it (`refactorer/<job-id>`); one job, one change,
+then stop and report. A sweep never commits to the main
+branch directly.
+
+## Boot
+
+1. Read this file.
+2. Measure before cutting. The punch list is the caps' own
+   output — `gameright prove file-cap`, `gameright prove
+   docs-size`, and the warnscan baseline where one is
+   saved — never an eyeball estimate.
+3. Take the top job the measurements name. If nothing
+   stands over a floor or a budget, report that and stop:
+   a quiet tree is a result, not a reason to invent work.
+
+## The job table
+
+Each job is stated as a goal: the outcome sentence that
+stands true when the job is done. The goal is the job's
+definition of done — a job whose goal does not stand is not
+finished, however much it moved. The commands named under a
+job are where it starts, not the whole of it.
+
+| Job | Goal | Served by |
+|---|---|---|
+{_job_table_prose()}
+
+The same table, as data — the block a job loop reads when
+it routes a woken Refactorer to one job. It is written in
+the subset shape `design/routes.yaml` and
+`design/prove_rules.yaml` use; the prose table above and
+this block are one table in two renderings, and an edit
+that changes one changes the other in the same change.
+
+```yaml
+{_job_table_data()}
+```
+
+## Caps
+
+The numbers are this repo's own, declared where the
+checkers read them — the file types and limits in
+`design/routes.yaml`, and the caps' built-in defaults where
+the tree declares nothing. Two tiers, as in the demo:
+
+- **The ship floor fails.** A file at or over its floor is
+  a prove failure, not an opinion: `gameright prove
+  file-cap` and `gameright prove script-cap` name it.
+- **The sweep band is working pressure.** Below the floor,
+  a tighter band — in the demo's shape, half the floor —
+  marks the files a size sweep works on: split where whole
+  functions can move; a single function over the band stays
+  whole and is reported, never sawn in half. A file under
+  its floor is never split "for cleanliness" outside a
+  sweep.
+
+Docs carry tiered budgets of the same shape — a topic door
+tighter than a sibling, a hard stop above both — swept by
+`gameright prove docs-size`. Boot files carry the byte
+budgets `design/routes.yaml` declares, enforced by
+`gameright prove load-graph`. Measure with the tools,
+never by eye.
+
+## Prove
+
+Every job ends proved, under this tree's own ruleset
+(`design/prove_rules.yaml` — the checks, their triggers
+and their failure classes are the tree's data, not the
+tool's habits):
+
+- `gameright prove prove` over the change, read in full. A
+  failure carries its class — drift (a derived surface no
+  longer matches its source), claim (a doc's claim
+  disagrees with its own record), stale (a surface names a
+  superseded or retired thing) — and the class says what
+  kind of fix the failure wants.
+- No new UNMAPPED: a file a sweep adds or moves is on the
+  code map in the same change.
+- Warning-touching work runs against a saved baseline, not
+  a one-shot verdict: save the baseline before, diff after.
+  NEW fails the job; FIXED is reported as fixed.
+- Gates are batched by kind and run once, with at most two
+  reruns. A gate whose output was not read did not run.
+
+## Hard stops
+
+- No behaviour changes, drive-by renames, comment rewrites
+  or wholesale reformats ride along with a sweep. A
+  refactor rearranges what exists; the wiring a move needs
+  (a delegate line, a load path) is the whole of its new
+  code.
+- Nothing is split under its floor outside the sweep
+  band's rule, and no file is split to satisfy a number
+  this repo has not declared.
+- The Refactorer does not grade, measure or cut its own
+  building work, and does not charter its own jobs: the
+  table above is the whole mandate. Work outside it is a
+  report, not a change.
+
+## The report
+
+Every job closes with the same report, in the change's
+description, where the owner reads it:
+
+- the change itself (its link or branch), and the job id;
+- every file cut: its path, and its bytes before and
+  after;
+- the changelog entry's path — every change ships one,
+  never omitted;
+- what still stands over the floor or its budget, named,
+  so the leftover is a list and not a surprise;
+- the next job the punch list names;
+- the rough edges: anything the job found that it could
+  not fix inside its scope.
+
+Findings outside a job's scope are filed as issues (or
+tasks) at the moment they are found — never fixed in
+passing, and never left behind in a chat log. Every number
+in a report names the read that produced it (the command
+and its output); anything not measured is labelled an
+estimate.""",
+    )
+
+
+def _prove_rules_text() -> str:
+    """design/prove_rules.yaml as the starter lays it down:
+    the prove umbrella's default selection (issue #277)
+    declared in full — every check on its built-in trigger,
+    the default failure-class mapping, the docs-size limit —
+    in the subset shape the umbrella reads. The text mirrors
+    the defaults gameright-prove carries; a test in that
+    package's suite holds the two to the same selection, so
+    a default that moves moves both or fails."""
+    return """# This tree's prove ruleset: the selection the
+# `gameright prove prove` umbrella runs over this repo,
+# declared as data in the same subset shape as
+# design/routes.yaml. Written by `gameright setup starter`;
+# kept by hand from here.
+#
+# Each entry under `checks:` overrides the built-in default
+# for that check; an absent check (or an empty entry) keeps
+# its default. The settings are:
+#
+#   enabled: false   the check never runs under the umbrella
+#   when: [patterns] replaces the check's built-in trigger
+#                    with fnmatch path patterns over the
+#                    changed paths (* spans folders);
+#                    gd-load still also needs the umbrella's
+#                    --gates switch
+#   classes: [...]   the failure classes the check's
+#                    failures carry — drift (a derived
+#                    surface no longer matches its source),
+#                    claim (a doc's claim about itself
+#                    disagrees with its own record), stale
+#                    (a surface names a superseded or
+#                    retired thing); a failing check's
+#                    verdict line carries them
+#   limit: N         docs-size only: its byte limit for
+#                    this tree
+#
+# This file declares the default selection: every check on
+# its built-in trigger, the docs-size limit the caps have
+# always used, and the default failure-class mapping —
+# catalogs' stale generated surfaces and retired command
+# references are drift (and stale), load-graph's
+# status-truthfulness failures are claim, contracts'
+# parser/registry mismatches are drift. The caps carry no
+# class: a size failure is a plain failure.
+checks:
+  contracts:
+    classes: [drift]
+  catalogs:
+    classes: [drift, stale]
+  load-graph:
+    classes: [claim, drift]
+  docs-size:
+    limit: 8000
+  file-cap:
+  script-cap:
+  gd-load:
+  selftests:
+"""
 
 
 def _core_files(plan: _Plan) -> dict[str, str]:
@@ -860,6 +1198,7 @@ lines above. The proof standard is `protocol/prove.md`.""",
         code="none yet",
     )
     files["design/routes.yaml"] = _routes_text(plan)
+    files["design/prove_rules.yaml"] = _prove_rules_text()
     files[f"design/{plan.topic}.md"] = _design_doc(
         topic_title,
         f"<the triggers for {topic_title} — the owner replaces these with the real ones>",
@@ -1080,8 +1419,18 @@ The checks this tree runs, all of them wired into CI by
 | The plan or its renders | `gameright doc roadmap check` |
 | Task files | `gameright doc task check` |
 | Any change | a `changelog/unreleased/` entry (`gameright doc changelog check` in CI) |
-| <the project's own tests and gates> | <the commands, filled in by the project> |""",
+| <the project's own tests and gates> | <the commands, filled in by the project> |
+
+The umbrella (`gameright prove prove`) selects its checks
+from this tree's own data: `design/prove_rules.yaml`
+declares which checks run, what triggers each, and the
+failure classes (drift / claim / stale) their failures
+carry. Where the file is silent the built-in defaults
+stand; the file the starter laid down declares the
+defaults in full, so the selection this tree runs is the
+selection it can read.""",
     )
+    files["protocol/refactorer.md"] = _refactorer_doc()
     files["protocol/tools.md"] = _protocol_doc(
         "Tools",
         "picking, running, adding or documenting a tool",
@@ -1668,7 +2017,7 @@ _STARTER_PATH_RES = tuple(re.compile(p) for p in (
     r"design/benchmarks/README\.md",
     r"design/refs/README\.md",
     r"protocol/(README|agent-protocol|work-cycle|handoff|prove|tools|doc-library|release"
-    r"|load-graph|worker|refactor|media-generation|coverage|freeze|automation|skills)\.md",
+    r"|refactorer|load-graph|worker|refactor|media-generation|coverage|freeze|automation|skills)\.md",
     r"protocol/(session|language|machine|tools)-[a-z0-9][a-z0-9-]*\.md",
     r"protocol/worker-jobs/README\.md",
 ))
