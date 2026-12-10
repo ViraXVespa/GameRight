@@ -686,6 +686,145 @@ class FileCapTests(unittest.TestCase):
         self.assertEqual(file_cap(self.root / "gone").status, "INFO")
 
 
+class FileCapBaselineTests(unittest.TestCase):
+    """Issue #283: the size baseline — the warnscan ratchet for
+    file-cap. Standing debt recorded in design/file-cap-baseline.json
+    stands; new, grown, or stale entries fail; the OVER rows and
+    the over count never change, so consumers of the rows (the
+    bot-status punch list) see the whole debt either way."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        write(self.root, "design/routes.yaml", PY_ROUTES)
+
+    def _save(self) -> None:
+        found = file_cap(
+            self.root, save_baseline="design/file-cap-baseline.json"
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_no_baseline_file_is_the_longstanding_behaviour(self):
+        sized(self.root, "src/big.py", 5_000)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertNotIn("baseline", found.fields)
+
+    def test_saved_baseline_acquits_the_standing_debt(self):
+        sized(self.root, "src/big.py", 5_000)
+        self._save()
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        # The debt is still listed and counted — the baseline
+        # acquits the verdict, never the report.
+        self.assertEqual(found.fields["over"], 1)
+        self.assertEqual(found.fields["baselined"], 1)
+        self.assertEqual(found.fields["unbaselined"], 0)
+        self.assertEqual(found.fields["stale"], 0)
+        self.assertTrue(
+            any(line.startswith("OVER\t") and "src/big.py" in line
+                for line in found.lines),
+            found.lines,
+        )
+
+    def test_new_over_file_fails_as_new_debt(self):
+        sized(self.root, "src/big.py", 5_000)
+        self._save()
+        sized(self.root, "src/new.py", 5_000)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["baselined"], 1)
+        self.assertEqual(found.fields["unbaselined"], 1)
+        self.assertTrue(
+            any(line.startswith("NEW\t") and "src/new.py" in line
+                for line in found.lines),
+            found.lines,
+        )
+
+    def test_grown_baselined_file_fails(self):
+        sized(self.root, "src/big.py", 5_000)
+        self._save()
+        sized(self.root, "src/big.py", 6_000)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["unbaselined"], 1)
+        self.assertTrue(
+            any(line.startswith("GREW\t") and "src/big.py" in line
+                for line in found.lines),
+            found.lines,
+        )
+
+    def test_shrunk_entry_is_stale_until_the_baseline_is_resaved(self):
+        sized(self.root, "src/big.py", 5_000)
+        self._save()
+        sized(self.root, "src/big.py", 500)  # still over the 100 cap
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["stale"], 1)
+        self.assertTrue(
+            any(line.startswith("STALE\t") and "src/big.py" in line
+                for line in found.lines),
+            found.lines,
+        )
+        # Re-saving banks the shrink; then the smaller debt stands.
+        self._save()
+        self.assertEqual(file_cap(self.root).status, "PASS")
+
+    def test_vanished_entry_is_stale(self):
+        sized(self.root, "src/big.py", 5_000)
+        self._save()
+        (self.root / "src/big.py").unlink()
+        sized(self.root, "src/small.py", 50)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["stale"], 1)
+
+    def test_malformed_baseline_fails_plainly(self):
+        sized(self.root, "src/big.py", 5_000)
+        write(self.root, "design/file-cap-baseline.json", "not json\n")
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "size-baseline-unreadable")
+
+    def test_dupes_are_never_baselined(self):
+        routes = (
+            "code_roots: [src]\n"
+            "file_types:\n"
+            "  python:\n"
+            "    extensions: [.py]\n"
+            "    limit: 100\n"
+            "    dupes: roots\n"
+        )
+        write(self.root, "design/routes.yaml", routes)
+        sized(self.root, "src/a/same.py", 5_000)
+        sized(self.root, "src/b/same.py", 5_000)
+        saved = file_cap(
+            self.root, save_baseline="design/file-cap-baseline.json"
+        )
+        # The save writes the size debt; its own verdict already
+        # carries the un-baselined dupe failure.
+        self.assertEqual(saved.status, "FAIL")
+        self.assertTrue(
+            (self.root / "design/file-cap-baseline.json").is_file()
+        )
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["dupes"], 1)
+        self.assertEqual(found.fields["baselined"], 2)
+
+    def test_sliced_run_does_not_consult_the_baseline(self):
+        sized(self.root, "src/big.py", 5_000)
+        self._save()
+        found = file_cap(self.root, type_name="python")
+        self.assertEqual(found.status, "FAIL")
+        self.assertNotIn("baselined", found.fields)
+        self.assertTrue(
+            any("was not consulted" in line for line in found.lines),
+            found.lines,
+        )
+
+
 class ProveDiffFileCapTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -722,6 +861,22 @@ class ProveDiffFileCapTests(unittest.TestCase):
         found = prove_diff(self.root, timeout=60)
         self.assertTrue(any("check file-cap: PASS" in line for line in found.lines),
                         found.lines)
+
+    def test_umbrella_judges_file_cap_against_the_baseline(self):
+        # Issue #283: the umbrella calls file_cap with no baseline
+        # argument, so the conventional baseline file engages on
+        # its own — committed standing debt passes the umbrella.
+        self._commit_base(PY_ROUTES)
+        sized(self.root, "src/big.py", 5_000)
+        file_cap(self.root, save_baseline="design/file-cap-baseline.json")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "standing debt, baselined")
+        sized(self.root, "src/other.py", 20)
+        found = prove_diff(self.root, timeout=60)
+        self.assertTrue(
+            any("check file-cap: PASS" in line for line in found.lines),
+            found.lines,
+        )
 
     def test_gd_change_is_not_double_run_by_file_cap(self):
         # The .gd overlap is script-cap's selection (the Godot
@@ -769,6 +924,39 @@ class DispatchTests(unittest.TestCase):
         )
         self.assertEqual(code, 1, lines)
         self.assertTrue(lines[-1].startswith("RESULT FAIL"), lines)
+
+    def test_save_baseline_dispatches_and_the_ratchet_holds(self):
+        sized(self.tree, "src/big.py", 5_000)
+        code, lines = self.run_cli(
+            [
+                "prove", "file-cap", "--root", str(self.tree),
+                "--save-baseline", "design/file-cap-baseline.json",
+            ]
+        )
+        self.assertEqual(code, 0, lines)
+        self.assertTrue(
+            (self.tree / "design/file-cap-baseline.json").is_file()
+        )
+        code, lines = self.run_cli(
+            ["prove", "file-cap", "--root", str(self.tree)]
+        )
+        self.assertEqual(code, 0, lines)
+        self.assertTrue(lines[-1].startswith("RESULT PASS"), lines)
+        self.assertIn("baselined=1", lines[-1])
+
+    def test_save_baseline_with_a_slice_is_refused(self):
+        code, lines = self.run_cli(
+            [
+                "prove", "file-cap", "--root", str(self.tree),
+                "--type", "python",
+                "--save-baseline", "design/file-cap-baseline.json",
+            ]
+        )
+        self.assertEqual(code, 1, lines)
+        self.assertTrue(lines[-1].startswith("RESULT FAIL"), lines)
+        self.assertFalse(
+            (self.tree / "design/file-cap-baseline.json").exists()
+        )
 
 
 if __name__ == "__main__":

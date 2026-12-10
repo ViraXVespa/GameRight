@@ -41,7 +41,13 @@ size sweep, never a failure. The roots are `scripts/` and `tools/data/`
 by default (so `tools/` and `addons/` are legitimate homes), or the
 top-level `code_roots` list the tree declares in
 `design/routes.yaml` — a project whose code lives in `src/` declares
-`code_roots: [src]` and is judged against its real tree. Vendored
+`code_roots: [src]` and is judged against its real tree. A tree
+whose fixture scripts legitimately live outside its roots — a
+benchmark's subject trees, a sample project — declares those
+top-level folders in the same file's `stray_ok` list (issue #283,
+the demo's STRAY_OK as data): the declaration acquits those files
+of the stray rule only, and the cap and the duplicate rule still
+judge them. Vendored
 `addons/` code is a legitimate home but is not capped or
 dupe-scanned — it is not the project's code to rename. A tree whose
 only scripts are vendored gets an INFO, not a PASS over nothing.

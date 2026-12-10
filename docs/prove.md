@@ -206,6 +206,35 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   report one verdict. `--gates`
   adds the runtime gate below (gd-load) when scripts change.
 
+### Size baselines: the ratchet for standing debt
+
+file-cap and the tiered docs-size budget FAIL on standing debt
+the day they are switched on — a tree that adopts them carries
+files and docs already over the floor, and a gate that demands
+instant compliance gets its floors raised instead, which is the
+debt winning. Both checks therefore ratchet against a size
+baseline (issue #283), the warnscan discipline carried to the
+size checks: a committed JSON file recording the standing
+over-limit files with their byte sizes —
+`design/file-cap-baseline.json` for file-cap,
+`design/docs-baseline.json` for the docs-size tier judgement
+(`--baseline` names another file; an empty value disables the
+ratchet). A recorded file standing at exactly its recorded size
+is standing debt: its rows are still listed and counted, and
+the verdict stands down. Everything else fails — a file over
+the limit the baseline never recorded (new debt), a recorded
+file that grew past its recorded size (growth on baselined debt
+is new debt), and a recorded entry that no longer stands (its
+file shrank, or vanished), which fails until the baseline is
+re-saved, so the file only ever shrinks. `--save-baseline`
+writes the current standing debt as the baseline; re-saving is
+the deliberate act that banks a shrink or accepts a change,
+never a way to launder growth past review, because the file is
+committed data whose diff is the record. Duplicate basenames
+are never baselined — file-cap's baseline covers its size debt
+only. No baseline file, no ratchet: the checks behave exactly
+as they did before baselines existed.
+
 ## The prove ruleset: `design/prove_rules.yaml`
 
 The selection above is the *default* ruleset. A tree can declare

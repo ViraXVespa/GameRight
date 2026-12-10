@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.1 · registry: 83 commands · sha256: 4c4ccfc62160a2e2de49acfdc8c2ea0634b03b3f1fefc7cb11cb9e4e3e4d06eb -->
+<!-- producer: gameright 0.2.1 · registry: 83 commands · sha256: fb88d3a8947c58af3b863646b3f7d198189278ef6877509e4ada90d51013b427 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -105,7 +105,7 @@ RESULT PASS checked=12 missing_required=0 missing_optional=0</pre>
 </article>
 <article class="card" id="cmd-prove-docs-size" data-command="prove docs-size">
 <h3><code>gameright prove docs-size</code></h3>
-<p>Sweep a tree&#x27;s docs by size: root, design/, docs/ and skill docs at or over the limit, largest first. With --dupes, run the repeated-sentence sweep instead (the demo&#x27;s doc signal-to-noise half): sentences standing in two or more docs, each a candidate for one canonical home — a repeat confessed in the allow file with a written why stands resolved.</p>
+<p>Sweep a tree&#x27;s docs by size: root, design/, docs/ and skill docs at or over the limit, largest first. Under the prove umbrella the sweep judges by the ruleset&#x27;s tiers, and that judgement ratchets against a size baseline (design/docs-baseline.json when it stands): recorded debt stands, new or grown debt fails, and a shrunk entry fails until the baseline is re-saved. With --dupes, run the repeated-sentence sweep instead (the demo&#x27;s doc signal-to-noise half): sentences standing in two or more docs, each a candidate for one canonical home — a repeat confessed in the allow file with a written why stands resolved.</p>
 <p class="label">What it looks like when it works</p>
 <pre>docs-size: 24 docs, 11 at or over 8000 bytes
 OVER CHANGELOG.md bytes=161808
@@ -148,7 +148,7 @@ RESULT INFO files=24 over=11 limit=8000</pre>
 </article>
 <article class="card" id="cmd-prove-file-cap" data-command="prove file-cap">
 <h3><code>gameright prove file-cap</code></h3>
-<p>Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope — package for python, roots for gdscript — or off, with a dupe_allow list).</p>
+<p>Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope — package for python, roots for gdscript — or off, with a dupe_allow list). The size verdict ratchets against a size baseline (design/file-cap-baseline.json when it stands): recorded debt stands, new or grown debt fails, and a shrunk entry fails until the baseline is re-saved; duplicate basenames are never baselined.</p>
 <p class="label">What it looks like when it works</p>
 <pre>No files of the configured types (python (.py), gdscript (.gd)) under the code roots (scripts, tools/data) in /home/hatch/workspace/GameRight-showcasefix.
 File-cap examined nothing, so this is not a PASS: point the tree&#x27;s code_roots at its code, or declare its file types in design/routes.yaml.

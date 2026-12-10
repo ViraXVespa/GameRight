@@ -143,7 +143,16 @@ installing gameright pinned to the version doing the generating:
   rather than by someone remembering to run it (issue #141);
 - `design/tasks/` → `doc task check`;
 - code files under the tree's code roots → `prove file-cap`;
-- a carried `deps.toml` → `prove deps`.
+- any `.gd` file in the tree → `prove script-cap`;
+- a carried `deps.toml` → `prove deps`;
+- `design/prove_rules.yaml` → the diff-driven umbrella itself,
+  `prove prove` over the PR range, in the changelog job's shape
+  (pull-request only, full-history checkout): the tree declared
+  its ruleset, so CI runs the selection the tree declared.
+  docs-size gets no job of its own — standalone it is the flat
+  INFO sweep, which cannot fail, so a job for it would be a
+  vacuous green; its tier judgement rides the prove job, where
+  the ruleset drives it.
 
 Each surface mirrors how its check decides applicability, so a
 check that would only skip itself on the tree never gets a job; a
