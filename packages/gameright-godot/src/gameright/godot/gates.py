@@ -14,8 +14,10 @@ exit 0 — never a crash and never a fake PASS.
     smoke     the phase smokes, ONE command with a mode (demo: gate.py
               smokes + bot-smokes — see the note below)
     warnscan  warning sweep: parse a real Godot run's output into
-              findings, optionally diffed against a saved baseline
-              (demo: gate.py warnscan, its log parser + baseline idea)
+              findings, optionally diffed against a saved baseline —
+              per area (the run that produced each finding), reporting
+              NEW and FIXED, failing only on NEW (demo: gate.py
+              warnscan, its log parser + per-area baseline diff)
     build     the one batch gate: import + script-cap + load-graph +
               gd-load (+ warnscan when a baseline is given), one verdict
               (demo: gate.py build --batch, its generic core)
@@ -545,11 +547,142 @@ def parse_warn_log(text: str) -> list[WarnFinding]:
     return sorted(found.values(), key=lambda f: (f.kind, f.norm, f.site))
 
 
-def _baseline_rows(findings: list[WarnFinding]) -> list[dict]:
-    """Baseline rows: everything except env artifacts (demo: non-leak
-    rows are the diffable set; env artifacts are this machine, not the
-    tree, so they never enter a baseline)."""
-    return [f.row() for f in findings if f.kind != "env-artifact"]
+# Kinds that never enter a baseline's diffable set: env artifacts are
+# this machine, not the tree; leaks are the demo's exclusion — their
+# counts vary run to run, so a leak row can neither stand in a baseline
+# nor fail a diff as new (demo: the diffable set is the non-leak rows).
+_NON_DIFFABLE_KINDS = ("env-artifact", "leak")
+
+
+def _baseline_rows(findings: list[WarnFinding], area: str = "") -> list[dict]:
+    """Baseline rows for one area of the scan: the diffable findings,
+    each recorded against the area (the run — import, boot) that
+    produced it. Rows from an older, unscoped baseline carry no area;
+    ``_baseline_diff`` reads those as the legacy pool."""
+    return [
+        {"area": area, **f.row()}
+        for f in findings
+        if f.kind not in _NON_DIFFABLE_KINDS
+    ]
+
+
+def _merge_area_findings(
+    findings_by_area: dict[str, list[WarnFinding]],
+) -> list[WarnFinding]:
+    """The scan's findings as one list for the report and the
+    no-baseline verdict: de-duplicated across areas by finding key,
+    counts summed — the same list the pre-scoping scan built by
+    parsing the runs' joined output."""
+    merged: dict[tuple[str, str, str], WarnFinding] = {}
+    for area_findings in findings_by_area.values():
+        for finding in area_findings:
+            if finding.key in merged:
+                merged[finding.key].count += finding.count
+            else:
+                merged[finding.key] = WarnFinding(
+                    kind=finding.kind, msg=finding.msg, norm=finding.norm,
+                    site=finding.site, count=finding.count,
+                )
+    return sorted(merged.values(), key=lambda f: (f.kind, f.norm, f.site))
+
+
+def _row_key(row: dict) -> tuple[str, str, str]:
+    return (str(row.get("kind")), str(row.get("norm")), str(row.get("site")))
+
+
+def _baseline_diff(
+    base_data: list[dict],
+    rows_by_area: dict[str, list[dict]],
+    clean_areas: set[str],
+) -> tuple[list[dict], list[dict], list[str]]:
+    """Diff the current scan's rows against a saved baseline, per area
+    (demo: the non-leak diff — NEW and FIXED, failing only on NEW).
+
+    A current row is NEW when neither its own area's baseline rows nor
+    the legacy pool holds it. A scoped baseline row is FIXED when its
+    area ran cleanly in this scan and the finding no longer stands
+    there; rows whose area did not run cleanly are not judged — an
+    area that did not run cannot report fixes. Legacy rows (no area:
+    baselines saved before per-area scoping) match findings in any
+    area and are never reported FIXED; the notes name every one of
+    these shapes plainly rather than letting a scope pass silently.
+    """
+    scoped: dict[str, dict[tuple[str, str, str], dict]] = {}
+    legacy: dict[tuple[str, str, str], dict] = {}
+    undiffable = 0
+    for row in base_data:
+        if str(row.get("kind")) in _NON_DIFFABLE_KINDS:
+            undiffable += 1
+            continue
+        area = str(row.get("area") or "")
+        if area:
+            scoped.setdefault(area, {})[_row_key(row)] = row
+        else:
+            legacy[_row_key(row)] = row
+
+    current: dict[str, dict[tuple[str, str, str], dict]] = {
+        area: {_row_key(r): r for r in rows}
+        for area, rows in rows_by_area.items()
+    }
+
+    new_rows: list[dict] = []
+    for area, rows in rows_by_area.items():
+        area_keys = scoped.get(area, {})
+        for row in rows:
+            key = _row_key(row)
+            if key not in area_keys and key not in legacy:
+                new_rows.append(row)
+
+    fixed_rows: list[dict] = []
+    unjudged: dict[str, int] = {}
+    for area, rows in scoped.items():
+        if area not in clean_areas:
+            unjudged[area] = len(rows)
+            continue
+        here = current.get(area, {})
+        # Rebuilt from the key, not the file's dict: a hand-written
+        # baseline row may carry non-string or missing fields, and
+        # the report renders these rows directly.
+        fixed_rows += [
+            {"area": area, "kind": k[0], "norm": k[1], "site": k[2]}
+            for k in rows
+            if k not in here
+        ]
+
+    notes: list[str] = []
+    if undiffable:
+        notes.append(
+            f"baseline holds {undiffable} row(s) of kinds that are "
+            "never diffed (env artifacts and leaks — this machine and "
+            "run-to-run counts, not the tree); they are neither new "
+            "nor fixed here."
+        )
+    if legacy:
+        notes.append(
+            f"baseline holds {len(legacy)} row(s) with no area — they "
+            "predate per-area scoping: they match findings in any area "
+            "(so those findings are not new) and are never reported "
+            "fixed. Re-save the baseline (--save-baseline) to scope it."
+        )
+    if unjudged:
+        names = ", ".join(
+            f"{area} ({count})" for area, count in sorted(unjudged.items())
+        )
+        notes.append(
+            f"not judged: baseline rows in area(s) {names} — those "
+            "areas did not run cleanly in this scan, so their rows "
+            "are neither new nor fixed."
+        )
+    if not legacy:
+        for area, rows in rows_by_area.items():
+            if rows and area not in scoped:
+                notes.append(
+                    f"area '{area}' has no rows in the baseline — its "
+                    f"{len(rows)} finding(s) count as new (the area "
+                    "was clean, or did not run, when the baseline "
+                    "was saved)."
+                )
+    return new_rows, fixed_rows, notes
 
 
 def warnscan(
@@ -589,8 +722,17 @@ def warnscan(
         )
         runs.append(("boot", boot))
 
-    findings = parse_warn_log("\n".join(run.text for _, run in runs))
-    rows = _baseline_rows(findings)
+    # Each run is parsed on its own so every finding keeps the area
+    # (the run — import, boot) that produced it; baselines are scoped
+    # per area, as the demo's were. The report and the no-baseline
+    # verdict read the merged list, exactly as the joined parse read.
+    findings_by_area = {name: parse_warn_log(run.text) for name, run in runs}
+    findings = _merge_area_findings(findings_by_area)
+    rows_by_area = {
+        name: _baseline_rows(area_findings, name)
+        for name, area_findings in findings_by_area.items()
+    }
+    rows = [row for area_rows in rows_by_area.values() for row in area_rows]
     by_kind: dict[str, int] = {}
     for finding in findings:
         by_kind[finding.kind] = by_kind.get(finding.kind, 0) + 1
@@ -625,6 +767,7 @@ def warnscan(
         )
 
     new_rows: list[dict] = []
+    fixed_rows: list[dict] = []
     if save_baseline:
         target = Path(save_baseline).expanduser()
         try:
@@ -637,7 +780,7 @@ def warnscan(
                     f"{exc.strerror or exc}"
                 ],
                 status="FAIL",
-                fields={"findings": len(findings), "new": 0},
+                fields={"findings": len(findings), "new": 0, "fixed": 0},
             )
         lines.append(f"baseline saved: {target} ({len(rows)} findings)")
     if baseline:
@@ -646,7 +789,7 @@ def warnscan(
             return Found(
                 lines=lines + [f"baseline not found: {base_path}"],
                 status="FAIL",
-                fields={"findings": len(findings), "new": 0},
+                fields={"findings": len(findings), "new": 0, "fixed": 0},
             )
         try:
             base_data = json.loads(base_path.read_text(encoding="utf-8"))
@@ -654,24 +797,40 @@ def warnscan(
             return Found(
                 lines=lines + [f"baseline is not readable JSON: {base_path}"],
                 status="FAIL",
-                fields={"findings": len(findings), "new": 0},
+                fields={"findings": len(findings), "new": 0, "fixed": 0},
             )
         if not isinstance(base_data, list) or not all(isinstance(r, dict) for r in base_data):
             return Found(
                 lines=lines + [f"baseline is not a list of findings: {base_path}"],
                 status="FAIL",
-                fields={"findings": len(findings), "new": 0},
+                fields={"findings": len(findings), "new": 0, "fixed": 0},
             )
-        base_keys = {
-            (str(r.get("kind")), str(r.get("norm")), str(r.get("site")))
-            for r in base_data
+        # FIXED is judged only for areas whose run finished cleanly:
+        # an area that did not run (or died trying) cannot report
+        # fixes — its baseline rows stand unjudged, and the diff
+        # notes say so (demo: rows from areas not run are not FIXED).
+        clean_areas = {
+            name for name, run in runs
+            if not run.timed_out and run.exit_code == 0
         }
-        new_rows = [r for r in rows if (r["kind"], r["norm"], r["site"]) not in base_keys]
-        lines.append(f"baseline diff: {len(new_rows)} new finding(s)")
+        new_rows, fixed_rows, notes = _baseline_diff(
+            base_data, rows_by_area, clean_areas
+        )
+        lines.append(
+            f"baseline diff: {len(new_rows)} new finding(s), "
+            f"{len(fixed_rows)} fixed"
+        )
         lines += [
-            f"NEW\t{r['kind']}\t{r['norm'][:140]}" + (f"\t({r['site']})" if r["site"] else "")
+            f"NEW\t{r['area']}\t{r['kind']}\t{r['norm'][:140]}"
+            + (f"\t({r['site']})" if r["site"] else "")
             for r in new_rows[:10]
         ]
+        lines += [
+            f"FIXED\t{r['area']}\t{r['kind']}\t{r['norm'][:140]}"
+            + (f"\t({r['site']})" if r["site"] else "")
+            for r in fixed_rows[:10]
+        ]
+        lines += notes
         failed = bool(new_rows) or bool(dead)
     else:
         hard = [f for f in findings if f.kind in _HARD_KINDS]
@@ -684,6 +843,7 @@ def warnscan(
         fields={
             "findings": len(findings),
             "new": len(new_rows),
+            "fixed": len(fixed_rows),
             "godot": str(exe),
         },
     )
