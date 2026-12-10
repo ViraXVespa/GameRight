@@ -783,6 +783,7 @@ extra.
 | `tools/data/text-size.json` | `shot textsize` | you; measurement runs come from the game | reports `INFO` |
 | `tools/data/sfx-cues.json` | `media sfx` | you | `media sfx` **fails**, naming the file |
 | `tools/data/dupes_allow.json` | `prove dupes --gate` | you, as exceptions are kept | read as empty |
+| `tools/data/do_not_merge.json` | `prove extract` | you, as pairs are ruled separate | read as empty |
 | `tools/data/unused_hold.json` | `prove unused` | you, as holds are kept | read as empty |
 | `_logs/` | `look summary`, `doc prune` | the commands (shot and gate run logs, `lint move` reports, truncated-output detail files) | the readers report `INFO` |
 | `SETUP_NOTES.md` | you and your agents | you, during setup | the setup's decisions live only in the session that made them |

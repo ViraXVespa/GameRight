@@ -183,6 +183,11 @@
       "package": "gameright-godot",
       "docs": "docs/godot.md"
     },
+    "prove extract": {
+      "produces": "A verdict on one named extraction: the dupes cluster and its receiving owner, ruled on by the measured-duplication, do-not-merge and owner-floor gates — PASS when the extraction may proceed, with the arithmetic shown.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
+    },
     "prove file-cap": {
       "examples": [
         "prove-file-cap"

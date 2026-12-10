@@ -100,6 +100,7 @@ ACCESS: dict[str, object] = {
     "prove deps": "read",
     "prove docs-size": "read",
     "prove dupes": "read",
+    "prove extract": "read",
     "prove file-cap": "read",
     "prove gd-load": "read",
     "prove import": "read",

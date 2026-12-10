@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.1 · registry: 82 commands · sha256: 969fee3c9b860c422f9a79277604252f07032defdfdc60591103d4ae2753a7b3 -->
+<!-- producer: gameright 0.2.1 · registry: 83 commands · sha256: cdbb205594055ed7f33447d1cb530738b7b7e4ca0cd37ae86a87521eb9cebc11 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -131,6 +131,16 @@ RESULT INFO files=24 over=11 limit=8000</pre>
 <p>Duplicate-code sweep (godot-qa kit): duplicate functions, repeated blocks and literal-blind repeats; --gate checks them against the tree&#x27;s allow file.</p>
 <p class="label">What it produces</p>
 <p>A findings list: duplicate functions, repeated blocks and literal-blind repeats, each with its locations; --gate checks the findings against the tree&#x27;s allow file.</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the godot docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-prove-extract" data-command="prove extract">
+<h3><code>gameright prove extract</code></h3>
+<p>Judge one named extraction (the Refactorer&#x27;s gated flow): a dupes cluster key plus a receiving owner, ruled on by the measured-duplication, do-not-merge and owner-floor gates. Read-only — it rules on the proposal and moves nothing.</p>
+<p class="label">What it produces</p>
+<p>A verdict on one named extraction: the dupes cluster and its receiving owner, ruled on by the measured-duplication, do-not-merge and owner-floor gates — PASS when the extraction may proceed, with the arithmetic shown.</p>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>

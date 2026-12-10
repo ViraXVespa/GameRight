@@ -9,9 +9,14 @@ root distribution's ``wdbtools`` into the Godot toolset in step 5:
     script-cap  duplicate .gd basenames, stray .gd outside the
                 tree's code roots, and the per-file size cap
                 (demo: script-cap)
-    dupes / unused
+    dupes / unused / extract
                 thin surfaces over the godot-qa kit, as the audit
-                slated. The kit is folded into this same
+                slated. extract is the odd one out in shape only:
+                where dupes and unused sweep a whole tree, it
+                judges one named extraction proposal against the
+                demo's gated extract flow (measured duplication,
+                the do-not-merge list, the receiving owner's
+                floor) and moves nothing. The kit is folded into this same
                 distribution (the ``godot_qa`` import package rides
                 beside this toolset, per Vira's fold ruling), and
                 this module imports it lazily, inside the builders:
@@ -176,7 +181,7 @@ def script_cap(root: Path, *, limit: int = SCRIPT_CAP_BYTES) -> Found:
 
 
 # --------------------------------------------------------------------------
-# godot-qa kit surface — dupes / unused (packages/godot-qa)
+# godot-qa kit surface — dupes / unused / extract (packages/godot-qa)
 # --------------------------------------------------------------------------
 
 
@@ -279,6 +284,89 @@ def unused_check(root: Path, *, limit: int = 24) -> Found:
     return Found(lines=rep.lines, status=rep.status, fields=rep.fields)
 
 
+def extract_check(
+    root: Path,
+    *,
+    key: str | None = None,
+    owner: str | None = None,
+    new_module: str | None = None,
+    limit: int = SCRIPT_CAP_BYTES,
+    lang: str = "all",
+    min_lines: int = 4,
+    min_block: int = 8,
+    min_run: int = 4,
+    min_clone: int = 6,
+    gate_score: int = 12,
+) -> Found:
+    """Judge one named extraction against the demo's gated flow.
+
+    The proposal is a dupes cluster (by the key `prove dupes
+    --gate` prints) plus one receiving owner; the gates and their
+    judging reads are godot_qa.extract's. Read-only: the verdict
+    rules on the proposal, nothing is moved."""
+    if not key:
+        return Found(
+            lines=[
+                "--key names the dupes cluster to judge (the keys "
+                "`gameright prove dupes --gate` prints). Without one "
+                "there is no proposal to judge. Nothing was measured."
+            ],
+            status="FAIL",
+            fields={"error": "no-key"},
+        )
+    # The thresholds and the floor get dupes' refusal: a negative
+    # one counts from below zero and judges a different proposal
+    # than the values name.
+    for flag, field, value in (
+        ("--limit", "limit", limit),
+        ("--min-lines", "min_lines", min_lines),
+        ("--min-block", "min_block", min_block),
+        ("--min-run", "min_run", min_run),
+        ("--min-clone", "min_clone", min_clone),
+        ("--gate-score", "gate_score", gate_score),
+    ):
+        if value < 0:
+            return Found(
+                lines=[
+                    f"{flag} must be 0 or more, got {value}: a negative "
+                    "value counts from below zero and judges rows the "
+                    "real values never would. Nothing was judged."
+                ],
+                status="FAIL",
+                fields={"error": f"negative-{field.replace('_', '-')}", field: value},
+            )
+    if limit == 0:
+        return Found(
+            lines=[
+                "--limit must be 1 or more, got 0: a floor of 0 bytes "
+                "refuses every owner before the gates are read. "
+                "Nothing was judged."
+            ],
+            status="FAIL",
+            fields={"error": "zero-limit", "limit": limit},
+        )
+    if not root.is_dir():
+        return _missing_root(root, "a tree to judge an extraction in")
+    try:
+        from godot_qa import extract as _extract
+    except ImportError:
+        return _godot_qa_missing("prove extract")
+    rep = _extract.run(
+        root,
+        key=key,
+        owner=owner,
+        new_module=new_module,
+        limit=limit,
+        lang=lang,
+        min_lines=min_lines,
+        min_block=min_block,
+        min_run=min_run,
+        min_clone=min_clone,
+        gate_score=gate_score,
+    )
+    return Found(lines=rep.lines, status=rep.status, fields=rep.fields)
+
+
 # --------------------------------------------------------------------------
 # handlers — thin registry adapters
 # --------------------------------------------------------------------------
@@ -306,6 +394,32 @@ def dupes_cmd(ctx) -> tuple[str, dict]:
             gate=bool(getattr(ctx.args, "gate", False)),
             gate_score=int(getattr(ctx.args, "gate_score", 12) or 12),
             top=int(getattr(ctx.args, "top", 40) or 40),
+        ),
+    )
+
+
+def extract_cmd(ctx) -> tuple[str, dict]:
+    return _emit(
+        ctx,
+        extract_check(
+            _root(ctx),
+            key=str(getattr(ctx.args, "key", "") or "") or None,
+            owner=str(getattr(ctx.args, "owner", "") or "") or None,
+            new_module=str(getattr(ctx.args, "new_module", "") or "") or None,
+            # No `or SCRIPT_CAP_BYTES` here: an explicit --limit 0
+            # must reach extract_check's refusal, not be silently
+            # replaced by the default.
+            limit=int(
+                getattr(ctx.args, "limit", None)
+                if getattr(ctx.args, "limit", None) is not None
+                else SCRIPT_CAP_BYTES
+            ),
+            lang=str(getattr(ctx.args, "lang", "all") or "all"),
+            min_lines=int(getattr(ctx.args, "min_lines", 4) or 4),
+            min_block=int(getattr(ctx.args, "min_block", 8) or 8),
+            min_run=int(getattr(ctx.args, "min_run", 4) or 4),
+            min_clone=int(getattr(ctx.args, "min_clone", 6) or 6),
+            gate_score=int(getattr(ctx.args, "gate_score", 12) or 12),
         ),
     )
 
