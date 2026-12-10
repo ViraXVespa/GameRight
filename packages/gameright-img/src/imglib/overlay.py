@@ -13,12 +13,9 @@ from .glyphs import FONT
 GLYPH_W, GLYPH_H, GLYPH_GAP, LINE_GAP = 5, 7, 2, 2
 SHADOW = (48, 28, 16, 255)
 
-def _font() -> dict:
-    return FONT
-
 def blit_line(im: Image.Image, text: str, x0: int, y0: int, scale: int, fill) -> None:
     """One line of 5x7 glyphs at (x0, y0), each font px a scale x scale block, shadow first."""
-    font, px = _font(), im.load()
+    font, px = FONT, im.load()
     blank = ["0" * GLYPH_W] * GLYPH_H
     W, H = im.size
     for i, ch in enumerate(text):
