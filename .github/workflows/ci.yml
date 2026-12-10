@@ -7,9 +7,24 @@ name: CI
 # while running all of this — and moved here unchanged: same steps,
 # same trigger, same matrix. The changelog-entry check itself stays
 # in changelog-pr.yml ("Changelog (PR check)").
+#
+# Issue #334 adds the push trigger: until it landed, this surface
+# ran only on pull requests, so a direct push to main — which no
+# branch protection stops (issue #329: protection stays off until
+# the gates are honest) — landed with no tests at all, every light
+# green. Every job below is event-agnostic (none reads a PR base
+# ref or PR context), so the whole surface fires on pushes to main
+# unchanged. The PR-shaped checks stay where they are: the
+# changelog-entry job in changelog-pr.yml diffs against the PR
+# base and remains pull_request-only; changelog-audit.yml already
+# covers the changelog entry on pushes (and opens its tracking
+# issue), so nothing here duplicates it — this workflow tests the
+# code a push lands, the audit checks its paperwork.
 
 on:
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
 
 permissions:
