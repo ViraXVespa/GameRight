@@ -21,11 +21,45 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # Issue #337: the checkout is shallow; the audit's range
+      # needs the push's before commit (a two-commit diff — its
+      # tree, not a merge base) and the v* tags the check's
+      # base-version fallback reads. Fetch the before sha
+      # directly; if the server will not serve it, deepen the
+      # branch fetch until it lands, unshallowing as the last
+      # resort. This step never fails the job: a before commit
+      # that truly cannot be fetched is the audit step's
+      # unreadable-range failure, exactly as before.
+      - name: Fetch the push range's base commit and the release tags
+        env:
+          BEFORE: ${{ github.event.before }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "New ref or unparseable range — nothing to fetch."
+            exit 0
+          fi
+          git fetch --no-tags --depth=1 origin "+refs/tags/v*:refs/tags/v*"
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$BEFORE" || true
+          fi
+          depth=32
+          while ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; do
+            if [ "$depth" -gt 4096 ]; then
+              git fetch --no-tags --unshallow origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" || true
+              break
+            fi
+            git fetch --no-tags --deepen=$depth origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" || true
+            depth=$((depth * 2))
+          done
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "Base commit $BEFORE is present for the audit range."
+          else
+            echo "Base commit $BEFORE could not be fetched; the audit step will report the unreadable range."
+          fi
       - name: Audit the push for its changelog entry
         id: audit
         env:

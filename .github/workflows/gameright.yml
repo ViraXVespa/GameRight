@@ -18,14 +18,40 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install gameright (pinned)
         run: |
           python3 -m pip install "gameright==0.2.2"
+      - name: Fetch the base ref for the diff
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.ref }}
+        run: |
+          base="origin/$BASE_BRANCH"
+          spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
+          git fetch --no-tags --depth=32 origin "$spec"
+          git fetch --no-tags --depth=1 origin "+refs/tags/v*:refs/tags/v*"
+          depth=32
+          prev=""
+          while true; do
+            mb="$(git merge-base "$base" HEAD || true)"
+            if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then
+              break
+            fi
+            if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then
+              echo "No merge base between $base and HEAD even with full history." >&2
+              exit 1
+            fi
+            prev="$mb"
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              depth=$((depth * 2))
+              git fetch --no-tags --deepen=$depth origin "$spec"
+              git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"
+            fi
+          done
+          echo "merge-base $base...HEAD = $prev"
       - name: Check the change set's changelog entry
         env:
           BASE_REF: origin/${{ github.base_ref }}
@@ -134,14 +160,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install gameright (pinned)
         run: |
           python3 -m pip install "gameright==0.2.2"
+      - name: Fetch the base ref for the diff
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.ref }}
+        run: |
+          base="origin/$BASE_BRANCH"
+          spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
+          git fetch --no-tags --depth=32 origin "$spec"
+          depth=32
+          prev=""
+          while true; do
+            mb="$(git merge-base "$base" HEAD || true)"
+            if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then
+              break
+            fi
+            if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then
+              echo "No merge base between $base and HEAD even with full history." >&2
+              exit 1
+            fi
+            prev="$mb"
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              depth=$((depth * 2))
+              git fetch --no-tags --deepen=$depth origin "$spec"
+              git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"
+            fi
+          done
+          echo "merge-base $base...HEAD = $prev"
       - name: Prove the change set under the tree's ruleset
         env:
           BASE_REF: origin/${{ github.base_ref }}

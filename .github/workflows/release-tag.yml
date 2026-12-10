@@ -22,10 +22,32 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
-          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # Issue #337: the checkout is shallow; the job diffs the
+      # merge commit against its first parent — adjacent
+      # commits, no merge base — so this step deepens the
+      # merge sha's fetch until the parent resolves (a bare
+      # fetch-depth: 2 does not guarantee the parents), and
+      # fetches the v* tags the tag check below and the
+      # check's base-version fallback read.
+      - name: Fetch the merge commit's parent and the release tags
+        env:
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "+refs/tags/v*:refs/tags/v*"
+          depth=2
+          while ! git rev-parse --verify --quiet "$MERGE_SHA^1^{commit}" >/dev/null; do
+            if [ "$depth" -gt 4096 ]; then
+              git fetch --no-tags --unshallow origin "$MERGE_SHA" || true
+              break
+            fi
+            git fetch --no-tags --deepen=$depth origin "$MERGE_SHA" || true
+            depth=$((depth * 2))
+          done
+          git rev-parse --verify --quiet "$MERGE_SHA^1^{commit}" >/dev/null
+          echo "First parent of $MERGE_SHA is present."
       - name: Detect the release and place its tag
         env:
           MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
