@@ -11,19 +11,119 @@ Both are committed. ``python -m gameright.core.generate`` rewrites them;
 ``python -m gameright.core.generate --check`` exits 1 (RESULT FAIL) if either is
 stale, so a definition change can never land without its surfaces. Output
 is deterministic: no timestamps, stable ordering from the registry.
+
+Every surface carries its *producer stamp* (waste-audit R4): the
+gameright version that produced it, the command count, and a sha256
+fingerprint of the registry content it was generated from, embedded in
+the artefact itself. The fingerprint is the load-bearing part — the
+2026-12-09 failures were same-version regenerations from stale or
+partial-registry installs that silently produced truncated surfaces;
+a version alone would not have caught them. The stamp is a pure
+function of the registry and the version (no timestamps, no paths),
+so identical inputs stamp identically on any machine. ``--check``
+verifies each file's stamp against the current registry and names
+both fingerprints when they disagree; a file with no stamp fails as
+unstamped, never as matching.
 """
 from __future__ import annotations
 
 import argparse
+import dataclasses
+import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
-from . import contract
+from . import __version__, contract
 from .registry import Arg, Command, Registry, load_registry
 
 MCP_FILE = "mcp_tools.json"
 CATALOG_FILE = "catalog.md"
+
+
+# ---------------------------------------------------------------------------
+# producer stamp (R4)
+# ---------------------------------------------------------------------------
+
+
+def registry_fingerprint(registry: Registry) -> str:
+    """A sha256 over the registry's canonical serialization.
+
+    The canonical form is the group table plus every command
+    definition (name, group, help, handler, arguments) as JSON with
+    sorted keys — everything the generated surfaces are rendered
+    from. Deterministic for identical inputs: no timestamps, no
+    paths, no machine state.
+    """
+    payload = {
+        "groups": [list(group) for group in registry.groups()],
+        "commands": [dataclasses.asdict(c) for c in registry.commands()],
+    }
+    canonical = json.dumps(payload, sort_keys=True, default=repr)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def producer_stamp(registry: Registry) -> dict:
+    """The identity of the producer of a generated surface."""
+    return {
+        "gameright": __version__,
+        "commands": len(registry.commands()),
+        "registry_sha256": registry_fingerprint(registry),
+    }
+
+
+def stamp_text(stamp: dict) -> str:
+    """The stamp as one line of text — the form catalog.md and the
+    showcase pages carry, and the form the check messages quote."""
+    return (
+        f"gameright {stamp['gameright']} · registry: "
+        f"{stamp['commands']} commands · sha256: {stamp['registry_sha256']}"
+    )
+
+
+_STAMP_TEXT_RE = re.compile(
+    r"gameright (\S+) · registry: (\d+) commands · sha256: ([0-9a-f]{64})"
+)
+
+
+def _stamp_from_text(text: str) -> dict | None:
+    match = _STAMP_TEXT_RE.search(text)
+    if match is None:
+        return None
+    return {
+        "gameright": match.group(1),
+        "commands": int(match.group(2)),
+        "registry_sha256": match.group(3),
+    }
+
+
+def file_stamp(name: str, text: str) -> dict | None:
+    """The producer stamp embedded in a generated file, or None.
+
+    ``mcp_tools.json`` carries the stamp as the ``producer`` object
+    of its JSON document; ``catalog.md`` carries it as a text line.
+    A pre-stamp ``mcp_tools.json`` (a bare tools array) has no stamp.
+    """
+    if name == MCP_FILE:
+        try:
+            document = json.loads(text)
+        except json.JSONDecodeError:
+            return None
+        if not isinstance(document, dict):
+            return None
+        producer = document.get("producer")
+        if not isinstance(producer, dict):
+            return None
+        try:
+            return {
+                "gameright": str(producer["gameright"]),
+                "commands": int(producer["commands"]),
+                "registry_sha256": str(producer["registry_sha256"]),
+            }
+        except (KeyError, TypeError, ValueError):
+            return None
+    return _stamp_from_text(text)
 
 
 _JSON_TYPES = {"str": "string", "int": "integer", "float": "number"}
@@ -109,6 +209,8 @@ def catalog_md(registry: Registry) -> str:
         "Generated from the command registry by `python -m gameright.core.generate`.",
         "Do not edit by hand; change the definition and regenerate.",
         "",
+        f"Producer: {stamp_text(producer_stamp(registry))}",
+        "",
     ]
     for group, purpose in registry.groups():
         lines.append(f"## {group} — {purpose}")
@@ -130,10 +232,24 @@ def catalog_md(registry: Registry) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def mcp_document(registry: Registry) -> dict:
+    """The ``mcp_tools.json`` document: the producer stamp, then the tools.
+
+    The file used to be a bare JSON array of tools. The stamp has to
+    live *in* the artefact (R4), and a JSON array has no room for
+    anything but its elements — so the document is an object with a
+    ``producer`` stamp and the ``tools`` array, unchanged in shape
+    and order. Nothing in the repo parsed the file as a bare array
+    (the MCP server renders its tool list from ``mcp_tools()``
+    directly); the file is the published record of that list.
+    """
+    return {"producer": producer_stamp(registry), "tools": mcp_tools(registry)}
+
+
 def render_all(registry: Registry) -> dict[str, str]:
     """Every generated file, as {filename: content}."""
     return {
-        MCP_FILE: json.dumps(mcp_tools(registry), indent=2) + "\n",
+        MCP_FILE: json.dumps(mcp_document(registry), indent=2) + "\n",
         CATALOG_FILE: catalog_md(registry),
     }
 
@@ -146,6 +262,73 @@ def stale_files(root: Path, registry: Registry) -> list[str]:
         if not path.is_file() or path.read_text(encoding="utf-8") != content:
             stale.append(name)
     return stale
+
+
+def _stamp_report(root: Path, registry: Registry) -> list[tuple[str, str]]:
+    """(filename, plain-words problem) for every generated file whose
+    producer stamp or content disagrees with the current registry.
+
+    This is the R4 check: the stamp is verified *from the artefact*,
+    so a surface regenerated by a stale or partial install is caught
+    by what the file itself says produced it — and the message names
+    both fingerprints, so the stale regen reads as what it is.
+    """
+    current = producer_stamp(registry)
+    rendered = render_all(registry)
+    problems: list[tuple[str, str]] = []
+    for name, content in rendered.items():
+        path = root / "generated" / name
+        if not path.is_file():
+            problems.append((
+                name,
+                f"missing: generated/{name} — the file is absent, so it "
+                "carries no producer stamp; regenerate it",
+            ))
+            continue
+        text = path.read_text(encoding="utf-8")
+        stamp = file_stamp(name, text)
+        if stamp is None:
+            problems.append((
+                name,
+                f"unstamped: generated/{name} carries no producer stamp — "
+                "it predates producer stamps, or was written by something "
+                "other than this generator; regenerate it so its producer "
+                "is on record",
+            ))
+            continue
+        if stamp["registry_sha256"] != current["registry_sha256"]:
+            problems.append((
+                name,
+                f"stale: generated/{name} was generated from a different "
+                f"registry — its stamp names {stamp_text(stamp)}, but the "
+                f"current registry is {stamp_text(current)}; a stale or "
+                "partial install produced it — regenerate from a full "
+                "install",
+            ))
+            continue
+        if stamp["gameright"] != current["gameright"]:
+            problems.append((
+                name,
+                f"stale: generated/{name} was generated by gameright "
+                f"{stamp['gameright']}, but this generator is gameright "
+                f"{current['gameright']} — the same registry under a "
+                "different producer version; regenerate it",
+            ))
+            continue
+        if text != content:
+            problems.append((
+                name,
+                f"stale: generated/{name} — its producer stamp matches "
+                "the current registry, but its content differs from a "
+                "fresh generation (the generator changed, or the file "
+                "was edited by hand); regenerate it",
+            ))
+    return problems
+
+
+def stamp_problems(root: Path, registry: Registry) -> list[str]:
+    """Plain-words stamp/content problems for every generated file."""
+    return [line for _name, line in _stamp_report(root, registry)]
 
 
 def write_all(root: Path, registry: Registry) -> list[str]:
@@ -212,12 +395,15 @@ def main(argv: list[str] | None = None) -> int:
             )
             return "FAIL", {"error": "no-checkout"}
         if args.check:
-            stale = stale_files(root, registry)
-            if stale:
-                for name in stale:
-                    out.line(f"stale: generated/{name}")
-                return "FAIL", {"stale": ",".join(stale)}
-            out.line("generated surfaces are current")
+            report = _stamp_report(root, registry)
+            if report:
+                for _name, line in report:
+                    out.line(line)
+                return "FAIL", {"stale": ",".join(name for name, _ in report)}
+            out.line(
+                "generated surfaces are current — producer: "
+                f"{stamp_text(producer_stamp(registry))}"
+            )
             return "PASS", {"files": len(render_all(registry))}
         written = write_all(root, registry)
         for name in written:
