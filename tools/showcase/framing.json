@@ -314,6 +314,9 @@
     "shot textsize": {
       "produces": "A per-screen table of on-screen text sizes in CSS px for each viewport; --gate fails any gated viewport with under-floor text."
     },
+    "shot timeline": {
+      "produces": "Records a declared timeline stage's frames with the movie maker, checks them against the declaration (count, size, no errors), writes a per-frame sha256 manifest beside them, and encodes the MP4."
+    },
     "shot tutorial": {
       "produces": "Checks the tutorial-shots manifest against the tree — or, with --run, captures and stages every topic's frame and reports each one."
     },
