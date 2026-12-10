@@ -3,15 +3,12 @@
 #
 # On every push to the default branch this workflow re-renders the
 # tree's generated surfaces (today: the roadmap's ROADMAP.md, README
-# block and roadmap-badge.json) and, if rendering changed anything,
-# commits the regenerated files back and pushes. A push that changes
-# no source changes nothing: the run renders, finds the tree clean,
-# and no-ops — which is also what stops the workflow's own push from
-# looping (a re-run finds nothing to commit). This is the one
-# generated workflow that writes; the checks workflow stays
-# read-only. To stop the auto-render, delete this file — nothing
-# else depends on it. `gameright setup ci --check` reports this
-# file's drift from a fresh generation, like the checks workflow.
+# block and roadmap-badge.json) and commits any changes back; a run
+# that changes nothing no-ops, which is also what stops the
+# workflow's own push from looping. This is the one generated
+# workflow that writes; the checks workflow stays read-only. To stop
+# the auto-render, delete this file. `gameright setup ci --check`
+# reports this file's drift from a fresh generation.
 name: GameRight auto-render
 
 on:

@@ -6,7 +6,7 @@ have was the wiring: docs/adopting.md prescribed copying the pattern
 of GameRight's own ``changelog-pr`` workflow by hand. This command
 is that wiring, generated: it looks at the tree, finds the check
 surfaces the tree actually carries, and writes
-``.github/workflows/gameright.yml`` with one job per surface,
+``.github/workflows/gameright.yml`` with a job per wired surface,
 installing gameright pinned to the version doing the generating.
 
 The surfaces, and how each is detected — each mirrors how the check
@@ -19,16 +19,14 @@ on the tree never gets a job:
   pattern generalized: full-history checkout, the change set
   diffed against the PR base, ``doc changelog check`` over it.
 - **roadmap** — ``design/roadmap.yaml`` exists (``doc roadmap
-  check`` reports a missing source in plain words and checks
-  nothing without one).
+  check`` checks nothing without a source).
 - **code-map** — ``design/code-map.md`` exists (``doc code-map
   check`` degrades to an INFO over a missing map).
 - **contracts** — the tree declares its layout in
   ``design/routes.yaml`` (``prove contracts`` validates the
   registry those routes route through).
 - **load-graph** — the same ``design/routes.yaml`` (``prove
-  load-graph`` checks the routing graph itself: every doc the
-  routes name exists, every design doc is routed). Wired beside
+  load-graph`` checks the routing graph itself). Wired beside
   contracts since the starter (issue #139) made the routing
   check a CI citizen: the demo's graph checker had no automated
   trigger at all, and its rot was invisible until someone
@@ -40,13 +38,19 @@ on the tree never gets a job:
   one file of a configured file type (``prove file-cap`` INFOs
   over an empty universe — issue #64's no-vacuous-PASS rule).
 - **script-cap** — the tree carries at least one ``.gd`` file
-  (``prove script-cap`` reports a tree with no scripts in plain
-  words and checks nothing; wiring it there would be a vacuous
-  green). Added with the dogfood pass (issue #283): the surface
-  predates the generator, and a Godot tree's scripts are as much
+  (``prove script-cap`` checks nothing on a scriptless tree;
+  wiring it there would be a vacuous green). Added with the
+  dogfood pass (issue #283): a Godot tree's scripts are as much
   a CI citizen as its Python files.
-- **deps** — the tree carries its own ``deps.toml`` at the root
-  (``prove deps`` reads the manifest a tree carries).
+- **deps** — the tree carries its own ``deps.toml`` at the root.
+  Detected and reported, but deliberately given no job (issue
+  #361): ``prove deps`` proves a machine is set up for the tools,
+  and a stock CI runner never is that machine, so its job would
+  be red from its first run without saying anything about the
+  tree. The full reasoning stands at ``NO_JOB_SURFACES`` in
+  ciworkflow; the report's words are ``DEPS_NOTE`` below, and
+  the generated workflow carries the comment where the job
+  would have stood.
 - **prove** — the tree declares its prove ruleset in
   ``design/prove_rules.yaml`` (issue #283). The job is the
   changelog job's shape — pull-request only, full-history
@@ -62,9 +66,9 @@ on the tree never gets a job:
 
 A routes.yaml that is present but unreadable, or a code_roots /
 file_types declaration the readers refuse, is a problem in plain
-words and the command fails without writing: the jobs would stand
-on that declaration, so a broken one is reported, never silently
-defaulted past — the same rule the checks themselves keep.
+words and the command fails without writing: a broken declaration
+is reported, never silently defaulted past — the same rule the
+checks themselves keep.
 
 Write discipline, in the house style: the generated file is plain
 YAML, generated once and owned thereafter. An existing workflow
@@ -73,71 +77,40 @@ that differs from a fresh generation is a plain-words refusal
 an identical one is a PASS ("already set up"). ``--check`` is the
 drift read: PASS while the installed file is what the current
 tree and this gameright version would generate, FAIL in plain
-words when it is stale or missing, and it never writes.
-
-The YAML is emitted as text from the detected surfaces — core is
-stdlib-only, and generation needs no YAML parser. Other CI systems
-get no generator: docs/setup.md lists the raw commands the
-workflow runs, so GitLab/Jenkins users wire the same checks by
-hand.
+words when it is stale or missing, and it never writes. The YAML
+is emitted as text — core is stdlib-only, and generation needs
+no YAML parser. Other CI systems get no generator: docs/setup.md
+lists the raw commands the workflow runs, so GitLab/Jenkins
+users wire the same checks by hand.
 
 ``--auto-render`` generates a second, separate workflow beside
 the checks (issue #127): the checks only *detect* stale generated
 surfaces, so a tree's generated files (ROADMAP.md, the README
-roadmap block, roadmap-badge.json) can still sit stale on the
-default branch between a source-only merge and the next render —
-and stale generated files are merge-conflict bait, including the
+roadmap block, roadmap-badge.json) can sit stale on the default
+branch between a source-only merge and the next render — and
+stale generated files are merge-conflict bait, including the
 variant where a conflicting PR silently gets no CI runs at all.
 ``.github/workflows/gameright-autorender.yml`` is the prevention:
 on every push to the default branch it runs this module as a
 script (``python3 -m gameright.core.cisetup autorender``), which
-re-renders the tree's generated surfaces and commits the result
-back. It is a separate file on purpose: the checks workflow stays
-read-only, and the one workflow that writes is small, carries
+re-renders the surfaces and commits the result back. It is a
+separate file on purpose: the checks workflow stays read-only,
+and the one workflow that writes is small, carries
 ``contents: write`` alone, and can be deleted without touching
 the checks. The commit-back decision — is the tree dirty after
-rendering, and which files moved — lives in :func:`auto_render_run`
-here, not in YAML shell, so the test suite pins it against fixture
-git repos. Loop safety is structural twice over: pushes made with
-the workflow's own token do not re-trigger workflows, and even
-with a token that does re-trigger, the second run renders a fresh
-tree, finds nothing to commit, and no-ops.
+rendering, and which files moved — lives in
+:func:`auto_render_run` here, not in YAML shell, so the test
+suite pins it against fixture git repos. Loop safety is
+structural twice over: pushes made with the workflow's own
+token do not re-trigger workflows, and even with a token that
+does, the second run renders a fresh tree and no-ops.
 
-Step ordering inside the emitted jobs follows the CI direction
-(2026-12-09, issue #259): steps that are not order-dependent run
-shortest first, so cheap failures surface before long steps are
-paid for; dependent steps keep their required order. Audited
-against it, every job this module emits is a pure dependent
-chain — checkout, setup-python, the pinned install, then the
-job's single check, each step consuming what the steps before
-it produced (the changelog job's one run step folds its diff
-and its check together because the check consumes the diff) —
-so no job carries two independent steps whose order could be
-swapped, and the emitted order is the chain's order. The jobs
-themselves run in parallel, so their order in the file carries
-no timing. The test suite pins the property: it classifies
-every emitted step, and a future step outside the chain — a
-second check in one job, say — must be duration-classified
-there and emitted shortest-first among the job's independent
-steps, or the suite fails.
-
-Every run step is emitted as a literal block scalar
-(``run: |``), never a plain scalar (issue #272). A plain
-scalar is read under YAML's comment rule — a ` #` in the text
-starts a comment and silently truncates the value — so any
-step text carrying an issue citation reaches the runner cut
-in half. That failure was found in DepthDriver (their issue
-#906): the steps that truncated there were DepthDriver's own
-hand-added guard steps in their owned copy, not generator
-output — but the generator's own run steps were plain scalars
-too, modelling exactly the shape that broke, and one
-citation-bearing step text away from the same truncation.
-The block-scalar discipline removes the shape: whatever a
-step's text contains, the command the runner receives is the
-command the generator wrote. The test suite pins the
-round-trip: it reads every emitted run value back under the
-scalar rules and checks it against the intended command,
-including a step whose text cites an issue.
+The workflow text itself — what a job looks like, the step
+ordering inside it (the CI direction, issue #259), and the
+literal-block-scalar discipline for run steps (issue #272) —
+lives in :mod:`gameright.core.ciworkflow`, the rendering half
+of this command; this module keeps detection, the write
+discipline, and the auto-render runner.
 """
 from __future__ import annotations
 
@@ -148,6 +121,14 @@ import tempfile
 from pathlib import Path
 
 from . import __version__, contract
+from .ciworkflow import (
+    NO_JOB_SURFACES,
+    SURFACE_ORDER,
+    _install_step,
+    _plain_job,  # re-exported: the test suite pins its step shape
+    _run_lines,
+    render_workflow,
+)
 from .found import Found, _git, _missing_root, _root, _walk, code_roots, file_types, read_routes
 
 WORKFLOW_REL = ".github/workflows/gameright.yml"
@@ -162,12 +143,6 @@ TASKS_REL = "design/tasks"
 DEPS_REL = "deps.toml"
 PROVE_RULES_REL = "design/prove_rules.yaml"
 
-# Surface keys in job order: the order jobs appear in the generated
-# workflow and in this command's report lines.
-SURFACE_ORDER = (
-    "changelog", "roadmap", "code-map", "contracts", "load-graph",
-    "tasks", "file-cap", "script-cap", "deps", "prove",
-)
 
 # What each surface's job is called, for the report lines.
 SURFACE_TITLES = {
@@ -179,15 +154,23 @@ SURFACE_TITLES = {
     "tasks": "task check (doc task check)",
     "file-cap": "file cap check (prove file-cap)",
     "script-cap": "script cap check (prove script-cap)",
-    "deps": "dependency check (prove deps)",
     "prove": "diff-driven prove (prove prove)",
 }
 
+DEPS_NOTE = (
+    "deps: the tree carries deps.toml, and no job was wired for "
+    "it (issue #361) — `gameright prove deps` proves a machine "
+    "is set up for the tools (the declared external programs "
+    "actually installed), and a stock CI runner is never that "
+    "machine, so the job would be red from its first run without "
+    "saying anything about this tree. Run it on a set-up "
+    "machine instead."
+)
+
 # The surfaces whose generated files an auto-render can keep fresh:
 # surface key -> the render command, as CLI argv words. Only the
-# roadmap renders adopter-facing files today (ROADMAP.md, the
-# README block, roadmap-badge.json); a future render joins by
-# adding its surface here, and generation + the runner follow.
+# roadmap renders adopter-facing files today; a future render joins
+# by adding its surface here, and generation + the runner follow.
 RENDER_COMMANDS = {
     "roadmap": ("doc", "roadmap", "render"),
 }
@@ -258,6 +241,11 @@ def renderable_surfaces(surfaces: list[str]) -> list[str]:
     return [key for key in SURFACE_ORDER if key in surfaces and key in RENDER_COMMANDS]
 
 
+def job_surfaces(surfaces: list[str]) -> list[str]:
+    """The surfaces among ``surfaces`` that get a job in the workflow."""
+    return [key for key in surfaces if key not in NO_JOB_SURFACES]
+
+
 def _typed_file_count(root: Path, roots: list[str], extensions: tuple[str, ...]) -> int:
     """Files of the configured types under the tree's code roots."""
     count = 0
@@ -268,218 +256,6 @@ def _typed_file_count(root: Path, roots: list[str], extensions: tuple[str, ...])
         for dirpath, filenames in _walk(base):
             count += sum(1 for name in filenames if name.lower().endswith(extensions))
     return count
-
-
-def _run_lines(command: str) -> list[str]:
-    """A step's ``run`` lines: the command as a literal block scalar.
-
-    Every run step this module emits takes this shape — never a
-    plain scalar. A plain scalar is read under YAML's comment
-    rule: a ` #` anywhere in the text starts a comment and the
-    value is silently truncated there, so a step whose text cites
-    an issue (`... GUARD_INPUTS, issue #894`) reaches the runner
-    cut in half, its quote unterminated — DepthDriver issue #906,
-    this repo's issue #272. A literal block scalar carries the
-    text verbatim, so the command a step runs is the command the
-    generator wrote, whatever the text contains. The changelog
-    job's run step has always been a block scalar; this makes
-    the discipline uniform across every emitted step.
-    """
-    return ["        run: |", *[f"          {line}" for line in command.splitlines()]]
-
-
-def _install_step(version: str) -> list[str]:
-    return [
-        "      - name: Install gameright (pinned)",
-        *_run_lines(f'python3 -m pip install "gameright=={version}"'),
-    ]
-
-
-def _plain_job(job: str, step_name: str, command: str, version: str) -> list[str]:
-    return [
-        f"  {job}:",
-        "    runs-on: ubuntu-latest",
-        "    steps:",
-        "      - uses: actions/checkout@v4",
-        "      - uses: actions/setup-python@v5",
-        "        with:",
-        '          python-version: "3.12"',
-        *_install_step(version),
-        f"      - name: {step_name}",
-        *_run_lines(command),
-    ]
-
-
-def _changelog_job(version: str) -> list[str]:
-    # The changelog-pr pattern, generalized: the check needs the PR
-    # base ref and the change set's name-status diff, so the checkout
-    # is full-history and the job only runs on pull_request events
-    # (a workflow_dispatch run has no base ref to diff against).
-    return [
-        "  changelog:",
-        "    if: github.event_name == 'pull_request'",
-        "    runs-on: ubuntu-latest",
-        "    steps:",
-        "      - uses: actions/checkout@v4",
-        "        with:",
-        "          fetch-depth: 0",
-        "      - uses: actions/setup-python@v5",
-        "        with:",
-        '          python-version: "3.12"',
-        *_install_step(version),
-        "      - name: Check the change set's changelog entry",
-        "        env:",
-        "          BASE_REF: origin/${{ github.base_ref }}",
-        *_run_lines(
-            'git diff --name-status "$BASE_REF...HEAD" > "$RUNNER_TEMP/change.diff"\n'
-            'gameright doc changelog check --root . --diff "$RUNNER_TEMP/change.diff" '
-            '--base-ref "$BASE_REF"'
-        ),
-    ]
-
-
-def _prove_job(version: str) -> list[str]:
-    # The changelog job's shape, for the same reason: the umbrella
-    # is diff-driven, so it needs the PR base ref and a full-history
-    # checkout to read the range, and a workflow_dispatch run has
-    # no base ref to diff against.
-    return [
-        "  prove:",
-        "    if: github.event_name == 'pull_request'",
-        "    runs-on: ubuntu-latest",
-        "    steps:",
-        "      - uses: actions/checkout@v4",
-        "        with:",
-        "          fetch-depth: 0",
-        "      - uses: actions/setup-python@v5",
-        "        with:",
-        '          python-version: "3.12"',
-        *_install_step(version),
-        "      - name: Prove the change set under the tree's ruleset",
-        "        env:",
-        "          BASE_REF: origin/${{ github.base_ref }}",
-        *_run_lines(
-            'gameright prove prove --root . --range "$BASE_REF...HEAD"'
-        ),
-    ]
-
-
-_JOB_BUILDERS = {
-    "roadmap": lambda version: _plain_job(
-        "roadmap", "Check the roadmap", "gameright doc roadmap check --root .", version
-    ),
-    "code-map": lambda version: _plain_job(
-        "code-map", "Check the code map", "gameright doc code-map check --root .", version
-    ),
-    "contracts": lambda version: _plain_job(
-        "contracts", "Check the CLI contracts", "gameright prove contracts", version
-    ),
-    "load-graph": lambda version: _plain_job(
-        "load-graph", "Check the routing graph", "gameright prove load-graph --root .", version
-    ),
-    "tasks": lambda version: _plain_job(
-        "tasks", "Check the task files", "gameright doc task check --root .", version
-    ),
-    "file-cap": lambda version: _plain_job(
-        "file-cap", "Check the file caps", "gameright prove file-cap --root .", version
-    ),
-    "script-cap": lambda version: _plain_job(
-        "script-cap", "Check the script caps", "gameright prove script-cap --root .", version
-    ),
-    "deps": lambda version: _plain_job(
-        "deps", "Check the declared dependencies", "gameright prove deps", version
-    ),
-}
-
-
-def render_workflow(surfaces: list[str], version: str) -> str:
-    """The workflow text for a surface set, as `version` generates it."""
-    lines = [
-        f"# Generated by `gameright setup ci` (gameright {version}): the checks",
-        "# this tree carries, wired for GitHub Actions. Generated once, owned",
-        "# thereafter — edit freely. `gameright setup ci --check` reports how",
-        "# far this file has drifted from a fresh generation; `gameright",
-        "# setup ci --force` regenerates it.",
-        "name: GameRight checks",
-        "",
-        "on:",
-        "  pull_request:",
-        "  workflow_dispatch:",
-        "",
-        "permissions:",
-        "  contents: read",
-        "",
-        "jobs:",
-    ]
-    for key in SURFACE_ORDER:
-        if key not in surfaces:
-            continue
-        if key == "changelog":
-            lines += _changelog_job(version)
-        elif key == "prove":
-            lines += _prove_job(version)
-        else:
-            lines += _JOB_BUILDERS[key](version)
-        lines.append("")
-    return "\n".join(lines).rstrip("\n") + "\n"
-
-
-def render_autorender_workflow(version: str) -> str:
-    """The auto-render workflow text, as `version` generates it.
-
-    The text is the same for every tree: which renders run is a
-    runtime decision (:func:`auto_render_run` detects the tree's
-    surfaces when it runs), so the file only fixes the trigger,
-    the pin, and the runner invocation.
-    """
-    lines = [
-        f"# Generated by `gameright setup ci --auto-render` (gameright {version}):",
-        "# keep this tree's generated surfaces fresh on the default branch.",
-        "#",
-        "# On every push to the default branch this workflow re-renders the",
-        "# tree's generated surfaces (today: the roadmap's ROADMAP.md, README",
-        "# block and roadmap-badge.json) and, if rendering changed anything,",
-        "# commits the regenerated files back and pushes. A push that changes",
-        "# no source changes nothing: the run renders, finds the tree clean,",
-        "# and no-ops — which is also what stops the workflow's own push from",
-        "# looping (a re-run finds nothing to commit). This is the one",
-        "# generated workflow that writes; the checks workflow stays",
-        "# read-only. To stop the auto-render, delete this file — nothing",
-        "# else depends on it. `gameright setup ci --check` reports this",
-        "# file's drift from a fresh generation, like the checks workflow.",
-        "name: GameRight auto-render",
-        "",
-        "on:",
-        "  push:",
-        "  workflow_dispatch:",
-        "",
-        "permissions:",
-        "  contents: write",
-        "",
-        "# Serialize runs: two pushes in quick succession queue instead of",
-        "# racing to push the same branch.",
-        "concurrency:",
-        "  group: gameright-autorender",
-        "  cancel-in-progress: false",
-        "",
-        "jobs:",
-        "  autorender:",
-        "    if: github.event_name == 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch",
-        "    runs-on: ubuntu-latest",
-        "    steps:",
-        "      - uses: actions/checkout@v4",
-        "      - uses: actions/setup-python@v5",
-        "        with:",
-        '          python-version: "3.12"',
-        *_install_step(version),
-        "      - name: Re-render the generated surfaces and commit any changes back",
-        "        env:",
-        "          BRANCH: ${{ github.ref_name }}",
-        *_run_lines(
-            'python3 -m gameright.core.cisetup autorender --root . --branch "$BRANCH"'
-        ),
-    ]
-    return "\n".join(lines) + "\n"
 
 
 def _read_existing(target: Path) -> str | None:
@@ -523,21 +299,32 @@ def build_ci(
             status="FAIL",
             fields={"error": "surfaces-unreadable", "surfaces": 0},
         )
-    if not surfaces:
-        lines = [
-            f"No GameRight check surfaces found under {root}: no "
-            f"{CHANGELOG_REL} or {UNRELEASED_REL}/ (the changelog scheme), "
-            f"no {ROADMAP_REL}, no {CODE_MAP_REL}, no {ROUTES_REL}, no "
-            f"{TASKS_REL}/, no {DEPS_REL}, no {PROVE_RULES_REL}, no .gd "
-            "files, and no code files under the tree's code roots.",
-            "There is nothing to wire into CI yet. Adopt a surface first "
-            "(docs/adopting.md walks through them), then run "
-            "`gameright setup ci` again. Nothing was written.",
-        ]
+    if not job_surfaces(surfaces):
+        if "deps" in surfaces:
+            lines = [
+                f"The only check surface found under {root} is the "
+                f"tree's {DEPS_REL}.",
+                DEPS_NOTE,
+                "There is nothing else to wire into CI yet. Adopt "
+                "another surface (docs/adopting.md walks through "
+                "them), then run `gameright setup ci` again. "
+                "Nothing was written.",
+            ]
+        else:
+            lines = [
+                f"No GameRight check surfaces found under {root}: no "
+                f"{CHANGELOG_REL} or {UNRELEASED_REL}/ (the changelog scheme), "
+                f"no {ROADMAP_REL}, no {CODE_MAP_REL}, no {ROUTES_REL}, no "
+                f"{TASKS_REL}/, no {DEPS_REL}, no {PROVE_RULES_REL}, no .gd "
+                "files, and no code files under the tree's code roots.",
+                "There is nothing to wire into CI yet. Adopt a surface first "
+                "(docs/adopting.md walks through them), then run "
+                "`gameright setup ci` again. Nothing was written.",
+            ]
         return Found(
             lines=lines,
             status="FAIL",
-            fields={"error": "no-surfaces", "surfaces": 0},
+            fields={"error": "no-surfaces", "surfaces": len(surfaces)},
         )
 
     renderable = renderable_surfaces(surfaces)
@@ -545,7 +332,7 @@ def build_ci(
         "workflow": WORKFLOW_REL,
         "autorender_workflow": AUTORENDER_WORKFLOW_REL,
         "surfaces": ",".join(surfaces),
-        "jobs": len(surfaces),
+        "jobs": len(job_surfaces(surfaces)),
         "version": __version__,
         "changed": 0,
     }
@@ -590,6 +377,8 @@ def build_ci(
                 f"{AUTORENDER_WORKFLOW_REL} is likewise current — "
                 "the auto-render is set up too."
             )
+        if "deps" in surfaces:
+            lines.append(DEPS_NOTE)
         return Found(lines=lines, status="PASS", fields=fields)
 
     written: list[tuple[str, bool]] = []  # (rel, overwrote an existing file)
@@ -617,10 +406,14 @@ def build_ci(
         verb = "Regenerated" if overwrote else "Wrote"
         if rel == WORKFLOW_REL:
             lines.append(
-                f"{verb} {WORKFLOW_REL}: one job per check surface this tree carries "
+                f"{verb} {WORKFLOW_REL}: one job per check surface below "
                 f"(gameright pinned to {__version__}):"
             )
-            lines += [f"  {key}: {SURFACE_TITLES[key]}" for key in surfaces]
+            lines += [
+                f"  {key}: {SURFACE_TITLES[key]}" for key in job_surfaces(surfaces)
+            ]
+            if "deps" in surfaces:
+                lines.append(DEPS_NOTE)
         else:
             lines.append(
                 f"{verb} {AUTORENDER_WORKFLOW_REL}: on every push to the "
@@ -722,14 +515,70 @@ def _check_ci(
             "Auto-render: this tree carries no surface with a render "
             "to keep fresh, so no auto-render workflow is expected."
         )
+    if "deps" in fields["surfaces"].split(","):
+        lines.append(DEPS_NOTE)
     if error:
         return Found(lines=lines, status="FAIL", fields={**fields, "error": error})
     return Found(lines=lines, status="PASS", fields=fields)
 
 
-# ---------------------------------------------------------------------------
 # the auto-render runner: what the generated workflow invokes
 # ---------------------------------------------------------------------------
+
+def render_autorender_workflow(version: str) -> str:
+    """The auto-render workflow text, as `version` generates it.
+
+    The text is the same for every tree: which renders run is a
+    runtime decision (:func:`auto_render_run` detects the tree's
+    surfaces when it runs), so the file only fixes the trigger,
+    the pin, and the runner invocation.
+    """
+    lines = [
+        f"# Generated by `gameright setup ci --auto-render` (gameright {version}):",
+        "# keep this tree's generated surfaces fresh on the default branch.",
+        "#",
+        "# On every push to the default branch this workflow re-renders the",
+        "# tree's generated surfaces (today: the roadmap's ROADMAP.md, README",
+        "# block and roadmap-badge.json) and commits any changes back; a run",
+        "# that changes nothing no-ops, which is also what stops the",
+        "# workflow's own push from looping. This is the one generated",
+        "# workflow that writes; the checks workflow stays read-only. To stop",
+        "# the auto-render, delete this file. `gameright setup ci --check`",
+        "# reports this file's drift from a fresh generation.",
+        "name: GameRight auto-render",
+        "",
+        "on:",
+        "  push:",
+        "  workflow_dispatch:",
+        "",
+        "permissions:",
+        "  contents: write",
+        "",
+        "# Serialize runs: two pushes in quick succession queue instead of",
+        "# racing to push the same branch.",
+        "concurrency:",
+        "  group: gameright-autorender",
+        "  cancel-in-progress: false",
+        "",
+        "jobs:",
+        "  autorender:",
+        "    if: github.event_name == 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        '          python-version: "3.12"',
+        *_install_step(version),
+        "      - name: Re-render the generated surfaces and commit any changes back",
+        "        env:",
+        "          BRANCH: ${{ github.ref_name }}",
+        *_run_lines(
+            'python3 -m gameright.core.cisetup autorender --root . --branch "$BRANCH"'
+        ),
+    ]
+    return "\n".join(lines) + "\n"
+
 
 
 def _changed_paths(root: Path) -> list[str] | None:
@@ -771,12 +620,11 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
     push to, when no target branch can be named, or when the tree
     already carries uncommitted changes — the commit it makes must
     hold regenerated files and nothing else. After rendering, a
-    clean tree is a PASS no-op (that is the loop guard: the push
-    this run makes re-triggers the workflow, whose run then finds
-    nothing to do); a dirty tree is staged wholesale — the
-    pre-render cleanliness check is what makes "wholesale" mean
-    exactly "what the renders produced" — committed under the
-    tool's identity, and pushed to ``branch``.
+    clean tree is a PASS no-op (that is the loop guard); a dirty
+    tree is staged wholesale — the pre-render cleanliness check is
+    what makes "wholesale" mean exactly "what the renders
+    produced" — committed under the tool's identity, and pushed
+    to ``branch``.
     """
     if not root.is_dir():
         return _missing_root(root, "a tree to auto-render")

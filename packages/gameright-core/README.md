@@ -47,8 +47,11 @@ ships the `gameright` command (and its `gr` alias).
   detects the check surfaces a tree carries (changelog scheme,
   roadmap, code map, routes, capped code, a deps manifest) and
   writes the GitHub Actions workflow that runs them, one job per
-  surface, with the drift read (`--check`) and the no-clobber
-  refusal the house write discipline requires.
+  wired surface, with the drift read (`--check`) and the
+  no-clobber refusal the house write discipline requires.
+- `gameright.core.ciworkflow` — the checks workflow's text, the
+  rendering half of `setup ci`: the surface order, the job
+  builders, and the block-scalar discipline for run steps.
 - `gameright.core.starter` — the lay-down behind `setup starter`:
   writes the design/protocol starter (the minimal core plus any
   opt-in modules) into a target tree, generating its surfaces
