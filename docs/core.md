@@ -158,6 +158,15 @@ gameright pinned to the version doing the generating:
   #361) — the workflow says so in a comment where the job would
   have stood, and the check's home is a set-up machine.
 
+The workflow fires on pull requests, on pushes, and on manual
+dispatch. The push trigger is what closes the untested-landing
+hole (issue #334): a direct push to the default branch runs the
+plain tree checks — each carries the default-branch guard the
+auto-render workflow uses, so a PR branch's pushes, already
+covered by its pull-request runs, do not pay twice — while the
+two diff-driven jobs (changelog, prove) stay pull-request-only,
+because the range they judge only exists on a pull request.
+
 Each surface mirrors how its check decides applicability, so a
 check that would only skip itself on the tree never gets a job; a
 tree with no surfaces gets a plain-words refusal, not an empty

@@ -24,6 +24,16 @@ reach the runner cut in half (the failure DepthDriver's issue
 #906 found). The block-scalar discipline removes the shape.
 The test suite pins the round-trip, including a step whose
 text cites an issue.
+
+The workflow fires on pull_request, push, and manual dispatch
+(issue #334): a direct push to the default branch would
+otherwise land with no checks at all — the hole the audit
+found in this repo's own hand-written CI. The jobs sort by
+guard: the diff-driven jobs (changelog, prove) need a PR base
+ref, so they run on pull_request only; the plain tree checks
+carry the auto-render workflow's default-branch guard, so a
+default-branch push runs them while a PR-branch push —
+already covered by the pull_request runs — does not pay twice.
 """
 from __future__ import annotations
 
@@ -84,8 +94,16 @@ def _pip_cache_step(version: str) -> list[str]:
 
 
 def _plain_job(job: str, step_name: str, command: str, version: str) -> list[str]:
+    # A plain tree check: it runs on pull_request and dispatch
+    # events as before, and — the issue #334 addition — on pushes
+    # to the default branch, under the same guard the auto-render
+    # workflow carries. Pushes to other branches skip: a branch
+    # with a PR is covered by its pull_request runs, and a branch
+    # without one has no default-branch landing to prove.
     return [
         f"  {job}:",
+        "    if: github.event_name != 'push' || "
+        "github.ref_name == github.event.repository.default_branch",
         "    runs-on: ubuntu-latest",
         "    steps:",
         "      - uses: actions/checkout@v4",
@@ -229,8 +247,14 @@ def render_workflow(surfaces: list[str], version: str) -> str:
         "# drift from a fresh generation; `--force` regenerates it.",
         "name: GameRight checks",
         "",
+        # The push trigger is bare, like the auto-render
+        # workflow's: which pushes run which jobs is the jobs'
+        # own guards' business (the module docstring tells why),
+        # not the trigger's — the trigger cannot name the default
+        # branch without presuming it is called "main".
         "on:",
         "  pull_request:",
+        "  push:",
         "  workflow_dispatch:",
         "",
         "permissions:",
