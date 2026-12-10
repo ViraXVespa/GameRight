@@ -823,6 +823,17 @@ def _static_clip(path: Path, size: str = "160x120", dur: float = 3.0,
     return path
 
 
+def _banded_clip(path: Path, dur: float = 1.5) -> Path:
+    """A 240x180 clip in three vertical bands: red | green | blue."""
+    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"]
+    for colour in ("0xff0000", "0x00c000", "0x0000ff"):
+        cmd += ["-f", "lavfi", "-i", f"color=c={colour}:size=80x180:rate=10:duration={dur}"]
+    cmd += ["-filter_complex", "[0][1][2]hstack=inputs=3", "-c:v", "libx264",
+            "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(path)]
+    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    return path
+
+
 def _frame_pixel(clip: Path, t: float, xy: tuple[int, int], tmp: Path) -> tuple[int, int, int]:
     from PIL import Image
 
@@ -1105,6 +1116,35 @@ class TestClipComposeCommand(unittest.TestCase):
         code, text = self.clip("spec", str(sp), "--out", str(target))
         self.assertEqual(code, 0, text)
         self.assertAlmostEqual(clip.info(target)["sec"], 3.0, delta=0.3)
+
+    @unittest.skipUnless(HAVE_PIL, "Pillow not installed")
+    def test_compose_runs_do_not_share_regions(self):
+        # Issue #294: compose kept a run's callout/track regions in
+        # a module global (REGIONS) that spec() emptied on entry but
+        # montage() never touched, so a montage's regions stayed
+        # visible to any later step that read them — a caller who
+        # did not know the clearing ritual got the previous run's
+        # regions. Regions now live on a per-run object. First run:
+        # a montage whose segment callout sits in the left (red)
+        # band. Second run: a montage whose only step is a portrait
+        # export with fill track and no regions of its own — it
+        # must crop to the fallback centre region (the green band),
+        # not to the first run's callout box.
+        banded = _banded_clip(self.root / "banded.mp4")
+        compose.montage(
+            [{"clip": str(banded), "callouts": [
+                {"op": "callout", "box": "8,60,40,40", "text": "LOOK",
+                 "start": 0.2, "end": 1.2}]}],
+            self.out("runs1.mp4"))
+        second = self.out("runs2.mp4")
+        compose.montage(
+            [{"clip": str(banded), "callouts": [
+                {"op": "export", "for": "portrait", "fill": "track",
+                 "size": "120x150"}]}],
+            second)
+        centre = _frame_pixel(second, 0.5, (60, 75), self.root)
+        self.assertGreater(centre[1], centre[0])   # green centre band
+        self.assertGreater(centre[1], centre[2])   # not red, not blue
 
     def _assert_spec_refused(self, spec_text: str, *needles: str):
         sp = self.root / "bad.json"
