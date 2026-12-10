@@ -20,6 +20,8 @@ from gameright.core import cli, generate
 from gameright.core.found import Found, RootRefusal
 from gameright.core.registry import GROUP_NAMES, Arg, Command, Registry, load_registry
 from gameright.prove.prove import (
+    PROVE_CHECK_NAMES,
+    PROVE_RULES_FILE,
     catalogs,
     catalogs_check,
     contracts_check,
@@ -27,6 +29,7 @@ from gameright.prove.prove import (
     docs_size,
     load_graph,
     prove_diff,
+    prove_ruleset,
     selftests_run,
 )
 
@@ -1819,6 +1822,221 @@ class CatalogsRootRefusalTests(unittest.TestCase):
                     catalogs(ctx)
             finally:
                 os.chdir(cwd)
+
+
+class ProveRulesetTests(unittest.TestCase):
+    """The umbrella under a tree's own prove ruleset (issue #277):
+    design/prove_rules.yaml as per-repo data — selection overrides,
+    failure classes, plain-words refusals — over the default ruleset
+    a tree without the file has always run."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = make_git_repo(Path(self._tmp.name))
+        write(self.root, "design/routes.yaml", "code_roots: [scripts]\n")
+        write(self.root, "scripts/base.py", "x = 1\n")
+        write(
+            self.root,
+            "README.md",
+            "# Tree\n\nDocs invoke `gameright prove catalogs` here.\n",
+        )
+        write(self.root, "generated/catalog.md", "placeholder\n")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "base")
+        # The change set: a .py edit (file-cap, selftests, and the
+        # tools-shaped pair) and a doc edit naming a command that
+        # does not exist (catalogs FAILs on the reference).
+        write(self.root, "scripts/base.py", "x = 2\n")
+        write(
+            self.root,
+            "README.md",
+            "# Tree\n\nDocs invoke `gameright prove nosuchcheck` here.\n",
+        )
+
+    def _rules(self, text: str) -> None:
+        write(self.root, PROVE_RULES_FILE, text)
+
+    def test_no_ruleset_is_the_default_verdict(self):
+        found = prove_diff(self.root, timeout=60)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertIn("check catalogs: FAIL", found.lines)
+        self.assertFalse(
+            any("(drift" in line or "(claim" in line or "(stale" in line
+                for line in found.lines),
+            found.lines,
+        )
+        self.assertNotIn("ruleset", found.fields)
+        self.assertTrue(
+            any(line.startswith("check selftests:") for line in found.lines),
+            found.lines,
+        )
+
+    def test_ruleset_disables_a_check(self):
+        self._rules("checks:\n  selftests:\n    enabled: false\n")
+        found = prove_diff(self.root, timeout=60)
+        self.assertFalse(
+            any(line.startswith("check selftests:") for line in found.lines),
+            found.lines,
+        )
+        self.assertEqual(found.fields["checks"], 5)
+        self.assertEqual(found.fields["ruleset"], PROVE_RULES_FILE)
+        # The rest of the selection is untouched by the one override.
+        self.assertIn("check catalogs: FAIL (drift, stale)", found.lines)
+
+    def test_ruleset_reclasses_a_failure(self):
+        self._rules("checks:\n  catalogs:\n    classes: [claim]\n")
+        found = prove_diff(self.root, timeout=60)
+        self.assertIn("check catalogs: FAIL (claim)", found.lines)
+        self.assertEqual(found.fields["failed_classes"], ["claim"])
+        self.assertTrue(
+            any(line.startswith("ruleset: ") for line in found.lines),
+            found.lines,
+        )
+
+    def test_when_patterns_replace_the_trigger(self):
+        self._rules('checks:\n  selftests:\n    when: ["*.toml"]\n')
+        found = prove_diff(self.root, timeout=60)
+        self.assertFalse(
+            any(line.startswith("check selftests:") for line in found.lines),
+            found.lines,
+        )
+        write(self.root, "data.toml", "x = 1\n")
+        found = prove_diff(self.root, timeout=60)
+        self.assertTrue(
+            any(line.startswith("check selftests:") for line in found.lines),
+            found.lines,
+        )
+
+    def test_gd_load_stays_behind_the_gates_flag(self):
+        # A ruleset can widen gd-load's path trigger, but --gates is
+        # the operator's switch for a runtime gate: patterns alone
+        # never switch it on.
+        self._rules('checks:\n  gd-load:\n    when: ["*"]\n')
+        write(self.root, "scripts/base.gd", "extends Node\n")
+        found = prove_diff(self.root, timeout=60)
+        self.assertFalse(
+            any(line.startswith("check gd-load:") for line in found.lines),
+            found.lines,
+        )
+
+    def test_no_matching_trigger_explains_the_ruleset_drove_it(self):
+        text = "checks:\n" + "".join(
+            f"  {name}:\n    enabled: false\n" for name in PROVE_CHECK_NAMES
+        )
+        self._rules(text)
+        found = prove_diff(self.root, timeout=60)
+        self.assertEqual(found.fields["checks"], 0)
+        self.assertEqual(found.fields["ruleset"], PROVE_RULES_FILE)
+        self.assertTrue(
+            any("drove the selection" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_ruleset_merges_over_the_defaults(self):
+        self._rules("checks:\n  docs-size:\n    limit: 100\n")
+        rules, problem = prove_ruleset(self.root)
+        self.assertEqual(problem, "")
+        self.assertIsNotNone(rules)
+        self.assertEqual(set(rules), set(PROVE_CHECK_NAMES))
+        self.assertEqual(rules["docs-size"]["limit"], 100)
+        self.assertEqual(rules["catalogs"]["classes"], ("drift", "stale"))
+        self.assertEqual(rules["load-graph"]["classes"], ("claim", "drift"))
+        self.assertTrue(rules["selftests"]["enabled"])
+        self.assertIsNone(rules["selftests"]["when"])
+
+    def test_absent_ruleset_reads_as_none(self):
+        rules, problem = prove_ruleset(self.root)
+        self.assertIsNone(rules)
+        self.assertEqual(problem, "")
+
+    def test_malformed_rulesets_refuse_in_plain_words(self):
+        cases = {
+            "unknown check": (
+                "checks:\n  scritp-cap:\n    enabled: false\n",
+                "not a prove check",
+            ),
+            "unknown class": (
+                "checks:\n  catalogs:\n    classes: [bogus]\n",
+                "not one of the classes",
+            ),
+            "unknown setting": (
+                "checks:\n  catalogs:\n    bogus: true\n",
+                "not a prove-rules setting",
+            ),
+            "limit on a check without one": (
+                "checks:\n  file-cap:\n    limit: 5\n",
+                "docs-size is the only check with a limit",
+            ),
+            "limit not a number": (
+                "checks:\n  docs-size:\n    limit: many\n",
+                "whole number of bytes",
+            ),
+            "when not a list": (
+                'checks:\n  selftests:\n    when: "*.py"\n',
+                "list of path patterns",
+            ),
+            "enabled not a boolean": (
+                "checks:\n  selftests:\n    enabled: maybe\n",
+                "write true or false",
+            ),
+            "entry not a mapping": (
+                "checks:\n  catalogs: yes\n",
+                "not a mapping of settings",
+            ),
+            "checks not a mapping": (
+                "checks: [a, b]\n",
+                "not a mapping of check names",
+            ),
+            "unknown top-level key": (
+                "bogus:\n  x: 1\nchecks:\n  catalogs:\n",
+                "the only top-level key is 'checks'",
+            ),
+            "no checks mapping": (
+                "other: 1\n",
+                "the only top-level key is 'checks'",
+            ),
+            "unreadable line": (
+                "this is not an entry at all\n",
+                "not a prove-rules entry",
+            ),
+        }
+        for name, (text, needle) in cases.items():
+            with self.subTest(case=name):
+                self._rules(text)
+                rules, problem = prove_ruleset(self.root)
+                self.assertIsNone(rules)
+                self.assertIn(PROVE_RULES_FILE, problem)
+                self.assertIn(needle, problem)
+
+    def test_unusable_ruleset_refuses_the_umbrella_run(self):
+        self._rules("checks:\n  scritp-cap:\n    enabled: false\n")
+        found = prove_diff(self.root, timeout=60)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "prove-rules-unusable")
+        self.assertEqual(found.fields["checks"], 0)
+        self.assertFalse(
+            any(line.startswith("check ") for line in found.lines),
+            found.lines,
+        )
+        self.assertTrue(
+            any("no checks were run" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_this_trees_own_ruleset_validates(self):
+        # The dogfood ruleset (issue #277): this repo's own
+        # design/prove_rules.yaml parses, validates, and declares
+        # the default class mapping it runs under.
+        root = Path(__file__).resolve().parents[3]
+        self.assertTrue((root / PROVE_RULES_FILE).is_file())
+        rules, problem = prove_ruleset(root)
+        self.assertEqual(problem, "")
+        self.assertIsNotNone(rules)
+        self.assertEqual(set(rules), set(PROVE_CHECK_NAMES))
+        self.assertEqual(rules["catalogs"]["classes"], ("drift", "stale"))
+        self.assertEqual(rules["load-graph"]["classes"], ("claim", "drift"))
+        self.assertEqual(rules["docs-size"]["limit"], 8000)
 
 
 if __name__ == "__main__":

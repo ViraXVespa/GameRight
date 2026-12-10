@@ -92,7 +92,7 @@ def register(registry: Registry) -> None:
         Command(
             name="prove",
             group="prove",
-            help="Diff-driven verification: pick the checks a change set needs, run them, one verdict.",
+            help="Diff-driven verification: pick the checks a change set needs, run them, one verdict. Selection, the docs-size limit and the failure classes (drift / claim / stale) come from the tree's design/prove_rules.yaml when it carries one; without one, the built-in default ruleset selects as it always has.",
             handler="gameright.prove.prove:prove",
             args=(
                 prove_root,

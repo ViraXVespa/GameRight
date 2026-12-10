@@ -21,6 +21,13 @@ working CLI without this group.
   selftests` (a target repo's own unittest suite and `--selftest`
   scripts), and `prove prove` itself — the diff-driven umbrella that
   picks the checks a change set needs and returns one verdict. The
+  umbrella's selection is per-repo data where a tree declares it
+  (issue #277): a `design/prove_rules.yaml` can disable a check,
+  replace its trigger with `when` path patterns, retune the
+  docs-size limit, and reclass its failures into the demo's
+  drift / claim / stale classes, which a failing check's verdict
+  line then carries; a tree without the file runs the built-in
+  default ruleset with its long-standing behaviour. The
   builders are pure; the shared helpers live in
   `gameright.core.found`.
 - `gameright prove deps` is not here — its definition and handler

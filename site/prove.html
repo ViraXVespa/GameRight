@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.0 · registry: 80 commands · sha256: d5292d9d99c5f90fbda5a2101e38a2293f7d2cdd3bdcd963d8ffe1765bab2932 -->
+<!-- producer: gameright 0.2.0 · registry: 80 commands · sha256: 7bcb9a96c53bb6d6256c580d7311a1adafe03fa850ec2f942031c5fdf4990bf0 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -181,7 +181,7 @@ RESULT INFO checked=0 roots=scripts,tools/data</pre>
 </article>
 <article class="card" id="cmd-prove-prove" data-command="prove prove">
 <h3><code>gameright prove prove</code></h3>
-<p>Diff-driven verification: pick the checks a change set needs, run them, one verdict.</p>
+<p>Diff-driven verification: pick the checks a change set needs, run them, one verdict. Selection, the docs-size limit and the failure classes (drift / claim / stale) come from the tree&#x27;s design/prove_rules.yaml when it carries one; without one, the built-in default ruleset selects as it always has.</p>
 <p class="label">What it produces</p>
 <p>Reads the change set, names the checks it picked and why, runs them, and ends in one verdict for the whole diff.</p>
 <p class="label">Who it is for</p>

@@ -173,3 +173,73 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   contracts/catalogs in a tools-shaped tree) — run them, and
   report one verdict. `--gates`
   adds the runtime gate below (gd-load) when scripts change.
+
+## The prove ruleset: `design/prove_rules.yaml`
+
+The selection above is the *default* ruleset. A tree can declare
+its own in `design/prove_rules.yaml` (issue #277 — the demo kept
+its prove ruleset as data, `tools/data/prove_rules.json`; this is
+that mechanism in this repo's declaration shape, parsed with the
+same subset discipline as `design/routes.yaml`). The file's
+`checks:` mapping overrides the default per check; an absent
+check, or an empty entry, keeps its default. Each entry takes:
+
+- `enabled: false` — the check never runs under the umbrella.
+- `when: [patterns]` — replaces the check's built-in trigger with
+  fnmatch path patterns over the changed paths (`*` spans
+  folders, as in the demo). gd-load keeps the umbrella's
+  `--gates` switch on top of either trigger: the flag is the
+  operator's say-so for a runtime gate, not a path condition, so
+  a ruleset cannot switch it on by itself.
+- `classes: [...]` — the failure classes the check's failures
+  carry (below). A failing check's verdict line then reads e.g.
+  `check catalogs: FAIL (drift, stale)`, and the umbrella's
+  result fields name the classes that failed (`failed_classes`).
+- `limit: N` — docs-size only: its byte limit for this tree. (The
+  caps' limits are not the ruleset's to tune — they already live
+  in `design/routes.yaml`'s `file_types`.)
+
+```yaml
+checks:
+  catalogs:
+    classes: [drift, stale]
+  selftests:
+    enabled: false
+  docs-size:
+    limit: 12000
+```
+
+The failure classes are the demo's (its `check_prove.py`): verdict
+vocabulary, not severities — they say what *kind* of disagreement
+a failure is, so a reader or another agent's procedure can key on
+the kind.
+
+- **drift** — a derived surface no longer matches the source it
+  derives from: generated files stale against the registry,
+  routes naming docs that are not in the tree, the CLI parser
+  missing a registered command.
+- **claim** — a doc's claim about itself disagrees with its own
+  record: a lifecycle declared not-started over a body carrying a
+  settled decision, a status word outside the vocabulary the
+  tree's indexes declare.
+- **stale** — a surface goes on naming a thing that has been
+  superseded or retired: docs invoking a `gameright` command that
+  no longer exists.
+
+The default mapping gives the classes to the checks whose failures
+are those disagreements — contracts → drift; catalogs → drift,
+stale; load-graph → claim, drift — and none to the size caps, the
+selftests, or the runtime gate: a size failure is a plain failure,
+and dressing it in a class would claim a semantics it does not
+have. A tree's ruleset can reclass any check's failures (the
+classes are the tree's vocabulary to assign), but the class
+*names* are closed: an entry naming an unknown check, an unknown
+class, an unknown setting, a `limit` on a check that has none, or
+any other shape the format cannot carry is refused in plain words
+before anything runs — the umbrella reports the unusable ruleset
+itself rather than run a selection the tree did not declare, and
+rather than silently fall back to the defaults the file meant to
+override. A tree with no ruleset file gets exactly the
+long-standing selection and output; the classes ride only a
+declared ruleset. This repo's own `design/prove_rules.yaml`
+declares the default selection and mapping it runs under.
