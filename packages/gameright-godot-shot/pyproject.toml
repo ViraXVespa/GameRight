@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gameright-godot-shot"
-version = "0.2.1"
+version = "0.2.2"
 description = "GameRight Godot shot toolset: the shot group — screenshots and image evidence for Godot projects (capture / flow through the --gameright-shot-* protocol, flow survey and gap analysis, bake checks, textsize / movie / fullmap / tutorial evidence modes, and post-capture PNG commands) — decomposed from the root shot monolith. The group's stdlib PNG codec (pngimg) and image operations ship inside the package: the shot group stands on them, never on imglib, by design."
 readme = "README.md"
 requires-python = ">=3.11"

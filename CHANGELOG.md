@@ -8,6 +8,691 @@ entries into this file under the new version's heading. The format
 and mechanics are documented in `changelog/README.md`; the tooling is
 `gameright doc changelog`.
 
+## 0.2.2 — 2026-12-10
+
+- `gameright media clip` no longer silently overrides an
+  explicitly passed option whose value equals the shared flag's
+  documented default (#292). The clip command's flags are shared
+  across ops whose own defaults differ: `--sweep` / `--hold`
+  default to wipe's 1.6 / 0.6, while punch's own defaults are
+  0.4 / 1.2. The punch branch bridged the two by comparing the
+  passed value against the wipe defaults and substituting
+  punch's whenever they matched — so `clip punch --sweep 1.6`
+  ran with a 0.4 zoom and `--hold 0.6` with a 1.2 hold, exactly
+  the values the user had asked not to get, with no signal.
+  `--start 0` was swallowed the same way by an `or 0.5`, and
+  montage dropped explicitly passed `--labels Before,After` to
+  no titles at all by comparing against the labels default.
+  The four flags (`--start`, `--hold`, `--sweep`, `--labels`)
+  now carry a None registry default as the "not passed"
+  sentinel, and each op resolves its own default in one place
+  (`build_clip`'s `opt` helper) only when the flag never
+  appeared; every other consumer of those flags resolves the
+  same way, so trim / caption / zoom / pip / mark / callout
+  starts, wipe and promo-wipe timings, and sbs / ba labels are
+  unchanged when the flags are absent. Unspecified behaviour
+  is preserved exactly: punch still runs start 0.5, zoom 0.4,
+  hold 1.2 (compose.punch's defaults, the same ones the spec
+  path uses), wipe still runs hold 0.6 / sweep 1.6, montage
+  still opens untitled, and sbs / wipe / ba still label
+  Before,After. The help text and the generated catalog now
+  state both defaults where an op's differs from the flag's.
+  New tests pin the explicit cases: punch with `--sweep 1.6`
+  is still punched in when the old substitution had eased back
+  out, `--hold 0.6` eases back out on the honoured schedule,
+  `--start 0` is already zooming when the old 0.5 start had
+  not begun, and montage with `--labels Before,After` draws
+  the title chip the old comparison dropped.
+
+- The prove umbrella's selection is per-repo data (issue #277 —
+  the harness preservation audit's prove_rules finding): a tree
+  can declare `design/prove_rules.yaml`, in the same subset shape
+  as `design/routes.yaml`, and the umbrella's per-check entries
+  override the built-in default ruleset. An entry can disable a
+  check (`enabled: false`), replace its trigger with `when`
+  fnmatch path patterns over the changed paths (gd-load keeps the
+  `--gates` switch on top of either trigger), retune the docs-size
+  limit, and reclass the check's failures into the demo's
+  DRIFT / CLAIM / STALE failure classes — drift, a derived surface
+  no longer matching its source; claim, a doc's claim disagreeing
+  with its own record; stale, a surface naming a superseded or
+  retired thing. Under a declared ruleset a failing check's
+  verdict line carries its classes (`check catalogs: FAIL
+  (drift, stale)`) and the result fields name the ruleset and the
+  classes that failed; the default mapping classes contracts and
+  catalogs as drift (catalogs also stale) and load-graph as claim
+  + drift, and leaves the caps, the selftests and the gate
+  classless — a size failure is a plain failure. A ruleset naming
+  an unknown check, class or setting, a limit on a check that has
+  none, or any other shape the format cannot carry is refused in
+  plain words before anything runs. A tree with no ruleset file
+  gets exactly the long-standing selection and output — the
+  default behaviour is byte-identical, pinned by the existing
+  fixtures and a before/after run. This repo dogfoods the file:
+  `design/prove_rules.yaml` declares the default selection and
+  mapping the tree runs under. The command registry stays at 80
+  commands; the `prove prove` help text names the ruleset, and
+  the generated surfaces were regenerated for it.
+
+- The shot flow machinery stops computing the same truths
+  repeatedly (issue #285, from the Cutter GR-04 function sweep).
+  The three declaration ladders — states.json in the gaps check,
+  bakes.json, scenes.json — were three copies of the same
+  present-but-unusable refusal steps; they now load through one
+  shared reader, and the gaps check's five refusal exits share
+  one shape. The flow surveys counted shots and asserts with
+  three full walks of each flow's steps tree; one walk now
+  counts every op. A states source's regex was compiled to
+  validate it and compiled again to use it, per reader per call;
+  each source is validated and compiled once, and the gaps check
+  hands its prepared sources to both state readers instead of
+  each reader re-validating. The --changed gaps pass spawned a
+  `git show` subprocess per matched file per source; it now
+  reads every matched file from one `git cat-file --batch`
+  process. `movie_cut`'s inline frame-number scan was an exact
+  duplicate of `_raw_frame_numbers`; it calls the helper.
+
+  Two failure modes change deliberately. The states-glob
+  translator escaped "[...]" character classes and "{a,b}"
+  alternation literally, so a source naming `scenes/[abc]*.gd`
+  or `*.{gd,tscn}` silently matched no file and the --changed
+  pass examined none of its states; classes and alternation
+  now translate (fnmatch's rules: "!" negates, an unterminated
+  "[" or "{" stays a literal), pinned by tests. And the
+  tutorial --run path coerced the flow header from its own load
+  without checking it — the manifest check had validated the
+  file IT read — so a bad header in the run's load died inside
+  `_cfg_from_flow`'s bare int() as a traceback; the run now
+  checks the header it loads and refuses in plain words,
+  naming the bad key, before any launch. Every other verdict,
+  line, and field is unchanged: the shot suite's existing
+  fixtures pin the same outputs, and the new tests pin the
+  one-walk counts against the old per-op counts, the batch
+  read's two-subprocess shape, and the glob translations.
+
+- New command `gameright status bot-status` (#275): the
+  Refactorer job loop the harness audit found missing — the
+  demo's bot_status punch list and wake-on-main-move, routed by
+  the constitution's job table (#274). The command reads the
+  job table from the tree's OWN laid-down
+  `protocol/refactorer.md` data block (never a hardcoded copy;
+  a missing or unparseable table is a plain-words refusal),
+  measures every job's punch list with the checks the table
+  names, and prints the wake line, the next job, and every
+  job's list:
+
+  - size-sweep: `prove file-cap`'s over-floor rows (merged
+    with `prove script-cap`'s where the Godot toolset is
+    installed) plus the sweep-band count — files between half
+    a type's floor and the floor, counted from the same
+    declared types and code roots. The band is pressure inside
+    a sweep, not a wake reason; routing keys on over-floor
+    rows.
+  - extract: `prove dupes` in gate mode — duplicate groups no
+    allowlist entry confesses, stale allowlist entries, and
+    entries without a why.
+  - relocate: `doc code-map check`'s UNMAPPED / MISSING /
+    DUPLICATE rows plus script-cap's stray scripts.
+  - docs-sweep: `prove docs-size` at the limit the tree's
+    prove ruleset declares.
+  - warnscan: the saved baseline at
+    `design/warnscan-baseline.json` — a Godot tree with none
+    saved has that saving as a standing punch item; a saved
+    baseline is reported with its finding count (new warnings
+    beyond it remain the job's own live run to measure).
+
+  A job whose measurement surface the tree does not carry (no
+  Godot toolset, no code map, no Godot project) is reported
+  not measured, naming what is missing — never as an empty
+  list; the report PASSes only when every job was measured
+  and every list is empty. The wake state — the HEAD commit
+  the last run measured at — is recorded in
+  `design/bot-status.json` (beside the status packet's
+  watermarks), so a run after main moved says so, with the
+  commit count; `--dry-run` measures without recording. The
+  command is registered by gameright-prove (its measurements
+  live there), so the status group's provider table now names
+  gameright-prove beside gameright-core, and the registry
+  stands at 81 commands.
+
+  Dogfood: this repo's own tree now carries the constitution
+  at `protocol/refactorer.md` (rendered by the starter's own
+  function, byte-identical to a lay-down) and declares
+  `code_roots: [packages]` in design/routes.yaml, so the caps
+  measure the real universe here instead of the demo's default
+  roots this tree does not carry. First measured list on this
+  tree: 72 files over the floor, 19 in the sweep band, 1
+  unconfessed duplicate group, 3 stray scripts, 13 docs over
+  budget — next job: size-sweep.
+
+- New command `gameright status cluster-report` (#276): the
+  Refactorer constitution's per-cluster report format, carried
+  into the toolset as an enforceable thing. The harness audit
+  found the demo's per-cluster reporting discipline — bytes
+  before/after, what is still over the floor, rough edges,
+  changelog per change — prescribed nowhere in GameRight;
+  #274 prescribed it in prose (the constitution's "The
+  report"), and this is the format as data the tools emit and
+  check, rendered from one field list so the skeleton and the
+  checker cannot disagree:
+
+  - Emit (the default) prints the report skeleton: the six
+    fields in the constitution's order — Change (the PR link
+    or branch, and the job id), Files cut (each path with its
+    bytes before and after), Changelog (the entry's path),
+    Still over the floor, Next job, Rough edges — each with
+    its placeholder saying what it carries. `--job <id>`
+    stamps a job id from the tree's OWN constitution table;
+    an id the table does not carry, and a tree with no
+    constitution, are refused in plain words.
+  - `--check <file>` validates a filled report: every field
+    present, in order, and answered (an explicit "none" is
+    an answer; silence and a leftover placeholder are not),
+    every Files-cut row carrying a path and its bytes, the
+    changelog path standing in the tree, and the job and
+    next-job ids standing in the tree's job table. Every
+    problem is named, all of them. A tree with no usable
+    constitution leaves the ids unverified and caps the
+    verdict at INFO, saying so. The checker does not
+    re-measure the byte counts — their provenance is the
+    reporter's discipline, as the constitution states it.
+
+  The constitution the starter lays down now names the tool
+  in its Report section (this repo's laid-down copy
+  re-rendered identically), so an adopting repo meets the
+  format and its instrument in the same page. One demo field
+  does not carry: BOT.md's squash-merge reminder — this house
+  merges with merge commits, so the reminder would prescribe
+  a merge these repos do not make. The registry stands at 82
+  commands; the command is registered by gameright-prove
+  beside `bot-status`, and classifies as a read over MCP
+  (neither mode writes).
+
+- `gameright media`'s compose module no longer keeps a run's
+  shared state in module-level globals (#294). The last static
+  callout's chip rect (`LAST_CHIP`) and the run's callout/track
+  regions (`REGIONS`) were module globals: `spec()` emptied
+  REGIONS on entry, but `montage()` never did, so one run's
+  regions stayed visible to any later step that read them, and
+  a caller driving the compose steps itself had to know the
+  clearing ritual or inherit a previous run's state. The state
+  now lives on a per-run `compose.Run` object that `spec()` and
+  `montage()` create and pass to every step of the run (public
+  entry points keep their signatures; `callout()` and
+  `montage()` accept an optional `run=` for callers composing
+  runs themselves), so a run's state dies with the run. No
+  consumer-visible behaviour changes: within a run the steps
+  share state exactly as before — the same regions accumulate,
+  the same chip rects are recorded — and the media suite passes
+  unchanged, plus one new pin running two montages back-to-back
+  asserting the second crops with no trace of the first run's
+  regions (it fails against the old globals, cropping to the
+  first run's callout box instead of the fallback centre).
+
+- docs-size gains tiered budgets (#279): the demo enforced
+  doc budgets by kind — a topic door under a tight budget, a
+  sibling under a wider one, a hard stop above both — as
+  failing checks; GameRight carried only a single 8 KB INFO
+  listing, a sweep that reports and never enforces. The tiers
+  are back, as the tree's own data:
+
+  - A tree declares tiers in `design/prove_rules.yaml`, beside
+    docs-size's `limit` — the home its one existing tunable
+    already lives in, and the file both consumers of that
+    limit (the prove umbrella, `status bot-status`) already
+    read. Each tier names a `limit` and a `when:` list of
+    path patterns claiming its docs; a doc is judged under
+    the first tier that claims it, and the check's `limit`
+    judges the rest (the default tier). A malformed tier —
+    no limit, no patterns, an unknown setting, a tier named
+    `default` — is refused in plain words when the ruleset
+    is read, never silently ignored.
+  - With tiers declared, docs-size is a budget: it FAILs
+    while any doc stands over its tier and PASSes when every
+    doc stands within its own, and each listed row names the
+    tier the doc was judged under. The result fields gain
+    the tier names and the per-tier over counts.
+  - Undeclared, nothing changes: the flat sweep's lines,
+    INFO status and fields are byte-identical to before
+    (pinned by test), and the ruleset `limit` keeps its
+    meaning — it is now also the default tier's budget.
+  - `status bot-status`'s docs-sweep judges under the
+    declared tiers too: its items name their tiers, and a
+    doc within its tier's budget is quiet even over the
+    flat limit.
+  - This repo budgets its own docs: a `record` tripwire for
+    the generated CHANGELOG (300,000 — it grows by a
+    release's entries each cut, and the tier trips only on
+    growth no release explains), `manual` for the two
+    complete manuals (64,000), `door` for the front doors
+    at the flat 8,000, and `guide` for the rest of docs/
+    at 12,000. Standing today: 6 of 24 docs over budget
+    (five guides, and the README over its door budget) —
+    the ranked worklist the flat sweep's undifferentiated
+    13 could not sort.
+
+- GameRight runs its own harness on itself (#283): the repo's
+  dogfood configuration is completed, its size checks gain the
+  warnscan ratchet, and its own CI checks workflow is generated
+  by its own tool.
+
+  - Size baselines (the generator-independent half): `prove
+    file-cap` and the tiered `prove docs-size` budget ratchet
+    against a committed baseline — `design/file-cap-baseline.json`
+    / `design/docs-baseline.json`, JSON lists of
+    `{"path", "bytes"}` records written by the checks' own
+    `--save-baseline`. A recorded file at exactly its recorded
+    size is standing debt: still listed, still counted, not a
+    failure. A file over the limit the baseline never recorded,
+    a recorded file that grew, and a recorded entry that no
+    longer stands (shrunk or gone) all fail — the last with the
+    re-save remedy, so the baseline only ever shrinks. No
+    baseline file, no ratchet: both checks behave exactly as
+    before. file-cap's baseline covers its size debt only
+    (duplicate basenames are never baselined), and a
+    `--type`/`--limit` slice neither consults nor writes one.
+  - script-cap's stray rule regains the demo's STRAY_OK as data:
+    a tree declares `stray_ok` (a top-level list in
+    `design/routes.yaml`, read by `gameright.core.found` beside
+    `code_roots`) naming the top-level folders whose scripts are
+    fixture code — a benchmark's subject trees, a sample project.
+    The declaration acquits only the stray rule; the cap and the
+    duplicate rule still judge those files.
+  - `setup ci` wires two surfaces it never wired: **script-cap**
+    (detected by any `.gd` file in the tree) and **prove** (the
+    diff-driven umbrella, detected by `design/prove_rules.yaml`;
+    its job is the changelog job's shape — pull-request only,
+    full-history checkout, the base range handed to the check).
+    docs-size deliberately gets no job of its own: standalone it
+    is the flat INFO sweep, which cannot fail, so a job for it
+    would be a vacuous green — its tier judgement rides the
+    prove job, where the tree's ruleset drives it.
+  - This repo's own configuration, completed with the above:
+    `design/routes.yaml` now declares the boot path (the README
+    is the agents file — this tree carries no AGENTS.md and none
+    is declared into existence), 19 doors (one per manual), the
+    refactorer gate, the docs + code-map indexes, `boot_max`
+    over the README's whole read set, `boot_budgets` for the
+    boot core (the manuals are named unbudgeted there — their
+    budgets are the docs-size tiers, one doc one budget), and
+    `stray_ok: [benchmarks, examples]`. `design/code-map.md` is
+    authored: eight rows, one per distribution package, folder
+    ticks covering all 135 live code files. The two baselines
+    are committed with the standing debt visible: 80 over-cap
+    files, 6 over-budget docs. `.github/workflows/gameright.yml`
+    (+ the auto-render pair) is `setup ci`'s own output,
+    committed as generated; `setup ci --check` passes.
+
+  One named deviation, with its follow-on filed: the generated
+  deps job runs `prove deps`, which aggregates every installed
+  toolset's manifest — godot and tesseract are required and do
+  not exist on a stock GitHub runner, and the manifests' `get`
+  fields are prose, so the generator has no machine-readable
+  install recipe to emit a setup step from. The job is generated
+  as the generator makes it; making it pass on a stock runner
+  is a generator question, filed as its own issue with this
+  PR's CI as evidence, not hand-patched around in the
+  generated file.
+
+- The extract job gains its gated flow (#281): the demo's
+  extract work was a gated job — the User named a cluster and
+  an owner route, and the flow refused to proceed until the
+  duplication was measured, the pair stood clear of the
+  curated do-not-merge list, and the receiving owner would
+  stay under the floor with the moved code inside it.
+  GameRight carried the detection half (`prove dupes`, its
+  allow gate, `lint split`) and none of the gates. The gates
+  are now a command:
+
+  - `gameright prove extract --key <dupes key> --owner
+    <file>` (or `--new-module <path>`) judges one named
+    proposal, read-only, and moves nothing. Each gate names
+    the read that judges it in the verdict: the dupes sweep's
+    rows for measured duplication (the cluster must clear
+    the same near-identical bar `prove dupes --gate`
+    applies — a measured look-alike under the bar refuses),
+    the allow file for confession standing, the
+    do-not-merge list, and the owner's own bytes plus the
+    moved body (measured from the first copy's span)
+    against the floor for the size precondition.
+  - A confessed cluster is a first-class outcome, not a
+    refusal: the verdict is INFO, quoting the confession's
+    why — a duplicate that stays, with its reason, is one
+    of the extract job's two legitimate end states.
+  - The do-not-merge list is per-repo data now:
+    `tools/data/do_not_merge.json`, entries of the form
+    `{"files": [a, b], "why": "..."}`, validated at load
+    like the dupes allow file (a pair without a written
+    why is refused as unusable). A cluster spanning both
+    files of a listed pair refuses, quoting the why; only
+    a User override of that specific row opens it.
+  - The constitution's extract job names the new command
+    among its serving tools (the starter's job table and
+    this repo's laid-down `protocol/refactorer.md`,
+    re-rendered from the one source), and the MCP access
+    table classifies `prove extract` as a read.
+
+  One scope call, stated plainly: the gate is not a
+  godot-qa `checkers` sweep and `godot-qa all` does not run
+  it — the kit's registry is for sweeps over a whole tree,
+  and this judges one named proposal. It lives in the kit
+  (`godot_qa.extract`) because its gates compose the kit's
+  own machinery, and surfaces through the prove bridge
+  beside `dupes` and `unused`.
+
+- `gameright media`'s sfx and track modules each carried their
+  own copy of the same bool-excluding number predicate
+  (`_is_number`): sfx's at 2 lines, track's at 4 with the
+  rationale docstring ("bools are not numbers, and a numeric
+  string is a wrong type, not a coercion"). The two were
+  semantically identical — the same conjunction in different
+  operand order — so track's definition is now the only one
+  and sfx imports it (#324). No call site's behaviour changes:
+  ints and floats (including NaN and infinity) pass, bools,
+  None, and numeric strings ("1e3", "nan", "0x10") are refused,
+  exactly as both copies always agreed. The media suite gains
+  pins for the shared identity (sfx's name IS track's function)
+  and for each of those edges.
+
+- The media assembly hot paths measured under issue #291 are
+  fixed, with byte-identical outputs (the workload hashes below
+  are unchanged before/after; the existing suites and goldens
+  pin the rest). `tracked` no longer pays a full-frame PNG
+  encode for every frame outside its [start, end) window: those
+  frames are the blank, so the blank is encoded once and linked
+  into the frame sequence — a 6 s clip with a 1 s window drops
+  from 180 full-frame encodes to 31, removing ~26 ms of encode
+  per out-of-window 640x360 frame (about a third of that call's
+  wall time). `clip join` probes each clip a seam depends on
+  once, up front: the seam loop re-probed the previous clip per
+  seam and probed the first clip twice (6 ffprobe calls for a
+  6-clip join, now 5, and the last clip's duration is never
+  probed). `montage` reuses its first segment's probe instead of
+  probing the same file again in the segment loop. Paired
+  before/after on this machine (a shared 1.5-CPU cell; the
+  pairing is the record, absolute numbers move with the cell):
+  the four-segment montage workload (two tracked callouts,
+  mixed cut/fade/dip joins) 112.8 s -> 82.4 s with an identical
+  output hash, the 6-clip join 19.1 s -> 18.8 s, the tracked
+  workload 14.5 s -> 13.6 s in the paired run and 12.6 s in a
+  follow-up run. The third suspect, ChipMotion.at's per-frame
+  slot rebuild, was measured and ACQUITTED (~0.1-0.16 ms per
+  call, under 0.1% of a tracked call's wall) and is untouched.
+
+- The packages index (`packages/README.md`) now has the guard the
+  SSOT audit's Domain 6 found missing (#289): its per-distribution
+  group claims are pinned against `GROUP_PROVIDERS` by a new test
+  class beside the federation tests (`PackagesIndexGroupClaims` in
+  core's `test_federation.py`). The table is itself pinned against
+  entry-point discovery in both directions, so the index is now
+  pinned against discovery transitively: a distribution that starts
+  or stops serving a group fails the test until its paragraph
+  follows. The parse reads the index's own phrasing — a paragraph
+  names a group as "the <group> group" or "the <group> toolset" —
+  and the bullet set is also pinned against the packages tree and
+  the table, so a package added, renamed or removed without its
+  index entry fails too. The prose stays hand-written: the
+  paragraphs carry extraction history and caveats no generator
+  should own, so the mechanical claims are guarded rather than the
+  index generated.
+
+  The guard's first run caught two live drifts, both fixed in the
+  index's text here. gameright-prove's paragraph did not name the
+  status group, which it has served since `status bot-status`
+  landed (cluster-report followed) — the same failure shape as the
+  ship group missing from gameright-godot's paragraph from 0.1.6
+  until #266, which is what filed the audit finding. And
+  gameright-core's paragraph named none of its four groups: it now
+  states that core serves the setup group outright, the status
+  group's coordinator half, and its own prove and doc entries.
+  No command's behaviour, output or surface changes — a test and
+  two documentation paragraphs — so this entry ships no.
+
+- The subset readers' equivalence is guarded, and their scan is
+  shared (#295, finding F-014):
+
+  - The readability scan behind the subset files' judgements —
+    the line scan that names what `parse_routes` would have
+    skipped — existed as two hand-copied bodies:
+    `found._routes_problem` for routes.yaml and prove's
+    `_prove_rules_problem` for prove_rules.yaml, differing only
+    in each file's noun and line clipping. The scan now lives in
+    one place, `found._subset_scan_problem`; each judge is a thin
+    wrapper keeping its own noun and clipping, so every refusal
+    message is byte-identical to before (verified against the
+    pre-change bodies over a generated corpus, and pinned by the
+    new suite).
+  - A differential suite (gameright-prove's
+    test_parser_equivalence) feeds a 33-document corpus of subset
+    documents — valid, invalid, and the edges — through both
+    scans asserting identical accept/refuse judgement, through
+    the consumers (`read_routes`, `prove_ruleset`,
+    `read_job_table`) asserting agreement on the fields each
+    claims to read, and through this tree's own routes.yaml /
+    prove_rules.yaml and the sample project's routes.yaml.
+
+  ship: no because no consumer-visible behaviour changes: the
+  value parser was already the single `parse_routes` (#277 rode
+  prove-rules on it), the per-file grammars standing on it are
+  unchanged, and both judges return exactly the strings they
+  returned before.
+
+- `gameright media clip wipe --style promo` with an end card no
+  longer rests its backdrop trim on whatever ffmpeg happens to
+  be installed, with the reason buried in a comment (#293). The
+  end card's backdrop is a grab of the comparison's last frame;
+  ffmpeg 6.1 drops a frame when `settb` re-bases the stream, so
+  on 6.1 a trim starting one frame before the end could come up
+  empty — the end card rendered blank and the closing crossfade
+  stuck. The trim already started two frames early to cover
+  that, unconditionally and unexplained in code. The media
+  toolset now probes the host ffmpeg's version at runtime
+  (`clip.ffmpeg_version`, the `ffmpeg -version` probe the deps
+  manifest declares, cached per process, None when ffmpeg will
+  not answer or its banner carries no dotted version), and
+  `promo` computes the trim start from it: two frames early on
+  a version recorded dropping a frame at settb (6.1 today), one
+  frame — the plain last-frame grab — on any other version, and
+  two frames plus a plain-words notice in the wipe's output
+  when the version could not be read, because an unread version
+  cannot rule the drop out and a silently empty end card is the
+  worse failure than a guarded render that says why. The
+  notice names the unread version and the risk; it is the only
+  output change, and only in that case. New tests pin all three
+  shapes with the version probe stubbed at the boundary, plus
+  the probe's banner parsing.
+
+- `prove docs-size` gains the demo's repeated-sentence sweep as
+  its `--dupes` mode (issue #282): over the same doc set the size
+  sweep walks, sentences of `--min-chars` or more normalized
+  characters (default 60) standing in two or more docs are
+  reported with every home named — each a candidate for one
+  canonical home with pointers elsewhere. Sameness is the demo's
+  normalization (lowercase, non-alphanumerics to single spaces)
+  over prose with fenced code blocks blanked out; a repeat inside
+  one doc is not a finding. A repeat confessed in
+  `design/doc-dupes-allow.json` with a written why stands
+  resolved (INFO); an unconfessed repeat FAILs, and so does a
+  stale allow entry — the dupes gate's discipline at doc scale.
+
+- The shot group's image hot paths no longer walk pixels in
+  Python (#286). `shot crop`'s hand-rolled per-pixel crop+zoom
+  loop — a duplicate of the imgops operations the same module
+  already imported — is now `crop_region` + `scale_exact`.
+  The PNG codec expands gray / RGB / gray+alpha / palette
+  sources to RGBA by extended-slice interleave (palette indices
+  through one-byte translation tables) instead of per-pixel
+  loops, and unfilters Sub and Up rows with whole-row adds
+  (Sub as a prefix sum reached by doubling whole-row adds; the
+  byte-wise add is whole-string integer arithmetic). imgops'
+  nearest resample stamps precomputed rows of whole 4-byte
+  pixels, `_paste` copies fully opaque row spans by slice and
+  only walks rows that actually blend, the montage
+  checkerboard stamps two band templates by slice, and the
+  exact downscale sums blocks by 16-bit-lane integer
+  arithmetic instead of a four-deep loop nest. Average and
+  Paeth unfiltering stay per-byte loops deliberately: each
+  byte's predictor reads the reconstructed byte before it, a
+  sequential recurrence with no whole-row form — the Paeth
+  predictor is inlined there rather than called per byte.
+  Every output is byte-identical (the existing suites and
+  goldens pin it; a written crop file hashes the same before
+  and after). Only the speed changes, and it is user-visible
+  on real captures — paired before/after on one machine, best
+  of 3, 1920x1080 inputs: RGB decode 2,805 ms -> 98 ms,
+  nearest resample 813 ms -> 122 ms (down) and 3,288 ms ->
+  105 ms (up), the stitch's exact downscale 6,366 ms ->
+  2,184 ms, a 960x540 crop at 2x zoom end to end 2,590 ms ->
+  694 ms (the remainder is the output PNG encode, unchanged),
+  Paeth decode 12,970 ms -> 10,558 ms (the inlined predictor
+  only; the recurrence itself stays). The package stays
+  dependency-light by design: no gameright-img / numpy
+  dependency was taken — the shot group's stdlib machinery
+  is the recorded design, so the loops were fixed inside it.
+
+- The hand-copied subprocess helper twins are consolidated into
+  gameright-core (#288, SSOT audit Domain 5). `gameright.core.found`
+  now holds the one git runner — `_git(root, *argv, timeout=60)`
+  returning (exit code, stdout, stderr) and never raising — and the
+  one `gh` seam (`_gh_on_path` / `_gh` / `_gh_json`: one call's
+  stdout, or None on any failure). Deleted copies: `_git` in
+  changelog, cisetup and statuspacket (three further contracts for
+  the same spawn), and the `_gh` trio in statuspacket and in doc's
+  roadmap, whose bodies were identical apart from their docstrings.
+  Every former caller of found's two-value `_git` (look, prove,
+  bot-status, the Godot gates, doc's roadmap) now unpacks the third
+  value. The changelog's and the packet's read-only probes keep
+  their historical 30-second fuse by passing `timeout=30` — the
+  changelog through a one-line contract adapter (`_git_text`, the
+  shape prove's `_git_status` already used) — and cisetup's
+  auto-render calls adapt from list arguments to varargs. The
+  `_run_cli` twins are one helper too: it stays in core's starter
+  with a `prefix` parameter, and doc's scaffold imports it, passing
+  its own temp-dir prefix. No command's output, refusal wording or
+  verdict changes: the suites pin those byte-for-byte, and the test
+  suites' `_gh` patch seams moved to `gameright.core.found` with
+  the implementation (assertions unchanged; doc's fake `_git`
+  seams now return the three-value shape). One internal change is
+  named plainly: cisetup's auto-render git calls previously ran
+  with no timeout and let a spawn failure (no git on the path)
+  raise; they now run under the shared runner's 60-second timeout
+  and degrade through auto-render's existing code!=0 refusal paths
+  instead. That is the auto-render runner's own failure handling,
+  not a consumer-visible behaviour of any command, so this entry
+  ships no.
+
+- The starter now lays down the operating layer (issue #274 —
+  the harness preservation audit's first absence: GameRight
+  carried the demo harness's instruments but not its operator).
+  The minimal core gains `protocol/refactorer.md`, the
+  Refactorer constitution: the chartered cutter role, stated as
+  the adopting repo's own charter — builders never measure
+  their own work, and the Refactorer never builds — with its
+  job table stated as goal statements (size-sweep, extract,
+  relocate, docs-sweep, warnscan: each job one outcome sentence
+  that stands true when the job is done, the serving commands
+  named under it), the two-tier caps doctrine, the proof
+  discipline, the hard stops, and the per-job report format
+  (bytes before/after, what still stands over the floor, the
+  next job, the rough edges; findings filed as issues at
+  discovery; every number carrying the read that produced it).
+  The job table is rendered twice from one source — prose for
+  the reader, and a machine-readable data block in the
+  routes/prove-rules subset shape (`jobs:` mapping job id to
+  goal and tools, parseable by the core subset parser) for the
+  job loop that will route by it (issue #275). The root
+  AGENTS.md section gains the Refactorer actor row and
+  routes.yaml a `refactorer` gate, so the role is routed like
+  every other path. The core also gains
+  `design/prove_rules.yaml` (issue #277's ruleset, riding the
+  starter): the prove umbrella's default selection declared in
+  full — every check, the default DRIFT/CLAIM/STALE mapping,
+  the docs-size limit — so a new adoption runs prove under a
+  declared ruleset from day one; a test in gameright-prove's
+  suite holds the starter's text and the umbrella's built-in
+  defaults to the same selection. Both new files are ordinary
+  authored files under the starter's standing discipline: a
+  re-run skips them when identical, refuses in plain words
+  naming them when an adopter has edited them, and replaces
+  them only under `--force` — never a silent rewrite, and not
+  create-once. The `setup starter` help text names the new
+  core contents, and the generated surfaces were regenerated
+  for it; the registry stays at 80 commands.
+
+- The sweep band is a first-class row of the cap checks (#278):
+  the demo's two-tier pressure — a ship floor that fails, and a
+  tighter band under it marking the files a size sweep works
+  on — carried only the floor into GameRight; the band existed
+  solely as a private re-walk inside `status bot-status`. Now
+  the checks own it:
+
+  - `prove file-cap` lists a file at or over its type's band
+    floor and under its cap as a `BAND` row, with a `band`
+    count in its result fields. The band floor is the type's
+    declared `band` in the `file_types` section of
+    `design/routes.yaml`, or — undeclared — half the type's
+    limit (the demo's 5,000 under the 10,000 floor); a `--limit`
+    override moves a derived band with it. A band at or over
+    its type's limit names no files and is refused as a
+    malformed declaration.
+  - `prove script-cap` lists scripts at or over half its cap
+    and under it as `BAND` rows the same way (its band derives
+    from the cap in force; script-cap has no declaration layer
+    to declare one in).
+  - `status bot-status` reads the band from the checks' BAND
+    rows, merged across file-cap and script-cap like the
+    over-floor rows; its private tree re-walk is deleted.
+
+  The band is additive reporting: over-floor verdicts, the
+  OVER / DUPE / STRAY rows, statuses and exit codes are
+  unchanged — a band file is pressure inside a sweep, never a
+  failure, and bot-status routing still keys on over-floor
+  rows alone.
+
+- warnscan's baseline diff is scoped per area again, with
+  FIXED reporting (#280): the demo saved per-area baselines
+  and its non-leak diff printed NEW and FIXED, exiting 1
+  only on NEW; GameRight carried the command but the diff
+  was one flat whole-scan list, NEW-only. Parity, in the
+  shape this scan actually has:
+
+  - The scan's areas are its runs — import, and boot when
+    the project has a main scene. Each run's output is
+    parsed on its own, and every baseline row records the
+    area that produced it (`{"area", "kind", "norm",
+    "site"}`). The report and the no-baseline verdict read
+    the merged findings list, unchanged from the joined
+    parse before.
+  - The diff is judged per area: a current row is NEW when
+    neither its area's baseline rows nor the legacy pool
+    holds it, and NEW and FIXED rows now print with their
+    area. FIXED never fails; the verdict still fails only
+    on NEW (or a dead run), and the result fields gain
+    `fixed`.
+  - Rows from areas that did not run cleanly are not
+    judged: an area that did not run — or died trying —
+    cannot report fixes, and the diff notes name those
+    rows instead of letting their silence read as fixed.
+  - Leaks leave the diffable set, as the demo had them:
+    leak counts vary run to run, so leak findings no
+    longer enter a saved baseline, a leak appearing since
+    the baseline no longer fails the diff, and leak rows
+    in an older baseline are named as never diffed rather
+    than judged. Env artifacts stay excluded as before.
+  - An unscoped baseline (rows with no area, saved before
+    this change) reads as one legacy pool: its rows match
+    findings in any area — so those findings are not new —
+    and are never reported FIXED, with the diff saying so
+    in plain words and pointing at `--save-baseline` to
+    scope it. Nothing is silently global: an area with
+    current findings but no baseline rows of its own is
+    named too, its findings counting as new.
+  - `status bot-status` composes unchanged: the baseline
+    stays a JSON list of row dicts at
+    `design/warnscan-baseline.json`, and its count now
+    counts scoped rows (a finding standing in two areas
+    is two rows — the baseline's own accounting).
+
 ## 0.2.1 — 2026-12-10
 
 - The adoption guide (docs/adopting.md) now asks for the two

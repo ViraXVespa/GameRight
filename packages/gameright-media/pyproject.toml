@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gameright-media"
-version = "0.2.1"
+version = "0.2.2"
 description = "GameRight media toolset: the media group's commands (ffmpeg clip edits with the compose layer, placeholder SFX synth) over gameright-core's federated registry."
 readme = "README.md"
 requires-python = ">=3.11"
