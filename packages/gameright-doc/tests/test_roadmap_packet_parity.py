@@ -1,0 +1,350 @@
+"""The pin between the two roadmap readers (#264).
+
+gameright-core's status packet carries a MIRRORED summary
+reader for design/roadmap.yaml: core stays stdlib-only and must
+not import the doc toolset, so the counting — and, since #260,
+the derivation of a cited item's state from its issues' live
+states — is implemented twice. A mirror that is only asserted
+in prose drifts; this suite is the mechanism instead. It runs
+shared roadmap fixtures through BOTH readers over the same
+board and asserts the same derived verdicts: the headline
+counts, the holding-pen split, the stretch counts and phase,
+and the list of items whose derived state differs from the
+stored fallback.
+
+The doc side is driven through the module's own `_derive` (the
+pass list/show/render/check stand on), with the gh seam faked
+the way the drift read's tests fake it. The packet side is
+`gameright.core.statuspacket.roadmap_summary` fed the same
+board as an issue-state map — exactly what the packet's own
+issue read hands it in a github-mode run.
+
+Citation collection is part of the pin: the `issue:` field plus
+the "also cites #N" clauses in an item's `title`/`want` prose,
+consumed with the strict list rule (numbers joined by commas,
+"and" or "&"; a #N after other prose words is a mention, not a
+citation) — DepthDriver's recorded convention, #268. Doc's
+collection grows the prose shape under #268; until that lands,
+the also-cites fixtures below pin the packet against the
+equivalent `issue:`-field source through doc's reader, which
+is the same invariant one step removed — when #268 lands,
+those fixtures' doc side can drive the prose sources directly.
+"""
+import json
+import sys
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src")
+)
+
+from gameright.core.statuspacket import roadmap_summary
+from gameright.doc import roadmap as roadmap_mod
+from gameright.doc.roadmap import parse_roadmap
+
+TODAY = date(2026, 1, 16)
+
+
+def gh_issue(number, state="OPEN", labels=(), title=""):
+    return {
+        "number": number,
+        "state": state,
+        "labels": [{"name": name} for name in labels],
+        "title": title,
+    }
+
+
+class FakeGh:
+    """Fixture `gh` for the doc derivation: label reads answer
+    empty (no labelled universe), views answer per issue number
+    from the board — a number outside the board answers None,
+    as a failed gh call does. Any other verb raises."""
+
+    def __init__(self, board):
+        self.views = {
+            num: gh_issue(num, state) for num, state in board.items()
+        }
+
+    def __call__(self, *args):
+        if args[:2] == ("issue", "list"):
+            return json.dumps([])
+        if args[:2] == ("issue", "view"):
+            rec = self.views.get(int(args[2]))
+            return json.dumps(rec) if rec is not None else None
+        raise AssertionError(f"unexpected gh call: {args}")
+
+
+def doc_verdict(source, board):
+    """(counts, live, changed) from doc's own derivation pass
+    over ``source`` against ``board`` ({number: state})."""
+    rm = parse_roadmap(source)
+    with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
+        roadmap_mod, "_gh", FakeGh(board)
+    ), mock.patch.object(roadmap_mod, "_gh_on_path", lambda: True):
+        d = roadmap_mod._derive(Path(tmp), rm, {"repo": "Owner/Repo"})
+    eff = d.rm
+    done, total = roadmap_mod._counts(eff.counted_items())
+    pen_unfinished, pen_done = roadmap_mod._pen_split(eff)
+    stretch = eff.stretch_items()
+    counts = {
+        "done": done,
+        "total": total,
+        "holding_pen": {
+            "items": pen_unfinished + pen_done,
+            "done": pen_done,
+        },
+        "stretch": {
+            "items": len(stretch),
+            "done": sum(1 for it in stretch if it.status == "done"),
+            "phase": eff.stretch_phase(),
+        },
+    }
+    return counts, d.live, d.changed
+
+
+def packet_verdict(source, board):
+    """(counts, derivation) from the packet's mirrored reader
+    over the same source and board."""
+    section, problem = roadmap_summary(source, TODAY, dict(board))
+    assert problem == "", problem
+    assert section is not None
+    counts = {
+        key: section[key]
+        for key in ("done", "total", "holding_pen", "stretch")
+    }
+    return counts, section.get("derivation")
+
+
+MILESTONE_SOURCE = """\
+milestones:
+  M1: Core
+
+items:
+  - id: landed-piece
+    title: Landed piece
+    milestone: M1
+    issue: 11
+    status: planned
+  - id: half-piece
+    title: Half piece
+    milestone: M1
+    issue: 12, 13
+    status: planned
+  - id: open-piece
+    title: Open piece
+    milestone: M1
+    issue: 14
+    status: done
+  - id: hand-piece
+    title: Hand piece
+    milestone: M1
+    manual: kept by hand — this fixture's board does not track it
+    status: in-progress
+  - id: pen-piece
+    title: Pen piece
+    issue: 15
+    status: planned
+"""
+
+MILESTONE_BOARD = {
+    11: "CLOSED", 12: "CLOSED", 13: "OPEN", 14: "OPEN", 15: "CLOSED",
+}
+
+PILLAR_SOURCE = """\
+mode: pillars
+
+pillars:
+  P1: The harness
+  P2:
+    title: Reach and discovery
+    stretch: true
+
+items:
+  - id: core-piece
+    title: Core piece
+    pillar: P1
+    issue: 21
+    status: planned
+  - id: hand-piece
+    title: Hand piece
+    pillar: P1
+    manual: kept by hand — no board tracks it
+    status: done
+  - id: extra-piece
+    title: Extra piece
+    pillar: P2
+    issue: 22
+    status: planned
+  - id: pen-piece
+    title: Pen piece
+    issue: 23
+    status: done
+"""
+
+PILLAR_BOARD = {21: "CLOSED", 22: "OPEN", 23: "OPEN"}
+
+ALSO_CITES_SOURCE = """\
+milestones:
+  M1: Core
+
+items:
+  - id: rel-piece
+    title: Relation piece
+    milestone: M1
+    issue: 41
+    status: done
+    want: >-
+      Issue #41; also cites #42 and #43
+  - id: plain-piece
+    title: Plain piece
+    milestone: M1
+    issue: 44
+    status: planned
+"""
+
+FIELD_SOURCE = """\
+milestones:
+  M1: Core
+
+items:
+  - id: rel-piece
+    title: Relation piece
+    milestone: M1
+    issue: 41, 42, 43
+    status: done
+  - id: plain-piece
+    title: Plain piece
+    milestone: M1
+    issue: 44
+    status: planned
+"""
+
+ALSO_BOARD = {41: "CLOSED", 42: "CLOSED", 43: "OPEN", 44: "CLOSED"}
+
+STRICT_PROSE_SOURCE = """\
+milestones:
+  M1: Core
+
+items:
+  - id: rel-piece
+    title: Relation piece
+    milestone: M1
+    issue: 41
+    status: planned
+    want: >-
+      Issue #41; also cites #42, the related #43 work
+"""
+
+STRICT_FIELD_SOURCE = """\
+milestones:
+  M1: Core
+
+items:
+  - id: rel-piece
+    title: Relation piece
+    milestone: M1
+    issue: 41, 42
+    status: planned
+"""
+
+STRICT_BOARD = {41: "CLOSED", 42: "CLOSED", 43: "OPEN"}
+
+
+class ParityTests(unittest.TestCase):
+    def assert_parity(self, source, board):
+        doc_counts, live, changed = doc_verdict(source, board)
+        packet_counts, derivation = packet_verdict(source, board)
+        self.assertEqual(packet_counts, doc_counts)
+        self.assertTrue(live)
+        self.assertIsNotNone(derivation)
+        self.assertEqual(derivation["state"], "live")
+        self.assertEqual(derivation["changed"], changed)
+        return doc_counts
+
+    def test_milestone_fixture_agrees(self):
+        counts = self.assert_parity(MILESTONE_SOURCE, MILESTONE_BOARD)
+        self.assertEqual(counts["done"], 1)
+        self.assertEqual(counts["total"], 4)
+        self.assertEqual(counts["holding_pen"], {"items": 1, "done": 1})
+
+    def test_pillar_fixture_agrees_including_the_stretch_phase(self):
+        # Derivation flips this one: stored, core-piece is
+        # planned, so the stretch phase has not begun and the
+        # counts cover the plan alone (1 of 2). Derived, the
+        # plan is done, stretch joins, and both readers must
+        # land on 2 of 3 with the phase on.
+        counts = self.assert_parity(PILLAR_SOURCE, PILLAR_BOARD)
+        self.assertEqual(counts["done"], 2)
+        self.assertEqual(counts["total"], 3)
+        self.assertEqual(
+            counts["stretch"], {"items": 1, "done": 0, "phase": True}
+        )
+        self.assertEqual(counts["holding_pen"], {"items": 1, "done": 0})
+
+    def test_degradation_agrees(self):
+        # #14 never answers: doc's derivation reports not-live
+        # and the packet names source-state — and both fall back
+        # to the same stored counts.
+        board = dict(MILESTONE_BOARD)
+        del board[14]
+        doc_counts, live, _changed = doc_verdict(MILESTONE_SOURCE, board)
+        packet_counts, derivation = packet_verdict(
+            MILESTONE_SOURCE, board
+        )
+        self.assertFalse(live)
+        self.assertEqual(packet_counts, doc_counts)
+        self.assertIsNotNone(derivation)
+        self.assertEqual(derivation["state"], "source-state")
+        self.assertIn("open-piece", derivation["reason"])
+
+    def test_also_cites_source_derives_like_the_field_source(self):
+        # The invariant of #268, one step removed until doc's
+        # collection reads prose: the packet must derive the
+        # also-cites source exactly as it derives the same
+        # citations carried in the `issue:` field — and doc's
+        # reader, driven on the field source, must agree with
+        # both. Primary #41 closed + also-cited #43 open makes
+        # rel-piece NOT done in every reading.
+        field_counts, field_derivation = packet_verdict(
+            FIELD_SOURCE, ALSO_BOARD
+        )
+        prose_counts, prose_derivation = packet_verdict(
+            ALSO_CITES_SOURCE, ALSO_BOARD
+        )
+        self.assertEqual(prose_counts, field_counts)
+        self.assertEqual(prose_derivation, field_derivation)
+        self.assertEqual(prose_counts["done"], 1)  # plain-piece only
+        self.assertEqual(prose_counts["total"], 2)
+        doc_counts, live, changed = doc_verdict(FIELD_SOURCE, ALSO_BOARD)
+        self.assertTrue(live)
+        self.assertEqual(doc_counts, prose_counts)
+        self.assertEqual(changed, prose_derivation["changed"])
+
+    def test_strict_consumption_agrees(self):
+        # The consumer's strictness is part of the shared shape
+        # (#268): after "also cites", only a #N list joined by
+        # commas, "and" or "&" is consumed — the #43 later in
+        # the prose is a mention. The prose source must derive
+        # exactly like the field source naming the consumed set
+        # (41, 42): done, even though the mentioned #43 is open
+        # and unread by either reader.
+        field_counts = self.assert_parity(
+            STRICT_FIELD_SOURCE, STRICT_BOARD
+        )
+        self.assertEqual(field_counts["done"], 1)
+        prose_counts, prose_derivation = packet_verdict(
+            STRICT_PROSE_SOURCE, STRICT_BOARD
+        )
+        self.assertEqual(prose_counts, field_counts)
+        self.assertEqual(
+            prose_derivation, {"state": "live", "changed": ["rel-piece"]}
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

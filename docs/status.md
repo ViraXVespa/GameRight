@@ -131,6 +131,13 @@ one section per watched repo:
   too (`— github main@1a8e1eddb513`). The two keys never appear
   together, so a GitHub read cannot be mistaken for a checkout
   read.
+- `roadmap.derivation` (only when the roadmap cites issues):
+  whether the counts above were derived from the board —
+  `{"state": "live", "changed": [...]}` naming the items whose
+  derived state differs from the source's stored status, or
+  `{"state": "source-state", "reason": ...}` when they were
+  not. The summary line carries the same statement in words
+  beside the provenance. See derivation, below.
 - `notes`: plain-words notes (e.g. why a roadmap was not read).
 - A failed repo's section is `{repo, read: "failed", problem}` —
   and nothing else.
@@ -168,7 +175,11 @@ Either way, the summary mirrors the roadmap model's counting
 (the plan counts; stretch joins only in the stretch phase; the
 pen never counts), computed by one small summary reader in
 core — one parser, two transports; a source outside its subset
-degrades to a note, never a guessed count. A repo with no
+degrades to a note, never a guessed count. The reader mirrors
+the model's derivation too (below), and the mirror is pinned
+rather than trusted: the doc toolset's test suite runs shared
+roadmap fixtures through both readers and asserts the same
+derived verdicts. A repo with no
 roadmap file — in its checkout, or on GitHub — omits the
 section silently: the repo has no roadmap, and the packet
 carries no placeholder for one.
@@ -196,6 +207,44 @@ degrades that repo's roadmap section to a note and holds the
 repo's watermark, exactly like a failed issue/PR read: the
 packet still carries the repo's issues and PRs, and the next
 run re-covers the window.
+
+### Derivation
+
+The counts are derived, not trusted from the source — the same
+model `gameright doc roadmap` computes with. An item citing
+issues (`issue: 123`, or a list, plus any "also cites #N"
+clauses in its `title`/`want` prose — the multi-issue
+convention some roadmaps record there, collected with the
+doc reader's strict list rule: numbers joined by commas,
+"and" or "&", where a #N after other prose words is a
+mention, not a citation) takes its state from the board:
+done when every cited issue is closed, in progress when
+some are, planned when none is. A `manual:` item keeps its declared
+state; the stored `status:` of a cited item is only the
+fallback for when no derivation stands behind the figures.
+
+Derivation runs in **github read mode**, where the roadmap
+text and the issue states come from the same GitHub universe
+in the same run: the states are the packet's own issue read of
+the repo, no second read is made. In **checkout read mode**
+the text is a local copy whose relationship to the live board
+is exactly what is unmeasured, so nothing is derived there.
+And a cited issue missing from the run's issue read — it may
+not exist, or the read was partial — degrades the whole
+derivation: a partial read is no read, never half a derivation
+presented as whole.
+
+Either way the section says which happened. A derived section
+carries `roadmap.derivation` as `{"state": "live", "changed":
+[...]}` and the summary line appends doc's own line — "state
+derived live from GitHub issues: …" — after the provenance.
+An underived one carries `{"state": "source-state", "reason":
+...}` and the line reads "state NOT derived: …; the state
+shown is the source's stored status — source-state,
+UNMEASURED against the board", so the `main@<sha>` provenance
+beside it never silently covers a figure that was not derived.
+A roadmap citing no issues carries no `derivation` entry at
+all: there is nothing to derive and nothing to confess.
 
 ## Honest degradations, and the MCP note
 
