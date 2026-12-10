@@ -347,6 +347,7 @@ class HandlerTests(unittest.TestCase):
             "  - id: first-piece\n"
             "    title: First piece\n"
             "    milestone: M1\n"
+            "    manual: fixture tree — no GitHub board\n"
             "    status: planned\n"
         )
         with make_tree({"design/roadmap.yaml": roadmap}) as root:
