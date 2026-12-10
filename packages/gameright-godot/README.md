@@ -20,10 +20,10 @@ yields a working CLI without these groups.
   others with script-cap and load-graph).
 - `gameright.godot.prove` — `prove script-cap` (duplicate .gd
   basenames, strays, the per-file size cap) and the godot-qa
-  bridges, `prove dupes` / `prove unused`: thin surfaces over the
-  folded kit below, imported lazily so this module stays
-  stdlib-only at import time and a missing kit is a plain-words
-  INFO, never a crash.
+  bridges, `prove dupes` / `prove unused` / `prove extract`:
+  thin surfaces over the folded kit below, imported lazily so
+  this module stays stdlib-only at import time and a missing
+  kit is a plain-words INFO, never a crash.
 - `gameright.godot.look` — the look group's Godot third: `look
   scenes` (.tscn nodes and attached scripts, headers only), `look
   facade` (a facade script and its cluster helpers), `look
@@ -55,8 +55,9 @@ yields a working CLI without these groups.
   | `checkers` | The checker registry — the hygiene suite's front door. Each checker is one registry entry plus one module; new checkers slot in here. |
   | `model` | `Report` (checker, status, counts, lines, fields) and the `Checker` protocol. Every checker returns a Report whose `result_line()` speaks the tools' `RESULT` grammar. |
   | `dupes` | Duplicate-code detection: duplicate functions (exact / same-shape / near), repeated literal-free blocks, literal-blind repeats, adjacent literal-only call runs, and token-level clones. With `gate=True`, rows are checked against the tree's dupes allow file. |
-  | `dupes_gate` | The allow-file mechanics: which rows are gated, stale-entry detection. |
+  | `dupes_gate` | The allow-file mechanics: which rows are gated, stale-entry detection. Also the do-not-merge list's loader — the extract flow's curated pairs that must stay separate. |
   | `dupes_clone` | The token-stream clone detector (verbatim from the demo). |
+  | `extract` | The extract gate: one named extraction proposal (a dupes cluster key plus a receiving owner) judged against the demo's gated flow — measured duplication at the gate's bar, the do-not-merge list, the receiving owner's floor. Read-only; not a `checkers` sweep, since it judges a proposal, not a tree. |
   | `unused` | Dead-code report: unreachable files and functions/variables nothing reaches, by reference graph from the project's real roots (autoloads, the main scene, scene connections and signal names, flow data, lifecycle hooks). Report only — nothing is ever deleted. |
   | `graph` | The reference-graph builder `unused` stands on: declarations, calls, scene/text roots, reachability, the hold file. |
   | `cli` | The standalone command line (`python -m godot_qa`, or the `godot-qa` console script this distribution installs). |

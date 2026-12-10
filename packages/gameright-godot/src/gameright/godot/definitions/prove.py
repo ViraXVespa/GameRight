@@ -5,8 +5,8 @@ The prove group is split across two providers: the generic half
 umbrella, and the group's ``about``) is registered by the
 ``gameright-prove`` package through its own ``gameright.commands``
 entry point, while this module registers the Godot half
-(script-cap, the runtime gates, dupes, unused) from the Godot
-toolset, through this package's entry point (named ``prove-godot``
+(script-cap, the runtime gates, dupes, unused, extract) from the
+Godot toolset, through this package's entry point (named ``prove-godot``
 to leave ``prove`` to gameright-prove). The ``deps`` command is
 core's own definition. Nothing here is imported by core."""
 
@@ -128,6 +128,27 @@ def register(registry: Registry) -> None:
                 Arg("gate", kind="flag", help="FAIL on a gated row not in the tree's dupes allow file (or a stale entry)."),
                 Arg("gate-score", type="int", default=12, help="Non-run rows at or above this score are gated (default 12)."),
                 Arg("top", type="int", default=40, help="Ranked rows printed after the summary (default 40)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="extract",
+            group="prove",
+            help="Judge one named extraction (the Refactorer's gated flow): a dupes cluster key plus a receiving owner, ruled on by the measured-duplication, do-not-merge and owner-floor gates. Read-only — it rules on the proposal and moves nothing.",
+            handler="gameright.godot.prove:extract_cmd",
+            args=(
+                prove_root,
+                Arg("key", help="The dupes cluster to judge, by the key `prove dupes --gate` prints."),
+                Arg("owner", help="The existing file that receives the cluster's shared body."),
+                Arg("new-module", help="A new module to create as the receiving owner instead of --owner (name exactly one of the two)."),
+                Arg("limit", type="int", default=10000, help="The floor in bytes the receiving owner must stay under with the moved code inside it (default 10000, the script cap)."),
+                Arg("lang", default="all", choices=("gd", "py", "all"), help="Which sources the dupes sweep reads the cluster from: gd, py or all (default all)."),
+                Arg("min-lines", type="int", default=4, help="Min function body lines for exact/shape/near groups (default 4)."),
+                Arg("min-block", type="int", default=8, help="Min consecutive repeated code lines for block clones (default 8)."),
+                Arg("min-run", type="int", default=4, help="Min adjacent literal-only call repeats for a run (default 4)."),
+                Arg("min-clone", type="int", default=6, help="Min consecutive loose lines for a clone (default 6)."),
+                Arg("gate-score", type="int", default=12, help="Non-run rows at or above this score clear the near-identical bar (default 12)."),
             ),
         )
     )

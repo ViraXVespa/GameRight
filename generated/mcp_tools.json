@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.2.1",
-    "commands": 82,
-    "registry_sha256": "9706c1a752287ac49179984733fbbde8eac0e83f126cee811ac79d10d544ee46"
+    "commands": 83,
+    "registry_sha256": "21958ae2415160f9cedbb11cd5cf844d889e56cf63ae6dc10c37fd4c19801c1a"
   },
   "tools": [
     {
@@ -444,6 +444,71 @@
             "type": "integer",
             "default": 40,
             "description": "Ranked rows printed after the summary (default 40)."
+          }
+        }
+      }
+    },
+    {
+      "name": "gameright_prove_extract",
+      "description": "Judge one named extraction (the Refactorer's gated flow): a dupes cluster key plus a receiving owner, ruled on by the measured-duplication, do-not-merge and owner-floor gates. Read-only \u2014 it rules on the proposal and moves nothing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "root": {
+            "type": "string",
+            "description": "Tree to check (default: the project tree the working directory is in)."
+          },
+          "key": {
+            "type": "string",
+            "description": "The dupes cluster to judge, by the key `prove dupes --gate` prints."
+          },
+          "owner": {
+            "type": "string",
+            "description": "The existing file that receives the cluster's shared body."
+          },
+          "new_module": {
+            "type": "string",
+            "description": "A new module to create as the receiving owner instead of --owner (name exactly one of the two)."
+          },
+          "limit": {
+            "type": "integer",
+            "default": 10000,
+            "description": "The floor in bytes the receiving owner must stay under with the moved code inside it (default 10000, the script cap)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "gd",
+              "py",
+              "all"
+            ],
+            "default": "all",
+            "description": "Which sources the dupes sweep reads the cluster from: gd, py or all (default all)."
+          },
+          "min_lines": {
+            "type": "integer",
+            "default": 4,
+            "description": "Min function body lines for exact/shape/near groups (default 4)."
+          },
+          "min_block": {
+            "type": "integer",
+            "default": 8,
+            "description": "Min consecutive repeated code lines for block clones (default 8)."
+          },
+          "min_run": {
+            "type": "integer",
+            "default": 4,
+            "description": "Min adjacent literal-only call repeats for a run (default 4)."
+          },
+          "min_clone": {
+            "type": "integer",
+            "default": 6,
+            "description": "Min consecutive loose lines for a clone (default 6)."
+          },
+          "gate_score": {
+            "type": "integer",
+            "default": 12,
+            "description": "Non-run rows at or above this score clear the near-identical bar (default 12)."
           }
         }
       }
