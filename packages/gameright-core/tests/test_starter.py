@@ -190,8 +190,8 @@ class LayDownTests(unittest.TestCase):
         # task check run in CI from day one.
         build_starter(self.root)
         workflow = (self.root / ".github/workflows/gameright.yml").read_text(encoding="utf-8")
-        self.assertIn("run: gameright prove load-graph --root .", workflow)
-        self.assertIn("run: gameright doc task check --root .", workflow)
+        self.assertIn("run: |\n          gameright prove load-graph --root .", workflow)
+        self.assertIn("run: |\n          gameright doc task check --root .", workflow)
 
     def test_rerun_is_idempotent(self):
         build_starter(self.root)

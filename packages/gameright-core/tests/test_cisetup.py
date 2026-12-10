@@ -117,6 +117,56 @@ def step_kind(step: str) -> str:
     return "work"
 
 
+def run_values(workflow: str) -> list[str]:
+    """Every step's `run` value in a generated workflow, in order.
+
+    A small reader for the scalar shapes a workflow can carry —
+    not a general YAML parser (the suite is stdlib-only, like the
+    package). It models the two YAML rules that decide a run
+    step's value. A literal block scalar (`run: |`) reads
+    verbatim: the lines indented past the key, dedented, joined,
+    plus the trailing newline the block keeps. A plain scalar
+    (`run: <text>`) reads under the comment rule: the first ` #`
+    starts a comment and the value ends there — the silent
+    truncation DepthDriver's issue #906 hit. The generator emits
+    only block scalars since issue #272; the plain path stays
+    modelled so a regression to plain emission fails the
+    round-trip tests below as a truncated value, not as a
+    style nit.
+    """
+    values: list[str] = []
+    lines = workflow.splitlines()
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.lstrip(" ")
+        if not stripped.startswith("run: "):
+            i += 1
+            continue
+        indent = len(line) - len(stripped)
+        rest = stripped[len("run: ") :]
+        if rest != "|":
+            cut = rest.find(" #")
+            if cut != -1:
+                rest = rest[:cut]
+            values.append(rest.rstrip())
+            i += 1
+            continue
+        block: list[str] = []
+        i += 1
+        while i < len(lines):
+            inner = lines[i]
+            inner_indent = len(inner) - len(inner.lstrip(" "))
+            if inner.strip() and inner_indent <= indent:
+                break
+            block.append(inner[indent + 2 :] if inner.strip() else "")
+            i += 1
+        while block and not block[-1]:
+            block.pop()
+        values.append("\n".join(block) + "\n" if block else "")
+    return values
+
+
 # The work steps the generator emits, duration-classified
 # (issue #259). Classes are seconds, as orders of magnitude
 # rather than false precision: each command is a local scan or
@@ -253,8 +303,8 @@ class RenderTests(unittest.TestCase):
         # check and the task check run in CI from lay-down, as
         # plain jobs over the tree at its root.
         text = render_workflow(["load-graph", "tasks"], "9.9.9")
-        self.assertIn("run: gameright prove load-graph --root .", text)
-        self.assertIn("run: gameright doc task check --root .", text)
+        self.assertIn("run: |\n          gameright prove load-graph --root .", text)
+        self.assertIn("run: |\n          gameright doc task check --root .", text)
 
     def test_yaml_structure_is_sound(self):
         # Structural sanity in place of a YAML parser: no tabs, even
@@ -289,7 +339,7 @@ class RenderTests(unittest.TestCase):
             "gameright prove file-cap --root .",
             "gameright prove deps",
         ):
-            self.assertIn(f"run: {command}", text)
+            self.assertIn(f"run: |\n          {command}", text)
 
 
 class StepOrderingTests(unittest.TestCase):
@@ -348,6 +398,108 @@ class StepOrderingTests(unittest.TestCase):
                     classes += matched
                 with self.subTest(workflow=rel, job=job):
                     self.assertEqual(classes, sorted(classes))
+
+
+class RunScalarTests(unittest.TestCase):
+    """The block-scalar pin (issue #272).
+
+    Every emitted run step is a literal block scalar, so the
+    command the runner receives is the command the generator
+    wrote — whatever the text contains. DepthDriver's issue
+    #906 is the failure this pins against: a run step emitted
+    as a plain scalar whose text cites an issue is truncated
+    by YAML's comment rule at the ` #`, and the runner gets a
+    command cut in half with its quote unterminated. These
+    tests read the generated workflows back under the scalar
+    rules (run_values) and check every run value against the
+    intended command — including a step whose text cites an
+    issue, the #906 shape.
+    """
+
+    CITATION_COMMAND = (
+        'echo "This change touches no roadmap input '
+        "(tools/affected_tests.py GUARD_INPUTS, issue #894); the check "
+        'runs in full on manual runs and the roadmap\'s own changes."'
+    )
+
+    def workflows(self) -> dict[str, str]:
+        return {
+            WORKFLOW_REL: render_workflow(ALL_SURFACES, "9.9.9"),
+            AUTORENDER_WORKFLOW_REL: render_autorender_workflow("9.9.9"),
+        }
+
+    def test_no_run_step_is_a_plain_scalar(self):
+        for rel, text in self.workflows().items():
+            for line in text.splitlines():
+                stripped = line.lstrip(" ")
+                if stripped.startswith("run: "):
+                    with self.subTest(workflow=rel, line=line):
+                        self.assertEqual(stripped, "run: |")
+
+    def test_run_values_round_trip_the_generated_workflows(self):
+        install = 'python3 -m pip install "gameright==9.9.9"'
+        checks = [
+            'git diff --name-status "$BASE_REF...HEAD" > "$RUNNER_TEMP/change.diff"\n'
+            'gameright doc changelog check --root . --diff "$RUNNER_TEMP/change.diff" '
+            '--base-ref "$BASE_REF"',
+            "gameright doc roadmap check --root .",
+            "gameright doc code-map check --root .",
+            "gameright prove contracts",
+            "gameright prove load-graph --root .",
+            "gameright prove file-cap --root .",
+            "gameright prove deps",
+        ]
+        expected = [value for check in checks for value in (install, check)]
+        values = run_values(render_workflow(ALL_SURFACES, "9.9.9"))
+        self.assertEqual([v.removesuffix("\n") for v in values], expected)
+        values = run_values(render_autorender_workflow("9.9.9"))
+        self.assertEqual(
+            [v.removesuffix("\n") for v in values],
+            [
+                install,
+                'python3 -m gameright.core.cisetup autorender '
+                '--root . --branch "$BRANCH"',
+            ],
+        )
+
+    def test_issue_citing_step_text_round_trips_byte_complete(self):
+        # The #906 shape, emitted by the generator's own job
+        # builder: a step whose text cites an issue must reach
+        # the runner whole.
+        lines = [
+            "name: GameRight checks",
+            "",
+            "jobs:",
+            *cisetup._plain_job(
+                "roadmap",
+                "Surface not touched by this change",
+                self.CITATION_COMMAND,
+                "9.9.9",
+            ),
+            "",
+        ]
+        values = run_values("\n".join(lines))
+        self.assertEqual(
+            [v.removesuffix("\n") for v in values],
+            ['python3 -m pip install "gameright==9.9.9"', self.CITATION_COMMAND],
+        )
+
+    def test_the_reader_models_the_comment_rule(self):
+        # The rig is not vacuous: handed a plain scalar of the
+        # pre-#272 shape, it reads the truncated value YAML
+        # would read — so the round-trip tests above would have
+        # caught the regression they pin against.
+        text = (
+            "      - name: Surface not touched by this change\n"
+            f"        run: {self.CITATION_COMMAND}\n"
+        )
+        self.assertEqual(
+            run_values(text),
+            ['echo "This change touches no roadmap input '
+            "(tools/affected_tests.py GUARD_INPUTS, issue"],
+        )
+        text = "      - name: Check\n        run: gameright prove deps\n"
+        self.assertEqual(run_values(text), ["gameright prove deps"])
 
 
 class BuildTests(unittest.TestCase):
@@ -484,7 +636,7 @@ class HandlerTests(unittest.TestCase):
             found = build_ci(Path(root))
             self.assertEqual(found.status, "PASS")
             text = (Path(root) / WORKFLOW_REL).read_text(encoding="utf-8")
-            self.assertIn("run: gameright doc roadmap check --root .", text)
+            self.assertIn("run: |\n          gameright doc roadmap check --root .", text)
             code, lines = run_cli(
                 ["doc", "roadmap", "check", "--root", root], self.log_root
             )
