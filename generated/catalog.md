@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.2 · registry: 83 commands · sha256: fb88d3a8947c58af3b863646b3f7d198189278ef6877509e4ada90d51013b427
+Producer: gameright 0.2.2 · registry: 84 commands · sha256: 08cbd29b7132a4d84f4339ba734db2d7da7e87d3eca5b92dcc766674acecec29
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -586,6 +586,23 @@ Arguments:
 - `--compare` (option, str) — Older run folder: print (was X) next to each screen's min.
 - `--timeout` (option, int, default 300) — Per-flow Godot timeout in seconds (default 300).
 - `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
+
+### `gameright shot timeline`
+
+Capture a deterministic timeline stage (tools/data/timelines.json): a frame-driven director with no shot-protocol handler, recorded with Godot's movie maker at a fixed fps and checked against its declared frame count and size, with a per-frame sha256 manifest.
+
+Arguments:
+
+- `--name` (option, str) — Timeline name (omit, or pass --list, to list the catalog).
+- `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
+- `--list` (flag) — List the catalog's timelines.
+- `--dry-run` (flag) — Print the resolved entry and the Godot command line; record nothing.
+- `--frames-only` (flag) — Keep the numbered frames as the product and skip the MP4 encode (the encode's deps are not needed).
+- `--verify` (flag) — Run the stage a second time and fail unless every frame is byte-identical to the first run (sha256 per frame) — the determinism proof.
+- `--out` (option, str) — MP4 path (default: <log-dir>/<name>/<name>.mp4).
+- `--timeout` (option, int, default 900) — Godot timeout in seconds (default 900).
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).
+- `--log-dir` (option, str) — Run-log folder (default: <root>/_logs/timeline).
 
 ### `gameright shot tutorial`
 

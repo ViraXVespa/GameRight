@@ -29,8 +29,8 @@ PKG = ROOT / "packages" / "gameright-godot-shot"
 CORE = ROOT / "packages" / "gameright-core"
 PROVE = ROOT / "packages" / "gameright-prove"
 MODULES = (
-    "__init__", "definitions", "protocol", "driver", "flows",
-    "record", "images", "imgops", "parse", "pngimg",
+    "__init__", "definitions", "definitions_record", "protocol", "driver", "flows",
+    "record", "timeline", "timeline_data", "images", "imgops", "parse", "pngimg",
 )
 
 STANDALONE_SCRIPT = r"""
@@ -52,8 +52,8 @@ assert ids == [
     "shot about", "shot bake-check", "shot capture", "shot crop",
     "shot diff", "shot flow", "shot flows", "shot fullmap",
     "shot gaps", "shot inspect", "shot movie", "shot ocr",
-    "shot review", "shot show", "shot textsize", "shot tutorial",
-    "shot zoom", "status about", "status packet",
+    "shot review", "shot show", "shot textsize", "shot timeline",
+    "shot tutorial", "shot zoom", "status about", "status packet",
 ], ids
 
 # The contract check passes over the partial registry: every handler
@@ -91,7 +91,9 @@ class PackageLayout(unittest.TestCase):
             self.assertTrue((PKG / rel).is_file(), rel)
         for mod in MODULES:
             self.assertTrue((PKG / "src" / "gameright" / "godot_shot" / f"{mod}.py").is_file(), mod)
-        for rel in ("tests/test_shot.py", "tests/test_shot2.py"):
+        for rel in ("tests/test_shot.py", "tests/test_shot2.py",
+                    "tests/test_shot3.py", "tests/test_timeline_cli.py",
+                    "tests/test_timeline_stage.py"):
             self.assertTrue((PKG / rel).is_file(), rel)
 
     def test_namespace_package_has_no_init(self):
