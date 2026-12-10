@@ -17,5 +17,5 @@ from __future__ import annotations
 from . import checkers
 from .model import Checker, Report
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 __all__ = ["checkers", "Checker", "Report", "__version__"]
