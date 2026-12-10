@@ -102,6 +102,24 @@ every emitted step, and a future step outside the chain — a
 second check in one job, say — must be duration-classified
 there and emitted shortest-first among the job's independent
 steps, or the suite fails.
+
+Every run step is emitted as a literal block scalar
+(``run: |``), never a plain scalar (issue #272). A plain
+scalar is read under YAML's comment rule — a ` #` in the text
+starts a comment and silently truncates the value — so any
+step text carrying an issue citation reaches the runner cut
+in half. That failure was found in DepthDriver (their issue
+#906): the steps that truncated there were DepthDriver's own
+hand-added guard steps in their owned copy, not generator
+output — but the generator's own run steps were plain scalars
+too, modelling exactly the shape that broke, and one
+citation-bearing step text away from the same truncation.
+The block-scalar discipline removes the shape: whatever a
+step's text contains, the command the runner receives is the
+command the generator wrote. The test suite pins the
+round-trip: it reads every emitted run value back under the
+scalar rules and checks it against the intended command,
+including a step whose text cites an issue.
 """
 from __future__ import annotations
 
@@ -223,10 +241,28 @@ def _typed_file_count(root: Path, roots: list[str], extensions: tuple[str, ...])
     return count
 
 
+def _run_lines(command: str) -> list[str]:
+    """A step's ``run`` lines: the command as a literal block scalar.
+
+    Every run step this module emits takes this shape — never a
+    plain scalar. A plain scalar is read under YAML's comment
+    rule: a ` #` anywhere in the text starts a comment and the
+    value is silently truncated there, so a step whose text cites
+    an issue (`... GUARD_INPUTS, issue #894`) reaches the runner
+    cut in half, its quote unterminated — DepthDriver issue #906,
+    this repo's issue #272. A literal block scalar carries the
+    text verbatim, so the command a step runs is the command the
+    generator wrote, whatever the text contains. The changelog
+    job's run step has always been a block scalar; this makes
+    the discipline uniform across every emitted step.
+    """
+    return ["        run: |", *[f"          {line}" for line in command.splitlines()]]
+
+
 def _install_step(version: str) -> list[str]:
     return [
         "      - name: Install gameright (pinned)",
-        f'        run: python3 -m pip install "gameright=={version}"',
+        *_run_lines(f'python3 -m pip install "gameright=={version}"'),
     ]
 
 
@@ -241,7 +277,7 @@ def _plain_job(job: str, step_name: str, command: str, version: str) -> list[str
         '          python-version: "3.12"',
         *_install_step(version),
         f"      - name: {step_name}",
-        f"        run: {command}",
+        *_run_lines(command),
     ]
 
 
@@ -265,9 +301,11 @@ def _changelog_job(version: str) -> list[str]:
         "      - name: Check the change set's changelog entry",
         "        env:",
         "          BASE_REF: origin/${{ github.base_ref }}",
-        "        run: |",
-        '          git diff --name-status "$BASE_REF...HEAD" > "$RUNNER_TEMP/change.diff"',
-        '          gameright doc changelog check --root . --diff "$RUNNER_TEMP/change.diff" --base-ref "$BASE_REF"',
+        *_run_lines(
+            'git diff --name-status "$BASE_REF...HEAD" > "$RUNNER_TEMP/change.diff"\n'
+            'gameright doc changelog check --root . --diff "$RUNNER_TEMP/change.diff" '
+            '--base-ref "$BASE_REF"'
+        ),
     ]
 
 
@@ -377,7 +415,9 @@ def render_autorender_workflow(version: str) -> str:
         "      - name: Re-render the generated surfaces and commit any changes back",
         "        env:",
         "          BRANCH: ${{ github.ref_name }}",
-        '        run: python3 -m gameright.core.cisetup autorender --root . --branch "$BRANCH"',
+        *_run_lines(
+            'python3 -m gameright.core.cisetup autorender --root . --branch "$BRANCH"'
+        ),
     ]
     return "\n".join(lines) + "\n"
 
