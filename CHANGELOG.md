@@ -8,6 +8,540 @@ entries into this file under the new version's heading. The format
 and mechanics are documented in `changelog/README.md`; the tooling is
 `gameright doc changelog`.
 
+## 0.2.1 — 2026-12-10
+
+- The adoption guide (docs/adopting.md) now asks for the two
+  artifacts the benchmark setup yardstick requires but the guide
+  never mentioned (#215): step 3 prescribes a `changelog/README.md`
+  in the adopting repo recording the entry scheme and the version
+  anchor, and a new closing section prescribes `SETUP_NOTES.md`
+  at the root — what was configured, what was deliberately
+  skipped and why, and any layout seams found. Both files join
+  the guide's table of the state GameRight keeps. The starter
+  route to the same artifacts is filed as #234.
+
+- Roadmap derivation reads the whole citation (#268): an item's
+  state now derives from every issue it cites, not only the ones
+  its `issue:` field names. DepthDriver's roadmap records an
+  item's further citations as an "also cites #N" line in its
+  `want` — model v3's `issue:` field named one issue, so the
+  extra citations stand in the prose — and #260's derivation read
+  only the field, so an item whose primary issue had closed
+  derived done while its also-cited issues stood open: the
+  partial citation presented as the whole. Citation collection
+  now reads both shapes — the `issue:` field (one number or a
+  comma list) and "also cites" clauses in the item's `want` and
+  `title` (numbers as #N, joined by commas, "and" or "&") — and
+  derivation, the drift read, `sync`'s pull/conflict judgement
+  and the citation rule all judge an item over that full set.
+  The `issue:` field remains the exclusive tie: the
+  one-item-per-issue rule, the group-label checks and the edit
+  refusals key off the field alone, since prose citations are
+  shared references (DepthDriver's #730 is also-cited by two
+  items) rather than claims. Other issue numbers in prose —
+  "carries #731", "under #728's own design thread", "(#838-#841)"
+  — are mentions, not citations, and are neither collected nor
+  flagged.
+
+  A citation-shaped clause the collector cannot consume fails
+  `check` in plain words: an "also cites" that names no readable
+  #N (no numbers, a bare number, a '#' with no digits) is quoted
+  back with the fix — list issue numbers as #N, or move the
+  citation into the `issue:` field — because an unconsumed
+  citation would leave derivation reading part of an item's
+  citation as though it were the whole, silently.
+
+  Verified against DepthDriver's real roadmap source (read-only,
+  from their origin/main): before this change, derivation read
+  milestone M21 as 5 of 5 done — the relation slices' primary
+  issues (#772–#776) are all closed — while the slices' own
+  wants record that #728, #729 and #730 stand open past them.
+  With the full citation read, M21 derives 2 of 5 done
+  (In Progress): slices 1, 2 and 4 derive in-progress, exactly
+  as their prose states. DepthDriver's pin still carries the
+  pre-derivation release, so this is evidence about the parser,
+  not a DepthDriver-side action. The command registry stays at
+  80 commands; the change extends `doc roadmap`'s citation
+  collection rather than adding a command.
+
+- Shot runs now preflight `project.godot`'s declarations before
+  launching: an autoload whose file is not in the tree, and an
+  enabled editor plugin whose `plugin.cfg` is not in the tree, each
+  get a plain-words line naming the missing path, printed ahead of
+  the run's own output in `capture`, `flow`, `movie`, `fullmap`,
+  `tutorial` and `textsize`. Until now a fresh clone whose project
+  registers an addon the tree does not carry — the godot_ai helper,
+  fetched by the project's own setup rather than committed — failed
+  every shot verdict on the autoload's engine ERROR lines with no
+  hint at the cause. The note is information, not a refusal: the
+  run proceeds, the verdict is unchanged, and providing the file or
+  dropping the declaration stays the tree's call.
+
+- CI steps that are not order-dependent now run shortest → longest
+  (Vira's direction, 2026-12-09; issue #258), with durations measured
+  from recent PR runs rather than assumed. In the tests job, the
+  generated-surfaces check — which needs the package installs but
+  not the suites — moved ahead of every suite, and the nine suite
+  steps now run in measured order (look ~0s, doc ~1s, prove ~1s,
+  root ~2s, img ~3s, godot-shot ~4s, core ~7s, media ~25s,
+  godot ~52s), so a cheap failure surfaces before the long suites
+  are paid for. In the package-independence legs, the Godot install
+  now runs only on the two legs whose suites invoke the Godot
+  binary (gameright-godot, gameright-godot-shot); the other six
+  packages' suites were verified to run identically — same test
+  count, same skips, all passing — with no Godot on the machine.
+  No check was weakened or removed: the same 13 checks gate every
+  PR, in a different order.
+
+- `gameright setup ci` emits every run step as a literal block
+  scalar (`run: |`), never a plain scalar (#272). A plain scalar
+  is read under YAML's comment rule — a ` #` anywhere in the text
+  starts a comment and the value is silently truncated there —
+  so a step whose text cites an issue reaches the runner cut in
+  half, its quote unterminated. That is the failure DepthDriver
+  hit in their issue #906: the steps that truncated there were
+  DepthDriver's own hand-added guard steps in their owned copy
+  of the workflow (their "Surface not touched by this change"
+  steps citing their issue #894), not generator output — but the
+  generator's own run steps were plain scalars too, modelling
+  exactly the shape that broke, and one citation-bearing step
+  text away from the same truncation. The block-scalar shape
+  carries the text verbatim, so the command a step runs is the
+  command the generator wrote, whatever the text contains; the
+  changelog job's run step already had the shape, and the
+  discipline is now uniform across the checks workflow and the
+  auto-render workflow.
+
+  Generated workflow text changes for every tree, deliberately:
+  each `run: <command>` line becomes `run: |` with the identical
+  command indented beneath it — no command, job, or step changes
+  — so an adopter tree's installed workflow reads as drift under
+  `setup ci --check` until it is regenerated with `--force` or
+  the two lines are edited to the new shape by hand. The test
+  suite pins the round-trip: it reads every emitted run value
+  back under the scalar rules and checks it against the intended
+  command, including a generated step whose text cites an issue
+  (the #906 shape, byte-complete after this change), and it
+  models the comment rule itself so a regression to plain
+  emission fails as a truncated value, not as a style nit.
+
+- Docs brought current with the shipped tools, closing the
+  #111 feature inventory audit's three documentation residuals
+  (#265, #266, #267) — wording only; no tool behaviour changes.
+
+  docs/non-godot.md's code-map seam no longer describes
+  UNMAPPED coverage as basename-matched with issue #147 open:
+  the whole `doc code-map check` diff is exact — a live file
+  counts as mapped only when a row lists its exact resolved
+  path or a folder tick stands above it — #147 is closed, and
+  the fix shipped in 0.2.0 (the basename tolerance survives
+  only in the `row` and `patch` lookups). Verified live
+  against the current code: on a scratch package tree listing
+  one package's `cli.py`, the same-named sibling in the next
+  package is named UNMAPPED, where the old coverage passed it
+  silently.
+
+  packages/README.md's index now names the shipped surface it
+  omitted: the doc entry gains `doc roadmap` and `doc new`,
+  the prove entry gains `prove file-cap`, and the godot entry
+  gains the whole ship group (`ship mips` / `export` /
+  `check` / `postexport` / `notes`) — checked against the
+  live registry (80 commands; `generate --check` and the
+  showcase check both pass with the producer stamp current).
+
+  The two package READMEs gain the modes they omitted:
+  gameright-doc's roadmap bullet names `sync` — the one
+  roadmap action that writes based on GitHub state, pulling a
+  cited item's stored status forward when its issues close
+  (all of them, for a multi-issue item) and importing
+  labelled unclaimed issues into the holding pen — and
+  gameright-core's status-packet bullet names the roadmap
+  read source (issue #216: `checkout` by default, `github`
+  for the default-branch read through `gh`, chosen per watch)
+  and the derivation that rides the github mode (a cited
+  item's state derives from the run's live issue read;
+  a checkout read names its figures source-state, UNMEASURED
+  against the board).
+
+- The workflows `gameright setup ci` generates were audited
+  against the shortest-first CI direction (#259): within a job,
+  steps that are not order-dependent run shortest first, and
+  dependent steps keep their order. Every job the generator
+  emits — the changelog job, the seven check jobs, and the
+  auto-render job — is a pure dependent chain (checkout,
+  setup-python, the pinned install, then the job's single
+  check), so there were no independent steps to reorder and
+  the generated workflow text is unchanged: a fresh generation
+  is byte-identical to what the previous release generated,
+  and no adopter tree needs to regenerate. What the change
+  adds is the pin: the generator's test suite now classifies
+  every emitted step and fails on a step outside the chain
+  that has not been duration-classified, or on independent
+  work steps emitted out of shortest-first order — so a
+  future template change cannot silently reintroduce
+  long-before-short ordering.
+
+- Generated surfaces now carry their producer identity in the
+  artefact (waste-audit R4, #249). `generated/catalog.md` gains a
+  `Producer:` line, `generated/mcp_tools.json` becomes a document
+  object with a `producer` stamp and the `tools` array (unchanged in
+  shape and order — nothing in the repo parsed the file as a bare
+  array; the MCP server renders its list from the registry
+  directly), and every showcase page carries the stamp as an HTML
+  comment. The stamp is the producing gameright version, the
+  command count, and a sha256 fingerprint of the registry content
+  the surface was generated from — the fingerprint is the
+  load-bearing part, because the 2026-12-09 failures were
+  same-version regenerations from stale or partial-registry
+  installs silently producing truncated surfaces (a 74-command
+  catalog from an 80-command registry). The stamp is a pure
+  function of the registry and the version — no timestamps, no
+  paths — so identical inputs stamp byte-identically anywhere.
+
+  Both `--check` modes verify the stamp from the file itself.
+  `generate --check` recomputes the current registry's fingerprint
+  and fails in plain words naming both fingerprints when a file's
+  stamp disagrees; a file with no stamp fails as unstamped, never
+  as matching. `tools/showcase.py --check` verifies each page's
+  stamp against the catalog's current stamp the same way, and the
+  showcase refuses to generate from an unstamped catalog. Tests
+  simulate the truncated-registry case in both directions, the
+  unstamped case, and byte-stable regeneration.
+
+- The imglib library inside gameright-img drops the dead code
+  Cutter's function sweep flagged (#287), each name re-verified
+  against the current tree before removal. Gone: `color.dist`
+  (zero callers; the vectorised `key.rgb_dist` and
+  `color.delta_e` are the live distance paths — its orphaned
+  `import math` goes with it), `key.strip_rim` (zero callers;
+  superseded by `matte.key`'s despill stage — its private
+  constants `RIM_HUE_WIDTH` / `RIM_SPILL_MIN` and the module
+  docstring's rim-strip mention go with it), `key.looks_like_plate`
+  (zero callers; superseded by `plate_border_refs` and matte's
+  plate detection), and `compare.compose_group` (zero callers in
+  this repo — gameright-godot-shot composes through its own
+  `imgops.compose_group` — and presented as public API nowhere:
+  not in the package README, not in docs/, not in the imglib
+  package docstring, whose compare summary names only pixel diff,
+  heatmap, score and montage). `compare.grid_shape`, whose only
+  caller was `compose_group`, goes with it; godot-shot's separate
+  `imgops.grid_shape` is untouched. Two merges ride along:
+  `geom.fit_axis` (zero callers) is folded away, leaving
+  `geom.fit_box` as the one crop-and-fit entry point, and
+  `overlay._font` — a one-line wrapper returning the imported
+  `FONT` constant — is inlined at its single call site. In the
+  tests, the identical `tearDown`/`_run` pair repeated across
+  four classes in test_img.py (GoldenSurface, UnreadableInput,
+  UnusableOutput, UncreatableOutput) is hoisted into one shared
+  `_TempDirRunMixin`. No command, help, catalog or MCP surface
+  changes — the generated surfaces check passes untouched — and
+  no behaviour changes for any caller, because every removed
+  name had none.
+
+- Docs (#204, from the #111 inventory audit): docs/look.md no
+  longer says `look context`'s --root "defaults to this package's
+  own checkout" — it defaults to the project tree the working
+  directory is in, by the shared marker walk, and refuses in plain
+  words outside any tree, as the code and test_context.py have it.
+  The page's `changed` bullet now documents --scope (path-prefix
+  filtering, also over a --since range) and --per-path (commits
+  listed per --history path, default 5), and its `stat` bullet
+  documents --max (files listed for a folder or glob, default 40).
+  docs/godot.md's `scripts` line now documents --path (one .gd file
+  or folder; default the scripts/ and tools/data/ trees) and
+  --top-funcs (largest functions listed per file, default 6).
+  Wording only — no tool behaviour changes, so ship: no.
+
+- `shot movie`'s cut gate is honest, and it has an opt-in
+  lenient mode (#230, #233). A refused cut no longer reports
+  "the recording did not reach its end mark" whenever anything
+  goes wrong: it reports the verdict's real reasons — the error
+  lines the verdict counted, the first one quoted; a closing
+  still that never landed; the exit code — and states the marks'
+  true state, so a recording that reached its end mark is never
+  reported as missing it. A refused cut also keeps its raw
+  frames and names the folder, so the footage can be re-encoded
+  by hand instead of being thrown away with the clip. The new
+  `--lenient` flag cuts anyway over a failed verdict when the
+  end mark was reached — the mode for archival or frozen trees
+  whose own errors cannot be fixed — and the result stays FAIL,
+  labelled in the output and the RESULT fields with the
+  failures the clip was cut over, so lenient footage never
+  poses as a clean PASS. With no end mark there is no complete
+  recording to save, and `--lenient` refuses like the default.
+
+- Status packet roadmap derivation (#264): the packet's roadmap
+  reads now derive item state the way `doc roadmap` does (#260),
+  instead of trusting the source's stored `status:`. In github
+  read mode, a cited item's state is computed at packet
+  generation from the run's own issue read of the repo — the
+  packet already reads every issue through `gh`; no second read
+  is made — done when every cited issue is closed, in progress
+  when some are, planned when none is. `manual:` items keep
+  their declared state, the holding pen and the headline counts
+  are computed from the derived states, and the stretch phase
+  can flip on derivation exactly as it does in the model.
+  Citations are collected identically to the doc reader: the
+  `issue:` field plus the "also cites #N" clauses in an item's
+  `title`/`want` prose, consumed with #268's strict list rule
+  (numbers joined by commas, "and" or "&"; a #N after other
+  prose words is a mention, not a citation), so the same source
+  yields the same citation set — and the same derived states —
+  in both readers.
+
+  The layering is the mirror the codebase already uses, now
+  pinned: core stays stdlib-only and does not import doc, so
+  the derivation rule is mirrored in the packet's summary
+  reader, and gameright-doc's test suite runs shared roadmap
+  fixtures through both readers asserting identical verdicts
+  (headline counts, pen split, stretch counts and phase, and
+  the changed-item list), including a fixture whose stretch
+  phase flips on derivation and one whose board read is
+  partial. Before this change the mirror had already drifted:
+  the summary reader's subset did not know the `manual:` field
+  #263 introduced, so the packet could not summarise a roadmap
+  carrying one — including this repo's own.
+
+  Degradation keeps doc's honesty. The derivation runs only
+  where the roadmap text and the issue states come from the
+  same GitHub universe in the same run; a checkout read derives
+  nothing, and a cited issue missing from the run's issue read
+  degrades the whole derivation — a partial read is no read.
+  An underived section carries `roadmap.derivation` as
+  `{"state": "source-state", "reason": ...}`, a derived one as
+  `{"state": "live", "changed": [...]}`, and the per-repo
+  summary line appends the derivation's own line after the
+  provenance, so the `github main@<sha>` on the line never
+  silently covers a figure that was not derived: "state NOT
+  derived: …; the state shown is the source's stored status —
+  source-state, UNMEASURED against the board". A roadmap
+  citing no issues carries no derivation entry, as the doc
+  surfaces print no derivation line for one. The command
+  registry stays at 80 commands; no generated surface changes.
+
+- Public surfaces brought current with the 0.2.0 release (the
+  claims-vs-live audits' findings, #250–#254). The README no
+  longer describes the harness as "at 0.1.x" — it names 0.2.0.
+  PyPI's long description for the metapackage is this README, so
+  the corrected sentence is the source fix; the live PyPI page
+  itself only changes when 0.2.1 is published. The README's
+  benchmark passage no longer lists the full-tier trial and the
+  setup-cost replication as still owed — both landed at 0.1.6 and
+  stand in the benchmark record; the one cell family still owed
+  is the MCP-enabled with-arms (#188). The showcase framing's
+  Try-it lines no longer call the sample project "planned": it
+  ships in examples/sample-project (Lantern Hollow), and the
+  line now points there. And the showcase's honesty mechanism
+  gains a pin: a new test holds the site header and footers to
+  the version and command count the generator derives from
+  pyproject.toml and the catalog (checked against the catalog's
+  producer stamp), so a hand-carried version or count in the
+  template fails the test suite when the values move instead of
+  leaving the floor naming a superseded release.
+
+- Roadmap truth (#260): a roadmap item's state now derives from
+  the GitHub board instead of being trusted from the source. An
+  item cites the issue it tracks — `issue: 123`, or a list,
+  `issue: 123, 124` — and `list`, `show`, `render` and `check`
+  compute its state live through the `gh` CLI at generation time:
+  done when every cited issue is closed, in progress when some
+  are closed, planned when none is. The board is the source of
+  truth; the roadmap is a view, and the stored `status:` is only
+  the offline fallback. An item citing no issue must carry
+  `manual:` with the reason its state is kept by hand — its
+  stored status is then its state by declaration — and `check`
+  fails, in plain words, an item with neither a citation nor a
+  manual reason. Rendered artefacts (the README block, ROADMAP.md,
+  the badge) are checked against the derived state, so a roadmap
+  frozen while its issues closed now fails its own check.
+
+  Derivation degrades honestly. Where the board cannot be read
+  whole — no `gh`, unauthenticated, offline, no inferable repo, or
+  a cited issue that does not answer — the surfaces fall back to
+  the stored statuses and say so ("state NOT derived …
+  source-state, UNMEASURED against the board"), and `check`
+  returns INFO for the derivation pass rather than failing every
+  offline run or silently passing it; the file↔source drift
+  verdict is unchanged in strength. Every output names the
+  derivation when it runs: which items' derived states differ
+  from the stored fallback, or that the board agrees. `sync`
+  keeps its two jobs derivation does not do — importing labelled
+  issues into the holding pen, and pulling stored statuses
+  forward (a multi-issue item only when all its cited issues
+  have closed) so offline reads start from a fresh fallback; the
+  `issues` drift read words board-vs-fallback disagreements in
+  the same framing. The earlier design — a reality pass that
+  flagged mismatches plus a `--from-issues` flip mode — was
+  dropped on Vira's ruling before any of it was built: there is
+  nothing to flip when no state is stored.
+
+  GameRight's own roadmap complies with its new check with
+  derivation live: the ten pre-issue-tracking P1 items carry
+  `manual:` reasons, `second-reference-project` cites #97, and
+  the check passes with every cited item's derived state agreeing
+  with the source. The sample project's five items are marked
+  manual (a fictional project has no board) and its captured
+  check output is unchanged. A read-only pass over DepthDriver's
+  roadmap source (their data, mid-reconciliation on their side)
+  derives live and finds 28 items whose derived state differs
+  from the stored status, with all three rendered surfaces stale
+  against the derived state. The command registry stays at 80
+  commands — the change extends `doc roadmap` (a new `--manual`
+  option on `add`/`set`) rather than adding a command — and the
+  generated catalog, MCP tool list, and showcase site are
+  regenerated.
+
+- The shot protocol's standing scene-name -> flag mapping is
+  retired (#239). `--gameright-shot-scene=` now carries the scene
+  name GameRight was given, verbatim, on every run — captures,
+  flow headers, and the record modes that build on flows: the
+  tree's own driver resolves names to scenes. The mapping was the
+  frozen demo's driver vocabulary (hub shot as camp, title /
+  splash / fs_gate as themselves, and any unrecognized name
+  silently shot as dungeon), and the demo cannot be driven by
+  GameRight at all since the `--wdb-shot-*` rename, so the table
+  had no live consumer whose behaviour deserved preserving; its
+  dungeon fallback was a silent surprise of the family #207
+  removed from capture. Aliasing remains available where it
+  belongs — as data: a `tools/data/scenes.json` entry's `flag`
+  still overrides the name for that scene. A tree whose driver
+  relied on the built-in aliases declares them there now.
+
+- The ship group's two hardcoded demo paths are now the tree's own
+  declarations in the `ship` section of design/routes.yaml (#208):
+
+  - `ship postexport`'s streamed music is the tree's `music:` list
+    (or `--music`, which still overrides). There is no built-in
+    list any more: a tree that declares no music stamps with no
+    streamed music and the stamp says so in plain words, instead
+    of FAILing on the demo's filenames. A tree that declares music
+    it does not carry still FAILs — the declaration is the tree's
+    own promise — and `ship check` now names missing declared
+    music files before an export does. The demo/WDB trees declare
+    the two files they have always shipped
+    (assets/audio/music_dungeon.mp3, assets/audio/music_hub.wav)
+    and behave exactly as before.
+  - `ship mips`' import folders are the tree's `mip_dirs:` list,
+    replacing the defaults wholesale when declared. Undeclared,
+    the current folders stay the default — assets/sprites,
+    assets/tiles, assets/props, assets/fx, the conventional Godot
+    texture homes — but they are now a stated default: the
+    command's help and output name the folders in force and where
+    they came from, and docs/godot-ship.md documents both
+    declarations.
+
+  A `music` or `mip_dirs` value that is not a list of paths inside
+  the tree is refused in plain words by `ship_config`, like every
+  other malformed ship declaration.
+
+- `shot bake-check` and `shot capture` no longer hardcode the WDB
+  demo's data. Bake pairs are declared per tree in
+  `tools/data/bakes.json` — one object per pair naming `png`,
+  `source` and `stamp` — and capture's scenes are declared in
+  `tools/data/scenes.json`, each a `name` plus an optional `flag`
+  (the protocol flag the tree's driver knows the scene by; the
+  demo's hub-under-camp alias is now data, not code). The demo's
+  two pairs and six scenes survive as the worked example in
+  docs/godot-shot.md, and a tree carrying that declaration sees
+  exactly the old behaviour. Two verdicts sharpen, deliberately:
+  a tree with no bakes file gets an INFO naming the declaration
+  instead of a silent pass over the demo's pair names, and a
+  declared pair whose files are both gone now FAILs as a stale
+  declaration instead of being skipped. Capture on a tree with no
+  scenes file accepts any scene name as before, under the
+  protocol's standing flag mapping; on a declaring tree an
+  undeclared `--scene` refuses in plain words before any launch,
+  listing the declared scenes, and the default scene is the first
+  declared one.
+
+- `shot` runs can now ask the game to present itself:
+  `--gameright-shot-show=` no longer hardcodes 0 (#231). The
+  value rides `ShotConfig.show` into the protocol argument
+  verbatim — 0 keeps the game hidden (the default, unchanged),
+  1 presents it in its window. `capture` takes `--show`; a flow
+  header can declare `show`; a movie catalog entry (or its
+  scenario) can declare `show`, and `movie --show` overrides
+  the catalog's, with the unasked default leaving the composed
+  flow's value standing. Nothing changes for a run that does
+  not ask.
+
+  The request exists for shot hosts that mount the game in an
+  uncontained viewport inside a small window: Godot's movie
+  maker records the root viewport, which never receives the
+  game, so every recorded frame comes out identical black —
+  174 of 174 frames in both testbed runs that found this. A
+  host shaped like that records with `--show 1`. Stills were
+  never affected. The issue's alternative — detecting the
+  all-black movie and refusing — is not in this change: the
+  movie path inspects no frame pixels today (the verdict reads
+  the closing still and the run's output), and identical frames
+  are not by themselves proof of black ones (a still scene is
+  identical too), so a trustworthy detector is new machinery
+  for a separate filing, not a rider on the flag.
+
+- `setup starter` now lays down the two records the adoption
+  guide asks for but the lay-down never produced (#234):
+  `changelog/README.md` — the changelog scheme's local record
+  (the entry scheme and the version anchor, 0.1.0 for a new
+  line, with how the first release picks the anchor up) — and
+  `SETUP_NOTES.md`, the setup record's skeleton, its
+  configured section pre-filled from the run's own facts
+  (modules, surfaces, code roots, the generated surfaces).
+
+  Both are a new ownership class in the starter, **create-once**:
+  written only when absent, reported by name when present, and
+  never compared, overwritten or refused over on any re-run —
+  `--force` does not reach them either, since both files exist
+  to be edited by the adopter (the notes record the actual
+  setup; the anchor moves at the project's own releases). The
+  run's closing accounting verifies their presence, never
+  their content, and the laid-down protocol index classifies
+  them as create-once. Docs: game-setup.md now prescribes the
+  same two records on the new-project path (and names the
+  starter as that path's lay-down), core.md's starter section
+  and adopting.md's step 4 describe the class, and the
+  `--force` help states the carve-out.
+
+- Surface drift closed (#206, from the #111 audit): the `prove contracts`
+  help text now states the check's full scope — every registered handler
+  resolves, the CLI parser carries every command, and command ids and MCP
+  tool names are unique (the uniqueness leg was always checked but never
+  named; the generated catalog, MCP descriptions and the showcase capture
+  are regenerated to carry the true text). That shipped wording is why
+  this entry is ship: yes; the rest is docs accuracy — roadmaps.md's
+  cross-reference anchor to the doc.md roadmap heading gains the `sync`
+  it omitted, so the link resolves, and the whole-group brackets for
+  ship, shot, lint and img gain the `about` command each omitted (the
+  media group's heading enumeration takes the same bracket form, with
+  `about` included), so every group enumeration in the docs matches the
+  registry.
+
+- `doc task`'s generated index no longer sorts the demo's owners
+  (build/web/bot) first by built-in rule. The index order is now the
+  tree's own declaration: owners named in `task_owners` in
+  design/routes.yaml list in declaration order, any other owner
+  follows alphabetically, and a tree that declares nothing gets a
+  plain alphabetical index. A tree that wants the old build/web/bot
+  order declares those names in that order and keeps it — the
+  demo/WDB trees do exactly that, so their indexes do not move. A
+  tree that relied on the undeclared built-in priority without
+  declaring it will see its index reorder to alphabetical on the
+  next `doc task index` (or `new`/`update`/`done`) refresh; that
+  reorder is this fix working, not a regression.
+
+- `doc tunable` now honours the glob its docs always claimed: the
+  tunables files are discovered in the tree by filename alone —
+  `design/tunables.md` is the `main` system and every
+  `design/tunables-<system>.md` declares the system named by its
+  suffix, so a tree's fifth tunables file (say `tunables-ai.md`) is
+  read like any other instead of silently never read. `--system`
+  accepts any system the tree's files declare; naming one they do
+  not refuses in plain words naming the declared systems, never a
+  silent empty read. A merged read keeps the demo's order —
+  `tunables.md`, then combat, world, economy — with any further
+  declared systems after, alphabetically, so demo-shaped trees see
+  no change (#202).
+
 ## 0.2.0 — 2026-12-09
 
 - The benchmark provability program (#110) gets its durable
