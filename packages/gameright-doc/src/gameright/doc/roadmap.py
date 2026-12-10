@@ -108,7 +108,22 @@ item that cites issues. At generation time — ``list``,
 computed from its issues' live states, read through the same
 ``gh`` discipline as the drift read: done when every cited
 issue is closed, in-progress when some are closed, planned
-when none is. An item that cites no issue must instead carry
+when none is. A citation is the ``issue:`` field's numbers
+plus any "also cites #N" clauses in the item's prose
+(``want`` / ``title``) — DepthDriver's recorded convention
+(#268), from when the field named one issue: an item whose
+primary issue is closed but whose also-cited issues stand
+open is not done, and reading only the field would derive
+done silently. The ``issue:`` field remains the exclusive
+tie (one item per issue, the label checks); prose citations
+are shared references derivation still reads. A citation-
+shaped clause the collector cannot consume — an "also
+cites" that names no readable #N — fails ``check`` in plain
+words: an unconsumed citation would leave derivation
+reading part of an item's citation and presenting it as
+the whole. Other issue numbers in prose ("carries #731")
+are mentions, not citations, and are left alone. An item
+that cites no issue must instead carry
 ``manual:`` — the reason its state is kept by hand — and its
 stored status is then its state by declaration. ``check``
 fails an item with neither: every item's state needs a source
@@ -252,7 +267,10 @@ _SCAFFOLD_HEAD = """\
 # cited item's state is computed from its issues' live states
 # (done when every cited issue is closed, in-progress when some
 # are, planned when none is), and the stored status is only the
-# offline fallback. An item that cites no issue must carry
+# offline fallback. A citation is the `issue:` field's numbers
+# plus any "also cites #N" clauses in the item's want/title —
+# the prose shape for the issues the field does not name. An
+# item that cites no issue must carry
 # `manual:` — the reason its state is kept by hand — and `check`
 # fails an item with neither.
 #
@@ -322,6 +340,95 @@ class Milestone:
     field_spans: dict[str, tuple[int, int]] = dc_field(default_factory=dict)
 
 
+# ---------------------------------------------------------------------------
+# prose citations — the "also cites #N" convention (#268)
+# ---------------------------------------------------------------------------
+#
+# DepthDriver's roadmap records an item's further citations as an
+# "also cites #N" line in its `want`: model v3's `issue:` field
+# named one issue, so the extra citations stand in the prose until
+# the field grew the comma list. Derivation must read them — an
+# item whose primary issue is closed but whose also-cited issues
+# stand open is NOT done, and reading only the field derives done
+# silently. The recognised prose form is exactly the recorded
+# convention: the words "also cites" (or "also cite" / "also
+# citing") followed by issue numbers as #N, joined by commas,
+# "and" or "&". Any other issue number in prose — "carries #731",
+# "under #728's own design thread", "(#838-#841)" — is a mention,
+# not a citation, and is neither collected nor flagged.
+
+ALSO_CITES_RE = re.compile(r"also\s+(?:cites?|citing)\b", re.IGNORECASE)
+_CITE_STEP_RE = re.compile(r"\s*(?:,|&|\band\b)?\s*#(\d+)")
+_CITE_BROKEN_RE = re.compile(r"\s*(?:,|&|\band\b)?\s*#")
+
+
+def _consume_cites(rest: str) -> tuple[list[int], bool]:
+    """The #N list an "also cites" clause names: numbers joined
+    by commas, "and" or "&", consumed from the start of `rest`.
+    Returns (numbers, broken) — broken when the clause still
+    names a citation the list cannot consume: no numbers at all
+    ("also cites the design thread", "also cites 728"), or a '#'
+    with no digits after it once the list ends ("also cites #729
+    and #abc")."""
+    nums: list[int] = []
+    pos = 0
+    while True:
+        m = _CITE_STEP_RE.match(rest, pos)
+        if m is None:
+            break
+        nums.append(int(m.group(1)))
+        pos = m.end()
+    broken = not nums or _CITE_BROKEN_RE.match(rest, pos) is not None
+    return nums, broken
+
+
+def _prose_citations(text: str) -> tuple[list[int], list[str]]:
+    """One prose field's citations: (numbers, garbled snippets) —
+    every "also cites" clause's numbers in order, and for each
+    clause that names a citation the collector cannot consume,
+    the clause's text (squished, bounded) for the problem line
+    to quote."""
+    nums: list[int] = []
+    garbled: list[str] = []
+    for m in ALSO_CITES_RE.finditer(text):
+        got, broken = _consume_cites(text[m.end():])
+        nums.extend(got)
+        if broken:
+            snippet = " ".join(text[m.start():m.start() + 48].split())
+            garbled.append(snippet)
+    return nums, garbled
+
+
+# The item fields prose citations are read from: the narrative an
+# adopter writes about the item. (`manual:` is a declaration, not
+# narrative, and `needs:` / `group:` are tags — citations are not
+# read from them.)
+PROSE_FIELDS = ("title", "want")
+
+
+def prose_citation_problems(it: "Item") -> list[str]:
+    """The citation-shaped prose in an item that the collector
+    cannot consume. An unconsumed citation means derivation
+    would read only part of the item's citation and present it
+    as the whole — so `check` names it, in plain words, instead
+    of letting the partial read pass silently."""
+    out: list[str] = []
+    for key in PROSE_FIELDS:
+        _nums, garbled = _prose_citations(it.fields.get(key, ""))
+        for snippet in garbled:
+            out.append(
+                f"item {it.id or '(no id)'}: the citation "
+                f"{snippet!r} in its `{key}:` names issue(s) in a "
+                "shape this tool cannot read — an 'also cites' "
+                "clause must list issue numbers as #N (e.g. "
+                "'also cites #729 and #730'). Until it parses, "
+                "derivation would read only part of the item's "
+                "citation; fix the clause, or move the citation "
+                "into the `issue:` field"
+            )
+    return out
+
+
 @dataclass
 class Item:
     fields: dict[str, str] = dc_field(default_factory=dict)
@@ -355,15 +462,48 @@ class Item:
 
     @property
     def issues(self) -> list[int]:
-        """The GitHub issues this item cites, as numbers: the
-        `issue:` field is one number or a comma-separated list.
-        Malformed parts are skipped here — naming them is
+        """The GitHub issues this item's `issue:` field cites, as
+        numbers: the field is one number or a comma-separated
+        list. (Prose citations are `also_cites`; the full set an
+        item's state derives from is `cited_issues`.) Malformed
+        parts are skipped here — naming them is
         `roadmap_problems`' job, not the reader's."""
         out: list[int] = []
         for part in self.issue.split(","):
             part = part.strip()
             if part.isdigit() and int(part) >= 1:
                 out.append(int(part))
+        return out
+
+    @property
+    def also_cites(self) -> list[int]:
+        """The issues this item cites in prose: the numbers its
+        "also cites #N" clauses name (#268), in the order the
+        prose fields name them, each once. A clause whose numbers
+        cannot be read contributes nothing here — naming it is
+        `prose_citation_problems`' job, not the reader's."""
+        out: list[int] = []
+        for key in PROSE_FIELDS:
+            nums, _garbled = _prose_citations(self.fields.get(key, ""))
+            for num in nums:
+                if num not in out:
+                    out.append(num)
+        return out
+
+    @property
+    def cited_issues(self) -> list[int]:
+        """Every issue this item's state derives from: the
+        `issue:` field's numbers, then the prose citations, each
+        once. The field stays the exclusive tie — the one-item-
+        per-issue rule, the label checks and the edit refusals
+        key off `issues` — while the prose citations are shared
+        references (DepthDriver's #730 is also-cited by two
+        items) that derivation must still read, or it computes
+        an item's state from part of its citation."""
+        out = list(self.issues)
+        for num in self.also_cites:
+            if num not in out:
+                out.append(num)
         return out
 
     @property
@@ -865,22 +1005,27 @@ def citation_problems(rm: Roadmap) -> list[str]:
     the GitHub issue(s) it tracks — its state derives from the
     board — or is marked `manual:` with the reason its state is
     kept by hand. An item with neither has no source of truth for
-    its state, which is how a roadmap freezes while work lands."""
+    its state, which is how a roadmap freezes while work lands.
+    Citations count by every shape the collector reads — the
+    `issue:` field and "also cites" prose clauses (#268) — and a
+    citation-shaped clause it cannot consume is itself a problem:
+    derivation must never read part of a citation as the whole."""
     out: list[str] = []
     for it in rm.items:
         where = f"item {it.id or '(no id)'}"
+        out += prose_citation_problems(it)
         if "manual" in it.fields and not it.manual.strip():
             out.append(
                 f"{where} is marked `manual:` with no reason — the "
                 "marker must state why the item is kept by hand"
             )
-        elif it.issues and it.manual:
+        elif it.cited_issues and it.manual:
             out.append(
                 f"{where} cites issue(s) and is marked `manual:` — "
                 "the two state sources fight; cite the issue(s) or "
                 "mark it manual, not both"
             )
-        elif not it.issues and not it.manual:
+        elif not it.cited_issues and not it.manual:
             out.append(
                 f"{where} cites no issue and is not marked `manual:` "
                 "— its state has no source of truth: name the "
@@ -2338,7 +2483,7 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     problems = roadmap_problems(rm)
     problems += citation_problems(rm)
     eff = d.rm
-    cited = sum(1 for it in rm.items if it.issues)
+    cited = sum(1 for it in rm.items if it.cited_issues)
     readme_path = root / README_REL
     readme_text: str | None = None
     if readme_path.is_file():
@@ -2572,12 +2717,13 @@ def _read_universe(
             if rec is not None:
                 known[rec[0]] = rec[1]
     # Then the issues the items name, for the ones the label reads
-    # did not already surface. An item citing several issues needs
+    # did not already surface. An item citing several issues —
+    # through its `issue:` field or its "also cites" prose — needs
     # every one of them read; one failed view makes the item
     # unreadable.
     unreadable: list[Item] = []
     for it in rm.items:
-        for num in it.issues:
+        for num in it.cited_issues:
             if num in known:
                 continue
             rec = _issue_record(_gh_json(
@@ -2593,11 +2739,29 @@ def _read_universe(
 
 
 def _claimed_by_issue(named: list[Item]) -> dict[int, Item]:
-    """Issue number → the item citing it, for every cited number
-    (an item citing several issues claims each of them)."""
+    """Issue number → the item citing it, for every number the
+    `issue:` fields name (an item citing several issues claims
+    each of them). This is the exclusive tie: the label checks
+    reason about the field citation, whose advice is about the
+    `issue:` field itself."""
     claimed: dict[int, Item] = {}
     for it in named:
         for num in it.issues:
+            claimed[num] = it
+    return claimed
+
+
+def _claimed_by_citation(items: list[Item]) -> dict[int, Item]:
+    """Issue number → an item that cites it by ANY shape — the
+    `issue:` field or an "also cites" clause. For the questions
+    where a prose citation claims an issue exactly as a field
+    does: whether a labelled issue is claimed at all (the drift
+    read's unclaimed test, sync's import test). A number several
+    items also-cite maps to the last of them; the map answers
+    "claimed?", not "whose?"."""
+    claimed: dict[int, Item] = {}
+    for it in items:
+        for num in it.cited_issues:
             claimed[num] = it
     return claimed
 
@@ -2647,7 +2811,7 @@ def _read_issue_states(
     repo, known, unreadable = got
     if unreadable:
         names = ", ".join(
-            f"item {it.id} (issue {it.issue})" for it in unreadable
+            f"item {it.id} ({_cite_label(it)})" for it in unreadable
         )
         return None, (
             f"the issue(s) cited by {names} could not be read on "
@@ -2669,6 +2833,15 @@ class Derivation:
     changed: list[str] = dc_field(default_factory=list)
 
 
+def _cite_label(it: Item) -> str:
+    """An item's citation as a short label for read reports:
+    `issue 12, 13` for a field citation, `cites #728` for an
+    item that cites only in prose."""
+    if it.issue:
+        return f"issue {it.issue}"
+    return "cites " + ", ".join(f"#{n}" for n in it.cited_issues)
+
+
 def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
     """The roadmap with cited items' states derived from the
     board. Manual items — and a roadmap citing nothing — keep
@@ -2676,7 +2849,7 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
     result is live by construction. When the board cannot be
     read whole, the source comes back unchanged and `live` is
     False: the caller renders the fallback and names it."""
-    if not any(it.issues for it in rm.items):
+    if not any(it.cited_issues for it in rm.items):
         return Derivation(rm=rm, live=True)
     states, reason = _read_issue_states(root, rm, opts)
     if states is None:
@@ -2684,10 +2857,12 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
     items: list[Item] = []
     changed: list[str] = []
     for it in rm.items:
-        if not it.issues:
+        if not it.cited_issues:
             items.append(it)
             continue
-        derived = _derived_status([states[num] for num in it.issues])
+        derived = _derived_status(
+            [states[num] for num in it.cited_issues]
+        )
         if derived == it.status:
             items.append(it)
             continue
@@ -2750,10 +2925,11 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
         ], repo)
     drift: list[str] = []
     claimed = _claimed_by_issue(named)
+    claimed_any = _claimed_by_citation(rm.items)
     declared = {g.id for g in rm.groups()}
     for num in sorted(known):
         rec = known[num]
-        if num in claimed:
+        if num in claimed_any:
             continue
         for lab in sorted(
             name for name in rec["labels"]
@@ -2805,22 +2981,51 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
                     f"the holding pen — assign the item to that {noun}, "
                     "or drop the label"
                 )
-        if rec["state"] == "CLOSED" and it.status != "done":
+    # State agreement, judged per item over its WHOLE citation —
+    # the field's numbers and the "also cites" prose alike. An
+    # item derives done only when every cited issue is closed, so
+    # judging per issue would name drift that is not there (one
+    # closed citation of several) and miss the open also-cited
+    # issue that keeps a stored-done item from deriving done.
+    unreadable_ids = {it.id for it in unreadable}
+    for it in rm.items:
+        cited = it.cited_issues
+        if not cited or it.id in unreadable_ids:
+            continue
+        states = [known[n]["state"] for n in cited if n in known]
+        if len(states) != len(cited):
+            continue
+        derived = _derived_status(states)
+        if derived == "done" and it.status != "done":
+            if len(cited) == 1:
+                who = f"issue #{cited[0]} is closed"
+            else:
+                names = ", ".join(f"#{n}" for n in cited)
+                who = f"issues {names} are closed"
             drift.append(
-                f"issue #{num} is closed, so item {it.id} derives done, "
+                f"{who}, so item {it.id} derives done, "
                 f"but the source stores {it.status} — the stored status "
                 "is only the offline fallback now; `sync` pulls it "
                 "forward, and generation derives live either way"
             )
-        elif rec["state"] == "OPEN" and it.status == "done":
+        elif derived != "done" and it.status == "done":
+            open_num = next(
+                n for n in cited if known[n]["state"] != "CLOSED"
+            )
             drift.append(
-                f"item {it.id} derives not-done from issue #{num}, "
+                f"item {it.id} derives not-done from issue #{open_num}, "
                 "which is still open, but the source stores done — "
                 "close the issue, or correct the stored fallback"
             )
     for it in unreadable:
+        if it.issue:
+            what = f"issue #{it.issue}"
+        else:
+            what = "cites " + ", ".join(
+                f"#{n}" for n in it.cited_issues
+            )
         drift.append(
-            f"item {it.id} names issue #{it.issue}, which could not be "
+            f"item {it.id} names {what}, which could not be "
             f"read on {repo} — the issue may not exist"
         )
     if drift:
@@ -2830,7 +3035,7 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
     return _pass(
         [
             f"roadmap issues ok: {len(known)} issue(s) read from {repo} — "
-            f"{noun} labels, `issue:` fields and states all agree"
+            f"{noun} labels, citations and states all agree"
         ],
         repo=repo, issues=len(known), drift=0,
     )
@@ -2876,8 +3081,7 @@ def _do_sync(root: Path, opts: dict) -> Found:
     repo, known, unreadable = got
     prefix = _group_label_prefix(rm)
     noun = rm.group_noun
-    named = [it for it in rm.items if it.issue]
-    claimed = _claimed_by_issue(named)
+    claimed_any = _claimed_by_citation(rm.items)
     if not known and not unreadable:
         # The #64 rule, as in the drift read: nothing was read, so
         # there is nothing a PASS could honestly claim.
@@ -2889,44 +3093,50 @@ def _do_sync(root: Path, opts: dict) -> Found:
     # Status pull: a closed linked issue moves its item to done —
     # for an item citing several issues, only when ALL of them
     # have closed (the derivation rule: done means the whole
-    # citation is closed). The reverse — an open issue under a
-    # done item — is a conflict for a human, never a silent flip
-    # back.
+    # citation is closed — the `issue:` field's numbers and the
+    # "also cites" prose alike). The reverse — an open cited
+    # issue under a done item — is a conflict for a human, never
+    # a silent flip back.
     pulls: list[Item] = []
     conflicts: list[str] = []
-    pulled_ids: set[str] = set()
-    for num in sorted(claimed):
-        it = claimed[num]
-        rec = known.get(num)
-        if rec is None:
+    unreadable_ids = {it.id for it in unreadable}
+    for it in rm.items:
+        cited = it.cited_issues
+        if not cited or it.id in unreadable_ids:
             continue
-        if rec["state"] == "CLOSED" and it.status != "done":
-            if it.id in pulled_ids:
-                continue
-            states = [known[n]["state"] for n in it.issues if n in known]
-            if len(states) == len(it.issues) and all(
-                s == "CLOSED" for s in states
-            ):
-                pulls.append(it)
-                pulled_ids.add(it.id)
-        elif rec["state"] == "OPEN" and it.status == "done":
+        states = [known[n]["state"] for n in cited if n in known]
+        if len(states) != len(cited):
+            continue
+        if all(s == "CLOSED" for s in states) and it.status != "done":
+            pulls.append(it)
+        elif it.status == "done" and any(s != "CLOSED" for s in states):
+            open_num = next(
+                n for n in cited if known[n]["state"] != "CLOSED"
+            )
             conflicts.append(
-                f"item {it.id} is done but issue #{num} is open — "
+                f"item {it.id} is done but issue #{open_num} is open — "
                 "close the issue, or move the item back "
                 "(sync never flips a done item back)"
             )
     for it in unreadable:
+        if it.issue:
+            what = f"issue #{it.issue}"
+        else:
+            what = "cites " + ", ".join(
+                f"#{n}" for n in it.cited_issues
+            )
         conflicts.append(
-            f"item {it.id} names issue #{it.issue}, which could not "
+            f"item {it.id} names {what}, which could not "
             f"be read on {repo} — left unchanged"
         )
-    # Holding-pen import: a labelled issue no item claims becomes
-    # a new pen item. Its group label is reported as the suggested
-    # assignment; sync never assigns a group itself.
+    # Holding-pen import: a labelled issue no item claims — by
+    # field or by prose citation — becomes a new pen item. Its
+    # group label is reported as the suggested assignment; sync
+    # never assigns a group itself.
     declared = {g.id for g in rm.groups()}
     imports: list[tuple[int, dict, list[str]]] = []
     for num in sorted(known):
-        if num in claimed:
+        if num in claimed_any:
             continue
         rec = known[num]
         glabels = sorted(
@@ -2941,10 +3151,10 @@ def _do_sync(root: Path, opts: dict) -> Found:
         target = fresh.item_by_id(it.id)
         assert target is not None
         if _set_field(lines, target, "status", "done"):
-            if len(it.issues) == 1:
-                evidence = f"(issue #{it.issues[0]} is closed)"
+            if len(it.cited_issues) == 1:
+                evidence = f"(issue #{it.cited_issues[0]} is closed)"
             else:
-                cited = ", ".join(f"#{n}" for n in it.issues)
+                cited = ", ".join(f"#{n}" for n in it.cited_issues)
                 evidence = f"(issues {cited} are closed)"
             applied.append(
                 f"item {it.id}: status {it.status} -> done {evidence}"
@@ -3086,7 +3296,7 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     else:  # render
         found = _do_render(root, d.rm)
     note = _derivation_line(
-        d, sum(1 for it in rm.items if it.issues)
+        d, sum(1 for it in rm.items if it.cited_issues)
     )
     if note:
         found.lines.append(note)
