@@ -376,7 +376,16 @@ one first-topic door (`design/first-topic.md`, renamed by the
 `--topic` flag); the code map and tunables starter surfaces;
 the refs and benchmarks conventions; and the core protocol
 docs — `protocol/README.md` (the index), agent-protocol,
-work-cycle, handoff, prove, tools, doc-library, release.
+work-cycle, handoff, prove, tools, doc-library, release,
+refactorer. Two of the core's files are the operating layer:
+`protocol/refactorer.md`, the Refactorer constitution — the
+chartered cutter role (builders never measure), its job
+table stated as goal statements with the serving tools
+named, in prose and as a machine-readable data block, and
+the per-job report format — and `design/prove_rules.yaml`,
+the prove umbrella's default selection declared in full as
+the tree's own data, so the tree runs prove under a ruleset
+it can read from day one.
 Two records ride along as **create-once** files:
 `changelog/README.md` — step 3's local record, carrying the
 new line's 0.1.0 anchor — and `SETUP_NOTES.md`, the closing
@@ -405,7 +414,9 @@ finishes by passing the laid-down tree's own checks
 `doc roadmap check`, `setup ci --check`) and reporting each
 verdict. File by file, the laid-down tree is: **authored** —
 the indexes, the design docs, the protocol docs, `routes.yaml`
-(kept by hand, in the same change as the docs it routes), the
+(kept by hand, in the same change as the docs it routes),
+`design/prove_rules.yaml` (in the same change as the checks
+it retunes), the
 root files' prose; **generated** — `ROADMAP.md`,
 `roadmap-badge.json`, the README roadmap block, the tasks
 index block; **tool-maintained** — `design/roadmap.yaml`,

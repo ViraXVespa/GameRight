@@ -20,6 +20,7 @@ from gameright.core import cli, generate
 from gameright.core.found import Found, RootRefusal
 from gameright.core.registry import GROUP_NAMES, Arg, Command, Registry, load_registry
 from gameright.prove.prove import (
+    DEFAULT_PROVE_RULES,
     PROVE_CHECK_NAMES,
     PROVE_RULES_FILE,
     catalogs,
@@ -2037,6 +2038,33 @@ class ProveRulesetTests(unittest.TestCase):
         self.assertEqual(rules["catalogs"]["classes"], ("drift", "stale"))
         self.assertEqual(rules["load-graph"]["classes"], ("claim", "drift"))
         self.assertEqual(rules["docs-size"]["limit"], 8000)
+
+    def test_starter_ruleset_declares_exactly_the_defaults(self):
+        # Issue #274: the starter lays design/prove_rules.yaml
+        # down with the default selection written out in full.
+        # That text lives in gameright-core's starter; this
+        # package owns the defaults it claims to declare. The
+        # two are held to the same selection here: a default
+        # that moves on either side fails this test until the
+        # other side moves with it.
+        from gameright.core.starter import _prove_rules_text
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, PROVE_RULES_FILE, _prove_rules_text())
+            rules, problem = prove_ruleset(root)
+        self.assertEqual(problem, "")
+        self.assertIsNotNone(rules)
+        self.assertEqual(set(rules), set(PROVE_CHECK_NAMES))
+        for name in PROVE_CHECK_NAMES:
+            entry = rules[name]
+            default = DEFAULT_PROVE_RULES[name]
+            self.assertTrue(entry["enabled"], name)
+            self.assertIsNone(entry["when"], name)
+            self.assertEqual(
+                entry["classes"], tuple(default.get("classes", ())), name
+            )
+            self.assertEqual(entry["limit"], default.get("limit"), name)
 
 
 if __name__ == "__main__":

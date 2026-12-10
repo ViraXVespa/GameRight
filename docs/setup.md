@@ -47,7 +47,11 @@ starter` lays that system down in one run instead of a
 hand-authoring exercise: the minimal core — the slim
 `AGENTS.md` router section, the design index and first design
 docs, the `design/routes.yaml` skeleton, the code map and
-tunables starter surfaces, and the core protocol docs — plus
+tunables starter surfaces, the core protocol docs, the
+Refactorer constitution (`protocol/refactorer.md` — the
+chartered cutter role and its job table of goal statements),
+and `design/prove_rules.yaml`, the prove umbrella's default
+selection declared as the tree's own data — plus
 whichever opt-in modules (`--module`) the project names; an
 unselected module leaves no trace. Generated surfaces come
 from their owning commands (`doc roadmap`, `doc task`,
