@@ -84,6 +84,24 @@ git repos. Loop safety is structural twice over: pushes made with
 the workflow's own token do not re-trigger workflows, and even
 with a token that does re-trigger, the second run renders a fresh
 tree, finds nothing to commit, and no-ops.
+
+Step ordering inside the emitted jobs follows the CI direction
+(2026-12-09, issue #259): steps that are not order-dependent run
+shortest first, so cheap failures surface before long steps are
+paid for; dependent steps keep their required order. Audited
+against it, every job this module emits is a pure dependent
+chain — checkout, setup-python, the pinned install, then the
+job's single check, each step consuming what the steps before
+it produced (the changelog job's one run step folds its diff
+and its check together because the check consumes the diff) —
+so no job carries two independent steps whose order could be
+swapped, and the emitted order is the chain's order. The jobs
+themselves run in parallel, so their order in the file carries
+no timing. The test suite pins the property: it classifies
+every emitted step, and a future step outside the chain — a
+second check in one job, say — must be duration-classified
+there and emitted shortest-first among the job's independent
+steps, or the suite fails.
 """
 from __future__ import annotations
 
