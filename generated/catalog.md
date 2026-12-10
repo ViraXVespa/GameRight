@@ -392,6 +392,7 @@ Arguments:
 - `--height` (option, int, default 0) — Window height px (0 keeps the project size).
 - `--settle-ms` (option, int, default 1000) — Milliseconds to settle before the capture (default 1000).
 - `--hud` (option, int, default -1) — 1 = HUD on, 0 = off, -1 = the game's default.
+- `--show` (option, int, default 0) — 1 = present the game in its window while shooting, 0 = hidden (default). A host that mounts the game in an uncontained viewport needs 1 for movie recording: Godot's movie maker records the root viewport, so a hidden game records black.
 - `--fixed-fps` (option, int, default 0) — Fixed engine frame delta, e.g. 60 (0 = real time).
 - `--aim-line` (flag) — Draw the player's aim line (default off in shots).
 - `--no-pixels` (flag) — Headless run: steps and asserts only, no PNGs.
@@ -497,6 +498,7 @@ Arguments:
 - `--game` (option, str) — Game tree to record in (default: --root).
 - `--out` (option, str) — MP4 path (default: <log-dir>/<name>/<name>.mp4).
 - `--keep-raw` (flag) — Keep the raw movie-maker frames.
+- `--show` (option, int, default -1) — 1 = present the game in its window while recording, 0 = hidden, -1 = the movie's own show value from the catalog, else hidden (default). Present it when the game's shot host mounts the game in an uncontained viewport: Godot's movie maker records the root viewport, so a hidden game records black frames.
 - `--lenient` (flag) — Cut the clip even when the run's verdict fails, if the recording reached its end mark; the result stays FAIL and reports the failures it was cut over.
 - `--timeout` (option, int, default 1800) — Godot timeout in seconds (default 1800).
 - `--godot` (option, str) — Godot binary (default: $GODOT_BIN, then PATH).

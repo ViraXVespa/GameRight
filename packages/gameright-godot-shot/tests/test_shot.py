@@ -734,6 +734,21 @@ class CapturePlumbingTests(unittest.TestCase):
         )
         self.assertIn("--gameright-shot-scene=dungeon", argv)
 
+    def test_argv_show_defaults_hidden_and_passes_1_verbatim(self):
+        # --gameright-shot-show= carries cfg.show (#231): hidden
+        # unless a run asks to present the game — the request a
+        # movie run needs when the host hides the game in an
+        # uncontained viewport and the movie maker records the
+        # root viewport instead.
+        argv = capture_argv(
+            "godot", Path("/game"), Path("/out/p.png"), ShotConfig(scene="hub"))
+        self.assertIn("--gameright-shot-show=0", argv)
+        argv = capture_argv(
+            "godot", Path("/game"), Path("/out/p.png"),
+            ShotConfig(scene="hub", show=1))
+        self.assertIn("--gameright-shot-show=1", argv)
+        self.assertNotIn("--gameright-shot-show=0", argv)
+
     def test_no_pixels_goes_headless(self):
         argv = capture_argv(
             "godot", Path("/game"), Path("/out/p.png"), ShotConfig(no_pixels=True)
