@@ -19,6 +19,7 @@ ported from the demo's clip_track.py.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import tempfile
 from pathlib import Path
@@ -246,18 +247,32 @@ def tracked(src: Path, rows: list[list[float]], text: str, out: Path, start: flo
         prior = list(placed or [])
         av = corners(w, h) + list(avoid)
         blank = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        # Frames outside [start, end) are the blank itself. Encode it
+        # once and link that file into the sequence instead of paying a
+        # full-frame PNG encode for every out-of-window frame: measured
+        # at ~26 ms per 640x360 frame, the repeated blank encodes were
+        # a third of a narrow-window tracked call's wall time (issue
+        # #291). The sequence bytes ffmpeg reads are unchanged.
+        blank_path = T / "blank.png"
+        blank.save(blank_path)
         for n in range(int(round(i["sec"] * fps))):
             t = n / fps
+            frame = T / ("o%05d.png" % n)
+            if not (start <= t < end):
+                try:
+                    os.link(blank_path, frame)
+                except OSError:
+                    shutil.copy2(blank_path, frame)
+                continue
             img = blank.copy()
-            if start <= t < end:
-                x, y, bw, bh = at(rows, t)
-                ImageDraw.Draw(img).rectangle([x, y, x + bw, y + bh], outline=rgb, width=th)
-                live = live_chips(prior, t, owner)
-                p = motion.at((x, y, bw, bh), t, av + live, th)
-                img.alpha_composite(c, p)
-                if placed is not None:
-                    placed.append(((p[0], p[1], c.width, c.height), max(t, start), min((n + 1) / fps, end), owner))
-            img.save(T / ("o%05d.png" % n))
+            x, y, bw, bh = at(rows, t)
+            ImageDraw.Draw(img).rectangle([x, y, x + bw, y + bh], outline=rgb, width=th)
+            live = live_chips(prior, t, owner)
+            p = motion.at((x, y, bw, bh), t, av + live, th)
+            img.alpha_composite(c, p)
+            if placed is not None:
+                placed.append(((p[0], p[1], c.width, c.height), max(t, start), min((n + 1) / fps, end), owner))
+            img.save(frame)
         _run(["-i", str(src), "-framerate", "%g" % fps, "-i", str(T / "o%05d.png"),
               "-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1,format=yuv420p[o]", "-map", "[o]", "-an", *H264, str(out)])
     return out
