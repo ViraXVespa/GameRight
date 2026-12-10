@@ -22,7 +22,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from .clip import H264, ClipError, _font, _run, info
+from .clip import H264, ClipError, _font, _run, ffmpeg_version, info
 
 INK = (20, 18, 24, 215)
 COL = ((200, 200, 205, 255), (255, 206, 92, 255))
@@ -146,10 +146,45 @@ def _t_at(frac: float, hold: float, sweep: float) -> float:
     return hold + sweep * lo
 
 
+# (major, minor) ffmpeg versions recorded dropping a frame when
+# settb re-bases a stream: on 6.1 the end-card backdrop trim in
+# wipe() — a grab of the comparison's last frame — came up empty,
+# because its start sat past the final frame once the drop landed,
+# leaving the end card blank and the xfade stuck at its offset.
+_DROP_FRAME_FFMPEG = ((6, 1),)
+
+
+def _end_backdrop(version: tuple[int, ...] | None) -> tuple[int, str | None]:
+    """How many frames before the comparison's end its end-card
+    backdrop trim starts, and a plain-words notice or None.
+
+    Two frames on a version recorded dropping one at settb (the
+    trim then still holds a frame after the drop) — and two when
+    the version could not be read, because an unread version cannot
+    rule the drop out; that case also earns the notice, since the
+    render proceeds on a guard whose calibration is unknown rather
+    than refusing a wipe that likely works. One frame — the plain
+    last-frame grab — on any other version: no drop is recorded
+    there, and the trim start is inclusive, so the final frame is
+    the backdrop."""
+    if version is None:
+        return 2, (
+            "ffmpeg's version could not be read, so this end card uses "
+            "the guarded two-frame backdrop trim: ffmpeg 6.1 drops a "
+            "frame when it re-bases a stream, which can leave an end "
+            "card empty, and an unread version cannot rule that out."
+        )
+    if tuple(version[:2]) in _DROP_FRAME_FFMPEG:
+        return 2, None
+    return 1, None
+
+
 def wipe(before: Path, after: Path, out: Path, labels=("BEFORE", "AFTER"), subs=("", ""), hold: float = 1.2, sweep: float = 1.6,
          hold_b: float = 2.2, end: tuple[str, str] | None = None, end_sec: float = 1.8, font: str = "", record: bool = True, identity: bool = True) -> dict:
     """One eased sweep (after revealed from the left), chip crossfade at
-    the middle, optional end card. Returns timings."""
+    the middle, optional end card. Returns timings; with an end card
+    on an ffmpeg whose version could not be read, the timings also
+    carry a plain-words "notice" entry (see _end_backdrop)."""
     a = info(before)
     w, h, fps = a["w"] - a["w"] % 2, a["h"] - a["h"] % 2, round(float(a["fps"])) or 30
     font = _font(font)
@@ -158,6 +193,7 @@ def wipe(before: Path, after: Path, out: Path, labels=("BEFORE", "AFTER"), subs=
     total = clip + (end_sec if end else 0.0)
     x_lo, x_hi = _t_at(0.30, hold, sweep), _t_at(0.70, hold, sweep)
     fd = max(0.3, x_hi - x_lo)
+    notice = None
     e = _ease_expr(hold, sweep)
     norm = "scale=%d:%d:flags=lanczos,setsar=1,fps=%d,tpad=stop_mode=clone:stop_duration=%.2f,trim=duration=%.3f,setpts=PTS-STARTPTS" % (w, h, fps, clip, clip)
     with tempfile.TemporaryDirectory() as td:
@@ -177,9 +213,11 @@ def wipe(before: Path, after: Path, out: Path, labels=("BEFORE", "AFTER"), subs=
         if end:
             card(end[0], end[1], font, w, h, T / "e.png")
             pngs.append(T / "e.png")
-            # Last-frame trim two frames before EOF: clip-1/fps rounded to .3f can sit past the
-            # last PTS (ffmpeg 6.1 drops a frame at settb), leaving the end card empty so xfade stops at offset.
-            fc += (f"[cmp];[cmp]fps={fps},settb=1/{fps},split[cA][cB];[cB]trim=start={max(0.0, clip - 2 / fps):.3f},setpts=PTS-STARTPTS,"
+            # The backdrop trim's start is version business, not a
+            # constant: _end_backdrop reads the probed ffmpeg version
+            # and guards the settb frame drop where it is recorded.
+            margin, notice = _end_backdrop(ffmpeg_version())
+            fc += (f"[cmp];[cmp]fps={fps},settb=1/{fps},split[cA][cB];[cB]trim=start={max(0.0, clip - margin / fps):.3f},setpts=PTS-STARTPTS,"
                    f"tpad=stop_mode=clone:stop_duration={end_sec:.2f},trim=duration={end_sec:.3f},gblur=sigma={14 * h / 720:.1f},eq=brightness=-0.18:saturation=0.8[eb];"
                    f"[5:v]fps={fps},trim=duration={end_sec:.3f},format=rgba,fade=t=in:st=0.15:d=0.45:alpha=1[ec];[eb][ec]overlay=0:0,fps={fps},settb=1/{fps}[en];"
                    f"[cA][en]xfade=transition=fade:duration=0.4:offset={clip - 0.4:.3f}")
@@ -190,7 +228,10 @@ def wipe(before: Path, after: Path, out: Path, labels=("BEFORE", "AFTER"), subs=
     if record:
         recipe(out, before, after, labels=list(labels), subs=list(subs), hold=hold, sweep=sweep,
                hold_b=hold_b, end=list(end) if end else None, end_sec=end_sec, font=font)
-    return {"sec": round(total, 2), "swap": [round(x_lo, 2), round(x_lo + fd, 2)], "end": bool(end)}
+    result = {"sec": round(total, 2), "swap": [round(x_lo, 2), round(x_lo + fd, 2)], "end": bool(end)}
+    if notice:
+        result["notice"] = notice
+    return result
 
 
 def recipe(out: Path, before: Path, after: Path, **options) -> None:

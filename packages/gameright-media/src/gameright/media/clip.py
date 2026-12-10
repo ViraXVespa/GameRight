@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -98,6 +99,38 @@ def _ffmpeg_extensions() -> set[str] | None:
             exts.add(ext)
     _muxer_extensions = exts
     return exts
+
+
+_ffmpeg_version: tuple[int, ...] | None = None
+_ffmpeg_version_probed = False
+
+
+def ffmpeg_version() -> tuple[int, ...] | None:
+    """The host ffmpeg's version as a tuple of ints — (6, 1, 1) for
+    a banner reading "ffmpeg version 6.1.1-3ubuntu5" — asked of
+    ffmpeg itself (``ffmpeg -version``, the probe the deps manifest
+    declares for it); None when ffmpeg will not answer or its banner
+    carries no dotted version (a git-snapshot banner, say), in which
+    case callers treat the version as unknown and say so, never as
+    a guess. Probed once per process, like _ffmpeg_extensions."""
+    global _ffmpeg_version, _ffmpeg_version_probed
+    if _ffmpeg_version_probed:
+        return _ffmpeg_version
+    _ffmpeg_version_probed = True
+    try:
+        p = subprocess.run(
+            ["ffmpeg", "-hide_banner", "-version"],
+            capture_output=True, text=True, timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if p.returncode != 0:
+        return None
+    match = re.search(r"ffmpeg version (\d+(?:\.\d+)+)", p.stdout)
+    if not match:
+        return None
+    _ffmpeg_version = tuple(int(part) for part in match.group(1).split("."))
+    return _ffmpeg_version
 
 
 def _bad_clip_out(dest: Path, op: str) -> Found | None:
@@ -909,6 +942,9 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
                         max(float(opt("hold", 0.6)), 1.2), float(opt("sweep", 1.6)),
                         end=_end_card(str(get("end_card", ""))),
                         font=str(get("font", "")))
+                    notice = timings.pop("notice", None)
+                    if notice:
+                        extra_lines.append(notice)
                     extra_lines.append("promo: %s" % json.dumps(timings))
                 else:
                     wipe(inputs[0], inputs[1], out, _labels(str(opt("labels", "Before,After"))),
