@@ -251,6 +251,13 @@ def join(srcs: list[Path], fade: float, out: Path, transition: str = "fade") -> 
             "a crossfade of 0 or less drops every clip after the first"
         )
     first = info(srcs[0])
+    # Each seam's offset spends the previous clip's duration; probe
+    # every clip a seam depends on once, up front. The seam loop used
+    # to re-probe srcs[i - 1] per seam, probing the first clip twice
+    # (measured: 6 ffprobe calls for a 6-clip join, one of them a
+    # duplicate — issue #291); the last clip's duration is never
+    # needed and is not probed.
+    secs = [first["sec"], *(info(s)["sec"] for s in srcs[1:-1])]
     norm = (
         "scale=%d:%d:force_original_aspect_ratio=decrease,pad=%d:%d:(ow-iw)/2:(oh-ih)/2,"
         "fps=%s,format=yuv420p,settb=AVTB"
@@ -259,7 +266,7 @@ def join(srcs: list[Path], fade: float, out: Path, transition: str = "fade") -> 
     parts = ["[%d:v]%s[v%d]" % (i, norm, i) for i in range(len(srcs))]
     last, at = "v0", 0.0
     for i in range(1, len(srcs)):
-        at += info(srcs[i - 1])["sec"] - fade
+        at += secs[i - 1] - fade
         parts.append("[%s][v%d]xfade=transition=%s:duration=%.3f:offset=%.3f[x%d]"
                      % (last, i, transition, fade, at, i))
         last = "x%d" % i

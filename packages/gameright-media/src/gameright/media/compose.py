@@ -192,7 +192,10 @@ def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float 
                 a0, a1 = (float(v) for v in segs_in[k]["trim"])
                 _run(["-ss", "%.3f" % a0, "-i", str(s), "-t", "%.3f" % (a1 - a0), "-an", *H264, str(T / ("tr%d.mp4" % k))])
                 s = T / ("tr%d.mp4" % k)
-            source_info = info(s)
+            # Segment 0 untrimmed is the file `a` already probed;
+            # probing it again costs a full ffprobe for nothing
+            # (issue #291).
+            source_info = a if k == 0 and s == original else info(s)
             steps = segs_in[k].get("callouts", [])
             identity_pad = 0
             comparison = None
