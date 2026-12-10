@@ -5,14 +5,16 @@ other toolset module — the de-facto shared library. Step 4.0 of the
 reorganization moves them here, into core, so no toolset ever imports
 a sibling toolset for them: ``Found`` (the result every lookup-style
 builder returns), the root/relative-path/walk helpers, the ``git``
-runner, and the routes.yaml subset parser (consumers on both the
-generic and the Godot side of the toolsets). The ``gameright look``
-builders themselves stay with the look toolset; only the shared
-machinery moved.
+and ``gh`` runners, and the routes.yaml subset parser (consumers on
+both the generic and the Godot side of the toolsets). The
+``gameright look`` builders themselves stay with the look toolset;
+only the shared machinery moved.
 """
 from __future__ import annotations
 
+import json
 import re
+import shutil
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -162,15 +164,65 @@ def _missing_root(root: Path, what: str) -> Found:
     )
 
 
-def _git(root: Path, *argv: str) -> tuple[int, str]:
+def _git(
+    root: Path, *argv: str, timeout: int = 60
+) -> tuple[int, str, str]:
+    """Run one git command in ``root``: (exit code, stdout, stderr).
+
+    The one git runner every GameRight module shares (issue #288 —
+    the changelog, cisetup and status packet each carried a private
+    copy with its own contract). It never raises: a spawn failure
+    (no git on the path, a timeout) reads as exit code 1 with empty
+    output, so callers degrade on the code instead of catching.
+    Callers whose copies measured with a shorter fuse pass
+    ``timeout`` explicitly — the changelog's and the packet's
+    read-only probes keep their 30 seconds that way.
+    """
     try:
         proc = subprocess.run(
             ["git", "-C", str(root), *argv],
-            capture_output=True, text=True, timeout=60,
+            capture_output=True, text=True, timeout=timeout,
         )
     except (OSError, subprocess.SubprocessError):
-        return 1, ""
-    return proc.returncode, proc.stdout
+        return 1, "", ""
+    return proc.returncode, proc.stdout, proc.stderr
+
+
+# ---------------------------------------------------------------------------
+# the gh seam — one `gh` call's stdout, or None on any failure; callers
+# degrade, never crash. The roadmap drift read's discipline, held in
+# exactly one place (issue #288): the status packet used to mirror
+# these three functions by hand.
+# ---------------------------------------------------------------------------
+
+
+def _gh_on_path() -> bool:
+    return shutil.which("gh") is not None
+
+
+def _gh(*args: str) -> str | None:
+    """One `gh` call's stdout, or None when the call fails for any
+    reason — readers degrade to a plain-words INFO, never a crash
+    and never a stack trace."""
+    try:
+        result = subprocess.run(
+            ["gh", *args], capture_output=True, text=True, timeout=60,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout
+
+
+def _gh_json(*args: str) -> object | None:
+    out = _gh(*args)
+    if out is None:
+        return None
+    try:
+        return json.loads(out)
+    except ValueError:
+        return None
 
 
 # --------------------------------------------------------------------------

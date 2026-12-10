@@ -125,13 +125,12 @@ from __future__ import annotations
 
 import argparse
 import io
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 from . import __version__, contract
-from .found import Found, _missing_root, _root, _walk, code_roots, file_types, read_routes
+from .found import Found, _git, _missing_root, _root, _walk, code_roots, file_types, read_routes
 
 WORKFLOW_REL = ".github/workflows/gameright.yml"
 AUTORENDER_WORKFLOW_REL = ".github/workflows/gameright-autorender.yml"
@@ -672,21 +671,13 @@ def _check_ci(
 # ---------------------------------------------------------------------------
 
 
-def _git(root: Path, args: list[str]) -> tuple[int, str, str]:
-    """Run one git command in ``root``; (exit code, stdout, stderr)."""
-    proc = subprocess.run(
-        ["git", *args], cwd=root, capture_output=True, text=True
-    )
-    return proc.returncode, proc.stdout, proc.stderr
-
-
 def _changed_paths(root: Path) -> list[str] | None:
     """Paths git reports changed (staged, unstaged, untracked).
 
     None when git cannot say. Rename/copy entries contribute both
     their paths.
     """
-    code, out, _err = _git(root, ["status", "--porcelain=v1", "-z"])
+    code, out, _err = _git(root, "status", "--porcelain=v1", "-z")
     if code != 0:
         return None
     tokens = out.split("\0")
@@ -728,7 +719,7 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
     """
     if not root.is_dir():
         return _missing_root(root, "a tree to auto-render")
-    code, out, _err = _git(root, ["rev-parse", "--is-inside-work-tree"])
+    code, out, _err = _git(root, "rev-parse", "--is-inside-work-tree")
     if code != 0 or out.strip() != "true":
         return Found(
             lines=[
@@ -739,7 +730,7 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
             status="FAIL",
             fields={"error": "not-a-git-tree"},
         )
-    code, _out, _err = _git(root, ["remote", "get-url", "origin"])
+    code, _out, _err = _git(root, "remote", "get-url", "origin")
     if code != 0:
         return Found(
             lines=[
@@ -752,7 +743,7 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
             fields={"error": "no-origin"},
         )
     if branch is None:
-        code, out, _err = _git(root, ["rev-parse", "--abbrev-ref", "HEAD"])
+        code, out, _err = _git(root, "rev-parse", "--abbrev-ref", "HEAD")
         branch = out.strip() if code == 0 else ""
         if not branch or branch == "HEAD":
             return Found(
@@ -871,19 +862,17 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
             fields={"branch": branch, "renders": ",".join(rendered), "committed": 0},
         )
 
-    code, _out, err = _git(root, ["add", "-A"])
+    code, _out, err = _git(root, "add", "-A")
     if code == 0:
         code, _out, err = _git(
             root,
-            [
-                "-c",
-                f"user.name={COMMIT_NAME}",
-                "-c",
-                f"user.email={COMMIT_EMAIL}",
-                "commit",
-                "-m",
-                COMMIT_MESSAGE,
-            ],
+            "-c",
+            f"user.name={COMMIT_NAME}",
+            "-c",
+            f"user.email={COMMIT_EMAIL}",
+            "commit",
+            "-m",
+            COMMIT_MESSAGE,
         )
     if code != 0:
         lines = [
@@ -897,7 +886,7 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
             status="FAIL",
             fields={"error": "commit-failed", "branch": branch},
         )
-    code, _out, err = _git(root, ["push", "origin", f"HEAD:refs/heads/{branch}"])
+    code, _out, err = _git(root, "push", "origin", f"HEAD:refs/heads/{branch}")
     if code != 0:
         lines = [
             f"The regenerated files were committed locally as "

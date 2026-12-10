@@ -43,6 +43,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src")
 )
 
+from gameright.core import found
 from gameright.core.statuspacket import roadmap_summary
 from gameright.doc import roadmap as roadmap_mod
 from gameright.doc.roadmap import parse_roadmap
@@ -84,7 +85,7 @@ def doc_verdict(source, board):
     over ``source`` against ``board`` ({number: state})."""
     rm = parse_roadmap(source)
     with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
-        roadmap_mod, "_gh", FakeGh(board)
+        found, "_gh", FakeGh(board)
     ), mock.patch.object(roadmap_mod, "_gh_on_path", lambda: True):
         d = roadmap_mod._derive(Path(tmp), rm, {"repo": "Owner/Repo"})
     eff = d.rm
