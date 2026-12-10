@@ -24,7 +24,7 @@ def register(registry: Registry) -> None:
             handler="gameright.godot_shot.driver:capture",
             args=(
                 shot_root_arg,
-                Arg("scene", help="Scene to shoot: a name the tree declares in tools/data/scenes.json (default: the first declared scene; on a tree that declares none, any name, shot under the protocol's standing flag mapping, default dungeon)."),
+                Arg("scene", help="Scene to shoot: a name the tree declares in tools/data/scenes.json (default: the first declared scene; on a tree that declares none, any name, default dungeon). The name reaches the game's driver verbatim, unless the declaration gives the scene a flag."),
                 Arg("seed", type="int", default=42, help="Dungeon seed (default 42)."),
                 Arg("floor", type="int", default=1, help="Dungeon floor (default 1)."),
                 Arg("zoom", help="Camera zoom (default 1.0)."),

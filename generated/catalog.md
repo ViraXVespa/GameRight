@@ -381,7 +381,7 @@ Capture a posed-camera postcard of one scene through the game's shot protocol.
 Arguments:
 
 - `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
-- `--scene` (option, str) — Scene to shoot: a name the tree declares in tools/data/scenes.json (default: the first declared scene; on a tree that declares none, any name, shot under the protocol's standing flag mapping, default dungeon).
+- `--scene` (option, str) — Scene to shoot: a name the tree declares in tools/data/scenes.json (default: the first declared scene; on a tree that declares none, any name, default dungeon). The name reaches the game's driver verbatim, unless the declaration gives the scene a flag.
 - `--seed` (option, int, default 42) — Dungeon seed (default 42).
 - `--floor` (option, int, default 1) — Dungeon floor (default 1).
 - `--zoom` (option, str) — Camera zoom (default 1.0).

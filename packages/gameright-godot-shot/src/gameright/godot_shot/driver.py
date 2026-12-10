@@ -238,8 +238,9 @@ def capture(ctx) -> tuple[str, dict]:
                 "Declare the scene there, or capture one of those.")
             return "FAIL", {"found": 0}
         # A declared scene is shot under its declared flag, or
-        # under its own name when the entry names no flag — the
-        # standing mapping is only for runs with no declaration.
+        # under its own name when the entry names no flag:
+        # pass-through is the protocol's contract, and this
+        # declaration is the only aliasing there is.
         cfg.scene_flag = declared[cfg.scene] or cfg.scene
     log_dir = _log_dir(ctx, root)
     out_arg = getattr(ctx.args, "out", None)

@@ -903,7 +903,7 @@
         },
         "scene": {
           "type": "string",
-          "description": "Scene to shoot: a name the tree declares in tools/data/scenes.json (default: the first declared scene; on a tree that declares none, any name, shot under the protocol's standing flag mapping, default dungeon)."
+          "description": "Scene to shoot: a name the tree declares in tools/data/scenes.json (default: the first declared scene; on a tree that declares none, any name, default dungeon). The name reaches the game's driver verbatim, unless the declaration gives the scene a flag."
         },
         "seed": {
           "type": "integer",
