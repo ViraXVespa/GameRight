@@ -66,7 +66,7 @@ assert ids == [
     "doc changelog", "doc mcp",
     "lint about", "lint blanks", "lint move", "lint requal", "lint split",
     "look facade", "look scenes", "look scripts",
-    "prove build", "prove deps", "prove dupes", "prove gd-load",
+    "prove build", "prove deps", "prove dupes", "prove extract", "prove gd-load",
     "prove import", "prove script-cap", "prove smoke", "prove unused",
     "prove warnscan", "setup about", "setup ci", "setup starter",
     "ship about", "ship check", "ship export", "ship mips",

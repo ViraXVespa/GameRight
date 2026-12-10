@@ -855,6 +855,7 @@ REFACTORER_JOBS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         "inside it.",
         (
             "gameright prove dupes",
+            "gameright prove extract",
             "gameright prove unused",
             "gameright lint split",
         ),
