@@ -76,8 +76,15 @@ gameright prove build --root ~/path/to/game-repo
 - `warnscan` — warning sweep (the demo's `gate.py warnscan`): run the
   project headless (import, plus a brief boot when it has a main
   scene), parse warnings/errors/leaks into findings, and with
-  `--baseline` fail on any NEW finding; `--save-baseline` writes the
-  current set. Environment artifacts never enter a baseline.
+  `--baseline` diff per area — each finding is recorded against the
+  run that produced it (import, boot), the diff prints NEW and FIXED
+  and fails only on NEW, and rows from an area that did not run
+  cleanly are not judged. `--save-baseline` writes the current set.
+  Environment artifacts and leaks never enter a baseline (leak counts
+  vary run to run, so leaks are never diffed). A baseline saved
+  before per-area scoping carries rows with no area: they match
+  findings in any area, are never reported fixed, and the diff says
+  so — re-save the baseline to scope it.
 - `build` — the one batch gate (the demo's `gate.py build --batch`,
   its generic core): import + script-cap + load-graph + gd-load, one
   verdict; `--baseline` adds warnscan.
