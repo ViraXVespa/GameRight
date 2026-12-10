@@ -39,7 +39,7 @@ ERROR_NEEDLES = (
 WARN_BYTES = 2048
 
 
-FLOW_KEYS = ("scene", "hud", "zoom", "settle_ms", "seed", "floor", "px", "pz", "width", "height", "fixed_fps")
+FLOW_KEYS = ("scene", "hud", "show", "zoom", "settle_ms", "seed", "floor", "px", "pz", "width", "height", "fixed_fps")
 
 
 FLOW_DIR = "tools/data/shot-flows"
@@ -59,6 +59,7 @@ class ShotConfig:
     height: int = 0
     settle_ms: int = 1000
     hud: int = -1
+    show: int = 0  # --gameright-shot-show=: 0 = the game stays hidden (the protocol default), 1 = presented in its window
     fixed_fps: int = 0
     aim_line: bool = False
     no_pixels: bool = False
@@ -94,7 +95,14 @@ def capture_argv(binary: str, root: Path, out_png: Path, cfg: ShotConfig) -> lis
     tree's own driver resolves the names it is given to scenes.
     The one override is ``cfg.scene_flag`` — a scenes.json entry's
     declared "flag", for a driver that knows a scene by another
-    name. Aliasing lives in that declaration, never in code."""
+    name. Aliasing lives in that declaration, never in code.
+
+    ``--gameright-shot-show=`` carries ``cfg.show`` the same way:
+    0 (the default) keeps the game hidden, 1 asks the tree's
+    driver to present it in its window — the request a movie run
+    needs when the host hides the game in an uncontained
+    viewport, because Godot's movie maker records the root
+    viewport and a hidden game records black."""
     if cfg.no_pixels:
         head = ["--headless", "--display-driver", "headless", "--audio-driver", "Dummy"]
     else:
@@ -109,7 +117,7 @@ def capture_argv(binary: str, root: Path, out_png: Path, cfg: ShotConfig) -> lis
         "--",
         "--gameright-shot",
         f"--gameright-shot-seed={max(1, cfg.seed)}",
-        "--gameright-shot-show=0",
+        f"--gameright-shot-show={cfg.show}",
         f"--gameright-shot-floor={max(1, cfg.floor)}",
         f"--gameright-shot-out={out_png}",
         f"--gameright-shot-scale={cfg.scale}",

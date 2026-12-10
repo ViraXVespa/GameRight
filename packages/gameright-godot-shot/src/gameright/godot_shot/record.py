@@ -408,7 +408,7 @@ def textsize(ctx) -> tuple[str, dict]:
 MOVIE_DATA = "tools/data/movies.json"
 
 
-MOVIE_HEADER = ("scene", "hud", "zoom", "settle_ms", "seed", "floor", "px", "pz")
+MOVIE_HEADER = ("scene", "hud", "show", "zoom", "settle_ms", "seed", "floor", "px", "pz")
 
 
 _MARK_RE = re.compile(r"SHOT: mark name=(\S+) frame=(\d+)")
@@ -679,6 +679,16 @@ def movie(ctx) -> tuple[str, dict]:
     shutil.rmtree(raw, ignore_errors=True)
     raw.mkdir(parents=True)
     cfg = _cfg_from_flow(flow)
+    show_arg = getattr(args, "show", None)
+    show_arg = -1 if show_arg is None else int(show_arg)
+    if show_arg not in (-1, 0, 1):
+        ctx.out.line(f"Bad --show: {show_arg} is not 0 or 1. "
+                     "1 presents the game window while recording, 0 keeps it hidden.")
+        return "FAIL", {"movie": name, "found": 0}
+    if show_arg >= 0:
+        # An explicit --show beats the catalog's own show value;
+        # -1 (not asked) leaves the composed flow's value standing.
+        cfg.show = show_arg
     cfg.steps = str(work / "movie-flow.json")
     cfg.frames_dir = str(work)
     cfg.movie = str(raw / "f.png")

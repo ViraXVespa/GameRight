@@ -26,7 +26,18 @@ the game's driver receives: `--gameright-shot-scene=` carries it
 verbatim — GameRight keeps no scene-name mapping of its own, and
 the tree's driver resolves names to scenes. A scenes.json
 entry's `flag` is the declared exception, for a driver that
-knows a scene by another name. Runs land in a demo-layout run log (`_logs/shots/` by
+knows a scene by another name. Whether the game is presented
+while it is shot is the run's own ask, carried the same way:
+`--gameright-shot-show=` takes 0 (hidden, the default) or 1
+(presented in its window), set by `capture --show`, a flow
+header's `show`, a movie catalog entry's `show`, or
+`movie --show` (which overrides the catalog's). Presentation
+matters when a shot host mounts the game in an uncontained
+viewport inside a small window: Godot's movie maker records
+the root viewport, which never receives the game, so every
+recorded frame comes out black — a host shaped like that
+needs `--show 1` for movie runs. Stills are unaffected.
+Runs land in a demo-layout run log (`_logs/shots/` by
 default), readable with `gameright look summary shots`; a fresh tree gets a
 Godot import pass first, and a pixel run with no display is wrapped
 in xvfb-run when one is available. `flows` surveys a tree's flows
