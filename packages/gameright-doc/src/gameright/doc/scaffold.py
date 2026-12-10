@@ -45,13 +45,12 @@ rather than invent a word when it does not.
 """
 from __future__ import annotations
 
-import io
 import re
-import tempfile
 from pathlib import Path
 
 from . import docio
 from gameright.core.found import Found, _missing_root, _root, read_routes
+from gameright.core.starter import _run_cli
 
 DESIGN = "design"
 PROTOCOL = "protocol"
@@ -338,23 +337,6 @@ def _protocol_doc(title: str, lifecycle: str, read_when: str) -> str:
 # ---------------------------------------------------------------------------
 
 
-def _run_cli(argv: list[str]) -> tuple[int, list[str]]:
-    """Dispatch one command through the CLI itself — the path a
-    user takes — with its output captured. Mirrors the starter's
-    helper of the same name: the buffer is the stream, the log
-    root is a throwaway temp dir."""
-    from gameright.core import cli
-
-    buffer = io.StringIO()
-    with tempfile.TemporaryDirectory(prefix="gameright-scaffold-") as logs:
-        try:
-            code = cli.main(argv, stream=buffer, log_root=Path(logs))
-        except SystemExit:
-            code = 2
-    lines = [line for line in buffer.getvalue().splitlines() if line.strip()]
-    return code, lines
-
-
 def _prove_available() -> bool:
     try:
         from gameright.core.registry import load_registry
@@ -631,7 +613,10 @@ def _scaffold(root: Path, opts: dict) -> Found:
             "load-graph` where it is."
         )
         return _pass(lines, **fields)
-    code, glines = _run_cli(["prove", "load-graph", "--root", str(root)])
+    code, glines = _run_cli(
+        ["prove", "load-graph", "--root", str(root)],
+        prefix="gameright-scaffold-",
+    )
     result = next((ln for ln in reversed(glines) if ln.startswith("RESULT")), "(no RESULT line)")
     lines.append(f"check prove load-graph: {result}")
     if code != 0:

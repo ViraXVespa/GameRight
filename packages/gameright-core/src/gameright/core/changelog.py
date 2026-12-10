@@ -51,12 +51,11 @@ without git; the thin git/file gathering lives in the handler helpers.
 from __future__ import annotations
 
 import re
-import subprocess
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from .found import _root
+from .found import _git, _root
 
 BUMPS = ("patch", "minor", "major")  # in rising order of weight
 _BUMP_WEIGHT = {name: i for i, name in enumerate(BUMPS)}
@@ -541,28 +540,22 @@ def insert_section(changelog_text: str, section: str) -> str:
 # --- gathering (git + files); the handler's side of the module -------------
 
 
-def _git(root: Path, *args: str) -> str | None:
-    try:
-        result = subprocess.run(
-            ["git", "-C", str(root), *args],
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
-    if result.returncode != 0:
-        return None
-    return result.stdout
+def _git_text(root: Path, *args: str) -> str | None:
+    """One git read's stdout, or None on any failure — the shared
+    runner (found._git) under this module's historical contract,
+    keeping its 30-second fuse via the runner's timeout parameter
+    (issue #288)."""
+    code, out, _err = _git(root, *args, timeout=30)
+    return out if code == 0 else None
 
 
 def git_tags(root: Path) -> list[str]:
-    out = _git(root, "tag", "--list", "v*")
+    out = _git_text(root, "tag", "--list", "v*")
     return out.split() if out else []
 
 
 def _git_show(root: Path, ref: str, rel: str) -> str | None:
-    return _git(root, "show", f"{ref}:{rel}")
+    return _git_text(root, "show", f"{ref}:{rel}")
 
 
 def _require_base_ref(root: Path, base_ref: str) -> None:
@@ -573,7 +566,7 @@ def _require_base_ref(root: Path, base_ref: str) -> None:
     garbage ref used to pass silently — the caller believed the
     check was anchored to that ref and nothing was (round-19
     audit F2)."""
-    if _git(root, "rev-parse", "--verify", "--quiet", f"{base_ref}^{{commit}}") is None:
+    if _git_text(root, "rev-parse", "--verify", "--quiet", f"{base_ref}^{{commit}}") is None:
         raise EntryError(
             f"git could not read the base ref {base_ref!r} in {root}."
         )
@@ -616,7 +609,7 @@ def gather_changeset(
         # verdict's inputs; refuse instead, like an unreadable
         # --range.
         _require_base_ref(root, base_ref)
-        listing = _git(root, "ls-tree", "--name-only", base_ref, UNRELEASED_REL + "/")
+        listing = _git_text(root, "ls-tree", "--name-only", base_ref, UNRELEASED_REL + "/")
         if listing:
             base_names = {
                 line.strip().rsplit("/", 1)[-1]
@@ -895,7 +888,7 @@ def _diff_text(root: Path, ctx) -> str | None:
             raise EntryError(f"diff file {path} is not readable: {exc}") from None
     range_arg = getattr(ctx.args, "range", None)
     if range_arg:
-        diff = _git(root, "diff", "--name-status", str(range_arg))
+        diff = _git_text(root, "diff", "--name-status", str(range_arg))
         if diff is None:
             # An explicitly given range git cannot read must not be
             # folded into "no change set given": the caller would run

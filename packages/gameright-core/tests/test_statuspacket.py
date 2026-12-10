@@ -23,7 +23,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from gameright.core import definitions, mcp, statuspacket
+from gameright.core import definitions, found, mcp, statuspacket
 from gameright.core.contract import DEFAULT_MAX_BYTES, DEFAULT_MAX_LINES, Reporter
 from gameright.core.registry import Context, Registry
 from gameright.core.statuspacket import build_packet, roadmap_summary
@@ -121,7 +121,7 @@ def read_state(root):
 
 def run_packet(root, gh, **kwargs):
     kwargs.setdefault("now", NOW)
-    with mock.patch.object(statuspacket, "_gh", gh), mock.patch.object(
+    with mock.patch.object(found, "_gh", gh), mock.patch.object(
         statuspacket, "_gh_on_path", lambda: True
     ):
         return build_packet(root, **kwargs)
@@ -1436,7 +1436,7 @@ class HandlerAndMcpTests(unittest.TestCase):
         stream = io.StringIO()
         out = Reporter(stream)
         ctx = Context(command, args, out, registry)
-        with mock.patch.object(statuspacket, "_gh", clean_gh()), mock.patch.object(
+        with mock.patch.object(found, "_gh", clean_gh()), mock.patch.object(
             statuspacket, "_gh_on_path", lambda: True
         ):
             status, fields = statuspacket.packet(ctx)

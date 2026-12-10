@@ -87,13 +87,20 @@ import base64
 import json
 import math
 import re
-import shutil
-import subprocess
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from .found import Found, _root, _yaml_scalar, parse_routes
+from .found import (
+    Found,
+    _gh,
+    _gh_json,
+    _gh_on_path,
+    _git,
+    _root,
+    _yaml_scalar,
+    parse_routes,
+)
 
 CONFIG_REL = "design/status.yaml"
 STATE_REL = "design/status-watermarks.json"
@@ -111,52 +118,13 @@ _PROFILE_KEYS = ("mode", "repos", "read")
 
 
 # ---------------------------------------------------------------------------
-# the gh seam — the roadmap drift read's discipline, mirrored: one
-# call's stdout, or None on any failure; callers degrade, never crash.
+# the gh seam and the git probes come from gameright.core.found
+# (issue #288): one `gh` call's stdout, or None on any failure, and
+# read-only git probes whose failure degrades the provenance to
+# unknown — callers degrade, never crash, never fail the packet.
+# The packet's probes keep their 30-second fuse via _git's timeout
+# parameter at the call sites in _provenance below.
 # ---------------------------------------------------------------------------
-
-
-def _gh_on_path() -> bool:
-    return shutil.which("gh") is not None
-
-
-def _gh(*args: str) -> str | None:
-    try:
-        result = subprocess.run(
-            ["gh", *args], capture_output=True, text=True, timeout=60,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
-    if result.returncode != 0:
-        return None
-    return result.stdout
-
-
-def _gh_json(*args: str) -> object | None:
-    out = _gh(*args)
-    if out is None:
-        return None
-    try:
-        return json.loads(out)
-    except ValueError:
-        return None
-
-
-def _git(checkout: Path, *args: str) -> str | None:
-    """One read-only git probe in a checkout: its stdout, or None
-    on any failure (no git, not a repo, a refused probe). Callers
-    degrade the provenance to unknown, never fail the packet —
-    the same discipline as the gh seam above."""
-    try:
-        result = subprocess.run(
-            ["git", "-C", str(checkout), *args],
-            capture_output=True, text=True, timeout=30,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
-    if result.returncode != 0:
-        return None
-    return result.stdout
 
 
 # ---------------------------------------------------------------------------
@@ -1091,16 +1059,22 @@ def _checkout_provenance(checkout: Path) -> dict:
     None (unknown), never fails the section."""
     if not (checkout / ".git").exists():
         return {"versioned": False}
-    head = _git(checkout, "rev-parse", "--short", "HEAD")
+    code, out, _err = _git(checkout, "rev-parse", "--short", "HEAD", timeout=30)
+    head = out if code == 0 else None
     if head is None:
         return {
             "versioned": True, "head": None, "branch": None,
             "roadmap_dirty": None,
         }
-    branch = _git(checkout, "symbolic-ref", "--short", "-q", "HEAD")
-    status = _git(
-        checkout, "status", "--porcelain", "--", "design/roadmap.yaml"
+    code, out, _err = _git(
+        checkout, "symbolic-ref", "--short", "-q", "HEAD", timeout=30
     )
+    branch = out if code == 0 else None
+    code, out, _err = _git(
+        checkout, "status", "--porcelain", "--", "design/roadmap.yaml",
+        timeout=30,
+    )
+    status = out if code == 0 else None
     return {
         "versioned": True,
         "head": head.strip(),

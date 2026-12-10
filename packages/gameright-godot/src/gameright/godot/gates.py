@@ -230,11 +230,11 @@ def _live_gd(root: Path) -> list[str]:
 def _changed_gd(root: Path, base: str | None) -> list[str] | None:
     """Changed + untracked .gd paths vs a git ref (None: git unreadable)."""
     paths: set[str] = set()
-    code, out = _git(root, "diff", "--name-only", base or "HEAD")
+    code, out, _err = _git(root, "diff", "--name-only", base or "HEAD")
     if code != 0:
         return None
     paths |= {line for line in out.splitlines() if line.strip()}
-    code, out = _git(root, "ls-files", "--others", "--exclude-standard")
+    code, out, _err = _git(root, "ls-files", "--others", "--exclude-standard")
     if code == 0:
         paths |= {line for line in out.splitlines() if line.strip()}
     return sorted(p for p in paths if p.endswith(".gd"))

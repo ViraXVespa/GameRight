@@ -696,7 +696,7 @@ def changed_list(
     """Git-changed paths with on-disk bytes, or per-path change history."""
     if not root.is_dir():
         return _missing_root(root, "git changes")
-    code, _out = _git(root, "rev-parse", "--git-dir")
+    code, _out, _err = _git(root, "rev-parse", "--git-dir")
     if code != 0:
         return Found(
             lines=[
@@ -711,7 +711,7 @@ def changed_list(
         paths = [p.strip("/") for p in re.split(r"[,\s]+", history) if p.strip("/")]
         lines = [f"# changed history: {len(paths)} path(s), {per_path} commit(s) each"]
         stamps: dict[str, int] = {}
-        _dirty_code, dirty_out = _git(root, "status", "--porcelain")
+        _dirty_code, dirty_out, _err = _git(root, "status", "--porcelain")
         dirty = {
             line[3:].split(" -> ")[-1].strip().strip('"')
             for line in dirty_out.splitlines() if len(line) > 3
@@ -721,7 +721,7 @@ def changed_list(
                 lines.append(f"{rel}  (no such path)")
                 stamps[rel] = 0
                 continue
-            code, out = _git(
+            code, out, _err = _git(
                 root, "log", "-n", str(max(1, per_path)),
                 "--format=%ct%x09%cs%x09%h%x09%s", "--", rel,
             )
@@ -744,13 +744,13 @@ def changed_list(
     rows: list[tuple[int, str, str]] = []
     label = ""
     if since:
-        code, sha = _git(root, "rev-parse", "--verify", f"{since}^{{commit}}")
+        code, sha, _err = _git(root, "rev-parse", "--verify", f"{since}^{{commit}}")
         if code != 0 or not sha.strip():
             return Found(
                 lines=[f'"{since}" is not a commit in this repo. Give a sha, tag, or branch.'],
                 fields={"count": 0},
             )
-        code, out = _git(root, "diff", "--name-status", "--find-renames", sha.strip(), "HEAD")
+        code, out, _err = _git(root, "diff", "--name-status", "--find-renames", sha.strip(), "HEAD")
         if code != 0:
             return Found(lines=[f"git diff from {since} failed."], fields={"count": 0})
         seen: set[str] = set()
@@ -766,7 +766,7 @@ def changed_list(
             rows.append((full.stat().st_size if full.is_file() else 0, parts[0][:1], rel))
         label = f" since {since}"
     else:
-        _code, out = _git(root, "status", "--porcelain", "--untracked-files=all")
+        _code, out, _err = _git(root, "status", "--porcelain", "--untracked-files=all")
         seen = set()
         for line in out.splitlines():
             if len(line) < 4:
@@ -792,9 +792,9 @@ def changed_list(
     lines.extend(f"{state}\t{size}\t{rel}" for size, state, rel in rows)
     fields: dict = {"count": len(rows)}
     if head:
-        _code, sha = _git(root, "rev-parse", "HEAD")
+        _code, sha, _err = _git(root, "rev-parse", "HEAD")
         lines.append(f"HEAD={sha.strip()}")
-        _code, log = _git(root, "log", "-n", "10", "--oneline")
+        _code, log, _err = _git(root, "log", "-n", "10", "--oneline")
         lines.extend(f"  {entry}" for entry in log.splitlines())
         fields["head"] = sha.strip()[:12]
     return Found(lines=lines, fields=fields)
