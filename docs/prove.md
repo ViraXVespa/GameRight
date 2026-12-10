@@ -242,4 +242,8 @@ rather than silently fall back to the defaults the file meant to
 override. A tree with no ruleset file gets exactly the
 long-standing selection and output; the classes ride only a
 declared ruleset. This repo's own `design/prove_rules.yaml`
-declares the default selection and mapping it runs under.
+declares the default selection and mapping it runs under,
+and `gameright setup starter` lays that same default
+selection down for a new adoption (issue #274), so an
+adopting tree runs the umbrella under a declared ruleset
+from its first day.

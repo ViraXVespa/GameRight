@@ -207,6 +207,21 @@ from the run's own facts. Both exist to be edited by the
 adopter, so the starter writes each only when absent and never
 compares or replaces it afterwards.
 
+The core also carries the operating layer the demo's BOT.md
+chartered and the harness audit found missing (issue #274):
+`protocol/refactorer.md`, the Refactorer constitution — the
+chartered cutter role (builders never measure; the
+Refactorer never builds), its job table stated as goal
+statements with the serving tools named under each job, in
+prose and as a machine-readable data block in the
+routes/prove-rules subset shape for the job loop that
+routes by it, the caps doctrine, the hard stops, and the
+per-job report format — and `design/prove_rules.yaml`, the
+prove umbrella's default selection declared in full as the
+tree's own data (issue #277). Both are ordinary authored
+files under the starter's discipline: an adopter's edit is
+a plain-words refusal on re-run, never a silent rewrite.
+
 Generated surfaces are never static starter text: the roadmap is
 created by `doc roadmap init` and rendered by its `render`, the
 task surface (and the starter's one honest task, *start-here*) by
