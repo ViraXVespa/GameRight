@@ -73,6 +73,7 @@ from gameright.core.found import (
     _rel,
     _root,
     _walk,
+    band_floor,
     boot_budgets,
     boot_max,
     code_roots,
@@ -206,6 +207,18 @@ def file_cap(
     never a dupe). A Godot tree's verdicts are unchanged unless
     its declaration opts into another scope.
 
+    Under the cap sits the sweep band (issue #278, the demo's
+    second tier): a file at or over its type's band floor and
+    under the cap is reported as a BAND row — working pressure
+    for a size sweep, never a failure, so the verdict, the OVER
+    and DUPE rows, and the exit code stand exactly as they did
+    without the band. The band floor is the type's declared
+    ``band`` or, undeclared, half its limit (the demo's 5,000
+    under a 10,000 floor); a ``limit`` override moves a derived
+    band with it. Consumers read the band from these rows —
+    bot-status's size-sweep headline is one — rather than
+    re-walking the tree to recompute it.
+
     ``limit`` overrides the cap of the single type named by
     ``type_name``; without a type it has no honest meaning (each
     type carries its own limit), so it is refused in plain words.
@@ -282,6 +295,7 @@ def file_cap(
 
     lines: list[str] = []
     over_rows: list[tuple[int, str, str, int]] = []
+    band_rows: list[tuple[int, str, str, int]] = []
     dupe_rows: list[tuple[str, str, list[str]]] = []
     checked = 0
     for entry in types:
@@ -292,11 +306,14 @@ def file_cap(
             f"{len(files)} file(s), cap {entry.limit} bytes, "
             f"dupes {entry.dupes}"
         )
+        floor = band_floor(entry)
         by_key: dict[tuple[str, str], list[str]] = {}
         for path in files:
             size = path.stat().st_size
             if size >= entry.limit:
                 over_rows.append((size, _rel(root, path), entry.name, entry.limit))
+            elif size >= floor:
+                band_rows.append((size, _rel(root, path), entry.name, entry.limit))
             if entry.dupes == "off":
                 continue
             base = path.name.lower()
@@ -325,9 +342,14 @@ def file_cap(
             fields={"checked": 0, "roots": ",".join(roots)},
         )
     over_rows.sort(key=lambda row: (-row[0], row[1]))
+    band_rows.sort(key=lambda row: (-row[0], row[1]))
     lines += [
         f"OVER\t{size}\t{rel} ({name}, cap {cap} bytes)"
         for size, rel, name, cap in over_rows
+    ]
+    lines += [
+        f"BAND\t{size}\t{rel} ({name}, cap {cap} bytes)"
+        for size, rel, name, cap in band_rows
     ]
     lines += [
         f"DUPE\t{base}\t" + " | ".join(paths) + f" ({name})"
@@ -347,6 +369,7 @@ def file_cap(
             "checked": checked,
             "types": len(types),
             "over": len(over_rows),
+            "band": len(band_rows),
             "dupes": len(dupe_rows),
             "roots": ",".join(roots),
         },

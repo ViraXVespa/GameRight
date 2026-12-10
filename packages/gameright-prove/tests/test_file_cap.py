@@ -64,8 +64,8 @@ class FileTypesConfigTests(unittest.TestCase):
         self.assertEqual(problem, "")
         self.assertEqual(
             types,
-            [("python", (".py",), FILE_CAP_BYTES, "package", ()),
-             ("gdscript", (".gd",), FILE_CAP_BYTES, "roots", ())],
+            [("python", (".py",), FILE_CAP_BYTES, "package", (), None),
+             ("gdscript", (".gd",), FILE_CAP_BYTES, "roots", (), None)],
         )
 
     def test_defaults_when_routes_declare_no_file_types(self):
@@ -76,7 +76,7 @@ class FileTypesConfigTests(unittest.TestCase):
     def test_declared_set_replaces_defaults_wholesale(self):
         types, problem = self._types(PY_ROUTES)
         self.assertEqual(problem, "")
-        self.assertEqual(types, [("python", (".py",), 100, "package", ())])
+        self.assertEqual(types, [("python", (".py",), 100, "package", (), None)])
 
     def test_declared_type_without_limit_gets_the_default(self):
         types, problem = self._types(
@@ -84,7 +84,7 @@ class FileTypesConfigTests(unittest.TestCase):
         )
         self.assertEqual(problem, "")
         self.assertEqual(
-            types, [("rust", (".rs",), FILE_CAP_BYTES, "roots", ())]
+            types, [("rust", (".rs",), FILE_CAP_BYTES, "roots", (), None)]
         )
 
     def test_unknown_key_refused(self):
@@ -99,6 +99,46 @@ class FileTypesConfigTests(unittest.TestCase):
             "file_types:\n  python:\n    extensions: [.py]\n    limit: lots\n"
         )
         self.assertIn("not a number of bytes", problem)
+
+    def test_declared_band_parses(self):
+        types, problem = self._types(
+            "file_types:\n"
+            "  python:\n"
+            "    extensions: [.py]\n"
+            "    limit: 1000\n"
+            "    band: 250\n"
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(types[0].band, 250)
+
+    def test_undeclared_band_is_none(self):
+        # None is the undeclared marker: the band floor derives
+        # from the limit at check time (half of it).
+        types, problem = self._types(PY_ROUTES)
+        self.assertEqual(problem, "")
+        self.assertIsNone(types[0].band)
+
+    def test_non_numeric_band_refused(self):
+        _types, problem = self._types(
+            "file_types:\n  python:\n    extensions: [.py]\n    band: lots\n"
+        )
+        self.assertIn("not a number of bytes", problem)
+
+    def test_negative_band_refused(self):
+        _types, problem = self._types(
+            "file_types:\n  python:\n    extensions: [.py]\n    band: -5\n"
+        )
+        self.assertIn("negative", problem)
+
+    def test_band_at_or_over_the_limit_refused(self):
+        _types, problem = self._types(
+            "file_types:\n"
+            "  python:\n"
+            "    extensions: [.py]\n"
+            "    limit: 100\n"
+            "    band: 100\n"
+        )
+        self.assertIn("at or over its limit", problem)
 
     def test_negative_limit_refused(self):
         _types, problem = self._types(
@@ -253,6 +293,73 @@ class FileCapTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["checked"], 1)
         self.assertEqual(found.fields["over"], 0)
+
+    def test_band_file_is_pressure_not_a_failure(self):
+        # Issue #278: PY_ROUTES caps python at 100, so the
+        # derived band floor is 50; a 60-byte file is in the
+        # band — a BAND row and a band count, and the verdict
+        # stands exactly as it did without the band.
+        write(self.root, "design/routes.yaml", PY_ROUTES)
+        sized(self.root, "src/mid.py", 60)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["band"], 1)
+        self.assertEqual(found.fields["over"], 0)
+        self.assertTrue(
+            any(line.startswith("BAND\t") and "src/mid.py" in line
+                for line in found.lines),
+            found.lines,
+        )
+
+    def test_over_file_is_not_also_a_band_row(self):
+        write(self.root, "design/routes.yaml", PY_ROUTES)
+        sized(self.root, "src/big.py", 5_000)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["over"], 1)
+        self.assertEqual(found.fields["band"], 0)
+        self.assertFalse(
+            any(line.startswith("BAND\t") for line in found.lines),
+            found.lines,
+        )
+
+    def test_declared_band_moves_the_floor(self):
+        write(
+            self.root,
+            "design/routes.yaml",
+            "code_roots: [src]\n"
+            "file_types:\n"
+            "  python:\n"
+            "    extensions: [.py]\n"
+            "    limit: 1000\n"
+            "    band: 800\n",
+        )
+        sized(self.root, "src/under.py", 600)  # over half, under the declared band
+        sized(self.root, "src/in.py", 900)     # in the declared band
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["band"], 1)
+        self.assertTrue(
+            any(line.startswith("BAND\t") and "src/in.py" in line
+                for line in found.lines),
+            found.lines,
+        )
+        self.assertFalse(
+            any(line.startswith("BAND\t") and "under.py" in line
+                for line in found.lines),
+            found.lines,
+        )
+
+    def test_limit_override_moves_a_derived_band(self):
+        # The band derives from the cap in force: overriding
+        # python's 100 to 1000 moves the derived floor to 500,
+        # so a 600-byte file is pressure, not over.
+        write(self.root, "design/routes.yaml", PY_ROUTES)
+        sized(self.root, "src/mid.py", 600)
+        found = file_cap(self.root, type_name="python", limit=1_000)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["over"], 0)
+        self.assertEqual(found.fields["band"], 1)
 
     def test_over_cap_fails_naming_file_size_and_limit(self):
         write(self.root, "design/routes.yaml", PY_ROUTES)

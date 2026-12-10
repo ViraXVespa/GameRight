@@ -67,6 +67,41 @@ class ScriptCapTests(unittest.TestCase):
         self.assertEqual(found.fields["over"], 1)
         self.assertEqual(script_cap(self.root, limit=20_000).status, "PASS")
 
+    def test_band_script_is_pressure_not_a_failure(self):
+        # Issue #278: the demo's second tier — at or over half
+        # the 10,000 cap and under it is a BAND row, and the
+        # verdict stands exactly as it did without the band.
+        write(self.root, "scripts/mid.gd", "#" * 6_000)
+        found = script_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["band"], 1)
+        self.assertEqual(found.fields["over"], 0)
+        self.assertTrue(
+            any(line.startswith("BAND\t") and "scripts/mid.gd" in line
+                for line in found.lines),
+            found.lines,
+        )
+
+    def test_band_floor_moves_with_the_limit(self):
+        # The band derives from the cap in force: at a 20,000
+        # limit the floor is 10,000, so a 6,000-byte script is
+        # under the band, not in it.
+        write(self.root, "scripts/mid.gd", "#" * 6_000)
+        found = script_cap(self.root, limit=20_000)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["band"], 0)
+
+    def test_oversize_script_is_not_also_a_band_row(self):
+        write(self.root, "scripts/big.gd", "#" * 12_000)
+        found = script_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["over"], 1)
+        self.assertEqual(found.fields["band"], 0)
+        self.assertFalse(
+            any(line.startswith("BAND\t") for line in found.lines),
+            found.lines,
+        )
+
     def test_vendored_addons_are_not_capped_or_duped(self):
         write(self.root, "scripts/a.gd", "extends Node\n")
         write(self.root, "addons/plugin/big.gd", "#" * 20_000)
