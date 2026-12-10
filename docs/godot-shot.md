@@ -66,6 +66,19 @@ gameright-media for it, declared as the package's optional
 `movie` extra — `pip install "gameright-godot-shot[movie]"`
 pulls it in. Without it the rest of the group works and only
 a movie encode refuses, in plain words naming that command.
+The cut is gated on the run's verdict and its marks, and a
+refusal says which one stopped it and why: a failed verdict is
+reported with its real reasons (the error lines counted, the
+first quoted; a missing closing still; the exit code) and the
+marks' true state is stated — a recording that reached its end
+mark is never reported as missing it. A refused cut keeps its
+raw frames and names the folder, so the footage can be
+re-encoded by hand. `--lenient` cuts anyway over a failed
+verdict when the end mark was reached — the mode for archival
+trees whose own errors cannot be fixed — and the result stays
+FAIL, labelled with the failures the clip was cut over; with
+no end mark there is no complete recording to save, and
+`--lenient` refuses like the default.
 `fullmap` runs the game's sweep op and stitches the tiles into one
 map PNG, scoring the seams. `review` stages PNGs with a job file in
 a scratch folder and runs an external reviewer program over them —
