@@ -117,8 +117,37 @@ def _doc_files(root: Path) -> list[Path]:
     return sorted(set(result))
 
 
-def docs_size(root: Path, *, limit: int = DOCS_SIZE_BYTES, list_all: bool = False) -> Found:
-    """List docs at or over the size limit, largest first (a sweep)."""
+def _doc_tier(tiers: tuple, rel: str) -> tuple[str, int] | None:
+    """The (name, limit) of the first declared tier whose path
+    patterns match rel, or None when no tier claims the doc.
+
+    First declared match wins: the declaration order is the
+    semantics, so a specific tier named before a broad one
+    judges the docs they share."""
+    for name, tier_limit, patterns in tiers:
+        if any(fnmatch.fnmatchcase(rel, pattern) for pattern in patterns):
+            return name, tier_limit
+    return None
+
+
+def docs_size(
+    root: Path,
+    *,
+    limit: int = DOCS_SIZE_BYTES,
+    tiers: tuple = (),
+    list_all: bool = False,
+) -> Found:
+    """List docs at or over the size limit, largest first (a sweep).
+
+    With tiers declared (the tree's prove ruleset, issue #279),
+    the sweep becomes a budget: each doc is judged under the
+    first declared tier whose path patterns match it, at that
+    tier's limit, and a doc no tier claims is judged under
+    `limit` — the default tier. The check then FAILs while any
+    doc stands over its budget and PASSes when every doc
+    stands within its own, and each listed row names the tier
+    it was judged under. Undeclared, the behaviour is exactly
+    the long-standing sweep: one flat limit, an INFO listing."""
     if limit < 0:
         return Found(
             lines=[
@@ -130,6 +159,23 @@ def docs_size(root: Path, *, limit: int = DOCS_SIZE_BYTES, list_all: bool = Fals
             status="FAIL",
             fields={"error": "negative-limit", "limit": limit},
         )
+    for name, tier_limit, _patterns in tiers:
+        if tier_limit < 0:
+            return Found(
+                lines=[
+                    f"tier {name!r} declares a limit of {tier_limit}: "
+                    "a negative limit names no byte size — every doc "
+                    "in the tier is at or over it, so the budget "
+                    "would report the whole tier as over. Nothing "
+                    "was swept."
+                ],
+                status="FAIL",
+                fields={
+                    "error": "negative-tier-limit",
+                    "tier": name,
+                    "limit": tier_limit,
+                },
+            )
     if not root.is_dir():
         return _missing_root(root, "docs to size")
     files = _doc_files(root)
@@ -145,16 +191,52 @@ def docs_size(root: Path, *, limit: int = DOCS_SIZE_BYTES, list_all: bool = Fals
         ((path.stat().st_size, _rel(root, path)) for path in files),
         key=lambda row: (-row[0], row[1]),
     )
-    over_rows = [row for row in rows if row[0] >= limit]
-    lines = [f"docs-size: {len(files)} docs, {len(over_rows)} at or over {limit} bytes"]
-    for size, rel in rows if list_all else over_rows:
-        lines.append(f"{'OVER ' if size >= limit else ''}{rel} bytes={size}")
+    if not tiers:
+        over_rows = [row for row in rows if row[0] >= limit]
+        lines = [f"docs-size: {len(files)} docs, {len(over_rows)} at or over {limit} bytes"]
+        for size, rel in rows if list_all else over_rows:
+            lines.append(f"{'OVER ' if size >= limit else ''}{rel} bytes={size}")
+        if not over_rows and not list_all:
+            lines.append("no docs at or over the limit")
+        return Found(
+            lines=lines,
+            status="INFO",
+            fields={"files": len(files), "over": len(over_rows), "limit": limit},
+        )
+    judged = []
+    for size, rel in rows:
+        match = _doc_tier(tiers, rel)
+        tier_name, budget = match if match is not None else ("default", limit)
+        judged.append((size, rel, tier_name, budget))
+    over_rows = [row for row in judged if row[0] >= row[3]]
+    over_by_tier: dict[str, int] = {}
+    for _size, _rel_path, tier_name, _budget in over_rows:
+        over_by_tier[tier_name] = over_by_tier.get(tier_name, 0) + 1
+    tier_desc = ", ".join(
+        f"{name} {tier_limit}" for name, tier_limit, _patterns in tiers
+    )
+    lines = [
+        f"docs-size: {len(files)} docs, {len(over_rows)} over budget "
+        f"(tiers: {tier_desc}; default {limit})"
+    ]
+    shown = judged if list_all else over_rows
+    for size, rel, tier_name, budget in shown:
+        lines.append(
+            f"{'OVER ' if size >= budget else ''}{rel} bytes={size} "
+            f"(tier {tier_name}, budget {budget})"
+        )
     if not over_rows and not list_all:
-        lines.append("no docs at or over the limit")
+        lines.append("no docs over budget")
     return Found(
         lines=lines,
-        status="INFO",
-        fields={"files": len(files), "over": len(over_rows), "limit": limit},
+        status="FAIL" if over_rows else "PASS",
+        fields={
+            "files": len(files),
+            "over": len(over_rows),
+            "limit": limit,
+            "tiers": [name for name, _tier_limit, _patterns in tiers],
+            "over_by_tier": over_by_tier,
+        },
     )
 
 
@@ -2045,21 +2127,22 @@ PROVE_CHECK_NAMES = (
 # gets. The triggers stay the built-in conditions in prove_diff
 # (they are conditions on the change set's shape, not data); the
 # data here is each check's failure classes and, for docs-size, its
-# limit. A tree's ruleset overrides entries per check — it can
-# disable a check, replace its trigger with `when` path patterns,
-# reclass its failures, and retune the docs-size limit.
+# limit and its tiers. A tree's ruleset overrides entries per
+# check — it can disable a check, replace its trigger with `when`
+# path patterns, reclass its failures, retune the docs-size
+# limit, and declare docs-size tiers (issue #279).
 DEFAULT_PROVE_RULES: dict[str, dict] = {
     "script-cap": {"classes": ()},
     "gd-load": {"classes": ()},
     "file-cap": {"classes": ()},
     "load-graph": {"classes": ("claim", "drift")},
-    "docs-size": {"classes": (), "limit": DOCS_SIZE_BYTES},
+    "docs-size": {"classes": (), "limit": DOCS_SIZE_BYTES, "tiers": ()},
     "contracts": {"classes": ("drift",)},
     "catalogs": {"classes": ("drift", "stale")},
     "selftests": {"classes": ()},
 }
 
-_RULE_ENTRY_KEYS = ("enabled", "when", "classes", "limit")
+_RULE_ENTRY_KEYS = ("enabled", "when", "classes", "limit", "tiers")
 
 
 def _prove_rules_problem(text: str) -> str:
@@ -2085,20 +2168,21 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
         "when": None,
         "classes": tuple(DEFAULT_PROVE_RULES[name].get("classes", ())),
         "limit": DEFAULT_PROVE_RULES[name].get("limit"),
+        "tiers": tuple(DEFAULT_PROVE_RULES[name].get("tiers", ())),
     }
     if not isinstance(spec, dict):
         return None, (
             f"{PROVE_RULES_FILE}: the entry for check {name!r} is "
             f"{spec!r}, not a mapping of settings — write it as a "
-            "mapping (enabled / when / classes / limit), or as an "
-            "empty entry to keep the defaults"
+            "mapping (enabled / when / classes / limit / tiers), "
+            "or as an empty entry to keep the defaults"
         )
     for key in spec:
         if key not in _RULE_ENTRY_KEYS:
             return None, (
                 f"{PROVE_RULES_FILE}: check {name!r} declares "
                 f"{key!r}, which is not a prove-rules setting (the "
-                "settings are enabled, when, classes, limit)"
+                "settings are enabled, when, classes, limit, tiers)"
             )
     if "enabled" in spec:
         raw = str(spec["enabled"]).strip().lower()
@@ -2153,7 +2237,96 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
                 f"to {spec['limit']!r} — write a whole number of bytes"
             )
         entry["limit"] = int(raw)
+    if "tiers" in spec:
+        if "tiers" not in DEFAULT_PROVE_RULES[name]:
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} declares "
+                "tiers, but docs-size is the only check with "
+                "tiered budgets — its tiers live beside its limit "
+                "here; the caps' second tier lives in "
+                "design/routes.yaml's file_types, as `band`"
+            )
+        tiers, tiers_problem = _rules_tiers(spec["tiers"])
+        if tiers_problem:
+            return None, tiers_problem
+        entry["tiers"] = tiers
     return entry, ""
+
+
+def _rules_tiers(spec: object) -> tuple[tuple | None, str]:
+    """docs-size's declared tiers, validated, or a plain-words
+    problem. Each tier is (name, limit, patterns) in declaration
+    order — the order is the semantics: a doc is judged under
+    the first tier whose patterns match it, so a specific tier
+    is declared before a broad one it carves out of. A tier is
+    a budget for a kind of doc (the demo's door / sibling /
+    hard-stop budgets, issue #279): it carries its own byte
+    limit and the path patterns that claim its docs."""
+    if not isinstance(spec, dict) or not spec:
+        return None, (
+            f"{PROVE_RULES_FILE}: docs-size declares tiers as "
+            f"{spec!r} — write a mapping of tier names to their "
+            "settings (limit / when), or no tiers key at all for "
+            "the flat limit"
+        )
+    tiers = []
+    for name, tier_spec in spec.items():
+        if not isinstance(name, str) or not name.strip():
+            return None, (
+                f"{PROVE_RULES_FILE}: docs-size declares a tier "
+                f"named {name!r} — write each tier's name as a "
+                "plain word (e.g. door, guide, reference)"
+            )
+        name = name.strip()
+        if name == "default":
+            return None, (
+                f"{PROVE_RULES_FILE}: docs-size declares a tier "
+                "named 'default' — that name is taken: the "
+                "default tier is the one the ruleset's limit "
+                "sets, judging every doc no declared tier claims. "
+                "Name the tier for the kind of doc it budgets"
+            )
+        if not isinstance(tier_spec, dict):
+            return None, (
+                f"{PROVE_RULES_FILE}: docs-size tier {name!r} is "
+                f"{tier_spec!r}, not a mapping of settings — "
+                "write it as a mapping (limit / when)"
+            )
+        for key in tier_spec:
+            if key not in ("limit", "when"):
+                return None, (
+                    f"{PROVE_RULES_FILE}: docs-size tier {name!r} "
+                    f"declares {key!r}, which is not a tier "
+                    "setting (the settings are limit, when)"
+                )
+        if "limit" not in tier_spec:
+            return None, (
+                f"{PROVE_RULES_FILE}: docs-size tier {name!r} "
+                "sets no limit — a tier is a budget: write its "
+                "byte limit"
+            )
+        raw = str(tier_spec["limit"]).strip()
+        if not raw.isdigit():
+            return None, (
+                f"{PROVE_RULES_FILE}: docs-size tier {name!r} "
+                f"sets limit to {tier_spec['limit']!r} — write "
+                "a whole number of bytes"
+            )
+        when = tier_spec.get("when")
+        if (
+            not isinstance(when, list)
+            or not when
+            or not all(isinstance(item, str) and item.strip() for item in when)
+        ):
+            return None, (
+                f"{PROVE_RULES_FILE}: docs-size tier {name!r} "
+                f"sets when to {when!r} — write a non-empty list "
+                "of path patterns naming the docs the tier "
+                'claims (e.g. when: ["docs/*.md"]); a tier that '
+                "names no paths claims no docs"
+            )
+        tiers.append((name, int(raw), tuple(when)))
+    return tuple(tiers), ""
 
 
 def prove_ruleset(root: Path) -> tuple[dict | None, str]:
@@ -2161,8 +2334,10 @@ def prove_ruleset(root: Path) -> tuple[dict | None, str]:
 
     The ruleset is the default ruleset with the file's per-check
     overrides merged over it, keyed by check name; each entry is
-    {enabled, when, classes, limit} (when/limit None when the check
-    or the file does not set them). ruleset is None when the tree
+    {enabled, when, classes, limit, tiers} (when/limit None when
+    the check or the file does not set them; tiers is docs-size's
+    declared tier tuple, empty when undeclared). ruleset is None
+    when the tree
     carries no ruleset file — the umbrella then runs the defaults
     with exactly its long-standing behaviour and output. A present
     but unreadable or malformed file gives ruleset None and a
@@ -2284,10 +2459,11 @@ def prove_diff(
     The selection is the built-in default ruleset unless the tree
     declares its own in design/prove_rules.yaml (issue #277): a
     declared ruleset can disable a check, replace its trigger with
-    `when` path patterns, retune the docs-size limit, and reclass
-    its failures — and a failing check's line then carries its
-    failure classes. A tree with no ruleset file gets exactly the
-    long-standing selection and output."""
+    `when` path patterns, retune the docs-size limit, declare
+    docs-size tiers (issue #279), and reclass its failures — and
+    a failing check's line then carries its failure classes. A
+    tree with no ruleset file gets exactly the long-standing
+    selection and output."""
     if (bad := _negative_timeout(timeout)) is not None:
         return bad
     if not root.is_dir():
@@ -2429,7 +2605,11 @@ def prove_diff(
         if rules is None:
             run("docs-size", docs_size(root))
         else:
-            run("docs-size", docs_size(root, limit=rules["docs-size"]["limit"]))
+            entry = rules["docs-size"]
+            run(
+                "docs-size",
+                docs_size(root, limit=entry["limit"], tiers=entry["tiers"]),
+            )
     if _selected("contracts", tools_trigger):
         run("contracts", contracts_check(registry))
     if _selected("catalogs", tools_trigger):
