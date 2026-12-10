@@ -96,7 +96,8 @@ gameright prove file-cap --root .       # when the code roots hold code
 gameright prove script-cap --root .     # when the tree carries .gd files
 
 # the diff-driven umbrella — the changelog job's shape: pull
-# requests only, full-history checkout, the range against the base
+# requests only, the base ref fetched and deepened to the
+# diff's merge base, the range against the base
 gameright prove prove --root . --range "origin/<base>...HEAD"
                                         # when design/prove_rules.yaml exists
 ```
