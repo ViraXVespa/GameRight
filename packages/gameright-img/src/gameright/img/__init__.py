@@ -5,4 +5,4 @@ import package (steps 4+6 of the GameRight reorganization) — the
 surface reaches it lazily, per command, and the library imports
 nothing from the surface or the registry."""
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
