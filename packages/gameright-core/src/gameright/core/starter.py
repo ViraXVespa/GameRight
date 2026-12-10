@@ -1118,6 +1118,15 @@ def _prove_rules_text() -> str:
 #                    verdict line carries them
 #   limit: N         docs-size only: its byte limit for
 #                    this tree
+#   tiers:           docs-size only: named budgets by kind
+#                    of doc — each tier a mapping with its
+#                    own limit and the path patterns (when:)
+#                    claiming its docs; a doc is judged
+#                    under the first tier that claims it,
+#                    and the limit above judges the rest
+#                    (the default tier). Declaring tiers
+#                    makes docs-size a budget: it fails
+#                    while a doc stands over its tier
 #
 # This file declares the default selection: every check on
 # its built-in trigger, the docs-size limit the caps have

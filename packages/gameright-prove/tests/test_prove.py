@@ -172,6 +172,107 @@ class DocsSizeTests(unittest.TestCase):
         # Control: the same tree sweeps normally at a sane limit.
         self.assertEqual(docs_size(self.root, limit=8000).fields["over"], 1)
 
+    def test_no_tiers_output_is_the_longstanding_sweep(self):
+        # Back-compat pin (issue #279): with no tiers declared
+        # the check is the flat sweep exactly as it has always
+        # read — same lines, same INFO, same fields.
+        write(self.root, "design/big.md", "x" * 9_000)
+        write(self.root, "design/small.md", "tiny\n")
+        found = docs_size(self.root)
+        self.assertEqual(found.status, "INFO")
+        self.assertEqual(
+            found.lines,
+            [
+                "docs-size: 2 docs, 1 at or over 8000 bytes",
+                "OVER design/big.md bytes=9000",
+            ],
+        )
+        self.assertEqual(found.fields, {"files": 2, "over": 1, "limit": 8000})
+
+    def test_tiered_budget_fails_and_names_each_tier(self):
+        # Issue #279: with tiers declared the sweep is a budget.
+        # The manual is claimed by its own tier before the broad
+        # guide tier can judge it; the design doc no tier claims
+        # falls to the default tier (the flat limit).
+        write(self.root, "docs/guide.md", "x" * 13_000)
+        write(self.root, "docs/manual.md", "x" * 9_000)
+        write(self.root, "design/notes.md", "x" * 9_000)
+        write(self.root, "docs/small.md", "tiny\n")
+        tiers = (
+            ("manual", 20_000, ("docs/manual.md",)),
+            ("guide", 12_000, ("docs/*.md",)),
+        )
+        found = docs_size(self.root, tiers=tiers)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["over"], 2)
+        self.assertEqual(found.fields["files"], 4)
+        self.assertEqual(
+            found.fields["over_by_tier"], {"guide": 1, "default": 1}
+        )
+        self.assertIn(
+            "OVER docs/guide.md bytes=13000 (tier guide, budget 12000)",
+            found.lines,
+        )
+        self.assertIn(
+            "OVER design/notes.md bytes=9000 (tier default, budget 8000)",
+            found.lines,
+        )
+        # The manual stands within its own tier's budget, so the
+        # budget does not list it (and never judges it at 12000).
+        self.assertFalse(any("manual.md" in line for line in found.lines))
+
+    def test_first_declared_tier_wins(self):
+        # Declaration order is the semantics: the same doc is
+        # over or within depending on which matching tier the
+        # tree declared first.
+        write(self.root, "docs/manual.md", "x" * 9_000)
+        broad_first = (
+            ("broad", 4_000, ("docs/*.md",)),
+            ("specific", 20_000, ("docs/manual.md",)),
+        )
+        found = docs_size(self.root, tiers=broad_first)
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn(
+            "OVER docs/manual.md bytes=9000 (tier broad, budget 4000)",
+            found.lines,
+        )
+        specific_first = (
+            ("specific", 20_000, ("docs/manual.md",)),
+            ("broad", 4_000, ("docs/*.md",)),
+        )
+        found = docs_size(self.root, tiers=specific_first)
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["over"], 0)
+
+    def test_tiered_all_within_budget_passes(self):
+        write(self.root, "docs/guide.md", "x" * 9_000)
+        tiers = (("guide", 12_000, ("docs/*.md",)),)
+        found = docs_size(self.root, tiers=tiers)
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.lines[-1], "no docs over budget")
+        self.assertEqual(found.fields["tiers"], ["guide"])
+
+    def test_tiered_list_all_annotates_every_row(self):
+        write(self.root, "docs/guide.md", "x" * 9_000)
+        write(self.root, "docs/small.md", "tiny\n")
+        tiers = (("guide", 12_000, ("docs/*.md",)),)
+        found = docs_size(self.root, tiers=tiers, list_all=True)
+        self.assertIn(
+            "docs/small.md bytes=5 (tier guide, budget 12000)", found.lines
+        )
+        self.assertIn(
+            "docs/guide.md bytes=9000 (tier guide, budget 12000)", found.lines
+        )
+
+    def test_negative_tier_limit_refused(self):
+        write(self.root, "docs/guide.md", "x" * 100)
+        found = docs_size(
+            self.root, tiers=(("guide", -1, ("docs/*.md",)),)
+        )
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "negative-tier-limit")
+        self.assertEqual(found.fields["tier"], "guide")
+
 
 ROUTES = (
     "version: 1\n"
@@ -1951,6 +2052,70 @@ class ProveRulesetTests(unittest.TestCase):
         self.assertIsNone(rules)
         self.assertEqual(problem, "")
 
+    def test_tiers_parse_in_declaration_order_beside_the_limit(self):
+        # Issue #279: docs-size's tiers live in the ruleset beside
+        # its limit — the limit stays the default tier's budget,
+        # and the tiers land as (name, limit, patterns) in the
+        # order the tree declared them (first match wins, so the
+        # order is part of the meaning).
+        self._rules(
+            "checks:\n"
+            "  docs-size:\n"
+            "    limit: 7000\n"
+            "    tiers:\n"
+            "      manual:\n"
+            "        limit: 20000\n"
+            '        when: ["docs/manual.md"]\n'
+            "      guide:\n"
+            "        limit: 12000\n"
+            '        when: ["docs/*.md"]\n'
+        )
+        rules, problem = prove_ruleset(self.root)
+        self.assertEqual(problem, "")
+        self.assertIsNotNone(rules)
+        self.assertEqual(rules["docs-size"]["limit"], 7000)
+        self.assertEqual(
+            rules["docs-size"]["tiers"],
+            (
+                ("manual", 20000, ("docs/manual.md",)),
+                ("guide", 12000, ("docs/*.md",)),
+            ),
+        )
+        # A check with no tiers keeps the empty default.
+        self.assertEqual(rules["catalogs"]["tiers"], ())
+
+    def test_tiered_docs_size_fails_the_umbrella(self):
+        # The umbrella runs docs-size under the tree's tiers: the
+        # changed README is judged under its door tier, and the
+        # budget failure is the umbrella's failure too.
+        self._rules(
+            "checks:\n"
+            "  docs-size:\n"
+            "    tiers:\n"
+            "      door:\n"
+            "        limit: 10\n"
+            '        when: ["README.md"]\n'
+        )
+        found = prove_diff(self.root, timeout=60)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertIn("check docs-size: FAIL", found.lines)
+        self.assertTrue(
+            any("(tier door, budget 10)" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_tiered_docs_size_within_budget_passes_the_umbrella(self):
+        self._rules(
+            "checks:\n"
+            "  docs-size:\n"
+            "    tiers:\n"
+            "      door:\n"
+            "        limit: 100000\n"
+            '        when: ["README.md"]\n'
+        )
+        found = prove_diff(self.root, timeout=60)
+        self.assertIn("check docs-size: PASS", found.lines)
+
     def test_malformed_rulesets_refuse_in_plain_words(self):
         cases = {
             "unknown check": (
@@ -1972,6 +2137,45 @@ class ProveRulesetTests(unittest.TestCase):
             "limit not a number": (
                 "checks:\n  docs-size:\n    limit: many\n",
                 "whole number of bytes",
+            ),
+            "tiers on a check without them": (
+                "checks:\n  file-cap:\n    tiers:\n      door:\n"
+                "        limit: 4000\n        when: [\"*.md\"]\n",
+                "docs-size is the only check with tiered budgets",
+            ),
+            "tiers not a mapping": (
+                "checks:\n  docs-size:\n    tiers: [door]\n",
+                "no tiers key at all",
+            ),
+            "tier not a mapping": (
+                "checks:\n  docs-size:\n    tiers:\n      door: 4000\n",
+                "not a mapping of settings",
+            ),
+            "tier unknown setting": (
+                "checks:\n  docs-size:\n    tiers:\n      door:\n"
+                "        limit: 4000\n        when: [\"*.md\"]\n"
+                "        bogus: 1\n",
+                "not a tier setting",
+            ),
+            "tier without a limit": (
+                "checks:\n  docs-size:\n    tiers:\n      door:\n"
+                "        when: [\"*.md\"]\n",
+                "sets no limit",
+            ),
+            "tier limit not a number": (
+                "checks:\n  docs-size:\n    tiers:\n      door:\n"
+                "        limit: many\n        when: [\"*.md\"]\n",
+                "whole number of bytes",
+            ),
+            "tier without patterns": (
+                "checks:\n  docs-size:\n    tiers:\n      door:\n"
+                "        limit: 4000\n",
+                "claims no docs",
+            ),
+            "tier named default": (
+                "checks:\n  docs-size:\n    tiers:\n      default:\n"
+                "        limit: 4000\n        when: [\"*.md\"]\n",
+                "that name is taken",
             ),
             "when not a list": (
                 'checks:\n  selftests:\n    when: "*.py"\n',
@@ -2038,6 +2242,12 @@ class ProveRulesetTests(unittest.TestCase):
         self.assertEqual(rules["catalogs"]["classes"], ("drift", "stale"))
         self.assertEqual(rules["load-graph"]["classes"], ("claim", "drift"))
         self.assertEqual(rules["docs-size"]["limit"], 8000)
+        # The dogfood tiers (issue #279): this repo budgets its
+        # docs by kind, in first-match order.
+        self.assertEqual(
+            [name for name, _limit, _when in rules["docs-size"]["tiers"]],
+            ["record", "manual", "door", "guide"],
+        )
 
     def test_starter_ruleset_declares_exactly_the_defaults(self):
         # Issue #274: the starter lays design/prove_rules.yaml
@@ -2065,6 +2275,9 @@ class ProveRulesetTests(unittest.TestCase):
                 entry["classes"], tuple(default.get("classes", ())), name
             )
             self.assertEqual(entry["limit"], default.get("limit"), name)
+            self.assertEqual(
+                entry["tiers"], tuple(default.get("tiers", ())), name
+            )
 
 
 if __name__ == "__main__":

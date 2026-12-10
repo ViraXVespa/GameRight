@@ -104,7 +104,13 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
     is no second signal to contradict the first.
 - `docs-size` — the doc size sweep: root, `design/`, `docs/`, and
   skill docs at or over `--limit` bytes (default 8000), largest first;
-  `--all` lists everything. A listing, so its result is INFO.
+  `--all` lists everything. A listing, so its result is INFO. Where
+  the tree's prove ruleset declares `tiers` for docs-size (below),
+  the umbrella and `status bot-status` run it as a budget instead:
+  each doc is judged under the first declared tier whose path
+  patterns claim it, at that tier's limit, and the check FAILs
+  while any doc stands over its budget — each listed row names
+  the tier it was judged under.
 - `file-cap` — the per-file-type size cap (issue #101): every file
   of each configured type under the tree's code roots is capped at
   its type's limit, and duplicate basenames within a type fail —
@@ -211,6 +217,15 @@ check, or an empty entry, keeps its default. Each entry takes:
 - `limit: N` — docs-size only: its byte limit for this tree. (The
   caps' limits are not the ruleset's to tune — they already live
   in `design/routes.yaml`'s `file_types`.)
+- `tiers:` — docs-size only: named budgets by kind of doc, the
+  demo's door / sibling / hard-stop discipline as data. Each tier
+  is a mapping with a `limit` and a `when:` list of path patterns
+  claiming its docs; a doc is judged under the first tier that
+  claims it, and the check's `limit` judges the rest (the default
+  tier). Declaring tiers makes docs-size a budget under the
+  umbrella: it FAILs while a doc stands over its tier, and each
+  listed row names the tier. Undeclared, docs-size stays the
+  flat INFO sweep it has always been.
 
 ```yaml
 checks:
@@ -220,6 +235,13 @@ checks:
     enabled: false
   docs-size:
     limit: 12000
+    tiers:
+      door:
+        limit: 4000
+        when: ["README.md", "docs/README.md"]
+      reference:
+        limit: 20000
+        when: ["docs/reference/*.md"]
 ```
 
 The failure classes are the demo's (its `check_prove.py`): verdict

@@ -288,7 +288,8 @@ answer:
   from the `prove dupes` gate, UNMAPPED / MISSING rows from
   `doc code-map check` plus stray scripts, over-budget docs
   from `prove docs-size` at the tree's declared prove-rules
-  limit, and the warnscan baseline's state
+  limit — under its declared tiers, where it declares them —
+  and the warnscan baseline's state
   (`design/warnscan-baseline.json`: a Godot tree with none
   saved has that saving as its first punch item).
 

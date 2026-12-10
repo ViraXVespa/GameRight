@@ -18,10 +18,19 @@
 #                    surface names a superseded or retired thing);
 #                    a failing check's verdict line carries them
 #   limit: N         docs-size only: its byte limit for this tree
+#   tiers:           docs-size only: named budgets by kind of
+#                    doc — each tier a limit and the path
+#                    patterns (when:) claiming its docs; a doc
+#                    is judged under the first tier that claims
+#                    it, and the limit above judges the rest
+#                    (the default tier). Declaring tiers makes
+#                    docs-size a budget: it fails while a doc
+#                    stands over its tier
 #
 # This file declares the selection this repo actually runs: every
 # check on its built-in trigger, the docs-size limit the sweep has
-# always used, and the default failure-class mapping — catalogs'
+# always used and the tiers its docs are budgeted by (issue
+# #279), and the default failure-class mapping — catalogs'
 # stale generated surfaces and retired command references are
 # drift (and stale), load-graph's status-truthfulness failures
 # are claim, contracts' parser/registry mismatches are drift.
@@ -35,6 +44,28 @@ checks:
     classes: [claim, drift]
   docs-size:
     limit: 8000
+    # Tiered budgets by kind of doc (issue #279), first match
+    # wins: the generated release record carries a tripwire,
+    # not a pressure budget — it grows by a release's entries
+    # each cut, and the tier trips only on growth no release
+    # explains; the two complete manuals are judged as
+    # manuals; the front doors are held to the flat limit as
+    # doors; every other doc in docs/ is a guide, held to the
+    # demo's hard-stop shape. The limit above judges anything
+    # no tier claims (a new design doc, say).
+    tiers:
+      record:
+        limit: 300000
+        when: ["CHANGELOG.md"]
+      manual:
+        limit: 64000
+        when: ["docs/adopting.md", "docs/doc.md"]
+      door:
+        limit: 8000
+        when: ["README.md", "ROADMAP.md", "CONVENTIONS.md", "docs/README.md"]
+      guide:
+        limit: 12000
+        when: ["docs/*.md"]
   file-cap:
   script-cap:
   gd-load:
