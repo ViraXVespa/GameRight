@@ -15,6 +15,7 @@ from gameright.core.found import Found, _missing_root, _rel, _root
 
 from . import pngimg
 from .driver import (
+    _absent_ref_notes,
     _ensure_imported,
     _log_dir,
     _preflight,
@@ -373,6 +374,8 @@ def textsize(ctx) -> tuple[str, dict]:
             return blocked.status, blocked.fields
         timeout = int(getattr(args, "timeout", 300) or 300)
         _ensure_imported(root, binary, timeout)
+        for note in _absent_ref_notes(root):
+            ctx.out.line(note)
         for vp in vps:
             w, h, dpr = cfg["viewports"][vp]
             for name in flows:
@@ -694,9 +697,11 @@ def movie(ctx) -> tuple[str, dict]:
     cfg.movie = str(raw / "f.png")
     timeout = int(getattr(args, "timeout", 1800) or 1800)
     _ensure_imported(game, binary, timeout)
+    ref_notes = _absent_ref_notes(game)
     outcome = _run_godot(game, binary, work / "end.png", cfg, timeout)
     at = movie_marks(outcome.output.splitlines())
     lines = [f"# shot movie: {name} scenario={data['movies'][name].get('scenario')} game={game}"]
+    lines += ref_notes
     lines += outcome.lines
     if outcome.status != "PASS" or "end" not in at:
         lines.append("the recording did not reach its end mark; no clip was cut.")
@@ -905,8 +910,10 @@ def fullmap(ctx) -> tuple[str, dict]:
     cfg.frames_dir = str(tiles)
     timeout = max(int(getattr(args, "timeout", 900) or 900), 900)
     _ensure_imported(root, binary, timeout)
+    ref_notes = _absent_ref_notes(root)
     outcome = _run_godot(root, binary, tiles / "last.png", cfg, timeout)
     lines = [f"# shot fullmap: seed={seed} floor={floor_n}"]
+    lines += ref_notes
     lines += outcome.lines
     if outcome.status != "PASS":
         ctx.out.extend(lines)
@@ -1039,6 +1046,8 @@ def tutorial(ctx) -> tuple[str, dict]:
         return blocked.status, blocked.fields
     timeout = int(getattr(args, "timeout", 600) or 600)
     _ensure_imported(root, binary, timeout)
+    for note in _absent_ref_notes(root):
+        ctx.out.line(note)
     log_dir = _log_dir(ctx, root)
     by_flow: dict[str, list[str]] = {}
     for tid, spec in topics.items():
