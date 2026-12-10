@@ -64,12 +64,14 @@ def register(registry: Registry) -> None:
         Command(
             name="docs-size",
             group="prove",
-            help="Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first. With --dupes, run the repeated-sentence sweep instead (the demo's doc signal-to-noise half): sentences standing in two or more docs, each a candidate for one canonical home — a repeat confessed in the allow file with a written why stands resolved.",
+            help="Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first. Under the prove umbrella the sweep judges by the ruleset's tiers, and that judgement ratchets against a size baseline (design/docs-baseline.json when it stands): recorded debt stands, new or grown debt fails, and a shrunk entry fails until the baseline is re-saved. With --dupes, run the repeated-sentence sweep instead (the demo's doc signal-to-noise half): sentences standing in two or more docs, each a candidate for one canonical home — a repeat confessed in the allow file with a written why stands resolved.",
             handler="gameright.prove.prove:docs_size_cmd",
             args=(
                 prove_root,
                 Arg("limit", type="int", default=8000, help="Size limit in bytes (default 8000)."),
                 Arg("all", kind="flag", help="List every doc, not only those at or over the limit."),
+                Arg("baseline", help="Size baseline the tier judgement ratchets against (default design/docs-baseline.json when it stands; an empty value disables the ratchet)."),
+                Arg("save-baseline", help="Write the current over-budget docs, judged under the tree's prove-ruleset tiers, as a size baseline JSON here."),
                 Arg("dupes", kind="flag", help="Run the repeated-sentence sweep over the same doc set instead of the size sweep (--limit and --all do not apply)."),
                 Arg("min-chars", type="int", default=60, help="--dupes: minimum normalized sentence length to compare (default 60)."),
                 Arg("allow", help="--dupes: allow file naming the confessed repeats (default design/doc-dupes-allow.json)."),
@@ -80,12 +82,14 @@ def register(registry: Registry) -> None:
         Command(
             name="file-cap",
             group="prove",
-            help="Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope — package for python, roots for gdscript — or off, with a dupe_allow list).",
+            help="Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope — package for python, roots for gdscript — or off, with a dupe_allow list). The size verdict ratchets against a size baseline (design/file-cap-baseline.json when it stands): recorded debt stands, new or grown debt fails, and a shrunk entry fails until the baseline is re-saved; duplicate basenames are never baselined.",
             handler="gameright.prove.prove:file_cap_cmd",
             args=(
                 prove_root,
                 Arg("type", help="Check only this configured file type (e.g. python)."),
                 Arg("limit", type="int", help="Override the cap in bytes for the --type type (requires --type)."),
+                Arg("baseline", help="Size baseline the verdict ratchets against (default design/file-cap-baseline.json when it stands; an empty value disables the ratchet)."),
+                Arg("save-baseline", help="Write the current over-cap files as a size baseline JSON here (the whole standing debt; takes no --type/--limit slice)."),
             ),
         )
     )

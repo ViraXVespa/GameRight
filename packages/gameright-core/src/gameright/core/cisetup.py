@@ -39,8 +39,26 @@ on the tree never gets a job:
 - **file-cap** — the tree's effective code roots hold at least
   one file of a configured file type (``prove file-cap`` INFOs
   over an empty universe — issue #64's no-vacuous-PASS rule).
+- **script-cap** — the tree carries at least one ``.gd`` file
+  (``prove script-cap`` reports a tree with no scripts in plain
+  words and checks nothing; wiring it there would be a vacuous
+  green). Added with the dogfood pass (issue #283): the surface
+  predates the generator, and a Godot tree's scripts are as much
+  a CI citizen as its Python files.
 - **deps** — the tree carries its own ``deps.toml`` at the root
   (``prove deps`` reads the manifest a tree carries).
+- **prove** — the tree declares its prove ruleset in
+  ``design/prove_rules.yaml`` (issue #283). The job is the
+  changelog job's shape — pull-request only, full-history
+  checkout — because the umbrella is diff-driven: it selects
+  the checks the change set needs from the tree's own ruleset
+  and runs them under one verdict. A tree without a ruleset
+  gets no prove job: the umbrella's built-in default selection
+  is a local convenience, not a declaration a tree has made
+  about its CI. docs-size deliberately gets no job of its own:
+  standalone it is the flat INFO sweep, which cannot fail, so
+  a job for it would be a vacuous green — its tier judgement
+  rides this surface, where the ruleset drives it.
 
 A routes.yaml that is present but unreadable, or a code_roots /
 file_types declaration the readers refuse, is a problem in plain
@@ -142,12 +160,13 @@ CODE_MAP_REL = "design/code-map.md"
 ROUTES_REL = "design/routes.yaml"
 TASKS_REL = "design/tasks"
 DEPS_REL = "deps.toml"
+PROVE_RULES_REL = "design/prove_rules.yaml"
 
 # Surface keys in job order: the order jobs appear in the generated
 # workflow and in this command's report lines.
 SURFACE_ORDER = (
     "changelog", "roadmap", "code-map", "contracts", "load-graph",
-    "tasks", "file-cap", "deps",
+    "tasks", "file-cap", "script-cap", "deps", "prove",
 )
 
 # What each surface's job is called, for the report lines.
@@ -159,7 +178,9 @@ SURFACE_TITLES = {
     "load-graph": "routing check (prove load-graph)",
     "tasks": "task check (doc task check)",
     "file-cap": "file cap check (prove file-cap)",
+    "script-cap": "script cap check (prove script-cap)",
     "deps": "dependency check (prove deps)",
+    "prove": "diff-driven prove (prove prove)",
 }
 
 # The surfaces whose generated files an auto-render can keep fresh:
@@ -219,6 +240,15 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         extensions = tuple(ext for entry in types for ext in entry.extensions)
         if _typed_file_count(root, roots, extensions):
             surfaces.add("file-cap")
+
+    if any(
+        name.endswith(".gd")
+        for _dirpath, filenames in _walk(root)
+        for name in filenames
+    ):
+        surfaces.add("script-cap")
+    if (root / PROVE_RULES_REL).is_file():
+        surfaces.add("prove")
 
     return [key for key in SURFACE_ORDER if key in surfaces], problems
 
@@ -308,6 +338,32 @@ def _changelog_job(version: str) -> list[str]:
     ]
 
 
+def _prove_job(version: str) -> list[str]:
+    # The changelog job's shape, for the same reason: the umbrella
+    # is diff-driven, so it needs the PR base ref and a full-history
+    # checkout to read the range, and a workflow_dispatch run has
+    # no base ref to diff against.
+    return [
+        "  prove:",
+        "    if: github.event_name == 'pull_request'",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          fetch-depth: 0",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        '          python-version: "3.12"',
+        *_install_step(version),
+        "      - name: Prove the change set under the tree's ruleset",
+        "        env:",
+        "          BASE_REF: origin/${{ github.base_ref }}",
+        *_run_lines(
+            'gameright prove prove --root . --range "$BASE_REF...HEAD"'
+        ),
+    ]
+
+
 _JOB_BUILDERS = {
     "roadmap": lambda version: _plain_job(
         "roadmap", "Check the roadmap", "gameright doc roadmap check --root .", version
@@ -326,6 +382,9 @@ _JOB_BUILDERS = {
     ),
     "file-cap": lambda version: _plain_job(
         "file-cap", "Check the file caps", "gameright prove file-cap --root .", version
+    ),
+    "script-cap": lambda version: _plain_job(
+        "script-cap", "Check the script caps", "gameright prove script-cap --root .", version
     ),
     "deps": lambda version: _plain_job(
         "deps", "Check the declared dependencies", "gameright prove deps", version
@@ -357,6 +416,8 @@ def render_workflow(surfaces: list[str], version: str) -> str:
             continue
         if key == "changelog":
             lines += _changelog_job(version)
+        elif key == "prove":
+            lines += _prove_job(version)
         else:
             lines += _JOB_BUILDERS[key](version)
         lines.append("")
@@ -467,8 +528,8 @@ def build_ci(
             f"No GameRight check surfaces found under {root}: no "
             f"{CHANGELOG_REL} or {UNRELEASED_REL}/ (the changelog scheme), "
             f"no {ROADMAP_REL}, no {CODE_MAP_REL}, no {ROUTES_REL}, no "
-            f"{TASKS_REL}/, no {DEPS_REL}, and no code files under the "
-            "tree's code roots.",
+            f"{TASKS_REL}/, no {DEPS_REL}, no {PROVE_RULES_REL}, no .gd "
+            "files, and no code files under the tree's code roots.",
             "There is nothing to wire into CI yet. Adopt a surface first "
             "(docs/adopting.md walks through them), then run "
             "`gameright setup ci` again. Nothing was written.",

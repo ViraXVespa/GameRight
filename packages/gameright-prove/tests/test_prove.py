@@ -273,6 +273,81 @@ class DocsSizeTests(unittest.TestCase):
         self.assertEqual(found.fields["error"], "negative-tier-limit")
         self.assertEqual(found.fields["tier"], "guide")
 
+    # -- the size baseline over the tier judgement (issue #283) --
+
+    TIERS = (("guide", 12_000, ("docs/*.md",)),)
+
+    def _save_docs_baseline(self) -> None:
+        found = docs_size(
+            self.root,
+            tiers=self.TIERS,
+            save_baseline="design/docs-baseline.json",
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_saved_baseline_acquits_standing_over_budget_docs(self):
+        write(self.root, "docs/guide.md", "x" * 13_000)
+        self._save_docs_baseline()
+        found = docs_size(self.root, tiers=self.TIERS)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["over"], 1)
+        self.assertEqual(found.fields["baselined"], 1)
+        self.assertEqual(found.fields["unbaselined"], 0)
+        self.assertTrue(
+            any("OVER docs/guide.md" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_new_and_grown_docs_fail_against_the_baseline(self):
+        write(self.root, "docs/guide.md", "x" * 13_000)
+        self._save_docs_baseline()
+        write(self.root, "docs/guide.md", "x" * 14_000)
+        write(self.root, "docs/other.md", "x" * 13_000)
+        found = docs_size(self.root, tiers=self.TIERS)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["unbaselined"], 2)
+        self.assertTrue(
+            any(line.startswith("GREW\t") for line in found.lines),
+            found.lines,
+        )
+        self.assertTrue(
+            any(line.startswith("NEW\t") for line in found.lines),
+            found.lines,
+        )
+
+    def test_shrunk_doc_is_stale_until_the_baseline_is_resaved(self):
+        write(self.root, "docs/guide.md", "x" * 13_000)
+        self._save_docs_baseline()
+        write(self.root, "docs/guide.md", "x" * 12_500)
+        found = docs_size(self.root, tiers=self.TIERS)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["stale"], 1)
+        self._save_docs_baseline()
+        self.assertEqual(
+            docs_size(self.root, tiers=self.TIERS).status, "PASS"
+        )
+
+    def test_flat_sweep_never_ratchets(self):
+        # The baseline belongs to the tier judgement: the flat
+        # sweep stays the long-standing INFO listing even with a
+        # baseline file standing in the tree.
+        write(self.root, "docs/guide.md", "x" * 13_000)
+        write(
+            self.root,
+            "design/docs-baseline.json",
+            '[{"path": "docs/guide.md", "bytes": 13000}]\n',
+        )
+        found = docs_size(self.root)
+        self.assertEqual(found.status, "INFO")
+        self.assertNotIn("baseline", found.fields)
+
+    def test_malformed_docs_baseline_fails_plainly(self):
+        write(self.root, "docs/guide.md", "x" * 13_000)
+        write(self.root, "design/docs-baseline.json", "{broken\n")
+        found = docs_size(self.root, tiers=self.TIERS)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "size-baseline-unreadable")
+
 
 ROUTES = (
     "version: 1\n"

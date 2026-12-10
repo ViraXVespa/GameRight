@@ -105,6 +105,150 @@ def _emit(ctx, found: Found) -> tuple[str, dict]:
 
 
 # --------------------------------------------------------------------------
+# size baselines — the warnscan ratchet for the size checks (issue #283)
+# --------------------------------------------------------------------------
+
+# The demo's warnscan discipline, carried to the two size checks
+# whose honest first run on a standing tree FAILs on debt the tree
+# already carries: a committed JSON baseline records the standing
+# over-cap / over-budget files with their byte sizes, and the check
+# ratchets against it. A recorded file standing at exactly its
+# recorded size is standing debt — listed in the check's rows as
+# always, counted in its fields, but not a failure. Anything the
+# baseline does not cover exactly is a failure: a file over the cap
+# that the baseline never recorded (new debt), a recorded file that
+# GREW past its recorded size (new debt on old debt), and a recorded
+# entry that no longer stands — its file shrank under the cap,
+# shrank but still stands over it, or vanished — which fails with
+# the re-save remedy, so the baseline only ever shrinks
+# (shrink-only: the doc-dupes allow file's stale-entry rule, the
+# warnscan baseline's ratchet, one shape). No baseline file, no
+# ratchet: the checks behave exactly as they did before it existed.
+# The baseline is data in the tree, written by the check's own
+# --save-baseline, never by hand-tuning the caps it ratchets
+# against.
+
+FILE_CAP_BASELINE = "design/file-cap-baseline.json"
+DOCS_BASELINE = "design/docs-baseline.json"
+
+
+def _load_size_baseline(root: Path, rel: str) -> tuple[dict[str, int] | None, str]:
+    """({path: bytes} | None, problem) for a size baseline file.
+
+    None entries means no baseline file stands at rel — the
+    ratchet simply does not engage. A file that stands but cannot
+    be read as a list of {"path", "bytes"} records is a problem
+    in plain words: a broken baseline must never silently read
+    as no baseline, or the ratchet would acquit nothing and the
+    failure would look like new debt everywhere."""
+    path = root / rel
+    if not path.is_file():
+        return None, ""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        return None, f"the size baseline at {rel} could not be read: {exc}"
+    if not isinstance(data, list):
+        return None, (
+            f"the size baseline at {rel} must be a JSON list of "
+            '{"path", "bytes"} records, one per standing file'
+        )
+    entries: dict[str, int] = {}
+    for index, entry in enumerate(data):
+        if (
+            not isinstance(entry, dict)
+            or not isinstance(entry.get("path"), str)
+            or not entry.get("path")
+            or not isinstance(entry.get("bytes"), int)
+            or isinstance(entry.get("bytes"), bool)
+        ):
+            return None, (
+                f"the size baseline at {rel} entry {index + 1} is not a "
+                '{"path", "bytes"} record naming a file and its size'
+            )
+        entries[entry["path"]] = entry["bytes"]
+    return entries, ""
+
+
+def _write_size_baseline(root: Path, rel: str, over: dict[str, int]) -> None:
+    """Write the standing over map as a baseline file: the records
+    sorted by path, so the file diffs cleanly as debt is paid down."""
+    payload = [{"path": path, "bytes": over[path]} for path in sorted(over)]
+    target = root / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+
+def _baseline_split(
+    over: dict[str, int], baseline: dict[str, int]
+) -> tuple[dict[str, int], dict[str, int], dict[str, int], dict[str, int]]:
+    """(standing, new, grown, stale) of an over map against a baseline.
+
+    standing: recorded, at exactly the recorded size. new: over,
+    never recorded. grown: recorded, now larger than recorded.
+    stale: recorded, but the file now stands smaller (still over
+    or back under the cap) or is gone — the entry no longer
+    stands, and the baseline must be re-saved to bank the shrink."""
+    standing: dict[str, int] = {}
+    new: dict[str, int] = {}
+    grown: dict[str, int] = {}
+    for path, size in over.items():
+        recorded = baseline.get(path)
+        if recorded is None:
+            new[path] = size
+        elif size == recorded:
+            standing[path] = size
+        elif size > recorded:
+            grown[path] = size
+    stale = {
+        path: recorded
+        for path, recorded in baseline.items()
+        if over.get(path) is None or over[path] < recorded
+    }
+    return standing, new, grown, stale
+
+
+def _baseline_lines(
+    check: str,
+    rel: str,
+    baseline: dict[str, int],
+    standing: dict[str, int],
+    new: dict[str, int],
+    grown: dict[str, int],
+    stale: dict[str, int],
+    over: dict[str, int],
+) -> list[str]:
+    """The ratchet's report lines, shared by both size checks."""
+    lines = [
+        f"baseline: {rel} records {len(baseline)} standing file(s); "
+        f"{len(standing)} stand as recorded"
+    ]
+    for path, size in sorted(new.items(), key=lambda row: (-row[1], row[0])):
+        lines.append(
+            f"NEW\t{size}\t{path} — over the limit and not in the baseline"
+        )
+    for path, size in sorted(grown.items(), key=lambda row: (-row[1], row[0])):
+        lines.append(
+            f"GREW\t{size}\t{path} — the baseline records "
+            f"{baseline[path]} bytes; growth on baselined debt is new debt"
+        )
+    for path, recorded in sorted(stale.items()):
+        now = over.get(path)
+        now_desc = f"{now} bytes" if now is not None else "under the limit or gone"
+        lines.append(
+            f"STALE\t{path} — the baseline records {recorded} bytes, "
+            f"the file now stands at {now_desc}"
+        )
+    if new or grown or stale:
+        lines.append(
+            "The baseline is the standing debt, not a pardon: pay the "
+            "new debt down, or — after a deliberate change — re-save "
+            f"it with: gameright prove {check} --save-baseline {rel}"
+        )
+    return lines
+
+
+# --------------------------------------------------------------------------
 # docs-size — the doc size sweep
 # --------------------------------------------------------------------------
 
@@ -141,6 +285,8 @@ def docs_size(
     limit: int = DOCS_SIZE_BYTES,
     tiers: tuple = (),
     list_all: bool = False,
+    baseline: str | None = None,
+    save_baseline: str | None = None,
 ) -> Found:
     """List docs at or over the size limit, largest first (a sweep).
 
@@ -152,7 +298,16 @@ def docs_size(
     doc stands over its budget and PASSes when every doc
     stands within its own, and each listed row names the tier
     it was judged under. Undeclared, the behaviour is exactly
-    the long-standing sweep: one flat limit, an INFO listing."""
+    the long-standing sweep: one flat limit, an INFO listing.
+
+    In tiers mode the verdict ratchets against a size baseline
+    (issue #283; see the baseline section above): `baseline`
+    names the file — None reads the conventional
+    design/docs-baseline.json when it stands, "" disables the
+    ratchet — and `save_baseline` writes the current over-budget
+    map to the named file instead of judging against one. The
+    flat sweep carries no baseline: an INFO listing fails
+    nothing, so there is no verdict to ratchet."""
     if limit < 0:
         return Found(
             lines=[
@@ -232,15 +387,58 @@ def docs_size(
         )
     if not over_rows and not list_all:
         lines.append("no docs over budget")
+    fields = {
+        "files": len(files),
+        "over": len(over_rows),
+        "limit": limit,
+        "tiers": [name for name, _tier_limit, _patterns in tiers],
+        "over_by_tier": over_by_tier,
+    }
+    over_map = {rel: size for size, rel, _tier_name, _budget in over_rows}
+    if save_baseline:
+        _write_size_baseline(root, save_baseline, over_map)
+        lines.append(
+            f"baseline: wrote {len(over_map)} standing over-budget "
+            f"doc(s) to {save_baseline}"
+        )
+        return Found(
+            lines=lines,
+            status="PASS",
+            fields={**fields, "baseline": save_baseline, "baselined": len(over_map)},
+        )
+    baseline_rel = DOCS_BASELINE if baseline is None else baseline
+    recorded = None
+    if baseline_rel:
+        recorded, problem = _load_size_baseline(root, baseline_rel)
+        if problem:
+            return Found(
+                lines=[
+                    f"docs-size: the size baseline could not be used: {problem}",
+                    "Fix the baseline file or remove it; the standing "
+                    "debt was not judged against it.",
+                ],
+                status="FAIL",
+                fields={"error": "size-baseline-unreadable", "files": len(files)},
+            )
+    if recorded is None:
+        return Found(
+            lines=lines,
+            status="FAIL" if over_rows else "PASS",
+            fields=fields,
+        )
+    standing, new, grown, stale = _baseline_split(over_map, recorded)
+    lines += _baseline_lines(
+        "docs-size", baseline_rel, recorded, standing, new, grown, stale, over_map
+    )
     return Found(
         lines=lines,
-        status="FAIL" if over_rows else "PASS",
+        status="FAIL" if (new or grown or stale) else "PASS",
         fields={
-            "files": len(files),
-            "over": len(over_rows),
-            "limit": limit,
-            "tiers": [name for name, _tier_limit, _patterns in tiers],
-            "over_by_tier": over_by_tier,
+            **fields,
+            "baseline": baseline_rel,
+            "baselined": len(standing),
+            "unbaselined": len(new) + len(grown),
+            "stale": len(stale),
         },
     )
 
@@ -488,6 +686,8 @@ def file_cap(
     *,
     type_name: str | None = None,
     limit: int | None = None,
+    baseline: str | None = None,
+    save_baseline: str | None = None,
 ) -> Found:
     """Size cap and duplicate basenames, per configured file type.
 
@@ -531,7 +731,20 @@ def file_cap(
     type carries its own limit), so it is refused in plain words.
     A run whose selected types hold no files at all examined
     nothing, and says so as an INFO — never a vacuous PASS
-    (issue #64's rule)."""
+    (issue #64's rule).
+
+    The verdict ratchets against a size baseline (issue #283;
+    see the baseline section above): `baseline` names the
+    file — None reads the conventional
+    design/file-cap-baseline.json when it stands, "" disables
+    the ratchet — and `save_baseline` writes the current
+    over-cap map to the named file instead of judging against
+    one. The baseline covers the size debt only: duplicate
+    basenames fail as they always have. A sliced run (a
+    ``type_name`` or ``limit`` override) never consults or
+    writes one — the baseline records the whole standing debt
+    under the declared caps, not a slice of it — and says so
+    when a baseline file stands."""
     if limit is not None and limit < 0:
         return Found(
             lines=[
@@ -668,17 +881,73 @@ def file_cap(
     )
     if not (over_rows or dupe_rows):
         lines.append("no oversize files, no duplicate basenames")
-    problems = len(over_rows) + len(dupe_rows)
+    fields = {
+        "checked": checked,
+        "types": len(types),
+        "over": len(over_rows),
+        "band": len(band_rows),
+        "dupes": len(dupe_rows),
+        "roots": ",".join(roots),
+    }
+    over_map = {rel: size for size, rel, _name, _cap in over_rows}
+    sliced = type_name is not None or limit is not None
+    if save_baseline:
+        _write_size_baseline(root, save_baseline, over_map)
+        lines.append(
+            f"baseline: wrote {len(over_map)} standing over-cap "
+            f"file(s) to {save_baseline}"
+        )
+        if dupe_rows:
+            lines.append(
+                "The baseline covers the size debt only; the duplicate "
+                "basenames above are not baselined and still fail."
+            )
+        return Found(
+            lines=[header] + lines,
+            status="FAIL" if dupe_rows else "PASS",
+            fields={**fields, "baseline": save_baseline, "baselined": len(over_map)},
+        )
+    baseline_rel = FILE_CAP_BASELINE if baseline is None else baseline
+    recorded = None
+    if baseline_rel and not sliced:
+        recorded, problem = _load_size_baseline(root, baseline_rel)
+        if problem:
+            return Found(
+                lines=[
+                    f"file-cap: the size baseline could not be used: {problem}",
+                    "Fix the baseline file or remove it; the standing "
+                    "debt was not judged against it.",
+                ],
+                status="FAIL",
+                fields={"error": "size-baseline-unreadable", "checked": checked},
+            )
+    if sliced and baseline_rel and (root / baseline_rel).is_file():
+        lines.append(
+            f"baseline: {baseline_rel} stands but was not consulted — "
+            "a --type/--limit run judges a slice, and the baseline "
+            "records the whole standing debt"
+        )
+    if recorded is None:
+        problems = len(over_rows) + len(dupe_rows)
+        return Found(
+            lines=[header] + lines,
+            status="FAIL" if problems else "PASS",
+            fields=fields,
+        )
+    standing, new, grown, stale = _baseline_split(over_map, recorded)
+    lines += _baseline_lines(
+        "file-cap", baseline_rel, recorded, standing, new, grown, stale, over_map
+    )
+    problems = len(new) + len(grown) + len(stale) + len(dupe_rows)
     return Found(
         lines=[header] + lines,
         status="FAIL" if problems else "PASS",
         fields={
-            "checked": checked,
-            "types": len(types),
-            "over": len(over_rows),
-            "band": len(band_rows),
-            "dupes": len(dupe_rows),
-            "roots": ",".join(roots),
+            **fields,
+            "baseline": baseline_rel,
+            "baselined": len(standing),
+            "unbaselined": len(new) + len(grown),
+            "stale": len(stale),
         },
     )
 
@@ -2929,7 +3198,22 @@ def load_graph_cmd(ctx) -> tuple[str, dict]:
 
 
 def docs_size_cmd(ctx) -> tuple[str, dict]:
+    save_baseline = getattr(ctx.args, "save_baseline", None) or None
     if bool(getattr(ctx.args, "dupes", False)):
+        if save_baseline:
+            return _emit(
+                ctx,
+                Found(
+                    lines=[
+                        "--save-baseline does not apply to --dupes: the "
+                        "repeated-sentence sweep keeps its confessions in "
+                        "its allow file (design/doc-dupes-allow.json), "
+                        "not in a size baseline. Nothing was written."
+                    ],
+                    status="FAIL",
+                    fields={"error": "save-baseline-with-dupes"},
+                ),
+            )
         return _emit(
             ctx,
             doc_dupes(
@@ -2941,24 +3225,90 @@ def docs_size_cmd(ctx) -> tuple[str, dict]:
                 allow_rel=getattr(ctx.args, "allow", None) or DOC_DUPES_ALLOW,
             ),
         )
+    if save_baseline:
+        # A size baseline records debt judged under the tree's
+        # budgets, so saving one runs the tier judgement the
+        # umbrella runs — the flat standalone sweep judges nothing.
+        rules, problem = prove_ruleset(_root(ctx))
+        if problem:
+            return _emit(
+                ctx,
+                Found(
+                    lines=[
+                        "docs-size: the tree's prove ruleset could not "
+                        f"be used: {problem}",
+                        "A size baseline records the debt the ruleset's "
+                        "tiers judge; fix the ruleset (or remove it) "
+                        "before saving one. Nothing was written.",
+                    ],
+                    status="FAIL",
+                    fields={"error": "prove-rules-unusable"},
+                ),
+            )
+        if rules is None:
+            return _emit(
+                ctx,
+                Found(
+                    lines=[
+                        f"docs-size: this tree declares no prove ruleset "
+                        f"({PROVE_RULES_FILE}), so its docs are judged "
+                        "under no tiers and there is no budget debt for "
+                        "a baseline to record. Declare the ruleset "
+                        "first. Nothing was written."
+                    ],
+                    status="FAIL",
+                    fields={"error": "no-ruleset"},
+                ),
+            )
+        entry = rules["docs-size"]
+        return _emit(
+            ctx,
+            docs_size(
+                _root(ctx),
+                limit=entry["limit"],
+                tiers=entry["tiers"],
+                save_baseline=save_baseline,
+            ),
+        )
     return _emit(
         ctx,
         docs_size(
             _root(ctx),
             limit=int(getattr(ctx.args, "limit", DOCS_SIZE_BYTES) or DOCS_SIZE_BYTES),
             list_all=bool(getattr(ctx.args, "all", False)),
+            baseline=getattr(ctx.args, "baseline", None),
         ),
     )
 
 
 def file_cap_cmd(ctx) -> tuple[str, dict]:
     raw_limit = getattr(ctx.args, "limit", None)
+    type_name = getattr(ctx.args, "type", None) or None
+    limit = int(raw_limit) if raw_limit is not None else None
+    save_baseline = getattr(ctx.args, "save_baseline", None) or None
+    if save_baseline and (type_name is not None or limit is not None):
+        return _emit(
+            ctx,
+            Found(
+                lines=[
+                    "--save-baseline does not take a --type/--limit "
+                    "slice: the baseline records the whole standing "
+                    "debt under the declared caps, and a slice would "
+                    "record only part of it as if it were the whole. "
+                    "Re-run without --type/--limit. Nothing was written."
+                ],
+                status="FAIL",
+                fields={"error": "save-baseline-with-slice"},
+            ),
+        )
     return _emit(
         ctx,
         file_cap(
             _root(ctx),
-            type_name=getattr(ctx.args, "type", None) or None,
-            limit=int(raw_limit) if raw_limit is not None else None,
+            type_name=type_name,
+            limit=limit,
+            baseline=getattr(ctx.args, "baseline", None),
+            save_baseline=save_baseline,
         ),
     )
 

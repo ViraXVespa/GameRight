@@ -26,6 +26,7 @@ from gameright.core.found import (
     read_routes,
     routes_jobs,
     ship_config,
+    stray_ok,
     task_owners,
 )
 
@@ -330,6 +331,77 @@ class CodeRootsTests(unittest.TestCase):
             (root / "design" / "routes.yaml").mkdir()  # a directory, not a file
             roots, problem = code_roots(root)
             self.assertEqual(roots, [])
+            self.assertNotEqual(problem, "")
+
+
+class StrayOkTests(unittest.TestCase):
+    """Issue #283: the stray-ok folders a tree declares in
+    design/routes.yaml (top-level stray_ok) are the fixture-script
+    homes script-cap acquits of the stray rule — the demo's
+    STRAY_OK as the tree's own data. Undeclared means an empty
+    list; a broken declaration is a problem, never a silent
+    default."""
+
+    def _tree(self, td: str, routes_text: str | None) -> Path:
+        root = Path(td)
+        if routes_text is not None:
+            (root / "design").mkdir(parents=True)
+            (root / "design" / "routes.yaml").write_text(routes_text, encoding="utf-8")
+        return root
+
+    def test_no_routes_file_is_an_empty_list(self):
+        with tempfile.TemporaryDirectory() as td:
+            folders, problem = stray_ok(self._tree(td, None))
+            self.assertEqual(problem, "")
+            self.assertEqual(folders, [])
+
+    def test_routes_without_stray_ok_is_an_empty_list(self):
+        with tempfile.TemporaryDirectory() as td:
+            folders, problem = stray_ok(self._tree(td, "code_roots: [src]\n"))
+            self.assertEqual(problem, "")
+            self.assertEqual(folders, [])
+
+    def test_flow_list_declaration(self):
+        with tempfile.TemporaryDirectory() as td:
+            folders, problem = stray_ok(
+                self._tree(td, "stray_ok: [benchmarks, examples]\n"))
+            self.assertEqual(problem, "")
+            self.assertEqual(folders, ["benchmarks", "examples"])
+
+    def test_block_list_declaration_dedupes(self):
+        with tempfile.TemporaryDirectory() as td:
+            folders, problem = stray_ok(self._tree(
+                td, "stray_ok:\n  - examples\n  - examples\n"))
+            self.assertEqual(problem, "")
+            self.assertEqual(folders, ["examples"])
+
+    def test_scalar_declaration_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            folders, problem = stray_ok(self._tree(td, "stray_ok: examples\n"))
+            self.assertEqual(folders, [])
+            self.assertIn("stray_ok", problem)
+
+    def test_empty_list_declaration_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            folders, problem = stray_ok(self._tree(td, "stray_ok: []\n"))
+            self.assertEqual(folders, [])
+            self.assertIn("stray_ok", problem)
+
+    def test_nested_and_escaping_entries_are_problems(self):
+        for text in ("stray_ok: [examples/deep]\n", "stray_ok: [../outside]\n",
+                     "stray_ok: [/abs]\n"):
+            with tempfile.TemporaryDirectory() as td:
+                folders, problem = stray_ok(self._tree(td, text))
+                self.assertEqual(folders, [], text)
+                self.assertIn("stray_ok", problem, text)
+
+    def test_unreadable_routes_are_a_problem(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._tree(td, None)
+            (root / "design").mkdir()
+            (root / "design" / "routes.yaml").mkdir()  # a directory, not a file
+            folders, problem = stray_ok(root)
+            self.assertEqual(folders, [])
             self.assertNotEqual(problem, "")
 
 
