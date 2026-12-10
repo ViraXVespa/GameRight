@@ -282,16 +282,50 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install Pillow numpy opencv-python-headless
           "$RUNNER_TEMP/venv/bin/pip" install --no-index --find-links wheelhouse "${{ matrix.package }}"
       - name: Run this package's suite alone
+        env:
+          # Packages excused from carrying their own suite, named here
+          # so the excuse stands where a reader can challenge it.
+          # Empty today: every package carries a suite. A package with
+          # no tests directory and no name here FAILS this leg in plain
+          # words — a leg that passes by doing nothing is false proof
+          # (issue #335).
+          TESTLESS_EXEMPTIONS: ""
         run: |
-          if [ -d "packages/${{ matrix.package }}/tests" ]; then
-            "$RUNNER_TEMP/venv/bin/python" -m unittest discover -s "packages/${{ matrix.package }}/tests"
+          pkg="${{ matrix.package }}"
+          tests_dir="packages/$pkg/tests"
+          if [ -d "$tests_dir" ]; then
+            log="$RUNNER_TEMP/$pkg-suite.log"
+            if ! "$RUNNER_TEMP/venv/bin/python" -m unittest discover -s "$tests_dir" >"$log" 2>&1; then
+              cat "$log"
+              exit 1
+            fi
+            cat "$log"
+            if grep -q "^Ran 0 tests" "$log"; then
+              echo "::error::$pkg has a tests directory but its suite discovers zero tests — a suite that runs nothing proves nothing (issue #335)."
+              exit 1
+            fi
+          else
+            case " $TESTLESS_EXEMPTIONS " in
+              *" $pkg "*)
+                echo "$pkg carries no suite and stands as a named exemption in this workflow (TESTLESS_EXEMPTIONS) — this leg proves its install independence only."
+                ;;
+              *)
+                echo "::error::$pkg has no tests directory ($tests_dir) and is not a named exemption. Give it a suite, or name it in TESTLESS_EXEMPTIONS in ci.yml with the reason (issue #335)."
+                exit 1
+                ;;
+            esac
           fi
 
   # The wheelhouse install test: the metapackage, installed from the
   # built wheels with no index for the GameRight distributions
   # themselves (third-party deps — Pillow/numpy/OpenCV — are installed
   # from the index first; the GameRight set comes only from the
-  # wheelhouse), must yield the full federated registry.
+  # wheelhouse), must yield the full federated registry. What "full"
+  # means — the command count, the groups to exercise — is derived
+  # from the loaded registry itself (gameright.core.wheelsmoke),
+  # never a number or a list written here: a hardcoded expectation is
+  # a check that passes by absence the day the registry outgrows it
+  # (issue #335).
   wheelhouse:
     needs: build-wheels
     runs-on: ubuntu-latest
@@ -312,12 +346,6 @@ jobs:
       - name: Smoke the full registry from the installed metapackage
         run: |
           "$RUNNER_TEMP/venv/bin/python" - <<'PYEOF'
-          from gameright.core.registry import load_registry
-          count = len(load_registry().commands())
-          assert count == 83, f"expected the full 83-command registry, got {count}"
-          print(f"registry OK: {count} commands")
+          from gameright.core.wheelsmoke import main
+          raise SystemExit(main())
           PYEOF
-          for group in look prove doc media img ship shot lint setup status; do
-            "$RUNNER_TEMP/venv/bin/gameright" "$group" about > /dev/null
-            echo "group OK: $group"
-          done
