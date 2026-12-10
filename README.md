@@ -35,7 +35,7 @@ The MCP surface is served, not just generated:
 as a tool, dispatched through the same handlers as the CLI —
 read-only by default, with `--write` allowing the write commands.
 
-This is a focused harness at 0.1.x, not a framework or an IDE —
+This is a focused harness at 0.2.0, not a framework or an IDE —
 that narrowness is deliberate. Nothing here was designed up
 front as a suite: every tool exists because a real need arose
 while building a game with agents, and a new tool earns its
@@ -222,11 +222,14 @@ wording:
 > harness used more tokens.
 
 A second subject (attrs, the generic path) is measured on the
-current version line in the same record; the cells still owed
-— MCP-enabled with-arms, a full-tier trial under the current
-full-configuration definition, setup-cost replication — are
-tracked on the repo's issue board, and until they land the
-qualified wording above is the claim.
+current version line in the same record, and two of the cell
+families once listed here as still owed have since landed in
+that record: the full-tier trial under the current
+full-configuration definition, and the setup-cost replication
+(both at 0.1.6). The one cell family still owed is the
+MCP-enabled with-arms, tracked on the repo's issue board
+(#188); until it lands, the qualified wording above is the
+claim.
 
 ## Roadmap
 
