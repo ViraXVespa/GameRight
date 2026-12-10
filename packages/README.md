@@ -9,8 +9,12 @@ importable without the `gameright` CLI or the rest of this repo.
   third (`look scenes` / `facade` / `scripts`), the prove group's
   Godot half (`prove script-cap`, the runtime gates `gd-load` /
   `import` / `smoke` / `warnscan` / `build`, and the godot-qa
-  bridges `dupes` / `unused`), and the lint group's GDScript
-  hygiene writers, registered through the same entry point — with
+  bridges `dupes` / `unused`), the lint group's GDScript
+  hygiene writers, and the whole ship group (`ship mips` /
+  `export` / `check` / `postexport` / `notes` — the release
+  surface: exports of the tree's declared ship target, its
+  readiness proof, and the Pages publishing stamps),
+  registered through the same entry point — with
   the godot-qa hygiene kit folded into the same distribution: the
   dupes and unused checkers ride beside the toolset as the
   top-level `godot_qa` import package (stdlib-only, behind a
@@ -40,7 +44,8 @@ importable without the `gameright` CLI or the rest of this repo.
   and the GameRight reorganization's later steps extract the
   built-in toolsets beside it.
 - `gameright-doc/` — the doc toolset: the document-writing commands
-  (`doc patch` / `task` / `tunable` / `code-map` / `prune`) and
+  (`doc patch` / `task` / `tunable` / `code-map` / `roadmap` /
+  `new` / `prune`) and
   their shared BOM/EOL-preserving text-I/O module, registered
   through the same entry point. The first built-in toolset to split
   out (step 4); `doc changelog` is not here — the changelog
@@ -61,8 +66,8 @@ importable without the `gameright` CLI or the rest of this repo.
   in `gameright-godot` (step 5).
 - `gameright-prove/` — the prove toolset's generic half: the
   engine-free static checks (`prove contracts` / `catalogs` /
-  `load-graph` / `docs-size` / `selftests`) and the diff-driven
-  `prove` umbrella, registered through the same entry point. The
+  `load-graph` / `docs-size` / `selftests` / `file-cap`) and the
+  diff-driven `prove` umbrella, registered through the same entry point. The
   fourth built-in toolset to split out (step 4) — the second to
   split a single module: the prove group's Godot half (`prove
   script-cap`, the runtime gates, the godot-qa bridges) ships in

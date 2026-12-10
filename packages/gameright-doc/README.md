@@ -20,14 +20,21 @@ working CLI without this group.
 - `gameright.doc.roadmap` — `gameright doc roadmap`: the
   `design/roadmap.yaml` single source of truth for a project's
   roadmap (init, pillar, milestone, add, set, list, show, render,
-  check, issues),
+  check, issues, sync),
   with milestone state derived from item progress (planned /
   audited / in-progress / done) and the README progress block,
   `ROADMAP.md`, and shields badge generated from the source.
   Pillars group milestones, and milestone-less items sit in a
   holding pen until they are assigned. Items can name the GitHub
   issue they track, and the read-only `issues` action reconciles
-  those fields with the repo's `milestone:<id>` labels.
+  those fields with the repo's `milestone:<id>` labels. `sync`
+  is the writing counterpart: the one roadmap action that writes
+  based on GitHub state — it only ever reads GitHub and writes
+  the local source — pulling a cited item's stored status
+  forward when its issues close (a multi-issue item pulls to
+  done only when *all* its cited issues are closed) and
+  importing labelled issues no item claims into the holding
+  pen; `--dry-run` shows what would change and writes nothing.
 - `gameright.doc.prune` — `gameright doc prune`: prune old run logs
   under `_logs/` to a total-size budget (its run-log index machinery
   is core's `gameright.core.session`).
