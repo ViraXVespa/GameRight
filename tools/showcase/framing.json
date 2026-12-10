@@ -324,6 +324,10 @@
       "package": "gameright-prove",
       "produces": "The Refactorer's standing worklist for the tree: whether main moved since the last measurement, the next job routed by the tree's own constitution (its goal quoted, its first punch item named), and every job's measured punch list — over-floor files, unconfessed duplicates, unmapped files, over-budget docs, the warnscan baseline."
     },
+    "status cluster-report": {
+      "package": "gameright-prove",
+      "produces": "The Refactorer constitution's per-cluster report format, as data: the report skeleton to fill in (the change and its job id, every file cut with its bytes before and after, the changelog entry's path, what still stands over the floor, the next job, the rough edges) — and, with --check, a verdict on a filled report against the format and the tree's own job table."
+    },
     "status packet": {
       "examples": [
         "status-packet"

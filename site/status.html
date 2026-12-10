@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.1 · registry: 81 commands · sha256: d1e3fc1e4b5df9100987960007a365b6e6ece86d9f10129c14aec661b88ec9d4 -->
+<!-- producer: gameright 0.2.1 · registry: 82 commands · sha256: 969fee3c9b860c422f9a79277604252f07032defdfdc60591103d4ae2753a7b3 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -60,6 +60,16 @@ RESULT INFO group=status</pre>
 <p>The Refactorer&#x27;s standing worklist for a tree: read the job table its constitution (protocol/refactorer.md) lays down, measure every job&#x27;s punch list with the checks the table names (over-floor files and the sweep band, unconfessed duplicates, unmapped files, over-budget docs, the warnscan baseline), report whether main moved since the last measurement, and name the next job — one job, one change, then stop.</p>
 <p class="label">What it produces</p>
 <p>The Refactorer&#x27;s standing worklist for the tree: whether main moved since the last measurement, the next job routed by the tree&#x27;s own constitution (its goal quoted, its first punch item named), and every job&#x27;s measured punch list — over-floor files, unconfessed duplicates, unmapped files, over-budget docs, the warnscan baseline.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-cluster-report" data-command="status cluster-report">
+<h3><code>gameright status cluster-report</code></h3>
+<p>The Refactorer constitution&#x27;s per-cluster report format, as data: print the report skeleton (the change and its job id, every file cut with its bytes before and after, the changelog entry&#x27;s path, what still stands over the floor, the next job the punch list names, the rough edges), or with --check validate a filled report against the format and the tree&#x27;s own job table.</p>
+<p class="label">What it produces</p>
+<p>The Refactorer constitution&#x27;s per-cluster report format, as data: the report skeleton to fill in (the change and its job id, every file cut with its bytes before and after, the changelog entry&#x27;s path, what still stands over the floor, the next job, the rough edges) — and, with --check, a verdict on a filled report against the format and the tree&#x27;s own job table.</p>
 <p class="label">Who it is for</p>
 <p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
 <p class="label">Try it</p>
