@@ -421,6 +421,282 @@ items:
         self.assertIn("deadline", problem)
 
 
+DERIVE_ROADMAP_SOURCE = """\
+milestones:
+  M1: Core
+
+items:
+  - id: landed-piece
+    title: Landed piece
+    milestone: M1
+    issue: 11
+    status: planned
+  - id: half-piece
+    title: Half piece
+    milestone: M1
+    issue: 12, 13
+    status: planned
+  - id: open-piece
+    title: Open piece
+    milestone: M1
+    issue: 14
+    status: done
+  - id: hand-piece
+    title: Hand piece
+    milestone: M1
+    manual: kept by hand — this fixture's board does not track it
+    status: in-progress
+  - id: pen-piece
+    title: Pen piece
+    issue: 15
+    status: planned
+"""
+
+DERIVE_STATES = {
+    11: "CLOSED", 12: "CLOSED", 13: "OPEN", 14: "OPEN", 15: "CLOSED",
+}
+
+
+class RoadmapDerivationTests(unittest.TestCase):
+    """Issue #264: the summary derives cited items' states from
+    the run's live issue read, like gameright.doc.roadmap does
+    (#260) — all-closed done, mixed not-done, manual honoured —
+    and degrades to a named source-state when no whole board
+    read stands behind it. The doc-side pin over these same
+    shapes lives in gameright-doc's parity tests."""
+
+    TODAY = datetime(2026, 1, 16).date()
+
+    def test_all_closed_derives_done(self):
+        source = """\
+milestones:
+  M1: Core
+
+items:
+  - id: only-piece
+    title: Only piece
+    milestone: M1
+    issue: 31
+    status: planned
+"""
+        section, problem = roadmap_summary(
+            source, self.TODAY, {31: "CLOSED"}
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(section["done"], 1)
+        self.assertEqual(section["total"], 1)
+        self.assertEqual(
+            section["derivation"],
+            {"state": "live", "changed": ["only-piece"]},
+        )
+
+    def test_mixed_board_derives_each_item_from_its_citations(self):
+        # landed: #11 closed → done (stored planned). half: #12
+        # closed + #13 open → in-progress, not done. open: #14
+        # open → planned (stored done does not survive). hand:
+        # manual, keeps in-progress. pen: #15 closed → done.
+        section, problem = roadmap_summary(
+            DERIVE_ROADMAP_SOURCE, self.TODAY, DERIVE_STATES
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(section["done"], 1)
+        self.assertEqual(section["total"], 4)
+        self.assertEqual(section["holding_pen"], {"items": 1, "done": 1})
+        self.assertEqual(
+            section["derivation"],
+            {
+                "state": "live",
+                "changed": [
+                    "landed-piece", "half-piece", "open-piece",
+                    "pen-piece",
+                ],
+            },
+        )
+
+    def test_manual_items_keep_their_declared_state(self):
+        source = """\
+milestones:
+  M1: Core
+
+items:
+  - id: hand-done
+    title: Hand done
+    milestone: M1
+    manual: certified by the shipped packages, not by an issue
+    status: done
+  - id: hand-open
+    title: Hand open
+    milestone: M1
+    manual: kept by hand — no board tracks it
+    status: planned
+"""
+        section, problem = roadmap_summary(
+            source, self.TODAY, {99: "CLOSED"}
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(section["done"], 1)
+        self.assertEqual(section["total"], 2)
+        # Nothing cites an issue: no derivation entry is owed.
+        self.assertNotIn("derivation", section)
+
+    def test_citation_free_source_has_no_derivation_entry(self):
+        section, problem = roadmap_summary(
+            GITHUB_ROADMAP_SOURCE, self.TODAY, {1: "CLOSED"}
+        )
+        self.assertEqual(problem, "")
+        self.assertNotIn("derivation", section)
+
+    def test_no_board_read_is_named_source_state(self):
+        section, problem = roadmap_summary(
+            DERIVE_ROADMAP_SOURCE, self.TODAY
+        )
+        self.assertEqual(problem, "")
+        derivation = section["derivation"]
+        self.assertEqual(derivation["state"], "source-state")
+        self.assertIn("local checkout", derivation["reason"])
+        # The counts are the stored ones: open-piece's stored
+        # done stands, the pen piece is not done.
+        self.assertEqual(section["done"], 1)
+        self.assertEqual(section["total"], 4)
+        self.assertEqual(section["holding_pen"], {"items": 1, "done": 0})
+
+    def test_partial_read_is_no_read(self):
+        states = dict(DERIVE_STATES)
+        del states[14]  # open-piece's citation never answered
+        section, problem = roadmap_summary(
+            DERIVE_ROADMAP_SOURCE, self.TODAY, states
+        )
+        self.assertEqual(problem, "")
+        derivation = section["derivation"]
+        self.assertEqual(derivation["state"], "source-state")
+        self.assertIn("item open-piece (issue 14)", derivation["reason"])
+        self.assertIn("a partial read is no read", derivation["reason"])
+        # Nothing derived: even landed-piece keeps stored planned,
+        # so the counted done is open-piece's stored done alone.
+        self.assertEqual(section["done"], 1)
+        self.assertEqual(section["holding_pen"], {"items": 1, "done": 0})
+
+    def test_also_cites_extend_the_citation_set(self):
+        source = """\
+milestones:
+  M1: Core
+
+items:
+  - id: rel-piece
+    title: Relation piece
+    milestone: M1
+    issue: 41
+    status: done
+    want: >-
+      Issue #41; also cites #42
+"""
+        # Primary closed, also-cited open: NOT done — the whole
+        # point of collecting both shapes (#268).
+        section, problem = roadmap_summary(
+            source, self.TODAY, {41: "CLOSED", 42: "OPEN"}
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(section["done"], 0)
+        self.assertEqual(
+            section["derivation"],
+            {"state": "live", "changed": ["rel-piece"]},
+        )
+        # The whole set closed: done, and nothing differs.
+        section, problem = roadmap_summary(
+            source, self.TODAY, {41: "CLOSED", 42: "CLOSED"}
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(section["done"], 1)
+        self.assertEqual(
+            section["derivation"], {"state": "live", "changed": []}
+        )
+
+    def test_also_cites_collects_every_number_in_the_clause(self):
+        source = """\
+milestones:
+  M1: Core
+
+items:
+  - id: rel-piece
+    title: Relation piece
+    milestone: M1
+    issue: 41
+    status: planned
+    want: >-
+      Issue #41; also cites #42 and #43. Sequenced after #99.
+"""
+        # #43 open → not done, even though #41/#42 closed and a
+        # later sentence names #99 (not a citation, and absent
+        # from the board — it must not degrade the read either).
+        section, problem = roadmap_summary(
+            source, self.TODAY,
+            {41: "CLOSED", 42: "CLOSED", 43: "OPEN"},
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(section["done"], 0)
+        self.assertEqual(section["derivation"]["state"], "live")
+        section, problem = roadmap_summary(
+            source, self.TODAY,
+            {41: "CLOSED", 42: "CLOSED", 43: "CLOSED"},
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(section["done"], 1)
+
+    def test_also_cites_consumption_is_strict(self):
+        # #268's consumer, mirrored: the list after "also cites"
+        # is numbers joined by commas, "and" or "&", and stops
+        # at the first other word — a #N later in the prose is a
+        # mention, not a citation. Here the consumed list is #42
+        # alone; the mentioned #43 is not collected, not read,
+        # and cannot degrade or block the derivation.
+        source = """\
+milestones:
+  M1: Core
+
+items:
+  - id: rel-piece
+    title: Relation piece
+    milestone: M1
+    issue: 41
+    status: planned
+    want: >-
+      Issue #41; also cites #42, the related #43 work
+"""
+        section, problem = roadmap_summary(
+            source, self.TODAY, {41: "CLOSED", 42: "CLOSED"}
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(section["done"], 1)
+        self.assertEqual(
+            section["derivation"],
+            {"state": "live", "changed": ["rel-piece"]},
+        )
+
+    def test_also_cites_are_read_from_the_title_too(self):
+        # The prose fields are `title` and `want` (#268), and
+        # the verb may be "cite"/"citing" as well as "cites".
+        source = """\
+milestones:
+  M1: Core
+
+items:
+  - id: titled-piece
+    title: "Titled piece, also citing #52"
+    milestone: M1
+    issue: 51
+    status: done
+"""
+        section, problem = roadmap_summary(
+            source, self.TODAY, {51: "CLOSED", 52: "OPEN"}
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(section["done"], 0)
+        self.assertEqual(
+            section["derivation"],
+            {"state": "live", "changed": ["titled-piece"]},
+        )
+
+
 class RoadmapReadTests(unittest.TestCase):
     def setUp(self):
         self.tmp, self.root = make_tree()
@@ -865,6 +1141,128 @@ class GithubRoadmapTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["error"], "bad-config")
         self.assertIsNone(packet)
+
+
+DERIVE_BOARD_ISSUES = [
+    issue(11, state="CLOSED", closed="2026-01-11T00:00:00Z"),
+    issue(12, state="CLOSED", closed="2026-01-12T00:00:00Z"),
+    issue(13),
+    issue(14),
+    issue(15, state="CLOSED", closed="2026-01-13T00:00:00Z"),
+]
+
+
+def derive_gh(issues=DERIVE_BOARD_ISSUES, text=DERIVE_ROADMAP_SOURCE):
+    """A github-mode gh whose roadmap source cites the issues
+    its issue read answers — the packet's two GitHub reads
+    standing over one board, as in a real run."""
+    return FakeGhApi(
+        issues={"acme/widgets": issues},
+        prs={"acme/widgets": []},
+        api=github_api(text),
+    )
+
+
+class PacketDerivationTests(unittest.TestCase):
+    """Issue #264 at the packet level: in github read mode the
+    roadmap section's counts are derived from the same run's
+    issue read, and the summary line carries the derivation's
+    own line next to the provenance — a non-derived figure is
+    named source-state where it is printed, never silently
+    covered by the `github main@<sha>` beside it."""
+
+    def setUp(self):
+        self.tmp, self.root = make_tree()
+        self.addCleanup(self.tmp.cleanup)
+        seed_state(self.root, {"default": {"acme/widgets": T0}})
+
+    def _write_config(self, text):
+        (self.root / "design").mkdir(exist_ok=True)
+        (self.root / "design" / "status.yaml").write_text(
+            text, encoding="utf-8"
+        )
+
+    def _summary(self, found):
+        return next(
+            line for line in found.lines if line.startswith("acme/widgets:")
+        )
+
+    def test_github_mode_derives_from_the_runs_issue_read(self):
+        self._write_config("read: github\n")
+        found, packet = run_packet(
+            self.root, derive_gh(), repos_override=["acme/widgets"]
+        )
+        self.assertEqual(found.status, "PASS")
+        (section,) = packet["repos"]
+        roadmap = section["roadmap"]
+        self.assertEqual(roadmap["done"], 1)
+        self.assertEqual(roadmap["total"], 4)
+        self.assertEqual(roadmap["holding_pen"], {"items": 1, "done": 1})
+        self.assertEqual(
+            roadmap["derivation"],
+            {
+                "state": "live",
+                "changed": [
+                    "landed-piece", "half-piece", "open-piece",
+                    "pen-piece",
+                ],
+            },
+        )
+        summary = self._summary(found)
+        self.assertIn("roadmap 1 of 4 done (25%)", summary)
+        self.assertIn("— github main@1a8e1eddb513", summary)
+        self.assertIn(
+            "state derived live from GitHub issues: 4 item(s) "
+            "differ from the source's stored status "
+            "(landed-piece, half-piece, open-piece, pen-piece)",
+            summary,
+        )
+
+    def test_github_mode_partial_read_labels_the_figure_source_state(self):
+        board = [rec for rec in DERIVE_BOARD_ISSUES if rec["number"] != 14]
+        self._write_config("read: github\n")
+        found, packet = run_packet(
+            self.root, derive_gh(board), repos_override=["acme/widgets"]
+        )
+        self.assertEqual(found.status, "PASS")
+        (section,) = packet["repos"]
+        roadmap = section["roadmap"]
+        # Stored counts stand (open-piece done, pen not done)…
+        self.assertEqual(roadmap["done"], 1)
+        self.assertEqual(roadmap["holding_pen"], {"items": 1, "done": 0})
+        # …and the section + the line both name them underived.
+        self.assertEqual(roadmap["derivation"]["state"], "source-state")
+        self.assertIn(
+            "item open-piece (issue 14)", roadmap["derivation"]["reason"]
+        )
+        summary = self._summary(found)
+        self.assertIn("— github main@1a8e1eddb513", summary)
+        self.assertIn("state NOT derived:", summary)
+        self.assertIn(
+            "source-state, UNMEASURED against the board", summary
+        )
+
+    def test_checkout_mode_labels_the_figure_source_state(self):
+        checkout = self.root / "checkout"
+        (checkout / "design").mkdir(parents=True)
+        (checkout / "design" / "roadmap.yaml").write_text(
+            DERIVE_ROADMAP_SOURCE, encoding="utf-8"
+        )
+        self._write_config(
+            "checkouts:\n  acme/widgets: " + str(checkout) + "\n"
+        )
+        found, packet = run_packet(
+            self.root, clean_gh(), repos_override=["acme/widgets"]
+        )
+        (section,) = packet["repos"]
+        roadmap = section["roadmap"]
+        self.assertEqual(roadmap["done"], 1)
+        self.assertEqual(roadmap["derivation"]["state"], "source-state")
+        summary = self._summary(found)
+        self.assertIn("state NOT derived:", summary)
+        self.assertIn(
+            "source-state, UNMEASURED against the board", summary
+        )
 
 
 CONFIG = """\
