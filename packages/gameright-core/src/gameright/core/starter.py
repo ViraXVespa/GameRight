@@ -1918,15 +1918,19 @@ same change.""",
 # ---------------------------------------------------------------------------
 
 
-def _run_cli(argv: list[str]) -> tuple[int, list[str]]:
+def _run_cli(
+    argv: list[str], prefix: str = "gameright-starter-"
+) -> tuple[int, list[str]]:
     """Dispatch one command through the CLI itself — the path a
     user takes — with its output captured. Mirrors
     cisetup.auto_render_run: the buffer is the stream, the log
-    root is a throwaway temp dir."""
+    root is a throwaway temp dir. The one copy of this helper
+    (issue #288): doc's scaffold imports it and passes its own
+    ``prefix`` so its temp dirs keep the scaffold name."""
     from . import cli
 
     buffer = io.StringIO()
-    with tempfile.TemporaryDirectory(prefix="gameright-starter-") as logs:
+    with tempfile.TemporaryDirectory(prefix=prefix) as logs:
         try:
             code = cli.main(argv, stream=buffer, log_root=Path(logs))
         except SystemExit:

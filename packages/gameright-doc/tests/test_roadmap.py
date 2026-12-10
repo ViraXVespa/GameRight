@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 from gameright.core import cli, mcp
+from gameright.core import found as found_mod
 from gameright.core.registry import Registry
 from gameright.doc import definitions as doc_definitions
 from gameright.doc import roadmap as roadmap_mod
@@ -1158,9 +1159,10 @@ class V3PenEditTests(TreeCase):
 # ---------------------------------------------------------------------------
 # #119: the `issue:` field, issue links in reports, and the read-only
 # GitHub drift read (the `issues` action). The drift tests inject
-# fixture gh output by patching the module's seams (_gh / _git /
-# _gh_on_path) — the patch-the-seam precedent from the godot gates'
-# tests — so no test ever touches the network.
+# fixture gh output by patching the seams (_gh, which lives in
+# gameright.core.found since #288 / _git / _gh_on_path) — the
+# patch-the-seam precedent from the godot gates' tests — so no
+# test ever touches the network.
 # ---------------------------------------------------------------------------
 
 ISSUES_SOURCE = """\
@@ -1353,7 +1355,7 @@ class DriftReadTests(TreeCase):
 
     def run_issues(self, gh, **opts):
         opts.setdefault("repo", "Owner/Repo")
-        with mock.patch.object(roadmap_mod, "_gh", gh), mock.patch.object(
+        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
             roadmap_mod, "_gh_on_path", lambda: True
         ):
             return self.roadmap("issues", **opts)
@@ -1498,11 +1500,11 @@ class DriftReadTests(TreeCase):
 
     def test_repo_inferred_from_origin(self):
         gh = clean_gh()
-        with mock.patch.object(roadmap_mod, "_gh", gh), mock.patch.object(
+        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
             roadmap_mod, "_gh_on_path", lambda: True
         ), mock.patch.object(
             roadmap_mod, "_git",
-            lambda root, *a: (0, "git@github.com:Owner/Repo.git\n"),
+            lambda root, *a: (0, "git@github.com:Owner/Repo.git\n", ""),
         ):
             found = self.roadmap("issues")
         self.assertEqual(found.status, "PASS")
@@ -1512,7 +1514,7 @@ class DriftReadTests(TreeCase):
 
     def test_no_origin_and_no_repo_is_info(self):
         with mock.patch.object(
-            roadmap_mod, "_git", lambda root, *a: (1, "")
+            roadmap_mod, "_git", lambda root, *a: (1, "", "")
         ):
             found = self.roadmap("issues")
         self.assertEqual(found.status, "INFO")
@@ -1526,14 +1528,14 @@ class DriftReadTests(TreeCase):
             ("ssh://git@github.com/ViraXVespa/GameRight.git", "ViraXVespa/GameRight"),
         ]:
             with mock.patch.object(
-                roadmap_mod, "_git", lambda root, *a, u=url: (0, u + "\n")
+                roadmap_mod, "_git", lambda root, *a, u=url: (0, u + "\n", "")
             ):
                 self.assertEqual(
                     roadmap_mod._repo_from_origin(self.root), want, url
                 )
         with mock.patch.object(
             roadmap_mod, "_git",
-            lambda root, *a: (0, "https://gitlab.com/Owner/Repo.git\n"),
+            lambda root, *a: (0, "https://gitlab.com/Owner/Repo.git\n", ""),
         ):
             self.assertIsNone(roadmap_mod._repo_from_origin(self.root))
 
@@ -1818,7 +1820,7 @@ class PillarDriftReadTests(TreeCase):
 
     def run_issues(self, gh, **opts):
         opts.setdefault("repo", "Owner/Repo")
-        with mock.patch.object(roadmap_mod, "_gh", gh), mock.patch.object(
+        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
             roadmap_mod, "_gh_on_path", lambda: True
         ):
             return self.roadmap("issues", **opts)
@@ -1865,7 +1867,7 @@ class SyncTests(TreeCase):
 
     def run_sync(self, gh, **opts):
         opts.setdefault("repo", "Owner/Repo")
-        with mock.patch.object(roadmap_mod, "_gh", gh), mock.patch.object(
+        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
             roadmap_mod, "_gh_on_path", lambda: True
         ):
             return self.roadmap("sync", **opts)
@@ -2064,7 +2066,7 @@ class SyncTests(TreeCase):
     def test_no_origin_and_no_repo_is_info(self):
         before = self.source_text()
         with mock.patch.object(
-            roadmap_mod, "_git", lambda root, *a: (1, "")
+            roadmap_mod, "_git", lambda root, *a: (1, "", "")
         ):
             found = self.roadmap("sync")
         self.assertEqual(found.status, "INFO")
@@ -2079,7 +2081,7 @@ class PillarSyncTests(TreeCase):
 
     def run_sync(self, gh, **opts):
         opts.setdefault("repo", "Owner/Repo")
-        with mock.patch.object(roadmap_mod, "_gh", gh), mock.patch.object(
+        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
             roadmap_mod, "_gh_on_path", lambda: True
         ):
             return self.roadmap("sync", **opts)
@@ -2194,7 +2196,7 @@ class IssueCliTests(CliDispatchTests):
         gh = FakeGh(
             labelled={"milestone:M1": [gh_issue(5, "OPEN", ["milestone:M1"])]}
         )
-        with mock.patch.object(roadmap_mod, "_gh", gh), mock.patch.object(
+        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
             roadmap_mod, "_gh_on_path", lambda: True
         ):
             code, out = self.run_cli(
@@ -2227,7 +2229,7 @@ class SyncCliTests(CliDispatchTests):
                 ]
             }
         )
-        with mock.patch.object(roadmap_mod, "_gh", gh), mock.patch.object(
+        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
             roadmap_mod, "_gh_on_path", lambda: True
         ):
             code, out = self.run_cli(
@@ -2359,7 +2361,7 @@ class DerivationSurfaceTests(TreeCase):
 
     def run_action(self, action, gh, **opts):
         opts.setdefault("repo", "Owner/Repo")
-        with mock.patch.object(roadmap_mod, "_gh", gh), mock.patch.object(
+        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
             roadmap_mod, "_gh_on_path", lambda: True
         ):
             return self.roadmap(action, **opts)
@@ -2683,7 +2685,7 @@ class AlsoCitesSurfaceTests(TreeCase):
 
     def run_action(self, action, gh, **opts):
         opts.setdefault("repo", "Owner/Repo")
-        with mock.patch.object(roadmap_mod, "_gh", gh), mock.patch.object(
+        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
             roadmap_mod, "_gh_on_path", lambda: True
         ):
             return self.roadmap(action, **opts)

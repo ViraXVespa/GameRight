@@ -209,11 +209,11 @@ def read_job_table(root: Path) -> tuple[list[tuple[str, str, tuple[str, ...]]], 
 def _head(root: Path) -> tuple[str, str]:
     """(HEAD commit, branch) for the tree, or ("", "") when git
     cannot name one (not a checkout, no commits yet)."""
-    code, out = _git(root, "rev-parse", "HEAD")
+    code, out, _err = _git(root, "rev-parse", "HEAD")
     if code != 0 or not out.strip():
         return "", ""
     head = out.strip()
-    code, out = _git(root, "rev-parse", "--abbrev-ref", "HEAD")
+    code, out, _err = _git(root, "rev-parse", "--abbrev-ref", "HEAD")
     branch = out.strip() if code == 0 else ""
     return head, branch if branch and branch != "HEAD" else ""
 
@@ -259,7 +259,7 @@ def _wake_line(root: Path, head: str, state: dict | None, *, dry_run: bool) -> s
             f"({short}, {when}); the list below is re-measured "
             "against the same ground."
         )
-    code, out = _git(root, "rev-list", "--count", f"{old}..{head}")
+    code, out, _err = _git(root, "rev-list", "--count", f"{old}..{head}")
     if code == 0 and out.strip().isdigit():
         moved = f"{int(out.strip())} commit(s) on"
         return (
