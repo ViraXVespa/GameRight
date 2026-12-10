@@ -729,13 +729,26 @@ DUPE_SCOPES = ("roots", "package", "off")
 class FileType(NamedTuple):
     """One cap-checked file type: its name, its extensions, its
     byte limit, its duplicate-basename scope (one of DUPE_SCOPES),
-    and the basenames its dupe rule allows anyway."""
+    the basenames its dupe rule allows anyway, and its sweep-band
+    floor — the size at which a file under the limit becomes
+    sweep pressure (the demo's second tier, issue #278). None
+    means undeclared: the band floor derives from the limit at
+    check time (half of it), so a limit override moves the band
+    with it; a declared band is an absolute byte count and stays
+    where the tree put it."""
 
     name: str
     extensions: tuple[str, ...]
     limit: int
     dupes: str = "roots"
     dupe_allow: tuple[str, ...] = ()
+    band: int | None = None
+
+
+def band_floor(entry: FileType) -> int:
+    """The sweep-band floor for one file type: its declared band,
+    or half its (effective) limit when it declares none."""
+    return entry.band if entry.band is not None else entry.limit // 2
 
 
 def _default_dupe_scope(exts: tuple[str, ...]) -> str:
@@ -768,7 +781,7 @@ def default_file_types() -> list[FileType]:
     ]
 
 
-_FILE_TYPE_KEYS = ("extensions", "limit", "dupes", "dupe_allow")
+_FILE_TYPE_KEYS = ("extensions", "limit", "dupes", "dupe_allow", "band")
 
 
 def _duplicate_file_type_names(text: str) -> list[str]:
@@ -827,6 +840,7 @@ def file_types(root: Path) -> tuple[list[FileType], str]:
             limit: 10000
             dupes: package
             dupe_allow: [converters.py]
+            band: 5000
 
     Declaring the section replaces the default set (python +
     gdscript, 10,000 bytes each) wholesale; a declared type with
@@ -836,15 +850,22 @@ def file_types(root: Path) -> tuple[list[FileType], str]:
     and ``true`` spells the default scope) — and ``dupe_allow``,
     a list of basenames the rule allows anyway. Undeclared, the
     scope follows the type's extensions (see
-    ``_default_dupe_scope``). Undeclared file_types — no routes
-    file, or no file_types key in it — the defaults apply and
-    existing projects behave as the Godot cap always did.
+    ``_default_dupe_scope``). A type may declare ``band`` — the
+    sweep-band floor in bytes (issue #278): a file at or over the
+    band and under the limit is sweep pressure, reported by the
+    cap checks as a BAND row, never a failure. Undeclared, the
+    band floor is half the type's limit — the demo's two tiers
+    (10,000 ship floor, 5,000 sweep band). Undeclared file_types
+    — no routes file, or no file_types key in it — the defaults
+    apply and existing projects behave as the Godot cap always
+    did.
 
     A routes.yaml that is present but unreadable, or a file_types
     value that is malformed (a type that is not a mapping, unknown
     keys, a missing or non-list extensions, an extension without
     its dot, a non-numeric or negative limit, an unknown dupe
     scope, a dupe_allow that is not a list of plain basenames, a
+    non-numeric, negative or at-or-over-the-limit band, a
     duplicate type name), comes back as a problem in plain words:
     the declaration is the one input the cap verdicts stand on,
     so a broken one is reported by the verdict consumers, never
@@ -892,7 +913,8 @@ def file_types(root: Path) -> tuple[list[FileType], str]:
             return [], (
                 f"design/routes.yaml file_types type {name!r} names "
                 f"unknown key(s): {', '.join(unknown)} — a type "
-                "declares only extensions, limit, dupes and dupe_allow"
+                "declares only extensions, limit, dupes, dupe_allow "
+                "and band"
             )
         exts_raw = spec.get("extensions")
         if not isinstance(exts_raw, list) or not exts_raw:
@@ -928,6 +950,34 @@ def file_types(root: Path) -> tuple[list[FileType], str]:
                 f"design/routes.yaml file_types type {name!r} limit "
                 f"{limit} is negative — a cap is 0 bytes or more"
             )
+        band: int | None = None
+        if "band" in spec:
+            band_raw = spec["band"]
+            if isinstance(band_raw, str) and band_raw.strip().lstrip("-").isdigit():
+                band = int(band_raw.strip())
+            elif isinstance(band_raw, int) and not isinstance(band_raw, bool):
+                band = band_raw
+            else:
+                return [], (
+                    f"design/routes.yaml file_types type {name!r} band "
+                    f"{band_raw!r} is not a number of bytes — write the "
+                    "band floor as a plain number, e.g. band: 5000"
+                )
+            if band < 0:
+                return [], (
+                    f"design/routes.yaml file_types type {name!r} band "
+                    f"{band} is negative — a band floor is 0 bytes or more"
+                )
+            if band >= limit:
+                return [], (
+                    f"design/routes.yaml file_types type {name!r} band "
+                    f"{band} is at or over its limit {limit} — the band "
+                    "is the range under the limit (files at or over the "
+                    "band and under the limit are sweep pressure), so a "
+                    "band floor at or over the limit names no files; "
+                    "write a band under the limit or drop the band key "
+                    "for the default, half the limit"
+                )
         dupes_raw = spec.get("dupes")
         if dupes_raw is None:
             dupes = _default_dupe_scope(tuple(exts))
@@ -978,7 +1028,7 @@ def file_types(root: Path) -> tuple[list[FileType], str]:
             if base not in allow:
                 allow.append(base)
         types.append(
-            FileType(str(name), tuple(exts), limit, dupes, tuple(allow))
+            FileType(str(name), tuple(exts), limit, dupes, tuple(allow), band)
         )
     return types, ""
 

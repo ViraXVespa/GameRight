@@ -71,6 +71,15 @@ def script_cap(root: Path, *, limit: int = SCRIPT_CAP_BYTES) -> Found:
     under addons/ are vendored plugins: a legitimate home (never a
     stray), but not the project's code to cap or rename — the demo's
     own cap draws the same line (its live set is scripts/ + tools/).
+
+    Under the cap sits the sweep band (issue #278, the demo's
+    second tier): a script at or over half the cap and under it is
+    reported as a BAND row — working pressure for a size sweep,
+    never a failure, so the verdict and the OVER / DUPE / STRAY
+    rows stand exactly as they did without the band. script-cap
+    has no per-type declaration layer, so its band floor simply
+    derives from the cap in force (half of it, the demo's 5,000
+    under the 10,000 floor); a ``limit`` override moves it too.
     """
     if limit < 0:
         return Found(
@@ -135,10 +144,16 @@ def script_cap(root: Path, *, limit: int = SCRIPT_CAP_BYTES) -> Found:
          if path.stat().st_size >= limit),
         key=lambda row: (-row[0], row[1]),
     )
+    band = sorted(
+        ((path.stat().st_size, _rel(root, path)) for path in own
+         if limit // 2 <= path.stat().st_size < limit),
+        key=lambda row: (-row[0], row[1]),
+    )
     lines = [f"script-cap: {len(own)} .gd files, cap {limit} bytes"]
     if vendored:
         lines.append(f"({vendored} vendored .gd files under addons/ not capped)")
     lines += [f"OVER\t{size}\t{rel}" for size, rel in over]
+    lines += [f"BAND\t{size}\t{rel}" for size, rel in band]
     lines += [f"DUPE\t{name}\t" + " | ".join(paths) for name, paths in dupes]
     lines += [f"STRAY\t{rel}" for rel in stray]
     if not (over or dupes or stray):
@@ -151,6 +166,7 @@ def script_cap(root: Path, *, limit: int = SCRIPT_CAP_BYTES) -> Found:
             "checked": len(own),
             "vendored": vendored,
             "over": len(over),
+            "band": len(band),
             "dupes": len(dupes),
             "stray": len(stray),
             "limit": limit,

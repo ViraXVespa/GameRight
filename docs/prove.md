@@ -128,6 +128,19 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   type, and a declared type with no `limit` gets it too;
   declaring `file_types` replaces the default set wholesale.
 
+  Under each type's cap sits the sweep band (issue #278, the
+  demo's second tier): a file at or over the type's band floor
+  and under its cap is listed as a `BAND` row — working
+  pressure for a size sweep, never a failure, so the verdict
+  stands exactly as it would without the band. A type declares
+  its band floor with `band:`; undeclared, the floor is half
+  the type's limit (the demo's 5,000 under the 10,000 floor),
+  and a `--limit` override moves a derived band with it. A
+  band at or over the type's limit names no files and is
+  refused as a malformed declaration. Consumers — `status
+  bot-status`'s size-sweep headline among them — read the
+  band from these rows rather than recomputing it.
+
   The duplicate-basename rule counts in a per-type scope (issue
   #165), because what a shared basename *means* depends on how
   the language resolves names. The scopes are `roots` (a basename
