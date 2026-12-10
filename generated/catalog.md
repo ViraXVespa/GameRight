@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.1 · registry: 80 commands · sha256: 5c250676d4ce08c35bac01685eb7ad2b65ee62004c6bcc53767adc734bdf9309
+Producer: gameright 0.2.1 · registry: 80 commands · sha256: c32df3533cb4b1b9d1597093496eaf32e5a62c4261f38491fa4149420f13d16a
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -235,7 +235,7 @@ Arguments:
 
 ### `gameright prove prove`
 
-Diff-driven verification: pick the checks a change set needs, run them, one verdict.
+Diff-driven verification: pick the checks a change set needs, run them, one verdict. Selection, the docs-size limit and the failure classes (drift / claim / stale) come from the tree's design/prove_rules.yaml when it carries one; without one, the built-in default ruleset selects as it always has.
 
 Arguments:
 
