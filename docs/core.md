@@ -143,11 +143,12 @@ gameright pinned to the version doing the generating:
 - code files under the tree's code roots → `prove file-cap`;
 - any `.gd` file in the tree → `prove script-cap`;
 - `design/prove_rules.yaml` → the diff-driven umbrella itself,
-  `prove prove` over the PR range, in the changelog job's shape
-  (pull-request only, full-history checkout): the tree declared
-  its ruleset, so CI runs the selection the tree declared.
-  docs-size gets no job of its own — standalone it is the flat
-  INFO sweep, which cannot fail, so a job for it would be a
+  `prove prove` over the PR range, in the changelog job's
+  shape (pull-request only, shallow checkout, ref
+  deepened to merge base): the tree declared its ruleset,
+  so CI runs its selection. docs-size gets no job of its
+  own — it is the flat INFO sweep, which cannot fail, so a
+  job for it would be a
   vacuous green; its tier judgement rides the prove job, where
   the ruleset drives it. A carried `deps.toml` gets none either:
   `prove deps` proves a machine is set up for the tools (the

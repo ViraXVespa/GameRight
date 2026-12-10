@@ -1,0 +1,178 @@
+"""The auto-render runner's tests, on fixture git repos with
+a local bare remote, never the network.
+
+Split from test_cisetup.py (issue #337's file-cap extract).
+"""
+import contextlib
+import io
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
+
+from gameright.core import cisetup, cli
+from gameright.core.cisetup import COMMIT_MESSAGE, auto_render_run
+from gameright.core.registry import load_registry
+from test_cisetup import FULL_TREE_FILES
+
+
+ROADMAP_YAML = (
+    "milestones:\n"
+    '  M1: "The first milestone"\n'
+    "\n"
+    "items:\n"
+    "  - id: first-piece\n"
+    "    title: First piece\n"
+    "    milestone: M1\n"
+    "    status: planned\n"
+)
+
+README_WITH_MARKERS = "# Fixture\n\n<!-- roadmap:begin -->\n<!-- roadmap:end -->\n"
+
+
+def git(cwd, *args):
+    proc = subprocess.run(
+        ["git", "-C", str(cwd), *args], capture_output=True, text=True
+    )
+    if proc.returncode != 0:
+        raise AssertionError(f"git {' '.join(args)} failed: {proc.stderr}")
+    return proc.stdout.strip()
+
+
+class GitTree:
+    """A fixture repo on branch main, pushed to a bare remote."""
+
+    def __init__(self, files):
+        self._tmp = tempfile.TemporaryDirectory()
+        base = Path(self._tmp.name)
+        self.work = base / "work"
+        self.remote = base / "remote.git"
+        self.work.mkdir()
+        git(self.work, "init", "-b", "main")
+        for rel, text in files.items():
+            path = self.work / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        git(self.work, "add", "-A")
+        git(
+            self.work,
+            "-c", "user.name=Fixture", "-c", "user.email=fixture@localhost",
+            "commit", "-m", "Start",
+        )
+        git(base, "init", "--bare", "-b", "main", str(self.remote))
+        git(self.work, "remote", "add", "origin", str(self.remote))
+        git(self.work, "push", "origin", "main")
+
+    def close(self):
+        self._tmp.cleanup()
+
+    def remote_subject(self):
+        return git(self.remote, "log", "-1", "--format=%s", "main")
+
+    def remote_count(self):
+        return int(git(self.remote, "rev-list", "--count", "main"))
+
+
+class AutoRenderRunTests(unittest.TestCase):
+    def setUp(self):
+        ids = {c.id for c in load_registry().commands()}
+        if "doc roadmap" not in ids:
+            self.skipTest("doc toolset not installed in this environment")
+        self._trees = []
+        self.addCleanup(self._close_trees)
+
+    def _close_trees(self):
+        for tree in self._trees:
+            tree.close()
+
+    def make_git_tree(self, files):
+        tree = GitTree(files)
+        self._trees.append(tree)
+        return tree
+
+    def roadmap_tree(self):
+        return self.make_git_tree(
+            {"design/roadmap.yaml": ROADMAP_YAML, "README.md": README_WITH_MARKERS}
+        )
+
+    def test_stale_tree_is_committed_and_pushed(self):
+        tree = self.roadmap_tree()
+        self.assertFalse((tree.work / "ROADMAP.md").exists())
+        found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["committed"], 1)
+        self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
+        self.assertTrue((tree.work / "ROADMAP.md").is_file())
+        self.assertTrue((tree.work / "roadmap-badge.json").is_file())
+        self.assertEqual(cisetup._changed_paths(tree.work), [])
+
+    def test_second_run_noops_loop_safety(self):
+        # The bot's own push re-triggers the workflow; the re-run
+        # must produce no further commit.
+        tree = self.roadmap_tree()
+        first = auto_render_run(tree.work, branch="main")
+        self.assertEqual(first.fields["committed"], 1)
+        count = tree.remote_count()
+        second = auto_render_run(tree.work)  # branch read off the checkout
+        self.assertEqual(second.status, "PASS", second.lines)
+        self.assertEqual(second.fields["committed"], 0)
+        self.assertEqual(tree.remote_count(), count)
+
+    def test_fresh_tree_noops(self):
+        tree = self.roadmap_tree()
+        stream = io.StringIO()
+        code = cli.main(
+            ["doc", "roadmap", "render", "--root", str(tree.work)],
+            stream=stream,
+            log_root=tree.work,
+        )
+        self.assertEqual(code, 0, stream.getvalue())
+        git(tree.work, "add", "-A")
+        git(
+            tree.work,
+            "-c", "user.name=Fixture", "-c", "user.email=fixture@localhost",
+            "commit", "-m", "Render by hand",
+        )
+        git(tree.work, "push", "origin", "main")
+        count = tree.remote_count()
+        found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["committed"], 0)
+        self.assertEqual(tree.remote_count(), count)
+
+    def test_dirty_tree_is_a_refusal(self):
+        tree = self.roadmap_tree()
+        head_before = git(tree.work, "rev-parse", "HEAD")
+        (tree.work / "README.md").write_text(
+            README_WITH_MARKERS + "\nUncommitted scratch.\n", encoding="utf-8"
+        )
+        found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "tree-dirty")
+        self.assertEqual(git(tree.work, "rev-parse", "HEAD"), head_before)
+        self.assertEqual(tree.remote_count(), 1)
+        self.assertFalse((tree.work / "ROADMAP.md").exists())
+
+    def test_tree_without_a_renderable_surface_fails_plainly(self):
+        tree = self.make_git_tree({"deps.toml": FULL_TREE_FILES["deps.toml"]})
+        found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "nothing-to-render")
+
+    def test_module_main_dispatches_the_run(self):
+        tree = self.roadmap_tree()
+        stream = io.StringIO()
+        with contextlib.redirect_stdout(stream):
+            code = cisetup.main(
+                ["autorender", "--root", str(tree.work), "--branch", "main"]
+            )
+        self.assertEqual(code, 0, stream.getvalue())
+        self.assertIn("RESULT PASS", stream.getvalue())
+        self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
+
+if __name__ == "__main__":
+    unittest.main()
