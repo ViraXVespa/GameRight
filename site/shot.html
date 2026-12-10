@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.2 · registry: 83 commands · sha256: fb88d3a8947c58af3b863646b3f7d198189278ef6877509e4ada90d51013b427 -->
+<!-- producer: gameright 0.2.2 · registry: 84 commands · sha256: 08cbd29b7132a4d84f4339ba734db2d7da7e87d3eca5b92dcc766674acecec29 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -178,6 +178,16 @@ RESULT INFO group=shot</pre>
 <p>On-screen text sizes per screen and viewport in CSS px, from tools/data/text-size.json; --gate fails on under-floor text in gated viewports.</p>
 <p class="label">What it produces</p>
 <p>A per-screen table of on-screen text sizes in CSS px for each viewport; --gate fails any gated viewport with under-floor text.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-timeline" data-command="shot timeline">
+<h3><code>gameright shot timeline</code></h3>
+<p>Capture a deterministic timeline stage (tools/data/timelines.json): a frame-driven director with no shot-protocol handler, recorded with Godot&#x27;s movie maker at a fixed fps and checked against its declared frame count and size, with a per-frame sha256 manifest.</p>
+<p class="label">What it produces</p>
+<p>Records a declared timeline stage&#x27;s frames with the movie maker, checks them against the declaration (count, size, no errors), writes a per-frame sha256 manifest beside them, and encodes the MP4.</p>
 <p class="label">Who it is for</p>
 <p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
 <p class="label">Try it</p>

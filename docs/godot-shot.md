@@ -9,7 +9,50 @@ full flag family and the protocol contract are in the
 and does post-capture image work with its own stdlib PNG
 codec, never on imglib, by design.
 
-## The shot group: `gameright shot <capture|flow|flows|diff|crop|zoom|inspect|gaps|bake-check|ocr|textsize|movie|fullmap|review|show|tutorial|about>`
+## Two subject shapes: what a shot subject must provide
+
+Every capture in this group drives one of two subject shapes —
+stated here, up front, so a tree can tell which one it is.
+
+**A handler-driven subject** (capture, flow, movie, fullmap,
+tutorial) is a game that implements the shot protocol: a driver
+inside the game takes the tool's `--gameright-shot-*` args,
+poses the game, runs flow steps, writes the PNGs, and prints
+`SHOT:` mark lines. What it must provide is that driver, plus
+its declarations where a command reads them (scenes, flows,
+the movie catalog). A game without the driver cannot be posed,
+and these commands have no other grip on it.
+
+**A timeline subject** (`timeline`) is a deterministic
+timeline stage: a frame-driven director with no game logic and
+no handler — a Godot main scene compositing frame-keyed
+material (sprite keys over a playing clip is the reference
+case), whose whole state is a function of the frame number and
+which quits at its authored end. What it must provide is its
+declaration in `tools/data/timelines.json`: its user args, its
+fps, the size it renders at, the exact frame count it writes. `shot timeline` records
+it with Godot's movie maker at that fixed fps — no protocol
+args are passed; there is no driver to receive them — and
+checks the recording against the declaration: exactly the
+declared frames, numbered without gaps, at the declared size,
+no error lines. Every frame's sha256 lands in a manifest
+beside the frames, and `--verify` runs the stage a second time
+and fails unless every frame is byte-identical. Timeline
+stages are a supported subject (Vira's ruling, 2026-12-10).
+
+**Shapes that fit neither:** a subject whose frames are not a
+function of a handler's steps or of a frame counter — a live
+session needing input mid-capture, a stage driven by wall
+clock or unseeded randomness. Shot has no grip to check such a
+run against, so it will not fake a verdict over one; the
+current route is to drive Godot yourself (its own
+`--write-movie` under `xvfb-run` is how the reference stage
+was captured before this mode existed) and treat the frames
+as footage, not evidence. A *nearly* deterministic stage can
+still be declared as a timeline: its frame count must hold,
+and `--verify` shows any drift frame by frame.
+
+## The shot group: `gameright shot <capture|flow|flows|diff|crop|zoom|inspect|gaps|bake-check|ocr|textsize|movie|timeline|fullmap|review|show|tutorial|about>`
 
 The demo's shots.py and bake.py check, rebuilt as the evidence
 surface. `capture` and `flow` drive a game through the demo's shot
@@ -98,6 +141,17 @@ trees whose own errors cannot be fixed — and the result stays
 FAIL, labelled with the failures the clip was cut over; with
 no end mark there is no complete recording to save, and
 `--lenient` refuses like the default.
+`timeline` is the second subject shape (see the contract
+above): it captures a declared timeline stage through the
+movie maker and encodes the whole recording — no marks, no
+cut — keeping the numbered frames and their sha256 manifest
+(`timeline.json`) beside the MP4; `--frames-only` keeps the
+frames as the product and skips the encode, and `--verify`
+adds the second, determinism-proving run. A stage that misses
+its declaration refuses before any encode, with its frames
+kept and the miss stated (the count it wrote against the count
+it declared, the first error line, a size it rendered at other
+than its declared one).
 `fullmap` runs the game's sweep op and stitches the tiles into one
 map PNG, scoring the seams. `review` stages PNGs with a job file in
 a scratch folder and runs an external reviewer program over them —
@@ -115,6 +169,7 @@ gameright shot diff before.png after.png --max-ratio 0.02
 gameright shot bake-check --root ~/path/to/game-repo
 gameright shot ocr frame.png --box 748,220,1224,94 --expect "WHAT DWELLS BELOW"
 gameright shot textsize --from-dir _logs/textsize/run --gate --root ~/path/to/game-repo
+gameright shot timeline --name canary-a --verify --root ~/path/to/stage-repo
 ```
 
 The two declarations above, as the demo itself would write them.
