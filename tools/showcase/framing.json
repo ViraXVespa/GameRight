@@ -444,6 +444,6 @@
   "try_lines": [
     "Everything at once: pip install gameright",
     "Or only the toolset you need: pip install gameright-look, gameright-prove, gameright-doc, gameright-media, gameright-img, gameright-godot, gameright-godot-shot (gameright-godot carries the lint and ship groups and the Godot halves of look and prove)",
-    "A clone-and-run sample project is planned — it is stretch work on this repo's own roadmap — so until it lands, the adopting guide in the docs is the worked path into a real project"
+    "A clone-and-run sample project ships in this repo: examples/sample-project — Lantern Hollow, a tiny fictional game project whose paperwork is kept the GameRight way (see 'See it work first' in the README); the adopting guide in the docs is the worked path into your own project"
   ]
 }
