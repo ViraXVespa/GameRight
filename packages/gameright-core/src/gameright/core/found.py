@@ -16,6 +16,7 @@ import json
 import re
 import shutil
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NamedTuple
@@ -296,17 +297,26 @@ def parse_routes(text: str) -> dict:
     return root_node
 
 
-def _routes_problem(text: str) -> str:
-    """The first line of routes text the subset parser cannot use, or ''.
+def _subset_scan_problem(text: str, noun: str, clip: Callable[[str], str]) -> str:
+    """The first line of subset text the parser cannot use, or ''.
 
-    parse_routes is deliberately forgiving — it skips lines it cannot
-    use — which makes a present-but-unreadable routes.yaml (a YAML
-    scalar, a truncated flow list, junk that survived decoding) parse
-    to an empty or partial map and read downstream as "no routes".
-    This scan names what the parser would have skipped, so consumers
-    can report the file itself instead of a verdict over routes that
-    were never read. Lines inside a ``|`` / ``>`` block scalar are
-    literal text, not entries, and are skipped the same way."""
+    The one scan behind every subset file's readability judgement —
+    routes.yaml (``_routes_problem``) and prove_rules.yaml (prove's
+    ``_prove_rules_problem``) share it, so the two files' readers can
+    never drift into dialects of what counts as readable. parse_routes
+    is deliberately forgiving — it skips lines it cannot use — which
+    makes a present-but-unreadable file (a YAML scalar, a truncated
+    flow list, junk that survived decoding) parse to an empty or
+    partial map and read downstream as "nothing declared". This scan
+    names what the parser would have skipped, so consumers can report
+    the file itself instead of a verdict over declarations that were
+    never read. Lines inside a ``|`` / ``>`` block scalar are literal
+    text, not entries, and are skipped the same way.
+
+    ``noun`` names the file's kind in the messages (``routes``,
+    ``prove-rules``); ``clip`` shortens a line for display. Each
+    reader keeps the noun and clipping its messages have always
+    used, so sharing the scan changes no file's wording."""
     content = 0
     keys = 0
     block_indent: int | None = None
@@ -326,21 +336,29 @@ def _routes_problem(text: str) -> str:
         _key, sep, value = stripped.partition(":")
         if not sep:
             return (
-                f"line {number} is not a routes entry: "
-                f"{_clip(stripped, 80)!r} has no 'key:' shape"
+                f"line {number} is not a {noun} entry: "
+                f"{clip(stripped)!r} has no 'key:' shape"
             )
         value = value.strip()
         if value in ("|", ">"):
             block_indent = indent
         elif value.startswith("[") and not value.endswith("]"):
-            return f"line {number} opens a '[' list it never closes: {_clip(stripped, 80)!r}"
+            return f"line {number} opens a '[' list it never closes: {clip(stripped)!r}"
         elif value.startswith("{") and value != "{}" and not value.endswith("}"):
-            return f"line {number} opens a '{{' map it never closes: {_clip(stripped, 80)!r}"
+            return f"line {number} opens a '{{' map it never closes: {clip(stripped)!r}"
     if not content:
-        return "the file holds no routes entries (it is empty, or comments only)"
+        return f"the file holds no {noun} entries (it is empty, or comments only)"
     if not keys:
-        return "the file holds no 'key:' entries (it is a list, not a routes mapping)"
+        return f"the file holds no 'key:' entries (it is a list, not a {noun} mapping)"
     return ""
+
+
+def _routes_problem(text: str) -> str:
+    """The first line of routes text the subset parser cannot use, or ''.
+
+    The shared subset scan (``_subset_scan_problem``) under routes'
+    own noun and clipping."""
+    return _subset_scan_problem(text, "routes", lambda line: _clip(line, 80))
 
 
 def read_routes(path: Path) -> tuple[dict | None, str]:
