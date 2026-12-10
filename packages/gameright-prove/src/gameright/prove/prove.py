@@ -72,6 +72,7 @@ from gameright.core.found import (
     _missing_root,
     _rel,
     _root,
+    _subset_scan_problem,
     _walk,
     band_floor,
     boot_budgets,
@@ -2063,45 +2064,14 @@ _RULE_ENTRY_KEYS = ("enabled", "when", "classes", "limit")
 
 def _prove_rules_problem(text: str) -> str:
     """The first line of prove-rules text the subset parser cannot
-    use, or ''. The routes scan's twin (found._routes_problem) with
-    this file's name: parse_routes skips lines it cannot use, so a
-    present-but-unreadable ruleset would otherwise read as a partial
-    selection and the umbrella would run checks the tree never
-    declared, over a file it never read."""
-    content = 0
-    keys = 0
-    block_indent: int | None = None
-    for number, raw in enumerate(text.splitlines(), 1):
-        if not raw.strip() or raw.lstrip().startswith("#"):
-            continue
-        indent = len(raw) - len(raw.lstrip(" "))
-        if block_indent is not None:
-            if indent > block_indent:
-                continue
-            block_indent = None
-        content += 1
-        stripped = raw.strip()
-        if stripped == "-" or stripped.startswith("- "):
-            continue
-        keys += 1
-        _key, sep, value = stripped.partition(":")
-        if not sep:
-            return (
-                f"line {number} is not a prove-rules entry: "
-                f"{stripped[:80]!r} has no 'key:' shape"
-            )
-        value = value.strip()
-        if value in ("|", ">"):
-            block_indent = indent
-        elif value.startswith("[") and not value.endswith("]"):
-            return f"line {number} opens a '[' list it never closes: {stripped[:80]!r}"
-        elif value.startswith("{") and value != "{}" and not value.endswith("}"):
-            return f"line {number} opens a '{{' map it never closes: {stripped[:80]!r}"
-    if not content:
-        return "the file holds no prove-rules entries (it is empty, or comments only)"
-    if not keys:
-        return "the file holds no 'key:' entries (it is a list, not a prove-rules mapping)"
-    return ""
+    use, or ''. The shared subset scan (found._subset_scan_problem)
+    under prove-rules' own noun and clipping: parse_routes skips
+    lines it cannot use, so a present-but-unreadable ruleset would
+    otherwise read as a partial selection and the umbrella would
+    run checks the tree never declared, over a file it never read.
+    The scan used to be this file's hand copy of the routes scan;
+    the copy is gone, the wording is unchanged."""
+    return _subset_scan_problem(text, "prove-rules", lambda line: line[:80])
 
 
 def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
