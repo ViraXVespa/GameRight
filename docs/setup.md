@@ -93,7 +93,13 @@ gameright prove contracts               # when design/routes.yaml exists
 gameright prove load-graph --root .     # when design/routes.yaml exists
 gameright doc task check --root .       # when design/tasks/ exists
 gameright prove file-cap --root .       # when the code roots hold code
+gameright prove script-cap --root .     # when the tree carries .gd files
 gameright prove deps                    # when the tree carries deps.toml
+
+# the diff-driven umbrella — the changelog job's shape: pull
+# requests only, full-history checkout, the range against the base
+gameright prove prove --root . --range "origin/<base>...HEAD"
+                                        # when design/prove_rules.yaml exists
 ```
 
 ### Keeping generated surfaces fresh: the auto-render

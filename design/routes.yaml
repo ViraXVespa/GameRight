@@ -1,5 +1,13 @@
 # This tree's layout declarations for the GameRight tools.
 #
+# Completed as this repo's own dogfood configuration (issue
+# #283): the file began with ship + code_roots and now carries
+# the full declaration set the tools read — boot, doors, gates,
+# indexes, the boot budgets and the code-map index — each
+# naming only what stands in this tree as it is.
+
+version: 1
+
 # ship: this repo's Pages site is the generated feature showcase
 # in site/ (tools/showcase.py, issue #145) — static content, not a
 # game build. Declaring it as the pages target's content source
@@ -19,3 +27,183 @@ ship:
 # universe instead of the demo's default roots (scripts/,
 # tools/data/), which this tree does not carry.
 code_roots: [packages]
+
+# stray_ok: the top-level folders whose .gd files are fixture
+# code, not live scripts in the wrong home (issue #283) — the
+# benchmark subject trees and the sample project. script-cap
+# acquits those files of the stray rule only; its size cap and
+# duplicate-basename rule still judge them.
+stray_ok: [benchmarks, examples]
+
+# boot: an agent session on this repo opens at the README — the
+# front door is the agents file; there is no separate AGENTS.md
+# in this tree, and none is declared into existence on paper.
+# The one boot path is the default read: the README and the
+# working conventions beside it.
+boot:
+  agents: README.md
+  paths:
+    default: README.md
+
+# requires: what every session on this tree reads — the working
+# conventions and the documentation index.
+requires:
+  default: [CONVENTIONS.md, docs/README.md]
+
+# indexes: the tree's two index surfaces — the docs index that
+# routes the manuals, and the code map that routes the code.
+indexes:
+  topics: docs/README.md
+  live: design/code-map.md
+
+# doors: one per manual in docs/ — the manual is the room the
+# README's table opens onto, and the door is how the tools name
+# it. Jobs ride the constitution's table (the refactorer gate
+# below), so the doors carry none of their own yet.
+doors:
+  core:
+    file: docs/core.md
+    read_when: the core package, the registry, or core's own commands
+    jobs: {}
+  doc:
+    file: docs/doc.md
+    read_when: the doc group or the design-document system
+    jobs: {}
+  prove:
+    file: docs/prove.md
+    read_when: the prove checks or the diff-driven umbrella
+    jobs: {}
+  look:
+    file: docs/look.md
+    read_when: context packets or the find batch
+    jobs: {}
+  media:
+    file: docs/media.md
+    read_when: clip edits or placeholder sound effects
+    jobs: {}
+  img:
+    file: docs/img.md
+    read_when: the image commands or the imglib library
+    jobs: {}
+  godot:
+    file: docs/godot.md
+    read_when: the Godot toolset or the godot-qa kit
+    jobs: {}
+  godot-shot:
+    file: docs/godot-shot.md
+    read_when: screenshots or the shot protocol
+    jobs: {}
+  godot-ship:
+    file: docs/godot-ship.md
+    read_when: the ship group, web export, or post-export stamping
+    jobs: {}
+  setup:
+    file: docs/setup.md
+    read_when: external dependencies or proving a machine is set up
+    jobs: {}
+  install:
+    file: docs/install.md
+    read_when: installing the metapackage or a single toolset
+    jobs: {}
+  adopting:
+    file: docs/adopting.md
+    read_when: adopting GameRight on a project that already exists
+    jobs: {}
+  game-setup:
+    file: docs/game-setup.md
+    read_when: setting up a game project to use GameRight
+    jobs: {}
+  non-godot:
+    file: docs/non-godot.md
+    read_when: the portable path on an engine other than Godot
+    jobs: {}
+  roadmaps:
+    file: docs/roadmaps.md
+    read_when: the roadmap system as a worker's guide
+    jobs: {}
+  status:
+    file: docs/status.md
+    read_when: status packets or watched-repo polling
+    jobs: {}
+  adding-a-command:
+    file: docs/adding-a-command.md
+    read_when: adding a command to a toolset
+    jobs: {}
+  publishing:
+    file: docs/publishing.md
+    read_when: publishing the distributions to PyPI
+    jobs: {}
+  conventions:
+    file: docs/conventions.md
+    read_when: this repo's working conventions
+    jobs: {}
+
+# gates: the standing charters a session runs under — the
+# Refactorer constitution, whose job table bot-status routes by.
+gates:
+  refactorer:
+    file: protocol/refactorer.md
+    when: a refactorer job runs over this tree
+
+# No two routed surfaces on this tree must never be read
+# together, and no doc carries a banned fetch phrase: both
+# buckets are declared, deliberately empty.
+conflicts_with: {}
+fetch_ban: {}
+
+# boot_max: the default boot path's whole read set — the README
+# itself, the conventions beside it, and every manual the README
+# sends its reader to. A boot doc that routes its reader further
+# than this list fails the routing check, which is the point:
+# the boot cost stays visible and capped.
+boot_max:
+  default:
+    - README.md
+    - CONVENTIONS.md
+    - docs/README.md
+    - docs/adopting.md
+    - docs/core.md
+    - docs/doc.md
+    - docs/game-setup.md
+    - docs/godot-shot.md
+    - docs/godot.md
+    - docs/img.md
+    - docs/install.md
+    - docs/look.md
+    - docs/media.md
+    - docs/non-godot.md
+    - docs/prove.md
+    - docs/publishing.md
+    - docs/setup.md
+
+# boot_budgets: byte caps for the boot read itself — the front
+# door and the conventions, individually and as the boot-core
+# set. The manuals in the read set are deliberately unbudgeted
+# HERE: their sizes are already budgeted by the docs-size tiers
+# in design/prove_rules.yaml, and one doc carrying two competing
+# budgets would drift; the unbudgeted list names them so the
+# choice is declared, not silent.
+boot_budgets:
+  files:
+    README.md: 16000
+    CONVENTIONS.md: 6000
+  sets:
+    boot-core:
+      bytes: 24000
+      files: [README.md, CONVENTIONS.md]
+  unbudgeted:
+    - docs/README.md
+    - docs/adopting.md
+    - docs/core.md
+    - docs/doc.md
+    - docs/game-setup.md
+    - docs/godot-shot.md
+    - docs/godot.md
+    - docs/img.md
+    - docs/install.md
+    - docs/look.md
+    - docs/media.md
+    - docs/non-godot.md
+    - docs/prove.md
+    - docs/publishing.md
+    - docs/setup.md
