@@ -2143,5 +2143,116 @@ class SceneDeclarationTests(unittest.TestCase):
             self.assertEqual(sidecar.read_text(encoding="utf-8"), "arena")
 
 
+class AbsentRefPreflightTests(unittest.TestCase):
+    """#232: a project.godot entry (autoload, enabled editor plugin)
+    whose file is not in the tree fails every shot verdict on its
+    engine ERROR lines, with no hint at the cause — the fresh-clone
+    shape, where an addon is fetched by the project's own setup and
+    never committed. The preflight names each missing path before
+    the run; the run still proceeds."""
+
+    PROJECT = (
+        "; Engine configuration file.\n"
+        "\n"
+        "[autoload]\n"
+        "\n"
+        'App="*res://scripts/app.gd"\n'
+        '_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"\n'
+        "\n"
+        "[editor_plugins]\n"
+        "\n"
+        'enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg")\n'
+    )
+
+    def _tree(self, td, project_text, present=()):
+        root = Path(td)
+        (root / "project.godot").write_text(project_text, encoding="utf-8")
+        for rel in present:
+            path = root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("; present\n", encoding="utf-8")
+        return root
+
+    def test_present_autoload_and_plugin_stay_silent(self):
+        from gameright.godot_shot.driver import _absent_ref_notes
+
+        with tempfile.TemporaryDirectory() as td:
+            root = self._tree(td, self.PROJECT, present=(
+                "scripts/app.gd",
+                "addons/godot_ai/runtime/game_helper.gd",
+                "addons/godot_ai/plugin.cfg",
+            ))
+            self.assertEqual(_absent_ref_notes(root), [])
+
+    def test_absent_autoload_is_named_with_its_path(self):
+        from gameright.godot_shot.driver import _absent_ref_notes
+
+        with tempfile.TemporaryDirectory() as td:
+            root = self._tree(td, self.PROJECT, present=("scripts/app.gd",))
+            notes = _absent_ref_notes(root)
+            autoload_notes = [n for n in notes if "autoload" in n]
+            self.assertEqual(len(autoload_notes), 1)
+            self.assertIn("_mcp_game_helper", autoload_notes[0])
+            self.assertIn("res://addons/godot_ai/runtime/game_helper.gd",
+                          autoload_notes[0])
+            self.assertIn("not in this tree", autoload_notes[0])
+            plugin_notes = [n for n in notes if "editor plugin" in n]
+            self.assertEqual(len(plugin_notes), 1)
+            self.assertIn("res://addons/godot_ai/plugin.cfg", plugin_notes[0])
+
+    def test_no_autoload_section_is_silent(self):
+        from gameright.godot_shot.driver import _absent_ref_notes
+
+        with tempfile.TemporaryDirectory() as td:
+            root = self._tree(td, "; fake project\n\n[application]\n")
+            self.assertEqual(_absent_ref_notes(root), [])
+            (root / "project.godot").unlink()
+            self.assertEqual(_absent_ref_notes(root), [])
+
+    def test_commented_out_entry_is_not_a_declaration(self):
+        from gameright.godot_shot.driver import _absent_ref_notes
+
+        with tempfile.TemporaryDirectory() as td:
+            root = self._tree(
+                td, '[autoload]\n\n;_mcp_game_helper="*res://gone.gd"\n')
+            self.assertEqual(_absent_ref_notes(root), [])
+
+    def test_capture_prints_the_note_before_the_run_and_proceeds(self):
+        stream = io.StringIO()
+        with tempfile.TemporaryDirectory() as td:
+            root = self._tree(td, self.PROJECT, present=(
+                "scripts/app.gd", "addons/godot_ai/plugin.cfg"))
+            png = write_png(root / "seed.png", solid(32, 32))
+            blob = base64.b64encode(png.read_bytes()).decode("ascii")
+            fake = root / "fake-godot.py"
+            fake.write_text(
+                "#!/usr/bin/env python3\n"
+                "import base64, sys\n"
+                "from pathlib import Path\n"
+                f"BLOB = {blob!r}\n"
+                "out = None\n"
+                "for arg in sys.argv[1:]:\n"
+                "    if arg.startswith('--gameright-shot-out='):\n"
+                "        out = arg.split('=', 1)[1]\n"
+                "if out:\n"
+                "    Path(out).parent.mkdir(parents=True, exist_ok=True)\n"
+                "    Path(out).write_bytes(base64.b64decode(BLOB))\n"
+                "    print('SHOT: fake capture')\n",
+                encoding="utf-8")
+            fake.chmod(0o755)
+            code = cli.main(
+                ["shot", "capture", "--root", str(root),
+                 "--godot", str(fake), "--no-pixels"], stream=stream)
+            out = stream.getvalue()
+            # The run proceeded and its verdict stands on its own
+            # output (the fake prints no error, so it passes) — the
+            # note is information, not a refusal.
+            self.assertEqual(code, 0, out)
+            self.assertIn("RESULT PASS", out)
+            self.assertIn("preflight: project.godot declares autoload "
+                          "_mcp_game_helper", out)
+            self.assertLess(out.index("preflight:"), out.index("png:"))
+
+
 if __name__ == "__main__":
     unittest.main()
