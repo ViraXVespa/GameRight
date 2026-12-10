@@ -190,15 +190,21 @@ from __future__ import annotations
 import json
 import math
 import re
-import shutil
-import subprocess
 import textwrap
 from dataclasses import dataclass, field as dc_field
 from datetime import date
 from pathlib import Path
 
 from . import docio
-from gameright.core.found import Found, _git, _missing_root, _root
+from gameright.core.found import (
+    Found,
+    _gh,
+    _gh_json,
+    _gh_on_path,
+    _git,
+    _missing_root,
+    _root,
+)
 
 ROADMAP_REL = "design/roadmap.yaml"
 README_REL = "README.md"
@@ -2571,7 +2577,9 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
 # ---------------------------------------------------------------------------
 # the GitHub drift read (the `issues` action) — read-only throughout:
 # it lists and views issues through the `gh` CLI and never writes to
-# GitHub; creating the group labels stays a human act.
+# GitHub; creating the group labels stays a human act. The `gh` seam
+# itself (_gh / _gh_json / _gh_on_path) lives in gameright.core.found
+# (issue #288) and is imported above.
 # ---------------------------------------------------------------------------
 
 REPO_RE = re.compile(r"[^/\s]+/[^/\s]+$")
@@ -2589,39 +2597,10 @@ def _group_label_prefix(rm: Roadmap) -> str:
     return GROUP_LABEL_PREFIXES[rm.mode]
 
 
-def _gh_on_path() -> bool:
-    return shutil.which("gh") is not None
-
-
-def _gh(*args: str) -> str | None:
-    """One `gh` call's stdout, or None when the call fails for any
-    reason — the drift read degrades to a plain-words INFO, never a
-    crash and never a stack trace."""
-    try:
-        result = subprocess.run(
-            ["gh", *args], capture_output=True, text=True, timeout=60,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
-    if result.returncode != 0:
-        return None
-    return result.stdout
-
-
-def _gh_json(*args: str) -> object | None:
-    out = _gh(*args)
-    if out is None:
-        return None
-    try:
-        return json.loads(out)
-    except ValueError:
-        return None
-
-
 def _repo_from_origin(root: Path) -> str | None:
     """owner/name from the tree's git origin, or None when there is
     no origin or it is not a GitHub remote."""
-    code, out = _git(root, "remote", "get-url", "origin")
+    code, out, _err = _git(root, "remote", "get-url", "origin")
     if code != 0:
         return None
     m = ORIGIN_RE.search(out.strip())

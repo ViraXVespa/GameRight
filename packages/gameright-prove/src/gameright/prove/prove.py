@@ -1889,7 +1889,7 @@ def discover_selftests(root: Path) -> list[tuple[str, list[str]]]:
 
 
 def _git_status(root: Path) -> str | None:
-    code, out = _git(root, "status", "--porcelain", "--untracked-files=all")
+    code, out, _err = _git(root, "status", "--porcelain", "--untracked-files=all")
     return out if code == 0 else None
 
 
@@ -2264,15 +2264,15 @@ def _changed_paths(root: Path, range_spec: str | None) -> list[str] | None:
 
     Returns None when git cannot read the range."""
     if range_spec:
-        code, out = _git(root, "diff", "--name-only", range_spec)
+        code, out, _err = _git(root, "diff", "--name-only", range_spec)
         if code != 0:
             return None
         return sorted({line for line in out.splitlines() if line.strip()})
     paths: set[str] = set()
-    code, out = _git(root, "diff", "--name-only", "HEAD")
+    code, out, _err = _git(root, "diff", "--name-only", "HEAD")
     if code == 0:
         paths |= {line for line in out.splitlines() if line.strip()}
-    code, out = _git(root, "ls-files", "--others", "--exclude-standard")
+    code, out, _err = _git(root, "ls-files", "--others", "--exclude-standard")
     if code == 0:
         paths |= {line for line in out.splitlines() if line.strip()}
     return sorted(paths)
@@ -2299,7 +2299,7 @@ def prove_diff(
         return bad
     if not root.is_dir():
         return _missing_root(root, "a change set")
-    code, _ = _git(root, "rev-parse", "--git-dir")
+    code, _, _err = _git(root, "rev-parse", "--git-dir")
     if code != 0:
         return Found(
             lines=[
