@@ -12,3 +12,10 @@
 ship:
   target: pages
   source: site
+
+# The tree's code lives in packages/ (one folder per distribution,
+# src layout). Declared so every cap consumer — file-cap,
+# script-cap, the code map, bot-status — measures the real
+# universe instead of the demo's default roots (scripts/,
+# tools/data/), which this tree does not carry.
+code_roots: [packages]
