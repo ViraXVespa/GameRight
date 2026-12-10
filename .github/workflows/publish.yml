@@ -122,6 +122,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # The pip download cache (issue #332): this manual
+      # workflow's only download is the build tooling, and the
+      # key names that tooling set. The cache holds pip's
+      # URL-keyed HTTP cache, so a new build/twine release is a
+      # new URL and downloads fresh — never a stale file.
+      - name: Restore the pip download cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-build-tools
       - name: Install the build tooling
         run: python3 -m pip install build twine
       - name: Build the distribution (sdist + wheel)

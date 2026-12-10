@@ -1,38 +1,33 @@
 """The checks-workflow text ``gameright setup ci`` generates.
 
 The rendering half of :mod:`gameright.core.cisetup`: the detected
-surfaces in, the checks workflow's text out. Detection, the
-write discipline, the auto-render workflow's text, and the
-auto-render runner live in cisetup; what a generated job looks
-like lives here.
+surfaces in, the checks workflow's text out. Detection, the write
+discipline, and the auto-render pair live in cisetup; what a
+generated job looks like lives here.
 
 Step ordering inside the emitted jobs follows the CI direction
 (2026-12-09, issue #259): steps that are not order-dependent run
 shortest first; dependent steps keep their required order. Every
 job emitted here is a pure dependent chain — checkout,
-setup-python, the pinned install, then the job's single check —
-so no job carries two independent steps whose order could be
-swapped. The test suite pins the property: it classifies every
-emitted step, and a future step outside the chain must be
-duration-classified there and emitted shortest-first among the
-job's independent steps, or the suite fails.
+setup-python, the pip-cache restore, the pinned install, then
+the job's single check. The test suite pins the property: it
+classifies every emitted step, and a future step outside the
+chain must be duration-classified there and emitted
+shortest-first among the job's independent steps, or the suite
+fails.
 
 Every run step is emitted as a literal block scalar
-(``run: |``), never a plain scalar (issue #272). A plain scalar
-is read under YAML's comment rule — a ` #` in the text starts a
-comment and silently truncates the value — so any step text
-carrying an issue citation reaches the runner cut in half (the
-failure DepthDriver's issue #906 found, in hand-added guard
-steps; the generator's own steps were plain scalars too). The
-block-scalar discipline removes the shape: whatever a step's
-text contains, the command the runner receives is the command
-the generator wrote. The test suite pins the round-trip,
-including a step whose text cites an issue.
+(``run: |``), never a plain scalar (issue #272): a plain scalar
+is read under YAML's comment rule — a ` #` starts a comment and
+silently truncates the value — so a step citing an issue would
+reach the runner cut in half (the failure DepthDriver's issue
+#906 found). The block-scalar discipline removes the shape.
+The test suite pins the round-trip, including a step whose
+text cites an issue.
 """
 from __future__ import annotations
 
-# Surface keys in job order: the order jobs appear in the generated
-# workflow and in this command's report lines.
+# Surface keys in job order, in the workflow and the report.
 SURFACE_ORDER = (
     "changelog", "roadmap", "code-map", "contracts", "load-graph",
     "tasks", "file-cap", "script-cap", "deps", "prove",
@@ -42,16 +37,13 @@ SURFACE_ORDER = (
 # wiring one would ship a job that cannot tell the truth on a
 # stock runner. deps is the one (issue #361): `prove deps` proves
 # a machine is set up for the tools, and a stock runner never is
-# that machine, so its job would be red from its first run
-# without saying anything about the tree. The decision is named
-# wherever it lands — in cisetup's report (DEPS_NOTE) and in
-# the generated workflow where the job would have stood
-# (DEPS_WORKFLOW_COMMENT) — never silently.
+# that machine. The decision is named wherever it lands — in
+# cisetup's report (DEPS_NOTE) and in the generated workflow
+# where the job would have stood (DEPS_WORKFLOW_COMMENT).
 NO_JOB_SURFACES = ("deps",)
 
-# The comment the generated workflow carries where the deps job
-# would have stood: the scoping, named where a reader of the
-# YAML meets it.
+# The comment the generated workflow carries where the deps
+# job would have stood (the scoping, named in place).
 DEPS_WORKFLOW_COMMENT = [
     "  # No deps job, deliberately (issue #361): `gameright prove deps`",
     "  # proves a machine is set up for the tools — the declared external",
@@ -63,9 +55,7 @@ DEPS_WORKFLOW_COMMENT = [
 
 def _run_lines(command: str) -> list[str]:
     """A step's ``run`` lines: the command as a literal block
-    scalar — never a plain scalar (the module docstring tells
-    why: YAML's comment rule would truncate the value at a
-    ` #`), so the command a step runs is the one written here.
+    scalar — never a plain scalar (the docstring tells why).
     """
     return ["        run: |", *[f"          {line}" for line in command.splitlines()]]
 
@@ -74,6 +64,22 @@ def _install_step(version: str) -> list[str]:
     return [
         "      - name: Install gameright (pinned)",
         *_run_lines(f'python3 -m pip install "gameright=={version}"'),
+    ]
+
+
+def _pip_cache_step(version: str) -> list[str]:
+    # The pip download cache (issue #332): the pinned install
+    # is the one download every generated job pays, and the
+    # metapackage exact-pins its whole closure, so the pin IS
+    # the cache's input identity — a new pin is a new key and
+    # misses outright. What is cached is pip's own HTTP cache:
+    # entries keyed by download URL, immutable on the index.
+    return [
+        "      - name: Restore the pip download cache",
+        "        uses: actions/cache@v4",
+        "        with:",
+        "          path: ~/.cache/pip",
+        "          key: pip-${{ runner.os }}-gameright-" + version,
     ]
 
 
@@ -86,6 +92,7 @@ def _plain_job(job: str, step_name: str, command: str, version: str) -> list[str
         "      - uses: actions/setup-python@v5",
         "        with:",
         '          python-version: "3.12"',
+        *_pip_cache_step(version),
         *_install_step(version),
         f"      - name: {step_name}",
         *_run_lines(command),
@@ -95,12 +102,9 @@ def _plain_job(job: str, step_name: str, command: str, version: str) -> list[str
 def _fetch_base_step(with_tags: bool) -> list[str]:
     # The diff-driven jobs' fetch (issue #337): the checkout is
     # shallow, so the step fetches the PR base branch at depth
-    # 32 and deepens both sides, doubling, until the diff's
-    # merge base is present and unchanged by a deepening — a
-    # fixed depth could strand an old merge base, so the loop,
-    # not a number, is the guarantee. The changelog job also
-    # fetches the v* tags: the check reads the tag list for
-    # its base-version fallback.
+    # 32 and deepens both sides, doubling, until the merge base
+    # is present and unchanged — the loop, not a number, is the
+    # guarantee. The changelog job also fetches the v* tags.
     script = [
         'base="origin/$BASE_BRANCH"',
         'spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"',
@@ -141,9 +145,9 @@ def _fetch_base_step(with_tags: bool) -> list[str]:
 
 
 def _changelog_job(version: str) -> list[str]:
-    # The changelog-pr pattern, generalized: the check needs the
-    # PR base ref and the change set's diff, fetched by the
-    # base-ref step; pull_request events only.
+    # The changelog-pr pattern, generalized: the check reads
+    # the change set's diff against the fetched base ref;
+    # pull_request events only.
     return [
         "  changelog:",
         "    if: github.event_name == 'pull_request'",
@@ -153,6 +157,7 @@ def _changelog_job(version: str) -> list[str]:
         "      - uses: actions/setup-python@v5",
         "        with:",
         '          python-version: "3.12"',
+        *_pip_cache_step(version),
         *_install_step(version),
         *_fetch_base_step(with_tags=True),
         "      - name: Check the change set's changelog entry",
@@ -167,9 +172,8 @@ def _changelog_job(version: str) -> list[str]:
 
 
 def _prove_job(version: str) -> list[str]:
-    # The changelog job's shape, for the same reason: the
-    # umbrella is diff-driven, so it reads the range against
-    # the fetched base ref.
+    # The changelog job's shape: the umbrella is diff-driven,
+    # so it reads the range against the fetched base ref.
     return [
         "  prove:",
         "    if: github.event_name == 'pull_request'",
@@ -179,6 +183,7 @@ def _prove_job(version: str) -> list[str]:
         "      - uses: actions/setup-python@v5",
         "        with:",
         '          python-version: "3.12"',
+        *_pip_cache_step(version),
         *_install_step(version),
         *_fetch_base_step(with_tags=False),
         "      - name: Prove the change set under the tree's ruleset",
