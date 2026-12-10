@@ -35,12 +35,59 @@ def _count_ops(steps: object, op: str) -> int:
     return total
 
 
+def _op_counts(steps: object) -> dict[str, int]:
+    """Every op's count over a steps tree, in ONE walk. The
+    surveys ask for shots and asserts together; counting them
+    with one _count_ops walk per question re-walked the whole
+    tree three times per flow (the GR-04 sweep's flows cluster)."""
+    counts: dict[str, int] = {}
+    if not isinstance(steps, list):
+        return counts
+    for step in steps:
+        if isinstance(step, dict):
+            op = step.get("op")
+            if isinstance(op, str):
+                counts[op] = counts.get(op, 0) + 1
+            for name, n in _op_counts(step.get("steps")).items():
+                counts[name] = counts.get(name, 0) + n
+    return counts
+
+
 def load_flow(path: Path) -> dict | None:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return None
     return data if isinstance(data, dict) else None
+
+
+def _load_declared_json(root: Path, rel: str) -> tuple[dict | None, str, int]:
+    """(data, problem, found) for one of the tree's declared JSON
+    files — the states.json / bakes.json / scenes.json ladders this
+    module reads, which used to be three copies of the same steps.
+
+    found=0 and problem="" when the tree declares no such file.
+    A present but unusable file is a problem, never a silent
+    absence — it exists but is a folder, it is not readable JSON,
+    or it is not a JSON object — because the check reading it
+    would otherwise pass having examined nothing (the gaps
+    states.json discipline, round-19 audit F3). Each caller
+    renders the problem in its own shape."""
+    path = root / rel
+    if not path.is_file():
+        if path.exists():
+            return None, (
+                f"{_rel(root, path)} is not a readable file: "
+                "it exists but is a folder, not a JSON file."
+            ), 1
+        return None, "", 0
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None, f"{_rel(root, path)} is not readable JSON.", 1
+    if not isinstance(data, dict):
+        return None, f"{_rel(root, path)} is not a JSON object.", 1
+    return data, "", 1
 
 
 def _covers_of(data: dict) -> list | None:
@@ -80,9 +127,10 @@ def build_flows(root: Path) -> Found:
             continue
         steps = data.get("steps", [])
         about = _clip(str(data.get("about", "")), 90)
+        counts = _op_counts(steps)
         lines.append(
-            f"  {path.stem}: shots={_count_ops(steps, 'shot')} "
-            f"asserts={_count_ops(steps, 'assert') + _count_ops(steps, 'assert_texts')} "
+            f"  {path.stem}: shots={counts.get('shot', 0)} "
+            f"asserts={counts.get('assert', 0) + counts.get('assert_texts', 0)} "
             f"covers={len(covers)} smoke={bool(data.get('smoke'))}"
             + (f" — {about}" if about else "")
         )
@@ -118,21 +166,27 @@ def _derived_cover(steps: object) -> set[str]:
     return cover
 
 
-def _states_source_problems(src: object, where: str) -> list[str]:
+def _check_source(src: object, where: str) -> tuple[list[str], re.Pattern | None]:
     """One states.json source entry, checked the way find_states reads
     it: a "glob" pattern, a "regex" that compiles and carries a
     capture group (the state name is group 1), an optional text
     "prefix". Anything else either tracebacked the scan (an empty
     glob in pathlib, group(1) on a groupless regex) or silently
     dropped the source, leaving a green verdict that examined
-    nothing — so the gaps check reports each problem and fails."""
+    nothing — so the gaps check reports each problem and fails.
+
+    Returns (problems, pattern): the compiled regex for a source
+    that checks clean, else None. The readers validate and compile
+    each source ONCE through here — the sweep found them compiling
+    to check and compiling again to use, per source per call."""
     if not isinstance(src, dict):
-        return [f"{where}: not an object with \"glob\" and \"regex\""]
+        return [f"{where}: not an object with \"glob\" and \"regex\""], None
     problems: list[str] = []
     glob = src.get("glob")
     if not isinstance(glob, str) or not glob:
         problems.append(f"{where}: \"glob\" is {glob!r}, not a path pattern")
     regex = src.get("regex")
+    rx: re.Pattern | None = None
     if not isinstance(regex, str) or not regex:
         problems.append(f"{where}: \"regex\" is {regex!r}, not a pattern")
     else:
@@ -148,22 +202,43 @@ def _states_source_problems(src: object, where: str) -> list[str]:
     prefix = src.get("prefix", "")
     if not isinstance(prefix, str):
         problems.append(f"{where}: \"prefix\" is {prefix!r}, not text")
+    return problems, (rx if not problems else None)
+
+
+def _states_source_problems(src: object, where: str) -> list[str]:
+    problems, _rx = _check_source(src, where)
     return problems
 
 
-def find_states(root: Path, cfg: dict) -> dict[str, str]:
+def _prepared_sources(cfg: dict) -> list[tuple[re.Pattern, str, str]]:
+    """(pattern, prefix, glob) per states source that checks clean,
+    each validated and compiled once through _check_source."""
+    prepared: list[tuple[re.Pattern, str, str]] = []
+    for src in cfg.get("sources", []):
+        if not isinstance(src, dict):
+            continue
+        problems, rx = _check_source(src, "states source")
+        if problems or rx is None:
+            continue
+        prepared.append((rx, str(src.get("prefix", "")), str(src.get("glob", ""))))
+    return prepared
+
+
+def find_states(root: Path, cfg: dict,
+                prepared: list[tuple[re.Pattern, str, str]] | None = None
+                ) -> dict[str, str]:
     """state id -> source file, from the states.json regex sources.
 
     Sources that fail _states_source_problems are skipped here; the
     gaps check reports them as problems, so the skip never reads as a
-    green verdict."""
+    green verdict. A caller that already validated the sources (the
+    gaps check) passes them as `prepared`, so the validation and
+    compilation happen once for the whole check, not once per
+    reader."""
     states: dict[str, str] = {}
-    for src in cfg.get("sources", []):
-        if _states_source_problems(src, "states source"):
-            continue
-        rx = re.compile(str(src.get("regex", "")))
-        prefix = str(src.get("prefix", ""))
-        for path in sorted(root.glob(str(src.get("glob", "")))):
+    sources = _prepared_sources(cfg) if prepared is None else prepared
+    for rx, prefix, glob in sources:
+        for path in sorted(root.glob(glob)):
             if not path.is_file():
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
@@ -211,8 +286,72 @@ def _publish_problems(root: Path, data: dict, label: str) -> list[str]:
     return problems
 
 
-def _glob_re(pat: str) -> re.Pattern:
-    """A states.json glob as a regex over repo-relative paths."""
+def _glob_class(pat: str, i: int) -> tuple[str, int]:
+    """The [...] character class starting at pat[i] == "[": returns
+    (regex fragment, index just past the class). "!" right after
+    the bracket negates (fnmatch's rule; a leading "^" is a literal
+    member, escaped so the regex does not read it as negation),
+    and a "]" in first place is a member, not the close. A "["
+    that never closes is a literal "[" — the glob the author
+    wrote, read the way fnmatch reads it."""
+    j = i + 1
+    negate = j < len(pat) and pat[j] == "!"
+    if negate:
+        j += 1
+    body_start = j
+    if j < len(pat) and pat[j] == "]":
+        j += 1
+    while j < len(pat) and pat[j] != "]":
+        j += 1
+    if j >= len(pat):
+        return re.escape("["), i + 1
+    body = pat[body_start:j].replace("\\", "\\\\")
+    if negate:
+        return "[^" + body + "]", j + 1
+    if body.startswith(("^", "[")):
+        body = "\\" + body
+    return "[" + body + "]", j + 1
+
+
+def _glob_braces(pat: str, i: int) -> tuple[list[str] | None, int]:
+    """The {a,b,...} group starting at pat[i] == "{": returns
+    (alternatives, index just past "}"), or (None, i) when the
+    group never closes — the brace is then a literal. Alternatives
+    split on commas outside nested groups and character classes,
+    whose commas and braces are members, not structure."""
+    alts: list[str] = []
+    depth = 0
+    start = i + 1
+    j = i
+    while j < len(pat):
+        c = pat[j]
+        if c == "[":
+            j += 1
+            if j < len(pat) and pat[j] == "!":
+                j += 1
+            if j < len(pat) and pat[j] == "]":
+                j += 1
+            while j < len(pat) and pat[j] != "]":
+                j += 1
+            if j >= len(pat):
+                return None, i
+            j += 1
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                alts.append(pat[start:j])
+                return alts, j + 1
+        elif c == "," and depth == 1:
+            alts.append(pat[start:j])
+            start = j + 1
+        j += 1
+    return None, i
+
+
+def _glob_body(pat: str) -> str:
     out, i = "", 0
     while i < len(pat):
         if pat.startswith("**/", i):
@@ -224,16 +363,83 @@ def _glob_re(pat: str) -> re.Pattern:
         elif pat[i] == "?":
             out += "[^/]"
             i += 1
+        elif pat[i] == "[":
+            frag, i = _glob_class(pat, i)
+            out += frag
+        elif pat[i] == "{":
+            alts, nxt = _glob_braces(pat, i)
+            if alts is None:
+                out += re.escape("{")
+                i += 1
+            else:
+                out += "(?:" + "|".join(_glob_body(a) for a in alts) + ")"
+                i = nxt
         else:
             out += re.escape(pat[i])
             i += 1
-    return re.compile("^" + out + "$")
+    return out
 
 
-def find_states_at_ref(root: Path, cfg: dict, ref: str) -> tuple[dict[str, str], bool]:
+def _glob_re(pat: str) -> re.Pattern:
+    """A states.json glob as a regex over repo-relative paths.
+    "*" and "?" keep their path meaning (never crossing "/") and
+    "**/" spans directories; "[...]" classes and "{a,b}"
+    alternation translate too. The old translator escaped both
+    literally, so a states source naming scenes/[abc]*.gd or
+    *.{gd,tscn} silently matched no file at all and the --changed
+    gaps pass examined none of its states (the GR-04 sweep)."""
+    return re.compile("^" + _glob_body(pat) + "$")
+
+
+def _show_at_ref(root: Path, ref: str, names: list[str]) -> dict[str, str]:
+    """name -> file text at a git ref, read with ONE cat-file
+    --batch process for the whole list. find_states_at_ref used
+    to spawn a git show per matched file per source; across the
+    archived builds the --changed gaps pass reads, that was a
+    subprocess per file for what one process serves. A name the
+    batch cannot serve is simply absent from the result, the way
+    a failed git show skipped the file."""
+    if not names:
+        return {}
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), "cat-file", "--batch"],
+            input="".join(f"{ref}:{name}\n" for name in names).encode("utf-8"),
+            capture_output=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return {}
+    if proc.returncode != 0:
+        return {}
+    out = proc.stdout
+    texts: dict[str, str] = {}
+    pos = 0
+    for name in names:
+        nl = out.find(b"\n", pos)
+        if nl < 0:
+            break
+        header = out[pos:nl].decode("ascii", "replace")
+        pos = nl + 1
+        parts = header.split(" ")
+        if len(parts) < 3 or parts[-1] == "missing":
+            continue
+        try:
+            size = int(parts[-1])
+        except ValueError:
+            break
+        blob = out[pos:pos + size]
+        if len(blob) < size:
+            break
+        pos += size + 1  # the LF after each batch payload
+        texts[name] = blob.decode("utf-8", errors="replace")
+    return texts
+
+
+def find_states_at_ref(root: Path, cfg: dict, ref: str,
+                       prepared: list[tuple[re.Pattern, str, str]] | None = None
+                       ) -> tuple[dict[str, str], bool]:
     """find_states as of a git ref, read from the object store
-    (ls-tree + show), never a checkout. ({}, False) when the ref or
-    the repo cannot be read."""
+    (ls-tree + one cat-file --batch), never a checkout.
+    ({}, False) when the ref or the repo cannot be read."""
     try:
         listed = subprocess.run(
             ["git", "-C", str(root), "ls-tree", "-r", "--name-only", ref],
@@ -243,27 +449,41 @@ def find_states_at_ref(root: Path, cfg: dict, ref: str) -> tuple[dict[str, str],
     if listed.returncode != 0:
         return {}, False
     names = listed.stdout.splitlines()
+    sources = _prepared_sources(cfg) if prepared is None else prepared
+    matched: list[tuple[re.Pattern, str, list[str]]] = []
+    wanted: list[str] = []
+    seen: set[str] = set()
+    for rx, prefix, glob in sources:
+        grx = _glob_re(glob)
+        hits = [name for name in names if grx.match(name)]
+        matched.append((rx, prefix, hits))
+        for name in hits:
+            if name not in seen:
+                seen.add(name)
+                wanted.append(name)
+    texts = _show_at_ref(root, ref, wanted)
     states: dict[str, str] = {}
-    for src in cfg.get("sources", []):
-        if _states_source_problems(src, "states source"):
-            continue
-        rx = re.compile(str(src.get("regex", "")))
-        prefix = str(src.get("prefix", ""))
-        grx = _glob_re(str(src.get("glob", "")))
-        for name in names:
-            if not grx.match(name):
+    for rx, prefix, hits in matched:
+        for name in hits:
+            text = texts.get(name)
+            if text is None:
                 continue
-            try:
-                got = subprocess.run(
-                    ["git", "-C", str(root), "show", f"{ref}:{name}"],
-                    capture_output=True, text=True, timeout=60)
-            except (OSError, subprocess.TimeoutExpired):
-                continue
-            if got.returncode != 0:
-                continue
-            for match in rx.finditer(got.stdout):
+            for match in rx.finditer(text):
                 states.setdefault(prefix + match.group(1), name)
     return states, True
+
+
+def _states_refusal(line: str) -> Found:
+    """A states.json that is present but cannot be read as
+    declared: a problem, not an absence — a gaps verdict of
+    found=0 over a file that is there but broken would claim
+    the check examined nothing was wrong. Absence is the honest
+    INFO; this is the FAIL every broken shape shares."""
+    return Found(
+        lines=[line],
+        status="FAIL",
+        fields={"found": 1, "unreadable": 1, "problems": 1},
+    )
 
 
 def build_gaps(root: Path, strict: bool = False, changed: str = "",
@@ -271,18 +491,8 @@ def build_gaps(root: Path, strict: bool = False, changed: str = "",
     if not root.is_dir():
         return _missing_root(root, "the shot-gap check")
     cfg_path = root / FLOW_DIR / "states.json"
-    if not cfg_path.is_file():
-        if cfg_path.exists():
-            # Present but not a file (a folder at the path): that
-            # is an unreadable states file, not an absence — the
-            # absent message would be factually wrong about a path
-            # that is there.
-            return Found(
-                lines=[f"{_rel(root, cfg_path)} is not a readable file: "
-                       "it exists but is a folder, not a JSON file."],
-                status="FAIL",
-                fields={"found": 1, "unreadable": 1, "problems": 1},
-            )
+    cfg, problem, found = _load_declared_json(root, f"{FLOW_DIR}/states.json")
+    if not found:
         return Found(
             lines=[
                 f"No {_rel(root, cfg_path)} under this root.",
@@ -291,48 +501,32 @@ def build_gaps(root: Path, strict: bool = False, changed: str = "",
             ],
             fields={"root": str(root), "found": 0},
         )
-    # A present-but-unreadable states file is a problem, not an
-    # absence: the flows survey counts unreadable files as
-    # unreadable, and a gaps verdict of found=0 over a file that is
-    # there but broken would claim the check examined nothing was
-    # wrong. Absent (above) stays the honest INFO.
-    try:
-        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        return Found(
-            lines=[f"{_rel(root, cfg_path)} is not readable JSON."],
-            status="FAIL",
-            fields={"found": 1, "unreadable": 1, "problems": 1},
-        )
-    if not isinstance(cfg, dict):
-        return Found(
-            lines=[f"{_rel(root, cfg_path)} is not a JSON object."],
-            status="FAIL",
-            fields={"found": 1, "unreadable": 1, "problems": 1},
-        )
+    if problem:
+        return _states_refusal(problem)
+    assert cfg is not None
     if "sources" not in cfg:
         # A states file with no "sources" key at all — coverage
         # data under a misspelled or renamed key — must not read
         # as the sanctioned empty list: the check would PASS
         # having examined nothing (round-19 audit F3).
-        return Found(
-            lines=[f"{_rel(root, cfg_path)} has no \"sources\": the gap check "
-                   "reads its UI-state sources from that list, so a states "
-                   "file without one names no sources to check. Rename the "
-                   "key to \"sources\" (an empty list is fine)."],
-            status="FAIL",
-            fields={"found": 1, "unreadable": 1, "problems": 1})
+        return _states_refusal(
+            f"{_rel(root, cfg_path)} has no \"sources\": the gap check "
+            "reads its UI-state sources from that list, so a states "
+            "file without one names no sources to check. Rename the "
+            "key to \"sources\" (an empty list is fine).")
     sources = cfg["sources"]
     if not isinstance(sources, list) or any(not isinstance(s, dict) for s in sources):
-        return Found(
-            lines=[f"{_rel(root, cfg_path)} has a bad \"sources\": it must be a list of "
-                   "objects, each naming a \"glob\", a \"regex\" and an optional \"prefix\"."],
-            status="FAIL",
-            fields={"found": 1, "unreadable": 1, "problems": 1})
+        return _states_refusal(
+            f"{_rel(root, cfg_path)} has a bad \"sources\": it must be a list of "
+            "objects, each naming a \"glob\", a \"regex\" and an optional \"prefix\".")
     problems: list[str] = []
+    prepared: list[tuple[re.Pattern, str, str]] = []
     for i, src in enumerate(sources):
-        problems += _states_source_problems(src, f"states source {i + 1}")
-    states = find_states(root, cfg)
+        src_problems, rx = _check_source(src, f"states source {i + 1}")
+        problems += src_problems
+        if rx is not None:
+            prepared.append((rx, str(src.get("prefix", "")), str(src.get("glob", ""))))
+    states = find_states(root, cfg, prepared)
     ignore = cfg.get("ignore", {}) if isinstance(cfg.get("ignore"), dict) else {}
     covered: set[str] = set()
     flow_count = 0
@@ -343,9 +537,10 @@ def build_gaps(root: Path, strict: bool = False, changed: str = "",
             continue
         flow_count += 1
         steps = data.get("steps", [])
-        if _count_ops(steps, "shot") == 0:
+        counts = _op_counts(steps)
+        if counts.get("shot", 0) == 0:
             problems.append(f"{path.stem}: no shot step")
-        if _count_ops(steps, "assert") + _count_ops(steps, "assert_texts") == 0:
+        if counts.get("assert", 0) + counts.get("assert_texts", 0) == 0:
             problems.append(f"{path.stem}: no assert (a shot of the wrong state would pass)")
         covers = _covers_of(data)
         if covers is None:
@@ -372,7 +567,7 @@ def build_gaps(root: Path, strict: bool = False, changed: str = "",
     new_count = 0
     new_gaps = 0
     if changed:
-        before, ok = find_states_at_ref(root, cfg, changed)
+        before, ok = find_states_at_ref(root, cfg, changed, prepared)
         if not ok:
             lines.append(f"  changed: {changed!r} is not a readable git ref in this tree; "
                          "the new-state check did not run.")
@@ -460,21 +655,12 @@ def read_bake_pairs(root: Path) -> tuple[list[tuple[str, str, str]], list[str], 
     broken declaration read as "no pairs" would pass a tree whose
     bakes were never examined (the gaps states.json discipline)."""
     path = root / BAKE_DATA
-    if not path.is_file():
-        if path.exists():
-            # Present but not a file (a folder at the path): an
-            # unreadable declaration, not an absence.
-            return [], [
-                f"{_rel(root, path)} is not a readable file: "
-                "it exists but is a folder, not a JSON file.",
-            ], 1
+    data, problem, found = _load_declared_json(root, BAKE_DATA)
+    if not found:
         return [], [], 0
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        return [], [f"{_rel(root, path)} is not readable JSON."], 1
-    if not isinstance(data, dict):
-        return [], [f"{_rel(root, path)} is not a JSON object."], 1
+    if problem:
+        return [], [problem], 1
+    assert data is not None
     if "pairs" not in data:
         # A pairs list under a misspelled or renamed key must not
         # read as the sanctioned empty list (the gaps "sources"
@@ -632,19 +818,9 @@ def load_scenes(root: Path) -> tuple[list[tuple[str, str]] | None, str]:
     but unreadable or misshapen file comes back as an error, never
     as a silent fall back to no declaration."""
     path = root / SCENE_DATA
-    if not path.is_file():
-        if path.exists():
-            return None, (
-                f"{_rel(root, path)} is not a readable file: "
-                "it exists but is a folder, not a JSON file."
-            )
-        return None, ""
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        return None, f"{_rel(root, path)} is not readable JSON."
-    if not isinstance(data, dict):
-        return None, f"{_rel(root, path)} is not a JSON object."
+    data, problem, _found = _load_declared_json(root, SCENE_DATA)
+    if data is None:
+        return None, problem
     err = scene_declaration_error(data)
     if err:
         return None, f"Bad scenes declaration in {_rel(root, path)}: {err}."

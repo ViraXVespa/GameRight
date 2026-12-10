@@ -512,7 +512,7 @@ def movie_cut(raw: Path, at: dict[str, int], fps: int, out: Path,
     if media_clip is None:
         return 0, 0, MEDIA_MISSING
 
-    have = sorted(int(p.stem[1:]) for p in raw.glob("f[0-9]*.png") if p.stem[1:].isdigit())
+    have = _raw_frame_numbers(raw)
     if not have:
         return 0, 0, f"movie maker wrote no frames in {raw}"
     first = max(have[0], min(at.get("start", have[0]), have[-1]))
@@ -1157,7 +1157,21 @@ def tutorial(ctx) -> tuple[str, dict]:
         flow_path = root / FLOW_DIR / f"{flow_name}.json"
         fdir = log_dir / flow_name
         fdir.mkdir(parents=True, exist_ok=True)
-        cfg = _cfg_from_flow(load_flow(flow_path) or {})
+        flow_data = load_flow(flow_path)
+        if flow_data is None:
+            run_problems.append(f"flow {flow_name} is not readable JSON")
+            continue
+        header_err = flow_header_error(flow_data)
+        if header_err:
+            # The run coerces the header it loads HERE, so the
+            # header is checked here: tutorial_problems validated
+            # the file it read, but _cfg_from_flow's bare int()
+            # coercions assume a check on THIS read — without one,
+            # a bad header reaching this load died as a traceback
+            # mid-run (the GR-04 sweep's _cfg_from_flow finding).
+            run_problems.append(f"flow {flow_name} header {header_err}")
+            continue
+        cfg = _cfg_from_flow(flow_data)
         cfg.steps = str(flow_path)
         cfg.frames_dir = str(fdir)
         outcome = _run_godot(root, binary, fdir / "last.png", cfg, timeout)
