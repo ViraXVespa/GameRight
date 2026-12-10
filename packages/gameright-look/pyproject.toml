@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gameright-look"
-version = "0.2.1"
+version = "0.2.2"
 description = "GameRight look toolset, generic half: the engine-free find/context commands (context, xref, func, route, stat, changed, summary) over gameright-core's federated registry. The look group's Godot third (scenes, facade, scripts) ships in the gameright-godot toolset."
 readme = "README.md"
 requires-python = ">=3.11"
