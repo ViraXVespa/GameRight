@@ -2,7 +2,7 @@
   "producer": {
     "gameright": "0.2.0",
     "commands": 80,
-    "registry_sha256": "d5292d9d99c5f90fbda5a2101e38a2293f7d2cdd3bdcd963d8ffe1765bab2932"
+    "registry_sha256": "7bcb9a96c53bb6d6256c580d7311a1adafe03fa850ec2f942031c5fdf4990bf0"
   },
   "tools": [
     {
@@ -546,7 +546,7 @@
     },
     {
       "name": "gameright_prove_prove",
-      "description": "Diff-driven verification: pick the checks a change set needs, run them, one verdict.",
+      "description": "Diff-driven verification: pick the checks a change set needs, run them, one verdict. Selection, the docs-size limit and the failure classes (drift / claim / stale) come from the tree's design/prove_rules.yaml when it carries one; without one, the built-in default ruleset selects as it always has.",
       "inputSchema": {
         "type": "object",
         "properties": {

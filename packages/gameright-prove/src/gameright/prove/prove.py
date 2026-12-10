@@ -21,7 +21,13 @@ tree, with no Godot runtime:
                 the Godot toolset's script-cap (issue #101)
     selftests   run a target repo's own selftests (demo: selftests)
     prove       diff-driven: pick the checks a change set needs, run
-                them, one verdict (demo: prove)
+                them, one verdict (demo: prove) — the selection is
+                the tree's own data where the tree declares it:
+                design/prove_rules.yaml overrides the built-in
+                default ruleset (issue #277), and under a declared
+                ruleset a failing check's verdict line carries its
+                failure class (drift / claim / stale — the demo's
+                check_prove failure classes)
 
 The prove group's Godot half lives in the Godot toolset
 (``gameright.godot``, step 5): ``script-cap`` and the godot-qa
@@ -48,6 +54,7 @@ are thin registry adapters.
 """
 from __future__ import annotations
 
+import fnmatch
 import importlib
 import re
 import subprocess
@@ -73,6 +80,7 @@ from gameright.core.found import (
     default_file_types,
     fetch_ban,
     file_types,
+    parse_routes,
     read_routes,
     routes_jobs,
 )
@@ -1967,6 +1975,257 @@ def selftests_run(root: Path, *, timeout: int = 120) -> Found:
 
 
 # --------------------------------------------------------------------------
+# prove rules — the umbrella's selection as per-repo data (issue #277)
+# --------------------------------------------------------------------------
+
+PROVE_RULES_FILE = "design/prove_rules.yaml"
+
+# The failure classes a check's failures can carry (demo:
+# check_prove's DRIFT / CLAIM / STALE). They are verdict vocabulary,
+# not severities — they say what *kind* of disagreement a failure is,
+# so a reader (or another agent's procedure) can key on the kind:
+#
+#   drift  a derived surface no longer matches the source it derives
+#          from: generated files stale against the registry, routes
+#          naming docs that are not in the tree, the CLI parser
+#          missing a registered command.
+#   claim  a doc's claim about itself disagrees with its own record:
+#          a lifecycle declared not-started over a body carrying a
+#          settled decision, a status word outside the vocabulary
+#          the tree's indexes declare.
+#   stale  a surface goes on naming a thing that has been superseded
+#          or retired: docs invoking a ``gameright`` command that
+#          no longer exists.
+#
+# A check whose failures are none of these — the size caps, the
+# tree's own selftests, the runtime gate — carries no class: its
+# failures are plain failures, and dressing them in a class would
+# claim a semantics they do not have.
+FAILURE_CLASSES = ("drift", "claim", "stale")
+
+# The checks the umbrella can select, in its long-standing run order.
+# script-cap and gd-load live on the Godot side; the umbrella reaches
+# them by name, so the ruleset names them too.
+PROVE_CHECK_NAMES = (
+    "script-cap",
+    "gd-load",
+    "file-cap",
+    "load-graph",
+    "docs-size",
+    "contracts",
+    "catalogs",
+    "selftests",
+)
+
+# The default ruleset: what a tree with no design/prove_rules.yaml
+# gets. The triggers stay the built-in conditions in prove_diff
+# (they are conditions on the change set's shape, not data); the
+# data here is each check's failure classes and, for docs-size, its
+# limit. A tree's ruleset overrides entries per check — it can
+# disable a check, replace its trigger with `when` path patterns,
+# reclass its failures, and retune the docs-size limit.
+DEFAULT_PROVE_RULES: dict[str, dict] = {
+    "script-cap": {"classes": ()},
+    "gd-load": {"classes": ()},
+    "file-cap": {"classes": ()},
+    "load-graph": {"classes": ("claim", "drift")},
+    "docs-size": {"classes": (), "limit": DOCS_SIZE_BYTES},
+    "contracts": {"classes": ("drift",)},
+    "catalogs": {"classes": ("drift", "stale")},
+    "selftests": {"classes": ()},
+}
+
+_RULE_ENTRY_KEYS = ("enabled", "when", "classes", "limit")
+
+
+def _prove_rules_problem(text: str) -> str:
+    """The first line of prove-rules text the subset parser cannot
+    use, or ''. The routes scan's twin (found._routes_problem) with
+    this file's name: parse_routes skips lines it cannot use, so a
+    present-but-unreadable ruleset would otherwise read as a partial
+    selection and the umbrella would run checks the tree never
+    declared, over a file it never read."""
+    content = 0
+    keys = 0
+    block_indent: int | None = None
+    for number, raw in enumerate(text.splitlines(), 1):
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        if block_indent is not None:
+            if indent > block_indent:
+                continue
+            block_indent = None
+        content += 1
+        stripped = raw.strip()
+        if stripped == "-" or stripped.startswith("- "):
+            continue
+        keys += 1
+        _key, sep, value = stripped.partition(":")
+        if not sep:
+            return (
+                f"line {number} is not a prove-rules entry: "
+                f"{stripped[:80]!r} has no 'key:' shape"
+            )
+        value = value.strip()
+        if value in ("|", ">"):
+            block_indent = indent
+        elif value.startswith("[") and not value.endswith("]"):
+            return f"line {number} opens a '[' list it never closes: {stripped[:80]!r}"
+        elif value.startswith("{") and value != "{}" and not value.endswith("}"):
+            return f"line {number} opens a '{{' map it never closes: {stripped[:80]!r}"
+    if not content:
+        return "the file holds no prove-rules entries (it is empty, or comments only)"
+    if not keys:
+        return "the file holds no 'key:' entries (it is a list, not a prove-rules mapping)"
+    return ""
+
+
+def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
+    """One check's merged ruleset entry, or a plain-words problem.
+
+    Starts from the check's default entry and applies the declared
+    overrides; anything the format cannot carry is refused here, in
+    words, rather than ignored in silence downstream."""
+    entry = {
+        "enabled": True,
+        "when": None,
+        "classes": tuple(DEFAULT_PROVE_RULES[name].get("classes", ())),
+        "limit": DEFAULT_PROVE_RULES[name].get("limit"),
+    }
+    if not isinstance(spec, dict):
+        return None, (
+            f"{PROVE_RULES_FILE}: the entry for check {name!r} is "
+            f"{spec!r}, not a mapping of settings — write it as a "
+            "mapping (enabled / when / classes / limit), or as an "
+            "empty entry to keep the defaults"
+        )
+    for key in spec:
+        if key not in _RULE_ENTRY_KEYS:
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} declares "
+                f"{key!r}, which is not a prove-rules setting (the "
+                "settings are enabled, when, classes, limit)"
+            )
+    if "enabled" in spec:
+        raw = str(spec["enabled"]).strip().lower()
+        if raw not in ("true", "false"):
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} sets enabled "
+                f"to {spec['enabled']!r} — write true or false"
+            )
+        entry["enabled"] = raw == "true"
+    if "when" in spec:
+        when = spec["when"]
+        if not isinstance(when, list) or not all(
+            isinstance(item, str) and item.strip() for item in when
+        ):
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} sets when to "
+                f"{when!r} — write a list of path patterns "
+                '(e.g. when: ["*.gd", "scripts/*"])'
+            )
+        entry["when"] = tuple(when)
+    if "classes" in spec:
+        classes = spec["classes"]
+        if not isinstance(classes, list) or not all(
+            isinstance(item, str) for item in classes
+        ):
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} sets classes "
+                f"to {classes!r} — write a list of failure classes "
+                f"(any of: {', '.join(FAILURE_CLASSES)}), or [] for none"
+            )
+        lowered = tuple(item.strip().lower() for item in classes)
+        for item in lowered:
+            if item not in FAILURE_CLASSES:
+                return None, (
+                    f"{PROVE_RULES_FILE}: check {name!r} names "
+                    f"failure class {item!r}, which is not one of "
+                    f"the classes ({', '.join(FAILURE_CLASSES)})"
+                )
+        entry["classes"] = lowered
+    if "limit" in spec:
+        if "limit" not in DEFAULT_PROVE_RULES[name]:
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} sets a limit, "
+                "but docs-size is the only check with a limit the "
+                "ruleset tunes (the caps' limits live in "
+                "design/routes.yaml's file_types)"
+            )
+        raw = str(spec["limit"]).strip()
+        if not raw.isdigit():
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} sets limit "
+                f"to {spec['limit']!r} — write a whole number of bytes"
+            )
+        entry["limit"] = int(raw)
+    return entry, ""
+
+
+def prove_ruleset(root: Path) -> tuple[dict | None, str]:
+    """(ruleset, problem) for a tree's design/prove_rules.yaml.
+
+    The ruleset is the default ruleset with the file's per-check
+    overrides merged over it, keyed by check name; each entry is
+    {enabled, when, classes, limit} (when/limit None when the check
+    or the file does not set them). ruleset is None when the tree
+    carries no ruleset file — the umbrella then runs the defaults
+    with exactly its long-standing behaviour and output. A present
+    but unreadable or malformed file gives ruleset None and a
+    plain-words problem: the umbrella refuses over it rather than
+    run a selection the tree did not declare."""
+    path = root / PROVE_RULES_FILE
+    if not path.exists():
+        return None, ""
+    if not path.is_file():
+        return None, f"{PROVE_RULES_FILE} is a directory, not a file: no rules were read"
+    try:
+        raw = path.read_bytes()
+    except OSError as exc:
+        return None, f"{PROVE_RULES_FILE} cannot be read: {exc.strerror or exc}"
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return None, f"{PROVE_RULES_FILE} is not readable UTF-8 text"
+    problem = _prove_rules_problem(text)
+    if problem:
+        return None, f"{PROVE_RULES_FILE} is not readable prove rules: {problem}"
+    data = parse_routes(text)
+    for key in data:
+        if key != "checks":
+            return None, (
+                f"{PROVE_RULES_FILE}: the top level declares {key!r} "
+                "— the only top-level key is 'checks', the mapping "
+                "of check names to their settings"
+            )
+    checks = data.get("checks")
+    if not isinstance(checks, dict):
+        return None, (
+            f"{PROVE_RULES_FILE}: 'checks' is "
+            f"{checks!r}, not a mapping of check names to settings"
+            if "checks" in data
+            else f"{PROVE_RULES_FILE}: no 'checks' mapping — the "
+            "ruleset declares its checks under a top-level 'checks:' "
+            "mapping of check names to their settings"
+        )
+    merged: dict[str, dict] = {}
+    for name in PROVE_CHECK_NAMES:
+        entry, problem = _rules_entry(name, checks.get(name, {}))
+        if problem:
+            return None, problem
+        merged[name] = entry
+    for name in checks:
+        if name not in DEFAULT_PROVE_RULES:
+            return None, (
+                f"{PROVE_RULES_FILE}: 'checks' names {name!r}, which "
+                "is not a prove check (the checks are "
+                f"{', '.join(PROVE_CHECK_NAMES)})"
+            )
+    return merged, ""
+
+
+# --------------------------------------------------------------------------
 # prove — diff-driven selection over the checks above
 # --------------------------------------------------------------------------
 
@@ -2027,7 +2286,15 @@ def prove_diff(
     registry: Registry | None = None,
     gates: bool = False,
 ) -> Found:
-    """Select the checks a change set needs, run them, one verdict."""
+    """Select the checks a change set needs, run them, one verdict.
+
+    The selection is the built-in default ruleset unless the tree
+    declares its own in design/prove_rules.yaml (issue #277): a
+    declared ruleset can disable a check, replace its trigger with
+    `when` path patterns, retune the docs-size limit, and reclass
+    its failures — and a failing check's line then carries its
+    failure classes. A tree with no ruleset file gets exactly the
+    long-standing selection and output."""
     if (bad := _negative_timeout(timeout)) is not None:
         return bad
     if not root.is_dir():
@@ -2051,6 +2318,26 @@ def prove_diff(
                 "origin/main...HEAD), or omit it for the working tree.",
             ],
             fields={"checks": 0},
+        )
+
+    rules, rules_problem = prove_ruleset(root)
+    if rules_problem:
+        # A ruleset the umbrella cannot read is refused here, in
+        # plain words: running the default selection instead would
+        # silently override the tree's own declaration, and running
+        # a partial read would select checks the tree never chose.
+        return Found(
+            lines=[
+                "prove: the tree's prove ruleset could not be used; "
+                "no checks were run.",
+                f"FAIL\t{rules_problem}",
+            ],
+            status="FAIL",
+            fields={
+                "changed": len(changed),
+                "checks": 0,
+                "error": "prove-rules-unusable",
+            },
         )
 
     registry = registry if registry is not None else load_registry()
@@ -2096,39 +2383,84 @@ def prove_diff(
         or (packages_dir.is_dir() and any(packages_dir.glob("gameright-*")))
     )
 
+    tools_trigger = tools_shaped and (
+        has_py or any(p.startswith("generated/") for p in changed)
+    )
+
+    # The tree's ruleset, where it declares one (issue #277): an
+    # entry disables its check outright, or replaces the built-in
+    # trigger above with `when` path patterns matched against the
+    # changed paths (fnmatch, * spans folders — the demo's rule).
+    # gd-load keeps its --gates switch on top of either trigger:
+    # the flag is the operator's say-so for a runtime gate, not a
+    # path condition, so a ruleset cannot switch it on by itself.
+    def _selected(name: str, builtin: bool) -> bool:
+        if rules is None:
+            return builtin
+        entry = rules[name]
+        if not entry["enabled"]:
+            return False
+        if entry["when"] is not None:
+            return any(
+                fnmatch.fnmatchcase(path, pattern)
+                for path in changed
+                for pattern in entry["when"]
+            )
+        return builtin
+
     plan: list[tuple[str, Found]] = []
 
     def run(name: str, found: Found) -> None:
         plan.append((name, found))
 
-    if has_gd:
+    if _selected("script-cap", has_gd):
         script_cap = _godot_tool("gameright.godot.prove", "script_cap")
         if script_cap is None:
             run("script-cap", _godot_missing("script-cap"))
         else:
             run("script-cap", script_cap(root))
-        if gates:
-            gd_load = _godot_tool("gameright.godot.gates", "gd_load")
-            if gd_load is None:
-                run("gd-load", _godot_missing("gd-load"))
-            else:
-                run(
-                    "gd-load",
-                    gd_load(root, base=range_spec, timeout=timeout),
-                )
-    if has_cap:
+    if _selected("gd-load", has_gd) and gates:
+        gd_load = _godot_tool("gameright.godot.gates", "gd_load")
+        if gd_load is None:
+            run("gd-load", _godot_missing("gd-load"))
+        else:
+            run(
+                "gd-load",
+                gd_load(root, base=range_spec, timeout=timeout),
+            )
+    if _selected("file-cap", has_cap):
         run("file-cap", file_cap(root))
-    if has_docs:
+    if _selected("load-graph", has_docs):
         run("load-graph", load_graph(root))
-        run("docs-size", docs_size(root))
-    if tools_shaped and (has_py or any(p.startswith("generated/") for p in changed)):
+    if _selected("docs-size", has_docs):
+        if rules is None:
+            run("docs-size", docs_size(root))
+        else:
+            run("docs-size", docs_size(root, limit=rules["docs-size"]["limit"]))
+    if _selected("contracts", tools_trigger):
         run("contracts", contracts_check(registry))
+    if _selected("catalogs", tools_trigger):
         run("catalogs", catalogs_check(root, registry))
-    if has_py:
+    if _selected("selftests", has_py):
         run("selftests", selftests_run(root, timeout=timeout))
 
     scope = f"range {range_spec}" if range_spec else "working tree"
     if not plan:
+        if rules is not None:
+            return Found(
+                lines=[
+                    f"prove: {len(changed)} changed path(s) in the {scope}; "
+                    "no checks selected for them.",
+                    f"The tree's ruleset ({PROVE_RULES_FILE}) drove the "
+                    "selection: no enabled check's trigger matched the "
+                    "changed paths.",
+                ],
+                fields={
+                    "changed": len(changed),
+                    "checks": 0,
+                    "ruleset": PROVE_RULES_FILE,
+                },
+            )
         return Found(
             lines=[
                 f"prove: {len(changed)} changed path(s) in the {scope}; "
@@ -2146,10 +2478,21 @@ def prove_diff(
         f"prove: {len(changed)} changed path(s) in the {scope}, "
         f"{len(plan)} check(s) selected"
     ]
+    if rules is not None:
+        lines.append(
+            f"ruleset: {PROVE_RULES_FILE} — the selection and failure "
+            "classes are the tree's own; a failing check's line "
+            "carries its classes"
+        )
     failed = 0
     saw_pass = False
+    failed_classes: set[str] = set()
     for name, found in plan:
-        lines.append(f"check {name}: {found.status}")
+        label = f"check {name}: {found.status}"
+        if rules is not None and found.status == "FAIL" and rules[name]["classes"]:
+            label += f" ({', '.join(rules[name]['classes'])})"
+            failed_classes.update(rules[name]["classes"])
+        lines.append(label)
         if found.status == "FAIL":
             failed += 1
             lines += ["  " + line for line in found.lines]
@@ -2160,10 +2503,14 @@ def prove_diff(
         elif found.status == "PASS":
             saw_pass = True
     status = "FAIL" if failed else ("PASS" if saw_pass else "INFO")
+    fields = {"changed": len(changed), "checks": len(plan), "failed": failed}
+    if rules is not None:
+        fields["ruleset"] = PROVE_RULES_FILE
+        fields["failed_classes"] = sorted(failed_classes)
     return Found(
         lines=lines,
         status=status,
-        fields={"changed": len(changed), "checks": len(plan), "failed": failed},
+        fields=fields,
     )
 
 
