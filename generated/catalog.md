@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.1 · registry: 80 commands · sha256: 91b4ba0131b9a6c4a0f9d92143a89700a5085039266d45464142189071710e04
+Producer: gameright 0.2.1 · registry: 81 commands · sha256: d1e3fc1e4b5df9100987960007a365b6e6ece86d9f10129c14aec661b88ec9d4
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -967,13 +967,22 @@ Arguments:
 - `--classify` (flag) — Worksheet only: classify the tree's existing design/ and protocol/ docs (routes role, header status, functional class, proposed destination) and write nothing. The migration path for a tree that already has a corpus.
 - `--force` (flag) — Replace starter-managed files that already exist with different content (without it, a differing file is a refusal and nothing is written). Create-once files (changelog/README.md, SETUP_NOTES.md) are never replaced, with or without --force.
 
-## status — Report progress: watched-repo packets a coordinator turns into a status report.
+## status — Report progress: watched-repo packets a coordinator turns into a status report, and the tree's own Refactorer worklist.
 
 ### `gameright status about`
 
 Describe the status phase group and list its commands.
 
 Arguments: none.
+
+### `gameright status bot-status`
+
+The Refactorer's standing worklist for a tree: read the job table its constitution (protocol/refactorer.md) lays down, measure every job's punch list with the checks the table names (over-floor files and the sweep band, unconfessed duplicates, unmapped files, over-budget docs, the warnscan baseline), report whether main moved since the last measurement, and name the next job — one job, one change, then stop.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--dry-run` (flag) — Measure and report, but record nothing: the wake state in design/bot-status.json does not move.
 
 ### `gameright status packet`
 

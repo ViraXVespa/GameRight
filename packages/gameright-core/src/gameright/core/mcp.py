@@ -186,6 +186,7 @@ ACCESS: dict[str, object] = {
     # writes the packet file and moves the requester's watermarks;
     # a --dry-run run writes nothing.
     "status about": "read",
+    "status bot-status": lambda a: not _flag(a, "dry_run"),
     "status packet": lambda a: not _flag(a, "dry_run"),
 }
 
