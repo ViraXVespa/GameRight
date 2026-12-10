@@ -710,6 +710,17 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
     def get(name, default=None):
         return getattr(opts, name, default)
 
+    def opt(name, fallback):
+        # start/hold/sweep/labels carry a None registry default as
+        # the "not passed" sentinel: an explicitly passed value —
+        # even one equal to the documented default — is honoured
+        # exactly, and the fallback (the op's own default) applies
+        # only when the flag never appeared. Guessing "not passed"
+        # by comparing a passed value against the default silently
+        # overrides an explicit argument (issue #292).
+        value = get(name)
+        return fallback if value is None else value
+
     dest: Path | None = None
     out: Path | None = None
     if op != "info":
@@ -771,7 +782,7 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
             rows = compose.spec(inputs[0], out, root)
             extra_lines.append("spec: %s" % json.dumps(rows))
         elif op == "trim":
-            start = float(get("start", 0.0))
+            start = float(opt("start", 0.0))
             end = float(get("end", 0.0))
             if start < 0 or end < 0:
                 # ffmpeg clamps a negative -ss to 0, so --start -1
@@ -800,7 +811,7 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
                 caption(inputs[0], "", out, font=str(get("font", "")), cues=cues)
             else:
                 text = str(get("text", ""))
-                start = float(get("start", 0.0))
+                start = float(opt("start", 0.0))
                 end = float(get("end", 0.0))
                 if not text.strip():
                     raise ClipError(
@@ -817,7 +828,7 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
                 caption(inputs[0], text, out, start, end,
                         str(get("pos", "bottom")), str(get("font", "")))
         elif op == "sbs":
-            sbs(inputs[0], inputs[1], out, _labels(str(get("labels", "Before,After"))),
+            sbs(inputs[0], inputs[1], out, _labels(str(opt("labels", "Before,After"))),
                 str(get("font", "")), str(get("stack", "h")))
         elif op == "export":
             src = inputs[0]
@@ -863,7 +874,7 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
                 to_spec = str(get("to", "") or "")
                 box_b = (box_px(to_spec, first["w"], first["h"], root, str(get("movie", "")))
                          if to_spec else boxes[0])
-                start = float(get("start", 0.0))
+                start = float(opt("start", 0.0))
                 end = float(get("end", 0.0))
                 if end > 0 and end <= start:
                     # max(0.0, end - start) clamped a reversed range
@@ -893,30 +904,30 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
                     from . import promo
                     timings = promo.wipe(
                         inputs[0], inputs[1], out,
-                        _labels(str(get("labels", "Before,After"))),
+                        _labels(str(opt("labels", "Before,After"))),
                         _labels(str(get("subs", ""))),
-                        max(float(get("hold", 0.6)), 1.2), float(get("sweep", 1.6)),
+                        max(float(opt("hold", 0.6)), 1.2), float(opt("sweep", 1.6)),
                         end=_end_card(str(get("end_card", ""))),
                         font=str(get("font", "")))
                     extra_lines.append("promo: %s" % json.dumps(timings))
                 else:
-                    wipe(inputs[0], inputs[1], out, _labels(str(get("labels", "Before,After"))),
-                         float(get("hold", 0.6)), float(get("sweep", 1.6)),
+                    wipe(inputs[0], inputs[1], out, _labels(str(opt("labels", "Before,After"))),
+                         float(opt("hold", 0.6)), float(opt("sweep", 1.6)),
                          not bool(get("once", False)), font=str(get("font", "")))
             elif op == "pip":
                 pip(inputs[0], inputs[1], out, str(get("corner", "tr")),
-                    float(get("scale", 0.33)), float(get("start", 0.0)),
+                    float(get("scale", 0.33)), float(opt("start", 0.0)),
                     float(get("end", 0.0)))
             elif op == "mark":
                 mark(inputs[0], boxes, out, not bool(get("no_arrows", False)),
-                     float(get("start", 0.0)), float(get("end", 0.0)),
+                     float(opt("start", 0.0)), float(get("end", 0.0)),
                      str(get("color", "#ffd23f")))
             elif op == "ba":
                 from . import compose
                 pick = compose.ba(
                     inputs[0], inputs[1], out, boxes[0] if boxes else None,
                     str(get("layout", "auto")),
-                    _labels(str(get("labels", "Before,After"))),
+                    _labels(str(opt("labels", "Before,After"))),
                     font=str(get("font", "")),
                     style=str(get("style", "plain")),
                     subs=_labels(str(get("subs", ""))),
@@ -926,26 +937,35 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
                                      "strength": pick["strength"]})
             elif op == "punch":
                 from . import compose
-                sweep = float(get("sweep", 1.6))
-                hold_v = float(get("hold", 0.6))
+                # punch's own defaults (compose.punch: start 0.5,
+                # dur 0.4, hold 1.2 — the same defaults the spec
+                # path uses) differ from the shared flags' wipe
+                # defaults, and the sentinel keeps the two apart:
+                # "not passed" resolves to punch's defaults, while
+                # an explicitly passed value — even the wipe
+                # default itself — is honoured exactly. The old
+                # code compared against the wipe defaults and
+                # substituted punch's, silently overriding an
+                # explicit --sweep 1.6 / --hold 0.6 / --start 0
+                # (issue #292).
                 compose.punch(
                     inputs[0], boxes[0], out,
-                    float(get("start", 0.0)) or 0.5,
-                    sweep if sweep != 1.6 else 0.4,
-                    hold_v if hold_v != 0.6 else 1.2)
+                    float(opt("start", 0.5)),
+                    float(opt("sweep", 0.4)),
+                    float(opt("hold", 1.2)))
             elif op == "callout":
                 from . import compose
                 compose.callout(
                     inputs[0], boxes[0], str(get("text", "")), out,
-                    float(get("start", 0.0)), float(get("end", 0.0)),
+                    float(opt("start", 0.0)), float(get("end", 0.0)),
                     str(get("color", "#ffd23f")), str(get("font", "")),
                     str(get("shape", "box")), bool(get("leader", False)))
             elif op == "montage":
                 from . import compose
-                labels = str(get("labels", "Before,After"))
+                labels = opt("labels", None)
                 compose.montage(
                     inputs, out,
-                    labels.split(",") if labels != "Before,After" else None,
+                    labels.split(",") if labels is not None else None,
                     float(get("fade", 0.5)),
                     _end_card(str(get("end_card", ""))),
                     str(get("font", "")),
