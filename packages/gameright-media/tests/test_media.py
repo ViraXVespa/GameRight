@@ -985,6 +985,32 @@ class TestClipComposeCommand(unittest.TestCase):
         self.assertGreater(shown[0], 180)       # the gold outline
         self.assertGreater(shown[1], 150)
 
+    @unittest.skipUnless(HAVE_PIL, "Pillow not installed")
+    def test_tracked_encodes_only_window_frames_plus_one_blank(self):
+        # Issue #291: tracked() wrote a full-frame PNG per frame for
+        # the whole clip, including frames outside [start, end) whose
+        # content is the blank. Out-of-window frames now link one
+        # encoded blank, so full-frame saves = window frames + 1.
+        from PIL import Image
+
+        src = _static_clip(self.root / "trksrc.mp4", dur=2.0)  # 160x120, 10 fps, 20 frames
+        rows = [[0.0, 10, 10, 40, 30], [2.0, 60, 40, 40, 30]]
+        saves = []
+        real_save = Image.Image.save
+
+        def counting(img, fp, *a, **k):
+            if img.size == (160, 120):
+                saves.append(fp)
+            return real_save(img, fp, *a, **k)
+
+        target = self.out("trk.mp4")
+        with mock.patch.object(Image.Image, "save", counting):
+            track.tracked(src, rows, "LBL", target, 0.5, 1.0)
+        self.assertEqual(len(saves), 6)  # 5 frames in [0.5, 1.0) + the one blank
+        got = clip.info(target)
+        self.assertEqual((got["w"], got["h"]), (160, 120))
+        self.assertTrue(1.8 <= got["sec"] <= 2.2, got)
+
     def test_montage_duration_includes_fades_and_end_card(self):
         one = _static_clip(self.root / "m1.mp4", dur=1.5)
         two = _static_clip(self.root / "m2.mp4", dur=1.5)
