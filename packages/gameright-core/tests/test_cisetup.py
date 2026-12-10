@@ -4,7 +4,7 @@ The fixture trees are built per-test in temp dirs. The YAML sanity
 check is structural — indentation and job keys — because the suite
 is stdlib-only like the package: no PyYAML anywhere. The
 auto-render runner's tests use fixture git repos with a local bare
-remote — stdlib git invocations, never the network.
+remote, never the network.
 """
 import contextlib
 import io
@@ -76,8 +76,7 @@ def job_steps(workflow: str) -> dict[str, list[str]]:
 
     Structural parse, indentation-based like job_names: job keys
     sit at two spaces under `jobs:`, a step opens with six spaces
-    and a dash, and the step's text runs until the next step, the
-    next job, or a line back at job level or above.
+    and a dash, and its text runs until the next step or job.
     """
     lines = workflow.splitlines()
     start = lines.index("jobs:")
@@ -105,11 +104,9 @@ def job_steps(workflow: str) -> dict[str, list[str]]:
 
 
 def step_kind(step: str) -> str:
-    """The ordering class of one emitted step.
-
-    checkout / setup-python / install are the setup prefix, named
-    in dependency-rank order; anything else is a work step — the
-    step the job exists to run.
+    """The ordering class of one emitted step: checkout /
+    setup-python / install are the setup prefix, in
+    dependency-rank order; anything else is a work step.
     """
     if "actions/checkout@" in step:
         return "checkout"
@@ -126,16 +123,10 @@ def run_values(workflow: str) -> list[str]:
     A small reader for the scalar shapes a workflow can carry —
     not a general YAML parser (the suite is stdlib-only, like the
     package). It models the two YAML rules that decide a run
-    step's value. A literal block scalar (`run: |`) reads
-    verbatim: the lines indented past the key, dedented, joined,
-    plus the trailing newline the block keeps. A plain scalar
-    (`run: <text>`) reads under the comment rule: the first ` #`
-    starts a comment and the value ends there — the silent
-    truncation DepthDriver's issue #906 hit. The generator emits
-    only block scalars since issue #272; the plain path stays
-    modelled so a regression to plain emission fails the
-    round-trip tests below as a truncated value, not as a
-    style nit.
+    step's value: a literal block scalar (`run: |`) reads
+    verbatim, and a plain scalar reads under the comment rule —
+    the first ` #` starts a comment and the value ends there,
+    the silent truncation DepthDriver's issue #906 hit.
     """
     values: list[str] = []
     lines = workflow.splitlines()
@@ -173,13 +164,9 @@ def run_values(workflow: str) -> list[str]:
 # The work steps the generator emits, duration-classified
 # (issue #259). Classes are seconds, as orders of magnitude
 # rather than false precision: each command is a local scan or
-# validation of the tree it runs over, and in this repo's own
-# CI the equivalent check steps complete in seconds, while the
-# minutes-scale steps there are the full unit-test suites —
-# which the generator never emits. A work step matching no
-# entry here is unclassified, and the ordering tests fail on
-# it: a new emitted step must be classified before it can be
-# ordered.
+# validation, complete in seconds in this repo's own CI. A work
+# step matching no entry here is unclassified, and the ordering
+# tests fail on it.
 WORK_STEP_CLASSES = {
     "gameright doc changelog check": 60,  # reads the PR diff, validates its entries
     "gameright doc roadmap check": 30,
@@ -189,7 +176,6 @@ WORK_STEP_CLASSES = {
     "gameright doc task check": 30,
     "gameright prove file-cap": 60,  # walks every file under the code roots
     "gameright prove script-cap": 30,
-    "gameright prove deps": 30,
     "gameright prove prove": 60,  # selects from the diff, then runs the selected checks
     "gameright.core.cisetup autorender": 60,  # renders, then a git commit/push
 }
@@ -219,8 +205,8 @@ class SurfaceDetectionTests(unittest.TestCase):
         self.assertEqual(surfaces, ["roadmap"])
 
     def test_code_map_surface_is_the_map_file(self):
-        # doc code-map check INFO-skips over a missing map, so routes
-        # alone do not earn the job — the map file is the surface.
+        # doc code-map check INFO-skips over a missing map, so
+        # routes alone do not earn the job.
         with make_tree({"design/routes.yaml": "code_roots: [scripts]\n"}) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(surfaces, ["contracts", "load-graph"])
@@ -230,23 +216,21 @@ class SurfaceDetectionTests(unittest.TestCase):
 
     def test_load_graph_surface_rides_the_routes_file(self):
         # The routing check's universe is the routes file itself:
-        # readable routes earn the job beside contracts (issue
-        # #141's lesson, wired by the starter in #139).
+        # readable routes earn the job beside contracts (#139/#141).
         with make_tree({"design/routes.yaml": "code_roots: [scripts]\n"}) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertIn("load-graph", surfaces)
 
     def test_tasks_surface_is_the_tasks_folder(self):
         # doc task check fails over a missing folder, so the
-        # folder's presence is the surface — the same rule as the
-        # code map's file.
+        # folder's presence is the surface.
         with make_tree({"design/tasks/README.md": "# Tasks\n"}) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(surfaces, ["tasks"])
 
     def test_file_cap_needs_code_under_the_roots(self):
         # Routes declared but no code under them: file-cap would
-        # INFO over the empty universe, so it earns no job.
+        # INFO over the empty universe, so no job.
         with make_tree({"design/routes.yaml": "code_roots: [scripts]\n"}) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(surfaces, ["contracts", "load-graph"])
@@ -265,8 +249,8 @@ class SurfaceDetectionTests(unittest.TestCase):
 
     def test_script_cap_surface_is_any_gd_file(self):
         # Issue #283: a tree carrying scripts earns the script-cap
-        # job wherever they live — the check itself judges homes —
-        # and a tree with none earns no vacuous green.
+        # job wherever they live, and a tree with none earns no
+        # vacuous green.
         with make_tree({"examples/sample/game.gd": "extends Node\n"}) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(surfaces, ["script-cap"])
@@ -276,8 +260,7 @@ class SurfaceDetectionTests(unittest.TestCase):
 
     def test_prove_surface_is_the_declared_ruleset(self):
         # Issue #283: the umbrella job exists because the tree
-        # declared its ruleset; the file is the surface, exactly
-        # as the roadmap source is for its job.
+        # declared its ruleset; the file is the surface.
         with make_tree({"design/prove_rules.yaml": "checks: {}\n"}) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(surfaces, ["prove"])
@@ -320,23 +303,36 @@ class SurfaceDetectionTests(unittest.TestCase):
 
 class RenderTests(unittest.TestCase):
     def test_jobs_match_the_surface_set_exactly(self):
+        # deps is the one surface with no job (issue #361): the
+        # job set is the surface set minus it.
         text = render_workflow(ALL_SURFACES, "9.9.9")
-        self.assertEqual(job_names(text), ALL_SURFACES)
+        self.assertEqual(
+            job_names(text), [s for s in ALL_SURFACES if s != "deps"]
+        )
         text = render_workflow(["roadmap"], "9.9.9")
         self.assertEqual(job_names(text), ["roadmap"])
 
+    def test_deps_renders_the_scoping_comment_not_a_job(self):
+        # Issue #361: where the deps job would have stood, the
+        # workflow carries the scoping comment; no step runs it.
+        text = render_workflow(["deps"], "9.9.9")
+        self.assertEqual(job_names(text), [])
+        self.assertIn("# No deps job, deliberately (issue #361)", text)
+        self.assertIn("stock CI runner is never that", text)
+        self.assertFalse(
+            any("prove deps" in value for value in run_values(text))
+        )
+
     def test_load_graph_and_tasks_jobs_run_their_checks(self):
-        # The starter's CI promise (issues #139/#141): the routing
-        # check and the task check run in CI from lay-down, as
-        # plain jobs over the tree at its root.
+        # The starter's CI promise (#139/#141): the routing and
+        # task checks run in CI from lay-down.
         text = render_workflow(["load-graph", "tasks"], "9.9.9")
         self.assertIn("run: |\n          gameright prove load-graph --root .", text)
         self.assertIn("run: |\n          gameright doc task check --root .", text)
 
     def test_yaml_structure_is_sound(self):
         # Structural sanity in place of a YAML parser: no tabs, even
-        # indentation, the top-level keys in order, and the pin and
-        # triggers the contract promises.
+        # indentation, and the pin and triggers promised.
         text = render_workflow(ALL_SURFACES, "9.9.9")
         self.assertNotIn("\t", text)
         for line in text.splitlines():
@@ -359,9 +355,7 @@ class RenderTests(unittest.TestCase):
 
     def test_prove_job_carries_the_pr_range_plumbing(self):
         # Issue #283: the umbrella is diff-driven, so its job is
-        # the changelog job's shape — pull-request only, full
-        # history, the base ref in the environment — with the
-        # range handed to the check itself.
+        # the changelog job's shape — pull-request only.
         text = render_workflow(["prove"], "9.9.9")
         self.assertIn("fetch-depth: 0", text)
         self.assertIn("if: github.event_name == 'pull_request'", text)
@@ -380,10 +374,12 @@ class RenderTests(unittest.TestCase):
             "gameright prove contracts",
             "gameright prove file-cap --root .",
             "gameright prove script-cap --root .",
-            "gameright prove deps",
             'gameright prove prove --root . --range "$BASE_REF...HEAD"',
         ):
             self.assertIn(f"run: |\n          {command}", text)
+        # deps is wired as no job at all (issue #361): its command
+        # appears in the scoping comment, never as a run step.
+        self.assertNotIn("run: |\n          gameright prove deps", text)
 
 
 class StepOrderingTests(unittest.TestCase):
@@ -392,12 +388,11 @@ class StepOrderingTests(unittest.TestCase):
     The CI direction: within a job, steps that are not
     order-dependent run shortest first; dependent steps keep
     their order. Every job the generator emits today is a pure
-    dependent chain — checkout, setup-python, the pinned
-    install, then the job's one work step — so the first test
-    pins the chain exactly as emitted, and the second arms the
-    direction for the future: every work step must be
-    duration-classified in WORK_STEP_CLASSES, and a job that
-    ever carries several must emit them shortest-first.
+    dependent chain — checkout, setup-python, the pinned install,
+    then the job's one work step — so the first test pins the
+    chain exactly as emitted, and the second arms the direction
+    for the future: every work step must be duration-classified
+    in WORK_STEP_CLASSES.
     """
 
     RANKS = {"checkout": 0, "setup-python": 1, "install": 2, "work": 3}
@@ -449,15 +444,12 @@ class RunScalarTests(unittest.TestCase):
 
     Every emitted run step is a literal block scalar, so the
     command the runner receives is the command the generator
-    wrote — whatever the text contains. DepthDriver's issue
-    #906 is the failure this pins against: a run step emitted
-    as a plain scalar whose text cites an issue is truncated
-    by YAML's comment rule at the ` #`, and the runner gets a
-    command cut in half with its quote unterminated. These
-    tests read the generated workflows back under the scalar
-    rules (run_values) and check every run value against the
-    intended command — including a step whose text cites an
-    issue, the #906 shape.
+    wrote. DepthDriver's issue
+    #906 is the failure this pins against: a plain-scalar run
+    step whose text cites an issue is truncated by YAML's
+    comment rule at the ` #`. These tests read the generated
+    workflows back under the scalar rules (run_values) and check
+    every run value against the intended command.
     """
 
     CITATION_COMMAND = (
@@ -492,7 +484,6 @@ class RunScalarTests(unittest.TestCase):
             "gameright prove load-graph --root .",
             "gameright prove file-cap --root .",
             "gameright prove script-cap --root .",
-            "gameright prove deps",
             'gameright prove prove --root . --range "$BASE_REF...HEAD"',
         ]
         expected = [value for check in checks for value in (install, check)]
@@ -509,9 +500,8 @@ class RunScalarTests(unittest.TestCase):
         )
 
     def test_issue_citing_step_text_round_trips_byte_complete(self):
-        # The #906 shape, emitted by the generator's own job
-        # builder: a step whose text cites an issue must reach
-        # the runner whole.
+        # The #906 shape: a step whose text cites an issue must
+        # reach the runner whole.
         lines = [
             "name: GameRight checks",
             "",
@@ -532,9 +522,8 @@ class RunScalarTests(unittest.TestCase):
 
     def test_the_reader_models_the_comment_rule(self):
         # The rig is not vacuous: handed a plain scalar of the
-        # pre-#272 shape, it reads the truncated value YAML
-        # would read — so the round-trip tests above would have
-        # caught the regression they pin against.
+        # pre-#272 shape, it reads the truncated value YAML would
+        # read — so the round-trip tests above would catch it.
         text = (
             "      - name: Surface not touched by this change\n"
             f"        run: {self.CITATION_COMMAND}\n"
@@ -570,8 +559,22 @@ class BuildTests(unittest.TestCase):
             written = (Path(root) / WORKFLOW_REL).read_text(encoding="utf-8")
         self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["changed"], 1)
-        self.assertEqual(found.fields["jobs"], len(ALL_SURFACES))
+        # Nine surfaces, eight jobs: deps is reported, not wired —
+        # and the report says so (issue #361).
+        self.assertEqual(found.fields["jobs"], len(ALL_SURFACES) - 1)
         self.assertEqual(written, render_workflow(ALL_SURFACES, __version__))
+        self.assertTrue(any("no job was wired" in line for line in found.lines))
+
+    def test_deps_only_tree_is_a_refusal_that_names_deps(self):
+        # Issue #361: a tree whose only surface is its deps.toml
+        # gets no workflow, and the refusal says why, in plain words.
+        with make_tree({"deps.toml": FULL_TREE_FILES["deps.toml"]}) as root:
+            found = build_ci(Path(root))
+            self.assertFalse((Path(root) / WORKFLOW_REL).exists())
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "no-surfaces")
+        self.assertTrue(any("only check surface" in line for line in found.lines))
+        self.assertTrue(any("no job was wired" in line for line in found.lines))
 
     def test_second_run_reports_already_set_up(self):
         with make_tree(FULL_TREE_FILES) as root:
@@ -659,11 +662,8 @@ class HandlerTests(unittest.TestCase):
             self.assertTrue(lines[-1].startswith("RESULT PASS"))
 
     def test_generated_roadmap_job_command_runs_green(self):
-        # One generated job's command line, run for real against the
-        # fixture tree it was generated for: the roadmap job of a
-        # tree whose only surface is its roadmap. Skips where the
-        # doc toolset is not installed (a core-only install has no
-        # roadmap command to run).
+        # One generated job's command line, run for real against
+        # its fixture tree. Skips where the doc toolset is absent.
         ids = {c.id for c in load_registry().commands()}
         if "doc roadmap" not in ids:
             self.skipTest("doc toolset not installed in this environment")
@@ -713,8 +713,7 @@ class AutoRenderRenderTests(unittest.TestCase):
     def test_autorender_triggers_on_the_default_branch_only(self):
         text = render_autorender_workflow("9.9.9")
         # No branch name is baked in at generation time: the job
-        # runs only when the pushed ref IS the repo's default
-        # branch, whichever name that repo uses.
+        # runs only when the pushed ref IS the default branch.
         self.assertIn("github.event.repository.default_branch", text)
         self.assertIn("github.ref_name", text)
         self.assertIn(
@@ -732,7 +731,7 @@ class AutoRenderBuildTests(unittest.TestCase):
         self.assertEqual(auto, render_autorender_workflow(__version__))
 
     def test_auto_render_needs_a_renderable_surface(self):
-        files = {"deps.toml": FULL_TREE_FILES["deps.toml"]}
+        files = {"design/routes.yaml": "code_roots: [scripts]\n"}
         with make_tree(files) as root:
             found = build_ci(Path(root), auto_render=True)
             self.assertFalse((Path(root) / AUTORENDER_WORKFLOW_REL).exists())
@@ -825,7 +824,7 @@ def git(cwd, *args):
 
 
 class GitTree:
-    """A fixture repo on branch main, pushed to a local bare remote."""
+    """A fixture repo on branch main, pushed to a bare remote."""
 
     def __init__(self, files):
         self._tmp = tempfile.TemporaryDirectory()
@@ -893,7 +892,7 @@ class AutoRenderRunTests(unittest.TestCase):
 
     def test_second_run_noops_loop_safety(self):
         # The bot's own push re-triggers the workflow; the re-run
-        # renders a fresh tree and must produce no further commit.
+        # must produce no further commit.
         tree = self.roadmap_tree()
         first = auto_render_run(tree.work, branch="main")
         self.assertEqual(first.fields["committed"], 1)
