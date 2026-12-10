@@ -60,13 +60,13 @@ class _UnknownMethod(ValueError):
     """A method the server does not have: -32601, not an argument problem."""
 
 
-# ---- the read/write classification -------------------------------------------
+# ---- the read/write classification -----------------------------
 #
-# One rule per command id. "read" never writes; "write" always does; a
-# callable receives the call's arguments (keys as in the tool schema,
-# dashes as underscores) and answers whether *this call* writes. The
-# predicates key on the same escape hatches the CLI documents: a
-# --dry-run / --check / --list run of a writer writes nothing.
+# One rule per command id: "read" never writes, "write" always does,
+# a callable answers whether *this call* writes from its arguments
+# (keys as in the tool schema, dashes as underscores) — keying on the
+# CLI's own escape hatches: a --dry-run / --check / --list run of a
+# writer writes nothing.
 
 
 def _flag(args: dict, name: str) -> bool:
@@ -91,8 +91,8 @@ ACCESS: dict[str, object] = {
     "look stat": "read",
     "look summary": "read",
     "look xref": "read",
-    # prove — a read-only verification surface (CONVENTIONS.md); the one
-    # writer is warnscan saving a baseline when asked to.
+    # prove — a read-only verification surface (CONVENTIONS.md); the
+    # one writer is warnscan saving a baseline when asked.
     "prove about": "read",
     "prove build": "read",
     "prove catalogs": "read",
@@ -119,8 +119,7 @@ ACCESS: dict[str, object] = {
     "lint split": lambda a: bool(_value(a, "plan"))
     and not (_flag(a, "dry_run") or _flag(a, "list")),
     # shot — evidence production: captures and staged sheets write;
-    # surveys and measurements read, unless they drive a capture or
-    # write a named output.
+    # surveys and measurements read, unless they drive a capture.
     "shot about": "read",
     "shot bake-check": "read",
     "shot capture": "write",
@@ -136,6 +135,7 @@ ACCESS: dict[str, object] = {
     "shot review": "write",
     "shot show": "write",
     "shot textsize": lambda a: bool(_value(a, "out")) or not _value(a, "from_dir"),
+    "shot timeline": lambda a: not (_flag(a, "list") or _flag(a, "dry_run")),
     "shot tutorial": lambda a: _flag(a, "run"),
     "shot zoom": "write",
     # media — clip renders files (its info op only reads); sfx renders
@@ -159,9 +159,9 @@ ACCESS: dict[str, object] = {
     "ship mips": lambda a: not _flag(a, "check"),
     "ship notes": "write",
     "ship postexport": "write",
-    # doc — the documentation writers are action-polymorphic: the read
-    # actions (check / next / get / list / show / row) read, the rest
-    # write, and every writer honours --dry-run.
+    # doc — the doc writers are action-polymorphic: the read actions
+    # (check / next / get / list / show / row) read, the rest write,
+    # and every writer honours --dry-run.
     "doc about": "read",
     "doc changelog": lambda a: _value(a, "action") == "assemble"
     and not _flag(a, "dry_run"),
