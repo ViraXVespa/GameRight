@@ -229,6 +229,32 @@ class RoutingTests(unittest.TestCase):
             self.assertEqual(measure.counts["band"], 1)
             self.assertIn("sweep band", measure.headline)
 
+    def test_declared_band_comes_from_the_check_not_a_rewalk(self):
+        # Issue #278: the band is file-cap's own row class now.
+        # A tree declaring band 8000 under a 10,000 cap puts a
+        # 6,000-byte file OUTSIDE its band; the private re-walk
+        # this replaced always used half the limit and would
+        # have counted the file. The count standing at 0 proves
+        # the number is the check's, not a recomputation.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._adoption(root)
+            write(
+                root,
+                "design/routes.yaml",
+                "code_roots: [src]\n"
+                "file_types:\n"
+                "  python:\n"
+                "    extensions: [.py]\n"
+                "    limit: 10000\n"
+                "    band: 8000\n",
+            )
+            write(root, "src/mid.py", "x = 1\n" * 1000)  # 6,000 bytes
+            tree = botstatus._Tree(root)
+            measure = botstatus._measure_size_sweep(tree)
+            self.assertEqual(measure.counts["over"], 0)
+            self.assertEqual(measure.counts["band"], 0)
+
     def test_quiet_tree_passes_only_when_every_job_measured(self):
         stub_extract_quiet(self)
         stub_relocate_quiet(self)

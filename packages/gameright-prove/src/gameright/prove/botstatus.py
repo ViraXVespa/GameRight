@@ -19,12 +19,14 @@ The measurements are the checks' own, never re-derived here:
     size-sweep  ``prove file-cap``'s over-floor rows (plus
                 ``prove script-cap``'s, merged, when the Godot
                 toolset is installed), and the sweep band — the
-                files between half a type's floor and the floor,
-                counted from the same declared types and roots
-                file-cap reads. The band is working pressure
-                inside a sweep, not a wake reason: the demo's
-                rule stands (over-floor 0 is a quiet tree), so
-                routing keys on over-floor rows alone.
+                checks' own BAND rows (issue #278): the files
+                at or over a type's band floor and under its
+                cap, reported by the cap checks themselves,
+                never re-walked or recomputed here. The band is
+                working pressure inside a sweep, not a wake
+                reason: the demo's rule stands (over-floor 0 is
+                a quiet tree), so routing keys on over-floor
+                rows alone.
     extract     ``prove dupes`` in gate mode: the duplicate
                 groups no allowlist entry confesses (NEW), the
                 allowlist entries naming code that no longer
@@ -89,8 +91,6 @@ from gameright.core.found import (
     _missing_root,
     _root,
     _walk,
-    code_roots,
-    file_types,
     parse_routes,
 )
 
@@ -342,55 +342,30 @@ class _Tree:
         return False
 
 
-def _cap_items(found: Found) -> tuple[list[str], list[str], list[str]]:
-    """(over, dupe, stray) punch items from a cap check's lines.
+def _cap_items(found: Found) -> tuple[list[str], list[str], list[str], list[str]]:
+    """(over, dupe, stray, band) punch items from a cap check's lines.
 
     The cap checks print machine rows — ``OVER\\t<size>\\t<rel>
-    ...``, ``DUPE\\t<base>\\t<paths>``, ``STRAY\\t<rel>`` — and
-    this is a consumer of those rows, the way session.py consumes
-    run-log rows: the checks' own output, reformatted for the
-    worklist, never re-measured."""
+    ...``, ``BAND\\t<size>\\t<rel> ...``, ``DUPE\\t<base>\\t<paths>``,
+    ``STRAY\\t<rel>`` — and this is a consumer of those rows, the
+    way session.py consumes run-log rows: the checks' own output,
+    reformatted for the worklist, never re-measured."""
     over: list[str] = []
     dupe: list[str] = []
     stray: list[str] = []
+    band: list[str] = []
     for line in found.lines:
-        if line.startswith("OVER\t"):
+        if line.startswith("OVER\t") or line.startswith("BAND\t"):
             _tag, size, tail = line.split("\t", 2)
             rel, _sep, detail = tail.partition(" (")
             item = f"{rel} bytes={size}" + (f" ({detail}" if detail else "")
-            over.append(item)
+            (over if line.startswith("OVER\t") else band).append(item)
         elif line.startswith("DUPE\t"):
             _tag, base, paths = line.split("\t", 2)
             dupe.append(f"duplicate basename {base}: {paths}")
         elif line.startswith("STRAY\t"):
             stray.append(line.split("\t", 1)[1])
-    return over, dupe, stray
-
-
-def _band_count(root: Path) -> tuple[int, str]:
-    """(files in the sweep band, problem): for each declared file
-    type, the files at or over half its floor and under the floor
-    itself, over the same code roots file-cap reads."""
-    types, problem = file_types(root)
-    if problem:
-        return 0, problem
-    roots, problem = code_roots(root)
-    if problem:
-        return 0, problem
-    band = 0
-    for entry in types:
-        for rel_root in roots:
-            base = root / rel_root
-            if not base.is_dir():
-                continue
-            for dirpath, filenames in _walk(base):
-                for name in filenames:
-                    if not name.lower().endswith(entry.extensions):
-                        continue
-                    size = (dirpath / name).stat().st_size
-                    if entry.limit // 2 <= size < entry.limit:
-                        band += 1
-    return band, ""
+    return over, dupe, stray, band
 
 
 def _measure_size_sweep(tree: _Tree) -> JobMeasure:
@@ -407,36 +382,43 @@ def _measure_size_sweep(tree: _Tree) -> JobMeasure:
             "unmeasured",
             "file-cap examined nothing here: " + " ".join(found.lines),
         )
-    over, dupe, _stray = _cap_items(found)
+    over, dupe, _stray, band = _cap_items(found)
     seen = {item.split(" bytes=")[0] for item in over}
+    band_seen = seen | {item.split(" bytes=")[0] for item in band}
     notes: list[str] = []
     script_cap = tree.script_cap()
     if script_cap is not None and not script_cap.fields.get("error"):
-        sc_over, sc_dupe, _sc_stray = _cap_items(script_cap)
+        sc_over, sc_dupe, _sc_stray, sc_band = _cap_items(script_cap)
         for item in sc_over:
             if item.split(" bytes=")[0] not in seen:
                 over.append(item)
                 seen.add(item.split(" bytes=")[0])
+                band_seen.add(item.split(" bytes=")[0])
         known_dupe = set(dupe)
         for item in sc_dupe:
             if item not in known_dupe:
                 dupe.append(item)
+        for item in sc_band:
+            if item.split(" bytes=")[0] not in band_seen:
+                band.append(item)
+                band_seen.add(item.split(" bytes=")[0])
     elif script_cap is None and tree.has_gd_files():
         notes.append(
             "script-cap not measured: the Godot toolset "
             "(gameright-godot) is not installed for this Python"
         )
-    band, band_problem = _band_count(tree.root)
+    # A file in file-cap's band but over script-cap's lower cap
+    # (the two checks' limits can differ) is over, not pressure:
+    # the merged over set wins the path.
+    band = [item for item in band if item.split(" bytes=")[0] not in seen]
     parts: list[str] = []
     if over:
         parts.append(f"{len(over)} over the floor")
     if band:
-        parts.append(f"{band} in the sweep band (half the floor and up)")
+        parts.append(f"{len(band)} in the sweep band")
     if dupe:
         parts.append(f"{len(dupe)} duplicate basenames")
     headline = ", ".join(parts) if parts else "nothing over the floor, band empty"
-    if band_problem:
-        notes.append(f"sweep band not counted: {band_problem}")
     if notes:
         headline += " — " + "; ".join(notes)
     items = over + dupe
@@ -444,7 +426,7 @@ def _measure_size_sweep(tree: _Tree) -> JobMeasure:
         "items" if items else "quiet",
         headline,
         items=items,
-        counts={"over": len(over), "band": band, "dupes": len(dupe)},
+        counts={"over": len(over), "band": len(band), "dupes": len(dupe)},
     )
 
 
@@ -503,7 +485,7 @@ def _measure_relocate(tree: _Tree) -> JobMeasure:
     items: list[str] = []
     script_cap = tree.script_cap()
     if script_cap is not None and not script_cap.fields.get("error"):
-        _o, _d, strays = _cap_items(script_cap)
+        _o, _d, strays, _b = _cap_items(script_cap)
         items += [f"STRAY {rel} (outside the code roots)" for rel in strays]
     build_check = _optional_builder("gameright.doc.codemap", "build_check")
     if build_check is None:

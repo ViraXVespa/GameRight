@@ -34,7 +34,10 @@ gameright prove script-cap --root ~/path/to/game-repo
 
 `script-cap` — duplicate `.gd` basenames (any casing), stray `.gd`
 files outside the tree's code roots, and the size cap (`--limit`
-bytes, default 10000). The roots are `scripts/` and `tools/data/`
+bytes, default 10000). Under the cap sits the sweep band (issue
+#278, the demo's second tier): a script at or over half the cap
+and under it is listed as a `BAND` row — working pressure for a
+size sweep, never a failure. The roots are `scripts/` and `tools/data/`
 by default (so `tools/` and `addons/` are legitimate homes), or the
 top-level `code_roots` list the tree declares in
 `design/routes.yaml` — a project whose code lives in `src/` declares
