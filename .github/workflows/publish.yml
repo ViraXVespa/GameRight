@@ -39,7 +39,7 @@ permissions:
 jobs:
   # Derive the publish matrix from the tree (the root pyproject plus
   # packages/*/pyproject.toml — the same source of truth as the
-  # changelog-pr workflow's list-packages job), enforce the
+  # CI workflow's list-packages job), enforce the
   # main-only guard, and resolve the dispatch target against what
   # actually exists.
   plan:
@@ -99,7 +99,7 @@ jobs:
           PYEOF
 
   # One job per distribution, so a failure strands nothing silently:
-  # each leg builds its own sdist + wheel the way the changelog-pr
+  # each leg builds its own sdist + wheel the way the CI workflow's
   # build-wheels job does, checks the metadata with twine, publishes
   # through the official PyPI action under that distribution's own
   # environment (derived in the plan job), and records its own
