@@ -31,9 +31,8 @@ core's own six commands (documented below) plus the `about`
 command of every group whose toolset is installed. A group
 no installed toolset serves is still on the bare menu,
 marked not installed with the distribution that provides
-it — the registry's declared provider table, pinned against
-entry-point discovery by the federation tests — and
-invoking it degrades to a plain-words INFO naming that
+it — the registry's declared provider table, pinned by the
+federation tests — and invoking it degrades to a plain-words INFO naming that
 distribution, so a partial install never meets an empty
 argparse choice list. The
 package's module map lives in its
@@ -73,9 +72,8 @@ copy bundled in the package. The command aggregates the manifests of
 the toolsets actually installed — discovered through the same
 `gameright.commands` entry points the registry federates through —
 and judges that install: a dep is in the check's universe only while
-a toolset that declares it is installed, so a generic-only install
-never hears about Godot, while a full install is checked against
-everything. A dep several toolsets declare merges into one entry —
+a declaring toolset is installed, so a generic-only install
+never hears about Godot. A dep several toolsets declare merges into one entry —
 the declarations must agree on how the dep is found, it is required
 when any declaring toolset requires it, and the report names every
 installed command that needs it. The aggregate resolves each dep
@@ -105,8 +103,8 @@ gameright doc mcp            # read-only
 gameright doc mcp --write    # write commands allowed
 ```
 
-`tools/list` answers with the generated definitions — the same
-dicts the generator writes — and `tools/call` dispatches into the
+`tools/list` answers with the generated definitions, and
+`tools/call` dispatches into the
 same handlers the CLI dispatches to, through the CLI's own
 parser, returning the command's contract output (body + RESULT
 line) as the tool result. The posture mirrors DepthDriver's
@@ -128,8 +126,8 @@ tools are the generic commands.
 The checks are CI-ready — headless commands with exit codes — and
 this command writes the wiring. It reads the tree, finds the check
 surfaces the tree actually carries, and generates
-`.github/workflows/gameright.yml` with one job per surface,
-installing gameright pinned to the version doing the generating:
+`.github/workflows/gameright.yml` — one job per wired surface,
+gameright pinned to the version doing the generating:
 
 - the **changelog scheme** (`CHANGELOG.md`, or entries under
   `changelog/unreleased/`) → a pull-request job running
@@ -140,11 +138,10 @@ installing gameright pinned to the version doing the generating:
 - `design/routes.yaml` → `prove contracts`, and the routing check
   itself, `prove load-graph` — the pair the starter's lay-down
   relies on, so the routing graph is CI-checked from day one
-  rather than by someone remembering to run it (issue #141);
+  (issue #141);
 - `design/tasks/` → `doc task check`;
 - code files under the tree's code roots → `prove file-cap`;
 - any `.gd` file in the tree → `prove script-cap`;
-- a carried `deps.toml` → `prove deps`;
 - `design/prove_rules.yaml` → the diff-driven umbrella itself,
   `prove prove` over the PR range, in the changelog job's shape
   (pull-request only, full-history checkout): the tree declared
@@ -152,7 +149,13 @@ installing gameright pinned to the version doing the generating:
   docs-size gets no job of its own — standalone it is the flat
   INFO sweep, which cannot fail, so a job for it would be a
   vacuous green; its tier judgement rides the prove job, where
-  the ruleset drives it.
+  the ruleset drives it. A carried `deps.toml` gets none either:
+  `prove deps` proves a machine is set up for the tools (the
+  declared external programs actually installed), and a stock
+  CI runner is never that machine, so its job would be red from
+  its first run without saying anything about the tree (issue
+  #361) — the workflow says so in a comment where the job would
+  have stood, and the check's home is a set-up machine.
 
 Each surface mirrors how its check decides applicability, so a
 check that would only skip itself on the tree never gets a job; a
@@ -161,8 +164,8 @@ workflow. The file is generated once and owned thereafter: an
 existing workflow that differs from a fresh generation is refused
 rather than overwritten (unless `--force`), and `--check` is the
 drift read — PASS while the installed file is what the current
-tree and version would generate, FAIL in plain words when it is
-stale or missing, never a write.
+tree and version would generate, FAIL when it is stale or
+missing, never a write.
 
 `--auto-render` adds the other half. The checks only *detect* a
 stale generated surface; a second, separate workflow —
@@ -171,14 +174,13 @@ workflow that writes (`contents: write`; the checks workflow
 stays read-only) — *prevents* the staleness: on every push to the
 default branch it runs
 `python3 -m gameright.core.cisetup autorender`, which re-renders
-the tree's generated surfaces (today the roadmap's ROADMAP.md,
-README block and badge), commits the regenerated files back, and
+the tree's generated surfaces (today the roadmap's), commits
+the regenerated files back, and
 pushes — or, finding the tree already fresh, no-ops. The pair is
 generated and refused as one under the same discipline, and
 `--check` reads both files' drift (an installed auto-render file
-joins the read even without the flag; a plain run without the
-flag leaves it entirely alone). [setup.md](setup.md) walks
-through the pair.
+joins the read even without the flag). [setup.md](setup.md)
+walks through the pair.
 
 ```
 gameright setup ci                  # generate .github/workflows/gameright.yml
@@ -214,7 +216,7 @@ version anchor, 0.1.0 for a new line) — and `SETUP_NOTES.md`,
 the setup's record of itself, its configured section pre-filled
 from the run's own facts. Both exist to be edited by the
 adopter, so the starter writes each only when absent and never
-compares or replaces it afterwards.
+replaces it afterwards.
 
 The core also carries the operating layer the demo's BOT.md
 chartered and the harness audit found missing (issue #274):
@@ -235,19 +237,16 @@ Generated surfaces are never static starter text: the roadmap is
 created by `doc roadmap init` and rendered by its `render`, the
 task surface (and the starter's one honest task, *start-here*) by
 `doc task new`, and the CI wiring by `setup ci` itself, called
-with `--auto-render` — so the laid-down tree's checks, the
-load-graph and task jobs included, run in CI from day one. The
-run finishes by running the prescribed checks over its own
-output; a starter whose tree fails them has failed. The
-discipline is the house's: differing existing files are a
+with `--auto-render` — so the laid-down tree's checks run in CI
+from day one. The run finishes by running the prescribed checks
+over its own output; a starter whose tree fails them has failed.
+The discipline is the house's: differing existing files are a
 plain-words refusal, never a silent overwrite (`--force`
 replaces deliberately — and never reaches the create-once
-files), and a tree that already carries a
-design/protocol corpus is refused toward `--classify` — the
-classification worksheet (routes role, header status, functional
-class, proposed destination per doc), which writes nothing and
-precedes any move. [adopting.md](adopting.md)'s step 4 walks the
-lay-down and the worksheet.
+files), and a tree that already carries a design/protocol corpus
+is refused toward `--classify` — the classification worksheet,
+which writes nothing and precedes any move.
+[adopting.md](adopting.md)'s step 4 walks the lay-down.
 
 ```
 gameright setup starter                       # the minimal core
