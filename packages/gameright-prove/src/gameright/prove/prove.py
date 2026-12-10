@@ -13,7 +13,11 @@ tree, with no Godot runtime:
     load-graph  design/routes.yaml vs the design docs it routes,
                 and the design/protocol folder indexes vs the
                 filesystem (demo: load-graph, its generic core)
-    docs-size   the doc size sweep (demo: docs-size)
+    docs-size   the doc size sweep (demo: docs-size) — its --dupes
+                mode is the repeated-sentence half of the demo's
+                doc signal-to-noise sweep (issue #282): sentences
+                standing in two or more docs, each a candidate for
+                one canonical home
     file-cap    per-file-type size cap and duplicate basenames over
                 the tree's code roots, the types declared as a
                 ``file_types`` section in design/routes.yaml (or the
@@ -56,6 +60,7 @@ from __future__ import annotations
 
 import fnmatch
 import importlib
+import json
 import re
 import subprocess
 import sys
@@ -236,6 +241,225 @@ def docs_size(
             "limit": limit,
             "tiers": [name for name, _tier_limit, _patterns in tiers],
             "over_by_tier": over_by_tier,
+        },
+    )
+
+
+# --------------------------------------------------------------------------
+# docs-size --dupes — the repeated-sentence sweep (issue #282)
+# --------------------------------------------------------------------------
+
+# The demo's --dupes minimum: a normalized sentence shorter than
+# this is a fragment or a connective phrase, not a rule standing
+# in two homes.
+DOC_DUPES_MIN_CHARS = 60
+
+# The confession file, relative to the target root: a JSON list of
+# {"sentence": ..., "why": ...} entries naming the repeated
+# sentences that stand repeated on purpose.
+DOC_DUPES_ALLOW = "design/doc-dupes-allow.json"
+
+# The demo's sentence split: on sentence-ending punctuation
+# (. ! ? : ;) followed by whitespace, and on newlines.
+_SENTENCE_SPLIT = re.compile(r"(?<=[.!?:;])\s+|\n+")
+_NON_WORD = re.compile(r"[^a-z0-9]+")
+
+
+def _normalize_sentence(text: str) -> str:
+    """The demo's normalization: lowercase, every run of
+    non-alphanumerics becomes one space, stripped. Markdown
+    furniture, punctuation and case all wash out, so two copies
+    of a rule match however each home dressed it."""
+    return _NON_WORD.sub(" ", text.lower()).strip()
+
+
+def _doc_sentences(text: str):
+    """Yield (segment, 1-based line of its first character) over
+    one doc's prose, split the demo's way.
+
+    Fenced code blocks are not prose: fence lines toggle a
+    blanking that preserves line numbers, so code standing in
+    two docs is never a finding. Table rows are compared (the
+    demo compared them; normalization strips the pipes anyway)."""
+    lines = text.split("\n")
+    in_fence = False
+    for i, line in enumerate(lines):
+        stripped = line.lstrip()
+        if stripped.startswith(("```", "~~~")):
+            in_fence = not in_fence
+            lines[i] = ""
+        elif in_fence:
+            lines[i] = ""
+    prose = "\n".join(lines)
+    start = 0
+    line_no = 1
+    for match in _SENTENCE_SPLIT.finditer(prose):
+        yield prose[start : match.start()], line_no
+        line_no += prose.count("\n", start, match.end())
+        start = match.end()
+    yield prose[start:], line_no
+
+
+def _load_doc_dupes_allow(root: Path, allow_rel: str):
+    """(entries, problem): entries maps a normalized sentence to
+    its written why. The file is user-maintained, so it is
+    validated at the load in plain words: unreadable JSON, a
+    non-list top level, an entry with no "sentence", or an entry
+    with no written "why" is a problem the sweep reports instead
+    of sweeping — the do-not-merge discipline (a confession
+    nobody can read the reason for is a confession nobody can
+    judge)."""
+    path = root / allow_rel
+    if not path.is_file():
+        return {}, None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+        return None, f"allow file {allow_rel} cannot be read as JSON: {e}"
+    if not isinstance(data, list):
+        return None, f"allow file {allow_rel} must hold a JSON list of allow entries"
+    entries: dict[str, str] = {}
+    for n, entry in enumerate(data, 1):
+        if (
+            not isinstance(entry, dict)
+            or not isinstance(entry.get("sentence"), str)
+            or not entry["sentence"].strip()
+        ):
+            return None, f'allow file {allow_rel} entry {n} has no "sentence"'
+        if not str(entry.get("why", "")).strip():
+            return None, (
+                f'allow file {allow_rel} entry {n} has no "why": a '
+                "confession with no reason written is not a confession"
+            )
+        entries[_normalize_sentence(entry["sentence"])] = str(entry["why"]).strip()
+    return entries, None
+
+
+def doc_dupes(
+    root: Path,
+    *,
+    min_chars: int = DOC_DUPES_MIN_CHARS,
+    allow_rel: str = DOC_DUPES_ALLOW,
+) -> Found:
+    """Sentences standing in two or more of the tree's docs —
+    the repeated-sentence half of the demo's doc signal-to-noise
+    sweep (docs-size --dupes), over the same doc set docs_size
+    walks. Each repeat is a candidate for one canonical home
+    with pointers elsewhere: the docs-sweep job's standing rule
+    ("every standing rule has exactly one canonical home, with
+    pointers — never copies — everywhere else").
+
+    Two copies are the same sentence under the demo's
+    normalization at or over `min_chars` normalized characters.
+    A repeat inside one doc is not a finding — a doc may restate
+    its own summary; the drift hazard is a rule living in two
+    homes. A repeat confessed in the allow file with a written
+    why stands resolved (INFO, the why quoted); an unconfessed
+    repeat FAILs, and so does an allow entry naming a sentence
+    no longer repeated (stale — the file is the exact list of
+    kept confessions) — the dupes gate's discipline at doc
+    scale. A tree with no docs says so plainly (INFO), never a
+    vacuous PASS over an empty doc set."""
+    if min_chars < 1:
+        return Found(
+            lines=[
+                f"--min-chars must be 1 or more, got {min_chars}: a "
+                "minimum of zero or less names no length — every "
+                "fragment would compare. Nothing was swept."
+            ],
+            status="FAIL",
+            fields={"error": "bad-min-chars", "min_chars": min_chars},
+        )
+    if not root.is_dir():
+        return _missing_root(root, "docs to sweep for repeated sentences")
+    files = _doc_files(root)
+    if not files:
+        return Found(
+            lines=[
+                f"No Markdown docs under {root} (root, design/, docs/, .grok/skills/).",
+                "The repeated-sentence sweep examines a documented "
+                "tree; this one has no docs to sweep.",
+            ],
+            fields={"files": 0, "repeated": 0},
+        )
+    allow, problem = _load_doc_dupes_allow(root, allow_rel)
+    if problem is not None:
+        return Found(
+            lines=[problem + " Nothing was swept."],
+            status="FAIL",
+            fields={"error": "allow-file", "allow": allow_rel},
+        )
+    seen: dict[str, dict[str, int]] = {}
+    for path in files:
+        rel = _rel(root, path)
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError as e:
+            return Found(
+                lines=[
+                    f"{rel} cannot be read: {e}. The sweep covers "
+                    "the whole doc set or says why not — nothing "
+                    "was swept."
+                ],
+                status="FAIL",
+                fields={"error": "unreadable-doc", "file": rel},
+            )
+        per_doc: dict[str, int] = {}
+        for segment, line_no in _doc_sentences(text):
+            sentence = _normalize_sentence(segment)
+            if len(sentence) >= min_chars and sentence not in per_doc:
+                per_doc[sentence] = line_no
+        for sentence, line_no in per_doc.items():
+            seen.setdefault(sentence, {})[rel] = line_no
+    hits = {s: homes for s, homes in seen.items() if len(homes) > 1}
+    unconfessed = {s: h for s, h in hits.items() if s not in allow}
+    confessed = {s: h for s, h in hits.items() if s in allow}
+    stale = sorted(s for s in allow if s not in hits)
+    lines = [
+        f"doc-dupes: {len(files)} docs, {len(seen)} sentences of "
+        f"{min_chars}+ chars, {len(hits)} repeated across docs "
+        f"({len(unconfessed)} unconfessed, {len(confessed)} "
+        f"confessed, {len(stale)} stale allow entries)"
+    ]
+    for sentence in sorted(unconfessed, key=lambda s: (-len(s), s)):
+        homes = ", ".join(
+            f"{rel}:{line}" for rel, line in sorted(unconfessed[sentence].items())
+        )
+        lines.append(f"  [{len(sentence)}] {homes} :: {sentence[:90]}")
+    for sentence in sorted(confessed, key=lambda s: (-len(s), s)):
+        homes = ", ".join(
+            f"{rel}:{line}" for rel, line in sorted(confessed[sentence].items())
+        )
+        lines.append(
+            f"  confessed [{len(sentence)}] {homes} :: "
+            f"{sentence[:90]} — why: {allow[sentence]}"
+        )
+    for sentence in stale:
+        lines.append(
+            f"  stale allow entry :: {sentence[:90]} — no longer "
+            "repeated; the allow file is the exact list of kept "
+            "confessions, so retire the entry or restore the copy"
+        )
+    if not hits and not stale:
+        lines.append(
+            f"no sentence of {min_chars}+ chars stands in more than one doc"
+        )
+    status = (
+        "FAIL"
+        if (unconfessed or stale)
+        else ("INFO" if confessed else "PASS")
+    )
+    return Found(
+        lines=lines,
+        status=status,
+        fields={
+            "files": len(files),
+            "sentences": len(seen),
+            "repeated": len(hits),
+            "unconfessed": len(unconfessed),
+            "confessed": len(confessed),
+            "stale": len(stale),
+            "min_chars": min_chars,
         },
     )
 
@@ -2705,6 +2929,18 @@ def load_graph_cmd(ctx) -> tuple[str, dict]:
 
 
 def docs_size_cmd(ctx) -> tuple[str, dict]:
+    if bool(getattr(ctx.args, "dupes", False)):
+        return _emit(
+            ctx,
+            doc_dupes(
+                _root(ctx),
+                min_chars=int(
+                    getattr(ctx.args, "min_chars", DOC_DUPES_MIN_CHARS)
+                    or DOC_DUPES_MIN_CHARS
+                ),
+                allow_rel=getattr(ctx.args, "allow", None) or DOC_DUPES_ALLOW,
+            ),
+        )
     return _emit(
         ctx,
         docs_size(

@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.1 · registry: 83 commands · sha256: 21958ae2415160f9cedbb11cd5cf844d889e56cf63ae6dc10c37fd4c19801c1a
+Producer: gameright 0.2.1 · registry: 83 commands · sha256: 4c4ccfc62160a2e2de49acfdc8c2ea0634b03b3f1fefc7cb11cb9e4e3e4d06eb
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -167,13 +167,16 @@ Arguments: none.
 
 ### `gameright prove docs-size`
 
-Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first.
+Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first. With --dupes, run the repeated-sentence sweep instead (the demo's doc signal-to-noise half): sentences standing in two or more docs, each a candidate for one canonical home — a repeat confessed in the allow file with a written why stands resolved.
 
 Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--limit` (option, int, default 8000) — Size limit in bytes (default 8000).
 - `--all` (flag) — List every doc, not only those at or over the limit.
+- `--dupes` (flag) — Run the repeated-sentence sweep over the same doc set instead of the size sweep (--limit and --all do not apply).
+- `--min-chars` (option, int, default 60) — --dupes: minimum normalized sentence length to compare (default 60).
+- `--allow` (option, str) — --dupes: allow file naming the confessed repeats (default design/doc-dupes-allow.json).
 
 ### `gameright prove dupes`
 
