@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.1 · registry: 81 commands · sha256: d1e3fc1e4b5df9100987960007a365b6e6ece86d9f10129c14aec661b88ec9d4
+Producer: gameright 0.2.1 · registry: 82 commands · sha256: 969fee3c9b860c422f9a79277604252f07032defdfdc60591103d4ae2753a7b3
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -983,6 +983,16 @@ Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--dry-run` (flag) — Measure and report, but record nothing: the wake state in design/bot-status.json does not move.
+
+### `gameright status cluster-report`
+
+The Refactorer constitution's per-cluster report format, as data: print the report skeleton (the change and its job id, every file cut with its bytes before and after, the changelog entry's path, what still stands over the floor, the next job the punch list names, the rough edges), or with --check validate a filled report against the format and the tree's own job table.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--job` (option, str) — Stamp this job id (from the tree's constitution table) into the emitted skeleton.
+- `--check` (option, str) — Validate the filled report at this path instead of emitting the skeleton.
 
 ### `gameright status packet`
 
