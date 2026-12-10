@@ -465,6 +465,67 @@ def code_roots(root: Path) -> tuple[list[str], str]:
 
 
 # --------------------------------------------------------------------------
+# stray-ok folders — the project's declared fixture-script homes
+# --------------------------------------------------------------------------
+
+
+def stray_ok(root: Path) -> tuple[list[str], str]:
+    """(folders, problem) for a tree's declared stray-ok folders.
+
+    prove script-cap's stray rule judges a script outside the
+    tree's code roots as a stray; the demo carried a hard-coded
+    STRAY_OK set for the folders whose scripts legitimately live
+    elsewhere. A tree restores that set as its own data with a
+    top-level ``stray_ok`` list in design/routes.yaml (issue
+    #283): the top-level folders whose scripts are fixture code —
+    a benchmark's subject trees, a sample project — not live
+    scripts in the wrong home. The declaration acquits only the
+    stray rule: the size cap and the duplicate-basename rule
+    still judge those files exactly as before. Undeclared — no
+    routes file, or no stray_ok key in it — the list is empty
+    and script-cap behaves exactly as it always has.
+
+    A routes.yaml that is present but unreadable, or a stray_ok
+    value that is not a list of single top-level folder names,
+    comes back as a problem in plain words: the declaration is
+    an input the stray verdict stands on, so a broken one is
+    reported by the verdict's consumer, never silently
+    defaulted past.
+    """
+    routes_path = root / "design" / "routes.yaml"
+    if not routes_path.exists():
+        return [], ""
+    data, problem = read_routes(routes_path)
+    if problem:
+        return [], problem
+    if not isinstance(data, dict) or "stray_ok" not in data:
+        return [], ""
+    raw = data["stray_ok"]
+    if not isinstance(raw, list) or not raw:
+        return [], (
+            "design/routes.yaml stray_ok must be a list of one or more "
+            "top-level folder names, e.g. stray_ok: [examples]"
+        )
+    folders: list[str] = []
+    for entry in raw:
+        if not isinstance(entry, str) or not entry.strip():
+            return [], (
+                "design/routes.yaml stray_ok entries must be folder "
+                f"names, got {entry!r}"
+            )
+        rel = entry.strip().replace("\\", "/").rstrip("/")
+        if rel.startswith("/") or "/" in rel or rel in (".", ".."):
+            return [], (
+                "design/routes.yaml stray_ok entries must be single "
+                "top-level folder names inside the tree, got "
+                f"{entry!r}"
+            )
+        if rel not in folders:
+            folders.append(rel)
+    return folders, ""
+
+
+# --------------------------------------------------------------------------
 # task owners — the project's declared task-file owners
 # --------------------------------------------------------------------------
 

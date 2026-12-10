@@ -37,11 +37,14 @@ FULL_TREE_FILES = {
     "design/roadmap.yaml": "milestones: []\n",
     "design/code-map.md": "# Code map\n",
     "design/routes.yaml": "code_roots: [scripts]\n",
+    "design/prove_rules.yaml": "checks: {}\n",
     "scripts/tool.py": "print('hi')\n",
+    "scripts/game.gd": "extends Node\n",
 }
 
 ALL_SURFACES = [
-    "changelog", "roadmap", "code-map", "contracts", "load-graph", "file-cap", "deps",
+    "changelog", "roadmap", "code-map", "contracts", "load-graph",
+    "file-cap", "script-cap", "deps", "prove",
 ]
 
 
@@ -185,7 +188,9 @@ WORK_STEP_CLASSES = {
     "gameright prove load-graph": 30,
     "gameright doc task check": 30,
     "gameright prove file-cap": 60,  # walks every file under the code roots
+    "gameright prove script-cap": 30,
     "gameright prove deps": 30,
+    "gameright prove prove": 60,  # selects from the diff, then runs the selected checks
     "gameright.core.cisetup autorender": 60,  # renders, then a git commit/push
 }
 
@@ -256,7 +261,29 @@ class SurfaceDetectionTests(unittest.TestCase):
     def test_file_cap_uses_default_roots_and_types_undeclared(self):
         with make_tree({"scripts/game.gd": "extends Node\n"}) as root:
             surfaces, _ = detect_surfaces(Path(root))
+        self.assertEqual(surfaces, ["file-cap", "script-cap"])
+
+    def test_script_cap_surface_is_any_gd_file(self):
+        # Issue #283: a tree carrying scripts earns the script-cap
+        # job wherever they live — the check itself judges homes —
+        # and a tree with none earns no vacuous green.
+        with make_tree({"examples/sample/game.gd": "extends Node\n"}) as root:
+            surfaces, _ = detect_surfaces(Path(root))
+        self.assertEqual(surfaces, ["script-cap"])
+        with make_tree({"scripts/tool.py": "print('hi')\n"}) as root:
+            surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(surfaces, ["file-cap"])
+
+    def test_prove_surface_is_the_declared_ruleset(self):
+        # Issue #283: the umbrella job exists because the tree
+        # declared its ruleset; the file is the surface, exactly
+        # as the roadmap source is for its job.
+        with make_tree({"design/prove_rules.yaml": "checks: {}\n"}) as root:
+            surfaces, _ = detect_surfaces(Path(root))
+        self.assertEqual(surfaces, ["prove"])
+        with make_tree({"design/roadmap.yaml": "milestones: []\n"}) as root:
+            surfaces, _ = detect_surfaces(Path(root))
+        self.assertEqual(surfaces, ["roadmap"])
 
     def test_file_cap_honours_declared_types(self):
         files = {
@@ -330,6 +357,21 @@ class RenderTests(unittest.TestCase):
         self.assertIn("gameright doc changelog check --root . --diff", text)
         self.assertIn('--base-ref "$BASE_REF"', text)
 
+    def test_prove_job_carries_the_pr_range_plumbing(self):
+        # Issue #283: the umbrella is diff-driven, so its job is
+        # the changelog job's shape — pull-request only, full
+        # history, the base ref in the environment — with the
+        # range handed to the check itself.
+        text = render_workflow(["prove"], "9.9.9")
+        self.assertIn("fetch-depth: 0", text)
+        self.assertIn("if: github.event_name == 'pull_request'", text)
+        self.assertIn("BASE_REF: origin/${{ github.base_ref }}", text)
+        self.assertIn(
+            'run: |\n          gameright prove prove --root . '
+            '--range "$BASE_REF...HEAD"',
+            text,
+        )
+
     def test_job_commands_are_the_real_cli_invocations(self):
         text = render_workflow(ALL_SURFACES, "9.9.9")
         for command in (
@@ -337,7 +379,9 @@ class RenderTests(unittest.TestCase):
             "gameright doc code-map check --root .",
             "gameright prove contracts",
             "gameright prove file-cap --root .",
+            "gameright prove script-cap --root .",
             "gameright prove deps",
+            'gameright prove prove --root . --range "$BASE_REF...HEAD"',
         ):
             self.assertIn(f"run: |\n          {command}", text)
 
@@ -447,7 +491,9 @@ class RunScalarTests(unittest.TestCase):
             "gameright prove contracts",
             "gameright prove load-graph --root .",
             "gameright prove file-cap --root .",
+            "gameright prove script-cap --root .",
             "gameright prove deps",
+            'gameright prove prove --root . --range "$BASE_REF...HEAD"',
         ]
         expected = [value for check in checks for value in (install, check)]
         values = run_values(render_workflow(ALL_SURFACES, "9.9.9"))

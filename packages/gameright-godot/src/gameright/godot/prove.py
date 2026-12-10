@@ -36,7 +36,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from gameright.core.found import Found, _missing_root, _rel, _root, _walk, code_roots
+from gameright.core.found import (
+    Found,
+    _missing_root,
+    _rel,
+    _root,
+    _walk,
+    code_roots,
+    stray_ok,
+)
 
 # The demo's Bot script floor (BOT.md, via bot_gate_lib.SHIP_BYTES): a
 # live script at or over this many bytes fails the cap.
@@ -47,7 +55,13 @@ SCRIPT_CAP_BYTES = 10_000
 # always has: the legitimate tops are the code roots' first segments
 # plus addons/ (vendored code is a legitimate home, never a stray).
 # With no declaration the roots are scripts/ + tools/data/, so the
-# tops are exactly the demo's scripts / tools / addons.
+# tops are exactly the demo's scripts / tools / addons. A tree whose
+# fixture scripts legitimately live outside its roots — a
+# benchmark's subject trees, a sample project — declares those
+# top-level folders in design/routes.yaml's stray_ok (issue #283),
+# restoring the demo's STRAY_OK as the tree's own data; the
+# declaration acquits only the stray rule, never the cap or the
+# duplicate-basename rule over the same files.
 
 
 def _emit(ctx, found: Found) -> tuple[str, dict]:
@@ -110,6 +124,21 @@ def script_cap(root: Path, *, limit: int = SCRIPT_CAP_BYTES) -> Found:
             status="FAIL",
             fields={"error": "code-roots-unreadable", "checked": 0},
         )
+    declared_ok, problem = stray_ok(root)
+    if problem:
+        return Found(
+            lines=[
+                "design/routes.yaml declares the stray_ok folders "
+                f"script-cap acquits strays in, but they could not be "
+                f"read: {problem}",
+                "Fix the declaration (a top-level stray_ok list of "
+                "top-level folder names, e.g. stray_ok: [examples]) "
+                "or remove it to judge every folder outside the code "
+                "roots as a stray home. Nothing was checked.",
+            ],
+            status="FAIL",
+            fields={"error": "stray-ok-unreadable", "checked": 0},
+        )
     files = _gd_files(root)
     if not files:
         return Found(
@@ -134,7 +163,7 @@ def script_cap(root: Path, *, limit: int = SCRIPT_CAP_BYTES) -> Found:
             ],
             fields={"checked": 0, "vendored": vendored, "roots": ",".join(roots)},
         )
-    stray_tops = {r.split("/")[0] for r in roots} | {"addons"}
+    stray_tops = {r.split("/")[0] for r in roots} | {"addons"} | set(declared_ok)
     by_name: dict[str, list[str]] = {}
     for path in own:
         by_name.setdefault(path.name.lower(), []).append(_rel(root, path))
@@ -157,6 +186,16 @@ def script_cap(root: Path, *, limit: int = SCRIPT_CAP_BYTES) -> Found:
     lines = [f"script-cap: {len(own)} .gd files, cap {limit} bytes"]
     if vendored:
         lines.append(f"({vendored} vendored .gd files under addons/ not capped)")
+    if declared_ok:
+        acquitted = sum(
+            1 for path in files if _rel(root, path).split("/")[0] in declared_ok
+        )
+        if acquitted:
+            lines.append(
+                f"({acquitted} .gd files under the declared stray_ok "
+                f"folders ({', '.join(declared_ok)}) are fixture code: "
+                "not strays, still capped and dupe-checked)"
+            )
     lines += [f"OVER\t{size}\t{rel}" for size, rel in over]
     lines += [f"BAND\t{size}\t{rel}" for size, rel in band]
     lines += [f"DUPE\t{name}\t" + " | ".join(paths) for name, paths in dupes]

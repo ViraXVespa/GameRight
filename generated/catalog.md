@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.1 · registry: 83 commands · sha256: 4c4ccfc62160a2e2de49acfdc8c2ea0634b03b3f1fefc7cb11cb9e4e3e4d06eb
+Producer: gameright 0.2.1 · registry: 83 commands · sha256: fb88d3a8947c58af3b863646b3f7d198189278ef6877509e4ada90d51013b427
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -167,13 +167,15 @@ Arguments: none.
 
 ### `gameright prove docs-size`
 
-Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first. With --dupes, run the repeated-sentence sweep instead (the demo's doc signal-to-noise half): sentences standing in two or more docs, each a candidate for one canonical home — a repeat confessed in the allow file with a written why stands resolved.
+Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first. Under the prove umbrella the sweep judges by the ruleset's tiers, and that judgement ratchets against a size baseline (design/docs-baseline.json when it stands): recorded debt stands, new or grown debt fails, and a shrunk entry fails until the baseline is re-saved. With --dupes, run the repeated-sentence sweep instead (the demo's doc signal-to-noise half): sentences standing in two or more docs, each a candidate for one canonical home — a repeat confessed in the allow file with a written why stands resolved.
 
 Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--limit` (option, int, default 8000) — Size limit in bytes (default 8000).
 - `--all` (flag) — List every doc, not only those at or over the limit.
+- `--baseline` (option, str) — Size baseline the tier judgement ratchets against (default design/docs-baseline.json when it stands; an empty value disables the ratchet).
+- `--save-baseline` (option, str) — Write the current over-budget docs, judged under the tree's prove-ruleset tiers, as a size baseline JSON here.
 - `--dupes` (flag) — Run the repeated-sentence sweep over the same doc set instead of the size sweep (--limit and --all do not apply).
 - `--min-chars` (option, int, default 60) — --dupes: minimum normalized sentence length to compare (default 60).
 - `--allow` (option, str) — --dupes: allow file naming the confessed repeats (default design/doc-dupes-allow.json).
@@ -214,13 +216,15 @@ Arguments:
 
 ### `gameright prove file-cap`
 
-Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope — package for python, roots for gdscript — or off, with a dupe_allow list).
+Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope — package for python, roots for gdscript — or off, with a dupe_allow list). The size verdict ratchets against a size baseline (design/file-cap-baseline.json when it stands): recorded debt stands, new or grown debt fails, and a shrunk entry fails until the baseline is re-saved; duplicate basenames are never baselined.
 
 Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--type` (option, str) — Check only this configured file type (e.g. python).
 - `--limit` (option, int) — Override the cap in bytes for the --type type (requires --type).
+- `--baseline` (option, str) — Size baseline the verdict ratchets against (default design/file-cap-baseline.json when it stands; an empty value disables the ratchet).
+- `--save-baseline` (option, str) — Write the current over-cap files as a size baseline JSON here (the whole standing debt; takes no --type/--limit slice).
 
 ### `gameright prove gd-load`
 
