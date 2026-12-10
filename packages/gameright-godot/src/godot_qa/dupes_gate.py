@@ -7,6 +7,12 @@ key with a reason ("why"); an allow entry whose key no longer matches
 is stale and fails too, so the file is always the exact list of kept
 exceptions. Keys hash kind + files + the loosened text of the first
 copy, so they survive line shifts.
+
+This module also carries the extract flow's second exceptions file:
+the do-not-merge list (load_do_not_merge), the demo's curated pairs
+that must stay separate. It is read by godot_qa.extract, not by the
+dupes gate itself: a listed pair is not a dupes finding, it is a
+standing instruction about what a later extraction may not do.
 """
 from __future__ import annotations
 
@@ -21,6 +27,13 @@ from .model import DataFileError
 # The demo's exceptions file, relative to the target root. A project
 # with a different layout passes its own path to load_allow/check.
 DEFAULT_ALLOW = "tools/data/dupes_allow.json"
+
+# The extract flow's curated list, relative to the target root: the
+# demo's Do-not-merge list (design/grok-bot-extract.md) as data.
+# Each entry names a pair of files whose look-alike code must stay
+# separate, and why; only a User override of a specific row opens an
+# extraction across the pair.
+DEFAULT_DO_NOT_MERGE = "tools/data/do_not_merge.json"
 
 def _span(w: str) -> tuple[str, int, int]:
     f, rest = w.rsplit(":", 1)
@@ -69,6 +82,52 @@ def load_allow(root: Path, allow_rel: str = DEFAULT_ALLOW) -> list[dict]:
         if not isinstance(a["key"], str):
             raise DataFileError(f"allow file {allow_rel} entry {n} \"key\" is not a string")
     return data
+
+def load_do_not_merge(root: Path, rel: str = DEFAULT_DO_NOT_MERGE) -> list[dict]:
+    """The do-not-merge list's entries, validated at the load, like
+    the allow file: the list is user-maintained, so unreadable JSON,
+    a non-list top level, an entry whose "files" is not a pair of
+    path strings, or an entry with no written "why" raises
+    DataFileError naming the problem. The why is required, not
+    decorative: a row nobody can read the reason for is a row nobody
+    can judge an override against."""
+    p = root / rel
+    if not p.is_file():
+        return []
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise DataFileError(f"do-not-merge file {rel} cannot be read as JSON: {e}") from None
+    if not isinstance(data, list):
+        raise DataFileError(f"do-not-merge file {rel} must hold a JSON list of entries")
+    for n, a in enumerate(data, 1):
+        if not isinstance(a, dict):
+            raise DataFileError(f"do-not-merge file {rel} entry {n} is not an object")
+        files = a.get("files")
+        if (
+            not isinstance(files, list)
+            or len(files) != 2
+            or not all(isinstance(f, str) and f for f in files)
+            or files[0] == files[1]
+        ):
+            raise DataFileError(
+                f"do-not-merge file {rel} entry {n} \"files\" is not a pair of distinct paths"
+            )
+        if not str(a.get("why", "")).strip():
+            raise DataFileError(f"do-not-merge file {rel} entry {n} has no \"why\"")
+    return data
+
+
+def do_not_merge_hit(entries: list[dict], files) -> dict | None:
+    """The first entry whose pair both stand among `files` (a
+    cluster's file set), or None: a pair binds only an extraction
+    that would merge across the two files it names."""
+    have = set(files)
+    for e in entries:
+        if set(e["files"]) <= have:
+            return e
+    return None
+
 
 def check(root: Path, rows: list[dict], score: int, allow_rel: str = DEFAULT_ALLOW) -> dict:
     allow = {a["key"]: a for a in load_allow(root, allow_rel)}

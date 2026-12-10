@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.1 · registry: 82 commands · sha256: 969fee3c9b860c422f9a79277604252f07032defdfdc60591103d4ae2753a7b3
+Producer: gameright 0.2.1 · registry: 83 commands · sha256: cdbb205594055ed7f33447d1cb530738b7b7e4ca0cd37ae86a87521eb9cebc11
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -190,6 +190,24 @@ Arguments:
 - `--gate` (flag) — FAIL on a gated row not in the tree's dupes allow file (or a stale entry).
 - `--gate-score` (option, int, default 12) — Non-run rows at or above this score are gated (default 12).
 - `--top` (option, int, default 40) — Ranked rows printed after the summary (default 40).
+
+### `gameright prove extract`
+
+Judge one named extraction (the Refactorer's gated flow): a dupes cluster key plus a receiving owner, ruled on by the measured-duplication, do-not-merge and owner-floor gates. Read-only — it rules on the proposal and moves nothing.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--key` (option, str) — The dupes cluster to judge, by the key `prove dupes --gate` prints.
+- `--owner` (option, str) — The existing file that receives the cluster's shared body.
+- `--new-module` (option, str) — A new module to create as the receiving owner instead of --owner (name exactly one of the two).
+- `--limit` (option, int, default 10000) — The floor in bytes the receiving owner must stay under with the moved code inside it (default 10000, the script cap).
+- `--lang` (option, str, default all) — Which sources the dupes sweep reads the cluster from: gd, py or all (default all).
+- `--min-lines` (option, int, default 4) — Min function body lines for exact/shape/near groups (default 4).
+- `--min-block` (option, int, default 8) — Min consecutive repeated code lines for block clones (default 8).
+- `--min-run` (option, int, default 4) — Min adjacent literal-only call repeats for a run (default 4).
+- `--min-clone` (option, int, default 6) — Min consecutive loose lines for a clone (default 6).
+- `--gate-score` (option, int, default 12) — Non-run rows at or above this score clear the near-identical bar (default 12).
 
 ### `gameright prove file-cap`
 
