@@ -187,6 +187,7 @@ ACCESS: dict[str, object] = {
     # a --dry-run run writes nothing.
     "status about": "read",
     "status bot-status": lambda a: not _flag(a, "dry_run"),
+    "status cluster-report": "read",
     "status packet": lambda a: not _flag(a, "dry_run"),
 }
 

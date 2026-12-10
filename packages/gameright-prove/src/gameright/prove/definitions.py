@@ -16,7 +16,10 @@ Refactorer job loop's measurements are this package's own checks
 (file-cap, docs-size, the prove ruleset) plus its lazy reads of the
 Godot and doc toolsets, so the loop lives where its measurements
 do — the status group's other command (``packet``) and its
-``about`` stay core's own."""
+``about`` stay core's own. It likewise registers the status
+group's ``cluster-report``: the per-cluster report format the
+constitution prescribes, emitted and checked from the same field
+list the job table's home package carries."""
 
 from __future__ import annotations
 
@@ -106,6 +109,20 @@ def register(registry: Registry) -> None:
                 Arg("range", help="Git range to prove (e.g. origin/main...HEAD); default: the working tree."),
                 Arg("timeout", type="int", default=120, help="Seconds allowed per selftest when selftests are selected (default 120)."),
                 Arg("gates", kind="flag", help="Also run the Godot-runtime gate gd-load over the changed scripts."),
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
+            name="cluster-report",
+            group="status",
+            help="The Refactorer constitution's per-cluster report format, as data: print the report skeleton (the change and its job id, every file cut with its bytes before and after, the changelog entry's path, what still stands over the floor, the next job the punch list names, the rough edges), or with --check validate a filled report against the format and the tree's own job table.",
+            handler="gameright.prove.clusterreport:cluster_report_cmd",
+            args=(
+                prove_root,
+                Arg("job", help="Stamp this job id (from the tree's constitution table) into the emitted skeleton."),
+                Arg("check", help="Validate the filled report at this path instead of emitting the skeleton."),
             ),
         )
     )
