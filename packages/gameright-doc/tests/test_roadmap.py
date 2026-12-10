@@ -41,6 +41,7 @@ milestones:
 items:
   - id: first-piece
     title: First piece
+    manual: fixture — no GitHub board
     milestone: M1
     status: done
     want: >-
@@ -48,6 +49,7 @@ items:
       across two lines.
   - id: second-piece
     title: 'Second piece'
+    manual: fixture — no GitHub board
     milestone: M2
     needs: gpu
 """
@@ -477,24 +479,30 @@ pillars:
 items:
   - id: done-piece
     title: Done piece
+    manual: fixture — no GitHub board
     pillar: P1
     status: done
   - id: audited-piece
     title: Audited piece
+    manual: fixture — no GitHub board
     pillar: P2
   - id: cpu-piece
     title: CPU piece
+    manual: fixture — no GitHub board
     pillar: P3
     status: in-progress
     needs: none
   - id: gpu-piece
     title: GPU piece
+    manual: fixture — no GitHub board
     pillar: P3
     needs: gpu
   - id: pen-piece
     title: Pen piece
+    manual: fixture — no GitHub board
   - id: pen-wip
     title: Pen wip
+    manual: fixture — no GitHub board
     needs: gpu
 """
 
@@ -770,15 +778,19 @@ pillars:
 items:
   - id: done-piece
     title: Done piece
+    manual: fixture — no GitHub board
     pillar: P1
     status: done
   - id: pen-open
     title: Pen open
+    manual: fixture — no GitHub board
   - id: pen-wip
     title: Pen wip
+    manual: fixture — no GitHub board
     status: pending-verification
   - id: pen-done
     title: Pen done
+    manual: fixture — no GitHub board
     status: done
 """
 
@@ -789,12 +801,15 @@ milestones:
 items:
   - id: done-piece
     title: Done piece
+    manual: fixture — no GitHub board
     milestone: M1
     status: done
   - id: pen-open
     title: Pen open
+    manual: fixture — no GitHub board
   - id: pen-done
     title: Pen done
+    manual: fixture — no GitHub board
     status: done
 """
 
@@ -807,13 +822,16 @@ pillars:
 items:
   - id: done-piece
     title: Done piece
+    manual: fixture — no GitHub board
     pillar: P1
     status: done
   - id: pen-done
     title: Pen done
+    manual: fixture — no GitHub board
     status: done
   - id: pen-done-two
     title: Pen done two
+    manual: fixture — no GitHub board
     status: done
 """
 
@@ -910,7 +928,8 @@ class PenCountTests(TreeCase):
             "design/roadmap.yaml",
             "mode: pillars\n\npillars:\n  P1: Foundations\n\nitems:\n"
             "  - id: done-piece\n    title: Done piece\n"
-            "    pillar: P1\n    status: done\n",
+            "    pillar: P1\n    manual: fixture — no GitHub board\n"
+            "    status: done\n",
         )
         self.write("README.md", README)
         self.roadmap("render")
@@ -1413,7 +1432,8 @@ class DriftReadTests(TreeCase):
         found = self.run_issues(gh)
         self.assertEqual(found.status, "FAIL")
         self.assertIn(
-            "issue #11 is closed but item claimed-piece is in-progress",
+            "issue #11 is closed, so item claimed-piece derives done, "
+            "but the source stores in-progress",
             "\n".join(found.lines),
         )
 
@@ -1424,7 +1444,8 @@ class DriftReadTests(TreeCase):
         found = self.run_issues(gh)
         self.assertEqual(found.status, "FAIL")
         self.assertIn(
-            "item done-piece is done but issue #12 is still open",
+            "item done-piece derives not-done from issue #12, "
+            "which is still open, but the source stores done",
             "\n".join(found.lines),
         )
 
@@ -1656,7 +1677,8 @@ def pace_source(done_count, total=10, head="start: 2026-01-01\ndeadline: 2026-01
         status = "done" if n < done_count else "planned"
         items.append(
             f"  - id: piece-{n}\n    title: Piece {n}\n"
-            f"    milestone: M1\n    status: {status}\n"
+            f"    milestone: M1\n    manual: fixture — no GitHub board\n"
+            f"    status: {status}\n"
         )
     return head + "milestones:\n  M1: Core\n\nitems:\n" + "".join(items)
 
@@ -2229,6 +2251,291 @@ class SyncCliTests(CliDispatchTests):
             parse_roadmap(self.source_text()).item_by_id("first").status,
             "done",
         )
+
+
+# ---------------------------------------------------------------------------
+# #260: derivation — a cited item's state is computed from its
+# issues' live states at generation time (list / show / render /
+# check); the stored status is the offline fallback, and a manual
+# item's declared state. The gh side is the same FakeGh seam as
+# the drift read's tests.
+# ---------------------------------------------------------------------------
+
+DERIVE_SOURCE = """\
+milestones:
+  M1: Core
+
+items:
+  - id: landed-piece
+    title: Landed piece
+    milestone: M1
+    issue: 11
+    status: planned
+  - id: half-piece
+    title: Half piece
+    milestone: M1
+    issue: 12, 13
+    status: planned
+  - id: open-piece
+    title: Open piece
+    milestone: M1
+    issue: 14
+    status: done
+  - id: hand-piece
+    title: Hand piece
+    milestone: M1
+    manual: kept by hand — this fixture's board does not track it
+    status: in-progress
+"""
+
+
+def derive_gh():
+    """The board for DERIVE_SOURCE: #11 closed (landed-piece
+    derives done), #12 closed + #13 open (half-piece derives
+    in-progress), #14 open (open-piece derives planned)."""
+    return FakeGh(
+        labelled={"milestone:M1": []},
+        views={
+            11: gh_issue(11, "CLOSED", [], "Landed"),
+            12: gh_issue(12, "CLOSED", [], "Half A"),
+            13: gh_issue(13, "OPEN", [], "Half B"),
+            14: gh_issue(14, "OPEN", [], "Open"),
+        },
+    )
+
+
+class DerivationUnitTests(unittest.TestCase):
+    def test_derived_status_rules(self):
+        self.assertEqual(
+            roadmap_mod._derived_status(["CLOSED", "CLOSED"]), "done"
+        )
+        self.assertEqual(
+            roadmap_mod._derived_status(["CLOSED", "OPEN"]), "in-progress"
+        )
+        self.assertEqual(roadmap_mod._derived_status(["OPEN"]), "planned")
+        self.assertEqual(roadmap_mod._derived_status(["CLOSED"]), "done")
+
+    def test_multi_issue_field_parses_to_numbers(self):
+        rm = parse_roadmap(DERIVE_SOURCE)
+        self.assertEqual(rm.item_by_id("half-piece").issues, [12, 13])
+        self.assertEqual(rm.item_by_id("landed-piece").issues, [11])
+        self.assertEqual(rm.item_by_id("hand-piece").issues, [])
+        self.assertIn("kept by hand", rm.item_by_id("hand-piece").manual)
+
+    def test_bad_issue_list_is_a_problem(self):
+        rm = parse_roadmap(
+            "milestones:\n  M1: X\n\nitems:\n  - id: a\n    title: A\n"
+            "    milestone: M1\n    issue: 12, x\n"
+        )
+        problems = roadmap_problems(rm)
+        self.assertTrue(any("`issue:` is '12, x'" in p for p in problems),
+                        problems)
+
+    def test_citation_problems_cover_the_shapes(self):
+        rm = parse_roadmap(
+            "milestones:\n  M1: X\n\nitems:\n"
+            "  - id: bare\n    title: Bare\n    milestone: M1\n"
+            "  - id: both\n    title: Both\n    milestone: M1\n"
+            "    issue: 7\n    manual: a reason\n"
+            "  - id: reasonless\n    title: Reasonless\n"
+            "    milestone: M1\n    manual:\n"
+            "  - id: fine\n    title: Fine\n    milestone: M1\n"
+            "    manual: kept by hand, stated\n"
+        )
+        problems = roadmap_mod.citation_problems(rm)
+        joined = "\n".join(problems)
+        self.assertIn("item bare cites no issue", joined)
+        self.assertIn("item both cites issue(s) and is marked", joined)
+        self.assertIn("item reasonless is marked `manual:` with no reason",
+                      joined)
+        self.assertNotIn("item fine", joined)
+
+
+class DerivationSurfaceTests(TreeCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/roadmap.yaml", DERIVE_SOURCE)
+        self.write("README.md", README)
+
+    def run_action(self, action, gh, **opts):
+        opts.setdefault("repo", "Owner/Repo")
+        with mock.patch.object(roadmap_mod, "_gh", gh), mock.patch.object(
+            roadmap_mod, "_gh_on_path", lambda: True
+        ):
+            return self.roadmap(action, **opts)
+
+    def test_render_carries_derived_state(self):
+        found = self.run_action("render", derive_gh())
+        self.assertEqual(found.status, "PASS")
+        self.assertTrue(
+            any("state derived live from GitHub issues" in ln
+                and "landed-piece" in ln and "open-piece" in ln
+                for ln in found.lines),
+            found.lines,
+        )
+        doc = (self.root / "ROADMAP.md").read_text(encoding="utf-8")
+        completed = doc.split("## Completed", 1)[1]
+        self.assertIn("**Landed piece**", completed)
+        self.assertNotIn("**Open piece**", completed)
+        remains = doc.split("## What remains", 1)[1].split("## Completed")[0]
+        self.assertIn("**Open piece**", remains)
+        self.assertIn("**Half piece**", remains)
+
+    def test_list_derives_and_names_the_changes(self):
+        found = self.run_action("list", derive_gh())
+        self.assertEqual(found.status, "PASS")
+        text = "\n".join(found.lines)
+        self.assertIn("M1 — Core: 1 of 4 done (In Progress)", text)
+        self.assertIn(
+            "open: half-piece — Half piece (in-progress) — #12, 13", text
+        )
+        self.assertIn(
+            "open: open-piece — Open piece (planned) — #14", text
+        )
+        self.assertNotIn("open: landed-piece", text)
+        self.assertIn(
+            "state derived live from GitHub issues: 3 item(s) differ "
+            "from the source's stored status "
+            "(landed-piece, half-piece, open-piece)",
+            text,
+        )
+        # The stored source is untouched by a read: derivation is
+        # computed at generation, never written back.
+        self.assertEqual(
+            parse_roadmap(self.source_text())
+            .item_by_id("landed-piece").status,
+            "planned",
+        )
+
+    def test_check_passes_on_derived_artefacts(self):
+        self.run_action("render", derive_gh())
+        found = self.run_action("check", derive_gh())
+        self.assertEqual(found.status, "PASS")
+        self.assertTrue(
+            any("state derived live" in ln for ln in found.lines),
+            found.lines,
+        )
+        self.assertEqual(found.fields["done"], 1)
+        self.assertEqual(found.fields["items"], 4)
+
+    def test_check_fails_on_stored_state_artefacts(self):
+        # Render with the board unreachable: the artefacts carry
+        # the stored fallback (open-piece done, landed-piece open).
+        with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
+            rendered = self.roadmap("render", repo="Owner/Repo")
+        self.assertEqual(rendered.status, "PASS")
+        self.assertTrue(
+            any("UNMEASURED" in ln for ln in rendered.lines),
+            rendered.lines,
+        )
+        # Check with the board live: the artefacts disagree with
+        # the DERIVED state — that is drift now, and it fails.
+        found = self.run_action("check", derive_gh())
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("ROADMAP.md is stale" in ln for ln in found.lines),
+            found.lines,
+        )
+
+    def test_gh_unavailable_degrades_check_to_info(self):
+        with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
+            self.roadmap("render", repo="Owner/Repo")
+            found = self.roadmap("check", repo="Owner/Repo")
+        self.assertEqual(found.status, "INFO")
+        joined = "\n".join(found.lines)
+        self.assertIn("roadmap ok:", joined)
+        self.assertIn("state NOT derived", joined)
+        self.assertIn("not on PATH", joined)
+        self.assertIn("UNMEASURED", joined)
+
+    def test_unreadable_cited_issue_degrades_the_whole_derivation(self):
+        gh = derive_gh()
+        del gh.views[14]  # open-piece's issue does not answer
+        with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
+            self.roadmap("render", repo="Owner/Repo")
+        found = self.run_action("check", gh)
+        self.assertEqual(found.status, "INFO")
+        joined = "\n".join(found.lines)
+        self.assertIn("state NOT derived", joined)
+        self.assertIn("item open-piece (issue 14)", joined)
+        self.assertIn("could not be read", joined)
+
+
+class CitationCheckTests(TreeCase):
+    def test_no_issue_no_manual_fails_check(self):
+        self.write(
+            "design/roadmap.yaml",
+            "milestones:\n  M1: Core\n\nitems:\n"
+            "  - id: bare\n    title: Bare\n    milestone: M1\n",
+        )
+        found = self.roadmap("check")
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("item bare cites no issue and is not marked `manual:`"
+                in ln for ln in found.lines),
+            found.lines,
+        )
+
+    def test_manual_with_reason_passes_and_keeps_its_state(self):
+        self.write(
+            "design/roadmap.yaml",
+            "milestones:\n  M1: Core\n\nitems:\n"
+            "  - id: hand\n    title: Hand\n    milestone: M1\n"
+            "    manual: kept by hand — no board for this tree\n"
+            "    status: in-progress\n",
+        )
+        self.write("README.md", README)
+        self.assertEqual(self.roadmap("render").status, "PASS")
+        found = self.roadmap("check")
+        self.assertEqual(found.status, "PASS")
+        listed = self.roadmap("list")
+        self.assertIn(
+            "open: hand — Hand (in-progress)", "\n".join(listed.lines)
+        )
+        shown = self.roadmap("show", id="hand")
+        self.assertIn(
+            "manual: kept by hand — no board for this tree", shown.lines
+        )
+        # No citation anywhere: no derivation note is owed.
+        self.assertFalse(
+            any("derived" in ln for ln in found.lines), found.lines
+        )
+
+    def test_set_manual_marks_then_clears(self):
+        self.write(
+            "design/roadmap.yaml",
+            "milestones:\n  M1: Core\n\nitems:\n"
+            "  - id: bare\n    title: Bare\n    milestone: M1\n",
+        )
+        self.assertEqual(self.roadmap("check").status, "FAIL")
+        found = self.roadmap(
+            "set", id="bare", manual="kept by hand — no board"
+        )
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("manual: >-", self.source_text())
+        self.assertIn("kept by hand — no board", self.source_text())
+        self.assertEqual(self.roadmap("check").status, "PASS")
+        found = self.roadmap("set", id="bare", manual="")
+        self.assertEqual(found.status, "PASS")
+        self.assertNotIn("manual", self.source_text())
+        self.assertEqual(self.roadmap("check").status, "FAIL")
+
+    def test_set_issue_accepts_a_list_and_refuses_repeats(self):
+        self.write("design/roadmap.yaml", DERIVE_SOURCE)
+        found = self.roadmap("set", id="hand-piece", issue="20, 21")
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(
+            parse_roadmap(self.source_text())
+            .item_by_id("hand-piece").issues,
+            [20, 21],
+        )
+        found = self.roadmap("set", id="hand-piece", issue="22, 22")
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("repeats", found.lines[0])
+        found = self.roadmap("set", id="hand-piece", issue="11")
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("already named by item landed-piece",
+                      found.lines[0])
 
 
 if __name__ == "__main__":

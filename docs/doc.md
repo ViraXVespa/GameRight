@@ -451,14 +451,15 @@ no registered shape simply gets no cluster lines.
 worker guide: what a roadmap is here, which mode to choose, and
 the everyday loop. This section is the flag-by-flag reference.
 
-A project's roadmap as a single source of truth: one file,
-`design/roadmap.yaml`, that is easy to create and edit, with the
-progress rendered from it dynamically — into the README, into a
-full `ROADMAP.md`, and into a live badge — instead of being
-maintained by hand in prose. The shape is DepthDriver's proven
-bespoke system (its spec items, its generated ROADMAP.md, its
-mechanical milestone-state rule), rebuilt as a format any project
-can adopt.
+A project's roadmap as one file, `design/roadmap.yaml`, that is
+easy to create and edit. It holds the plan — the items, their
+prose, and the GitHub issues they cite — while each cited item's
+state is derived live from the board at generation time. The
+progress is rendered dynamically — into the README, into a full
+`ROADMAP.md`, and into a live badge — instead of being maintained
+by hand in prose. The shape is DepthDriver's proven bespoke
+system (its spec items, its generated ROADMAP.md, its mechanical
+milestone-state rule), rebuilt as a format any project can adopt.
 
 ```bash
 gameright doc roadmap init [--mode pillars] [--root <tree>]
@@ -467,7 +468,9 @@ gameright doc roadmap pillar --id P1 --title "Foundations" [--root <tree>]      
 gameright doc roadmap add --id first-piece --title "First piece" --milestone M1 [--needs gpu] [--subgroup rendering] [--want "..."] [--issue 123] [--stretch true] [--root <tree>]
 gameright doc roadmap add --id side-quest --title "Side quest" --pillar P1 [--root <tree>]   # pillar mode names the pillar
 gameright doc roadmap add --id new-idea --title "New idea" [--root <tree>]   # no group flag: the holding pen
-gameright doc roadmap set --id first-piece --status done [--root <tree>]
+gameright doc roadmap set --id first-piece --issue 123,124 [--root <tree>]   # cite one issue or a comma-separated list
+gameright doc roadmap set --id hand-kept --manual "kept by hand — no GitHub board" [--root <tree>]
+gameright doc roadmap set --id hand-kept --status done [--root <tree>]   # a manual item's stored status is its state
 gameright doc roadmap render [--root <tree>]
 gameright doc roadmap check [--root <tree>]
 gameright doc roadmap issues [--repo owner/name] [--root <tree>]   # read-only drift read
@@ -529,10 +532,17 @@ naming the line):
 - **`items:`** — one item per piece of work with `id` (lowercase
   kebab), `title`, its group (`milestone:` or `pillar:`, by
   mode), `status`, and optional `needs`, `group`, `stretch`,
-  `want` (long text as a folded `>-` block), and `issue` (the
-  GitHub issue number the item tracks — see the tie-in below).
-  Statuses are `planned`, `in-progress`, `done`,
-  `pending-verification`; an absent status means planned.
+  `want` (long text as a folded `>-` block), `issue` (the GitHub
+  issue number the item tracks — or a comma-separated list of
+  numbers), and `manual` (the reason an item citing no issue is
+  kept by hand). Statuses are `planned`, `in-progress`, `done`,
+  `pending-verification`; an absent status means planned. For a
+  cited item the stored status is only the offline fallback: at
+  generation time the item derives `done` when every cited issue
+  is closed, `in-progress` when some are closed, and `planned`
+  when none is. For a `manual:` item the stored status is the
+  declared state. `check` fails an item that cites no issue and
+  is not marked `manual:` with a reason.
 - **The holding pen** — an item with **no group** is in the
   holding pen: the landing spot for new issues and findings that
   come up along the way, before anyone decides which group they
@@ -606,21 +616,37 @@ The README block stays at group granularity — it is a summary,
 and stays one.
 
 **Recording progress** goes through the tool, not through edits
-to generated output: `pillar` / `milestone` and `add` append to
-the source, `set` rewrites only the target item's field lines
-(`--status`, `--milestone`, `--pillar`, `--issue`, `--title`,
-`--needs`, `--subgroup`, `--stretch`, `--want`; an empty
-`--needs`, `--subgroup`, `--issue`, or `--want` clears the
-field, an empty group flag moves the item to the holding pen,
-and `--stretch false` clears an item's stretch mark). Using the
-other mode's group flag refuses in plain words. One spelling
-note: the item's subgroup field is written with `--subgroup`,
-because `--group` is the CLI's own phase-group selector. Edits
-are in place — comments and unrelated lines survive, as do the
-file's BOM and line endings.
+to generated output. For a cited item, the recording act is on
+GitHub — close the issue and the state follows at the next
+generation. `pillar` / `milestone` and `add` append to the
+source, `set` rewrites only the target item's field lines
+(`--status`, `--milestone`, `--pillar`, `--issue`, `--manual`,
+`--title`, `--needs`, `--subgroup`, `--stretch`, `--want`; an
+empty `--needs`, `--subgroup`, `--issue`, `--manual`, or
+`--want` clears the field, an empty group flag moves the item
+to the holding pen, and `--stretch false` clears an item's
+stretch mark). A stored `--status` matters as the offline
+fallback for cited items and as the state itself for manual
+items. Using the other mode's group flag refuses in plain
+words. One spelling note: the item's subgroup field is written
+with `--subgroup`, because `--group` is the CLI's own
+phase-group selector. Edits are in place — comments and
+unrelated lines survive, as do the file's BOM and line endings.
 
 **Rendering** (`render`) regenerates every output from the
-source alone: the progress block between
+source plus the derived state: `list`, `show`, `render` and
+`check` read the cited issues' live states through the `gh` CLI
+(the repo is `--repo owner/name`, or inferred from the tree's
+git origin) and compute each cited item's state on the spot.
+Every such output names the derivation — which items' derived
+states differ from the stored fallback, or that the board
+agrees. When the board cannot be read whole (no `gh`, no
+inferable repo, no network, or a cited issue that does not
+answer), derivation degrades honestly: the surfaces fall back
+to the stored statuses, the output labels itself source-state /
+UNMEASURED against the board, and `check` returns INFO for the
+derivation pass instead of failing an offline run or silently
+passing it. The outputs themselves are: the progress block between
 `<!-- roadmap:begin -->` / `<!-- roadmap:end -->` markers in the
 tree's README.md — overall progress with a bar, the groups with
 their derived states, the holding-pen count — a full
@@ -641,32 +667,40 @@ README with one line:
 The project places the markers where the progress belongs; when
 they are absent, render refuses in plain words and writes
 nothing. `check` validates the source (mode rules, unique kebab
-ids, declared groups, known statuses, well-formed dates) and
-fails when any rendered output — block, `ROADMAP.md`, or
-badge — has drifted from it, so a hand-edited render is caught
-the way a stale catalog is. Every surface renders through the
-one model and derivation in `gameright.doc.roadmap` — the
-README block, `ROADMAP.md`, the badge, `list`/`show`, and the
-MCP tool (which dispatches to the same handler) — so they
-cannot disagree. A tree with no roadmap degrades to a
-plain-words INFO, like the rest of the group. This repo
-dogfoods it: GameRight's own `design/roadmap.yaml`, README
-block, `ROADMAP.md`, and badge are maintained with these
+ids, declared groups, known statuses, well-formed dates), fails
+an item citing no issue and not marked `manual:` with a reason,
+and fails when any rendered output — block, `ROADMAP.md`, or
+badge — disagrees with the derived state, so a hand-edited
+render — or a roadmap frozen while its issues closed — is
+caught the way a stale catalog is. Every surface renders
+through the one model and derivation in
+`gameright.doc.roadmap` — the README block, `ROADMAP.md`, the
+badge, `list`/`show`, and the MCP tool (which dispatches to the
+same handler) — so they cannot disagree. A tree with no roadmap
+degrades to a plain-words INFO, like the rest of the group.
+This repo dogfoods it: GameRight's own `design/roadmap.yaml`,
+README block, `ROADMAP.md`, and badge are maintained with these
 commands.
 
 **The GitHub tie-in.** A roadmap item and a GitHub issue can
 name each other, from both sides. From the roadmap side, an
 item's `issue:` field records the number of the issue it
-tracks (one item per issue; `add --issue` and `set --issue`
-write it, an empty `set --issue ""` clears it). From the
-GitHub side, one label per group — **`milestone:<id>`** in
-milestone mode, e.g. `milestone:M3`; **`pillar:<id>`** in
-pillar mode — is applied to the group's issues. Creating those
-labels is a human act: the tool never writes to GitHub.
-Reports show the tie where a reader is working through items —
-the what-remains entries in `ROADMAP.md` and `list` output
-carry the linked issue as `#123` — while the README block and
-the badge stay at summary granularity.
+tracks — or a comma-separated list of numbers (one item per
+issue number; `add --issue` and `set --issue` write it, an
+empty `set --issue ""` clears it). That citation is what makes
+the item's state derivable: the board is the source of truth
+and the roadmap a view of it, so generation computes the state
+from the cited issues rather than trusting the stored status.
+An item with no board to cite carries `manual:` with the
+reason its state is kept by hand instead. From the GitHub
+side, one label per group — **`milestone:<id>`** in milestone
+mode, e.g. `milestone:M3`; **`pillar:<id>`** in pillar mode —
+is applied to the group's issues. Creating those labels is a
+human act: the tool never writes to GitHub. Reports show the
+tie where a reader is working through items — the
+what-remains entries in `ROADMAP.md` and `list` output carry
+the linked issue as `#123` (a list as `#123, #124`) — while
+the README block and the badge stay at summary granularity.
 
 `gameright doc roadmap issues` reconciles the two sides. It is
 a **read-only drift read**: through the `gh` CLI (the repo is
@@ -674,12 +708,15 @@ a **read-only drift read**: through the `gh` CLI (the repo is
 it reads the issues carrying group labels and the issues items
 name, and reports, in plain words, every disagreement — an
 issue carrying a group label no roadmap item claims, an item
-naming an issue that does not carry its group's label, a
-closed issue whose item is not done, and an open issue whose
-item is done. No drift is a PASS; nothing readable to reconcile
-(no labels, no `issue:` fields) is an INFO, never a vacuous
-PASS; and a missing `gh`, a failed read, or an uninferable
-repo degrades to a plain-words INFO rather than a crash.
+naming an issue that does not carry its group's label, and the
+two board-vs-fallback state disagreements: a closed issue
+means its item derives done whatever the stored fallback says,
+and an item stored done whose cited issue is still open
+derives not-done. No drift is a PASS; nothing readable to
+reconcile (no labels, no `issue:` fields) is an INFO, never a
+vacuous PASS; and a missing `gh`, a failed read, or an
+uninferable repo degrades to a plain-words INFO rather than a
+crash.
 
 `gameright doc roadmap sync` is the deliberate bridge back:
 the one roadmap action that writes based on GitHub state. It
@@ -689,9 +726,12 @@ nothing) and writes only the local source, through the same
 in-place edit machinery as `add`/`set`:
 
 - **Status pull** — a linked issue that has closed moves its
-  item to `done`, and each change is reported. The reverse
-  never happens silently: an open issue under a done item is
-  reported as a conflict for a human, not flipped back.
+  item's stored status to `done`, and each change is reported
+  (for an item citing several issues, only when **all** of them
+  have closed — the derivation rule). This keeps the offline
+  fallback fresh; generation derives live either way. The
+  reverse never happens silently: an open issue under a done
+  item is reported as a conflict for a human, not flipped back.
 - **Holding-pen import** — a labelled issue no item claims
   becomes a new holding-pen item (title from the issue,
   `issue:` set, status from the issue's state — a closed
@@ -702,8 +742,9 @@ in-place edit machinery as `add`/`set`:
 `--dry-run` prints exactly what would change and writes
 nothing; the write run prints what it changed. Sync is
 idempotent: unchanged GitHub state means no changes, and it
-says so. `render` and `check` stay purely local and
-deterministic — the automated loop is **tag → sync →
-render**: label new work and close finished work on GitHub,
-run `sync` to pull that state into the source, then `render`
-to refresh the surfaces.
+says so. The automated loop is **tag → render**: label new
+work and close finished work on GitHub, then `render` — the
+state derives from the board as the surfaces refresh. `sync`
+remains for the two jobs derivation does not do: importing
+labelled issues into the holding pen, and pulling stored
+statuses forward so offline reads start from a fresh fallback.

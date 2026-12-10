@@ -422,7 +422,8 @@ class LayDownTests(unittest.TestCase):
         self.assertEqual(code, 0, lines)
         for argv in (
             ["doc", "roadmap", "milestone", "--id", "m1", "--title", "One"],
-            ["doc", "roadmap", "add", "--milestone", "m1", "--id", "i1", "--title", "Item"],
+            ["doc", "roadmap", "add", "--milestone", "m1", "--id", "i1", "--title", "Item",
+             "--manual", "fixture tree — no GitHub board"],
             ["doc", "roadmap", "render"],
         ):
             code, lines = run_cli(argv + ["--root", str(self.root)])

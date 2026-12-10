@@ -1,16 +1,13 @@
-# roadmap under /home/hatch/workspace/GameRight-showcasefix (3 pillars, 13 items, 12 done, 1 in the holding pen (4 done), 3 stretch beyond the plan)
+# roadmap under /home/hatch/workspace/GameRight-roadmaptruth (3 pillars, 16 items, 15 done, 0 in the holding pen (5 done), stretch phase)
 P1 — The harness: 10 of 10 done (Done)
-P2 — Portability in practice: 2 of 3 done (In Progress)
-  open: second-reference-project — A second, non-WDB reference project on the generic path (planned)
-P3 — Reach and discovery: 0 of 0 done (Stretch)
+P2 — Portability in practice: 3 of 3 done (Done)
+P3 — Reach and discovery: 2 of 3 done (In Progress)
+  open: directory-listings — Directory listings: MCP registries, PyPI discovery, relevant awesome-lists (planned) — #125
 Holding pen
   done: roadmap-model-v2 — Roadmap model v2: pillars, holding pen, subgroups, audited, badge (done) — #118
   done: roadmap-issue-labels — Roadmap reports: GitHub issue labels tie issues to milestones (done) — #119
   done: roadmap-model-v3 — Roadmap model v3: milestone-mode or pillar-mode, stretch, deadlines and pace (done) — #134
   done: roadmap-sync — Roadmap sync: pull tagged GitHub issues into the source (done) — #144
-  open: status-packet — Status packet tool: watched-repo progress packets for report generation (planned) — #148
-Stretch — beyond the plan
-  open: sample-project — Sample project: a clone-in-two-minutes worked example (planned) — #124
-  open: directory-listings — Directory listings: MCP registries, PyPI discovery, relevant awesome-lists (planned) — #125
-  open: social-preview — Repo social preview image (planned) — #126
-RESULT PASS action=list milestones=0 pillars=3 items=13 done=12 pen=1 pen_done=4
+  done: status-packet — Status packet tool: watched-repo progress packets for report generation (done) — #148
+state derived live from GitHub issues: every cited item's derived state agrees with the source
+RESULT PASS action=list milestones=0 pillars=3 items=16 done=15 pen=0 pen_done=5
