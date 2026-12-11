@@ -1,6 +1,6 @@
 name: CI
 
-# The repo's CI: the full install chain, the nine test suites, the
+# The repo's CI: the full install chain, the test suites, the
 # wheel builds, the per-package independence matrix and the
 # wheelhouse install smoke. These jobs lived in changelog-pr.yml
 # until issue #330 — that file claimed to check changelog entries
@@ -236,34 +236,125 @@ jobs:
       - name: Prove the declared deps are present
         run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps
       # The suites run shortest → longest (Vira's direction,
-      # 2026-12-09; medians measured over five recent PR runs —
-      # see PR for #258): generated-surfaces ~0s, look ~0s, doc ~1s,
-      # prove ~1s, root ~2s, img ~3s, godot-shot ~4s, core ~7s,
-      # media ~25s, godot ~52s. The generated-surfaces check needs
-      # the installs above, not the suites, so it leads: a stale
-      # surface fails in seconds instead of after every suite.
+      # 2026-12-09), sorted by the duration each suite declares in
+      # its own pyproject ([tool.gameright] suite_seconds — medians
+      # measured over recent PR runs, the PR #258 measurement; the
+      # derivation is the suites step below, issue #378). The
+      # generated-surfaces check needs the installs above, not the
+      # suites, so it leads: a stale surface fails in seconds
+      # instead of after every suite.
       - name: Generated surfaces are current
         run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright.core.generate --check
-      # The nine suites run as ONE aggregating step (issue #331, CI
-      # audit S4). As nine sequential steps, the first red suite
+      # The suites run as ONE aggregating step (issue #331, CI
+      # audit S4). As separate sequential steps, the first red suite
       # ended the job and the remaining suites never ran — a red run
-      # reported exactly one suite and silence on the other eight.
-      # This step runs every suite in the shortest-first order
-      # above, collects each suite's verdict, and fails at the end
-      # naming EVERY failing suite in plain words. The shape is one
-      # step, not nine parallel jobs: the install chain above (apt
-      # deps, nine package installs, the Godot fetch) is the
-      # expensive part and is paid once, the check list keeps its
-      # single "tests" entry, and per-suite isolation already
+      # reported exactly one suite and silence on the rest. This
+      # step runs every suite, collects each suite's verdict, and
+      # fails at the end naming EVERY failing suite in plain words.
+      # The shape is one step, not parallel jobs: the install chain
+      # above (apt deps, the package installs, the Godot fetch) is
+      # the expensive part and is paid once, the check list keeps
+      # its single "tests" entry, and per-suite isolation already
       # exists in this file — the package-independence matrix runs
       # each package's suite alone in a clean venv. `if: always()`
       # so the suites still report when the generated-surfaces gate
       # above them fails. Each suite's invocation is unchanged:
       # the same unittest discover over the same directory.
-      - name: All nine suites (aggregated — every suite reports)
+      #
+      # Membership and order are DERIVED, not listed (issue #378 —
+      # the same second-copy shape #372 removed from the install
+      # chain above, which hand-named the nine suites here until
+      # now). A suite is the root tests/ directory plus every
+      # packages/*/tests directory; the order is shortest-first by
+      # the duration each suite declares in its own pyproject
+      # ([tool.gameright] suite_seconds, a measured median — the
+      # datum lives beside the suite it describes, so a new package
+      # brings its own). The derivation prints each suite's
+      # declared duration as the reason for its place, and refuses
+      # loudly — naming the package — when a tests directory has no
+      # declaration or a declaration has no tests directory: a new
+      # package joins this step by existing and declaring, and can
+      # never be silently skipped.
+      - name: All suites (aggregated — every suite reports; membership and order derived from the tree)
         if: always()
         run: |
           set +e
+          python3 - "$RUNNER_TEMP/suite-order.txt" <<'PYEOF'
+          import sys
+          import tomllib
+          from pathlib import Path
+
+
+          def declared_seconds(pyproject):
+              data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+              return data.get("tool", {}).get("gameright", {}).get("suite_seconds")
+
+
+          suites = []
+          problems = []
+
+          root_seconds = declared_seconds(Path("pyproject.toml"))
+          if Path("tests").is_dir():
+              if root_seconds is None:
+                  problems.append(
+                      "the root suite (tests/) declares no suite_seconds "
+                      "in pyproject.toml"
+                  )
+              else:
+                  suites.append((root_seconds, "root", "tests"))
+          elif root_seconds is not None:
+              problems.append(
+                  "pyproject.toml declares suite_seconds but tests/ does not exist"
+              )
+
+          for pkg in sorted(Path("packages").iterdir()):
+              py = pkg / "pyproject.toml"
+              if not py.is_file():
+                  continue
+              seconds = declared_seconds(py)
+              if (pkg / "tests").is_dir():
+                  if seconds is None:
+                      problems.append(
+                          f"{pkg.name} has a tests directory but declares no "
+                          "suite_seconds in its pyproject.toml"
+                      )
+                  else:
+                      suites.append((seconds, pkg.name, f"packages/{pkg.name}/tests"))
+              elif seconds is not None:
+                  problems.append(
+                      f"{pkg.name} declares suite_seconds but has no tests directory"
+                  )
+
+          if problems:
+              for problem in problems:
+                  print(
+                      f"::error::{problem}. Declare the suite's measured median "
+                      "in [tool.gameright] suite_seconds in its pyproject, or "
+                      "remove the stale declaration.",
+                      file=sys.stderr,
+                  )
+              sys.exit(1)
+          if not suites:
+              print(
+                  "::error::No test suites found in the tree; refusing to "
+                  "report success over an empty run.",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
+
+          suites.sort(key=lambda s: (s[0], s[1]))
+          with open(sys.argv[1], "w", encoding="utf-8") as fh:
+              for seconds, name, tests_dir in suites:
+                  print(
+                      f"Suite order: {name} — declared {seconds}s "
+                      "in its pyproject (shortest first)"
+                  )
+                  fh.write(f"{name}\t{tests_dir}\n")
+          PYEOF
+          if [ $? -ne 0 ]; then
+            echo "::error::Suite derivation failed; no suites ran."
+            exit 1
+          fi
           failed=""
           run_suite() {
             echo "::group::Suite: $1 ($2)"
@@ -277,22 +368,20 @@ jobs:
               echo "SUITE PASS: $1"
             fi
           }
-          run_suite "gameright-look" "packages/gameright-look/tests"
-          run_suite "gameright-doc" "packages/gameright-doc/tests"
-          run_suite "gameright-prove" "packages/gameright-prove/tests"
-          run_suite "root" "tests"
-          run_suite "gameright-img" "packages/gameright-img/tests"
-          run_suite "gameright-godot-shot" "packages/gameright-godot-shot/tests"
-          run_suite "gameright-core" "packages/gameright-core/tests"
-          run_suite "gameright-media" "packages/gameright-media/tests"
-          run_suite "gameright-godot" "packages/gameright-godot/tests"
+          # Each suite runs with stdin closed: a suite (or a tool it
+          # drives) reading stdin would otherwise eat the order
+          # file's remaining lines and silently skip the suites
+          # after it — the exact silence this step exists to refuse.
+          while IFS=$'\t' read -r suite_name suite_dir; do
+            run_suite "$suite_name" "$suite_dir" < /dev/null
+          done < "$RUNNER_TEMP/suite-order.txt"
           echo "---- suite summary ----"
           if [ -n "$failed" ]; then
             echo "::error::Failing suites: $failed"
             echo "Failing suites: $failed — every suite ran; this is the full list, not the first failure."
             exit 1
           fi
-          echo "All nine suites passed."
+          echo "All suites passed."
 
   # Step 7: the matrix is generated from the packages/ tree, never
   # hand-listed — a new toolset directory joins every leg below by
