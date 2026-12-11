@@ -50,21 +50,25 @@ class Run:
         self.regions: list[list[float]] = []
 
 
-def punch(src: Path, box, out: Path, start: float = 0.5, dur: float = 0.4, hold: float = 1.2) -> Path:
-    i = info(src)
-    return zoom(src, (0, 0, i["w"], i["h"]), box, out, (0, 0), start, dur, back=hold)
+def punch(src: Path, box, out: Path, start: float = 0.5, dur: float = 0.4, hold: float = 1.2,
+          src_info: dict | None = None) -> Path:
+    i = src_info if src_info is not None else info(src)
+    return zoom(src, (0, 0, i["w"], i["h"]), box, out, (0, 0), start, dur, back=hold, src_info=i)
 
 
 def callout(src: Path, box, text: str, out: Path, start: float = 0.0, end: float = 0.0, color: str = "#ffd23f", font: str = "",
-            shape: str = "box", leader: bool = False, avoid=(), run: Run | None = None) -> Path:
+            shape: str = "box", leader: bool = False, avoid=(), run: Run | None = None,
+            src_info: dict | None = None) -> Path:
     """Box or ring outline + chip: the chip sits below the shape (above
     it when it is in the lower half), kept inside the frame, offset by
     a leader line when `leader`; the shape fades in first and the chip
     0.2 s later (out in reverse). The placed chip's rect is recorded
-    on `run` (a throwaway Run when the caller passes none)."""
+    on `run` (a throwaway Run when the caller passes none). src_info:
+    a caller that already probed src (_step, issue #346) threads its
+    result in instead of paying a second ffprobe for the same file."""
     run = run if run is not None else Run()
     Image, ImageColor, ImageDraw, _, _ = promo._pil()
-    i = info(src)
+    i = src_info if src_info is not None else info(src)
     w, h = i["w"], i["h"]
     end = end or i["sec"]
     th = max(2, h // 180)
@@ -178,6 +182,16 @@ def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float 
     run = run if run is not None else Run()
     srcs = [Path(s["clip"]) for s in segs_in]
     a = info(srcs[0])
+    # Probe results are threaded through the whole assembly (issue
+    # #346): a file is probed at most once per montage, and the result
+    # is handed across the _step / track.join boundaries instead of
+    # each site re-probing a file another site probed moments earlier.
+    known: dict[Path, dict] = {srcs[0]: a}
+
+    def probe(p: Path) -> dict:
+        if p not in known:
+            known[p] = info(p)
+        return known[p]
     if fill in ("track", "focus", "box") and not size[0]:
         size = SIZES["x-portrait"]
     w, h = size if size[0] else (a["w"] - a["w"] % 2, a["h"] - a["h"] % 2)
@@ -192,10 +206,11 @@ def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float 
                 a0, a1 = (float(v) for v in segs_in[k]["trim"])
                 _run(["-ss", "%.3f" % a0, "-i", str(s), "-t", "%.3f" % (a1 - a0), "-an", *H264, str(T / ("tr%d.mp4" % k))])
                 s = T / ("tr%d.mp4" % k)
-            # Segment 0 untrimmed is the file `a` already probed;
-            # probing it again costs a full ffprobe for nothing
-            # (issue #291).
-            source_info = a if k == 0 and s == original else info(s)
+            # probe() returns the cached result for a file already
+            # probed in this assembly: segment 0 untrimmed is the
+            # file `a` probed above (issue #291), and the cache
+            # generalises that reuse to every boundary (issue #346).
+            source_info = probe(s)
             steps = segs_in[k].get("callouts", [])
             identity_pad = 0
             comparison = None
@@ -220,13 +235,15 @@ def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float 
                 steps = [portrait_step(st, source_info, geometry, root, base) for st in steps]
             else:
                 fitted = fit(s, (w, h), T / ("f%d.mp4" % k), fill) if (source_info["w"], source_info["h"]) != (w, h) else s
-            seg_placed: list = [((0, h - identity_pad, w, identity_pad), 0, info(fitted)["sec"], object())] if identity_pad else []
+            seg_placed: list = [((0, h - identity_pad, w, identity_pad), 0, probe(fitted)["sec"], object())] if identity_pad else []
             for j, st in enumerate(steps):
-                fitted = _step(st, fitted, T / ("c%d_%d.mp4" % (k, j)), T, root, font, base, seg_placed, run)
+                fitted = _step(st, fitted, T / ("c%d_%d.mp4" % (k, j)), T, root, font, base, seg_placed, run,
+                               known=known)
             title = segs_in[k].get("title", titles[k])
             if title and title_style == "lower":
                 fitted = track.lower_third(fitted, title, T / ("l%d.mp4" % k), segs_in[k].get("sub", ""), 0.1, 2.2, font,
-                                                 float(segs_in[k].get("sub_size", track.SUB_K)), bottom_pad=identity_pad)
+                                                 float(segs_in[k].get("sub_size", track.SUB_K)), bottom_pad=identity_pad,
+                                                 src_info=known.get(fitted))
                 titles[k] = ""
             elif title:
                 Image, *_ = promo._pil()
@@ -240,14 +257,15 @@ def montage(srcs: list, out: Path, titles: list[str] | None = None, fade: float 
                 ly = int(30 * h / 720)
                 fc = ("[1:v]format=rgba,fade=t=in:st=0.1:d=0.3:alpha=1,fade=t=out:st=1.6:d=0.3:alpha=1[l];[0:v][l]overlay=%d:%d:shortest=1,format=yuv420p[o]" % (lx, ly))
                 seg = T / ("s%d.mp4" % k)
-                _run(["-i", str(fitted), "-loop", "1", "-framerate", "30", "-t", "%.3f" % info(fitted)["sec"], "-i", str(T / ("t%d.png" % k)),
+                _run(["-i", str(fitted), "-loop", "1", "-framerate", "30", "-t", "%.3f" % probe(fitted)["sec"], "-i", str(T / ("t%d.png" % k)),
                       "-filter_complex", fc, "-map", "[o]", "-an", *H264, str(seg)])
                 fitted = seg
             if comparison is not None:
                 fitted = promo.identities(fitted, T / ("identity%d.mp4" % k), comparison)
             segs.append(fitted)
         body = T / "body.mp4"
-        track.join_each(segs, [segs_in[k].get("join", join) for k in range(1, len(segs))], fade, body) if len(segs) > 1 else shutil.copy2(segs[0], body)
+        track.join_each(segs, [segs_in[k].get("join", join) for k in range(1, len(segs))], fade, body,
+                        first_info=known.get(segs[0])) if len(segs) > 1 else shutil.copy2(segs[0], body)
         if hold_end > 0:
             track.hold_end(body, hold_end, T / "held.mp4")
             body = T / "held.mp4"
@@ -269,14 +287,16 @@ SUBTLE = 24.0  # ba: a change whose mean difference (0-255 levels, changed cells
 
 
 def ba(before: Path, after: Path, out: Path, box=None, layout: str = "auto", labels=("Before", "After"), zoom_in: float = 0.8,
-       max_zoom: float = 2.5, font: str = "", style: str = "plain", subs=("", ""), end=None) -> dict:
+       max_zoom: float = 2.5, font: str = "", style: str = "plain", subs=("", ""), end=None,
+       src_info: dict | None = None) -> dict:
     """Before/after recipe. auto: find the change; a small one (padded
     box under SMALL of the frame) is zoomed in on (Ken Burns from the
     full frame over zoom_in s, at most max_zoom) and slider-wiped; a
     subtle one (strength at most SUBTLE, e.g. a shade change) is wiped
     however wide, since side by side hides it; a strong wide one is
-    side by side."""
-    a = info(before)
+    side by side. src_info: a caller that already probed `before`
+    (_step, issue #346) threads its result in."""
+    a = src_info if src_info is not None else info(before)
     found, share, strength = (box, -1.0, -1.0) if box else change_box(before, after)
     pick = {"layout": layout, "share": round(share, 3), "strength": strength, "box": None}
     zb = None
@@ -294,7 +314,8 @@ def ba(before: Path, after: Path, out: Path, box=None, layout: str = "auto", lab
         legs = [before, after]
         if zb and pick["layout"] == "wipe":
             full = (0, 0, a["w"], a["h"])
-            legs = [zoom(p, full, zb, Path(td) / ("z%d.mp4" % k), (a["w"], a["h"]), 0.0, zoom_in) for k, p in enumerate(legs)]
+            legs = [zoom(p, full, zb, Path(td) / ("z%d.mp4" % k), (a["w"], a["h"]), 0.0, zoom_in,
+                         src_info=a if k == 0 else None) for k, p in enumerate(legs)]
             pick["zoom"] = round(a["w"] / zb[2], 2)
         if pick["layout"] == "wipe" and style == "promo":
             pick["promo"] = promo.wipe(legs[0], legs[1], out, ("BEFORE", "AFTER"), subs if any(subs) else labels, hold=max(1.2, zoom_in + 0.3), end=end, font=font)
@@ -313,36 +334,46 @@ def _union(boxes) -> list[float]:
     return [x0, y0, max(b[0] + b[2] for b in boxes) - x0, max(b[1] + b[3] for b in boxes) - y0]
 
 
-def _step(s: dict, cur: Path, nxt: Path, T: Path, root, font: str, base: Path, placed: list, run: Run) -> Path:
+def _step(s: dict, cur: Path, nxt: Path, T: Path, root, font: str, base: Path, placed: list, run: Run,
+          known: dict | None = None) -> Path:
     """One spec step from cur into nxt. placed: owned (chip rect, start,
     end, owner) records; legacy 3-tuples accepted. run: the Run whose
-    regions/last_chip this step reads and appends to."""
+    regions/last_chip this step reads and appends to. known: the
+    assembly's probe cache (montage's, issue #346) — the step reads
+    cur's probe from it when present, writes its own probe back for
+    later sites, and hands the result on to the leaf op instead of
+    each layer paying its own ffprobe for the same file."""
     op = s["op"]
-    i = info(cur)
+    i = known.get(cur) if known is not None else None
+    if i is None:
+        i = info(cur)
+        if known is not None:
+            known[cur] = i
     rel = lambda p: p if Path(p).is_absolute() else base / p  # noqa: E731
     box = box_px(s["box"], i["w"], i["h"], root, s.get("movie", "")) if "box" in s else None
     st, en = float(s.get("start", 0.0)), float(s.get("end", 0.0)) or i["sec"]
     avoid = [r for r, a, b, _ in track.chip_records(placed) if a < en and st < b]
     if op == "punch":
-        punch(cur, box, nxt, s.get("start", 0.5), s.get("dur", 0.4), s.get("hold", 1.2))
+        punch(cur, box, nxt, s.get("start", 0.5), s.get("dur", 0.4), s.get("hold", 1.2), src_info=i)
     elif op == "callout" and "track" in s:
         rows = track.keys(s["track"], i["w"], i["h"], root, s.get("movie", ""), base)
-        track.tracked(cur, rows, s["text"], nxt, st, en, s.get("color", "#ffd23f"), font, [], placed)
+        track.tracked(cur, rows, s["text"], nxt, st, en, s.get("color", "#ffd23f"), font, [], placed, src_info=i)
         run.regions.append(_union([track.at(rows, r[0]) for r in rows]))
     elif op == "callout":
-        callout(cur, box, s["text"], nxt, st, en, s.get("color", "#ffd23f"), font, s.get("style", "box"), bool(s.get("leader", False)), avoid, run=run)
+        callout(cur, box, s["text"], nxt, st, en, s.get("color", "#ffd23f"), font, s.get("style", "box"), bool(s.get("leader", False)), avoid, run=run, src_info=i)
         run.regions.append(list(box))
         placed.append((tuple(run.last_chip), st, en, object()))
     elif op == "hold":
-        track.hold(cur, float(s["at"]), float(s.get("dur", 1.0)), nxt)
+        track.hold(cur, float(s["at"]), float(s.get("dur", 1.0)), nxt, src_info=i)
     elif op == "lower_third":
         track.lower_third(cur, s["title"], nxt, s.get("sub", ""), s.get("start", 0.1), s.get("dur", 2.2), font,
-                                float(s.get("sub_size", track.SUB_K)))
+                                float(s.get("sub_size", track.SUB_K)), src_info=i)
     elif op == "caption":
-        caption(cur, s.get("text", ""), nxt, s.get("start", 0.0), s.get("end", 0.0), s.get("pos", "bottom"), font)
+        caption(cur, s.get("text", ""), nxt, s.get("start", 0.0), s.get("end", 0.0), s.get("pos", "bottom"), font, src_info=i)
     elif op == "ba":
         ba(cur, rel(s["after"]), nxt, box, s.get("layout", "auto"), tuple(s.get("labels", ("Before", "After"))), font=font,
-           style=s.get("style", "promo"), subs=tuple(s.get("subs", ("", ""))), end=tuple(s["end_card"]) if s.get("end_card") else None)
+           style=s.get("style", "promo"), subs=tuple(s.get("subs", ("", ""))), end=tuple(s["end_card"]) if s.get("end_card") else None,
+           src_info=i)
     elif op == "export":
         nxt = nxt.with_suffix(".gif" if s.get("for") == "gif" else ".mp4")
         src = cur
