@@ -12,9 +12,9 @@ adds exactly **one entry file** to `changelog/unreleased/`, in the same
 PR as the change:
 
 - **Filename:** `M.m.p-<slug>.md`, where `M.m.p` is the version the
-  entry will release as, derived when the PR is written (the latest
-  release raised by the largest pending bump, this entry's included),
-  and `<slug>` is a short distinguishing phrase. The name is a label,
+  entry will release as, derived when the PR is written under the
+  repo's derivation mode (see "Derivation modes" below), and
+  `<slug>` is a short distinguishing phrase. The name is a label,
   not a promise: if a larger bump lands first, the release takes the
   larger version anyway.
 - **Format:** two header lines, a blank line, then a plain-words
@@ -47,10 +47,11 @@ PR as the change:
   fixes, docs, batch ports, incremental additions of the ordinary
   kind — declares `patch`. Minors and majors are incremented only
   on demand: a minor bump happens at a Grok Build week start; a
-  major bump happens at release milestones. Since the derived
-  version takes the largest pending bump, one stray minor pulls
-  the whole release up with it — the larger bumps are deliberate
-  acts, not habits.
+  major bump happens at release milestones. In a pooled repo the
+  derived version takes the largest pending bump, so one stray
+  minor pulls the whole release up with it; in a sequential repo
+  each bump steps the chain once, from wherever it stands — the
+  larger bumps are deliberate acts either way, not habits.
 - **ship** says whether the change affects the tools' behavior for the
   game repos that consume them: `ship: yes` for tool behavior,
   `ship: no` for repo-internal changes (docs, CI, release machinery).
@@ -64,18 +65,55 @@ bullets is recognized as that record *moving* into an entry file, not
 as a new change's entry. Once the section is gone, the bridge can
 never fire again.
 
+## Derivation modes
+
+How a pool of entries becomes a version is a per-repo choice, with
+a default that needs no configuring:
+
+- **Sequential (the default).** Each entry names the chain's next
+  step: the pending chain's end, raised by that entry's own bump.
+  A pool reads as a sequence — `0.3.0`, `0.3.1`, `0.3.2` — and the
+  release takes the last step. The increment rides in the PR with
+  the entry, so nothing is written after a merge and the version
+  comes out right however the PR was merged. The change check
+  enforces the chain: a new entry whose name is not the next step
+  is refused, with the expected name stated.
+- **Pooled (opt-in).** Every entry names the one derived version —
+  the base raised by the largest pending bump — and the release
+  takes it. For repos that would rather the pool read as a single
+  target version.
+
+A repo opts into pooled with a declaration file, `changelog/mode`,
+beside the changelog it governs, holding one line:
+
+```
+mode: pooled
+```
+
+No file means sequential. A declaration that cannot be read is
+reported as a problem wherever the mode is consulted — it never
+quietly falls back to the default, because a switch that an
+accidental edit could flip would change versions without anyone
+deciding it.
+
+Switching modes renames nothing: entry names are labels and a
+release assembles by contents. A pool written under pooled
+derivation has every label naming its one derived version, so a
+repo that starts deriving sequentially chains from that version —
+the first sequential entry raises it by its bump, and later
+entries chain from there.
+
 ## The version is derived, not stamped
 
 No tooling writes the current version into the tree between releases.
 The next version is computed from the newest version heading in
 `CHANGELOG.md` — the reviewed, ordered record of releases; the `v*`
 tags are placed from it, and are the fallback only while the
-changelog has no version heading yet — raised by the largest bump
-among the pending entries (or set outright by a `reset:` declaration,
-above). Until the GameRight restart the largest `v*` tag was the
-base; a restart leaves the old lineage's tags in the tag set, so the
-largest tag is no longer the current line and the changelog record
-governs.
+changelog has no version heading yet — under the repo's derivation
+mode (or set outright by a `reset:` declaration, above). Until the
+GameRight restart the largest `v*` tag was the base; a restart
+leaves the old lineage's tags in the tag set, so the largest tag
+is no longer the current line and the changelog record governs.
 
 The headings derivation recognizes are the common shapes —
 `## 1.2.3`, `## v1.2.3`, `## [1.2.3]`, `## [v1.2.3]` — read as
@@ -100,7 +138,9 @@ PYTHONPATH=src:packages/gameright-core/src python3 -m gameright doc changelog ch
 
 A change set fails if it adds no entry, adds more than one, or adds a
 malformed one (missing bump, missing `ship`, empty summary, or a
-filename that collides with an entry already pending). The same check
+filename that collides with an entry already pending) — and, in a
+sequential repo, if the new entry's filename is not the chain's next
+step; the failure states the expected filename. The same check
 runs as an **audit on every push to main**: a push whose changes arrive
 without their entry fails CI on main and opens a tracking issue naming
 the push; a follow-up PR adding the entry is the remedy. PR merges pass
