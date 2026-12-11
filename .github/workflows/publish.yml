@@ -18,20 +18,15 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: "Distribution to publish"
-        type: choice
+        # Free text, deliberately NOT a choice list: a dropdown's
+        # options would be a second, hand-kept copy of the tree's
+        # distribution list, and a distribution missing from it
+        # could not be published alone (issue #336). The plan job
+        # validates the text against the distributions the tree
+        # actually carries and refuses anything else in plain words.
+        description: "Distribution to publish: 'all', or one distribution's name as it stands in the tree"
+        type: string
         default: all
-        options:
-          - all
-          - gameright
-          - gameright-core
-          - gameright-doc
-          - gameright-media
-          - gameright-look
-          - gameright-prove
-          - gameright-img
-          - gameright-godot
-          - gameright-godot-shot
 
 permissions:
   contents: read
@@ -82,13 +77,18 @@ jobs:
                   "path": str(project.parent),
                   "environment": environment,
               })
-          target = os.environ["TARGET"]
+          target = os.environ["TARGET"].strip()
           if target != "all":
-              dists = [d for d in dists if d["name"] == target]
-              if not dists:
+              matched = [d for d in dists if d["name"] == target]
+              if not matched:
+                  # Name the valid set as derived from the tree just
+                  # above — never a hand-listed copy (issue #336).
+                  names = ", ".join(d["name"] for d in dists)
                   raise SystemExit(
-                      f"::error::target {target!r} matches no distribution in the tree"
+                      f"::error::target {target!r} matches no distribution "
+                      f"in the tree; valid targets are 'all' or one of: {names}"
                   )
+              dists = matched
           print(f"dists={json.dumps(dists)}")
           # Human-readable line only: stdout is redirected into
           # $GITHUB_OUTPUT, where anything that is not a key=value
