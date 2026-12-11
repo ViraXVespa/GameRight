@@ -10,10 +10,12 @@ working CLI without this group.
 
 - `gameright.media.animatic` — `gameright media animatic`: the
   animatic assembler (panels + dwell map → holds under push-ins,
-  page-turn flashes, a sound-design cue layout, and a timeline
-  manifest), in three modules along its seams: `animatic_plan`
-  (inputs validated, the timeline laid out), `animatic_render`
-  (the ffmpeg work), `animatic` (the command).
+  page-turn flashes, a cue layout — sound-design anchors and
+  span music windows — and a timeline manifest), in four modules
+  along its seams: `animatic_plan` (inputs validated, the
+  timeline laid out), `animatic_cues` (the cue sheet parsed, its
+  anchors validated), `animatic_render` (the ffmpeg work),
+  `animatic` (the command).
 - `gameright.media.clip` — `gameright media clip`: ffmpeg clip edits
   (info, trim, crossfade join, caption, side-by-side, X/GIF export,
   crop, zoom, fit, wipe, pip, mark), built on ffmpeg/ffprobe.

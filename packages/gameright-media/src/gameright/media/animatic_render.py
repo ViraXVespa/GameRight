@@ -94,11 +94,13 @@ def audio_seconds(path: Path) -> float | None:
 
 
 def mux_audio(video: Path, placed: list[dict], total: float, dest: Path) -> Path:
-    """The sound-design layout as the film's only audio: silence
+    """The cue layout as the film's only audio: silence
     underneath, each placed cue at its anchor with its gain and
-    fades. There is deliberately no music input — a score is not
-    this command's business (Video A's settled shape: sound design
-    only)."""
+    fades. A span cue (the music window) arrives with its duration
+    already trimmed to its window by the caller, so the mux treats
+    every cue the same — at its anchor, at its level, faded at its
+    edges — and a span cue's fades land on the span's edges because
+    its trimmed length IS the window."""
     argv = ["-i", str(video)]
     for cue in placed:
         argv += ["-i", str(cue["file"])]
