@@ -8,6 +8,12 @@ core's federated `gameright.commands` entry point, exactly as a
 third-party toolset would; installing only gameright-core yields a
 working CLI without this group.
 
+- `gameright.media.animatic` — `gameright media animatic`: the
+  animatic assembler (panels + dwell map → holds under push-ins,
+  page-turn flashes, a sound-design cue layout, and a timeline
+  manifest), in three modules along its seams: `animatic_plan`
+  (inputs validated, the timeline laid out), `animatic_render`
+  (the ffmpeg work), `animatic` (the command).
 - `gameright.media.clip` — `gameright media clip`: ffmpeg clip edits
   (info, trim, crossfade join, caption, side-by-side, X/GIF export,
   crop, zoom, fit, wipe, pip, mark), built on ffmpeg/ffprobe.

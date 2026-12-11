@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.3 · registry: 84 commands · sha256: 08cbd29b7132a4d84f4339ba734db2d7da7e87d3eca5b92dcc766674acecec29
+Producer: gameright 0.2.3 · registry: 85 commands · sha256: ef8ff498d116f1eeec6af0fc77325aaf62cc96b0ab9661de55434afd211df498
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -640,6 +640,24 @@ Arguments:
 Describe the media phase group and list its commands.
 
 Arguments: none.
+
+### `gameright media animatic`
+
+Assemble an animatic from still panels: per-panel holds under slow push-ins, hard cuts, a white gutter-flash at page turns, and a sound-design cue layout (no score) — panels manifest + dwell map in, MP4 + timeline manifest out.
+
+Arguments:
+
+- `manifest` (positional, str) — Panels manifest JSON: {panel_id: image} (the novel's FINAL-MANIFEST shape) or an ordered list of image paths / {id, file} objects.
+- `dwells` (positional, str) — Dwell map JSON: {panel_id: seconds} each panel is held.
+- `--pages` (option, str, default ) — Pages JSON: {panel_id: page} — a white gutter-flash lands where the page changes (default: no page turns).
+- `--cues` (option, str, default ) — Sound-design cue sheet JSON: a list of {file, panel|at, offset, gain, fade_in, fade_out} (default: a silent track).
+- `--out` (option, str) — Output MP4 (default: <root>/_logs/animatic/animatic.mp4).
+- `--timeline` (option, str, default ) — Timeline manifest JSON path (default: beside --out, named <out stem>.timeline.json).
+- `--size` (option, str, default 1280x720) — Output size: x, x-square, x-portrait or WxH (default: 1280x720).
+- `--fps` (option, int, default 30) — Frames per second (default: 30).
+- `--zoom` (option, float, default 1.07) — Push-in end zoom (default: 1.07; 1.0 holds each panel still).
+- `--flash` (option, float, default 0.13) — Page-turn flash seconds (default: 0.13; 0 turns flashes off).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 
 ### `gameright media clip`
 
