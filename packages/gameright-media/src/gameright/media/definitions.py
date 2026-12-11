@@ -19,6 +19,35 @@ root_arg = Arg(
 def register(registry: Registry) -> None:
     registry.register(
         Command(
+            name="animatic",
+            group="media",
+            help="Assemble an animatic from still panels: per-panel holds under slow push-ins, hard cuts, a white gutter-flash at page turns, and a sound-design cue layout (no score) — panels manifest + dwell map in, MP4 + timeline manifest out.",
+            handler="gameright.media.animatic:animatic",
+            args=(
+                Arg(
+                    "manifest",
+                    kind="positional",
+                    help="Panels manifest JSON: {panel_id: image} (the novel's FINAL-MANIFEST shape) or an ordered list of image paths / {id, file} objects.",
+                ),
+                Arg(
+                    "dwells",
+                    kind="positional",
+                    help="Dwell map JSON: {panel_id: seconds} each panel is held.",
+                ),
+                Arg("pages", default="", help="Pages JSON: {panel_id: page} — a white gutter-flash lands where the page changes (default: no page turns)."),
+                Arg("cues", default="", help="Sound-design cue sheet JSON: a list of {file, panel|at, offset, gain, fade_in, fade_out} (default: a silent track)."),
+                Arg("out", help="Output MP4 (default: <root>/_logs/animatic/animatic.mp4)."),
+                Arg("timeline", default="", help="Timeline manifest JSON path (default: beside --out, named <out stem>.timeline.json)."),
+                Arg("size", default="1280x720", help="Output size: x, x-square, x-portrait or WxH (default: 1280x720)."),
+                Arg("fps", type="int", default=30, help="Frames per second (default: 30)."),
+                Arg("zoom", type="float", default=1.07, help="Push-in end zoom (default: 1.07; 1.0 holds each panel still)."),
+                Arg("flash", type="float", default=0.13, help="Page-turn flash seconds (default: 0.13; 0 turns flashes off)."),
+                root_arg,
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="clip",
             group="media",
             help="ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark, plus the compose layer (ba, punch, callout, montage, spec).",
