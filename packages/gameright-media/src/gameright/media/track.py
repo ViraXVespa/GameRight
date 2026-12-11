@@ -222,15 +222,18 @@ class ChipMotion:
 
 
 def tracked(src: Path, rows: list[list[float]], text: str, out: Path, start: float = 0.0, end: float = 0.0,
-            color: str = "#ffd23f", font: str = "", avoid=(), placed: list | None = None, owner=None) -> Path:
+            color: str = "#ffd23f", font: str = "", avoid=(), placed: list | None = None, owner=None,
+            src_info: dict | None = None) -> Path:
     """Track a box with a stable, eased chip slot; active during [start,end).
 
     placed receives (rect,t0,t1,owner) with a real per-callout identity
     (not label text); legacy 3-tuples are accepted. Other callouts avoid
-    its live records.
+    its live records. src_info: a caller that already probed src (the
+    compose pipeline, issue #346) threads its result in instead of
+    paying a second ffprobe for the same file.
     """
     Image, ImageColor, ImageDraw, _, _ = promo._pil()
-    i = info(src)
+    i = src_info if src_info is not None else info(src)
     w, h, fps = i["w"], i["h"], float(i["fps"]) or 30.0
     end = end or i["sec"]
     th = max(2, h // 180)
@@ -278,10 +281,11 @@ def tracked(src: Path, rows: list[list[float]], text: str, out: Path, start: flo
     return out
 
 
-def hold(src: Path, t: float, dur: float, out: Path) -> Path:
+def hold(src: Path, t: float, dur: float, out: Path, src_info: dict | None = None) -> Path:
     """Play to t, freeze that frame for dur seconds, play on (total =
-    clip + dur)."""
-    i = info(src)
+    clip + dur). src_info: a caller that already probed src (the
+    compose pipeline, issue #346) threads its result in."""
+    i = src_info if src_info is not None else info(src)
     with tempfile.TemporaryDirectory() as td:
         T = Path(td)
         _run(["-ss", "%.3f" % t, "-i", str(src), "-frames:v", "1", str(T / "f.png")])
@@ -334,8 +338,8 @@ def strip_png(title: str, sub: str, w: int, h: int, font: str, path: Path, accen
 
 
 def lower_third(src: Path, title: str, out: Path, sub: str = "", start: float = 0.1, dur: float = 2.2, font: str = "",
-                sub_k: float = SUB_K, bottom_pad: int = 0) -> Path:
-    i = info(src)
+                sub_k: float = SUB_K, bottom_pad: int = 0, src_info: dict | None = None) -> Path:
+    i = src_info if src_info is not None else info(src)
     with tempfile.TemporaryDirectory() as td:
         T = Path(td)
         strip_png(title, sub, i["w"], i["h"], _font(font), T / "s.png", sub_k=sub_k, bottom_pad=bottom_pad)
@@ -349,31 +353,35 @@ def lower_third(src: Path, title: str, out: Path, sub: str = "", start: float = 
 JOINS = {"fade": ("fade", None), "cut": ("cut", 0.0), "dip": ("fadeblack", 0.5), "whip": ("slideleft", 0.25)}
 
 
-def join(segs: list[Path], how: str, fade: float, out: Path) -> Path:
+def join(segs: list[Path], how: str, fade: float, out: Path, first_info: dict | None = None) -> Path:
     """Montage join: fade (crossfade by `fade`), cut (straight concat),
-    dip (through black) or whip (fast slide)."""
+    dip (through black) or whip (fast slide). first_info: a caller that
+    already probed segs[0] (the compose pipeline, issue #346) threads
+    its result in instead of paying a second ffprobe for the same file."""
     tr, d = JOINS[how]
     if tr == "cut":
-        first = info(segs[0])
+        first = first_info if first_info is not None else info(segs[0])
         norm = "scale=%d:%d:force_original_aspect_ratio=decrease,pad=%d:%d:(ow-iw)/2:(oh-ih)/2,fps=%s,format=yuv420p,setsar=1" % (
             first["w"], first["h"], first["w"], first["h"], first["fps"])
         n = len(segs)
         fc = ";".join("[%d:v]%s[v%d]" % (k, norm, k) for k in range(n)) + ";" + "".join("[v%d]" % k for k in range(n)) + "concat=n=%d:v=1:a=0[o]" % n
         _run([a for s in segs for a in ("-i", str(s))] + ["-filter_complex", fc, "-map", "[o]", "-an", *H264, str(out)])
         return out
-    return _xfade_join(segs, d if d is not None else fade, out, tr)
+    return _xfade_join(segs, d if d is not None else fade, out, tr, first_info=first_info)
 
 
-def join_each(segs: list[Path], hows: list[str], fade: float, out: Path) -> Path:
+def join_each(segs: list[Path], hows: list[str], fade: float, out: Path, first_info: dict | None = None) -> Path:
     """Join with one way per seam (hows[k] joins segs[k] to segs[k + 1]);
-    one way for all -> join()."""
+    one way for all -> join(). first_info threads a caller's existing
+    probe of segs[0] into the first seam only (issue #346); later seams
+    start from join outputs nobody has probed."""
     if len(set(hows)) <= 1:
-        return join(segs, hows[0] if hows else "fade", fade, out)
+        return join(segs, hows[0] if hows else "fade", fade, out, first_info=first_info)
     with tempfile.TemporaryDirectory() as td:
         acc = segs[0]
         for k, s in enumerate(segs[1:]):
             nxt = Path(td) / ("j%d.mp4" % k)
-            join([acc, s], hows[k], fade, nxt)
+            join([acc, s], hows[k], fade, nxt, first_info=first_info if k == 0 else None)
             acc = nxt
         shutil.copy2(acc, out)
     return out
