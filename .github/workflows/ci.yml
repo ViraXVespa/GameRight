@@ -65,12 +65,20 @@ jobs:
       # the package lists are fetched fresh every run, and a
       # cached .deb is installed only when its version is the
       # one the fresh lists name; a superseded cached file is
-      # simply not used, never silently served.
+      # simply not used, never silently served. The image
+      # version comes from a step output, not the env context:
+      # the runner sets $ImageVersion in the shell, but the
+      # env context does not carry it (this workflow's first
+      # cached run rendered the key with the version missing —
+      # the run log is the evidence).
+      - name: Name the runner image (for the apt cache key)
+        id: runner-image
+        run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
       - name: Restore the apt package archive cache
         uses: actions/cache@v4
         with:
           path: .apt-cache
-          key: apt-${{ runner.os }}-${{ env.ImageVersion }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
+          key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
       - name: Install declared external deps (deps.toml)
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
@@ -348,11 +356,14 @@ jobs:
       # skip for want of a binary. Same apt archive cache as the
       # tests job (issue #332) — same key, so the nine jobs share
       # one entry: the first job to save it warms the rest.
+      - name: Name the runner image (for the apt cache key)
+        id: runner-image
+        run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
       - name: Restore the apt package archive cache
         uses: actions/cache@v4
         with:
           path: .apt-cache
-          key: apt-${{ runner.os }}-${{ env.ImageVersion }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
+          key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
       - name: Install declared external deps (deps.toml)
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
