@@ -16,8 +16,9 @@ on the tree never gets a job:
 - **changelog** — the tree carries the changelog scheme:
   ``CHANGELOG.md``, or pending entries under
   ``changelog/unreleased/``. The job is the ``changelog-pr``
-  pattern generalized: full-history checkout, the change set
-  diffed against the PR base, ``doc changelog check`` over it.
+  pattern generalized: a shallow checkout plus the base-ref
+  fetch, the change set diffed against the PR base,
+  ``doc changelog check`` over it.
 - **roadmap** — ``design/roadmap.yaml`` exists (``doc roadmap
   check`` checks nothing without a source).
 - **code-map** — ``design/code-map.md`` exists (``doc code-map
@@ -48,18 +49,16 @@ on the tree never gets a job:
   and a stock CI runner never is that machine, so its job would
   be red from its first run without saying anything about the
   tree. The full reasoning stands at ``NO_JOB_SURFACES`` in
-  ciworkflow; the report's words are ``DEPS_NOTE`` below, and
-  the generated workflow carries the comment where the job
-  would have stood.
+  ciworkflow; the report's words are ``DEPS_NOTE`` below.
 - **prove** — the tree declares its prove ruleset in
   ``design/prove_rules.yaml`` (issue #283). The job is the
-  changelog job's shape — pull-request only, full-history
-  checkout — because the umbrella is diff-driven: it selects
+  changelog job's shape — pull-request only, the same
+  base-ref fetch — because the umbrella is diff-driven: it selects
   the checks the change set needs from the tree's own ruleset
   and runs them under one verdict. A tree without a ruleset
   gets no prove job: the umbrella's built-in default selection
-  is a local convenience, not a declaration a tree has made
-  about its CI. docs-size deliberately gets no job of its own:
+  is a local convenience, not a CI declaration the tree has
+  made. docs-size deliberately gets no job of its own:
   standalone it is the flat INFO sweep, which cannot fail, so
   a job for it would be a vacuous green — its tier judgement
   rides this surface, where the ruleset drives it.
@@ -125,6 +124,7 @@ from .ciworkflow import (
     NO_JOB_SURFACES,
     SURFACE_ORDER,
     _install_step,
+    _pip_cache_step,
     _plain_job,  # re-exported: the test suite pins its step shape
     _run_lines,
     render_workflow,
@@ -569,6 +569,7 @@ def render_autorender_workflow(version: str) -> str:
         "      - uses: actions/setup-python@v5",
         "        with:",
         '          python-version: "3.12"',
+        *_pip_cache_step(version),
         *_install_step(version),
         "      - name: Re-render the generated surfaces and commit any changes back",
         "        env:",
