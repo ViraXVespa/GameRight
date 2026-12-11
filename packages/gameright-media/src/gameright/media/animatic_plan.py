@@ -3,18 +3,22 @@
 Loading and validating the four data inputs (panels manifest,
 dwell map, pages map, cue sheet) and laying the timeline out in
 frames — the manifest's seconds are frames/fps, so the plan and
-the rendered film agree frame-for-frame. Pure but for reading the
-files it is handed: no ffmpeg, no rendering, no writes. Every
-refusal is a ClipError in plain words, raised before anything
-renders: an empty panel list, a panel with no file or no dwell, a
-pages map naming an unknown panel, a cue anchored to an unknown
-panel or beyond the film's end.
+the rendered film agree frame-for-frame. The cue sheet's own
+validation lives in gameright.media.animatic_cues, along the seam
+the file cap marks. Pure but for reading the files it is handed:
+no ffmpeg, no rendering, no writes. Every refusal is a ClipError
+in plain words, raised before anything renders: an empty panel
+list, a panel with no file or no dwell, a pages map naming an
+unknown panel, a cue anchored to an unknown panel or beyond the
+film's end, a span cue naming an unknown panel or running
+backwards.
 """
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
+from .animatic_cues import parse_cues
 from .clip import ClipError
 from .track import _is_number
 
@@ -66,34 +70,6 @@ def _panels(manifest_path: Path) -> list[dict]:
             raise ClipError(f"panel {panel['id']} names {panel['file']}, which "
                             "is not a file. Nothing was written.")
     return panels
-
-
-def _cue_anchor(cue: dict, panels_by_id: dict, total: float) -> tuple[dict, float]:
-    """Validate one cue's anchor; return (the anchor as recorded,
-    the film time it resolves to)."""
-    has_panel, has_at = "panel" in cue, "at" in cue
-    if has_panel == has_at:
-        raise ClipError(f"cue {cue.get('file')!r} must anchor by exactly one of "
-                        "\"panel\" or \"at\". Nothing was written.")
-    offset = cue.get("offset", 0)
-    if not _is_number(offset) or offset < 0:
-        raise ClipError(f"cue {cue.get('file')!r} has offset {offset!r}: an offset "
-                        "is a non-negative number of seconds. Nothing was written.")
-    if has_panel:
-        pid = str(cue["panel"])
-        if pid not in panels_by_id:
-            raise ClipError(f"cue {cue.get('file')!r} is anchored to panel {pid}, "
-                            "which the manifest does not name. Nothing was written.")
-        anchor, start = {"panel": pid, "offset": offset}, panels_by_id[pid]["start"] + offset
-    else:
-        if not _is_number(cue["at"]) or cue["at"] < 0:
-            raise ClipError(f"cue {cue.get('file')!r} has \"at\" {cue['at']!r}: a "
-                            "film time is a non-negative number. Nothing was written.")
-        anchor, start = {"at": cue["at"], "offset": offset}, cue["at"] + offset
-    if start >= total:
-        raise ClipError(f"cue {cue.get('file')!r} starts at {start:.2f}s, beyond "
-                        f"the film's {total:.2f}s. Nothing was written.")
-    return anchor, start
 
 
 def plan_animatic(manifest: Path, dwells_path: Path, pages_path: Path | None,
@@ -157,32 +133,7 @@ def plan_animatic(manifest: Path, dwells_path: Path, pages_path: Path | None,
     cues = []
     if cues_path is not None:
         sheet = _load_json(cues_path, "cue sheet")
-        if isinstance(sheet, dict):
-            sheet = sheet.get("cues")
-        if not isinstance(sheet, list):
-            raise ClipError("the cue sheet is not a list of cues (or an object "
-                            "holding one under \"cues\"). Nothing was written.")
-        by_id = {p["id"]: p for p in panels}
-        for cue in sheet:
-            if not isinstance(cue, dict) or not isinstance(cue.get("file"), str) \
-                    or not cue["file"]:
-                raise ClipError(f"cue {cue!r} names no audio file. Nothing was written.")
-            anchor, start = _cue_anchor(cue, by_id, total)
-            for key, fallback in (("gain", 1), ("fade_in", 0), ("fade_out", 0)):
-                value = cue.get(key, fallback)
-                if not _is_number(value) or value < 0:
-                    raise ClipError(f"cue {cue['file']!r} has {key} {value!r}: a "
-                                    "non-negative number is required. "
-                                    "Nothing was written.")
-            ref = Path(cue["file"]).expanduser()
-            cues.append({
-                "name": cue.get("name") or ref.stem,
-                "file": ref if ref.is_absolute() else cues_path.parent / ref,
-                "anchor": anchor, "start": start,
-                "gain": float(cue.get("gain", 1)),
-                "fade_in": float(cue.get("fade_in", 0)),
-                "fade_out": float(cue.get("fade_out", 0)),
-            })
+        cues = parse_cues(sheet, cues_path.parent, panels, total)
     return {"size": size, "fps": fps, "zoom_end": zoom_end,
             "flash_seconds": flash_seconds, "panels": panels, "flashes": flashes,
             "segments": segments, "cues": cues,
