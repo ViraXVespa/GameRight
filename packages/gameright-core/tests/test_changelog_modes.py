@@ -1,0 +1,230 @@
+"""Changelog derivation modes (issue #390): sequential by default,
+pooled by declaration — derivation, the entry-name check, migration,
+and assembly in both modes."""
+import io
+import tempfile
+import unittest
+from pathlib import Path
+
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
+
+from gameright.core import changelog as cl
+from gameright.core import cli
+
+PATCH = "bump: patch\nship: no\n\nA small fix.\n"
+MINOR = "bump: minor\nship: yes\n\nA new thing.\n"
+CHANGELOG_TEXT = "# Changelog\n\n## 0.1.0 — 2026-12-07\n\nFoundation.\n"
+
+
+def entry(name: str, text: str) -> cl.Entry:
+    return cl.parse_entry(name, text)
+
+
+def make_repo(root: Path, entries=None, mode: str | None = None) -> Path:
+    unreleased = root / "changelog" / "unreleased"
+    unreleased.mkdir(parents=True)
+    (unreleased / ".gitkeep").write_text("", encoding="utf-8")
+    (root / "CHANGELOG.md").write_text(CHANGELOG_TEXT, encoding="utf-8")
+    package = root / "src" / "wdbtools"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text('__version__ = "0.1.0"\n', encoding="utf-8")
+    (root / "pyproject.toml").write_text(
+        '[project]\nname = "wdbtools"\nversion = "0.1.0"\n', encoding="utf-8"
+    )
+    for name, text in (entries or {}).items():
+        (unreleased / name).write_text(text, encoding="utf-8")
+    if mode is not None:
+        (root / "changelog" / "mode").write_text(mode, encoding="utf-8")
+    return root
+
+
+def changeset(**overrides) -> cl.ChangeSet:
+    cs = cl.ChangeSet(base=cl.Version(0, 1, 0), base_versions=[cl.Version(0, 1, 0)])
+    for key, value in overrides.items():
+        setattr(cs, key, value)
+    return cs
+
+
+class DeclarationTests(unittest.TestCase):
+    def test_absent_declaration_is_sequential(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp))
+            self.assertEqual(cl.read_mode(root / "changelog"), ("sequential", None))
+
+    def test_pooled_declaration_reads(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), mode="# our choice\nmode: pooled\n")
+            self.assertEqual(cl.read_mode(root / "changelog"), ("pooled", None))
+
+    def test_malformed_declarations_are_problems(self):
+        for text in ("mode: sideways\n", "pooled\n", "", "mode: pooled\nmode: pooled\n"):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = make_repo(Path(tmp), mode=text)
+                mode, problem = cl.read_mode(root / "changelog")
+                self.assertEqual(mode, "sequential")
+                self.assertIsNotNone(problem, text)
+                self.assertIn("changelog/mode", problem)
+
+
+class DerivationTests(unittest.TestCase):
+    def test_pooled_takes_the_largest_bump(self):
+        pool = [entry("0.1.1-a.md", PATCH), entry("0.2.0-b.md", MINOR)]
+        base = cl.Version(0, 1, 0)
+        self.assertEqual(cl.derive_version(base, pool, "pooled"), cl.Version(0, 2, 0))
+
+    def test_sequential_takes_the_chain_end(self):
+        # The discriminating pool: two patch steps chain to 0.1.2,
+        # where pooled derivation of the same pool gives 0.1.1.
+        pool = [entry("0.1.1-a.md", PATCH), entry("0.1.2-b.md", PATCH)]
+        base = cl.Version(0, 1, 0)
+        self.assertEqual(cl.derive_version(base, pool, "sequential"), cl.Version(0, 1, 2))
+        self.assertEqual(cl.derive_version(base, pool, "pooled"), cl.Version(0, 1, 1))
+
+    def test_empty_pool_derives_none_in_both_modes(self):
+        base = cl.Version(0, 1, 0)
+        self.assertIsNone(cl.derive_version(base, [], "sequential"))
+        self.assertIsNone(cl.derive_version(base, [], "pooled"))
+
+
+class NameCheckTests(unittest.TestCase):
+    def test_first_entry_chains_from_the_base(self):
+        new = entry("0.1.1-a.md", PATCH)
+        verdict = cl.check_changeset(
+            changeset(touched=[new], added_names={new.name}, pending=[new])
+        )
+        self.assertTrue(verdict.ok, verdict.problems)
+
+    def test_next_step_after_a_standing_entry_passes(self):
+        standing = entry("0.2.0-a.md", MINOR)
+        new = entry("0.2.1-b.md", PATCH)
+        verdict = cl.check_changeset(
+            changeset(
+                touched=[new],
+                added_names={new.name},
+                pending=[standing, new],
+                base_pending=[standing],
+            )
+        )
+        self.assertTrue(verdict.ok, verdict.problems)
+        self.assertEqual(verdict.version, cl.Version(0, 2, 1))
+
+    def test_pooled_style_name_refuses_naming_the_expected_name(self):
+        standing = entry("0.2.0-a.md", MINOR)
+        new = entry("0.2.0-b.md", MINOR)  # the pooled habit: same label again
+        verdict = cl.check_changeset(
+            changeset(
+                touched=[new],
+                added_names={new.name},
+                pending=[standing, new],
+                base_pending=[standing],
+            )
+        )
+        self.assertFalse(verdict.ok)
+        self.assertTrue(
+            any("must be named 0.3.0-b.md" in p for p in verdict.problems),
+            verdict.problems,
+        )
+
+    def test_the_same_name_passes_in_a_pooled_repo(self):
+        standing = entry("0.2.0-a.md", MINOR)
+        new = entry("0.2.0-b.md", MINOR)
+        verdict = cl.check_changeset(
+            changeset(
+                derivation="pooled",
+                touched=[new],
+                added_names={new.name},
+                pending=[standing, new],
+                base_pending=[standing],
+            )
+        )
+        self.assertTrue(verdict.ok, verdict.problems)
+
+    def test_sequential_release_takes_the_chain_end(self):
+        consumed = [entry("0.1.1-a.md", PATCH), entry("0.1.2-b.md", PATCH)]
+        verdict = cl.check_changeset(
+            changeset(
+                removed=consumed,
+                changelog_changed=True,
+                new_versions=[cl.Version(0, 1, 2), cl.Version(0, 1, 0)],
+                version_file=cl.Version(0, 1, 2),
+            )
+        )
+        self.assertTrue(verdict.ok, verdict.problems)
+        self.assertEqual(verdict.version, cl.Version(0, 1, 2))
+
+
+class MigrationTests(unittest.TestCase):
+    def test_first_sequential_entry_chains_from_the_pooled_pool(self):
+        # A pooled-era pool: both labels name the one derived version.
+        # The chain starts there — nothing is renamed — so the first
+        # sequential patch entry is 0.2.1, and 0.2.0 again refuses.
+        pool = {"0.2.0-a.md": MINOR, "0.2.0-b.md": PATCH}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {**pool, "0.2.1-c.md": PATCH})
+            cs = cl.gather_changeset(root, "A\tchangelog/unreleased/0.2.1-c.md\n", None)
+            verdict = cl.check_changeset(cs)
+            self.assertTrue(verdict.ok, verdict.problems)
+            self.assertEqual(verdict.version, cl.Version(0, 2, 1))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {**pool, "0.2.0-c.md": PATCH})
+            cs = cl.gather_changeset(root, "A\tchangelog/unreleased/0.2.0-c.md\n", None)
+            verdict = cl.check_changeset(cs)
+            self.assertFalse(verdict.ok)
+            self.assertTrue(
+                any("must be named 0.2.1-c.md" in p for p in verdict.problems),
+                verdict.problems,
+            )
+
+
+class AssemblyTests(unittest.TestCase):
+    def test_assemble_sequential_takes_the_chain_end(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(
+                Path(tmp), {"0.1.1-a.md": PATCH, "0.1.2-b.md": PATCH}
+            )
+            version, _ships, _count, _section = cl.assemble(root, "2026-12-11")
+            self.assertEqual(version, cl.Version(0, 1, 2))
+
+    def test_assemble_pooled_takes_the_largest_bump(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(
+                Path(tmp),
+                {"0.1.1-a.md": PATCH, "0.1.2-b.md": PATCH},
+                mode="mode: pooled\n",
+            )
+            version, _ships, _count, _section = cl.assemble(root, "2026-12-11")
+            self.assertEqual(version, cl.Version(0, 1, 1))
+
+
+class HandlerTests(unittest.TestCase):
+    def _next(self, root: Path) -> str:
+        stream = io.StringIO()
+        code = cli.main(["doc", "changelog", "next", "--root", str(root)], stream=stream)
+        self.assertEqual(code, 0, stream.getvalue())
+        return stream.getvalue()
+
+    def test_next_reports_the_mode_and_the_chain_end(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.1.1-a.md": PATCH, "0.1.2-b.md": PATCH})
+            out = self._next(root)
+            self.assertIn("derivation: sequential", out)
+            self.assertIn("derivation=sequential", out)
+            self.assertIn("next version: 0.1.2", out)
+
+    def test_next_in_a_pooled_repo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(
+                Path(tmp),
+                {"0.1.1-a.md": PATCH, "0.1.2-b.md": PATCH},
+                mode="mode: pooled\n",
+            )
+            out = self._next(root)
+            self.assertIn("derivation=pooled", out)
+            self.assertIn("next version: 0.1.1", out)
+
+
+if __name__ == "__main__":
+    unittest.main()
