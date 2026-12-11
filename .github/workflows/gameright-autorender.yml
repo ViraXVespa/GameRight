@@ -37,10 +37,24 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-gameright-0.2.3
-      - name: Install gameright (pinned)
+          key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
+          restore-keys: |
+            pip-${{ runner.os }}-gameright-
+      - name: Install gameright (latest)
         run: |
-          python3 -m pip install "gameright==0.2.3"
+          python3 -m pip install gameright
+      - name: Report the installed gameright version
+        run: |
+          resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
+          if [ -z "$resolved" ]; then
+            echo "The installed gameright version could not be named, so this run proves against nothing it can cite." >&2
+            exit 1
+          fi
+          echo "gameright $resolved — the latest published release, resolved at run time"
+          {
+            echo "## gameright $resolved"
+            echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Re-render the generated surfaces and commit any changes back
         env:
           BRANCH: ${{ github.ref_name }}

@@ -9,12 +9,23 @@ Step ordering inside the emitted jobs follows the CI direction
 (2026-12-09, issue #259): steps that are not order-dependent run
 shortest first; dependent steps keep their required order. Every
 job emitted here is a pure dependent chain — checkout,
-setup-python, the pip-cache restore, the pinned install, then
-the job's single check. The test suite pins the property: it
-classifies every emitted step, and a future step outside the
-chain must be duration-classified there and emitted
-shortest-first among the job's independent steps, or the suite
-fails.
+setup-python, the pip-cache restore, the latest install, the
+resolved-version report, then the job's single check. The test
+suite pins the property: it classifies every emitted step, and
+a future step outside the chain must be duration-classified
+there and emitted shortest-first among the job's independent
+steps, or the suite fails.
+
+The install is unpinned (issue #392): a generated workflow
+takes the latest published gameright at run time, never the
+version that generated it — a consumer frozen to its
+generating version was the staleness class this abolishes (it
+stranded DepthDriver on a stale harness until a release and a
+re-pin rescued it). Provenance replaces the pin's implicit
+identity: every job reports the version it actually resolved,
+in its log and its step summary, before its check runs, and a
+job that cannot name its version fails at that step instead of
+proving against an unnamed substrate.
 
 Every run step is emitted as a literal block scalar
 (``run: |``), never a plain scalar (issue #272): a plain scalar
@@ -36,6 +47,8 @@ default-branch push runs them while a PR-branch push —
 already covered by the pull_request runs — does not pay twice.
 """
 from __future__ import annotations
+
+from .cisteps import _install_step, _pip_cache_step, _run_lines, _version_step
 
 # Surface keys in job order, in the workflow and the report.
 SURFACE_ORDER = (
@@ -63,37 +76,7 @@ DEPS_WORKFLOW_COMMENT = [
 ]
 
 
-def _run_lines(command: str) -> list[str]:
-    """A step's ``run`` lines: the command as a literal block
-    scalar — never a plain scalar (the docstring tells why).
-    """
-    return ["        run: |", *[f"          {line}" for line in command.splitlines()]]
-
-
-def _install_step(version: str) -> list[str]:
-    return [
-        "      - name: Install gameright (pinned)",
-        *_run_lines(f'python3 -m pip install "gameright=={version}"'),
-    ]
-
-
-def _pip_cache_step(version: str) -> list[str]:
-    # The pip download cache (issue #332): the pinned install
-    # is the one download every generated job pays, and the
-    # metapackage exact-pins its whole closure, so the pin IS
-    # the cache's input identity — a new pin is a new key and
-    # misses outright. What is cached is pip's own HTTP cache:
-    # entries keyed by download URL, immutable on the index.
-    return [
-        "      - name: Restore the pip download cache",
-        "        uses: actions/cache@v4",
-        "        with:",
-        "          path: ~/.cache/pip",
-        "          key: pip-${{ runner.os }}-gameright-" + version,
-    ]
-
-
-def _plain_job(job: str, step_name: str, command: str, version: str) -> list[str]:
+def _plain_job(job: str, step_name: str, command: str) -> list[str]:
     # A plain tree check: it runs on pull_request and dispatch
     # events as before, and — the issue #334 addition — on pushes
     # to the default branch, under the same guard the auto-render
@@ -110,8 +93,9 @@ def _plain_job(job: str, step_name: str, command: str, version: str) -> list[str
         "      - uses: actions/setup-python@v5",
         "        with:",
         '          python-version: "3.12"',
-        *_pip_cache_step(version),
-        *_install_step(version),
+        *_pip_cache_step(),
+        *_install_step(),
+        *_version_step(),
         f"      - name: {step_name}",
         *_run_lines(command),
     ]
@@ -162,7 +146,7 @@ def _fetch_base_step(with_tags: bool) -> list[str]:
     ]
 
 
-def _changelog_job(version: str) -> list[str]:
+def _changelog_job() -> list[str]:
     # The changelog-pr pattern, generalized: the check reads
     # the change set's diff against the fetched base ref;
     # pull_request events only.
@@ -175,8 +159,9 @@ def _changelog_job(version: str) -> list[str]:
         "      - uses: actions/setup-python@v5",
         "        with:",
         '          python-version: "3.12"',
-        *_pip_cache_step(version),
-        *_install_step(version),
+        *_pip_cache_step(),
+        *_install_step(),
+        *_version_step(),
         *_fetch_base_step(with_tags=True),
         "      - name: Check the change set's changelog entry",
         "        env:",
@@ -189,7 +174,7 @@ def _changelog_job(version: str) -> list[str]:
     ]
 
 
-def _prove_job(version: str) -> list[str]:
+def _prove_job() -> list[str]:
     # The changelog job's shape: the umbrella is diff-driven,
     # so it reads the range against the fetched base ref.
     return [
@@ -201,8 +186,9 @@ def _prove_job(version: str) -> list[str]:
         "      - uses: actions/setup-python@v5",
         "        with:",
         '          python-version: "3.12"',
-        *_pip_cache_step(version),
-        *_install_step(version),
+        *_pip_cache_step(),
+        *_install_step(),
+        *_version_step(),
         *_fetch_base_step(with_tags=False),
         "      - name: Prove the change set under the tree's ruleset",
         "        env:",
@@ -214,32 +200,37 @@ def _prove_job(version: str) -> list[str]:
 
 
 _JOB_BUILDERS = {
-    "roadmap": lambda version: _plain_job(
-        "roadmap", "Check the roadmap", "gameright doc roadmap check --root .", version
+    "roadmap": lambda: _plain_job(
+        "roadmap", "Check the roadmap", "gameright doc roadmap check --root ."
     ),
-    "code-map": lambda version: _plain_job(
-        "code-map", "Check the code map", "gameright doc code-map check --root .", version
+    "code-map": lambda: _plain_job(
+        "code-map", "Check the code map", "gameright doc code-map check --root ."
     ),
-    "contracts": lambda version: _plain_job(
-        "contracts", "Check the CLI contracts", "gameright prove contracts", version
+    "contracts": lambda: _plain_job(
+        "contracts", "Check the CLI contracts", "gameright prove contracts"
     ),
-    "load-graph": lambda version: _plain_job(
-        "load-graph", "Check the routing graph", "gameright prove load-graph --root .", version
+    "load-graph": lambda: _plain_job(
+        "load-graph", "Check the routing graph", "gameright prove load-graph --root ."
     ),
-    "tasks": lambda version: _plain_job(
-        "tasks", "Check the task files", "gameright doc task check --root .", version
+    "tasks": lambda: _plain_job(
+        "tasks", "Check the task files", "gameright doc task check --root ."
     ),
-    "file-cap": lambda version: _plain_job(
-        "file-cap", "Check the file caps", "gameright prove file-cap --root .", version
+    "file-cap": lambda: _plain_job(
+        "file-cap", "Check the file caps", "gameright prove file-cap --root ."
     ),
-    "script-cap": lambda version: _plain_job(
-        "script-cap", "Check the script caps", "gameright prove script-cap --root .", version
+    "script-cap": lambda: _plain_job(
+        "script-cap", "Check the script caps", "gameright prove script-cap --root ."
     ),
 }
 
 
 def render_workflow(surfaces: list[str], version: str) -> str:
-    """The workflow text for a surface set, as `version` generates it."""
+    """The workflow text for a surface set, as `version` generates it.
+
+    The version names the generator in the header comment only:
+    the jobs the workflow runs install the latest published
+    gameright at run time (issue #392), never this version.
+    """
     lines = [
         f"# Generated by `gameright setup ci` (gameright {version}): the checks",
         "# this tree carries, wired for GitHub Actions. Generated once, owned",
@@ -268,10 +259,10 @@ def render_workflow(surfaces: list[str], version: str) -> str:
         if key in NO_JOB_SURFACES:
             lines += DEPS_WORKFLOW_COMMENT
         elif key == "changelog":
-            lines += _changelog_job(version)
+            lines += _changelog_job()
         elif key == "prove":
-            lines += _prove_job(version)
+            lines += _prove_job()
         else:
-            lines += _JOB_BUILDERS[key](version)
+            lines += _JOB_BUILDERS[key]()
         lines.append("")
     return "\n".join(lines).rstrip("\n") + "\n"
