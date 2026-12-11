@@ -8,6 +8,409 @@ entries into this file under the new version's heading. The format
 and mechanics are documented in `changelog/README.md`; the tooling is
 `gameright doc changelog`.
 
+## 0.2.3 — 2026-12-11
+
+- CI stops re-paying the same downloads on every run (issue
+  #332, CI audit S5). Before this change no workflow in the
+  repo cached anything: every PR run paid the apt set, nine
+  pip installs and the Godot archive in the tests job, the
+  same apt set and a heavy venv install in each of the eight
+  independence legs, and the pinned install in every
+  generated-checks job. Three cache families land, each keyed
+  so a changed input misses outright — a cache that can serve
+  bytes its inputs no longer name is a silent-green shape
+  (issue #335's discipline), and none of these can:
+
+  - pip's download cache. The hand-written CI jobs restore it
+    through setup-python (`cache: pip`), keyed by the hash of
+    the dependency declarations (the root and package
+    pyprojects — a changed declaration is a changed hash). The
+    generated workflows get the same cache from the generator:
+    `setup ci` now emits a restore step (actions/cache)
+    between setup-python and the pinned install in every job,
+    keyed by the gameright pin itself — the metapackage
+    exact-pins its whole closure, so the pin is the input
+    identity. Publish's manual legs cache the same way under
+    a key naming the build tooling. What is cached is pip's
+    own HTTP cache: entries keyed by download URL, immutable
+    on the index, so a restored entry can only be the file its
+    URL names, and an unpinned name (Pillow, build, twine)
+    resolves to a new URL when it releases.
+  - The apt package archives. The tests job and the eight
+    independence legs share one cache entry holding the .deb
+    files, in a workspace-local archives dir apt is pointed
+    at; the key names the runner image version and the
+    package set, so a new image or a changed set misses. apt
+    stays the judge of freshness: the package lists are
+    fetched fresh every run, and a cached .deb is installed
+    only when its version is the one the fresh lists name —
+    a superseded cached file is not used, never silently
+    served.
+  - The Godot archive, keyed by the pinned version. The
+    release's SHA512 checksums are NOT cached: they are
+    fetched fresh every run, and the archive, cached or not,
+    is verified against them before unpacking — a restored
+    archive is never trusted unverified.
+
+  This is a shipped change, not only CI internals: the
+  generator's emitted text changes for every adopter, and
+  this repo's generated workflows are regenerated with it
+  (`setup ci --check` passes). Sites deliberately left
+  uncached, named: changelog-pr, changelog-audit,
+  release-tag and pages run the tools from source and
+  download nothing, so there is nothing to cache.
+
+  Measured on the PR's own runs, honestly: the effect is
+  small. Before (recent PR runs of the same workflows):
+  CI 602–655 job-seconds, generated checks 100–101. After,
+  fully warm (every family's hit verified in the run log):
+  CI 675, generated checks 96 — inside the before range for
+  CI, a few seconds better for the generated checks, whose
+  pinned installs dropped to a flat ~5s from 5–10s. The
+  download slices turn out to be a minority of what these
+  workflows pay: the suites themselves and the unpack/install
+  work no download cache can remove dominate, and run-to-run
+  noise (including the occasional ~200s apt stall on the
+  fresh `apt-get update`, which still runs) swamps the mean
+  effect at this sample size. What the caches provably do is
+  stop the re-download itself — every family's hit is in the
+  warm run's log, and the cached Godot archive is verified
+  against freshly fetched checksums there (`zip: OK`) — and
+  bound the tail: a slow-mirror day no longer re-downloads
+  ~250 MB of wheels and .debs that were already fetched.
+
+  Supporting move, behaviour-preserving: test_cisetup.py
+  stood at its file-cap baseline and the new step-shape pins
+  could not grow it, so the step-ordering tests split out
+  into test_cisetup_steps.py (the extract move issue #337
+  made for the auto-render tests), and the baseline banks
+  the shrinks by the check's own `--save-baseline`
+  (cisetup.py 35,703 → 35,693 bytes; test_cisetup.py
+  31,918 → 26,922). ciworkflow.py's prose was tightened to
+  hold it under the floor with the new cache step in, and
+  cisetup.py's stale "full-history checkout" wording (left
+  from before issue #337) now says what the jobs do.
+
+- `setup ci` no longer ships a deps job that is red by design
+  (issue #361, the named follow-on from the 0.2.2 dogfood entry):
+  the generator detects the deps surface, reports it, and
+  deliberately wires no job for it.
+
+  - The generated workflow carries a comment where the deps job
+    would have stood, naming the scoping: `gameright prove deps`
+    proves a machine is set up for the tools — the declared
+    external programs actually installed — and a stock CI runner
+    is never that machine, so the job would be red from its first
+    run without saying anything about the tree. `setup ci`'s own
+    report names the decision in the same words on every path
+    (generate, already-set-up, `--check`), and a tree whose only
+    surface is its `deps.toml` gets a plain-words refusal naming
+    deps instead of an empty workflow. `prove deps` itself is
+    unchanged: the aggregate stays the local proof on a set-up
+    machine.
+  - The scoped form was considered and not built: the aggregate's
+    runner-independent half (manifest readability and shape) is
+    not reachable in CI without pretending — from a pip install
+    `prove deps` reads the toolsets' bundled manifests, never the
+    tree's own `deps.toml`, so a job claiming to judge the tree's
+    declaration would judge the published packages instead. Not
+    generating the job is the honest shape, the docs-size
+    precedent (a check whose honest home is not a stock runner
+    gets no job) applied in mirror.
+  - Supporting move, behaviour-preserving: the checks workflow's
+    rendering (surface order, job builders, the block-scalar
+    discipline) moves from `gameright.core.cisetup` to a new
+    module, `gameright.core.ciworkflow`, re-exported from cisetup
+    so its established surface is unchanged. cisetup stood at its
+    file-cap baseline size and the deps change could not grow it;
+    the extract pays the debt down instead (42,300 → 35,703
+    bytes, banked in `design/file-cap-baseline.json` by the
+    check's own `--save-baseline`; the new module stands under
+    the floor). This repo's generated workflows are regenerated
+    with the fixed generator: the deps job is gone from
+    `.github/workflows/gameright.yml`, replaced by the comment,
+    and the auto-render workflow's header comment is tightened
+    (no behaviour change). `docs/core.md` also shrank under its
+    recorded size and its docs-baseline entry is banked likewise.
+
+- No workflow clones the full history for diff arithmetic
+  (issue #337, CI audit S10). The three hand-written workflows
+  that used `fetch-depth: 0` — the changelog PR check, the push
+  audit, the release tagger — and the two diff-driven jobs
+  `setup ci` generates (changelog, prove) now check out shallow
+  and fetch exactly what each diff reads:
+
+  - The PR-shaped jobs (changelog-pr, and the generated
+    changelog and prove jobs) fetch the base branch at depth 32
+    and deepen both sides, doubling, until the diff's merge
+    base is present and unchanged by a deepening. A fixed depth
+    could strand an old merge base, so the loop, not a number,
+    is the guarantee; the worst case deepens to full history
+    and the merge base is then exact. The changelog jobs also
+    fetch the `v*` tags at depth 1: the check reads the tag
+    list for its base-version fallback, and base-side files at
+    the base ref, which the branch fetch carries.
+  - The push audit fetches the push's before commit directly
+    (its range is a two-commit diff: the before tree, not a
+    merge base), deepening the branch fetch as a fallback if
+    the server will not serve the sha, and unshallowing last.
+    The fetch step never fails the job — a before commit that
+    truly cannot be fetched stays the audit step's
+    unreadable-range failure, exactly as before.
+  - The release tagger deepens the merge commit's fetch until
+    its first parent resolves. A bare `fetch-depth: 2` does
+    not guarantee the parents (the harness measured a depth-2
+    fetch of a merge sha whose first parent was absent), so
+    this job deepens like the others rather than trusting a
+    number.
+
+  This is a shipped change, not only CI internals: the
+  generator's emitted text changes for every adopter, and this
+  repo's generated workflow is regenerated with it
+  (`setup ci --check` passes). The hand-written workflows'
+  other steps are untouched, and each job's diff output is
+  proved unchanged: a local harness over this repo's own
+  history ran every job's diff computation both ways — full
+  clone against shallow checkout plus the new fetch — on a
+  recent real PR (whose branch had merged main mid-flight), a
+  synthetic PR whose merge commit main had outrun by 300
+  commits, push ranges of one and forty commits, and the real
+  v0.2.2 release merge. The name-status diffs, the changelog
+  check's verdicts, and the tag lists were byte-identical on
+  both sides of every case, and the step text the generator
+  emits was extracted and run verbatim as a fifth case, also
+  identical. The push-audit and release-tag workflows do not
+  fire on a pull request; they fire on this change's own merge
+  (the audit on the merge push, the tagger on the closed PR,
+  where it reports a non-release PR and places no tag), and
+  their proof until then is the harness.
+
+  Supporting move, behaviour-preserving: test_cisetup.py
+  stood at its file-cap baseline and the new pins could not
+  grow it, so the auto-render tests split out into
+  test_cisetup_autorender.py and test_autorender_run.py (both
+  under the floor), and the baseline banks the shrink by the
+  check's own `--save-baseline` (41,330 → 31,918 bytes). The
+  docs wording below also shrank docs/core.md under its
+  recorded size; its docs-baseline entry is banked likewise
+  (14,312 → 14,308).
+  ciworkflow.py's prose was tightened to hold it under the
+  floor with the new fetch step in. The docs that described
+  the generated jobs' checkout (docs/core.md, docs/setup.md)
+  now describe the shallow-plus-fetch shape.
+
+- publish.yml's dispatch target stops being a hand-kept copy
+  of the tree (issue #336, CI audit S9). The workflow_dispatch
+  input was a choice list naming `all` and each of the nine
+  distributions by hand, while the plan job derives the real
+  list from the tree's pyprojects on every run — so a new
+  package would join the tree and the plan but not the
+  dropdown, and could not be published alone until someone
+  remembered the second list.
+
+  The input is now free text (`type: string`, default `all`).
+  The plan job's validation — which already resolved the
+  target against the derived list — now refuses an unknown
+  target in plain words naming the valid set as derived from
+  the tree at that moment ('all' or one of the distributions
+  the tree actually carries), never a hand-listed copy.
+  Verified locally against the plan step's own script: `all`
+  selects all nine distributions, a real name selects exactly
+  that one, a padded name matches after stripping, and a bogus
+  or empty target exits 1 with the refusal naming the derived
+  set. A default dispatch is unchanged: the release flow
+  dispatches on main with the default target, and the default
+  is still `all`, so a no-target dispatch publishes exactly
+  what it published before.
+
+  CI internals only — no shipped tool changes. Two other
+  hand-lists of the distribution set were found while grepping
+  and are named, not fixed, here (filed as follow-ons):
+  docs/publishing.md's project-to-environment table, and
+  ci.yml's per-package install chain in the tests job.
+
+- CI: the two silent-green shapes from the CI audit's S8 (issue
+  #335) are closed — checks that passed by absence now derive their
+  expectations or fail in plain words. CI internals only: no shipped
+  tool's behaviour changes (the one new module, below, registers no
+  command and changes no surface).
+
+  - The package-independence legs no longer guard the suite run with
+    `if [ -d packages/<pkg>/tests ]`, under which a package with no
+    tests directory passed its leg by doing nothing. The leg now runs
+    the suite and fails in plain words when the directory is missing
+    — unless the package stands in the CI workflow's named
+    `TESTLESS_EXEMPTIONS` list, where the excuse sits where a reader
+    can challenge it — and also fails when a present suite discovers
+    zero tests. Classification of the tree as it stands: all eight
+    packages (gameright-core, -doc, -godot, -godot-shot, -img, -look,
+    -media, -prove) carry suites, so the exemption list is empty and
+    every leg now proves it ran.
+  - The wheelhouse registry smoke no longer hardcodes
+    `assert count == 83` or a hand-listed group loop (`look prove doc
+    media img ship shot lint setup status`) — a group nobody added to
+    the list was silently untested, and the magic count had to be
+    hand-edited as the registry grew. The expectation now lives in a
+    new core module, `gameright.core.wheelsmoke`, derived from the
+    loaded registry itself: the count is the registry's own total,
+    cross-checked against the sum of its per-group records; the
+    groups exercised are every group with at least one installed
+    command, in display order; and a group the federation declares
+    (`GROUP_PROVIDERS`) that no installed command serves fails in
+    plain words naming the group — a provider missing from the
+    install shrinks nothing silently. The module's derivation is
+    pinned by tests in gameright-core's suite (a registry grown by a
+    synthetic command is followed with no edit anywhere; an unserved
+    declared group and an empty registry both fail in plain words).
+    The workflow step now just runs the module against the installed
+    metapackage.
+
+- CI: the tests job no longer lets one failing suite hide the other
+  eight (issue #331, CI audit S4). CI internals only: no shipped
+  tool's behaviour changes.
+
+  - The nine suites ran as nine sequential steps in `ci.yml`'s tests
+    job, with no `if: always()` and no aggregation: the first red
+    suite ended the job, the remaining suites never ran, and a red
+    run reported exactly one suite and silence on the rest.
+  - The nine steps are now one aggregating step. It runs every suite
+    in the same shortest-first order (look, doc, prove, root, img,
+    godot-shot, core, media, godot — Vira's 2026-12-09 ordering,
+    medians from PR #258), collects each suite's verdict, and fails
+    at the end naming every failing suite in plain words. The step
+    carries `if: always()`, so the suites still report when the
+    generated-surfaces gate above them fails. Each suite's
+    invocation is unchanged — the same `unittest discover` over the
+    same directory, after the same install chain.
+  - The shape is one step, not nine parallel jobs: the job's install
+    chain (apt deps, nine package installs, the Godot fetch and
+    checksum verify) is the expensive part and is paid once, the PR
+    check list keeps its single "CI / tests" entry, and per-suite
+    isolation already exists in the same file — the
+    package-independence matrix runs each package's suite alone in
+    a clean venv. Parallel jobs would have bought a second copy of
+    that isolation at nine times the setup cost.
+  - Proof (local harness run of the step's exact script, recorded
+    in the PR): with all suites green the step exits 0 and prints
+    nine SUITE PASS lines; with two suites deliberately reddened
+    (throwaway failing tests, never committed) the step still ran
+    all nine, exited 1, and its summary named both failing suites.
+
+- CI: direct pushes to the default branch now run the checks —
+  in this repo's own CI and in the workflow `setup ci` generates
+  (issue #334, CI audit S7). The generator change is shipped
+  behaviour: every tree that regenerates its checks workflow
+  gets the push coverage.
+
+  - The hole: tests existed only in the pull-request workflow.
+    With branch protection off (issue #329: it stays off until
+    the gates are honest), a direct push to main landed untested
+    with every light green — the push workflow audited only the
+    changelog entry.
+  - `ci.yml` gains a `push: branches: [main]` trigger. Every job
+    in it is event-agnostic (none reads a PR base ref or PR
+    context), so the full surface — the aggregated tests job,
+    list-packages, build-wheels, the package-independence matrix,
+    the wheelhouse smoke — fires on pushes to main unchanged.
+    The changelog-entry job stays pull-request-only in
+    changelog-pr.yml: it diffs against the PR base, a shape a
+    push does not have. changelog-audit.yml already covers the
+    entry on pushes (and opens its tracking issue); the new
+    trigger does not duplicate it — CI tests the code a push
+    lands, the audit checks its paperwork.
+  - The generator (`gameright.core.ciworkflow`) emits the same
+    fix for adopters: the checks workflow's triggers gain a bare
+    `push:` (the trigger cannot name the default branch without
+    presuming it is called "main"), and each plain tree check
+    carries the auto-render workflow's default-branch guard, so
+    a push to the default branch runs it while a push to a PR
+    branch — covered by that branch's pull_request runs — does
+    not pay twice. The diff-driven jobs (changelog, prove) keep
+    their pull-request-only guards: the range they judge only
+    exists on a pull request. This repo's generated workflow is
+    regenerated with the fixed generator; its diff is exactly
+    the trigger and the guards.
+  - docs/core.md's `setup ci` section states the trigger design.
+    Baselines were re-recorded by the checks' own
+    `--save-baseline`, twice: once for this change's own growth
+    (docs/core.md 14,312 → 14,815 — the manual grew because the
+    behaviour it describes grew; test_cisetup.py for the new pin
+    test), and once after merging PR #368 (issue #337), whose
+    generator and baseline changes met this one's — the merged
+    records stand at docs/core.md 14,811 and test_cisetup.py
+    33,445 (that PR's extract shrank the file), and ciworkflow.py
+    is newly baselined at 11,447: two under-floor growths that
+    cross the 10,000-byte floor only combined, recorded as
+    merged debt for the size-sweep instead of hidden.
+
+- `shot timeline`: deterministic timeline stages are a supported
+  shot subject (issue #354; Vira's ruling, 2026-12-10: "Yes —
+  timeline stages are a supported shot subject; build the
+  timeline mode.")
+
+  - A timeline stage — a frame-driven Godot director with no
+    game logic and no shot-protocol handler, whose whole state
+    is a function of the frame number (the Timelapse Attempt-3
+    stage is the reference case) — is declared in
+    `tools/data/timelines.json`: its user args, its fps, the
+    size it renders at, and the exact frame count it writes.
+    `gameright shot timeline --name <stage>` records it with
+    Godot's own movie maker at that fixed fps (no
+    `--gameright-shot-*` args — the stage implements no
+    protocol) and checks the recording against the declaration:
+    exactly the declared frames, numbered without gaps, at the
+    declared size, no error lines, exit 0. Every frame's sha256
+    lands in a `timeline.json` manifest beside the frames, and
+    the frames encode into an MP4 through gameright-media (the
+    `movie` extra), with `--frames-only` to keep the frames as
+    the product. `--verify` runs the stage a second time and
+    fails unless every frame is byte-identical — the
+    determinism proof. A stage that misses its declaration
+    refuses in plain words before any encode, with its frames
+    kept; the handler-driven paths are unchanged.
+  - The shot docs state the subject contract up front
+    (`docs/godot-shot.md`): what a handler-driven subject must
+    provide, what a timeline subject must provide, and the
+    shapes known to fit neither, with the current route for
+    those (drive Godot yourself; the frames are footage, not
+    evidence).
+  - Registration seam: the record modes' command definitions
+    (textsize, movie, fullmap, tutorial, timeline) moved from
+    `godot_shot/definitions.py` to the new
+    `godot_shot/definitions_record.py`, verbatim — definitions.py
+    stands at its recorded file-cap size and does not grow; the
+    move banks a shrink there. The mode itself is two new
+    modules under the cap: `timeline_data` (the declaration
+    side) and `timeline` (the capture).
+
+- The repo's CI no longer hides inside a workflow named for its
+  smallest job (issue #330, CI audit S3): `changelog-pr.yml` carried
+  six jobs — the full install chain, the nine test suites, the wheel
+  builds, the eight-leg independence matrix and the wheelhouse
+  smoke — under the name "Changelog (PR check)", so the Actions tab
+  showed a "changelog check" taking minutes and failing on other
+  jobs' failures.
+
+  - The five CI jobs move, unchanged, to a new workflow file,
+    `.github/workflows/ci.yml`, named "CI": same steps, same
+    `pull_request` trigger, same matrix — verified byte-identical
+    job bodies against the old file. Their check names change from
+    "Changelog (PR check) / <job>" to "CI / <job>".
+  - `changelog-pr.yml` keeps the one job its name describes,
+    `changelog-entry`, under the same workflow name — its check
+    name, "Changelog (PR check) / changelog-entry", does not move.
+    Each file's header comment now points at the other.
+  - References updated: `publish.yml`'s two comments named the
+    `list-packages` and `build-wheels` jobs as the changelog-pr
+    workflow's; they now say the CI workflow's. The "changelog-pr
+    pattern" references in `docs/core.md`, `docs/adopting.md`,
+    `gameright.core.cisetup` and `gameright.core.ciworkflow` were
+    reviewed and stand: they name the changelog job's PR pattern
+    (full-history checkout, the change set diffed against the PR
+    base), which did not move. Historical CHANGELOG.md entries
+    naming the old arrangement are the record of their time and
+    are not rewritten.
+
 ## 0.2.2 — 2026-12-10
 
 - `gameright media clip` no longer silently overrides an
