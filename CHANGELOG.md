@@ -1695,7 +1695,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
   row surfaces the MCP server, setup ci/starter and the status
   packet. docs/non-godot.md's last present-tense #165 line is
   past tense now: the file-cap job *was* red under the
-  published rule; the fix rides 0.1.7 and published 0.1.6
+  published rule; the fix rides 0.2.0 and published 0.1.6
   still carries the defect. Wording only — no tool behaviour
   changes (#199, #200, #201).
 
@@ -1771,7 +1771,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
 - Docs walk (#114): docs/non-godot.md's account of the attrs
   portability proof no longer calls issue #165 open or its
   file-cap defect current — the per-type dupe-scope fix is
-  recorded as landed (in the 0.1.7 pool; published 0.1.6 still
+  recorded as landed (in the 0.2.0 pool; published 0.1.6 still
   carries the defect), and the page's closing line follows.
   The walk itself — clean-venv installs of published 0.1.6,
   the adopting guide's steps run literally on scratch trees,
@@ -1979,7 +1979,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
   pen empty (5 done). The same run's `sync --dry-run` /
   `issues` pass surfaced one further drift — `sample-project`
   (#124, landed as PR #186) — deliberately not flipped here:
-  its change rides the unreleased 0.1.7 pool, so the flip
+  its change rides the unreleased 0.2.0 pool, so the flip
   belongs with that release; filed as #222. Bookkeeping
   only — no code changes.
 
