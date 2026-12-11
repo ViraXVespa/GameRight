@@ -90,6 +90,12 @@ beside the changelog it governs, holding one line:
 mode: pooled
 ```
 
+**This repo declares pooled** (issue #391, per Vira's ruling that
+GameRight itself is the pooled case): its release cadence is
+deliberate pools cut as single releases, so its entries name the
+one derived version — the current pool reads uniformly as the
+0.2.4 line.
+
 No file means sequential. A declaration that cannot be read is
 reported as a problem wherever the mode is consulted — it never
 quietly falls back to the default, because a switch that an
