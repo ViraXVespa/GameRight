@@ -41,3 +41,12 @@ Issues = "https://github.com/ViraXVespa/GameRight/issues"
 # toolset distributions) and nothing else.
 [tool.setuptools]
 packages = []
+
+# The test suite's measured median duration in CI, in seconds
+# (medians over recent PR runs, the PR #258 measurement). ci.yml's
+# aggregated suites step sorts the suites by this declaration —
+# shortest first — and refuses to run while a suite with a tests
+# directory lacks one: the order is declared here, beside the
+# suite it describes, never hand-listed in the workflow (#378).
+[tool.gameright]
+suite_seconds = 2
