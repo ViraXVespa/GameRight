@@ -7,11 +7,14 @@ gameright.media.animatic_render.
 
 Each panel is held for its dwell under a slow push-in; panels cut
 hard to each other; where the page turns, a white gutter-flash
-stands between the pages. The audio is a sound-design layout only —
-cues placed at their anchors over silence. There is no music
-window: the hand-rolled build muxed a score under one span, and
-that was Video B's shape; Video A carries sound design only, a
-settled ruling, so the feature is absent rather than switched off.
+stands between the pages. The audio is a cue layout over silence:
+sound-design cues placed at their anchors, and span cues — the
+music window — laid under a named span of panels at their gain,
+faded at both ends. The span kind arrived with issue #394, a
+correction to this command's founding premise: Video A does carry
+one music window (Bitter, low under the descent span only), as
+the hand-rolled build encoded it, so the shape is expressible as
+a first-class cue kind rather than a special case.
 
 Inputs are data, never paths baked into the code: a panels manifest
 (the novel's FINAL-MANIFEST shape ``{panel_id: image}``, or an
@@ -118,9 +121,21 @@ def build_animatic(root: Path, opts) -> Found:
                 record.update(placed=False,
                               reason=f"ffprobe could not read {cue['file']}")
             else:
-                cue["duration"] = dur
-                record.update(placed=True, end=round(cue["start"] + dur, 3))
-                if cue["start"] + dur > plan["total_seconds"]:
+                # A span cue's audible length is its window's, not
+                # the track's: the mix trims to cue["duration"], so
+                # the window is enforced here, where the record is
+                # written — and the record names the span it covered.
+                span_end = cue.get("span_end")
+                eff = dur if span_end is None else \
+                    min(dur, span_end - cue["start"])
+                cue["duration"] = eff
+                record.update(placed=True, end=round(cue["start"] + eff, 3))
+                if span_end is not None:
+                    record["span"] = {"panels": cue["anchor"]["span"],
+                                       "end": round(span_end, 3)}
+                    if eff < dur:
+                        record["note"] = "the window cuts the track at the span's end"
+                elif cue["start"] + dur > plan["total_seconds"]:
                     record["note"] = "runs past the film's end; the mix cuts it there"
                 placed.append(cue)
         if not record["placed"]:
