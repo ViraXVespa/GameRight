@@ -1,4 +1,4 @@
-# gameright-media — clip edits and placeholder SFX
+# gameright-media — clip edits, the animatic assembler, and placeholder SFX
 
 Part of [GameRight](../README.md). The media group —
 `gameright-media` (PyPI) — holds the non-generative media
@@ -8,7 +8,7 @@ DepthDriver's remit, not GameRight's.) Neither command fits a
 phase group, so media is a small group of its own, registered
 the same way as everything else.
 
-## The media group: `gameright media <clip|sfx|about>`
+## The media group: `gameright media <animatic|clip|sfx|about>`
 
 The two halves of the demo's `media.py` that stay in the tools repo
 (audit decision 13; the generative half is DepthDriver's). They fit
@@ -54,6 +54,30 @@ gameright media clip trim clip.mp4 --start 1.5 --end 6 --out short.mp4
 gameright media clip sbs before.mp4 after.mp4 --out compare.mp4
 gameright media clip ba before.mp4 after.mp4 --out ba.mp4
 gameright media clip spec edit.json --out promo.mp4
+```
+
+`gameright media animatic` assembles an animatic from still
+panels — the generalisation of the Video A novel build's film
+stage, and piece 3 of the panel-book package (issue #379). Its
+inputs are data: a panels manifest (`{panel_id: image}` — the
+novel's FINAL-MANIFEST shape — or an ordered list of image paths
+/ `{id, file}` objects) and a dwell map (`{panel_id: seconds}`),
+plus an optional pages map (`{panel_id: page}`) and an optional
+sound-design cue sheet. Each panel is held for its dwell under a
+slow push-in (`--zoom`, default 1.07), panels cut hard to each
+other, and a white gutter-flash (`--flash`, default 0.13s)
+stands where the pages map says the page turns. The cue sheet
+places audio cues at panel or film-time anchors with per-cue
+gain and fades, over silence — sound design only; there is no
+music window. Beside the film it writes a timeline manifest
+(per panel: file, dwell, film start/end; per cue: anchor and
+placed or unplaced-with-reason). Refusals are plain words before
+any rendering; a cue whose file is missing is named unplaced in
+the manifest and the result, and the result is a FAIL because
+the delivered film is not the specified one.
+
+```
+gameright media animatic panels/FINAL-MANIFEST.json DWELLS.json --pages PAGES.json --cues cues.json --out animatic.mp4
 ```
 
 `gameright media sfx` renders placeholder SFX wavs from a cue spec

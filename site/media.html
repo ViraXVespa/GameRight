@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.3 · registry: 84 commands · sha256: 08cbd29b7132a4d84f4339ba734db2d7da7e87d3eca5b92dcc766674acecec29 -->
+<!-- producer: gameright 0.2.3 · registry: 85 commands · sha256: ef8ff498d116f1eeec6af0fc77325aaf62cc96b0ab9661de55434afd211df498 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -24,6 +24,16 @@
   gameright media sfx          Placeholder SFX wavs from a cue spec (sine/noise/mix/cat synth graphs).
 RESULT INFO group=media</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-media-animatic" data-command="media animatic">
+<h3><code>gameright media animatic</code></h3>
+<p>Assemble an animatic from still panels: per-panel holds under slow push-ins, hard cuts, a white gutter-flash at page turns, and a sound-design cue layout (no score) — panels manifest + dwell map in, MP4 + timeline manifest out.</p>
+<p class="label">What it produces</p>
+<p>The assembled animatic MP4 — panels held under slow push-ins, hard cuts, a white gutter-flash at page turns, the sound-design cue layout — plus its timeline manifest: per panel the file, dwell and film start/end; per cue the anchor and placed, or unplaced with its reason.</p>
 <p class="label">Who it is for</p>
 <p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
 <p class="label">Try it</p>
