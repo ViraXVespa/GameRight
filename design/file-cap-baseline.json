@@ -269,11 +269,11 @@
   },
   {
     "path": "packages/gameright-media/src/gameright/media/clip.py",
-    "bytes": 49186
+    "bytes": 49831
   },
   {
     "path": "packages/gameright-media/src/gameright/media/compose.py",
-    "bytes": 40040
+    "bytes": 41809
   },
   {
     "path": "packages/gameright-media/src/gameright/media/promo.py",
@@ -285,7 +285,7 @@
   },
   {
     "path": "packages/gameright-media/src/gameright/media/track.py",
-    "bytes": 24186
+    "bytes": 25190
   },
   {
     "path": "packages/gameright-media/tests/test_media.py",
