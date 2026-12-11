@@ -67,11 +67,14 @@ sound-design cue sheet. Each panel is held for its dwell under a
 slow push-in (`--zoom`, default 1.07), panels cut hard to each
 other, and a white gutter-flash (`--flash`, default 0.13s)
 stands where the pages map says the page turns. The cue sheet
-places audio cues at panel or film-time anchors with per-cue
-gain and fades, over silence — sound design only; there is no
-music window. Beside the film it writes a timeline manifest
-(per panel: file, dwell, film start/end; per cue: anchor and
-placed or unplaced-with-reason). Refusals are plain words before
+lays audio over the silence two ways: sound-design cues placed
+at panel or film-time anchors, and a span cue — the music
+window — laid under a named span of panels (`span: [first,
+last]`, the window computed from the laid-out timeline), each
+kind carrying per-cue gain and fades at its edges. Beside the
+film it writes a timeline manifest (per panel: file, dwell,
+film start/end; per cue: anchor — a span cue's record names the
+span it covered — and placed or unplaced-with-reason). Refusals are plain words before
 any rendering; a cue whose file is missing is named unplaced in
 the manifest and the result, and the result is a FAIL because
 the delivered film is not the specified one.
