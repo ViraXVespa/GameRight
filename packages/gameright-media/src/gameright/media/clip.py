@@ -237,9 +237,11 @@ def trim(src: Path, start: float, end: float, out: Path) -> Path:
     return out
 
 
-def join(srcs: list[Path], fade: float, out: Path, transition: str = "fade") -> Path:
+def join(srcs: list[Path], fade: float, out: Path, transition: str = "fade", first_info: dict | None = None) -> Path:
     """Cross each cut by `fade` s with an xfade transition; clips take the
-    first one's size and fps."""
+    first one's size and fps. first_info: a caller that already probed
+    srcs[0] (the compose pipeline, issue #346) threads its result in
+    instead of paying a second ffprobe for the same file."""
     if fade <= 0:
         # An xfade that lasts no time ends the output at the first
         # cut's offset: every clip after the first is silently
@@ -250,7 +252,7 @@ def join(srcs: list[Path], fade: float, out: Path, transition: str = "fade") -> 
             f"join fade is {fade}, not a positive number of seconds: "
             "a crossfade of 0 or less drops every clip after the first"
         )
-    first = info(srcs[0])
+    first = first_info if first_info is not None else info(srcs[0])
     # Each seam's offset spends the previous clip's duration; probe
     # every clip a seam depends on once, up front. The seam loop used
     # to re-probe srcs[i - 1] per seam, probing the first clip twice
@@ -303,10 +305,12 @@ def _text(text: str, h: int, pos: str, font: str, x: str = "(w-text_w)/2",
 
 
 def caption(src: Path, text: str, out: Path, start: float = 0.0, end: float = 0.0,
-            pos: str = "bottom", font: str = "", cues: list | None = None) -> Path:
+            pos: str = "bottom", font: str = "", cues: list | None = None, src_info: dict | None = None) -> Path:
     """One caption (text, start, end) or timed cues [(start, end, text), ...]
-    (end 0 = to the end of the clip)."""
-    i = info(src)
+    (end 0 = to the end of the clip). src_info: a caller that already
+    probed src (the compose pipeline, issue #346) threads its result in
+    instead of paying a second ffprobe for the same file."""
+    i = src_info if src_info is not None else info(src)
     cues = cues or [(start, end, text)]
     with tempfile.TemporaryDirectory() as td:
         vf = ",".join(
@@ -478,13 +482,14 @@ def _ease(start: float, dur: float) -> str:
 
 
 def zoom(src: Path, box_a, box_b, out: Path, size: tuple[int, int] = (0, 0),
-         start: float = 0.0, dur: float = 0.0, back: float = -1.0) -> Path:
+         start: float = 0.0, dur: float = 0.0, back: float = -1.0, src_info: dict | None = None) -> Path:
     """Ken Burns: the view moves from box_a to box_b over [start, start+dur]
     (dur 0 = the whole clip), eased in and out; back >= 0 (punch-in) holds
     that many seconds on box_b, then eases back to box_a over dur.
     Works at twice the output size, then scales down, so the pan does not
-    step a pixel at a time."""
-    i = info(src)
+    step a pixel at a time. src_info: a caller that already probed src
+    (the compose pipeline, issue #346) threads its result in."""
+    i = src_info if src_info is not None else info(src)
     ow, oh = size if size[0] else (i["w"], i["h"])
     a = aspect_box(box_a, ow / oh, i["w"], i["h"])
     b = aspect_box(box_b, ow / oh, i["w"], i["h"])
