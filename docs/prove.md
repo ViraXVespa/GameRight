@@ -147,6 +147,18 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   type, and a declared type with no `limit` gets it too;
   declaring `file_types` replaces the default set wholesale.
 
+  The cap carries a doctrine (issue #395): its purpose is
+  agent ingestion. In Vira's words: 'It's to ensure documents
+  stay under a size threshold that's easy for agents to
+  ingest.' 'It's not to catch unexplained growth.' A file
+  stays small enough for an agent to read whole — the
+  10,000-byte default is that threshold, the demo BOT.md's
+  ship floor — and the numbers move one way only: baselines
+  ratchet down toward the floor, never up, and a file over
+  its cap is answered by cutting the file, at zero assertion
+  or functionality loss, never by raising the limit to fit
+  it.
+
   Under each type's cap sits the sweep band (issue #278, the
   demo's second tier): a file at or over the type's band floor
   and under its cap is listed as a `BAND` row — working

@@ -60,6 +60,16 @@ by passing the laid-down tree's own checks. The full
 description is in [core.md](core.md#gameright-setup-starter-the-designprotocol-system-laid-down);
 [adopting.md](adopting.md)'s step 4 walks the lay-down.
 
+The starter's surfaces include the size caps — the file
+types and limits `prove file-cap` enforces, and the
+docs-size limit declared in `design/prove_rules.yaml`.
+Those numbers exist so an agent can always read a file
+whole: they are a floor to work down toward, not a
+ceiling to renegotiate, and when a file outgrows its cap
+the answer is to cut the file, never to raise the number
+or the baseline standing behind it. [prove.md](prove.md)
+states the caps' doctrine in full.
+
 ```
 gameright setup starter                       # the minimal core
 gameright setup starter --module graph --module worker --language python
