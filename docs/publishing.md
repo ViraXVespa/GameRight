@@ -44,8 +44,15 @@ publish job will fail at the upload step — nothing else breaks.
 
 Each project registers with **its own environment name** — PyPI
 binds one (repository, workflow, environment) configuration to
-exactly one project, so the nine registrations differ only in
-the project name and its environment:
+exactly one project. The environment name is a rule, not a list
+to maintain by hand: the `gameright` metapackage registers as
+`pypi`, and every other distribution registers as `pypi-` plus
+its project name. That is the same mapping the publish
+workflow's plan job derives from the tree's `pyproject.toml`
+files on every run (`.github/workflows/publish.yml`), so the
+workflow is the source of truth for which distributions exist;
+this table is the rule worked out for the distributions the
+tree carries today:
 
 | PyPI project | Environment name |
 | --- | --- |
@@ -59,6 +66,11 @@ the project name and its environment:
 | `gameright-godot` | `pypi-gameright-godot` |
 | `gameright-godot-shot` | `pypi-gameright-godot-shot` |
 
+A distribution the tree gains later needs no edit to this
+page: its environment name is its project name under the rule
+above, and the plan job derives it the same way when it
+publishes.
+
 The `gameright` row is **already registered** (with environment
 `pypi`) and is correct exactly as it stands — do not change it.
 For each of the other eight, do this once:
@@ -68,12 +80,13 @@ For each of the other eight, do this once:
    (<https://pypi.org/manage/account/publishing/>).
 2. Under **Add a new pending publisher**, choose **GitHub** and
    fill in:
-   - **PyPI Project Name:** the project name from the table above
+   - **PyPI Project Name:** the project name
    - **Owner:** `ViraXVespa`
    - **Repository name:** `GameRight`
    - **Workflow name:** `publish.yml`
-   - **Environment name:** that project's environment from the
-     table above (`pypi-<name>`)
+   - **Environment name:** that project's environment under the
+     rule above — `pypi-<name>`, or plain `pypi` for the
+     `gameright` metapackage itself
 3. Add the publisher. Repeat for the next name.
 
 A pending publisher holds the name and the trust configuration;
