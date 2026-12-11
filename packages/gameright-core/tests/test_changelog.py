@@ -829,12 +829,12 @@ class HandlerTests(unittest.TestCase):
                 Path(tmp),
                 {
                     "0.2.0-context-command.md": ENTRY_MINOR_SHIP,
-                    "0.2.0-changelog-mechanics.md": "bump: minor\nship: no\n\nMechanics.\n",
+                    "0.3.0-changelog-mechanics.md": "bump: minor\nship: no\n\nMechanics.\n",
                 },
             )
             diff = Path(tmp) / "change.diff"
             diff.write_text(
-                "A\tchangelog/unreleased/0.2.0-changelog-mechanics.md\n"
+                "A\tchangelog/unreleased/0.3.0-changelog-mechanics.md\n"
                 "A\tsrc/wdbtools/changelog.py\n",
                 encoding="utf-8",
             )

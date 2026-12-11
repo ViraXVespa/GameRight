@@ -89,9 +89,10 @@ from pathlib import Path
 from gameright.core.changelog import (
     EntryError,
     base_from,
+    derive_version,
     git_tags,
     load_entries,
-    next_version,
+    read_mode,
 )
 from gameright.core.deps import find_program
 from gameright.core.found import (
@@ -1350,7 +1351,10 @@ def _ship_version(root: Path) -> tuple[str, str, str]:
             "tree root, or set up the changelog scheme (CHANGELOG.md "
             "plus changelog/unreleased/ entries)."
         )
-    nxt = next_version(base, entries)
+    mode, mode_problem = read_mode(root / "changelog")
+    if mode_problem:
+        return "", "", mode_problem
+    nxt = derive_version(base, entries, mode)
     if nxt is not None:
         return str(nxt), f"derived next version (base {base} from {source})", ""
     return str(base), f"the changelog's newest release (from {source})", ""
