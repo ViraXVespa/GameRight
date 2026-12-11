@@ -30,9 +30,9 @@ Set up GameRight in this game repo.
    project is not a Godot project, install only the generic
    toolsets instead: `pip install gameright-core gameright-look
    gameright-prove gameright-doc gameright-media gameright-img`.
-   Pin the version you install (write it as
-   `gameright==X.Y.Z`, the current release's numbers) so this
-   setup can be reproduced later, then run `gameright --version`
+   Install the latest published release — do not pin it:
+   GameRight is latest-always, and a pinned install strands a
+   project on a stale harness. Then run `gameright --version`
    and keep the version for your report: a setup that cannot
    name its tool version cannot be reproduced or compared.
 2. Read GameRight's adoption guide and follow it:
@@ -61,10 +61,16 @@ Set up GameRight in this game repo.
 <!-- try-it-prompt:end -->
 
 Two steps in that prompt carry more weight than they look.
-**Pin and report the version** (step 1): an unpinned install
-makes every later comparison — a check behaving differently, a
-benchmark number — unanswerable, because nobody can say which
-tool produced it. **Register the MCP surface** (step 4): the
+**Install latest, and report the version** (step 1): GameRight
+is latest-always (issue #392) — an install takes the current
+release, generated CI installs the latest at run time, and
+nothing pins a project to the version that happened to set it
+up, because a pinned install strands the project on a stale
+harness. What keeps a setup answerable is the report, not the
+pin: the version a setup names is the version its results are
+read against, and a comparison — a check behaving differently,
+a benchmark number — is only answerable when somebody can say
+which tool produced it. **Register the MCP surface** (step 4): the
 harness ships two surfaces over one registry, and a setup that
 never connects the MCP server is a partial configuration of the
 tool as shipped — the same discipline the full tier applies to
@@ -743,7 +749,7 @@ It carries three things:
 
 - **What was configured** — the surfaces adopted, the
   declarations made (a `code_roots` list, a declared
-  task-owner set, the pinned GameRight version), and the
+  task-owner set, the GameRight version installed), and the
   closing checks' verdicts.
 - **What was deliberately skipped, and why** — a surface
   the project has no use for yet, the full tier not taken,
@@ -809,7 +815,7 @@ are Godot's, written when the gates or shot runs launch it.
   or requires it. The boundary is drawn in
   [game-setup.md](game-setup.md#5-where-depthdriver-begins).
 - **No vendored copy of GameRight.** It stays installed
-  tooling, pinned by version.
+  tooling, kept at the latest published version.
 - **No surrender of your changelog's history** — see step 3.
 
 ## Full setup (opt-in): restructuring into GameRight's layout
@@ -1023,8 +1029,8 @@ repo:
   tree actually has — on a Python tree, the changelog,
   roadmap, code-map, contracts, load-graph, tasks, and
   file-cap jobs — and `setup ci --check` holds the
-  generated file true against the tree's pinned GameRight
-  version. Releases are cut with `assemble` from then on,
+  generated file true against the tree and the GameRight
+  that generates it. Releases are cut with `assemble` from then on,
   as in the Godot tier. A tree that wants the whole system
   in one run gets it from `gameright setup starter
   --code-root <dir>` (one flag per code root): the starter
@@ -1102,7 +1108,7 @@ so the set cannot pass over an empty tree:
   `gameright doc roadmap check --root .` PASSes,
   `gameright doc task check --root .` PASSes,
   `gameright setup ci --check --root .` PASSes against the
-  tree's pinned GameRight version, and
+  tree and the generating GameRight, and
   `gameright doc changelog next --root .` derives the
   tree's base version — the changelog discipline is live,
   not just filed.

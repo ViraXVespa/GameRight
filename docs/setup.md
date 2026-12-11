@@ -79,7 +79,8 @@ It detects the check surfaces the tree carries and writes
 (see [core.md](core.md)). Other CI systems get no generator — the
 workflow is a thin shell over these raw commands, run from the
 repo root on each pull request, and any CI can run them as-is
-(install `gameright` pinned to your project's version first):
+(install the latest `gameright` first — `pip install gameright`,
+never a pinned version):
 
 ```
 # the changelog entry check — the one job with plumbing: it needs
