@@ -5,11 +5,11 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 35703
+    "bytes": 35693
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 11447
+    "bytes": 11328
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
@@ -49,7 +49,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 33445
+    "bytes": 28449
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",

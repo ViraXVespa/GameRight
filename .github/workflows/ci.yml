@@ -33,19 +33,58 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: "4.7.2"
     steps:
       - uses: actions/checkout@v4
+      # The pip download cache (issue #332, CI audit S5): every
+      # job in this file restores pip's HTTP cache through
+      # setup-python, keyed by the hash of the dependency
+      # declarations (the root and package pyprojects) — a
+      # changed declaration is a changed hash and misses
+      # outright. What the cache holds is keyed by download URL
+      # and immutable on the index, so a restored entry can only
+      # ever be the file its URL names; the unpinned third-party
+      # names (Pillow, build, twine) resolve to new URLs when
+      # they release, never to a stale cached file.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            packages/*/pyproject.toml
       # External deps are a repo requirement (deps.toml), not optional
       # extras: install them before running the suite, so dep-backed
       # tests (media clip's ffmpeg/ffprobe work, the prove gates'
       # Godot work) actually run instead of silently skipping.
+      # The .deb downloads are cached in a workspace-local
+      # archives dir (issue #332): the key names the runner
+      # image and the package set, so a new image or a changed
+      # set misses outright. apt stays the judge of freshness —
+      # the package lists are fetched fresh every run, and a
+      # cached .deb is installed only when its version is the
+      # one the fresh lists name; a superseded cached file is
+      # simply not used, never silently served. The image
+      # version comes from a step output, not the env context:
+      # the runner sets $ImageVersion in the shell, but the
+      # env context does not carry it (this workflow's first
+      # cached run rendered the key with the version missing —
+      # the run log is the evidence).
+      - name: Name the runner image (for the apt cache key)
+        id: runner-image
+        run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Restore the apt package archive cache
+        uses: actions/cache@v4
+        with:
+          path: .apt-cache
+          key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
       - name: Install declared external deps (deps.toml)
         run: |
+          mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
           sudo apt-get update
-          sudo apt-get install -y ffmpeg xvfb fontconfig tesseract-ocr
+          sudo apt-get install -y -o Dir::Cache::Archives="$GITHUB_WORKSPACE/.apt-cache" ffmpeg xvfb fontconfig tesseract-ocr
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/.apt-cache"
           python3 -m pip install Pillow
       # gameright-core (packages/gameright-core) is the foundation
       # package the built-in toolsets now stand on — stdlib-only, so
@@ -133,19 +172,30 @@ jobs:
       # before unpacking it, and install the binary at the pinned
       # layout the tools discover (~/.local/share/godot/), with
       # GODOT_BIN naming it explicitly for the steps that follow.
-      # No workflow in this repo caches downloads, so the archive is
-      # fetched fresh each run (~60 MB, a few seconds).
+      # The archive itself is cached, keyed by the pinned version
+      # (issue #332) — a version bump is a new key and misses
+      # outright. The checksums file is NOT cached: it is fetched
+      # fresh on every run and the archive, cached or not, is
+      # verified against it, so a restored archive is never
+      # trusted unverified.
+      - name: Restore the Godot archive cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-cache
+          key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}
       - name: Install Godot (deps.toml)
-        env:
-          GODOT_VERSION: "4.7.2"
         run: |
           set -euo pipefail
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
           archive="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
           install_dir="$HOME/.local/share/godot"
-          mkdir -p "$install_dir" "$RUNNER_TEMP/godot"
+          cache_dir="$RUNNER_TEMP/godot-cache"
+          mkdir -p "$install_dir" "$RUNNER_TEMP/godot" "$cache_dir"
           cd "$RUNNER_TEMP/godot"
-          curl -fsSLO "$base/$archive"
+          if [ ! -f "$cache_dir/$archive" ]; then
+            curl -fsSL -o "$cache_dir/$archive" "$base/$archive"
+          fi
+          cp "$cache_dir/$archive" "$archive"
           curl -fsSLO "$base/SHA512-SUMS.txt"
           grep "  $archive\$" SHA512-SUMS.txt | sha512sum -c -
           unzip -q "$archive"
@@ -246,6 +296,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            packages/*/pyproject.toml
       - name: Install the build tooling
         run: python3 -m pip install build twine
       - name: Build every distribution into the wheelhouse
@@ -278,6 +332,8 @@ jobs:
   package-independence:
     needs: [list-packages, build-wheels]
     runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: "4.7.2"
     strategy:
       fail-fast: false
       matrix:
@@ -287,17 +343,33 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            packages/*/pyproject.toml
       - uses: actions/download-artifact@v4
         with:
           name: wheelhouse
           path: wheelhouse
       # Same external-deps story as the tests job: some suites drive
       # ffmpeg/Godot/tesseract-backed behaviour and must not silently
-      # skip for want of a binary.
+      # skip for want of a binary. Same apt archive cache as the
+      # tests job (issue #332) — same key, so the nine jobs share
+      # one entry: the first job to save it warms the rest.
+      - name: Name the runner image (for the apt cache key)
+        id: runner-image
+        run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Restore the apt package archive cache
+        uses: actions/cache@v4
+        with:
+          path: .apt-cache
+          key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
       - name: Install declared external deps (deps.toml)
         run: |
+          mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
           sudo apt-get update
-          sudo apt-get install -y ffmpeg xvfb fontconfig tesseract-ocr
+          sudo apt-get install -y -o Dir::Cache::Archives="$GITHUB_WORKSPACE/.apt-cache" ffmpeg xvfb fontconfig tesseract-ocr
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/.apt-cache"
       # Only the two Godot toolsets' suites ever invoke the Godot
       # binary. The other six packages' suites were verified to run
       # identically (same test count, same skips, all passing) with
@@ -305,18 +377,29 @@ jobs:
       # strings, injected fakes, or stubs for the absent toolset
       # (evidence in the PR for #258) — so their legs skip this
       # install instead of paying for a binary they cannot use.
+      # Same Godot archive cache as the tests job (issue #332):
+      # keyed by the pinned version, checksums still fetched
+      # fresh and verified in the install step below.
+      - name: Restore the Godot archive cache
+        if: matrix.package == 'gameright-godot' || matrix.package == 'gameright-godot-shot'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-cache
+          key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}
       - name: Install Godot (deps.toml)
         if: matrix.package == 'gameright-godot' || matrix.package == 'gameright-godot-shot'
-        env:
-          GODOT_VERSION: "4.7.2"
         run: |
           set -euo pipefail
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
           archive="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
           install_dir="$HOME/.local/share/godot"
-          mkdir -p "$install_dir" "$RUNNER_TEMP/godot"
+          cache_dir="$RUNNER_TEMP/godot-cache"
+          mkdir -p "$install_dir" "$RUNNER_TEMP/godot" "$cache_dir"
           cd "$RUNNER_TEMP/godot"
-          curl -fsSLO "$base/$archive"
+          if [ ! -f "$cache_dir/$archive" ]; then
+            curl -fsSL -o "$cache_dir/$archive" "$base/$archive"
+          fi
+          cp "$cache_dir/$archive" "$archive"
           curl -fsSLO "$base/SHA512-SUMS.txt"
           grep "  $archive\$" SHA512-SUMS.txt | sha512sum -c -
           unzip -q "$archive"
@@ -380,6 +463,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            packages/*/pyproject.toml
       - uses: actions/download-artifact@v4
         with:
           name: wheelhouse
