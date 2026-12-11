@@ -338,6 +338,49 @@ class OcrTests(unittest.TestCase):
             self.assertGreater(row["conf"], 50, row)
 
 
+class TesseractExeTests(unittest.TestCase):
+    """Issue #303: the Tesseract setting's name is $GAMERIGHT_TESSERACT;
+    the legacy $WDB_TESSERACT is a one-release deprecated fallback that
+    speaks up when it is used."""
+
+    def _exe_file(self, td: str) -> Path:
+        exe = Path(td) / "faketesseract"
+        exe.write_text(FAKE_TESSERACT, encoding="utf-8")
+        exe.chmod(0o755)
+        return exe
+
+    def _exe_with_env(self, env: dict) -> tuple[str, str]:
+        err = io.StringIO()
+        with mock.patch.dict(os.environ, {}, clear=True):
+            os.environ.update(env)
+            with mock.patch.object(sys, "stderr", err):
+                return images.tesseract_exe(), err.getvalue()
+
+    def test_primary_name_wins_and_is_quiet(self):
+        with tempfile.TemporaryDirectory() as td:
+            exe = self._exe_file(td)
+            got, err = self._exe_with_env(
+                {"GAMERIGHT_TESSERACT": str(exe), "WDB_TESSERACT": str(exe)})
+            self.assertEqual(got, str(exe))
+            self.assertEqual(err, "")
+
+    def test_legacy_name_falls_back_with_a_notice(self):
+        with tempfile.TemporaryDirectory() as td:
+            exe = self._exe_file(td)
+            got, err = self._exe_with_env({"WDB_TESSERACT": str(exe)})
+            self.assertEqual(got, str(exe))
+            self.assertIn("deprecated", err)
+            self.assertIn("GAMERIGHT_TESSERACT", err)
+
+    def test_env_names_naming_no_file_fall_through_to_path(self):
+        got, err = self._exe_with_env(
+            {"PATH": os.environ.get("PATH", ""),
+             "GAMERIGHT_TESSERACT": "/no/such/tesseract",
+             "WDB_TESSERACT": "/no/such/tesseract"})
+        self.assertEqual(got, shutil.which("tesseract") or "")
+        self.assertEqual(err, "")
+
+
 class TextsizeTests(unittest.TestCase):
     CFG = {
         "min_css": 12, "viewports": {"css": [400, 800, 1.0]},
