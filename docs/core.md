@@ -126,8 +126,11 @@ tools are the generic commands.
 The checks are CI-ready — headless commands with exit codes — and
 this command writes the wiring. It reads the tree, finds the check
 surfaces the tree actually carries, and generates
-`.github/workflows/gameright.yml` — one job per wired surface,
-gameright pinned to the version doing the generating:
+`.github/workflows/gameright.yml` — one job per wired surface.
+Every job installs the latest published gameright at run time
+(issue #392: no generated file pins a consumer to the version
+that generated it) and reports the version it resolved, in its
+log and step summary, before its check runs:
 
 - the **changelog scheme** (`CHANGELOG.md`, or entries under
   `changelog/unreleased/`) → a pull-request job running
