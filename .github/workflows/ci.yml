@@ -86,86 +86,117 @@ jobs:
           sudo apt-get install -y -o Dir::Cache::Archives="$GITHUB_WORKSPACE/.apt-cache" ffmpeg xvfb fontconfig tesseract-ocr
           sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/.apt-cache"
           python3 -m pip install Pillow
-      # gameright-core (packages/gameright-core) is the foundation
-      # package the built-in toolsets now stand on — stdlib-only, so
-      # installing it costs nothing — and the CLI imports it on every
-      # run, while the bridge test and the package's own suite below
-      # actually run.
-      - name: Install the gameright-core package (stdlib-only)
-        run: python3 -m pip install ./packages/gameright-core
-      # gameright-img (packages/gameright-img) carries the imglib
-      # library folded in; the library's deps are declared in that
-      # package's own pyproject, not in deps.toml — that boundary
-      # stands. But its tests are this repo's tests too: install the
-      # package itself (one place for the pins: its own metadata) so
-      # the bridge test in tests/ and the package's own suite below
-      # actually run instead of skipping for want of numpy/OpenCV.
-      # (This install also puts the img group's `gameright.commands`
-      # entry point on the machine, like the other toolset installs
-      # below; the root distribution declares it as a dependency.)
-      - name: Install the gameright-img package (the folded imglib library's declared deps)
-        run: python3 -m pip install ./packages/gameright-img
-      # gameright-doc (packages/gameright-doc) is the first built-in
-      # toolset split into its own distribution (step 4) — stdlib-only
-      # over gameright-core. Installing it puts the doc group's
-      # `gameright.commands` entry point on the machine, and the root
-      # distribution below declares it as a dependency.
-      - name: Install the gameright-doc package (stdlib-only)
-        run: python3 -m pip install ./packages/gameright-doc
-      # gameright-media (packages/gameright-media) is the second
-      # built-in toolset split into its own distribution (step 4) —
-      # over gameright-core plus Pillow (declared in its pyproject
-      # since step 7; ffmpeg/ffprobe are external deps, installed
-      # above). Installing it puts the media group's
-      # `gameright.commands` entry point on the machine, and the root
-      # distribution below declares it as a dependency.
-      - name: Install the gameright-media package
-        run: python3 -m pip install ./packages/gameright-media
-      # gameright-look (packages/gameright-look) is the third built-in
-      # toolset split into its own distribution (step 4) — stdlib-only
-      # over gameright-core. Installing it puts the look group's
-      # generic commands' `gameright.commands` entry point on the
-      # machine, and the root distribution below declares it as a
-      # dependency. (The look group's Godot third ships in the
-      # gameright-godot package, installed below.)
-      - name: Install the gameright-look package (stdlib-only)
-        run: python3 -m pip install ./packages/gameright-look
-      # gameright-prove (packages/gameright-prove) is the fourth
-      # built-in toolset split into its own distribution (step 4) —
-      # stdlib-only over gameright-core. Installing it puts the prove
-      # group's generic commands' `gameright.commands` entry point on
-      # the machine, and the root distribution below declares it as a
-      # dependency. (The prove group's Godot half ships in the
-      # gameright-godot package, installed below.)
-      - name: Install the gameright-prove package (stdlib-only)
-        run: python3 -m pip install ./packages/gameright-prove
-      # gameright-godot (packages/gameright-godot) is the Godot
-      # toolset split (step 5) — stdlib-only over gameright-core,
-      # gameright-doc and gameright-prove (all installed above, since
-      # pip must find those declared deps already present). It also
-      # carries the godot_qa kit folded in, so installing it is what
-      # makes `gameright prove deps` below find the godot_qa module
-      # present, while the bridge test and the package's own suite
-      # (the kit's included) actually run.
-      - name: Install the gameright-godot package (stdlib-only)
-        run: python3 -m pip install ./packages/gameright-godot
-      # gameright-godot-shot (packages/gameright-godot-shot) is the
-      # Godot shot toolset split (step 5) — stdlib-only over
-      # gameright-core (its movie encode reaches gameright-media's
-      # clip module lazily, and gameright-media is installed above).
-      # Installing it puts the shot group's `gameright.commands`
-      # entry point on the machine, and the root distribution below
-      # declares it as a dependency.
-      - name: Install the gameright-godot-shot package (stdlib-only)
-        run: python3 -m pip install ./packages/gameright-godot-shot
-      # The gameright distribution (repo root) is a pure metapackage
-      # since issue #98: exact pins on the toolsets above, no code or
-      # entry points of its own — each toolset install above is what
-      # put that toolset's `gameright.commands` entry points on the
-      # machine. Installing the metapackage here proves the umbrella
-      # itself installs cleanly over them.
-      - name: Install the gameright package (the pure metapackage)
-        run: python3 -m pip install .
+      # The package installs: membership and order are DERIVED
+      # from the tree, never hand-listed (issue #372). Membership
+      # is every packages/*/pyproject.toml — the same derivation
+      # the list-packages job below feeds the independence matrix
+      # — and the order is a topological sort over the GameRight
+      # dependencies each package declares in its own pyproject.
+      # The reasoning that used to ride eight per-step comments
+      # now rides the declarations themselves, and the step prints
+      # each package's declared GameRight deps as the reason for
+      # its place in the order. A new package joins this chain by
+      # existing: give it a directory and a pyproject and it
+      # installs in the position its declared deps earn, with no
+      # edit here. A dependency cycle among the declarations
+      # fails the step in plain words naming the stuck packages.
+      #
+      # Why order matters at all: pip installs each package from
+      # its directory, and a package whose declared GameRight deps
+      # are not yet installed sends pip to the index for them —
+      # the published dists, carrying the same version numbers —
+      # and this job would test published code against this tree's
+      # suites (the trap the independence legs document, PR #59).
+      # Third-party deps (img's numpy/OpenCV, media's Pillow) are
+      # declared in each package's own pyproject, not deps.toml,
+      # and pip resolves them from the index during that package's
+      # install, exactly as the hand chain did — that boundary
+      # stands. One reach is NOT a declared dep and so does not
+      # order the chain: gameright-godot-shot's movie encode
+      # reaches gameright-media's clip module lazily at runtime;
+      # media is installed before any suite runs, which is all
+      # that reach needs. The metapackage still installs last,
+      # after the loop: it is a pure metapackage (issue #98) —
+      # exact pins on the toolsets, no code of its own — so
+      # installing it proves the umbrella installs cleanly over
+      # what the loop put on the machine.
+      - name: Install the tree's packages (membership and order derived from the tree)
+        run: |
+          set -euo pipefail
+          python3 - > "$RUNNER_TEMP/install-order.txt" <<'PYEOF'
+          import re
+          import sys
+          import tomllib
+          from pathlib import Path
+
+
+          def norm(name):
+              return re.sub(r"[-_.]+", "-", name).lower()
+
+
+          def dep_name(spec):
+              m = re.match(r"\s*([A-Za-z0-9._-]+)", spec)
+              return norm(m.group(1).rstrip("._-")) if m else ""
+
+
+          pkgs = {}
+          for p in sorted(Path("packages").iterdir()):
+              py = p / "pyproject.toml"
+              if not py.is_file():
+                  continue
+              data = tomllib.loads(py.read_text(encoding="utf-8"))
+              pkgs[norm(data["project"]["name"])] = (
+                  p.name,
+                  data["project"].get("dependencies", []),
+              )
+
+          internal = {}
+          for name, (dirname, deps) in pkgs.items():
+              internal[name] = sorted(
+                  {d for d in (dep_name(s) for s in deps) if d in pkgs and d != name}
+              )
+
+          order, placed, remaining = [], set(), dict(internal)
+          while remaining:
+              ready = sorted(
+                  n for n, ds in remaining.items() if all(d in placed for d in ds)
+              )
+              if not ready:
+                  stuck = ", ".join(sorted(remaining))
+                  print(
+                      "::error::The declared GameRight dependencies form a cycle; "
+                      f"no install order exists. Stuck packages: {stuck}. "
+                      "Break the cycle in the packages' pyproject.toml declarations.",
+                      file=sys.stderr,
+                  )
+                  sys.exit(1)
+              nxt = ready[0]
+              order.append(nxt)
+              placed.add(nxt)
+              del remaining[nxt]
+
+          for name in order:
+              deps = internal[name]
+              if deps:
+                  reason = (
+                      "installs after "
+                      + ", ".join(deps)
+                      + " — its declared GameRight deps, which pip must find "
+                      "already installed"
+                  )
+              else:
+                  reason = "declares no GameRight deps"
+              print(f"Derived install order: {name} — {reason}", file=sys.stderr)
+              print(pkgs[name][0])
+          PYEOF
+          while read -r pkg; do
+            echo "::group::Install $pkg"
+            python3 -m pip install "./packages/$pkg"
+            echo "::endgroup::"
+          done < "$RUNNER_TEMP/install-order.txt"
+          echo "::group::Install the gameright package (the pure metapackage)"
+          python3 -m pip install .
+          echo "::endgroup::"
       # Godot is a declared dep too (deps.toml): fetch the pinned
       # release from the Godot project's official GitHub releases,
       # verify the archive against the release's own SHA512 checksums
