@@ -1,7 +1,7 @@
 [
   {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 41721
+    "bytes": 40463
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
@@ -193,7 +193,7 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/ship.py",
-    "bytes": 66665
+    "bytes": 66802
   },
   {
     "path": "packages/gameright-godot/src/godot_qa/dupes.py",

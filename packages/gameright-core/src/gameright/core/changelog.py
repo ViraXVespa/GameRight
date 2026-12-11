@@ -10,11 +10,16 @@ independent semver:
   and whether it **ships** — whether it changes the tools' behavior for
   the game repos that consume them (``ship: yes``) or is repo-internal
   (``ship: no``). There are no exempt changes.
-- The version is **derived, never stamped**: the newest version heading
-  in ``CHANGELOG.md`` (the reviewed, ordered record of releases; the
-  ``v*`` tags are placed from it, and are the fallback while the
-  changelog has no version heading yet) raised by the largest pending
-  bump. Headings are recognized in the common shapes — ``## 1.2.3``,
+- The version is **derived, never stamped**, under the repo's
+  derivation mode (``gameright.core.changelogpool``): **sequential**
+  by default — each entry names the pending chain's next step, so
+  the pool reads as a sequence and the release takes its end — or
+  **pooled**, declared in ``changelog/mode``, where every entry
+  names the one version the newest heading in ``CHANGELOG.md``
+  (the reviewed, ordered record of releases; the ``v*`` tags are
+  placed from it, and are the fallback while the changelog has no
+  version heading yet) raised by the largest pending bump makes.
+  Headings are recognized in the common shapes — ``## 1.2.3``,
   ``## v1.2.3``, ``## [1.2.3]``, ``## [v1.2.3]`` — read as written,
   never rewritten; a heading that looks like a version but parses as
   none makes derivation refuse, naming it, instead of falling back
@@ -55,13 +60,25 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
+from .changelogpool import (
+    BUMPS,
+    ENTRY_RE,
+    Entry,
+    EntryError,
+    Version,
+    apply_bump,
+    declared_reset,
+    largest_bump,
+    load_entries,
+    next_version,
+    parse_entry,
+    parse_mode_declaration,
+    parse_version,
+    read_mode,
+)
 from .found import _git, _root
 
-BUMPS = ("patch", "minor", "major")  # in rising order of weight
-_BUMP_WEIGHT = {name: i for i, name in enumerate(BUMPS)}
 
-ENTRY_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$")
-_VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 # The version-heading shapes derivation recognizes in a CHANGELOG.md:
 # GameRight's own ``## 1.2.3`` (with any suffix, e.g. `` — 2026-01-01``),
 # the ``v``-prefixed ``## v1.2.3``, and Keep-a-Changelog's bracketed
@@ -91,134 +108,6 @@ _INIT_VERSION_RE = re.compile(r'(__version__\s*=\s*")(\d+\.\d+\.\d+)(")')
 # check holds them to it. Matched only in the root pyproject.
 _PIN_RE = re.compile(r'("(gameright(?:-[a-z0-9]+)*)==)(\d+\.\d+\.\d+)(")')
 
-
-class EntryError(ValueError):
-    """An entry file (or the pending pool) is malformed."""
-
-
-@dataclass(frozen=True)
-class Version:
-    major: int
-    minor: int
-    patch: int
-
-    def __str__(self) -> str:
-        return f"{self.major}.{self.minor}.{self.patch}"
-
-
-@dataclass(frozen=True)
-class Entry:
-    """One parsed entry file."""
-
-    name: str  # filename, e.g. "0.2.0-context-command.md"
-    label: Version  # the version in the filename — a label, not a promise
-    slug: str
-    bump: str  # major | minor | patch
-    ship: bool
-    summary: str
-    reset: Version | None = None  # declared version-line restart target
-
-
-def parse_version(text: str) -> Version:
-    match = _VERSION_RE.match(text.strip())
-    if not match:
-        raise EntryError(f"not a version: {text!r}")
-    return Version(*(int(part) for part in match.groups()))
-
-
-def apply_bump(version: Version, bump: str) -> Version:
-    if bump == "major":
-        return Version(version.major + 1, 0, 0)
-    if bump == "minor":
-        return Version(version.major, version.minor + 1, 0)
-    if bump == "patch":
-        return Version(version.major, version.minor, version.patch + 1)
-    raise EntryError(f"unknown bump {bump!r}; expected one of {BUMPS}")
-
-
-def largest_bump(bumps: list[str]) -> str | None:
-    if not bumps:
-        return None
-    return max(bumps, key=lambda b: _BUMP_WEIGHT[b])
-
-
-def parse_entry(name: str, text: str) -> Entry:
-    """Parse one entry file's contents. Raises EntryError if malformed.
-
-    Format: ``key: value`` header lines (``bump`` and ``ship`` required;
-    ``reset`` optional), a blank line, then the plain-words summary.
-    """
-    match = ENTRY_RE.match(name)
-    if not match:
-        raise EntryError(
-            f"{name}: filename must be M.m.p-<slug>.md (e.g. 0.2.0-my-change.md)"
-        )
-    label = Version(*(int(part) for part in match.groups()[:3]))
-    slug = match.group(4)
-    lines = text.splitlines()
-    header: dict[str, str] = {}
-    index = 0
-    while index < len(lines):
-        line = lines[index]
-        if not line.strip():
-            index += 1
-            break
-        key, sep, value = line.partition(":")
-        if not sep or key.strip() not in ("bump", "ship", "reset"):
-            break
-        header[key.strip()] = value.strip()
-        index += 1
-    summary = "\n".join(lines[index:]).strip()
-    bump = header.get("bump", "")
-    if bump not in BUMPS:
-        raise EntryError(f"{name}: header needs 'bump: major|minor|patch'")
-    ship_raw = header.get("ship", "")
-    if ship_raw not in ("yes", "no"):
-        raise EntryError(f"{name}: header needs 'ship: yes|no'")
-    reset = None
-    if "reset" in header:
-        try:
-            reset = parse_version(header["reset"])
-        except EntryError:
-            raise EntryError(
-                f"{name}: header 'reset' must be a version (e.g. reset: 0.1.0)"
-            ) from None
-    if not summary:
-        raise EntryError(f"{name}: summary is empty")
-    return Entry(
-        name=name,
-        label=label,
-        slug=slug,
-        bump=bump,
-        ship=ship_raw == "yes",
-        summary=summary,
-        reset=reset,
-    )
-
-
-def load_entries(unreleased: Path) -> tuple[list[Entry], list[str]]:
-    """Parse every entry file in the unreleased folder.
-
-    Returns (entries, problems): files that are not entries (README,
-    .gitkeep) are skipped; files that look like entries but do not parse
-    come back as problem strings, never an exception.
-    """
-    entries: list[Entry] = []
-    problems: list[str] = []
-    if not unreleased.is_dir():
-        return entries, problems
-    for path in sorted(unreleased.iterdir()):
-        if path.suffix != ".md" or path.name == "README.md":
-            continue
-        try:
-            entries.append(parse_entry(path.name, path.read_text(encoding="utf-8")))
-        except EntryError as exc:
-            problems.append(str(exc))
-        except UnicodeDecodeError as exc:
-            problems.append(f"{path.name}: not readable as UTF-8 ({exc})")
-        except OSError as exc:
-            problems.append(f"{path.name}: unreadable ({exc})")
-    return entries, problems
 
 
 def _read_changelog(path: Path) -> str:
@@ -342,35 +231,49 @@ def base_from(tags: list[str], changelog_text: str) -> tuple[Version, str]:
     raise EntryError("no base version: no v* tags and no version in CHANGELOG.md")
 
 
-def declared_reset(entries: list[Entry]) -> Version | None:
-    """The version-line restart target declared by a pool, if any.
 
-    An entry carrying a ``reset: M.m.p`` header declares that its
-    release restarts the version line at exactly that version instead
-    of deriving one. Every declaration in the pool must agree.
-    """
-    targets = {entry.reset for entry in entries if entry.reset is not None}
-    if len(targets) > 1:
-        raise EntryError(
-            "conflicting reset declarations: "
-            + ", ".join(sorted(str(target) for target in targets))
-        )
-    return targets.pop() if targets else None
-
-
-def next_version(base: Version, entries: list[Entry]) -> Version | None:
-    """The version a pool releases as; None when nothing pends.
-
-    A declared reset wins outright; otherwise the base raised by the
-    largest pending bump.
-    """
-    bump = largest_bump([entry.bump for entry in entries])
-    if bump is None:
+def sequential_version(entries: list[Entry]) -> Version | None:
+    """The sequential chain's end; None when nothing pends. A
+    declared reset wins outright; otherwise the highest entry
+    label — the last step of the chain the names record."""
+    if not entries:
         return None
     reset = declared_reset(entries)
     if reset is not None:
         return reset
-    return apply_bump(base, bump)
+    return max(
+        (entry.label for entry in entries),
+        key=lambda v: (v.major, v.minor, v.patch),
+    )
+
+
+def derive_version(
+    base: Version, entries: list[Entry], mode: str
+) -> Version | None:
+    """The version a pool releases as, under a derivation mode:
+    pooled is ``next_version``; sequential is the chain's end. A
+    declared reset wins in both modes."""
+    if mode == "pooled":
+        return next_version(base, entries)
+    return sequential_version(entries)
+
+
+def chain_head(base: Version, pending: list[Entry]) -> Version:
+    """Where a sequential chain stands before a new entry joins:
+    the pending pool's own chain end, or the base when nothing
+    pends. A pooled pool's labels all name its derived version,
+    so the head is that version — the migration starting point."""
+    head = sequential_version(pending)
+    return head if head is not None else base
+
+
+def expected_label(base: Version, pending: list[Entry], entry: Entry) -> Version:
+    """The label a new entry must carry in a sequential changelog:
+    the standing chain head raised by the entry's own bump — or
+    its declared reset target, which a restart entry names."""
+    if entry.reset is not None:
+        return entry.reset
+    return apply_bump(chain_head(base, pending), entry.bump)
 
 
 def parse_diff(text: str) -> list[tuple[str, str]]:
@@ -411,6 +314,8 @@ class ChangeSet:
     base: Version = Version(0, 0, 0)
     version_file: Version | None = None  # root pyproject version in the new tree
     problems: list[str] = field(default_factory=list)  # parse problems, pre-gathered
+    derivation: str = "sequential"  # the repo's declared derivation mode
+    base_pending: list[Entry] = field(default_factory=list)  # entries pending at the base
 
 
 @dataclass
@@ -433,9 +338,11 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     A normal change set carries exactly one new (or corrected) entry and
     deletes none. A release change set deletes pending entries, changes
     CHANGELOG.md, and leaves no entries pending; its new top version must
-    be the base raised by the largest bump the consumed entries carried —
+    be the version the consumed entries derive under the repo's mode —
     or the restart target a consumed entry declares with ``reset:`` —
-    and the package version file must match it.
+    and the package version file must match it. In a sequential repo a
+    new entry must also carry the chain's next-step label (see
+    ``expected_label``); a pooled repo's names are labels only.
     """
     problems = list(cs.problems)
     if cs.removed and cs.changelog_changed:
@@ -445,7 +352,7 @@ def check_changeset(cs: ChangeSet) -> Verdict:
         if cs.pending:
             names = ", ".join(entry.name for entry in cs.pending)
             problems.append(f"a release leaves no entries pending, but found: {names}")
-        derived = next_version(cs.base, cs.removed)
+        derived = derive_version(cs.base, cs.removed, cs.derivation)
         restart = declared_reset(cs.removed)
         if (
             restart is None
@@ -501,7 +408,20 @@ def check_changeset(cs: ChangeSet) -> Verdict:
             problems.append(
                 f"{entry.name}: filename collides with an entry already pending"
             )
-    version = next_version(cs.base, cs.pending)
+    if cs.derivation == "sequential":
+        for entry in cs.touched:
+            if entry.name not in cs.added_names:
+                continue  # a correction keeps its standing chain step
+            expected = expected_label(cs.base, cs.base_pending, entry)
+            if entry.label != expected:
+                problems.append(
+                    f"{entry.name}: this changelog derives sequentially — "
+                    f"each entry names the chain's next step. The pending "
+                    f"chain stands at {chain_head(cs.base, cs.base_pending)}; "
+                    f"this entry's {entry.bump} bump makes {expected}, so "
+                    f"the entry must be named {expected}-{entry.slug}.md"
+                )
+    version = derive_version(cs.base, cs.pending, cs.derivation)
     ships = any(entry.ship for entry in cs.pending) if cs.pending else None
     return Verdict(not problems, mode, problems, version, ships, len(cs.migrated))
 
@@ -594,6 +514,11 @@ def gather_changeset(
     pairs = parse_diff(diff_text)
     unreleased = root / UNRELEASED_REL
     pending, problems = load_entries(unreleased)
+    # The mode is the new tree's declaration: a change that switches
+    # the repo's mode is judged under the mode it leaves standing.
+    derivation, mode_problem = read_mode(unreleased.parent)
+    if mode_problem:
+        problems.append(mode_problem)
     diff_added = {
         path.rsplit("/", 1)[-1]
         for status, path in pairs
@@ -687,6 +612,8 @@ def gather_changeset(
         base=base,
         version_file=_package_version(root),
         problems=problems,
+        derivation=derivation,
+        base_pending=base_entries,
     )
 
 
@@ -728,7 +655,10 @@ def assemble(
     changelog_path = root / CHANGELOG_REL
     changelog_text = _read_changelog(changelog_path)
     base, _source = base_from(git_tags(root), changelog_text)
-    version = next_version(base, entries)
+    derivation, mode_problem = read_mode(unreleased.parent)
+    if mode_problem:
+        raise EntryError(mode_problem)
+    version = derive_version(base, entries, derivation)
     assert version is not None  # entries is non-empty
     if declared_reset(entries) is None and version in changelog_versions(changelog_text):
         raise EntryError(f"version {version} is already in CHANGELOG.md")
@@ -909,6 +839,9 @@ def changelog(ctx) -> tuple[str, dict]:
 
     if action == "next":
         entries, problems = load_entries(unreleased)
+        derivation, mode_problem = read_mode(unreleased.parent)
+        if mode_problem:
+            problems = [*problems, mode_problem]
         changelog_path = root / CHANGELOG_REL
         try:
             text = _read_changelog(changelog_path) if changelog_path.is_file() else ""
@@ -921,8 +854,9 @@ def changelog(ctx) -> tuple[str, dict]:
         # fresh-repo fallback) must be visible to a caller reading
         # only the verdict.
         base_from_field = "tag" if source.startswith("tag ") else "changelog"
-        version = next_version(base, entries)
+        version = derive_version(base, entries, derivation)
         ctx.out.line(f"base: {base} (from {source})")
+        ctx.out.line(f"derivation: {derivation}")
         ctx.out.line(f"pending entries: {len(entries)}")
         for problem in problems:
             ctx.out.line(f"problem: {problem}")
@@ -932,6 +866,7 @@ def changelog(ctx) -> tuple[str, dict]:
                 "action": "next",
                 "base": str(base),
                 "base_from": base_from_field,
+                "derivation": derivation,
                 "version": "none",
             }
         ships = any(entry.ship for entry in entries)
@@ -941,6 +876,7 @@ def changelog(ctx) -> tuple[str, dict]:
             "action": "next",
             "base": str(base),
             "base_from": base_from_field,
+            "derivation": derivation,
             "version": str(version),
             "ships": "yes" if ships else "no",
         }
@@ -984,6 +920,9 @@ def changelog(ctx) -> tuple[str, dict]:
         return "FAIL", {"action": "check"}
     if diff_text is None:
         entries, problems = load_entries(unreleased)
+        _derivation, mode_problem = read_mode(unreleased.parent)
+        if mode_problem:
+            problems = [*problems, mode_problem]
         for problem in problems:
             ctx.out.line(f"problem: {problem}")
         ctx.out.line(f"pending entries: {len(entries)} (all well-formed)"
@@ -1009,7 +948,7 @@ def changelog(ctx) -> tuple[str, dict]:
         )
     for problem in verdict.problems:
         ctx.out.line(f"problem: {problem}")
-    fields: dict = {"action": "check", "mode": verdict.mode}
+    fields: dict = {"action": "check", "mode": verdict.mode, "derivation": cs.derivation}
     if verdict.version is not None:
         fields["version"] = str(verdict.version)
     if verdict.ships is not None:
