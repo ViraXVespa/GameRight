@@ -34,7 +34,13 @@ FULL_TREE_FILES = {
     "deps.toml": '[git]\nkind = "program"\nrequired = true\n',
     "design/roadmap.yaml": "milestones: []\n",
     "design/code-map.md": "# Code map\n",
-    "design/routes.yaml": "code_roots: [scripts]\n",
+    "design/routes.yaml": (
+        "code_roots: [scripts]\n"
+        "doors:\n"
+        "  overview:\n"
+        "    file: design/overview.md\n"
+        "    jobs: {}\n"
+    ),
     "design/prove_rules.yaml": "checks: {}\n",
     "scripts/tool.py": "print('hi')\n",
     "scripts/game.gd": "extends Node\n",
@@ -182,16 +188,56 @@ class SurfaceDetectionTests(unittest.TestCase):
 
     def test_code_map_surface_is_the_map_file(self):
         # doc code-map check INFO-skips over a missing map, so
-        # routes alone do not earn the job. The routes file is the
-        # load-graph check's whole universe, though, so readable
-        # routes earn that job beside contracts (#139/#141) — the
-        # exact set asserted here pins both halves.
+        # routes alone do not earn the job — the map file is the
+        # surface, and the exact set asserted here pins it.
         with make_tree({"design/routes.yaml": "code_roots: [scripts]\n"}) as root:
             surfaces, _ = detect_surfaces(Path(root))
-        self.assertEqual(surfaces, ["contracts", "load-graph"])
+        self.assertEqual(surfaces, [])
         with make_tree({"design/code-map.md": "# Code map\n"}) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(surfaces, ["code-map"])
+
+    def test_routing_surfaces_are_earned_by_doors_not_the_file(self):
+        # Issue #339: routes.yaml is also where the caps layer
+        # reads code_roots / file_types, so a tree that declares
+        # the file for the caps alone — the game tree's position,
+        # its doors adoption declined on the record — earns
+        # neither routing surface. Declared doors earn both
+        # (#139/#141: the routing check is a CI citizen from
+        # lay-down). An empty or misshapen doors section
+        # declares no doors.
+        caps_only = {
+            "design/routes.yaml": "code_roots: [scripts]\n",
+            "scripts/tool.py": "print('hi')\n",
+            "design/notes.md": "# Notes\n",
+        }
+        with make_tree(caps_only) as root:
+            surfaces, problems = detect_surfaces(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(surfaces, ["file-cap"])
+        for routes in (
+            "boot:\n  agents: README.md\n",
+            "code_roots: [scripts]\ndoors: {}\n",
+            "code_roots: [scripts]\ndoors: [a, b]\n",
+        ):
+            with make_tree({"design/routes.yaml": routes}) as root:
+                surfaces, problems = detect_surfaces(Path(root))
+            self.assertEqual(problems, [])
+            self.assertNotIn("contracts", surfaces)
+            self.assertNotIn("load-graph", surfaces)
+        doors = {
+            "design/routes.yaml": (
+                "code_roots: [scripts]\n"
+                "doors:\n"
+                "  overview:\n"
+                "    file: design/overview.md\n"
+                "    jobs: {}\n"
+            ),
+        }
+        with make_tree(doors) as root:
+            surfaces, problems = detect_surfaces(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(surfaces, ["contracts", "load-graph"])
 
     def test_tasks_surface_is_the_tasks_folder(self):
         # doc task check fails over a missing folder, so the
@@ -202,17 +248,19 @@ class SurfaceDetectionTests(unittest.TestCase):
 
     def test_file_cap_needs_code_under_the_roots(self):
         # Routes declared but no code under them: file-cap would
-        # INFO over the empty universe, so no job.
+        # INFO over the empty universe, so no job. (The routes
+        # here declare no doors, so no routing surface stands
+        # beside it either — issue #339.)
         with make_tree({"design/routes.yaml": "code_roots: [scripts]\n"}) as root:
             surfaces, _ = detect_surfaces(Path(root))
-        self.assertEqual(surfaces, ["contracts", "load-graph"])
+        self.assertEqual(surfaces, [])
         files = {
             "design/routes.yaml": "code_roots: [scripts]\n",
             "scripts/tool.py": "print('hi')\n",
         }
         with make_tree(files) as root:
             surfaces, _ = detect_surfaces(Path(root))
-        self.assertEqual(surfaces, ["contracts", "load-graph", "file-cap"])
+        self.assertEqual(surfaces, ["file-cap"])
 
     def test_file_cap_uses_default_roots_and_types_undeclared(self):
         with make_tree({"scripts/game.gd": "extends Node\n"}) as root:
@@ -253,12 +301,12 @@ class SurfaceDetectionTests(unittest.TestCase):
         }
         with make_tree(files) as root:
             surfaces, _ = detect_surfaces(Path(root))
-        self.assertEqual(surfaces, ["contracts", "load-graph", "file-cap"])
+        self.assertEqual(surfaces, ["file-cap"])
         # A .py file alone is not a configured type here.
         files.pop("src/main.rs")
         with make_tree(files) as root:
             surfaces, _ = detect_surfaces(Path(root))
-        self.assertEqual(surfaces, ["contracts", "load-graph"])
+        self.assertEqual(surfaces, [])
 
     def test_deps_surface_is_a_carried_manifest(self):
         with make_tree({"deps.toml": FULL_TREE_FILES["deps.toml"]}) as root:

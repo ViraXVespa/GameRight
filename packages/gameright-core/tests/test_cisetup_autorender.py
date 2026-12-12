@@ -66,7 +66,17 @@ class AutoRenderBuildTests(unittest.TestCase):
         self.assertEqual(auto, render_autorender_workflow(__version__))
 
     def test_auto_render_needs_a_renderable_surface(self):
-        files = {"design/routes.yaml": "code_roots: [scripts]\n"}
+        # Doors earn the routing surfaces (issue #339), neither
+        # of which has a render — the auto-render file stays
+        # unwritten beside the checks workflow.
+        files = {
+            "design/routes.yaml": (
+                "doors:\n"
+                "  overview:\n"
+                "    file: design/overview.md\n"
+                "    jobs: {}\n"
+            )
+        }
         with make_tree(files) as root:
             found = build_ci(Path(root), auto_render=True)
             self.assertFalse((Path(root) / AUTORENDER_WORKFLOW_REL).exists())
