@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.4 · registry: 87 commands · sha256: 1b506bcb1f625307548c87510e6175fad33acef4fe3718a0ece3a17bfa457545 -->
+<!-- producer: gameright 0.2.4 · registry: 88 commands · sha256: 64cbb4133f65d73f1a1cf966ed2a701dd6cb40e2857543fd5207a3f59fdcc3cd -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -34,6 +34,16 @@ RESULT INFO group=media</pre>
 <p>Assemble an animatic from still panels: per-panel holds under slow push-ins, hard cuts, a white gutter-flash at page turns, and a sound-design cue layout (no score) — panels manifest + dwell map in, MP4 + timeline manifest out.</p>
 <p class="label">What it produces</p>
 <p>The assembled animatic MP4 — panels held under slow push-ins, hard cuts, a white gutter-flash at page turns, the sound-design cue layout — plus its timeline manifest: per panel the file, dwell and film start/end; per cue the anchor and placed, or unplaced with its reason.</p>
+<p class="label">Who it is for</p>
+<p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-media-audiocheck" data-command="media audiocheck">
+<h3><code>gameright media audiocheck</code></h3>
+<p>Verify a delivered file&#x27;s audio against its source: template offset in ms, the attack peak&#x27;s frame, RMS continuity, the closing fade — verdicts in plain words.</p>
+<p class="label">What it produces</p>
+<p>Verdicts in plain words, with the measured numbers: the template&#x27;s offset in the delivered file in milliseconds with its correlation strength, the attack peak&#x27;s frame, the RMS continuity windows (a silent interior window is a dropout), and the closing fade&#x27;s fall. Nothing is written — it is proof about a delivered file, not an edit.</p>
 <p class="label">Who it is for</p>
 <p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
 <p class="label">Try it</p>

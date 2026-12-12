@@ -12,7 +12,7 @@ kind = "program"
 required = true
 find = ["ffmpeg"]
 version_args = ["-version"]
-needed_by = "gameright media clip — every clip operation runs ffmpeg; gameright media frames — extracts the sampled stills with ffmpeg; the media tests skip without it"
+needed_by = "gameright media clip — every clip operation runs ffmpeg; gameright media frames — extracts the sampled stills with ffmpeg; gameright media audiocheck — decodes the delivered file and the source template with ffmpeg; the media tests skip without it"
 get = "Install ffmpeg (apt: `sudo apt-get install ffmpeg`; Windows/macOS: a static build from https://ffmpeg.org/download.html) and keep it on PATH."
 
 [ffprobe]
@@ -20,7 +20,7 @@ kind = "program"
 required = true
 find = ["ffprobe"]
 version_args = ["-version"]
-needed_by = "gameright media clip — clip info reads media through ffprobe; gameright media frames — probes the frame count positions resolve against; the media tests skip without it"
+needed_by = "gameright media clip — clip info reads media through ffprobe; gameright media frames — probes the frame count positions resolve against; gameright media audiocheck — probes the audio streams it decodes; the media tests skip without it"
 get = "ffprobe ships with ffmpeg — installing ffmpeg (above) provides it."
 
 [fc-match]
