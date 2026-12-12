@@ -57,19 +57,11 @@ from pathlib import Path
 
 from . import gates
 from gameright.doc import docio
-from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _rel, code_roots
+from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _fail, _missing_root, _pass, _rel, code_roots
 
 
 class Refused(Exception):
     """A plain-words refusal: the handler turns it into a FAIL result."""
-
-
-def _fail(lines: list[str], **fields: object) -> Found:
-    return Found(lines=lines, status="FAIL", fields=fields)
-
-
-def _pass(lines: list[str], **fields: object) -> Found:
-    return Found(lines=lines, status="PASS", fields=fields)
 
 
 def _tree_root(ctx, anchor: Path | None = None) -> Path:

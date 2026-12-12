@@ -49,7 +49,7 @@ import re
 from pathlib import Path
 
 from . import docio
-from gameright.core.found import Found, _missing_root, _root, read_routes
+from gameright.core.found import Found, _fail, _missing_root, _pass, _root, read_routes
 from gameright.core.starter import _run_cli
 
 DESIGN = "design"
@@ -65,14 +65,6 @@ _UNSAFE = ('|', '"', "\n")
 
 class _Refused(Exception):
     """A plain-words refusal: the handler turns it into a FAIL result."""
-
-
-def _fail(lines: list[str], **fields: object) -> Found:
-    return Found(lines=lines, status="FAIL", fields=fields)
-
-
-def _pass(lines: list[str], **fields: object) -> Found:
-    return Found(lines=lines, status="PASS", fields=fields)
 
 
 def _title(slug: str) -> str:
@@ -222,7 +214,7 @@ def _tables(lines: list[str]) -> list[tuple[int, int, list[str]]]:
             j = i + 1
             while j + 1 < len(lines) and lines[j + 1].startswith("|"):
                 j += 1
-            cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+            cells = docio.table_cells(lines[i])
             out.append((i, j, cells))
             i = j + 1
         else:

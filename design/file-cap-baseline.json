@@ -21,7 +21,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/found.py",
-    "bytes": 56151
+    "bytes": 57216
   },
   {
     "path": "packages/gameright-core/src/gameright/core/generate.py",
@@ -85,7 +85,7 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
-    "bytes": 41101
+    "bytes": 41388
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
@@ -93,7 +93,7 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/patch.py",
-    "bytes": 20352
+    "bytes": 19910
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/prune.py",
@@ -101,19 +101,19 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 135253
+    "bytes": 135245
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/scaffold.py",
-    "bytes": 26200
+    "bytes": 25946
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/tasks.py",
-    "bytes": 29187
+    "bytes": 28745
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/tunables.py",
-    "bytes": 22322
+    "bytes": 21780
   },
   {
     "path": "packages/gameright-doc/tests/test_codemap.py",
@@ -129,7 +129,7 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 107370
+    "bytes": 106821
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py",
@@ -181,7 +181,7 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/lint.py",
-    "bytes": 65383
+    "bytes": 65161
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/look.py",

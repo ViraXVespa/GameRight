@@ -12,6 +12,10 @@ It also owns the doc group's path safety: a write target is resolved
 against the tree root and refused when it escapes the tree or points
 into ``.git`` — the doc commands edit a tree's documents, never its
 VCS internals and never anything outside it.
+
+And it holds the doc group's one markdown-table row parser
+(``table_cells`` / ``table_pair``), so every command reads a table
+row the same way.
 """
 from __future__ import annotations
 
@@ -41,6 +45,33 @@ def render(text: str, *, eol: str = "\n", bom: bool = False) -> bytes:
     """Encode LF-normalized text under an EOL/BOM pair."""
     body = text.replace("\n", eol) if eol == "\r\n" else text
     return (b"\xef\xbb\xbf" if bom else b"") + body.encode("utf-8")
+
+
+def table_cells(line: str) -> list[str]:
+    """The cells of one markdown table row line: the line stripped,
+    its outer pipes removed, split on the inner pipes, each cell
+    stripped. The one cell splitter the doc group shares — tunables'
+    row reads and scaffold's table finder both take their cells
+    from here."""
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def table_pair(line: str) -> tuple[str, str] | None:
+    """A two-column markdown table row as (left, right), or None
+    when the line is not a pipe row: it must open with a pipe and
+    close with one (trailing whitespace allowed). The right cell
+    is everything after the first inner pipe — inner pipes of its
+    own survive verbatim, so a row of three or more cells folds
+    into the pair the way the code map's rows have always read."""
+    if not line.startswith("|"):
+        return None
+    left, sep, rest = line[1:].partition("|")
+    if not sep:
+        return None
+    rest = rest.strip()
+    if not rest.endswith("|"):
+        return None
+    return left.strip(), rest[:-1].strip()
 
 
 class WriteError(OSError):
