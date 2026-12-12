@@ -7,8 +7,10 @@ capture recipe in ``shot movie``'s own vocabulary (``movie``,
 ``root``, ``out``, optionally ``game``, ``godot``, ``show``,
 ``keep_raw``, ``lenient``, ``timeout``, ``log_dir``) and its verify
 expectations (``verify``: ``min_sec``, ``max_sec``, ``width``,
-``height`` — all optional). Paths resolve against the campaign
-file's folder, so a campaign folder is relocatable. Validation is
+``height``, and the freeze limits ``max_freeze_worst`` /
+``max_freeze_total`` in seconds — all optional). Paths resolve
+against the campaign file's folder, so a campaign folder is
+relocatable. Validation is
 total and happens before anything runs or is written: every refusal
 below is a plain-words FAIL with nothing captured.
 """
@@ -21,7 +23,8 @@ from pathlib import Path
 
 _BUILD_KEYS = {"id", "root", "movie", "out", "game", "godot", "show",
                "keep_raw", "lenient", "timeout", "log_dir", "verify"}
-_VERIFY_KEYS = {"min_sec", "max_sec", "width", "height"}
+_VERIFY_KEYS = {"min_sec", "max_sec", "width", "height",
+                "max_freeze_worst", "max_freeze_total"}
 
 
 def _unknown(data: dict, keys: set, what: str) -> str:

@@ -162,10 +162,18 @@ generalised): a campaign JSON file names the builds, each with
 its capture recipe in `movie`'s own vocabulary (`movie`, `root`,
 `out`, and optionally `game`, `godot`, `show`, `keep_raw`,
 `lenient`, `timeout`, `log_dir`) and its verify expectations
-(`verify`: `min_sec`, `max_sec`, `width`, `height`). Paths
+(`verify`: `min_sec`, `max_sec`, `width`, `height`, and the
+freeze limits `max_freeze_worst` / `max_freeze_total`, in
+seconds). Paths
 resolve against the campaign file's folder. Each capture
 dispatches through the CLI itself, the clip is probed back
-with `gameright.media.clip`'s info, and the progress record
+with `gameright.media.clip`'s info, and a build naming a
+freeze limit is also scanned with `gameright.media`'s freeze
+scan (freezedetect at −55 dB, runs of 0.4 s or longer): the
+measured freeze stats stand in the record's probe, and a clip
+over either limit is recorded as failed with the measured
+numbers. Builds naming no freeze limit verify on the probe
+alone, exactly as before. The progress record
 (`<campaign>.progress.json`, or `--state`) checkpoints after
 every build, atomically. Resume reads the record, never the
 filesystem: a build whose record says verified is skipped —
