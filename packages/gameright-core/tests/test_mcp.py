@@ -163,7 +163,7 @@ class DispatchTests(ServerTestCase):
         self.assertTrue(result["isError"])
         self.assertIn("itself", result_text(result))
 
-    def test_failing_command_reports_is_error_with_its_output(self):
+    def test_failing_command_result_text_contains_the_result_line(self):
         # check on a tree whose diff names files with no changelog entry
         # is a FAIL verdict: a tool result, not a protocol error.
         result = call_tool(
