@@ -150,6 +150,15 @@
     "media frames": {
       "produces": "One PNG per sampled position of a clip — head, mid and tail by default, or named positions (a percent, a time, a frame index) — each with its manifest line: the source, the frame index, the timestamp and the path it landed at."
     },
+    "media freezescan": {
+      "produces": "Per-clip freeze statistics in plain words, with the measured numbers: the freeze runs, the frozen total and the worst run — and a verdict per clip when a limit is named. Nothing is written — it is the first-pass motion check on captured clips."
+    },
+    "media joincheck": {
+      "produces": "Verdicts in plain words, with the measured numbers: the joined file's frame count against the segments' sum, every boundary frame classified against both sides, and the exit frame's largest channel difference against its contract. Nothing is written — it is proof that a join is the join its assembly claims."
+    },
+    "media seqextract": {
+      "produces": "One PNG per named frame of a clip, extracted by sequential decode — the count that stays honest on joined files whose stream parameters change mid-stream — each with its manifest line: the source, the frame index, the timestamp and the path it landed at."
+    },
     "media sfx": {
       "examples": [
         "media-sfx"
