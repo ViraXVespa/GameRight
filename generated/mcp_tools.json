@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.2.4",
-    "commands": 93,
-    "registry_sha256": "9930d811c7db6cdc37c73fe2eb2f062c1c25f49d8f6c2acd945a750ecf985d08"
+    "commands": 94,
+    "registry_sha256": "3b5195fcd13a0c438374bd1d6ae91025211395fe547ba22d55d060f2225489aa"
   },
   "tools": [
     {
@@ -2232,6 +2232,35 @@
         "required": [
           "op",
           "inputs"
+        ]
+      }
+    },
+    {
+      "name": "gameright_media_composite",
+      "description": "Compose a panel: locked master plate + keyed layers at their record sizes, silhouette shadows, a shade-transfer polish \u2014 then verify the frame against its build record (subjects at record sizes, plate unchanged outside them). --verify re-checks a finished frame; writes nothing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "type": "string",
+            "description": "The composition spec JSON to build \u2014 or, with --verify, the build record (<stem>.composite.json) to measure against."
+          },
+          "verify": {
+            "type": "string",
+            "default": "",
+            "description": "A finished frame to re-check against the record."
+          },
+          "out": {
+            "type": "string",
+            "description": "Output stem for the build (default: <root>/_logs/composite/<spec stem>)."
+          },
+          "root": {
+            "type": "string",
+            "description": "Tree to look in (default: the working directory's project tree)."
+          }
+        },
+        "required": [
+          "spec"
         ]
       }
     },
