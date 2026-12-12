@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.4 · registry: 89 commands · sha256: b05d242b7993fbf81494602aee1464c689b7c64d45649ac64d1d07b326e86996 -->
+<!-- producer: gameright 0.2.4 · registry: 92 commands · sha256: c20409fe6e436bfbe9d0c21cb893114ddd520e836ae3f401b54fb668ff175c30 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -77,6 +77,36 @@ RESULT PASS op=info out=clip.mp4 w=320 h=240 sec=2.0 mb=0.01 problems=0 found=1<
 <p>Sample stills from a clip (head/mid/tail by default; or 25%, 12.5s, f40) — one PNG and one manifest line per position.</p>
 <p class="label">What it produces</p>
 <p>One PNG per sampled position of a clip — head, mid and tail by default, or named positions (a percent, a time, a frame index) — each with its manifest line: the source, the frame index, the timestamp and the path it landed at.</p>
+<p class="label">Who it is for</p>
+<p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-media-freezescan" data-command="media freezescan">
+<h3><code>gameright media freezescan</code></h3>
+<p>Per-clip freeze statistics (runs, frozen total, worst run) from ffmpeg&#x27;s freezedetect — the first-pass motion check, with optional verdict limits.</p>
+<p class="label">What it produces</p>
+<p>Per-clip freeze statistics in plain words, with the measured numbers: the freeze runs, the frozen total and the worst run — and a verdict per clip when a limit is named. Nothing is written — it is the first-pass motion check on captured clips.</p>
+<p class="label">Who it is for</p>
+<p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-media-joincheck" data-command="media joincheck">
+<h3><code>gameright media joincheck</code></h3>
+<p>Verify a joined file against its source segments: sequential frame counts, boundary frames classified against both sides, and the exit frame held to its max-diff contract.</p>
+<p class="label">What it produces</p>
+<p>Verdicts in plain words, with the measured numbers: the joined file&#x27;s frame count against the segments&#x27; sum, every boundary frame classified against both sides, and the exit frame&#x27;s largest channel difference against its contract. Nothing is written — it is proof that a join is the join its assembly claims.</p>
+<p class="label">Who it is for</p>
+<p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-media-seqextract" data-command="media seqextract">
+<h3><code>gameright media seqextract</code></h3>
+<p>Extract named frames by sequential decode — the extractor that stays honest on joined files whose stream parameters change mid-stream, where ffmpeg&#x27;s frame-counting filters restart their count.</p>
+<p class="label">What it produces</p>
+<p>One PNG per named frame of a clip, extracted by sequential decode — the count that stays honest on joined files whose stream parameters change mid-stream — each with its manifest line: the source, the frame index, the timestamp and the path it landed at.</p>
 <p class="label">Who it is for</p>
 <p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
 <p class="label">Try it</p>

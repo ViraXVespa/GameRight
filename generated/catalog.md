@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.4 · registry: 89 commands · sha256: b05d242b7993fbf81494602aee1464c689b7c64d45649ac64d1d07b326e86996
+Producer: gameright 0.2.4 · registry: 92 commands · sha256: c20409fe6e436bfbe9d0c21cb893114ddd520e836ae3f401b54fb668ff175c30
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -754,6 +754,42 @@ Arguments:
 - `clip` (positional, str) — The clip.
 - `--at` (option, str, repeatable) — Position: head, mid, tail, 25%, 12.5s or f40; repeatable.
 - `--out` (option, str) — Folder for the PNGs (default: <root>/_logs/frames).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
+
+### `gameright media freezescan`
+
+Per-clip freeze statistics (runs, frozen total, worst run) from ffmpeg's freezedetect — the first-pass motion check, with optional verdict limits.
+
+Arguments:
+
+- `clips` (positional, str, one or more) — The clip(s) to scan.
+- `--noise` (option, float, default -55.0) — freezedetect noise threshold, dB (frames quieter than this count as frozen).
+- `--min-dur` (option, float, default 0.4) — Shortest still stretch that counts as a freeze run, seconds.
+- `--max-worst` (option, float) — Fail any clip whose worst freeze run exceeds this many seconds.
+- `--max-total` (option, float) — Fail any clip whose frozen total exceeds this many seconds.
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
+
+### `gameright media joincheck`
+
+Verify a joined file against its source segments: sequential frame counts, boundary frames classified against both sides, and the exit frame held to its max-diff contract.
+
+Arguments:
+
+- `joined` (positional, str) — The joined file.
+- `segments` (positional, str, one or more) — The source segments, in assembly order (two or more).
+- `--tol` (option, float, default 3.0) — Boundary tolerance: the mean per-channel difference a frame may sit from its own side and still be that side's frame.
+- `--exit-tol` (option, int, default 0) — Exit contract: the largest channel difference allowed between the joined file's last frame and the last segment's.
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
+
+### `gameright media seqextract`
+
+Extract named frames by sequential decode — the extractor that stays honest on joined files whose stream parameters change mid-stream, where ffmpeg's frame-counting filters restart their count.
+
+Arguments:
+
+- `clip` (positional, str) — The clip.
+- `--at` (option, str, repeatable) — Frame index: f40 or 40 (0-based, by the sequential count); repeatable. At least one is required.
+- `--out` (option, str) — Folder for the PNGs (default: <root>/_logs/seqextract).
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 
 ### `gameright media sfx`

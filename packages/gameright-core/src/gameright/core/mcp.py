@@ -165,12 +165,17 @@ ACCESS: dict[str, object] = {
     # (a verifier: it decodes and measures, and writes nothing);
     # composite builds (writes the flat, the final, the masks and
     # the record) unless --verify is given, which only reads.
+    # seqextract writes the stills it extracts; joincheck and
+    # freezescan only read (verifiers, like audiocheck).
     "media about": "read",
     "media animatic": "write",
     "media audiocheck": "read",
     "media clip": lambda a: _value(a, "op") != "info",
     "media composite": lambda a: not _value(a, "verify"),
     "media frames": "write",
+    "media freezescan": "read",
+    "media joincheck": "read",
+    "media seqextract": "write",
     "media sfx": lambda a: not (
         _flag(a, "list") or _flag(a, "check") or _flag(a, "dry_run")
     ),
