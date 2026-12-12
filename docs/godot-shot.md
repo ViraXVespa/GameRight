@@ -52,7 +52,7 @@ as footage, not evidence. A *nearly* deterministic stage can
 still be declared as a timeline: its frame count must hold,
 and `--verify` shows any drift frame by frame.
 
-## The shot group: `gameright shot <capture|flow|flows|diff|crop|zoom|inspect|gaps|bake-check|ocr|textsize|movie|timeline|fullmap|review|show|tutorial|about>`
+## The shot group: `gameright shot <capture|flow|flows|diff|crop|zoom|inspect|gaps|bake-check|ocr|textsize|movie|campaign|timeline|fullmap|review|show|tutorial|about>`
 
 The demo's shots.py and bake.py check, rebuilt as the evidence
 surface. `capture` and `flow` drive a game through the demo's shot
@@ -156,6 +156,26 @@ the mount; movies must not use it. A movie run's log also
 keeps the engine's whole output: the run log's lines are the
 SHOT extract, and the full stdout and stderr land beside it
 as `<stamp>-shots-engine.log`, named in the run log's body.
+`campaign` runs `movie` over many builds as one resumable
+campaign (the Video B timelapse production's hand-rolled driver,
+generalised): a campaign JSON file names the builds, each with
+its capture recipe in `movie`'s own vocabulary (`movie`, `root`,
+`out`, and optionally `game`, `godot`, `show`, `keep_raw`,
+`lenient`, `timeout`, `log_dir`) and its verify expectations
+(`verify`: `min_sec`, `max_sec`, `width`, `height`). Paths
+resolve against the campaign file's folder. Each capture
+dispatches through the CLI itself, the clip is probed back
+with `gameright.media.clip`'s info, and the progress record
+(`<campaign>.progress.json`, or `--state`) checkpoints after
+every build, atomically. Resume reads the record, never the
+filesystem: a build whose record says verified is skipped —
+a clip standing on disk proves nothing, and a verified build
+whose clip was later deleted is still skipped on the record
+(`--force` re-captures; `--only` selects builds; `--dry-run`
+prints the queue and writes nothing). A failed capture or an
+unmet expectation is recorded as failed with its reason and
+the campaign continues; the result is FAIL while any build in
+scope stands failed.
 `timeline` is the second subject shape (see the contract
 above): it captures a declared timeline stage through the
 movie maker and encodes the whole recording — no marks, no

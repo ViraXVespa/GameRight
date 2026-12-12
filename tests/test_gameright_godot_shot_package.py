@@ -31,6 +31,7 @@ PROVE = ROOT / "packages" / "gameright-prove"
 MODULES = (
     "__init__", "definitions", "definitions_record", "protocol", "driver", "flows",
     "record", "timeline", "timeline_data", "images", "imgops", "parse", "pngimg",
+    "campaign", "campaign_data",
 )
 
 STANDALONE_SCRIPT = r"""
@@ -49,7 +50,7 @@ shot_definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
     "doc changelog", "doc mcp", "prove deps", "setup about", "setup ci", "setup starter",
-    "shot about", "shot bake-check", "shot capture", "shot crop",
+    "shot about", "shot bake-check", "shot campaign", "shot capture", "shot crop",
     "shot diff", "shot flow", "shot flows", "shot fullmap",
     "shot gaps", "shot inspect", "shot movie", "shot ocr",
     "shot review", "shot show", "shot textsize", "shot timeline",
@@ -93,7 +94,7 @@ class PackageLayout(unittest.TestCase):
             self.assertTrue((PKG / "src" / "gameright" / "godot_shot" / f"{mod}.py").is_file(), mod)
         for rel in ("tests/test_shot.py", "tests/test_shot2.py",
                     "tests/test_shot3.py", "tests/test_timeline_cli.py",
-                    "tests/test_timeline_stage.py"):
+                    "tests/test_timeline_stage.py", "tests/test_campaign.py"):
             self.assertTrue((PKG / rel).is_file(), rel)
 
     def test_namespace_package_has_no_init(self):

@@ -52,6 +52,17 @@ this group.
   live in `gameright.godot_shot.definitions_record`, called from
   `definitions`: definitions.py stands at its recorded file-cap
   size, so the group grows along that seam instead.
+- `gameright.godot_shot.campaign_data` + `gameright.godot_shot.campaign`
+  — `shot campaign`: a capture campaign over many builds (issue
+  #383, from the Video B timelapse driver). The data module loads
+  and validates the campaign file (build list, per-build capture
+  recipes in `shot movie`'s vocabulary, verify expectations) and
+  the progress record; the driver dispatches each capture through
+  the CLI itself, probes the clip back through gameright-media's
+  clip module (the same lazy reach as movie), checkpoints the
+  record after every build, and resumes on the record — verified
+  builds are skipped on what the record says, never on file
+  existence alone.
 - `gameright.godot_shot.timeline_data` + `gameright.godot_shot.timeline`
   — `shot timeline`, the second subject shape: a deterministic
   timeline stage (a frame-driven director with no shot-protocol
