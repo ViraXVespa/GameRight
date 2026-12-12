@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.4 · registry: 86 commands · sha256: 26726dc6b8c1fed4ece1a79ebce769d267a7d61b35a99ea5c439f84be19641c7 -->
+<!-- producer: gameright 0.2.4 · registry: 87 commands · sha256: 1b506bcb1f625307548c87510e6175fad33acef4fe3718a0ece3a17bfa457545 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -48,6 +48,16 @@ RESULT INFO group=shot</pre>
 <p>Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch); the pairs are the tree&#x27;s declaration in tools/data/bakes.json.</p>
 <p class="label">What it produces</p>
 <p>Compares each committed bake PNG the tree declares in tools/data/bakes.json against the stamp in its light source and fails on any mismatch — the same mismatch the game itself crashes on.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-campaign" data-command="shot campaign">
+<h3><code>gameright shot campaign</code></h3>
+<p>Run a capture campaign over many builds: per build a shot movie capture, a probe verification, and a checkpoint in a progress record; resumable, with verified builds skipped on the record.</p>
+<p class="label">What it produces</p>
+<p>Runs a capture campaign over every build a campaign file names: one verified MP4 per build at the path its recipe declares, and the progress record beside the campaign file — each build&#x27;s status, probe and attempt count, checkpointed after every build so an interrupted campaign resumes where the record stands.</p>
 <p class="label">Who it is for</p>
 <p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
 <p class="label">Try it</p>
