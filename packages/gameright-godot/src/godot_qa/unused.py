@@ -222,15 +222,6 @@ def span_end(lines: list[str], start: int) -> int:
     while end > start + 1 and lines[end - 1].strip() == "":
         end -= 1
     return end
-def span_start(lines: list[str], func_at: int) -> int:
-    start = func_at
-    while start > 0:
-        prev = lines[start - 1].strip()
-        if prev.startswith("@") or prev.startswith("##"):
-            start -= 1
-            continue
-        break
-    return start
 
 def collapse_blanks(lines: list[str]) -> str:
     out: list[str] = []
