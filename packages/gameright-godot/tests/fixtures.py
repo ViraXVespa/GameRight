@@ -2,8 +2,26 @@
 throwaway directories (the demo selftests' style: never live code)."""
 from __future__ import annotations
 
+import io
 import json
 from pathlib import Path
+
+from gameright.core import cli
+
+
+def run_cli(argv, log_root, *, lines: bool = False):
+    """Run the CLI in-process against a throwaway log root.
+
+    The one shared copy of the wrapper the godot suites used to
+    redefine per test class (F-007). The copies differed on exactly
+    two axes, both explicit here: the log root each class supplies,
+    and whether the caller wants the output split into lines
+    (``lines=True``) or as one string.
+    """
+    stream = io.StringIO()
+    code = cli.main(argv, stream=stream, log_root=Path(log_root))
+    out = stream.getvalue()
+    return code, out.splitlines() if lines else out
 
 
 def write(root: Path, rel: str, text: str) -> None:

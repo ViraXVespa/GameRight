@@ -5,7 +5,6 @@ asserts the whole tree is byte-for-byte unchanged afterwards — a code
 writer that writes on a refused op is worse than no writer. Fixtures
 are small GDScript trees (plus git, where the op's semantics need it).
 """
-import io
 import json
 import subprocess
 import sys
@@ -18,16 +17,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-doc" / "src"))
 
-from gameright.core import cli
 from gameright.godot import gates
 from gameright.godot.lint import build_blanks, build_move, build_requal, build_split, collapse_blanks, live_gd
 from gameright.core.found import Found
 
-
-def run_cli(argv, log_root):
-    stream = io.StringIO()
-    code = cli.main(argv, stream=stream, log_root=Path(log_root))
-    return code, stream.getvalue().splitlines()
+import fixtures  # noqa: E402
 
 
 class TreeCase(unittest.TestCase):
@@ -617,10 +611,10 @@ class BlanksTests(TreeCase):
 class LintCliTests(TreeCase):
     def test_lint_group_lists_and_blanks_dispatches(self):
         self.write("a.py", "x = 1\n\n\n\ny = 2\n")
-        code, lines = run_cli(["lint"], self.root / "logs")
+        code, lines = fixtures.run_cli(["lint"], self.root / "logs", lines=True)
         self.assertEqual(code, 0)
         self.assertTrue(any("gameright lint split" in l for l in lines))
-        code, lines = run_cli(["lint", "blanks", "--root", str(self.root)], self.root / "logs")
+        code, lines = fixtures.run_cli(["lint", "blanks", "--root", str(self.root)], self.root / "logs", lines=True)
         self.assertEqual(code, 0)
         self.assertTrue(lines[-1].startswith("RESULT PASS changed=1"))
         self.assertEqual(self.read("a.py"), "x = 1\n\ny = 2\n")
