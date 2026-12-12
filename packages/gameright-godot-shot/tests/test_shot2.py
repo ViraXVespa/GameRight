@@ -339,9 +339,9 @@ class OcrTests(unittest.TestCase):
 
 
 class TesseractExeTests(unittest.TestCase):
-    """Issue #303: the Tesseract setting's name is $GAMERIGHT_TESSERACT;
-    the legacy $WDB_TESSERACT is a one-release deprecated fallback that
-    speaks up when it is used."""
+    """Issue #303: the Tesseract setting's name is $GAMERIGHT_TESSERACT.
+    Issue #404: the one-release legacy fallback is removed — the old
+    name is not read at all."""
 
     def _exe_file(self, td: str) -> Path:
         exe = Path(td) / "faketesseract"
@@ -360,23 +360,14 @@ class TesseractExeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             exe = self._exe_file(td)
             got, err = self._exe_with_env(
-                {"GAMERIGHT_TESSERACT": str(exe), "WDB_TESSERACT": str(exe)})
+                {"GAMERIGHT_TESSERACT": str(exe)})
             self.assertEqual(got, str(exe))
             self.assertEqual(err, "")
-
-    def test_legacy_name_falls_back_with_a_notice(self):
-        with tempfile.TemporaryDirectory() as td:
-            exe = self._exe_file(td)
-            got, err = self._exe_with_env({"WDB_TESSERACT": str(exe)})
-            self.assertEqual(got, str(exe))
-            self.assertIn("deprecated", err)
-            self.assertIn("GAMERIGHT_TESSERACT", err)
 
     def test_env_names_naming_no_file_fall_through_to_path(self):
         got, err = self._exe_with_env(
             {"PATH": os.environ.get("PATH", ""),
-             "GAMERIGHT_TESSERACT": "/no/such/tesseract",
-             "WDB_TESSERACT": "/no/such/tesseract"})
+             "GAMERIGHT_TESSERACT": "/no/such/tesseract"})
         self.assertEqual(got, shutil.which("tesseract") or "")
         self.assertEqual(err, "")
 
