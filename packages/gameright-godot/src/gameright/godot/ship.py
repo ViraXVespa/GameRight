@@ -713,20 +713,15 @@ _MCP_AUTOLOAD = re.compile(r"(?m)^_mcp_game_helper=.*\n")
 
 
 def parse_presets(text: str) -> list[str]:
-    """Preset names from export_presets.cfg, in file order."""
-    names: list[str] = []
-    in_preset = False
-    for line in text.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("["):
-            in_preset = stripped.startswith("[preset.")
-            continue
-        if in_preset:
-            match = re.match(r'^name\s*=\s*"([^"]*)"', stripped)
-            if match:
-                names.append(match.group(1))
-                in_preset = False
-    return names
+    """Preset names from export_presets.cfg, in file order.
+
+    The names-only view of parse_preset_details (issue #317): the
+    preset file has one reader, and this derives its subset from
+    it. The scanner this replaced also read a name= line out of a
+    preset's options section; on every file Godot writes the two
+    agreed exactly.
+    """
+    return [preset["name"] for preset in parse_preset_details(text)]
 
 
 def _find_godot(explicit: str | None) -> Path | None:
