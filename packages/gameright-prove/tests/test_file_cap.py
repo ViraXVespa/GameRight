@@ -8,6 +8,7 @@ caps those types' files under the tree's code roots. script-cap's
 own tests live with the Godot toolset; these cover the generic
 half only."""
 import io
+import json
 import subprocess
 import sys
 import tempfile
@@ -787,31 +788,124 @@ class FileCapBaselineTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["error"], "size-baseline-unreadable")
 
-    def test_dupes_are_never_baselined(self):
-        routes = (
-            "code_roots: [src]\n"
-            "file_types:\n"
-            "  python:\n"
-            "    extensions: [.py]\n"
-            "    limit: 100\n"
-            "    dupes: roots\n"
+    DUPE_ROUTES = (
+        "code_roots: [src]\n"
+        "file_types:\n"
+        "  python:\n"
+        "    extensions: [.py]\n"
+        "    limit: 100\n"
+        "    dupes: roots\n"
+    )
+
+    def _dupe_tree(self) -> None:
+        write(self.root, "design/routes.yaml", self.DUPE_ROUTES)
+        sized(self.root, "src/a/same.py", 50)
+        sized(self.root, "src/b/same.py", 50)
+
+    def test_saved_baseline_acquits_the_standing_dupe(self):
+        # Issue #338: the baseline records dupes too — a
+        # {"dupe", "paths"} record beside the size records.
+        self._dupe_tree()
+        saved = file_cap(
+            self.root, save_baseline="design/file-cap-baseline.json"
         )
-        write(self.root, "design/routes.yaml", routes)
+        self.assertEqual(saved.status, "PASS", saved.lines)
+        self.assertEqual(saved.fields["dupes_baselined"], 1)
+        records = json.loads(
+            (self.root / "design/file-cap-baseline.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertIn(
+            {"dupe": "same.py", "paths": ["src/a/same.py", "src/b/same.py"]},
+            records,
+        )
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        # The dupe is still listed and counted — the baseline
+        # acquits the verdict, never the report.
+        self.assertEqual(found.fields["dupes"], 1)
+        self.assertEqual(found.fields["dupes_baselined"], 1)
+        self.assertEqual(found.fields["dupes_unbaselined"], 0)
+        self.assertEqual(found.fields["dupes_stale"], 0)
+
+    def test_saved_baseline_acquits_over_cap_dupes_on_both_halves(self):
+        write(self.root, "design/routes.yaml", self.DUPE_ROUTES)
         sized(self.root, "src/a/same.py", 5_000)
         sized(self.root, "src/b/same.py", 5_000)
         saved = file_cap(
             self.root, save_baseline="design/file-cap-baseline.json"
         )
-        # The save writes the size debt; its own verdict already
-        # carries the un-baselined dupe failure.
-        self.assertEqual(saved.status, "FAIL")
+        self.assertEqual(saved.status, "PASS", saved.lines)
+        self.assertEqual(saved.fields["baselined"], 2)
+        self.assertEqual(saved.fields["dupes_baselined"], 1)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["over"], 2)
+        self.assertEqual(found.fields["dupes"], 1)
+        self.assertEqual(found.fields["baselined"], 2)
+        self.assertEqual(found.fields["dupes_baselined"], 1)
+
+    def test_new_dupe_fails_as_new_debt(self):
+        self._dupe_tree()
+        self._save()
+        sized(self.root, "src/a/other.py", 50)
+        sized(self.root, "src/b/other.py", 50)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["dupes_baselined"], 1)
+        self.assertEqual(found.fields["dupes_unbaselined"], 1)
         self.assertTrue(
-            (self.root / "design/file-cap-baseline.json").is_file()
+            any(
+                line.startswith("DUPE-NEW\t") and "other.py" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_baselined_dupe_with_more_paths_fails_as_grown(self):
+        self._dupe_tree()
+        self._save()
+        sized(self.root, "src/c/same.py", 50)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["dupes_unbaselined"], 1)
+        self.assertTrue(
+            any(
+                line.startswith("DUPE-GREW\t") and "same.py" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_shrunk_dupe_is_stale_until_the_baseline_is_resaved(self):
+        self._dupe_tree()
+        self._save()
+        (self.root / "src/b/same.py").unlink()
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["dupes_stale"], 1)
+        self.assertTrue(
+            any(
+                line.startswith("DUPE-STALE\t") and "same.py" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+        # Re-saving banks the shrink; then the tree stands clean.
+        self._save()
+        self.assertEqual(file_cap(self.root).status, "PASS")
+
+    def test_malformed_dupe_record_fails_plainly(self):
+        sized(self.root, "src/big.py", 5_000)
+        write(
+            self.root,
+            "design/file-cap-baseline.json",
+            '[{"dupe": "x.py", "paths": "notalist"}]\n',
         )
         found = file_cap(self.root)
         self.assertEqual(found.status, "FAIL")
-        self.assertEqual(found.fields["dupes"], 1)
-        self.assertEqual(found.fields["baselined"], 2)
+        self.assertEqual(found.fields["error"], "size-baseline-unreadable")
 
     def test_sliced_run_does_not_consult_the_baseline(self):
         sized(self.root, "src/big.py", 5_000)

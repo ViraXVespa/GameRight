@@ -5,6 +5,7 @@ The generic half's tests (contracts, catalogs, load-graph, docs-size,
 selftests, the prove umbrella) live in packages/gameright-prove/tests,
 mirroring the step-4 split; the gates' tests are in test_gates.py and
 the godot-qa bridges' in the root suite's gameright-godot bridge test."""
+import json
 import sys
 import tempfile
 import unittest
@@ -225,6 +226,137 @@ class ScriptCapTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["error"], "stray-ok-unreadable")
         self.assertEqual(found.fields["checked"], 0)
+
+
+class ScriptCapBaselineTests(unittest.TestCase):
+    """Issue #338: script-cap ratchets against a cap baseline —
+    file-cap's discipline carried to this check. Standing oversize
+    and dupe debt recorded in design/script-cap-baseline.json
+    stands; new, grown, or stale entries fail; strays are never
+    baselined."""
+
+    BASELINE = "design/script-cap-baseline.json"
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def _debt_tree(self) -> None:
+        write(self.root, "scripts/big.gd", "#" * 10_000)
+        write(self.root, "scripts/x/dup.gd", "extends Node\n")
+        write(self.root, "scripts/y/dup.gd", "extends Node\n")
+
+    def _save(self) -> None:
+        found = script_cap(self.root, save_baseline=self.BASELINE)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_no_baseline_file_is_the_longstanding_behaviour(self):
+        self._debt_tree()
+        found = script_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertNotIn("baseline", found.fields)
+
+    def test_saved_baseline_acquits_standing_over_and_dupe(self):
+        self._debt_tree()
+        saved = script_cap(self.root, save_baseline=self.BASELINE)
+        self.assertEqual(saved.status, "PASS", saved.lines)
+        self.assertEqual(saved.fields["baselined"], 1)
+        self.assertEqual(saved.fields["dupes_baselined"], 1)
+        records = json.loads(
+            (self.root / self.BASELINE).read_text(encoding="utf-8")
+        )
+        self.assertIn({"path": "scripts/big.gd", "bytes": 10_000}, records)
+        self.assertIn(
+            {
+                "dupe": "dup.gd",
+                "paths": ["scripts/x/dup.gd", "scripts/y/dup.gd"],
+            },
+            records,
+        )
+        found = script_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        # The debt is still listed and counted — the baseline
+        # acquits the verdict, never the report.
+        self.assertEqual(found.fields["over"], 1)
+        self.assertEqual(found.fields["dupes"], 1)
+        self.assertEqual(found.fields["baselined"], 1)
+        self.assertEqual(found.fields["dupes_baselined"], 1)
+        self.assertEqual(found.fields["dupes_unbaselined"], 0)
+
+    def test_stray_still_fails_under_a_baseline(self):
+        self._debt_tree()
+        write(self.root, "scenes/door.gd", "extends Node\n")
+        saved = script_cap(self.root, save_baseline=self.BASELINE)
+        # The save writes the cap and dupe debt; its own verdict
+        # already carries the un-baselined stray failure.
+        self.assertEqual(saved.status, "FAIL")
+        self.assertTrue((self.root / self.BASELINE).is_file())
+        found = script_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["stray"], 1)
+        self.assertEqual(found.fields["baselined"], 1)
+        self.assertEqual(found.fields["dupes_baselined"], 1)
+
+    def test_grown_oversize_fails_as_grown_debt(self):
+        self._debt_tree()
+        self._save()
+        write(self.root, "scripts/big.gd", "#" * 11_000)
+        found = script_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["unbaselined"], 1)
+        self.assertTrue(
+            any(
+                line.startswith("GREW\t") and "scripts/big.gd" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_new_dupe_fails_as_new_debt(self):
+        self._debt_tree()
+        self._save()
+        write(self.root, "scripts/x/other.gd", "extends Node\n")
+        write(self.root, "scripts/y/other.gd", "extends Node\n")
+        found = script_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["dupes_unbaselined"], 1)
+        self.assertTrue(
+            any(
+                line.startswith("DUPE-NEW\t") and "other.gd" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_limit_override_does_not_consult_the_baseline(self):
+        self._debt_tree()
+        self._save()
+        found = script_cap(self.root, limit=20_000)
+        # The override clears the oversize script, but the dupe —
+        # baselined under the declared cap — fails unbaselined
+        # here: the baseline was not consulted.
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["dupes"], 1)
+        self.assertNotIn("baselined", found.fields)
+        self.assertTrue(
+            any("was not consulted" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_save_baseline_with_a_limit_override_is_refused(self):
+        code, lines = fixtures.run_cli(
+            [
+                "prove", "script-cap", "--root", str(self.root),
+                "--limit", "20000",
+                "--save-baseline", self.BASELINE,
+            ],
+            self._tmp.name,
+            lines=True,
+        )
+        self.assertEqual(code, 1, lines)
+        self.assertTrue(lines[-1].startswith("RESULT FAIL"), lines)
+        self.assertFalse((self.root / self.BASELINE).exists())
 
 
 class DispatchTests(unittest.TestCase):
