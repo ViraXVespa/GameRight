@@ -137,7 +137,7 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_scaffold.py",
-    "bytes": 18568
+    "bytes": 19503
   },
   {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/definitions.py",
@@ -169,7 +169,7 @@
   },
   {
     "path": "packages/gameright-godot-shot/tests/test_shot.py",
-    "bytes": 37208
+    "bytes": 37719
   },
   {
     "path": "packages/gameright-godot-shot/tests/test_shot2.py",
@@ -221,7 +221,7 @@
   },
   {
     "path": "packages/gameright-godot/tests/test_lint.py",
-    "bytes": 27003
+    "bytes": 29032
   },
   {
     "path": "packages/gameright-godot/tests/test_prove.py",
@@ -229,7 +229,7 @@
   },
   {
     "path": "packages/gameright-godot/tests/test_ship.py",
-    "bytes": 45439
+    "bytes": 46206
   },
   {
     "path": "packages/gameright-img/src/gameright/img/img.py",
@@ -289,7 +289,7 @@
   },
   {
     "path": "packages/gameright-media/tests/test_media.py",
-    "bytes": 90395
+    "bytes": 90905
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/botstatus.py",

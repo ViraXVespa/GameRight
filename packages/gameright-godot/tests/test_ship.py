@@ -108,6 +108,23 @@ class MipsTests(TreeCase):
         found = build_mips(self.root, check_only=False)
         self.assertEqual(found.fields["found"], 0)
 
+    def test_mips_dispatches_check_then_write(self):
+        # Issue #310: the command itself, not only build_mips — the
+        # guard's id list was the only test naming `ship mips`.
+        self._tree()
+        logs = Path(self._tmp.name) / "wdb-logs"
+        code, out = fixtures.run_cli(
+            ["ship", "mips", "--root", str(self.root), "--check"], logs)
+        self.assertEqual(code, 1, out)
+        self.assertIn("RESULT FAIL", out)
+        code, out = fixtures.run_cli(["ship", "mips", "--root", str(self.root)], logs)
+        self.assertEqual(code, 0, out)
+        self.assertIn("RESULT PASS", out)
+        self.assertIn(
+            "mipmaps/generate=true",
+            (self.root / "assets" / "sprites" / "off.png.import").read_text(),
+        )
+
     def test_undeclared_output_names_the_default_folders(self):
         self._tree()
         found = build_mips(self.root, check_only=True)

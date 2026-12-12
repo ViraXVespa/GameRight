@@ -619,6 +619,45 @@ class LintCliTests(TreeCase):
         self.assertTrue(lines[-1].startswith("RESULT PASS changed=1"))
         self.assertEqual(self.read("a.py"), "x = 1\n\ny = 2\n")
 
+    # Issue #310: split, move and requal were named only by the godot
+    # package guard's id list — their behaviour was carried by the
+    # build_* tests above, but no test dispatched the commands
+    # themselves. These three dispatch them over the same fixtures.
+
+    def test_split_dispatches_with_a_plan(self):
+        self.write("project.godot", "config_version=5\n")
+        self.write("scripts/brk.gd", STATIC_FACADE)
+        plan = self.write("plan.json", json.dumps({"brk_walk": ["walk", "LIMIT"]}))
+        code, lines = fixtures.run_cli(
+            ["lint", "split", "scripts/brk.gd", "--root", str(self.root), "--plan", str(plan)],
+            self.root / "logs", lines=True)
+        self.assertEqual(code, 0, lines)
+        self.assertTrue(lines[-1].startswith("RESULT PASS"), lines)
+        self.assertIn("const LIMIT := 10", self.read("scripts/brk/brk_walk.gd"))
+
+    def test_move_dispatches_list_cluster(self):
+        self.write("project.godot", "config_version=5\n")
+        self.write("scripts/old/gear.gd", GEAR_FACADE)
+        self.write("scripts/old/gear/turn.gd", GEAR_HELPER)
+        code, lines = fixtures.run_cli(
+            ["lint", "move", "--root", str(self.root), "--list-cluster", "scripts/old/gear.gd"],
+            self.root / "logs", lines=True)
+        self.assertEqual(code, 0, lines)
+        self.assertIn("scripts/old/gear.gd", lines)
+        self.assertIn("scripts/old/gear/turn.gd", lines)
+
+    def test_requal_dispatches_and_rewrites(self):
+        self.write("project.godot", "config_version=5\n")
+        self.write("scripts/fac.gd", FACADE)
+        self.write("scripts/fac/help.gd", HELPER)
+        code, lines = fixtures.run_cli(
+            ["lint", "requal", "scripts/fac.gd", "--root", str(self.root)],
+            self.root / "logs", lines=True)
+        self.assertEqual(code, 0, lines)
+        self.assertTrue(lines[-1].startswith("RESULT PASS"), lines)
+        self.assertIn("changed=1", lines[-1])
+        self.assertIn("\tHelp.walk()\n", self.read("scripts/fac.gd"))
+
 
 if __name__ == "__main__":
     unittest.main()
