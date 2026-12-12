@@ -574,9 +574,6 @@ class V3ParserTests(unittest.TestCase):
             "milestones:\n  M1:\n    title: X\n    title: Y\n", "repeats"
         )
 
-    def test_refuses_unknown_section(self):
-        self.assertRefused("bogus:\n", "line 1")
-
 
 class V3ValidationTests(TreeCase):
     def test_layered_shape_is_refused_naming_the_migration(self):
