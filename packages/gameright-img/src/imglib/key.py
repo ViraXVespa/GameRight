@@ -15,11 +15,8 @@ from .color import background_refs, border_samples, delta_e, hsv, hue_gap
 from .imgio import MAGENTA, hex_of
 
 KEY_RGB = MAGENTA
-WAND_DIST = 77.0
-TIGHT_DIST = 18.0
 POCKET_FRAC = 0.07
 LAB_TOL = 20.0
-MATTE_CUT = 128
 PLATE_HUE = 310.0
 
 def components(mask: np.ndarray):
@@ -184,7 +181,7 @@ def plate_border_refs(rgb: np.ndarray):
         return None
     return background_refs(rgb, hue=PLATE_HUE, hue_tol=36.0, sat_min=0.40, val_min=0.28)
 
-def remap_plate(im: Image.Image, tol: float = LAB_TOL, wand_dist: float = 48.0, min_amount: float = 0.72, edge: int = 4,
+def remap_plate(im: Image.Image, tol: float = LAB_TOL, wand_dist: float = 48.0, edge: int = 4,
                 edge_min: float = 0.04, pocket_frac: float = POCKET_FRAC):
     """Repaint solid plate as exact #FF00FF (opaque). A farther mix keeps its drawn RGB.
 
@@ -209,7 +206,6 @@ def remap_plate(im: Image.Image, tol: float = LAB_TOL, wand_dist: float = 48.0, 
             "bleed_pixels": 0,
             "lab_tol": tol,
             "wand_dist": wand_dist,
-            "min_amount": min_amount,
             "edge": edge,
             "edge_min": edge_min,
             "pocket_frac": pocket_frac,
@@ -239,7 +235,6 @@ def remap_plate(im: Image.Image, tol: float = LAB_TOL, wand_dist: float = 48.0, 
         "bleed_pixels": int(hit.sum()),
         "lab_tol": tol,
         "wand_dist": wand_dist,
-        "min_amount": min_amount,
         "edge": edge,
         "edge_min": edge_min,
         "pocket_frac": pocket_frac,

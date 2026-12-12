@@ -23,23 +23,6 @@ in `imglib.key`. Evidence labels ([code] / [keytest] /
   distance is within the tight distance join. Compare matte's
   POCKET (4e-3): the mask path is the coarser, older helper.
   [unrecovered.]
-- **WAND_DIST = 77.0, TIGHT_DIST = 18.0, MATTE_CUT = 128 —
-  dead.** Referenced nowhere in the repo (verified by search,
-  2026-12-11). Their live successors are literals:
-  `remap_plate`'s `wand_dist` defaults to **48.0**,
-  `plate_mask`'s `tight` to **12.0**. Fossils of earlier
-  tunings; they control nothing. Recorded so nobody tunes them
-  by mistake; removal is a separate change.
-- **`remap_plate`'s `min_amount = 0.72` — inert.** Accepted and
-  echoed into the info dict, applied to no pixel decision
-  (verified by reading the function, 2026-12-11). The mix
-  band's real gate is `edge_min = 0.04` on the colour-to-alpha
-  amount over the band dilated by `edge = 4` px; solid plate is
-  `dist ≤ tol × 1.25`. The arrow set the solid/mix split:
-  "Shifting that mix onto the key drew lines on the arrow"
-  [code] — only solid plate is repainted to exact #FF00FF; a
-  farther mix keeps its drawn RGB.
-
 ## `imglib.key` — tuned values inside the helpers
 
 - `hue_band`: tolerance **14°**, saturation floor **0.50**,
@@ -49,6 +32,13 @@ in `imglib.key`. Evidence labels ([code] / [keytest] /
 - `plate_mask`: loose mask **tol × 2**; pocket distance
   **tol × 1.25**; pixels within `tight` (12.0) of a reference
   always join. [unrecovered.]
+- `remap_plate`: the RGB wand distance defaults to **48.0**.
+  Solid plate is `dist ≤ tol × 1.25`; the mix band's gate is
+  `edge_min = 0.04` on the colour-to-alpha amount over the
+  band dilated by `edge = 4` px. The arrow set the solid/mix
+  split: "Shifting that mix onto the key drew lines on the
+  arrow" [code] — only solid plate is repainted to exact
+  #FF00FF; a farther mix keeps its drawn RGB.
 - `_fill_speckle`: specks of at most **3 px** inside the plate
   join it when at least **half** their pixels are still
   plate-ish — a 3×3 closing would erase the thin features
