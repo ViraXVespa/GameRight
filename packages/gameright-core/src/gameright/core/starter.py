@@ -198,6 +198,20 @@ def _title(slug: str) -> str:
     return slug.replace("-", " ").capitalize()
 
 
+# The Decided record every protocol doc ends with — the shape
+# docs/doc.md prescribes. gameright.doc.scaffold's protocol doc
+# ends with the same record and imports it from here, so the
+# wording lives in one place.
+_DECIDED_SECTION = (
+    "\n"
+    "## Decided\n"
+    "\n"
+    "- <YYYY-MM-DD> — <the decision this doc rests on, and who "
+    "made it. Delete this section if the doc rests on no dated "
+    "owner decision.>\n"
+)
+
+
 def _protocol_doc(title: str, read_when: str, body: str) -> str:
     """A protocol doc in the prescribed shape (docs/doc.md): title,
     Status line carrying the lifecycle, Read when, plain-words
@@ -209,12 +223,7 @@ def _protocol_doc(title: str, read_when: str, body: str) -> str:
         f"Read when: {read_when}\n"
         "\n"
         f"{body.rstrip()}\n"
-        "\n"
-        "## Decided\n"
-        "\n"
-        "- <YYYY-MM-DD> — <the decision this doc rests on, and who "
-        "made it. Delete this section if the doc rests on no dated "
-        "owner decision.>\n"
+        + _DECIDED_SECTION
     )
 
 

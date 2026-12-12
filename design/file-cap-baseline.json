@@ -5,11 +5,11 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 36058
+    "bytes": 35747
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 10941
+    "bytes": 10090
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
@@ -21,7 +21,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/found.py",
-    "bytes": 57216
+    "bytes": 58290
   },
   {
     "path": "packages/gameright-core/src/gameright/core/generate.py",
@@ -37,11 +37,11 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 110108
+    "bytes": 110355
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 64685
+    "bytes": 64770
   },
   {
     "path": "packages/gameright-core/tests/test_changelog.py",
@@ -85,7 +85,7 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
-    "bytes": 41388
+    "bytes": 41479
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
@@ -101,11 +101,11 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 135245
+    "bytes": 135267
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/scaffold.py",
-    "bytes": 25946
+    "bytes": 25773
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/tasks.py",
@@ -153,11 +153,11 @@
   },
   {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/images.py",
-    "bytes": 51122
+    "bytes": 51229
   },
   {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/imgops.py",
-    "bytes": 13722
+    "bytes": 14081
   },
   {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/pngimg.py",
@@ -165,7 +165,7 @@
   },
   {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/record.py",
-    "bytes": 55499
+    "bytes": 55272
   },
   {
     "path": "packages/gameright-godot-shot/tests/test_shot.py",
@@ -181,7 +181,7 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/lint.py",
-    "bytes": 65161
+    "bytes": 65309
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/look.py",
@@ -189,27 +189,27 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-    "bytes": 18213
+    "bytes": 18633
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/ship.py",
-    "bytes": 66684
+    "bytes": 66644
   },
   {
     "path": "packages/gameright-godot/src/godot_qa/dupes.py",
-    "bytes": 14124
+    "bytes": 14748
   },
   {
     "path": "packages/gameright-godot/src/godot_qa/extract.py",
-    "bytes": 14238
+    "bytes": 14346
   },
   {
     "path": "packages/gameright-godot/src/godot_qa/graph.py",
-    "bytes": 80231
+    "bytes": 80693
   },
   {
     "path": "packages/gameright-godot/src/godot_qa/unused.py",
-    "bytes": 25108
+    "bytes": 25625
   },
   {
     "path": "packages/gameright-godot/tests/test_extract.py",
@@ -233,11 +233,11 @@
   },
   {
     "path": "packages/gameright-img/src/gameright/img/img.py",
-    "bytes": 20813
+    "bytes": 20834
   },
   {
     "path": "packages/gameright-img/src/imglib/geom.py",
-    "bytes": 13136
+    "bytes": 13415
   },
   {
     "path": "packages/gameright-img/src/imglib/key.py",
@@ -261,7 +261,7 @@
   },
   {
     "path": "packages/gameright-look/src/gameright/look/look.py",
-    "bytes": 33358
+    "bytes": 33263
   },
   {
     "path": "packages/gameright-look/tests/test_look.py",
@@ -269,7 +269,7 @@
   },
   {
     "path": "packages/gameright-media/src/gameright/media/clip.py",
-    "bytes": 49831
+    "bytes": 50019
   },
   {
     "path": "packages/gameright-media/src/gameright/media/compose.py",
@@ -277,7 +277,7 @@
   },
   {
     "path": "packages/gameright-media/src/gameright/media/promo.py",
-    "bytes": 14582
+    "bytes": 15021
   },
   {
     "path": "packages/gameright-media/src/gameright/media/sfx.py",
@@ -301,7 +301,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 139049
+    "bytes": 139378
   },
   {
     "path": "packages/gameright-prove/tests/test_botstatus.py",

@@ -25,7 +25,13 @@ def _box_down(im: Image.Image, size: tuple[int, int]) -> Image.Image:
 
 def resize_rgba(im: Image.Image, size: tuple[int, int]) -> Image.Image:
     """Scale an RGBA image: nearest when both sides grow, otherwise ONE premultiplied box (area) average. Any hard
-    edge rule is applied afterwards, once, by alpha_policy."""
+    edge rule is applied afterwards, once, by alpha_policy.
+
+    gameright.media.promo.resize_rgba is a deliberate Pillow-only
+    twin of this function (media installs without imglib); its
+    shrink path rounds through Pillow's integer RGBa pipeline
+    instead of _box_down's float average — the divergence is
+    named at that site."""
     im = im.convert("RGBA")
     size = (max(1, int(size[0])), max(1, int(size[1])))
     if size == im.size:

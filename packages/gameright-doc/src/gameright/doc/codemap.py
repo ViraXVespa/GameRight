@@ -760,6 +760,19 @@ def _listed_path_problem(raw: str) -> str:
     return ""
 
 
+def _unlistable(lines: list[str], fields0: dict, problem: str) -> Found:
+    """The patch refusal for a path the map may not list: the
+    whole patch is refused and the file is left exactly as it
+    was, whichever validation (an add, a rename target) named
+    the problem."""
+    lines.append(f"refused: {problem}. Nothing was written.")
+    return Found(
+        lines=lines,
+        status="FAIL",
+        fields={**fields0, "error": "unlistable-path"},
+    )
+
+
 def build_patch(
     root: Path,
     system: str,
@@ -826,23 +839,13 @@ def build_patch(
     for p in adds:
         problem = _listed_path_problem(p)
         if problem:
-            lines.append(f"refused: {problem}. Nothing was written.")
-            return Found(
-                lines=lines,
-                status="FAIL",
-                fields={**fields0, "error": "unlistable-path"},
-            )
+            return _unlistable(lines, fields0, problem)
     for spec in renames:
         parsed = _parse_rename(spec)
         if parsed is not None:
             problem = _listed_path_problem(parsed[1])
             if problem:
-                lines.append(f"refused: {problem}. Nothing was written.")
-                return Found(
-                    lines=lines,
-                    status="FAIL",
-                    fields={**fields0, "error": "unlistable-path"},
-                )
+                return _unlistable(lines, fields0, problem)
     live = row.live
     added = removed = renamed = skipped = failed = 0
     for p in removes:

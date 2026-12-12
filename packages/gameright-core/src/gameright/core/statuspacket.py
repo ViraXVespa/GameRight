@@ -93,6 +93,8 @@ from pathlib import Path
 
 from .found import (
     Found,
+    _content_line,
+    _folded_block,
     _gh,
     _gh_json,
     _gh_on_path,
@@ -573,20 +575,8 @@ def _summary_value(
         )
     if value not in (">", ">-"):
         return _yaml_scalar(value), i + 1, ""
-    parts: list[str] = []
-    j = i + 1
-    last = i
-    while j < len(lines):
-        line = lines[j]
-        if not line.strip():
-            j += 1
-            continue
-        if len(line) - len(line.lstrip(" ")) <= indent:
-            break
-        parts.append(line.strip())
-        last = j
-        j += 1
-    return " ".join(parts), last + 1, ""
+    text, nxt = _folded_block(lines, i, indent)
+    return text, nxt, ""
 
 
 def _truthy(value: str) -> bool:
@@ -848,11 +838,11 @@ def roadmap_summary(
     i = 0
     while i < len(lines):
         raw = lines[i]
-        stripped = raw.strip()
-        if not stripped or stripped.startswith("#"):
+        content = _content_line(raw)
+        if content is None:
             i += 1
             continue
-        indent = len(raw) - len(raw.lstrip(" "))
+        stripped, indent = content
         if indent == 0:
             key, sep, value = stripped.partition(":")
             key = key.strip()
@@ -1101,6 +1091,22 @@ def _provenance_words(prov: dict) -> str:
     return words
 
 
+def _summary_or_problem(
+    repo: str, text: str, today: date, issue_states: dict[int, str] | None = None
+) -> tuple[dict | None, str]:
+    """(section, note): roadmap_summary with the refusal wording
+    both transports share — a source outside the summary subset
+    comes back as a note naming why, in the same words whichever
+    read produced the text."""
+    section, problem = roadmap_summary(text, today, issue_states)
+    if problem:
+        return None, (
+            f"roadmap not summarised for {repo}: design/roadmap.yaml "
+            f"is outside the summary reader's subset ({problem})"
+        )
+    return section, ""
+
+
 def _roadmap_section(
     root: Path, config: Config, repo: str, today: date,
     read: str = DEFAULT_READ,
@@ -1152,12 +1158,9 @@ def _roadmap_section(
         text = source.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError):
         return None, f"roadmap not read for {repo}: {source} cannot be read as UTF-8 text", False
-    section, problem = roadmap_summary(text, today)
-    if problem:
-        return None, (
-            f"roadmap not summarised for {repo}: design/roadmap.yaml "
-            f"is outside the summary reader's subset ({problem})"
-        ), False
+    section, note = _summary_or_problem(repo, text, today)
+    if note:
+        return None, note, False
     assert section is not None
     section["checkout"] = _checkout_provenance(checkout)
     return section, "", False
@@ -1241,12 +1244,9 @@ def _github_roadmap(
         text = base64.b64decode(content).decode("utf-8-sig")
     except (ValueError, UnicodeDecodeError):
         return None, failed, True
-    section, problem = roadmap_summary(text, today, issue_states)
-    if problem:
-        return None, (
-            f"roadmap not summarised for {repo}: design/roadmap.yaml "
-            f"is outside the summary reader's subset ({problem})"
-        ), False
+    section, note = _summary_or_problem(repo, text, today, issue_states)
+    if note:
+        return None, note, False
     assert section is not None
     sha = blob.get("sha")
     section["github"] = {

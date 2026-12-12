@@ -21,6 +21,20 @@ from . import pngimg
 from .imgops import compose_group, crop_region, montage, scale_exact
 from .parse import _box, _float, _floats, _masks
 
+def _read_png_or_fail(png: Path):
+    """(image, fail): read a named PNG, or the refusal.
+
+    Round-15 audit F1: an unreadable named input is a refusal
+    (FAIL), never a quiet pass — the shape every shot command
+    that reads one named PNG returns."""
+    try:
+        return pngimg.read(png), None
+    except pngimg.PngError as exc:
+        return None, Found(
+            lines=[f"{png.name} is not readable: {exc}."], status="FAIL",
+            fields={"found": 0})
+
+
 def _bad_png_out(target: Path) -> Found | None:
     """A FAIL Found when a PNG output path cannot be written, else None.
 
@@ -335,12 +349,9 @@ def build_crop(png: Path, box_text: str, zoom: int = 2, out: Path | None = None)
             status="FAIL",
             fields={"found": 0},
         )
-    try:
-        image = pngimg.read(png)
-    except pngimg.PngError as exc:
-        # Round-15 audit F1: an unreadable named input is a refusal.
-        return Found(lines=[f"{png.name} is not readable: {exc}."], status="FAIL",
-                     fields={"found": 0})
+    image, fail = _read_png_or_fail(png)
+    if fail is not None:
+        return fail
     x, y, w, h = box  # type: ignore[misc]
     cx0, cy0 = max(0, x), max(0, y)
     cx1, cy1 = min(image.width, x + w), min(image.height, y + h)
@@ -473,12 +484,9 @@ def build_inspect(png: Path, check: str = "all") -> Found:
         # (FAIL), not INFO — see build_diff.
         return Found(lines=[f"Not found: {png}. Inspect reads one PNG file."],
                      status="FAIL", fields={"found": 0})
-    try:
-        image = pngimg.read(png)
-    except pngimg.PngError as exc:
-        # Round-15 audit F1: an unreadable named input is a refusal.
-        return Found(lines=[f"{png.name} is not readable: {exc}."], status="FAIL",
-                     fields={"found": 0})
+    image, fail = _read_png_or_fail(png)
+    if fail is not None:
+        return fail
     facts = inspect_facts(image, png.stat().st_size)
     lines = [f"# shot inspect: {png.name} size={image.width}x{image.height} bytes={facts['bytes']}"]
     if check in ("all", "describe"):

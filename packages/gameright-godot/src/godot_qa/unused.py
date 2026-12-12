@@ -140,7 +140,17 @@ def collect(root: Path, config: UnusedConfig = DEFAULT_CONFIG):
 
 ALIAS_RE = re.compile(r"^(?:static[ \t]+)?const[ \t]+([A-Za-z_]\w*)[ \t]*(?::[^=]*)?:?=[ \t]*(?:pre)?load\([ \t]*[\"']res://([^\"']+\.gd)[\"']")
 def code_of(raw: str) -> str:
-    """Line with comments and string literals blanked (whole-identifier literals are kept as dynamic refs elsewhere)."""
+    """Line with comments and string literals blanked (whole-identifier literals are kept as dynamic refs elsewhere).
+
+    Deliberately NOT graph.code_of, which shares this scan's
+    shape: that one keeps the quotes and the literal's width
+    (its analyses read string positions); this one blanks the
+    whole literal including quotes (its callers count names,
+    so a literal must leave no trace) and passes a line
+    carrying a triple-quote marker through untouched, since a
+    multiline string's extent is not this line's to judge.
+    Two readers, two truths — the split is a decision, not a
+    copy waiting to be merged."""
     if '"""' in raw or "'''" in raw:
         return raw
     out = []

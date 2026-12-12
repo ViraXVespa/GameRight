@@ -209,6 +209,28 @@ def _baseline_split(
     return standing, new, grown, stale
 
 
+def _baseline_fields(
+    fields: dict,
+    baseline_rel: str,
+    standing: dict,
+    new: dict,
+    grown: dict,
+    stale: dict,
+) -> dict:
+    """The fields both size checks (docs-size, file-cap) report
+    once the baseline has judged the over map: the baseline
+    named, the standing debt counted, the new and grown debt
+    counted together as unbaselined, the stale records
+    counted."""
+    return {
+        **fields,
+        "baseline": baseline_rel,
+        "baselined": len(standing),
+        "unbaselined": len(new) + len(grown),
+        "stale": len(stale),
+    }
+
+
 def _baseline_lines(
     check: str,
     rel: str,
@@ -434,13 +456,7 @@ def docs_size(
     return Found(
         lines=lines,
         status="FAIL" if (new or grown or stale) else "PASS",
-        fields={
-            **fields,
-            "baseline": baseline_rel,
-            "baselined": len(standing),
-            "unbaselined": len(new) + len(grown),
-            "stale": len(stale),
-        },
+        fields=_baseline_fields(fields, baseline_rel, standing, new, grown, stale),
     )
 
 
@@ -943,13 +959,7 @@ def file_cap(
     return Found(
         lines=[header] + lines,
         status="FAIL" if problems else "PASS",
-        fields={
-            **fields,
-            "baseline": baseline_rel,
-            "baselined": len(standing),
-            "unbaselined": len(new) + len(grown),
-            "stale": len(stale),
-        },
+        fields=_baseline_fields(fields, baseline_rel, standing, new, grown, stale),
     )
 
 

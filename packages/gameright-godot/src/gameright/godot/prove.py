@@ -241,6 +241,11 @@ def dupes_check(
     root: Path,
     *,
     lang: str = "all",
+    # The threshold defaults mirror godot_qa.dupes' DEFAULT_*
+    # constants as literals, deliberately: the kit is imported
+    # lazily (it may not be installed), so its constants cannot
+    # be referenced here. The kit's numbers are the truth; if
+    # they ever move, these move with them.
     min_lines: int = 4,
     min_block: int = 8,
     min_run: int = 4,
@@ -331,6 +336,8 @@ def extract_check(
     new_module: str | None = None,
     limit: int = SCRIPT_CAP_BYTES,
     lang: str = "all",
+    # The threshold defaults mirror godot_qa.dupes' DEFAULT_*
+    # constants as literals, deliberately — see dupes_check.
     min_lines: int = 4,
     min_block: int = 8,
     min_run: int = 4,
