@@ -548,6 +548,15 @@ class Roadmap:
     start: str = ""
     deadline: str = ""
     top_lines: dict[str, int] = dc_field(default_factory=dict)
+    # Derived-once-per-parse caches (#312): the by-id indexes and
+    # the stretch-phase answer. A parsed model does not change
+    # under its readers — derivation builds a new Roadmap rather
+    # than mutating one — so each is computed on first use and
+    # shared by every lookup after.
+    _indexes: dict | None = dc_field(default=None, repr=False, compare=False)
+    _stretch_phase_memo: bool | None = dc_field(
+        default=None, repr=False, compare=False
+    )
 
     @property
     def mode(self) -> str:
@@ -562,31 +571,74 @@ class Roadmap:
         """The roadmap's grouping entries, in source order."""
         return self.pillars if self.mode == "pillars" else self.milestones
 
+    def _index(self, kind: str) -> dict:
+        """One of this roadmap's by-id indexes, built on first use
+        (#312): the build is the only full scan; every lookup after
+        it is a dict read. First occurrence wins, exactly as the
+        linear scans' `next(...)` behaved on a duplicate id."""
+        if self._indexes is None:
+            groups: dict[str, Pillar | Milestone] = {}
+            for g in self.groups():
+                groups.setdefault(g.id, g)
+            pillars: dict[str, Pillar] = {}
+            for p in self.pillars:
+                pillars.setdefault(p.id, p)
+            milestones: dict[str, Milestone] = {}
+            for m in self.milestones:
+                milestones.setdefault(m.id, m)
+            items: dict[str, Item] = {}
+            for it in self.items:
+                items.setdefault(it.id, it)
+            by_group: dict[str, list[Item]] = {}
+            for it in self.items:
+                by_group.setdefault(self.group_id_of(it), []).append(it)
+            by_milestone: dict[str, list[Item]] = {}
+            for it in self.items:
+                by_milestone.setdefault(it.milestone, []).append(it)
+            self._indexes = {
+                "groups": groups, "pillars": pillars,
+                "milestones": milestones, "items": items,
+                "by_group": by_group, "by_milestone": by_milestone,
+            }
+        return self._indexes[kind]
+
+    def _note_item_added(self, it: Item) -> None:
+        """Keep the by-id indexes honest when an edit appends an
+        item to ``items`` (sync's imports): the item is findable by
+        the lookups from the moment it lands."""
+        if self._indexes is None:
+            return
+        self._indexes["items"].setdefault(it.id, it)
+        self._indexes["by_group"].setdefault(
+            self.group_id_of(it), []
+        ).append(it)
+        self._indexes["by_milestone"].setdefault(it.milestone, []).append(it)
+
     def group_by_id(self, gid: str):
-        return next((g for g in self.groups() if g.id == gid), None)
+        return self._index("groups").get(gid)
 
     def pillar_by_id(self, pid: str) -> Pillar | None:
-        return next((p for p in self.pillars if p.id == pid), None)
+        return self._index("pillars").get(pid)
 
     def milestone_by_id(self, mid: str) -> Milestone | None:
-        return next((m for m in self.milestones if m.id == mid), None)
+        return self._index("milestones").get(mid)
 
     def item_by_id(self, iid: str) -> Item | None:
-        return next((it for it in self.items if it.id == iid), None)
+        return self._index("items").get(iid)
 
     def group_id_of(self, it: Item) -> str:
         """The id of the group an item belongs to ('' = holding pen)."""
         return it.pillar if self.mode == "pillars" else it.milestone
 
     def items_of(self, mid: str) -> list[Item]:
-        return [it for it in self.items if it.milestone == mid]
+        return list(self._index("by_milestone").get(mid, ()))
 
     def items_of_group(self, gid: str) -> list[Item]:
-        return [it for it in self.items if self.group_id_of(it) == gid]
+        return list(self._index("by_group").get(gid, ()))
 
     def pen_items(self) -> list[Item]:
         """The holding pen: items with no group, in source order."""
-        return [it for it in self.items if not self.group_id_of(it)]
+        return list(self._index("by_group").get("", ()))
 
     def assigned_items(self) -> list[Item]:
         """Every item that belongs to a group (not the pen)."""
@@ -609,8 +661,15 @@ class Roadmap:
 
     def stretch_phase(self) -> bool:
         """True when every non-stretch item is done (vacuously true
-        for an all-stretch roadmap): stretch work joins the counts."""
-        return all(it.status == "done" for it in self.plan_items())
+        for an all-stretch roadmap): stretch work joins the counts.
+        The answer is computed once per parse and remembered —
+        renders ask per group, and the model a parse produced does
+        not change under them (#312)."""
+        if self._stretch_phase_memo is None:
+            self._stretch_phase_memo = all(
+                it.status == "done" for it in self.plan_items()
+            )
+        return self._stretch_phase_memo
 
     def counted_items(self) -> list[Item]:
         """The items the totals, percentages and badge count: the
@@ -1763,8 +1822,58 @@ def _field_lines(key: str, value: str, *, dash: bool) -> list[str]:
     return [first + f"{key}: {_scalar_text(value)}"]
 
 
-def _set_field(lines: list[str], item: Item, key: str, value: str | None) -> bool:
-    """Set (or, with value None, remove) one field of ``item`` in place."""
+def _shift_spans(spans: dict, after: int, delta: int) -> None:
+    """Shift the spans in one entry's span map that sit past
+    ``after`` by ``delta`` — an edit's sibling fields, once the
+    edit's own span has been recorded."""
+    if not delta:
+        return
+    for key, (a, b) in list(spans.items()):
+        if a > after:
+            spans[key] = (a + delta, b + delta)
+
+
+def _shift_positions(rm: Roadmap, after: int, delta: int, target) -> None:
+    """Shift every line position ``rm`` records past ``after`` by
+    ``delta`` — the bookkeeping that lets one parse serve a whole
+    edit command (#312): an edit splices the working lines in
+    place, and the positions the parse recorded for everything
+    below the splice would otherwise point at the wrong lines.
+    The edit's own target is skipped — its helper has already
+    recorded its new spans — and only positions move: the model's
+    field values stay the loaded snapshot, exactly as the
+    re-parse-per-change loop they replace left them."""
+    if not delta:
+        return
+
+    def mv(pos: int) -> int:
+        return pos + delta if pos > after else pos
+
+    for it in rm.items:
+        if it is target:
+            continue
+        it.start, it.end = mv(it.start), mv(it.end)
+        it.spans = {key: (mv(a), mv(b)) for key, (a, b) in it.spans.items()}
+    for entry in rm.pillars + rm.milestones:
+        if entry is target:
+            continue
+        entry.start, entry.end = mv(entry.start), mv(entry.end)
+        entry.field_spans = {
+            key: (mv(a), mv(b)) for key, (a, b) in entry.field_spans.items()
+        }
+    rm.section_lines = {key: mv(v) for key, v in rm.section_lines.items()}
+    rm.top_lines = {key: mv(v) for key, v in rm.top_lines.items()}
+
+
+def _set_field(lines: list[str], item: Item, key: str, value: str | None):
+    """Set (or, with value None, remove) one field of ``item`` in place.
+
+    Returns (changed, splice): ``splice`` is (after, delta) —
+    every line position past ``after`` moved by ``delta`` — or
+    None when nothing moved. The item's own spans and end are
+    updated here; the caller shifts the rest of the model with
+    _shift_positions, so one parse serves the whole command
+    (#312)."""
     if key in item.spans:
         start, end = item.spans[key]
         if value is None:
@@ -1774,22 +1883,34 @@ def _set_field(lines: list[str], item: Item, key: str, value: str | None) -> boo
                     "move it onto its own line by hand before clearing it."
                 )
             del lines[start:end + 1]
-            return True
+            delta = -(end - start + 1)
+            _shift_spans(item.spans, end, delta)
+            del item.spans[key]
+            item.end += delta
+            return True, (end, delta)
         new = _field_lines(key, value, dash=start == item.start)
         if lines[start:end + 1] == new:
-            return False
+            return False, None
         lines[start:end + 1] = new
-        return True
+        delta = len(new) - (end - start + 1)
+        _shift_spans(item.spans, end, delta)
+        item.spans[key] = (start, start + len(new) - 1)
+        item.end += delta
+        return True, (end, delta)
     if value is None:
-        return False
+        return False, None
     insert_at = item.end + 1
     for later in ITEM_KEYS[ITEM_KEYS.index(key) + 1:]:
         if later in item.spans:
             at = item.spans[later][0]
             insert_at = at if at != item.start else item.start + 1
             break
-    lines[insert_at:insert_at] = _field_lines(key, value, dash=False)
-    return True
+    new = _field_lines(key, value, dash=False)
+    lines[insert_at:insert_at] = new
+    _shift_spans(item.spans, insert_at - 1, len(new))
+    item.spans[key] = (insert_at, insert_at + len(new) - 1)
+    item.end += len(new)
+    return True, (insert_at - 1, len(new))
 
 
 def _pillar_insert_at(rm: Roadmap) -> int | None:
@@ -1810,25 +1931,38 @@ def _milestone_insert_at(rm: Roadmap) -> int | None:
 
 def _set_group_field(
     lines: list[str], entry, kind: str, key: str, value: str | None
-) -> bool:
+):
     """Set (or, with value None, clear) one nested field of a group
     entry, in place. A nested entry's field lines are rewritten or
     removed; a missing field is inserted in canonical field order;
     a scalar entry converts to the nested shape, its title carried
-    over verbatim."""
+    over verbatim.
+
+    Returns (changed, splice) on the same terms as _set_field:
+    the entry's own spans and end are updated here — including
+    `nested` and the field-span map when a scalar entry converts —
+    and the caller shifts the rest of the model (#312)."""
     text = "true" if key == "stretch" else _scalar_text(value or "")
     if key in entry.field_spans:
         start, end = entry.field_spans[key]
         if value is None:
             del lines[start:end + 1]
-            return True
+            delta = -(end - start + 1)
+            _shift_spans(entry.field_spans, end, delta)
+            del entry.field_spans[key]
+            entry.end += delta
+            return True, (end, delta)
         new = [f"    {key}: {text}"]
         if lines[start:end + 1] == new:
-            return False
+            return False, None
         lines[start:end + 1] = new
-        return True
+        delta = 1 - (end - start + 1)
+        _shift_spans(entry.field_spans, end, delta)
+        entry.field_spans[key] = (start, start)
+        entry.end += delta
+        return True, (end, delta)
     if value is None:
-        return False
+        return False, None
     if entry.nested:
         keys = GROUP_KEYS[kind]
         at = entry.end + 1
@@ -1837,14 +1971,24 @@ def _set_group_field(
                 at = entry.field_spans[later][0]
                 break
         lines[at:at] = [f"    {key}: {text}"]
-        return True
+        _shift_spans(entry.field_spans, at - 1, 1)
+        entry.field_spans[key] = (at, at)
+        entry.end += 1
+        return True, (at - 1, 1)
     block = [
         f"  {entry.id}:",
         f"    title: {_scalar_text(entry.title)}",
         f"    {key}: {text}",
     ]
-    lines[entry.start:entry.end + 1] = block
-    return True
+    start, end = entry.start, entry.end
+    lines[start:end + 1] = block
+    delta = len(block) - (end - start + 1)
+    entry.field_spans = {
+        "title": (start + 1, start + 1), key: (start + 2, start + 2)
+    }
+    entry.end = start + len(block) - 1
+    entry.nested = True
+    return True, (end, delta)
 
 
 def _group_block(eid: str, title: str, extras: dict[str, str]) -> list[str]:
@@ -2037,10 +2181,12 @@ def _do_group(root: Path, opts: dict, kind: str) -> Found:
         lines = before.text.split("\n")
         changed: list[str] = []
         for key, val in updates:
-            fresh = parse_roadmap("\n".join(lines))
-            target = fresh.group_by_id(gid)
-            assert target is not None
-            if _set_group_field(lines, target, kind, key, val or None):
+            did, splice = _set_group_field(
+                lines, existing, kind, key, val or None
+            )
+            if splice is not None:
+                _shift_positions(rm, splice[0], splice[1], existing)
+            if did:
                 changed.append(key if val else f"{key} (cleared)")
         if changed:
             docio.write_text(path, "\n".join(lines), eol=before.eol, bom=before.bom)
@@ -2238,10 +2384,10 @@ def _do_set(root: Path, opts: dict) -> Found:
     lines = before.text.split("\n")
     changed: list[str] = []
     for key, val in changes:
-        fresh = parse_roadmap("\n".join(lines))
-        target = fresh.item_by_id(iid)
-        assert target is not None
-        if _set_field(lines, target, key, val):
+        did, splice = _set_field(lines, item, key, val)
+        if splice is not None:
+            _shift_positions(rm, splice[0], splice[1], item)
+        if did:
             changed.append(key if val is not None else f"{key} (cleared)")
     if changed:
         docio.write_text(path, "\n".join(lines), eol=before.eol, bom=before.bom)
@@ -3108,10 +3254,10 @@ def _do_sync(root: Path, opts: dict) -> Found:
     lines = before.text.split("\n")
     applied: list[str] = []
     for it in pulls:
-        fresh = parse_roadmap("\n".join(lines))
-        target = fresh.item_by_id(it.id)
-        assert target is not None
-        if _set_field(lines, target, "status", "done"):
+        did, splice = _set_field(lines, it, "status", "done")
+        if splice is not None:
+            _shift_positions(rm, splice[0], splice[1], it)
+        if did:
             if len(it.cited_issues) == 1:
                 evidence = f"(issue #{it.cited_issues[0]} is closed)"
             else:
@@ -3126,18 +3272,43 @@ def _do_sync(root: Path, opts: dict) -> Found:
         iid = _issue_item_id(title, num, taken)
         taken.add(iid)
         status = "done" if rec["state"] == "CLOSED" else "planned"
-        fresh = parse_roadmap("\n".join(lines))
         block = _item_block(iid, title, "", "", str(num), "", "", "", "")
-        at = _items_insert_at(fresh)
+        at = _items_insert_at(rm)
         if at is None:
+            before_len = len(lines)
             _append_section(lines, "items:", block)
+            start = len(lines) - len(block)
+            rm.section_lines["items"] = next(
+                i for i in range(before_len, len(lines))
+                if lines[i] == "items:"
+            )
         else:
             lines[at:at] = block
+            _shift_positions(rm, at - 1, len(block), None)
+            start = at
+        # The imported item, recorded on the threaded model with
+        # the spans the block's four lines (id, title, issue,
+        # status) parse to — the next import's insert point and a
+        # status pull on this item both read them (#312).
+        imported = Item(
+            fields={
+                "id": iid, "title": title, "issue": str(num),
+                "status": "planned",
+            },
+            spans={
+                "id": (start, start),
+                "title": (start + 1, start + 1),
+                "issue": (start + 2, start + 2),
+                "status": (start + 3, start + 3),
+            },
+            start=start, end=start + len(block) - 1,
+        )
+        rm.items.append(imported)
+        rm._note_item_added(imported)
         if status == "done":
-            fresh = parse_roadmap("\n".join(lines))
-            target = fresh.item_by_id(iid)
-            assert target is not None
-            _set_field(lines, target, "status", "done")
+            _did, splice = _set_field(lines, imported, "status", "done")
+            if splice is not None:
+                _shift_positions(rm, splice[0], splice[1], imported)
         suggest: list[str] = []
         for lab in glabels:
             gid = lab[len(prefix):]
