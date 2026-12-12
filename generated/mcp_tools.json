@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.2.4",
-    "commands": 86,
-    "registry_sha256": "26726dc6b8c1fed4ece1a79ebce769d267a7d61b35a99ea5c439f84be19641c7"
+    "commands": 87,
+    "registry_sha256": "1b506bcb1f625307548c87510e6175fad33acef4fe3718a0ece3a17bfa457545"
   },
   "tools": [
     {
@@ -998,6 +998,44 @@
             "description": "Game repo tree to work on (default: the project tree the working directory is in)."
           }
         }
+      }
+    },
+    {
+      "name": "gameright_shot_campaign",
+      "description": "Run a capture campaign over many builds: per build a shot movie capture, a probe verification, and a checkpoint in a progress record; resumable, with verified builds skipped on the record.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Campaign JSON file: the build list, each build's capture recipe (in shot movie's vocabulary) and verify expectations."
+          },
+          "state": {
+            "type": "string",
+            "description": "Progress record path (default: <campaign>.progress.json beside the campaign file)."
+          },
+          "only": {
+            "type": "string",
+            "description": "Comma-separated build ids to run (default: every build in the campaign)."
+          },
+          "force": {
+            "type": "boolean",
+            "default": false,
+            "description": "Re-capture builds the record already marks verified."
+          },
+          "godot": {
+            "type": "string",
+            "description": "Godot binary for every build (overrides each recipe's own godot)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "default": false,
+            "description": "Print the queue with each build's recorded status; capture and write nothing."
+          }
+        },
+        "required": [
+          "file"
+        ]
       }
     },
     {
