@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.4 · registry: 87 commands · sha256: 1c3dbb98dfa0ec6e428e27fb2f6d6e9dbd508e47e5db5233cbbd844414466028
+Producer: gameright 0.2.4 · registry: 88 commands · sha256: 64cbb4133f65d73f1a1cf966ed2a701dd6cb40e2857543fd5207a3f59fdcc3cd
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -402,6 +402,19 @@ Committed bake PNGs vs the stamps in their light sources (the game crashes on a 
 Arguments:
 
 - `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
+
+### `gameright shot campaign`
+
+Run a capture campaign over many builds: per build a shot movie capture, a probe verification, and a checkpoint in a progress record; resumable, with verified builds skipped on the record.
+
+Arguments:
+
+- `file` (positional, str) — Campaign JSON file: the build list, each build's capture recipe (in shot movie's vocabulary) and verify expectations.
+- `--state` (option, str) — Progress record path (default: <campaign>.progress.json beside the campaign file).
+- `--only` (option, str) — Comma-separated build ids to run (default: every build in the campaign).
+- `--force` (flag) — Re-capture builds the record already marks verified.
+- `--godot` (option, str) — Godot binary for every build (overrides each recipe's own godot).
+- `--dry-run` (flag) — Print the queue with each build's recorded status; capture and write nothing.
 
 ### `gameright shot capture`
 
