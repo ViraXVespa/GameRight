@@ -72,6 +72,15 @@ class UnusedSweep(unittest.TestCase):
         self.assertTrue(rep.result_line().startswith("RESULT PASS"))
 
 
+class SharedVirtualSet(unittest.TestCase):
+    def test_unused_uses_graphs_virtual_set(self):
+        # Issue #316: one shared definition. If unused grows its own copy
+        # again, the two scans drift apart and the sweep flags live
+        # engine/plugin hooks (e.g. _export_file) as dead.
+        from godot_qa import graph
+        self.assertIs(unused.VIRTUAL, graph.VIRTUAL)
+
+
 class UnusedHoldRefusals(unittest.TestCase):
     """A malformed hold file refuses as a plain FAIL Report naming the
     file, never a traceback (audit F7/F11). The fixture tree's own
