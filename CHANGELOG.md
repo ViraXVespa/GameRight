@@ -10,6 +10,190 @@ and mechanics are documented in `changelog/README.md`; the tooling is
 
 ## 0.2.4 — 2026-12-12
 
+- Repair: the changelog audit gate landed in PR #444 was never
+  valid — the job's `if:` expression sat in an unquoted YAML
+  scalar, so the ` #` inside it started a YAML comment and the
+  expression reached GitHub truncated mid-string. Every push
+  since has recorded a failed audit run with zero jobs: the
+  workflow could not start, so no push was audited at all. The
+  expression is now a double-quoted scalar and parses whole.
+  Caught by reading the audit runs after the merge instead of
+  trusting the green PR: the run for PR #444's own merge push
+  failed with no jobs, the signature of an unparseable workflow.
+
+  This entry also carries the pool's reset declaration, and
+  says why, as the scheme asks: it makes this release take
+  exactly 0.2.4. PR #443 stamped the 0.2.4 line and assembled
+  its first forty-three entries, but the tag gate refused to
+  place the tag while this pool's five entries were still
+  landing — a release leaves no entries pending. The version
+  is already stamped and already heads CHANGELOG.md, so no
+  bump can derive it; the declaration names it outright, and
+  this pool assembles into 0.2.4 above the section PR #443
+  wrote, completing the one release.
+
+- The changelog push audit no longer re-checks PR merges (issue
+  #333, Cutter CI audit S6). The same `doc changelog check` ran
+  three times over a merged change: as the PR gate, as the push
+  audit on the merge push, and inside release-tag's detection.
+  The audit's job gate now skips a push whose head commit is a PR
+  merge commit — the PR gate already proved that change set, so
+  the audit run only re-proved it (14 audit runs on 2026-12-10
+  re-checked merged PRs). Direct pushes — the audit's reason to
+  exist — still run it in full, and release-tag's own validation
+  of a merged release PR is unchanged. The audit paragraph in
+  changelog/README.md now says the audit covers pushes that did
+  not arrive through a PR.
+
+- Cap baselines for the two cap checks (issue #338).
+  file-cap's size baseline (#283) covered its size debt
+  only: duplicate basenames failed forever, however long
+  they had stood, and the Godot toolset's `script-cap` had
+  no baseline mode at all — a tree adopting either check on
+  the honest path (measure first, publish the baseline,
+  then ratchet) could not wire the instrument itself as
+  the gate, and had to reinvent the ratchet outside it.
+
+  The baseline file now carries the dupe debt beside the
+  size debt: a `{"dupe", "paths"}` record names a duplicate
+  basename and the paths it stands at, written by
+  `--save-baseline` alongside the `{"path", "bytes"}`
+  records and judged by the same split — a recorded dupe
+  standing at exactly its recorded paths is standing debt;
+  a dupe the baseline never recorded, or a recorded dupe
+  that gained a path, is new debt and fails; a recorded
+  dupe whose paths shrank, changed, or resolved is stale
+  until the baseline is re-saved, so the file only ever
+  shrinks. file-cap judges its dupes against the baseline
+  whenever one stands (a sliced `--type`/`--limit` run
+  still never consults it), and a save run now mints both
+  halves and passes. `script-cap` gains the same surface:
+  `--baseline` / `--save-baseline` over
+  `design/script-cap-baseline.json`, ratcheting its
+  oversize scripts and duplicate basenames the same way.
+  Its strays are never baselined — a stray is a placement
+  error, not standing debt — and a `--limit` override,
+  which judges under a different cap than the baseline
+  records, never consults or writes one (and saving one
+  with an override is refused in plain words, mirroring
+  file-cap's slice refusal). The shared machinery lives in
+  `gameright.prove.baselines` beside the size ratchet;
+  docs-size's own baseline grammar is untouched.
+
+  Verified with a before/after probe in the #317 shape
+  over fixture trees: file-cap's save and judged runs and
+  script-cap's surface diverge from the old code only
+  where the issue asks — a baselined dupe acquits, and
+  script-cap answers its new arguments; every no-baseline
+  verdict, row, and field is byte-identical. One pinned
+  test from the #283 landing (`test_dupes_are_never_baselined`)
+  is replaced by the new behaviour's pins, on the record:
+  the save verdict for a dupe-carrying tree goes from FAIL
+  to PASS because the save now baselines the dupes too.
+  Judged: ship: yes — for a tree with a standing baseline,
+  file-cap's verdict on baselined dupes changes from FAIL
+  to PASS, and script-cap's verdicts ratchet where they
+  never could before; trees without baselines see no
+  change.
+
+  File-cap disclosure: this repo's baselines are re-saved
+  in this change. design/file-cap-baseline.json moves five
+  numbers, each this change's own growth — baselines.py
+  enters at 15205 (the cap-baseline helpers carried it over
+  the cap), godot/prove.py 18633 → 23746, godot's
+  test_prove.py 16069 → 21337, filecap.py 12683 → 13711,
+  prove's test_file_cap.py 38382 → 41967 — and
+  design/docs-baseline.json moves one: docs/prove.md
+  18940 → 19602 for the baseline section's new passage.
+  No cap or budget changes; the 10,000-byte cap stands.
+  The generated surfaces (catalog, MCP tool list, showcase
+  site) are regenerated from the tree's registry, which
+  still counts 85 commands.
+
+- `gameright setup ci` now earns the routing surfaces
+  (contracts, load-graph) from the doors a tree's
+  `design/routes.yaml` actually declares, not from the
+  file's mere presence (issue #339). routes.yaml is also
+  the one place the caps layer reads `code_roots` /
+  `file_types` from, so a tree that declared the file for
+  the caps alone — the WhatDwellsBelow game repo's
+  position, its defaults matching none of its layout —
+  was handed a generated load-graph job it could not pass
+  without the full doors adoption it had declined on the
+  record, and its options were all lossy: adopt the doors,
+  leave the workflow stale, or hand-remove the job and
+  watch the drift read stop meaning anything. Now a routes
+  file with no doors section, an empty one, or a misshapen
+  one earns neither routing surface, while a tree that
+  declares doors gets both jobs exactly as before; every
+  other surface's detection is unchanged, and the checks
+  themselves are untouched — `prove load-graph` judges a
+  caps-only tree's docs exactly as it did when run by hand.
+  Detection and the check now agree on the doors shape:
+  a non-mapping doors section is no doors to either.
+  Pinned in the cisetup tests over both tree shapes: the
+  caps-only tree (code roots plus an unrouted design doc)
+  detects file-cap alone, and the doors tree detects the
+  same surface set it did before this change. The
+  file-cap baseline is re-saved for the two files that
+  grew (cisetup.py 35747 → 36981 bytes, test_cisetup.py
+  29565 → 31396 bytes).
+
+- Shot movie's two field defects are fixed (issue #389, found
+  in the Video B timelapse captures: the Automated Playtest AI
+  could not be driven under `gameright shot movie`). First, a
+  movie run now tells the game's driver it is a movie:
+  `capture_argv` appends `--gameright-shot-movie=1` whenever
+  the run records through the movie maker. The flag is a
+  contract, recorded in the godot-shot page, the package
+  README's flag family, and the setup guide: on a movie run
+  the driver keeps the scenario scene as the scene tree's
+  `current_scene` — a direct child of the root viewport, which
+  is what the movie maker records — and never reparents it
+  into the capture SubViewport the stills shape uses. The
+  reparent clears `current_scene` (the engine accepts only a
+  direct child of the root there; probed on Godot 4.7.2 before
+  editing: after the mount `current_scene` reads null), so
+  every game system keyed on `current_scene` — the playtest
+  gate reading the current scene's `data` is the field case —
+  could never engage, while GameRight reported PASS over the
+  frozen session. Stills keep the mount; the flag is the only
+  behaviour change, and a driver that ignores it records
+  exactly what it recorded before.
+
+  Second, a movie run's full engine output is no longer
+  discarded. The run log carried only the SHOT extract, so the
+  game's own lines — a gate probe's readings, the engine's
+  narration of its state — survived nowhere. `_write_run_log`
+  now accepts the run's full output and, for movie runs (the
+  refused, lenient, and passing exits alike), keeps it
+  verbatim in a sibling `<stamp>-shots-engine.log`, named in
+  the run log's body; other commands' records are unchanged.
+
+  The file-cap baseline is re-saved for the three files that
+  grew (driver.py 18896 → 19637 bytes, record.py 55272 →
+  55431 bytes, test_shot2.py 136822 → 140022 bytes). The
+  docs-size baseline is likewise re-saved for one deliberate
+  growth: docs/godot-shot.md stood 28 bytes under its tier
+  budget, and the movie contract recorded there carries it to
+  12900 bytes, now baselined.
+
+  Proof is a live reproduction, not a paraphrase: a real-Godot
+  fixture (tests/test_movie_fixture.py) whose driver boots its
+  scenario scene through the engine's scene change and mounts
+  it for stills, and whose gate reads `current_scene` the way
+  the game's playtest gate does. Before the fix the same
+  fixture under the production CLI showed the gate reading
+  `scene=none data=0` for the whole scenario segment while the
+  run reported PASS, and no engine log existed; after, the
+  gate reads `scene=Dungeon data=1`, and again `data=1` after
+  the game's own mid-movie scene change, with the engine log
+  kept and named. The argv flag and the engine log's keeping
+  (on pass and on refusal) are pinned with fake-Godot tests in
+  test_shot2.py as well.
+
+## 0.2.4 — 2026-12-12
+
 - New command: `gameright media animatic` — the animatic
   assembler, piece 3 of the panel-book package (issue #379),
   generalised from the Video A novel build's hand-rolled film
