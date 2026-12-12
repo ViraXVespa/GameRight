@@ -43,11 +43,16 @@ The format, exactly as the demo defines it (do not invent a new one):
   same-folder file is joined with `` + ``, later ones with ``, ``).
 - ``sweep`` prints a per-system coverage checklist: every listed path
   with exists yes/NO, the cluster members beside each listed file,
-  and the system's design doc when one exists. One demo wart is kept
-  on purpose: sweep checks every resolved tick with ``is_file()``, so
-  a folder tick reports exists: NO and fails the sweep (the demo's own
-  Combat sweep FAILs on exactly its two folder ticks). Recorded here
-  so a future fix is a deliberate behaviour change, not a port drift.
+  and the system's design doc when one exists. Each tick is tested
+  as what it names — a folder tick (trailing ``/``) with ``is_dir()``,
+  a file tick with ``is_file()``. The port originally kept the demo's
+  wart (every tick ``is_file()``, so a folder tick reported exists:
+  NO and failed the sweep — the demo's Combat sweep FAILs on its two
+  folder ticks); issue #299 fixed it as the deliberate change this
+  record always said a fix would be. Consequence, named: sweep no
+  longer reproduces the demo's verdict on a map that ticks folders —
+  it passes when the folders exist. The frozen demo runs its own
+  library and is unaffected.
 - Sweep's cluster detection is per-language, by design (issue #106):
   ``CLUSTER_SHAPES`` maps a file suffix to one shape function with
   the contract ``(root, listed rel path) -> [cluster-member rel
@@ -1009,7 +1014,11 @@ def build_sweep(root: Path, system: str = "") -> Found:
         lines.append(f"system: {r.system}")
         uniq = _sweep_resolved(r.live)
         for p in uniq:
-            exists = (root / p).is_file()
+            # A tick is tested as what it names — folder tick
+            # (trailing /) by is_dir(), file tick by is_file()
+            # (issue #299; the demo used is_file() for both).
+            target = root / p
+            exists = target.is_dir() if p.endswith("/") else target.is_file()
             lines.append(f"  path: {p} exists: {'yes' if exists else 'NO'}")
             if not exists:
                 missing_total += 1
