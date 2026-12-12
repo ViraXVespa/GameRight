@@ -46,18 +46,10 @@ import re
 from pathlib import Path
 
 from . import docio
-from gameright.core.found import Found, _missing_root, _rel, _root
+from gameright.core.found import Found, _action_result, _fail, _missing_root, _pass, _rel
 
 ACTIONS = ("replace", "ensure-line", "set-read-when", "write", "replace-file", "apply")
 _WRITE_OPS = ("replace", "ensure-line", "set-read-when", "write", "replace-file")
-
-
-def _fail(lines: list[str], **fields: object) -> Found:
-    return Found(lines=lines, status="FAIL", fields=fields)
-
-
-def _pass(lines: list[str], **fields: object) -> Found:
-    return Found(lines=lines, status="PASS", fields=fields)
 
 
 def _arg_text(inline: str | None, file_arg: str | None, root: Path, what: str) -> str:
@@ -450,14 +442,11 @@ def build_patch(root: Path, action: str, opts: dict) -> Found:
 
 
 def patch(ctx) -> tuple[str, dict]:
-    args = ctx.args
-    opts = {
-        name: getattr(args, name, None)
-        for name in (
+    return _action_result(
+        ctx,
+        build_patch,
+        (
             "file", "old", "old_file", "new", "new_file", "line", "after",
             "value", "text", "text_file", "b64", "plan", "bom", "append", "dry_run",
-        )
-    }
-    found = build_patch(_root(ctx), str(getattr(args, "action", "") or ""), opts)
-    ctx.out.extend(found.lines)
-    return found.status, {"action": str(getattr(args, "action", "") or ""), **found.fields}
+        ),
+    )

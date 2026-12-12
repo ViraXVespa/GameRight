@@ -62,7 +62,17 @@ def item(status):
     return Item(fields={"status": status} if status else {})
 
 
-class ParserTests(unittest.TestCase):
+class RefusedCase:
+    """The parser classes' shared refusal assertion: a source is
+    refused with a _Refused whose words name the needle."""
+
+    def assertRefused(self, text, needle):
+        with self.assertRaises(_Refused) as caught:
+            parse_roadmap(text)
+        self.assertIn(needle, str(caught.exception))
+
+
+class ParserTests(RefusedCase, unittest.TestCase):
     def test_full_sample(self):
         rm = parse_roadmap(SOURCE)
         self.assertEqual([m.id for m in rm.milestones], ["M1", "M2"])
@@ -80,11 +90,6 @@ class ParserTests(unittest.TestCase):
         rm = parse_roadmap("milestones:\n\nitems:\n")
         self.assertEqual(rm.milestones, [])
         self.assertEqual(rm.items, [])
-
-    def assertRefused(self, text, needle):
-        with self.assertRaises(_Refused) as caught:
-            parse_roadmap(text)
-        self.assertIn(needle, str(caught.exception))
 
     def test_refuses_tabs(self):
         self.assertRefused("milestones:\n\tM1: X\n", "line 2")
@@ -159,6 +164,20 @@ class TreeCase(unittest.TestCase):
 
     def roadmap(self, action, **opts):
         return build_roadmap(self.root, action, opts)
+
+    def run_issues(self, gh, **opts):
+        opts.setdefault("repo", "Owner/Repo")
+        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
+            roadmap_mod, "_gh_on_path", lambda: True
+        ):
+            return self.roadmap("issues", **opts)
+
+    def run_sync(self, gh, **opts):
+        opts.setdefault("repo", "Owner/Repo")
+        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
+            roadmap_mod, "_gh_on_path", lambda: True
+        ):
+            return self.roadmap("sync", **opts)
 
     def source_text(self) -> str:
         return (self.root / "design/roadmap.yaml").read_text(encoding="utf-8")
@@ -508,7 +527,7 @@ items:
 """
 
 
-class V3ParserTests(unittest.TestCase):
+class V3ParserTests(RefusedCase, unittest.TestCase):
     def test_pillar_mode_source_parses(self):
         rm = parse_roadmap(PILLAR_SOURCE)
         self.assertEqual(rm.mode, "pillars")
@@ -558,11 +577,6 @@ class V3ParserTests(unittest.TestCase):
             "milestones:\n  M1:\n    title: >-\n      A folded\n      nested title\n"
         )
         self.assertEqual(rm.milestones[0].title, "A folded nested title")
-
-    def assertRefused(self, text, needle):
-        with self.assertRaises(_Refused) as caught:
-            parse_roadmap(text)
-        self.assertIn(needle, str(caught.exception))
 
     def test_refuses_unknown_milestone_field(self):
         self.assertRefused(
@@ -1350,13 +1364,6 @@ class DriftReadTests(TreeCase):
         super().setUp()
         self.write("design/roadmap.yaml", ISSUES_SOURCE)
 
-    def run_issues(self, gh, **opts):
-        opts.setdefault("repo", "Owner/Repo")
-        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
-        ):
-            return self.roadmap("issues", **opts)
-
     def test_clean_universe_passes(self):
         gh = clean_gh()
         found = self.run_issues(gh)
@@ -1815,13 +1822,6 @@ class PillarDriftReadTests(TreeCase):
         super().setUp()
         self.write("design/roadmap.yaml", PILLAR_ISSUES_SOURCE)
 
-    def run_issues(self, gh, **opts):
-        opts.setdefault("repo", "Owner/Repo")
-        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
-        ):
-            return self.roadmap("issues", **opts)
-
     def test_pillar_labels_reconcile(self):
         gh = FakeGh(
             labelled={
@@ -1861,13 +1861,6 @@ class SyncTests(TreeCase):
     def setUp(self):
         super().setUp()
         self.write("design/roadmap.yaml", ISSUES_SOURCE)
-
-    def run_sync(self, gh, **opts):
-        opts.setdefault("repo", "Owner/Repo")
-        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
-        ):
-            return self.roadmap("sync", **opts)
 
     def test_clean_universe_changes_nothing(self):
         before = self.source_text()
@@ -2075,13 +2068,6 @@ class PillarSyncTests(TreeCase):
     def setUp(self):
         super().setUp()
         self.write("design/roadmap.yaml", PILLAR_ISSUES_SOURCE)
-
-    def run_sync(self, gh, **opts):
-        opts.setdefault("repo", "Owner/Repo")
-        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
-        ):
-            return self.roadmap("sync", **opts)
 
     def test_pillar_labels_drive_sync(self):
         gh = FakeGh(
