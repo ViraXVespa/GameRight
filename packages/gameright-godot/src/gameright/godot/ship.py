@@ -756,6 +756,49 @@ def _run_step(argv: list[str], timeout: int) -> tuple[int, str]:
     return proc.returncode, (tail[-1] if tail else "")
 
 
+def _not_a_project(root: Path, closing: str, fields: dict | None = None) -> Found:
+    """The not-a-Godot-project refusal: no project.godot or no
+    export presets. The export surfaces share the first line;
+    the closing line is each surface's own next step."""
+    return Found(
+        lines=[
+            f"{root} is not a Godot project with export presets "
+            "(project.godot / export_presets.cfg missing).",
+            closing,
+        ],
+        fields={"found": 0} if fields is None else fields,
+    )
+
+
+def _no_godot(preset: str) -> Found:
+    """The no-Godot-executable refusal both exports return."""
+    return Found(
+        lines=[
+            "No Godot executable found (looked at --godot, $GODOT_BIN, "
+            "`godot` on PATH, and the pinned install).",
+            "Install Godot or pass --godot with the binary's path; "
+            "nothing was exported.",
+        ],
+        fields={"found": 0, "preset": preset},
+    )
+
+
+def _prepare_output(lines: list[str], out_dir: Path) -> bool:
+    """Create the output folder, appending the failed-step line
+    when it cannot be created. False on failure — each export
+    then stops in its own shape (a failed step in the pipeline,
+    a FAIL Found for the itch target)."""
+    try:
+        out_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        lines.append(
+            f"step prepare-output failed: cannot create {out_dir} "
+            f"({exc.strerror or exc})"
+        )
+        return False
+    return True
+
+
 def run_export(
     root: Path,
     out_dir: Path,
@@ -794,13 +837,8 @@ def run_export(
         )
     presets_file = root / "export_presets.cfg"
     if not (root / "project.godot").is_file() or not presets_file.is_file():
-        return Found(
-            lines=[
-                f"{root} is not a Godot project with export presets "
-                "(project.godot / export_presets.cfg missing).",
-                "There is nothing to export here; point --root at a game repo.",
-            ],
-            fields={"found": 0},
+        return _not_a_project(
+            root, "There is nothing to export here; point --root at a game repo."
         )
     presets = parse_presets(presets_file.read_text(encoding="utf-8", errors="replace"))
     wanted = "Web Debug" if debug else preset
@@ -814,15 +852,7 @@ def run_export(
         )
     exe = _find_godot(godot)
     if exe is None:
-        return Found(
-            lines=[
-                "No Godot executable found (looked at --godot, $GODOT_BIN, "
-                "`godot` on PATH, and the pinned install).",
-                "Install Godot or pass --godot with the binary's path; "
-                "nothing was exported.",
-            ],
-            fields={"found": 0, "preset": wanted},
-        )
+        return _no_godot(wanted)
 
     lines: list[str] = [f"export {wanted!r} from {root} using {exe}"]
     failed_step = ""
@@ -873,13 +903,7 @@ def run_export(
             stripped, n = _MCP_AUTOLOAD.subn("", project_original)
             if n:
                 project_path.write_text(stripped, encoding="utf-8")
-            try:
-                out_dir.mkdir(parents=True, exist_ok=True)
-            except OSError as exc:
-                lines.append(
-                    f"step prepare-output failed: cannot create {out_dir} "
-                    f"({exc.strerror or exc})"
-                )
+            if not _prepare_output(lines, out_dir):
                 failed_step = "prepare-output"
             if not failed_step:
                 mode = "--export-debug" if debug else "--export-release"
@@ -1436,13 +1460,8 @@ def run_export_itch(
         return _missing_root(root, "the export")
     presets_file = root / "export_presets.cfg"
     if not (root / "project.godot").is_file() or not presets_file.is_file():
-        return Found(
-            lines=[
-                f"{root} is not a Godot project with export presets "
-                "(project.godot / export_presets.cfg missing).",
-                "There is nothing to export here; point --root at a game repo.",
-            ],
-            fields={"found": 0},
+        return _not_a_project(
+            root, "There is nothing to export here; point --root at a game repo."
         )
     text = presets_file.read_text(encoding="utf-8", errors="replace")
     details = {d["name"]: d for d in parse_preset_details(text)}
@@ -1470,15 +1489,7 @@ def run_export_itch(
         )
     exe = _find_godot(godot)
     if exe is None:
-        return Found(
-            lines=[
-                "No Godot executable found (looked at --godot, $GODOT_BIN, "
-                "`godot` on PATH, and the pinned install).",
-                "Install Godot or pass --godot with the binary's path; "
-                "nothing was exported.",
-            ],
-            fields={"found": 0, "preset": preset},
-        )
+        return _no_godot(preset)
     _version, templates_problem = _templates_problem(exe)
     if templates_problem:
         return Found(
@@ -1506,13 +1517,7 @@ def run_export_itch(
         f"export {preset!r} (itch target, channel {channel}) from {root} using {exe}",
         f"version: {label} ({version_source})",
     ]
-    try:
-        out_dir.mkdir(parents=True, exist_ok=True)
-    except OSError as exc:
-        lines.append(
-            f"step prepare-output failed: cannot create {out_dir} "
-            f"({exc.strerror or exc})"
-        )
+    if not _prepare_output(lines, out_dir):
         return Found(
             lines=lines,
             status="FAIL",
@@ -1625,6 +1630,23 @@ def run_export_itch(
     )
 
 
+def _not_ready(
+    header: str, problems: list[str], notes: list[str], fields: dict
+) -> Found:
+    """The ship check's not-ready verdict: every problem listed,
+    the notes after them — the shape both target checks (the
+    content site and the Godot target) return."""
+    lines = [
+        header,
+        "this tree is NOT ready to export:",
+        *[f"  problem: {problem}" for problem in problems],
+        *notes,
+    ]
+    return Found(
+        lines=lines, status="FAIL", fields={**fields, "problems": len(problems)}
+    )
+
+
 def _build_ship_check_content(
     root: Path, config: dict, config_problem: str
 ) -> Found:
@@ -1655,15 +1677,7 @@ def _build_ship_check_content(
     header = f"ship target: pages (content site, source {source}/)"
     fields = {"found": 1, "target": "pages", "source": source}
     if problems:
-        lines = [
-            header,
-            "this tree is NOT ready to export:",
-            *[f"  problem: {problem}" for problem in problems],
-            *notes,
-        ]
-        return Found(
-            lines=lines, status="FAIL", fields={**fields, "problems": len(problems)}
-        )
+        return _not_ready(header, problems, notes, fields)
     lines = [
         header,
         *notes,
@@ -1694,13 +1708,10 @@ def build_ship_check(root: Path, godot: str | None = None) -> Found:
         return _build_ship_check_content(root, config, config_problem)
     presets_file = root / "export_presets.cfg"
     if not (root / "project.godot").is_file() or not presets_file.is_file():
-        return Found(
-            lines=[
-                f"{root} is not a Godot project with export presets "
-                "(project.godot / export_presets.cfg missing).",
-                "There is no ship target to check here; point --root "
-                "at a game repo.",
-            ],
+        return _not_a_project(
+            root,
+            "There is no ship target to check here; point --root "
+            "at a game repo.",
             fields={"found": 0, "target": target},
         )
     problems: list[str] = []
@@ -1769,15 +1780,7 @@ def build_ship_check(root: Path, godot: str | None = None) -> Found:
         "channel": config["channel"],
     }
     if problems:
-        lines = [
-            header,
-            "this tree is NOT ready to export:",
-            *[f"  problem: {problem}" for problem in problems],
-            *notes,
-        ]
-        return Found(
-            lines=lines, status="FAIL", fields={**fields, "problems": len(problems)}
-        )
+        return _not_ready(header, problems, notes, fields)
     lines = [
         header,
         *notes,

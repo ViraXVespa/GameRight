@@ -20,7 +20,7 @@ from pathlib import Path
 from gameright.core.found import _missing_root, _rel, _root
 
 from .driver import _absent_ref_notes, _ensure_imported, _preflight, _write_run_log
-from .record import _media_clip
+from .record import _load_json_object, _media_clip
 from .timeline_data import (
     TIMELINE_DATA,
     build_timeline_list,
@@ -50,17 +50,14 @@ def timeline(ctx) -> tuple[str, dict]:
                      "size, and the exact frame count per stage); this "
                      "tree has none.")
         return "INFO", {"found": 0}
-    try:
-        data = json.loads(data_path.read_text(encoding="utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        ctx.out.line(f"{_rel(root, data_path)} is not readable JSON.")
-        return "FAIL", {"found": 1, "unreadable": 1}
-    if not isinstance(data, dict):
-        ctx.out.line(f"{_rel(root, data_path)} is not a JSON object.")
-        ctx.out.line("Timelines are declared in that file as an object "
-                     "(a \"timelines\" map of entries); a bare value has "
-                     "no stages to capture.")
-        return "FAIL", {"found": 1, "unreadable": 1}
+    data, failure = _load_json_object(
+        ctx, root, data_path,
+        "Timelines are declared in that file as an object "
+        "(a \"timelines\" map of entries); a bare value has "
+        "no stages to capture.",
+    )
+    if failure is not None:
+        return failure
     cat_err = timeline_catalog_error(data)
     if cat_err:
         ctx.out.line(f"Bad catalog in {_rel(root, data_path)}: {cat_err}.")

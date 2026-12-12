@@ -125,11 +125,9 @@ from . import __version__, contract
 from .ciworkflow import (
     NO_JOB_SURFACES,
     SURFACE_ORDER,
-    _install_step,
-    _pip_cache_step,
+    _job_setup_steps,
     _plain_job,  # re-exported: the test suite pins its step shape
     _run_lines,
-    _version_step,
     render_workflow,
 )
 from .found import Found, _git, _missing_root, _root, _walk, code_roots, file_types, read_routes
@@ -571,15 +569,7 @@ def render_autorender_workflow(version: str) -> str:
         "jobs:",
         "  autorender:",
         "    if: github.event_name == 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch",
-        "    runs-on: ubuntu-latest",
-        "    steps:",
-        "      - uses: actions/checkout@v4",
-        "      - uses: actions/setup-python@v5",
-        "        with:",
-        '          python-version: "3.12"',
-        *_pip_cache_step(),
-        *_install_step(),
-        *_version_step(),
+        *_job_setup_steps(),
         "      - name: Re-render the generated surfaces and commit any changes back",
         "        env:",
         "          BRANCH: ${{ github.ref_name }}",

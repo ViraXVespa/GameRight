@@ -724,6 +724,18 @@ def _end_card(text: str) -> tuple[str, str] | None:
     return parts[0], parts[1]
 
 
+def _clip_failed(op: str, exc: ClipError) -> Found:
+    """The clip command's failure shape: the operation named with
+    the error's own words, one problem, nothing found — the
+    return both failure points in build_clip (the compose
+    dispatch and the probe of its output) share."""
+    return Found(
+        lines=[f"clip {op}: {exc}"],
+        status="FAIL",
+        fields={"op": op, "problems": 1, "found": 0},
+    )
+
+
 def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
     """Run one clip op. ``opts`` is the parsed-args namespace (duck-typed)."""
     if shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None:
@@ -1021,22 +1033,14 @@ def build_clip(root: Path, op: str, inputs: list[Path], opts) -> Found:
                     box=boxes[0] if boxes else None, movie=str(get("movie", "")))
     except ClipError as exc:
         _drop_stage()
-        return Found(
-            lines=[f"clip {op}: {exc}"],
-            status="FAIL",
-            fields={"op": op, "problems": 1, "found": 0},
-        )
+        return _clip_failed(op, exc)
 
     target = out if out is not None else inputs[0]
     try:
         got = info(target)
     except ClipError as exc:
         _drop_stage()
-        return Found(
-            lines=[f"clip {op}: {exc}"],
-            status="FAIL",
-            fields={"op": op, "problems": 1, "found": 0},
-        )
+        return _clip_failed(op, exc)
     if got["w"] <= 0 or got["h"] <= 0:
         # ffprobe invents a 0x0 "video" stream for some non-clips (a
         # text file named .png probes as one), and the probe is the
