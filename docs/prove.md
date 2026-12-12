@@ -253,10 +253,23 @@ re-saved, so the file only ever shrinks. `--save-baseline`
 writes the current standing debt as the baseline; re-saving is
 the deliberate act that banks a shrink or accepts a change,
 never a way to launder growth past review, because the file is
-committed data whose diff is the record. Duplicate basenames
-are never baselined — file-cap's baseline covers its size debt
-only. No baseline file, no ratchet: the checks behave exactly
-as they did before baselines existed.
+committed data whose diff is the record. No baseline file, no
+ratchet: the checks behave exactly as they did before baselines
+existed.
+
+The cap checks' baselines also record duplicate basenames
+(issue #338): a `{"dupe", "paths"}` record beside the size
+records names a duplicate basename and the paths it stands at,
+judged by the same split — a recorded dupe standing at exactly
+its recorded paths is standing debt, a dupe the baseline never
+recorded or a recorded dupe that gained a path is new debt,
+and a recorded dupe whose paths shrank, changed, or resolved
+is stale until the baseline is re-saved. file-cap's baseline
+carries both halves; the Godot toolset's `script-cap` ratchets
+the same way against `design/script-cap-baseline.json`, over
+its oversize scripts and duplicate basenames — its strays are
+never baselined, because a stray is a placement error, not
+standing debt.
 
 ## The prove ruleset: `design/prove_rules.yaml`
 
