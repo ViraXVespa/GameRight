@@ -162,12 +162,16 @@ ACCESS: dict[str, object] = {
     # writes the stills it samples; sfx renders wavs unless listing,
     # checking or dry-running; the animatic assembler always writes
     # (the film and its timeline manifest); audiocheck only reads
-    # (a verifier: it decodes and measures, and writes nothing).
+    # (a verifier: it decodes and measures, and writes nothing);
+    # the panel-book letterer and composer always write (lettered
+    # panels and their manifest; pages, the PDF and the data model).
     "media about": "read",
     "media animatic": "write",
     "media audiocheck": "read",
+    "media book": "write",
     "media clip": lambda a: _value(a, "op") != "info",
     "media frames": "write",
+    "media letter": "write",
     "media sfx": lambda a: not (
         _flag(a, "list") or _flag(a, "check") or _flag(a, "dry_run")
     ),

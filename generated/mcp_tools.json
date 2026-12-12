@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.2.4",
-    "commands": 88,
-    "registry_sha256": "64cbb4133f65d73f1a1cf966ed2a701dd6cb40e2857543fd5207a3f59fdcc3cd"
+    "commands": 90,
+    "registry_sha256": "a46ca2f2297c61a2c3719db8713d6625ee1d22ac8f2bf7159f487e071fc303da"
   },
   "tools": [
     {
@@ -1834,7 +1834,7 @@
           },
           "root": {
             "type": "string",
-            "description": "Tree to look in (default: the project tree the working directory is in)."
+            "description": "Tree to look in (default: the working directory's project tree)."
           }
         },
         "required": [
@@ -1901,12 +1901,75 @@
           },
           "root": {
             "type": "string",
-            "description": "Tree to look in (default: the project tree the working directory is in)."
+            "description": "Tree to look in (default: the working directory's project tree)."
           }
         },
         "required": [
           "file",
           "source"
+        ]
+      }
+    },
+    {
+      "name": "gameright_media_book",
+      "description": "Compose a panel book: panels paginated into comic pages (borders, gutters, page numbers) plus a PDF, text cards materialised, and the shared data model (manifest / pages / dwells) written back out in the shapes media animatic consumes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "manifest": {
+            "type": "string",
+            "description": "Panels manifest JSON: {panel_id: image} or a list of paths / {id, file} / {id, card} objects."
+          },
+          "pages": {
+            "type": "string",
+            "description": "Pages map JSON: {panel_id: page}."
+          },
+          "dwells": {
+            "type": "string",
+            "default": "",
+            "description": "Dwell map JSON: {panel_id: seconds} \u2014 validated for full coverage and written into the data model (default: not carried)."
+          },
+          "out_dir": {
+            "type": "string",
+            "description": "Folder for the pages, PDF and data model (default: <root>/_logs/book)."
+          },
+          "pdf": {
+            "type": "string",
+            "description": "PDF path (default: <out-dir>/book.pdf)."
+          },
+          "no_pdf": {
+            "type": "boolean",
+            "default": false,
+            "description": "Write the pages and data model only, no PDF."
+          },
+          "page_width": {
+            "type": "integer",
+            "default": 1280,
+            "description": "Page width in px."
+          },
+          "margin": {
+            "type": "integer",
+            "default": 32,
+            "description": "Page margin in px."
+          },
+          "gutter": {
+            "type": "integer",
+            "default": 18,
+            "description": "Gap between stacked panels in px."
+          },
+          "font": {
+            "type": "string",
+            "default": "",
+            "description": "Bold Font file (default: the first Liberation/DejaVu/Noto font found)."
+          },
+          "root": {
+            "type": "string",
+            "description": "Tree to look in (default: the project tree the working directory is in)."
+          }
+        },
+        "required": [
+          "manifest",
+          "pages"
         ]
       }
     },
@@ -2195,11 +2258,54 @@
           },
           "root": {
             "type": "string",
-            "description": "Tree to look in (default: the project tree the working directory is in)."
+            "description": "Tree to look in (default: the working directory's project tree)."
           }
         },
         "required": [
           "clip"
+        ]
+      }
+    },
+    {
+      "name": "gameright_media_letter",
+      "description": "Letter a panel book's panels from a lettering map: speech balloons with tails, double-border radio boxes, caption boxes and sfx, word-wrapped and auto-fit \u2014 lettered panels plus the manifest naming them out.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "manifest": {
+            "type": "string",
+            "description": "Panels manifest JSON: {panel_id: image} or a list of paths / {id, file} / {id, card} objects."
+          },
+          "lettering": {
+            "type": "string",
+            "description": "Lettering map JSON: {panel_id: [{text, kind, pos, size, maxw, tail, fit}]}."
+          },
+          "out_dir": {
+            "type": "string",
+            "description": "Folder for the lettered panels (default: <root>/_logs/letter)."
+          },
+          "manifest_out": {
+            "type": "string",
+            "description": "Where the lettered panels manifest lands (default: <out-dir>/manifest.json)."
+          },
+          "font": {
+            "type": "string",
+            "default": "",
+            "description": "Bold Font file (default: the first Liberation/DejaVu/Noto font found)."
+          },
+          "font_italic": {
+            "type": "string",
+            "default": "",
+            "description": "Italic font file for radio boxes (default: the bold font's italic sibling, else the bold font)."
+          },
+          "root": {
+            "type": "string",
+            "description": "Tree to look in (default: the project tree the working directory is in)."
+          }
+        },
+        "required": [
+          "manifest",
+          "lettering"
         ]
       }
     },
@@ -2211,7 +2317,7 @@
         "properties": {
           "root": {
             "type": "string",
-            "description": "Tree to look in (default: the project tree the working directory is in)."
+            "description": "Tree to look in (default: the working directory's project tree)."
           },
           "spec": {
             "type": "string",

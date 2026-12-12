@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.4 · registry: 88 commands · sha256: 64cbb4133f65d73f1a1cf966ed2a701dd6cb40e2857543fd5207a3f59fdcc3cd -->
+<!-- producer: gameright 0.2.4 · registry: 90 commands · sha256: a46ca2f2297c61a2c3719db8713d6625ee1d22ac8f2bf7159f487e071fc303da -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -49,6 +49,16 @@ RESULT INFO group=media</pre>
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
 </article>
+<article class="card" id="cmd-media-book" data-command="media book">
+<h3><code>gameright media book</code></h3>
+<p>Compose a panel book: panels paginated into comic pages (borders, gutters, page numbers) plus a PDF, text cards materialised, and the shared data model (manifest / pages / dwells) written back out in the shapes media animatic consumes.</p>
+<p class="label">What it produces</p>
+<p>The composed book: one page image per page — panels stacked at the page width between margins and gutters, black borders, the page number in the footer — a PDF of the pages, and the shared data model written beside them (the manifest naming every panel image, the pages map, the dwell map when given): a complete input set for media animatic.</p>
+<p class="label">Who it is for</p>
+<p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
+</article>
 <article class="card" id="cmd-media-clip" data-command="media clip">
 <h3><code>gameright media clip</code></h3>
 <p>ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark, plus the compose layer (ba, punch, callout, montage, spec).</p>
@@ -67,6 +77,16 @@ RESULT PASS op=info out=clip.mp4 w=320 h=240 sec=2.0 mb=0.01 problems=0 found=1<
 <p>Sample stills from a clip (head/mid/tail by default; or 25%, 12.5s, f40) — one PNG and one manifest line per position.</p>
 <p class="label">What it produces</p>
 <p>One PNG per sampled position of a clip — head, mid and tail by default, or named positions (a percent, a time, a frame index) — each with its manifest line: the source, the frame index, the timestamp and the path it landed at.</p>
+<p class="label">Who it is for</p>
+<p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-media-letter" data-command="media letter">
+<h3><code>gameright media letter</code></h3>
+<p>Letter a panel book&#x27;s panels from a lettering map: speech balloons with tails, double-border radio boxes, caption boxes and sfx, word-wrapped and auto-fit — lettered panels plus the manifest naming them out.</p>
+<p class="label">What it produces</p>
+<p>The lettered panels — speech balloons with tails, double-border radio boxes, caption boxes and stroked sfx drawn from the lettering map, text cards materialised — plus the output manifest naming them, in the strict shape media book and media animatic consume.</p>
 <p class="label">Who it is for</p>
 <p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
 <p class="label">Try it</p>

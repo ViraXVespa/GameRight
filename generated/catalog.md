@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.4 · registry: 88 commands · sha256: 64cbb4133f65d73f1a1cf966ed2a701dd6cb40e2857543fd5207a3f59fdcc3cd
+Producer: gameright 0.2.4 · registry: 90 commands · sha256: a46ca2f2297c61a2c3719db8713d6625ee1d22ac8f2bf7159f487e071fc303da
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -672,7 +672,7 @@ Arguments:
 - `--fps` (option, int, default 30) — Frames per second.
 - `--zoom` (option, float, default 1.07) — Push-in end zoom (1.0 holds each panel still).
 - `--flash` (option, float, default 0.13) — Page-turn flash seconds (0 turns flashes off).
-- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
+- `--root` (option, str) — Tree to look in (default: the working directory's project tree).
 
 ### `gameright media audiocheck`
 
@@ -691,6 +691,24 @@ Arguments:
 - `--frame` (option, int) — Frame the --peak attack must land in, at --fps.
 - `--fps` (option, float, default 30.0) — Frames per second for --frame.
 - `--fade` (option, float) — Second the closing fade starts; its RMS must fall.
+- `--root` (option, str) — Tree to look in (default: the working directory's project tree).
+
+### `gameright media book`
+
+Compose a panel book: panels paginated into comic pages (borders, gutters, page numbers) plus a PDF, text cards materialised, and the shared data model (manifest / pages / dwells) written back out in the shapes media animatic consumes.
+
+Arguments:
+
+- `manifest` (positional, str) — Panels manifest JSON: {panel_id: image} or a list of paths / {id, file} / {id, card} objects.
+- `pages` (positional, str) — Pages map JSON: {panel_id: page}.
+- `--dwells` (option, str, default ) — Dwell map JSON: {panel_id: seconds} — validated for full coverage and written into the data model (default: not carried).
+- `--out-dir` (option, str) — Folder for the pages, PDF and data model (default: <root>/_logs/book).
+- `--pdf` (option, str) — PDF path (default: <out-dir>/book.pdf).
+- `--no-pdf` (flag) — Write the pages and data model only, no PDF.
+- `--page-width` (option, int, default 1280) — Page width in px.
+- `--margin` (option, int, default 32) — Page margin in px.
+- `--gutter` (option, int, default 18) — Gap between stacked panels in px.
+- `--font` (option, str, default ) — Bold Font file (default: the first Liberation/DejaVu/Noto font found).
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 
 ### `gameright media clip`
@@ -743,6 +761,20 @@ Arguments:
 - `clip` (positional, str) — The clip.
 - `--at` (option, str, repeatable) — Position: head, mid, tail, 25%, 12.5s or f40; repeatable.
 - `--out` (option, str) — Folder for the PNGs (default: <root>/_logs/frames).
+- `--root` (option, str) — Tree to look in (default: the working directory's project tree).
+
+### `gameright media letter`
+
+Letter a panel book's panels from a lettering map: speech balloons with tails, double-border radio boxes, caption boxes and sfx, word-wrapped and auto-fit — lettered panels plus the manifest naming them out.
+
+Arguments:
+
+- `manifest` (positional, str) — Panels manifest JSON: {panel_id: image} or a list of paths / {id, file} / {id, card} objects.
+- `lettering` (positional, str) — Lettering map JSON: {panel_id: [{text, kind, pos, size, maxw, tail, fit}]}.
+- `--out-dir` (option, str) — Folder for the lettered panels (default: <root>/_logs/letter).
+- `--manifest-out` (option, str) — Where the lettered panels manifest lands (default: <out-dir>/manifest.json).
+- `--font` (option, str, default ) — Bold Font file (default: the first Liberation/DejaVu/Noto font found).
+- `--font-italic` (option, str, default ) — Italic font file for radio boxes (default: the bold font's italic sibling, else the bold font).
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 
 ### `gameright media sfx`
@@ -751,7 +783,7 @@ Placeholder SFX wavs from a cue spec (sine/noise/mix/cat synth graphs).
 
 Arguments:
 
-- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
+- `--root` (option, str) — Tree to look in (default: the working directory's project tree).
 - `--spec` (option, str, default tools/data/sfx-cues.json) — Cue spec, relative to --root.
 - `--only` (option, str) — Cue names to include, comma or space separated (default: all cues).
 - `--prefix` (option, str, default ) — Only cues whose name starts with this, e.g. p2_.
