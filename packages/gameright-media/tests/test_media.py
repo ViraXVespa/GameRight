@@ -67,7 +67,7 @@ class TestRegistryExtensions(unittest.TestCase):
         self.assertIn("media", dict(registry.groups()))
         self.assertEqual(
             [c.name for c in registry.commands("media")],
-            ["about", "animatic", "clip", "frames", "sfx"],
+            ["about", "animatic", "audiocheck", "clip", "frames", "sfx"],
         )
 
     def test_float_and_many_parse(self):
