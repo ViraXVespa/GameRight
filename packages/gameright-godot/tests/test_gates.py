@@ -20,6 +20,7 @@ from gameright.godot import gates as gates_mod
 from gameright.godot.gates import (
     GodotRun,
     _baseline_rows,
+    _smoke_argv,
     _smoke_fatal,
     build_gate,
     gd_load,
@@ -27,6 +28,7 @@ from gameright.godot.gates import (
     godot_import,
     parse_warn_log,
     smoke_fatal_lines,
+    smoke_flag_pattern,
     smoke_phases_for,
     smokes,
     warnscan,
@@ -63,6 +65,18 @@ func _ready() -> void:
 \t\tget_tree().quit(0)
 \telif "--wdb-phase2-smoke" in args:
 \t\tprinterr("P2: boot_ok=false")
+\t\tget_tree().quit(0)
+"""
+
+CUSTOM_MAIN_GD = """extends Node
+
+func _ready() -> void:
+\tvar args := OS.get_cmdline_user_args()
+\tif "--acme-phase1-check" in args:
+\t\tprint("P1: boot_ok=true")
+\t\tget_tree().quit(0)
+\telif "--wdb-phase1-smoke" in args:
+\t\tprinterr("P1: boot_ok=false")
 \t\tget_tree().quit(0)
 """
 
@@ -179,6 +193,28 @@ class SmokeLogicTests(unittest.TestCase):
         self.assertEqual(smoke_phases_for(routes), [1])
         self.assertEqual(smoke_phases_for({}, door="ui"), [1])
 
+    def test_flag_pattern_default_and_declared(self):
+        # Undeclared is the original WDB spelling; a declared
+        # pattern is the tree's own. A non-string declaration is
+        # not a pattern (smokes() refuses it before running).
+        default = "--wdb-phase{phase}-smoke"
+        self.assertEqual(smoke_flag_pattern({}), default)
+        self.assertEqual(smoke_flag_pattern({"smokes": {"default": "1"}}), default)
+        self.assertEqual(smoke_flag_pattern({"smoke_flag": {"a": "b"}}), default)
+        self.assertEqual(
+            smoke_flag_pattern({"smoke_flag": "--acme-phase{phase}-check"}),
+            "--acme-phase{phase}-check",
+        )
+
+    def test_smoke_argv_carries_the_flag_in_both_modes(self):
+        exe, root = Path("/godot"), Path("/proj")
+        for mode in ("headless", "display"):
+            with mock.patch.dict(os.environ, {"DISPLAY": ":0"}):
+                argv, _ = _smoke_argv(exe, root, 3, mode, "--wdb-phase3-smoke")
+                self.assertEqual(argv[-1], "--wdb-phase3-smoke")
+                argv, _ = _smoke_argv(exe, root, 3, mode, "--acme-phase3-check")
+                self.assertEqual(argv[-1], "--acme-phase3-check")
+
 
 class DegradationTests(unittest.TestCase):
     def setUp(self):
@@ -279,6 +315,46 @@ class RealGodotTests(unittest.TestCase):
         bad = smokes(self.root, phases=[2], timeout=120)
         self.assertEqual(bad.status, "FAIL")
         self.assertTrue(any("ok=false" in line for line in bad.lines))
+
+    def test_smoke_custom_flag_pattern_end_to_end(self):
+        # The game answers only its own flag spelling (the
+        # default spelling draws ok=false). Undeclared, the gate
+        # fails the tree — the seam issue #301 names. With the
+        # tree's smoke_flag declaration, the same project passes.
+        make_project(self.root, main=True)
+        write(self.root, "main.gd", CUSTOM_MAIN_GD)
+        write(self.root, "main.tscn", MAIN_TSCN)
+        undeclared = smokes(self.root, phases=[1], timeout=120)
+        self.assertEqual(undeclared.status, "FAIL")
+        write(
+            self.root,
+            "design/routes.yaml",
+            'smoke_flag: "--acme-phase{phase}-check"\n',
+        )
+        declared = smokes(self.root, phases=[1], timeout=120)
+        self.assertEqual(declared.status, "PASS", declared.lines)
+
+    def test_smoke_flag_without_placeholder_is_refused(self):
+        make_project(self.root, main=True)
+        write(self.root, "main.gd", MAIN_GD)
+        write(self.root, "main.tscn", MAIN_TSCN)
+        write(self.root, "design/routes.yaml", 'smoke_flag: "--acme-smoke"\n')
+        found = smokes(self.root, phases=[1], timeout=120)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("{phase}" in line for line in found.lines), found.lines
+        )
+
+    def test_smoke_flag_not_a_string_is_refused(self):
+        make_project(self.root, main=True)
+        write(self.root, "main.gd", MAIN_GD)
+        write(self.root, "main.tscn", MAIN_TSCN)
+        write(self.root, "design/routes.yaml", "smoke_flag:\n  nested: x\n")
+        found = smokes(self.root, phases=[1], timeout=120)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("one string" in line for line in found.lines), found.lines
+        )
 
     def test_warnscan_baseline_roundtrip(self):
         make_project(self.root, main=True)
