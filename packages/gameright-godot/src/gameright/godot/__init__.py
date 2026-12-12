@@ -10,4 +10,4 @@ is folded into this same distribution as the top-level ``godot_qa``
 import package — the prove bridges reach it lazily, and the kit
 imports nothing from the toolset or the registry."""
 
-__version__ = "0.2.3"
+__version__ = "0.2.4"

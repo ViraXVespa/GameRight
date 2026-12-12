@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gameright-img"
-version = "0.2.3"
+version = "0.2.4"
 description = "GameRight img toolset: the img command surface (key / remap / matte / compare / info) over the imglib image library, folded into one distribution (GameRight reorganization, steps 4+6) — the gameright.img surface and the importable imglib library (chroma-plate keying, geometry, colour, comparison and inspection helpers; Pillow, numpy and OpenCV) ship together, the imglib import name unchanged."
 readme = "README.md"
 requires-python = ">=3.11"
