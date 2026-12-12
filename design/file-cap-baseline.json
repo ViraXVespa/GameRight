@@ -317,7 +317,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 11855
+    "bytes": 11915
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
@@ -341,6 +341,6 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_prove.py",
-    "bytes": 96287
+    "bytes": 102532
   }
 ]

@@ -202,8 +202,19 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   file-cap has no stray-file rule — its universe is the tree's
   `code_roots`, full stop.
 - `selftests` — run a target repo's own selftests: its `tests/`
-  unittest suite plus any standalone `--selftest` scripts. A missing
-  optional executable or module is a SKIP, never a FAIL; a sweep that
+  unittest suite plus any standalone `--selftest` scripts. A script
+  declares itself with a `# gameright: selftest` comment line, which
+  discovery reads directly; undeclared scripts are still found by
+  the older flag-and-guard inference, so an undeclared tree's
+  selftests keep running. A selftest declares its verdict with a
+  `RESULT PASS` / `RESULT FAIL` / `RESULT SKIP` line, and the
+  classifier reads declarations, not output shapes: a declared
+  verdict rules (a `RESULT FAIL` at exit 0 is a failure), a suite
+  that cannot start for a missing module is a SKIP, and output with
+  no declaration the classifier can read fails in plain words as
+  unclassifiable instead of being guessed at. Whether a missing
+  executable is optional only the suite knows, so a suite that may
+  skip for one declares `RESULT SKIP` itself. A sweep that
   changes the working tree fails. The dirty-tree guard reads git
   status, so it can only run in a git working tree — outside one the
   sweep says so in its result (`tree_guard=none`) instead of passing
