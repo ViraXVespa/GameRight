@@ -157,14 +157,12 @@ class GodotRun:
         return self.out + "\n" + self.err
 
 
-def _run_godot(
-    exe: Path, root: Path, argv: list[str], timeout: int
-) -> GodotRun:
-    """Run Godot once, capturing output; a timeout kills only this run."""
+def _run_cmd(cmd: list[str], root: Path, timeout: int) -> GodotRun:
+    """Run one command line, capturing output; a timeout kills only this run."""
     start = time.time()
     try:
         proc = subprocess.run(
-            [str(exe), *argv],
+            cmd,
             cwd=root,
             capture_output=True,
             text=True,
@@ -181,6 +179,13 @@ def _run_godot(
         return GodotRun(None, True, int((time.time() - start) * 1000), out, err)
     except OSError as exc:
         return GodotRun(None, False, int((time.time() - start) * 1000), "", str(exc))
+
+
+def _run_godot(
+    exe: Path, root: Path, argv: list[str], timeout: int
+) -> GodotRun:
+    """Run Godot once, capturing output; a timeout kills only this run."""
+    return _run_cmd([str(exe), *argv], root, timeout)
 
 
 def _error_lines(text: str, limit: int = 8) -> list[str]:
@@ -920,18 +925,7 @@ def _run_smoke_phase(
     exe: Path, root: Path, phase: int, mode: str, timeout: int
 ) -> tuple[bool, GodotRun]:
     argv, _env = _smoke_argv(exe, root, phase, mode)
-    start = time.time()
-    try:
-        proc = subprocess.run(
-            argv, cwd=root, capture_output=True, text=True,
-            timeout=timeout, stdin=subprocess.DEVNULL,
-        )
-        run = GodotRun(proc.returncode, False, int((time.time() - start) * 1000),
-                       proc.stdout, proc.stderr)
-    except subprocess.TimeoutExpired as exc:
-        out = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
-        err = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
-        run = GodotRun(None, True, int((time.time() - start) * 1000), out, err)
+    run = _run_cmd(argv, root, timeout)
     bad = (
         run.timed_out
         or run.exit_code != 0

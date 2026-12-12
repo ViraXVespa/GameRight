@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from bisect import bisect_right
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -441,6 +442,14 @@ class Script:
                     break
                 end += 1
             self.funcs.setdefault(name, (i + 1, i, end))
+        # Lookup indexes for inner_at/owner_of, built once here: the
+        # spans are disjoint and start-ordered by construction (each
+        # ends at the next top-level line; a masked multiline line
+        # never starts one), so lookups bisect instead of scanning.
+        self._func_spans = sorted((s, e, n) for n, (_l, s, e) in self.funcs.items())
+        self._func_starts = [s for s, _e, _n in self._func_spans]
+        self._inner_spans = sorted(self.inner, key=lambda c: c[1])
+        self._inner_starts = [c[1] for c in self._inner_spans]
         self._parse_list_idents()
         for i, kind, name, val in pend:
             sc = self.fn_scope.setdefault(self.owner_of(i), {"alias": {}, "chain": {}, "type": {}, "dbg": {}, "ret": {}, "list": {}, "scripts": {}})
@@ -510,13 +519,20 @@ class Script:
             i = j + 1
 
     def inner_at(self, idx: int):
-        return next((c for c in self.inner if c[1] <= idx < c[2]), None)
+        i = bisect_right(self._inner_starts, idx) - 1
+        if i >= 0:
+            c = self._inner_spans[i]
+            if c[1] <= idx < c[2]:
+                return c
+        return None
 
     def owner_of(self, idx: int) -> str:
         c = self.inner_at(idx)
         if c:
             return f"<class:{c[0]}>"
-        for name, (_ln, s, e) in self.funcs.items():
+        i = bisect_right(self._func_starts, idx) - 1
+        if i >= 0:
+            s, e, name = self._func_spans[i]
             if s <= idx < e:
                 return name
         return "<file>"

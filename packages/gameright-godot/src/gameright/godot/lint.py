@@ -51,6 +51,7 @@ import collections
 import json
 import re
 import subprocess
+from bisect import bisect_right
 from datetime import datetime
 from pathlib import Path
 
@@ -283,6 +284,17 @@ def line_of(text: str, pos: int) -> int:
     return text.count("\n", 0, pos) + 1
 
 
+def _line_starts(text: str) -> list[int]:
+    """Offsets where each line of TEXT starts, built in one pass:
+    _line_at(starts, pos) == line_of(text, pos), without rescanning
+    the text per position."""
+    return [0] + [m.end() for m in re.finditer("\n", text)]
+
+
+def _line_at(starts: list[int], pos: int) -> int:
+    return bisect_right(starts, pos)
+
+
 def project_root(p: Path) -> Path:
     for d in [p.resolve().parent, *p.resolve().parents]:
         if (d / "project.godot").is_file():
@@ -336,7 +348,8 @@ def auto_syms(
     for n, mm in sorted(owners.items()):
         kind = {mods[m][n] for m in mm}
         call = kind == {"f"}
-        if not find(text, n, cls, call)["c"] and not any(find(text, n, cls, call)[k] for k in "ms"):
+        hits = find(text, n, cls, call)
+        if not hits["c"] and not any(hits[k] for k in "ms"):
             continue
         if len(mm) > 1:
             notes.append(f"ambiguous {n}: {', '.join(mm)} (use --sym)")
@@ -392,36 +405,44 @@ def bad_callers(
         t = _read_from(f, overlay)
         if t is None:
             continue
+        starts = _line_starts(t)
         for a in {m.group(1) for m in alias.finditer(t)} | auto:
             for m in re.finditer(r"(?<![\w.])" + re.escape(a) + r"\.(\w+)", t):
                 if m.group(1) in gone:
-                    out.append(f"BAD-CALLER {_rel(root, f)}:{line_of(t, m.start())}: {a}.{m.group(1)}")
+                    out.append(f"BAD-CALLER {_rel(root, f)}:{_line_at(starts, m.start())}: {a}.{m.group(1)}")
         for m in strcall.finditer(t):  # by-name call of a gone func no other live script defines
             if m.group(1) in gone and m.group(1) not in elsewhere:
-                out.append(f"BAD-CALLER {_rel(root, f)}:{line_of(t, m.start())}: \"{m.group(1)}\" by name")
+                out.append(f"BAD-CALLER {_rel(root, f)}:{_line_at(starts, m.start())}: \"{m.group(1)}\" by name")
     for f in sorted(p for d in ("scenes", "scripts") for p in (root / d).rglob("*.tscn")):
         t = f.read_text(encoding="utf-8", errors="replace")
         if f'path="res://{rel}"' not in t:
             continue
+        starts = _line_starts(t)
         for m in re.finditer(r'^\[connection [^\n]*method="(\w+)"', t, re.M):  # signal wired in the scene FILE is attached to
             if m.group(1) in gone:
-                out.append(f"BAD-CALLER {_rel(root, f)}:{line_of(t, m.start())}: connection method=\"{m.group(1)}\"")
+                out.append(f"BAD-CALLER {_rel(root, f)}:{_line_at(starts, m.start())}: connection method=\"{m.group(1)}\"")
     return out
 
 
 def _qualify_text(text: str, syms: list[tuple[str, str, bool]], include_all: bool) -> tuple[str, list[str]]:
     """Insert `Mod.` at each sym's code sites (and comment/string with --all)."""
     lines: list[str] = []
+    # kinds() is computed once, not per sym: an insertion is `Mod.` —
+    # no quote, backslash, # or newline — so it cannot open or close
+    # a string or comment, every existing char keeps its class, and
+    # the inserted run takes the class of the hit it precedes.
+    cls = kinds(text)
     for n, mod, call in syms:
-        cls = kinds(text)
         h = find(text, n, cls, call)
         todo = h["c"] + (h["m"] + h["s"] if include_all else [])
         lines.append(f"{n} -> {mod}.{n}: code={len(h['c'])} comment={len(h['m'])} string={len(h['s'])}")
+        starts = _line_starts(text)
         for k, label in (("m", "comment"), ("s", "string")):
             for pos in h[k]:
-                lines.append(f"  {label} line {line_of(text, pos)}{'' if include_all else ' (left as is)'}")
+                lines.append(f"  {label} line {_line_at(starts, pos)}{'' if include_all else ' (left as is)'}")
         for pos in sorted(todo, reverse=True):
             text = text[:pos] + f"{mod}." + text[pos:]
+            cls[pos:pos] = [cls[pos]] * (len(mod) + 1)
     return text, lines
 
 
@@ -454,11 +475,12 @@ def build_requal(root: Path, file_arg: str, opts: dict) -> Found:
     lines = [f"note {n}" for n in notes]
     if opts.get("check"):
         cls, bad = kinds(text), 0
+        starts = _line_starts(text)
         for n, mod, call in syms:
             h = find(text, n, cls, call)
             for pos in h["c"]:
                 bad += 1
-                lines.append(f"BARE {_rel(root, path)}:{line_of(text, pos)}: {n} (use {mod}.{n})")
+                lines.append(f"BARE {_rel(root, path)}:{_line_at(starts, pos)}: {n} (use {mod}.{n})")
         for row in bad_callers(text, path, root):
             bad += 1
             lines.append(row)
@@ -889,9 +911,10 @@ def build_split(root: Path, file_arg: str, opts: dict) -> Found:
     for p, t in out.items():
         syms, _notes = auto_syms(t, p, root, overlay)
         cls = kinds(t)
+        starts = _line_starts(t)
         for n, mod, call in syms:
             for pos in find(t, n, cls, call)["c"]:
-                problems.append(f"BARE {_rel(root, p)}:{line_of(t, pos)}: {n} (use {mod}.{n})")
+                problems.append(f"BARE {_rel(root, p)}:{_line_at(starts, pos)}: {n} (use {mod}.{n})")
         problems += bad_callers(t, p, root, overlay)
     if problems:
         return _fail(
