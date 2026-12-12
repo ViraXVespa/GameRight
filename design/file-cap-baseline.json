@@ -233,7 +233,7 @@
   },
   {
     "path": "packages/gameright-img/src/gameright/img/img.py",
-    "bytes": 20834
+    "bytes": 21806
   },
   {
     "path": "packages/gameright-img/src/imglib/geom.py",
@@ -253,7 +253,7 @@
   },
   {
     "path": "packages/gameright-img/tests/test_img.py",
-    "bytes": 22532
+    "bytes": 23732
   },
   {
     "path": "packages/gameright-look/src/gameright/look/context.py",
