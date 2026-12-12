@@ -8,6 +8,1535 @@ entries into this file under the new version's heading. The format
 and mechanics are documented in `changelog/README.md`; the tooling is
 `gameright doc changelog`.
 
+## 0.2.4 — 2026-12-12
+
+- New command: `gameright media animatic` — the animatic
+  assembler, piece 3 of the panel-book package (issue #379),
+  generalised from the Video A novel build's hand-rolled film
+  stage and pulled forward so Video A's film assembly is a run,
+  not a build, when the book passes review.
+
+  A panels manifest (the novel's FINAL-MANIFEST shape
+  `{panel_id: image}`, or an ordered list of image paths /
+  `{id, file}` objects) plus a dwell map (`{panel_id: seconds}`)
+  assembles into an MP4: each panel held for its dwell under a
+  slow push-in (1.0 to `--zoom`, default 1.07), hard cuts between
+  panels, and a white gutter-flash where an optional pages map
+  (`{panel_id: page}`) says the page turns. An optional
+  sound-design cue sheet places audio cues at panel or film-time
+  anchors, with per-cue gain and fades, over silence. There is no
+  music window: the hand-rolled build muxed a score under one
+  span, which was Video B's shape; Video A carries sound design
+  only, so the feature is absent rather than switched off.
+
+  The second output is a timeline manifest (JSON, beside the
+  film unless `--timeline` says otherwise): per panel its file,
+  dwell and film start/end; per flash its span; per cue its
+  anchor and whether it was placed. Every refusal is plain words
+  before any rendering — an empty panel list, a panel with no
+  file or no dwell, a pages map naming an unknown panel, a cue
+  anchored to an unknown panel or beyond the film's end. A cue
+  whose file is missing or unreadable is not a refusal: the film
+  is built, the cue is named unplaced with its reason in the
+  manifest and the result lines, and the result is a FAIL,
+  because the delivered film is not the specified one.
+
+  The code stands in three modules along its natural seams:
+  `animatic_plan` (the inputs validated and the timeline laid
+  out in frames, no ffmpeg), `animatic_render` (the ffmpeg work),
+  and `animatic` (the command itself). Registry surfaces
+  regenerated (85 commands); the media suite gains
+  `tests/test_animatic.py`; the standing registries of the
+  command list name the new command — the media group's list in
+  test_media.py and the root suite's standalone-package test,
+  and core's MCP access table classifies it (`media animatic`
+  writes: the film and its manifest) — and the file-cap baseline
+  is re-saved for the two baselined files that grew by those
+  lines (test_media.py +12 bytes, core's mcp.py +112), recorded
+  here rather than hidden.
+
+- The benchmark/showcase minors from the Cutter function
+  sweep (issue #325, GR-06-10) land together. In
+  `benchmarks/runner/record.py`, the three token medians —
+  `median_total`, `median_input`, `median_output`, each the
+  same four lines over a different field — are one
+  field-parameterised helper (`_median_field`) with the three
+  names kept as its thin views; `median_duration`, whose
+  shape genuinely differs (it filters out missing values),
+  is untouched. In `tools/showcase.py`, `main` no longer
+  re-reads and re-parses `generated/catalog.md` after
+  `build()` already parsed it: build's workhorse
+  (`_build_site`) also returns the parsed catalog groups and
+  the catalog's producer stamp, `main` takes the command
+  count from the groups and --check compares page stamps
+  against that stamp, and `build()` keeps its existing
+  two-value return for its other callers.
+
+  Repo-internal tooling only — neither file ships in a
+  distribution, and no output changes: the rendered
+  SUMMARY.md is byte-identical before and after (sha256
+  a70b8a38…), a full showcase generation is byte-identical
+  (aggregate sha256 40d30e64…), `showcase --check` passes
+  with the same counts, and a probe of the unified median
+  helper against the old formulas over empty, single-row,
+  and even/odd-count row sets agrees on every case. Judged
+  ship: no on that basis — nothing a shipped surface
+  renders or reports has changed.
+
+- The shipped 0.2.0 section of CHANGELOG.md no longer names a
+  release that never shipped (issue #290, from the Cutter SSOT
+  audit). Three entries described a change as riding the
+  "0.1.7 pool" — the pending pool's name when they were
+  written. The version reset settled before the cut derived
+  0.2.0 from that pool instead (base 0.1.6, largest bump
+  minor, Vira's Option A), so no 0.1.7 ever shipped, and a
+  reader mining the canonical record for when a fix landed
+  would extract a wrong answer from the source of truth
+  itself.
+
+  The prose is corrected in place, one token in each of the
+  three sentences, and nothing else in the section moves.
+  Two are the #165 file-cap fix: "the fix rides 0.1.7" now
+  reads "the fix rides 0.2.0", and "(in the 0.1.7 pool;
+  published 0.1.6 still carries the defect)" now reads "(in
+  the 0.2.0 pool; ...)". The third is the identical defect —
+  the same never-shipped pool name in the same shipped
+  section: the roadmap-currency entry's "its change rides
+  the unreleased 0.1.7 pool" (the sample-project change,
+  filed as #222) now names the 0.2.0 pool it actually rode.
+  Each entry's substance is unchanged.
+
+  A sweep of the whole CHANGELOG backs the narrow scope:
+  every other version token in the file names a release that
+  shipped (0.1.0–0.1.6, 0.2.0–0.2.3, and the v0.1.5 / v0.2.2
+  tag references); 0.1.7 was the only stale pool name in the
+  record. The derivation reads only the top heading, so the
+  edit moves nothing mechanical — the doc suite's changelog
+  tests and the changelog-entry check stand as the proof.
+  Outside the CHANGELOG, the string survives only in
+  benchmarks/results/results.jsonl session notes ("one more
+  datum for why 0.1.7 matters") — contemporaneous notes in an
+  append-only measurement log, not the version record; they
+  stand as recorded and are not rewritten.
+
+  Bookkeeping only — no tool behaviour changes.
+
+- The clone scan's duplicated production blocks are worked
+  (issue #297, Cutter Phase 0 row F-019). The scan stood at 424
+  duplicated lines in 29 identical-text groups on this tree; it
+  now stands at 106 lines in 8 groups. Where the copies were the
+  same truth, the truth now lives in one home and the callers
+  import it: the routes-file preamble and the per-line subset
+  classification in `gameright.core.found` (`_routes_data`,
+  `_content_line`, `_folded_block`), the CI job setup steps in
+  `core.cisteps` (`_job_setup_steps`), roadmap's citation
+  reading, the status packet's summary-or-problem refusal,
+  codemap's unlistable refusal, godot_shot's JSON-object load
+  (`_load_json_object`) and PNG-read refusal, lint's GDScript
+  file preamble, ship's not-a-project / no-Godot /
+  prepare-output / not-ready shapes, img's one-input preamble
+  (`_ready`), the Decided template record shared by starter and
+  scaffold, clip's failure shape, prove's baseline fields, and
+  the godot_qa sweep thresholds as named constants in
+  `godot_qa.dupes`. Where a duplication is deliberate, the
+  deliberateness is now recorded at the site: godot_qa's two
+  `code_of` readers (string positions vs name counting),
+  imgops' stdlib montage vs imglib's Pillow montage
+  (standalone-install isolation: godot-shot depends on
+  gameright-core only), and promo's Pillow-only `resize_rgba`
+  twin (media installs without imglib), whose docstring also
+  names its real divergence from geom's — Pillow's integer RGBa
+  BOX pipeline instead of the float box average. godot/prove's
+  threshold literals are recorded there as a deliberate mirror
+  of the kit's constants (the kit is imported lazily, so they
+  cannot be referenced). No behaviour changes for any input: a
+  94-entry probe battery over the touched surfaces (routes
+  consumers, folded-block parses and renders, CI workflow
+  renders, signatures, ship/lint/img preambles, the godot_shot
+  CLI loaders, the codemap refusal, the status packet sections)
+  is byte-identical before and after; the one probe entry that
+  moved is prove file-cap itself, whose subject is this tree's
+  own file sizes. All nine test suites pass, `generate --check`
+  passes with the identical registry stamp, and the generated
+  surfaces are byte-identical. The file-cap baseline is
+  re-saved with the check's own flag: six files bank shrinks
+  (ciworkflow.py −851, cisetup.py −311, record.py −227,
+  scaffold.py −173, look.py −95, ship.py −40 bytes) and
+  eighteen grow, the growth being the new shared helpers and
+  the deliberateness records this issue asks for (found.py
+  +1074, dupes.py +624, unused.py +517, graph.py +462,
+  promo.py +439, prove.py +420, imgops.py +359, prove/prove.py
+  +329, geom.py +279, starter.py +247, clip.py +188, lint.py
+  +148, extract.py +108, images.py +107, codemap.py +91,
+  statuspacket.py +85, roadmap.py +22, img.py +21 bytes). No
+  cap or limit moves. ship: no — behaviour-identical internal
+  deduplication plus comments; no shipped surface changes.
+
+- Issue #310 (Cutter F-100): the per-command test-coverage
+  map now exists in one place — the root suite's
+  tests/test_command_coverage.py builds it from the test
+  sources of the combined suites (root + every package
+  suite) and asserts the claim it makes measurable: every
+  one of the registry's commands is test-referenced.
+
+  A reference is a name in one of the three forms the
+  suites use: the command id as a string, the argv pair of
+  a CLI dispatch, or the MCP tool name. Files are classed
+  by role: the root package guards pin each distribution's
+  standalone registry by listing its ids, so a reference
+  there proves the command registers, not that it behaves;
+  every other test file is a suite file. Measured before
+  editing: all 85 commands are named somewhere, but 19
+  were guard-only — named by no suite file. The map test
+  fails on any command named nowhere, and on any
+  guard-only command carrying neither a suite reference
+  nor a named reason.
+
+  Seven of the nineteen got the dispatch tests the issue
+  prescribes, each in its own package suite over the
+  fixtures already there: lint split (with a plan), lint
+  move (--list-cluster), lint requal (rewrites the
+  fixture), ship mips (--check FAILs, then the write
+  flips), doc new (all three scaffold legs through the
+  real CLI), media sfx (the wavs land), and shot flows
+  (the survey line through the real CLI). The other
+  twelve carry named reasons in the map module, each
+  stating where the behaviour is in fact carried — the
+  function-level suite that drives the workhorse the
+  handler adapts (changed_list, build_gate, gd_load,
+  warnscan, the extract engine, the facade/scripts/stat
+  readings, docs_size, catalogs, the selftests discovery
+  and classification tests), and, for the prove family,
+  the generated CI workflow's prove-prove run over this
+  tree on every PR. The reasons are pinned current by a
+  test: a reason for a command that has gained a suite
+  reference, or that no longer exists, fails — so the
+  reasons cannot silently outlive their truth.
+
+  The map measures named references, not depth of
+  exercise, and says so in its docstring: what it refuses
+  is invisibility. The map file excludes itself from its
+  own scan (its strings are the apparatus, not
+  references). Run directly, the file prints the full
+  map before the tests run.
+
+  ship: no — test-only change; no shipped behaviour
+  changes. Verified: the root suite (98 standing tests +
+  the map's 3), doc 418, godot test_lint 47 and test_ship
+  68, godot-shot test_shot 61, media suite green — every
+  new dispatch test passes, and the map test failed with
+  exactly the seven untested commands named before they
+  were written.
+
+  File-cap disclosure: the baseline is re-saved in this
+  change with the check's own --save-baseline, exactly
+  five numbers moved, all of them the new dispatch
+  tests' homes: test_scaffold.py 18568 -> 19503,
+  test_shot.py 37208 -> 37719, test_lint.py 27003 ->
+  29032, test_ship.py 45439 -> 46206, test_media.py
+  90395 -> 90905. The map module lives in the root
+  suite, which the file-cap roots (packages) do not
+  cover. No cap or budget changes.
+
+- The GR-01 residual merges in gameright-core (issue #319).
+  `generate.stamp_problems` was a three-line flattening of
+  `_stamp_report` that only tests called — production's check
+  path uses `_stamp_report` itself — so the wrapper is gone and
+  the producer-stamp tests exercise `_stamp_report` directly.
+  `deps.load_manifest` was a three-line read-plus-parse that no
+  production caller used (`load_manifests` aggregates through
+  `parse_manifest` itself); it is gone, its module-doc bullet now
+  names `parse_manifest`/`manifest_path`, and the deps tests
+  parse the manifest files they mean. Six test functions whose
+  assertions a named sibling already pinned are folded into
+  those siblings, each unique datum carried in as a case or
+  control: the empty-tag-list base case into
+  `test_base_prefers_changelog_over_tags`, the real-date
+  assemble as the garbage-date test's control, the clean-tree
+  load as `test_load_entries_skips_...`'s control (its `next`
+  half was already pinned verbatim by
+  `HandlerTests.test_next_via_cli`), the load-graph membership
+  into `test_code_map_surface_is_the_map_file`'s exact-set
+  assertion, the truncated-stamp inequality into
+  `test_check_fails_on_a_truncated_regen_...` as its premise,
+  and the direct `known_jobs` call into
+  `test_missing_job_lists_known_jobs_as_info`. No behaviour
+  changes for any input: a pre-edit probe verified both
+  wrappers return exactly what the real entry points produce
+  across the fixtures, and the core suite stands at 478 tests
+  (484 less the six folded) with every assertion preserved.
+  The file-cap baseline is re-saved with the check's own flag:
+  five files bank shrinks (generate.py −205, test_cisetup.py
+  −172, deps.py −93, test_changelog.py −49, test_generate.py
+  −45 bytes) and one grows — test_deps.py +112 bytes, the
+  direct cost of the repoint: `parse_manifest` plus the
+  read-text idiom production itself uses is longer at five call
+  sites than the deleted wrapper's name was. No cap or limit
+  moves. ship: no — internal cleanup only; no shipped surface
+  changes.
+
+- imglib.key's dead constants are dropped (issue #410): WAND_DIST,
+  TIGHT_DIST, and MATTE_CUT were referenced nowhere — their live
+  successors are the literals 48.0 (remap_plate's wand_dist) and
+  12.0 (plate_mask's tight) — and remap_plate's inert min_amount
+  parameter, which was accepted and echoed into the info dict but
+  applied to no pixel decision, is gone with its two info-dict
+  echoes. The constants record (docs/img-keyer-plate-constants.md)
+  no longer lists the dead entries; the live values they shadowed
+  are recorded with the helpers' tuned values. The golden keytest
+  is byte-identical: no keyer behaviour changed.
+
+- The CI tests job's install chain derives its membership and
+  order from the tree instead of listing them by hand (issue
+  #372). The chain was eight steps, one per package, each
+  hand-written: a hand-listed copy of the package set inside
+  the workflow, of the same kind issue #336 removed from
+  publish.yml. A new package directory joined the
+  independence matrix by existing (its membership comes from
+  the list-packages job) but got no install step here until
+  someone wrote one, so its suite ran alone and never in the
+  integrated run.
+
+  The eight steps are now one step. Membership is every
+  packages/*/pyproject.toml — the list-packages derivation —
+  and the order is a topological sort over the GameRight
+  dependencies each package declares in its own pyproject,
+  with an alphabetical tie-break so the order is
+  deterministic. The step prints each package's declared
+  GameRight deps as the reason for its place, then installs
+  the packages in that order and the metapackage last, as
+  before. The ordering is not ceremony: pip installs each
+  package from its directory, and a package whose declared
+  GameRight deps are not yet installed sends pip to the index
+  for the published dists — same version numbers, different
+  code — so the declarations, not a list in the workflow, are
+  what keep the job testing this tree. A dependency cycle
+  among the declarations fails the step in plain words naming
+  the stuck packages.
+
+  The per-step comments the old chain carried were real
+  reasoning, and the fix keeps it visible rather than
+  deleting it: the facts that are declarations (who depends
+  on whom, img's third-party deps living in its own
+  pyproject rather than deps.toml) are read from the
+  pyprojects by the derivation itself, and the two facts that
+  live in no pyproject — why order matters (the published-dist
+  trap, PR #59) and gameright-godot-shot's lazy runtime reach
+  into gameright-media, which is not a declared dep and does
+  not order the chain — stand in the step's comment, where
+  the chain is defined.
+
+  Derivation, demonstrated on a scratch copy of the tree
+  (not committed): adding a synthetic tenth package,
+  gameright-synthetic, declaring deps on gameright-core and
+  gameright-godot, put it in the derived order last — after
+  gameright-godot — with no edit to the chain; and declaring
+  a cycle (gameright-godot depending back on it) made the
+  derivation refuse in plain words naming both stuck
+  packages. On the real tree the derived order is
+  gameright-core, gameright-doc, gameright-godot-shot,
+  gameright-img, gameright-look, gameright-media,
+  gameright-prove, gameright-godot — every package's declared
+  GameRight deps ahead of it, as the hand chain had them in
+  substance.
+
+  CI internals only: no shipped tool changes behaviour, so
+  ship: no. One neighbouring hand-list observed and left
+  standing, named here rather than silently absorbed: the
+  aggregated suites step (issue #331) still names the nine
+  suites and their directories itself; deriving that list is
+  a separate question from the install chain this entry
+  closes.
+
+- The GR-02 merge clusters land (issue #314, from the Cutter
+  function sweep): duplicated code the sweep verified as copies
+  now has one home each, with behaviour proved unchanged.
+
+  - The identical `_fail`/`_pass` Found wrappers carried by six
+    modules (patch, tasks, tunables, scaffold, roadmap, lint)
+    are hoisted into `gameright.core.found`; the four registry
+    handlers of the patch ≡ task twin shape — patch, task, and
+    the same-shaped tunable and roadmap handlers — now run
+    through found's one `_action_result` adapter, with roadmap's
+    --subgroup → `group` rename carried as an explicit alias.
+  - roadmap.py's boilerplate consolidates: the three identical
+    `*_insert_at` helpers become one `_insert_at`; `_do_pillar`
+    and `_do_milestone` inline into the dispatch as the
+    `_do_group` calls they wrapped; `_issues_info`/`_sync_info`
+    share one degraded-read INFO builder; the pen phrasing
+    triplicated across the progress line, the list header and
+    the check header is built once by `_pen_phrase`; and
+    `_roadmap_doc_pillars`' near-copy of the milestone document
+    becomes one shared document skeleton (`_roadmap_doc_body`)
+    that both modes feed their table rows and sections.
+    (`items_of`/`items_of_group` are not merged: #312 had
+    already dissolved that duplication into one-line index
+    reads, verified against the tree.)
+  - codemap's four hand-rolled tick-resolution walkers
+    (row_paths, _iter_ticks, listed_file_paths, _sweep_resolved)
+    become one resolver, `_resolve_ticks`. The walkers were not
+    perfectly identical — listed_file_paths passes folder ticks
+    over entirely (they set no folder context there) where the
+    others let a folder tick name itself and set the context —
+    and the resolver carries that divergence explicitly as its
+    `folder_ticks` switch rather than flattening it.
+  - The doc group's three hand-rolled markdown-table parsers
+    become docio's shared `table_cells`/`table_pair`; the pair
+    parser keeps codemap's fold of a 3+-cell row into the right
+    cell verbatim.
+  - test_roadmap.py's byte-copied helpers consolidate:
+    `assertRefused` lives once in a RefusedCase mixin both
+    parser classes take, and `run_issues`/`run_sync` live once
+    on TreeCase.
+
+  Equivalence was probed before and after, per cluster: a
+  218-point battery over renders (both modes, the repo's own
+  roadmap included), edit actions, handlers, the gh-seam
+  issues/sync paths, walker cells and table texts is
+  byte-identical; `table_pair` matches the retired ROW_RE on
+  14,274 generated lines and the resolver matches the four old
+  walkers on 3,615 generated cells, zero divergences. All nine
+  package suites plus the root suite pass.
+
+  Repo-internal cleanup only — no shipped behaviour changes.
+  The file-cap baseline is re-saved with the check's own flag:
+  seven files bank shrinks (patch, roadmap, scaffold, tasks,
+  tunables, test_roadmap, lint) and two record disclosed
+  growth — found.py (+1,065 bytes: the hoisted wrappers and
+  the adapter live there now) and codemap.py (+287: the
+  resolver and its divergence note). No cap or budget moved.
+
+- Issue #302 (Cutter F-088): the Pages export is now
+  failure-atomic. `run_export`'s steps write to the project —
+  the mips flip rewrites .import sidecars and the export
+  strips the godot_ai autoload line from project.godot — and
+  they used to write to the user's tree, with snapshots
+  restored in a finally block afterwards. A probe over the
+  old code showed the restore discipline failing three ways:
+  a hard kill mid-flight left the tree in the exported state
+  (nothing runs after SIGKILL), a sidecar deleted mid-flight
+  was silently never restored (the export still reported
+  PASS), and project.godot deleted mid-flight made the
+  restore itself raise out of the command. The pipeline now
+  runs in a scratch copy of the tree (shutil.copytree,
+  symlinks preserved) and the tree itself is never written,
+  so a failed, interrupted or killed export leaves it
+  byte-unchanged by construction; the restore branch the
+  issue offered cannot promise that, because no in-process
+  restore runs after a hard kill. The postexport stamp still
+  reads the real tree (its music declaration, its version
+  label) and writes only to the export folder. A scratch
+  folder that cannot be created or filled FAILs in plain
+  words before anything runs (failed_step=prepare-scratch).
+  ship: yes — the export's failure behaviour and its closing
+  report line change on a shipped surface ("import sidecars
+  restored=N" becomes "tree untouched: the pipeline ran in a
+  scratch copy of the tree"); a successful export's folder,
+  stamp and step lines are unchanged.
+
+  The pins moved with it: a new ExportAtomicityTests class
+  carries the issue's test — a subprocess export killed with
+  SIGKILL mid-flight, the tree asserted byte-unchanged —
+  plus the two mid-flight deletion probes as regression pins.
+  The existing full-run and failed-export tests keep their
+  assertions; their comments now name the scratch copy
+  instead of the restore. docs/godot-ship.md's export bullet
+  says the same.
+
+  File-cap disclosure: the baseline is re-saved in this
+  change with exactly two numbers moved — ship.py grows
+  66644 -> 67592 (the scratch-copy block, its two plain-words
+  failure paths, and the docstring record, trimmed first;
+  measured against current main, which PR #429's merge
+  brought under this branch) and test_ship.py grows
+  40290 -> 45439 (the atomicity tests the issue prescribes).
+  No cap or budget changes; the 10,000-byte cap stands. The
+  docs-size baseline banks a shrink in the same change:
+  docs/godot-ship.md's reworded bullet ends at 13323 bytes
+  against the recorded 13332.
+
+- The file-cap doctrine now stands where the mechanism is
+  met (issue #395). docs/prove.md's file-cap entry stated
+  the check and its per-type limits with no purpose, no
+  scale, and no ratchet rule; the entry now carries the
+  doctrine in full — the cap's purpose is agent ingestion
+  (Vira's words, quoted: 'It's to ensure documents stay
+  under a size threshold that's easy for agents to ingest.'
+  'It's not to catch unexplained growth.'), the 10,000-byte
+  default is the demo BOT.md's ship floor, baselines ratchet
+  down toward the floor and never up, and a file over its
+  cap is answered by cutting the file at zero assertion or
+  functionality loss, never by raising the limit. The setup
+  guidance (docs/setup.md, the `setup starter` section)
+  states the same doctrine briefly at the point where the
+  starter's caps are declared, in its own words, and points
+  at prove.md for the full statement.
+
+  Docs only — no shipped tool behaviour changes. One
+  disclosed consequence: docs/prove.md already stands in
+  design/docs-baseline.json as recorded debt over its tier,
+  so the doctrine paragraph grows that entry, and the docs
+  baseline is re-saved for docs/prove.md alone (+597 bytes,
+  the paragraph itself); the tier budgets are unchanged, and
+  the baseline diff is the record, as with the file-cap
+  re-save in the animatic entry.
+
+- The godot toolset's GR-03 rewrites land (issue #318, from
+  the Cutter function sweep): each repeated computation in
+  the named functions now happens once per run. lint's
+  `line_of` callers in loops use a line-start index built in
+  one pass (`_line_starts`/`_line_at`); `auto_syms` runs its
+  `find` once per name instead of twice; `_qualify_text`
+  computes `kinds()` once and keeps it valid across its
+  insertions instead of re-lexing the text per symbol.
+  gates' `_run_smoke_phase` shares `_run_godot`'s runner
+  (`_run_cmd`) instead of re-implementing it — the only
+  difference was the xvfb prefix, which is in the argv.
+  ship's `_patch_service_worker` loses an if/else whose two
+  branches assigned the same value. graph's `Script.owner_of`
+  and `inner_at` bisect span indexes built once in `__init__`
+  instead of scanning every span per line, and unused's
+  `dead_aliases` scans each file once per file instead of
+  once per line per alias.
+
+  Verified before landing with an equivalence probe: the
+  old and new code ran over the fixtures plus a shape
+  battery (line numbers at every position, qualify cases
+  across code/comment/string/triple-quote/escape shapes,
+  seven auto_syms project shapes, nine service-worker
+  shapes, fake-exe runner cases, owner/inner lookups at
+  every index of ten script shapes, eleven dead-alias
+  trees) and every output was byte-identical, and the godot
+  suite is green.
+
+  One convergence on an input no valid caller produces: a
+  smoke phase whose Godot executable vanishes between the
+  `godot_bin` check and the run used to crash the gate with
+  the OS error; through the shared runner it now reports
+  that phase FAIL with the error in the run's output — the
+  shape `_run_godot` has always returned for the same
+  condition. Every run whose executable exists behaves
+  exactly as before, so no shipped behaviour changes:
+  ship: no.
+
+  File-cap disclosure: the baseline is re-saved in this
+  change with exactly five numbers moved. Two shrinks are
+  banked (gates.py 44732 -> 44300, ship.py 66725 -> 66684)
+  and three baselined files grow by the size of the indexes
+  and hoists this issue mandates (lint.py 64468 -> 65383,
+  graph.py 79464 -> 80231, unused.py 24674 -> 25108). No
+  cap or budget changes; the 10,000-byte cap stands. (The
+  unused.py figures are read against current main: #316
+  landed while this change was in flight, the merge took
+  its VIRTUAL import cleanly, and the baseline was
+  regenerated on the merged tree with the check's own
+  --save-baseline, never hand-merged.)
+
+- A ground-truth case for the keyer (issue #304, F-091). The
+  golden keytest's truths are the keyer's own output, so the set
+  detects drift, not correctness: a systematically wrong keyer
+  passes its own goldens forever. `tests/test_groundtruth.py`
+  adds a scene built only from the compositing equation — a flat
+  magenta plate, an opaque disc, a same-paint ring at a known
+  alpha of 0.45, an opaque slab — whose correct keying is known
+  by construction, before the keyer runs. The keyer passes it:
+  the plate is identified exactly, opaque paint and plate key
+  exactly (alpha 255 with the paint's own RGB; all-zero RGBA),
+  a hard edge steps at the constructed boundary pixel, and the
+  ring's partial alpha is recovered within the keyer's documented
+  noise floor (the bound is computed in the test from the run's
+  own sigma and the matte module's NOISE_K). The module
+  docstring of `tests/test_keytest.py` now records what the
+  golden set can and cannot prove, and the new test's docstring
+  records its own limits (flat plate, two paints, no noise or
+  JPEG: correctness on drifting or textured plates stays
+  unproven, only drift-pinned). No keyer code changed, no
+  golden or truth was regenerated, and no file-cap baseline
+  moved — both test files stay under the 10,000-byte cap.
+
+- The two hand-maintained mirrors from the Cutter function
+  sweep (issue #298, F-084) were evaluated for derivation
+  from registry metadata, and both stay hand-kept — the
+  reasons are now recorded in the modules themselves, with
+  the existing test pins as the accepted guards. No code
+  changes: the diff is docstrings and comments only.
+
+  mcp.py's ACCESS table (the MCP server's read/write
+  classification) cannot be derived: twenty-six of its
+  eighty-five rules are predicates over argument *values* —
+  which `action` a doc verb is given, whether a writer's
+  `--dry-run` / `--check` escape hatch is set — and a
+  registry definition declares an argument's shape, never
+  which of its values write; that is handler semantics the
+  registry does not carry. A declared access class could not
+  express the predicates, so derivation would split one
+  classification across two sources and still leave a hand
+  table behind; and a defaulted metadata field could pass a
+  new command silently, where the hand table plus the
+  test_mcp.py pin against the full registry fails loudly.
+  The classification stays in the module whose read-only
+  posture it is.
+
+  registry.py's GROUP_PROVIDERS cannot be derived from
+  entry-point discovery either: discovery sees only
+  *installed* distributions, and the table exists for the
+  opposite case — naming what to install for a group a
+  partial install does not carry, where a derived table
+  would have no entry at all. Its order is also a
+  preference judgement discovery cannot express
+  (gameright-look and gameright-godot both serve "look";
+  which one the CLI recommends is a choice, not a fact).
+  The federation tests pinning the table against discovery
+  in both directions remain the guard.
+
+  Verified before landing: both files' compiled code is
+  AST-identical before and after (docstrings stripped), a
+  behaviour probe over every registered command —
+  `command_writes` across a thirty-dict argument battery,
+  the ACCESS key set, GROUP_PROVIDERS and `group_provider`
+  — hashes identically before and after, and the full
+  nine-suite local loop (2,052 tests) stays green. No
+  shipped behaviour changes: ship: no.
+
+  File-cap disclosure: the baseline is re-saved in this
+  change with exactly one number moved — mcp.py grows
+  19836 -> 20863, the size of the recorded evaluation in
+  its docstring and the ACCESS section comment. No cap or
+  budget changes; the 10,000-byte cap stands.
+
+- The keyer's tuned constants now have derivation records
+  (docs/img-keyer-constants.md for imglib.matte,
+  docs/img-keyer-plate-constants.md for imglib.key's plate helpers;
+  issue #305): every named constant, plus the tuned values inside
+  their stages, with what each controls, the case that set it where
+  the code or the golden keytest still names one, and an explicit
+  "unrecovered" label where the demo-era tuning history is lost.
+  The records also name three dead constants in imglib.key
+  (WAND_DIST, TIGHT_DIST, MATTE_CUT — referenced nowhere) and one
+  inert parameter (remap_plate's min_amount) so nobody tunes them
+  by mistake. Documentation only: no keyer code, constant value, or
+  golden changed. Linked from docs/img.md and the gameright-img
+  README.
+
+- The consumer pin is abolished (issue #392, Vira's direction:
+  "Get rid of it everywhere. Everything stays updated
+  everywhere automatically."). A workflow generated by
+  `gameright setup ci` no longer installs the gameright version
+  that generated it: every generated job — the plain checks,
+  the diff-driven changelog and prove jobs, and the auto-render
+  workflow — installs the latest published gameright at run
+  time (`pip install gameright`, unpinned), and `setup ci`'s
+  report and the docs (core, setup, adopting, the try-it
+  prompt) say latest-always instead of prescribing a pin. The
+  install/adoption instructions that told a project to pin the
+  version it installed are rewritten the same way: install the
+  latest, and name the version in the report.
+
+  Provenance replaces the pin's implicit identity: every
+  generated job now carries a "Report the installed gameright
+  version" step between the install and its check, which
+  prints the resolved version into the job log and the step
+  summary — and fails the job if the installed version cannot
+  be named, so no run proves against an unnamed substrate. The
+  generated prove job therefore proves against the latest
+  published release automatically, self-updating at each
+  release instead of at setup-ci re-runs; a tree ahead of the
+  latest published release still reads red in that job for the
+  same structural reason as before, under the named-exception
+  pattern.
+
+  The pip download cache (issue #332) is re-derived for the
+  unpinned install: the pin was the cache key's input identity,
+  and "the latest release" cannot be named in a key in advance,
+  so the key now names a rolling cache — unique per run, so
+  every run saves a fresh copy, with a restore-keys prefix
+  restoring the most recent one. What is cached is only pip's
+  URL-keyed HTTP cache, which pip revalidates against the index
+  on every install, so a restored cache can speed a download
+  but can never decide which version installs.
+
+  The metapackage's release-internal closure pins are
+  untouched: they are what makes "the latest release" one
+  coherent set, and they were never the consumer pin. This
+  repo's own generated workflows are regenerated through the
+  new generator.
+
+  File-cap, on the record: the generated jobs' shared steps
+  (the block-scalar rendering, the cache, the install, the
+  version report) are extracted from ciworkflow.py along their
+  seam into a new module, cisteps.py, so ciworkflow.py shrinks
+  under its baseline; the install tests likewise split out of
+  test_cisetup_steps.py into test_cisetup_install.py. The
+  baseline is re-saved for what remains: ciworkflow.py's
+  shrink, cisetup.py's small growth (the report language this
+  issue rewrites), and test_cisetup.py's growth (the pinned
+  version-report script its round-trip tests now carry). The
+  docs-size baseline is likewise re-saved for the two
+  baselined docs this issue's wording rewrites (core.md and
+  the README's try-it prompt).
+
+- gameright-look's `context.py` drops its local copies of
+  `_clip` and `_rel` (issue #323, from the Cutter function
+  sweep, GR-06-10) and calls `gameright.core.found`'s, the
+  way `look.py` in the same package already does. The sweep
+  called the copies "the one place the use-core discipline
+  slipped": the module already imported from `found`, yet
+  carried its own five-line duplicates of both helpers.
+
+  One difference had to be carried across explicitly: the
+  local `_clip` defaulted to this module's own packet cap,
+  `MAX_LINE_CHARS = 240`, where core's default is 200. Every
+  call site in `context.py` now passes the module's cap, so
+  the packet's declared line cap is unchanged. Core's `_rel`
+  resolves both paths before relativizing where the copy
+  relativized them raw; every path this module hands it is
+  derived from the root it is relativized against, so the
+  rendered paths are the same.
+
+  Repo-internal cleanup only — no shipped tool behaviour
+  changes. The look suite (44 tests) stays green, and a
+  fixture packet built over a tree whose routes, codemap and
+  doc lines run 200–320 chars — the band where the 240 cap
+  and core's 200 default would diverge — renders
+  byte-identically before and after the change.
+
+- The MCP server no longer rebuilds its machinery on every call
+  (issue #320, the GR-01 rewrite items). `mcp._parse` rebuilt the
+  full argparse parser — `cli.build_parser(registry)` walks every
+  command and argument in the registry — on every `tools/call`;
+  the parser is now built once per registry and cached
+  (`_parser_for`, weakly keyed by the registry, so a dropped
+  registry takes its parser with it). `Server` re-rendered
+  `generate.mcp_tools(registry)` on every `tools/list` although
+  `__init__` had already rendered it for `_schemas`; the list is
+  now rendered once in `__init__` and both readers share it. In
+  `session._fit`, the 8 KB summary trimmer tested each body line
+  against a section with a linear list scan; the section is held
+  as a set, membership being the only question asked of it. In
+  `cisetup`, `_typed_file_count` walked every code root and
+  counted every typed file when its only caller tests
+  truthiness; it is now `_has_typed_files`, which stops the walk
+  at the first match. No signature a consumer calls changes:
+  `_parse`, `Server`, `_fit`, and `detect_surfaces` behave
+  exactly as before — the one renamed helper is private, with a
+  single caller in the same module.
+
+  Measured on the real call path (counting wrappers over
+  `cli.build_parser`, `generate.mcp_tools`, and `cisetup._walk`,
+  plus a perf_counter median for `_fit`), over a fixture
+  workload of 17 JSON-RPC exchanges (initialize, pings, four
+  `tools/list`, six dispatched `tools/call` across two servers,
+  the read-only refusal, an unknown method, a non-JSON line):
+  parser builds per six dispatched calls fall 6 -> 1; tool-list
+  renders per four `tools/list` after construction fall 4 -> 0
+  (the one construction render serves both `_schemas` and
+  `tools/list`); `_fit` over an 806-line body falls from a
+  6.802 ms median to 0.424 ms (300 runs each); the typed-file
+  scan over a 62-directory fixture whose first directory holds a
+  match falls from 62 walk yields to 2, and still answers False
+  over an empty root. Every output is byte-identical before and
+  after: the 17 workload responses hash the same (sha256
+  fa65e57ba4bb1333f7645a3be8b52077064f94c3eaf61ca4f36ab2e0418af217),
+  the `_fit` output hashes the same (sha256
+  9d2ee2c1e524ce193d04b76bcf259d3d9fb1c31bbd6e22d489d4f632c5225a8c),
+  and `detect_surfaces` over this repo hashes the same (sha256
+  e8ee72ec909ab9b9042313dddb3e87e728b7a025ca2167002b5ed38cca7b5a53).
+  All nine package suites plus the root suite pass locally
+  (2,076 tests, the MCP protocol tests among them). The
+  file-cap baseline is re-saved for the
+  three baselined files this change grows — mcp.py +993 bytes,
+  session.py +222, cisetup.py +147 — recorded here rather than
+  hidden; no budget is raised.
+
+- Two core tests are renamed to say what they actually assert
+  (issue #321, from Cutter's GR-01 sweep). In test_cli.py,
+  test_version_flag asserted only that `--version` exits with
+  code 0 — it captures the version output but never asserts its
+  contents — and is now test_version_flag_exits_with_code_zero.
+  In test_mcp.py, test_failing_command_reports_is_error_with_its_output
+  never asserted the isError flag — only that the result text
+  contains the RESULT line — and is now
+  test_failing_command_result_text_contains_the_result_line.
+
+  Renames only: no assertion added, removed, or changed, and the
+  suites run exactly the checks they ran before. Both files were
+  read end to end for sibling instances of the same pattern — a
+  name promising a specific assertion the body never makes — and
+  no further instances were found in either file.
+
+  The longer names grow the two files past their file-cap
+  baseline records (test_cli.py 13377 → 13398 bytes, test_mcp.py
+  11661 → 11665), so the baseline was re-saved with the check's
+  own flag: the baseline diff is exactly those two numbers, the
+  10,000-byte cap itself is unchanged, and no code was extracted —
+  a rename has no seam to extract along.
+
+- Two dead pieces from the Cutter function sweep (GR-02,
+  issue #313) are dropped from gameright-doc. First,
+  `roadmap.py`'s `_pillar_groups` loses its pillar-grouping
+  branch: the branch grouped milestones by the retired #118
+  pillar layering, and `roadmap_problems` refuses that
+  layering in plain words — a `pillars:` section in milestone
+  mode, or a milestone carrying `pillar:`, is a validation
+  failure — so no valid roadmap could ever reach the branch.
+  Both render callers reach `_pillar_groups` only in milestone
+  mode (pillar mode renders through its own paths), where a
+  valid roadmap's `pillars` list is always empty and the
+  function already took its ungrouped path. The function now
+  returns that one ungrouped group directly, with the
+  docstring naming why. Rendering of every valid roadmap is
+  unchanged; the doc suite stands as the proof.
+
+  Second, `test_roadmap.py`'s
+  `V3ParserTests.test_refuses_unknown_section` is dropped: it
+  was an exact duplicate — same input, same assertion — of
+  `ParserTests.test_refuses_unknown_top_level_key`, which
+  stays.
+
+  Bookkeeping only — no tool behaviour changes.
+
+- This repo's changelog now declares its derivation mode: pooled
+  (changelog/mode, issue #391, per Vira's ruling that GameRight
+  itself is the pooled case, now that the mode mechanism exists —
+  issue #390). The declaration and a note in changelog/README.md
+  are the whole change: no entry is renamed and no derivation
+  behaviour changes, because this repo's pools already derived
+  pooled — the declaration makes the choice explicit where the
+  tooling reads it, instead of leaving it as the pre-modes default
+  the repo happened to match.
+
+- godot ship's preset file now has one reader (issue #317,
+  from the Cutter function sweep, GR-03). `parse_presets` was
+  a second, names-only scanner of export_presets.cfg whose
+  parse was a strict subset of `parse_preset_details'`; it is
+  now the derived names view of that reader, and the duplicate
+  scanner is deleted. Verified before landing: on every ship
+  fixture (PRESETS, the three ITCH_PRESETS shapes) and on
+  every well-formed input probed, the derived view returns
+  exactly the old scanner's names, and the ship suite is
+  green.
+
+  Repo-internal cleanup only — no shipped tool behaviour
+  changes on any file Godot writes. On hand-broken inputs the
+  surviving reader's reading now governs where the two
+  disagreed: a `name=` line inside a preset's options section
+  is no longer mistaken for the preset's name, duplicate
+  `name=` lines take the last instead of the first, an unnamed
+  preset surfaces as an empty name, and an unquoted name is
+  accepted. None of those shapes occur in a real
+  export_presets.cfg.
+
+- Media assembly no longer re-probes the same file across the
+  compose pipeline's boundaries (issue #346, the follow-on #291's
+  measurement named). One ffprobe (`info()`) costs ~275 ms
+  unloaded on the measuring cell, and the probes were repeated at
+  every layer: `montage` probed a fitted segment once for its
+  placed record and again for the title overlay; `_step` probed
+  its input even when `montage` already held that file's probe as
+  the segment's source info, and the leaf op (`tracked`,
+  `callout`, `punch`, `hold`, `lower_third`, `caption`, `ba`)
+  probed it a third time; the join's cut path probed the first
+  segment `join_each`'s caller had already probed. Probe results
+  are now threaded through the pipeline instead: `montage` keeps
+  the assembly's probe cache and hands it to `_step` (which reads
+  its input's probe from it, writes its own probe back, and passes
+  the result on to the leaf ops) and to `track.join_each` /
+  `track.join` / `clip.join` as a threaded first probe. Every new
+  parameter is optional, so no CLI or spec consumer's signature
+  changes; a caller that threads nothing gets exactly the old
+  behaviour.
+
+  Measured by counting `info()` calls (a wrapper over each
+  module's imported `info` reference) on the #291 workload shape
+  — a four-segment montage, two tracked callouts, mixed
+  cut/fade/dip joins, 640x360@30 (the issue counted 14 probes on
+  the original Video B workload; this reproduction counts 13
+  before the change): probes fall 13 -> 7, which is the
+  distinct-file count — each file the assembly touches is now
+  probed exactly once, the remaining probes being the four source
+  clips and the three join outputs nobody could have probed
+  earlier. The output is byte-identical before and after
+  (sha256 13a19bdb80402de9161f3b734114476d042de39459715af17ee0e937ab5882e7
+  on both runs, 7.1 s), and the suites pin the rest: all nine
+  package suites plus the root suite pass locally (2,073 tests).
+  The file-cap baseline is re-saved for the three baselined
+  files this change grows — clip.py +645 bytes, compose.py
+  +1,769, track.py +1,004 — recorded here rather than hidden.
+
+- prove's two second implementations from the Cutter
+  function sweep (issue #322, GR-06-10) are merged.
+  `prove.py`'s `_status_key_section` was a second locator
+  for the ## Status key section beside the one
+  `_status_key_paragraphs` already used, and
+  `_index_lifecycle_rows` was a second index-table Status
+  parser beside `_index_status_rows`. Each pair now shares
+  one helper: `_status_key_span` locates the section (first
+  heading whose text names the status key, in any case,
+  leading whitespace stripped; the section runs to the next
+  heading of the same or higher level) for both the
+  paragraph reader and the section reader, and
+  `_status_table_rows` scans an index's tables once —
+  header events, body rows under the header in force, a
+  None marker where a non-table line closes a table — for
+  both the verbatim row reader and the lifecycle reader,
+  which keeps its own governing header (the last header
+  that named a Doc column) over the shared scan. The dead
+  `_STATUS_KEY_HEADING_RE` the paragraph reader alone used
+  is gone.
+
+  Verified before landing with an equivalence probe in the
+  #317 shape: the old and new code ran over 22 status-key
+  shapes and 29 table shapes (the starter's canonical
+  shapes, wrapped paragraphs, CRLF, a key section holding a
+  table, duplicate docs, prose breaking a table, backticked
+  and padded cells, value shapes across case and spacing).
+  Every starter-shaped input is byte-identical, the prove
+  suite (281 tests) and the full nine-suite local loop stay
+  green, and the dogfood checks over this repo's own tree
+  return the same verdicts as before the change.
+
+  The divergences are confined to malformed indexes where
+  the two implementations contradicted each other — the
+  defect the merge exists to remove — and each surviving
+  reading is one the tool already produced. A status-key
+  heading written in another case, with a prefix, in the
+  plural, or indented was found by one locator and missed
+  by the other, so the vocabulary check and the
+  truthfulness check read different declarations for the
+  same index (with two key headings they read different
+  sections entirely); both now read the first section the
+  shared locator finds. An indented heading no longer
+  fails to end the section, so the section reader stops
+  swallowing the next section's paragraphs into the key.
+  And a second header row inside one table block — two
+  tables written back to back, a repeated header, a body
+  row whose Status cell reads "status" — was consumed by
+  the lifecycle parser as a body row, inventing entries
+  (`Doc` -> `covers`, a doc mapped to the word `status`)
+  and reading the next table's rows under the first
+  table's columns (a Covers cell judged as a lifecycle
+  word); the rows now read under their own headers, and
+  only those invented entries are gone — every real row's
+  verdict is unchanged, and each invented entry was inert
+  for the caller (its key is not a .md doc, or its value is
+  the column's own name, never a declared word). No
+  well-formed index gets a new verdict, so no shipped
+  behaviour changes: ship: no.
+
+  File-cap disclosure: the baseline is re-saved in this
+  change with exactly one number moved — prove.py grows
+  136770 -> 139049 by the size of the two shared helpers
+  and their docstrings, which carry the readings' reasons.
+  No cap or budget changes; the 10,000-byte cap stands.
+
+- prove.py is split along its check boundaries (issue
+  #307, F-097). The module had grown to 3,396 lines
+  holding seven checks plus the umbrella in one file,
+  with load-graph alone about half of it. Each check
+  family now lives in its own module under
+  gameright.prove: `baselines` (the size-baseline
+  ratchet docs-size and file-cap share), `docssize`
+  (docs-size and its --dupes mode), `filecap`,
+  `loadgraph` (routes, status vocabularies, buckets,
+  status truthfulness, index agreement), `contracts`,
+  `catalogs`, `selftests`, `ruleset` (the prove
+  ruleset reader, issue #277) and `diffprove` (the
+  diff-driven selection engine). prove.py is the thin
+  composition the issue names: it re-exports every
+  check and helper the families define — so every
+  import path it has always offered, including the
+  registry handler strings in definitions.py and
+  botstatus's reads, keeps working unchanged — and it
+  holds the registry handlers. This is structure
+  only: no check's semantics change.
+
+  The move is verbatim, verified three ways. Each
+  family's body is byte-identical to the section it
+  was cut from (checked mechanically against the
+  pre-split file). A behaviour battery over this
+  repo's own tree — docs_size (flat and tiered),
+  doc_dupes, load_graph, contracts_check,
+  catalogs_check, discover_selftests, prove_ruleset —
+  hashes identical before and after; the one battery
+  line that moved is file_cap's verdict over this
+  tree, which changed because the tree's own files
+  changed (the check measuring its own subject, not a
+  semantics change). The full local loop stays green:
+  2,075 tests across all nine suites plus the root
+  suite. One cross-reference the split made explicit:
+  the ruleset's DEFAULT_PROVE_RULES reads docs-size's
+  DOCS_SIZE_BYTES, formerly a same-module read, now an
+  import from `docssize` — the only module-level
+  cross-family reference the families carry besides
+  the ones the section structure already showed
+  (diffprove composing the checks; file-cap and
+  docs-size sharing the baselines ratchet; load-graph
+  reading docs-size's DOC_SKIP_PREFIXES).
+
+  One test is amended, on the record: the root suite's
+  package-layout pin (test_prove_module_split_at_the_
+  seam) asserted the generic checks' defs textually in
+  prove.py — the extraction-era layout this issue
+  supersedes. It now pins the same seam in the new
+  shape: each generic check's def in its family's
+  module, the name re-exported by the umbrella, the
+  Godot checks' defs absent from the whole prove
+  toolset (the corpus is the toolset's MODULES list,
+  so the status group's botstatus method named
+  script_cap is not mistaken for the Godot check), and
+  the Godot-side and wdbtools-absence assertions
+  unchanged. MODULES also gains the family modules,
+  so their existence is pinned too.
+
+  File-cap disclosure: the baseline is re-saved in
+  this change with the check's own --save-baseline.
+  prove.py's entry shrinks 139378 -> 11855 (banked);
+  five family modules enter as recorded debt at their
+  sizes (loadgraph 54837, docssize 17296, ruleset
+  13965, diffprove 12726, filecap 12683); baselines,
+  contracts, catalogs and selftests stand under the
+  cap and carry no entries. The repo's total recorded
+  debt falls by 16016 bytes. No cap or budget changes;
+  the 10,000-byte cap stands.
+
+- docs/publishing.md's project-to-environment table stops
+  standing as an unmarked copy of the distribution list
+  (issue #371, filed from #336). The environment names are a
+  pure function of the project names — `pypi` for the
+  `gameright` metapackage, `pypi-<name>` for every other
+  distribution — and the publish workflow's plan job derives
+  exactly that mapping from the tree's pyprojects on every
+  run, so the hand-kept table was a second copy: a new package
+  would join the tree and the plan, but not the table, and
+  whoever did its one-time PyPI setup from the docs would
+  find no row for it.
+
+  The doc now states the rule first, in the same breath as
+  the table: the environment name is the rule, the workflow
+  is the source of truth for which distributions exist, and
+  the table is the rule worked out for the distributions the
+  tree carries today. A distribution added to the tree later
+  is covered without a doc edit — the rule names its
+  environment, and the plan job derives it identically at
+  publish time. The setup steps now point at the rule instead
+  of the table for the environment name.
+
+  Docs only — no shipped tool or workflow changes. One other
+  copy of the environment list stands in CHANGELOG.md (the
+  PR #44-era entry that introduced the mapping); it is a
+  dated historical record, named here and deliberately left
+  untouched.
+
+- benchmarks/runner/record.py is split by
+  responsibility (issue #309, F-099). The module had
+  grown to 682 lines holding recording, rendering,
+  and validation in one file. Each responsibility now
+  lives in its own module beside it: `recordadd`
+  (recording — build one setup/run row from the
+  parsed arguments and append it to results.jsonl),
+  `recordrender` (rendering — the medians and
+  per-version grouping, the job-matrix and
+  boot-battery subject sections, and the summary text
+  itself), and `recordvalidate` (validation — the
+  record's vocabulary, the results.jsonl reader that
+  refuses a corrupt line in plain words, and the add
+  command's argument rules). record.py is the thin
+  composition: it keeps the module docstring that
+  specifies the results format, binds RESULTS and
+  SUMMARY, builds the argument parser, and dispatches
+  — and it re-exports every name the pre-split module
+  exposed, so the benchmark suites that load it by
+  path and patch its RESULTS/SUMMARY keep working
+  unchanged. The benchmark README's runner listing
+  names the three new modules. This is structure
+  only: the results.jsonl format and every verdict
+  are unchanged.
+
+  The move is verbatim, verified three ways. Each
+  moved function body is byte-identical to the
+  section it was cut from (checked mechanically
+  against the pre-split file); the only edits inside
+  moved code are the declared ones — load_rows and
+  cmd_add take the results path as a parameter
+  (record.py binds its RESULTS at call time, which is
+  what keeps the suites' path redirection working),
+  and the argument rules move out of main() into
+  validate_add_args, minus main's dispatch line. A
+  probe battery driven through the module exactly as
+  the suites drive it — valid setup/run/boot adds,
+  every refusal branch (environment mismatch,
+  missing fields, battery/arm shape, negative
+  counts), corrupt-record refusals, and renders over
+  empty and populated records — produces a
+  byte-identical transcript before and after,
+  including the verbatim results.jsonl bytes. And
+  `record.py render` over the real 52-row record
+  regenerates results/SUMMARY.md byte-identically
+  (git-clean). The benchmark suite
+  (tests/test_benchmark_record.py, 22 tests) passes,
+  and the full local loop stays green.
+
+- The roadmap edit verbs and the codemap check no longer re-read
+  their inputs per step (issue #312, the GR-02 rewrite cluster).
+  `set` re-parsed the whole roadmap file for every field it
+  changed, the group verbs for every extra they set, and `sync`
+  for every status pull and every imported item — O(changes ×
+  file-size) parses per command. `group_by_id` / `item_by_id`
+  and their siblings were linear scans called per item,
+  `stretch_phase()` re-scanned the whole plan on every call
+  while renders ask once per group, and codemap's check rebuilt
+  the listed-paths set for every script and re-parsed every
+  row's ticks for every script it asked about — O(scripts ×
+  rows) tick parses per check.
+
+  The roadmap verbs now parse once per command invocation and
+  thread the model through the edits: `_set_field` /
+  `_set_group_field` splice the working lines in place, record
+  their own target's new spans, and report the splice so
+  `_shift_positions` moves every other recorded position past
+  it; sync's imports append their item to the model with the
+  spans its block parses to. Only positions move — the model's
+  field values stay the loaded snapshot, exactly as the
+  re-parse loop left them. The lookups read by-id indexes built
+  once per parse (first occurrence wins, as the scans' `next`
+  did), `items_of` / `items_of_group` / `pen_items` read
+  items-by-group indexes, and `stretch_phase()` computes its
+  answer once per parse. Codemap's check builds the listed-path
+  set and the folder-tick list once, and `duplicate_rows` parses
+  each row's ticks once into per-row data that `row_owners`
+  shares.
+
+  Measured by counting calls on generated fixtures (a
+  40-milestone / 1,000-item roadmap; a 41-row map over 650
+  scripts): parses per command fall 8 -> 1 (a seven-field
+  `set`), 3 -> 1 (a two-extra milestone update) and 349 -> 1 (a
+  sync with 258 pulls and 60 imports); `listed_file_paths`
+  calls in one check fall 27,301 -> 42 and the check's wall
+  time 1.69 s -> 0.07 s on the measuring cell; 200
+  `stretch_phase()` calls after the first computation run no
+  group scans at all. Every output is byte-identical before and
+  after — the edited roadmap files, the sync report, the
+  rendered README / ROADMAP / badge surfaces, the list output
+  and the check report all hash the same — and the suites pin
+  the rest: all nine package suites plus the root suite pass
+  locally (2,075 tests). The file-cap baseline is re-saved for
+  the two baselined files this change grows — roadmap.py
+  +7,265 bytes, codemap.py +1,241 — recorded here rather than
+  hidden; no budget rises.
+
+- `roadmap.py`'s `roadmap_doc` loses its `rm.pillars`
+  five-column table branch (issue #411) — the same
+  dead-for-valid family #313 dropped from `_pillar_groups`.
+  `roadmap_doc` renders pillar mode through its own path
+  and reaches the table only in milestone mode, where
+  `roadmap_problems` refuses a `pillars:` section as the
+  retired #118 layering — so a valid roadmap's `pillars`
+  list is always empty there, and the five-column header
+  and row could only ever render for a roadmap validation
+  already rejects. The milestone table now renders its
+  four-column shape directly. Rendering of every valid
+  roadmap is unchanged; the doc suite's roadmap fixtures
+  stand as the proof.
+
+  Bookkeeping only — no tool behaviour changes.
+
+- The sample project's README (examples/sample-project) no
+  longer shows output from a release long past: its captures
+  are recaptured from a live run of the current release
+  (0.2.3) — prove contracts at 84 commands, with the prose
+  beneath agreeing — the load-graph captures show the output
+  the command prints today, including the break-it example's
+  second failure line, and an upkeep note on the page records
+  that the captures are release-stamped artefacts, recaptured
+  rather than hand-corrected in the release sweep (issue
+  #311).
+
+- Issue #308 (Cutter F-098): prove's selftest discovery and
+  verdict classification now read declarations instead of
+  guessing from source and output shapes.
+
+  Discovery: a script declares itself a selftest with an
+  exact `# gameright: selftest` comment line, and
+  `discover_selftests` discovers a declared script on the
+  declaration alone — no `--selftest` flag shape, no
+  `__main__` guard shape, and no dispatcher exclusion is
+  inferred for it (a dispatcher-shaped file that declares
+  itself is discovered; the declaration is the author's
+  statement about that file). Undeclared scripts are still
+  discovered by the standing flag-and-guard inference,
+  kept deliberately and recorded in the module as the
+  fallback: removing it would silently un-discover every
+  existing consumer tree's selftests, the demo-era tools
+  among them, which declare nothing. The `tests/` path
+  exclusion is a routing rule, not inference, and is
+  unchanged.
+
+  Classification: `_classify` reads the suite's declared
+  verdict — the last `RESULT PASS` / `RESULT FAIL` /
+  `RESULT SKIP` line — and the declaration rules. A
+  declared FAIL is a failure at any exit code (the old
+  classifier read a `RESULT FAIL` printed at exit 0 as a
+  PASS, and let skip-shaped text elsewhere in the output
+  outrank a declared FAIL and mask it as a SKIP). A
+  declared PASS whose process exited nonzero, and a
+  RESULT line naming no known verdict, fail in plain
+  words as contradictions the classifier cannot read as
+  the verdict they claim. With no declaration, a clean
+  exit still passes; a nonzero exit reads the traceback's
+  exception line — `ModuleNotFoundError` there is a SKIP
+  (a suite that dies at import could not start), any
+  other exception fails with the exception named, both as
+  before — and output with no declaration and no
+  traceback now fails in plain words ("cannot classify
+  its output: exited N with no RESULT verdict and no
+  traceback") instead of presenting a guessed line as
+  the reason. That refusal is pinned by a
+  malformed-output fixture. The old skip guess from
+  filenames (a missing file whose path named godot,
+  grok, ffmpeg and friends, matched anywhere in the
+  output) is retired: a crash on a missing file is a
+  failure with the exception named, and a suite whose
+  executable is optional declares `RESULT SKIP` itself
+  — whether the file was optional is something only the
+  suite knows. A declared SKIP's detail now carries the
+  suite's full line (the old scan captured only the
+  words `RESULT SKIP` and dropped the reason).
+
+  Verified by a probe recorded before editing: a
+  21-case classification battery and a 9-shape discovery
+  battery, every divergence from the old reading
+  classified on the PR — verdicts unchanged on declared
+  verdicts at their natural exit codes, the
+  missing-module traceback, assertion tracebacks,
+  unittest OK/FAILED output, timeouts, and clean exits.
+  The prove suite's standing selftest tests pass
+  unmodified; eight new tests pin the contract (the
+  malformed-output refusal among them). ship: yes —
+  shipped verdicts change on the guessed-at outputs
+  above.
+
+  File-cap disclosure: the baselines are re-saved in
+  this change with the checks' own `--save-baseline`
+  flags, exactly three numbers moved — prove.py grows
+  11855 -> 11915 (the re-export list follows the
+  selftests module's new names), test_prove.py grows
+  96287 -> 102532 (the eight new pins), docs/prove.md
+  grows 18235 -> 18940 in the docs baseline (the
+  selftests bullet rewritten to this contract).
+  selftests.py itself was trimmed to 9983 bytes to stay
+  under the 10000-byte cap rather than record new debt.
+  No cap or budget changes.
+
+- The smoke gates' phase-flag pattern is now a declared
+  per-tree setting (issue #301). The phase flag the smoke gate
+  passes to the game — `--wdb-phaseN-smoke` — was the target
+  game's own convention baked into `gates.py`, so a tree whose
+  game answers a different flag spelling got no working
+  smokes. A tree now declares its spelling once in
+  `design/routes.yaml` as a top-level `smoke_flag:` pattern
+  with a `{phase}` placeholder (e.g.
+  `smoke_flag: "--acme-phase{phase}-check"`); with nothing
+  declared, the current spelling stands as the default, so
+  every existing tree's runs are unchanged. A declaration
+  that is not one string, or whose pattern has no `{phase}`
+  placeholder, is refused in plain words before anything
+  runs — phases would otherwise collide on one flag. Both
+  shapes are pinned in tests: the default spelling's argv is
+  byte-identical to before in both modes, and a fixture
+  project answering only the custom flag passes its smokes
+  end to end under the declaration. The file-cap baseline is
+  re-saved for the two files that grew (gates.py 44300 →
+  46156 bytes, test_gates.py 29050 → 32377 bytes).
+
+- godot_qa's unused-code module drops its dead `span_start`
+  helper (issue #315, from the Cutter function sweep, GR-03).
+  The helper walked the annotation and doc lines above a
+  function definition to find where its span began; nothing
+  called it — the sweep found zero call sites, and this change
+  re-verified that against the tree: the only occurrence of the
+  name anywhere (code, tests, docs, generated surfaces) was
+  the definition itself. Its sibling `span_end`, which the
+  unused-code scan does call, stays.
+
+  Repo-internal cleanup only — no shipped tool behaviour
+  changes: the helper was never part of a command surface and
+  no caller existed to observe its absence. The godot suite
+  stays green after the drop, which is the proof nothing live
+  was cut.
+
+- Issue #306 (Cutter F-093): the img surface's checkout
+  fallback found the folded library's src root by counting
+  this module's depth in the layout — `parents[2]` of
+  `src/gameright/img/img.py` — a count that silently points
+  at the wrong tree the day a packaging change moves the
+  module (the audit's landmine). `_package_src` now walks up
+  from the module to the nearest ancestor carrying the
+  folded library's identifying file, `imglib/__init__.py`
+  (the house's marker pattern: generate.repo_root,
+  found._tree_root_from), and returns None when no ancestor
+  carries it, so the loader goes straight to its plain-words
+  refusal instead of inventing a root. PackageSrcTests keeps
+  its pin on the real tree and gains two mechanism pins: a
+  deeper start resolves to the same root, and an absent
+  marker resolves to None.
+
+  Verified by a probe recorded before editing, over four
+  synthetic layouts (the real folded shape, the module one
+  level deeper, one level shallower, and no library
+  anywhere): the old count matched only the folded shape —
+  deeper it returned `src/gameright` and the fallback missed
+  the library sitting in the same checkout, shallower it
+  returned the directory above src, and absent it returned a
+  counted parent that names nothing. After the change all
+  four resolve as expected, and the absent layout's outward
+  verdict is the same plain-words ImgError as before. In the
+  folded layout the tool ships in, the resolution is
+  byte-identical to the old count's, so no shipped verdict
+  or output changes — ship: no, judged on that: the
+  divergences are confined to moved or absent layouts,
+  where the old behaviour was the defect itself.
+
+  File-cap disclosure: the baseline is re-saved in this
+  change with exactly two numbers moved — img.py grows
+  20834 -> 21806 (the marker walk and its record) and
+  test_img.py grows 22532 -> 23732 (the two mechanism
+  pins). No cap or budget changes; the 10,000-byte cap
+  stands.
+
+- Issue #299 (Cutter F-085): the code-map sweep now tests a
+  folder tick as a folder. `build_sweep` checked every
+  resolved tick with `is_file()`, so a folder tick — a
+  first-class map construct that `check` honours as coverage
+  for everything under it — reported `exists: NO` and failed
+  the sweep on a healthy tree. Each tick is now tested as
+  what it names: a folder tick (trailing `/`) with
+  `is_dir()`, a file tick with `is_file()`. A folder tick
+  naming a directory that is not there still reports NO and
+  counts as missing; folder ticks stay failable.
+
+  This is the deliberate behaviour change the port's record
+  always said a fix would be, and the compatibility
+  consequence is named: the port had kept the demo's wart
+  for fidelity (the frozen demo's own Combat sweep FAILs on
+  exactly its two folder ticks), so GameRight's sweep no
+  longer reproduces the demo's verdict on a map that ticks
+  folders — such a sweep passes when the folders exist.
+  The frozen demo runs its own library and is unaffected.
+  On GameRight's own tree the sweep went from FAIL
+  (missing=16, every listed path a folder tick) to PASS.
+
+  The pin moved with it: the demo-parity test is replaced
+  by one pinning the new verdict for an existing folder and
+  one for a missing folder; the byte-identical sweep-output
+  pin carries the folder line's new reading; the missing-
+  file test's count drops from 2 to 1. Verified by a probe
+  over a fixture tree exercising every tick kind (existing
+  and missing folder ticks, existing and missing file
+  ticks, a directory ticked as a file): the only output
+  divergence is the existing folder tick's line and the
+  missing count it fed. ship: yes — sweep verdicts on
+  folder-ticking maps change.
+
+  File-cap disclosure: the baseline is re-saved in this
+  change with exactly two numbers moved — codemap.py grows
+  41388 -> 41941 (the fix and its record in the module
+  docstring, trimmed first) and test_codemap.py grows
+  39928 -> 40634 (the new missing-folder pin). No cap or
+  budget changes; the 10,000-byte cap stands.
+
+- The Tesseract setting's environment variable is renamed
+  (issue #303, Cutter finding F-089): `gameright shot ocr` now
+  reads the Tesseract binary's path from $GAMERIGHT_TESSERACT.
+  The old name, $WDB_TESSERACT — a WhatDwellsBelow-era name
+  living in the portable harness — is honoured for this release
+  only as a deprecated fallback: when it supplies the binary, a
+  plain-words notice on stderr names the old name, says it is
+  deprecated, and names $GAMERIGHT_TESSERACT as the name to set;
+  it stops working in the next release. The not-installed
+  refusal now names the places it looked in the new order
+  ($GAMERIGHT_TESSERACT, the deprecated $WDB_TESSERACT, PATH).
+  The godot-shot suite gains TesseractExeTests: the new name
+  wins and is quiet, the old name falls back with the notice,
+  and names naming no file fall through to PATH. The file-cap
+  baseline is re-saved for the two baselined files that grew
+  by these lines (godot_shot/images.py +636 bytes,
+  tests/test_shot2.py +1773), recorded here rather than hidden.
+
+- The GameRight share of F-007 (issue #296): identical
+  test-setup helpers the Cutter function sweep flagged
+  are hoisted to one shared copy each, within their own
+  package only — standalone suites cannot share a
+  cross-package test package, so nothing crosses a
+  package line.
+
+  gameright-godot: the seven `run_cli` copies (a
+  module-level def in test_lint, three class methods in
+  test_prove, three in test_ship) are now the one
+  `fixtures.run_cli` in the package's existing fixtures
+  module. Diffed properly before merging (the #323
+  lesson), the copies were NOT all identical: they
+  split on exactly two axes — the log root each class
+  supplies, and the return shape (test_lint and
+  test_prove's DispatchTests take the output split into
+  lines; the other five take it as one string). Both
+  axes are explicit parameters of the shared helper
+  (the log-root argument, `lines=True`), so every call
+  site keeps its exact prior behaviour; the two axes
+  are named in the helper's docstring.
+
+  gameright-godot-shot: test_shot2's four `run_cli`
+  methods — verified byte-identical — are one
+  `_RunCliMixin` the four classes now share, and
+  test_shot's four identical PNG `chunk` writers (in
+  filtered_png, twice inside one codec test, and in
+  the 16-bit test) are one module-level `chunk`.
+
+  Proof, in the issue's own terms: the same tests run
+  before and after — the godot (256), godot-shot (252)
+  and img (41) suites pass with test-ID sets identical
+  to the pre-change run, and the assertion count of
+  every touched file is unchanged. No shipped code is
+  touched at all: ship: no.
+
+  Two sweep rows did not land, named here so the
+  record is complete. gameright-img's `_run`/`tearDown`
+  copies were already hoisted before this change (the
+  `_TempDirRunMixin` in test_img.py holds the pair and
+  all four classes use it — verified by direct read;
+  the sweep's snapshot predates it). And
+  test_shot2's `_textsize_project` pair has drifted
+  apart since the sweep: `_textsize_project_cfg` now
+  additionally writes the run directory's rows/cover
+  artefacts and returns a different run path, so
+  delegating `_textsize_project` to it would change
+  the trees two refusal tests build — the pair is left
+  standing rather than merged on a stale premise.
+  gameright-doc's test_roadmap hoists are issue #314's
+  named scope and are not touched here.
+
+  File-cap disclosure: the baseline is re-saved in
+  this change with exactly five numbers moved, every
+  one a shrink banked from the hoists — test_shot.py
+  37682 -> 37208, test_shot2.py 137077 -> 136860,
+  test_lint.py 27143 -> 27003, test_prove.py
+  16475 -> 16069, test_ship.py 40423 -> 40290. No cap
+  or budget changes; the 10,000-byte cap stands.
+
+- The godot-shot test suite's two textsize project
+  builders are one builder again (issue #426).
+  `_textsize_project` and `_textsize_project_cfg` had
+  drifted apart since the Cutter sweep paired them:
+  the cfg builder wrote the run directory's rows/cover
+  artefacts itself and returned the run root, while
+  the cover builder composed the config and borrowed
+  another test class's `_run_dir` for the same
+  artefacts — so delegating one to the other on the
+  sweep's stale premise would have changed the trees
+  the refusal tests build (PR #425 left them standing
+  and disclosed it). The unified `_textsize_project`
+  takes a full cfg (a dict, a raw string, or None) to
+  write verbatim, or `cover=` to compose the standard
+  CFG with that cover map; the cfg behaviour
+  (texts_name, rows) is an explicit option of the one
+  builder, and the run directory is constructed in
+  exactly one place. Every call site names the one
+  builder.
+
+  Verified by probe before and after: all seven call
+  shapes in use (cover good/bad, cfg None, cfg dict,
+  cfg raw string, custom texts_name, custom rows)
+  build byte-identical trees — same paths, same file
+  bytes, same returned roots. The godot-shot suite's
+  test-ID set and assertion counts are unchanged
+  (252 tests; the textsize tests all pass). Test-only
+  change: no shipped behaviour changes.
+
+  File-cap disclosure: the baseline is re-saved in
+  this change with the check's own --save-baseline;
+  the diff is exactly one number — test_shot2.py
+  136860 -> 136822 bytes, the shrink banked. No cap
+  or budget changes; the 10,000-byte cap stands.
+
+- Two core tests now assert what their names promise (issue #406): the --version test asserts the printed line names the tool and the version the tree declares, and the MCP failing-command test asserts the result's isError flag. Both tests carry names that state their full assertion set again.
+
+- One shared VIRTUAL set for the godot unused checker (issue
+  #316). `godot_qa/unused.py` carried its own copy of the
+  engine-virtual name set, a strict subset of `graph.py`'s —
+  missing 17 names, among them `_export_file`, `_initialize`,
+  `_finalize` and the editor-plugin hooks (`_handles`, `_edit`,
+  `_get_plugin_name`, `_run`). The name-count sweep therefore
+  reported those live entry points as unused, and the
+  verified-removal split could propose deleting them, while the
+  reference graph rooted them as live: the two scans disagreed
+  in the direction of flagging live code as dead. `unused.py`
+  now imports graph's definition instead of defining its own,
+  and a test pins the identity (`unused.VIRTUAL is
+  graph.VIRTUAL`) so a second copy cannot grow back silently.
+  Behaviour for everything outside the 17 names is unchanged;
+  a genuinely dead private func is still reported, and the
+  file-cap baseline is re-saved for the one file that shrank
+  (unused.py, 25120 → 24674 bytes).
+
+- Changelog derivation gains modes (issue #390, Vira's ruling: per-PR
+  sequential incrementing is the default; pooled derivation is a
+  configurable option). Sequential — the new default, needing no
+  declaration — names each entry as the pending chain's next step, so
+  a pool reads as a sequence and the release takes its end; the
+  changelog check refuses a new entry whose name is not the next step,
+  stating the expected filename. A repo opts into pooled derivation
+  (the previous behaviour) with one line, `mode: pooled`, in a new
+  `changelog/mode` declaration beside its changelog; an unreadable
+  declaration is reported, never silently defaulted. Derivation, the
+  entry-name check, release assembly, the push audit, and the godot
+  ship derivation all honour the mode; existing pools keep their
+  names — the chain starts from the current derived version, and this
+  very entry is the first sequential step in this repo's pool,
+  chaining from the pooled 0.2.4 labels. The entry/derivation
+  foundation moved to a new `gameright.core.changelogpool` module
+  (changelog.py banks the shrink in the file-cap baseline);
+  ship.py's baseline is re-saved +137 bytes for its mode-aware
+  derivation call. GameRight's own repo is not switched by this
+  change — declaring pooled for it is #391.
+
+- `gameright media animatic`'s cue sheet gains the span-scoped
+  music window (issue #394): a cue of the form `{file, span:
+  [first panel, last panel], gain, fade_in, fade_out}` lays its
+  track under the named span of panels — the window's start and
+  end computed from the timeline the assembler already lays out —
+  at its set level, faded at both edges, silent outside the span,
+  and cut at the span's end when the track runs longer. This is a
+  correction to the assembler's founding premise (PR #388, which
+  shipped with no music window on the record as it then stood):
+  Video A uses Bitter for the descent — low under the descent
+  span only, faded, silence elsewhere — as the original
+  hand-rolled assembler encoded it, so the shape is now a
+  first-class cue kind.
+
+  The timeline manifest names a span cue like every cue — placed
+  or unplaced with its reason — and a placed span cue's record
+  names the span it covered (its panels and the window's end).
+  Refusals are plain words before any rendering: a span naming a
+  panel the manifest does not, a span that runs backwards, a span
+  that is not exactly two panel ids, a span combined with an
+  offset, a cue anchored two ways. The sound-design cue behaviour
+  from #388 is unchanged, and its tests stand unmodified beside
+  the new span tests (`tests/test_animatic_span.py`: the window
+  audible at its set level inside the span and silent outside it,
+  fades at both edges, the manifest naming the covered span, the
+  refusals).
+
+  The code change extracts the cue sheet's parsing and anchor
+  validation from `animatic_plan` into a new module,
+  `animatic_cues`, along the seam the file cap marks — the plan
+  keeps the inputs and the timeline; the cues module validates
+  panel, film-time, and span anchors against the laid-out panels.
+  No file crosses the file cap and the baseline is untouched.
+  The two doc surfaces that carried the old premise (the
+  assembler's docs in `docs/media.md` and the module docstrings)
+  are corrected in the same change.
+
+- ci.yml's aggregated suites step derives its membership and order from the tree (#378): a suite is the root tests/ plus every packages/*/tests, sorted shortest-first by the duration each suite declares in its own pyproject ([tool.gameright] suite_seconds, the PR #258 measured medians). A tests directory with no declaration — or a declaration with no tests directory — fails the step loudly naming the package, so a new package joins by existing and declaring, and is never silently skipped. The aggregation from #331 stands unchanged: every suite reports, the job fails at the end with the full failing list.
+
 ## 0.2.3 — 2026-12-11
 
 - CI stops re-paying the same downloads on every run (issue

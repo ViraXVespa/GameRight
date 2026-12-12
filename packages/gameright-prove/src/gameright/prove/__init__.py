@@ -5,4 +5,4 @@ registry. The prove group's Godot half (script-cap, the runtime
 gates, the godot-qa bridges) lives in the Godot toolset
 (``gameright.godot``) since step 5."""
 
-__version__ = "0.2.3"
+__version__ = "0.2.4"
