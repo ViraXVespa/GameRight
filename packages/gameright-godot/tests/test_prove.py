@@ -284,6 +284,53 @@ class ScriptCapBaselineTests(unittest.TestCase):
         self.assertEqual(found.fields["dupes_baselined"], 1)
         self.assertEqual(found.fields["dupes_unbaselined"], 0)
 
+    def test_resave_carries_entry_notes_forward(self):
+        # Issue #463: script-cap writes through the shared cap
+        # baseline writer — a re-save carries the user's own
+        # keys on size and dupe records alike, updating only
+        # the judged values.
+        self._debt_tree()
+        write(
+            self.root,
+            self.BASELINE,
+            json.dumps(
+                [
+                    {
+                        "path": "scripts/big.gd",
+                        "bytes": 9_000,
+                        "note": "release-check: allow",
+                    },
+                    {
+                        "dupe": "dup.gd",
+                        "paths": ["scripts/x/dup.gd", "scripts/y/dup.gd"],
+                        "ticket": "DD-680",
+                    },
+                ],
+                indent=2,
+            )
+            + "\n",
+        )
+        self._save()
+        records = json.loads(
+            (self.root / self.BASELINE).read_text(encoding="utf-8")
+        )
+        self.assertIn(
+            {
+                "path": "scripts/big.gd",
+                "bytes": 10_000,
+                "note": "release-check: allow",
+            },
+            records,
+        )
+        self.assertIn(
+            {
+                "dupe": "dup.gd",
+                "paths": ["scripts/x/dup.gd", "scripts/y/dup.gd"],
+                "ticket": "DD-680",
+            },
+            records,
+        )
+
     def test_stray_still_fails_under_a_baseline(self):
         self._debt_tree()
         write(self.root, "scenes/door.gd", "extends Node\n")
