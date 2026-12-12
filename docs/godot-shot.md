@@ -140,7 +140,22 @@ verdict when the end mark was reached — the mode for archival
 trees whose own errors cannot be fixed — and the result stays
 FAIL, labelled with the failures the clip was cut over; with
 no end mark there is no complete recording to save, and
-`--lenient` refuses like the default.
+`--lenient` refuses like the default. A movie run also carries
+`--gameright-shot-movie=1`, and that flag is a contract with
+the game's driver: record with the scenario scene left as the
+scene tree's current scene, a direct child of the root
+viewport. The movie maker records the root viewport, so the
+frames are the game's — but a driver that mounts the scene
+into a capture SubViewport for a movie (the stills shape)
+clears `current_scene`, because the engine accepts only a
+direct child of the root in that slot, and any game system
+keyed on `current_scene` — a playtest gate reading the current
+scene's data is the field case (#389) — can never engage while
+GameRight reports PASS over the frozen session. Stills keep
+the mount; movies must not use it. A movie run's log also
+keeps the engine's whole output: the run log's lines are the
+SHOT extract, and the full stdout and stderr land beside it
+as `<stamp>-shots-engine.log`, named in the run log's body.
 `timeline` is the second subject shape (see the contract
 above): it captures a declared timeline stage through the
 movie maker and encodes the whole recording — no marks, no
