@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.3 · registry: 85 commands · sha256: ef8ff498d116f1eeec6af0fc77325aaf62cc96b0ab9661de55434afd211df498
+Producer: gameright 0.2.3 · registry: 85 commands · sha256: befee42290bb11c42b2e06753c0d060522ef9627694c30cfc44ac2b2fd8e273d
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -216,7 +216,7 @@ Arguments:
 
 ### `gameright prove file-cap`
 
-Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope — package for python, roots for gdscript — or off, with a dupe_allow list). The size verdict ratchets against a size baseline (design/file-cap-baseline.json when it stands): recorded debt stands, new or grown debt fails, and a shrunk entry fails until the baseline is re-saved; duplicate basenames are never baselined.
+Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope — package for python, roots for gdscript — or off, with a dupe_allow list). The verdict ratchets against a size baseline (design/file-cap-baseline.json when it stands): recorded debt stands, new or grown debt fails, and a shrunk entry fails until the baseline is re-saved; the baseline records duplicate basenames with their paths too, and a recorded dupe stands at exactly its recorded paths.
 
 Arguments:
 
@@ -271,12 +271,14 @@ Arguments:
 
 ### `gameright prove script-cap`
 
-Check a Godot tree's scripts: duplicate .gd basenames, strays outside the code roots (design/routes.yaml code_roots; default scripts/ + tools/data/), and the size cap.
+Check a Godot tree's scripts: duplicate .gd basenames, strays outside the code roots (design/routes.yaml code_roots; default scripts/ + tools/data/), and the size cap. The oversize and duplicate verdicts ratchet against a cap baseline (design/script-cap-baseline.json when it stands): recorded debt stands at exactly its recorded shape, new or grown debt fails, and a shrunk or resolved entry fails until the baseline is re-saved; strays are never baselined.
 
 Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--limit` (option, int, default 10000) — Size cap in bytes; a script at or over it fails (default 10000).
+- `--baseline` (option, str) — Cap baseline the verdict ratchets against (default design/script-cap-baseline.json when it stands; an empty value disables the ratchet).
+- `--save-baseline` (option, str) — Write the current oversize scripts and duplicate basenames as a cap baseline JSON here (the whole standing debt; takes no --limit override).
 
 ### `gameright prove selftests`
 

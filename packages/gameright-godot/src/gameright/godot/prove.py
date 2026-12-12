@@ -45,6 +45,17 @@ from gameright.core.found import (
     code_roots,
     stray_ok,
 )
+from gameright.prove.baselines import (
+    SCRIPT_CAP_BASELINE,
+    _baseline_fields,
+    _baseline_lines,
+    _baseline_split,
+    _dupe_baseline_fields,
+    _dupe_baseline_lines,
+    _dupe_split,
+    _load_cap_baseline,
+    _write_cap_baseline,
+)
 
 # The demo's Bot script floor (BOT.md, via bot_gate_lib.SHIP_BYTES): a
 # live script at or over this many bytes fails the cap.
@@ -83,7 +94,13 @@ def _gd_files(root: Path) -> list[Path]:
 # --------------------------------------------------------------------------
 
 
-def script_cap(root: Path, *, limit: int = SCRIPT_CAP_BYTES) -> Found:
+def script_cap(
+    root: Path,
+    *,
+    limit: int = SCRIPT_CAP_BYTES,
+    baseline: str | None = None,
+    save_baseline: str | None = None,
+) -> Found:
     """Duplicate .gd basenames, stray .gd files, oversize scripts.
 
     The cap and the dupe scan cover the project's own scripts. Files
@@ -99,6 +116,23 @@ def script_cap(root: Path, *, limit: int = SCRIPT_CAP_BYTES) -> Found:
     has no per-type declaration layer, so its band floor simply
     derives from the cap in force (half of it, the demo's 5,000
     under the 10,000 floor); a ``limit`` override moves it too.
+
+    The verdict ratchets against a cap baseline (issue #338),
+    file-cap's discipline carried to this check: `baseline`
+    names the file — None reads the conventional
+    design/script-cap-baseline.json when it stands, "" disables
+    the ratchet — and `save_baseline` writes the current
+    oversize and dupe maps to the named file instead of judging
+    against one. The baseline records the oversize scripts with
+    their sizes and each duplicate basename with the paths it
+    stands at; recorded debt stands at exactly its recorded
+    shape, new or grown debt fails, and a recorded entry that
+    shrank, changed, or resolved is stale until the baseline is
+    re-saved. Strays are never baselined: a stray is a placement
+    error, not standing debt, and fails under any baseline. A
+    ``limit`` override judges under a different cap than the
+    baseline records, so it never consults or writes one — and
+    says so when a baseline file stands.
     """
     if limit < 0:
         return Found(
@@ -202,20 +236,100 @@ def script_cap(root: Path, *, limit: int = SCRIPT_CAP_BYTES) -> Found:
     lines += [f"STRAY\t{rel}" for rel in stray]
     if not (over or dupes or stray):
         lines.append("no oversize scripts, no duplicate basenames, no strays")
-    problems = len(over) + len(dupes) + len(stray)
+    fields = {
+        "checked": len(own),
+        "vendored": vendored,
+        "over": len(over),
+        "band": len(band),
+        "dupes": len(dupes),
+        "stray": len(stray),
+        "limit": limit,
+        "roots": ",".join(roots),
+    }
+    over_map = {rel: size for size, rel in over}
+    dupe_map = {name: list(paths) for name, paths in dupes}
+    sliced = limit != SCRIPT_CAP_BYTES
+    if save_baseline:
+        _write_cap_baseline(root, save_baseline, over_map, dupe_map)
+        lines.append(
+            f"baseline: wrote {len(over_map)} standing oversize "
+            f"script(s) and {len(dupe_map)} duplicate basename(s) "
+            f"to {save_baseline}"
+        )
+        if stray:
+            lines.append(
+                "The baseline does not cover stray files; the strays "
+                "above are not baselined and still fail."
+            )
+        return Found(
+            lines=lines,
+            status="FAIL" if stray else "PASS",
+            fields={
+                **fields,
+                "baseline": save_baseline,
+                "baselined": len(over_map),
+                "dupes_baselined": len(dupe_map),
+            },
+        )
+    baseline_rel = SCRIPT_CAP_BASELINE if baseline is None else baseline
+    recorded = None
+    recorded_dupes = None
+    if baseline_rel and not sliced:
+        recorded, recorded_dupes, problem = _load_cap_baseline(
+            root, baseline_rel
+        )
+        if problem:
+            return Found(
+                lines=[
+                    f"script-cap: the size baseline could not be used: "
+                    f"{problem}",
+                    "Fix the baseline file or remove it; the standing "
+                    "debt was not judged against it.",
+                ],
+                status="FAIL",
+                fields={"error": "size-baseline-unreadable", "checked": len(own)},
+            )
+    if sliced and baseline_rel and (root / baseline_rel).is_file():
+        lines.append(
+            f"baseline: {baseline_rel} stands but was not consulted — "
+            "a --limit run judges under a different cap, and the "
+            "baseline records the standing debt under the declared cap"
+        )
+    if recorded is None:
+        problems = len(over) + len(dupes) + len(stray)
+        return Found(
+            lines=lines,
+            status="FAIL" if problems else "PASS",
+            fields=fields,
+        )
+    standing, new, grown, stale = _baseline_split(over_map, recorded)
+    lines += _baseline_lines(
+        "script-cap", baseline_rel, recorded, standing, new, grown, stale,
+        over_map,
+    )
+    d_standing, d_new, d_grown, d_stale = _dupe_split(dupe_map, recorded_dupes)
+    if recorded_dupes or dupe_map:
+        lines += _dupe_baseline_lines(
+            "script-cap",
+            baseline_rel,
+            recorded_dupes,
+            d_standing,
+            d_new,
+            d_grown,
+            d_stale,
+            dupe_map,
+        )
+    problems = (
+        len(new) + len(grown) + len(stale)
+        + len(d_new) + len(d_grown) + len(d_stale)
+        + len(stray)
+    )
+    fields = _baseline_fields(fields, baseline_rel, standing, new, grown, stale)
+    fields = _dupe_baseline_fields(fields, d_standing, d_new, d_grown, d_stale)
     return Found(
         lines=lines,
         status="FAIL" if problems else "PASS",
-        fields={
-            "checked": len(own),
-            "vendored": vendored,
-            "over": len(over),
-            "band": len(band),
-            "dupes": len(dupes),
-            "stray": len(stray),
-            "limit": limit,
-            "roots": ",".join(roots),
-        },
+        fields=fields,
     )
 
 
@@ -419,10 +533,31 @@ def extract_check(
 
 
 def script_cap_cmd(ctx) -> tuple[str, dict]:
+    limit = int(getattr(ctx.args, "limit", SCRIPT_CAP_BYTES) or SCRIPT_CAP_BYTES)
+    save_baseline = getattr(ctx.args, "save_baseline", None) or None
+    if save_baseline and limit != SCRIPT_CAP_BYTES:
+        return _emit(
+            ctx,
+            Found(
+                lines=[
+                    "--save-baseline does not take a --limit override: "
+                    "the baseline records the whole standing debt under "
+                    "the declared cap, and an override would record "
+                    "debt judged under a different cap as if it were "
+                    "the whole. Re-run without --limit. Nothing was "
+                    "written."
+                ],
+                status="FAIL",
+                fields={"error": "save-baseline-with-slice"},
+            ),
+        )
     return _emit(
         ctx,
         script_cap(
-            _root(ctx), limit=int(getattr(ctx.args, "limit", SCRIPT_CAP_BYTES) or SCRIPT_CAP_BYTES)
+            _root(ctx),
+            limit=limit,
+            baseline=getattr(ctx.args, "baseline", None),
+            save_baseline=save_baseline,
         ),
     )
 
