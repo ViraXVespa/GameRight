@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Record one benchmark result row.
+
+cmd_add builds the row for a setup or run record from the parsed
+arguments and appends it to results.jsonl — one JSON object per
+line, keys sorted, the format the module docstring in record.py
+specifies. Validation of the arguments happens earlier
+(recordvalidate.validate_add_args); this module only records.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import date as date_cls
+
+def cmd_add(args, results) -> int:
+    total = args.total_tokens
+    if total is None:
+        total = args.input_tokens + args.output_tokens
+    row = {
+        "kind": args.kind,
+        "subject": args.subject,
+        "agent_id": args.agent_id,
+        "model": args.model,
+        "input_tokens": args.input_tokens,
+        "output_tokens": args.output_tokens,
+        "total_tokens": total,
+        "tool_calls": args.tool_calls,
+        "turns": args.turns,
+        "duration_seconds": args.duration_seconds,
+        "gameright_version": args.gameright_version,
+        "date": args.date or date_cls.today().isoformat(),
+        "notes": args.notes or "",
+    }
+    if args.kind == "setup":
+        row["tier"] = args.tier
+        row["prompt_sha256"] = args.prompt_sha256
+    else:
+        row["arm"] = args.arm
+        if args.battery:
+            row["battery"] = args.battery
+        row["run"] = args.run
+        row["prompt"] = args.prompt
+        row["success"] = args.success == "yes"
+        row["prompt_sha256"] = args.prompt_sha256
+        row["env_cli"] = args.env_cli
+        row["env_mcp"] = args.env_mcp
+        row["drift"] = args.drift or "none"
+    results.parent.mkdir(parents=True, exist_ok=True)
+    with results.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row, sort_keys=True) + "\n")
+    print(f"record: appended {args.kind} row for {args.subject} "
+          f"(total_tokens={total})")
+    return 0
