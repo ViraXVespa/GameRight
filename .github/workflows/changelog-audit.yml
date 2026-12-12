@@ -32,7 +32,7 @@ jobs:
     # merge commit (see the header). A push with no head commit makes
     # the startsWith false, so the audit runs — the skip never
     # swallows a push it cannot name.
-    if: ${{ !startsWith(github.event.head_commit.message, 'Merge pull request #') }}
+    if: "${{ !startsWith(github.event.head_commit.message, 'Merge pull request #') }}"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
