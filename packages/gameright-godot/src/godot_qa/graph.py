@@ -117,7 +117,16 @@ STRONG = ("call", "self", "alias", "super", "override", "host", "hook", "scene",
 WEAK = ("unresolved", "dynamic_ambiguous", "arity_mismatch")
 
 def code_of(raw: str) -> str:
-    """The line with comments cut and string literal contents blanked (quotes and positions kept)."""
+    """The line with comments cut and string literal contents blanked (quotes and positions kept).
+
+    Deliberately NOT unused.code_of, which shares this scan's
+    shape: that one blanks the whole literal including its
+    quotes (its callers count names, so a literal must leave no
+    trace) and passes triple-quoted lines through untouched.
+    This one keeps the quotes and the literal's width because
+    the graph's analyses read string positions and shapes.
+    Two readers, two truths — the split is a decision, not a
+    copy waiting to be merged."""
     out, i, n = [], 0, len(raw)
     while i < n:
         ch = raw[i]

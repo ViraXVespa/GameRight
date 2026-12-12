@@ -40,7 +40,15 @@ def _pil():
 def resize_rgba(im, size):
     """Scale an RGBA image the way the demo's imglib.geom.resize_rgba
     does for the compose layer's chip guard: nearest when both sides
-    grow, otherwise one premultiplied box (area) average."""
+    grow, otherwise one premultiplied box (area) average.
+
+    Deliberately a twin, not an import: gameright-media installs
+    with gameright-core and Pillow only, so it cannot reach
+    imglib.geom. Named divergence: the shrink path is Pillow's
+    RGBa BOX resize (an integer premultiplied pipeline), not
+    geom's float box average, so edge pixels can differ by
+    rounding from geom's result — accepted for the chip guard,
+    which only needs the guard's shape, not geom's exact pixels."""
     Image, *_ = _pil()
     im = im.convert("RGBA")
     size = (max(1, int(size[0])), max(1, int(size[1])))

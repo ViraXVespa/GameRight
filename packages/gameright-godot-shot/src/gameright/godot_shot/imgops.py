@@ -154,6 +154,13 @@ def montage(images: list[pngimg.Image], labels: list[str] | None = None,
     Cells share one size (the biggest image, or ``cell``); smaller
     images are thumbnailed to fit and sit top-left on a checkerboard
     so transparency shows.
+
+    Deliberately NOT imglib.compare.montage, which shares this
+    shape: that one draws on Pillow, and gameright-godot-shot
+    installs with gameright-core only — no Pillow, no numpy —
+    so this twin works on the stdlib pngimg stack instead.
+    Standalone-install isolation is the decision; the two
+    montages are not a copy waiting to be merged.
     """
     n = len(images)
     cols = cols or n
