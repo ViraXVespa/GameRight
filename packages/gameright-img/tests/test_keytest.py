@@ -31,6 +31,23 @@ with imglib.matte. Checks, with the demo's limits (golden/keytest_expect.json,
 
 The demo keytest also wrote diagnostic sheets; the test keeps the
 numbers and drops the sheets.
+
+What this golden set can and cannot prove (F-091):
+
+  CAN — that the keyer's behaviour on these four plates has not
+        drifted past the limits above. Every metric compares the
+        keyer against the keyer: the truths are its own earlier
+        output, `real` is its drift on the source plates, `repeat`
+        is determinism. As a drift alarm the set is exact.
+  CANNOT — that the keyer is right anywhere. A systematically wrong
+        keyer regenerates identical truths and passes forever; no
+        golden compares an alpha or a colour against a value known
+        independently of the keyer.
+
+test_groundtruth.py is the independent check: a scene composited
+from known colours at known alphas over a known plate, so the
+correct keying is known by construction, before the keyer runs.
+What it can and cannot prove is recorded in its own docstring.
 """
 from __future__ import annotations
 
