@@ -123,10 +123,11 @@ gameright ship export --root ~/path/to/game-repo
 - `export` — the export for the tree's declared target.
   - *pages*: the Web export pipeline: mips flip, Godot import,
     `--export-release` (or the Web Debug preset with `--debug --out`),
-    then the postexport stamp. The `.import` files the flip changed
-    and the stripped godot_ai autoload line are restored afterwards,
-    exactly as the demo's export-web restores them. No Godot binary,
-    no presets, or no project degrades to a plain-words INFO.
+    then the postexport stamp. The flip and the strip run in a
+    scratch copy of the tree, so a failed, interrupted or
+    hard-killed export leaves the tree byte-unchanged. No Godot
+    binary, no presets, or no project degrades to a plain-words
+    INFO.
   - *pages with a declared `source`*: the content assembly. The
     source folder is copied file for file into the publish folder
     (`--out`, default `_out/web` — same-named files overwritten,
