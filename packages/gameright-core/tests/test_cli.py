@@ -107,7 +107,7 @@ class DispatchTests(unittest.TestCase):
                 run_cli(["dance"], self.log_root)
         self.assertEqual(caught.exception.code, 2)
 
-    def test_version_flag(self):
+    def test_version_flag_exits_with_code_zero(self):
         stream = io.StringIO()
         # argparse's --version writes to the real stdout, not the CLI's
         # stream; capture it for the same log-cleanliness reason.
