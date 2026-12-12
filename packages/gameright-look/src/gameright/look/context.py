@@ -23,7 +23,11 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from gameright.core.found import _tree_root_or_refuse
+from gameright.core.found import (
+    _clip,
+    _rel,
+    _tree_root_or_refuse,
+)
 
 # Per-section caps. Together with MAX_PACKET_BYTES they keep the full
 # packet ≲12 KB — the detail file included — versus the ~152 KB manual
@@ -67,13 +71,6 @@ def _score(text: str, keywords: list[str]) -> int:
     return sum(lowered.count(keyword) for keyword in keywords)
 
 
-def _clip(text: str, limit: int = MAX_LINE_CHARS) -> str:
-    text = text.rstrip()
-    if len(text) <= limit:
-        return text
-    return text[: limit - 3] + "..."
-
-
 def _read(path: Path) -> str | None:
     try:
         return path.read_text(encoding="utf-8", errors="replace")
@@ -87,13 +84,6 @@ def _first_existing(root: Path, candidates: list[str]) -> Path | None:
         if path.is_file():
             return path
     return None
-
-
-def _rel(root: Path, path: Path) -> str:
-    try:
-        return path.relative_to(root).as_posix()
-    except ValueError:
-        return str(path)
 
 
 def _command_lines(registry, keywords: list[str]) -> list[str]:
@@ -110,7 +100,7 @@ def _command_lines(registry, keywords: list[str]) -> list[str]:
             scored.append((-hits, index, command))
     scored.sort(key=lambda item: (item[0], item[1]))
     return [
-        _clip(f"  gameright {command.id} — {command.help}")
+        _clip(f"  gameright {command.id} — {command.help}", MAX_LINE_CHARS)
         for _hits, _index, command in scored[:MAX_COMMANDS]
     ]
 
@@ -126,13 +116,13 @@ def _route_blocks(text: str, keywords: list[str]) -> list[list[str]]:
         while stack and stack[-1][0] >= indent:
             stack.pop()
         if _score(raw, keywords):
-            block = [line for _indent, line in stack] + [_clip(raw)]
+            block = [line for _indent, line in stack] + [_clip(raw, MAX_LINE_CHARS)]
             blocks.append(block)
             if len(blocks) >= MAX_ROUTE_BLOCKS:
                 break
         stripped = raw.strip()
         if stripped.endswith(":") or (":" in stripped and not stripped.startswith("- ")):
-            stack.append((indent, _clip(raw)))
+            stack.append((indent, _clip(raw, MAX_LINE_CHARS)))
     return blocks
 
 
@@ -140,7 +130,7 @@ def _codemap_rows(text: str, keywords: list[str]) -> list[str]:
     rows = []
     for raw in text.splitlines():
         if raw.strip() and _score(raw, keywords):
-            rows.append(_clip(raw))
+            rows.append(_clip(raw, MAX_LINE_CHARS))
             if len(rows) >= MAX_CODEMAP_ROWS:
                 break
     return rows
@@ -175,9 +165,13 @@ def _matching_sections(
         hits = _score(heading + "\n" + "\n".join(body), keywords)
         if not hits:
             continue
-        first = _clip(f"{heading} ({rel})") if heading else f"(top of {rel})"
+        first = (
+            _clip(f"{heading} ({rel})", MAX_LINE_CHARS)
+            if heading
+            else f"(top of {rel})"
+        )
         excerpt = [
-            _clip(line) for line in body if line.strip()
+            _clip(line, MAX_LINE_CHARS) for line in body if line.strip()
         ][: MAX_SECTION_LINES - 1]
         matched.append((hits, first, excerpt))
     return matched
