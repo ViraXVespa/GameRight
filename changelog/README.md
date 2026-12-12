@@ -147,10 +147,12 @@ malformed one (missing bump, missing `ship`, empty summary, or a
 filename that collides with an entry already pending) — and, in a
 sequential repo, if the new entry's filename is not the chain's next
 step; the failure states the expected filename. The same check
-runs as an **audit on every push to main**: a push whose changes arrive
-without their entry fails CI on main and opens a tracking issue naming
-the push; a follow-up PR adding the entry is the remedy. PR merges pass
-the audit naturally, because the entry rides in with the merge.
+runs as an **audit on pushes to main that did not arrive through a
+PR**: a push whose changes arrive without their entry fails CI on main
+and opens a tracking issue naming the push; a follow-up PR adding the
+entry is the remedy. A push whose head commit is a PR merge commit
+skips the audit — the PR check above already ran the same check over
+that change set as the merge gate.
 
 ## Releases
 
