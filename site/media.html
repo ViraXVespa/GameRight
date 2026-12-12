@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.4 · registry: 92 commands · sha256: c20409fe6e436bfbe9d0c21cb893114ddd520e836ae3f401b54fb668ff175c30 -->
+<!-- producer: gameright 0.2.4 · registry: 94 commands · sha256: 3b5195fcd13a0c438374bd1d6ae91025211395fe547ba22d55d060f2225489aa -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -44,6 +44,16 @@ RESULT INFO group=media</pre>
 <p>Verify a delivered file&#x27;s audio against its source: template offset in ms, the attack peak&#x27;s frame, RMS continuity, the closing fade — verdicts in plain words.</p>
 <p class="label">What it produces</p>
 <p>Verdicts in plain words, with the measured numbers: the template&#x27;s offset in the delivered file in milliseconds with its correlation strength, the attack peak&#x27;s frame, the RMS continuity windows (a silent interior window is a dropout), and the closing fade&#x27;s fall. Nothing is written — it is proof about a delivered file, not an edit.</p>
+<p class="label">Who it is for</p>
+<p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-media-book" data-command="media book">
+<h3><code>gameright media book</code></h3>
+<p>Compose a panel book: panels paginated into comic pages (borders, gutters, page numbers) plus a PDF, text cards materialised, and the shared data model (manifest / pages / dwells) written back out in the shapes media animatic consumes.</p>
+<p class="label">What it produces</p>
+<p>The composed book: one page image per page — panels stacked at the page width between margins and gutters, black borders, the page number in the footer — a PDF of the pages, and the shared data model written beside them (the manifest naming every panel image, the pages map, the dwell map when given): a complete input set for media animatic.</p>
 <p class="label">Who it is for</p>
 <p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
 <p class="label">Try it</p>
@@ -97,6 +107,16 @@ RESULT PASS op=info out=clip.mp4 w=320 h=240 sec=2.0 mb=0.01 problems=0 found=1<
 <p>Verify a joined file against its source segments: sequential frame counts, boundary frames classified against both sides, and the exit frame held to its max-diff contract.</p>
 <p class="label">What it produces</p>
 <p>Verdicts in plain words, with the measured numbers: the joined file&#x27;s frame count against the segments&#x27; sum, every boundary frame classified against both sides, and the exit frame&#x27;s largest channel difference against its contract. Nothing is written — it is proof that a join is the join its assembly claims.</p>
+<p class="label">Who it is for</p>
+<p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-media-letter" data-command="media letter">
+<h3><code>gameright media letter</code></h3>
+<p>Letter a panel book&#x27;s panels from a lettering map: speech balloons with tails, double-border radio boxes, caption boxes and sfx, word-wrapped and auto-fit — lettered panels plus the manifest naming them out.</p>
+<p class="label">What it produces</p>
+<p>The lettered panels — speech balloons with tails, double-border radio boxes, caption boxes and stroked sfx drawn from the lettering map, text cards materialised — plus the output manifest naming them, in the strict shape media book and media animatic consume.</p>
 <p class="label">Who it is for</p>
 <p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
 <p class="label">Try it</p>
