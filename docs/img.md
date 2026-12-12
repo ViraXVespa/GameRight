@@ -7,7 +7,10 @@ distribution (its `imglib` import name unchanged), and the
 surface reaches it lazily, per command. This page covers the
 commands. The library itself — its modules, its golden keying
 regression, and its provenance — is documented in the
-[package README](../packages/gameright-img/README.md).
+[package README](../packages/gameright-img/README.md). The keyer's
+tuned constants have their own
+derivation records ([matte](img-keyer-constants.md),
+[key helpers](img-keyer-plate-constants.md)).
 
 ## The img group: `gameright img <key|remap|matte|compare|info|about>`
 
