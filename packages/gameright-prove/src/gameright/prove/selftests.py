@@ -1,7 +1,7 @@
 """selftests — run a target repo's own selftests.
 
-Split out of ``prove.py`` along the check boundaries (issue
-#307); semantics unchanged.
+Split out of ``prove.py`` (issue #307); issue #308 made
+discovery declarative and ``_classify`` declaration-reading.
 """
 from __future__ import annotations
 
@@ -18,26 +18,37 @@ from gameright.core.found import Found, _git, _missing_root, _rel, _walk
 # selftests — run a target repo's own selftests
 # --------------------------------------------------------------------------
 
-# A selftest that cannot run because an optional executable or module is
-# missing is a SKIP, never a FAIL (demo: check_selftests classify).
-_SKIP_RE = re.compile(
-    r"ModuleNotFoundError: No module named '[\w.]+'"
-    r"|No such file or directory: '[^']*(?:godot|grok|ffmpeg|ffprobe|tesseract"
-    r"|chrome|chromium|msedge)[^']*'"
-    r"|RESULT SKIP\b",
-    re.I,
-)
+# A selftest declares its verdict with a RESULT line — `RESULT PASS`,
+# `RESULT FAIL ...`, `RESULT SKIP ...` (the house convention:
+# tools/showcase.py and the demo's selftests print the same shape).
+# _classify reads declarations, not output shapes (issue #308): a
+# declared verdict rules at any exit code; output with no readable
+# declaration fails in plain words as unclassifiable instead of
+# being guessed at. The one verdict read from a crash is the
+# interpreter's own: a suite dying at import on a missing module
+# could not start — a SKIP, read from the traceback's exception
+# line, not substring-matched over the output. Whether a missing
+# *executable* is optional only the suite knows, so a suite that
+# may skip for one declares RESULT SKIP itself.
+_RESULT_RE = re.compile(r"^RESULT (PASS|FAIL|SKIP)\b")
 
 _DISCOVER_MAX_BYTES = 2_000_000
 
-# An actual main guard, not a prose mention of one: this module's own
-# source talks about ``__main__`` blocks and --selftest in its docs, and
-# a substring test would discover (and run) the checker itself.
+# A script declares itself a selftest with this exact comment line;
+# discovery reads the declaration directly (issue #308) — no flag,
+# guard, or dispatcher shape is inferred for a declared script.
+# Undeclared scripts are still discovered by the inference patterns
+# below: the fallback for trees that have not adopted the
+# declaration, kept so their selftests keep running instead of
+# silently vanishing.
+_DECLARE_RE = re.compile(r"^\s*# gameright: selftest\s*$", re.M)
+
+# An actual main guard, not a prose mention of one — a substring
+# test would discover (and run) the checker itself.
 _MAIN_GUARD_RE = re.compile(r"^if __name__ == ['\"]__main__['\"]", re.M)
 
-# A real --selftest flag, the demo's own test (check_prove SELFTEST_FLAG):
-# an add_argument('--selftest'...) call or a '--selftest' in sys.argv
-# test — not a prose or dispatch-table mention of the word.
+# A real --selftest flag (the demo's check_prove SELFTEST_FLAG): an
+# add_argument('--selftest'...) call or a sys.argv test.
 _SELFTEST_FLAG_RE = re.compile(
     r"""^\s*(?:\w+\.add_argument\(\s*['"]--selftest|.*['"]--selftest['"]\s+in\s+(?:sys\.)?argv\b)""",
     re.M,
@@ -48,32 +59,69 @@ _SELFTEST_FLAG_RE = re.compile(
 _DISPATCHER_RE = re.compile(r"^(?:COMMANDS|MODULE)\s*=", re.M)
 
 
-def _classify(rc: int | None, text: str) -> tuple[str, str]:
-    if rc is None:
-        return "FAIL", "timeout"
-    match = _SKIP_RE.search(text)
-    if rc == 0:
-        if match and match.group(0).upper().startswith("RESULT SKIP"):
-            return "SKIP", match.group(0).strip()[:120]
-        return "PASS", ""
-    if match:
-        return "SKIP", match.group(0).strip()[:120]
-    lines = [line for line in text.splitlines() if line.strip()]
-    # With a traceback, the detail is the exception line after it, not
-    # the "Traceback" header or an earlier planted failure (demo's rule).
+def _declared(text: str) -> tuple[str, str]:
+    """The output's declared verdict: (verdict, line) from the LAST
+    RESULT line — "?" when it names no known verdict, ("", "")
+    when the output declares nothing."""
+    verdict, line = "", ""
+    for raw in text.splitlines():
+        stripped = raw.strip()
+        if stripped.startswith("RESULT "):
+            match = _RESULT_RE.match(stripped)
+            verdict = match.group(1) if match else "?"
+            line = stripped
+    return verdict, line
+
+
+def _traceback_exception(lines: list[str]) -> str:
+    """The exception line of the output's last traceback, or "" —
+    the crash's own declaration, not the "Traceback" header or an
+    earlier planted failure (demo's rule)."""
     tb = max(
         (i for i, line in enumerate(lines) if line.startswith("Traceback")),
         default=-1,
     )
-    if tb >= 0:
-        exc = [line for line in lines[tb + 1:] if not line[:1].isspace()]
-        if exc:
-            return "FAIL", ("Traceback: " + exc[0].strip())[:160]
-    first = next(
-        (line for line in lines if re.search(r"FAIL|Error|Traceback", line)),
-        lines[-1] if lines else f"exit {rc}",
-    )
-    return "FAIL", first.strip()[:160]
+    if tb < 0:
+        return ""
+    exc = [line for line in lines[tb + 1:] if not line[:1].isspace()]
+    return exc[0].strip() if exc else ""
+
+
+def _classify(rc: int | None, text: str) -> tuple[str, str]:
+    if rc is None:
+        return "FAIL", "timeout"
+    verdict, line = _declared(text)
+    if verdict == "?":
+        return "FAIL", (
+            f"cannot classify its output: {line!r} names no verdict "
+            "the classifier knows — the verdicts are RESULT PASS, "
+            "RESULT FAIL and RESULT SKIP"
+        )[:160]
+    if verdict == "PASS":
+        if rc != 0:
+            return "FAIL", (
+                "cannot classify its output: declared RESULT PASS "
+                f"but exited {rc} — verdict and exit code disagree"
+            )[:160]
+        return "PASS", ""
+    if verdict == "FAIL":
+        return "FAIL", line[:160]
+    if verdict == "SKIP":
+        return "SKIP", line[:120]
+    if rc == 0:
+        # No declaration: a clean exit is the process's own pass.
+        return "PASS", ""
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    exc = _traceback_exception(lines)
+    if exc.startswith("ModuleNotFoundError: No module named"):
+        return "SKIP", exc[:120]
+    if exc:
+        return "FAIL", ("Traceback: " + exc)[:160]
+    return "FAIL", (
+        f"cannot classify its output: exited {rc} with no RESULT "
+        "verdict and no traceback — a selftest declares its verdict "
+        "with a RESULT PASS, FAIL or SKIP line"
+    )[:160]
 
 
 def _run(root: Path, argv: list[str], timeout: int) -> tuple[str, str, float]:
@@ -97,10 +145,11 @@ def _run(root: Path, argv: list[str], timeout: int) -> tuple[str, str, float]:
 
 def discover_selftests(root: Path) -> list[tuple[str, list[str]]]:
     """Standalone ``--selftest`` scripts: any .py outside a tests/
-    folder that advertises the flag and has a ``__main__`` block. Test
-    files are run through unittest discovery instead — a tests/ folder
-    excludes its files wherever it sits in the tree (a path component,
-    not a leading prefix: packages/<pkg>/tests/ counts too)."""
+    folder that declares itself with a ``# gameright: selftest``
+    comment line, or — the fallback for undeclared trees — that
+    advertises the flag and has a ``__main__`` block. Test files
+    run through unittest discovery instead — a tests/ component
+    anywhere in the path excludes a file."""
     items: list[tuple[str, list[str]]] = []
     for dirpath, filenames in _walk(root):
         for name in filenames:
@@ -116,7 +165,7 @@ def discover_selftests(root: Path) -> list[tuple[str, list[str]]]:
                 src = path.read_text(encoding="utf-8", errors="replace")
             except OSError:
                 continue
-            if (
+            if _DECLARE_RE.search(src) or (
                 _SELFTEST_FLAG_RE.search(src)
                 and _MAIN_GUARD_RE.search(src)
                 and not _DISPATCHER_RE.search(src)
