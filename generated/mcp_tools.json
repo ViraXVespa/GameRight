@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.2.4",
-    "commands": 85,
-    "registry_sha256": "befee42290bb11c42b2e06753c0d060522ef9627694c30cfc44ac2b2fd8e273d"
+    "commands": 86,
+    "registry_sha256": "26726dc6b8c1fed4ece1a79ebce769d267a7d61b35a99ea5c439f84be19641c7"
   },
   "tools": [
     {
@@ -2064,6 +2064,37 @@
         "required": [
           "op",
           "inputs"
+        ]
+      }
+    },
+    {
+      "name": "gameright_media_frames",
+      "description": "Sample stills from a clip (head/mid/tail by default; or 25%, 12.5s, f40) \u2014 one PNG and one manifest line per position.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clip": {
+            "type": "string",
+            "description": "The clip."
+          },
+          "at": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Position: head, mid, tail, 25%, 12.5s or f40; repeatable."
+          },
+          "out": {
+            "type": "string",
+            "description": "Folder for the PNGs (default: <root>/_logs/frames)."
+          },
+          "root": {
+            "type": "string",
+            "description": "Tree to look in (default: the project tree the working directory is in)."
+          }
+        },
+        "required": [
+          "clip"
         ]
       }
     },

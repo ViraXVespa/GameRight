@@ -144,6 +144,9 @@
         "media-clip-info"
       ]
     },
+    "media frames": {
+      "produces": "One PNG per sampled position of a clip — head, mid and tail by default, or named positions (a percent, a time, a frame index) — each with its manifest line: the source, the frame index, the timestamp and the path it landed at."
+    },
     "media sfx": {
       "examples": [
         "media-sfx"

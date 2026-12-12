@@ -157,12 +157,14 @@ ACCESS: dict[str, object] = {
     "shot timeline": lambda a: not (_flag(a, "list") or _flag(a, "dry_run")),
     "shot tutorial": lambda a: _flag(a, "run"),
     "shot zoom": "write",
-    # media — clip renders files (its info op only reads); sfx renders
-    # wavs unless listing, checking or dry-running; the animatic
-    # assembler always writes (the film and its timeline manifest).
+    # media — clip renders files (its info op only reads); frames
+    # writes the stills it samples; sfx renders wavs unless listing,
+    # checking or dry-running; the animatic assembler always writes
+    # (the film and its timeline manifest).
     "media about": "read",
     "media animatic": "write",
     "media clip": lambda a: _value(a, "op") != "info",
+    "media frames": "write",
     "media sfx": lambda a: not (
         _flag(a, "list") or _flag(a, "check") or _flag(a, "dry_run")
     ),
