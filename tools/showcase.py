@@ -556,7 +556,13 @@ def validate(
 # --------------------------------------------------------------------------
 
 
-def build(root: Path) -> tuple[dict[str, str], list[str]]:
+def _build_site(
+    root: Path,
+) -> tuple[dict[str, str], list[str], list[dict], dict | None]:
+    """build()'s workhorse, also returning the parsed catalog groups and
+    the catalog's producer stamp, so main can report the command count
+    and run --check against them without reading or parsing
+    generated/catalog.md again."""
     groups, framing, examples, version = load_inputs(root)
     problems = validate(groups, framing, examples, root)
     catalog_text = (root / "generated" / "catalog.md").read_text(encoding="utf-8")
@@ -568,8 +574,13 @@ def build(root: Path) -> tuple[dict[str, str], list[str]]:
             "name the registry it was generated from"
         )
     if problems:
-        return {}, problems
-    return render_site(groups, framing, examples, version, stamp), []
+        return {}, problems, groups, stamp
+    return render_site(groups, framing, examples, version, stamp), [], groups, stamp
+
+
+def build(root: Path) -> tuple[dict[str, str], list[str]]:
+    files, problems, _groups, _stamp = _build_site(root)
+    return files, problems
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -589,22 +600,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     root = args.root
-    files, problems = build(root)
+    files, problems, groups, stamp = _build_site(root)
     if problems:
         for problem in problems:
             print(f"problem: {problem}")
         print(f"RESULT FAIL problems={len(problems)}")
         return 1
     site = root / "site"
-    total_commands = sum(
-        len(g["commands"]) for g in parse_catalog(
-            (root / "generated" / "catalog.md").read_text(encoding="utf-8")
-        )
-    )
+    total_commands = sum(len(g["commands"]) for g in groups)
     if args.check:
-        current_stamp = catalog_stamp(
-            (root / "generated" / "catalog.md").read_text(encoding="utf-8")
-        )
+        current_stamp = stamp
         stale = []
         for rel, content in sorted(files.items()):
             path = site / rel
