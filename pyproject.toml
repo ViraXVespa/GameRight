@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gameright"
-version = "0.2.3"
+version = "0.2.4"
 description = "GameRight: a portable agent coding harness for game development, built for token efficiency — a claim tested in the open, negative results included. A modular CLI with a generated MCP surface for lookup, proof, evidence and design docs. The metapackage installs every toolset at the unified version: the gameright / gr CLI (in gameright-core), the generic doc, media, look, prove and img toolsets, and the optional Godot toolsets — each also installable on its own, all plugging into core's federated registry."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: Software Development :: Build Tools",
 ]
 
-dependencies = ["gameright-core==0.2.3", "gameright-doc==0.2.3", "gameright-media==0.2.3", "gameright-look==0.2.3", "gameright-prove==0.2.3", "gameright-img==0.2.3", "gameright-godot==0.2.3", "gameright-godot-shot==0.2.3"]
+dependencies = ["gameright-core==0.2.4", "gameright-doc==0.2.4", "gameright-media==0.2.4", "gameright-look==0.2.4", "gameright-prove==0.2.4", "gameright-img==0.2.4", "gameright-godot==0.2.4", "gameright-godot-shot==0.2.4"]
 
 # This distribution is a pure metapackage: it carries no code and
 # declares no entry points of its own. Every toolset registers itself
