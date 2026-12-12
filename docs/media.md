@@ -56,6 +56,25 @@ gameright media clip ba before.mp4 after.mp4 --out ba.mp4
 gameright media clip spec edit.json --out promo.mp4
 ```
 
+**Convention — the caps-file text-source pattern.** Caption
+wording lives in files, never as string literals inside an
+edit definition. Each scene carries a `caps/` directory
+holding one plain-text file per caption line (`c04.txt`,
+`c08a.txt`, `c_truck.txt`); a file's whole content is the
+line verbatim, speaker prefix included (`TRUCKERCHAN: …`,
+`TRUCK-KUN: …`, `VESWION (RADIO): …`). The edit script
+names the file and hands it to the renderer as the text
+source — the Video A scripts passed
+`textfile=caps/<name>.txt` to ffmpeg's drawtext — so timing
+and placement live in the script while wording lives in the
+caps files, where it can be edited, reviewed, and re-read by
+every later builder without touching the edit graph. This
+is the text-source discipline behind the media group's
+caption and spec work; name it and reach for it instead of
+re-inventing per-scene strings. (Evidence: Video A's v1 film
+production, `prod-scene*/edit-s*.py` and `poc-scene1/edit*.py`
+over their scenes' `caps/` directories, 2026-12.)
+
 `gameright media animatic` assembles an animatic from still
 panels — the generalisation of the Video A novel build's film
 stage, and piece 3 of the panel-book package (issue #379). Its
@@ -82,6 +101,30 @@ the delivered film is not the specified one.
 ```
 gameright media animatic panels/FINAL-MANIFEST.json DWELLS.json --pages PAGES.json --cues cues.json --out animatic.mp4
 ```
+
+**Convention — the batch manifest discipline.** Panels are
+generated in batches, and each batch keeps one manifest as
+its file of record (in Video A's novel production,
+`novel/panels/MANIFEST-A.md`, `-B`, and `-C`, one per worker
+batch). The manifest's header names the batch and its style
+anchor of record; its table carries one row per panel —
+panel, page or beat, the file of record, and a per-panel
+verdict with what was checked — and a defect log closes it.
+Only the file listed for a panel is that panel; superseded
+attempts are named in the log under a do-not-use heading,
+with the defect or the reason recorded beside each. When
+the anchor changes mid-batch, the change is logged in the
+manifest header, the affected panels are regenerated
+against the new anchor, and their earlier files move to the
+superseded list; a later correction is appended as a dated
+entry naming the new file of record, never edited in
+silently. It is DepthDriver's store/prove discipline
+applied to panel work — one file of record, verdicts beside
+the work, nothing silently replaced — and a panels manifest
+handed to `media animatic` should be the product of a
+manifest kept this way, so the film stage never has to
+guess which attempt is current. (Evidence: Video A's novel
+panel batches, 2026-12.)
 
 `gameright media sfx` renders placeholder SFX wavs from a cue spec
 (`tools/data/sfx-cues.json` in the target tree: sine/noise/mix/cat
