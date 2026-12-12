@@ -43,9 +43,10 @@ The batch, mirroring the demo's Pages pipeline (pages.yml):
                 command names (assets/sprites, assets/tiles,
                 assets/props, assets/fx)
     export      the export for the tree's declared target. Pages:
-                mips, import, export, postexport, with every
-                tracked-file side effect restored afterwards (the
-                demo's export-web, minus --archives) — or, when the
+                mips, import, export, postexport, run in a
+                scratch copy of the tree so the tree itself is
+                never written (the demo's export-web, minus
+                --archives) — or, when the
                 tree declares a content source, the assembly of
                 that folder into the publish folder, stamped with
                 a content build id, no Godot steps at all. Itch:
@@ -81,8 +82,10 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -764,11 +767,17 @@ def run_export(
 ) -> Found:
     """The export pipeline: mips -> import -> export -> postexport.
 
-    Side effects on the game tree are undone before returning: the
-    .import files the mips flip changed are restored from snapshots,
-    and the godot_ai autoload line stripped for the export is put
-    back (a headless export with no addons/ would otherwise bake a
-    missing autoload into the pack — the demo's reason for stripping).
+    The pipeline's steps write to the project: the mips flip
+    rewrites .import sidecars, and the export needs the godot_ai
+    autoload line stripped from project.godot (a headless export
+    with no addons/ would bake a missing autoload into the pack —
+    the demo's reason for stripping). Those writes land in a
+    scratch copy of the tree, never in the tree itself, so the
+    export is failure-atomic: a failed, interrupted or hard-killed
+    export leaves the user's tree byte-unchanged, by construction
+    rather than by a restore a kill can outrun (issue #302). The
+    postexport stamp reads the real tree (its music declaration,
+    its version label) and writes only to the export folder.
     """
     if not root.is_dir():
         return _missing_root(root, "the export")
@@ -816,30 +825,46 @@ def run_export(
         )
 
     lines: list[str] = [f"export {wanted!r} from {root} using {exe}"]
-    snapshots: dict[Path, str] = {}
-    for path in _mip_imports(root, mip_dirs):
-        snapshots[path] = path.read_bytes().decode("utf-8")
-    project_path = root / "project.godot"
-    project_original = project_path.read_text(encoding="utf-8")
-
-    def restore() -> int:
-        restored = 0
-        for path, original in snapshots.items():
-            if path.is_file() and path.read_bytes().decode("utf-8") != original:
-                path.write_text(original, encoding="utf-8", newline="")
-                restored += 1
-        if project_path.read_text(encoding="utf-8") != project_original:
-            project_path.write_text(project_original, encoding="utf-8")
-        return restored
-
     failed_step = ""
     try:
-        counts, changed = apply_mips(root, write=True, dirs=mip_dirs)
+        scratch = tempfile.TemporaryDirectory(prefix="gameright-export-")
+    except OSError as exc:
+        return Found(
+            lines=[
+                lines[0],
+                "The export did not run: no scratch folder could be "
+                f"created ({exc.strerror or exc}); the tree was not touched.",
+            ],
+            status="FAIL",
+            fields={"found": 1, "preset": wanted, "failed_step": "prepare-scratch"},
+        )
+    with scratch:
+        work = Path(scratch.name) / "tree"
+        try:
+            shutil.copytree(root, work, symlinks=True)
+        except OSError as exc:
+            return Found(
+                lines=[
+                    lines[0],
+                    "The export did not run: the tree could not be "
+                    f"copied to the scratch folder ({exc.strerror or exc}); "
+                    "the tree was not touched.",
+                ],
+                status="FAIL",
+                fields={
+                    "found": 1,
+                    "preset": wanted,
+                    "failed_step": "prepare-scratch",
+                },
+            )
+        project_path = work / "project.godot"
+        project_original = project_path.read_text(encoding="utf-8")
+        counts, changed = apply_mips(work, write=True, dirs=mip_dirs)
         lines.append(
             f"step texture_mips flipped={counts['on']} inserted={counts['insert']}"
         )
         code, tail = _run_step(
-            [str(exe), "--headless", "--path", str(root), "--import"], timeout
+            [str(exe), "--headless", "--path", str(work), "--import"], timeout
         )
         lines.append(f"step godot-import exit={code}" + (f" ({_clip(tail)})" if tail else ""))
         if code != 0:
@@ -863,7 +888,7 @@ def run_export(
                         str(exe),
                         "--headless",
                         "--path",
-                        str(root),
+                        str(work),
                         mode,
                         wanted,
                         str(out_dir / "index.html"),
@@ -875,9 +900,7 @@ def run_export(
                 )
                 if code != 0:
                     failed_step = "godot-export"
-    finally:
-        restored = restore()
-    lines.append(f"import sidecars restored={restored}")
+    lines.append("tree untouched: the pipeline ran in a scratch copy of the tree")
     if failed_step:
         return Found(
             lines=lines,

@@ -193,7 +193,7 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/ship.py",
-    "bytes": 66684
+    "bytes": 67632
   },
   {
     "path": "packages/gameright-godot/src/godot_qa/dupes.py",
@@ -229,7 +229,7 @@
   },
   {
     "path": "packages/gameright-godot/tests/test_ship.py",
-    "bytes": 40290
+    "bytes": 45439
   },
   {
     "path": "packages/gameright-img/src/gameright/img/img.py",
