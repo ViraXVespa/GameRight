@@ -5,6 +5,7 @@ The Godot half's tests (script-cap, the runtime gates, the godot-qa
 bridges) stay in the root distribution's tests/test_prove.py and
 tests/test_gates.py until step 5, mirroring the split."""
 import io
+import json
 import os
 import subprocess
 import sys
@@ -325,6 +326,46 @@ class DocsSizeTests(unittest.TestCase):
         self._save_docs_baseline()
         self.assertEqual(
             docs_size(self.root, tiers=self.TIERS).status, "PASS"
+        )
+
+    def test_resave_carries_an_entry_note_forward(self):
+        # Issue #463: the size-baseline writer shares the cap
+        # writer's round trip — a re-save must carry the user's
+        # own keys (a "note", any extra annotation) forward,
+        # updating only the measured "bytes".
+        write(self.root, "docs/guide.md", "x" * 13_000)
+        write(
+            self.root,
+            "design/docs-baseline.json",
+            json.dumps(
+                [
+                    {
+                        "path": "docs/guide.md",
+                        "bytes": 12_000,
+                        "note": "release-check: allow",
+                        "owner": "docs",
+                    }
+                ],
+                indent=2,
+            )
+            + "\n",
+        )
+        self._save_docs_baseline()
+        records = json.loads(
+            (self.root / "design/docs-baseline.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(
+            records,
+            [
+                {
+                    "path": "docs/guide.md",
+                    "bytes": 13_000,
+                    "note": "release-check: allow",
+                    "owner": "docs",
+                }
+            ],
         )
 
     def test_flat_sweep_never_ratchets(self):

@@ -253,7 +253,12 @@ re-saved, so the file only ever shrinks. `--save-baseline`
 writes the current standing debt as the baseline; re-saving is
 the deliberate act that banks a shrink or accepts a change,
 never a way to launder growth past review, because the file is
-committed data whose diff is the record. No baseline file, no
+committed data whose diff is the record. The file is the
+user's record, not the writer's schema: an entry may carry
+extra keys of the user's own (a per-entry `note`, say), and a
+re-save carries every standing entry's extra keys forward
+untouched, updating only the measured sizes and paths
+(issue #463). No baseline file, no
 ratchet: the checks behave exactly as they did before baselines
 existed.
 

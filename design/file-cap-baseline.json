@@ -225,7 +225,7 @@
   },
   {
     "path": "packages/gameright-godot/tests/test_prove.py",
-    "bytes": 21337
+    "bytes": 22783
   },
   {
     "path": "packages/gameright-godot/tests/test_ship.py",
@@ -293,7 +293,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 15205
+    "bytes": 18003
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/botstatus.py",
@@ -337,7 +337,7 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_file_cap.py",
-    "bytes": 41967
+    "bytes": 46211
   },
   {
     "path": "packages/gameright-prove/tests/test_parser_equivalence.py",
@@ -345,6 +345,6 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_prove.py",
-    "bytes": 102532
+    "bytes": 103814
   }
 ]
