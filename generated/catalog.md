@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.4 · registry: 85 commands · sha256: befee42290bb11c42b2e06753c0d060522ef9627694c30cfc44ac2b2fd8e273d
+Producer: gameright 0.2.4 · registry: 86 commands · sha256: 26726dc6b8c1fed4ece1a79ebce769d267a7d61b35a99ea5c439f84be19641c7
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -701,6 +701,17 @@ Arguments:
 - `--style` (option, str, default plain) — wipe/ba: promo = chip labels, eased grip divider, one sweep.
 - `--subs` (option, str, default ) — wipe/ba --style promo: chip sublines, comma separated (e.g. Week 8,Week 9).
 - `--end-card` (option, str, default ) — wipe/ba --style promo and montage: end card TITLE|SUBLINE after the comparison/montage.
+
+### `gameright media frames`
+
+Sample stills from a clip (head/mid/tail by default; or 25%, 12.5s, f40) — one PNG and one manifest line per position.
+
+Arguments:
+
+- `clip` (positional, str) — The clip.
+- `--at` (option, str, repeatable) — Position: head, mid, tail, 25%, 12.5s or f40; repeatable.
+- `--out` (option, str) — Folder for the PNGs (default: <root>/_logs/frames).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 
 ### `gameright media sfx`
 

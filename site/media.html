@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.4 · registry: 85 commands · sha256: befee42290bb11c42b2e06753c0d060522ef9627694c30cfc44ac2b2fd8e273d -->
+<!-- producer: gameright 0.2.4 · registry: 86 commands · sha256: 26726dc6b8c1fed4ece1a79ebce769d267a7d61b35a99ea5c439f84be19641c7 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -47,6 +47,16 @@ RESULT INFO group=media</pre>
 clip.mp4 {&quot;w&quot;: 320, &quot;h&quot;: 240, &quot;fps&quot;: 10.0, &quot;sec&quot;: 2.0, &quot;mb&quot;: 0.01, &quot;codec&quot;: &quot;h264&quot;}
 RESULT PASS op=info out=clip.mp4 w=320 h=240 sec=2.0 mb=0.01 problems=0 found=1</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-media-frames" data-command="media frames">
+<h3><code>gameright media frames</code></h3>
+<p>Sample stills from a clip (head/mid/tail by default; or 25%, 12.5s, f40) — one PNG and one manifest line per position.</p>
+<p class="label">What it produces</p>
+<p>One PNG per sampled position of a clip — head, mid and tail by default, or named positions (a percent, a time, a frame index) — each with its manifest line: the source, the frame index, the timestamp and the path it landed at.</p>
 <p class="label">Who it is for</p>
 <p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
 <p class="label">Try it</p>
