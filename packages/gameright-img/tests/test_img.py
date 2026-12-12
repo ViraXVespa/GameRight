@@ -100,11 +100,34 @@ class PackageSrcTests(unittest.TestCase):
         # The loader's checkout fallback: since the fold (steps 4+6)
         # the library lives in this distribution's own src root,
         # beside the surface — the fallback must resolve there, not
-        # at the old packages/imglib location (the audit's landmine:
-        # a parents[N] count that silently rots when a module moves).
+        # at the old packages/imglib location.
         src = img._package_src()
         self.assertEqual(src, Path(__file__).resolve().parents[1] / "src")
         self.assertTrue((src / "imglib" / "__init__.py").is_file())
+
+    def test_src_root_is_found_by_its_marker_not_its_depth(self):
+        # The mechanism pin (issue #306, the audit's landmine): the
+        # root is the nearest ancestor carrying the folded library's
+        # __init__.py, so a start deeper in the layout — a module
+        # moved by a packaging change — still resolves to the same
+        # root a parents[N] count would silently have missed.
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "src"
+            (root / "imglib").mkdir(parents=True)
+            (root / "imglib" / "__init__.py").write_text("")
+            deep = root / "gameright" / "img" / "surface"
+            deep.mkdir(parents=True)
+            self.assertEqual(img._src_root_from(deep), root)
+            self.assertEqual(img._src_root_from(root), root)
+
+    def test_src_root_is_none_when_the_marker_is_absent(self):
+        # No folded library above the start means no fallback root:
+        # None, so the loader goes straight to its plain-words
+        # refusal instead of inventing a root from a depth count.
+        with tempfile.TemporaryDirectory() as td:
+            start = Path(td) / "site-packages" / "gameright" / "img"
+            start.mkdir(parents=True)
+            self.assertIsNone(img._src_root_from(start))
 
 
 class MissingInputTests(unittest.TestCase):

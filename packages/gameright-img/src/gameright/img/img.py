@@ -59,18 +59,39 @@ class ImgError(Exception):
     """A plain-words failure the builders turn into a FAIL result."""
 
 
-def _package_src() -> Path:
-    """This checkout's imglib package source.
+def _src_root_from(start: Path) -> Path | None:
+    """The folded library's src root at or above ``start``, or None.
+
+    The identifying file is the folded library's own
+    ``imglib/__init__.py``: the src root is the nearest ancestor
+    carrying it, so the root is found wherever the layout puts it
+    from wherever the layout puts this module. The walk is the
+    house's marker pattern (generate.repo_root,
+    found._tree_root_from): nearest ancestor carrying the marker
+    wins, and there is no counted fallback — no marker means the
+    folded layout is not around ``start`` at all.
+    """
+    for parent in (start, *start.parents):
+        if (parent / "imglib" / "__init__.py").is_file():
+            return parent
+    return None
+
+
+def _package_src() -> Path | None:
+    """This checkout's imglib package source, or None.
 
     The library is folded into this distribution: its source is the
     ``src`` root this module itself lives under
     (``packages/gameright-img/src``, carrying ``imglib`` beside
-    ``gameright/img``), so the fallback is derived from this file's
-    own depth in the folded layout — parents[2] of
-    ``src/gameright/img/img.py`` is that src root — never from the
-    old ``packages/imglib`` location.
+    ``gameright/img``), discovered by the marker walk above —
+    never by counting this file's depth in the folded layout,
+    which silently points the fallback at the wrong tree the day
+    a packaging change moves the module (issue #306, the audit's
+    landmine). None means this file does not live in the folded
+    layout (a bare install): the caller goes straight to its
+    plain-words refusal instead of inventing a root.
     """
-    return Path(__file__).resolve().parents[2]
+    return _src_root_from(Path(__file__).resolve().parent)
 
 
 def _missing_names() -> list[str]:
@@ -98,7 +119,7 @@ def _load_imglib():
     except (ImportError, SystemExit):
         pass
     src = _package_src()
-    if (src / "imglib").is_dir() and str(src) not in sys.path:
+    if src is not None and str(src) not in sys.path:
         sys.path.insert(0, str(src))
     try:
         return importlib.import_module("imglib")
