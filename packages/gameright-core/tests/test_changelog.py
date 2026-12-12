@@ -719,12 +719,12 @@ class RealTreeDerivationTests(unittest.TestCase):
     def test_own_changelog_derives_the_current_line(self):
         # Regression pin (issue #65): GameRight's own CHANGELOG.md
         # derives exactly the base it derived before the heading-shape
-        # widening — the 0.2.3 line, from the changelog, not the tags.
+        # widening — the 0.2.4 line, from the changelog, not the tags.
         # A release that moves the top heading updates this pin.
         root = Path(__file__).resolve().parents[3]
         text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
         base, source = cl.base_from([], text)
-        self.assertEqual(base, cl.Version(0, 2, 3))
+        self.assertEqual(base, cl.Version(0, 2, 4))
         self.assertIn("CHANGELOG", source)
 
 
