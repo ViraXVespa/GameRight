@@ -111,3 +111,19 @@ def register_record(registry: Registry, shot_root_arg: Arg) -> None:
             ),
         )
     )
+    registry.register(
+        Command(
+            name="campaign",
+            group="shot",
+            help="Run a capture campaign over many builds: per build a shot movie capture, a probe verification, and a checkpoint in a progress record; resumable, with verified builds skipped on the record.",
+            handler="gameright.godot_shot.campaign:campaign",
+            args=(
+                Arg("file", kind="positional", help="Campaign JSON file: the build list, each build's capture recipe (in shot movie's vocabulary) and verify expectations."),
+                Arg("state", help="Progress record path (default: <campaign>.progress.json beside the campaign file)."),
+                Arg("only", help="Comma-separated build ids to run (default: every build in the campaign)."),
+                Arg("force", kind="flag", help="Re-capture builds the record already marks verified."),
+                Arg("godot", help="Godot binary for every build (overrides each recipe's own godot)."),
+                Arg("dry-run", kind="flag", help="Print the queue with each build's recorded status; capture and write nothing."),
+            ),
+        )
+    )

@@ -141,6 +141,7 @@ ACCESS: dict[str, object] = {
     # surveys and measurements read, unless they drive a capture.
     "shot about": "read",
     "shot bake-check": "read",
+    "shot campaign": lambda a: not _flag(a, "dry_run"),
     "shot capture": "write",
     "shot crop": "write",
     "shot diff": lambda a: bool(_value(a, "out")),
