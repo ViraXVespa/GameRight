@@ -142,22 +142,22 @@ def cmd_add(args) -> int:
     return 0
 
 
-def median_total(rows: list[dict]) -> float | None:
+def _median_field(rows: list[dict], field: str) -> float | None:
     if not rows:
         return None
-    return statistics.median(r["total_tokens"] for r in rows)
+    return statistics.median(r[field] for r in rows)
+
+
+def median_total(rows: list[dict]) -> float | None:
+    return _median_field(rows, "total_tokens")
 
 
 def median_input(rows: list[dict]) -> float | None:
-    if not rows:
-        return None
-    return statistics.median(r["input_tokens"] for r in rows)
+    return _median_field(rows, "input_tokens")
 
 
 def median_output(rows: list[dict]) -> float | None:
-    if not rows:
-        return None
-    return statistics.median(r["output_tokens"] for r in rows)
+    return _median_field(rows, "output_tokens")
 
 
 def median_duration(rows: list[dict]) -> float | None:
