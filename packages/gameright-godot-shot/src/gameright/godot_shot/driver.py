@@ -37,18 +37,31 @@ from .protocol import (
 JOB = "shots"
 
 
-def _write_run_log(root: Path, log_dir: Path, lines: list[str], status: str, fields: dict) -> Path:
+def _write_run_log(root: Path, log_dir: Path, lines: list[str], status: str, fields: dict,
+                   engine_output: str | None = None) -> Path:
     """Append one run to the demo-layout run log under log_dir's job folder.
 
     The layout is the one ``gameright look summary`` reads: a stamped summary
     file plus a newest-first index.txt row, in ``<root>/_logs/shots/``
     by default (redirect with --log-dir, e.g. when the root is a
-    read-only reference tree).
+    read-only reference tree). When the caller hands over the run's
+    full engine output, it is kept verbatim in a sibling
+    <stamp>-<job>-engine.log and named in the body: the summary's
+    lines are an extract (the SHOT protocol lines and the first
+    errors), and a run whose engine said more than that — the game's
+    own plain narration of its state, say — must not lose the rest
+    (#389).
     """
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     name = f"{stamp}-{JOB}.txt"
     log_dir.mkdir(parents=True, exist_ok=True)
-    body = "\n".join(lines + [contract.format_result(status, **fields)]) + "\n"
+    shown = list(lines)
+    if engine_output is not None:
+        engine_name = f"{stamp}-{JOB}-engine.log"
+        (log_dir / engine_name).write_text(engine_output, encoding="utf-8")
+        shown.append(f"engine log: {engine_name} "
+                     "(the run's full engine output, kept beside this log)")
+    body = "\n".join(shown + [contract.format_result(status, **fields)]) + "\n"
     (log_dir / name).write_text(body, encoding="utf-8")
     index = log_dir / "index.txt"
     note = " ".join(f"{k}={v}" for k, v in fields.items() if k in ("band", "errors", "frames"))
