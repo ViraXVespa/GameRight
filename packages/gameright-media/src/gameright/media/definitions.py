@@ -93,18 +93,6 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
-            name="frames", group="media",
-            help="Sample stills from a clip (head/mid/tail by default; or 25%, 12.5s, f40) — one PNG and one manifest line per position.",
-            handler="gameright.media.frames:frames",
-            args=(
-                Arg("clip", kind="positional", help="The clip."),
-                Arg("at", many=True, help="Position: head, mid, tail, 25%, 12.5s or f40; repeatable."),
-                Arg("out", help="Folder for the PNGs (default: <root>/_logs/frames)."), root_arg,
-            ),
-        )
-    )
-    registry.register(
-        Command(
             name="sfx", group="media",
             help="Placeholder SFX wavs from a cue spec (sine/noise/mix/cat synth graphs).",
             handler="gameright.media.sfx:sfx",
@@ -120,5 +108,9 @@ def register(registry: Registry) -> None:
             ),
         )
     )
+
+    from gameright.media.definitions_verify import register_verify
+
+    register_verify(registry, root_arg)
 
     register_about(registry, "media")

@@ -1,6 +1,8 @@
 """Tests for the media group: ``gameright media clip``,
-``gameright media frames``, ``gameright media audiocheck`` and
-``gameright media sfx``.
+``gameright media frames``, ``gameright media audiocheck``,
+``gameright media sfx``, and the verification group of issue
+#385 — ``gameright media seqextract``, ``gameright media
+joincheck`` and ``gameright media freezescan``.
 
 The sfx goldens are sha256 hashes of wavs rendered by the DEMO's own
 audio_lib/make_sfx (run against the frozen demo during the port), so
@@ -33,7 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 from gameright.core import cli, generate  # noqa: E402
-from gameright.media import audiocheck_corr, clip, compose, promo, sfx, track  # noqa: E402
+from gameright.media import audiocheck_corr, clip, compose, promo, seqframes, sfx, track  # noqa: E402
 from gameright.core.registry import load_registry  # noqa: E402
 
 HAVE_FFMPEG = shutil.which("ffmpeg") is not None and shutil.which("ffprobe") is not None
@@ -67,7 +69,8 @@ class TestRegistryExtensions(unittest.TestCase):
         self.assertIn("media", dict(registry.groups()))
         self.assertEqual(
             [c.name for c in registry.commands("media")],
-            ["about", "animatic", "audiocheck", "clip", "frames", "sfx"],
+            ["about", "animatic", "audiocheck", "clip", "frames",
+             "freezescan", "joincheck", "seqextract", "sfx"],
         )
 
     def test_float_and_many_parse(self):
@@ -2272,6 +2275,314 @@ class TestAudiocheckCommand(unittest.TestCase):
              "--window", "3.20,4.10"], self.logs)
         self.assertNotEqual(code, 0, text)
         self.assertIn("no audio stream", text)
+
+
+def _lavfi_clip(path: Path, source: str, size: str = "160x120",
+                rate: int = 10, duration: float = 2) -> None:
+    # lavfi attaches a source's first option with '=' and the
+    # rest with ':' — "color=c=red" already carries its first.
+    sep = ":" if "=" in source else "="
+    subprocess.run(
+        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+         "-f", "lavfi", "-i",
+         f"{source}{sep}size={size}:rate={rate}:duration={duration}",
+         "-c:v", "libx264", "-preset", "ultrafast",
+         "-pix_fmt", "yuv420p", str(path)],
+        check=True, capture_output=True, text=True)
+
+
+def _concat_copy(paths: list[Path], out: Path) -> None:
+    """A stream-copy join through the concat demuxer — the join
+    shape that preserves each segment's frames bit for bit, and
+    (when the segments differ) the parameter change."""
+    listing = out.with_suffix(".txt")
+    listing.write_text(
+        "".join(f"file '{p}'\n" for p in paths), encoding="utf-8")
+    subprocess.run(
+        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+         "-f", "concat", "-safe", "0", "-i", str(listing),
+         "-c", "copy", str(out)],
+        check=True, capture_output=True, text=True)
+
+
+def _mean_rgb(path: Path) -> tuple[float, float, float]:
+    from PIL import Image
+
+    with Image.open(path) as im:
+        px = list(im.convert("RGB").getdata())
+    n = len(px)
+    return tuple(sum(p[i] for p in px) / n for i in range(3))
+
+
+@unittest.skipUnless(HAVE_PIL, "Pillow not installed")
+class TestSeqframesMath(unittest.TestCase):
+    """The diff helpers over synthetic raw frames: identical
+    frames differ by 0; a pure red frame against a pure blue
+    one differs by (255 + 0 + 255) / 3 on average, 255 at
+    most."""
+
+    W, H = 160, 120
+
+    def frame(self, rgb: tuple[int, int, int]) -> bytes:
+        return bytes(rgb) * (self.W * self.H)
+
+    def test_identical_frames(self):
+        red = self.frame((255, 0, 0))
+        self.assertEqual(
+            seqframes.mean_abs_diff(red, red, self.W, self.H), 0.0)
+        self.assertEqual(
+            seqframes.max_abs_diff(red, red, self.W, self.H), 0)
+
+    def test_red_against_blue(self):
+        red, blue = self.frame((255, 0, 0)), self.frame((0, 0, 255))
+        self.assertAlmostEqual(
+            seqframes.mean_abs_diff(red, blue, self.W, self.H),
+            170.0, places=6)
+        self.assertEqual(
+            seqframes.max_abs_diff(red, blue, self.W, self.H), 255)
+
+
+@unittest.skipUnless(HAVE_FFMPEG and HAVE_PIL,
+                     "ffmpeg/ffprobe not on PATH or Pillow missing")
+class TestSeqextractCommand(unittest.TestCase):
+    """``gameright media seqextract`` (issue #385) on the
+    hazard-shaped fixture: a stream-copy join of a red 160x120
+    segment and a blue 128x96 segment, 20 frames each. The
+    mid-stream size change restarts ffmpeg's filter counters —
+    measured on this fixture's shape, ``select='eq(n,5)'``
+    fires twice (once per segment) and ``select='eq(n,25)'``
+    never fires — so the known answers are the sequential
+    ones: frame 5 is red, frame 25 is blue, the file holds
+    exactly 40 frames, and there is no frame 40."""
+
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.root = Path(self._td.name)
+        self.logs = self.root / "_cli-logs"
+        seg_a = self.root / "seg-a.mp4"
+        seg_b = self.root / "seg-b.mp4"
+        _lavfi_clip(seg_a, "color=c=red")
+        _lavfi_clip(seg_b, "color=c=blue", size="128x96")
+        self.seg_a = seg_a
+        self.hazard = self.root / "hazard.mkv"
+        _concat_copy([seg_a, seg_b], self.hazard)
+        self.out = self.root / "stills"
+
+    def tearDown(self):
+        self._td.cleanup()
+
+    def extract(self, *argv: str) -> tuple[int, str]:
+        return run_cli(["media", "seqextract", *argv], self.logs)
+
+    def pngs(self) -> list[str]:
+        if not self.out.is_dir():
+            return []
+        return sorted(p.name for p in self.out.glob("*.png"))
+
+    def test_hazard_frames_by_sequential_count(self):
+        code, text = self.extract(
+            str(self.hazard), "--at", "f5", "--at", "f25",
+            "--out", str(self.out), "--root", str(self.root))
+        self.assertEqual(code, 0, text)
+        self.assertIn("RESULT PASS", text)
+        self.assertIn("40 frames by sequential count", text)
+        self.assertEqual(self.pngs(),
+                         ["hazard-f25.png", "hazard-f5.png"])
+        r, g, b = _mean_rgb(self.out / "hazard-f5.png")
+        self.assertGreater(r, 200)
+        self.assertLess(g, 60)
+        self.assertLess(b, 60)
+        r, g, b = _mean_rgb(self.out / "hazard-f25.png")
+        self.assertLess(r, 60)
+        self.assertLess(g, 60)
+        self.assertGreater(b, 200)
+        self.assertIn("f25: ", text)
+        self.assertIn("frame 25 at 2.500s", text)
+
+    def test_plain_clip_and_bare_indices(self):
+        code, text = self.extract(
+            str(self.seg_a), "--at", "0", "--at", "f19",
+            "--out", str(self.out), "--root", str(self.root))
+        self.assertEqual(code, 0, text)
+        self.assertIn("20 frames by sequential count", text)
+        self.assertEqual(self.pngs(),
+                         ["seg-a-f0.png", "seg-a-f19.png"])
+
+    def test_missing_frame_fails_with_nothing_written(self):
+        code, text = self.extract(
+            str(self.hazard), "--at", "f5", "--at", "f40",
+            "--out", str(self.out), "--root", str(self.root))
+        self.assertNotEqual(code, 0, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("decoded 40 frames", text)
+        self.assertIn("f40", text)
+        self.assertEqual(self.pngs(), [])
+
+    def test_no_position_and_bad_grammar_refused(self):
+        code, text = self.extract(
+            str(self.hazard), "--out", str(self.out))
+        self.assertNotEqual(code, 0, text)
+        self.assertIn("names no frames", text)
+        code, text = self.extract(
+            str(self.hazard), "--at", "bogus",
+            "--out", str(self.out))
+        self.assertNotEqual(code, 0, text)
+        self.assertIn("names no frame", text)
+        self.assertEqual(self.pngs(), [])
+
+    def test_missing_clip_refused(self):
+        code, text = self.extract(
+            str(self.root / "nope.mp4"), "--at", "f0",
+            "--out", str(self.out))
+        self.assertNotEqual(code, 0, text)
+        self.assertIn("Clip not found", text)
+        self.assertEqual(self.pngs(), [])
+
+
+@unittest.skipUnless(HAVE_FFMPEG and HAVE_PIL,
+                     "ffmpeg/ffprobe not on PATH or Pillow missing")
+class TestJoincheckCommand(unittest.TestCase):
+    """``gameright media joincheck`` (issue #385) against joins
+    whose truth is known by construction: three solid-colour
+    segments (red, blue, green; 20 frames each at 160x120).
+    The clean stream-copy join of red+blue passes every
+    verdict; the same file claimed as red+green is a swapped
+    segment and fails at the boundary and the exit contract;
+    a crossfade join of red+blue fails the frame count and
+    classifies its blend frame as neither side."""
+
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.root = Path(self._td.name)
+        self.logs = self.root / "_cli-logs"
+        self.seg = {}
+        for name, colour in (("a", "red"), ("b", "blue"),
+                             ("c", "green")):
+            path = self.root / f"seg-{name}.mp4"
+            _lavfi_clip(path, f"color=c={colour}")
+            self.seg[name] = path
+        self.clean = self.root / "clean.mp4"
+        _concat_copy([self.seg["a"], self.seg["b"]], self.clean)
+
+    def tearDown(self):
+        self._td.cleanup()
+
+    def check(self, *argv: str) -> tuple[int, str]:
+        return run_cli(["media", "joincheck", *argv], self.logs)
+
+    def test_clean_join_passes(self):
+        code, text = self.check(
+            str(self.clean), str(self.seg["a"]), str(self.seg["b"]))
+        self.assertEqual(code, 0, text)
+        self.assertIn("RESULT PASS", text)
+        self.assertIn(
+            "frames: PASS — the joined file holds 40 frames; "
+            "the segments hold 40 (20 + 20)", text)
+        self.assertIn("frame 20: PASS", text)
+        self.assertIn("exit frame: PASS", text)
+        self.assertIn("max channel diff 0", text)
+
+    def test_swapped_segment_fails(self):
+        code, text = self.check(
+            str(self.clean), str(self.seg["a"]), str(self.seg["c"]))
+        self.assertNotEqual(code, 0, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("frame 20: FAIL", text)
+        self.assertIn("frame 21: FAIL", text)
+        self.assertIn("exit frame: FAIL", text)
+
+    def test_blend_join_fails(self):
+        blend = self.root / "blend.mp4"
+        code, text = run_cli(
+            ["media", "clip", "join", str(self.seg["a"]),
+             str(self.seg["b"]), "--fade", "0.2",
+             "--out", str(blend), "--root", str(self.root)],
+            self.logs)
+        self.assertEqual(code, 0, text)
+        code, text = self.check(
+            str(blend), str(self.seg["a"]), str(self.seg["b"]))
+        self.assertNotEqual(code, 0, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn(
+            "frames: FAIL — the joined file holds 38 frames", text)
+        self.assertIn("a blend or a foreign frame", text)
+
+    def test_refusals(self):
+        code, text = self.check(str(self.clean), str(self.seg["a"]))
+        self.assertNotEqual(code, 0, text)
+        self.assertIn("at least two segments", text)
+        code, text = self.check(
+            str(self.clean), str(self.seg["a"]),
+            str(self.root / "nope.mp4"))
+        self.assertNotEqual(code, 0, text)
+        self.assertIn("Segment not found", text)
+        code, text = self.check(
+            str(self.root / "nope.mp4"), str(self.seg["a"]),
+            str(self.seg["b"]))
+        self.assertNotEqual(code, 0, text)
+        self.assertIn("Joined file not found", text)
+
+
+@unittest.skipUnless(HAVE_FFMPEG, "ffmpeg/ffprobe not on PATH")
+class TestFreezescanCommand(unittest.TestCase):
+    """``gameright media freezescan`` (issue #385) against a
+    clip with a frozen stretch built into it: testsrc2 at
+    10 fps with frame 10 looped 14 extra times by the loop
+    filter, in one encode — 4.9 s holding one frozen run of
+    about 1.1–1.5 s (freezedetect reports the run it can
+    measure; the suite asserts the range, not a point). A
+    plain moving clip is the control: no runs at all."""
+
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.root = Path(self._td.name)
+        self.logs = self.root / "_cli-logs"
+        self.frozen = self.root / "frozen.mp4"
+        subprocess.run(
+            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+             "-f", "lavfi", "-i",
+             "testsrc2=size=160x120:rate=10:duration=3.5",
+             "-vf", "loop=loop=14:size=1:start=10",
+             "-c:v", "libx264", "-preset", "ultrafast",
+             "-pix_fmt", "yuv420p", str(self.frozen)],
+            check=True, capture_output=True, text=True)
+        self.moving = self.root / "moving.mp4"
+        _lavfi_clip(self.moving, "testsrc2")
+
+    def tearDown(self):
+        self._td.cleanup()
+
+    def scan(self, *argv: str) -> tuple[int, str]:
+        return run_cli(["media", "freezescan", *argv], self.logs)
+
+    def test_freeze_statistics(self):
+        code, text = self.scan(str(self.frozen))
+        self.assertEqual(code, 0, text)
+        self.assertIn("RESULT PASS", text)
+        self.assertIn("1 freeze run(s)", text)
+        m = re.search(r"worst run ([0-9.]+)s", text)
+        self.assertIsNotNone(m, text)
+        self.assertTrue(0.9 <= float(m.group(1)) <= 1.6, text)
+
+    def test_moving_clip_has_no_freeze(self):
+        code, text = self.scan(str(self.moving))
+        self.assertEqual(code, 0, text)
+        self.assertIn("0 freeze run(s)", text)
+        self.assertIn("worst run 0.00s", text)
+
+    def test_threshold_verdicts(self):
+        code, text = self.scan(str(self.frozen), "--max-worst", "0.5")
+        self.assertNotEqual(code, 0, text)
+        self.assertIn("worst run: FAIL", text)
+        code, text = self.scan(str(self.frozen), "--max-total", "5")
+        self.assertEqual(code, 0, text)
+        self.assertIn("frozen total: PASS", text)
+
+    def test_missing_clip_refused(self):
+        code, text = self.scan(str(self.root / "nope.mp4"))
+        self.assertNotEqual(code, 0, text)
+        self.assertIn("Clip not found", text)
+        self.assertIn("Nothing was checked", text)
 
 
 if __name__ == "__main__":
