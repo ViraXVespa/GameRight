@@ -1,0 +1,323 @@
+"""prove — diff-driven selection over the check families.
+
+The engine behind the ``prove`` umbrella command: pick the
+checks a change set needs, run them, one verdict. Split out of
+``prove.py`` along the check boundaries (issue #307); semantics
+unchanged.
+"""
+from __future__ import annotations
+
+import fnmatch
+import importlib
+from pathlib import Path
+
+from gameright.core.found import (
+    Found,
+    _git,
+    _missing_root,
+    default_file_types,
+    file_types,
+)
+from gameright.core.registry import Registry, load_registry
+
+from .catalogs import catalogs_check
+from .contracts import contracts_check
+from .docssize import docs_size
+from .filecap import file_cap
+from .loadgraph import load_graph
+from .ruleset import PROVE_RULES_FILE, prove_ruleset
+from .selftests import _negative_timeout, selftests_run
+
+
+# --------------------------------------------------------------------------
+# prove — diff-driven selection over the checks above
+# --------------------------------------------------------------------------
+
+
+def _godot_tool(module_name: str, func_name: str):
+    """Resolve one Godot-side prove check from the ``gameright.godot``
+    toolset, or None when that toolset is not installed.
+
+    The prove group's Godot half (script-cap in ``gameright.godot``'s
+    prove module, the runtime gates in its gates module) lives in
+    the Godot toolset since step 5; on any install without it this
+    returns None and the caller degrades to a plain-words INFO.
+    Lazy and optional on purpose: the Godot checks must not become
+    a hard dependency of this package."""
+    try:
+        module = importlib.import_module(module_name)
+    except ImportError:
+        return None
+    return getattr(module, func_name, None)
+
+
+def _godot_missing(what: str) -> Found:
+    return Found(
+        lines=[
+            f"{what} needs the Godot toolset (gameright-godot), which "
+            "is not installed for this Python.",
+            "The prove group's Godot-side checks live there; install "
+            "it to run them from the prove umbrella.",
+        ],
+        fields={"gameright_godot": "missing"},
+    )
+
+
+def _changed_paths(root: Path, range_spec: str | None) -> list[str] | None:
+    """Changed paths for a git range, or the working tree when omitted.
+
+    Returns None when git cannot read the range."""
+    if range_spec:
+        code, out, _err = _git(root, "diff", "--name-only", range_spec)
+        if code != 0:
+            return None
+        return sorted({line for line in out.splitlines() if line.strip()})
+    paths: set[str] = set()
+    code, out, _err = _git(root, "diff", "--name-only", "HEAD")
+    if code == 0:
+        paths |= {line for line in out.splitlines() if line.strip()}
+    code, out, _err = _git(root, "ls-files", "--others", "--exclude-standard")
+    if code == 0:
+        paths |= {line for line in out.splitlines() if line.strip()}
+    return sorted(paths)
+
+
+def prove_diff(
+    root: Path,
+    *,
+    range_spec: str | None = None,
+    timeout: int = 120,
+    registry: Registry | None = None,
+    gates: bool = False,
+) -> Found:
+    """Select the checks a change set needs, run them, one verdict.
+
+    The selection is the built-in default ruleset unless the tree
+    declares its own in design/prove_rules.yaml (issue #277): a
+    declared ruleset can disable a check, replace its trigger with
+    `when` path patterns, retune the docs-size limit, declare
+    docs-size tiers (issue #279), and reclass its failures — and
+    a failing check's line then carries its failure classes. A
+    tree with no ruleset file gets exactly the long-standing
+    selection and output."""
+    if (bad := _negative_timeout(timeout)) is not None:
+        return bad
+    if not root.is_dir():
+        return _missing_root(root, "a change set")
+    code, _, _err = _git(root, "rev-parse", "--git-dir")
+    if code != 0:
+        return Found(
+            lines=[
+                f"{root} is not a git working tree.",
+                "Prove reads the change set from git; pass --root with a "
+                "repo checkout.",
+            ],
+            fields={"checks": 0},
+        )
+    changed = _changed_paths(root, range_spec)
+    if changed is None:
+        return Found(
+            lines=[
+                f"git could not read the range {range_spec!r} in {root}.",
+                "Pass --range with a range git understands (e.g. "
+                "origin/main...HEAD), or omit it for the working tree.",
+            ],
+            fields={"checks": 0},
+        )
+
+    rules, rules_problem = prove_ruleset(root)
+    if rules_problem:
+        # A ruleset the umbrella cannot read is refused here, in
+        # plain words: running the default selection instead would
+        # silently override the tree's own declaration, and running
+        # a partial read would select checks the tree never chose.
+        return Found(
+            lines=[
+                "prove: the tree's prove ruleset could not be used; "
+                "no checks were run.",
+                f"FAIL\t{rules_problem}",
+            ],
+            status="FAIL",
+            fields={
+                "changed": len(changed),
+                "checks": 0,
+                "error": "prove-rules-unusable",
+            },
+        )
+
+    registry = registry if registry is not None else load_registry()
+    has_gd = any(path.endswith(".gd") for path in changed)
+    has_docs = any(
+        path.startswith("design/") or path.endswith(".md") for path in changed
+    )
+    has_py = any(path.endswith(".py") for path in changed)
+    # file-cap (issue #101) is selected by the tree's configured
+    # file types: a change touching a configured extension runs it.
+    # The .gd overlap is script-cap's, not file-cap's: when a
+    # script-cap command is registered in this registry (the Godot
+    # toolset is installed), .gd changes are already script-cap's
+    # selection above — and when .gd changes are in the set at all,
+    # that selection has run (or degraded) on them — so file-cap
+    # never double-runs .gd inside the umbrella. A standalone
+    # `prove file-cap` still covers .gd under the default types.
+    # A malformed file_types declaration falls back to the default
+    # extensions for *selection* only: selecting file-cap then
+    # surfaces the declaration problem as its FAIL.
+    configured, ft_problem = file_types(root)
+    if ft_problem:
+        configured = default_file_types()
+    cap_exts = {ext for entry in configured for ext in entry.extensions}
+    script_cap_registered = any(
+        c.group == "prove" and c.name == "script-cap" for c in registry.commands()
+    )
+    if script_cap_registered or has_gd:
+        cap_exts.discard(".gd")
+    has_cap = any(
+        Path(path).suffix.lower() in cap_exts for path in changed
+    )
+    # A tools-shaped tree carries the registry surfaces the contracts /
+    # catalogs checks apply to. The sniff used to test only for a
+    # generated/ folder or the old src/wdbtools layout; since step 4
+    # the toolsets live in packages/gameright-* beside the root
+    # distribution, so a packages/ row of them is the same signal.
+    # (The src/wdbtools clause went with issue #98: the root
+    # distribution is a pure metapackage now and lives nowhere.)
+    packages_dir = root / "packages"
+    tools_shaped = (
+        (root / "generated").is_dir()
+        or (packages_dir.is_dir() and any(packages_dir.glob("gameright-*")))
+    )
+
+    tools_trigger = tools_shaped and (
+        has_py or any(p.startswith("generated/") for p in changed)
+    )
+
+    # The tree's ruleset, where it declares one (issue #277): an
+    # entry disables its check outright, or replaces the built-in
+    # trigger above with `when` path patterns matched against the
+    # changed paths (fnmatch, * spans folders — the demo's rule).
+    # gd-load keeps its --gates switch on top of either trigger:
+    # the flag is the operator's say-so for a runtime gate, not a
+    # path condition, so a ruleset cannot switch it on by itself.
+    def _selected(name: str, builtin: bool) -> bool:
+        if rules is None:
+            return builtin
+        entry = rules[name]
+        if not entry["enabled"]:
+            return False
+        if entry["when"] is not None:
+            return any(
+                fnmatch.fnmatchcase(path, pattern)
+                for path in changed
+                for pattern in entry["when"]
+            )
+        return builtin
+
+    plan: list[tuple[str, Found]] = []
+
+    def run(name: str, found: Found) -> None:
+        plan.append((name, found))
+
+    if _selected("script-cap", has_gd):
+        script_cap = _godot_tool("gameright.godot.prove", "script_cap")
+        if script_cap is None:
+            run("script-cap", _godot_missing("script-cap"))
+        else:
+            run("script-cap", script_cap(root))
+    if _selected("gd-load", has_gd) and gates:
+        gd_load = _godot_tool("gameright.godot.gates", "gd_load")
+        if gd_load is None:
+            run("gd-load", _godot_missing("gd-load"))
+        else:
+            run(
+                "gd-load",
+                gd_load(root, base=range_spec, timeout=timeout),
+            )
+    if _selected("file-cap", has_cap):
+        run("file-cap", file_cap(root))
+    if _selected("load-graph", has_docs):
+        run("load-graph", load_graph(root))
+    if _selected("docs-size", has_docs):
+        if rules is None:
+            run("docs-size", docs_size(root))
+        else:
+            entry = rules["docs-size"]
+            run(
+                "docs-size",
+                docs_size(root, limit=entry["limit"], tiers=entry["tiers"]),
+            )
+    if _selected("contracts", tools_trigger):
+        run("contracts", contracts_check(registry))
+    if _selected("catalogs", tools_trigger):
+        run("catalogs", catalogs_check(root, registry))
+    if _selected("selftests", has_py):
+        run("selftests", selftests_run(root, timeout=timeout))
+
+    scope = f"range {range_spec}" if range_spec else "working tree"
+    if not plan:
+        if rules is not None:
+            return Found(
+                lines=[
+                    f"prove: {len(changed)} changed path(s) in the {scope}; "
+                    "no checks selected for them.",
+                    f"The tree's ruleset ({PROVE_RULES_FILE}) drove the "
+                    "selection: no enabled check's trigger matched the "
+                    "changed paths.",
+                ],
+                fields={
+                    "changed": len(changed),
+                    "checks": 0,
+                    "ruleset": PROVE_RULES_FILE,
+                },
+            )
+        return Found(
+            lines=[
+                f"prove: {len(changed)} changed path(s) in the {scope}; "
+                "no checks selected for them.",
+                "Checks are selected by what changed: .gd -> script-cap "
+                "(+ gd-load with --gates), a configured file type's "
+                "extensions -> file-cap, design/docs -> load-graph + "
+                "docs-size, .py -> selftests (+ contracts/catalogs in a "
+                "tools-shaped tree).",
+            ],
+            fields={"changed": len(changed), "checks": 0},
+        )
+
+    lines = [
+        f"prove: {len(changed)} changed path(s) in the {scope}, "
+        f"{len(plan)} check(s) selected"
+    ]
+    if rules is not None:
+        lines.append(
+            f"ruleset: {PROVE_RULES_FILE} — the selection and failure "
+            "classes are the tree's own; a failing check's line "
+            "carries its classes"
+        )
+    failed = 0
+    saw_pass = False
+    failed_classes: set[str] = set()
+    for name, found in plan:
+        label = f"check {name}: {found.status}"
+        if rules is not None and found.status == "FAIL" and rules[name]["classes"]:
+            label += f" ({', '.join(rules[name]['classes'])})"
+            failed_classes.update(rules[name]["classes"])
+        lines.append(label)
+        if found.status == "FAIL":
+            failed += 1
+            lines += ["  " + line for line in found.lines]
+        elif found.fields.get("gameright_godot") == "missing":
+            # A Godot-side check skipped for want of the toolset says
+            # why, in plain words — a bare INFO would read as a pass.
+            lines += ["  " + line for line in found.lines]
+        elif found.status == "PASS":
+            saw_pass = True
+    status = "FAIL" if failed else ("PASS" if saw_pass else "INFO")
+    fields = {"changed": len(changed), "checks": len(plan), "failed": failed}
+    if rules is not None:
+        fields["ruleset"] = PROVE_RULES_FILE
+        fields["failed_classes"] = sorted(failed_classes)
+    return Found(
+        lines=lines,
+        status=status,
+        fields=fields,
+    )
