@@ -1,0 +1,312 @@
+"""file-cap — per-type size cap and duplicate basenames.
+
+Split out of ``prove.py`` along the check boundaries (issue
+#307); semantics unchanged.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from gameright.core.found import (
+    FILE_CAP_BYTES,
+    Found,
+    _missing_root,
+    _rel,
+    _walk,
+    band_floor,
+    code_roots,
+    file_types,
+)
+
+from .baselines import (
+    FILE_CAP_BASELINE,
+    _baseline_fields,
+    _baseline_lines,
+    _baseline_split,
+    _load_size_baseline,
+    _write_size_baseline,
+)
+
+
+# --------------------------------------------------------------------------
+# file-cap — per-type size cap and duplicate basenames (issue #101)
+# --------------------------------------------------------------------------
+
+
+def _typed_files(root: Path, roots: list[str], exts: tuple[str, ...]) -> list[Path]:
+    """Files of one type under the tree's code roots, sorted."""
+    out: list[Path] = []
+    for rel_root in roots:
+        base = root / rel_root
+        if not base.is_dir():
+            continue
+        for dirpath, filenames in _walk(base):
+            for name in filenames:
+                if name.lower().endswith(exts):
+                    out.append(dirpath / name)
+    return sorted(out)
+
+
+def file_cap(
+    root: Path,
+    *,
+    type_name: str | None = None,
+    limit: int | None = None,
+    baseline: str | None = None,
+    save_baseline: str | None = None,
+) -> Found:
+    """Size cap and duplicate basenames, per configured file type.
+
+    The generic surface the Godot script-cap never tried to be
+    (issue #101): the tree declares its file types — name,
+    extensions, an independent byte limit per type — as a
+    ``file_types`` section in design/routes.yaml, and this check
+    caps every file of each type under the tree's code roots and
+    fails on duplicate basenames within a type. Undeclared, the
+    types are the defaults (python + gdscript at 10,000 bytes).
+    The Godot stray-file rule does not carry over: the universe
+    is the code roots, full stop — where a project's code lives
+    is its own layout, not a Godot assumption.
+
+    The dupe rule counts in the type's declared scope (issue
+    #165): ``roots`` across the whole code-root set, ``package``
+    within one directory only, ``off`` not at all, with
+    ``dupe_allow`` naming basenames the rule allows anyway.
+    Undeclared, the scope follows the type's extensions —
+    gdscript ``roots`` (class_name registration is project-wide),
+    python ``package`` (modules resolve by dotted path, so a
+    basename in another package is a different module, and an
+    ``__init__.py`` — one per directory by construction — is
+    never a dupe). A Godot tree's verdicts are unchanged unless
+    its declaration opts into another scope.
+
+    Under the cap sits the sweep band (issue #278, the demo's
+    second tier): a file at or over its type's band floor and
+    under the cap is reported as a BAND row — working pressure
+    for a size sweep, never a failure, so the verdict, the OVER
+    and DUPE rows, and the exit code stand exactly as they did
+    without the band. The band floor is the type's declared
+    ``band`` or, undeclared, half its limit (the demo's 5,000
+    under a 10,000 floor); a ``limit`` override moves a derived
+    band with it. Consumers read the band from these rows —
+    bot-status's size-sweep headline is one — rather than
+    re-walking the tree to recompute it.
+
+    ``limit`` overrides the cap of the single type named by
+    ``type_name``; without a type it has no honest meaning (each
+    type carries its own limit), so it is refused in plain words.
+    A run whose selected types hold no files at all examined
+    nothing, and says so as an INFO — never a vacuous PASS
+    (issue #64's rule).
+
+    The verdict ratchets against a size baseline (issue #283;
+    see the baseline section above): `baseline` names the
+    file — None reads the conventional
+    design/file-cap-baseline.json when it stands, "" disables
+    the ratchet — and `save_baseline` writes the current
+    over-cap map to the named file instead of judging against
+    one. The baseline covers the size debt only: duplicate
+    basenames fail as they always have. A sliced run (a
+    ``type_name`` or ``limit`` override) never consults or
+    writes one — the baseline records the whole standing debt
+    under the declared caps, not a slice of it — and says so
+    when a baseline file stands."""
+    if limit is not None and limit < 0:
+        return Found(
+            lines=[
+                f"--limit must be 0 or more, got {limit}: a negative "
+                "cap puts every file over it. Nothing was checked."
+            ],
+            status="FAIL",
+            fields={"error": "negative-limit", "limit": limit},
+        )
+    if limit is not None and not type_name:
+        return Found(
+            lines=[
+                "--limit overrides one type's cap, but no --type "
+                "names which: each configured type carries its own "
+                "limit, so a bare override has nothing honest to "
+                "apply to. Name the type, e.g. "
+                "--type python --limit 12000. Nothing was checked."
+            ],
+            status="FAIL",
+            fields={"error": "limit-without-type", "limit": limit},
+        )
+    if not root.is_dir():
+        return _missing_root(root, "files to cap-check")
+    types, problem = file_types(root)
+    if problem:
+        return Found(
+            lines=[
+                "design/routes.yaml declares the file types file-cap "
+                f"checks, but they could not be read: {problem}",
+                "Fix the declaration (a top-level file_types mapping "
+                "of type name to extensions, limit and dupe scope) "
+                "or remove it to use the default types (python .py, "
+                f"gdscript .gd; {FILE_CAP_BYTES} bytes each). "
+                "Nothing was checked.",
+            ],
+            status="FAIL",
+            fields={"error": "file-types-unreadable", "checked": 0},
+        )
+    roots, problem = code_roots(root)
+    if problem:
+        return Found(
+            lines=[
+                "design/routes.yaml declares the code roots file-cap "
+                f"checks under, but they could not be read: {problem}",
+                "Fix the declaration (a top-level code_roots list of "
+                "tree-relative directories) or remove it to use the "
+                "default roots (scripts/, tools/data/). Nothing was checked.",
+            ],
+            status="FAIL",
+            fields={"error": "code-roots-unreadable", "checked": 0},
+        )
+    if type_name:
+        selected = [entry for entry in types if entry.name == type_name]
+        if not selected:
+            known = ", ".join(entry.name for entry in types)
+            return Found(
+                lines=[
+                    f"--type {type_name} names no configured file "
+                    f"type: this tree configures {known}. Nothing "
+                    "was checked."
+                ],
+                status="FAIL",
+                fields={"error": "unknown-type", "type": type_name},
+            )
+        types = selected
+    if limit is not None:
+        types = [entry._replace(limit=limit) for entry in types]
+
+    lines: list[str] = []
+    over_rows: list[tuple[int, str, str, int]] = []
+    band_rows: list[tuple[int, str, str, int]] = []
+    dupe_rows: list[tuple[str, str, list[str]]] = []
+    checked = 0
+    for entry in types:
+        files = _typed_files(root, roots, entry.extensions)
+        checked += len(files)
+        lines.append(
+            f"{entry.name} ({', '.join(entry.extensions)}): "
+            f"{len(files)} file(s), cap {entry.limit} bytes, "
+            f"dupes {entry.dupes}"
+        )
+        floor = band_floor(entry)
+        by_key: dict[tuple[str, str], list[str]] = {}
+        for path in files:
+            size = path.stat().st_size
+            if size >= entry.limit:
+                over_rows.append((size, _rel(root, path), entry.name, entry.limit))
+            elif size >= floor:
+                band_rows.append((size, _rel(root, path), entry.name, entry.limit))
+            if entry.dupes == "off":
+                continue
+            base = path.name.lower()
+            if base in entry.dupe_allow:
+                continue
+            # "roots" keys on the basename alone; "package" keys
+            # on the directory too, so a basename only counts
+            # against files beside it.
+            key = (str(path.parent), base) if entry.dupes == "package" else ("", base)
+            by_key.setdefault(key, []).append(_rel(root, path))
+        for (_where, base), paths in sorted(by_key.items()):
+            if len(paths) > 1:
+                dupe_rows.append((base, entry.name, paths))
+    if not checked:
+        wanted = ", ".join(
+            f"{entry.name} ({', '.join(entry.extensions)})" for entry in types
+        )
+        return Found(
+            lines=[
+                f"No files of the configured types ({wanted}) under "
+                f"the code roots ({', '.join(roots)}) in {root}.",
+                "File-cap examined nothing, so this is not a PASS: "
+                "point the tree's code_roots at its code, or declare "
+                "its file types in design/routes.yaml.",
+            ],
+            fields={"checked": 0, "roots": ",".join(roots)},
+        )
+    over_rows.sort(key=lambda row: (-row[0], row[1]))
+    band_rows.sort(key=lambda row: (-row[0], row[1]))
+    lines += [
+        f"OVER\t{size}\t{rel} ({name}, cap {cap} bytes)"
+        for size, rel, name, cap in over_rows
+    ]
+    lines += [
+        f"BAND\t{size}\t{rel} ({name}, cap {cap} bytes)"
+        for size, rel, name, cap in band_rows
+    ]
+    lines += [
+        f"DUPE\t{base}\t" + " | ".join(paths) + f" ({name})"
+        for base, name, paths in dupe_rows
+    ]
+    header = (
+        f"file-cap: {checked} file(s) of {len(types)} type(s) "
+        f"under {', '.join(roots)}"
+    )
+    if not (over_rows or dupe_rows):
+        lines.append("no oversize files, no duplicate basenames")
+    fields = {
+        "checked": checked,
+        "types": len(types),
+        "over": len(over_rows),
+        "band": len(band_rows),
+        "dupes": len(dupe_rows),
+        "roots": ",".join(roots),
+    }
+    over_map = {rel: size for size, rel, _name, _cap in over_rows}
+    sliced = type_name is not None or limit is not None
+    if save_baseline:
+        _write_size_baseline(root, save_baseline, over_map)
+        lines.append(
+            f"baseline: wrote {len(over_map)} standing over-cap "
+            f"file(s) to {save_baseline}"
+        )
+        if dupe_rows:
+            lines.append(
+                "The baseline covers the size debt only; the duplicate "
+                "basenames above are not baselined and still fail."
+            )
+        return Found(
+            lines=[header] + lines,
+            status="FAIL" if dupe_rows else "PASS",
+            fields={**fields, "baseline": save_baseline, "baselined": len(over_map)},
+        )
+    baseline_rel = FILE_CAP_BASELINE if baseline is None else baseline
+    recorded = None
+    if baseline_rel and not sliced:
+        recorded, problem = _load_size_baseline(root, baseline_rel)
+        if problem:
+            return Found(
+                lines=[
+                    f"file-cap: the size baseline could not be used: {problem}",
+                    "Fix the baseline file or remove it; the standing "
+                    "debt was not judged against it.",
+                ],
+                status="FAIL",
+                fields={"error": "size-baseline-unreadable", "checked": checked},
+            )
+    if sliced and baseline_rel and (root / baseline_rel).is_file():
+        lines.append(
+            f"baseline: {baseline_rel} stands but was not consulted — "
+            "a --type/--limit run judges a slice, and the baseline "
+            "records the whole standing debt"
+        )
+    if recorded is None:
+        problems = len(over_rows) + len(dupe_rows)
+        return Found(
+            lines=[header] + lines,
+            status="FAIL" if problems else "PASS",
+            fields=fields,
+        )
+    standing, new, grown, stale = _baseline_split(over_map, recorded)
+    lines += _baseline_lines(
+        "file-cap", baseline_rel, recorded, standing, new, grown, stale, over_map
+    )
+    problems = len(new) + len(grown) + len(stale) + len(dupe_rows)
+    return Found(
+        lines=[header] + lines,
+        status="FAIL" if problems else "PASS",
+        fields=_baseline_fields(fields, baseline_rel, standing, new, grown, stale),
+    )
