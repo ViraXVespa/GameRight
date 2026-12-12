@@ -12,7 +12,9 @@ copy bundled inside this package (``gameright/core/data/deps.toml``)
 so the declaration travels with an installed distribution too. This
 module is the reader:
 
-- ``load_manifest`` parses and validates one manifest.
+- ``parse_manifest`` parses and validates one manifest's text
+  (``manifest_path`` resolves the manifest this install reads as
+  its own).
 - ``load_manifests`` aggregates the manifests of the toolsets actually
   installed — core's, plus one per ``gameright.commands`` entry-point
   provider that bundles one, discovered the way the registry discovers
@@ -164,11 +166,6 @@ def parse_manifest(text: str) -> list[Dep]:
             )
         deps.append(dep)
     return sorted(deps, key=lambda d: d.name)
-
-
-def load_manifest(path: Path | None = None) -> list[Dep]:
-    path = path if path is not None else manifest_path()
-    return parse_manifest(path.read_text(encoding="utf-8"))
 
 
 def _anchor_manifest(module: str) -> Path | None:

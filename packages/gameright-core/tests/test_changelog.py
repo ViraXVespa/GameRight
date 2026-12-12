@@ -115,6 +115,13 @@ class ParseEntryTests(unittest.TestCase):
             self.assertEqual([e.name for e in entries], ["0.2.0-good.md"])
             self.assertEqual(len(problems), 1)
             self.assertIn("0.2.0-bad.md", problems[0])
+        # Control: a tree holding only the good entry loads clean.
+        with tempfile.TemporaryDirectory() as tmp:
+            unreleased = Path(tmp)
+            (unreleased / "0.2.0-good.md").write_text(ENTRY_PATCH_QUIET, encoding="utf-8")
+            entries, problems = cl.load_entries(unreleased)
+            self.assertEqual([e.name for e in entries], ["0.2.0-good.md"])
+            self.assertEqual(problems, [])
 
 
 class VersionTests(unittest.TestCase):
@@ -136,16 +143,15 @@ class VersionTests(unittest.TestCase):
         base, source = cl.base_from(["v0.1.0", "v0.10.0", "v0.2.0"], CHANGELOG_TEXT)
         self.assertEqual(base, cl.Version(0, 1, 0))
         self.assertIn("CHANGELOG", source)
+        # And with no tags at all, the changelog is still the base.
+        base, source = cl.base_from([], CHANGELOG_TEXT)
+        self.assertEqual(base, cl.Version(0, 1, 0))
+        self.assertIn("CHANGELOG", source)
 
     def test_base_uses_latest_tag_when_changelog_has_no_version(self):
         base, source = cl.base_from(["v0.1.0", "v0.10.0"], "# Changelog\n\nNo releases yet.\n")
         self.assertEqual(base, cl.Version(0, 10, 0))
         self.assertIn("tag", source)
-
-    def test_base_falls_back_to_changelog(self):
-        base, source = cl.base_from([], CHANGELOG_TEXT)
-        self.assertEqual(base, cl.Version(0, 1, 0))
-        self.assertIn("CHANGELOG", source)
 
     def test_base_recognizes_v_prefixed_heading(self):
         text = "# Changelog\n\n## v0.3.4 — 2026-11-20\n\nNotes.\n"
@@ -513,8 +519,7 @@ class AssembleTests(unittest.TestCase):
                     (root / "changelog" / "unreleased" / "0.1.1-small-fix.md").exists(),
                     bad,
                 )
-
-    def test_assemble_with_a_real_date_still_works(self):
+        # Control: a real calendar date assembles the same repo fine.
         with tempfile.TemporaryDirectory() as tmp:
             root = make_repo(Path(tmp), {"0.1.1-small-fix.md": ENTRY_PATCH_QUIET})
             version, _ships, _count, section = cl.assemble(root, "2026-02-28")
@@ -1048,17 +1053,6 @@ class NonUtf8Tests(unittest.TestCase):
                 'version = "0.2.0"',
                 (root / "pyproject.toml").read_text(encoding="utf-8"),
             )
-
-    def test_wellformed_tree_unaffected(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = make_repo(Path(tmp), {"0.2.0-context-command.md": ENTRY_MINOR_SHIP})
-            entries, problems = cl.load_entries(root / "changelog" / "unreleased")
-            self.assertEqual(problems, [])
-            self.assertEqual(len(entries), 1)
-            code, out = self._run(root, "next")
-            self.assertEqual(code, 0)
-            self.assertIn("next version: 0.2.0", out)
-
 
 LEGACY_CHANGELOG = (
     "# Changelog\n"

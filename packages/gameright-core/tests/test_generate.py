@@ -240,30 +240,29 @@ class ProducerStampTests(unittest.TestCase):
             self.stamp,
         )
 
-    def test_truncated_registry_stamps_differ(self):
-        truncated = self._truncated_registry()
-        stamp = generate.producer_stamp(truncated)
-        self.assertNotEqual(stamp["registry_sha256"], self.stamp["registry_sha256"])
-        self.assertLess(stamp["commands"], self.stamp["commands"])
-
     def test_check_fails_on_a_truncated_regen_naming_both_fingerprints(self):
         truncated = self._truncated_registry()
         truncated_stamp = generate.producer_stamp(truncated)
+        # The truncated stamp differs — the premise named below.
+        self.assertNotEqual(
+            truncated_stamp["registry_sha256"], self.stamp["registry_sha256"]
+        )
+        self.assertLess(truncated_stamp["commands"], self.stamp["commands"])
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             # Surfaces written by the partial install, checked by the full one.
             generate.write_all(root, truncated)
-            problems = generate.stamp_problems(root, self.registry)
-            self.assertEqual(len(problems), 2)
-            for line in problems:
+            report = generate._stamp_report(root, self.registry)
+            self.assertEqual(len(report), 2)
+            for _name, line in report:
                 self.assertIn("different registry", line)
                 self.assertIn(truncated_stamp["registry_sha256"], line)
                 self.assertIn(self.stamp["registry_sha256"], line)
             # And the other way: full surfaces, partial checker.
             generate.write_all(root, self.registry)
-            problems = generate.stamp_problems(root, truncated)
-            self.assertEqual(len(problems), 2)
-            for line in problems:
+            report = generate._stamp_report(root, truncated)
+            self.assertEqual(len(report), 2)
+            for _name, line in report:
                 self.assertIn("different registry", line)
                 self.assertIn(self.stamp["registry_sha256"], line)
                 self.assertIn(truncated_stamp["registry_sha256"], line)
@@ -272,7 +271,7 @@ class ProducerStampTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             generate.write_all(root, self.registry)
-            self.assertEqual(generate.stamp_problems(root, self.registry), [])
+            self.assertEqual(generate._stamp_report(root, self.registry), [])
             # Strip the stamps back to the pre-stamp shapes.
             catalog = (root / "generated" / generate.CATALOG_FILE).read_text(
                 encoding="utf-8"
@@ -291,9 +290,9 @@ class ProducerStampTests(unittest.TestCase):
             for name in (generate.CATALOG_FILE, generate.MCP_FILE):
                 text = (root / "generated" / name).read_text(encoding="utf-8")
                 self.assertIsNone(generate.file_stamp(name, text))
-            problems = generate.stamp_problems(root, self.registry)
-            self.assertEqual(len(problems), 2)
-            for line in problems:
+            report = generate._stamp_report(root, self.registry)
+            self.assertEqual(len(report), 2)
+            for _name, line in report:
                 self.assertIn("unstamped", line)
                 self.assertIn("carries no producer stamp", line)
 
@@ -311,7 +310,7 @@ class ProducerStampTests(unittest.TestCase):
                 for name in generate.render_all(self.registry)
             }
             self.assertEqual(first, second)
-            self.assertEqual(generate.stamp_problems(root, self.registry), [])
+            self.assertEqual(generate._stamp_report(root, self.registry), [])
 
     def test_main_check_reports_the_truncated_case(self):
         truncated = self._truncated_registry()

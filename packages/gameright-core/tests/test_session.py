@@ -120,6 +120,9 @@ class SummaryTests(TreeCase):
         self.assertNotIn("verdict:", body)
 
     def test_missing_job_lists_known_jobs_as_info(self):
+        # The direct call the listing is rendered from: the fixture
+        # tree's one known job is "demo".
+        self.assertEqual(known_jobs(self.root), ["demo"])
         found = build_summary(self.root, "nope")
         self.assertEqual(found.status, "INFO")
         body = "\n".join(found.lines)
@@ -134,9 +137,6 @@ class SummaryTests(TreeCase):
         found = build_summary(bare, "demo")
         self.assertEqual(found.status, "INFO")
         self.assertIn("No _logs folder", "\n".join(found.lines))
-
-    def test_known_jobs_finds_the_fixture_job(self):
-        self.assertEqual(known_jobs(self.root), ["demo"])
 
     def test_legacy_summary_txt_is_the_fallback(self):
         legacy_dir = self.root / "_logs" / "old"
