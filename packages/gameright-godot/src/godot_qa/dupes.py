@@ -45,6 +45,19 @@ class DupesConfig:
 
 DEFAULT_CONFIG = DupesConfig()
 
+# The sweep thresholds' defaults — the demo's, like the config
+# above. extract.run and the find/run signatures below take
+# these as their defaults, so the numbers have one home;
+# gameright.godot.prove's check signatures mirror them as
+# literals (the kit is imported lazily there, so they cannot
+# be referenced — the mirror is deliberate and named at that
+# site).
+DEFAULT_MIN_LINES = 4
+DEFAULT_MIN_BLOCK = 8
+DEFAULT_MIN_RUN = 4
+DEFAULT_MIN_CLONE = 6
+DEFAULT_GATE_SCORE = 12
+
 # gd_lib.SKIP_PARTS in the demo; DupesConfig.skip_parts carries it now.
 SKIP = DEFAULT_CONFIG.skip_parts
 
@@ -265,8 +278,8 @@ def drop_inside_funcs(blocks: list[dict], fgroups: list[dict]) -> list[dict]:
             keep.append(b)
     return keep
 
-def find(root: Path, lang: str = "all", min_lines: int = 4, min_block: int = 8, min_run: int = 4,
-         min_clone: int = 6, config: DupesConfig = DEFAULT_CONFIG) -> list[dict]:
+def find(root: Path, lang: str = "all", min_lines: int = DEFAULT_MIN_LINES, min_block: int = DEFAULT_MIN_BLOCK, min_run: int = DEFAULT_MIN_RUN,
+         min_clone: int = DEFAULT_MIN_CLONE, config: DupesConfig = DEFAULT_CONFIG) -> list[dict]:
     """Every finding row, ranked, each with a stable key."""
     funcs, wins, seqs = build(root, lang, min_lines, min_block, config)
     fg = func_groups(funcs)
@@ -277,8 +290,8 @@ def find(root: Path, lang: str = "all", min_lines: int = 4, min_block: int = 8, 
     return rows
 
 
-def run(root: Path, *, lang: str = "all", min_lines: int = 4, min_block: int = 8, min_run: int = 4,
-        min_clone: int = 6, gate: bool = False, gate_score: int = 12, top: int = 40,
+def run(root: Path, *, lang: str = "all", min_lines: int = DEFAULT_MIN_LINES, min_block: int = DEFAULT_MIN_BLOCK, min_run: int = DEFAULT_MIN_RUN,
+        min_clone: int = DEFAULT_MIN_CLONE, gate: bool = False, gate_score: int = DEFAULT_GATE_SCORE, top: int = 40,
         config: DupesConfig = DEFAULT_CONFIG):
     """The dupes checker as a Report (see godot_qa.model).
 

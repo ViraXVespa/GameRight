@@ -199,7 +199,9 @@ from . import docio
 from gameright.core.found import (
     Found,
     _action_result,
+    _content_line,
     _fail,
+    _folded_block,
     _gh,
     _gh_json,
     _gh_on_path,
@@ -708,21 +710,7 @@ def _value(lines: list[str], i: int, raw_value: str, indent: int) -> tuple[str, 
         )
     if value not in (">", ">-"):
         return _scalar(value), i + 1
-    parts: list[str] = []
-    j = i + 1
-    last = i
-    while j < len(lines):
-        line = lines[j]
-        if not line.strip():
-            j += 1
-            continue
-        line_indent = len(line) - len(line.lstrip(" "))
-        if line_indent <= indent:
-            break
-        parts.append(line.strip())
-        last = j
-        j += 1
-    return " ".join(parts), last + 1
+    return _folded_block(lines, i, indent)
 
 
 def _field(lines: list[str], i: int, content: str, item: Item) -> int:
@@ -809,11 +797,11 @@ def parse_roadmap(text: str) -> Roadmap:
                 f"{ROADMAP_REL} line {i + 1}: tabs are outside the roadmap "
                 "subset; indent with spaces."
             )
-        stripped = raw.strip()
-        if not stripped or stripped.startswith("#"):
+        content = _content_line(raw)
+        if content is None:
             i += 1
             continue
-        indent = len(raw) - len(raw.lstrip(" "))
+        stripped, indent = content
         if indent == 0:
             key, sep, value = stripped.partition(":")
             key = key.strip()
@@ -3015,6 +3003,34 @@ def _derivation_line(d: Derivation, cited: int) -> str | None:
     )
 
 
+def _citation_what(it: Item) -> str:
+    """How an item names what it cites — its ``issue:`` field's
+    number, or its prose citations. The phrase the drift read
+    and sync both use for an item whose issues could not be
+    read."""
+    if it.issue:
+        return f"issue #{it.issue}"
+    return "cites " + ", ".join(f"#{n}" for n in it.cited_issues)
+
+
+def _whole_citations(rm: Roadmap, known: dict, unreadable: list):
+    """Yield (item, cited, states) for each item whose WHOLE
+    citation was read — every cited number has a known state.
+    Items citing nothing, items themselves unreadable, and
+    items with a partially-read citation are skipped: the drift
+    read and the sync pull judge by the same whole-citation
+    rule, so the rule lives here once."""
+    unreadable_ids = {it.id for it in unreadable}
+    for it in rm.items:
+        cited = it.cited_issues
+        if not cited or it.id in unreadable_ids:
+            continue
+        states = [known[n]["state"] for n in cited if n in known]
+        if len(states) != len(cited):
+            continue
+        yield it, cited, states
+
+
 def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
     got = _read_universe(root, rm, opts, "drift read", "", _issues_info)
     if isinstance(got, Found):
@@ -3094,14 +3110,7 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
     # judging per issue would name drift that is not there (one
     # closed citation of several) and miss the open also-cited
     # issue that keeps a stored-done item from deriving done.
-    unreadable_ids = {it.id for it in unreadable}
-    for it in rm.items:
-        cited = it.cited_issues
-        if not cited or it.id in unreadable_ids:
-            continue
-        states = [known[n]["state"] for n in cited if n in known]
-        if len(states) != len(cited):
-            continue
+    for it, cited, states in _whole_citations(rm, known, unreadable):
         derived = _derived_status(states)
         if derived == "done" and it.status != "done":
             if len(cited) == 1:
@@ -3125,12 +3134,7 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
                 "close the issue, or correct the stored fallback"
             )
     for it in unreadable:
-        if it.issue:
-            what = f"issue #{it.issue}"
-        else:
-            what = "cites " + ", ".join(
-                f"#{n}" for n in it.cited_issues
-            )
+        what = _citation_what(it)
         drift.append(
             f"item {it.id} names {what}, which could not be "
             f"read on {repo} — the issue may not exist"
@@ -3206,14 +3210,7 @@ def _do_sync(root: Path, opts: dict) -> Found:
     # a silent flip back.
     pulls: list[Item] = []
     conflicts: list[str] = []
-    unreadable_ids = {it.id for it in unreadable}
-    for it in rm.items:
-        cited = it.cited_issues
-        if not cited or it.id in unreadable_ids:
-            continue
-        states = [known[n]["state"] for n in cited if n in known]
-        if len(states) != len(cited):
-            continue
+    for it, cited, states in _whole_citations(rm, known, unreadable):
         if all(s == "CLOSED" for s in states) and it.status != "done":
             pulls.append(it)
         elif it.status == "done" and any(s != "CLOSED" for s in states):
@@ -3226,12 +3223,7 @@ def _do_sync(root: Path, opts: dict) -> Found:
                 "(sync never flips a done item back)"
             )
     for it in unreadable:
-        if it.issue:
-            what = f"issue #{it.issue}"
-        else:
-            what = "cites " + ", ".join(
-                f"#{n}" for n in it.cited_issues
-            )
+        what = _citation_what(it)
         conflicts.append(
             f"item {it.id} names {what}, which could not "
             f"be read on {repo} — left unchanged"

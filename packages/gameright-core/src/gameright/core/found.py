@@ -281,10 +281,10 @@ def parse_routes(text: str) -> dict:
     # slot node lives in, so a block list item can find its owner.
     stack: list[list] = [[-1, root_node, None, None]]
     for raw in text.splitlines():
-        if not raw.strip() or raw.lstrip().startswith("#"):
+        content = _content_line(raw)
+        if content is None:
             continue
-        indent = len(raw) - len(raw.lstrip(" "))
-        stripped = raw.strip()
+        stripped, indent = content
         if stripped == "-" or stripped.startswith("- "):
             item = _yaml_scalar(stripped[1:])
             for entry in reversed(stack):
@@ -408,6 +408,58 @@ def read_routes(path: Path) -> tuple[dict | None, str]:
     return parse_routes(text), ""
 
 
+def _routes_data(root: Path) -> tuple[dict | None, str]:
+    """(data, problem) for the tree's design/routes.yaml.
+
+    (None, "") when the tree has no routes file: each consumer
+    maps that to its own undeclared answer (a default, an empty
+    list, a None section), so the mapping stays at the consumer.
+    A present-but-broken file comes back as the problem
+    read_routes names — reported by the consumer, never silently
+    defaulted past."""
+    routes_path = root / "design" / "routes.yaml"
+    if not routes_path.exists():
+        return None, ""
+    return read_routes(routes_path)
+
+
+def _content_line(raw: str) -> tuple[str, int] | None:
+    """(stripped, indent) for one content line of subset-YAML text.
+
+    None for a blank or comment line — the lines every subset
+    reader skips. indent counts leading spaces. The one home for
+    this classification: the routes parser, the roadmap parser
+    and its summary mirror all read the same subset, so what
+    counts as content is decided here, once."""
+    stripped = raw.strip()
+    if not stripped or stripped.startswith("#"):
+        return None
+    return stripped, len(raw) - len(raw.lstrip(" "))
+
+
+def _folded_block(lines: list[str], i: int, indent: int) -> tuple[str, int]:
+    """(text, next line) for a folded block (``>`` / ``>-``) whose
+    header line is ``i``: the following lines that are blank or
+    indented past ``indent`` fold to one string with single
+    spaces, the way YAML folds prose. Shared by the roadmap
+    parser and the status packet's summary mirror, which read
+    the same folded shape."""
+    parts: list[str] = []
+    j = i + 1
+    last = i
+    while j < len(lines):
+        line = lines[j]
+        if not line.strip():
+            j += 1
+            continue
+        if len(line) - len(line.lstrip(" ")) <= indent:
+            break
+        parts.append(line.strip())
+        last = j
+        j += 1
+    return " ".join(parts), last + 1
+
+
 def routes_jobs(spec: object) -> tuple[dict, str]:
     """A door spec's jobs mapping, plus a problem line ('' when fine).
 
@@ -457,10 +509,7 @@ def code_roots(root: Path) -> tuple[list[str], str]:
     those verdicts stand on, so a broken one is reported by the
     verdict consumers, never silently defaulted past.
     """
-    routes_path = root / "design" / "routes.yaml"
-    if not routes_path.exists():
-        return list(DEFAULT_CODE_ROOTS), ""
-    data, problem = read_routes(routes_path)
+    data, problem = _routes_data(root)
     if problem:
         return [], problem
     if not isinstance(data, dict) or "code_roots" not in data:
@@ -517,10 +566,7 @@ def stray_ok(root: Path) -> tuple[list[str], str]:
     reported by the verdict's consumer, never silently
     defaulted past.
     """
-    routes_path = root / "design" / "routes.yaml"
-    if not routes_path.exists():
-        return [], ""
-    data, problem = read_routes(routes_path)
+    data, problem = _routes_data(root)
     if problem:
         return [], problem
     if not isinstance(data, dict) or "stray_ok" not in data:
@@ -584,10 +630,7 @@ def task_owners(root: Path) -> tuple[list[str] | None, str]:
     stand on, so a broken one is reported by the verdict consumers,
     never silently defaulted past.
     """
-    routes_path = root / "design" / "routes.yaml"
-    if not routes_path.exists():
-        return None, ""
-    data, problem = read_routes(routes_path)
+    data, problem = _routes_data(root)
     if problem:
         return None, problem
     if not isinstance(data, dict) or "task_owners" not in data:
@@ -632,10 +675,7 @@ def _str_list_bucket(root: Path, key: str) -> tuple[dict[str, list[str]] | None,
     input the verdicts stand on, so a broken one is reported, never
     silently defaulted past.
     """
-    routes_path = root / "design" / "routes.yaml"
-    if not routes_path.exists():
-        return None, ""
-    data, problem = read_routes(routes_path)
+    data, problem = _routes_data(root)
     if problem:
         return None, problem
     if not isinstance(data, dict) or key not in data:
@@ -738,10 +778,7 @@ def boot_budgets(root: Path) -> tuple[BootBudgets | None, str]:
     with an unknown key, a non-numeric budget, or a set without
     its bytes/files pair comes back as a problem in plain words.
     """
-    routes_path = root / "design" / "routes.yaml"
-    if not routes_path.exists():
-        return None, ""
-    data, problem = read_routes(routes_path)
+    data, problem = _routes_data(root)
     if problem:
         return None, problem
     if not isinstance(data, dict) or "boot_budgets" not in data:
@@ -900,10 +937,10 @@ def _duplicate_file_type_names(text: str) -> list[str]:
     section_indent = 0
     type_indent: int | None = None
     for raw in text.splitlines():
-        if not raw.strip() or raw.lstrip().startswith("#"):
+        content = _content_line(raw)
+        if content is None:
             continue
-        indent = len(raw) - len(raw.lstrip(" "))
-        stripped = raw.strip()
+        stripped, indent = content
         if stripped == "-" or stripped.startswith("- "):
             continue
         key, sep, _value = stripped.partition(":")
@@ -976,16 +1013,13 @@ def file_types(root: Path) -> tuple[list[FileType], str]:
     silently defaulted past.
     """
     defaults = default_file_types()
-    routes_path = root / "design" / "routes.yaml"
-    if not routes_path.exists():
-        return defaults, ""
-    data, problem = read_routes(routes_path)
+    data, problem = _routes_data(root)
     if problem:
         return [], problem
     if not isinstance(data, dict) or "file_types" not in data:
         return defaults, ""
     try:
-        text = routes_path.read_text(encoding="utf-8-sig")
+        text = (root / "design" / "routes.yaml").read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError):
         return [], "design/routes.yaml cannot be read for its file_types"
     dupes = _duplicate_file_type_names(text)
@@ -1287,10 +1321,7 @@ def ship_config(root: Path) -> tuple[dict, str]:
         "music": None,
         "mip_dirs": None,
     }
-    routes_path = root / "design" / "routes.yaml"
-    if not routes_path.exists():
-        return config, ""
-    data, problem = read_routes(routes_path)
+    data, problem = _routes_data(root)
     if problem:
         return config, problem
     if not isinstance(data, dict) or "ship" not in data:

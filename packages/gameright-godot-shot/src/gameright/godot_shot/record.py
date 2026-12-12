@@ -298,6 +298,29 @@ def build_textsize(root: Path, cfg: dict, rep: dict, cov: dict, *,
     )
 
 
+def _load_json_object(ctx, root: Path, path: Path, not_object_line: str):
+    """(data, failure) for a command's JSON data file.
+
+    The load every catalog command (textsize, movie, tutorial,
+    timeline) stands on: the file parses as JSON and is an
+    object. Present but unreadable is not absent — the file is
+    reported found and unreadable, never found=0 (the flows
+    survey's unreadable count is the model). ``failure`` is the
+    (status, fields) pair to return; ``not_object_line`` is the
+    caller's own explanation of what a bare value cannot hold,
+    printed after the shared not-an-object line."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        ctx.out.line(f"{_rel(root, path)} is not readable JSON.")
+        return None, ("FAIL", {"found": 1, "unreadable": 1})
+    if not isinstance(data, dict):
+        ctx.out.line(f"{_rel(root, path)} is not a JSON object.")
+        ctx.out.line(not_object_line)
+        return None, ("FAIL", {"found": 1, "unreadable": 1})
+    return data, None
+
+
 def textsize(ctx) -> tuple[str, dict]:
     args = ctx.args
     root = _root(ctx)
@@ -311,20 +334,14 @@ def textsize(ctx) -> tuple[str, dict]:
         ctx.out.line("Textsize reads its screens, viewports and floors from that file; "
                      "a tree without it has no text-size contract to check.")
         return "INFO", {"found": 0}
-    try:
-        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        # Present but unreadable is not absent: the flows survey
-        # counts such files as unreadable rather than reporting
-        # found=0, and so does this check.
-        ctx.out.line(f"{_rel(root, cfg_path)} is not readable JSON.")
-        return "FAIL", {"found": 1, "unreadable": 1}
-    if not isinstance(cfg, dict):
-        ctx.out.line(f"{_rel(root, cfg_path)} is not a JSON object.")
-        ctx.out.line("Textsize reads its screens, viewports and floors from an "
-                     "object in that file; a bare value has no text-size "
-                     "contract to check.")
-        return "FAIL", {"found": 1, "unreadable": 1}
+    cfg, failure = _load_json_object(
+        ctx, root, cfg_path,
+        "Textsize reads its screens, viewports and floors from an "
+        "object in that file; a bare value has no text-size "
+        "contract to check.",
+    )
+    if failure is not None:
+        return failure
     # Refusals below (a bad --min, a config or cover that fails
     # validation, an unknown viewport or flow, a named flow whose
     # header is bad) are FAIL, like this command's unreadable-config
@@ -660,20 +677,14 @@ def movie(ctx) -> tuple[str, dict]:
         ctx.out.line("Movies are catalogued in tools/data/movies.json "
                      "(movies, scenarios, views, sets); this tree has none.")
         return "INFO", {"found": 0}
-    try:
-        data = json.loads(data_path.read_text(encoding="utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        # Present but unreadable is not absent (the flows survey's
-        # unreadable count is the model): report the file as found
-        # and unreadable, never as found=0.
-        ctx.out.line(f"{_rel(root, data_path)} is not readable JSON.")
-        return "FAIL", {"found": 1, "unreadable": 1}
-    if not isinstance(data, dict):
-        ctx.out.line(f"{_rel(root, data_path)} is not a JSON object.")
-        ctx.out.line("Movies are catalogued in that file as an object "
-                     "(movies, scenarios, views, sets); a bare value has "
-                     "no catalog to read.")
-        return "FAIL", {"found": 1, "unreadable": 1}
+    data, failure = _load_json_object(
+        ctx, root, data_path,
+        "Movies are catalogued in that file as an object "
+        "(movies, scenarios, views, sets); a bare value has "
+        "no catalog to read.",
+    )
+    if failure is not None:
+        return failure
     cat_err = movie_catalog_error(data)
     if cat_err:
         ctx.out.line(f"Bad catalog in {_rel(root, data_path)}: {cat_err}.")
@@ -1107,17 +1118,14 @@ def tutorial(ctx) -> tuple[str, dict]:
         ctx.out.line("Tutorial shots are driven by that manifest "
                      "(a dest folder and one flow+shot per topic); this tree has none.")
         return "INFO", {"found": 0}
-    try:
-        data = json.loads(data_path.read_text(encoding="utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        ctx.out.line(f"{_rel(root, data_path)} is not readable JSON.")
-        return "FAIL", {"found": 1, "unreadable": 1}
-    if not isinstance(data, dict):
-        ctx.out.line(f"{_rel(root, data_path)} is not a JSON object.")
-        ctx.out.line("The tutorial manifest is an object in that file "
-                     "(a dest folder and one flow+shot per topic); a bare "
-                     "value has no topics to check.")
-        return "FAIL", {"found": 1, "unreadable": 1}
+    data, failure = _load_json_object(
+        ctx, root, data_path,
+        "The tutorial manifest is an object in that file "
+        "(a dest folder and one flow+shot per topic); a bare "
+        "value has no topics to check.",
+    )
+    if failure is not None:
+        return failure
     problems = tutorial_problems(root, data)
     topics = data.get("topics", {}) if isinstance(data.get("topics"), dict) else {}
     if problems or not bool(getattr(args, "run", False)):
