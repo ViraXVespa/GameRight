@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.2.4",
-    "commands": 86,
-    "registry_sha256": "26726dc6b8c1fed4ece1a79ebce769d267a7d61b35a99ea5c439f84be19641c7"
+    "commands": 87,
+    "registry_sha256": "1c3dbb98dfa0ec6e428e27fb2f6d6e9dbd508e47e5db5233cbbd844414466028"
   },
   "tools": [
     {
@@ -1749,7 +1749,7 @@
         "properties": {
           "manifest": {
             "type": "string",
-            "description": "Panels manifest JSON: {panel_id: image} (the novel's FINAL-MANIFEST shape) or an ordered list of image paths / {id, file} objects."
+            "description": "Panels manifest JSON: {panel_id: image} (the FINAL-MANIFEST shape) or a list of image paths / {id, file} objects."
           },
           "dwells": {
             "type": "string",
@@ -1763,7 +1763,7 @@
           "cues": {
             "type": "string",
             "default": "",
-            "description": "Sound-design cue sheet JSON: a list of {file, panel|at, offset, gain, fade_in, fade_out} (default: a silent track)."
+            "description": "Sound-design cue sheet JSON: [{file, panel|at, offset, gain, fade_in, fade_out}] (default: a silent track)."
           },
           "out": {
             "type": "string",
@@ -1772,27 +1772,27 @@
           "timeline": {
             "type": "string",
             "default": "",
-            "description": "Timeline manifest JSON path (default: beside --out, named <out stem>.timeline.json)."
+            "description": "Timeline manifest JSON (default: beside --out, named <out stem>.timeline.json)."
           },
           "size": {
             "type": "string",
             "default": "1280x720",
-            "description": "Output size: x, x-square, x-portrait or WxH (default: 1280x720)."
+            "description": "Output size: x, x-square, x-portrait or WxH."
           },
           "fps": {
             "type": "integer",
             "default": 30,
-            "description": "Frames per second (default: 30)."
+            "description": "Frames per second."
           },
           "zoom": {
             "type": "number",
             "default": 1.07,
-            "description": "Push-in end zoom (default: 1.07; 1.0 holds each panel still)."
+            "description": "Push-in end zoom (1.0 holds each panel still)."
           },
           "flash": {
             "type": "number",
             "default": 0.13,
-            "description": "Page-turn flash seconds (default: 0.13; 0 turns flashes off)."
+            "description": "Page-turn flash seconds (0 turns flashes off)."
           },
           "root": {
             "type": "string",
@@ -1802,6 +1802,73 @@
         "required": [
           "manifest",
           "dwells"
+        ]
+      }
+    },
+    {
+      "name": "gameright_media_audiocheck",
+      "description": "Verify a delivered file's audio against its source: template offset in ms, the attack peak's frame, RMS continuity, the closing fade \u2014 verdicts in plain words.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "The delivered file."
+          },
+          "source": {
+            "type": "string",
+            "description": "The source audio."
+          },
+          "window": {
+            "type": "string",
+            "default": "",
+            "description": "Template window in the source, START,END seconds."
+          },
+          "expect": {
+            "type": "number",
+            "description": "Expected template start in the delivered file (default: window's start)."
+          },
+          "search": {
+            "type": "number",
+            "default": 0.3,
+            "description": "Search half-width in seconds."
+          },
+          "tolerance": {
+            "type": "number",
+            "default": 10.0,
+            "description": "Offset tolerance, milliseconds."
+          },
+          "min_ncc": {
+            "type": "number",
+            "default": 0.8,
+            "description": "Correlation floor for a match to count."
+          },
+          "peak": {
+            "type": "string",
+            "default": "",
+            "description": "Window START,END whose loudest sample is the attack."
+          },
+          "frame": {
+            "type": "integer",
+            "description": "Frame the --peak attack must land in, at --fps."
+          },
+          "fps": {
+            "type": "number",
+            "default": 30.0,
+            "description": "Frames per second for --frame."
+          },
+          "fade": {
+            "type": "number",
+            "description": "Second the closing fade starts; its RMS must fall."
+          },
+          "root": {
+            "type": "string",
+            "description": "Tree to look in (default: the project tree the working directory is in)."
+          }
+        },
+        "required": [
+          "file",
+          "source"
         ]
       }
     },
@@ -1851,7 +1918,7 @@
           },
           "start": {
             "type": "number",
-            "description": "trim / caption / zoom start seconds (default: 0; punch: 0.5)."
+            "description": "trim/caption/zoom start seconds (default: 0; punch: 0.5)."
           },
           "end": {
             "type": "number",
@@ -1886,7 +1953,7 @@
           },
           "labels": {
             "type": "string",
-            "description": "sbs/wipe/ba: the two labels, comma separated (default: Before,After); montage: chip titles (default: none)."
+            "description": "sbs/wipe/ba: the two labels, comma separated (default: Before,After); montage: chip titles."
           },
           "font": {
             "type": "string",
@@ -1918,7 +1985,7 @@
           "to": {
             "type": "string",
             "default": "",
-            "description": "zoom: end box (the view eases from --box to --to)."
+            "description": "zoom: end box (eases from --box to --to)."
           },
           "movie": {
             "type": "string",
@@ -2039,7 +2106,7 @@
               "stack"
             ],
             "default": "auto",
-            "description": "ba layout (auto: zoom + wipe for a small or subtle change, side by side for a big one)."
+            "description": "ba layout (auto: zoom + wipe for a small change, side by side for a big one)."
           },
           "style": {
             "type": "string",
@@ -2058,7 +2125,7 @@
           "end_card": {
             "type": "string",
             "default": "",
-            "description": "wipe/ba --style promo and montage: end card TITLE|SUBLINE after the comparison/montage."
+            "description": "wipe/ba --style promo and montage: end card TITLE|SUBLINE."
           }
         },
         "required": [
@@ -2111,7 +2178,7 @@
           "spec": {
             "type": "string",
             "default": "tools/data/sfx-cues.json",
-            "description": "Cue spec, relative to --root (default: tools/data/sfx-cues.json)."
+            "description": "Cue spec, relative to --root."
           },
           "only": {
             "type": "string",
@@ -2125,7 +2192,7 @@
           "out_dir": {
             "type": "string",
             "default": "assets/audio",
-            "description": "Where wavs are written, relative to --root (default: assets/audio)."
+            "description": "Where wavs are written, relative to --root."
           },
           "list": {
             "type": "boolean",
