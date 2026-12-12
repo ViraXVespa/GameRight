@@ -459,9 +459,7 @@ def _patch_service_worker(text: str, build_id: str) -> str:
             text,
             count=1,
         )
-        if n:
-            text = patched
-    else:
+    if n:
         text = patched
     if "/data/" not in text:
         text = DATA_FETCH + text
