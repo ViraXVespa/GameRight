@@ -137,7 +137,7 @@ class ManifestTests(unittest.TestCase):
         # (issue #96): the interpreter, git for core's shared
         # helper and its own commands, and gh for status packet's
         # watched-repo reads (issue #148).
-        manifest = deps.load_manifest(ROOT / "deps.toml")
+        manifest = deps.parse_manifest((ROOT / "deps.toml").read_text(encoding="utf-8"))
         names = {d.name for d in manifest}
         self.assertEqual(names, {"python", "git", "gh"})
         for dep in manifest:
@@ -204,16 +204,13 @@ class ManifestTests(unittest.TestCase):
                 "(single-package context)"
             )
         for owner, path in sources:
-            for dep in deps.load_manifest(path):
+            for dep in deps.parse_manifest(path.read_text(encoding="utf-8")):
                 self.assertNotIn("./packages", dep.get, (owner, dep.name))
                 self.assertNotIn("from this repo", dep.get, (owner, dep.name))
         # The godot-qa remedy (the reported instance) names the
         # published distribution.
-        godot_manifest = deps.load_manifest(
-            ROOT
-            / "packages" / "gameright-godot" / "src" / "gameright"
-            / "godot" / "data" / "deps.toml"
-        )
+        godot_manifest = deps.parse_manifest(
+            (ROOT / "packages/gameright-godot/src/gameright/godot/data/deps.toml").read_text(encoding="utf-8"))
         by_name = {d.name: d for d in godot_manifest}
         self.assertIn(
             "python3 -m pip install gameright-godot",
@@ -449,7 +446,7 @@ class ManifestPathTests(unittest.TestCase):
         self.point_module_at(fake)
         self.assertEqual(deps.manifest_path(), bundle)
         # And the resolution is usable end to end: the manifest loads.
-        names = {d.name for d in deps.load_manifest()}
+        names = {d.name for d in deps.parse_manifest(deps.manifest_path().read_text(encoding="utf-8"))}
         self.assertIn("godot", names)
 
     def test_checkout_manifest_wins_over_the_bundle(self):
@@ -715,7 +712,7 @@ class GuardTests(unittest.TestCase):
                         "route the call through the owning toolset",
                     )
                     continue
-                manifest = deps.load_manifest(manifest_path)
+                manifest = deps.parse_manifest(manifest_path.read_text(encoding="utf-8"))
                 declared_programs: set[str] = set()
                 for dep in manifest:
                     declared_programs.update(dep.find)

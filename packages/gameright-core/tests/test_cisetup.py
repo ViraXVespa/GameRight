@@ -182,20 +182,16 @@ class SurfaceDetectionTests(unittest.TestCase):
 
     def test_code_map_surface_is_the_map_file(self):
         # doc code-map check INFO-skips over a missing map, so
-        # routes alone do not earn the job.
+        # routes alone do not earn the job. The routes file is the
+        # load-graph check's whole universe, though, so readable
+        # routes earn that job beside contracts (#139/#141) — the
+        # exact set asserted here pins both halves.
         with make_tree({"design/routes.yaml": "code_roots: [scripts]\n"}) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(surfaces, ["contracts", "load-graph"])
         with make_tree({"design/code-map.md": "# Code map\n"}) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(surfaces, ["code-map"])
-
-    def test_load_graph_surface_rides_the_routes_file(self):
-        # The routing check's universe is the routes file itself:
-        # readable routes earn the job beside contracts (#139/#141).
-        with make_tree({"design/routes.yaml": "code_roots: [scripts]\n"}) as root:
-            surfaces, _ = detect_surfaces(Path(root))
-        self.assertIn("load-graph", surfaces)
 
     def test_tasks_surface_is_the_tasks_folder(self):
         # doc task check fails over a missing folder, so the
