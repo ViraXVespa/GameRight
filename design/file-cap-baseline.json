@@ -29,7 +29,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 21076
+    "bytes": 21148
   },
   {
     "path": "packages/gameright-core/src/gameright/core/session.py",
@@ -289,7 +289,7 @@
   },
   {
     "path": "packages/gameright-media/tests/test_media.py",
-    "bytes": 90905
+    "bytes": 95722
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",

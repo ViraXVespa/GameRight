@@ -1,14 +1,14 @@
-# gameright-media — clip edits, the animatic assembler, and placeholder SFX
+# gameright-media — clip edits, frame sampling, the animatic assembler, and placeholder SFX
 
 Part of [GameRight](../README.md). The media group —
 `gameright-media` (PyPI) — holds the non-generative media
-utilities: ffmpeg clip edits and placeholder SFX synthesis.
+utilities: ffmpeg clip edits, frame sampling and placeholder SFX synthesis.
 (The generative half of the demo's old media pipeline is
 DepthDriver's remit, not GameRight's.) Neither command fits a
 phase group, so media is a small group of its own, registered
 the same way as everything else.
 
-## The media group: `gameright media <animatic|clip|sfx|about>`
+## The media group: `gameright media <animatic|clip|frames|sfx|about>`
 
 The two halves of the demo's `media.py` that stay in the tools repo
 (audit decision 13; the generative half is DepthDriver's). They fit
@@ -54,6 +54,30 @@ gameright media clip trim clip.mp4 --start 1.5 --end 6 --out short.mp4
 gameright media clip sbs before.mp4 after.mp4 --out compare.mp4
 gameright media clip ba before.mp4 after.mp4 --out ba.mp4
 gameright media clip spec edit.json --out promo.mp4
+```
+
+`gameright media frames CLIP` samples still frames from a clip by
+position — the verification stills the video productions used to
+pull with ad-hoc ffmpeg one-liners (issue #380). With no `--at` it
+takes the named trio: the head (first frame), the mid (middle
+frame) and the tail (last frame). Each `--at` names one more
+position, in four shapes: `head` / `mid` / `tail`, a percent
+through the clip (`25%`, `12.5%`), a time in seconds (`12.5s`), or
+a frame index (`f40`, 0-based). Every position is resolved against
+the probed frame count before anything is written — a position the
+clip does not have (a percent past 100, a time past the end, a
+frame index beyond the last frame) refuses in plain words with
+nothing written. Frames are extracted by exact frame number, and
+each lands as `<clip stem>-<label>.png` in the output folder
+(`--out`, default `<root>/_logs/frames`) with one manifest line in
+the result per frame: the source, the frame index, the timestamp
+and the path. Which positions a check needs, and what to look for
+in them, is protocol, not code — the stills feed a reviewer (a
+human, or `gameright shot review`) unchanged.
+
+```
+gameright media frames trailer.mp4
+gameright media frames trailer.mp4 --at 25% --at 12.5s --at f40 --out stills/
 ```
 
 **Convention — the caps-file text-source pattern.** Caption

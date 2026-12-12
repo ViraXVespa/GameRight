@@ -21,6 +21,10 @@ working CLI without this group.
   crop, zoom, fit, wipe, pip, mark), built on ffmpeg/ffprobe.
 - `gameright.media.compose` — the compose layer of `media clip`
   (ba, punch, callout, montage, spec), standing on clip/promo/track.
+- `gameright.media.frames` — `gameright media frames`: still frames
+  sampled from a clip by position (head/mid/tail by default, or
+  named percents, times and frame indices), one PNG and one
+  manifest line per position, built on ffmpeg/ffprobe.
 - `gameright.media.promo` — the promo styling of wipe/ba (chip
   labels, eased grip divider, end cards).
 - `gameright.media.track` — portrait subject-tracking fills
