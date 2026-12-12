@@ -224,7 +224,7 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         problems.append(types_problem)
     if not roots_problem and not types_problem:
         extensions = tuple(ext for entry in types for ext in entry.extensions)
-        if _typed_file_count(root, roots, extensions):
+        if _has_typed_files(root, roots, extensions):
             surfaces.add("file-cap")
 
     if any(
@@ -249,16 +249,20 @@ def job_surfaces(surfaces: list[str]) -> list[str]:
     return [key for key in surfaces if key not in NO_JOB_SURFACES]
 
 
-def _typed_file_count(root: Path, roots: list[str], extensions: tuple[str, ...]) -> int:
-    """Files of the configured types under the tree's code roots."""
-    count = 0
+def _has_typed_files(root: Path, roots: list[str], extensions: tuple[str, ...]) -> bool:
+    """Whether any file of the configured types sits under the code roots.
+
+    The only caller tests truthiness, so the walk stops at the first
+    match instead of counting every typed file in the tree.
+    """
     for rel in roots:
         base = root / rel
         if not base.is_dir():
             continue
         for dirpath, filenames in _walk(base):
-            count += sum(1 for name in filenames if name.lower().endswith(extensions))
-    return count
+            if any(name.lower().endswith(extensions) for name in filenames):
+                return True
+    return False
 
 
 def _read_existing(target: Path) -> str | None:
