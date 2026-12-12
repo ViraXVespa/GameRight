@@ -56,6 +56,26 @@ gameright media clip ba before.mp4 after.mp4 --out ba.mp4
 gameright media clip spec edit.json --out promo.mp4
 ```
 
+The clip ops are a library as well as a command. Every op is a
+plain function in `gameright.media.clip` — `join`, `trim`,
+`info`, and the rest of the op list under their own names — and
+the segment joins live in `gameright.media.track` (`join`,
+`join_each`). A build script imports them and calls them with
+paths, in the shape the Video B builders needed and had to
+re-implement as subprocess wrappers around another tool's CLI
+(issue #386):
+
+```python
+from gameright.media.clip import join
+join([Path("a.mp4"), Path("b.mp4")], 0.25, Path("joined.mp4"))
+```
+
+Inputs are `pathlib.Path`s, the output path comes back, and a
+refusal raises `gameright.media.clip.ClipError` carrying the
+same plain-words sentence the CLI would print. The command is a
+dispatch over these functions, so the library call and the CLI
+call are the same code path with the same verdicts.
+
 `gameright media frames CLIP` samples still frames from a clip by
 position — the verification stills the video productions used to
 pull with ad-hoc ffmpeg one-liners (issue #380). With no `--at` it
@@ -73,7 +93,17 @@ each lands as `<clip stem>-<label>.png` in the output folder
 the result per frame: the source, the frame index, the timestamp
 and the path. Which positions a check needs, and what to look for
 in them, is protocol, not code — the stills feed a reviewer (a
-human, or `gameright shot review`) unchanged.
+human, or `gameright shot review`) unchanged. When the check is a
+number rather than an eyeball — did this render actually change,
+and over how much of the frame — the stills go to
+`gameright shot diff before.png after.png --max-ratio 0.02`: a
+per-pixel comparison of two PNGs (or two folders paired by file
+name) with a `--tol` per-channel tolerance, a failure threshold
+on the changed fraction, and optional `--mask` rectangles and
+`--out` diff images. It sits in the shot group and is documented
+with it ([godot-shot.md](godot-shot.md)), but it is the differ
+for composition stills too; a producer mid-composition reaches
+for it instead of hand-rolling a PNG differ (issue #386).
 
 ```
 gameright media frames trailer.mp4
