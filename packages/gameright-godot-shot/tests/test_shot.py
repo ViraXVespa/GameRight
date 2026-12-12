@@ -566,6 +566,17 @@ class GapsTests(unittest.TestCase):
         self.assertEqual(found.fields["flows"], 1)
         self.assertIn("pause: shots=1 asserts=1 covers=1", "\n".join(found.lines))
 
+    def test_flows_dispatches_through_the_cli(self):
+        # Issue #310: the command itself, not only build_flows — the
+        # godot-shot package guard's id list was the only test naming
+        # `shot flows`.
+        stream = io.StringIO()
+        code = cli.main(["shot", "flows", "--root", str(self.root)], stream=stream)
+        out = stream.getvalue()
+        self.assertEqual(code, 0, out)
+        self.assertIn("pause: shots=1 asserts=1 covers=1", out)
+        self.assertIn("RESULT PASS", out)
+
 
 HUB_PAIR = {
     "png": "assets/baked/hub_light.png",
