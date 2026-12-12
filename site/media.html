@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.4 · registry: 88 commands · sha256: 64cbb4133f65d73f1a1cf966ed2a701dd6cb40e2857543fd5207a3f59fdcc3cd -->
+<!-- producer: gameright 0.2.4 · registry: 89 commands · sha256: b05d242b7993fbf81494602aee1464c689b7c64d45649ac64d1d07b326e86996 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -57,6 +57,16 @@ RESULT INFO group=media</pre>
 clip.mp4 {&quot;w&quot;: 320, &quot;h&quot;: 240, &quot;fps&quot;: 10.0, &quot;sec&quot;: 2.0, &quot;mb&quot;: 0.01, &quot;codec&quot;: &quot;h264&quot;}
 RESULT PASS op=info out=clip.mp4 w=320 h=240 sec=2.0 mb=0.01 problems=0 found=1</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-media-composite" data-command="media composite">
+<h3><code>gameright media composite</code></h3>
+<p>Compose a panel: locked master plate + keyed layers at their record sizes, silhouette shadows, a shade-transfer polish — then verify the frame against its build record (subjects at record sizes, plate unchanged outside them). --verify re-checks a finished frame; writes nothing.</p>
+<p class="label">What it produces</p>
+<p>A composed panel and its proof: the flat (locked master plate, keyed subject layers at their record sizes, silhouette cast shadows), the final (the flat, or the flat re-lit by a polish frame&#x27;s light only), a masks canvas and a build record — plus the re-check&#x27;s verdicts: every subject present at its record place and size, and the plate outside the subjects unchanged past what a smooth light explains.</p>
 <p class="label">Who it is for</p>
 <p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
 <p class="label">Try it</p>
