@@ -65,7 +65,7 @@ import re
 from pathlib import Path
 
 from . import docio
-from gameright.core.found import Found, _missing_root, _root, task_owners
+from gameright.core.found import Found, _action_result, _fail, _missing_root, _pass, task_owners
 
 TASKS_REL = "design/tasks"
 README = "README.md"
@@ -82,14 +82,6 @@ ACTIONS = ("list", "show", "new", "update", "done", "index", "check")
 
 class _Refused(Exception):
     """A plain-words refusal: the handler turns it into a FAIL result."""
-
-
-def _fail(lines: list[str], **fields: object) -> Found:
-    return Found(lines=lines, status="FAIL", fields=fields)
-
-
-def _pass(lines: list[str], **fields: object) -> Found:
-    return Found(lines=lines, status="PASS", fields=fields)
 
 
 def split_needs(raw: str) -> list[str]:
@@ -651,14 +643,11 @@ def _dispatch(root: Path, action: str, opts: dict, dry: bool) -> Found:
 
 
 def task(ctx) -> tuple[str, dict]:
-    args = ctx.args
-    opts = {
-        name: getattr(args, name, None)
-        for name in (
+    return _action_result(
+        ctx,
+        build_task,
+        (
             "id", "owner", "title", "status", "needs", "done_when", "resume",
             "section", "body", "body_file", "changelog", "dry_run",
-        )
-    }
-    found = build_task(_root(ctx), str(getattr(args, "action", "") or ""), opts)
-    ctx.out.extend(found.lines)
-    return found.status, {"action": str(getattr(args, "action", "") or ""), **found.fields}
+        ),
+    )

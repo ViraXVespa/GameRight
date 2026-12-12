@@ -198,12 +198,14 @@ from pathlib import Path
 from . import docio
 from gameright.core.found import (
     Found,
+    _action_result,
+    _fail,
     _gh,
     _gh_json,
     _gh_on_path,
     _git,
     _missing_root,
-    _root,
+    _pass,
 )
 
 ROADMAP_REL = "design/roadmap.yaml"
@@ -306,14 +308,6 @@ items:
 
 class _Refused(Exception):
     """A plain-words refusal: the handler turns it into a FAIL result."""
-
-
-def _fail(lines: list[str], **fields: object) -> Found:
-    return Found(lines=lines, status="FAIL", fields=fields)
-
-
-def _pass(lines: list[str], **fields: object) -> Found:
-    return Found(lines=lines, status="PASS", fields=fields)
 
 
 # ---------------------------------------------------------------------------
@@ -1340,17 +1334,26 @@ def _pen_split(rm: Roadmap) -> tuple[int, int]:
     return len(pen) - done, done
 
 
-def _pen_clause(rm: Roadmap) -> str:
-    """The in-line pen mention for headline lines: empty when
-    the pen is empty, the plain count while nothing in it is
-    done, and the split count — unfinished as the number,
-    finished noted after it — once some of it is done (#130)."""
-    open_n, done_n = _pen_split(rm)
+def _pen_phrase(open_n: int, done_n: int, lead: str) -> str:
+    """The in-line pen mention, built once for every headline
+    surface: empty when the pen is empty, the plain count while
+    nothing in it is done, and the split count — unfinished as
+    the number, finished noted after it — once some of it is
+    done (#130). ``lead`` is the surface's own connector
+    (", and " in the progress line, ", " in the list and check
+    headers)."""
     if not open_n and not done_n:
         return ""
-    if not done_n:
-        return f", and {open_n} in the holding pen"
-    return f", and {open_n} in the holding pen ({done_n} done)"
+    text = f"{lead}{open_n} in the holding pen"
+    if done_n:
+        text += f" ({done_n} done)"
+    return text
+
+
+def _pen_clause(rm: Roadmap) -> str:
+    """The progress line's pen mention (see _pen_phrase)."""
+    open_n, done_n = _pen_split(rm)
+    return _pen_phrase(open_n, done_n, ", and ")
 
 
 def _readme_pen_line(rm: Roadmap) -> str:
@@ -1579,6 +1582,88 @@ def _pen_section(rm: Roadmap, n: int) -> tuple[list[str], int]:
     return lines, n
 
 
+def _doc_table(rm: Roadmap, noun: str, rows: list) -> list[str]:
+    """The group table: one row per (group, its items) — the row
+    shape is the same in both modes; only the group noun in the
+    header differs."""
+    lines = ["", f"| {noun} | Brings | State | Progress |", "|---|---|---|---|"]
+    for group, items in rows:
+        d, t = _group_counts(rm, items)
+        state = STATE_LABELS[_group_state(rm, items)]
+        progress = f"{_bar(d, t)} {d} of {t} done" if t else "—"
+        lines.append(
+            f"| {group.id} | {group.title}{_by_suffix(group)} | {state} | {progress} |"
+        )
+    return lines
+
+
+def _remains_block(lines: list[str], n: int, heading: str, mine: list) -> int:
+    """One group's what-remains block: its heading, its items
+    numbered on from ``n`` (split into subgroups when the work
+    splits), and a trailing blank. Returns the next number."""
+    lines += [heading, ""]
+    groups = _subgroups(mine)
+    if groups is None:
+        for it in mine:
+            n += 1
+            lines.append(_remains_line(n, it))
+    else:
+        for _key, label, members in groups:
+            lines.append(f"**{label}**")
+            lines.append("")
+            for it in members:
+                n += 1
+                lines.append(_remains_line(n, it))
+            lines.append("")
+    lines.append("")
+    return n
+
+
+def _roadmap_doc_body(
+    rm: Roadmap, today: date, noun: str, rows: list, remains: list, completed: list
+) -> str:
+    """The ROADMAP.md skeleton both modes share: the front matter,
+    the group table, the what-remains sections, the stretch
+    section, the holding pen, and the completed sections.
+
+    ``rows`` is the table's (group, its items) pairs; ``remains``
+    and ``completed`` are (super-heading or None, [(heading,
+    items)]) sections in render order — a mode with a grouping
+    level above its groups (milestone mode's retired pillar
+    layering) passes its super-headings there, a flat mode passes
+    one None section."""
+    counted = rm.counted_items()
+    open_items = [it for it in counted if it.status != "done"]
+    lines = _doc_front(rm, today)
+    lines += _doc_table(rm, noun, rows)
+    lines += ["", f"## What remains ({len(open_items)})", ""]
+    if not open_items:
+        lines.append(
+            "(nothing — every piece is done)" if counted else "(no items yet)"
+        )
+    n = 0
+    for sup, blocks in remains:
+        if sup is not None:
+            lines += [sup, ""]
+        for heading, mine in blocks:
+            n = _remains_block(lines, n, heading, mine)
+    lines += _stretch_section(rm)
+    pen_lines, n = _pen_section(rm, n)
+    lines += pen_lines
+    done_items = [it for it in counted if it.status == "done"]
+    lines += [f"## Completed ({len(done_items)})", ""]
+    if not done_items:
+        lines.append("(nothing completed yet)")
+    for sup, blocks in completed:
+        if sup is not None:
+            lines += [sup, ""]
+        for heading, mine in blocks:
+            lines += [heading, ""]
+            lines += [_done_line(it) for it in mine]
+            lines.append("")
+    return "\n".join(lines).rstrip("\n") + "\n"
+
+
 def roadmap_doc(rm: Roadmap, today: date | None = None) -> str:
     """The full generated ROADMAP.md text (LF, one trailing newline).
 
@@ -1588,153 +1673,84 @@ def roadmap_doc(rm: Roadmap, today: date | None = None) -> str:
         today = date.today()
     if rm.mode == "pillars":
         return _roadmap_doc_pillars(rm, today)
-    counted = rm.counted_items()
-    pen = rm.pen_items()
-    open_items = [it for it in counted if it.status != "done"]
-    lines = _doc_front(rm, today)
     # Milestone mode only (pillar mode returned above): a valid
     # roadmap here declares no pillars — ``roadmap_problems``
     # refuses the retired #118 layering — so the table is the
     # four-column milestone table, with no pillar column to fill.
-    lines += [
-        "",
-        "| Milestone | Brings | State | Progress |",
-        "|---|---|---|---|",
+    counted = rm.counted_items()
+    rows = [
+        (m, rm.items_of(m.id))
+        for _pillar, milestones in _pillar_groups(rm)
+        for m in milestones
     ]
+    remains: list = []
+    completed: list = []
     for pillar, milestones in _pillar_groups(rm):
-        for m in milestones:
-            items = rm.items_of(m.id)
-            d, t = _group_counts(rm, items)
-            state = STATE_LABELS[_group_state(rm, items)]
-            progress = f"{_bar(d, t)} {d} of {t} done" if t else "—"
-            lines.append(
-                f"| {m.id} | {m.title}{_by_suffix(m)} | {state} | {progress} |"
-            )
-    lines += ["", f"## What remains ({len(open_items)})", ""]
-    if not open_items:
-        total = len(counted)
-        lines.append("(nothing — every piece is done)" if total else "(no items yet)")
-    n = 0
-    for pillar, milestones in _pillar_groups(rm):
+        sup = None
         if pillar is not None and any(
             rm.items_of(m.id) and any(it.status != "done" for it in rm.items_of(m.id))
             for m in milestones
         ):
-            lines += [f"### {pillar.id} — {pillar.title}", ""]
+            sup = f"### {pillar.id} — {pillar.title}"
+        blocks = []
         for m in milestones:
             mine = [
                 it for it in rm.items_of(m.id)
                 if it.status != "done" and it in counted
             ]
-            if not mine:
-                continue
-            heading = f"#### {m.id} ({len(mine)})" if pillar is not None else f"### {m.id} ({len(mine)})"
-            lines += [heading, ""]
-            groups = _subgroups(mine)
-            if groups is None:
-                for it in mine:
-                    n += 1
-                    lines.append(_remains_line(n, it))
-            else:
-                for _key, label, members in groups:
-                    lines.append(f"**{label}**")
-                    lines.append("")
-                    for it in members:
-                        n += 1
-                        lines.append(_remains_line(n, it))
-                    lines.append("")
-            lines.append("")
-    lines += _stretch_section(rm)
-    pen_lines, n = _pen_section(rm, n)
-    lines += pen_lines
-    done_items = [it for it in counted if it.status == "done"]
-    lines += [f"## Completed ({len(done_items)})", ""]
-    if not done_items:
-        lines.append("(nothing completed yet)")
-    for pillar, milestones in _pillar_groups(rm):
+            if mine:
+                heading = (
+                    f"#### {m.id} ({len(mine)})"
+                    if pillar is not None
+                    else f"### {m.id} ({len(mine)})"
+                )
+                blocks.append((heading, mine))
+        remains.append((sup, blocks))
+        sup = None
         if pillar is not None and any(
             any(it.status == "done" for it in rm.items_of(m.id)) for m in milestones
         ):
-            lines += [f"### {pillar.id} — {pillar.title}", ""]
+            sup = f"### {pillar.id} — {pillar.title}"
+        blocks = []
         for m in milestones:
             mine = [
                 it for it in rm.items_of(m.id)
                 if it.status == "done" and it in counted
             ]
-            if not mine:
-                continue
-            heading = f"#### {m.id} ({len(mine)})" if pillar is not None else f"### {m.id} ({len(mine)})"
-            lines += [heading, ""]
-            lines += [_done_line(it) for it in mine]
-            lines.append("")
-    return "\n".join(lines).rstrip("\n") + "\n"
+            if mine:
+                heading = (
+                    f"#### {m.id} ({len(mine)})"
+                    if pillar is not None
+                    else f"### {m.id} ({len(mine)})"
+                )
+                blocks.append((heading, mine))
+        completed.append((sup, blocks))
+    return _roadmap_doc_body(rm, today, "Milestone", rows, remains, completed)
 
 
 def _roadmap_doc_pillars(rm: Roadmap, today: date) -> str:
     """ROADMAP.md for a pillar-mode roadmap: the pillars are the
     groups, and the layout mirrors the milestone-mode document."""
     counted = rm.counted_items()
-    open_items = [it for it in counted if it.status != "done"]
-    lines = _doc_front(rm, today)
-    lines += [
-        "",
-        "| Pillar | Brings | State | Progress |",
-        "|---|---|---|---|",
-    ]
-    for p in rm.pillars:
-        items = rm.items_of_group(p.id)
-        d, t = _group_counts(rm, items)
-        state = STATE_LABELS[_group_state(rm, items)]
-        progress = f"{_bar(d, t)} {d} of {t} done" if t else "—"
-        lines.append(
-            f"| {p.id} | {p.title}{_by_suffix(p)} | {state} | {progress} |"
-        )
-    lines += ["", f"## What remains ({len(open_items)})", ""]
-    if not open_items:
-        lines.append(
-            "(nothing — every piece is done)" if counted else "(no items yet)"
-        )
-    n = 0
+    rows = [(p, rm.items_of_group(p.id)) for p in rm.pillars]
+    remains_blocks = []
+    completed_blocks = []
     for p in rm.pillars:
         mine = [
             it for it in rm.items_of_group(p.id)
             if it.status != "done" and it in counted
         ]
-        if not mine:
-            continue
-        lines += [f"### {p.id} — {p.title} ({len(mine)})", ""]
-        groups = _subgroups(mine)
-        if groups is None:
-            for it in mine:
-                n += 1
-                lines.append(_remains_line(n, it))
-        else:
-            for _key, label, members in groups:
-                lines.append(f"**{label}**")
-                lines.append("")
-                for it in members:
-                    n += 1
-                    lines.append(_remains_line(n, it))
-                lines.append("")
-        lines.append("")
-    lines += _stretch_section(rm)
-    pen_lines, n = _pen_section(rm, n)
-    lines += pen_lines
-    done_items = [it for it in counted if it.status == "done"]
-    lines += [f"## Completed ({len(done_items)})", ""]
-    if not done_items:
-        lines.append("(nothing completed yet)")
-    for p in rm.pillars:
+        if mine:
+            remains_blocks.append((f"### {p.id} — {p.title} ({len(mine)})", mine))
         mine = [
             it for it in rm.items_of_group(p.id)
             if it.status == "done" and it in counted
         ]
-        if not mine:
-            continue
-        lines += [f"### {p.id} — {p.title} ({len(mine)})", ""]
-        lines += [_done_line(it) for it in mine]
-        lines.append("")
-    return "\n".join(lines).rstrip("\n") + "\n"
+        if mine:
+            completed_blocks.append((f"### {p.id} — {p.title} ({len(mine)})", mine))
+    return _roadmap_doc_body(
+        rm, today, "Pillar", rows, [(None, remains_blocks)], [(None, completed_blocks)]
+    )
 
 
 def _without_pace(text: str) -> str:
@@ -1913,19 +1929,14 @@ def _set_field(lines: list[str], item: Item, key: str, value: str | None):
     return True, (insert_at - 1, len(new))
 
 
-def _pillar_insert_at(rm: Roadmap) -> int | None:
-    if rm.pillars:
-        return rm.pillars[-1].end + 1
-    if "pillars" in rm.section_lines:
-        return rm.section_lines["pillars"] + 1
-    return None
-
-
-def _milestone_insert_at(rm: Roadmap) -> int | None:
-    if rm.milestones:
-        return rm.milestones[-1].end + 1
-    if "milestones" in rm.section_lines:
-        return rm.section_lines["milestones"] + 1
+def _insert_at(rm: Roadmap, entries: list, section: str) -> int | None:
+    """The line a section's new entry goes at: just past the
+    section's last entry, else just past its header line, else
+    None (the section does not exist yet)."""
+    if entries:
+        return entries[-1].end + 1
+    if section in rm.section_lines:
+        return rm.section_lines[section] + 1
     return None
 
 
@@ -2033,14 +2044,6 @@ def _by_opt(raw: object) -> str | None:
     return value
 
 
-def _items_insert_at(rm: Roadmap) -> int | None:
-    if rm.items:
-        return rm.items[-1].end + 1
-    if "items" in rm.section_lines:
-        return rm.section_lines["items"] + 1
-    return None
-
-
 def _append_section(lines: list[str], header: str, block: list[str]) -> None:
     if lines and lines[-1] != "":
         lines.append("")
@@ -2128,7 +2131,8 @@ def _do_init(root: Path, opts: dict) -> Found:
 
 
 def _group_insert(lines: list[str], rm: Roadmap, kind: str, block: list[str]) -> None:
-    at = _pillar_insert_at(rm) if kind == "pillar" else _milestone_insert_at(rm)
+    entries = rm.pillars if kind == "pillar" else rm.milestones
+    at = _insert_at(rm, entries, f"{kind}s")
     if at is not None:
         lines[at:at] = block
     elif "items" in rm.section_lines:
@@ -2207,14 +2211,6 @@ def _do_group(root: Path, opts: dict, kind: str) -> Found:
     return _pass([f"{ROADMAP_REL}: {kind} {gid} added"], id=gid, changed=1)
 
 
-def _do_pillar(root: Path, opts: dict) -> Found:
-    return _do_group(root, opts, "pillar")
-
-
-def _do_milestone(root: Path, opts: dict) -> Found:
-    return _do_group(root, opts, "milestone")
-
-
 def _issue_value(raw: str) -> str:
     """A --issue value, canonical: one issue number or a
     comma-separated list of them, each >= 1, none repeated."""
@@ -2288,7 +2284,7 @@ def _do_add(root: Path, opts: dict) -> Found:
         pid if rm.mode == "pillars" else "", issue, needs, group,
         stretch, want, manual=manual,
     )
-    at = _items_insert_at(rm)
+    at = _insert_at(rm, rm.items, "items")
     if at is None:
         _append_section(lines, "items:", block)
     else:
@@ -2411,9 +2407,7 @@ def _do_list(root: Path, rm: Roadmap, today: date) -> Found:
         f"{total} items, {done} done"
     )
     if pen:
-        header += f", {pen_open} in the holding pen"
-        if pen_done:
-            header += f" ({pen_done} done)"
+        header += _pen_phrase(pen_open, pen_done, ", ")
     stretch = rm.stretch_items()
     if stretch and not rm.stretch_phase():
         header += f", {len(stretch)} stretch beyond the plan"
@@ -2682,9 +2676,7 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
         f"{total} item(s), {done} done"
     ]
     if pen or pen_done:
-        lines[0] += f", {pen} in the holding pen"
-        if pen_done:
-            lines[0] += f" ({pen_done} done)"
+        lines[0] += _pen_phrase(pen, pen_done, ", ")
     stretch = eff.stretch_items()
     if stretch and not eff.stretch_phase():
         lines[0] += f", {len(stretch)} stretch beyond the plan"
@@ -2757,9 +2749,17 @@ def _issue_record(raw: object) -> tuple[int, dict] | None:
     }
 
 
+def _universe_info(lines: list[str], repo: str, **counts: int) -> Found:
+    """The degraded-read INFO both GitHub-side actions answer with:
+    the repo, zero issues read, and the action's own counters at
+    zero — each action names its counters, in its own order."""
+    return Found(
+        lines=lines, status="INFO", fields={"repo": repo, "issues": 0, **counts}
+    )
+
+
 def _issues_info(lines: list[str], repo: str = "") -> Found:
-    return Found(lines=lines, status="INFO",
-                 fields={"repo": repo, "issues": 0, "drift": 0})
+    return _universe_info(lines, repo, drift=0)
 
 
 def _read_universe(
@@ -3149,9 +3149,9 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
 
 
 def _sync_info(lines: list[str], repo: str = "") -> Found:
-    return Found(lines=lines, status="INFO",
-                 fields={"repo": repo, "issues": 0, "changed": 0,
-                         "pulled": 0, "imported": 0, "conflicts": 0})
+    return _universe_info(
+        lines, repo, changed=0, pulled=0, imported=0, conflicts=0
+    )
 
 
 def _issue_item_id(title: str, num: int, taken: set[str]) -> str:
@@ -3273,7 +3273,7 @@ def _do_sync(root: Path, opts: dict) -> Found:
         taken.add(iid)
         status = "done" if rec["state"] == "CLOSED" else "planned"
         block = _item_block(iid, title, "", "", str(num), "", "", "", "")
-        at = _items_insert_at(rm)
+        at = _insert_at(rm, rm.items, "items")
         if at is None:
             before_len = len(lines)
             _append_section(lines, "items:", block)
@@ -3397,9 +3397,9 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
             fields={"count": 0},
         )
     if action == "pillar":
-        return _do_pillar(root, opts)
+        return _do_group(root, opts, "pillar")
     if action == "milestone":
-        return _do_milestone(root, opts)
+        return _do_group(root, opts, "milestone")
     if action == "add":
         return _do_add(root, opts)
     if action == "set":
@@ -3436,18 +3436,14 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
 
 
 def roadmap(ctx) -> tuple[str, dict]:
-    args = ctx.args
-    opts = {
-        name: getattr(args, name, None)
-        for name in (
-            "id", "title", "milestone", "pillar", "status", "needs", "want",
-            "issue", "manual", "repo", "mode", "stretch", "by", "dry_run",
-        )
-    }
     # The CLI flag is --subgroup (the CLI's --group is its phase-group
     # selector); the source field it writes is `group:`.
-    opts["group"] = getattr(args, "subgroup", None)
-    action = str(getattr(args, "action", "") or "")
-    found = build_roadmap(_root(ctx), action, opts)
-    ctx.out.extend(found.lines)
-    return found.status, {"action": action, **found.fields}
+    return _action_result(
+        ctx,
+        build_roadmap,
+        (
+            "id", "title", "milestone", "pillar", "status", "needs", "want",
+            "issue", "manual", "repo", "mode", "stretch", "by", "dry_run",
+        ),
+        aliases={"group": "subgroup"},
+    )
