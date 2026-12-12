@@ -173,7 +173,7 @@
   },
   {
     "path": "packages/gameright-godot-shot/tests/test_shot2.py",
-    "bytes": 136860
+    "bytes": 136822
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/gates.py",
