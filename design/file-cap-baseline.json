@@ -300,8 +300,28 @@
     "bytes": 15371
   },
   {
+    "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
+    "bytes": 12726
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
+    "bytes": 17296
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
+    "bytes": 12683
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/loadgraph.py",
+    "bytes": 54837
+  },
+  {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 139378
+    "bytes": 11855
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
+    "bytes": 13965
   },
   {
     "path": "packages/gameright-prove/tests/test_botstatus.py",
