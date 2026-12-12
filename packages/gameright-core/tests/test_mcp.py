@@ -163,7 +163,7 @@ class DispatchTests(ServerTestCase):
         self.assertTrue(result["isError"])
         self.assertIn("itself", result_text(result))
 
-    def test_failing_command_result_text_contains_the_result_line(self):
+    def test_failing_command_reports_is_error_with_its_output(self):
         # check on a tree whose diff names files with no changelog entry
         # is a FAIL verdict: a tool result, not a protocol error.
         result = call_tool(
@@ -171,6 +171,7 @@ class DispatchTests(ServerTestCase):
             "gameright_doc_changelog",
             {"action": "next", "root": str(Path(self._tmp.name) / "missing")},
         )
+        self.assertTrue(result["isError"])
         self.assertIn("RESULT", result_text(result))
 
 
