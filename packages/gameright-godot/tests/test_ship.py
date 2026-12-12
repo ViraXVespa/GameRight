@@ -1,6 +1,5 @@
 """Ship tests: mips, postexport, notes, export, ship targets."""
 import hashlib
-import io
 import json
 import os
 import sys
@@ -13,7 +12,8 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
-from gameright.core import cli
+import fixtures  # noqa: E402
+
 from gameright.godot.ship import (
     _version_label,
     build_mips,
@@ -464,13 +464,8 @@ class VersionLabelTests(TreeCase):
 
 
 class CliTests(TreeCase):
-    def run_cli(self, argv):
-        stream = io.StringIO()
-        code = cli.main(argv, stream=stream, log_root=Path(self._tmp.name) / "wdb-logs")
-        return code, stream.getvalue()
-
     def test_ship_about_lists_commands(self):
-        code, out = self.run_cli(["ship", "about"])
+        code, out = fixtures.run_cli(["ship", "about"], Path(self._tmp.name) / "wdb-logs")
         self.assertEqual(code, 0)
         for name in ("mips", "export", "postexport", "notes"):
             self.assertIn(f"ship {name}", out)
@@ -488,7 +483,7 @@ class CliTests(TreeCase):
         cwd = os.getcwd()
         os.chdir(parent)
         try:
-            code, out = self.run_cli(["ship", "notes", "--root", "proj1"])
+            code, out = fixtures.run_cli(["ship", "notes", "--root", "proj1"], Path(self._tmp.name) / "wdb-logs")
         finally:
             os.chdir(cwd)
         self.assertEqual(code, 0, out)
@@ -499,16 +494,16 @@ class CliTests(TreeCase):
     def test_notes_absolute_root_default_site(self):
         project = self.root / "proj1"
         (project / "scripts" / "data").mkdir(parents=True)
-        code, out = self.run_cli(["ship", "notes", "--root", str(project)])
+        code, out = fixtures.run_cli(["ship", "notes", "--root", str(project)], Path(self._tmp.name) / "wdb-logs")
         self.assertEqual(code, 0, out)
         self.assertTrue((project / "site" / "data" / "notes.js").is_file())
 
     def test_notes_explicit_relative_site_stays_root_relative(self):
         project = self.root / "proj1"
         (project / "scripts" / "data").mkdir(parents=True)
-        code, out = self.run_cli(
-            ["ship", "notes", "--root", str(project), "--site", "elsewhere"]
-        )
+        code, out = fixtures.run_cli(
+            ["ship", "notes", "--root", str(project), "--site", "elsewhere"],
+            Path(self._tmp.name) / "wdb-logs")
         self.assertEqual(code, 0, out)
         self.assertTrue((project / "elsewhere" / "data" / "notes.js").is_file())
         self.assertFalse((project / "site").exists())
@@ -814,24 +809,19 @@ class ShipCheckTests(TemplatesCase):
 
 
 class TargetRefusalTests(TemplatesCase):
-    def run_cli(self, argv):
-        stream = io.StringIO()
-        code = cli.main(argv, stream=stream, log_root=Path(self._tmp.name) / "wdb-logs")
-        return code, stream.getvalue()
-
     def test_postexport_refuses_on_an_itch_tree(self):
         make_itch_tree(self.root)
         out = make_export_dir(self.root)
-        code, text = self.run_cli(
-            ["ship", "postexport", str(out), "--root", str(self.root)]
-        )
+        code, text = fixtures.run_cli(
+            ["ship", "postexport", str(out), "--root", str(self.root)],
+            Path(self._tmp.name) / "wdb-logs")
         self.assertEqual(code, 1)
         self.assertIn("itch", text)
         self.assertFalse((out / "build_id.txt").exists())
 
     def test_notes_refuses_on_an_itch_tree(self):
         make_itch_tree(self.root)
-        code, text = self.run_cli(["ship", "notes", "--root", str(self.root)])
+        code, text = fixtures.run_cli(["ship", "notes", "--root", str(self.root)], Path(self._tmp.name) / "wdb-logs")
         self.assertEqual(code, 1)
         self.assertIn("itch", text)
         self.assertFalse((self.root / "site").exists())
@@ -839,14 +829,14 @@ class TargetRefusalTests(TemplatesCase):
     def test_export_dispatches_to_the_itch_path(self):
         exe = make_itch_tree(self.root)
         with self.templates_env():
-            code, text = self.run_cli(
+            code, text = fixtures.run_cli(
                 [
                     "ship", "export",
                     "--root", str(self.root),
                     "--godot", str(exe),
                     "--zip",
-                ]
-            )
+                ],
+                Path(self._tmp.name) / "wdb-logs")
         self.assertEqual(code, 0, text)
         self.assertTrue(
             (self.root / "build" / "TestGame-0.2.0-windows.zip").is_file()
@@ -855,9 +845,9 @@ class TargetRefusalTests(TemplatesCase):
     def test_check_command_passes_a_ready_itch_tree(self):
         exe = make_itch_tree(self.root)
         with self.templates_env():
-            code, text = self.run_cli(
-                ["ship", "check", "--root", str(self.root), "--godot", str(exe)]
-            )
+            code, text = fixtures.run_cli(
+                ["ship", "check", "--root", str(self.root), "--godot", str(exe)],
+                Path(self._tmp.name) / "wdb-logs")
         self.assertEqual(code, 0, text)
         self.assertIn("ship target: itch", text)
 
@@ -998,14 +988,9 @@ class ContentCheckTests(TreeCase):
 
 
 class ContentCliTests(TreeCase):
-    def run_cli(self, argv):
-        stream = io.StringIO()
-        code = cli.main(argv, stream=stream, log_root=Path(self._tmp.name) / "wdb-logs")
-        return code, stream.getvalue()
-
     def test_export_dispatches_to_the_content_assembly(self):
         make_content_tree(self.root)
-        code, text = self.run_cli(["ship", "export", "--root", str(self.root)])
+        code, text = fixtures.run_cli(["ship", "export", "--root", str(self.root)], Path(self._tmp.name) / "wdb-logs")
         self.assertEqual(code, 0, text)
         self.assertIn("content site", text)
         out = self.root / "_out" / "web"
@@ -1014,16 +999,16 @@ class ContentCliTests(TreeCase):
 
     def test_check_command_passes_a_content_tree(self):
         make_content_tree(self.root)
-        code, text = self.run_cli(["ship", "check", "--root", str(self.root)])
+        code, text = fixtures.run_cli(["ship", "check", "--root", str(self.root)], Path(self._tmp.name) / "wdb-logs")
         self.assertEqual(code, 0, text)
         self.assertIn("content site", text)
 
     def test_debug_on_a_content_tree_is_info_and_exports_nothing(self):
         make_content_tree(self.root)
-        code, text = self.run_cli(
+        code, text = fixtures.run_cli(
             ["ship", "export", "--root", str(self.root), "--debug",
-             "--out", str(self.root / "scratch")]
-        )
+             "--out", str(self.root / "scratch")],
+            Path(self._tmp.name) / "wdb-logs")
         self.assertEqual(code, 0, text)
         self.assertIn("content site", text)
         self.assertFalse((self.root / "scratch").exists())

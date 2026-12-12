@@ -29,7 +29,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 19836
+    "bytes": 20863
   },
   {
     "path": "packages/gameright-core/src/gameright/core/session.py",
@@ -169,11 +169,11 @@
   },
   {
     "path": "packages/gameright-godot-shot/tests/test_shot.py",
-    "bytes": 37682
+    "bytes": 37208
   },
   {
     "path": "packages/gameright-godot-shot/tests/test_shot2.py",
-    "bytes": 137077
+    "bytes": 136860
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/gates.py",
@@ -221,15 +221,15 @@
   },
   {
     "path": "packages/gameright-godot/tests/test_lint.py",
-    "bytes": 27143
+    "bytes": 27003
   },
   {
     "path": "packages/gameright-godot/tests/test_prove.py",
-    "bytes": 16475
+    "bytes": 16069
   },
   {
     "path": "packages/gameright-godot/tests/test_ship.py",
-    "bytes": 40423
+    "bytes": 40290
   },
   {
     "path": "packages/gameright-img/src/gameright/img/img.py",

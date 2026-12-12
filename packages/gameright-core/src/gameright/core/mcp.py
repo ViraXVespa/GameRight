@@ -30,6 +30,20 @@ no rule — a third-party toolset this table predates — is treated as
 writing: the safe direction for a read-only default. A test in
 ``tests/test_mcp.py`` pins the table against the full registry, so a
 new built-in command cannot ship unclassified.
+
+Deriving the table from registry metadata was evaluated (issue
+#298) and refused. Twenty-six of the eighty-five rules are predicates
+over argument *values* — which ``action`` a doc verb is given,
+whether a writer's ``--dry-run`` / ``--check`` escape hatch is set —
+and a definition declares an argument's shape, never which of its
+values write; that is handler semantics the registry does not carry.
+A declared access class could not express the predicates, so
+derivation would split one classification across two sources and
+still leave a hand table behind; and a defaulted metadata field
+could pass a new command silently, where the hand table plus the pin
+fails loudly. The classification stays hand-kept here — it is this
+server's read-only posture, stated where the server is — and the
+test pin against the full registry is the accepted guard.
 """
 from __future__ import annotations
 
@@ -67,7 +81,9 @@ class _UnknownMethod(ValueError):
 # a callable answers whether *this call* writes from its arguments
 # (keys as in the tool schema, dashes as underscores) — keying on the
 # CLI's own escape hatches: a --dry-run / --check / --list run of a
-# writer writes nothing.
+# writer writes nothing. Hand-kept on purpose: the module docstring
+# records the issue #298 evaluation that refused deriving this table
+# from the registry; the test pin is the accepted guard.
 
 
 def _flag(args: dict, name: str) -> bool:

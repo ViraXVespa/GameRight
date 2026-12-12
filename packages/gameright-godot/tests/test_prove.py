@@ -5,7 +5,6 @@ The generic half's tests (contracts, catalogs, load-graph, docs-size,
 selftests, the prove umbrella) live in packages/gameright-prove/tests,
 mirroring the step-4 split; the gates' tests are in test_gates.py and
 the godot-qa bridges' in the root suite's gameright-godot bridge test."""
-import io
 import sys
 import tempfile
 import unittest
@@ -14,7 +13,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
-from gameright.core import cli
 from gameright.godot.prove import dupes_check, script_cap, unused_check
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -238,26 +236,21 @@ class DispatchTests(unittest.TestCase):
         self.tree.mkdir()
         write(self.tree, "scripts/a.gd", "extends Node\n")
 
-    def run_cli(self, argv):
-        stream = io.StringIO()
-        code = cli.main(argv, stream=stream, log_root=Path(self.log_root))
-        return code, stream.getvalue().splitlines()
-
     def test_prove_group_lists_the_new_commands(self):
-        code, lines = self.run_cli(["prove"])
+        code, lines = fixtures.run_cli(["prove"], self.log_root, lines=True)
         self.assertEqual(code, 0)
         for name in ("contracts", "catalogs", "script-cap", "load-graph",
                      "docs-size", "selftests", "prove"):
             self.assertTrue(any(f"gameright prove {name}" in line for line in lines), name)
 
     def test_script_cap_dispatches_and_passes(self):
-        code, lines = self.run_cli(["prove", "script-cap", "--root", str(self.tree)])
+        code, lines = fixtures.run_cli(["prove", "script-cap", "--root", str(self.tree)], self.log_root, lines=True)
         self.assertEqual(code, 0)
         self.assertTrue(lines[-1].startswith("RESULT PASS"))
 
     def test_failing_check_exits_1(self):
         write(self.tree, "scripts/A.gd", "extends Node\n")
-        code, lines = self.run_cli(["prove", "script-cap", "--root", str(self.tree)])
+        code, lines = fixtures.run_cli(["prove", "script-cap", "--root", str(self.tree)], self.log_root, lines=True)
         self.assertEqual(code, 1)
         self.assertTrue(lines[-1].startswith("RESULT FAIL"))
 
@@ -275,18 +268,13 @@ class NegativeDisplayLimitTests(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.base = Path(self._tmp.name)
 
-    def run_cli(self, argv):
-        stream = io.StringIO()
-        code = cli.main(argv, stream=stream, log_root=self.base)
-        return code, stream.getvalue()
-
     def test_dupes_negative_top_refused(self):
         tree = fixtures.dupes_tree(self.base / "dupes")
         found = dupes_check(tree, top=-100)
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["error"], "negative-top")
-        code, text = self.run_cli(
-            ["prove", "dupes", "--top", "-100", "--root", str(tree)])
+        code, text = fixtures.run_cli(
+            ["prove", "dupes", "--top", "-100", "--root", str(tree)], self.base)
         self.assertEqual(code, 1, text)
         self.assertIn("RESULT FAIL", text)
         self.assertIn("--top must be 0 or more", text)
@@ -304,8 +292,8 @@ class NegativeDisplayLimitTests(unittest.TestCase):
         found = unused_check(tree, limit=-1)
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["error"], "negative-limit")
-        code, text = self.run_cli(
-            ["prove", "unused", "--limit", "-1", "--root", str(tree)])
+        code, text = fixtures.run_cli(
+            ["prove", "unused", "--limit", "-1", "--root", str(tree)], self.base)
         self.assertEqual(code, 1, text)
         self.assertIn("RESULT FAIL", text)
         self.assertIn("--limit must be 0 or more", text)
@@ -331,11 +319,6 @@ class NegativeThresholdTests(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.base = Path(self._tmp.name)
 
-    def run_cli(self, argv):
-        stream = io.StringIO()
-        code = cli.main(argv, stream=stream, log_root=self.base)
-        return code, stream.getvalue()
-
     def test_dupes_negative_thresholds_refused(self):
         tree = fixtures.dupes_tree(self.base / "dupes")
         for kw, error in (
@@ -348,8 +331,8 @@ class NegativeThresholdTests(unittest.TestCase):
             found = dupes_check(tree, **kw)
             self.assertEqual(found.status, "FAIL", (kw, found.lines))
             self.assertEqual(found.fields["error"], error)
-        code, text = self.run_cli(
-            ["prove", "dupes", "--min-lines", "-2", "--root", str(tree)])
+        code, text = fixtures.run_cli(
+            ["prove", "dupes", "--min-lines", "-2", "--root", str(tree)], self.base)
         self.assertEqual(code, 1, text)
         self.assertIn("RESULT FAIL", text)
         self.assertIn("--min-lines must be 0 or more", text)
@@ -366,8 +349,8 @@ class NegativeThresholdTests(unittest.TestCase):
         found = script_cap(tree, limit=-1)
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["error"], "negative-limit")
-        code, text = self.run_cli(
-            ["prove", "script-cap", "--limit", "-1", "--root", str(tree)])
+        code, text = fixtures.run_cli(
+            ["prove", "script-cap", "--limit", "-1", "--root", str(tree)], self.base)
         self.assertEqual(code, 1, text)
         self.assertIn("RESULT FAIL", text)
         self.assertIn("--limit must be 0 or more", text)
