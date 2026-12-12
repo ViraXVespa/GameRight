@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.2.4",
-    "commands": 89,
-    "registry_sha256": "b05d242b7993fbf81494602aee1464c689b7c64d45649ac64d1d07b326e86996"
+    "commands": 92,
+    "registry_sha256": "c20409fe6e436bfbe9d0c21cb893114ddd520e836ae3f401b54fb668ff175c30"
   },
   "tools": [
     {
@@ -2221,6 +2221,116 @@
           "out": {
             "type": "string",
             "description": "Folder for the PNGs (default: <root>/_logs/frames)."
+          },
+          "root": {
+            "type": "string",
+            "description": "Tree to look in (default: the project tree the working directory is in)."
+          }
+        },
+        "required": [
+          "clip"
+        ]
+      }
+    },
+    {
+      "name": "gameright_media_freezescan",
+      "description": "Per-clip freeze statistics (runs, frozen total, worst run) from ffmpeg's freezedetect \u2014 the first-pass motion check, with optional verdict limits.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clips": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The clip(s) to scan."
+          },
+          "noise": {
+            "type": "number",
+            "default": -55.0,
+            "description": "freezedetect noise threshold, dB (frames quieter than this count as frozen)."
+          },
+          "min_dur": {
+            "type": "number",
+            "default": 0.4,
+            "description": "Shortest still stretch that counts as a freeze run, seconds."
+          },
+          "max_worst": {
+            "type": "number",
+            "description": "Fail any clip whose worst freeze run exceeds this many seconds."
+          },
+          "max_total": {
+            "type": "number",
+            "description": "Fail any clip whose frozen total exceeds this many seconds."
+          },
+          "root": {
+            "type": "string",
+            "description": "Tree to look in (default: the project tree the working directory is in)."
+          }
+        },
+        "required": [
+          "clips"
+        ]
+      }
+    },
+    {
+      "name": "gameright_media_joincheck",
+      "description": "Verify a joined file against its source segments: sequential frame counts, boundary frames classified against both sides, and the exit frame held to its max-diff contract.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "joined": {
+            "type": "string",
+            "description": "The joined file."
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The source segments, in assembly order (two or more)."
+          },
+          "tol": {
+            "type": "number",
+            "default": 3.0,
+            "description": "Boundary tolerance: the mean per-channel difference a frame may sit from its own side and still be that side's frame."
+          },
+          "exit_tol": {
+            "type": "integer",
+            "default": 0,
+            "description": "Exit contract: the largest channel difference allowed between the joined file's last frame and the last segment's."
+          },
+          "root": {
+            "type": "string",
+            "description": "Tree to look in (default: the project tree the working directory is in)."
+          }
+        },
+        "required": [
+          "joined",
+          "segments"
+        ]
+      }
+    },
+    {
+      "name": "gameright_media_seqextract",
+      "description": "Extract named frames by sequential decode \u2014 the extractor that stays honest on joined files whose stream parameters change mid-stream, where ffmpeg's frame-counting filters restart their count.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clip": {
+            "type": "string",
+            "description": "The clip."
+          },
+          "at": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Frame index: f40 or 40 (0-based, by the sequential count); repeatable. At least one is required."
+          },
+          "out": {
+            "type": "string",
+            "description": "Folder for the PNGs (default: <root>/_logs/seqextract)."
           },
           "root": {
             "type": "string",

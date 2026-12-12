@@ -42,6 +42,19 @@ working CLI without this group.
   sampled from a clip by position (head/mid/tail by default, or
   named percents, times and frame indices), one PNG and one
   manifest line per position, built on ffmpeg/ffprobe.
+- The verification group (issue #385) — the verify-side companions
+  to the group's output, registered from `definitions_verify`:
+  `gameright.media.seqframes` (the sequential-decode frame engine:
+  it decodes the stream and counts the frames itself, so it stays
+  honest where ffmpeg's frame-counting filters restart their count
+  on a mid-stream parameter change), `gameright.media.seqextract`
+  — `gameright media seqextract`: named frames extracted by that
+  count; `gameright.media.joincheck` — `gameright media joincheck`:
+  a joined file verified against its source segments (sequential
+  counts, boundary classification, the exit-frame contract; writes
+  nothing); `gameright.media.freezescan` — `gameright media
+  freezescan`: per-clip freeze statistics from freezedetect, with
+  optional verdict limits (writes nothing).
 - `gameright.media.promo` — the promo styling of wipe/ba (chip
   labels, eased grip divider, end cards).
 - `gameright.media.track` — portrait subject-tracking fills
