@@ -35,5 +35,5 @@ get = "Install fontconfig (apt: `sudo apt-get install fontconfig`). Only caption
 kind = "python-module"
 required = false
 module = "PIL"
-needed_by = "gameright media clip mark — draws its overlay with Pillow; the media test suite also uses it when present"
+needed_by = "gameright media clip mark — draws its overlay with Pillow; gameright media letter — letters panels with Pillow; gameright media book — composes the pages and PDF with Pillow; the media test suite also uses it when present"
 get = "Install it into the Python running gameright: `python3 -m pip install Pillow`."

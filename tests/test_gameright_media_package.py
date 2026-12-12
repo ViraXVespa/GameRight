@@ -22,7 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "packages" / "gameright-media"
 CORE = ROOT / "packages" / "gameright-core"
 MODULES = (
-    "__init__", "clip", "compose", "definitions", "promo", "sfx", "track",
+    "__init__", "book", "clip", "compose", "definitions", "definitions_book",
+    "lettering", "panelbook", "panelbook_draw", "promo", "sfx", "track",
 )
 MOVED_FROM_WDBTOOLS = ("media_clip", "media_compose", "media_promo", "media_sfx", "media_track")
 
@@ -30,14 +31,15 @@ STANDALONE_SCRIPT = r"""
 import sys
 
 from gameright.core.registry import Registry
-from gameright.media import clip, compose, definitions, promo, sfx, track
+from gameright.media import book, clip, compose, definitions, lettering
+from gameright.media import panelbook, panelbook_draw, promo, sfx, track
 
 assert "wdbtools" not in sys.modules, "gameright-media imported wdbtools at import time"
 
 registry = Registry()
 definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
-assert ids == ["media about", "media animatic", "media audiocheck", "media clip", "media frames", "media freezescan", "media joincheck", "media seqextract", "media sfx"], ids
+assert ids == ["media about", "media animatic", "media audiocheck", "media book", "media clip", "media frames", "media freezescan", "media joincheck", "media letter", "media seqextract", "media sfx"], ids
 
 assert len(sfx.sine(440, 0.1)) == 2205
 assert len(sfx.noise(0.1, seed=0.0)) == 2205
