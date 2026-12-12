@@ -326,11 +326,6 @@ def _stamp_report(root: Path, registry: Registry) -> list[tuple[str, str]]:
     return problems
 
 
-def stamp_problems(root: Path, registry: Registry) -> list[str]:
-    """Plain-words stamp/content problems for every generated file."""
-    return [line for _name, line in _stamp_report(root, registry)]
-
-
 def write_all(root: Path, registry: Registry) -> list[str]:
     target = root / "generated"
     target.mkdir(parents=True, exist_ok=True)
