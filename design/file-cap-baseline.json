@@ -145,7 +145,7 @@
   },
   {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/driver.py",
-    "bytes": 18896
+    "bytes": 19637
   },
   {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/flows.py",
@@ -165,7 +165,7 @@
   },
   {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/record.py",
-    "bytes": 55272
+    "bytes": 55431
   },
   {
     "path": "packages/gameright-godot-shot/tests/test_shot.py",
@@ -173,7 +173,7 @@
   },
   {
     "path": "packages/gameright-godot-shot/tests/test_shot2.py",
-    "bytes": 136822
+    "bytes": 140022
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/gates.py",

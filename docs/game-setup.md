@@ -142,7 +142,15 @@ restart.
   listed in the [godot-shot page](godot-shot.md) and the
   toolset's package README. There is no compatibility
   spelling: a new game implements `--gameright-shot-*` from
-  the start.
+  the start. One clause of that protocol binds movie runs in
+  particular: when `--gameright-shot-movie=1` arrives, the
+  driver leaves the booted scenario scene sitting in the
+  root viewport as the tree's current scene for the entire
+  recording, instead of lifting it into a capture viewport
+  the way stills are framed — a lifted scene stops being
+  `current_scene`, and gameplay logic gated on that scene
+  (an automated playtest waiting for the dungeon, in the
+  field report behind #389) then never wakes up.
 - **The gates run against the real project.** The runtime
   gates (`gameright prove gd-load`, `import`, `smoke`,
   `warnscan`, `build`) need a Godot binary and a tree with a
