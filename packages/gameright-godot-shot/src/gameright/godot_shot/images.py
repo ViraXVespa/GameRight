@@ -11,6 +11,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -705,10 +706,22 @@ OCR_OK_CONF, OCR_OK_XH, OCR_OK_CONTRAST, OCR_OK_MATCH = 80.0, 9.0, 4.5, 0.8
 
 
 def tesseract_exe() -> str:
-    """The Tesseract binary: $WDB_TESSERACT, then PATH (deps.toml)."""
-    env = os.environ.get("WDB_TESSERACT", "")
+    """The Tesseract binary: $GAMERIGHT_TESSERACT, then the deprecated
+    $WDB_TESSERACT (issue #303: honoured for one release as a fallback,
+    with the notice below), then PATH (deps.toml)."""
+    env = os.environ.get("GAMERIGHT_TESSERACT", "")
     if env and Path(env).is_file():
         return env
+    legacy = os.environ.get("WDB_TESSERACT", "")
+    if legacy and Path(legacy).is_file():
+        print(
+            "Note: $WDB_TESSERACT is the old name for the Tesseract "
+            "setting and is deprecated — set $GAMERIGHT_TESSERACT "
+            "instead. The old name is honoured for this release only "
+            "and will stop working in the next one.",
+            file=sys.stderr,
+        )
+        return legacy
     return shutil.which("tesseract") or ""
 
 
@@ -892,7 +905,8 @@ def build_ocr(pngs: list[Path], box_text: str = "", expect: str = "",
     if not exe:
         return Found(
             lines=[
-                "Tesseract is not installed (looked at $WDB_TESSERACT, then PATH).",
+                "Tesseract is not installed (looked at $GAMERIGHT_TESSERACT, "
+                "then the deprecated $WDB_TESSERACT, then PATH).",
                 "It is a declared, required dependency of these tools (deps.toml): "
                 "install it (apt: `sudo apt-get install tesseract-ocr`) and run "
                 "`gameright prove deps` to prove the setup. OCR does not skip silently.",
