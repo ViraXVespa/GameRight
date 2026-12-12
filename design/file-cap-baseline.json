@@ -101,7 +101,7 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 128396
+    "bytes": 128157
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/scaffold.py",
@@ -129,7 +129,7 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 107464
+    "bytes": 107370
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py",
