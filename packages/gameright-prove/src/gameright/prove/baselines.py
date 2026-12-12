@@ -10,6 +10,16 @@ The cap checks (file-cap, and the Godot toolset's script-cap)
 record duplicate basenames in the same file (issue #338): a
 ``{"dupe", "paths"}`` record beside the ``{"path", "bytes"}``
 ones, judged by the same standing / new / grown / stale split.
+
+A baseline is the user's committed record, not the writer's
+schema: an entry may carry keys beyond the ones the check
+judges by — a per-entry ``note``, say — and a re-save carries
+every such key forward untouched (issue #463). Only the values
+the re-save exists to update (a size entry's ``bytes``, a dupe
+entry's ``paths``) and the entries added or removed under the
+checks' standing rules may change; the writers read the
+standing file back before they rewrite it so nothing the user
+wrote is silently eaten.
 """
 from __future__ import annotations
 
@@ -84,10 +94,57 @@ def _load_size_baseline(root: Path, rel: str) -> tuple[dict[str, int] | None, st
     return entries, ""
 
 
+def _prior_baseline_entries(
+    root: Path, rel: str
+) -> tuple[dict[str, dict], dict[str, dict]]:
+    """({path: record}, {dupe: record}) — the raw records standing
+    at rel, for a re-save to carry forward (issue #463).
+
+    Lenient where the loaders are strict: a file that stands but
+    cannot be read as a list of records carries nothing forward,
+    because a re-save is also the remedy for a broken baseline
+    and must never refuse to write. Records are keyed by their
+    "path" / "dupe" when it names one; a later record for the
+    same name stands over an earlier one, as in the loaders."""
+    path = root / rel
+    if not path.is_file():
+        return {}, {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return {}, {}
+    if not isinstance(data, list):
+        return {}, {}
+    sizes: dict[str, dict] = {}
+    dupes: dict[str, dict] = {}
+    for entry in data:
+        if not isinstance(entry, dict):
+            continue
+        name = entry.get("path")
+        if isinstance(name, str) and name:
+            sizes[name] = entry
+            continue
+        name = entry.get("dupe")
+        if isinstance(name, str) and name:
+            dupes[name] = entry
+    return sizes, dupes
+
+
 def _write_size_baseline(root: Path, rel: str, over: dict[str, int]) -> None:
     """Write the standing over map as a baseline file: the records
-    sorted by path, so the file diffs cleanly as debt is paid down."""
-    payload = [{"path": path, "bytes": over[path]} for path in sorted(over)]
+    sorted by path, so the file diffs cleanly as debt is paid down.
+
+    A record that already stands for a path is carried forward
+    whole — only its "bytes" is updated to the measured size —
+    so keys the writer does not judge by (a "note", any extra
+    annotation) survive the re-save untouched (issue #463)."""
+    prior, _prior_dupes = _prior_baseline_entries(root, rel)
+    payload = []
+    for path in sorted(over):
+        record = dict(prior.get(path) or {"path": path})
+        record["path"] = path
+        record["bytes"] = over[path]
+        payload.append(record)
     target = root / rel
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -274,11 +331,25 @@ def _write_cap_baseline(
     """Write the standing over map and dupe map as one baseline
     file: size records sorted by path, then dupe records sorted
     by basename with their paths sorted, so the file diffs
-    cleanly as debt is paid down."""
-    payload = [{"path": path, "bytes": over[path]} for path in sorted(over)]
-    payload += [
-        {"dupe": base, "paths": sorted(dupes[base])} for base in sorted(dupes)
-    ]
+    cleanly as debt is paid down.
+
+    As in the size writer, a record that already stands — for a
+    path, or for a duplicate basename — is carried forward whole
+    with only the judged value ("bytes" / "paths") updated, so
+    a "note" or any other extra key survives the re-save
+    untouched (issue #463)."""
+    prior, prior_dupes = _prior_baseline_entries(root, rel)
+    payload = []
+    for path in sorted(over):
+        record = dict(prior.get(path) or {"path": path})
+        record["path"] = path
+        record["bytes"] = over[path]
+        payload.append(record)
+    for base in sorted(dupes):
+        record = dict(prior_dupes.get(base) or {"dupe": base})
+        record["dupe"] = base
+        record["paths"] = sorted(dupes[base])
+        payload.append(record)
     target = root / rel
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
