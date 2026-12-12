@@ -209,7 +209,7 @@
   },
   {
     "path": "packages/gameright-godot/src/godot_qa/unused.py",
-    "bytes": 25554
+    "bytes": 25108
   },
   {
     "path": "packages/gameright-godot/tests/test_extract.py",
