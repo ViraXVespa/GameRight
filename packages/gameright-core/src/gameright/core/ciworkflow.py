@@ -48,7 +48,7 @@ already covered by the pull_request runs — does not pay twice.
 """
 from __future__ import annotations
 
-from .cisteps import _install_step, _pip_cache_step, _run_lines, _version_step
+from .cisteps import _job_setup_steps, _run_lines
 
 # Surface keys in job order, in the workflow and the report.
 SURFACE_ORDER = (
@@ -87,15 +87,7 @@ def _plain_job(job: str, step_name: str, command: str) -> list[str]:
         f"  {job}:",
         "    if: github.event_name != 'push' || "
         "github.ref_name == github.event.repository.default_branch",
-        "    runs-on: ubuntu-latest",
-        "    steps:",
-        "      - uses: actions/checkout@v4",
-        "      - uses: actions/setup-python@v5",
-        "        with:",
-        '          python-version: "3.12"',
-        *_pip_cache_step(),
-        *_install_step(),
-        *_version_step(),
+        *_job_setup_steps(),
         f"      - name: {step_name}",
         *_run_lines(command),
     ]
@@ -153,15 +145,7 @@ def _changelog_job() -> list[str]:
     return [
         "  changelog:",
         "    if: github.event_name == 'pull_request'",
-        "    runs-on: ubuntu-latest",
-        "    steps:",
-        "      - uses: actions/checkout@v4",
-        "      - uses: actions/setup-python@v5",
-        "        with:",
-        '          python-version: "3.12"',
-        *_pip_cache_step(),
-        *_install_step(),
-        *_version_step(),
+        *_job_setup_steps(),
         *_fetch_base_step(with_tags=True),
         "      - name: Check the change set's changelog entry",
         "        env:",
@@ -180,15 +164,7 @@ def _prove_job() -> list[str]:
     return [
         "  prove:",
         "    if: github.event_name == 'pull_request'",
-        "    runs-on: ubuntu-latest",
-        "    steps:",
-        "      - uses: actions/checkout@v4",
-        "      - uses: actions/setup-python@v5",
-        "        with:",
-        '          python-version: "3.12"',
-        *_pip_cache_step(),
-        *_install_step(),
-        *_version_step(),
+        *_job_setup_steps(),
         *_fetch_base_step(with_tags=False),
         "      - name: Prove the change set under the tree's ruleset",
         "        env:",

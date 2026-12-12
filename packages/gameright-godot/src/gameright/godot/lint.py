@@ -438,12 +438,17 @@ def _qualify_text(text: str, syms: list[tuple[str, str, bool]], include_all: boo
     return text, lines
 
 
-def build_requal(root: Path, file_arg: str, opts: dict) -> Found:
-    """opts: sym (list[str]), check, all, dry_run."""
-    if not root.is_dir():
-        return _missing_root(root, "a file to requalify")
+def _gd_file(root: Path, file_arg: str, *, resolve: bool = False):
+    """(path, text file) for a named GDScript file, or a Found
+    refusal — the preamble both lint builders stand on: the
+    file must be named, exist, resolve inside the tree, and
+    read. split passes resolve=True (its outputs are written
+    relative to the real location); requal reads the path as
+    named."""
     cand = Path(file_arg)
     path = cand if cand.is_absolute() else root / cand
+    if resolve:
+        path = path.resolve()
     if not file_arg or not path.is_file():
         return _fail([f"want a GDScript file, got {file_arg or '(none)'!r}."], file=file_arg)
     if not _under_root(root, path):
@@ -452,6 +457,17 @@ def build_requal(root: Path, file_arg: str, opts: dict) -> Found:
         tf = docio.read_text(path)
     except (OSError, UnicodeDecodeError) as exc:
         return _fail([f"cannot read {file_arg}: {exc}"], file=file_arg)
+    return path, tf
+
+
+def build_requal(root: Path, file_arg: str, opts: dict) -> Found:
+    """opts: sym (list[str]), check, all, dry_run."""
+    if not root.is_dir():
+        return _missing_root(root, "a file to requalify")
+    got = _gd_file(root, file_arg)
+    if isinstance(got, Found):
+        return got
+    path, tf = got
     text = tf.text
     sym_specs: list[str] = opts.get("sym") or []
     if sym_specs:
@@ -860,16 +876,10 @@ def build_split(root: Path, file_arg: str, opts: dict) -> Found:
     """opts: plan (path str), list, in_folder, dry_run."""
     if not root.is_dir():
         return _missing_root(root, "a file to split")
-    cand = Path(file_arg)
-    path = (cand if cand.is_absolute() else root / cand).resolve()
-    if not file_arg or not path.is_file():
-        return _fail([f"want a GDScript file, got {file_arg or '(none)'!r}."], file=file_arg)
-    if not _under_root(root, path):
-        return _fail([f"{file_arg} resolves outside the tree at {root}; refused."], file=file_arg)
-    try:
-        tf = docio.read_text(path)
-    except (OSError, UnicodeDecodeError) as exc:
-        return _fail([f"cannot read {file_arg}: {exc}"], file=file_arg)
+    got = _gd_file(root, file_arg, resolve=True)
+    if isinstance(got, Found):
+        return got
+    path, tf = got
     items = parse_items(tf.text)
     if opts.get("list") or not opts.get("plan"):
         lines = _split_list_lines(items, path, root)

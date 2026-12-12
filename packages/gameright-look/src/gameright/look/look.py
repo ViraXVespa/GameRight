@@ -46,6 +46,7 @@ from gameright.core.found import (
     _missing_root,
     _rel,
     _root,
+    _routes_data,
     _walk,
     code_roots,
     read_routes,
@@ -89,10 +90,7 @@ def _declared_code_roots(root: Path) -> tuple[list[str] | None, str]:
     by code_roots() itself, so a broken declaration comes back as its
     problem — reported, never silently defaulted past.
     """
-    routes_path = root / "design" / "routes.yaml"
-    if not routes_path.exists():
-        return None, ""
-    data, problem = read_routes(routes_path)
+    data, problem = _routes_data(root)
     if problem:
         return None, problem
     if not isinstance(data, dict) or "code_roots" not in data:

@@ -65,7 +65,13 @@ def heatmap(a: Image.Image, b: Image.Image, tol: int = 0, ignore: list | None = 
 
 def montage(images: list, labels: list | None = None, cols: int | None = None, gap: int = 8, bg=(32, 32, 32), cell: tuple | None = None) -> Image.Image:
     """Grid of images with a caption above each (side-by-side / before-after). Cells share one size (the
-    biggest image, or `cell`); smaller images sit top-left on a checker so transparency shows."""
+    biggest image, or `cell`); smaller images sit top-left on a checker so transparency shows.
+
+    Deliberately NOT godot_shot.imgops.montage, which shares this
+    shape: gameright-godot-shot installs without Pillow, so its
+    twin draws on the stdlib pngimg stack. Standalone-install
+    isolation is the decision; the two montages are not a copy
+    waiting to be merged."""
     n = len(images)
     cols = cols or n
     rows = -(-n // cols)

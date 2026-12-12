@@ -50,7 +50,7 @@ from pathlib import Path
 
 from . import docio
 from gameright.core.found import Found, _fail, _missing_root, _pass, _root, read_routes
-from gameright.core.starter import _run_cli
+from gameright.core.starter import _DECIDED_SECTION, _run_cli
 
 DESIGN = "design"
 PROTOCOL = "protocol"
@@ -315,12 +315,7 @@ def _protocol_doc(title: str, lifecycle: str, read_when: str) -> str:
         f"<{title} in plain words: what it governs and how — "
         "the owner replaces this prompt with the real "
         "content.>\n"
-        "\n"
-        "## Decided\n"
-        "\n"
-        "- <YYYY-MM-DD> — <the decision this doc rests on, and who "
-        "made it. Delete this section if the doc rests on no dated "
-        "owner decision.>\n"
+        + _DECIDED_SECTION
     )
 
 
