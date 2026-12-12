@@ -166,15 +166,19 @@ ACCESS: dict[str, object] = {
     # composite builds (writes the flat, the final, the masks and
     # the record) unless --verify is given, which only reads.
     # seqextract writes the stills it extracts; joincheck and
-    # freezescan only read (verifiers, like audiocheck).
+    # freezescan only read (verifiers, like audiocheck); the
+    # panel-book letterer and composer always write (lettered
+    # panels and their manifest; pages, the PDF and the data model).
     "media about": "read",
     "media animatic": "write",
     "media audiocheck": "read",
+    "media book": "write",
     "media clip": lambda a: _value(a, "op") != "info",
     "media composite": lambda a: not _value(a, "verify"),
     "media frames": "write",
     "media freezescan": "read",
     "media joincheck": "read",
+    "media letter": "write",
     "media seqextract": "write",
     "media sfx": lambda a: not (
         _flag(a, "list") or _flag(a, "check") or _flag(a, "dry_run")
