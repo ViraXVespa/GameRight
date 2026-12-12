@@ -164,11 +164,14 @@ from .catalogs import (
     catalogs_check,
 )
 from .selftests import (
-    _SKIP_RE,
+    _RESULT_RE,
     _DISCOVER_MAX_BYTES,
+    _DECLARE_RE,
     _MAIN_GUARD_RE,
     _SELFTEST_FLAG_RE,
     _DISPATCHER_RE,
+    _declared,
+    _traceback_exception,
     _classify,
     _run,
     discover_selftests,
