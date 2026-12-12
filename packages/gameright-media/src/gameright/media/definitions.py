@@ -1,6 +1,4 @@
-"""The media group's command definitions. Registers through the
-``gameright.commands`` entry point (see its pyproject); nothing
-here is imported by core."""
+"""The media group's command definitions."""
 
 from __future__ import annotations
 
@@ -8,7 +6,9 @@ from gameright.core.registry import Arg, Command, Registry
 
 from gameright.core.definitions import register_about
 
-root_arg = Arg("root", help="Tree to look in (default: the project tree the working directory is in).")
+from .definitions_book import register_panelbook
+
+root_arg = Arg("root", help="Tree to look in (default: the working directory's project tree).")
 
 def register(registry: Registry) -> None:
     registry.register(
@@ -120,5 +120,7 @@ def register(registry: Registry) -> None:
             ),
         )
     )
+
+    register_panelbook(registry)
 
     register_about(registry, "media")
