@@ -184,6 +184,10 @@ def dead_aliases(root: Path, known: list, config: UnusedConfig = DEFAULT_CONFIG)
             dotted.update(re.findall(r"\.[ \t]*([A-Za-z_]\w*)", code_of(raw)))
     seen = {(r, ln) for r, ln, _n, _s in known}
     dead = []
+    # scan() runs once per line per file, not per line per alias:
+    # the first candidate in a file builds its per-line name counts;
+    # an alias's uses are the file total minus its own line's count.
+    counts: dict[str, tuple[list[Counter], Counter]] = {}
     for rel, lines in texts.items():
         for lineno, raw in enumerate(lines, 1):
             matched = ALIAS_RE.match(raw.split("#", 1)[0])
@@ -192,7 +196,11 @@ def dead_aliases(root: Path, known: list, config: UnusedConfig = DEFAULT_CONFIG)
             name = matched.group(1)
             if name in dotted:
                 continue
-            uses = sum(1 for i, ln in enumerate(lines, 1) if i != lineno for n, _q in scan(ln) if n == name)
+            if rel not in counts:
+                per_line = [Counter(n for n, _q in scan(ln)) for ln in lines]
+                counts[rel] = (per_line, sum(per_line, Counter()))
+            per_line, total = counts[rel]
+            uses = total[name] - per_line[lineno - 1][name]
             if uses == 0:
                 dead.append((rel, lineno, name, 0))
     return dead
