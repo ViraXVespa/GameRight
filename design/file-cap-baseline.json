@@ -301,7 +301,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 136770
+    "bytes": 139049
   },
   {
     "path": "packages/gameright-prove/tests/test_botstatus.py",
