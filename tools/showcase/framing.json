@@ -147,6 +147,9 @@
         "media-clip-info"
       ]
     },
+    "media composite": {
+      "produces": "A composed panel and its proof: the flat (locked master plate, keyed subject layers at their record sizes, silhouette cast shadows), the final (the flat, or the flat re-lit by a polish frame's light only), a masks canvas and a build record — plus the re-check's verdicts: every subject present at its record place and size, and the plate outside the subjects unchanged past what a smooth light explains."
+    },
     "media frames": {
       "produces": "One PNG per sampled position of a clip — head, mid and tail by default, or named positions (a percent, a time, a frame index) — each with its manifest line: the source, the frame index, the timestamp and the path it landed at."
     },

@@ -1,4 +1,4 @@
-# gameright-media — clip edits, frame sampling, an audio sync verifier, the animatic assembler, and placeholder SFX
+# gameright-media — clip edits, frame sampling, an audio sync verifier, the animatic assembler, panel composition, and placeholder SFX
 
 Part of [GameRight](../README.md). The media group —
 `gameright-media` (PyPI) — holds the non-generative media
@@ -8,7 +8,7 @@ DepthDriver's remit, not GameRight's.) Neither command fits a
 phase group, so media is a small group of its own, registered
 the same way as everything else.
 
-## The media group: `gameright media <animatic|audiocheck|clip|frames|sfx|about>`
+## The media group: `gameright media <animatic|audiocheck|clip|composite|frames|sfx|about>`
 
 The two halves of the demo's `media.py` that stay in the tools repo
 (audit decision 13; the generative half is DepthDriver's). They fit
@@ -214,6 +214,52 @@ handed to `media animatic` should be the product of a
 manifest kept this way, so the film stage never has to
 guess which attempt is current. (Evidence: Video A's novel
 panel batches, 2026-12.)
+
+`gameright media composite SPEC` composes a panel — the Video A
+novel build's composition method, generalised (issue #387, the
+panel-book package's composition stage alongside the animatic).
+Its input is data: a composition spec naming one locked master
+plate per setting (environment only, approved once, never
+re-rolled per panel), an optional crop and scale that frame the
+canvas from it, and the subject layers in order. Every layer is
+keyed (its own alpha when it carries one, else the production's
+green key) and staged at its size of record: a layer naming a
+DepthDriver subject document (`dd.export/1`) takes its staged
+height from the record's `draw_scale`; a record declaring
+`"exempt"` leaves the size to the scene, and the spec names the
+height; a layer with no record names its height in the spec. A
+size never comes from the frame it lands in, and a spec height
+beside a numeric `draw_scale` refuses — one source per size.
+Placement is canvas data too (`x`, `ground`, and `contact`, the
+share of the layer standing above its ground line). Cast shadows
+are projected from the layers' own silhouettes onto the plate
+before the subjects land — sheared and squashed along the spec's
+sun — so they are aligned by construction and invent nothing.
+The polish is a distinct final stage that never re-composes:
+name a polished redraw as the spec's `polish` and only its light
+transfers (the shade transfer: the flat multiplied by the
+polished frame's smoothed luminance ratio, clipped), so the
+polish's geometry can never enter the frame. The build writes
+the flat, the final, a masks canvas carrying each layer's
+footprint, and a build record (`<stem>.composite.json`: canvas,
+per-layer sizes with their sources, footprints, and the plate's
+and flat's sha256), and the delivered frame is verified against
+that record before the result may PASS: each subject's contrast
+against the plate must survive over its footprint, at its record
+place and size, and the plate outside the subjects must match
+the flat under a smooth-light model — a missing or shifted
+subject, or content the polish invented on the plate, fails with
+the measured numbers. `RECORD --verify FINAL` re-runs that
+re-check standalone against any finished frame (the standing
+answer to an external polish pass), writing nothing; it first
+hash-checks the plate and flat on disk against the record, so a
+plate swapped after the build fails as not the plate of record.
+Refusals are plain words before anything is written.
+
+```
+gameright media composite panel-02.json
+gameright media composite panel-02.composite.json --verify panel-02-polished.png
+```
 
 `gameright media sfx` renders placeholder SFX wavs from a cue spec
 (`tools/data/sfx-cues.json` in the target tree: sine/noise/mix/cat

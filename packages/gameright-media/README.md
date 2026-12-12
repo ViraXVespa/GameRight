@@ -31,6 +31,13 @@ working CLI without this group.
   shelling out to the CLI (see docs/media.md).
 - `gameright.media.compose` — the compose layer of `media clip`
   (ba, punch, callout, montage, spec), standing on clip/promo/track.
+- `gameright.media.composite` — `gameright media composite`: panel
+  composition as a pipeline of record (locked master plate, keyed
+  layers at their DD-record sizes, silhouette shadows, a
+  shade-transfer polish), verified against its own build record,
+  in four modules along its seams: `composite_plan` (the spec and
+  the records validated), `composite_stage` (the pixel work),
+  `composite_check` (the re-check), `composite` (the command).
 - `gameright.media.frames` — `gameright media frames`: still frames
   sampled from a clip by position (head/mid/tail by default, or
   named percents, times and frame indices), one PNG and one
