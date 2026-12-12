@@ -692,8 +692,18 @@ class MovieTests(unittest.TestCase):
         self.assertIs(record._media_clip(), media_clip)
 
 
+class _RunCliMixin:
+    """The one shared copy of the in-process CLI runner (F-007); the
+    four classes below used to redefine this identical method each."""
+
+    def run_cli(self, argv):
+        stream = io.StringIO()
+        code = cli.main(argv, stream=stream)
+        return code, stream.getvalue()
+
+
 @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg not installed")
-class MovieCutGateTests(unittest.TestCase):
+class MovieCutGateTests(_RunCliMixin, unittest.TestCase):
     """The movie cut gate (#230, #233): a refused cut reports the
     verdict's real reasons and the marks' true state — never a
     missed end mark that was reached — and names the raw frames it
@@ -709,11 +719,6 @@ class MovieCutGateTests(unittest.TestCase):
     ERROR_LINE = ("ERROR: Failed to instantiate an autoload, "
                   "can't load from path: res://addons/godot_ai/helper.gd")
     MARKS = ["SHOT: mark name=start frame=0", "SHOT: mark name=end frame=4"]
-
-    def run_cli(self, argv):
-        stream = io.StringIO()
-        code = cli.main(argv, stream=stream)
-        return code, stream.getvalue()
 
     def _tree(self, td):
         root = Path(td) / "tree"
@@ -1569,12 +1574,7 @@ class CaptureArgvTests(unittest.TestCase):
         self.assertIn("--gameright-shot-dpr=1.5", argv)
 
 
-class CliDispatch2Tests(unittest.TestCase):
-    def run_cli(self, argv):
-        stream = io.StringIO()
-        code = cli.main(argv, stream=stream)
-        return code, stream.getvalue()
-
+class CliDispatch2Tests(_RunCliMixin, unittest.TestCase):
     def test_zoom_dispatch(self):
         with tempfile.TemporaryDirectory() as td:
             png = write_png(Path(td) / "s.png", solid(16, 16))
@@ -2414,16 +2414,11 @@ class CliDispatch2Tests(unittest.TestCase):
             self.assertIn("RESULT", out)
 
 
-class SceneDeclarationTests(unittest.TestCase):
+class SceneDeclarationTests(_RunCliMixin, unittest.TestCase):
     """`shot capture`'s scenes are the tree's declaration in
     tools/data/scenes.json (#207): a declaring tree's vocabulary is
     enforced before any launch, an undeclaring tree accepts any
     name, passed through verbatim (#239)."""
-
-    def run_cli(self, argv):
-        stream = io.StringIO()
-        code = cli.main(argv, stream=stream)
-        return code, stream.getvalue()
 
     def _tree(self, td, scenes=None):
         root = Path(td)
@@ -2556,18 +2551,13 @@ class SceneDeclarationTests(unittest.TestCase):
             self.assertEqual(sidecar.read_text(encoding="utf-8"), "arena")
 
 
-class ShowFlagTests(unittest.TestCase):
+class ShowFlagTests(_RunCliMixin, unittest.TestCase):
     """`--show` reaches the game as `--gameright-shot-show=`
     (#231): capture and movie both carry it, the default stays
     hidden (0), and a movie catalog entry can declare it — the
     supported way to record through a shot host that hides the
     game in an uncontained viewport, whose root viewport the
     movie maker would otherwise record black."""
-
-    def run_cli(self, argv):
-        stream = io.StringIO()
-        code = cli.main(argv, stream=stream)
-        return code, stream.getvalue()
 
     def _tree(self, td, movies=None):
         root = Path(td)

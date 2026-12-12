@@ -29,6 +29,14 @@ from gameright.godot_shot.protocol import (
 )
 
 
+def chunk(kind, payload):
+    """One PNG chunk with its CRC — the one shared copy (F-007); the
+    codec tests used to redefine this identical writer per test."""
+    return struct.pack(">I", len(payload)) + kind + payload + struct.pack(
+        ">I", zlib.crc32(kind + payload) & 0xFFFFFFFF
+    )
+
+
 def solid(width, height, color):
     return pngimg.Image(width, height, bytes(color) * (width * height))
 
@@ -74,11 +82,6 @@ def filtered_png(width, height, rows_rgba, ftype):
         prev = bytes(row)
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
 
-    def chunk(kind, payload):
-        return struct.pack(">I", len(payload)) + kind + payload + struct.pack(
-            ">I", zlib.crc32(kind + payload) & 0xFFFFFFFF
-        )
-
     return (
         pngimg.SIGNATURE
         + chunk(b"IHDR", ihdr)
@@ -104,11 +107,6 @@ class PngCodecTests(unittest.TestCase):
         def make(ctype, rows, depth=8, extra=b""):
             ihdr = struct.pack(">IIBBBBB", 2, 1, depth, ctype, 0, 0, 0)
 
-            def chunk(kind, payload):
-                return struct.pack(">I", len(payload)) + kind + payload + struct.pack(
-                    ">I", zlib.crc32(kind + payload) & 0xFFFFFFFF
-                )
-
             return (
                 pngimg.SIGNATURE
                 + chunk(b"IHDR", ihdr)
@@ -125,11 +123,6 @@ class PngCodecTests(unittest.TestCase):
         self.assertEqual(ga.pixel(0, 0), (64, 64, 64, 255))
         self.assertEqual(ga.pixel(1, 0), (128, 128, 128, 0))
 
-        def chunk(kind, payload):
-            return struct.pack(">I", len(payload)) + kind + payload + struct.pack(
-                ">I", zlib.crc32(kind + payload) & 0xFFFFFFFF
-            )
-
         pal = pngimg.decode(
             make(3, b"\x00\x00\x01", extra=chunk(b"PLTE", bytes((255, 0, 0, 0, 255, 0))))
         )
@@ -138,11 +131,6 @@ class PngCodecTests(unittest.TestCase):
 
     def test_16bit_keeps_high_byte(self):
         ihdr = struct.pack(">IIBBBBB", 1, 1, 16, 2, 0, 0, 0)
-
-        def chunk(kind, payload):
-            return struct.pack(">I", len(payload)) + kind + payload + struct.pack(
-                ">I", zlib.crc32(kind + payload) & 0xFFFFFFFF
-            )
 
         data = (
             pngimg.SIGNATURE
