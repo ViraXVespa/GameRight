@@ -112,13 +112,6 @@ NAMED_REASONS: dict[str, str] = {
         "catalogs — over this tree on every PR. The handler adapts argv "
         "to the check."
     ),
-    "prove docs-size": (
-        "gameright-prove's test_prove.py calls docs_size directly over "
-        "fixture trees (plain, tiered, and the --dupes mode's home in "
-        "test_doc_dupes.py), and the generated CI workflow's prove-prove "
-        "run composes docs-size over this tree on every PR. The handler "
-        "adapts argv to the check."
-    ),
     "prove extract": (
         "gameright-godot's test_extract.py drives the extract engine "
         "(extract.run) and its gate (extract_check) over fixture trees, "
@@ -142,12 +135,6 @@ NAMED_REASONS: dict[str, str] = {
         "malformed-output refusal), and the generated CI workflow's "
         "prove-prove run composes selftests over this tree on every PR. "
         "The handler adapts argv to the runner."
-    ),
-    "prove warnscan": (
-        "gameright-godot's test_gates.py drives warnscan directly, "
-        "including the baseline round-trip and area scoping "
-        "(test_warnscan_baseline_roundtrip). warnscan_cmd adapts argv "
-        "to warnscan."
     ),
 }
 
