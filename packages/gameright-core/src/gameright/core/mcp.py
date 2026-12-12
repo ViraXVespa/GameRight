@@ -162,7 +162,9 @@ ACCESS: dict[str, object] = {
     # writes the stills it samples; sfx renders wavs unless listing,
     # checking or dry-running; the animatic assembler always writes
     # (the film and its timeline manifest); audiocheck only reads
-    # (a verifier: it decodes and measures, and writes nothing).
+    # (a verifier: it decodes and measures, and writes nothing);
+    # composite builds (writes the flat, the final, the masks and
+    # the record) unless --verify is given, which only reads.
     # seqextract writes the stills it extracts; joincheck and
     # freezescan only read (verifiers, like audiocheck); the
     # panel-book letterer and composer always write (lettered
@@ -172,6 +174,7 @@ ACCESS: dict[str, object] = {
     "media audiocheck": "read",
     "media book": "write",
     "media clip": lambda a: _value(a, "op") != "info",
+    "media composite": lambda a: not _value(a, "verify"),
     "media frames": "write",
     "media freezescan": "read",
     "media joincheck": "read",

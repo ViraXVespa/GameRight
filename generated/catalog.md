@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.4 · registry: 93 commands · sha256: 9930d811c7db6cdc37c73fe2eb2f062c1c25f49d8f6c2acd945a750ecf985d08
+Producer: gameright 0.2.4 · registry: 94 commands · sha256: 3b5195fcd13a0c438374bd1d6ae91025211395fe547ba22d55d060f2225489aa
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -751,6 +751,17 @@ Arguments:
 - `--style` (option, str, default plain) — wipe/ba: promo = chip labels, eased grip divider, one sweep.
 - `--subs` (option, str, default ) — wipe/ba --style promo: chip sublines, comma separated (e.g. Week 8,Week 9).
 - `--end-card` (option, str, default ) — wipe/ba --style promo and montage: end card TITLE|SUBLINE.
+
+### `gameright media composite`
+
+Compose a panel: locked master plate + keyed layers at their record sizes, silhouette shadows, a shade-transfer polish — then verify the frame against its build record (subjects at record sizes, plate unchanged outside them). --verify re-checks a finished frame; writes nothing.
+
+Arguments:
+
+- `spec` (positional, str) — The composition spec JSON to build — or, with --verify, the build record (<stem>.composite.json) to measure against.
+- `--verify` (option, str, default ) — A finished frame to re-check against the record.
+- `--out` (option, str) — Output stem for the build (default: <root>/_logs/composite/<spec stem>).
+- `--root` (option, str) — Tree to look in (default: the working directory's project tree).
 
 ### `gameright media frames`
 
