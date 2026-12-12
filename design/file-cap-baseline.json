@@ -177,7 +177,7 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/gates.py",
-    "bytes": 44300
+    "bytes": 46156
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/lint.py",
@@ -217,7 +217,7 @@
   },
   {
     "path": "packages/gameright-godot/tests/test_gates.py",
-    "bytes": 29050
+    "bytes": 32377
   },
   {
     "path": "packages/gameright-godot/tests/test_lint.py",
