@@ -39,6 +39,7 @@ import io
 import json
 import sys
 import traceback
+import weakref
 from typing import TextIO
 
 from . import __version__, contract, found, generate
@@ -284,11 +285,29 @@ def _to_argv(command: Command, arguments: dict) -> list[str]:
     return argv
 
 
+# One parser per registry, built on first use: build_parser walks every
+# command and argument in the registry, and a server session parses on
+# every tools/call, so rebuilding per call taxed each call with the full
+# registry walk. The registry is the cache key (weakly held, so a dropped
+# registry takes its parser with it); a registry is fully registered
+# before it is served, so the cached parser cannot go stale in a session.
+_parsers: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+
+
+def _parser_for(registry: Registry):
+    """The registry's CLI parser, built once and reused across calls."""
+    parser = _parsers.get(registry)
+    if parser is None:
+        from . import cli as cli_module
+
+        parser = cli_module.build_parser(registry)
+        _parsers[registry] = parser
+    return parser
+
+
 def _parse(registry: Registry, command: Command, arguments: dict):
     """Parse the rendered argv with the CLI's parser; bad usage is -32602."""
-    from . import cli as cli_module
-
-    parser = cli_module.build_parser(registry)
+    parser = _parser_for(registry)
     argv = _to_argv(command, arguments)
     err = io.StringIO()
     # argparse prints usage to stderr and help to stdout before exiting;
@@ -354,7 +373,11 @@ class Server:
         self.registry = registry
         self.write = bool(write)
         self._tools = {c.tool_name: c for c in registry.commands()}
-        self._schemas = {t["name"]: t["inputSchema"] for t in generate.mcp_tools(registry)}
+        # The tool list is rendered once, here: _schemas derives from it
+        # and tools/list answers with it, instead of re-rendering the
+        # registry on every list request.
+        self._tool_list = generate.mcp_tools(registry)
+        self._schemas = {t["name"]: t["inputSchema"] for t in self._tool_list}
 
     def _error(self, mid: object, code: int, message: str) -> str:
         return json.dumps(
@@ -372,7 +395,7 @@ class Server:
         if method == "ping":
             return {}
         if method == "tools/list":
-            return {"tools": generate.mcp_tools(self.registry)}
+            return {"tools": self._tool_list}
         if method == "tools/call":
             return self._call_tool(params)
         raise _UnknownMethod(f"no such method {method!r}")

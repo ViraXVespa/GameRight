@@ -5,7 +5,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 35911
+    "bytes": 36058
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
@@ -29,11 +29,11 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 18843
+    "bytes": 19836
   },
   {
     "path": "packages/gameright-core/src/gameright/core/session.py",
-    "bytes": 13474
+    "bytes": 13696
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",

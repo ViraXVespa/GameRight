@@ -159,9 +159,13 @@ def _fit(lines: list[str], sections: dict[str, list[str]]) -> list[str]:
         if total <= MAX_SUMMARY_BYTES or not section:
             break
         note = f"  ... {len(section)} {name} line(s) left in the full log (summary budget)"
+        # Membership is the only question asked of the section, so it is
+        # held as a set: a list scan per body line made the trimmer
+        # quadratic in the body size.
+        section_lines = set(section)
         kept: list[str] = []
         for line in body:
-            if line in section:
+            if line in section_lines:
                 if note not in kept:
                     kept.append(note)
                 total -= len(line.encode("utf-8")) + 1
