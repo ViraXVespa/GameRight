@@ -85,7 +85,7 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
-    "bytes": 41388
+    "bytes": 41941
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
@@ -117,7 +117,7 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_codemap.py",
-    "bytes": 39928
+    "bytes": 40634
   },
   {
     "path": "packages/gameright-doc/tests/test_doc.py",

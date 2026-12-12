@@ -426,9 +426,11 @@ tick-placement rules and its BOM/EOL-preserving write discipline;
 frozen demo: check reproduces the demo tool's verdict exactly
 (593 scripts, all mapped), a patch applied by both tools to scratch
 copies of the demo's map is byte-identical, and sweep reproduces the
-demo's results including its folder-tick wart (a folder tick is
-checked with `is_file()`, so it reports missing — kept deliberately,
-not silently fixed).
+demo's results, with one deliberate divergence since issue #299:
+the demo checks a folder tick with `is_file()`, so it reports the
+folder missing and fails the sweep; GameRight's sweep tests a
+folder tick as a folder (`is_dir()`), so a map that ticks folders
+sweeps differently here — it passes when the folders exist.
 
 Sweep's cluster lines — the files that belong with a listed file —
 are per-language by design. `CLUSTER_SHAPES` in
