@@ -1,0 +1,325 @@
+"""prove rules — the umbrella's selection as per-repo data (issue #277).
+
+Split out of ``prove.py`` along the check boundaries (issue
+#307); semantics unchanged.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from gameright.core.found import _subset_scan_problem, parse_routes
+
+from .docssize import DOCS_SIZE_BYTES
+
+
+# --------------------------------------------------------------------------
+# prove rules — the umbrella's selection as per-repo data (issue #277)
+# --------------------------------------------------------------------------
+
+PROVE_RULES_FILE = "design/prove_rules.yaml"
+
+# The failure classes a check's failures can carry (demo:
+# check_prove's DRIFT / CLAIM / STALE). They are verdict vocabulary,
+# not severities — they say what *kind* of disagreement a failure is,
+# so a reader (or another agent's procedure) can key on the kind:
+#
+#   drift  a derived surface no longer matches the source it derives
+#          from: generated files stale against the registry, routes
+#          naming docs that are not in the tree, the CLI parser
+#          missing a registered command.
+#   claim  a doc's claim about itself disagrees with its own record:
+#          a lifecycle declared not-started over a body carrying a
+#          settled decision, a status word outside the vocabulary
+#          the tree's indexes declare.
+#   stale  a surface goes on naming a thing that has been superseded
+#          or retired: docs invoking a ``gameright`` command that
+#          no longer exists.
+#
+# A check whose failures are none of these — the size caps, the
+# tree's own selftests, the runtime gate — carries no class: its
+# failures are plain failures, and dressing them in a class would
+# claim a semantics they do not have.
+FAILURE_CLASSES = ("drift", "claim", "stale")
+
+# The checks the umbrella can select, in its long-standing run order.
+# script-cap and gd-load live on the Godot side; the umbrella reaches
+# them by name, so the ruleset names them too.
+PROVE_CHECK_NAMES = (
+    "script-cap",
+    "gd-load",
+    "file-cap",
+    "load-graph",
+    "docs-size",
+    "contracts",
+    "catalogs",
+    "selftests",
+)
+
+# The default ruleset: what a tree with no design/prove_rules.yaml
+# gets. The triggers stay the built-in conditions in prove_diff
+# (they are conditions on the change set's shape, not data); the
+# data here is each check's failure classes and, for docs-size, its
+# limit and its tiers. A tree's ruleset overrides entries per
+# check — it can disable a check, replace its trigger with `when`
+# path patterns, reclass its failures, retune the docs-size
+# limit, and declare docs-size tiers (issue #279).
+DEFAULT_PROVE_RULES: dict[str, dict] = {
+    "script-cap": {"classes": ()},
+    "gd-load": {"classes": ()},
+    "file-cap": {"classes": ()},
+    "load-graph": {"classes": ("claim", "drift")},
+    "docs-size": {"classes": (), "limit": DOCS_SIZE_BYTES, "tiers": ()},
+    "contracts": {"classes": ("drift",)},
+    "catalogs": {"classes": ("drift", "stale")},
+    "selftests": {"classes": ()},
+}
+
+_RULE_ENTRY_KEYS = ("enabled", "when", "classes", "limit", "tiers")
+
+
+def _prove_rules_problem(text: str) -> str:
+    """The first line of prove-rules text the subset parser cannot
+    use, or ''. The shared subset scan (found._subset_scan_problem)
+    under prove-rules' own noun and clipping: parse_routes skips
+    lines it cannot use, so a present-but-unreadable ruleset would
+    otherwise read as a partial selection and the umbrella would
+    run checks the tree never declared, over a file it never read.
+    The scan used to be this file's hand copy of the routes scan;
+    the copy is gone, the wording is unchanged."""
+    return _subset_scan_problem(text, "prove-rules", lambda line: line[:80])
+
+
+def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
+    """One check's merged ruleset entry, or a plain-words problem.
+
+    Starts from the check's default entry and applies the declared
+    overrides; anything the format cannot carry is refused here, in
+    words, rather than ignored in silence downstream."""
+    entry = {
+        "enabled": True,
+        "when": None,
+        "classes": tuple(DEFAULT_PROVE_RULES[name].get("classes", ())),
+        "limit": DEFAULT_PROVE_RULES[name].get("limit"),
+        "tiers": tuple(DEFAULT_PROVE_RULES[name].get("tiers", ())),
+    }
+    if not isinstance(spec, dict):
+        return None, (
+            f"{PROVE_RULES_FILE}: the entry for check {name!r} is "
+            f"{spec!r}, not a mapping of settings — write it as a "
+            "mapping (enabled / when / classes / limit / tiers), "
+            "or as an empty entry to keep the defaults"
+        )
+    for key in spec:
+        if key not in _RULE_ENTRY_KEYS:
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} declares "
+                f"{key!r}, which is not a prove-rules setting (the "
+                "settings are enabled, when, classes, limit, tiers)"
+            )
+    if "enabled" in spec:
+        raw = str(spec["enabled"]).strip().lower()
+        if raw not in ("true", "false"):
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} sets enabled "
+                f"to {spec['enabled']!r} — write true or false"
+            )
+        entry["enabled"] = raw == "true"
+    if "when" in spec:
+        when = spec["when"]
+        if not isinstance(when, list) or not all(
+            isinstance(item, str) and item.strip() for item in when
+        ):
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} sets when to "
+                f"{when!r} — write a list of path patterns "
+                '(e.g. when: ["*.gd", "scripts/*"])'
+            )
+        entry["when"] = tuple(when)
+    if "classes" in spec:
+        classes = spec["classes"]
+        if not isinstance(classes, list) or not all(
+            isinstance(item, str) for item in classes
+        ):
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} sets classes "
+                f"to {classes!r} — write a list of failure classes "
+                f"(any of: {', '.join(FAILURE_CLASSES)}), or [] for none"
+            )
+        lowered = tuple(item.strip().lower() for item in classes)
+        for item in lowered:
+            if item not in FAILURE_CLASSES:
+                return None, (
+                    f"{PROVE_RULES_FILE}: check {name!r} names "
+                    f"failure class {item!r}, which is not one of "
+                    f"the classes ({', '.join(FAILURE_CLASSES)})"
+                )
+        entry["classes"] = lowered
+    if "limit" in spec:
+        if "limit" not in DEFAULT_PROVE_RULES[name]:
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} sets a limit, "
+                "but docs-size is the only check with a limit the "
+                "ruleset tunes (the caps' limits live in "
+                "design/routes.yaml's file_types)"
+            )
+        raw = str(spec["limit"]).strip()
+        if not raw.isdigit():
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} sets limit "
+                f"to {spec['limit']!r} — write a whole number of bytes"
+            )
+        entry["limit"] = int(raw)
+    if "tiers" in spec:
+        if "tiers" not in DEFAULT_PROVE_RULES[name]:
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} declares "
+                "tiers, but docs-size is the only check with "
+                "tiered budgets — its tiers live beside its limit "
+                "here; the caps' second tier lives in "
+                "design/routes.yaml's file_types, as `band`"
+            )
+        tiers, tiers_problem = _rules_tiers(spec["tiers"])
+        if tiers_problem:
+            return None, tiers_problem
+        entry["tiers"] = tiers
+    return entry, ""
+
+
+def _rules_tiers(spec: object) -> tuple[tuple | None, str]:
+    """docs-size's declared tiers, validated, or a plain-words
+    problem. Each tier is (name, limit, patterns) in declaration
+    order — the order is the semantics: a doc is judged under
+    the first tier whose patterns match it, so a specific tier
+    is declared before a broad one it carves out of. A tier is
+    a budget for a kind of doc (the demo's door / sibling /
+    hard-stop budgets, issue #279): it carries its own byte
+    limit and the path patterns that claim its docs."""
+    if not isinstance(spec, dict) or not spec:
+        return None, (
+            f"{PROVE_RULES_FILE}: docs-size declares tiers as "
+            f"{spec!r} — write a mapping of tier names to their "
+            "settings (limit / when), or no tiers key at all for "
+            "the flat limit"
+        )
+    tiers = []
+    for name, tier_spec in spec.items():
+        if not isinstance(name, str) or not name.strip():
+            return None, (
+                f"{PROVE_RULES_FILE}: docs-size declares a tier "
+                f"named {name!r} — write each tier's name as a "
+                "plain word (e.g. door, guide, reference)"
+            )
+        name = name.strip()
+        if name == "default":
+            return None, (
+                f"{PROVE_RULES_FILE}: docs-size declares a tier "
+                "named 'default' — that name is taken: the "
+                "default tier is the one the ruleset's limit "
+                "sets, judging every doc no declared tier claims. "
+                "Name the tier for the kind of doc it budgets"
+            )
+        if not isinstance(tier_spec, dict):
+            return None, (
+                f"{PROVE_RULES_FILE}: docs-size tier {name!r} is "
+                f"{tier_spec!r}, not a mapping of settings — "
+                "write it as a mapping (limit / when)"
+            )
+        for key in tier_spec:
+            if key not in ("limit", "when"):
+                return None, (
+                    f"{PROVE_RULES_FILE}: docs-size tier {name!r} "
+                    f"declares {key!r}, which is not a tier "
+                    "setting (the settings are limit, when)"
+                )
+        if "limit" not in tier_spec:
+            return None, (
+                f"{PROVE_RULES_FILE}: docs-size tier {name!r} "
+                "sets no limit — a tier is a budget: write its "
+                "byte limit"
+            )
+        raw = str(tier_spec["limit"]).strip()
+        if not raw.isdigit():
+            return None, (
+                f"{PROVE_RULES_FILE}: docs-size tier {name!r} "
+                f"sets limit to {tier_spec['limit']!r} — write "
+                "a whole number of bytes"
+            )
+        when = tier_spec.get("when")
+        if (
+            not isinstance(when, list)
+            or not when
+            or not all(isinstance(item, str) and item.strip() for item in when)
+        ):
+            return None, (
+                f"{PROVE_RULES_FILE}: docs-size tier {name!r} "
+                f"sets when to {when!r} — write a non-empty list "
+                "of path patterns naming the docs the tier "
+                'claims (e.g. when: ["docs/*.md"]); a tier that '
+                "names no paths claims no docs"
+            )
+        tiers.append((name, int(raw), tuple(when)))
+    return tuple(tiers), ""
+
+
+def prove_ruleset(root: Path) -> tuple[dict | None, str]:
+    """(ruleset, problem) for a tree's design/prove_rules.yaml.
+
+    The ruleset is the default ruleset with the file's per-check
+    overrides merged over it, keyed by check name; each entry is
+    {enabled, when, classes, limit, tiers} (when/limit None when
+    the check or the file does not set them; tiers is docs-size's
+    declared tier tuple, empty when undeclared). ruleset is None
+    when the tree
+    carries no ruleset file — the umbrella then runs the defaults
+    with exactly its long-standing behaviour and output. A present
+    but unreadable or malformed file gives ruleset None and a
+    plain-words problem: the umbrella refuses over it rather than
+    run a selection the tree did not declare."""
+    path = root / PROVE_RULES_FILE
+    if not path.exists():
+        return None, ""
+    if not path.is_file():
+        return None, f"{PROVE_RULES_FILE} is a directory, not a file: no rules were read"
+    try:
+        raw = path.read_bytes()
+    except OSError as exc:
+        return None, f"{PROVE_RULES_FILE} cannot be read: {exc.strerror or exc}"
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return None, f"{PROVE_RULES_FILE} is not readable UTF-8 text"
+    problem = _prove_rules_problem(text)
+    if problem:
+        return None, f"{PROVE_RULES_FILE} is not readable prove rules: {problem}"
+    data = parse_routes(text)
+    for key in data:
+        if key != "checks":
+            return None, (
+                f"{PROVE_RULES_FILE}: the top level declares {key!r} "
+                "— the only top-level key is 'checks', the mapping "
+                "of check names to their settings"
+            )
+    checks = data.get("checks")
+    if not isinstance(checks, dict):
+        return None, (
+            f"{PROVE_RULES_FILE}: 'checks' is "
+            f"{checks!r}, not a mapping of check names to settings"
+            if "checks" in data
+            else f"{PROVE_RULES_FILE}: no 'checks' mapping — the "
+            "ruleset declares its checks under a top-level 'checks:' "
+            "mapping of check names to their settings"
+        )
+    merged: dict[str, dict] = {}
+    for name in PROVE_CHECK_NAMES:
+        entry, problem = _rules_entry(name, checks.get(name, {}))
+        if problem:
+            return None, problem
+        merged[name] = entry
+    for name in checks:
+        if name not in DEFAULT_PROVE_RULES:
+            return None, (
+                f"{PROVE_RULES_FILE}: 'checks' names {name!r}, which "
+                "is not a prove check (the checks are "
+                f"{', '.join(PROVE_CHECK_NAMES)})"
+            )
+    return merged, ""

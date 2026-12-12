@@ -1,0 +1,439 @@
+"""docs-size — the doc size sweep, and its --dupes mode.
+
+The size half lists docs at or over their tier budgets; the
+--dupes half (issue #282) is the repeated-sentence sweep. Split
+out of ``prove.py`` along the check boundaries (issue #307);
+semantics unchanged.
+"""
+from __future__ import annotations
+
+import fnmatch
+import json
+import re
+from pathlib import Path
+
+from gameright.core.found import Found, _missing_root, _rel
+
+from .baselines import (
+    DOCS_BASELINE,
+    _baseline_fields,
+    _baseline_lines,
+    _baseline_split,
+    _load_size_baseline,
+    _write_size_baseline,
+)
+
+
+# The demo's docs-size default: docs at or over 8 KB are listed OVER.
+DOCS_SIZE_BYTES = 8_000
+
+# Doc folders whose size is not the sweep's business (demo: SIZE_SKIP).
+DOC_SKIP_PREFIXES = ("design/changelog/", "design/refs/", "design/tasks/")
+
+
+# --------------------------------------------------------------------------
+# docs-size — the doc size sweep
+# --------------------------------------------------------------------------
+
+
+def _doc_files(root: Path) -> list[Path]:
+    out: list[Path] = list(root.glob("*.md"))
+    for base in ("design", "docs", ".grok/skills"):
+        folder = root / base
+        if folder.is_dir():
+            out += list(folder.rglob("*.md"))
+    result = []
+    for path in out:
+        if path.is_file() and not _rel(root, path).startswith(DOC_SKIP_PREFIXES):
+            result.append(path)
+    return sorted(set(result))
+
+
+def _doc_tier(tiers: tuple, rel: str) -> tuple[str, int] | None:
+    """The (name, limit) of the first declared tier whose path
+    patterns match rel, or None when no tier claims the doc.
+
+    First declared match wins: the declaration order is the
+    semantics, so a specific tier named before a broad one
+    judges the docs they share."""
+    for name, tier_limit, patterns in tiers:
+        if any(fnmatch.fnmatchcase(rel, pattern) for pattern in patterns):
+            return name, tier_limit
+    return None
+
+
+def docs_size(
+    root: Path,
+    *,
+    limit: int = DOCS_SIZE_BYTES,
+    tiers: tuple = (),
+    list_all: bool = False,
+    baseline: str | None = None,
+    save_baseline: str | None = None,
+) -> Found:
+    """List docs at or over the size limit, largest first (a sweep).
+
+    With tiers declared (the tree's prove ruleset, issue #279),
+    the sweep becomes a budget: each doc is judged under the
+    first declared tier whose path patterns match it, at that
+    tier's limit, and a doc no tier claims is judged under
+    `limit` — the default tier. The check then FAILs while any
+    doc stands over its budget and PASSes when every doc
+    stands within its own, and each listed row names the tier
+    it was judged under. Undeclared, the behaviour is exactly
+    the long-standing sweep: one flat limit, an INFO listing.
+
+    In tiers mode the verdict ratchets against a size baseline
+    (issue #283; see the baseline section above): `baseline`
+    names the file — None reads the conventional
+    design/docs-baseline.json when it stands, "" disables the
+    ratchet — and `save_baseline` writes the current over-budget
+    map to the named file instead of judging against one. The
+    flat sweep carries no baseline: an INFO listing fails
+    nothing, so there is no verdict to ratchet."""
+    if limit < 0:
+        return Found(
+            lines=[
+                f"--limit must be 0 or more, got {limit}: a negative "
+                "limit names no byte size — every doc is at or over "
+                "it, so the sweep would report the whole tree as "
+                "over. Nothing was swept."
+            ],
+            status="FAIL",
+            fields={"error": "negative-limit", "limit": limit},
+        )
+    for name, tier_limit, _patterns in tiers:
+        if tier_limit < 0:
+            return Found(
+                lines=[
+                    f"tier {name!r} declares a limit of {tier_limit}: "
+                    "a negative limit names no byte size — every doc "
+                    "in the tier is at or over it, so the budget "
+                    "would report the whole tier as over. Nothing "
+                    "was swept."
+                ],
+                status="FAIL",
+                fields={
+                    "error": "negative-tier-limit",
+                    "tier": name,
+                    "limit": tier_limit,
+                },
+            )
+    if not root.is_dir():
+        return _missing_root(root, "docs to size")
+    files = _doc_files(root)
+    if not files:
+        return Found(
+            lines=[
+                f"No Markdown docs under {root} (root, design/, docs/, .grok/skills/).",
+                "Docs-size sweeps a documented tree; this one has no docs to size.",
+            ],
+            fields={"files": 0, "over": 0},
+        )
+    rows = sorted(
+        ((path.stat().st_size, _rel(root, path)) for path in files),
+        key=lambda row: (-row[0], row[1]),
+    )
+    if not tiers:
+        over_rows = [row for row in rows if row[0] >= limit]
+        lines = [f"docs-size: {len(files)} docs, {len(over_rows)} at or over {limit} bytes"]
+        for size, rel in rows if list_all else over_rows:
+            lines.append(f"{'OVER ' if size >= limit else ''}{rel} bytes={size}")
+        if not over_rows and not list_all:
+            lines.append("no docs at or over the limit")
+        return Found(
+            lines=lines,
+            status="INFO",
+            fields={"files": len(files), "over": len(over_rows), "limit": limit},
+        )
+    judged = []
+    for size, rel in rows:
+        match = _doc_tier(tiers, rel)
+        tier_name, budget = match if match is not None else ("default", limit)
+        judged.append((size, rel, tier_name, budget))
+    over_rows = [row for row in judged if row[0] >= row[3]]
+    over_by_tier: dict[str, int] = {}
+    for _size, _rel_path, tier_name, _budget in over_rows:
+        over_by_tier[tier_name] = over_by_tier.get(tier_name, 0) + 1
+    tier_desc = ", ".join(
+        f"{name} {tier_limit}" for name, tier_limit, _patterns in tiers
+    )
+    lines = [
+        f"docs-size: {len(files)} docs, {len(over_rows)} over budget "
+        f"(tiers: {tier_desc}; default {limit})"
+    ]
+    shown = judged if list_all else over_rows
+    for size, rel, tier_name, budget in shown:
+        lines.append(
+            f"{'OVER ' if size >= budget else ''}{rel} bytes={size} "
+            f"(tier {tier_name}, budget {budget})"
+        )
+    if not over_rows and not list_all:
+        lines.append("no docs over budget")
+    fields = {
+        "files": len(files),
+        "over": len(over_rows),
+        "limit": limit,
+        "tiers": [name for name, _tier_limit, _patterns in tiers],
+        "over_by_tier": over_by_tier,
+    }
+    over_map = {rel: size for size, rel, _tier_name, _budget in over_rows}
+    if save_baseline:
+        _write_size_baseline(root, save_baseline, over_map)
+        lines.append(
+            f"baseline: wrote {len(over_map)} standing over-budget "
+            f"doc(s) to {save_baseline}"
+        )
+        return Found(
+            lines=lines,
+            status="PASS",
+            fields={**fields, "baseline": save_baseline, "baselined": len(over_map)},
+        )
+    baseline_rel = DOCS_BASELINE if baseline is None else baseline
+    recorded = None
+    if baseline_rel:
+        recorded, problem = _load_size_baseline(root, baseline_rel)
+        if problem:
+            return Found(
+                lines=[
+                    f"docs-size: the size baseline could not be used: {problem}",
+                    "Fix the baseline file or remove it; the standing "
+                    "debt was not judged against it.",
+                ],
+                status="FAIL",
+                fields={"error": "size-baseline-unreadable", "files": len(files)},
+            )
+    if recorded is None:
+        return Found(
+            lines=lines,
+            status="FAIL" if over_rows else "PASS",
+            fields=fields,
+        )
+    standing, new, grown, stale = _baseline_split(over_map, recorded)
+    lines += _baseline_lines(
+        "docs-size", baseline_rel, recorded, standing, new, grown, stale, over_map
+    )
+    return Found(
+        lines=lines,
+        status="FAIL" if (new or grown or stale) else "PASS",
+        fields=_baseline_fields(fields, baseline_rel, standing, new, grown, stale),
+    )
+
+
+# --------------------------------------------------------------------------
+# docs-size --dupes — the repeated-sentence sweep (issue #282)
+# --------------------------------------------------------------------------
+
+# The demo's --dupes minimum: a normalized sentence shorter than
+# this is a fragment or a connective phrase, not a rule standing
+# in two homes.
+DOC_DUPES_MIN_CHARS = 60
+
+# The confession file, relative to the target root: a JSON list of
+# {"sentence": ..., "why": ...} entries naming the repeated
+# sentences that stand repeated on purpose.
+DOC_DUPES_ALLOW = "design/doc-dupes-allow.json"
+
+# The demo's sentence split: on sentence-ending punctuation
+# (. ! ? : ;) followed by whitespace, and on newlines.
+_SENTENCE_SPLIT = re.compile(r"(?<=[.!?:;])\s+|\n+")
+_NON_WORD = re.compile(r"[^a-z0-9]+")
+
+
+def _normalize_sentence(text: str) -> str:
+    """The demo's normalization: lowercase, every run of
+    non-alphanumerics becomes one space, stripped. Markdown
+    furniture, punctuation and case all wash out, so two copies
+    of a rule match however each home dressed it."""
+    return _NON_WORD.sub(" ", text.lower()).strip()
+
+
+def _doc_sentences(text: str):
+    """Yield (segment, 1-based line of its first character) over
+    one doc's prose, split the demo's way.
+
+    Fenced code blocks are not prose: fence lines toggle a
+    blanking that preserves line numbers, so code standing in
+    two docs is never a finding. Table rows are compared (the
+    demo compared them; normalization strips the pipes anyway)."""
+    lines = text.split("\n")
+    in_fence = False
+    for i, line in enumerate(lines):
+        stripped = line.lstrip()
+        if stripped.startswith(("```", "~~~")):
+            in_fence = not in_fence
+            lines[i] = ""
+        elif in_fence:
+            lines[i] = ""
+    prose = "\n".join(lines)
+    start = 0
+    line_no = 1
+    for match in _SENTENCE_SPLIT.finditer(prose):
+        yield prose[start : match.start()], line_no
+        line_no += prose.count("\n", start, match.end())
+        start = match.end()
+    yield prose[start:], line_no
+
+
+def _load_doc_dupes_allow(root: Path, allow_rel: str):
+    """(entries, problem): entries maps a normalized sentence to
+    its written why. The file is user-maintained, so it is
+    validated at the load in plain words: unreadable JSON, a
+    non-list top level, an entry with no "sentence", or an entry
+    with no written "why" is a problem the sweep reports instead
+    of sweeping — the do-not-merge discipline (a confession
+    nobody can read the reason for is a confession nobody can
+    judge)."""
+    path = root / allow_rel
+    if not path.is_file():
+        return {}, None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+        return None, f"allow file {allow_rel} cannot be read as JSON: {e}"
+    if not isinstance(data, list):
+        return None, f"allow file {allow_rel} must hold a JSON list of allow entries"
+    entries: dict[str, str] = {}
+    for n, entry in enumerate(data, 1):
+        if (
+            not isinstance(entry, dict)
+            or not isinstance(entry.get("sentence"), str)
+            or not entry["sentence"].strip()
+        ):
+            return None, f'allow file {allow_rel} entry {n} has no "sentence"'
+        if not str(entry.get("why", "")).strip():
+            return None, (
+                f'allow file {allow_rel} entry {n} has no "why": a '
+                "confession with no reason written is not a confession"
+            )
+        entries[_normalize_sentence(entry["sentence"])] = str(entry["why"]).strip()
+    return entries, None
+
+
+def doc_dupes(
+    root: Path,
+    *,
+    min_chars: int = DOC_DUPES_MIN_CHARS,
+    allow_rel: str = DOC_DUPES_ALLOW,
+) -> Found:
+    """Sentences standing in two or more of the tree's docs —
+    the repeated-sentence half of the demo's doc signal-to-noise
+    sweep (docs-size --dupes), over the same doc set docs_size
+    walks. Each repeat is a candidate for one canonical home
+    with pointers elsewhere: the docs-sweep job's standing rule
+    ("every standing rule has exactly one canonical home, with
+    pointers — never copies — everywhere else").
+
+    Two copies are the same sentence under the demo's
+    normalization at or over `min_chars` normalized characters.
+    A repeat inside one doc is not a finding — a doc may restate
+    its own summary; the drift hazard is a rule living in two
+    homes. A repeat confessed in the allow file with a written
+    why stands resolved (INFO, the why quoted); an unconfessed
+    repeat FAILs, and so does an allow entry naming a sentence
+    no longer repeated (stale — the file is the exact list of
+    kept confessions) — the dupes gate's discipline at doc
+    scale. A tree with no docs says so plainly (INFO), never a
+    vacuous PASS over an empty doc set."""
+    if min_chars < 1:
+        return Found(
+            lines=[
+                f"--min-chars must be 1 or more, got {min_chars}: a "
+                "minimum of zero or less names no length — every "
+                "fragment would compare. Nothing was swept."
+            ],
+            status="FAIL",
+            fields={"error": "bad-min-chars", "min_chars": min_chars},
+        )
+    if not root.is_dir():
+        return _missing_root(root, "docs to sweep for repeated sentences")
+    files = _doc_files(root)
+    if not files:
+        return Found(
+            lines=[
+                f"No Markdown docs under {root} (root, design/, docs/, .grok/skills/).",
+                "The repeated-sentence sweep examines a documented "
+                "tree; this one has no docs to sweep.",
+            ],
+            fields={"files": 0, "repeated": 0},
+        )
+    allow, problem = _load_doc_dupes_allow(root, allow_rel)
+    if problem is not None:
+        return Found(
+            lines=[problem + " Nothing was swept."],
+            status="FAIL",
+            fields={"error": "allow-file", "allow": allow_rel},
+        )
+    seen: dict[str, dict[str, int]] = {}
+    for path in files:
+        rel = _rel(root, path)
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError as e:
+            return Found(
+                lines=[
+                    f"{rel} cannot be read: {e}. The sweep covers "
+                    "the whole doc set or says why not — nothing "
+                    "was swept."
+                ],
+                status="FAIL",
+                fields={"error": "unreadable-doc", "file": rel},
+            )
+        per_doc: dict[str, int] = {}
+        for segment, line_no in _doc_sentences(text):
+            sentence = _normalize_sentence(segment)
+            if len(sentence) >= min_chars and sentence not in per_doc:
+                per_doc[sentence] = line_no
+        for sentence, line_no in per_doc.items():
+            seen.setdefault(sentence, {})[rel] = line_no
+    hits = {s: homes for s, homes in seen.items() if len(homes) > 1}
+    unconfessed = {s: h for s, h in hits.items() if s not in allow}
+    confessed = {s: h for s, h in hits.items() if s in allow}
+    stale = sorted(s for s in allow if s not in hits)
+    lines = [
+        f"doc-dupes: {len(files)} docs, {len(seen)} sentences of "
+        f"{min_chars}+ chars, {len(hits)} repeated across docs "
+        f"({len(unconfessed)} unconfessed, {len(confessed)} "
+        f"confessed, {len(stale)} stale allow entries)"
+    ]
+    for sentence in sorted(unconfessed, key=lambda s: (-len(s), s)):
+        homes = ", ".join(
+            f"{rel}:{line}" for rel, line in sorted(unconfessed[sentence].items())
+        )
+        lines.append(f"  [{len(sentence)}] {homes} :: {sentence[:90]}")
+    for sentence in sorted(confessed, key=lambda s: (-len(s), s)):
+        homes = ", ".join(
+            f"{rel}:{line}" for rel, line in sorted(confessed[sentence].items())
+        )
+        lines.append(
+            f"  confessed [{len(sentence)}] {homes} :: "
+            f"{sentence[:90]} — why: {allow[sentence]}"
+        )
+    for sentence in stale:
+        lines.append(
+            f"  stale allow entry :: {sentence[:90]} — no longer "
+            "repeated; the allow file is the exact list of kept "
+            "confessions, so retire the entry or restore the copy"
+        )
+    if not hits and not stale:
+        lines.append(
+            f"no sentence of {min_chars}+ chars stands in more than one doc"
+        )
+    status = (
+        "FAIL"
+        if (unconfessed or stale)
+        else ("INFO" if confessed else "PASS")
+    )
+    return Found(
+        lines=lines,
+        status=status,
+        fields={
+            "files": len(files),
+            "sentences": len(seen),
+            "repeated": len(hits),
+            "unconfessed": len(unconfessed),
+            "confessed": len(confessed),
+            "stale": len(stale),
+            "min_chars": min_chars,
+        },
+    )

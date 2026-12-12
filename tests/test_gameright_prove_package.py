@@ -25,7 +25,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "packages" / "gameright-prove"
 CORE = ROOT / "packages" / "gameright-core"
-MODULES = ("__init__", "definitions", "prove")
+MODULES = (
+    "__init__", "definitions", "prove",
+    # The check families prove.py split into (issue #307): one
+    # module per check family, prove.py the thin composition.
+    "baselines", "docssize", "filecap", "loadgraph", "contracts",
+    "catalogs", "selftests", "ruleset", "diffprove",
+)
 
 STANDALONE_SCRIPT = r"""
 import sys
@@ -103,12 +109,32 @@ class PackageLayout(unittest.TestCase):
         self.assertEqual(entry_points, {"prove": "gameright.prove.definitions:register"})
 
     def test_prove_module_split_at_the_seam(self):
-        generic = (PKG / "src" / "gameright" / "prove" / "prove.py").read_text(encoding="utf-8")
+        src = PKG / "src" / "gameright" / "prove"
+        umbrella = (src / "prove.py").read_text(encoding="utf-8")
+        # The whole generic half: since issue #307 each check family
+        # lives in its own module and prove.py is the thin
+        # composition that re-exports them, so the seam is read over
+        # the prove toolset's modules together (MODULES above — the
+        # status group's botstatus/clusterreport modules share the
+        # package but are not the prove toolset), with each check's
+        # def pinned to its family's module.
+        generic = "\n".join(
+            (src / f"{mod}.py").read_text(encoding="utf-8") for mod in MODULES
+        )
         godot_pkg = ROOT / "packages" / "gameright-godot"
         godot = (godot_pkg / "src" / "gameright" / "godot" / "prove.py").read_text(encoding="utf-8")
-        for name in ("contracts_check", "catalogs_check", "docs_size",
-                     "load_graph", "selftests_run", "prove_diff"):
-            self.assertIn(f"def {name}", generic, name)
+        homes = {
+            "contracts_check": "contracts",
+            "catalogs_check": "catalogs",
+            "docs_size": "docssize",
+            "load_graph": "loadgraph",
+            "selftests_run": "selftests",
+            "prove_diff": "diffprove",
+        }
+        for name, module in homes.items():
+            family = (src / f"{module}.py").read_text(encoding="utf-8")
+            self.assertIn(f"def {name}", family, name)
+            self.assertIn(name, umbrella, name)
             self.assertNotIn(f"def {name}", godot, name)
         for name in ("script_cap(", "dupes_check", "unused_check"):
             self.assertIn(f"def {name}", godot, name)
