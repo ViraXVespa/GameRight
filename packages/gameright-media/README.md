@@ -22,6 +22,11 @@ working CLI without this group.
   file and its source, in two modules along its seam:
   `audiocheck_corr` (the pure-Python FFT correlation engine),
   `audiocheck` (the command). It writes nothing.
+- `gameright.media.book` — `gameright media book`: the panel-book
+  composer (issue #379, piece 2): a panels manifest + pages map →
+  paginated page images (borders, gutters, page numbers), a PDF,
+  and the shared data model written beside them in the shapes
+  `media animatic` consumes.
 - `gameright.media.clip` — `gameright media clip`: ffmpeg clip edits
   (info, trim, crossfade join, caption, side-by-side, X/GIF export,
   crop, zoom, fit, wipe, pip, mark), built on ffmpeg/ffprobe. Its
@@ -42,6 +47,15 @@ working CLI without this group.
   sampled from a clip by position (head/mid/tail by default, or
   named percents, times and frame indices), one PNG and one
   manifest line per position, built on ffmpeg/ffprobe.
+- `gameright.media.lettering` — `gameright media letter`: the comic
+  lettering engine (issue #379, piece 1): speech balloons with
+  tails, radio boxes, caption boxes and sfx, driven by a
+  declarative lettering map over the shared panel-book model.
+- `gameright.media.panelbook` — the panel-book data model (issue
+  #379): the manifest / lettering / dwells / pages loaders the
+  letterer, the composer and the animatic share.
+  `gameright.media.panelbook_draw` holds its drawing primitives
+  (font resolution, word wrap, text cards).
 - The verification group (issue #385) — the verify-side companions
   to the group's output, registered from `definitions_verify`:
   `gameright.media.seqframes` (the sequential-decode frame engine:
