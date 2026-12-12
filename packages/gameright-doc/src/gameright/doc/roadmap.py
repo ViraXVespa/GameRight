@@ -1533,33 +1533,24 @@ def roadmap_doc(rm: Roadmap, today: date | None = None) -> str:
     pen = rm.pen_items()
     open_items = [it for it in counted if it.status != "done"]
     lines = _doc_front(rm, today)
-    if rm.pillars:
-        lines += [
-            "",
-            "| Pillar | Milestone | Brings | State | Progress |",
-            "|---|---|---|---|---|",
-        ]
-    else:
-        lines += [
-            "",
-            "| Milestone | Brings | State | Progress |",
-            "|---|---|---|---|",
-        ]
+    # Milestone mode only (pillar mode returned above): a valid
+    # roadmap here declares no pillars — ``roadmap_problems``
+    # refuses the retired #118 layering — so the table is the
+    # four-column milestone table, with no pillar column to fill.
+    lines += [
+        "",
+        "| Milestone | Brings | State | Progress |",
+        "|---|---|---|---|",
+    ]
     for pillar, milestones in _pillar_groups(rm):
         for m in milestones:
             items = rm.items_of(m.id)
             d, t = _group_counts(rm, items)
             state = STATE_LABELS[_group_state(rm, items)]
             progress = f"{_bar(d, t)} {d} of {t} done" if t else "—"
-            if rm.pillars:
-                lines.append(
-                    f"| {pillar.id if pillar else ''} | {m.id} | {m.title} "
-                    f"| {state} | {progress} |"
-                )
-            else:
-                lines.append(
-                    f"| {m.id} | {m.title}{_by_suffix(m)} | {state} | {progress} |"
-                )
+            lines.append(
+                f"| {m.id} | {m.title}{_by_suffix(m)} | {state} | {progress} |"
+            )
     lines += ["", f"## What remains ({len(open_items)})", ""]
     if not open_items:
         total = len(counted)
