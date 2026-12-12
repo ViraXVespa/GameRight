@@ -25,15 +25,24 @@ on the tree never gets a job:
   check`` checks nothing without a source).
 - **code-map** — ``design/code-map.md`` exists (``doc code-map
   check`` degrades to an INFO over a missing map).
-- **contracts** — the tree declares its layout in
+- **contracts** — the tree declares doors in
   ``design/routes.yaml`` (``prove contracts`` validates the
   registry those routes route through).
-- **load-graph** — the same ``design/routes.yaml`` (``prove
+- **load-graph** — the same doors declaration (``prove
   load-graph`` checks the routing graph itself). Wired beside
   contracts since the starter (issue #139) made the routing
   check a CI citizen: the demo's graph checker had no automated
   trigger at all, and its rot was invisible until someone
-  remembered to run it (issue #141).
+  remembered to run it (issue #141). The doors section is the
+  trigger, not the file (issue #339): routes.yaml is also the
+  one place the caps layer reads ``code_roots`` / ``file_types``
+  from, and a tree that declares the file for the caps alone
+  has not adopted routing — wiring the routing jobs on the
+  file's mere presence hands it a load-graph job it cannot
+  pass without the full doors adoption it may have declined
+  on the record. An empty or misshapen doors section declares
+  no doors, the same reading ``prove load-graph`` itself
+  gives the section.
 - **tasks** — ``design/tasks/`` exists (``doc task check``
   lints the task files' format; it fails over a missing folder,
   so the folder's presence is the surface).
@@ -207,10 +216,10 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
 
     routes_path = root / ROUTES_REL
     if routes_path.exists():
-        _data, problem = read_routes(routes_path)
+        data, problem = read_routes(routes_path)
         if problem:
             problems.append(problem)
-        else:
+        elif _declares_doors(data):
             surfaces.add("contracts")
             surfaces.add("load-graph")
 
@@ -235,6 +244,23 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         surfaces.add("prove")
 
     return [key for key in SURFACE_ORDER if key in surfaces], problems
+
+
+def _declares_doors(data: dict | None) -> bool:
+    """Whether a parsed routes mapping declares any doors.
+
+    The routing surfaces (contracts, load-graph) are earned by
+    the doors section alone (issue #339): a routes file carried
+    only for the caps layer's declarations declares no doors
+    and earns neither surface. An empty section declares no
+    doors either, and a misshapen one (a list, a scalar) is no
+    doors — the reading ``prove load-graph`` itself gives the
+    section, so detection and the check agree on the shape.
+    """
+    if not isinstance(data, dict):
+        return False
+    doors = data.get("doors")
+    return isinstance(doors, dict) and bool(doors)
 
 
 def renderable_surfaces(surfaces: list[str]) -> list[str]:
