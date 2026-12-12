@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from unittest import mock
 
+from gameright.core import __version__
 from gameright.core import cli
 from gameright.core import registry as registry_module
 from gameright.core.registry import (
@@ -107,14 +108,17 @@ class DispatchTests(unittest.TestCase):
                 run_cli(["dance"], self.log_root)
         self.assertEqual(caught.exception.code, 2)
 
-    def test_version_flag_exits_with_code_zero(self):
+    def test_version_flag_prints_the_tool_name_and_version_and_exits_with_code_zero(self):
         stream = io.StringIO()
+        captured = io.StringIO()
         # argparse's --version writes to the real stdout, not the CLI's
-        # stream; capture it for the same log-cleanliness reason.
-        with contextlib.redirect_stdout(io.StringIO()):
+        # stream; capture it so its contents can be asserted (and for
+        # the same log-cleanliness reason).
+        with contextlib.redirect_stdout(captured):
             with self.assertRaises(SystemExit) as caught:
                 cli.main(["--version"], stream=stream, log_root=Path(self.log_root))
         self.assertEqual(caught.exception.code, 0)
+        self.assertEqual(captured.getvalue().strip(), f"gameright {__version__}")
 
 
 class RootRefusalDispatchTests(unittest.TestCase):

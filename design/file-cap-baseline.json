@@ -53,7 +53,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 13398
+    "bytes": 13632
   },
   {
     "path": "packages/gameright-core/tests/test_deps.py",
@@ -73,7 +73,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_mcp.py",
-    "bytes": 11665
+    "bytes": 11704
   },
   {
     "path": "packages/gameright-core/tests/test_starter.py",
