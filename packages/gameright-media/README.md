@@ -24,7 +24,11 @@ working CLI without this group.
   `audiocheck` (the command). It writes nothing.
 - `gameright.media.clip` — `gameright media clip`: ffmpeg clip edits
   (info, trim, crossfade join, caption, side-by-side, X/GIF export,
-  crop, zoom, fit, wipe, pip, mark), built on ffmpeg/ffprobe.
+  crop, zoom, fit, wipe, pip, mark), built on ffmpeg/ffprobe. Its
+  ops are also importable functions (`join`, `trim`, `info`, …)
+  taking paths and returning the output path, with refusals raised
+  as `ClipError` — a build script calls them directly instead of
+  shelling out to the CLI (see docs/media.md).
 - `gameright.media.compose` — the compose layer of `media clip`
   (ba, punch, callout, montage, spec), standing on clip/promo/track.
 - `gameright.media.frames` — `gameright media frames`: still frames
