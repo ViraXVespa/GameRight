@@ -109,21 +109,23 @@ ACCESS: dict[str, object] = {
     "look summary": "read",
     "look xref": "read",
     # prove — a read-only verification surface (CONVENTIONS.md); the
-    # one writer is warnscan saving a baseline when asked.
+    # only writers are the baseline savers — warnscan, docs-size,
+    # file-cap and script-cap each write only when --save-baseline
+    # is given (issue #442).
     "prove about": "read",
     "prove build": "read",
     "prove catalogs": "read",
     "prove contracts": "read",
     "prove deps": "read",
-    "prove docs-size": "read",
+    "prove docs-size": lambda a: bool(_value(a, "save_baseline")),
     "prove dupes": "read",
     "prove extract": "read",
-    "prove file-cap": "read",
+    "prove file-cap": lambda a: bool(_value(a, "save_baseline")),
     "prove gd-load": "read",
     "prove import": "read",
     "prove load-graph": "read",
     "prove prove": "read",
-    "prove script-cap": "read",
+    "prove script-cap": lambda a: bool(_value(a, "save_baseline")),
     "prove selftests": "read",
     "prove smoke": "read",
     "prove unused": "read",
