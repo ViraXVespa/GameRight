@@ -65,6 +65,7 @@ import re
 import subprocess
 import sys
 import time
+from collections.abc import Iterator
 from pathlib import Path
 
 from gameright.core import generate as _generate
@@ -989,26 +990,56 @@ _ROUTE_REF_RE = re.compile(r"(?:design|docs|protocol)/[\w./-]+\.md")
 # drifted Status strings, audit issue #141, are what an
 # undeclared, unchecked vocabulary becomes).
 
-_STATUS_KEY_HEADING_RE = re.compile(r"^#{1,6}\s+Status key\b")
 _HEADING_RE = re.compile(r"^#{1,6}\s")
 _BACKTICK_RE = re.compile(r"`([^`]+)`")
 _PARENS_RE = re.compile(r"\([^()]*\)")
 
 
-def _status_key_paragraphs(text: str) -> list[str]:
-    """The paragraphs of an index's ## Status key section, wrapped
-    lines joined; [] when the index carries no status key."""
+def _status_key_span(text: str) -> tuple[int, int] | None:
+    """(start, end) line indexes of an index's ## Status key
+    section — the heading line at start, running to the next
+    heading of the same or higher level — or None when the index
+    carries no status key. The one locator both status-key
+    readers share (issue #322): a heading is read with its
+    leading whitespace stripped, and the first heading whose text
+    names the status key, in any case, opens the section, so the
+    vocabulary check above and the truthfulness check below can
+    never read different sections of the same index."""
     lines = text.splitlines()
     start = None
+    level = 0
     for i, line in enumerate(lines):
-        if _STATUS_KEY_HEADING_RE.match(line.strip()):
-            start = i + 1
+        stripped = line.strip()
+        match = _HEADING_RE.match(stripped)
+        if match and "status key" in line.lower():
+            start = i
+            level = len(stripped) - len(stripped.lstrip("#"))
             break
     if start is None:
+        return None
+    end = len(lines)
+    for i in range(start + 1, len(lines)):
+        stripped = lines[i].strip()
+        match = _HEADING_RE.match(stripped)
+        if match and len(stripped) - len(stripped.lstrip("#")) <= level:
+            end = i
+            break
+    return start, end
+
+
+def _status_key_paragraphs(text: str) -> list[str]:
+    """The paragraphs of an index's ## Status key section, wrapped
+    lines joined; [] when the index carries no status key. A
+    heading of any level ends the paragraph run: a heading line
+    is never paragraph content."""
+    span = _status_key_span(text)
+    if span is None:
         return []
+    start, end = span
+    lines = text.splitlines()
     paragraphs: list[str] = []
     current: list[str] = []
-    for line in lines[start:]:
+    for line in lines[start + 1 : end]:
         if _HEADING_RE.match(line.strip()):
             break
         if line.strip():
@@ -1084,24 +1115,52 @@ def _status_header(text: str) -> str | None:
     return None
 
 
+def _status_table_rows(
+    text: str,
+) -> Iterator[tuple[list[str], list[str] | None, int] | None]:
+    """The one scan of an index's tables both Status readers
+    share (issue #322). Each event is (header cells, row cells,
+    Status column): a header row — one whose cells name a Status
+    column — yields its cells with row cells None, a body row
+    yields under the header in force, and a non-table line
+    closes the table in force with a None event, so a reader
+    tracking its own governing header sees the block boundary.
+    The |---|---| separator row is skipped."""
+    header: list[str] | None = None
+    status_col: int | None = None
+    in_table = False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            if in_table:
+                yield None
+                in_table = False
+            header = None
+            status_col = None
+            continue
+        in_table = True
+        cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+        if cells and all(cell and set(cell) <= set("-: ") for cell in cells):
+            continue  # the |---|---| separator row
+        found = [i for i, cell in enumerate(cells) if cell.casefold() == "status"]
+        if found:
+            header = cells
+            status_col = found[0]
+            yield header, None, status_col
+            continue
+        if header is not None and status_col is not None and len(cells) > status_col:
+            yield header, cells, status_col
+
+
 def _index_status_rows(text: str) -> list[tuple[str, str]]:
     """(doc, status) pairs from an index's tables that carry a
     Status column: every body row's Status cell, verbatim."""
     rows: list[tuple[str, str]] = []
-    status_col: int | None = None
-    for line in text.splitlines():
-        stripped = line.strip()
-        if not stripped.startswith("|"):
-            status_col = None
+    for event in _status_table_rows(text):
+        if event is None:
             continue
-        cells = [cell.strip() for cell in stripped.strip("|").split("|")]
-        if cells and all(cell and set(cell) <= set("-: ") for cell in cells):
-            continue  # the |---|---| separator row
-        header = [i for i, cell in enumerate(cells) if cell.casefold() == "status"]
-        if header:
-            status_col = header[0]
-            continue
-        if status_col is not None and len(cells) > status_col:
+        _header, cells, status_col = event
+        if cells is not None:
             rows.append((cells[0], cells[status_col].strip("` ")))
     return rows
 
@@ -1714,24 +1773,14 @@ def _norm_word(text: str) -> str:
 def _status_key_section(text: str) -> str:
     """The index's Status key section: from its heading to the
     next heading of the same or higher level. An index with no
-    such heading declares no vocabulary this check can find."""
-    lines = text.splitlines()
-    start = None
-    level = 0
-    for i, line in enumerate(lines):
-        match = _HEADING_RE.match(line)
-        if match and "status key" in line.lower():
-            start, level = i, len(match.group(1))
-            break
-    if start is None:
+    such heading declares no vocabulary this check can find.
+    The section is located by _status_key_span, the locator the
+    vocabulary check's paragraph reader also uses (issue #322)."""
+    span = _status_key_span(text)
+    if span is None:
         return ""
-    end = len(lines)
-    for i in range(start + 1, len(lines)):
-        match = _HEADING_RE.match(lines[i])
-        if match and len(match.group(1)) <= level:
-            end = i
-            break
-    return "\n".join(lines[start:end])
+    start, end = span
+    return "\n".join(text.splitlines()[start:end])
 
 
 def _declared_vocabulary(index_text: str) -> set[str]:
@@ -1750,25 +1799,30 @@ def _index_lifecycle_rows(index_text: str) -> dict[str, str]:
     """Doc -> lifecycle word from an index's Doc | ... | Status
     tables. Only rows whose Status cell is a single declared
     shape are returned; the caller intersects with the declared
-    vocabulary, so a drifted cell is never judged here."""
+    vocabulary, so a drifted cell is never judged here. The rows
+    come from _status_table_rows, the scan the vocabulary check's
+    row reader also uses (issue #322). The governing header is
+    the last one that named a Doc column beside its Status
+    column: a header-shaped row inside a table's body (a body
+    row whose Status cell reads "status", say) re-aims the scan
+    but does not re-aim this reading, and the scan's None marker
+    ends the table in force."""
     rows: dict[str, str] = {}
-    lines = index_text.splitlines()
-    i = 0
-    while i < len(lines):
-        if lines[i].lstrip().startswith("|"):
-            cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]
-            lowered = [c.lower() for c in cells]
-            if "doc" in lowered and "status" in lowered:
-                doc_col, status_col = lowered.index("doc"), lowered.index("status")
-                i += 1
-                while i < len(lines) and lines[i].lstrip().startswith("|"):
-                    row = [c.strip() for c in lines[i].strip().strip("|").split("|")]
-                    if len(row) > max(doc_col, status_col) and not set(row[doc_col]) <= set("-: "):
-                        doc = row[doc_col].strip("`").strip()
-                        rows[doc] = _norm_word(row[status_col])
-                    i += 1
-                continue
-        i += 1
+    governing: tuple[int, int] | None = None
+    for event in _status_table_rows(index_text):
+        if event is None:
+            governing = None
+            continue
+        header, cells, status_col = event
+        lowered = [cell.lower() for cell in header]
+        if "doc" in lowered:
+            governing = (lowered.index("doc"), status_col)
+        if cells is None or governing is None:
+            continue
+        doc_col, status_col = governing
+        if len(cells) > max(doc_col, status_col) and not set(cells[doc_col]) <= set("-: "):
+            doc = cells[doc_col].strip("`").strip()
+            rows[doc] = _norm_word(cells[status_col])
     return rows
 
 
