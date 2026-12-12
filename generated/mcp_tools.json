@@ -2,7 +2,7 @@
   "producer": {
     "gameright": "0.2.4",
     "commands": 85,
-    "registry_sha256": "ef8ff498d116f1eeec6af0fc77325aaf62cc96b0ab9661de55434afd211df498"
+    "registry_sha256": "befee42290bb11c42b2e06753c0d060522ef9627694c30cfc44ac2b2fd8e273d"
   },
   "tools": [
     {
@@ -537,7 +537,7 @@
     },
     {
       "name": "gameright_prove_file_cap",
-      "description": "Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope \u2014 package for python, roots for gdscript \u2014 or off, with a dupe_allow list). The size verdict ratchets against a size baseline (design/file-cap-baseline.json when it stands): recorded debt stands, new or grown debt fails, and a shrunk entry fails until the baseline is re-saved; duplicate basenames are never baselined.",
+      "description": "Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope \u2014 package for python, roots for gdscript \u2014 or off, with a dupe_allow list). The verdict ratchets against a size baseline (design/file-cap-baseline.json when it stands): recorded debt stands, new or grown debt fails, and a shrunk entry fails until the baseline is re-saved; the baseline records duplicate basenames with their paths too, and a recorded dupe stands at exactly its recorded paths.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -668,7 +668,7 @@
     },
     {
       "name": "gameright_prove_script_cap",
-      "description": "Check a Godot tree's scripts: duplicate .gd basenames, strays outside the code roots (design/routes.yaml code_roots; default scripts/ + tools/data/), and the size cap.",
+      "description": "Check a Godot tree's scripts: duplicate .gd basenames, strays outside the code roots (design/routes.yaml code_roots; default scripts/ + tools/data/), and the size cap. The oversize and duplicate verdicts ratchet against a cap baseline (design/script-cap-baseline.json when it stands): recorded debt stands at exactly its recorded shape, new or grown debt fails, and a shrunk or resolved entry fails until the baseline is re-saved; strays are never baselined.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -680,6 +680,14 @@
             "type": "integer",
             "default": 10000,
             "description": "Size cap in bytes; a script at or over it fails (default 10000)."
+          },
+          "baseline": {
+            "type": "string",
+            "description": "Cap baseline the verdict ratchets against (default design/script-cap-baseline.json when it stands; an empty value disables the ratchet)."
+          },
+          "save_baseline": {
+            "type": "string",
+            "description": "Write the current oversize scripts and duplicate basenames as a cap baseline JSON here (the whole standing debt; takes no --limit override)."
           }
         }
       }

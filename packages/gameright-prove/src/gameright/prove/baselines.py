@@ -5,6 +5,11 @@ Shared by the docs-size and file-cap families (``docssize`` and
 over-cap files, and the checks ratchet against it. Split out of
 ``prove.py`` along the check boundaries (issue #307); semantics
 unchanged.
+
+The cap checks (file-cap, and the Godot toolset's script-cap)
+record duplicate basenames in the same file (issue #338): a
+``{"dupe", "paths"}`` record beside the ``{"path", "bytes"}``
+ones, judged by the same standing / new / grown / stale split.
 """
 from __future__ import annotations
 
@@ -38,6 +43,7 @@ from pathlib import Path
 
 FILE_CAP_BASELINE = "design/file-cap-baseline.json"
 DOCS_BASELINE = "design/docs-baseline.json"
+SCRIPT_CAP_BASELINE = "design/script-cap-baseline.json"
 
 
 def _load_size_baseline(root: Path, rel: str) -> tuple[dict[str, int] | None, str]:
@@ -168,6 +174,204 @@ def _baseline_lines(
         lines.append(
             f"STALE\t{path} — the baseline records {recorded} bytes, "
             f"the file now stands at {now_desc}"
+        )
+    if new or grown or stale:
+        lines.append(
+            "The baseline is the standing debt, not a pardon: pay the "
+            "new debt down, or — after a deliberate change — re-save "
+            f"it with: gameright prove {check} --save-baseline {rel}"
+        )
+    return lines
+
+
+# --------------------------------------------------------------------------
+# cap baselines — sizes and duplicate basenames in one file (issue #338)
+# --------------------------------------------------------------------------
+
+# The cap checks' baselines carry the dupe debt beside the size
+# debt: a {"dupe", "paths"} record names a duplicate basename and
+# the paths it stands at. The judgement is the size ratchet's
+# shape exactly — a recorded dupe standing at exactly its
+# recorded paths is standing debt; a dupe the baseline never
+# recorded, or a recorded dupe that gained a path, is new debt;
+# a recorded dupe whose paths shrank, changed without growing,
+# or resolved entirely no longer stands as recorded and is
+# stale until the baseline is re-saved, so the file only ever
+# shrinks. The docs-size baseline never carries dupe records
+# (its writer writes size records only); the loaders are
+# separate so each file is read in its own grammar.
+
+
+def _load_cap_baseline(
+    root: Path, rel: str
+) -> tuple[dict[str, int] | None, dict[str, list[str]] | None, str]:
+    """({path: bytes} | None, {basename: [paths]} | None, problem).
+
+    None maps mean no baseline file stands at rel — the ratchet
+    simply does not engage. A file that stands but cannot be
+    read as a list of {"path", "bytes"} and {"dupe", "paths"}
+    records is a problem in plain words, on the size loader's
+    reasoning: a broken baseline must never silently read as no
+    baseline."""
+    path = root / rel
+    if not path.is_file():
+        return None, None, ""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        return None, None, f"the size baseline at {rel} could not be read: {exc}"
+    if not isinstance(data, list):
+        return None, None, (
+            f"the size baseline at {rel} must be a JSON list of "
+            '{"path", "bytes"} and {"dupe", "paths"} records'
+        )
+    sizes: dict[str, int] = {}
+    dupes: dict[str, list[str]] = {}
+    for index, entry in enumerate(data):
+        if not isinstance(entry, dict):
+            return None, None, (
+                f"the size baseline at {rel} entry {index + 1} is not a "
+                '{"path", "bytes"} or {"dupe", "paths"} record'
+            )
+        if "path" in entry or "bytes" in entry:
+            if (
+                not isinstance(entry.get("path"), str)
+                or not entry.get("path")
+                or not isinstance(entry.get("bytes"), int)
+                or isinstance(entry.get("bytes"), bool)
+            ):
+                return None, None, (
+                    f"the size baseline at {rel} entry {index + 1} is not a "
+                    '{"path", "bytes"} record naming a file and its size'
+                )
+            sizes[entry["path"]] = entry["bytes"]
+        elif "dupe" in entry or "paths" in entry:
+            paths = entry.get("paths")
+            if (
+                not isinstance(entry.get("dupe"), str)
+                or not entry.get("dupe")
+                or not isinstance(paths, list)
+                or not paths
+                or any(not isinstance(p, str) or not p for p in paths)
+            ):
+                return None, None, (
+                    f"the size baseline at {rel} entry {index + 1} is not a "
+                    '{"dupe", "paths"} record naming a duplicate basename '
+                    "and the paths it stands at"
+                )
+            dupes[entry["dupe"]] = sorted(paths)
+        else:
+            return None, None, (
+                f"the size baseline at {rel} entry {index + 1} is not a "
+                '{"path", "bytes"} or {"dupe", "paths"} record'
+            )
+    return sizes, dupes, ""
+
+
+def _write_cap_baseline(
+    root: Path, rel: str, over: dict[str, int], dupes: dict[str, list[str]]
+) -> None:
+    """Write the standing over map and dupe map as one baseline
+    file: size records sorted by path, then dupe records sorted
+    by basename with their paths sorted, so the file diffs
+    cleanly as debt is paid down."""
+    payload = [{"path": path, "bytes": over[path]} for path in sorted(over)]
+    payload += [
+        {"dupe": base, "paths": sorted(dupes[base])} for base in sorted(dupes)
+    ]
+    target = root / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+
+def _dupe_split(
+    current: dict[str, list[str]], recorded: dict[str, list[str]]
+) -> tuple[
+    dict[str, list[str]],
+    dict[str, list[str]],
+    dict[str, list[str]],
+    dict[str, list[str]],
+]:
+    """(standing, new, grown, stale) of a dupe map against a baseline.
+
+    standing: recorded, at exactly the recorded paths. new: a
+    dupe, never recorded. grown: recorded, now standing at more
+    paths than recorded (any path beyond the recorded set).
+    stale: recorded, but the dupe now stands at fewer paths, at
+    different paths with nothing beyond the recorded set, or is
+    resolved — the entry no longer stands, and the baseline must
+    be re-saved to bank the shrink."""
+    standing: dict[str, list[str]] = {}
+    new: dict[str, list[str]] = {}
+    grown: dict[str, list[str]] = {}
+    for base, paths in current.items():
+        seen = recorded.get(base)
+        if seen is None:
+            new[base] = sorted(paths)
+        elif set(paths) == set(seen):
+            standing[base] = sorted(paths)
+        elif set(paths) - set(seen):
+            grown[base] = sorted(paths)
+    stale = {
+        base: sorted(seen)
+        for base, seen in recorded.items()
+        if base not in standing and base not in grown
+        and set(current.get(base, [])) != set(seen)
+    }
+    return standing, new, grown, stale
+
+
+def _dupe_baseline_fields(
+    fields: dict,
+    standing: dict,
+    new: dict,
+    grown: dict,
+    stale: dict,
+) -> dict:
+    """The dupe half of a cap check's baseline fields: the
+    standing dupes counted, the new and grown counted together
+    as unbaselined, the stale records counted."""
+    return {
+        **fields,
+        "dupes_baselined": len(standing),
+        "dupes_unbaselined": len(new) + len(grown),
+        "dupes_stale": len(stale),
+    }
+
+
+def _dupe_baseline_lines(
+    check: str,
+    rel: str,
+    recorded: dict[str, list[str]],
+    standing: dict[str, list[str]],
+    new: dict[str, list[str]],
+    grown: dict[str, list[str]],
+    stale: dict[str, list[str]],
+    current: dict[str, list[str]],
+) -> list[str]:
+    """The ratchet's report lines for the dupe half of a cap
+    baseline, mirroring the size half's rows."""
+    lines = [
+        f"baseline dupes: {rel} records {len(recorded)} duplicate "
+        f"basename(s); {len(standing)} stand as recorded"
+    ]
+    for base, paths in sorted(new.items()):
+        lines.append(
+            f"DUPE-NEW\t{base}\t" + " | ".join(paths)
+            + " — duplicate basename not in the baseline"
+        )
+    for base, paths in sorted(grown.items()):
+        lines.append(
+            f"DUPE-GREW\t{base}\t" + " | ".join(paths)
+            + f" — the baseline records {' | '.join(recorded[base])}; "
+            "more paths than recorded is new debt"
+        )
+    for base, seen in sorted(stale.items()):
+        now = current.get(base)
+        now_desc = " | ".join(now) if now else "resolved or gone"
+        lines.append(
+            f"DUPE-STALE\t{base}\t— the baseline records "
+            f"{' | '.join(seen)}, the dupe now stands at {now_desc}"
         )
     if new or grown or stale:
         lines.append(

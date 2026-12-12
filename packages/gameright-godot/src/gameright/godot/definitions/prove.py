@@ -28,11 +28,13 @@ def register(registry: Registry) -> None:
         Command(
             name="script-cap",
             group="prove",
-            help="Check a Godot tree's scripts: duplicate .gd basenames, strays outside the code roots (design/routes.yaml code_roots; default scripts/ + tools/data/), and the size cap.",
+            help="Check a Godot tree's scripts: duplicate .gd basenames, strays outside the code roots (design/routes.yaml code_roots; default scripts/ + tools/data/), and the size cap. The oversize and duplicate verdicts ratchet against a cap baseline (design/script-cap-baseline.json when it stands): recorded debt stands at exactly its recorded shape, new or grown debt fails, and a shrunk or resolved entry fails until the baseline is re-saved; strays are never baselined.",
             handler="gameright.godot.prove:script_cap_cmd",
             args=(
                 prove_root,
                 Arg("limit", type="int", default=10000, help="Size cap in bytes; a script at or over it fails (default 10000)."),
+                Arg("baseline", help="Cap baseline the verdict ratchets against (default design/script-cap-baseline.json when it stands; an empty value disables the ratchet)."),
+                Arg("save-baseline", help="Write the current oversize scripts and duplicate basenames as a cap baseline JSON here (the whole standing debt; takes no --limit override)."),
             ),
         )
     )

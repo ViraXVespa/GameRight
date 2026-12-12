@@ -23,8 +23,11 @@ from .baselines import (
     _baseline_fields,
     _baseline_lines,
     _baseline_split,
-    _load_size_baseline,
-    _write_size_baseline,
+    _dupe_baseline_fields,
+    _dupe_baseline_lines,
+    _dupe_split,
+    _load_cap_baseline,
+    _write_cap_baseline,
 )
 
 
@@ -105,12 +108,17 @@ def file_cap(
     design/file-cap-baseline.json when it stands, "" disables
     the ratchet — and `save_baseline` writes the current
     over-cap map to the named file instead of judging against
-    one. The baseline covers the size debt only: duplicate
-    basenames fail as they always have. A sliced run (a
-    ``type_name`` or ``limit`` override) never consults or
-    writes one — the baseline records the whole standing debt
-    under the declared caps, not a slice of it — and says so
-    when a baseline file stands."""
+    one. The baseline covers the dupe debt too (issue #338):
+    it records each duplicate basename with the paths it
+    stands at, and a recorded dupe stands at exactly its
+    recorded paths — more paths is new debt, fewer or changed
+    paths or a resolved dupe is stale until the baseline is
+    re-saved. With no baseline standing, duplicate basenames
+    fail as they always have. A sliced run (a ``type_name``
+    or ``limit`` override) never consults or writes one — the
+    baseline records the whole standing debt under the
+    declared caps, not a slice of it — and says so when a
+    baseline file stands."""
     if limit is not None and limit < 0:
         return Found(
             lines=[
@@ -256,27 +264,34 @@ def file_cap(
         "roots": ",".join(roots),
     }
     over_map = {rel: size for size, rel, _name, _cap in over_rows}
+    dupe_map: dict[str, list[str]] = {}
+    for base, _name, paths in dupe_rows:
+        dupe_map[base] = sorted(set(dupe_map.get(base, [])) | set(paths))
     sliced = type_name is not None or limit is not None
     if save_baseline:
-        _write_size_baseline(root, save_baseline, over_map)
+        _write_cap_baseline(root, save_baseline, over_map, dupe_map)
         lines.append(
             f"baseline: wrote {len(over_map)} standing over-cap "
-            f"file(s) to {save_baseline}"
+            f"file(s) and {len(dupe_map)} duplicate basename(s) "
+            f"to {save_baseline}"
         )
-        if dupe_rows:
-            lines.append(
-                "The baseline covers the size debt only; the duplicate "
-                "basenames above are not baselined and still fail."
-            )
         return Found(
             lines=[header] + lines,
-            status="FAIL" if dupe_rows else "PASS",
-            fields={**fields, "baseline": save_baseline, "baselined": len(over_map)},
+            status="PASS",
+            fields={
+                **fields,
+                "baseline": save_baseline,
+                "baselined": len(over_map),
+                "dupes_baselined": len(dupe_map),
+            },
         )
     baseline_rel = FILE_CAP_BASELINE if baseline is None else baseline
     recorded = None
+    recorded_dupes = None
     if baseline_rel and not sliced:
-        recorded, problem = _load_size_baseline(root, baseline_rel)
+        recorded, recorded_dupes, problem = _load_cap_baseline(
+            root, baseline_rel
+        )
         if problem:
             return Found(
                 lines=[
@@ -304,9 +319,26 @@ def file_cap(
     lines += _baseline_lines(
         "file-cap", baseline_rel, recorded, standing, new, grown, stale, over_map
     )
-    problems = len(new) + len(grown) + len(stale) + len(dupe_rows)
+    d_standing, d_new, d_grown, d_stale = _dupe_split(dupe_map, recorded_dupes)
+    if recorded_dupes or dupe_map:
+        lines += _dupe_baseline_lines(
+            "file-cap",
+            baseline_rel,
+            recorded_dupes,
+            d_standing,
+            d_new,
+            d_grown,
+            d_stale,
+            dupe_map,
+        )
+    problems = (
+        len(new) + len(grown) + len(stale)
+        + len(d_new) + len(d_grown) + len(d_stale)
+    )
+    fields = _baseline_fields(fields, baseline_rel, standing, new, grown, stale)
+    fields = _dupe_baseline_fields(fields, d_standing, d_new, d_grown, d_stale)
     return Found(
         lines=[header] + lines,
         status="FAIL" if problems else "PASS",
-        fields=_baseline_fields(fields, baseline_rel, standing, new, grown, stale),
+        fields=fields,
     )

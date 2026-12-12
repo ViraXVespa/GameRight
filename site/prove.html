@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.4 · registry: 85 commands · sha256: ef8ff498d116f1eeec6af0fc77325aaf62cc96b0ab9661de55434afd211df498 -->
+<!-- producer: gameright 0.2.4 · registry: 85 commands · sha256: befee42290bb11c42b2e06753c0d060522ef9627694c30cfc44ac2b2fd8e273d -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -148,7 +148,7 @@ RESULT INFO files=24 over=11 limit=8000</pre>
 </article>
 <article class="card" id="cmd-prove-file-cap" data-command="prove file-cap">
 <h3><code>gameright prove file-cap</code></h3>
-<p>Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope — package for python, roots for gdscript — or off, with a dupe_allow list). The size verdict ratchets against a size baseline (design/file-cap-baseline.json when it stands): recorded debt stands, new or grown debt fails, and a shrunk entry fails until the baseline is re-saved; duplicate basenames are never baselined.</p>
+<p>Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope — package for python, roots for gdscript — or off, with a dupe_allow list). The verdict ratchets against a size baseline (design/file-cap-baseline.json when it stands): recorded debt stands, new or grown debt fails, and a shrunk entry fails until the baseline is re-saved; the baseline records duplicate basenames with their paths too, and a recorded dupe stands at exactly its recorded paths.</p>
 <p class="label">What it looks like when it works</p>
 <pre>No files of the configured types (python (.py), gdscript (.gd)) under the code roots (scripts, tools/data) in /home/hatch/workspace/GameRight-showcasefix.
 File-cap examined nothing, so this is not a PASS: point the tree&#x27;s code_roots at its code, or declare its file types in design/routes.yaml.
@@ -201,7 +201,7 @@ RESULT INFO checked=0 roots=scripts,tools/data</pre>
 </article>
 <article class="card" id="cmd-prove-script-cap" data-command="prove script-cap">
 <h3><code>gameright prove script-cap</code></h3>
-<p>Check a Godot tree&#x27;s scripts: duplicate .gd basenames, strays outside the code roots (design/routes.yaml code_roots; default scripts/ + tools/data/), and the size cap.</p>
+<p>Check a Godot tree&#x27;s scripts: duplicate .gd basenames, strays outside the code roots (design/routes.yaml code_roots; default scripts/ + tools/data/), and the size cap. The oversize and duplicate verdicts ratchet against a cap baseline (design/script-cap-baseline.json when it stands): recorded debt stands at exactly its recorded shape, new or grown debt fails, and a shrunk or resolved entry fails until the baseline is re-saved; strays are never baselined.</p>
 <p class="label">What it produces</p>
 <p>Reports duplicate GDScript basenames, strays outside the code roots, and scripts over the size cap — PASS when the tree is clean.</p>
 <p class="label">Who it is for</p>
