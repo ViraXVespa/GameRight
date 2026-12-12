@@ -1,4 +1,4 @@
-# gameright-media — clip edits, frame sampling, an audio sync verifier, the animatic assembler, the panel-book lettering engine and composer, and placeholder SFX
+# gameright-media — clip edits, frame sampling, an audio sync verifier, the verification group, the animatic assembler, the panel-book lettering engine and composer, and placeholder SFX
 
 Part of [GameRight](../README.md). The media group —
 `gameright-media` (PyPI) — holds the non-generative media
@@ -8,7 +8,7 @@ DepthDriver's remit, not GameRight's.) Neither command fits a
 phase group, so media is a small group of its own, registered
 the same way as everything else.
 
-## The media group: `gameright media <animatic|audiocheck|book|clip|frames|letter|sfx|about>`
+## The media group: `gameright media <animatic|audiocheck|book|clip|frames|freezescan|joincheck|letter|seqextract|sfx|about>`
 
 The two halves of the demo's `media.py` that stay in the tools repo
 (audit decision 13; the generative half is DepthDriver's). They fit
@@ -143,6 +143,70 @@ search costs, so it is an argument rather than a constant.
 ```
 gameright media audiocheck final.mp4 bitter.wav --window 3.20,4.10 --peak 3.40,3.52 --frame 103
 gameright media audiocheck final.mp4 bitter.wav --window 3.20,4.10 --expect 30.00 --fade 222.0
+```
+
+The verification group (issue #385) is the verify-side family
+the video productions hand-rolled per film: three commands
+that prove things about media files instead of making them.
+They share one engine, `gameright.media.seqframes`, which
+decodes a video stream to raw frames through a pipe and
+counts the frames itself as they pass. That count is the
+point: ffmpeg's frame-counting filters keep their count in
+the filter graph, and the graph restarts it where a joined
+file changes stream parameters mid-stream — on a constructed
+join whose second segment changes resolution,
+`select='eq(n,5)'` fires twice (once per segment),
+`select='eq(n,25)'` never fires, and `trim=end_frame=25`
+passes all 40 frames. (The production's version of the same
+lesson: `trim=end_frame=111` passed 220 frames on final-v3;
+the standing rule it taught — never frame-count-filter a
+joined file — is the one this engine makes structural.)
+
+`gameright media seqextract CLIP --at f40` extracts named
+frames by that sequential count — the honest counterpart of
+`media frames` for joined and assembled files. Positions are
+frame indices only (`f40` or `40`, 0-based, repeatable):
+head/mid/tail are positions in a count this command refuses
+to take on trust, so it does not offer them. A named frame
+the stream does not hold fails the run in plain words with
+nothing written — existence is proven by the decode itself.
+Found frames land as `<clip stem>-f<index>.png` in `--out`
+(default `<root>/_logs/seqextract`), one manifest line per
+frame.
+
+`gameright media joincheck JOINED SEGMENT...` verifies a
+joined file against the segments its assembly claims, in
+assembly order. The frame counts are sequential on both
+sides: the joined file must hold exactly the segments'
+frames in sum. At each boundary, the two frames either side
+are diffed against the source frames they claim to be: each
+must match its own side within `--tol` (a mean per-channel
+difference, default 3) — a frame matching neither side is a
+blend or a foreign frame, a frame matching the other side
+sits on the wrong side of the boundary, and where the two
+sides are too alike to tell apart the boundary fails as
+unverifiable rather than passing unexamined. The exit frame
+— the joined file's last frame against the last segment's —
+is held to `--exit-tol`, a max channel difference whose
+default is 0, the production's byte contract. The command
+writes nothing. This is the check that caught the defective
+first v3-swap file's corrupted body segment; the joiner had
+not.
+
+`gameright media freezescan CLIP...` is the first-pass
+motion check: ffmpeg's freezedetect (`--noise`, default
+-55 dB; `--min-dur`, default 0.4 s) rendered as per-clip
+statistics — the freeze runs, the frozen total, the worst
+run — with the same numbers in the result fields.
+`--max-worst` and `--max-total` turn the report into a
+verdict per clip. It writes nothing. `shot campaign`'s
+verify step still probes with `clip info` alone; consuming
+this scan there is follow-on work (issue #458).
+
+```
+gameright media seqextract final.mp4 --at f111 --at f2500 --out stills/
+gameright media joincheck final.mp4 seg-head.mp4 seg-body.mp4 seg-tail.mp4
+gameright media freezescan clips/*.mp4 --max-worst 2.5
 ```
 
 **Convention — the caps-file text-source pattern.** Caption

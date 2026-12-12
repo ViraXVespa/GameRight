@@ -39,7 +39,7 @@ assert "wdbtools" not in sys.modules, "gameright-media imported wdbtools at impo
 registry = Registry()
 definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
-assert ids == ["media about", "media animatic", "media audiocheck", "media book", "media clip", "media frames", "media letter", "media sfx"], ids
+assert ids == ["media about", "media animatic", "media audiocheck", "media book", "media clip", "media frames", "media freezescan", "media joincheck", "media letter", "media seqextract", "media sfx"], ids
 
 assert len(sfx.sine(440, 0.1)) == 2205
 assert len(sfx.noise(0.1, seed=0.0)) == 2205

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.4 · registry: 90 commands · sha256: a46ca2f2297c61a2c3719db8713d6625ee1d22ac8f2bf7159f487e071fc303da -->
+<!-- producer: gameright 0.2.4 · registry: 91 commands · sha256: 26407358def296ff73901445d646d46907da26879949f687beef12abd03efa71 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -49,16 +49,6 @@ RESULT INFO group=media</pre>
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
 </article>
-<article class="card" id="cmd-media-book" data-command="media book">
-<h3><code>gameright media book</code></h3>
-<p>Compose a panel book: panels paginated into comic pages (borders, gutters, page numbers) plus a PDF, text cards materialised, and the shared data model (manifest / pages / dwells) written back out in the shapes media animatic consumes.</p>
-<p class="label">What it produces</p>
-<p>The composed book: one page image per page — panels stacked at the page width between margins and gutters, black borders, the page number in the footer — a PDF of the pages, and the shared data model written beside them (the manifest naming every panel image, the pages map, the dwell map when given): a complete input set for media animatic.</p>
-<p class="label">Who it is for</p>
-<p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
-<p class="label">Try it</p>
-<p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
-</article>
 <article class="card" id="cmd-media-clip" data-command="media clip">
 <h3><code>gameright media clip</code></h3>
 <p>ffmpeg clip edits: info, trim, crossfade join, caption, side-by-side, X/GIF export, crop, zoom, fit, wipe, pip, mark, plus the compose layer (ba, punch, callout, montage, spec).</p>
@@ -82,11 +72,31 @@ RESULT PASS op=info out=clip.mp4 w=320 h=240 sec=2.0 mb=0.01 problems=0 found=1<
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
 </article>
-<article class="card" id="cmd-media-letter" data-command="media letter">
-<h3><code>gameright media letter</code></h3>
-<p>Letter a panel book&#x27;s panels from a lettering map: speech balloons with tails, double-border radio boxes, caption boxes and sfx, word-wrapped and auto-fit — lettered panels plus the manifest naming them out.</p>
+<article class="card" id="cmd-media-freezescan" data-command="media freezescan">
+<h3><code>gameright media freezescan</code></h3>
+<p>Per-clip freeze statistics (runs, frozen total, worst run) from ffmpeg&#x27;s freezedetect — the first-pass motion check, with optional verdict limits.</p>
 <p class="label">What it produces</p>
-<p>The lettered panels — speech balloons with tails, double-border radio boxes, caption boxes and stroked sfx drawn from the lettering map, text cards materialised — plus the output manifest naming them, in the strict shape media book and media animatic consume.</p>
+<p>Per-clip freeze statistics in plain words, with the measured numbers: the freeze runs, the frozen total and the worst run — and a verdict per clip when a limit is named. Nothing is written — it is the first-pass motion check on captured clips.</p>
+<p class="label">Who it is for</p>
+<p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-media-joincheck" data-command="media joincheck">
+<h3><code>gameright media joincheck</code></h3>
+<p>Verify a joined file against its source segments: sequential frame counts, boundary frames classified against both sides, and the exit frame held to its max-diff contract.</p>
+<p class="label">What it produces</p>
+<p>Verdicts in plain words, with the measured numbers: the joined file&#x27;s frame count against the segments&#x27; sum, every boundary frame classified against both sides, and the exit frame&#x27;s largest channel difference against its contract. Nothing is written — it is proof that a join is the join its assembly claims.</p>
+<p class="label">Who it is for</p>
+<p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-media-seqextract" data-command="media seqextract">
+<h3><code>gameright media seqextract</code></h3>
+<p>Extract named frames by sequential decode — the extractor that stays honest on joined files whose stream parameters change mid-stream, where ffmpeg&#x27;s frame-counting filters restart their count.</p>
+<p class="label">What it produces</p>
+<p>One PNG per named frame of a clip, extracted by sequential decode — the count that stays honest on joined files whose stream parameters change mid-stream — each with its manifest line: the source, the frame index, the timestamp and the path it landed at.</p>
 <p class="label">Who it is for</p>
 <p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
 <p class="label">Try it</p>

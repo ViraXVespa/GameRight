@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.2.4",
-    "commands": 90,
-    "registry_sha256": "a46ca2f2297c61a2c3719db8713d6625ee1d22ac8f2bf7159f487e071fc303da"
+    "commands": 91,
+    "registry_sha256": "26407358def296ff73901445d646d46907da26879949f687beef12abd03efa71"
   },
   "tools": [
     {
@@ -1834,7 +1834,7 @@
           },
           "root": {
             "type": "string",
-            "description": "Tree to look in (default: the working directory's project tree)."
+            "description": "Tree to look in (default: the project tree the working directory is in)."
           }
         },
         "required": [
@@ -1901,75 +1901,12 @@
           },
           "root": {
             "type": "string",
-            "description": "Tree to look in (default: the working directory's project tree)."
+            "description": "Tree to look in (default: the project tree the working directory is in)."
           }
         },
         "required": [
           "file",
           "source"
-        ]
-      }
-    },
-    {
-      "name": "gameright_media_book",
-      "description": "Compose a panel book: panels paginated into comic pages (borders, gutters, page numbers) plus a PDF, text cards materialised, and the shared data model (manifest / pages / dwells) written back out in the shapes media animatic consumes.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "manifest": {
-            "type": "string",
-            "description": "Panels manifest JSON: {panel_id: image} or a list of paths / {id, file} / {id, card} objects."
-          },
-          "pages": {
-            "type": "string",
-            "description": "Pages map JSON: {panel_id: page}."
-          },
-          "dwells": {
-            "type": "string",
-            "default": "",
-            "description": "Dwell map JSON: {panel_id: seconds} \u2014 validated for full coverage and written into the data model (default: not carried)."
-          },
-          "out_dir": {
-            "type": "string",
-            "description": "Folder for the pages, PDF and data model (default: <root>/_logs/book)."
-          },
-          "pdf": {
-            "type": "string",
-            "description": "PDF path (default: <out-dir>/book.pdf)."
-          },
-          "no_pdf": {
-            "type": "boolean",
-            "default": false,
-            "description": "Write the pages and data model only, no PDF."
-          },
-          "page_width": {
-            "type": "integer",
-            "default": 1280,
-            "description": "Page width in px."
-          },
-          "margin": {
-            "type": "integer",
-            "default": 32,
-            "description": "Page margin in px."
-          },
-          "gutter": {
-            "type": "integer",
-            "default": 18,
-            "description": "Gap between stacked panels in px."
-          },
-          "font": {
-            "type": "string",
-            "default": "",
-            "description": "Bold Font file (default: the first Liberation/DejaVu/Noto font found)."
-          },
-          "root": {
-            "type": "string",
-            "description": "Tree to look in (default: the project tree the working directory is in)."
-          }
-        },
-        "required": [
-          "manifest",
-          "pages"
         ]
       }
     },
@@ -2258,7 +2195,7 @@
           },
           "root": {
             "type": "string",
-            "description": "Tree to look in (default: the working directory's project tree)."
+            "description": "Tree to look in (default: the project tree the working directory is in)."
           }
         },
         "required": [
@@ -2267,36 +2204,35 @@
       }
     },
     {
-      "name": "gameright_media_letter",
-      "description": "Letter a panel book's panels from a lettering map: speech balloons with tails, double-border radio boxes, caption boxes and sfx, word-wrapped and auto-fit \u2014 lettered panels plus the manifest naming them out.",
+      "name": "gameright_media_freezescan",
+      "description": "Per-clip freeze statistics (runs, frozen total, worst run) from ffmpeg's freezedetect \u2014 the first-pass motion check, with optional verdict limits.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "manifest": {
-            "type": "string",
-            "description": "Panels manifest JSON: {panel_id: image} or a list of paths / {id, file} / {id, card} objects."
+          "clips": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The clip(s) to scan."
           },
-          "lettering": {
-            "type": "string",
-            "description": "Lettering map JSON: {panel_id: [{text, kind, pos, size, maxw, tail, fit}]}."
+          "noise": {
+            "type": "number",
+            "default": -55.0,
+            "description": "freezedetect noise threshold, dB (frames quieter than this count as frozen)."
           },
-          "out_dir": {
-            "type": "string",
-            "description": "Folder for the lettered panels (default: <root>/_logs/letter)."
+          "min_dur": {
+            "type": "number",
+            "default": 0.4,
+            "description": "Shortest still stretch that counts as a freeze run, seconds."
           },
-          "manifest_out": {
-            "type": "string",
-            "description": "Where the lettered panels manifest lands (default: <out-dir>/manifest.json)."
+          "max_worst": {
+            "type": "number",
+            "description": "Fail any clip whose worst freeze run exceeds this many seconds."
           },
-          "font": {
-            "type": "string",
-            "default": "",
-            "description": "Bold Font file (default: the first Liberation/DejaVu/Noto font found)."
-          },
-          "font_italic": {
-            "type": "string",
-            "default": "",
-            "description": "Italic font file for radio boxes (default: the bold font's italic sibling, else the bold font)."
+          "max_total": {
+            "type": "number",
+            "description": "Fail any clip whose frozen total exceeds this many seconds."
           },
           "root": {
             "type": "string",
@@ -2304,8 +2240,76 @@
           }
         },
         "required": [
-          "manifest",
-          "lettering"
+          "clips"
+        ]
+      }
+    },
+    {
+      "name": "gameright_media_joincheck",
+      "description": "Verify a joined file against its source segments: sequential frame counts, boundary frames classified against both sides, and the exit frame held to its max-diff contract.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "joined": {
+            "type": "string",
+            "description": "The joined file."
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The source segments, in assembly order (two or more)."
+          },
+          "tol": {
+            "type": "number",
+            "default": 3.0,
+            "description": "Boundary tolerance: the mean per-channel difference a frame may sit from its own side and still be that side's frame."
+          },
+          "exit_tol": {
+            "type": "integer",
+            "default": 0,
+            "description": "Exit contract: the largest channel difference allowed between the joined file's last frame and the last segment's."
+          },
+          "root": {
+            "type": "string",
+            "description": "Tree to look in (default: the project tree the working directory is in)."
+          }
+        },
+        "required": [
+          "joined",
+          "segments"
+        ]
+      }
+    },
+    {
+      "name": "gameright_media_seqextract",
+      "description": "Extract named frames by sequential decode \u2014 the extractor that stays honest on joined files whose stream parameters change mid-stream, where ffmpeg's frame-counting filters restart their count.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clip": {
+            "type": "string",
+            "description": "The clip."
+          },
+          "at": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Frame index: f40 or 40 (0-based, by the sequential count); repeatable. At least one is required."
+          },
+          "out": {
+            "type": "string",
+            "description": "Folder for the PNGs (default: <root>/_logs/seqextract)."
+          },
+          "root": {
+            "type": "string",
+            "description": "Tree to look in (default: the project tree the working directory is in)."
+          }
+        },
+        "required": [
+          "clip"
         ]
       }
     },
@@ -2317,7 +2321,7 @@
         "properties": {
           "root": {
             "type": "string",
-            "description": "Tree to look in (default: the working directory's project tree)."
+            "description": "Tree to look in (default: the project tree the working directory is in)."
           },
           "spec": {
             "type": "string",
