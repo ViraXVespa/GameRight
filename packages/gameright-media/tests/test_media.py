@@ -148,6 +148,16 @@ class TestSfxCommand(unittest.TestCase):
         self.assertEqual(found.fields["written"], 3)
         for cue in SPEC["cues"]:
             self.assertTrue((self.root / "assets" / "audio" / f"{cue['name']}.wav").is_file())
+
+    def test_sfx_dispatches_through_the_cli(self):
+        # Issue #310: the command itself, not only build_sfx — the
+        # media package guard's id list was the only test naming
+        # `media sfx`.
+        code, out = run_cli(["media", "sfx", "--root", str(self.root)], self.root / "logs")
+        self.assertEqual(code, 0, out)
+        self.assertIn("RESULT PASS", out)
+        for cue in SPEC["cues"]:
+            self.assertTrue((self.root / "assets" / "audio" / f"{cue['name']}.wav").is_file())
         checked = self.build(check=True)
         self.assertEqual(checked.status, "PASS")
         self.assertEqual(checked.fields["differ"], 0)

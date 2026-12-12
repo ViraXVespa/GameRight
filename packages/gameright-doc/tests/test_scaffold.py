@@ -219,6 +219,29 @@ class DesignScaffoldTests(TreeCase):
 
         self.assertEqual(load_graph(self.root).status, "PASS")
 
+    def test_new_dispatches_through_the_cli(self):
+        # Issue #310: the command itself, not only build_new — the
+        # doc package guard's id list was the only test naming
+        # `doc new`. All three legs land through the real dispatch.
+        import io
+
+        from gameright.core import cli
+
+        stream = io.StringIO()
+        code = cli.main(
+            ["doc", "new", "quests", "--root", str(self.root),
+             "--read-when", "quest structure, rewards"],
+            stream=stream, log_root=self.root / "_logs")
+        out = stream.getvalue()
+        self.assertEqual(code, 0, out)
+        self.assertIn("RESULT PASS", out)
+        self.assertIn("# Quests\n", self.read("design/quests.md"))
+        self.assertIn("  quests:\n", self.read("design/routes.yaml"))
+        self.assertIn(
+            "| quest structure, rewards | design/quests.md |\n",
+            self.read("design/README.md"),
+        )
+
     def test_default_read_when_is_a_stated_placeholder(self):
         found = build_new(self.root, {"name": "quests"})
         self.assertEqual(found.status, "PASS", found.lines)
