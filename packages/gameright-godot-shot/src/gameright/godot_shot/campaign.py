@@ -9,7 +9,9 @@ This module is that layer, over the data layer in ``campaign_data``.
 
 Captures dispatch through the CLI itself (the ``setup ci``
 auto-render's shape); clips are probed back with gameright-media's
-clip info; the record checkpoints after every build, atomically.
+clip info, and a build naming freeze limits is also held against
+gameright-media's freeze scan; the record checkpoints after every
+build, atomically.
 Resume reads the record, never the filesystem: a build is skipped
 when the record says ``verified`` — a clip on disk proves nothing,
 and a verified build whose clip was later deleted is still skipped
@@ -29,7 +31,13 @@ from .campaign_data import load_campaign, load_state, movie_argv, save_state
 
 def _verify(build: dict, out_path: Path) -> tuple[dict | None, str]:
     """(probe, problem): probe the clip with gameright-media's clip
-    info and hold it against the build's declared expectations."""
+    info and hold it against the build's declared expectations.
+    Naming a freeze limit (``max_freeze_worst`` /
+    ``max_freeze_total``) adds the freeze leg: the clip is scanned
+    with gameright-media's freeze scan at that command's own
+    defaults, the measured stats join the probe in the record,
+    and a clip over either limit fails with the measured numbers.
+    No freeze limit named, no scan runs."""
     try:
         from gameright.media import clip
     except ImportError:
@@ -48,7 +56,31 @@ def _verify(build: dict, out_path: Path) -> tuple[dict | None, str]:
     for key, probe_key, label, words, bad in checks:
         if key in want and bad(probe[probe_key], want[key]):
             return probe, f"{label} {probe[probe_key]}{words} {want[key]}."
+    if "max_freeze_worst" in want or "max_freeze_total" in want:
+        problem = _freeze_leg(probe, out_path, want)
+        if problem:
+            return probe, problem
     return probe, ""
+
+
+def _freeze_leg(probe: dict, out_path: Path, want: dict) -> str:
+    """The freeze scan over the captured clip; the measured stats
+    are attached to the probe either way, so the record carries
+    the numbers behind the verdict."""
+    try:
+        from gameright.media import freezescan
+    except ImportError:
+        return "gameright-media's freeze scan is not available, so the declared freeze limits cannot be checked."
+    try:
+        stats = freezescan.scan_clip(out_path, noise=-55.0, min_dur=0.4)
+    except freezescan.ClipError as exc:
+        return f"the freeze scan could not read the clip back: {exc}."
+    probe["freeze"] = stats
+    if "max_freeze_worst" in want and stats["worst_run"] > want["max_freeze_worst"]:
+        return f"longest freeze {stats['worst_run']}s is over the declared max_freeze_worst {want['max_freeze_worst']}."
+    if "max_freeze_total" in want and stats["freeze_total"] > want["max_freeze_total"]:
+        return f"frozen total {stats['freeze_total']}s is over the declared max_freeze_total {want['max_freeze_total']}."
+    return ""
 
 
 def _attempt(build: dict, base: Path, godot_override: str) -> tuple[dict | None, str, dict]:

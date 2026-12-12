@@ -33,7 +33,8 @@ def run_cli(argv):
     return cli.main(argv, stream=stream), stream.getvalue()
 
 
-def fake_godot(folder: Path, counter: Path, *, tag: str, sleep: bool = False) -> Path:
+def fake_godot(folder: Path, counter: Path, *, tag: str, sleep: bool = False,
+               frames: int = 5) -> Path:
     import base64
     png = folder / "seed.png"
     if not png.exists():
@@ -58,13 +59,13 @@ def fake_godot(folder: Path, counter: Path, *, tag: str, sleep: bool = False) ->
         "    if arg.startswith('--gameright-shot-out='):\n"
         "        out = Path(arg.split('=', 1)[1])\n"
         "stem.parent.mkdir(parents=True, exist_ok=True)\n"
-        "for i in range(5):\n"
+        f"for i in range({frames}):\n"
         "    (stem.parent / ('f%08d.png' % i)).write_bytes(base64.b64decode(BLOB))\n"
         "if out:\n"
         "    out.parent.mkdir(parents=True, exist_ok=True)\n"
         "    out.write_bytes(base64.b64decode(BLOB))\n"
         "print('SHOT: mark name=start frame=0')\n"
-        "print('SHOT: mark name=end frame=4')\n",
+        f"print('SHOT: mark name=end frame={frames - 1}')\n",
         encoding="utf-8")
     script.chmod(0o755)
     return script
@@ -94,8 +95,8 @@ class CampaignTests(unittest.TestCase):
         self.base = Path(self._td.name)
         self.counter = self.base / "counter.txt"
 
-    def fake(self, name: str, *, sleep: bool = False) -> Path:
-        return fake_godot(self.base, self.counter, tag=name, sleep=sleep)
+    def fake(self, name: str, *, sleep: bool = False, frames: int = 5) -> Path:
+        return fake_godot(self.base, self.counter, tag=name, sleep=sleep, frames=frames)
 
     def tearDown(self):
         self._td.cleanup()
