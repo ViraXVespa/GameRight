@@ -177,11 +177,11 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/gates.py",
-    "bytes": 44732
+    "bytes": 44300
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/lint.py",
-    "bytes": 64468
+    "bytes": 65383
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/look.py",
@@ -193,7 +193,7 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/ship.py",
-    "bytes": 66725
+    "bytes": 66684
   },
   {
     "path": "packages/gameright-godot/src/godot_qa/dupes.py",
@@ -205,11 +205,11 @@
   },
   {
     "path": "packages/gameright-godot/src/godot_qa/graph.py",
-    "bytes": 79464
+    "bytes": 80231
   },
   {
     "path": "packages/gameright-godot/src/godot_qa/unused.py",
-    "bytes": 24674
+    "bytes": 25108
   },
   {
     "path": "packages/gameright-godot/tests/test_extract.py",
