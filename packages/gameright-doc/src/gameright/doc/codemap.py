@@ -344,6 +344,24 @@ def rename_path(live: str, old: str, new: str) -> tuple[str, str, str, str]:
     return live, needle, new_p, "skip"
 
 
+def _folder_ticks(rows: list[Row]) -> list[str]:
+    """The rows' folder ticks, posix, in row order: the prefixes a
+    path is covered by when it lives under a listed folder."""
+    out: list[str] = []
+    for row in rows:
+        for item in row.listed:
+            p = posix(item)
+            if p.endswith("/"):
+                out.append(p)
+    return out
+
+
+def _is_mapped(n: str, listed: set[str], folders: list[str]) -> bool:
+    """Coverage against a prebuilt path set and folder list: the
+    check path builds both once and asks per script (#312)."""
+    return n in listed or any(n.startswith(p) for p in folders)
+
+
 def file_is_mapped(rel: str, rows: list[Row]) -> bool:
     """Covered by any row: listed by its exact resolved path — the
     same resolution the MISSING and DUPLICATE halves use
@@ -356,15 +374,9 @@ def file_is_mapped(rel: str, rows: list[Row]) -> bool:
     every package's ``__init__.py`` — and a listed ``store.py`` a
     live ``store.gd`` — so a dropped listing on a package tree
     passed check silently."""
-    n = posix(rel)
-    if n in listed_file_paths(rows):
-        return True
-    for row in rows:
-        for item in row.listed:
-            p = posix(item)
-            if p.endswith("/") and n.startswith(p):
-                return True
-    return False
+    return _is_mapped(
+        posix(rel), set(listed_file_paths(rows)), _folder_ticks(rows)
+    )
 
 
 def listed_file_paths(rows: list[Row]) -> list[str]:
@@ -395,28 +407,46 @@ def listed_file_paths(rows: list[Row]) -> list[str]:
     return out
 
 
-def row_owners(rel: str, rows: list[Row]) -> list[str]:
-    """Systems whose row lists rel: a file tick (full, or bare
-    inheriting the last folder) or a folder tick above it."""
-    n = posix(rel)
-    out: list[str] = []
+def _row_ticks(rows: list[Row]) -> list[tuple[str, set[str], list[str]]]:
+    """Each row's tick data, parsed once: (system, its listed file
+    paths as a set, its folder ticks). row_owners re-parsed every
+    row's ticks for every path it was asked about, and the check
+    path asks per script — so the parse happens once here and is
+    shared by every answer (#312)."""
+    out: list[tuple[str, set[str], list[str]]] = []
     for row in rows:
         dirs = [
             posix(raw.strip())
             for raw in TICK_RE.findall(row.live)
             if posix(raw.strip()).endswith("/")
         ]
-        if n in listed_file_paths([row]) or any(n.startswith(d) for d in dirs):
-            out.append(row.system)
+        out.append((row.system, set(listed_file_paths([row])), dirs))
     return out
+
+
+def _owners_of(
+    data: list[tuple[str, set[str], list[str]]], n: str
+) -> list[str]:
+    return [
+        system
+        for system, paths, dirs in data
+        if n in paths or any(n.startswith(d) for d in dirs)
+    ]
+
+
+def row_owners(rel: str, rows: list[Row]) -> list[str]:
+    """Systems whose row lists rel: a file tick (full, or bare
+    inheriting the last folder) or a folder tick above it."""
+    return _owners_of(_row_ticks(rows), posix(rel))
 
 
 def duplicate_rows(scripts: list[str], rows: list[Row]) -> dict[str, list[str]]:
     """Scripts listed in more than one row (a file lives in exactly
     one row). Mention another row's file without backticks."""
+    data = _row_ticks(rows)
     dup: dict[str, list[str]] = {}
     for rel in scripts:
-        owners = row_owners(rel, rows)
+        owners = _owners_of(data, posix(rel))
         if len(owners) > 1:
             dup[posix(rel)] = owners
     return dup
@@ -548,8 +578,13 @@ def build_check(root: Path) -> Found:
             fields={"action": "check", "found": 0, "error": "code-roots-unreadable"},
         )
     scripts = live_code(root, roots)
-    unmapped = [s for s in scripts if not file_is_mapped(s, rows)]
-    missing = [p for p in listed_file_paths(rows) if not (root / p).is_file()]
+    listed = listed_file_paths(rows)
+    listed_set = set(listed)
+    folders = _folder_ticks(rows)
+    unmapped = [
+        s for s in scripts if not _is_mapped(posix(s), listed_set, folders)
+    ]
+    missing = [p for p in listed if not (root / p).is_file()]
     dupes = duplicate_rows(scripts, rows)
     mapped = len(scripts) - len(unmapped)
     roots_label = ", ".join(r + "/" for r in roots)
