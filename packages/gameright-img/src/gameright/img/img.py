@@ -135,6 +135,24 @@ def _missing_input(path: Path) -> Found | None:
     )
 
 
+def _ready(path: Path, *names: str):
+    """(modules, fail): the one-input builders' shared preamble.
+
+    The named input must exist and imglib must be installed;
+    each named imglib module is then imported and returned in
+    the order named. On either refusal, modules is None and
+    fail is the Found to return."""
+    gone = _missing_input(path)
+    if gone is not None:
+        return None, gone
+    _lib, fail = _load_or_fail()
+    if fail is not None:
+        return None, fail
+    return tuple(
+        importlib.import_module(f"imglib.{name}") for name in names
+    ), None
+
+
 def _load_image_or_fail(imgio, path: Path):
     """(image, None) on success, (None, FAIL Found) when unreadable.
 
@@ -239,14 +257,10 @@ def build_key(src: Path, out: Path | None, band: int | None) -> Found:
             status="FAIL",
             fields={"error": "negative-band", "band": band},
         )
-    gone = _missing_input(src)
-    if gone is not None:
-        return gone
-    _lib, fail = _load_or_fail()
+    mods, fail = _ready(src, "imgio", "matte")
     if fail is not None:
         return fail
-    imgio = importlib.import_module("imglib.imgio")
-    matte = importlib.import_module("imglib.matte")
+    imgio, matte = mods
     dest = out if out is not None else _default_out(src, "keyed")
     bad = _bad_out(dest)
     if bad is not None:
@@ -317,14 +331,10 @@ def build_remap(
             status="FAIL",
             fields={"error": "negative-edge", "edge": edge},
         )
-    gone = _missing_input(src)
-    if gone is not None:
-        return gone
-    _lib, fail = _load_or_fail()
+    mods, fail = _ready(src, "imgio", "key")
     if fail is not None:
         return fail
-    imgio = importlib.import_module("imglib.imgio")
-    key = importlib.import_module("imglib.key")
+    imgio, key = mods
     kwargs: dict = {"wand_dist": wand, "edge": edge}
     if tol is not None:
         kwargs["tol"] = tol
@@ -378,14 +388,10 @@ def build_remap(
 
 def build_matte(png: Path) -> Found:
     """Inspect a keyed picture: describe facts + the halo (bleed) verdict."""
-    gone = _missing_input(png)
-    if gone is not None:
-        return gone
-    _lib, fail = _load_or_fail()
+    mods, fail = _ready(png, "imgio", "look")
     if fail is not None:
         return fail
-    imgio = importlib.import_module("imglib.imgio")
-    look = importlib.import_module("imglib.look")
+    imgio, look = mods
     im, fail = _load_image_or_fail(imgio, png)
     if fail is not None:
         return fail
@@ -492,14 +498,10 @@ def build_info(png: Path, colors: int) -> Found:
             status="FAIL",
             fields={"error": "negative-colors", "colors": colors},
         )
-    gone = _missing_input(png)
-    if gone is not None:
-        return gone
-    _lib, fail = _load_or_fail()
+    mods, fail = _ready(png, "imgio", "look")
     if fail is not None:
         return fail
-    imgio = importlib.import_module("imglib.imgio")
-    look = importlib.import_module("imglib.look")
+    imgio, look = mods
     image, fail = _load_image_or_fail(imgio, png)
     if fail is not None:
         return fail

@@ -3,10 +3,32 @@
 The setup prefix of :mod:`gameright.core.ciworkflow`'s jobs,
 split out along its seam (the file-cap extract): a run step's
 literal-block-scalar rendering, the pip download cache, the
-install, and the resolved-version report. What a job checks
-lives in ciworkflow; how every job sets up lives here.
+install, the resolved-version report, and the job header
+(runs-on + steps opening) every job stands on. What a job
+checks lives in ciworkflow; how every job sets up lives here.
 """
 from __future__ import annotations
+
+
+def _job_setup_steps() -> list[str]:
+    """A job's header and setup steps: the runner, the steps
+    opening, checkout, Python, and the shared pip-cache /
+    install / version-report steps. Every generated job —
+    ciworkflow's checks and cisetup's auto-render alike —
+    opens with exactly these lines; what differs between jobs
+    (the ``if:`` guard above them, the check steps below) stays
+    with the job's own builder."""
+    return [
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        '          python-version: "3.12"',
+        *_pip_cache_step(),
+        *_install_step(),
+        *_version_step(),
+    ]
 
 
 def _run_lines(command: str) -> list[str]:
