@@ -370,7 +370,10 @@ benchmarks/
     checks/                  — the mechanical success check + its fixtures
   runner/
     runner.py                — clone / prepare / snapshot-setup / verify
-    record.py                — append result rows; render the summary
+    record.py                — the recorder CLI: add rows; render the summary
+    recordadd.py             — record: build and append one result row
+    recordrender.py          — render: the summary's figures and text
+    recordvalidate.py        — validate: the record's vocabulary and rules
   results/
     results.jsonl            — the results record (starts empty)
     SUMMARY.md               — the rendered summary (starts "no runs yet")
