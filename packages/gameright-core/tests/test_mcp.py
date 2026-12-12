@@ -242,6 +242,25 @@ class ClassificationTests(unittest.TestCase):
         )
 
     @requires_full_surface
+    def test_baseline_savers_write_only_when_saving(self):
+        # Issue #442: the four prove checks that accept --save-baseline
+        # write only on a save run; a plain check run reads. warnscan
+        # was the one save-aware entry; docs-size, file-cap and
+        # script-cap were classified plain "read" while their
+        # --save-baseline mode wrote a baseline into the target tree.
+        for command_id in (
+            "prove warnscan",
+            "prove docs-size",
+            "prove file-cap",
+            "prove script-cap",
+        ):
+            self.assertFalse(self._writes(command_id, {}), command_id)
+            self.assertTrue(
+                self._writes(command_id, {"save_baseline": "design/x-baseline.json"}),
+                command_id,
+            )
+
+    @requires_full_surface
     def test_roadmap_classification(self):
         # doc roadmap is a doc-toolset command: absent from a core-only
         # registry, so this half of the classification pin needs the
