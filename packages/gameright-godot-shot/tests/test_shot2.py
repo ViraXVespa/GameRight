@@ -1811,7 +1811,7 @@ class CliDispatch2Tests(_RunCliMixin, unittest.TestCase):
 
     def test_textsize_binary_config_fails_as_unreadable(self):
         with tempfile.TemporaryDirectory() as td:
-            root, run = self._textsize_project_cfg(td, None)
+            root, run = self._textsize_project(td, None)
             cfg = root / "tools" / "data" / "text-size.json"
             cfg.write_bytes(b"\xff\xfe\x00\x01")
             code, out = self.run_cli(
@@ -1820,23 +1820,41 @@ class CliDispatch2Tests(_RunCliMixin, unittest.TestCase):
             self.assertIn("is not readable JSON", out)
             self.assertIn("RESULT FAIL found=1 unreadable=1", out)
 
-    def _textsize_project(self, td: str, cover: dict) -> tuple[Path, Path]:
+    def _textsize_project(self, td: str, cfg=None, *, cover: dict = None,
+                          texts_name="01-main.texts.json",
+                          rows=None) -> tuple[Path, Path]:
+        # One builder for the textsize project trees (#426): pass a
+        # full cfg (a dict, a raw string, or None) to write it
+        # verbatim, or pass cover= to compose the standard CFG with
+        # that cover map — the two shapes the tests need, one
+        # implementation, one run-dir construction.
+        if cover is not None:
+            if cfg is not None:
+                raise ValueError("pass either a full cfg or cover=, not both")
+            cfg = dict(TextsizeTests.CFG, flows=["flow1"], cover=cover)
         root = Path(td) / "proj"
         data = root / "tools" / "data"
         (data / "shot-flows").mkdir(parents=True)
-        cfg = dict(TextsizeTests.CFG, flows=["flow1"], cover=cover)
-        (data / "text-size.json").write_text(json.dumps(cfg), encoding="utf-8")
+        (data / "text-size.json").write_text(
+            cfg if isinstance(cfg, str) else json.dumps(cfg), encoding="utf-8")
         (data / "shot-flows" / "flow1.json").write_text(json.dumps(
             {"name": "flow1", "scene": "main",
              "steps": [{"op": "shot", "name": "main"}]}), encoding="utf-8")
-        run = TextsizeTests()._run_dir(td)
-        return root, run
+        run_dir = Path(td) / "run" / "css" / "flow1"
+        run_dir.mkdir(parents=True)
+        if rows is None:
+            rows = [{"text": "Play", "px": 16, "path": "/root/Play"},
+                    {"text": "Tiny", "px": 8, "path": "/root/Tiny"}]
+        (run_dir / texts_name).write_text(json.dumps(rows), encoding="utf-8")
+        (run_dir / "01-main.cover.json").write_text(json.dumps(
+            {"vp": [400, 800], "rects": [[0, 0, 200, 112]]}), encoding="utf-8")
+        return root, Path(td) / "run"
 
     def test_textsize_bad_cover_key_refused(self):
         # Round-17 audit F1: the verdict is FAIL + exit 1 now
         # (was INFO + exit 0 under the rounds-13/15 leave).
         with tempfile.TemporaryDirectory() as td:
-            root, run = self._textsize_project(td, {"flow1main": 0.5})
+            root, run = self._textsize_project(td, cover={"flow1main": 0.5})
             code, out = self.run_cli(
                 ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
             self.assertEqual(code, 1)
@@ -1851,7 +1869,7 @@ class CliDispatch2Tests(_RunCliMixin, unittest.TestCase):
         # printed "Bad --min" but answered RESULT INFO + exit 0.
         with tempfile.TemporaryDirectory() as td:
             cfg = dict(TextsizeTests.CFG, flows=["flow1"])
-            root, run = self._textsize_project_cfg(td, cfg)
+            root, run = self._textsize_project(td, cfg)
             code, out = self.run_cli(
                 ["shot", "textsize", "--root", str(root),
                  "--from-dir", str(run), "--min", "banana"])
@@ -1865,7 +1883,7 @@ class CliDispatch2Tests(_RunCliMixin, unittest.TestCase):
         # --flow) name answered RESULT INFO + exit 0.
         with tempfile.TemporaryDirectory() as td:
             cfg = dict(TextsizeTests.CFG, flows=["flow1"])
-            root, run = self._textsize_project_cfg(td, cfg)
+            root, run = self._textsize_project(td, cfg)
             code, out = self.run_cli(
                 ["shot", "textsize", "--root", str(root),
                  "--from-dir", str(run), "--viewport", "nope"])
@@ -1887,7 +1905,7 @@ class CliDispatch2Tests(_RunCliMixin, unittest.TestCase):
 
     def test_textsize_good_cover_key_runs(self):
         with tempfile.TemporaryDirectory() as td:
-            root, run = self._textsize_project(td, {"flow1/main": 0.5})
+            root, run = self._textsize_project(td, cover={"flow1/main": 0.5})
             code, out = self.run_cli(
                 ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
             self.assertEqual(code, 0)
@@ -1896,33 +1914,13 @@ class CliDispatch2Tests(_RunCliMixin, unittest.TestCase):
             self.assertIn("cover 0.070", out)
             self.assertIn("found=1", out)
 
-    def _textsize_project_cfg(self, td: str, cfg, *,
-                              texts_name="01-main.texts.json", rows=None):
-        root = Path(td) / "proj"
-        data = root / "tools" / "data"
-        (data / "shot-flows").mkdir(parents=True)
-        (data / "text-size.json").write_text(
-            cfg if isinstance(cfg, str) else json.dumps(cfg), encoding="utf-8")
-        (data / "shot-flows" / "flow1.json").write_text(json.dumps(
-            {"name": "flow1", "scene": "main",
-             "steps": [{"op": "shot", "name": "main"}]}), encoding="utf-8")
-        run_dir = Path(td) / "run" / "css" / "flow1"
-        run_dir.mkdir(parents=True)
-        if rows is None:
-            rows = [{"text": "Play", "px": 16, "path": "/root/Play"},
-                    {"text": "Tiny", "px": 8, "path": "/root/Tiny"}]
-        (run_dir / texts_name).write_text(json.dumps(rows), encoding="utf-8")
-        (run_dir / "01-main.cover.json").write_text(json.dumps(
-            {"vp": [400, 800], "rects": [[0, 0, 200, 112]]}), encoding="utf-8")
-        return root, Path(td) / "run"
-
     def _assert_textsize_refused(self, td: str, cfg, *needles: str):
         # Round-17 audit F1: this helper used to pin exit 0 /
         # RESULT INFO for config and cover refusals (the rounds-13/15
         # deliberate leave); a named config that fails validation is
         # a refusal, so the verdict is FAIL + exit 1 now, like this
         # command's unreadable-config refusal.
-        root, run = self._textsize_project_cfg(td, cfg)
+        root, run = self._textsize_project(td, cfg)
         code, out = self.run_cli(
             ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
         self.assertEqual(code, 1)
@@ -1964,7 +1962,7 @@ class CliDispatch2Tests(_RunCliMixin, unittest.TestCase):
         # _assert_textsize_refused — the INFO leave noted here in
         # round 13 is overruled.)
         with tempfile.TemporaryDirectory() as td:
-            root, run = self._textsize_project_cfg(td, "[1, 2]")
+            root, run = self._textsize_project(td, "[1, 2]")
             code, out = self.run_cli(
                 ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
             self.assertEqual(code, 1)
@@ -1975,7 +1973,7 @@ class CliDispatch2Tests(_RunCliMixin, unittest.TestCase):
     def test_textsize_dashless_texts_file_skipped(self):
         with tempfile.TemporaryDirectory() as td:
             cfg = dict(TextsizeTests.CFG, flows=["flow1"])
-            root, run = self._textsize_project_cfg(
+            root, run = self._textsize_project(
                 td, cfg, texts_name="1.texts.json")
             code, out = self.run_cli(
                 ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
@@ -1988,7 +1986,7 @@ class CliDispatch2Tests(_RunCliMixin, unittest.TestCase):
             cfg = dict(TextsizeTests.CFG, flows=["flow1"])
             rows = [{"text": "Play", "px": 16, "path": "/root/Play"},
                     {"px": 8, "path": "/root/Tiny"}]
-            root, run = self._textsize_project_cfg(td, cfg, rows=rows)
+            root, run = self._textsize_project(td, cfg, rows=rows)
             code, out = self.run_cli(
                 ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
             self.assertEqual(code, 0)
@@ -2356,7 +2354,7 @@ class CliDispatch2Tests(_RunCliMixin, unittest.TestCase):
             rows = [{"text": 5, "px": 20, "path": "/root/Bad"},
                     {"text": "hi", "px": 20, "path": 5},
                     {"text": "Play", "px": 16, "path": "/root/Play"}]
-            root, run = self._textsize_project_cfg(td, cfg, rows=rows)
+            root, run = self._textsize_project(td, cfg, rows=rows)
             code, out = self.run_cli(
                 ["shot", "textsize", "--root", str(root), "--from-dir", str(run)])
             self.assertEqual(code, 0)
@@ -2394,7 +2392,7 @@ class CliDispatch2Tests(_RunCliMixin, unittest.TestCase):
     def test_textsize_unusable_cover_doc_skipped(self):
         with tempfile.TemporaryDirectory() as td:
             cfg = dict(TextsizeTests.CFG, flows=["flow1"])
-            root, run = self._textsize_project_cfg(td, cfg)
+            root, run = self._textsize_project(td, cfg)
             (run / "css" / "flow1" / "01-main.cover.json").write_text(
                 "{}", encoding="utf-8")
             code, out = self.run_cli(
