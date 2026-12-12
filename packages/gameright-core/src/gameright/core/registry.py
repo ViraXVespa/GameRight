@@ -45,7 +45,15 @@ GROUP_NAMES: tuple[str, ...] = tuple(name for name, _ in GROUPS)
 #: entry-point discovery (each provider is loaded alone and the
 #: groups it registers must name its distribution here), so a toolset
 #: that starts or stops serving a group fails a test rather than
-#: quietly drifting the hint.
+#: quietly drifting the hint. Deriving the table from that discovery
+#: was evaluated (issue #298) and refused: discovery sees only
+#: *installed* distributions, and the table exists for the opposite
+#: case — naming what to install for a group a partial install does
+#: not carry, where a derived table would have no entry at all; and
+#: the order is a preference judgement discovery cannot express
+#: (gameright-look and gameright-godot both serve "look"; which one
+#: the CLI recommends is a choice, not a fact). Hand-kept, then, with
+#: the two-direction pin as the accepted guard.
 GROUP_PROVIDERS: dict[str, tuple[str, ...]] = {
     "look": ("gameright-look", "gameright-godot"),
     "prove": ("gameright-core", "gameright-prove", "gameright-godot"),
