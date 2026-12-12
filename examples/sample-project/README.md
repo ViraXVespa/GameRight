@@ -50,18 +50,18 @@ Full roadmap: [ROADMAP.md](ROADMAP.md)
 ## What just happened
 
 Real output, from running the three commands in this folder
-(GameRight 0.1.6):
+(GameRight 0.2.3):
 
 **1. The tool checks itself.**
 
 ```text
 $ gameright prove contracts
-contracts: 80 commands checked
+contracts: 84 commands checked
 every handler resolves, every command is in the CLI parser, MCP tool names are unique
-RESULT PASS commands=80 problems=0
+RESULT PASS commands=84 problems=0
 ```
 
-Every one of the 79 registered commands resolves to a real
+Every one of the 84 registered commands resolves to a real
 handler and is present in the CLI parser — the catalogue cannot
 claim a command the tool does not have.
 
@@ -69,9 +69,12 @@ claim a command the tool does not have.
 
 ```text
 $ gameright prove load-graph --root .
-load-graph: 3 doors, 0 jobs, 0 gates, 3 design docs
+load-graph: 3 doors, 0 jobs, 0 gates, 3 design docs, 0 routes buckets declared
+load-graph: design/README.md declares no kind vocabulary in a status key — the design docs' Status headers are not judged
+index design/README.md: 3 rows, 2 docs
 every routed doc exists and every design doc is routed
-RESULT PASS doors=3 jobs=0 docs=3 problems=0
+every index row resolves and every indexed folder's docs carry a row
+RESULT PASS doors=3 jobs=0 docs=3 buckets=0 untruthful=0 problems=0 indexes=1 index_rows=3
 ```
 
 `design/routes.yaml` routes every design doc to a door, and
@@ -80,9 +83,12 @@ every design doc must be routed. Try breaking it — add a stray
 `design/unrouted.md` and run the command again:
 
 ```text
-load-graph: 3 doors, 0 jobs, 0 gates, 4 design docs
+load-graph: 3 doors, 0 jobs, 0 gates, 4 design docs, 0 routes buckets declared
+load-graph: design/README.md declares no kind vocabulary in a status key — the design docs' Status headers are not judged
+index design/README.md: 3 rows, 3 docs
 FAIL	design doc not routed in routes.yaml: design/unrouted.md
-RESULT FAIL doors=3 jobs=0 docs=4 problems=1
+FAIL	doc carries no row in design/README.md: design/unrouted.md
+RESULT FAIL doors=3 jobs=0 docs=4 buckets=0 untruthful=0 problems=2 indexes=1 index_rows=3
 ```
 
 That plain-words failure is the point: the index cannot
@@ -103,6 +109,14 @@ status by hand in a generated file and this check fails —
 change it through `gameright doc roadmap set` and
 `gameright doc roadmap render` instead. The full loop is in
 the [roadmaps guide](../../docs/roadmaps.md).
+
+**Upkeep:** the outputs on this page are release-stamped
+captures, pasted from an actual run of the release named at
+the top of this section. Any change to what a command prints —
+or to how many commands the registry holds — makes them
+stale, so they are recaptured, never hand-corrected, as part
+of the release sweep that refreshes the repo's other stamped
+surfaces.
 
 ## Where to go next
 
