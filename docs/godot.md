@@ -51,6 +51,18 @@ judge them. Vendored
 `addons/` code is a legitimate home but is not capped or
 dupe-scanned — it is not the project's code to rename. A tree whose
 only scripts are vendored gets an INFO, not a PASS over nothing.
+The oversize and duplicate verdicts ratchet against a cap baseline
+(issue #338), file-cap's discipline: `design/script-cap-baseline.json`
+records the standing oversize scripts with their sizes and each
+duplicate basename with the paths it stands at (`--baseline` names
+another file; an empty value disables the ratchet;
+`--save-baseline` writes the current debt). Recorded debt stands
+at exactly its recorded shape; new or grown debt fails; a recorded
+entry that shrank, changed, or resolved fails until the baseline
+is re-saved, so the file only ever shrinks. Strays are never
+baselined — a stray is a placement error, not standing debt. A
+`--limit` override judges under a different cap than the baseline
+records, so it never consults or writes one.
 
 ## The prove runtime gates: `gameright prove <gd-load|import|smoke|warnscan|build>`
 
