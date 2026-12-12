@@ -165,6 +165,31 @@ def _missing_root(root: Path, what: str) -> Found:
     )
 
 
+def _fail(lines: list[str], **fields: object) -> Found:
+    return Found(lines=lines, status="FAIL", fields=fields)
+
+
+def _pass(lines: list[str], **fields: object) -> Found:
+    return Found(lines=lines, status="PASS", fields=fields)
+
+
+def _action_result(ctx, build, names, aliases=None) -> tuple[str, dict]:
+    """The registry-adapter shape the action handlers share: pull
+    the named options off the parsed args, run the builder on the
+    caller's root, mirror its lines to the output, and answer its
+    status with the action name ahead of its fields. ``aliases``
+    maps an option name to the differently named arg it is read
+    from (roadmap's ``group`` option is the CLI's --subgroup)."""
+    args = ctx.args
+    opts = {name: getattr(args, name, None) for name in names}
+    for opt, arg in (aliases or {}).items():
+        opts[opt] = getattr(args, arg, None)
+    action = str(getattr(args, "action", "") or "")
+    found = build(_root(ctx), action, opts)
+    ctx.out.extend(found.lines)
+    return found.status, {"action": action, **found.fields}
+
+
 def _git(
     root: Path, *argv: str, timeout: int = 60
 ) -> tuple[int, str, str]:

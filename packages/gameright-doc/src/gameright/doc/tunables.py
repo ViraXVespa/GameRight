@@ -48,7 +48,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import docio
-from gameright.core.found import Found, _missing_root, _root
+from gameright.core.found import Found, _action_result, _fail, _missing_root, _pass
 
 MAIN_FILE = "tunables.md"
 # The demo's systems keep their shipped relative order in a merged
@@ -67,14 +67,6 @@ class _Refused(Exception):
     """A plain-words refusal: the handler turns it into a FAIL result."""
 
 
-def _fail(lines: list[str], **fields: object) -> Found:
-    return Found(lines=lines, status="FAIL", fields=fields)
-
-
-def _pass(lines: list[str], **fields: object) -> Found:
-    return Found(lines=lines, status="PASS", fields=fields)
-
-
 @dataclass
 class Hit:
     key_cell: str
@@ -84,10 +76,6 @@ class Hit:
     index: int  # 0-based line index in its file
     live_col: int
     n_cols: int
-
-
-def _cells(line: str) -> list[str]:
-    return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
 def _aliases(key_cell: str) -> list[str]:
@@ -127,7 +115,7 @@ def parse_hits(text: str) -> list[Hit]:
         if not line.startswith("|"):
             headers = None
             continue
-        cells = _cells(line)
+        cells = docio.table_cells(line)
         if not cells or set(cells[0]) <= set("-: "):
             continue
         low = [c.lower() for c in cells]
@@ -182,7 +170,7 @@ def find_hits(hits: list[Hit], needle: str) -> list[Hit]:
 
 def set_live_cell(line: str, live_col: int, value: str) -> str:
     """One table row with its Live cell replaced (line ending untouched)."""
-    cells = _cells(line)
+    cells = docio.table_cells(line)
     while len(cells) <= live_col:
         cells.append("")
     cells[live_col] = value
@@ -526,11 +514,6 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
 
 
 def tunable(ctx) -> tuple[str, dict]:
-    args = ctx.args
-    opts = {
-        name: getattr(args, name, None)
-        for name in ("key", "set", "after", "system", "verbose", "dry_run")
-    }
-    found = build_tunable(_root(ctx), str(getattr(args, "action", "") or ""), opts)
-    ctx.out.extend(found.lines)
-    return found.status, {"action": str(getattr(args, "action", "") or ""), **found.fields}
+    return _action_result(
+        ctx, build_tunable, ("key", "set", "after", "system", "verbose", "dry_run")
+    )

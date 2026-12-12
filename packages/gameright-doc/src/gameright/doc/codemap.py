@@ -99,7 +99,6 @@ MAP_REL = "design/code-map.md"
 # ---------------------------------------------------------------------------
 
 TICK_RE = re.compile(r"`([^`]+)`")
-ROW_RE = re.compile(r"^\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*$")
 FILE_SUFFIXES = (
     ".gd",
     ".tscn",
@@ -130,21 +129,44 @@ def tick_wrap(token: str) -> str:
     return f"`{posix(token)}`"
 
 
+def _resolve_ticks(live: str, *, folder_ticks: bool = True):
+    """Walk a live cell's ticks once, resolving each against the
+    folder context the earlier ticks establish — the one tick
+    resolver every reader below shares.
+
+    Yields ``(match, token, resolved, inherited)`` per non-empty
+    tick, left to right: ``resolved`` is the path the tick names —
+    the token itself for a full tick, ``<folder>/<token>`` for a
+    bare tick after a folder was seen, and the token again when no
+    folder precedes it; ``inherited`` says the resolution used
+    that folder. A folder tick (trailing ``/``) counts as a full
+    tick: it names itself and sets the folder context. With
+    ``folder_ticks=False`` a folder tick is passed over entirely —
+    it neither yields nor sets the context — which is the
+    listed-paths reading: only file ticks establish a folder there."""
+    last_dir = ""
+    for m in TICK_RE.finditer(live):
+        token = posix(m.group(1).strip())
+        if not token:
+            continue
+        if token.endswith("/") and not folder_ticks:
+            continue
+        if "/" in token:
+            last_dir = token.rsplit("/", 1)[0]
+            yield m, token, token, False
+        elif last_dir:
+            yield m, token, f"{last_dir}/{token}", True
+        else:
+            yield m, token, token, False
+
+
 def row_paths(live_cell: str) -> list[str]:
     """Every path a cell names: full ticks, plus bare ticks resolved
     against the last folder seen (and the bare token itself)."""
     found: list[str] = []
-    last_dir = ""
-    for raw in TICK_RE.findall(live_cell):
-        token = posix(raw.strip())
-        if not token:
-            continue
-        if "/" in token:
-            last_dir = token.rsplit("/", 1)[0]
-            found.append(token)
-            continue
-        if last_dir:
-            found.append(f"{last_dir}/{token}")
+    for _m, token, resolved, inherited in _resolve_ticks(live_cell):
+        if inherited:
+            found.append(resolved)
         found.append(token)
     return found
 
@@ -176,10 +198,10 @@ def parse_rows(text: str) -> list[Row]:
     rows: list[Row] = []
     seen_header = False
     for index, line in enumerate(text.splitlines()):
-        m = ROW_RE.match(line)
-        if not m:
+        pair = docio.table_pair(line)
+        if pair is None:
             continue
-        left, right = m.group(1).strip(), m.group(2).strip()
+        left, right = pair
         if left.lower() == "system" and "live" in right.lower():
             seen_header = True
             continue
@@ -233,21 +255,10 @@ def _parent(path: str) -> str:
 
 def _iter_ticks(live: str) -> list[tuple[re.Match, str, str]]:
     """(match, token, resolved path) for each tick, left to right."""
-    out: list[tuple[re.Match, str, str]] = []
-    last_dir = ""
-    for m in TICK_RE.finditer(live):
-        token = posix(m.group(1).strip())
-        if not token:
-            continue
-        if "/" in token:
-            last_dir = token.rsplit("/", 1)[0]
-            resolved = token
-        elif last_dir:
-            resolved = f"{last_dir}/{token}"
-        else:
-            resolved = token
-        out.append((m, token, resolved))
-    return out
+    return [
+        (m, token, resolved)
+        for m, token, resolved, _inherited in _resolve_ticks(live)
+    ]
 
 
 def format_row(system: str, live: str) -> str:
@@ -386,17 +397,10 @@ def listed_file_paths(rows: list[Row]) -> list[str]:
     seen: set[str] = set()
     out: list[str] = []
     for row in rows:
-        last_dir = ""
-        for raw in TICK_RE.findall(row.live):
-            token = posix(raw.strip())
-            if not token or token.endswith("/"):
-                continue
-            if "/" in token:
-                last_dir = token.rsplit("/", 1)[0]
-                resolved = token
-            elif last_dir:
-                resolved = f"{last_dir}/{token}"
-            else:
+        for _m, token, resolved, inherited in _resolve_ticks(
+            row.live, folder_ticks=False
+        ):
+            if "/" not in token and not inherited:
                 continue
             if not any(resolved.endswith(suf) for suf in FILE_SUFFIXES):
                 continue
@@ -901,23 +905,14 @@ def _sweep_resolved(live_cell: str) -> list[str]:
     the last folder (a bare tick before any full path resolves to
     nothing here — unlike row_paths, which also keeps the bare name
     for matching). Deduped, order kept."""
-    resolved: list[str] = []
-    last_dir = ""
-    for raw in TICK_RE.findall(live_cell):
-        token = posix(raw.strip())
-        if not token:
-            continue
-        if "/" in token:
-            last_dir = token.rsplit("/", 1)[0]
-            resolved.append(token)
-        elif last_dir:
-            resolved.append(f"{last_dir}/{token}")
     seen: set[str] = set()
     uniq: list[str] = []
-    for p in resolved:
-        if p not in seen:
-            seen.add(p)
-            uniq.append(p)
+    for _m, token, resolved, inherited in _resolve_ticks(live_cell):
+        if "/" not in token and not inherited:
+            continue
+        if resolved not in seen:
+            seen.add(resolved)
+            uniq.append(resolved)
     return uniq
 
 
