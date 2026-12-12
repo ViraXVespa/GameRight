@@ -85,7 +85,7 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
-    "bytes": 39860
+    "bytes": 41101
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
@@ -101,7 +101,7 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 127988
+    "bytes": 135253
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/scaffold.py",
