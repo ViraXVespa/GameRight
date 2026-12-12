@@ -31,9 +31,13 @@ mode that runs on a box without a display), ``--mode display`` is the
 PC behaviour (real renderer, via xvfb-run when no display is live).
 Phase selection is identical in both modes: ``--phases``, or the
 target repo's own routes.yaml ``smokes:`` mapping via ``--door`` /
-``--job`` — phases and their flags (``--wdb-phaseN-smoke``) are the
-target game's data and convention, read through ``--root``, never
-baked into this tool.
+``--job`` — phases are the target game's data, read through
+``--root``, never baked into this tool. The phase flag itself is
+the game's convention too: a tree declares its spelling as
+routes.yaml's top-level ``smoke_flag:`` pattern, with ``{phase}``
+where the phase number goes (``--acme-phase{phase}-check``);
+undeclared, the default is the original
+``--wdb-phase{phase}-smoke``.
 
 Not ported, deliberately: gate.py's ``release`` smoke. It is married to
 the demo's own release drive (a game-side autoload, its REL: protocol,
@@ -898,14 +902,31 @@ def smoke_phases_for(routes: dict, door: str = "", job: str = "") -> list[int]:
     ]
 
 
+DEFAULT_SMOKE_FLAG = "--wdb-phase{phase}-smoke"
+
+
+def smoke_flag_pattern(routes: dict) -> str:
+    """The tree's declared phase-flag pattern, or the default.
+
+    routes.yaml's top-level ``smoke_flag:`` names the flag the
+    tree's game answers, with ``{phase}`` where the phase number
+    goes. Undeclared — or not a routes dict at all — is the
+    original ``--wdb-phase{phase}-smoke`` spelling.
+    """
+    raw = routes.get("smoke_flag") if isinstance(routes, dict) else None
+    if isinstance(raw, str) and raw.strip():
+        return raw.strip()
+    return DEFAULT_SMOKE_FLAG
+
+
 def _smoke_argv(
-    exe: Path, root: Path, phase: int, mode: str
+    exe: Path, root: Path, phase: int, mode: str, flag: str
 ) -> tuple[list[str], dict]:
     """(argv, extra env) for one phase run in the given mode."""
     if mode == "display":
         argv = [
             str(exe), "--audio-driver", "Dummy", "--path", str(root),
-            "--", f"--wdb-phase{phase}-smoke",
+            "--", flag,
         ]
         env: dict = {}
         if not os.environ.get("DISPLAY") and shutil.which("xvfb-run"):
@@ -915,16 +936,16 @@ def _smoke_argv(
         [
             str(exe), "--headless", "--display-driver", "headless",
             "--audio-driver", "Dummy", "--path", str(root),
-            "--", f"--wdb-phase{phase}-smoke",
+            "--", flag,
         ],
         {},
     )
 
 
 def _run_smoke_phase(
-    exe: Path, root: Path, phase: int, mode: str, timeout: int
+    exe: Path, root: Path, phase: int, mode: str, timeout: int, flag: str
 ) -> tuple[bool, GodotRun]:
-    argv, _env = _smoke_argv(exe, root, phase, mode)
+    argv, _env = _smoke_argv(exe, root, phase, mode, flag)
     run = _run_cmd(argv, root, timeout)
     bad = (
         run.timed_out
@@ -956,9 +977,13 @@ def smokes(
     if exe is None:
         return _no_godot("smoke")
 
+    routes_path = root / "design" / "routes.yaml"
+    routes: dict = {}
+    if routes_path.is_file():
+        routes = parse_routes(routes_path.read_text(encoding="utf-8-sig", errors="replace"))
+
     selected = list(phases or [])
     if door or job:
-        routes_path = root / "design" / "routes.yaml"
         if not routes_path.is_file():
             return Found(
                 lines=[
@@ -969,7 +994,6 @@ def smokes(
                 ],
                 fields={"phases": ""},
             )
-        routes = parse_routes(routes_path.read_text(encoding="utf-8-sig", errors="replace"))
         doors = routes.get("doors") if isinstance(routes.get("doors"), dict) else {}
         if door and door not in doors:
             return Found(
@@ -979,9 +1003,7 @@ def smokes(
             )
         selected = smoke_phases_for(routes, door=door, job=job)
     if not selected:
-        routes_path = root / "design" / "routes.yaml"
         if routes_path.is_file():
-            routes = parse_routes(routes_path.read_text(encoding="utf-8-sig", errors="replace"))
             selected = smoke_phases_for(routes)
     if not selected or any(n < 1 for n in selected):
         return Found(
@@ -992,10 +1014,37 @@ def smokes(
             fields={"phases": ""},
         )
 
+    declared = routes.get("smoke_flag")
+    if declared is not None and not (isinstance(declared, str) and declared.strip()):
+        return Found(
+            lines=[
+                "design/routes.yaml declares smoke_flag as "
+                f"{declared!r}; it must be one string holding the "
+                'flag pattern, e.g. "--acme-phase{phase}-check".',
+                "Nothing was run: a smoke_flag that is not one "
+                "string cannot name the flags the game answers.",
+            ],
+            status="FAIL",
+            fields={"phases": ",".join(str(n) for n in selected)},
+        )
+    pattern = smoke_flag_pattern(routes)
+    if "{phase}" not in pattern:
+        return Found(
+            lines=[
+                "design/routes.yaml declares smoke_flag "
+                f"{pattern!r}, which has no {{phase}} placeholder.",
+                "Nothing was run: without the placeholder every "
+                "phase would pass the game the same flag.",
+            ],
+            status="FAIL",
+            fields={"phases": ",".join(str(n) for n in selected)},
+        )
+
     lines = [f"smoke ({mode}): phases {','.join(str(n) for n in selected)}"]
     failed = 0
     for phase in selected:
-        bad, run = _run_smoke_phase(exe, root, phase, mode, timeout)
+        flag = pattern.replace("{phase}", str(phase))
+        bad, run = _run_smoke_phase(exe, root, phase, mode, timeout, flag)
         lines.append(f"P{phase}={'FAIL' if bad else 'PASS'}\texit={run.exit_code} ms={run.ms}")
         if bad:
             failed += 1

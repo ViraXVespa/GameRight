@@ -78,7 +78,13 @@ gameright prove build --root ~/path/to/game-repo
   `--mode headless` is the bot/CI behaviour, `--mode display` the PC
   one (real renderer, xvfb-run when no display is live). Phases come
   from `--phases`, or from the target's own `routes.yaml` `smokes:`
-  mapping via `--door` / `--job`.
+  mapping via `--door` / `--job`. The flag passed to the game for a
+  phase is the tree's own convention, declared as routes.yaml's
+  top-level `smoke_flag:` pattern with a `{phase}` placeholder
+  (e.g. `smoke_flag: "--acme-phase{phase}-check"`); undeclared, it
+  defaults to `--wdb-phase{phase}-smoke`. A declaration that is not
+  one string, or has no `{phase}` placeholder, is refused plainly
+  before anything runs.
 - `warnscan` — warning sweep (the demo's `gate.py warnscan`): run the
   project headless (import, plus a brief boot when it has a main
   scene), parse warnings/errors/leaks into findings, and with
