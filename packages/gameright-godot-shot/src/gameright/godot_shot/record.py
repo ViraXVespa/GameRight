@@ -809,7 +809,8 @@ def movie(ctx) -> tuple[str, dict]:
             fields = dict(outcome.fields)
             fields["movie"] = name
             fields["raw_frames"] = len(kept)
-            _write_run_log(root, log_base, lines, "FAIL", fields)
+            _write_run_log(root, log_base, lines, "FAIL", fields,
+                           engine_output=outcome.output)
             return "FAIL", fields
     first, count, cut_err = movie_cut(
         raw, at, int(flow["fixed_fps"]), out, (int(flow["width"]), int(flow["height"])))
@@ -836,11 +837,13 @@ def movie(ctx) -> tuple[str, dict]:
         fields = {"movie": name, "out": str(out), "frames": count, "found": 1,
                   "lenient": 1, "verdict": outcome.status,
                   "errors": int(outcome.fields.get("errors", 0) or 0)}
-        _write_run_log(root, log_base, lines, "FAIL", fields)
+        _write_run_log(root, log_base, lines, "FAIL", fields,
+                       engine_output=outcome.output)
         ctx.out.line(f"run log: {_rel(root, log_base)} (read it back with `gameright look summary movie`)")
         return "FAIL", fields
     fields = {"movie": name, "out": str(out), "frames": count, "found": 1}
-    _write_run_log(root, log_base, lines, "PASS", fields)
+    _write_run_log(root, log_base, lines, "PASS", fields,
+                   engine_output=outcome.output)
     ctx.out.line(f"run log: {_rel(root, log_base)} (read it back with `gameright look summary movie`)")
     return "PASS", fields
 

@@ -139,6 +139,15 @@ def capture_argv(binary: str, root: Path, out_png: Path, cfg: ShotConfig) -> lis
         args.append(f"--gameright-shot-steps={Path(cfg.steps).resolve()}")
     if cfg.frames_dir:
         args.append(f"--gameright-shot-frames={Path(cfg.frames_dir).resolve()}")
+    if cfg.movie:
+        # A movie run is recorded off the root viewport (the movie
+        # maker records nothing else), so the driver must keep the
+        # scenario scene as the tree's current scene for the whole
+        # recording — never reparented into a capture SubViewport,
+        # which clears current_scene (Godot accepts only a direct
+        # child of the root there) and leaves every game system
+        # keyed on current_scene unable to engage (#389).
+        args.append("--gameright-shot-movie=1")
     if cfg.no_pixels:
         args.append("--gameright-shot-nopix=1")
     if cfg.texts:

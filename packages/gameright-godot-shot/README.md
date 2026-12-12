@@ -94,7 +94,8 @@ family is now `--gameright-shot`, `--gameright-shot-seed=`,
 `--gameright-shot-hud=`, `--gameright-shot-width=`,
 `--gameright-shot-height=`, `--gameright-shot-px=`,
 `--gameright-shot-pz=`, `--gameright-shot-steps=`,
-`--gameright-shot-frames=`, `--gameright-shot-nopix=1`,
+`--gameright-shot-frames=`, `--gameright-shot-movie=1`,
+`--gameright-shot-nopix=1`,
 `--gameright-shot-texts=1`, `--gameright-shot-aim=0`. The family's
 one outlier came with it: the display-scale override the game's
 UI text layer reads during shot runs, spelled `--wdb-dpr=` outside
