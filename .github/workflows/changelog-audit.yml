@@ -1,12 +1,22 @@
 name: Changelog (push audit)
 
 # Direct pushes to main skip the PR gate, so the same entry check runs
-# here as an audit over every push. A push whose changes arrive without
-# their entry fails this check and opens a tracking issue naming the
-# push; a follow-up PR adding the entry is the remedy. PR merges pass
-# naturally (the entry rides in with the merge), and a release merge
-# passes because the assembled changelog accounts for the entries it
-# consumed. See changelog/README.md.
+# here as an audit over pushes that did not arrive through a PR. A
+# push whose changes arrive without their entry fails this check and
+# opens a tracking issue naming the push; a follow-up PR adding the
+# entry is the remedy. See changelog/README.md.
+#
+# Issue #333: a push whose head commit is a PR merge commit is not
+# audited — changelog-pr already ran this exact check over the PR's
+# change set as the merge gate, so re-running it on the merge push
+# only re-proves what the gate proved minutes earlier. The job gate
+# below keys on the head commit's subject, which GitHub writes as
+# "Merge pull request #N from ..." for PR merge commits and for
+# nothing else in this repo's history: a locally made merge
+# ("Merge branch ...") or any other direct push still runs the
+# audit in full. Release merges skip too — the PR gate checked the
+# release PR's entries, and release-tag validates its assembled
+# change set again when it places the tag.
 
 on:
   push:
@@ -18,6 +28,11 @@ permissions:
 
 jobs:
   audit:
+    # Issue #333: skip the audit when the push's head commit is a PR
+    # merge commit (see the header). A push with no head commit makes
+    # the startsWith false, so the audit runs — the skip never
+    # swallows a push it cannot name.
+    if: "${{ !startsWith(github.event.head_commit.message, 'Merge pull request #') }}"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
