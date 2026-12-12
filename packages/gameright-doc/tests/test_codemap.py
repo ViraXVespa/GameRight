@@ -738,16 +738,26 @@ class SweepTests(TreeCase):
         self.assertIn("path: scripts/beta/beta_run.gd exists: yes", body)
         self.assertIn("cluster: scripts/beta/beta_run.gd", body)
 
-    def test_folder_tick_counts_as_missing_like_the_demo(self):
-        # The demo's sweep checks every resolved tick with is_file(), so
-        # a folder tick (`scripts/beta/`) reports exists: NO and fails
-        # the sweep — verified against the demo itself (its Combat
-        # sweep FAILs with exactly its two folder ticks missing). The
-        # port keeps that behaviour rather than silently fixing it.
+    def test_folder_tick_for_an_existing_folder_reports_exists(self):
+        # Issue #299: a folder tick is tested as a folder. The demo
+        # checked every tick with is_file(), so `scripts/beta/`
+        # reported exists: NO and failed the sweep; the fix is the
+        # deliberate change the port's record always named, and
+        # Beta's whole tree exists, so its sweep now passes.
         found = build_sweep(self.root, "Beta")
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["missing"], 0)
+        self.assertIn("  path: scripts/beta/ exists: yes", found.lines)
+
+    def test_folder_tick_for_a_missing_folder_still_fails(self):
+        # Folder ticks stay failable: one naming a directory that
+        # is not there reports NO and counts as missing.
+        (self.root / "design" / "code-map.md").write_text(
+            MAP + "| Delta | `scripts/delta/` |\n", encoding="utf-8")
+        found = build_sweep(self.root, "Delta")
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["missing"], 1)
-        self.assertIn("  path: scripts/beta/ exists: NO", found.lines)
+        self.assertIn("  path: scripts/delta/ exists: NO", found.lines)
 
     def test_system_without_ticks_passes(self):
         found = build_sweep(self.root, "Gamma")
@@ -763,9 +773,9 @@ class SweepTests(TreeCase):
         (self.root / "scripts" / "alpha_util.gd").unlink()
         found = build_sweep(self.root, "Alpha")
         self.assertEqual(found.status, "FAIL")
-        # 2 = the deleted file plus Alpha's folder tick (see the
-        # folder-tick test above for why the tick counts).
-        self.assertEqual(found.fields["missing"], 2)
+        # 1 = the deleted file alone; Alpha's folder tick names
+        # scripts/alpha/, which exists, so since #299 it passes.
+        self.assertEqual(found.fields["missing"], 1)
         self.assertIn("  path: scripts/alpha_util.gd exists: NO", found.lines)
 
     def test_all_systems_and_unknown_system(self):
@@ -779,6 +789,9 @@ class SweepTests(TreeCase):
         # Issue #106 extracted the GDScript cluster block into a
         # registered shape function; the extraction is a move, not a
         # behaviour change, so Beta's whole sweep output is pinned.
+        # One line has since moved: the folder tick reads exists:
+        # yes since #299 (the demo reports NO there — deliberate,
+        # named in codemap's module docstring).
         found = build_sweep(self.root, "Beta")
         self.assertEqual(
             found.lines,
@@ -787,7 +800,7 @@ class SweepTests(TreeCase):
                 f"root: {self.root}",
                 "system: Beta",
                 "  path: scripts/beta.gd exists: yes",
-                "  path: scripts/beta/ exists: NO",
+                "  path: scripts/beta/ exists: yes",
                 "  path: scripts/beta/beta_run.gd exists: yes",
                 "  cluster: scripts/beta/beta_run.gd",
                 "",
