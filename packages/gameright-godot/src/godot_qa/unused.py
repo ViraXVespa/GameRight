@@ -20,7 +20,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import graph as _graph
-from .graph import GraphConfig
+# VIRTUAL is graph's definition, imported not copied (issue #316): the
+# name-count sweep and the reference graph must agree on which funcs are
+# engine-called entry points, or the sweep flags live hooks as dead.
+from .graph import GraphConfig, VIRTUAL
 
 
 @dataclass(frozen=True)
@@ -40,19 +43,6 @@ DEFAULT_CONFIG = UnusedConfig()
 FUNC_RE = re.compile(
     r"^(?:static[ \t]+)?func[ \t]+([A-Za-z_][A-Za-z0-9_]*)[ \t]*\("
 )
-VIRTUAL = frozenset({
-    "_init", "_static_init", "_enter_tree", "_exit_tree", "_ready",
-    "_process", "_physics_process", "_input", "_shortcut_input",
-    "_unhandled_input", "_unhandled_key_input", "_gui_input", "_draw",
-    "_notification", "_get_configuration_warnings", "_get_property_list",
-    "_validate_property", "_set", "_get", "_property_can_revert",
-    "_property_get_revert", "_to_string", "_iter_init", "_iter_next",
-    "_iter_get", "_can_drop_data", "_drop_data", "_get_drag_data",
-    "_make_custom_tooltip", "_get_minimum_size", "_has_point",
-    "_clips_input", "_mouse_enter", "_mouse_exit", "_import",
-    "_export_begin", "_export_end",
-})
-
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 KEY_AFTER = re.compile(r"[ \t]*:(?!=)")  # {"key": v}
 KEY_BEFORE = re.compile(r"(?:\.get|\.has|\.erase)\([ \t]*$|(?<=[\w)\]])\[[ \t]*$")  # d.get("key"), d["key"]
