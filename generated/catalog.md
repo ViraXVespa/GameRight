@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.4 · registry: 86 commands · sha256: 26726dc6b8c1fed4ece1a79ebce769d267a7d61b35a99ea5c439f84be19641c7
+Producer: gameright 0.2.4 · registry: 87 commands · sha256: 1c3dbb98dfa0ec6e428e27fb2f6d6e9dbd508e47e5db5233cbbd844414466028
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -649,16 +649,35 @@ Assemble an animatic from still panels: per-panel holds under slow push-ins, har
 
 Arguments:
 
-- `manifest` (positional, str) — Panels manifest JSON: {panel_id: image} (the novel's FINAL-MANIFEST shape) or an ordered list of image paths / {id, file} objects.
+- `manifest` (positional, str) — Panels manifest JSON: {panel_id: image} (the FINAL-MANIFEST shape) or a list of image paths / {id, file} objects.
 - `dwells` (positional, str) — Dwell map JSON: {panel_id: seconds} each panel is held.
 - `--pages` (option, str, default ) — Pages JSON: {panel_id: page} — a white gutter-flash lands where the page changes (default: no page turns).
-- `--cues` (option, str, default ) — Sound-design cue sheet JSON: a list of {file, panel|at, offset, gain, fade_in, fade_out} (default: a silent track).
+- `--cues` (option, str, default ) — Sound-design cue sheet JSON: [{file, panel|at, offset, gain, fade_in, fade_out}] (default: a silent track).
 - `--out` (option, str) — Output MP4 (default: <root>/_logs/animatic/animatic.mp4).
-- `--timeline` (option, str, default ) — Timeline manifest JSON path (default: beside --out, named <out stem>.timeline.json).
-- `--size` (option, str, default 1280x720) — Output size: x, x-square, x-portrait or WxH (default: 1280x720).
-- `--fps` (option, int, default 30) — Frames per second (default: 30).
-- `--zoom` (option, float, default 1.07) — Push-in end zoom (default: 1.07; 1.0 holds each panel still).
-- `--flash` (option, float, default 0.13) — Page-turn flash seconds (default: 0.13; 0 turns flashes off).
+- `--timeline` (option, str, default ) — Timeline manifest JSON (default: beside --out, named <out stem>.timeline.json).
+- `--size` (option, str, default 1280x720) — Output size: x, x-square, x-portrait or WxH.
+- `--fps` (option, int, default 30) — Frames per second.
+- `--zoom` (option, float, default 1.07) — Push-in end zoom (1.0 holds each panel still).
+- `--flash` (option, float, default 0.13) — Page-turn flash seconds (0 turns flashes off).
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
+
+### `gameright media audiocheck`
+
+Verify a delivered file's audio against its source: template offset in ms, the attack peak's frame, RMS continuity, the closing fade — verdicts in plain words.
+
+Arguments:
+
+- `file` (positional, str) — The delivered file.
+- `source` (positional, str) — The source audio.
+- `--window` (option, str, default ) — Template window in the source, START,END seconds.
+- `--expect` (option, float) — Expected template start in the delivered file (default: window's start).
+- `--search` (option, float, default 0.3) — Search half-width in seconds.
+- `--tolerance` (option, float, default 10.0) — Offset tolerance, milliseconds.
+- `--min-ncc` (option, float, default 0.8) — Correlation floor for a match to count.
+- `--peak` (option, str, default ) — Window START,END whose loudest sample is the attack.
+- `--frame` (option, int) — Frame the --peak attack must land in, at --fps.
+- `--fps` (option, float, default 30.0) — Frames per second for --frame.
+- `--fade` (option, float) — Second the closing fade starts; its RMS must fall.
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 
 ### `gameright media clip`
@@ -671,18 +690,18 @@ Arguments:
 - `inputs` (positional, str, one or more) — Input clip(s): one for most ops, two for sbs/wipe/pip/ba, two or more for join/montage; spec takes the JSON edit list.
 - `--root` (option, str) — Tree the default output folder and tools/data/movies.json live in (default: the project tree the working directory is in).
 - `--out` (option, str) — Output path (default: <root>/_logs/clip/<op>.mp4).
-- `--start` (option, float) — trim / caption / zoom start seconds (default: 0; punch: 0.5).
+- `--start` (option, float) — trim/caption/zoom start seconds (default: 0; punch: 0.5).
 - `--end` (option, float, default 0.0) — trim / caption / zoom end seconds (0 = to the end).
 - `--fade` (option, float, default 0.5) — join: crossfade seconds.
 - `--text` (option, str, default ) — caption text.
 - `--pos` (option, str, default bottom) — caption position.
 - `--cue` (option, str, repeatable) — caption: timed cue START,END,TEXT (repeatable; END 0 = to the end).
-- `--labels` (option, str) — sbs/wipe/ba: the two labels, comma separated (default: Before,After); montage: chip titles (default: none).
+- `--labels` (option, str) — sbs/wipe/ba: the two labels, comma separated (default: Before,After); montage: chip titles.
 - `--font` (option, str, default ) — caption font file (default: fontconfig sans).
 - `--kind` (option, str, default x) — export target (portrait: 720x1280 box fit, blurred fill unless --fill is set).
 - `--width` (option, int, default 0) — export width (x: max 1280; gif: default 640).
 - `--box` (option, str, repeatable) — crop/zoom/mark: X,Y,W,H in px or fractions, or a region name from tools/data/movies.json (repeatable for mark).
-- `--to` (option, str, default ) — zoom: end box (the view eases from --box to --to).
+- `--to` (option, str, default ) — zoom: end box (eases from --box to --to).
 - `--movie` (option, str, default ) — Movie in tools/data/movies.json whose regions --box names.
 - `--size` (option, str, default ) — crop/zoom/fit/export: x, x-square, x-portrait or WxH.
 - `--fill` (option, str, default pad) — fit/export/montage: pad, crop, or blurred fill, or a portrait subject-tracking fill (track/focus crop to the callout regions, box needs --box).
@@ -697,10 +716,10 @@ Arguments:
 - `--no-arrows` (flag) — mark: boxes only, no arrows.
 - `--shape` (option, str, default box) — callout outline shape.
 - `--leader` (flag) — callout: chip offset with a leader line.
-- `--layout` (option, str, default auto) — ba layout (auto: zoom + wipe for a small or subtle change, side by side for a big one).
+- `--layout` (option, str, default auto) — ba layout (auto: zoom + wipe for a small change, side by side for a big one).
 - `--style` (option, str, default plain) — wipe/ba: promo = chip labels, eased grip divider, one sweep.
 - `--subs` (option, str, default ) — wipe/ba --style promo: chip sublines, comma separated (e.g. Week 8,Week 9).
-- `--end-card` (option, str, default ) — wipe/ba --style promo and montage: end card TITLE|SUBLINE after the comparison/montage.
+- `--end-card` (option, str, default ) — wipe/ba --style promo and montage: end card TITLE|SUBLINE.
 
 ### `gameright media frames`
 
@@ -720,10 +739,10 @@ Placeholder SFX wavs from a cue spec (sine/noise/mix/cat synth graphs).
 Arguments:
 
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
-- `--spec` (option, str, default tools/data/sfx-cues.json) — Cue spec, relative to --root (default: tools/data/sfx-cues.json).
+- `--spec` (option, str, default tools/data/sfx-cues.json) — Cue spec, relative to --root.
 - `--only` (option, str) — Cue names to include, comma or space separated (default: all cues).
 - `--prefix` (option, str, default ) — Only cues whose name starts with this, e.g. p2_.
-- `--out-dir` (option, str, default assets/audio) — Where wavs are written, relative to --root (default: assets/audio).
+- `--out-dir` (option, str, default assets/audio) — Where wavs are written, relative to --root.
 - `--list` (flag) — List the selected cue names and exit.
 - `--check` (flag) — Render to memory and compare with the written wavs; write nothing.
 - `--dry-run` (flag) — Report what would be written; write nothing.

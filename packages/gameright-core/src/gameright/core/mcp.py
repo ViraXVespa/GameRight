@@ -160,9 +160,11 @@ ACCESS: dict[str, object] = {
     # media — clip renders files (its info op only reads); frames
     # writes the stills it samples; sfx renders wavs unless listing,
     # checking or dry-running; the animatic assembler always writes
-    # (the film and its timeline manifest).
+    # (the film and its timeline manifest); audiocheck only reads
+    # (a verifier: it decodes and measures, and writes nothing).
     "media about": "read",
     "media animatic": "write",
+    "media audiocheck": "read",
     "media clip": lambda a: _value(a, "op") != "info",
     "media frames": "write",
     "media sfx": lambda a: not (

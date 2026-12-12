@@ -16,6 +16,12 @@ working CLI without this group.
   timeline laid out), `animatic_cues` (the cue sheet parsed, its
   anchors validated), `animatic_render` (the ffmpeg work),
   `animatic` (the command).
+- `gameright.media.audiocheck` — `gameright media audiocheck`: the
+  sync-coincidence verifier (template cross-correlation offset,
+  attack-peak frame, RMS continuity, closing fade) over a delivered
+  file and its source, in two modules along its seam:
+  `audiocheck_corr` (the pure-Python FFT correlation engine),
+  `audiocheck` (the command). It writes nothing.
 - `gameright.media.clip` — `gameright media clip`: ffmpeg clip edits
   (info, trim, crossfade join, caption, side-by-side, X/GIF export,
   crop, zoom, fit, wipe, pip, mark), built on ffmpeg/ffprobe.
