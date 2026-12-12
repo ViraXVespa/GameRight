@@ -1219,22 +1219,13 @@ def _bar(done: int, total: int) -> str:
 
 
 def _pillar_groups(rm: Roadmap) -> list[tuple[Pillar | None, list[Milestone]]]:
-    """Milestones in render order, grouped by pillar: each declared
-    pillar (in source order) with its milestones, then any milestone
-    with no (declared) pillar. Without pillars, one ungrouped group —
-    the pillar-less render is the pre-pillar render, unchanged."""
-    if not rm.pillars:
-        return [(None, list(rm.milestones))]
-    groups: list[tuple[Pillar | None, list[Milestone]]] = [
-        (p, [m for m in rm.milestones if m.pillar == p.id]) for p in rm.pillars
-    ]
-    rest = [
-        m for m in rm.milestones
-        if not m.pillar or rm.pillar_by_id(m.pillar) is None
-    ]
-    if rest:
-        groups.append((None, rest))
-    return groups
+    """Milestones in render order, as one ungrouped group. This is
+    only reached in milestone mode (pillar mode renders through its
+    own paths), and a valid milestone-mode roadmap declares no
+    pillars — ``roadmap_problems`` refuses the retired #118 layering
+    (a ``pillars:`` section, or milestones carrying ``pillar:``) — so
+    there is never a pillar to group by here."""
+    return [(None, list(rm.milestones))]
 
 
 def _subgroup_key(it: Item) -> str:
