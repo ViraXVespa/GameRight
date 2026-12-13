@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.4 · registry: 94 commands · sha256: 47cdfcc98399281d42dbb9b968b23197cc15be4a63faa4c5fa32f67ef2f4c81c
+Producer: gameright 0.2.4 · registry: 95 commands · sha256: 52648454049d36bf5c2b1b497c3a68fdbac37fad681b50d3b0eed6c0c2145873
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1201,3 +1201,15 @@ Arguments:
 - `--mode` (option, str) — Output mode for this run, overriding the profile's: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.
 - `--read` (option, str) — Roadmap read source for this run, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub, so a stale or missing local checkout cannot freeze the numbers.
 - `--dry-run` (flag) — Build the packet and print the summary, but write nothing: no packet file, no watermark movement.
+
+### `gameright status report`
+
+Generate the status packet and render the status report from it in one run: the packet's two clocks (the countdown to the nearest declared deadline, the span since the last report), Active Work lifted from the driver checkpoint's machine-lifted block, Completed Work per repo, and the Progress lines — the only hand-written input is the bullets file the config names, holding each repo's notable work. Run `gameright status about` for the design/status.yaml configuration example.
+
+Arguments:
+
+- `--root` (option, str) — The watching tree: holds design/status.yaml, the watermark state, and the packet output (default: the project tree the working directory is in).
+- `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool, its deadlines, and its checkpoint/bullets paths — and its own watermarks, so one agent's pull never consumes another's delta. An unconfigured name watches the default pool under its own watermarks.
+- `--repo` (option, str, repeatable) — Watch this repo (owner/name) instead of the configured pool; repeatable.
+- `--mode` (option, str) — Output mode for the generated packet, overriding the profile's: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.
+- `--read` (option, str) — Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub.
