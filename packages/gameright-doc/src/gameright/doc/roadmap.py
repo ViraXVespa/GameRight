@@ -230,6 +230,7 @@ from pathlib import Path
 
 from . import codemap
 from . import docio
+from . import roadmap_doors
 from . import roadmap_labels
 from . import roadmap_rows
 from gameright.core.found import (
@@ -244,10 +245,12 @@ from gameright.core.found import (
     _git,
     _missing_root,
     _pass,
+    read_routes,
 )
 
 ROADMAP_REL = "design/roadmap.yaml"
 CODEMAP_REL = "design/code-map.md"
+ROUTES_REL = "design/routes.yaml"
 README_REL = "README.md"
 DOC_REL = "ROADMAP.md"
 BADGE_REL = "roadmap-badge.json"
@@ -267,7 +270,7 @@ MODES = ("milestones", "pillars")
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}$")
 ID_RE = re.compile(r"[a-z0-9][a-z0-9-]*$")
 MID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*$")
-ACTIONS = ("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "issues", "sync")
+ACTIONS = ("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "issues", "sync", "batch")
 STATE_LABELS = {
     "planned": "Planned",
     "audited": "Audited",
@@ -2509,16 +2512,29 @@ def _do_list(root: Path, d: Derivation, today: date) -> Found:
 def _triage_key(d: Derivation, it: Item, family: str) -> str | None:
     """An item's grouping key under one triage axis: its
     triage state for `state`, its derived row slug for `row`,
-    its agreed label for an agreement family (`desk`) — None
-    when the item carries no value there (no labels read, the
-    family absent, or the family disputed: disputed items
-    group under their own heading, printed by `_do_triage`
-    after the families)."""
+    its derived door for `door` (the door its own evidence
+    derives; failing that, the first door the declared join
+    gives its row — the door its batch reads), its agreed
+    label for an agreement family (`desk`) — None when the
+    item carries no value there (no labels read, the family
+    absent, or the family disputed: disputed items group
+    under their own heading, printed by `_do_triage` after
+    the families)."""
     if family == "state":
         return _status_word(d, it)
     if family == "row":
         row = d.rows.get(it.id)
         return row.slug if row is not None else None
+    if family == "door":
+        door = d.doors.get(it.id)
+        if door is not None and door.name:
+            return door.name
+        row = d.rows.get(it.id)
+        if row is not None and row.slug and d.join is not None:
+            joined = d.join.doors_for(row.slug)
+            if joined:
+                return joined[0]
+        return None
     lab = d.labels.get(it.id)
     if lab is None or family in lab.disputed:
         return None
@@ -2562,12 +2578,40 @@ def _batch_qualifier(d: Derivation, members: list[Item]) -> str:
     return " — " + "; ".join(parts) if parts else ""
 
 
+def _row_join_clause(d: Derivation, slug: str) -> str:
+    """A row triage header's door clause: the doors the
+    declared join gives the row, or the plain statement that
+    none governs it — declared doorless, or (a declared join
+    standing) no decision yet. Empty when the tree declares
+    no join machinery the clause could stand on (no routes
+    read): the door axis's own note names that absence."""
+    if d.join is None:
+        return ""
+    joined = d.join.doors_for(slug)
+    if joined:
+        return f" — door: {', '.join(joined)} (join)"
+    if slug in d.join.doorless:
+        return (
+            " — no door governs this row (declared doorless "
+            "in design/routes.yaml)"
+        )
+    if d.join.declared:
+        return (
+            " — no door governs this row (no join decision "
+            "declared in design/routes.yaml)"
+        )
+    return " — door join not declared in design/routes.yaml"
+
+
 def _triage_suffix(d: Derivation, it: Item, family: str) -> str:
     """The qualifiers a triage line carries past its status
     word: the gate (the item's `needs:` FIELD) when gated,
     the derived row with its kind named when the grouping is
-    not itself by row, the kind alone when it is, and the
-    item's resource markers (the issues' `needs:` LABELS)."""
+    not itself by row, the kind alone when it is, the derived
+    door (its kind named) or the row's join door(s), the
+    named exception class when the item has neither row nor
+    door, and the item's resource markers (the issues'
+    `needs:` LABELS)."""
     out = ""
     lab = d.labels.get(it.id)
     if lab is not None and lab.triage_state == "gated":
@@ -2581,6 +2625,28 @@ def _triage_suffix(d: Derivation, it: Item, family: str) -> str:
             out += f" — row: {row.slug} ({row.kind_name()})"
         else:
             out += " — row: (none)"
+    door = d.doors.get(it.id)
+    if family == "door":
+        if door is not None and door.name:
+            out += f" — {door.kind_name()} door"
+        elif row is not None and row.slug:
+            out += " — via the row join"
+    else:
+        if door is not None and door.name:
+            out += f" — door: {door.name} ({door.kind_name()})"
+        elif (
+            row is not None and row.slug and d.join is not None
+            and d.join.doors_for(row.slug)
+        ):
+            out += (
+                f" — door: {', '.join(d.join.doors_for(row.slug))}"
+                " (join)"
+            )
+    if (
+        door is not None and door.exception and not door.name
+        and not (row is not None and row.slug)
+    ):
+        out += f" — area: none — {door.exception}"
     markers = _resource_markers(d, it)
     if markers:
         out += " — " + ", ".join(markers)
@@ -2627,8 +2693,11 @@ def _do_triage(root: Path, d: Derivation, family: str) -> Found:
     ]
     for key in keys:
         members = groups[key]
+        extra = ""
+        if family == "row" and key != "(none)":
+            extra = _row_join_clause(d, key)
         lines.append(
-            f"{family}: {key} ({len(members)})"
+            f"{family}: {key} ({len(members)}){extra}"
             f"{_batch_qualifier(d, members)}"
         )
         for it in members:
@@ -2727,6 +2796,38 @@ def _do_show(d: Derivation, target: str, today: date) -> Found:
                 lines.append(
                     "row: (none — no measured or recorded row)"
                 )
+        door = deriv.doors.get(item.id)
+        if door is not None and door.name:
+            lines.append(f"door: {door.name} ({door.kind_name()})")
+            if door.satellites:
+                lines.append(
+                    "door satellites: " + ", ".join(door.satellites)
+                )
+        elif (
+            row is not None and row.slug and deriv.join is not None
+            and deriv.join.declared
+        ):
+            joined = deriv.join.doors_for(row.slug)
+            if joined:
+                lines.append(
+                    f"door: {', '.join(joined)} (via the row join "
+                    "in design/routes.yaml)"
+                )
+            elif row.slug in deriv.join.doorless:
+                lines.append(
+                    "door: (none — the row is declared doorless "
+                    "in design/routes.yaml)"
+                )
+            else:
+                lines.append(
+                    "door: (none declared — design/routes.yaml "
+                    f"declares no join for row {row.slug})"
+                )
+        if (
+            door is not None and door.exception and not door.name
+            and not (row is not None and row.slug)
+        ):
+            lines.append(f"area: none — {door.exception}")
         if item.manual:
             lines.append(f"manual: {item.manual}")
         if item.needs:
@@ -2759,6 +2860,205 @@ def _do_show(d: Derivation, target: str, today: date) -> Found:
         + [pp.id for pp in rm.pillars]
     ) or "none"
     raise _Refused(f"no item, milestone or pillar {target}; ids: {known}.")
+
+
+def _doc_digest(root: Path, rel: str, cap: int = 8) -> list[str]:
+    """A design doc's heading lines, for a door card: the
+    doc's own map of itself, capped — the packet names the
+    doc and its shape; the full text is the batch's reading,
+    not the packet's."""
+    path = root / rel
+    if not rel or not path.is_file():
+        return []
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return []
+    heads = [
+        line.strip() for line in text.splitlines()
+        if line.startswith("#")
+    ]
+    return heads[:cap]
+
+
+def _do_batch(root: Path, d: Derivation, opts: dict) -> Found:
+    """`batch --row <system>`: the door-batch packet for one
+    code-map row (#469) — the one ingestion a batch owner
+    performs under the adopted door/row triage: the row (from
+    the tree's code-map), the door card of the door(s) the
+    declared join gives it (from design/routes.yaml, with
+    the design doc's own heading digest), and the row's
+    queue from the roadmap derivation — every open item with
+    its state, gate and resource markers named. Each line
+    names its provenance (the record it was read from, the
+    kind its area evidence came in); the closing lines carry
+    the derivation notes, so a packet assembled from a
+    degraded read says so on its face.
+
+    The packet refuses, in plain words, rather than assemble
+    half of itself: no --row, a row the code-map does not
+    declare, no code-map, no readable routes file, a join
+    declaration with problems, or — the batch context's loud
+    rule — a row with NO join decision (no door declares it,
+    and it is not declared doorless): a batch is never
+    silently doorless. A row declared doorless assembles
+    without a door card, and says so on its face."""
+    rm = d.rm
+    row_arg = str(opts.get("row") or "").strip()
+    if not row_arg:
+        return _fail(
+            [
+                "`batch` needs --row <system>: the code-map row "
+                "whose door-batch packet to assemble."
+            ],
+            row="", items=0,
+        )
+    map_rows = _load_codemap(root)
+    if map_rows is None:
+        return _fail(
+            [
+                f"no {CODEMAP_REL} in this tree — a batch packet "
+                "keys on a code-map row; the map is the row's "
+                "record, so there is nothing to assemble from"
+            ],
+            row=row_arg, items=0,
+        )
+    target = None
+    for r in map_rows:
+        if (
+            roadmap_rows.slugify(r.system)
+            == roadmap_rows.slugify(row_arg)
+            or r.system.split(" — ", 1)[0] == row_arg
+        ):
+            target = r
+            break
+    if target is None:
+        names = ", ".join(
+            roadmap_rows.slugify(r.system) for r in map_rows
+        )
+        return _fail(
+            [
+                f"no row {row_arg!r} in {CODEMAP_REL} — the map "
+                f"declares: {names}"
+            ],
+            row=row_arg, items=0,
+        )
+    slug = roadmap_rows.slugify(target.system)
+    door_list, doorless, decl_problems, reason = _load_doors(root)
+    if reason:
+        return _fail(
+            [
+                "the batch packet reads its door card from "
+                f"{ROUTES_REL}: {reason} — declare the tree's "
+                "doors there first"
+            ],
+            row=slug, items=0,
+        )
+    join = roadmap_doors.build_join(
+        door_list, doorless, map_rows, decl_problems
+    )
+    if join.problems:
+        return _fail(
+            ["the declared row→door join has problems:"]
+            + [f"- {p}" for p in join.problems],
+            row=slug, items=0,
+        )
+    governing = join.doors_for(slug)
+    is_doorless = slug in join.doorless
+    if not governing and not is_doorless:
+        return _fail(
+            [
+                f"row {slug} has no join decision: no door in "
+                f"{ROUTES_REL} declares it in `systems:`, and "
+                "it is not declared in `doorless_systems:` — "
+                "a batch is never silently doorless: declare "
+                "the governing door's `systems:`, or record "
+                "the deliberate no-door decision"
+            ],
+            row=slug, items=0,
+        )
+    by_name = {door.name: door for door in door_list}
+    lines = [f"# door-batch packet: row {slug} under {root}"]
+    system_name = target.system.split(" — ", 1)[0]
+    lines.append(
+        f"row: {slug} — {system_name} ({CODEMAP_REL})"
+    )
+    live = target.live.strip()
+    if live:
+        lines.append(f"row files: {live[:240]}")
+    if governing:
+        for name in governing:
+            door = by_name[name]
+            lines.append(
+                f"door: {name} — {door.file} (join declared in "
+                f"{ROUTES_REL})"
+            )
+            if door.read_when:
+                lines.append(f"  read_when: {door.read_when}")
+            heads = _doc_digest(root, door.file)
+            if heads:
+                lines.append(
+                    "  design doc headings: " + "; ".join(heads)
+                )
+            elif door.file:
+                lines.append(
+                    f"  design doc: {door.file} — not in the "
+                    "tree (prove load-graph names this too)"
+                )
+    else:
+        lines.append(
+            f"door: (none — row {slug} is declared doorless in "
+            f"{ROUTES_REL}; the batch ingests the code-map row "
+            "and the queue alone)"
+        )
+    members = [
+        it for it in rm.items
+        if (d.rows.get(it.id) is not None
+            and d.rows[it.id].slug == slug)
+    ]
+    qualifier = _batch_qualifier(d, members)
+    if qualifier:
+        lines.append(f"batch:{qualifier}")
+    open_members = [
+        it for it in members if _status_word(d, it) != "done"
+    ]
+    done_n = len(members) - len(open_members)
+    if not d.live:
+        lines.append(
+            f"queue: not derived — {d.note}; the board was "
+            "not read, so no item's row is known (source-state, "
+            "UNMEASURED against the board)"
+        )
+    elif not open_members:
+        lines.append("queue: no open items derive this row")
+    else:
+        order = {
+            name: i
+            for i, name in enumerate(roadmap_labels.TRIAGE_STATE_ORDER)
+        }
+        by_state: dict[str, list[Item]] = {}
+        for it in open_members:
+            by_state.setdefault(_status_word(d, it), []).append(it)
+        for state in sorted(
+            by_state, key=lambda s: (order.get(s, 99), s)
+        ):
+            group = by_state[state]
+            lines.append(f"queue — {state} ({len(group)}):")
+            for it in group:
+                lines.append(
+                    f"  {it.id} — {it.title} "
+                    f"({_status_word(d, it)})"
+                    f"{_issue_suffix(it)}"
+                    f"{_triage_suffix(d, it, 'row')}"
+                )
+    if done_n and d.live:
+        lines.append(
+            f"done: {done_n} item(s) already done (counted, "
+            "not listed)"
+        )
+    # The dispatcher appends the derivation, row-axis and
+    # door-axis provenance lines, as for every derived action.
+    return _pass(lines, row=slug, items=len(members), done=done_n)
 
 
 def _readme(root: Path) -> tuple[Path, docio.TextFile]:
@@ -2839,6 +3139,13 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     reality, never a FAIL for being offline)."""
     problems = roadmap_problems(rm)
     problems += citation_problems(rm)
+    # The declared row→door join, checked like the code-map
+    # (#469) — but only once the tree declares one: a tree
+    # with no join declaration has taken no decision the
+    # check could judge, so its rows earn no problems here.
+    join, _join_doors = _load_join(root)
+    if join is not None and join.declared:
+        problems += roadmap_doors.join_problem_lines(join)
     eff = d.rm
     cited = sum(1 for it in rm.items if it.cited_issues)
     readme_path = root / README_REL
@@ -2915,6 +3222,9 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     row_line = _row_axis_line(d, cited)
     if row_line:
         lines.append(row_line)
+    door_line = _door_axis_line(d, cited)
+    if door_line:
+        lines.append(door_line)
     if span is None and not doc_exists and not badge_exists:
         lines.append("not rendered yet (no README markers, no ROADMAP.md)")
     fields = dict(
@@ -3197,6 +3507,51 @@ def _load_codemap(root: Path) -> list[codemap.Row] | None:
         return None
 
 
+def _load_doors(
+    root: Path,
+) -> tuple[
+    list[roadmap_doors.Door], tuple[str, ...], list[str], str
+]:
+    """(doors, doorless systems, declaration problems, reason)
+    — the tree's doors from design/routes.yaml, read through
+    core's routes reader (the one subset parser every routes
+    consumer shares). The reason is "" when the file parsed;
+    when it is absent or unreadable the doors come back
+    empty and the reason names why, in plain words — the
+    door axis degrades on it the way the row axis degrades
+    on a missing code-map."""
+    path = root / ROUTES_REL
+    if not path.is_file():
+        return [], (), [], f"no {ROUTES_REL} in this tree"
+    data, problem = read_routes(path)
+    if data is None:
+        return [], (), [], problem
+    doors, problems = roadmap_doors.parse_doors(data)
+    doorless, more = roadmap_doors.parse_doorless(data)
+    return doors, doorless, problems + more, ""
+
+
+def _load_join(
+    root: Path,
+) -> tuple[roadmap_doors.Join | None, list[roadmap_doors.Door]]:
+    """(join, doors) for the tree's declared row→door join:
+    the join built from the routes data and the code-map, or
+    None when either record is missing or the routes file
+    cannot be read — a tree without the records has no join
+    to consult, which is a different fact from a declared
+    join with problems (the Join object carries those)."""
+    map_rows = _load_codemap(root)
+    if not map_rows:
+        return None, []
+    doors, doorless, problems, reason = _load_doors(root)
+    if reason:
+        return None, []
+    return (
+        roadmap_doors.build_join(doors, doorless, map_rows, problems),
+        doors,
+    )
+
+
 def _read_closing_prs(
     repo: str,
 ) -> dict[int, tuple[int, list[str]]] | None:
@@ -3232,16 +3587,17 @@ def _row_evidence(
     repo: str,
     nums: list[int],
     records: dict[int, dict],
-    map_rows: list[codemap.Row],
+    map_rows: list[codemap.Row] | None,
     prs: dict[int, tuple[int, list[str]]] | None,
 ) -> dict[int, roadmap_rows.IssueRow]:
     """Each cited issue's row evidence: its `row:` cache label
     (from the board record), its recorded prediction (one view
     read per issue — body plus comments), and its measured row
-    (from its closing PR's files, when the PR read ran and the
-    issue has one). A view that cannot be read leaves the
-    prediction absent — the miss report never calls an
-    unreadable record a missing one."""
+    (from its closing PR's files, when the PR read ran, the
+    issue has one, and a code-map stands to measure against).
+    A view that cannot be read leaves the prediction absent —
+    the miss report never calls an unreadable record a
+    missing one."""
     out: dict[int, roadmap_rows.IssueRow] = {}
     for num in nums:
         ev = roadmap_rows.IssueRow(num=num)
@@ -3261,7 +3617,7 @@ def _row_evidence(
             ev.prediction = roadmap_rows.find_prediction(
                 view.get("body") or "", comments
             )
-        if prs is not None and num in prs:
+        if prs is not None and num in prs and map_rows:
             pr_num, files = prs[num]
             ev.pr = pr_num
             slug, sats = roadmap_rows.measured_row(files, map_rows)
@@ -3288,7 +3644,14 @@ class Derivation:
     came in; `row_note` names the axis's own degradation when
     it could not run whole (no code-map, or the merged-PR read
     failed) — the axis degrades by naming itself, never by
-    silently blanking."""
+    silently blanking. `doors` is the derived door axis
+    (#469): per cited item, its derived door (doc-shaped
+    items) and the exception class it carries when it has
+    neither row nor door; `door_note` names that axis's own
+    degradation (no routes file, or an unreadable one).
+    `join` is the tree's declared row→door join, when its
+    records stand to build one — the render's door naming
+    for row items stands on it."""
 
     rm: Roadmap
     live: bool
@@ -3300,6 +3663,11 @@ class Derivation:
     disputed: list[str] = dc_field(default_factory=list)
     rows: dict[str, roadmap_rows.ItemRow] = dc_field(default_factory=dict)
     row_note: str = ""
+    doors: dict[str, roadmap_doors.ItemDoor] = dc_field(
+        default_factory=dict
+    )
+    door_note: str = ""
+    join: roadmap_doors.Join | None = None
 
 
 def _cite_label(it: Item) -> str:
@@ -3311,45 +3679,113 @@ def _cite_label(it: Item) -> str:
     return "cites " + ", ".join(f"#{n}" for n in it.cited_issues)
 
 
-def _derive_rows(
+def _door_evidence(
+    repo: str,
+    cited: list[int],
+    evidence: dict[int, roadmap_rows.IssueRow],
+    prs: dict[int, tuple[int, list[str]]] | None,
+    doors: list[roadmap_doors.Door],
+) -> dict[int, roadmap_doors.IssueDoor]:
+    """Each cited issue's door evidence, from the same two
+    witnesses the row evidence already read: its closing PR's
+    files (the measured door — the door whose design doc the
+    diff amended) and its recorded prediction (the predicted
+    door, from the record's `door:` exception line; any other
+    exception line is the issue's exception class, not a
+    door). No second read: the PR list and the issue views
+    are the row axis's own."""
+    out: dict[int, roadmap_doors.IssueDoor] = {}
+    for num in cited:
+        ev = roadmap_doors.IssueDoor(num=num)
+        if prs is not None and num in prs:
+            name, sats = roadmap_doors.measured_door(prs[num][1], doors)
+            ev.measured_door = name
+            ev.measured_satellites = sats
+        pred = evidence[num].prediction
+        if pred is not None and pred.kind == "none":
+            ev.predicted = roadmap_doors.predicted_door(pred.reason)
+            if ev.predicted is None:
+                ev.exception = pred.reason
+        out[num] = ev
+    return out
+
+
+def _derive_area(
     root: Path, rm: Roadmap, repo: str, records: dict[int, dict],
-) -> tuple[dict[str, roadmap_rows.ItemRow], str]:
-    """The derived row axis for every cited item, plus the
-    axis's degradation note ("" when the axis ran whole). The
-    axis stands on the tree's code-map and two reads — the
-    merged-PR read (measured rows) and one view per cited
-    issue (recorded predictions). No code-map: the axis is
-    UNMEASURED and says so. A failed PR read: rows derive
-    from predictions alone, and say so. Neither failure
-    touches the state derivation — the axis degrades by
+) -> tuple[
+    dict[str, roadmap_rows.ItemRow], str,
+    dict[str, roadmap_doors.ItemDoor], str,
+    roadmap_doors.Join | None,
+]:
+    """The derived area axes for every cited item — rows and
+    doors — plus each axis's degradation note ("" when the
+    axis ran whole) and the tree's declared row→door join.
+    The axes stand on the tree's code-map (rows) and routes
+    file (doors) and two shared reads — the merged-PR read
+    (measured rows and doors) and one view per cited issue
+    (recorded predictions). No code-map: the row axis is
+    UNMEASURED and says so, while doors still derive (their
+    record needs no map). No routes file: the door axis is
+    UNMEASURED and says so. A failed PR read: both axes
+    derive from predictions alone, and say so. No failure
+    touches the state derivation — each axis degrades by
     naming itself, the way the board read does."""
     map_rows = _load_codemap(root)
-    if map_rows is None:
-        return {}, (
-            f"area axis UNMEASURED: no {CODEMAP_REL} in this tree "
-            "— rows not derived"
-        )
-    if not map_rows:
-        return {}, (
-            f"area axis UNMEASURED: {CODEMAP_REL} declares no "
-            "system rows — rows not derived"
+    door_list, doorless, decl_problems, door_reason = _load_doors(root)
+    join = None
+    if map_rows:
+        join = roadmap_doors.build_join(
+            door_list, doorless, map_rows, decl_problems
         )
     cited = sorted({n for it in rm.items for n in it.cited_issues})
     prs = _read_closing_prs(repo)
     evidence = _row_evidence(repo, cited, records, map_rows, prs)
-    rows = {
-        it.id: roadmap_rows.item_row(
-            [evidence[n] for n in it.cited_issues]
+    rows: dict[str, roadmap_rows.ItemRow] = {}
+    row_note = ""
+    if map_rows is None:
+        row_note = (
+            f"area axis UNMEASURED: no {CODEMAP_REL} in this tree "
+            "— rows not derived"
         )
-        for it in rm.items if it.cited_issues
-    }
-    note = ""
-    if prs is None:
-        note = (
+    elif not map_rows:
+        row_note = (
+            f"area axis UNMEASURED: {CODEMAP_REL} declares no "
+            "system rows — rows not derived"
+        )
+    else:
+        rows = {
+            it.id: roadmap_rows.item_row(
+                [evidence[n] for n in it.cited_issues]
+            )
+            for it in rm.items if it.cited_issues
+        }
+    doors: dict[str, roadmap_doors.ItemDoor] = {}
+    door_note = ""
+    if door_reason:
+        door_note = (
+            f"door axis UNMEASURED: {door_reason} — doors not derived"
+        )
+    else:
+        door_evidence = _door_evidence(
+            repo, cited, evidence, prs, door_list
+        )
+        doors = {
+            it.id: roadmap_doors.item_door(
+                [door_evidence[n] for n in it.cited_issues]
+            )
+            for it in rm.items if it.cited_issues
+        }
+    if prs is None and rows:
+        row_note = (
             "row measurement UNMEASURED: the merged-PR read did "
             "not run — rows are predicted-only"
         )
-    return rows, note
+    if prs is None and doors and not door_note:
+        door_note = (
+            "door measurement UNMEASURED: the merged-PR read "
+            "did not run — doors are predicted-only"
+        )
+    return rows, row_note, doors, door_note, join
 
 
 def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
@@ -3364,7 +3800,9 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
     records, repo, reason = _read_board(root, rm, opts)
     if records is None:
         return Derivation(rm=rm, live=False, note=reason)
-    rows, row_note = _derive_rows(root, rm, repo, records)
+    rows, row_note, doors, door_note, join = _derive_area(
+        root, rm, repo, records
+    )
     states = {num: rec["state"] for num, rec in records.items()}
     items: list[Item] = []
     changed: list[str] = []
@@ -3400,6 +3838,7 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
         ),
         live=True, changed=changed, labels=labels, disputed=disputed,
         rows=rows, row_note=row_note,
+        doors=doors, door_note=door_note, join=join,
     )
 
 
@@ -3448,6 +3887,17 @@ def _row_axis_line(d: Derivation, cited: int) -> str | None:
     if not cited or not d.live or not d.row_note:
         return None
     return d.row_note
+
+
+def _door_axis_line(d: Derivation, cited: int) -> str | None:
+    """The door axis's own provenance line, printed beside
+    the row axis's: the axis names its degradation itself
+    (no routes file, an unreadable one, or measurement
+    unread) rather than blanking silently. None under the
+    same conditions as the row axis's line."""
+    if not cited or not d.live or not d.door_note:
+        return None
+    return d.door_note
 
 
 def _citation_what(it: Item) -> str:
@@ -3652,6 +4102,19 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
         evidence = _row_evidence(repo, cited_nums, known, map_rows, prs)
         for num in cited_nums:
             drift += roadmap_rows.miss_lines(evidence[num], valid)
+        # The door axis's derivation misses (#469), judged
+        # from the same evidence: a record naming a door the
+        # routes file does not declare.
+        door_list, _dl, _dp, door_reason = _load_doors(root)
+        if not door_reason:
+            door_evidence = _door_evidence(
+                repo, cited_nums, evidence, prs, door_list
+            )
+            valid_doors = {door.name for door in door_list}
+            for num in cited_nums:
+                drift += roadmap_doors.door_miss_lines(
+                    door_evidence[num], valid_doors
+                )
         if prs is None:
             row_note = (
                 "note: the merged-PR read could not be read on "
@@ -3945,7 +4408,7 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     if action == "sync":
         return _do_sync(root, opts)
     _path, _before, rm = _load(root)
-    if action in ("render", "list", "show", "issues"):
+    if action in ("render", "list", "show", "issues", "batch"):
         _require_valid(rm)
     today = opts.get("today")
     if not isinstance(today, date):
@@ -3959,15 +4422,19 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     d = _derive(root, rm, opts)
     if action == "check":
         return _do_check(root, rm, d)
-    if action == "list":
+    if action == "batch":
+        found = _do_batch(root, d, opts)
+    elif action == "list":
         triage = str(opts.get("triage") or "")
         if triage:
-            if triage not in roadmap_labels.FAMILIES + ("row",):
+            if triage not in roadmap_labels.FAMILIES + ("row", "door"):
                 return _fail(
                     [
                         f"--triage is {triage!r}; a triage axis is "
                         "one of "
-                        + ", ".join(roadmap_labels.FAMILIES + ("row",))
+                        + ", ".join(
+                            roadmap_labels.FAMILIES + ("row", "door")
+                        )
                         + "."
                     ],
                     action=action, changed=0,
@@ -3986,6 +4453,9 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     row_line = _row_axis_line(d, cited_count)
     if row_line:
         found.lines.append(row_line)
+    door_line = _door_axis_line(d, cited_count)
+    if door_line:
+        found.lines.append(door_line)
     return found
 
 
@@ -3998,7 +4468,7 @@ def roadmap(ctx) -> tuple[str, dict]:
         (
             "id", "title", "milestone", "pillar", "status", "needs", "want",
             "issue", "manual", "repo", "mode", "stretch", "by", "dry_run",
-            "triage",
+            "triage", "row",
         ),
         aliases={"group": "subgroup"},
     )

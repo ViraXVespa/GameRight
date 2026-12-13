@@ -2,7 +2,7 @@
   "producer": {
     "gameright": "0.2.4",
     "commands": 94,
-    "registry_sha256": "e2db1af916470327524f868e7922e5b6454a992daffad81135aacac502021cf6"
+    "registry_sha256": "e827c0d69db64d10e54869d426c6471560909b86396db85f7824d80f8dbb5b87"
   },
   "tools": [
     {
@@ -3054,7 +3054,7 @@
     },
     {
       "name": "gameright_doc_roadmap",
-      "description": "The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.",
+      "description": "The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync, batch.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3071,9 +3071,10 @@
               "render",
               "check",
               "issues",
-              "sync"
+              "sync",
+              "batch"
             ],
-            "description": "What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), validate source and freshness (check), reconcile the roadmap with the repo's GitHub issues, read-only (issues), or pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing)."
+            "description": "What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), validate source and freshness (check), reconcile the roadmap with the repo's GitHub issues, read-only (issues), pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing), or assemble one code-map row's door-batch packet (batch; --row names the row)."
           },
           "root": {
             "type": "string",
@@ -3130,9 +3131,14 @@
             "enum": [
               "desk",
               "state",
-              "row"
+              "row",
+              "door"
             ],
-            "description": "List only: group every item by one triage axis instead of by milestone/pillar \u2014 a label family read off its cited issues (the label layer's declared families, roadmap_labels.FAMILIES), or row, the derived system row from the tree's code-map. Gated items name their gate (the item's `needs:` field); lines name each item's row kind (measured or predicted) and its resource markers (the cited issues' `needs:` labels \u2014 a different object from the item's `needs:` field); disputed families list separately."
+            "description": "List only: group every item by one triage axis instead of by milestone/pillar \u2014 a label family read off its cited issues (the label layer's declared families, roadmap_labels.FAMILIES), row, the derived system row from the tree's code-map, or door, the derived door from the tree's routes file (a doc-shaped item's own door, or the door the declared row\u2192door join gives its row). Gated items name their gate (the item's `needs:` field); lines name each item's row and door kinds (measured or predicted), its join doors, and its resource markers (the cited issues' `needs:` labels \u2014 a different object from the item's `needs:` field); disputed families list separately."
+          },
+          "row": {
+            "type": "string",
+            "description": "Batch only: the code-map system row (its name or slug) whose door-batch packet to assemble \u2014 the row, the door card of the door(s) the declared join in design/routes.yaml gives it, and the row's queue from the derivation. A row with no join decision refuses in plain words: a batch is never silently doorless."
           },
           "dry_run": {
             "type": "boolean",
