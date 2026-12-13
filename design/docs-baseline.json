@@ -55,7 +55,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 39000,
+    "bytes": 41747,
     "raises": [
       {
         "from": 16080,
@@ -92,6 +92,12 @@
         "to": 39000,
         "reason": "Incorporation step 6 (#513): docs/status.md gains the receipts-completeness section beside the other status checks",
         "issue": "#513"
+      },
+      {
+        "from": 39000,
+        "to": 41747,
+        "reason": "Incorporation: the gates check (issue #518): docs/status.md gains the gates-check section beside the other status checks, and the gates: key in the wired report's config list",
+        "issue": "#518"
       }
     ]
   }

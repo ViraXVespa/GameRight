@@ -232,11 +232,14 @@ ACCESS: dict[str, object] = {
     # the committed badges and the configured checkouts, and
     # writes nothing either. The receipts-check run reads
     # the named boards and the batch it is handed, and
+    # writes nothing either. The gates-check run reads
+    # the approval-gates registry it is pointed at, and
     # writes nothing either.
     "status about": "read",
     "status active-check": "read",
     "status bot-status": lambda a: not _flag(a, "dry_run"),
     "status claims-check": "read",
+    "status gates-check": "read",
     "status cluster-report": "read",
     "status gauges-check": "read",
     "status mechanism-check": "read",

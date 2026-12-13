@@ -1362,7 +1362,7 @@ class ConfigExampleTests(unittest.TestCase):
         self.assertEqual(config.read_repos, {})
         self.assertEqual(config.repos, ["acme/widgets"])
         hub = config.requesters["hub"]
-        self.assertEqual(hub.mode, "archive")
+        self.assertEqual(hub.mode, "")
         self.assertEqual(
             hub.repos, ["acme/widgets", "acme/gadgets"]
         )
@@ -1374,7 +1374,7 @@ class ConfigExampleTests(unittest.TestCase):
             {"acme/widgets": "~/workspace/widgets"},
         )
         watch = statuspacket.resolve_watch(config, "hub", None, "")
-        self.assertEqual(watch.mode, "archive")
+        self.assertEqual(watch.mode, "rolling")
         self.assertEqual(watch.repos, hub.repos)
         self.assertEqual(watch.read_for("acme/widgets"), "github")
         watch = statuspacket.resolve_watch(config, "gadget-watch", None, "")

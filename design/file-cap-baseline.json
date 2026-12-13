@@ -29,7 +29,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 24361,
+    "bytes": 26179,
     "raises": [
       {
         "from": 13498,
@@ -66,6 +66,12 @@
         "to": 24361,
         "reason": "Incorporation step 6 (#513): the new statusreceipts module and its tests at the status family's established module shape, plus the registration growth in definitions.py, mcp.py, statuspacket.py's budget ledger and the federation pin",
         "issue": "#513"
+      },
+      {
+        "from": 24361,
+        "to": 26179,
+        "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
+        "issue": "#518"
       }
     ]
   },
@@ -83,7 +89,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 22658,
+    "bytes": 22803,
     "raises": [
       {
         "from": 21915,
@@ -120,6 +126,12 @@
         "to": 22658,
         "reason": "Incorporation step 6 (#513): the new statusreceipts module and its tests at the status family's established module shape, plus the registration growth in definitions.py, mcp.py, statuspacket.py's budget ledger and the federation pin",
         "issue": "#513"
+      },
+      {
+        "from": 22658,
+        "to": 22803,
+        "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
+        "issue": "#518"
       }
     ]
   },
@@ -156,6 +168,18 @@
     ]
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/statusgates.py",
+    "bytes": 17826,
+    "raises": [
+      {
+        "from": null,
+        "to": 17826,
+        "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
+        "issue": "#518"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/statusgauges.py",
     "bytes": 30954,
     "raises": [
@@ -187,7 +211,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 89451,
+    "bytes": 90285,
     "raises": [
       {
         "from": 64770,
@@ -224,6 +248,12 @@
         "to": 89451,
         "reason": "Incorporation step 6 (#513): the new statusreceipts module and its tests at the status family's established module shape, plus the registration growth in definitions.py, mcp.py, statuspacket.py's budget ledger and the federation pin",
         "issue": "#513"
+      },
+      {
+        "from": 89451,
+        "to": 90285,
+        "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
+        "issue": "#518"
       }
     ]
   },
@@ -331,7 +361,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 11653,
+    "bytes": 11729,
     "raises": [
       {
         "from": 11251,
@@ -368,6 +398,12 @@
         "to": 11653,
         "reason": "Incorporation step 6 (#513): the new statusreceipts module and its tests at the status family's established module shape, plus the registration growth in definitions.py, mcp.py, statuspacket.py's budget ledger and the federation pin",
         "issue": "#513"
+      },
+      {
+        "from": 11653,
+        "to": 11729,
+        "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
+        "issue": "#518"
       }
     ]
   },
@@ -412,6 +448,18 @@
     ]
   },
   {
+    "path": "packages/gameright-core/tests/test_statusgates.py",
+    "bytes": 13530,
+    "raises": [
+      {
+        "from": null,
+        "to": 13530,
+        "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
+        "issue": "#518"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/tests/test_statusgauges.py",
     "bytes": 24355,
     "raises": [
@@ -443,7 +491,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 52968
+    "bytes": 52961
   },
   {
     "path": "packages/gameright-core/tests/test_statusreceipts.py",
