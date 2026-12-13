@@ -135,3 +135,70 @@ def validate_add_args(parser, args) -> None:
                 "--env-mcp-mechanism names how a verified attach "
                 "happened; it is recorded only with "
                 "--env-mcp verified")
+        # A verified row also carries the attach evidence itself
+        # (issue #480): the bundle `runner.py check-env` produces
+        # by probing the server — server command, catalog result,
+        # the dispatched call and its successful round-trip. A
+        # verified claim the record cannot tell from a typed flag
+        # is not recorded; the evidence is required exactly when
+        # there is a verification to evidence, and refused
+        # otherwise, like the mechanism it must agree with.
+        raw_evidence = getattr(args, "env_mcp_evidence", None)
+        if args.env_mcp == "verified" and not raw_evidence:
+            parser.error(
+                "env_mcp verified requires --env-mcp-evidence, "
+                "the attach evidence bundle check-env produced "
+                "(run `runner.py check-env` and record from its "
+                "output — a verified row is evidenced, not "
+                "asserted)")
+        if raw_evidence and args.env_mcp != "verified":
+            parser.error(
+                "--env-mcp-evidence is the evidence of a verified "
+                "attach; it is recorded only with "
+                "--env-mcp verified")
+        if raw_evidence:
+            _validate_evidence(parser, raw_evidence, mechanism)
+
+
+def _validate_evidence(parser, raw: str, mechanism) -> None:
+    """The evidence bundle's own shape: a JSON object naming the
+    server, a non-empty catalog, the dispatched call, a successful
+    round-trip, and the same mechanism the row names. Anything
+    less is not evidence of the corrected bar's three legs."""
+    try:
+        evidence = json.loads(raw)
+    except ValueError:
+        parser.error("--env-mcp-evidence is not valid JSON — "
+                     "record the bundle check-env printed, "
+                     "unedited")
+        return
+    if not isinstance(evidence, dict):
+        parser.error("--env-mcp-evidence must be the JSON object "
+                     "check-env printed")
+        return
+    if not evidence.get("server_command"):
+        parser.error("attach evidence names no server command "
+                     "(server_command) — record the bundle "
+                     "check-env printed, unedited")
+    count = evidence.get("catalog_count")
+    if not isinstance(count, int) or isinstance(count, bool) \
+            or count < 1:
+        parser.error("attach evidence shows no discoverable "
+                     "catalog (catalog_count) — record the bundle "
+                     "check-env printed, unedited")
+    if not evidence.get("call_tool"):
+        parser.error("attach evidence names no dispatched call "
+                     "(call_tool) — record the bundle check-env "
+                     "printed, unedited")
+    if not evidence.get("call_result") \
+            or not evidence.get("call_result_sha256"):
+        parser.error("attach evidence shows no successful "
+                     "round-trip (call_result and "
+                     "call_result_sha256) — record the bundle "
+                     "check-env printed, unedited")
+    if evidence.get("mechanism") != mechanism:
+        parser.error(
+            "attach evidence names mechanism "
+            f"{evidence.get('mechanism')!r} but the row names "
+            f"{mechanism!r} — the evidence and the mechanism on "
+            "a verified row must be the same attach")
