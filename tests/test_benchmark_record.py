@@ -783,13 +783,19 @@ class BenchmarkRunnerPrepareTests(unittest.TestCase):
 
 
 def _gameright_script() -> str | None:
-    """The tree's gameright CLI: on PATH, or beside the interpreter
-    running the suite (the venv's console script)."""
-    found = shutil.which("gameright")
-    if found:
-        return found
+    """The tree's gameright CLI: beside the interpreter running
+    the suite (the venv's console script) first, then on PATH.
+
+    The order is load-bearing (#524's CI lesson): these tests
+    judge the tree's own server, and an environment can carry a
+    published install on PATH ahead of the tree's venv — the
+    prove job's registry-divergence fallback is exactly that
+    shape — where a PATH-first lookup would silently probe the
+    published server and judge it in the tree's name."""
     sibling = Path(sys.executable).with_name("gameright")
-    return str(sibling) if sibling.is_file() else None
+    if sibling.is_file():
+        return str(sibling)
+    return shutil.which("gameright")
 
 
 @unittest.skipUnless(_gameright_script(),
