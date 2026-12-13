@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.4 · registry: 94 commands · sha256: e827c0d69db64d10e54869d426c6471560909b86396db85f7824d80f8dbb5b87
+Producer: gameright 0.2.4 · registry: 94 commands · sha256: 47cdfcc98399281d42dbb9b968b23197cc15be4a63faa4c5fa32f67ef2f4c81c
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -176,6 +176,9 @@ Arguments:
 - `--all` (flag) — List every doc, not only those at or over the limit.
 - `--baseline` (option, str) — Size baseline the tier judgement ratchets against (default design/docs-baseline.json when it stands; an empty value disables the ratchet).
 - `--save-baseline` (option, str) — Write the current over-budget docs, judged under the tree's prove-ruleset tiers, as a size baseline JSON here.
+- `--allow-raise` (option, str) — With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry) as deliberate; the reason is recorded on each raised entry beside its --raise-issue.
+- `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
+- `--baseline-base` (option, str) — Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run.
 - `--dupes` (flag) — Run the repeated-sentence sweep over the same doc set instead of the size sweep (--limit and --all do not apply).
 - `--min-chars` (option, int, default 60) — --dupes: minimum normalized sentence length to compare (default 60).
 - `--allow` (option, str) — --dupes: allow file naming the confessed repeats (default design/doc-dupes-allow.json).
@@ -225,6 +228,9 @@ Arguments:
 - `--limit` (option, int) — Override the cap in bytes for the --type type (requires --type).
 - `--baseline` (option, str) — Size baseline the verdict ratchets against (default design/file-cap-baseline.json when it stands; an empty value disables the ratchet).
 - `--save-baseline` (option, str) — Write the current over-cap files as a size baseline JSON here (the whole standing debt; takes no --type/--limit slice).
+- `--allow-raise` (option, str) — With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry, a dupe at more paths) as deliberate; the reason is recorded on each raised entry beside its --raise-issue.
+- `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
+- `--baseline-base` (option, str) — Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run.
 
 ### `gameright prove gd-load`
 
@@ -279,6 +285,9 @@ Arguments:
 - `--limit` (option, int, default 10000) — Size cap in bytes; a script at or over it fails (default 10000).
 - `--baseline` (option, str) — Cap baseline the verdict ratchets against (default design/script-cap-baseline.json when it stands; an empty value disables the ratchet).
 - `--save-baseline` (option, str) — Write the current oversize scripts and duplicate basenames as a cap baseline JSON here (the whole standing debt; takes no --limit override).
+- `--allow-raise` (option, str) — With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry, a dupe at more paths) as deliberate; the reason is recorded on each raised entry beside its --raise-issue.
+- `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
+- `--baseline-base` (option, str) — Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run.
 
 ### `gameright prove selftests`
 

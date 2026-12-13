@@ -25,7 +25,15 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 19865
+    "bytes": 21234,
+    "raises": [
+      {
+        "from": 19865,
+        "to": 21234,
+        "reason": "issue #472: docs/prove.md documents the never-up enforcement and the base check",
+        "issue": "#472"
+      }
+    ]
   },
   {
     "path": "docs/roadmaps.md",

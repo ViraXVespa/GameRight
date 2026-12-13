@@ -28,6 +28,7 @@ from .baselines import (
     _dupe_split,
     _load_cap_baseline,
     _write_cap_baseline,
+    baseline_base_problems,
 )
 
 
@@ -57,6 +58,8 @@ def file_cap(
     limit: int | None = None,
     baseline: str | None = None,
     save_baseline: str | None = None,
+    allow_raise: tuple[str, str] | None = None,
+    baseline_base: str | None = None,
 ) -> Found:
     """Size cap and duplicate basenames, per configured file type.
 
@@ -118,7 +121,16 @@ def file_cap(
     or ``limit`` override) never consults or writes one — the
     baseline records the whole standing debt under the
     declared caps, not a slice of it — and says so when a
-    baseline file stands."""
+    baseline file stands.
+
+    A re-save is refused when it would raise an entry or add
+    one the baseline never recorded (issue #472), unless
+    `allow_raise` carries the deliberate raise's (reason,
+    issue), which is then recorded on each raised entry. And
+    `baseline_base` names a git ref the standing baseline is
+    also judged against — the base check of the same issue:
+    upward moves since the ref must be covered by the raise
+    records standing on the entries."""
     if limit is not None and limit < 0:
         return Found(
             lines=[
@@ -269,7 +281,19 @@ def file_cap(
         dupe_map[base] = sorted(set(dupe_map.get(base, [])) | set(paths))
     sliced = type_name is not None or limit is not None
     if save_baseline:
-        _write_cap_baseline(root, save_baseline, over_map, dupe_map)
+        refused = _write_cap_baseline(
+            root, save_baseline, over_map, dupe_map, allowance=allow_raise
+        )
+        if refused:
+            return Found(
+                lines=[header] + lines + refused + ["Nothing was written."],
+                status="FAIL",
+                fields={
+                    **fields,
+                    "error": "baseline-raise-refused",
+                    "baseline": save_baseline,
+                },
+            )
         lines.append(
             f"baseline: wrote {len(over_map)} standing over-cap "
             f"file(s) and {len(dupe_map)} duplicate basename(s) "
@@ -286,6 +310,29 @@ def file_cap(
             },
         )
     baseline_rel = FILE_CAP_BASELINE if baseline is None else baseline
+    if baseline_base is not None and not baseline_rel:
+        return Found(
+            lines=[header] + [
+                "--baseline-base judges the standing baseline "
+                "against a git ref, but the baseline is disabled "
+                "here (--baseline \"\"), so there is no baseline "
+                "judgement for it to join. Drop one of the two. "
+                "Nothing was judged."
+            ],
+            status="FAIL",
+            fields={"error": "baseline-base-without-baseline"},
+        )
+    if baseline_base is not None and sliced:
+        return Found(
+            lines=[header] + [
+                "--baseline-base judges the whole standing "
+                "baseline, and a --type/--limit run judges a "
+                "slice of the tree — the two do not join. Re-run "
+                "without --type/--limit. Nothing was judged."
+            ],
+            status="FAIL",
+            fields={"error": "baseline-base-with-slice"},
+        )
     recorded = None
     recorded_dupes = None
     if baseline_rel and not sliced:
@@ -308,8 +355,16 @@ def file_cap(
             "a --type/--limit run judges a slice, and the baseline "
             "records the whole standing debt"
         )
+    base_problems: list[str] = []
+    if baseline_base is not None:
+        base_problems = baseline_base_problems(
+            root, baseline_rel, baseline_base
+        )
     if recorded is None:
-        problems = len(over_rows) + len(dupe_rows)
+        problems = len(over_rows) + len(dupe_rows) + len(base_problems)
+        if base_problems:
+            lines += base_problems
+            fields = {**fields, "baseline_base_problems": len(base_problems)}
         return Found(
             lines=[header] + lines,
             status="FAIL" if problems else "PASS",
@@ -331,12 +386,16 @@ def file_cap(
             d_stale,
             dupe_map,
         )
+    lines += base_problems
     problems = (
         len(new) + len(grown) + len(stale)
         + len(d_new) + len(d_grown) + len(d_stale)
+        + len(base_problems)
     )
     fields = _baseline_fields(fields, baseline_rel, standing, new, grown, stale)
     fields = _dupe_baseline_fields(fields, d_standing, d_new, d_grown, d_stale)
+    if base_problems:
+        fields["baseline_base_problems"] = len(base_problems)
     return Found(
         lines=[header] + lines,
         status="FAIL" if problems else "PASS",
