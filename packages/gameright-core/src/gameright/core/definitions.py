@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -278,6 +278,29 @@ def register(registry: Registry) -> None:
                     "read",
                     choices=("checkout", "github"),
                     help="Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="active-check",
+            group="status",
+            help="Cross-check the driver checkpoint's Active Work block against the watched repos' live boards: every stream the block names must have live work (an open PR, or an open issue carrying a live contributor-protocol claim), and every stream with live work must be named. Reads only — no packet is generated and no watermark moves — and the run fails on a mismatch, so a cadence can gate on it. Run `gameright status about` for the design/status.yaml configuration example.",
+            handler="gameright.core.statusactive:active_check",
+            args=(
+                Arg(
+                    "root",
+                    help="The watching tree: holds design/status.yaml and the checkpoint it names (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "requester",
+                    help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool and its checkpoint path. An unconfigured name watches the default pool.",
+                ),
+                Arg(
+                    "repo",
+                    many=True,
+                    help="Watch this repo (owner/name) instead of the configured pool; repeatable.",
                 ),
             ),
         )

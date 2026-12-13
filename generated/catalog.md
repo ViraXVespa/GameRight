@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.5 · registry: 96 commands · sha256: d9b943d656151d3cb9996c16cec6748b15747ace9c129c4c4372ccf53240680b
+Producer: gameright 0.2.5 · registry: 97 commands · sha256: ef5ea91f620fc9d0c220a3ef15cd40ce6b312ee51b3c7c12d8bc8a109be3f128
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1177,6 +1177,16 @@ Arguments:
 Describe the status phase group and list its commands.
 
 Arguments: none.
+
+### `gameright status active-check`
+
+Cross-check the driver checkpoint's Active Work block against the watched repos' live boards: every stream the block names must have live work (an open PR, or an open issue carrying a live contributor-protocol claim), and every stream with live work must be named. Reads only — no packet is generated and no watermark moves — and the run fails on a mismatch, so a cadence can gate on it. Run `gameright status about` for the design/status.yaml configuration example.
+
+Arguments:
+
+- `--root` (option, str) — The watching tree: holds design/status.yaml and the checkpoint it names (default: the project tree the working directory is in).
+- `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool and its checkpoint path. An unconfigured name watches the default pool.
+- `--repo` (option, str, repeatable) — Watch this repo (owner/name) instead of the configured pool; repeatable.
 
 ### `gameright status bot-status`
 

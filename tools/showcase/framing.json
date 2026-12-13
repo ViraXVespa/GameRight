@@ -369,6 +369,9 @@
       "package": "gameright-prove",
       "produces": "The Refactorer constitution's per-cluster report format, as data: the report skeleton to fill in (the change and its job id, every file cut with its bytes before and after, the changelog entry's path, what still stands over the floor, the next job, the rough edges) — and, with --check, a verdict on a filled report against the format and the tree's own job table."
     },
+    "status active-check": {
+      "produces": "A verdict on the driver checkpoint's Active Work block against the watched repos' live boards: every stream the block names has live work (an open PR, or an open issue carrying a live contributor-protocol claim), and every stream with live work is named — per-stream verdicts with the counts and the read's provenance, failing on a mismatch, and writing nothing."
+    },
     "status packet": {
       "examples": [
         "status-packet"
