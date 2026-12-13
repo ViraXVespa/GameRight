@@ -113,28 +113,41 @@ def dist_records() -> list[DistRecord]:
 
     The real metadata read (the seam's default): importlib.metadata
     over the installed distributions, reduced to DistRecords in name
-    order, so the derivation is deterministic.
+    order, so the derivation is deterministic. Sightings of one
+    distribution MERGE — files unioned, the editable root the first
+    sighting that names one: a build leaves an egg-info in its
+    source tree, and a run whose path reaches that tree sights the
+    egg-info (a record with no file list and no direct_url) ahead
+    of the installed dist-info; first-sighting-wins would let that
+    ghost shadow the real install and name no judge over a healthy
+    host (CI's tests job runs exactly that shape).
     """
     from importlib import metadata
 
     candidates = candidate_names()
-    records: list[DistRecord] = []
-    seen: set[str] = set()
+    merged: dict[str, DistRecord] = {}
     for dist in metadata.distributions():
         name = _norm(str(dist.metadata.get("Name") or ""))
-        if name not in candidates or name in seen:
+        if name not in candidates:
             continue
-        seen.add(name)
         files = frozenset(str(entry) for entry in (dist.files or ()))
-        records.append(
-            DistRecord(
+        root = _editable_root(dist)
+        if name in merged:
+            prior = merged[name]
+            merged[name] = DistRecord(
+                name=name,
+                version=prior.version,
+                files=prior.files | files,
+                editable_root=prior.editable_root or root,
+            )
+        else:
+            merged[name] = DistRecord(
                 name=name,
                 version=str(dist.version or ""),
                 files=files,
-                editable_root=_editable_root(dist),
+                editable_root=root,
             )
-        )
-    return sorted(records, key=lambda record: record.name)
+    return [merged[name] for name in sorted(merged)]
 
 
 def _module_relpath(module) -> str:
