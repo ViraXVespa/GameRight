@@ -48,6 +48,18 @@ defect (R6), and a named mechanism the check cannot verify
 is printed as unverified, never carried as standing. The
 standalone gate is ``gameright status mechanism-check``.
 
+The boards' claims are ledgered the same way (issue #508,
+``gameright.core.statusclaims``): every contributor-
+protocol §3 claim on the watched boards is parsed in the
+full grammar and judged — who holds what, since when,
+lapse computed over the protocol's 48 hours — and the
+verdicts are structured into the packet's ``claims``
+section, their plain-words lines printed in the same
+Active Work area. No issue may stand under two live
+claims: a collision is printed there, with both claimants;
+a lapsed claim is flagged, never a failure. The standalone
+gate is ``gameright status claims-check``.
+
 MCP classification (see ``gameright.core.mcp.ACCESS``): a report
 run is a **write** — it generates the packet, which writes the
 packet file and moves the requester's watermarks.
@@ -58,7 +70,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from . import statusactive, statusmechanism, statuspacket
+from . import statusactive, statusclaims, statusmechanism, statuspacket
 from .found import Found, _root
 
 _HEADING_PREFIX = "## Active Work (machine-lifted"
@@ -253,6 +265,12 @@ def _render(
         # mechanism stated, a defect or an unverified name
         # printed line by line in the same area.
         lines.extend(statusmechanism.section_lines(mechanisms))
+    claims = packet.get("claims")
+    if claims:
+        # The claims ledger's verdicts ride beside them
+        # (issue #508): every collision named with both
+        # claimants, every lapse flagged, in the same area.
+        lines.extend(statusclaims.section_lines(claims))
     lines += ["", "Completed Work:"]
     blocks: list[list[str]] = []
     progress: list[str] = []
@@ -414,6 +432,7 @@ def build_report(
         now=now,
         active_work=entries,
         next_steps=steps,
+        claims_ledger=True,
     )
     if packet is None or found.status == "FAIL":
         return found, None
@@ -452,6 +471,15 @@ def build_report(
             for step in mechanisms["steps"]
             if step["verdict"] in ("dead", "bare")
         )
+    claims = packet.get("claims")
+    if claims:
+        # The same carriage for the claims ledger (issue
+        # #508): the render stands, the verdicts print on
+        # it, and the fields carry its state and its
+        # collision and lapse counts.
+        fields["claims_check"] = claims["state"]
+        fields["claims_collisions"] = claims["counts"]["collisions"]
+        fields["claims_lapsed"] = claims["counts"]["lapsed"]
     return Found(lines=lines, status="PASS", fields=fields), text
 
 

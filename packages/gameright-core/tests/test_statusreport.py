@@ -360,6 +360,7 @@ Active Work check: widgets is named in the block, but no live work stands on its
 Active Work check: gadgets is named in the block, but no watched repo carries that name — the check cannot stand behind it.
 Active Work check: the block and the boards disagree — the lines above name where.
 Next-step check: the checkpoint names no next steps in the shape the check reads (a line opening 'Next step ... :'), so there is nothing for the check to stand behind — either the steps stand in another shape, or none stand.
+Claims check: no claims stand on any watched board — the ledger is empty, as read.
 
 Completed Work:
 -- widgets --
@@ -406,6 +407,12 @@ class RenderTests(unittest.TestCase):
         # the run's fields carry the state.
         self.assertEqual(found.fields["active_check"], "mismatch")
         self.assertEqual(found.fields["active_problems"], 2)
+        # The claims ledger (issue #508) prints in the same
+        # area and carries its state in the same fields shape:
+        # this fixture's boards carry no claims at all.
+        self.assertEqual(found.fields["claims_check"], "clean")
+        self.assertEqual(found.fields["claims_collisions"], 0)
+        self.assertEqual(found.fields["claims_lapsed"], 0)
 
     def test_no_bullets_file_renders_no_notable_work(self):
         root = self.seeded_report_tree(bullets=None)

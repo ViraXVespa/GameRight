@@ -29,7 +29,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 18991,
+    "bytes": 20582,
     "raises": [
       {
         "from": 13498,
@@ -48,6 +48,12 @@
         "to": 18991,
         "reason": "Incorporation step 2, the checkpoint mechanism gate: a new statusmechanism module in step 1's shape, the mechanisms: config map, the report wiring and the command registration \u2014 the growth is the registration's own code and docstrings",
         "issue": "#505"
+      },
+      {
+        "from": 18991,
+        "to": 20582,
+        "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
+        "issue": "#508"
       }
     ]
   },
@@ -65,7 +71,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 22225,
+    "bytes": 22344,
     "raises": [
       {
         "from": 21915,
@@ -84,6 +90,12 @@
         "to": 22225,
         "reason": "Incorporation step 2, the checkpoint mechanism gate: a new statusmechanism module in step 1's shape, the mechanisms: config map, the report wiring and the command registration \u2014 the growth is the registration's own code and docstrings",
         "issue": "#505"
+      },
+      {
+        "from": 22225,
+        "to": 22344,
+        "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
+        "issue": "#508"
       }
     ]
   },
@@ -108,6 +120,18 @@
     ]
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
+    "bytes": 28601,
+    "raises": [
+      {
+        "from": null,
+        "to": 28601,
+        "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
+        "issue": "#508"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/statusmechanism.py",
     "bytes": 37684,
     "raises": [
@@ -127,7 +151,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 86113,
+    "bytes": 87562,
     "raises": [
       {
         "from": 64770,
@@ -146,12 +170,18 @@
         "to": 86113,
         "reason": "Incorporation step 2, the checkpoint mechanism gate: a new statusmechanism module in step 1's shape, the mechanisms: config map, the report wiring and the command registration \u2014 the growth is the registration's own code and docstrings",
         "issue": "#505"
+      },
+      {
+        "from": 86113,
+        "to": 87562,
+        "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
+        "issue": "#508"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusreport.py",
-    "bytes": 19305,
+    "bytes": 20660,
     "raises": [
       {
         "from": null,
@@ -176,6 +206,12 @@
         "to": 19305,
         "reason": "Incorporation step 2, the checkpoint mechanism gate: a new statusmechanism module in step 1's shape, the mechanisms: config map, the report wiring and the command registration \u2014 the growth is the registration's own code and docstrings",
         "issue": "#505"
+      },
+      {
+        "from": 19305,
+        "to": 20660,
+        "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
+        "issue": "#508"
       }
     ]
   },
@@ -229,7 +265,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 11447,
+    "bytes": 11525,
     "raises": [
       {
         "from": 11251,
@@ -248,6 +284,12 @@
         "to": 11447,
         "reason": "Incorporation step 2, the checkpoint mechanism gate: a new statusmechanism module in step 1's shape, the mechanisms: config map, the report wiring and the command registration \u2014 the growth is the registration's own code and docstrings",
         "issue": "#505"
+      },
+      {
+        "from": 11447,
+        "to": 11525,
+        "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
+        "issue": "#508"
       }
     ]
   },
@@ -280,6 +322,18 @@
     ]
   },
   {
+    "path": "packages/gameright-core/tests/test_statusclaims.py",
+    "bytes": 25072,
+    "raises": [
+      {
+        "from": null,
+        "to": 25072,
+        "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
+        "issue": "#508"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/tests/test_statusmechanism.py",
     "bytes": 25285,
     "raises": [
@@ -299,11 +353,11 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 53088
+    "bytes": 53070
   },
   {
     "path": "packages/gameright-core/tests/test_statusreport.py",
-    "bytes": 21293,
+    "bytes": 21743,
     "raises": [
       {
         "from": null,
@@ -322,6 +376,12 @@
         "to": 21293,
         "reason": "Incorporation step 2, the checkpoint mechanism gate: a new statusmechanism module in step 1's shape, the mechanisms: config map, the report wiring and the command registration \u2014 the growth is the registration's own code and docstrings",
         "issue": "#505"
+      },
+      {
+        "from": 21293,
+        "to": 21743,
+        "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
+        "issue": "#508"
       }
     ]
   },

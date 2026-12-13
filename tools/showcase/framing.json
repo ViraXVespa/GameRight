@@ -375,6 +375,9 @@
     "status mechanism-check": {
       "produces": "A verdict on the driver checkpoint's next steps (R6): every mechanism a step names — a board reference, the laptop queue, a cron, a worker, a desk's claim loop — resolved against its substrate, the boards through gh or the substrate command the config declares for its kind. A mechanism-less step is a defect, a spent or absent reference is named, and a mechanism the check cannot verify is reported unverified, never as standing — per-step verdicts with the substrates' state and the read's provenance, failing on any state but sound, and writing nothing."
     },
+    "status claims-check": {
+      "produces": "The claims ledger across the watched repos: every contributor-protocol §3 claim on every open issue, parsed in the full grammar (Agent/Row/Date) — who holds what, since when, and each claim's liveness computed over the protocol's 48 hours from its last activity (the claim, a later progress note, or an open PR that references the issue). Two live claims on one issue are a collision, named with both claimants, and fail the run; a lapsed claim is flagged on the ledger, and a claim comment that fails the grammar is named malformed with its defect — writing nothing, and moving no watermark."
+    },
     "status packet": {
       "examples": [
         "status-packet"

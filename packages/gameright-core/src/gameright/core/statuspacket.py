@@ -685,7 +685,6 @@ requesters:
     repos:
       - acme/widgets
       - acme/gadgets
-      - acme/sprockets
   gadget-watch:
     repos:
       - acme/gadgets
@@ -707,15 +706,20 @@ def about_lines() -> list[str]:
     The separator line after the example is the line the
     ``active-check`` command's own list entry cost (issue
     #493), and the separator after this header is the line
-    ``mechanism-check``'s entry cost (issue #505): the budget
-    is spent deliberately, never silently."""
+    ``mechanism-check``'s entry cost (issue #505). The line
+    ``claims-check``'s entry costs (issue #508) is the example's
+    third hub repo (``acme/sprockets``): the example keeps two
+    profile repos, and the point the third carried — a
+    profile's pool may name repos outside the default pool —
+    is stated in words on the ``requesters`` line below. The
+    budget is spent deliberately, never silently."""
     return [
         "Configuration — design/status.yaml in the watching tree (the routes.yaml subset: block style, no YAML library; optional — pass --repo to skip it).",
         *CONFIG_EXAMPLE.splitlines(),
         "mode — the default output mode: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.",
         "read — where each repo's roadmap is read from: checkout (the default when no read is declared) reads the local copy named in checkouts:, github reads the file from the repo's default branch on GitHub through gh, so no stale local copy can freeze the numbers. A profile may name its own read, --read overrides one run, and the top-level read: may instead be a map — a default: entry plus one entry per repo — for a mixed pool.",
         "repos — the default pool: the repos the default requester watches, one `- owner/name` line each.",
-        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, every requester tracks its own watermarks, and --requester <name> selects a profile (an unconfigured name watches the default pool). A profile (or the top level) may also declare the report wiring: deadlines: — a name → instant map the packet counts down from — the checkpoint:/bullets: paths `status report` reads, and the mechanisms: substrate commands the mechanism gate reads.",
+        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, every requester tracks its own watermarks, and --requester <name> selects a profile (an unconfigured name watches the default pool); a profile's pool may name repos outside the default pool. A profile (or the top level) may also declare the report wiring: deadlines: — a name → instant map the packet counts down from — the checkpoint:/bullets: paths `status report` reads, and the mechanisms: substrate commands the mechanism gate reads.",
         "checkouts — owner/name → the path of that repo's local checkout; the checkout roadmap read stands on it, and in checkout mode a repo with no checkout configured gets no roadmap section. The packet names the checkout's HEAD and whether its roadmap file has uncommitted changes, so a stale copy is visible in the packet itself. In github mode a checkouts: entry is not used for the roadmap read at all.",
     ]
 
@@ -1844,6 +1848,7 @@ def build_packet(
     now: datetime | None = None,
     active_work: list[tuple[str, str]] | None = None,
     next_steps: list[dict] | None = None,
+    claims_ledger: bool = False,
 ) -> tuple[Found, dict | None]:
     """Build one packet over the resolved watch. Returns
     (Found, packet) — the packet dict is None when the run refused
@@ -1875,7 +1880,16 @@ def build_packet(
     #505): each step's named mechanisms resolved against the
     boards this run read, the issue states it read beside
     them, and the substrate commands the watch declares. The
-    gate reads only, exactly as the cross-check does."""
+    gate reads only, exactly as the cross-check does.
+
+    A caller asking for the claims ledger
+    (``claims_ledger=True`` — the report, whose inputs are
+    validated before generation) gets the ledger's section
+    beside them (``gameright.core.statusclaims``, issue
+    #508): every §3 claim on the watched boards, parsed and
+    judged, from one claims read per repo. The ledger needs
+    no checkpoint input — its source is the boards alone —
+    and it reads only, exactly as the checks beside it do."""
     moment = now if now is not None else datetime.now(timezone.utc)
     config, problems = load_config(root)
     if problems:
@@ -2027,6 +2041,20 @@ def build_packet(
             watch.mechanisms,
             root,
             moment,
+        )
+    if claims_ledger:
+        # The claims ledger (issue #508): the same caller
+        # asks for it, and the ledger is computed here, over
+        # this run's own repo read plus one claims read per
+        # repo, so the packet carries the ledger beside the
+        # boards it judges. It consumes no delta window of
+        # its own: it reads only, and the watermark movement
+        # below is the packet's, exactly as a run without the
+        # ledger moves it.
+        from . import statusclaims
+
+        packet["claims"] = statusclaims.section_for_packet(
+            sections, moment
         )
     fields: dict = {
         "requester": watch.requester,

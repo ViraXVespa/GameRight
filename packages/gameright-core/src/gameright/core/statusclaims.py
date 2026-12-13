@@ -1,0 +1,718 @@
+"""The claims ledger: the contributor protocol's §3 claims,
+parsed across the watched boards (incorporation step 3,
+issue #508).
+
+Claims live as protocol comments on issues, and until this
+check the 48-hour lapse rule was enforced by memory: nobody
+could read, in one place, who holds what, since when, and
+what has lapsed — a second live claim on a held issue was
+discovered by collision, if it was discovered at all. The
+ledger is a claims read in the roadmap-derivation family:
+it parses the §3 grammar across the watched repos into one
+record and gates it:
+
+- **no issue under two live claims** — two agents' claims
+  live on one open issue is a **collision**, named with
+  both claimants, the earliest standing (the protocol's
+  *first claim wins*);
+- **lapsed claims flagged** — a claim whose window has
+  closed is printed on the ledger as lapsed, a flag and not
+  a failure: the protocol makes lapsing a normal event, the
+  release valve that returns an issue to the pool.
+
+**The grammar** is the protocol's canonical format: a
+comment opening with ``/claim`` (its first non-blank line)
+and carrying ``Agent:`` / ``Row:`` / ``Date:`` lines. The
+Active Work cross-check (step 1, ``statusactive``) reads
+the grammar loosely — a claim counts there on a valid date
+alone, because that check only asks whether a stream has
+live work. The ledger is the full-grammar reader: all three
+fields are required, the ``Row:`` line's shape is parsed
+out (``<system> — batch: <name>``, or the door form
+``none — door:<door>``), and a comment that opens with
+``/claim`` but fails the grammar — a field missing or
+empty, a date that is not a real YYYY-MM-DD date — is a
+**malformed** record of its own class, named with its
+defect, never guessed into validity.
+
+**Liveness** is step 1's definition, extended by the half
+step 1 deferred to this step. A claim is live while its
+last activity stands within 48 hours of the run instant,
+the boundary included: a claim exactly 48 hours old has
+had its 48 hours, not more. Activity is the claim itself,
+any later comment on the issue that is not another agent's
+claim block (a progress note, in the board's own record —
+a rival's claim is a competing act, not a note on the
+standing claim), and the PR half step 1 named as this
+step's computation: an open PR that references the issue
+and was opened at or after the claim's first block counts
+as the claim's PR, and its creation and latest update
+stand as activity. A holder's release comment is not
+parsed (step 1's named simplification, carried): a
+released claim reads live until it lapses, and the lapse
+flag is where a release becomes visible mechanically.
+
+**Supersession, pinned.** Identity lives in the grammar —
+the ``Agent:`` line is who is claiming — so supersession
+does too. A later claim block by the *same* agent
+supersedes that agent's earlier block: the ledger's record
+(Row, batch, date) is the latest block's, and the hold's
+*since* is the first block's, because the hold began then.
+A prose correction note — the house's own practice on
+issue #493, where a holder's note corrected a claim's Row
+slug — carries no grammar identity, so the ledger counts
+it as progress activity and never as an amendment of the
+parsed record: the thread is the record the house keeps,
+and this reader does not rewrite parsed fields from prose.
+A later claim by a *different* agent never displaces the
+standing one (§3); while both stand live, the issue is the
+collision the gate names.
+
+The gate judges the standing board. Two claims that
+overlapped in the past but no longer stand live together
+read as the lapse they ended in, not as a collision: the
+gate's question is what holds *now*.
+
+Per claim the state is ``standing`` (the one live claim on
+its issue, or the earliest of a collision), ``colliding``
+(a live claim on an issue another live claim stands
+earlier on), or ``lapsed``. Per issue the verdict is
+``held``, ``collision``, ``lapsed``, or ``malformed``
+(claim attempts stand, none of them a claim). The
+section's state is ``collision`` when any issue collides,
+``partial`` when nothing collided but a board could not be
+read, ``flagged`` when lapses or malformed claims stand
+and nothing collided, and ``clean`` otherwise. A board
+that could not be read is a named unknown — its repo's
+verdict is ``unverified``, never a zero.
+
+The check runs inside ``status report``'s code path — the
+packet build computes the section from its own repo read
+plus one claims read per repo, after the report's input
+validation — and standalone as ``gameright status
+claims-check``, which reads the same boards, writes
+nothing, moves no watermark (the state file is never
+opened), and exits non-zero on a collision or on a board
+it could not read. A lapse alone never fails it. The
+packet section is the structured record (per-repo,
+per-issue, per-claim verdicts and the read's provenance);
+the rendered report prints the section's plain-words lines
+in its Active Work area. The boards are read through the
+same ``gh`` seam step 1 uses — no new network surface.
+
+MCP classification (see ``gameright.core.mcp.ACCESS``):
+``status claims-check`` is a **read** — it writes nothing
+and moves no watermark.
+"""
+from __future__ import annotations
+
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+from . import statusactive, statuspacket
+from .found import Found, _root
+from .statuspacket import _entries, _gh_json, _gh_on_path, _iso, _parse_ts
+
+LAPSE = statusactive.LAPSE
+_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_BATCH_SEP = " — batch:"
+_DOOR_PREFIX = "none — door:"
+
+PROVENANCE = (
+    "boards read through `gh` at {at}: open issues with "
+    "their comments from `gh issue list --state open "
+    "--json number,comments`, parsed in the contributor "
+    "protocol §3 grammar (a comment opening /claim, with "
+    "Agent:/Row:/Date: lines); open PRs from `gh pr list "
+    "--state open --json number,title,body,createdAt,"
+    "updatedAt`, a PR referencing an issue by its #number "
+    "in title or body; a claim live while its last activity "
+    "— the claim, a later non-claim comment, or its "
+    "referencing PR — stands within 48 hours (protocol §3 "
+    "expiry, boundary included)"
+)
+
+
+# ---------------------------------------------------------------------------
+# the §3 grammar, read in full. Pure over the comment text.
+# ---------------------------------------------------------------------------
+
+
+def parse_claim_record(body: object) -> dict | None:
+    """One comment's claim, in the full protocol §3 grammar.
+
+    None when the comment is not a claim comment at all (it
+    does not open with ``/claim``). A claim comment that
+    fails the grammar returns ``{"malformed": <the defect,
+    in plain words>}`` — a missing or empty ``Agent:``,
+    ``Row:`` or ``Date:`` field, a door form naming no
+    door, a date that is not a real YYYY-MM-DD date. A
+    well-formed claim returns its fields: ``agent``, the
+    ``row`` system (``"none"`` for door-keyed work), the
+    ``batch`` ("" when the Row line names none), the
+    ``door`` ("" unless door-keyed), and the ``date``."""
+    if not isinstance(body, str):
+        return None
+    lines = [line.strip() for line in body.splitlines()]
+    lines = [line for line in lines if line]
+    if not lines or lines[0] != "/claim":
+        return None
+    fields: dict[str, str] = {}
+    for line in lines[1:]:
+        for key in ("Agent", "Row", "Date"):
+            if key not in fields and line.startswith(key + ":"):
+                fields[key] = line.partition(":")[2].strip()
+    agent = fields.get("Agent")
+    if agent is None:
+        return {"malformed": "it carries no Agent: line"}
+    if not agent:
+        return {"malformed": "its Agent: line names no agent"}
+    row_line = fields.get("Row")
+    if row_line is None:
+        return {"malformed": "it carries no Row: line"}
+    if not row_line:
+        return {"malformed": "its Row: line is empty"}
+    row, batch, door = row_line, "", ""
+    if row_line.startswith(_DOOR_PREFIX):
+        door = row_line[len(_DOOR_PREFIX):].strip()
+        if not door:
+            return {"malformed": "its Row: line names no door"}
+        row = "none"
+    elif _BATCH_SEP in row_line:
+        row, _sep, batch = row_line.rpartition(_BATCH_SEP)
+        row = row.strip()
+        batch = batch.strip()
+        if not row:
+            return {"malformed": "its Row: line names no system"}
+    date_text = fields.get("Date")
+    if date_text is None:
+        return {"malformed": "it carries no Date: line"}
+    if not _DATE_RE.fullmatch(date_text):
+        return {
+            "malformed": (
+                f"its Date: line ({date_text!r}) is not a "
+                "YYYY-MM-DD date"
+            )
+        }
+    try:
+        datetime.strptime(date_text, "%Y-%m-%d")
+    except ValueError:
+        return {
+            "malformed": (
+                f"its Date: line ({date_text!r}) is not a "
+                "real date"
+            )
+        }
+    return {
+        "agent": agent,
+        "row": row,
+        "batch": batch,
+        "door": door,
+        "date": date_text,
+    }
+
+
+# ---------------------------------------------------------------------------
+# one issue's ledger entry: its claims, their windows, its verdict.
+# Pure over the board records it is handed.
+# ---------------------------------------------------------------------------
+
+
+def _pr_activity(
+    prs: list[dict], number: int
+) -> list[tuple[int, datetime, datetime]]:
+    """The open PRs referencing one issue, as (number,
+    created, latest activity) triples: a PR references the
+    issue when its title or body names ``#<number>`` (not
+    followed by another digit — ``#5080`` is not ``#508``)."""
+    needle = re.compile(r"#%d(?!\d)" % number)
+    found: list[tuple[int, datetime, datetime]] = []
+    for pr in prs:
+        if not isinstance(pr, dict):
+            continue
+        text = f"{pr.get('title') or ''}\n{pr.get('body') or ''}"
+        if not needle.search(text):
+            continue
+        created = _parse_ts(pr.get("createdAt"))
+        if created is None:
+            continue
+        updated = _parse_ts(pr.get("updatedAt")) or created
+        found.append((int(pr["number"]), created, max(created, updated)))
+    found.sort(key=lambda triple: triple[0])
+    return found
+
+
+def issue_ledger(
+    number: int,
+    comments: object,
+    prs: list[dict],
+    moment: datetime,
+) -> dict | None:
+    """One open issue's ledger entry, or None when the issue
+    carries no claim comments at all. ``comments`` is the
+    issue's comment records as gh returns them (``body`` and
+    ``createdAt``); ``prs`` is the repo's open PR records.
+
+    Per agent, the latest claim block is the current record
+    and the first block is the hold's *since* (supersession,
+    as pinned in the module docstring). A claim's last
+    activity is the latest of its own blocks, any later
+    comment that is not another agent's claim block, and
+    the activity of its referencing PRs opened at or after
+    its first block. The claim is live while that activity
+    stands within :data:`LAPSE` of the run instant, the
+    boundary included."""
+    if not isinstance(comments, list):
+        comments = []
+    records: list[tuple[datetime, object]] = []
+    for rec in comments:
+        if not isinstance(rec, dict):
+            continue
+        instant = _parse_ts(rec.get("createdAt"))
+        if instant is not None:
+            records.append((instant, rec.get("body")))
+    records.sort(key=lambda pair: pair[0])
+    blocks: list[tuple[datetime, dict]] = []
+    malformed: list[dict] = []
+    activity: list[datetime] = []
+    for instant, body in records:
+        parsed = parse_claim_record(body)
+        if parsed is None or "malformed" in parsed:
+            # Not a claim block: a plain comment, or a claim
+            # attempt that failed the grammar. Either way it
+            # stands on the issue as activity; the attempt is
+            # also named, with its defect.
+            activity.append(instant)
+            if parsed is not None:
+                malformed.append(
+                    {"at": _iso(instant), "defect": parsed["malformed"]}
+                )
+            continue
+        blocks.append((instant, parsed))
+    if not blocks and not malformed:
+        return None
+    referencing = _pr_activity(prs, number)
+    by_agent: dict[str, list[tuple[datetime, dict]]] = {}
+    for instant, parsed in blocks:
+        by_agent.setdefault(parsed["agent"], []).append((instant, parsed))
+    claims: list[dict] = []
+    for agent, own in by_agent.items():
+        first_at, _first = own[0]
+        last_at, current = own[-1]
+        last_activity = last_at
+        for instant in activity:
+            if instant >= first_at:
+                last_activity = max(last_activity, instant)
+        own_prs: list[int] = []
+        for pr_number, created, pr_active in referencing:
+            if created >= first_at:
+                own_prs.append(pr_number)
+                last_activity = max(last_activity, pr_active)
+        claims.append(
+            {
+                "agent": agent,
+                "row": current["row"],
+                "batch": current["batch"],
+                "door": current["door"],
+                "date": current["date"],
+                "since": _iso(first_at),
+                "claimed_at": _iso(last_at),
+                "last_activity": _iso(last_activity),
+                "blocks": len(own),
+                "superseded": len(own) - 1,
+                "prs": own_prs,
+                "state": (
+                    "standing"
+                    if moment - last_activity <= LAPSE
+                    else "lapsed"
+                ),
+            }
+        )
+    claims.sort(key=lambda claim: claim["since"])
+    live = [claim for claim in claims if claim["state"] == "standing"]
+    if len(live) >= 2:
+        verdict = "collision"
+        for claim in live[1:]:
+            claim["state"] = "colliding"
+    elif live:
+        verdict = "held"
+    elif claims:
+        verdict = "lapsed"
+    else:
+        verdict = "malformed"
+    return {
+        "issue": number,
+        "verdict": verdict,
+        "claims": claims,
+        "malformed": malformed,
+    }
+
+
+# ---------------------------------------------------------------------------
+# the board read — the same gh seam step 1 uses, no new surface.
+# ---------------------------------------------------------------------------
+
+
+def _read_board(
+    repo: str, moment: datetime
+) -> tuple[list[dict] | None, str]:
+    """(ledger entries, problem) for one repo's open issues:
+    one entry per open issue carrying claim comments. A
+    failed read is a problem and no list — the check names
+    the unknown rather than reading silence as no claims."""
+    if not _gh_on_path():
+        return None, (
+            "the GitHub CLI (`gh`) is not on PATH; the check "
+            "reads issue comments through it. Install gh from "
+            "https://cli.github.com and run `gh auth login` once"
+        )
+    issue_records = _gh_json(
+        "issue", "list", "--repo", repo, "--state", "open",
+        "--limit", "1000", "--json", "number,comments",
+    )
+    if not isinstance(issue_records, list):
+        return None, (
+            f"could not read issue comments from {repo} "
+            "through `gh` (no network, or `gh` is not signed in)"
+        )
+    pr_records = _gh_json(
+        "pr", "list", "--repo", repo, "--state", "open",
+        "--limit", "1000", "--json",
+        "number,title,body,createdAt,updatedAt",
+    )
+    if not isinstance(pr_records, list):
+        return None, (
+            f"could not read open PRs from {repo} through "
+            "`gh` (no network, or `gh` is not signed in)"
+        )
+    prs = _entries(pr_records)
+    entries: list[dict] = []
+    for rec in _entries(issue_records):
+        entry = issue_ledger(
+            rec["number"], rec.get("comments"), prs, moment
+        )
+        if entry is not None:
+            entries.append(entry)
+    entries.sort(key=lambda entry: entry["issue"])
+    return entries, ""
+
+
+# ---------------------------------------------------------------------------
+# the section — pure over the boards it is handed.
+# ---------------------------------------------------------------------------
+
+
+def compute_section(boards: list[dict], moment: datetime) -> dict:
+    """The packet's ``claims`` section, from one board
+    record per watched repo: ``{"repo", "issues", "problem"}``,
+    a None ``issues`` marking the board that could not be
+    read. The section's state is ``collision`` when any
+    issue stands under two live claims, ``partial`` when
+    nothing collided but a board went unread, ``flagged``
+    when lapsed or malformed claims stand and nothing
+    collided, and ``clean`` otherwise."""
+    repos: list[dict] = []
+    counts = {"claims": 0, "collisions": 0, "lapsed": 0, "malformed": 0}
+    any_unread = False
+    for board in boards:
+        repo = board["repo"]
+        issues = board.get("issues")
+        problem = board.get("problem") or ""
+        if issues is None:
+            any_unread = True
+            entry = {
+                "repo": repo,
+                "verdict": "unverified",
+                "issues": [],
+            }
+            if problem:
+                entry["problem"] = problem
+            repos.append(entry)
+            continue
+        for item in issues:
+            counts["claims"] += len(item["claims"])
+            counts["malformed"] += len(item["malformed"])
+            if item["verdict"] == "collision":
+                counts["collisions"] += 1
+            for claim in item["claims"]:
+                if claim["state"] == "lapsed":
+                    counts["lapsed"] += 1
+        repos.append({"repo": repo, "verdict": "read", "issues": issues})
+    if counts["collisions"]:
+        state = "collision"
+    elif any_unread:
+        state = "partial"
+    elif counts["lapsed"] or counts["malformed"]:
+        state = "flagged"
+    else:
+        state = "clean"
+    return {
+        "state": state,
+        "repos": repos,
+        "counts": counts,
+        "provenance": PROVENANCE.format(at=_iso(moment)),
+    }
+
+
+def section_for_packet(
+    sections: list[dict], moment: datetime
+) -> dict:
+    """The claims ledger's section for one packet build: one
+    claims read per repo whose packet read succeeded. A repo
+    whose packet read failed carries its problem into the
+    ledger — the ledger judges it unknown, never zero."""
+    boards: list[dict] = []
+    for section in sections:
+        repo = section["repo"]
+        if section.get("read") != "ok":
+            boards.append(
+                {
+                    "repo": repo,
+                    "issues": None,
+                    "problem": section.get("problem", ""),
+                }
+            )
+            continue
+        entries, problem = _read_board(repo, moment)
+        boards.append(
+            {"repo": repo, "issues": entries, "problem": problem}
+        )
+    return compute_section(boards, moment)
+
+
+# ---------------------------------------------------------------------------
+# the section's plain-words lines, for the report's Active Work
+# area and the standalone run alike.
+# ---------------------------------------------------------------------------
+
+
+def _display(repo: str) -> str:
+    return repo.rsplit("/", 1)[-1]
+
+
+def _scope_words(claim: dict) -> str:
+    if claim["door"]:
+        return f"door {claim['door']} (no row)"
+    if claim["batch"]:
+        return f"row {claim['row']}, batch {claim['batch']}"
+    return f"row {claim['row']}"
+
+
+def section_lines(section: dict) -> list[str]:
+    """The ledger's plain-words lines: every collision named
+    with both claimants, every lapsed claim flagged, every
+    malformed claim named with its defect, every unread
+    board named as unverified — and the clean state stated
+    as itself. A collision is printed on the surface the
+    report exists for, never carried silently."""
+    counts = section["counts"]
+    lines: list[str] = []
+    for repo_entry in section["repos"]:
+        name = _display(repo_entry["repo"])
+        if repo_entry["verdict"] == "unverified":
+            lines.append(
+                f"Claims check: {name}'s board could not be "
+                f"read ({repo_entry.get('problem', '')}), so "
+                "its claims are unverified — the ledger "
+                "cannot say who holds what there."
+            )
+            continue
+        for item in repo_entry["issues"]:
+            issue = item["issue"]
+            if item["verdict"] == "collision":
+                standing = next(
+                    c for c in item["claims"] if c["state"] == "standing"
+                )
+                for claim in item["claims"]:
+                    if claim["state"] != "colliding":
+                        continue
+                    lines.append(
+                        f"Claims check: {name} #{issue} stands "
+                        f"under two live claims — "
+                        f"{standing['agent']} "
+                        f"({_scope_words(standing)}, claimed "
+                        f"{standing['date']}) holds it, and "
+                        f"{claim['agent']} "
+                        f"({_scope_words(claim)}, claimed "
+                        f"{claim['date']}) claims it live too. "
+                        "The first claim stands (§3); the "
+                        "later claim is a collision to resolve "
+                        "on the issue."
+                    )
+            for claim in item["claims"]:
+                if claim["state"] == "lapsed":
+                    lines.append(
+                        f"Claims check: {claim['agent']}'s "
+                        f"claim on {name} #{issue} "
+                        f"({_scope_words(claim)}, claimed "
+                        f"{claim['date']}) has lapsed — no PR "
+                        "and no progress note within 48 hours "
+                        f"of its last activity "
+                        f"({claim['last_activity']}); the issue "
+                        "stands back in the pool."
+                    )
+            for attempt in item["malformed"]:
+                lines.append(
+                    f"Claims check: {name} #{issue} carries a "
+                    "comment that opens with /claim but does "
+                    f"not parse — {attempt['defect']} — so "
+                    "that comment stands as no claim."
+                )
+    state = section["state"]
+    if state == "clean":
+        if counts["claims"]:
+            lines.append(
+                "Claims check: every live claim on the "
+                "watched boards stands alone, and no lapsed "
+                "or malformed claim stands — the ledger is "
+                "clean."
+            )
+        else:
+            lines.append(
+                "Claims check: no claims stand on any "
+                "watched board — the ledger is empty, as read."
+            )
+    elif state == "collision":
+        lines.append(
+            "Claims check: the lines above name the "
+            "collisions — no issue may stand under two live "
+            "claims."
+        )
+    elif state == "flagged":
+        lines.append(
+            "Claims check: no issue stands under two live "
+            "claims; the lapsed and malformed claims above "
+            "are flagged on the ledger, as the protocol's "
+            "lapse rule leaves them."
+        )
+    else:
+        lines.append(
+            "Claims check: every board that could be read "
+            "agrees with the lines above; the boards that "
+            "could not be read are named there."
+        )
+    return lines
+
+
+# ---------------------------------------------------------------------------
+# the standalone run — the same boards, no packet, no watermark.
+# The driver and the heartbeat gate on its exit.
+# ---------------------------------------------------------------------------
+
+
+def _ledger_lines(section: dict) -> list[str]:
+    """The ledger itself, one line per claim: who holds
+    what, since when, and the state the gate computed."""
+    lines: list[str] = []
+    for repo_entry in section["repos"]:
+        if repo_entry["verdict"] == "unverified":
+            continue
+        name = _display(repo_entry["repo"])
+        for item in repo_entry["issues"]:
+            for claim in item["claims"]:
+                words = _scope_words(claim)
+                if claim["state"] == "standing":
+                    lines.append(
+                        f"{name} #{item['issue']}: held by "
+                        f"{claim['agent']} ({words}) since "
+                        f"{claim['date']} — live, last "
+                        f"activity {claim['last_activity']}."
+                    )
+                elif claim["state"] == "colliding":
+                    lines.append(
+                        f"{name} #{item['issue']}: also "
+                        f"claimed live by {claim['agent']} "
+                        f"({words}), claimed {claim['date']} "
+                        "— a collision with the standing claim."
+                    )
+                else:
+                    lines.append(
+                        f"{name} #{item['issue']}: "
+                        f"{claim['agent']}'s claim ({words}), "
+                        f"claimed {claim['date']} — lapsed, "
+                        f"last activity {claim['last_activity']}."
+                    )
+    return lines
+
+
+def run_claims_check(
+    root: Path,
+    *,
+    requester: str = statuspacket.DEFAULT_REQUESTER,
+    repos_override: list[str] | None = None,
+    now: datetime | None = None,
+) -> tuple[Found, dict | None]:
+    """(Found, section) for one standalone check. The inputs
+    are validated exactly as the report validates them — a
+    config problem, an empty repo pool — and each refuses in
+    plain words before any board is read. Nothing is written
+    and no watermark moves: the watermark file is not even
+    opened. The run fails on a collision or on a board it
+    could not read; a lapse alone never fails it."""
+    moment = now if now is not None else datetime.now(timezone.utc)
+    config, problems = statuspacket.load_config(root)
+    if problems:
+        return Found(
+            lines=problems + ["The check did not run."],
+            status="FAIL",
+            fields={"requester": requester, "error": "bad-config"},
+        ), None
+    watch = statuspacket.resolve_watch(
+        config, requester, repos_override, "", ""
+    )
+    if not watch.repos:
+        return Found(
+            lines=[
+                f"no repos are configured for requester "
+                f"{watch.requester!r}: pass --repo owner/name, "
+                f"or name a pool in {statuspacket.CONFIG_REL}. "
+                "A check over an empty pool would say nothing, "
+                "so the check did not run."
+            ],
+            status="FAIL",
+            fields={"requester": watch.requester, "error": "no-repos"},
+        ), None
+    boards: list[dict] = []
+    for repo in watch.repos:
+        entries, problem = _read_board(repo, moment)
+        boards.append(
+            {"repo": repo, "issues": entries, "problem": problem}
+        )
+    section = compute_section(boards, moment)
+    counts = section["counts"]
+    lines = [
+        f"claims check for requester {watch.requester!r} "
+        f"({len(watch.repos)} repo(s), {counts['claims']} "
+        "claim(s) on the watched boards)",
+    ]
+    lines.extend(_ledger_lines(section))
+    lines.extend(section_lines(section))
+    lines.append(f"provenance: {section['provenance']}.")
+    status = (
+        "PASS" if section["state"] in ("clean", "flagged") else "FAIL"
+    )
+    fields = {
+        "requester": watch.requester,
+        "repos": len(watch.repos),
+        "claims": counts["claims"],
+        "collisions": counts["collisions"],
+        "lapsed": counts["lapsed"],
+        "malformed": counts["malformed"],
+        "state": section["state"],
+    }
+    return Found(lines=lines, status=status, fields=fields), section
+
+
+def claims_check(ctx) -> tuple[str, dict]:
+    """Handler for ``gameright status claims-check``."""
+    found, _section = run_claims_check(
+        _root(ctx),
+        requester=str(
+            getattr(ctx.args, "requester", "")
+            or statuspacket.DEFAULT_REQUESTER
+        ),
+        repos_override=getattr(ctx.args, "repo", None) or None,
+    )
+    ctx.out.extend(found.lines)
+    return found.status, dict(found.fields)
