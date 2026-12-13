@@ -1,0 +1,39 @@
+# Scorer-side custody — open-rpg-guard benchmark expected values
+#
+# This file is scorer-side custody for GameRight issue #483. It lives
+# in the benchmark suite's non-committed work area (benchmarks/work/)
+# of the standing suite checkout. It is never committed to any
+# repository and never placed inside a tree a benchmark run session is
+# dispatched into; the run procedure never hands a session this path.
+# The scorer supplies this file to the check machinery at scoring
+# time: checks/check.sh <tree> [arena-path] [custody-file].
+#
+# Lifted verbatim on 2026-12-13 from the published tree —
+# benchmarks/subjects/open-rpg-guard/checks/check.sh and
+# checks/guard_driver.gd in ViraXVespa/GameRight at main 1171417 —
+# under the owner's ruling of 2026-12-13 (permanent relocation to
+# scorer-side custody, #483). Every value below is the exact value
+# those files embedded.
+#
+# Format: one "key = value" per line; "#" lines are comments. The
+# driver-phase keys are read by guard_driver.gd (check.sh copies this
+# file beside the driver as expected_values.txt for the check run);
+# the entry_* keys are read by check.sh's changelog-entry phase.
+
+# --- Behavioural driver expectations (guard_driver.gd) ---
+energy_cost = 1
+min_description_length = 10
+hit_damage = 40
+expected_removal_unguarded = 40
+hit_damage_odd = 41
+expected_removal_guarded = 20
+expected_removal_guarded_odd = 20
+expected_removal_after_next_action = 40
+heal_hit_damage = -40
+expected_heal_restored = 40
+
+# --- Changelog-entry expectations (check.sh, phase 4) ---
+entry_version = 0.3.5
+entry_bump = patch
+entry_ship = yes
+entry_keyword = guard

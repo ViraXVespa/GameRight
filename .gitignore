@@ -7,5 +7,9 @@ build/
 dist/
 
 # Benchmark suite work area: state, never committed (2026-12-13 ruling)
+# — except the scorer custody, which IS committed by the same day's
+# later ruling: the keys' home is this repo, never a packaged install.
 benchmarks/work/*
 !benchmarks/work/README.md
+!benchmarks/work/scorer-custody/
+!benchmarks/work/scorer-custody/**
