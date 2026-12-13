@@ -162,14 +162,14 @@ def register(registry: Registry) -> None:
         Command(
             name="roadmap",
             group="doc",
-            help="The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync.",
+            help="The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync, batch.",
             handler="gameright.doc.roadmap:roadmap",
             args=(
                 Arg(
                     "action",
                     kind="positional",
-                    help="What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), validate source and freshness (check), reconcile the roadmap with the repo's GitHub issues, read-only (issues), or pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing).",
-                    choices=("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "issues", "sync"),
+                    help="What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render), validate source and freshness (check), reconcile the roadmap with the repo's GitHub issues, read-only (issues), pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing), or assemble one code-map row's door-batch packet (batch; --row names the row).",
+                    choices=("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "issues", "sync", "batch"),
                 ),
                 root_arg,
                 Arg("mode", help="Init only: the roadmap's shape — milestones (sequential groups) or pillars (parallel groups).", choices=("milestones", "pillars")),
@@ -181,7 +181,8 @@ def register(registry: Registry) -> None:
                 Arg("issue", help="The GitHub issue(s) the item tracks — one number or a comma-separated list (add/set; empty clears it on set). A cited item's state derives from its issues at generation time."),
                 Arg("manual", help="Mark the item as kept by hand, with the reason (add/set; empty clears it on set). An item citing no issue must carry this mark — check fails an item with neither, since its state would have no source of truth."),
                 Arg("repo", help="The GitHub repo as owner/name for board reads — derivation in list/show/render/check, plus issues and sync (default: inferred from the tree's git origin)."),
-                Arg("triage", help="List only: group every item by one triage axis instead of by milestone/pillar — a label family read off its cited issues (the label layer's declared families, roadmap_labels.FAMILIES), or row, the derived system row from the tree's code-map. Gated items name their gate (the item's `needs:` field); lines name each item's row kind (measured or predicted) and its resource markers (the cited issues' `needs:` labels — a different object from the item's `needs:` field); disputed families list separately.", choices=roadmap_labels.FAMILIES + ("row",)),
+                Arg("triage", help="List only: group every item by one triage axis instead of by milestone/pillar — a label family read off its cited issues (the label layer's declared families, roadmap_labels.FAMILIES), row, the derived system row from the tree's code-map, or door, the derived door from the tree's routes file (a doc-shaped item's own door, or the door the declared row→door join gives its row). Gated items name their gate (the item's `needs:` field); lines name each item's row and door kinds (measured or predicted), its join doors, and its resource markers (the cited issues' `needs:` labels — a different object from the item's `needs:` field); disputed families list separately.", choices=roadmap_labels.FAMILIES + ("row", "door")),
+                Arg("row", help="Batch only: the code-map system row (its name or slug) whose door-batch packet to assemble — the row, the door card of the door(s) the declared join in design/routes.yaml gives it, and the row's queue from the derivation. A row with no join decision refuses in plain words: a batch is never silently doorless."),
                 Arg("dry-run", kind="flag", help="Sync only: print what would change; write nothing."),
                 Arg("needs", help="The item's needs note (add/set; empty clears it on set)."),
                 Arg("subgroup", help="The item's subgroup label, stored as its `group:` field (add/set; empty clears it on set). `--group` itself is the CLI's phase-group selector, so the flag is spelled --subgroup."),
