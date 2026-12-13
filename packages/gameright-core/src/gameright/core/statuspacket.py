@@ -148,11 +148,11 @@ REPO_RE = re.compile(r"[^/\s]+/[^/\s]+$")
 MECHANISM_KINDS = ("queue", "cron", "worker")
 _CONFIG_KEYS = (
     "mode", "read", "repos", "requesters", "checkouts",
-    "deadlines", "checkpoint", "bullets", "mechanisms",
+    "deadlines", "checkpoint", "bullets", "mechanisms", "gates",
 )
 _PROFILE_KEYS = (
     "mode", "repos", "read", "deadlines", "checkpoint", "bullets",
-    "mechanisms",
+    "mechanisms", "gates",
 )
 
 
@@ -248,6 +248,7 @@ class Profile:
     checkpoint: str = ""
     bullets: str = ""
     mechanisms: dict[str, str] = field(default_factory=dict)
+    gates: str = ""
 
 
 @dataclass
@@ -262,6 +263,7 @@ class Config:
     checkpoint: str = ""
     bullets: str = ""
     mechanisms: dict[str, str] = field(default_factory=dict)
+    gates: str = ""
 
 
 def _repo_list(raw: object, where: str, problems: list[str]) -> list[str]:
@@ -446,16 +448,18 @@ def _mechanism_map(
 
 def _report_settings(
     raw: dict, where: str, problems: list[str]
-) -> tuple[dict[str, str], str, str, dict[str, str]]:
+) -> tuple[dict[str, str], str, str, dict[str, str], str]:
     """The report wiring one config level declares: its
-    (deadlines, checkpoint, bullets, mechanisms), each parsed
-    by the same helpers at the top level and inside a profile,
-    so the two levels can never drift into different shapes."""
+    (deadlines, checkpoint, bullets, mechanisms, gates), each
+    parsed by the same helpers at the top level and inside a
+    profile, so the two levels can never drift into different
+    shapes."""
     return (
         _deadline_map(raw.get("deadlines"), f"{where} deadlines", problems),
         _path_setting(raw.get("checkpoint"), f"{where} checkpoint", problems),
         _path_setting(raw.get("bullets"), f"{where} bullets", problems),
         _mechanism_map(raw.get("mechanisms"), f"{where} mechanisms", problems),
+        _path_setting(raw.get("gates"), f"{where} gates", problems),
     )
 
 
@@ -494,6 +498,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
         config.checkpoint,
         config.bullets,
         config.mechanisms,
+        config.gates,
     ) = _report_settings(data, CONFIG_REL, problems)
     raw_profiles = data.get("requesters")
     if raw_profiles is not None:
@@ -548,6 +553,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                         profile.checkpoint,
                         profile.bullets,
                         profile.mechanisms,
+                        profile.gates,
                     ) = _report_settings(
                         raw_profile,
                         f"{CONFIG_REL} requester {name!r}",
@@ -585,8 +591,9 @@ class Watch:
     mode, where each repo's roadmap is read from, and the report
     wiring the run carries (the declared deadlines the packet
     counts down from, the checkpoint/bullets paths
-    ``status report`` reads, and the mechanism substrate
-    commands the mechanism gate reads)."""
+    ``status report`` reads, the mechanism substrate
+    commands the mechanism gate reads, and the gates
+    registry path the gates check reads)."""
 
     requester: str
     mode: str
@@ -597,6 +604,7 @@ class Watch:
     checkpoint: str = ""
     bullets: str = ""
     mechanisms: dict[str, str] = field(default_factory=dict)
+    gates: str = ""
 
     def read_for(self, repo: str) -> str:
         """The read source for one repo: its per-repo entry when
@@ -655,6 +663,9 @@ def resolve_watch(
         if profile is not None and profile.mechanisms
         else config.mechanisms
     )
+    # The gates registry path layers like the checkpoint path:
+    # a profile's declaration wins over the top-level one.
+    gates = (profile.gates if profile else "") or config.gates
     deduped: list[str] = []
     for repo in repos:
         if repo not in deduped:
@@ -663,7 +674,7 @@ def resolve_watch(
         requester=requester, mode=mode, repos=deduped,
         read=read, read_repos=read_repos,
         deadlines=dict(deadlines), checkpoint=checkpoint, bullets=bullets,
-        mechanisms=dict(mechanisms),
+        mechanisms=dict(mechanisms), gates=gates,
     )
 
 
@@ -680,7 +691,6 @@ repos:
   - acme/widgets
 requesters:
   hub:
-    mode: archive
     repos:
       - acme/widgets
       - acme/gadgets
@@ -718,15 +728,20 @@ def about_lines() -> list[str]:
     the example's second default-pool repo (``acme/gadgets``
     under the top-level ``repos:``): the hub profile's pool
     still shows a two-repo list, and the ``repos`` line
-    below states the shape in words. The
-    budget is spent deliberately, never silently."""
+    below states the shape in words. The line
+    ``gates-check``'s entry costs (issue #518) is the
+    example's hub ``mode: archive`` line: the example's
+    profiles now declare repos only, and the point that
+    line carried — a profile may declare its own mode —
+    is stated in words on the ``requesters`` line below.
+    The budget is spent deliberately, never silently."""
     return [
         "Configuration — design/status.yaml in the watching tree (the routes.yaml subset: block style, no YAML library; optional — pass --repo to skip it).",
         *CONFIG_EXAMPLE.splitlines(),
         "mode — the default output mode: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.",
         "read — where each repo's roadmap is read from: checkout (the default when no read is declared) reads the local copy named in checkouts:, github reads the file from the repo's default branch on GitHub through gh, so no stale local copy can freeze the numbers. A profile may name its own read, --read overrides one run, and the top-level read: may instead be a map — a default: entry plus one entry per repo — for a mixed pool.",
         "repos — the default pool: the repos the default requester watches, one `- owner/name` line each.",
-        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, every requester tracks its own watermarks, and --requester <name> selects a profile (an unconfigured name watches the default pool); a profile's pool may name repos outside the default pool. A profile (or the top level) may also declare the report wiring: deadlines: — a name → instant map the packet counts down from — the checkpoint:/bullets: paths `status report` reads, and the mechanisms: substrate commands the mechanism gate reads.",
+        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, every requester tracks its own watermarks, and --requester <name> selects a profile (an unconfigured name watches the default pool); a profile's pool may name repos outside the default pool. A profile (or the top level) may also declare the report wiring: deadlines: — a name → instant map the packet counts down from — the checkpoint:/bullets: paths `status report` reads, the mechanisms: substrate commands the mechanism gate reads, and the gates: path the gates check reads (default: gates.md at the watching tree's root).",
         "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); the checkout roadmap read stands on it, and in checkout mode a repo with no checkout configured gets no roadmap section. The packet names the checkout's HEAD and whether its roadmap file has uncommitted changes, so a stale copy is visible in the packet itself. In github mode a checkouts: entry is not used for the roadmap read at all — but the gauges check names every configured checkout's state (missing, behind, current) either way, so a dormant entry is never a silent one.",
     ]
 

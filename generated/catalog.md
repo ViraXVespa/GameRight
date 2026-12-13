@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.5 · registry: 101 commands · sha256: 7bc2bc094d949f006a5973ecb8ec21938979848749acda04d6c18847d9380d81
+Producer: gameright 0.2.5 · registry: 102 commands · sha256: 6711f040dd2465f9aa715d07fbf3c9c70e756c5ab9e0f4bb865028301877f2c9
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1216,6 +1216,16 @@ Arguments:
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--job` (option, str) — Stamp this job id (from the tree's constitution table) into the emitted skeleton.
 - `--check` (option, str) — Validate the filled report at this path instead of emitting the skeleton.
+
+### `gameright status gates-check`
+
+Verify the Author's approval-gates registry at signal time: the registry (--registry PATH, or the path design/status.yaml declares under gates:, or gates.md at the watching tree's root) is read fresh and never edited. Every entry must carry its held work, its gate and a state in the registry's vocabulary (WAITING, RELEASED, PARKED); a gate marked RELEASED must cite its releasing event — a date and a source — on its State line. A malformed entry, an unknown state and an uncited release are named defects, and a registry that cannot be read is unverified, never an empty pass. The verdict names every gate's state, and the run fails on any state but sound, so a go-signal can gate on the exit. Reads only — nothing is written and no watermark moves.
+
+Arguments:
+
+- `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused when --registry names the registry directly.
+- `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its gates: path wins over the top-level one. Unused when --registry names the registry directly.
+- `--registry` (option, str) — The approval-gates registry to verify, named directly: overrides the configured gates: path and the gates.md default, and the config is not loaded at all.
 
 ### `gameright status gauges-check`
 
