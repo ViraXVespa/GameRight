@@ -68,6 +68,15 @@ SUBJECTS = {
         "expected_gameright": "0.1.1",
         "default_arena_path": "overworld/maps/town/battles/test_combat_arena.tscn",
     },
+    # microverse's arena_path slot carries its script root (see the
+    # subject's job.md): the subject has no arena; the slot names the
+    # one path the job check needs re-pointed after a relocation.
+    "microverse": {
+        "repo": "https://github.com/KsanaDock/Microverse.git",
+        "sha": "7a061d41ed67825496588e39ca37b0b2b7465fb2",
+        "expected_gameright": "0.2.5",
+        "default_arena_path": "script",
+    },
 }
 
 # attrs-boot is cloneable at its pin. It is not in SUBJECTS: prepare,
