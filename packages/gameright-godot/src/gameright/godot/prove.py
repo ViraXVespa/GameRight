@@ -55,6 +55,7 @@ from gameright.prove.baselines import (
     _dupe_split,
     _load_cap_baseline,
     _write_cap_baseline,
+    baseline_base_problems,
 )
 
 # The demo's Bot script floor (BOT.md, via bot_gate_lib.SHIP_BYTES): a
@@ -100,6 +101,8 @@ def script_cap(
     limit: int = SCRIPT_CAP_BYTES,
     baseline: str | None = None,
     save_baseline: str | None = None,
+    allow_raise: tuple[str, str] | None = None,
+    baseline_base: str | None = None,
 ) -> Found:
     """Duplicate .gd basenames, stray .gd files, oversize scripts.
 
@@ -133,6 +136,15 @@ def script_cap(
     ``limit`` override judges under a different cap than the
     baseline records, so it never consults or writes one — and
     says so when a baseline file stands.
+
+    A re-save is refused when it would raise an entry or add
+    one the baseline never recorded (issue #472), unless
+    `allow_raise` carries the deliberate raise's (reason,
+    issue), which is then recorded on each raised entry. And
+    `baseline_base` names a git ref the standing baseline is
+    also judged against — the base check of the same issue:
+    upward moves since the ref must be covered by the raise
+    records standing on the entries.
     """
     if limit < 0:
         return Found(
@@ -250,7 +262,19 @@ def script_cap(
     dupe_map = {name: list(paths) for name, paths in dupes}
     sliced = limit != SCRIPT_CAP_BYTES
     if save_baseline:
-        _write_cap_baseline(root, save_baseline, over_map, dupe_map)
+        refused = _write_cap_baseline(
+            root, save_baseline, over_map, dupe_map, allowance=allow_raise
+        )
+        if refused:
+            return Found(
+                lines=lines + refused + ["Nothing was written."],
+                status="FAIL",
+                fields={
+                    **fields,
+                    "error": "baseline-raise-refused",
+                    "baseline": save_baseline,
+                },
+            )
         lines.append(
             f"baseline: wrote {len(over_map)} standing oversize "
             f"script(s) and {len(dupe_map)} duplicate basename(s) "
@@ -272,6 +296,30 @@ def script_cap(
             },
         )
     baseline_rel = SCRIPT_CAP_BASELINE if baseline is None else baseline
+    if baseline_base is not None and not baseline_rel:
+        return Found(
+            lines=lines + [
+                "--baseline-base judges the standing baseline "
+                "against a git ref, but the baseline is disabled "
+                "here (--baseline \"\"), so there is no baseline "
+                "judgement for it to join. Drop one of the two. "
+                "Nothing was judged."
+            ],
+            status="FAIL",
+            fields={"error": "baseline-base-without-baseline"},
+        )
+    if baseline_base is not None and sliced:
+        return Found(
+            lines=lines + [
+                "--baseline-base judges the whole standing "
+                "baseline under the standing cap, and a --limit "
+                "run judges under a different cap — the two do "
+                "not join. Re-run without --limit. Nothing was "
+                "judged."
+            ],
+            status="FAIL",
+            fields={"error": "baseline-base-with-slice"},
+        )
     recorded = None
     recorded_dupes = None
     if baseline_rel and not sliced:
@@ -295,8 +343,18 @@ def script_cap(
             "a --limit run judges under a different cap, and the "
             "baseline records the standing debt under the declared cap"
         )
+    base_problems: list[str] = []
+    if baseline_base is not None:
+        base_problems = baseline_base_problems(
+            root, baseline_rel, baseline_base
+        )
     if recorded is None:
-        problems = len(over) + len(dupes) + len(stray)
+        problems = (
+            len(over) + len(dupes) + len(stray) + len(base_problems)
+        )
+        if base_problems:
+            lines += base_problems
+            fields = {**fields, "baseline_base_problems": len(base_problems)}
         return Found(
             lines=lines,
             status="FAIL" if problems else "PASS",
@@ -319,13 +377,17 @@ def script_cap(
             d_stale,
             dupe_map,
         )
+    lines += base_problems
     problems = (
         len(new) + len(grown) + len(stale)
         + len(d_new) + len(d_grown) + len(d_stale)
         + len(stray)
+        + len(base_problems)
     )
     fields = _baseline_fields(fields, baseline_rel, standing, new, grown, stale)
     fields = _dupe_baseline_fields(fields, d_standing, d_new, d_grown, d_stale)
+    if base_problems:
+        fields["baseline_base_problems"] = len(base_problems)
     return Found(
         lines=lines,
         status="FAIL" if problems else "PASS",
@@ -532,9 +594,50 @@ def extract_check(
 # --------------------------------------------------------------------------
 
 
+def _raise_allowance(
+    ctx, save_baseline: str | None
+) -> tuple[tuple[str, str] | None, Found | None]:
+    """(allowance, refusal) — the #472 raise flags, validated at
+    the command boundary: --allow-raise and --raise-issue are a
+    pair, and the pair only means anything with --save-baseline
+    (it authorises a re-save's upward moves, recorded on the
+    entries it moves). The generic half carries the same helper
+    in gameright.prove; the packages stay independent."""
+    reason = getattr(ctx.args, "allow_raise", None)
+    issue = getattr(ctx.args, "raise_issue", None)
+    if reason is None and issue is None:
+        return None, None
+    if not save_baseline:
+        return None, Found(
+            lines=[
+                "--allow-raise authorises a re-save's upward "
+                "moves and records them on the entries it moves; "
+                "without --save-baseline there is no re-save for "
+                "it to authorise. Nothing was written."
+            ],
+            status="FAIL",
+            fields={"error": "allow-raise-without-save"},
+        )
+    if reason is None or issue is None:
+        return None, Found(
+            lines=[
+                "--allow-raise and --raise-issue are a pair: the "
+                "reason the raise is deliberate and the issue "
+                "that authorises it are both recorded on the "
+                "entry. Supply both. Nothing was written."
+            ],
+            status="FAIL",
+            fields={"error": "allow-raise-incomplete"},
+        )
+    return (reason, issue), None
+
+
 def script_cap_cmd(ctx) -> tuple[str, dict]:
     limit = int(getattr(ctx.args, "limit", SCRIPT_CAP_BYTES) or SCRIPT_CAP_BYTES)
     save_baseline = getattr(ctx.args, "save_baseline", None) or None
+    allowance, refused = _raise_allowance(ctx, save_baseline)
+    if refused is not None:
+        return _emit(ctx, refused)
     if save_baseline and limit != SCRIPT_CAP_BYTES:
         return _emit(
             ctx,
@@ -558,6 +661,8 @@ def script_cap_cmd(ctx) -> tuple[str, dict]:
             limit=limit,
             baseline=getattr(ctx.args, "baseline", None),
             save_baseline=save_baseline,
+            allow_raise=allowance,
+            baseline_base=getattr(ctx.args, "baseline_base", None) or None,
         ),
     )
 

@@ -72,6 +72,9 @@ def register(registry: Registry) -> None:
                 Arg("all", kind="flag", help="List every doc, not only those at or over the limit."),
                 Arg("baseline", help="Size baseline the tier judgement ratchets against (default design/docs-baseline.json when it stands; an empty value disables the ratchet)."),
                 Arg("save-baseline", help="Write the current over-budget docs, judged under the tree's prove-ruleset tiers, as a size baseline JSON here."),
+                Arg("allow-raise", help="With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry) as deliberate; the reason is recorded on each raised entry beside its --raise-issue."),
+                Arg("raise-issue", help="With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry."),
+                Arg("baseline-base", help="Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run."),
                 Arg("dupes", kind="flag", help="Run the repeated-sentence sweep over the same doc set instead of the size sweep (--limit and --all do not apply)."),
                 Arg("min-chars", type="int", default=60, help="--dupes: minimum normalized sentence length to compare (default 60)."),
                 Arg("allow", help="--dupes: allow file naming the confessed repeats (default design/doc-dupes-allow.json)."),
@@ -90,6 +93,9 @@ def register(registry: Registry) -> None:
                 Arg("limit", type="int", help="Override the cap in bytes for the --type type (requires --type)."),
                 Arg("baseline", help="Size baseline the verdict ratchets against (default design/file-cap-baseline.json when it stands; an empty value disables the ratchet)."),
                 Arg("save-baseline", help="Write the current over-cap files as a size baseline JSON here (the whole standing debt; takes no --type/--limit slice)."),
+                Arg("allow-raise", help="With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry, a dupe at more paths) as deliberate; the reason is recorded on each raised entry beside its --raise-issue."),
+                Arg("raise-issue", help="With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry."),
+                Arg("baseline-base", help="Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run."),
             ),
         )
     )

@@ -247,8 +247,8 @@ class ScriptCapBaselineTests(unittest.TestCase):
         write(self.root, "scripts/x/dup.gd", "extends Node\n")
         write(self.root, "scripts/y/dup.gd", "extends Node\n")
 
-    def _save(self) -> None:
-        found = script_cap(self.root, save_baseline=self.BASELINE)
+    def _save(self, **kwargs) -> None:
+        found = script_cap(self.root, save_baseline=self.BASELINE, **kwargs)
         self.assertEqual(found.status, "PASS", found.lines)
 
     def test_no_baseline_file_is_the_longstanding_behaviour(self):
@@ -310,7 +310,10 @@ class ScriptCapBaselineTests(unittest.TestCase):
             )
             + "\n",
         )
-        self._save()
+        # The re-save raises the size entry (9000 -> 10000), so
+        # under #472 it lands only with the raise allowance; the
+        # allowance's record rides the entry it authorises.
+        self._save(allow_raise=("the script grew on purpose", "#472"))
         records = json.loads(
             (self.root / self.BASELINE).read_text(encoding="utf-8")
         )
@@ -319,6 +322,14 @@ class ScriptCapBaselineTests(unittest.TestCase):
                 "path": "scripts/big.gd",
                 "bytes": 10_000,
                 "note": "release-check: allow",
+                "raises": [
+                    {
+                        "from": 9_000,
+                        "to": 10_000,
+                        "reason": "the script grew on purpose",
+                        "issue": "#472",
+                    }
+                ],
             },
             records,
         )
@@ -389,6 +400,53 @@ class ScriptCapBaselineTests(unittest.TestCase):
         self.assertTrue(
             any("was not consulted" in line for line in found.lines),
             found.lines,
+        )
+
+    def test_resave_refuses_a_raise_bare_and_records_it_with_the_allowance(
+        self,
+    ):
+        # Issue #472: script-cap's writer shares the never-up
+        # enforcement — a bare re-save that would raise the
+        # recorded entry is refused and writes nothing; with
+        # the allowance the raise lands and its record rides
+        # the entry.
+        self._debt_tree()
+        self._save()
+        before = (self.root / self.BASELINE).read_text(encoding="utf-8")
+        write(self.root, "scripts/big.gd", "#" * 12_000)
+        found = script_cap(self.root, save_baseline=self.BASELINE)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(
+            any(
+                "scripts/big.gd" in line and "10000 -> 12000" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+        self.assertEqual(
+            (self.root / self.BASELINE).read_text(encoding="utf-8"), before
+        )
+        found = script_cap(
+            self.root,
+            save_baseline=self.BASELINE,
+            allow_raise=("the script grew on purpose", "#472"),
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+        records = json.loads(
+            (self.root / self.BASELINE).read_text(encoding="utf-8")
+        )
+        (record,) = [r for r in records if r.get("path") == "scripts/big.gd"]
+        self.assertEqual(record["bytes"], 12_000)
+        self.assertEqual(
+            record["raises"],
+            [
+                {
+                    "from": 10_000,
+                    "to": 12_000,
+                    "reason": "the script grew on purpose",
+                    "issue": "#472",
+                }
+            ],
         )
 
     def test_save_baseline_with_a_limit_override_is_refused(self):

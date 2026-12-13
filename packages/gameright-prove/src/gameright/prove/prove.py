@@ -203,6 +203,43 @@ def _emit(ctx, found: Found) -> tuple[str, dict]:
     return found.status, found.fields
 
 
+def _raise_allowance(
+    ctx, save_baseline: str | None
+) -> tuple[tuple[str, str] | None, Found | None]:
+    """(allowance, refusal) — the #472 raise flags, validated at
+    the command boundary: --allow-raise and --raise-issue are a
+    pair, and the pair only means anything with --save-baseline
+    (it authorises a re-save's upward moves, recorded on the
+    entries it moves)."""
+    reason = getattr(ctx.args, "allow_raise", None)
+    issue = getattr(ctx.args, "raise_issue", None)
+    if reason is None and issue is None:
+        return None, None
+    if not save_baseline:
+        return None, Found(
+            lines=[
+                "--allow-raise authorises a re-save's upward "
+                "moves and records them on the entries it moves; "
+                "without --save-baseline there is no re-save for "
+                "it to authorise. Nothing was written."
+            ],
+            status="FAIL",
+            fields={"error": "allow-raise-without-save"},
+        )
+    if reason is None or issue is None:
+        return None, Found(
+            lines=[
+                "--allow-raise and --raise-issue are a pair: the "
+                "reason the raise is deliberate and the issue "
+                "that authorises it are both recorded on the "
+                "entry. Supply both. Nothing was written."
+            ],
+            status="FAIL",
+            fields={"error": "allow-raise-incomplete"},
+        )
+    return (reason, issue), None
+
+
 # --------------------------------------------------------------------------
 # handlers — thin registry adapters
 # --------------------------------------------------------------------------
@@ -222,6 +259,9 @@ def load_graph_cmd(ctx) -> tuple[str, dict]:
 
 def docs_size_cmd(ctx) -> tuple[str, dict]:
     save_baseline = getattr(ctx.args, "save_baseline", None) or None
+    allowance, refused = _raise_allowance(ctx, save_baseline)
+    if refused is not None:
+        return _emit(ctx, refused)
     if bool(getattr(ctx.args, "dupes", False)):
         if save_baseline:
             return _emit(
@@ -291,6 +331,7 @@ def docs_size_cmd(ctx) -> tuple[str, dict]:
                 limit=entry["limit"],
                 tiers=entry["tiers"],
                 save_baseline=save_baseline,
+                allow_raise=allowance,
             ),
         )
     return _emit(
@@ -300,6 +341,7 @@ def docs_size_cmd(ctx) -> tuple[str, dict]:
             limit=int(getattr(ctx.args, "limit", DOCS_SIZE_BYTES) or DOCS_SIZE_BYTES),
             list_all=bool(getattr(ctx.args, "all", False)),
             baseline=getattr(ctx.args, "baseline", None),
+            baseline_base=getattr(ctx.args, "baseline_base", None) or None,
         ),
     )
 
@@ -309,6 +351,9 @@ def file_cap_cmd(ctx) -> tuple[str, dict]:
     type_name = getattr(ctx.args, "type", None) or None
     limit = int(raw_limit) if raw_limit is not None else None
     save_baseline = getattr(ctx.args, "save_baseline", None) or None
+    allowance, refused = _raise_allowance(ctx, save_baseline)
+    if refused is not None:
+        return _emit(ctx, refused)
     if save_baseline and (type_name is not None or limit is not None):
         return _emit(
             ctx,
@@ -332,6 +377,8 @@ def file_cap_cmd(ctx) -> tuple[str, dict]:
             limit=limit,
             baseline=getattr(ctx.args, "baseline", None),
             save_baseline=save_baseline,
+            allow_raise=allowance,
+            baseline_base=getattr(ctx.args, "baseline_base", None) or None,
         ),
     )
 
