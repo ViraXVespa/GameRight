@@ -131,6 +131,41 @@ def instrument_phrase(pairs: list[tuple[str, str]]) -> str:
     return " Token instruments (not pooled): " + ", ".join(bits) + "."
 
 
+def row_mechanism(row: dict) -> str:
+    """The MCP attach mechanism named on the row. Empty when the
+    row carries none — rows recorded before the field existed, and
+    rows whose env_mcp is not "verified", name no attach."""
+    value = row.get("env_mcp_mechanism")
+    return value if isinstance(value, str) and value else ""
+
+
+def arm_mechanisms(rows: list[dict]) -> list[str]:
+    """The distinct attach mechanisms named on a group's verified
+    rows, first-seen order."""
+    order: list[str] = []
+    for row in rows:
+        if row.get("env_mcp") != "verified":
+            continue
+        name = row_mechanism(row)
+        if name and name not in order:
+            order.append(name)
+    return order
+
+
+def mechanism_phrase(pairs: list[tuple[str, str]]) -> str:
+    """A naming clause disclosing the MCP attach mechanisms on
+    verified rows (#188 ruling, 2026-12-13: mechanisms are
+    disclosed, never silently pooled). Empty when no verified
+    row names one, so a summary with no verified rows does not
+    grow the label."""
+    if not pairs or not any(mechanism for _, mechanism in pairs):
+        return ""
+    bits = [f"{arm} {mechanism or 'unrecorded'}"
+            for arm, mechanism in pairs]
+    return (" MCP attach mechanisms (named per row, not pooled): "
+            + ", ".join(bits) + ".")
+
+
 def historical_line(version: str, arm: str, marker: str, stats: dict,
                     instrument: str, show_instrument: bool) -> str:
     """One older-version median line. The instrument clause is
@@ -368,10 +403,9 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
         mcp_flagged = [r for r in prompt_runs
                        if r.get("env_mcp") == "unavailable"]
         if mcp_flagged:
-            lines.append("MCP-unavailable runs († — the runtime that ran "
-                         "them cannot attach MCP servers to agent "
-                         "sessions, so these with-arm runs measure the "
-                         "CLI surface only):")
+            lines.append("MCP-unavailable runs († — recorded with "
+                         "env_mcp: unavailable, so these with-arm runs "
+                         "measure the CLI surface only):")
             lines.append("")
             for r in mcp_flagged:
                 lines.append(
@@ -434,6 +468,16 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
         phrase = instrument_phrase(pairs)
         if phrase:
             lines += [phrase.strip(), ""]
+        mech_pairs = []
+        for arm in ARMS:
+            if not arm_versions[arm]:
+                continue
+            names = arm_mechanisms(arm_groups[arm][arm_versions[arm][0]])
+            if names:
+                mech_pairs.append((arm, "/".join(names)))
+        mphrase = mechanism_phrase(mech_pairs)
+        if mphrase:
+            lines += [mphrase.strip(), ""]
 
     lines += [
         "Break-even is an estimate, not a promise: setup cost ÷ savings per "
@@ -578,6 +622,16 @@ def render_boot_subject(subject: str, rows: list[dict]) -> list[str]:
                 f"Direction (medians, successful runs): {verdict}.{phrase}",
                 "",
             ]
+    mech_pairs = []
+    for arm in BOOT_ARMS:
+        if not arm_versions[arm]:
+            continue
+        names = arm_mechanisms(arm_groups[arm][arm_versions[arm][0]])
+        if names:
+            mech_pairs.append((arm, "/".join(names)))
+    mphrase = mechanism_phrase(mech_pairs)
+    if mphrase:
+        lines += [mphrase.strip(), ""]
     drifted = [r for r in runs
                if r.get("drift") and r["drift"] != "none"]
     if drifted:
@@ -610,11 +664,15 @@ def render_summary(rows: list[dict]) -> str:
     if mcp_unavailable:
         out += [
             "**MCP-unavailable runs present (†).** Some with-arm runs "
-            "below were recorded with `env_mcp: unavailable`: the "
-            "runtime that ran them cannot attach MCP servers to agent "
-            "sessions, so those runs measure the CLI surface only (the "
-            "same generated registry the MCP surface serves). The "
-            "MCP-enabled comparison for those cells is still owed.",
+            "below were recorded with `env_mcp: unavailable`: those "
+            "runs measure the CLI surface only (the same generated "
+            "registry the MCP surface serves). The MCP-enabled "
+            "comparison for those cells is still owed — and runnable "
+            "under the corrected bar (ruling, 2026-12-13): "
+            "`env_mcp: verified` means the server attached to the "
+            "session, its tools discoverable in the session's MCP "
+            "catalog, and a harness-dispatched call round-tripped, "
+            "with the attach mechanism named on the row.",
             "",
         ]
     if not rows:

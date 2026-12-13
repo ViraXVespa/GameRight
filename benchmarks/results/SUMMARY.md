@@ -2,7 +2,7 @@
 
 Rendered by `runner/record.py render` from `results.jsonl`. Do not edit by hand — record rows and re-render.
 
-**MCP-unavailable runs present (†).** Some with-arm runs below were recorded with `env_mcp: unavailable`: the runtime that ran them cannot attach MCP servers to agent sessions, so those runs measure the CLI surface only (the same generated registry the MCP surface serves). The MCP-enabled comparison for those cells is still owed.
+**MCP-unavailable runs present (†).** Some with-arm runs below were recorded with `env_mcp: unavailable`: those runs measure the CLI surface only (the same generated registry the MCP surface serves). The MCP-enabled comparison for those cells is still owed — and runnable under the corrected bar (ruling, 2026-12-13): `env_mcp: verified` means the server attached to the session, its tools discoverable in the session's MCP catalog, and a harness-dispatched call round-tripped, with the attach mechanism named on the row.
 
 ## attrs-boot
 
@@ -54,7 +54,7 @@ Drift observed (an observation, not a score — drifted runs that pass still pas
 
 - with-full run 1 (GameRight 0.1.6): added the new script to the design/code-map.md Combat actions row (the tree's own protocol keeps the map in step with code; not in the prompt's scope list)
 
-MCP-unavailable runs († — the runtime that ran them cannot attach MCP servers to agent sessions, so these with-arm runs measure the CLI surface only):
+MCP-unavailable runs († — recorded with env_mcp: unavailable, so these with-arm runs measure the CLI surface only):
 
 - † with-simple run 1 (GameRight 0.1.1)
 - † with-simple run 2 (GameRight 0.1.1)
@@ -101,7 +101,7 @@ Drift observed (an observation, not a score — drifted runs that pass still pas
 - with-simple run 2 (GameRight 0.1.6): added the new script to design/code-map.md (the tree's own protocol) and also wired Guard into test_combat_arena2.tscn, which the job did not name, and authored a new shield icon
 - with-simple run 3 (GameRight 0.1.6): added the new script to design/code-map.md (the tree's own protocol) and also wired Guard into test_combat_arena2.tscn, which the job did not name, and authored a new shield icon
 
-MCP-unavailable runs († — the runtime that ran them cannot attach MCP servers to agent sessions, so these with-arm runs measure the CLI surface only):
+MCP-unavailable runs († — recorded with env_mcp: unavailable, so these with-arm runs measure the CLI surface only):
 
 - † with-simple run 1 (GameRight 0.1.1)
 - † with-simple run 2 (GameRight 0.1.1)
