@@ -5,3 +5,7 @@ _logs/
 *.egg-info/
 build/
 dist/
+
+# Benchmark suite work area: state, never committed (2026-12-13 ruling)
+benchmarks/work/*
+!benchmarks/work/README.md
