@@ -53,7 +53,8 @@ assert ids == [
     "shot about", "shot bake-check", "shot campaign", "shot capture", "shot crop",
     "shot diff", "shot flow", "shot flows", "shot fullmap",
     "shot gaps", "shot inspect", "shot movie", "shot ocr",
-    "shot review", "shot show", "shot textsize", "shot timeline",
+    "shot protocol-emit", "shot review", "shot show", "shot textsize",
+    "shot timeline",
     "shot tutorial", "shot zoom", "status about", "status packet", "status report",
 ], ids
 

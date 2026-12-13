@@ -335,6 +335,9 @@
     "shot ocr": {
       "produces": "The text Tesseract read, with its ok/weak/fail rating and the confidence, x-height and contrast behind the rating."
     },
+    "shot protocol-emit": {
+      "produces": "Writes the shot-protocol artifact — the flag family, the flow keys, the SHOT: mark formats, and the error needles — at the path the consumer names."
+    },
     "shot review": {
       "produces": "Stages the PNGs with a job file in a scratch folder and reports the external reviewer's verdict from its report.md."
     },
