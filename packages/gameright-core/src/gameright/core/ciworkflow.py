@@ -45,9 +45,19 @@ ref, so they run on pull_request only; the plain tree checks
 carry the auto-render workflow's default-branch guard, so a
 default-branch push runs them while a PR-branch push —
 already covered by the pull_request runs — does not pay twice.
+
+The prove job alone carries a second step past its check
+(issue #502): the registry-divergence fallback emitted by
+:mod:`gameright.core.ciprove`. It is a dependent step, not an
+independent one — it sits only when the published prove step
+failed — and it is duration-classified in the step tests like
+every other work step. The module docstring there carries
+the design: what the fallback preserves of issue #392, and
+the named registry states it reports.
 """
 from __future__ import annotations
 
+from .ciprove import _prove_fallback_step
 from .cisteps import _job_setup_steps, _run_lines
 
 # Surface keys in job order, in the workflow and the report.
@@ -160,18 +170,26 @@ def _changelog_job() -> list[str]:
 
 def _prove_job() -> list[str]:
     # The changelog job's shape: the umbrella is diff-driven,
-    # so it reads the range against the fetched base ref.
+    # so it reads the range against the fetched base ref. The
+    # published prove step is continue-on-error with its
+    # outcome named, so the registry-divergence fallback
+    # (ciprove, issue #502) can sit as second judge when the
+    # published build cannot judge the change set — the
+    # failure itself stands on the run either way.
     return [
         "  prove:",
         "    if: github.event_name == 'pull_request'",
         *_job_setup_steps(),
         *_fetch_base_step(with_tags=False),
         "      - name: Prove the change set under the tree's ruleset",
+        "        id: published_prove",
+        "        continue-on-error: true",
         "        env:",
         "          BASE_REF: origin/${{ github.base_ref }}",
         *_run_lines(
             'gameright prove prove --root . --range "$BASE_REF...HEAD"'
         ),
+        *_prove_fallback_step(),
     ]
 
 

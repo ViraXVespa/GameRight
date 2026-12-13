@@ -27,6 +27,7 @@ from gameright.core.cisetup import (
     render_autorender_workflow,
     render_workflow,
 )
+from gameright.core.ciprove import _FALLBACK_SCRIPT
 from gameright.core.registry import load_registry
 
 FULL_TREE_FILES = {
@@ -432,6 +433,48 @@ class RenderTests(unittest.TestCase):
             text,
         )
 
+    def test_prove_job_carries_the_registry_divergence_fallback(self):
+        # Issue #502: the published prove step keeps its verdict
+        # on the run but no longer ends the job — it is
+        # continue-on-error under a named id, and the fallback
+        # step sits only on its failure outcome.
+        text = render_workflow(["prove"], "9.9.9")
+        self.assertIn("id: published_prove", text)
+        self.assertIn("continue-on-error: true", text)
+        self.assertIn(
+            "Prove with the tree's build (the registry-divergence fallback)",
+            text,
+        )
+        self.assertIn(
+            "if: steps.published_prove.outcome == 'failure'", text
+        )
+        # The fallback's gates, in its own words: a tree with no
+        # harness source stands the published verdict down, and
+        # a tree build that also fails leaves the verdict FAIL.
+        self.assertIn("no harness source (no packages/gameright-*)", text)
+        self.assertIn("the published build's verdict stands", text)
+        self.assertIn("unproven under both builds", text)
+        # The registry states are named, never silent: ahead,
+        # diverged, identical — each with its reason.
+        self.assertIn("AHEAD OF PUBLISHED", text)
+        self.assertIn("DIVERGED FROM PUBLISHED", text)
+        self.assertIn("IDENTICAL", text)
+        # The tree build installs from the tree in one
+        # resolution (the internal pins resolve locally, never
+        # against the index) and proves the same range.
+        self.assertIn(
+            '"$venv/bin/python" -m pip install ./packages/gameright-*/ .',
+            text,
+        )
+        self.assertIn(
+            '"$tree_gameright" prove prove --root . --range "$BASE_REF...HEAD"',
+            text,
+        )
+        # No other job carries the fallback: it is the prove
+        # job's second judge, not a general shape.
+        other = render_workflow(["changelog", "roadmap"], "9.9.9")
+        self.assertNotIn("registry-divergence fallback", other)
+
     def test_job_commands_are_the_real_cli_invocations(self):
         text = render_workflow(ALL_SURFACES, "9.9.9")
         for command in (
@@ -501,6 +544,11 @@ class RunScalarTests(unittest.TestCase):
         # (changelog first, prove last) carry FETCH_SCRIPT
         # between the report and the check — the changelog
         # job's with the v* tag fetch, the prove job's without.
+        # Issue #502: the prove job's check is followed by the
+        # registry-divergence fallback's script, round-tripped
+        # here against the generator's own constant (ciprove's
+        # _FALLBACK_SCRIPT) — the round-trip is the pin; the
+        # script's content is pinned by the RenderTests above.
         fetch_plain = "\n".join(
             line for line in FETCH_SCRIPT.splitlines() if "+refs/tags/" not in line
         )
@@ -511,7 +559,7 @@ class RunScalarTests(unittest.TestCase):
                 for check in checks[1:-1]
                 for value in (install, VERSION_SCRIPT, check)
             ]
-            + [install, VERSION_SCRIPT, fetch_plain, checks[-1]]
+            + [install, VERSION_SCRIPT, fetch_plain, checks[-1], _FALLBACK_SCRIPT]
         )
         values = run_values(render_workflow(ALL_SURFACES, "9.9.9"))
         self.assertEqual([v.removesuffix("\n") for v in values], expected)

@@ -56,6 +56,11 @@ def step_kind(step: str) -> str:
     """The ordering class of one emitted step: checkout /
     setup-python / cache / install are the setup prefix, in
     dependency-rank order; anything else is a work step.
+
+    The install kind is the setup prefix's own install step,
+    named — since issue #502 the prove job's fallback step
+    also runs a pip install (the tree build's, into its
+    scratch venv), and it is a work step, not the prefix.
     """
     if "actions/checkout@" in step:
         return "checkout"
@@ -63,7 +68,7 @@ def step_kind(step: str) -> str:
         return "setup-python"
     if "actions/cache@" in step:
         return "cache"
-    if "pip install" in step:
+    if "name: Install gameright (latest)" in step:
         return "install"
     return "work"
 
@@ -86,6 +91,7 @@ WORK_STEP_CLASSES = {
     "gameright prove script-cap": 30,
     "gameright prove prove": 60,  # selects from the diff, then runs the selected checks
     "gameright.core.cisetup autorender": 60,  # renders, then a git commit/push
+    "prove-tree-venv": 600,  # the prove job's registry-divergence fallback (issue #502): a venv build, a full tree install, then the umbrella again
 }
 
 class StepOrderingTests(unittest.TestCase):
