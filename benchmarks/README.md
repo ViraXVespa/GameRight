@@ -83,6 +83,20 @@ else's game is never committed into this repo).
   checkout. The version expected for a subject is pinned in its subject
   record; the version actually installed is recorded in every result row.
 
+**Subject selection — a forward criterion (the owner's methodology
+caveat, 2026-12-13).** A subject proves only what its state exercises.
+The current subjects exercise the harness's orientation and layout
+claims, but a subject with no size problems cannot measure the full
+tier's cap-compliance value: as the owner put it, "if you weren't
+doing full size checks, but there weren't any size issues in the repo
+you used to test, is it really a good benchmark repo to use?" The
+full-vs-simple delta on a tidy repo mostly measures overhead. Future
+subjects are therefore selected and pinned partly BECAUSE they are
+messy in the dimensions the full tier claims to fix — oversize files,
+a foreign layout, unmapped areas — with the mess documented in the
+subject record as the reason for its selection. The caveat qualifies
+what the current subjects' cells prove; it does not block them.
+
 Every run is a fresh agent session with no knowledge of the other arms or
 of previous runs. Same model, same job prompt, same starting state per arm.
 
