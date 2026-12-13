@@ -31,6 +31,7 @@ def cmd_add(args, results) -> int:
         "gameright_version": args.gameright_version,
         "date": args.date or date_cls.today().isoformat(),
         "notes": args.notes or "",
+        "instrument": args.instrument,
     }
     if args.kind == "setup":
         row["tier"] = args.tier
