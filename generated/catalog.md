@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.4 · registry: 95 commands · sha256: 52648454049d36bf5c2b1b497c3a68fdbac37fad681b50d3b0eed6c0c2145873
+Producer: gameright 0.2.4 · registry: 96 commands · sha256: d9b943d656151d3cb9996c16cec6748b15747ace9c129c4c4372ccf53240680b
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -566,6 +566,14 @@ Arguments:
 - `--expect` (option, str) — Expected text; the read is scored against it (word-list compare for phrases).
 - `--psm` (option, int, default 6) — Tesseract page segmentation mode (default 6).
 - `--min-conf` (option, str, default 70) — Fail when the mean word confidence is under this (default 70).
+
+### `gameright shot protocol-emit`
+
+Write the generated shot-protocol artifact (the --gameright-shot-* flags and value shapes, flow keys, SHOT: mark formats, and error needles) at a path the consumer declares.
+
+Arguments:
+
+- `dest` (positional, str) — Path in the consumer tree where the artifact is written.
 
 ### `gameright shot review`
 

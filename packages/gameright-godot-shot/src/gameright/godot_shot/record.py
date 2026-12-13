@@ -26,7 +26,7 @@ from .flows import _cfg_from_flow, _flows_by_name, flow_header_error, load_flow
 from .images import _bad_png_out
 from .imgops import _downscale_exact, _paste, crop_region
 from .parse import _float, _int
-from .protocol import FLOW_DIR, scan_output
+from .protocol import FLOW_DIR, SHOT_MARK_RE, scan_output
 
 TEXTSIZE_DATA = "tools/data/text-size.json"
 
@@ -431,9 +431,6 @@ MOVIE_DATA = "tools/data/movies.json"
 MOVIE_HEADER = ("scene", "hud", "show", "zoom", "settle_ms", "seed", "floor", "px", "pz")
 
 
-_MARK_RE = re.compile(r"SHOT: mark name=(\S+) frame=(\d+)")
-
-
 def movie_state_flow(flow: dict, state: str) -> dict | None:
     """The flow cut after its top-level shot named `state`: earlier
     shots and their text asserts are dropped, setup steps stay."""
@@ -495,7 +492,7 @@ def movie_marks(lines: list[str]) -> dict[str, int]:
     """{mark name: frame} from a shot run's SHOT: mark lines."""
     out: dict[str, int] = {}
     for ln in lines:
-        m = _MARK_RE.search(ln)
+        m = SHOT_MARK_RE.search(ln)
         if m:
             out[m.group(1)] = int(m.group(2))
     return out

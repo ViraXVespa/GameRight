@@ -10,6 +10,11 @@ and registers the `shot` group through core's federated
 would; installing only gameright-core yields a working CLI without
 this group.
 
+- `gameright.godot_shot.protocolgen` — renders that protocol's
+  consumer surface (flags and value shapes, flow keys, `SHOT:`
+  mark formats, error needles) into `generated/shot_protocol.json`.
+  The file is drift-checked; `gameright shot protocol-emit` writes
+  the same artifact at a path the consumer declares.
 - `gameright.godot_shot.protocol` — the shot protocol itself:
   `ShotConfig`, `capture_argv` (the `--gameright-shot-*` user args
   a capture launches Godot with — the scene name among them goes
