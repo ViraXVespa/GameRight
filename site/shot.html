@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.4 · registry: 95 commands · sha256: 52648454049d36bf5c2b1b497c3a68fdbac37fad681b50d3b0eed6c0c2145873 -->
+<!-- producer: gameright 0.2.4 · registry: 96 commands · sha256: d9b943d656151d3cb9996c16cec6748b15747ace9c129c4c4372ccf53240680b -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -158,6 +158,16 @@ RESULT INFO group=shot</pre>
 <p>Read a PNG (or one box in it) with the local Tesseract and rate the read ok/weak/fail (confidence, x-height, contrast, optional expected text).</p>
 <p class="label">What it produces</p>
 <p>The text Tesseract read, with its ok/weak/fail rating and the confidence, x-height and contrast behind the rating.</p>
+<p class="label">Who it is for</p>
+<p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot-shot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md">the shot docs</a> · <a href="https://pypi.org/project/gameright-godot-shot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-shot-protocol-emit" data-command="shot protocol-emit">
+<h3><code>gameright shot protocol-emit</code></h3>
+<p>Write the generated shot-protocol artifact (the --gameright-shot-* flags and value shapes, flow keys, SHOT: mark formats, and error needles) at a path the consumer declares.</p>
+<p class="label">What it produces</p>
+<p>Writes the shot-protocol artifact — the flag family, the flow keys, the SHOT: mark formats, and the error needles — at the path the consumer names.</p>
 <p class="label">Who it is for</p>
 <p class="who">For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder.</p>
 <p class="label">Try it</p>

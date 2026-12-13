@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.2.4",
-    "commands": 95,
-    "registry_sha256": "52648454049d36bf5c2b1b497c3a68fdbac37fad681b50d3b0eed6c0c2145873"
+    "commands": 96,
+    "registry_sha256": "d9b943d656151d3cb9996c16cec6748b15747ace9c129c4c4372ccf53240680b"
   },
   "tools": [
     {
@@ -1507,6 +1507,22 @@
         },
         "required": [
           "pngs"
+        ]
+      }
+    },
+    {
+      "name": "gameright_shot_protocol_emit",
+      "description": "Write the generated shot-protocol artifact (the --gameright-shot-* flags and value shapes, flow keys, SHOT: mark formats, and error needles) at a path the consumer declares.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "dest": {
+            "type": "string",
+            "description": "Path in the consumer tree where the artifact is written."
+          }
+        },
+        "required": [
+          "dest"
         ]
       }
     },

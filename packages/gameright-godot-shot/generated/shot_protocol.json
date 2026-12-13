@@ -1,0 +1,270 @@
+{
+  "producer": {
+    "gameright": "0.2.4",
+    "surface": "shot-protocol",
+    "body_sha256": "a3f530b796be4b02be223e34d5a8d94b0fbfe6dfe23be63c641ead60180a8f75"
+  },
+  "flags": [
+    {
+      "flag": "--gameright-shot",
+      "presence": "always",
+      "value": {
+        "shape": "bare"
+      }
+    },
+    {
+      "flag": "--gameright-shot-seed",
+      "presence": "always",
+      "source": "seed",
+      "value": {
+        "shape": "int",
+        "clamp_min": 1
+      }
+    },
+    {
+      "flag": "--gameright-shot-show",
+      "presence": "always",
+      "source": "show",
+      "value": {
+        "shape": "int"
+      }
+    },
+    {
+      "flag": "--gameright-shot-floor",
+      "presence": "always",
+      "source": "floor",
+      "value": {
+        "shape": "int",
+        "clamp_min": 1
+      }
+    },
+    {
+      "flag": "--gameright-shot-out",
+      "presence": "always",
+      "source": "out",
+      "value": {
+        "shape": "path"
+      }
+    },
+    {
+      "flag": "--gameright-shot-scale",
+      "presence": "always",
+      "source": "scale",
+      "value": {
+        "shape": "int"
+      }
+    },
+    {
+      "flag": "--gameright-shot-settle-ms",
+      "presence": "always",
+      "source": "settle_ms",
+      "value": {
+        "shape": "int",
+        "clamp_min": 0
+      }
+    },
+    {
+      "flag": "--gameright-shot-scene",
+      "presence": "always",
+      "source": "scene",
+      "override": {
+        "source": "scene_flag",
+        "when": "nonempty"
+      },
+      "value": {
+        "shape": "str"
+      }
+    },
+    {
+      "flag": "--gameright-shot-zoom",
+      "presence": "always",
+      "source": "zoom",
+      "value": {
+        "shape": "float"
+      }
+    },
+    {
+      "flag": "--gameright-shot-hud",
+      "presence": "when",
+      "source": "hud",
+      "value": {
+        "shape": "int",
+        "map": "nonzero-to-1"
+      },
+      "when": {
+        "source": "hud",
+        "gt": -1
+      }
+    },
+    {
+      "flag": "--gameright-shot-width",
+      "presence": "when",
+      "source": "width",
+      "value": {
+        "shape": "int"
+      },
+      "when": {
+        "source": "width",
+        "gt": 0
+      }
+    },
+    {
+      "flag": "--gameright-shot-height",
+      "presence": "when",
+      "source": "height",
+      "value": {
+        "shape": "int"
+      },
+      "when": {
+        "source": "height",
+        "gt": 0
+      }
+    },
+    {
+      "flag": "--gameright-shot-px",
+      "presence": "when",
+      "source": "px",
+      "value": {
+        "shape": "str"
+      },
+      "when": {
+        "source": "px",
+        "nonempty": true
+      }
+    },
+    {
+      "flag": "--gameright-shot-pz",
+      "presence": "when",
+      "source": "pz",
+      "value": {
+        "shape": "str"
+      },
+      "when": {
+        "source": "pz",
+        "nonempty": true
+      }
+    },
+    {
+      "flag": "--gameright-shot-steps",
+      "presence": "when",
+      "source": "steps",
+      "value": {
+        "shape": "path",
+        "resolved": true
+      },
+      "when": {
+        "source": "steps",
+        "nonempty": true
+      }
+    },
+    {
+      "flag": "--gameright-shot-frames",
+      "presence": "when",
+      "source": "frames_dir",
+      "value": {
+        "shape": "path",
+        "resolved": true
+      },
+      "when": {
+        "source": "frames_dir",
+        "nonempty": true
+      }
+    },
+    {
+      "flag": "--gameright-shot-movie",
+      "presence": "when",
+      "source": "movie",
+      "value": {
+        "shape": "const",
+        "const": "1"
+      },
+      "when": {
+        "source": "movie",
+        "nonempty": true
+      }
+    },
+    {
+      "flag": "--gameright-shot-nopix",
+      "presence": "when",
+      "source": "no_pixels",
+      "value": {
+        "shape": "const",
+        "const": "1"
+      },
+      "when": {
+        "source": "no_pixels",
+        "is": true
+      }
+    },
+    {
+      "flag": "--gameright-shot-texts",
+      "presence": "when",
+      "source": "texts",
+      "value": {
+        "shape": "const",
+        "const": "1"
+      },
+      "when": {
+        "source": "texts",
+        "is": true
+      }
+    },
+    {
+      "flag": "--gameright-shot-dpr",
+      "presence": "when",
+      "source": "dpr",
+      "value": {
+        "shape": "float",
+        "format": "%g"
+      },
+      "when": {
+        "source": "dpr",
+        "gt": 0
+      }
+    },
+    {
+      "flag": "--gameright-shot-aim",
+      "presence": "when",
+      "source": "aim_line",
+      "value": {
+        "shape": "const",
+        "const": "0"
+      },
+      "when": {
+        "source": "aim_line",
+        "is": false
+      }
+    }
+  ],
+  "flow_keys": [
+    "scene",
+    "hud",
+    "show",
+    "zoom",
+    "settle_ms",
+    "seed",
+    "floor",
+    "px",
+    "pz",
+    "width",
+    "height",
+    "fixed_fps"
+  ],
+  "flow_dir": "tools/data/shot-flows",
+  "marks": {
+    "prefix": "SHOT:",
+    "parsed": [
+      {
+        "pattern": "SHOT: mark name=(\\S+) frame=(\\d+)"
+      }
+    ]
+  },
+  "error_needles": [
+    "SCRIPT ERROR:",
+    "Parse Error",
+    "Compile Error",
+    "ERROR: Failed to",
+    "SHADER ERROR:",
+    "Shader compilation failed"
+  ]
+}

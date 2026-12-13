@@ -41,8 +41,7 @@ A declared access class could not express the predicates, so
 derivation would split one classification across two sources and
 still leave a hand table behind; and a defaulted metadata field
 could pass a new command silently, where the hand table plus the pin
-fails loudly. The classification stays hand-kept here — it is this
-server's read-only posture, stated where the server is — and the
+fails loudly. The classification stays hand-kept here (its read-only posture, stated here.), and the
 test pin against the full registry is the accepted guard.
 """
 from __future__ import annotations
@@ -152,6 +151,7 @@ ACCESS: dict[str, object] = {
     "shot inspect": "read",
     "shot movie": lambda a: not (_flag(a, "list") or _flag(a, "dry_run")),
     "shot ocr": "read",
+    "shot protocol-emit": "write",
     "shot review": "write",
     "shot show": "write",
     "shot textsize": lambda a: bool(_value(a, "out")) or not _value(a, "from_dir"),

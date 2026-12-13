@@ -127,3 +127,14 @@ def register_record(registry: Registry, shot_root_arg: Arg) -> None:
             ),
         )
     )
+    registry.register(
+        Command(
+            name="protocol-emit",
+            group="shot",
+            help="Write the generated shot-protocol artifact (the --gameright-shot-* flags and value shapes, flow keys, SHOT: mark formats, and error needles) at a path the consumer declares.",
+            handler="gameright.godot_shot.protocolgen:protocol_emit",
+            args=(
+                Arg("dest", kind="positional", help="Path in the consumer tree where the artifact is written."),
+            ),
+        )
+    )
