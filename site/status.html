@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.5 · registry: 99 commands · sha256: ba57f8b9b9b21a64dbddb0746954ba1fcbf1b989ef2bbcca89873117d10e2df0 -->
+<!-- producer: gameright 0.2.5 · registry: 100 commands · sha256: 875e7e56ea36c63582b18910b01eb3254c8a1dc3b1b75c2cfcd6cf00295cf583 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -94,6 +94,16 @@ RESULT INFO group=status</pre>
 <p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-gauges-check" data-command="status gauges-check">
+<h3><code>gameright status gauges-check</code></h3>
+<p>Cross-check the watched repos&#x27; roadmap gauges at read time: each repo&#x27;s committed roadmap-badge.json is read through the same transport as its roadmap (GitHub in github mode, the configured checkout in checkout mode) in the same run and compared against the packet&#x27;s recomputed figures — a divergence is named with both figures and fails the run, and a badge that cannot be read in the run leaves the gauge UNMEASURED with its reason, never a stale figure carried as current. Every checkout design/status.yaml configures is named with its measured state (missing, unversioned, current, behind with the commit count, ahead, diverged, or unmeasured with its reason), whatever the read mode, so a dormant entry is never a silent one. Reads only — no packet is generated and no watermark moves. Run `gameright status about` for the design/status.yaml configuration example.</p>
+<p class="label">What it produces</p>
+<p>The roadmap gauges cross-checked at read time: each watched repo&#x27;s committed roadmap-badge.json read through the same transport as its roadmap in the same run and compared against the packet&#x27;s recomputed figures — a divergence named with both figures and failing the run, a badge that cannot be read leaving the gauge UNMEASURED with its reason, never a stale figure carried as current — and every configured checkout named with its measured state (missing, unversioned, current, behind with the commit count, ahead, diverged, or unmeasured with its reason), whatever the read mode, writing nothing and moving no watermark.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-status-mechanism-check" data-command="status mechanism-check">
 <h3><code>gameright status mechanism-check</code></h3>

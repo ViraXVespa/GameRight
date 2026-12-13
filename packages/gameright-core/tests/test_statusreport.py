@@ -361,6 +361,9 @@ Active Work check: gadgets is named in the block, but no watched repo carries th
 Active Work check: the block and the boards disagree — the lines above name where.
 Next-step check: the checkpoint names no next steps in the shape the check reads (a line opening 'Next step ... :'), so there is nothing for the check to stand behind — either the steps stand in another shape, or none stand.
 Claims check: no claims stand on any watched board — the ledger is empty, as read.
+Gauges check: widgets's gauge is UNMEASURED — the repo carries no committed roadmap-badge.json on the surface its roadmap was read from, so there is no second figure to reconcile against; no badge figure is carried for it.
+Read paths: the configured checkout for widgets — checkout — is not a git checkout, so how far behind it stands cannot be measured; a checkout read from it would stand on an unversioned copy.
+Gauges check: no gauge that could be read disagrees; the unmeasured gauges and read paths above are named, not carried silently.
 
 Completed Work:
 -- widgets --
@@ -413,6 +416,13 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(found.fields["claims_check"], "clean")
         self.assertEqual(found.fields["claims_collisions"], 0)
         self.assertEqual(found.fields["claims_lapsed"], 0)
+        # The gauges (issue #511) print in the same area and
+        # carry their state in the same fields shape: this
+        # fixture's checkout carries no badge (unmeasured)
+        # and is no git checkout (named unversioned).
+        self.assertEqual(found.fields["gauges_check"], "flagged")
+        self.assertEqual(found.fields["gauges_diverged"], 0)
+        self.assertEqual(found.fields["gauges_unmeasured"], 1)
 
     def test_no_bullets_file_renders_no_notable_work(self):
         root = self.seeded_report_tree(bullets=None)
