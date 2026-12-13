@@ -26,6 +26,17 @@ whose prior figure was never recorded — that last refusal is
 self-healing, because the run that hits it records the current
 figure, and the next report carries the delta.
 
+The block itself is cross-checked against the boards the
+packet read (issue #493, ``gameright.core.statusactive``):
+every stream the block names must have live work — an open
+PR, or an open issue carrying a live §3 claim — and every
+stream with live work must be named. The verdicts are
+structured into the packet's ``active_work`` section, and
+any mismatch prints as plain-words lines in the rendered
+Active Work area; the render stands either way, because the
+report is the surface the finding belongs on. The standalone
+gate is ``gameright status active-check``.
+
 MCP classification (see ``gameright.core.mcp.ACCESS``): a report
 run is a **write** — it generates the packet, which writes the
 packet file and moves the requester's watermarks.
@@ -36,7 +47,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from . import statuspacket
+from . import statusactive, statuspacket
 from .found import Found, _root
 
 _HEADING_PREFIX = "## Active Work (machine-lifted"
@@ -215,6 +226,15 @@ def _render(
     ]
     for number, (name, work) in enumerate(entries, 1):
         lines.append(f"{number} - {name} - {work}")
+    active = packet.get("active_work")
+    if active:
+        # The cross-check's verdicts ride in the packet; the
+        # report prints them in the Active Work area — the
+        # agreement stated, a mismatch named line by line
+        # (issue #493). A packet built without the block's
+        # entries (a plain packet run's) carries no section,
+        # and nothing is printed for it here.
+        lines.extend(statusactive.section_lines(active))
     lines += ["", "Completed Work:"]
     blocks: list[list[str]] = []
     progress: list[str] = []
@@ -368,6 +388,7 @@ def build_report(
         mode_override=mode_override,
         read_override=read_override,
         now=now,
+        active_work=entries,
     )
     if packet is None or found.status == "FAIL":
         return found, None
@@ -375,16 +396,27 @@ def build_report(
     if problem:
         return _refusal(requester, "unsourced-field", problem)
     text = "\n".join(lines) + "\n"
-    return Found(
-        lines=lines,
-        status="PASS",
-        fields={
-            "requester": watch.requester,
-            "repos": len(packet["repos"]),
-            "active": len(entries),
-            "packet": found.fields.get("packet", ""),
-        },
-    ), text
+    fields = {
+        "requester": watch.requester,
+        "repos": len(packet["repos"]),
+        "active": len(entries),
+        "packet": found.fields.get("packet", ""),
+    }
+    active = packet.get("active_work")
+    if active:
+        # The render stands — the mismatch is printed on it,
+        # in the Active Work area — and the run's fields carry
+        # the check's state so a caller can gate on it without
+        # reading the text.
+        fields["active_check"] = active["state"]
+        fields["active_problems"] = sum(
+            1
+            for stream in active["streams"]
+            if stream["verdict"] in (
+                "named-not-live", "live-not-named", "named-not-watched",
+            )
+        )
+    return Found(lines=lines, status="PASS", fields=fields), text
 
 
 def report(ctx) -> tuple[str, dict]:

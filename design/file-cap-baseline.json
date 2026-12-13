@@ -21,13 +21,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 15838,
+    "bytes": 17282,
     "raises": [
       {
         "from": 13498,
         "to": 15838,
         "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
         "issue": "#475"
+      },
+      {
+        "from": 15838,
+        "to": 17282,
+        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
+        "issue": "#493"
       }
     ]
   },
@@ -45,13 +51,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 22019,
+    "bytes": 22137,
     "raises": [
       {
         "from": 21915,
         "to": 22019,
         "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
         "issue": "#475"
+      },
+      {
+        "from": 22019,
+        "to": 22137,
+        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
+        "issue": "#493"
       }
     ]
   },
@@ -64,20 +76,38 @@
     "bytes": 110355
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/statusactive.py",
+    "bytes": 21896,
+    "raises": [
+      {
+        "from": null,
+        "to": 21896,
+        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
+        "issue": "#493"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 80145,
+    "bytes": 81629,
     "raises": [
       {
         "from": 64770,
         "to": 80145,
         "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
         "issue": "#475"
+      },
+      {
+        "from": 80145,
+        "to": 81629,
+        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
+        "issue": "#493"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusreport.py",
-    "bytes": 15924,
+    "bytes": 17521,
     "raises": [
       {
         "from": null,
@@ -90,6 +120,12 @@
         "to": 15924,
         "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
         "issue": "#475"
+      },
+      {
+        "from": 15924,
+        "to": 17521,
+        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
+        "issue": "#493"
       }
     ]
   },
@@ -111,7 +147,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 13632
+    "bytes": 13633,
+    "raises": [
+      {
+        "from": 13632,
+        "to": 13633,
+        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
+        "issue": "#493"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_deps.py",
@@ -127,13 +171,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 11317,
+    "bytes": 11395,
     "raises": [
       {
         "from": 11251,
         "to": 11317,
         "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
         "issue": "#475"
+      },
+      {
+        "from": 11317,
+        "to": 11395,
+        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
+        "issue": "#493"
       }
     ]
   },
@@ -154,18 +204,36 @@
     "bytes": 28198
   },
   {
+    "path": "packages/gameright-core/tests/test_statusactive.py",
+    "bytes": 16326,
+    "raises": [
+      {
+        "from": null,
+        "to": 16326,
+        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
+        "issue": "#493"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
     "bytes": 53088
   },
   {
     "path": "packages/gameright-core/tests/test_statusreport.py",
-    "bytes": 20265,
+    "bytes": 21066,
     "raises": [
       {
         "from": null,
         "to": 20265,
         "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
         "issue": "#475"
+      },
+      {
+        "from": 20265,
+        "to": 21066,
+        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
+        "issue": "#493"
       }
     ]
   },
