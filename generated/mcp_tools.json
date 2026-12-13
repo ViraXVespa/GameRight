@@ -2,7 +2,7 @@
   "producer": {
     "gameright": "0.2.4",
     "commands": 94,
-    "registry_sha256": "fc52fc5eef0cba53dfc1de4d9f484798de8fd736cf157cf0a4d025594c1da8e9"
+    "registry_sha256": "0fe314264afafcaa454d525ff1d132f18d7b5ff3e21981ffdd24e086bb94798b"
   },
   "tools": [
     {
@@ -3129,10 +3129,10 @@
             "type": "string",
             "enum": [
               "lane",
-              "state",
-              "desk"
+              "desk",
+              "state"
             ],
-            "description": "List only: group every item by one label family read off its cited issues \u2014 lane, state or desk \u2014 instead of by milestone/pillar. Gated items name their gate (the item's `needs:`); disputed families list separately."
+            "description": "List only: group every item by one label family read off its cited issues instead of by milestone/pillar. Gated items name their gate (the item's `needs:`); disputed families list separately. The choices are the label layer's declared families (roadmap_labels.FAMILIES) \u2014 the CLI names no family of its own."
           },
           "dry_run": {
             "type": "boolean",

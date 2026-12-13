@@ -57,7 +57,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field as dc_field
 
 # The taxonomy families the derivation reads off cited issues,
-# in the order surfaces name them.
+# in the order surfaces name them. This tuple is the ONE
+# declaration of the family set — the derivation, the triage
+# renderer, the drift read and the CLI's --triage choices all
+# read it from here, so a family joins or leaves by editing
+# this line alone (plus the regenerated catalog surfaces).
 FAMILIES = ("lane", "desk", "state")
 
 # DD's state vocabulary. Other `state:` values are read as
@@ -80,27 +84,31 @@ TRIAGE_STATE_ORDER = (
 @dataclass
 class ItemLabels:
     """One cited item's label layer, derived live: the agreed
-    value per family (None when the family is absent or
-    disputed), the disputed families with their rival values,
-    the cited issues missing a family their siblings carry,
-    the item's triage state, and its gate (the item's
-    ``needs:`` when gated)."""
+    value per family, keyed by family name (absent when the
+    family is absent or disputed), the disputed families with
+    their rival values, the cited issues missing a family
+    their siblings carry, the item's triage state, and its
+    gate (the item's ``needs:`` when gated).
 
-    lane: str | None = None
-    desk: str | None = None
-    state: str | None = None
+    The values live in a dict keyed by the names in FAMILIES,
+    deliberately not one field per family: a new family (a
+    `door:` axis, say) joins by naming it in FAMILIES alone —
+    the machinery below is written against the dict and needs
+    no per-family code."""
+
+    values: dict[str, str] = dc_field(default_factory=dict)
     disputed: dict[str, tuple[str, ...]] = dc_field(default_factory=dict)
     missing: dict[str, tuple[int, ...]] = dc_field(default_factory=dict)
     triage_state: str = "planned"
     gate: str = ""
 
     def value(self, family: str) -> str | None:
-        return getattr(self, family)
+        return self.values.get(family)
 
 
 def family_values(label_sets: list[set[str]], family: str) -> set[str]:
     """The distinct values one family takes across a citation's
-    label sets — the `lane:` values of every cited issue, say."""
+    label sets."""
     prefix = f"{family}:"
     out: set[str] = set()
     for labels in label_sets:
@@ -112,8 +120,7 @@ def family_values(label_sets: list[set[str]], family: str) -> set[str]:
 
 def taxonomy_labels(labels: set[str]) -> list[tuple[str, str]]:
     """An issue's taxonomy labels as (family, value) pairs,
-    families in FAMILIES order, values sorted — the shape the
-    drift read's unclaimed-by-family report groups by."""
+    families in FAMILIES order, values sorted."""
     out: list[tuple[str, str]] = []
     for family in FAMILIES:
         prefix = f"{family}:"
@@ -163,9 +170,9 @@ def item_labels(
         if values and lacking:
             out.missing[family] = lacking
         if values:
-            setattr(out, family, next(iter(values)))
-    out.triage_state = triage_state(board_state, out.state)
-    if out.state == STATE_GATED:
+            out.values[family] = next(iter(values))
+    out.triage_state = triage_state(board_state, out.value("state"))
+    if out.value("state") == STATE_GATED:
         out.gate = needs
     return out
 
@@ -211,20 +218,21 @@ def reconciliation_lines(
                 f"item's {family} reads whole, or drop "
                 f"{family}:{agreed} from the others"
             )
-    if labels.state and board_state == "done":
+    state_label = labels.value("state")
+    if state_label and board_state == "done":
         out.append(
             f"item {item_id} derives done from its cited issues, "
-            f"but they carry state:{labels.state} — the state "
+            f"but they carry state:{state_label} — the state "
             "label outlived the work; drop the label, or reopen "
             "the work"
         )
-    if labels.state == STATE_GATED and not labels.gate:
+    if state_label == STATE_GATED and not labels.gate:
         out.append(
             f"item {item_id} is gated — its cited issues carry "
             "state:gated — but the item names no gate: add a "
             "`needs:` saying what it waits on"
         )
-    if labels.state == STATE_BUILDABLE and board_state == "in-progress":
+    if state_label == STATE_BUILDABLE and board_state == "in-progress":
         out.append(
             f"item {item_id} derives in-progress, but its cited "
             "issues carry state:buildable — the work has "
