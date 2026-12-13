@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status signal``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -419,6 +419,40 @@ def register(registry: Registry) -> None:
                 Arg(
                     "registry",
                     help="The approval-gates registry to verify, named directly: overrides the configured gates: path and the gates.md default, and the config is not loaded at all.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="signal",
+            group="status",
+            help="Print the go-signal for gated work, or refuse it in plain words: the approval-gates registry is read fresh, and every gate naming the work (--work) must stand RELEASED with its releasing event cited, or carry the Author's word on its entry as an Override — a WAITING or PARKED gate refuses, as do a defective or unreadable registry. Shadow (the default) advises; binding (signal: mode:) makes the printed text the signal. Reads only.",
+            handler="gameright.core.statussignal:signal",
+            args=(
+                Arg(
+                    "kind",
+                    help="The signal's kind: settled-build, release, shoot, send, or publish — the go-signals the registry's header names.",
+                ),
+                Arg(
+                    "work",
+                    help="The work the signal releases, named as the registry's entries name it: matched against every gate's title and held work.",
+                ),
+                Arg(
+                    "root",
+                    help="The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused when --registry names the registry directly.",
+                ),
+                Arg(
+                    "requester",
+                    help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its gates: path and signal: mode win over the top-level ones. Unused when --registry names the registry directly.",
+                ),
+                Arg(
+                    "registry",
+                    help="The approval-gates registry to consult, named directly: overrides the configured gates: path and the gates.md default, and the config is not loaded at all.",
+                ),
+                Arg(
+                    "mode",
+                    help="The gate's mode for this run: shadow (advise, pass either way) or binding (the printed text is the signal; a refusal fails). Wins over the configured signal: mode; undeclared everywhere, the run is shadow.",
                 ),
             ),
         )

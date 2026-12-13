@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.5 · registry: 103 commands · sha256: 667f3882b986fc05389e35ea58f677d84af4db7cdc15fa0f62cd3ebbd283ee4e
+Producer: gameright 0.2.5 · registry: 104 commands · sha256: 9604c343f557cc26663dfe55ddedaf0023064dc96d8f68619dfef83e9e9d6f2c
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1292,3 +1292,16 @@ Arguments:
 - `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in).
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool. An unconfigured name watches the default pool.
 - `--repo` (option, str, repeatable) — Watch this repo (owner/name) instead of the configured pool; repeatable.
+
+### `gameright status signal`
+
+Print the go-signal for gated work, or refuse it in plain words: the approval-gates registry is read fresh, and every gate naming the work (--work) must stand RELEASED with its releasing event cited, or carry the Author's word on its entry as an Override — a WAITING or PARKED gate refuses, as do a defective or unreadable registry. Shadow (the default) advises; binding (signal: mode:) makes the printed text the signal. Reads only.
+
+Arguments:
+
+- `--kind` (option, str) — The signal's kind: settled-build, release, shoot, send, or publish — the go-signals the registry's header names.
+- `--work` (option, str) — The work the signal releases, named as the registry's entries name it: matched against every gate's title and held work.
+- `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused when --registry names the registry directly.
+- `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its gates: path and signal: mode win over the top-level ones. Unused when --registry names the registry directly.
+- `--registry` (option, str) — The approval-gates registry to consult, named directly: overrides the configured gates: path and the gates.md default, and the config is not loaded at all.
+- `--mode` (option, str) — The gate's mode for this run: shadow (advise, pass either way) or binding (the printed text is the signal; a refusal fails). Wins over the configured signal: mode; undeclared everywhere, the run is shadow.

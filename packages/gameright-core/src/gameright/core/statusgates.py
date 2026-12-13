@@ -43,6 +43,15 @@ and verifies every entry:
   release standing on a report instead of a record.
   WAITING and PARKED gates need no evidence; they are
   reported as standing.
+- **the override record** — an entry may carry an
+  ``**Override:**`` field: the Author's word releasing
+  this one gate for one signal, recorded on the entry
+  (the signal gate's only override path, issue #526 —
+  there is no override a caller can pass in). An
+  override that cites nothing — no date, no source —
+  is an **uncited-override** defect, named on the same
+  principle as an uncited release: her word stands on
+  a record, or it does not stand.
 
 The section's state is ``sound`` when no defect stands,
 ``defective`` when any does, and ``unverified`` when
@@ -129,12 +138,15 @@ def parse_registry(text: str) -> list[dict]:
     """The registry's gate entries, in file order. Each
     entry: its id, its title, the fields it carries
     (``held_work`` / ``gate`` / ``state`` — the field's
-    text, or None when the entry does not carry it),
-    the state word its State line opens with (upper-
-    cased, or "" when it opens with none), whether its
-    State line cites a releasing event, and its shape
-    defects. Judgement lives in the verdict below; this
-    reads the grammar the registry is written in."""
+    text, or None when the entry does not carry it —
+    plus the optional ``releases_on`` and ``override``
+    fields), the state word its State line opens with
+    (upper-cased, or "" when it opens with none),
+    whether its State line cites a releasing event,
+    whether an override it carries cites the Author's
+    word, and its shape defects. Judgement lives in the
+    verdict below; this reads the grammar the registry
+    is written in."""
     entries: list[dict] = []
     current: dict | None = None
     last_key: str | None = None
@@ -147,6 +159,8 @@ def parse_registry(text: str) -> list[dict]:
                 "held_work": None,
                 "gate": None,
                 "state": None,
+                "releases_on": None,
+                "override": None,
             }
             entries.append(current)
             last_key = None
@@ -178,9 +192,15 @@ def parse_registry(text: str) -> list[dict]:
         elif label == "Gate" or label.startswith("Gates"):
             current["gate"] = rest
             last_key = "gate"
+        elif label == "Releases on":
+            current["releases_on"] = rest
+            last_key = "releases_on"
         elif label == "State":
             current["state"] = rest
             last_key = "state"
+        elif label == "Override":
+            current["override"] = rest
+            last_key = "override"
         else:
             last_key = None
     seen: set[str] = set()
@@ -205,6 +225,9 @@ def parse_registry(text: str) -> list[dict]:
         entry["cited"] = bool(entry["state"]) and _has_citation(
             entry["state"]
         )
+        entry["override_cited"] = bool(
+            entry["override"]
+        ) and _has_citation(entry["override"])
     return entries
 
 
@@ -256,6 +279,19 @@ def compute_section(
                         ),
                     }
                 )
+        if entry["override"] and not entry["override_cited"]:
+            defects.append(
+                {
+                    "kind": "uncited-override",
+                    "detail": (
+                        "carries an Override field that cites "
+                        "nothing — the Author's word recorded "
+                        "on the entry names a date and a source "
+                        "(a URL, an issue or PR reference, or a "
+                        "commit), or the override does not stand"
+                    ),
+                }
+            )
         if entry["state_word"] in STATES:
             counts[entry["state_word"].lower()] += 1
         counts["defects"] += len(defects)
@@ -264,6 +300,8 @@ def compute_section(
                 "id": entry["id"],
                 "title": entry["title"],
                 "state": entry["state_word"],
+                "override": bool(entry["override"]),
+                "override_cited": entry["override_cited"],
                 "defects": defects,
             }
         )
@@ -311,6 +349,7 @@ _DEFECT_WORDS = {
     "malformed": "is malformed: it {detail}",
     "unknown-state": "{detail}",
     "uncited-release": "{detail}",
+    "uncited-override": "{detail}",
 }
 
 
@@ -336,6 +375,15 @@ def section_lines(section: dict) -> list[str]:
                 lines.append(
                     f"Gates check: {name} — RELEASED, its "
                     "releasing event cited on the entry."
+                )
+            elif gate.get("override_cited"):
+                lines.append(
+                    f"Gates check: {name} — "
+                    f"{gate['state']}: the held work stands "
+                    "behind its gate, and an override stands "
+                    "on the entry — the Author's word, cited, "
+                    "releasing this gate for a signal that "
+                    "names it."
                 )
             else:
                 lines.append(
