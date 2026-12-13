@@ -55,7 +55,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 41747,
+    "bytes": 44632,
     "raises": [
       {
         "from": 16080,
@@ -98,6 +98,12 @@
         "to": 41747,
         "reason": "Incorporation: the gates check (issue #518): docs/status.md gains the gates-check section beside the other status checks, and the gates: key in the wired report's config list",
         "issue": "#518"
+      },
+      {
+        "from": 41747,
+        "to": 44632,
+        "reason": "issue #522: the rows-check section in docs/status.md \u2014 the drift gate's classes, precedence and standalone rationale are the feature's documentation",
+        "issue": "#522"
       }
     ]
   }

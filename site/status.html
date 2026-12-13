@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.5 · registry: 102 commands · sha256: 6711f040dd2465f9aa715d07fbf3c9c70e756c5ab9e0f4bb865028301877f2c9 -->
+<!-- producer: gameright 0.2.5 · registry: 103 commands · sha256: 667f3882b986fc05389e35ea58f677d84af4db7cdc15fa0f62cd3ebbd283ee4e -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -156,6 +156,16 @@ RESULT PASS requester=default repos=3 read=3 failed=0 mode=rolling packet=/tmp/s
 <p>Generate the status packet and render the status report from it in one run: the packet&#x27;s two clocks (the countdown to the nearest declared deadline, the span since the last report), Active Work lifted from the driver checkpoint&#x27;s machine-lifted block, Completed Work per repo, and the Progress lines — the only hand-written input is the bullets file the config names, holding each repo&#x27;s notable work. Run `gameright status about` for the design/status.yaml configuration example.</p>
 <p class="label">What it produces</p>
 <p>The finished status report in Vira&#x27;s fixed template, rendered in one run: the packet&#x27;s two clocks (the countdown to the nearest declared deadline, the span since the last report), Active Work lifted from the driver checkpoint&#x27;s machine-lifted block, Completed Work per repo with its roadmap-progress delta, and the Progress lines — the per-repo notable bullets are the only hand-written input, and any field the run cannot source is a plain-words refusal instead of a blank.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-rows-check" data-command="status rows-check">
+<h3><code>gameright status rows-check</code></h3>
+<p>Compare every open issue&#x27;s row: label with the row its derivation record names, on every watched board, and name each mismatch — disagreement, record without label, label without record, second label, undeclared row. An unread board is unverified, never clean. Reads only. Run `gameright status about` for the design/status.yaml configuration example.</p>
+<p class="label">What it produces</p>
+<p>The row: label cache drift verdict over every watched board: for each open issue the row derived from its derivation record — the body&#x27;s record first, then the first record-carrying comment, the derivation family&#x27;s precedence — is compared with the issue&#x27;s row: label, and every mismatch is named with the issue: a disagreement, a record standing without its label, a label standing without a record, two row: labels on one issue, and a record or label naming a row the board&#x27;s own design/code-map.md does not declare. Issues with neither record nor label are outside the triage system and counted, not named; a board that cannot be read is unverified, never clean, and the run fails on any state but clean. The check reads only — fixing a label on sight stays the desks&#x27; act.</p>
 <p class="label">Who it is for</p>
 <p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
 <p class="label">Try it</p>

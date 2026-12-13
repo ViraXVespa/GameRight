@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.2.5",
-    "commands": 102,
-    "registry_sha256": "6711f040dd2465f9aa715d07fbf3c9c70e756c5ab9e0f4bb865028301877f2c9"
+    "commands": 103,
+    "registry_sha256": "667f3882b986fc05389e35ea58f677d84af4db7cdc15fa0f62cd3ebbd283ee4e"
   },
   "tools": [
     {
@@ -3745,6 +3745,30 @@
               "github"
             ],
             "description": "Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub."
+          }
+        }
+      }
+    },
+    {
+      "name": "gameright_status_rows_check",
+      "description": "Compare every open issue's row: label with the row its derivation record names, on every watched board, and name each mismatch \u2014 disagreement, record without label, label without record, second label, undeclared row. An unread board is unverified, never clean. Reads only. Run `gameright status about` for the design/status.yaml configuration example.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "root": {
+            "type": "string",
+            "description": "The watching tree: holds design/status.yaml (default: the project tree the working directory is in)."
+          },
+          "requester": {
+            "type": "string",
+            "description": "Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml \u2014 its repo pool. An unconfigured name watches the default pool."
+          },
+          "repo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Watch this repo (owner/name) instead of the configured pool; repeatable."
           }
         }
       }

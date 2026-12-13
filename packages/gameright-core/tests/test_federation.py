@@ -54,7 +54,7 @@ class CoreOnlySurface(unittest.TestCase):
                 "status gates-check",
                 "status gauges-check", "status mechanism-check",
                 "status packet", "status receipts-check",
-                "status report",
+                "status report", "status rows-check",
             ],
         )
 
@@ -72,7 +72,7 @@ class CoreOnlySurface(unittest.TestCase):
                 "status gates-check",
                 "status gauges-check", "status mechanism-check",
                 "status packet", "status receipts-check",
-                "status report",
+                "status report", "status rows-check",
             ],
         )
 
