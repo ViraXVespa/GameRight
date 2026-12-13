@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.5 · registry: 97 commands · sha256: ef5ea91f620fc9d0c220a3ef15cd40ce6b312ee51b3c7c12d8bc8a109be3f128
+Producer: gameright 0.2.5 · registry: 98 commands · sha256: ffebefb70bcaf7eec408c717bcf3929a772cc52f0a9a505c763b10c8bd0e38bd
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1206,6 +1206,16 @@ Arguments:
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--job` (option, str) — Stamp this job id (from the tree's constitution table) into the emitted skeleton.
 - `--check` (option, str) — Validate the filled report at this path instead of emitting the skeleton.
+
+### `gameright status mechanism-check`
+
+Gate the driver checkpoint's next steps on live mechanisms (R6): every mechanism a step names — a board reference (#NNN), the laptop queue, a cron, a worker, a desk's claim loop — is resolved against its substrate, the boards through gh or the substrate command design/status.yaml declares under mechanisms: for its kind. A mechanism-less step is a defect, a spent or absent reference is named, and a mechanism the check cannot verify is reported unverified, never as standing. Reads only — no packet is generated and no watermark moves — and the run fails on any state but sound, so a cadence can gate on it. Run `gameright status about` for the design/status.yaml configuration example.
+
+Arguments:
+
+- `--root` (option, str) — The watching tree: holds design/status.yaml and the checkpoint it names (default: the project tree the working directory is in).
+- `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool, its checkpoint path, and its mechanism substrates. An unconfigured name watches the default pool.
+- `--repo` (option, str, repeatable) — Watch this repo (owner/name) instead of the configured pool; repeatable.
 
 ### `gameright status packet`
 

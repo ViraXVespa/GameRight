@@ -140,12 +140,19 @@ READ_SOURCES = ("checkout", "github")
 DEFAULT_READ = "checkout"
 DEFAULT_REQUESTER = "default"
 REPO_RE = re.compile(r"[^/\s]+/[^/\s]+$")
+# The mechanism kinds the checkpoint mechanism gate
+# (``gameright.core.statusmechanism``, issue #505) knows how to
+# stand behind: each kind a step can name, and each resolved
+# against a substrate the watch declares under ``mechanisms:``
+# — or named unverified when it declares none.
+MECHANISM_KINDS = ("queue", "cron", "worker")
 _CONFIG_KEYS = (
     "mode", "read", "repos", "requesters", "checkouts",
-    "deadlines", "checkpoint", "bullets",
+    "deadlines", "checkpoint", "bullets", "mechanisms",
 )
 _PROFILE_KEYS = (
     "mode", "repos", "read", "deadlines", "checkpoint", "bullets",
+    "mechanisms",
 )
 
 
@@ -240,6 +247,7 @@ class Profile:
     deadlines: dict[str, str] = field(default_factory=dict)
     checkpoint: str = ""
     bullets: str = ""
+    mechanisms: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -253,6 +261,7 @@ class Config:
     deadlines: dict[str, str] = field(default_factory=dict)
     checkpoint: str = ""
     bullets: str = ""
+    mechanisms: dict[str, str] = field(default_factory=dict)
 
 
 def _repo_list(raw: object, where: str, problems: list[str]) -> list[str]:
@@ -390,17 +399,63 @@ def _path_setting(raw: object, where: str, problems: list[str]) -> str:
     return raw.strip()
 
 
+def _mechanism_map(
+    raw: object, where: str, problems: list[str]
+) -> dict[str, str]:
+    """A ``mechanisms:`` setting: a mapping of mechanism kind
+    to the command that reads that kind's substrate for the
+    checkpoint mechanism gate (issue #505) — the laptop
+    queue's status command under ``queue``, a cron listing
+    under ``cron``, a running-worker listing under
+    ``worker``. A kind the gate does not know, or a command
+    that is not a non-empty string, is a config problem in
+    plain words: a substrate declared in a shape the gate
+    cannot run would read as silence at check time, and
+    silence is exactly what the gate exists to refuse."""
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        problems.append(
+            f"{where} must be a mapping of mechanism kind to "
+            f"the command that reads its substrate, one "
+            f"`kind: command` line each, not {raw!r}"
+        )
+        return {}
+    mechanisms: dict[str, str] = {}
+    for kind, command in raw.items():
+        kind = str(kind).strip()
+        if kind not in MECHANISM_KINDS:
+            problems.append(
+                f"{where} names mechanism kind {kind!r}; the "
+                f"kinds the gate can stand behind are "
+                f"{', '.join(MECHANISM_KINDS)}"
+            )
+            continue
+        if not isinstance(command, str) or not command.strip():
+            problems.append(
+                f"{where} mechanism {kind!r} is {command!r}; "
+                "a mechanism declares the command that reads "
+                "its substrate (for the queue, its status "
+                "command; for cron and worker, a command "
+                "printing the live set, one entry per line)"
+            )
+            continue
+        mechanisms[kind] = command.strip()
+    return mechanisms
+
+
 def _report_settings(
     raw: dict, where: str, problems: list[str]
-) -> tuple[dict[str, str], str, str]:
+) -> tuple[dict[str, str], str, str, dict[str, str]]:
     """The report wiring one config level declares: its
-    (deadlines, checkpoint, bullets), each parsed by the same
-    helpers at the top level and inside a profile, so the two
-    levels can never drift into different shapes."""
+    (deadlines, checkpoint, bullets, mechanisms), each parsed
+    by the same helpers at the top level and inside a profile,
+    so the two levels can never drift into different shapes."""
     return (
         _deadline_map(raw.get("deadlines"), f"{where} deadlines", problems),
         _path_setting(raw.get("checkpoint"), f"{where} checkpoint", problems),
         _path_setting(raw.get("bullets"), f"{where} bullets", problems),
+        _mechanism_map(raw.get("mechanisms"), f"{where} mechanisms", problems),
     )
 
 
@@ -438,6 +493,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
         config.deadlines,
         config.checkpoint,
         config.bullets,
+        config.mechanisms,
     ) = _report_settings(data, CONFIG_REL, problems)
     raw_profiles = data.get("requesters")
     if raw_profiles is not None:
@@ -491,6 +547,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                         profile.deadlines,
                         profile.checkpoint,
                         profile.bullets,
+                        profile.mechanisms,
                     ) = _report_settings(
                         raw_profile,
                         f"{CONFIG_REL} requester {name!r}",
@@ -527,8 +584,9 @@ class Watch:
     """One run's resolved watch: who is asking, what pool, what
     mode, where each repo's roadmap is read from, and the report
     wiring the run carries (the declared deadlines the packet
-    counts down from, and the checkpoint/bullets paths
-    ``status report`` reads)."""
+    counts down from, the checkpoint/bullets paths
+    ``status report`` reads, and the mechanism substrate
+    commands the mechanism gate reads)."""
 
     requester: str
     mode: str
@@ -538,6 +596,7 @@ class Watch:
     deadlines: dict[str, str] = field(default_factory=dict)
     checkpoint: str = ""
     bullets: str = ""
+    mechanisms: dict[str, str] = field(default_factory=dict)
 
     def read_for(self, repo: str) -> str:
         """The read source for one repo: its per-repo entry when
@@ -588,6 +647,14 @@ def resolve_watch(
     )
     checkpoint = (profile.checkpoint if profile else "") or config.checkpoint
     bullets = (profile.bullets if profile else "") or config.bullets
+    # The mechanism substrates layer like the deadlines: a
+    # profile that declares any replaces the top-level map
+    # whole (a profile's substrates are its own).
+    mechanisms = (
+        profile.mechanisms
+        if profile is not None and profile.mechanisms
+        else config.mechanisms
+    )
     deduped: list[str] = []
     for repo in repos:
         if repo not in deduped:
@@ -596,6 +663,7 @@ def resolve_watch(
         requester=requester, mode=mode, repos=deduped,
         read=read, read_repos=read_repos,
         deadlines=dict(deadlines), checkpoint=checkpoint, bullets=bullets,
+        mechanisms=dict(mechanisms),
     )
 
 
@@ -638,15 +706,16 @@ def about_lines() -> list[str]:
     an addition that would silently truncate fails there first.
     The separator line after the example is the line the
     ``active-check`` command's own list entry cost (issue
-    #493): the budget is spent deliberately, never silently."""
+    #493), and the separator after this header is the line
+    ``mechanism-check``'s entry cost (issue #505): the budget
+    is spent deliberately, never silently."""
     return [
         "Configuration — design/status.yaml in the watching tree (the routes.yaml subset: block style, no YAML library; optional — pass --repo to skip it).",
-        "",
         *CONFIG_EXAMPLE.splitlines(),
         "mode — the default output mode: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.",
         "read — where each repo's roadmap is read from: checkout (the default when no read is declared) reads the local copy named in checkouts:, github reads the file from the repo's default branch on GitHub through gh, so no stale local copy can freeze the numbers. A profile may name its own read, --read overrides one run, and the top-level read: may instead be a map — a default: entry plus one entry per repo — for a mixed pool.",
         "repos — the default pool: the repos the default requester watches, one `- owner/name` line each.",
-        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, every requester tracks its own watermarks, and --requester <name> selects a profile (an unconfigured name watches the default pool). A profile (or the top level) may also declare the report wiring: deadlines: — a name → instant map the packet counts down from — and the checkpoint:/bullets: paths `status report` reads.",
+        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, every requester tracks its own watermarks, and --requester <name> selects a profile (an unconfigured name watches the default pool). A profile (or the top level) may also declare the report wiring: deadlines: — a name → instant map the packet counts down from — the checkpoint:/bullets: paths `status report` reads, and the mechanisms: substrate commands the mechanism gate reads.",
         "checkouts — owner/name → the path of that repo's local checkout; the checkout roadmap read stands on it, and in checkout mode a repo with no checkout configured gets no roadmap section. The packet names the checkout's HEAD and whether its roadmap file has uncommitted changes, so a stale copy is visible in the packet itself. In github mode a checkouts: entry is not used for the roadmap read at all.",
     ]
 
@@ -1774,6 +1843,7 @@ def build_packet(
     dry_run: bool = False,
     now: datetime | None = None,
     active_work: list[tuple[str, str]] | None = None,
+    next_steps: list[dict] | None = None,
 ) -> tuple[Found, dict | None]:
     """Build one packet over the resolved watch. Returns
     (Found, packet) — the packet dict is None when the run refused
@@ -1797,7 +1867,15 @@ def build_packet(
     (the report, which validated them before generation) gets
     the cross-check section beside the repo sections: see
     ``gameright.core.statusactive``. A plain packet run passes
-    none and carries no such section."""
+    none and carries no such section.
+
+    The same caller may carry the checkpoint's parsed next
+    steps, and then the packet also carries the mechanism
+    gate's section (``gameright.core.statusmechanism``, issue
+    #505): each step's named mechanisms resolved against the
+    boards this run read, the issue states it read beside
+    them, and the substrate commands the watch declares. The
+    gate reads only, exactly as the cross-check does."""
     moment = now if now is not None else datetime.now(timezone.utc)
     config, problems = load_config(root)
     if problems:
@@ -1832,6 +1910,7 @@ def build_packet(
     per_requester = marks.get(watch.requester, {})
     clocks = _clocks(watch, per_requester, moment)
     sections: list[dict] = []
+    states_by_repo: dict[str, dict] = {}
     read_ok: list[str] = []
     failed: list[str] = []
     held: list[str] = []
@@ -1850,6 +1929,7 @@ def build_packet(
             lines.append(f"{repo}: not read — {read_problem}; its watermark did not move.")
         else:
             read_ok.append(repo)
+            states_by_repo[repo] = issue_states
             section["read"] = "ok"
             section["window"] = {
                 "since": _iso(since) if since is not None else None,
@@ -1927,6 +2007,26 @@ def build_packet(
 
         packet["active_work"] = statusactive.section_for_packet(
             active_work, sections, moment
+        )
+    if next_steps is not None:
+        # The checkpoint mechanism gate (issue #505): the same
+        # caller hands the checkpoint's parsed next steps in,
+        # and the gate is computed here, over this run's own
+        # repo read (the open sets and issue states above), the
+        # claims read the cross-check already made when it
+        # stands in the packet, and the substrate commands the
+        # watch declares — so the packet carries the verdicts
+        # beside the state they judge.
+        from . import statusmechanism
+
+        packet["mechanisms"] = statusmechanism.section_for_packet(
+            next_steps,
+            sections,
+            states_by_repo,
+            packet.get("active_work"),
+            watch.mechanisms,
+            root,
+            moment,
         )
     fields: dict = {
         "requester": watch.requester,

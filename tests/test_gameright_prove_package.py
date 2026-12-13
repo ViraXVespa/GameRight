@@ -51,7 +51,7 @@ ids = sorted(c.id for c in registry.commands())
 assert ids == [
     "doc changelog", "doc mcp", "prove about", "prove catalogs", "prove contracts",
     "prove deps", "prove docs-size", "prove file-cap", "prove load-graph",
-    "prove prove", "prove selftests", "setup about", "setup ci", "setup starter", "status about", "status active-check", "status bot-status", "status cluster-report", "status packet", "status report",
+    "prove prove", "prove selftests", "setup about", "setup ci", "setup starter", "status about", "status active-check", "status bot-status", "status cluster-report", "status mechanism-check", "status packet", "status report",
 ], ids
 
 # The contract check passes over the partial registry: every handler
