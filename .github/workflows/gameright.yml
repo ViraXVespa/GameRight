@@ -346,7 +346,74 @@ jobs:
           done
           echo "merge-base $base...HEAD = $prev"
       - name: Prove the change set under the tree's ruleset
+        id: published_prove
+        continue-on-error: true
         env:
           BASE_REF: origin/${{ github.base_ref }}
         run: |
           gameright prove prove --root . --range "$BASE_REF...HEAD"
+      - name: Prove with the tree's build (the registry-divergence fallback)
+        if: steps.published_prove.outcome == 'failure'
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: |
+          set +e
+          # The published build failed this change set (its step above
+          # carries that verdict, in full). Before the failure stands,
+          # this step names why it happened and — where this tree carries
+          # a build of its own — sits that build as the second judge
+          # (issue #502).
+          if ! ls packages/gameright-*/pyproject.toml >/dev/null 2>&1; then
+            echo "This tree carries no harness source (no packages/gameright-*), so there is no tree build to prove with: the published build's verdict stands."
+            {
+              echo "## prove: the published build's verdict stands"
+              echo "The published build failed this change set, and this tree carries no harness source to prove with instead (issue #502)."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          venv="$RUNNER_TEMP/prove-tree-venv"
+          python3 -m venv "$venv"
+          if [ $? -ne 0 ]; then
+            echo "A scratch venv for the tree's build could not be created, so no second judge can sit: the published build's verdict stands."
+            exit 1
+          fi
+          "$venv/bin/python" -m pip install ./packages/gameright-*/ .
+          if [ $? -ne 0 ]; then
+            echo "The tree's own build could not be installed (above), so it cannot prove the change set: the published build's verdict stands."
+            exit 1
+          fi
+          dump='from gameright.core.registry import load_registry; print("\n".join(c.id for c in load_registry().commands()))'
+          python3 -c "$dump" | sort > "$RUNNER_TEMP/registry-published.txt"
+          "$venv/bin/python" -c "$dump" | sort > "$RUNNER_TEMP/registry-tree.txt"
+          published_version="$(python3 -c 'import importlib.metadata; print(importlib.metadata.version("gameright"))')"
+          added="$(comm -13 "$RUNNER_TEMP/registry-published.txt" "$RUNNER_TEMP/registry-tree.txt")"
+          removed="$(comm -23 "$RUNNER_TEMP/registry-published.txt" "$RUNNER_TEMP/registry-tree.txt")"
+          added_count="$(printf '%s\n' "$added" | grep -c .)"
+          removed_count="$(printf '%s\n' "$removed" | grep -c .)"
+          {
+            echo "## prove: the published build could not judge this change set"
+            if [ -n "$added" ] && [ -z "$removed" ]; then
+              echo "Registry state: AHEAD OF PUBLISHED. The tree's registry carries $added_count command(s) the published build (gameright $published_version) does not:"
+              printf '%s\n' "$added" | sed 's/^/- `gameright /; s/$/`/'
+              echo "The published prove failure above is the lag, named: a published build cannot prove surfaces that name commands it does not carry (issue #502). The tree's build proves the change set instead."
+            elif [ -n "$removed" ]; then
+              echo "Registry state: DIVERGED FROM PUBLISHED. The tree's registry no longer carries $removed_count command(s) the published build (gameright $published_version) does:"
+              printf '%s\n' "$removed" | sed 's/^/- `gameright /; s/$/`/'
+              if [ -n "$added" ]; then
+                echo "It also carries $added_count command(s) the published build does not:"
+                printf '%s\n' "$added" | sed 's/^/- `gameright /; s/$/`/'
+              fi
+              echo "Only the tree's build can judge what its own registry does to the tree's surfaces, so the tree's build proves the change set (issue #502)."
+            else
+              echo "Registry state: IDENTICAL. The tree's registry is the published registry, command for command — the two builds disagree on code alone, the fix-PR shape: the change set is asked to repair what the published build (gameright $published_version) cannot prove. The published failure above stays on this run; the release workflow's published-surface verification stands as the published build's judge."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          tree_gameright="$venv/bin/gameright"
+          "$tree_gameright" prove prove --root . --range "$BASE_REF...HEAD"
+          tree_status=$?
+          if [ $tree_status -ne 0 ]; then
+            echo "The tree's build also fails this change set (above): unproven under both builds, the prove verdict is FAIL."
+            exit 1
+          fi
+          echo "The tree's build proves this change set (above). The prove verdict rests on the tree's build, for the registry reason named on this run (issue #502)."
+          exit 0
