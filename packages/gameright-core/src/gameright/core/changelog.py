@@ -68,6 +68,7 @@ from .changelogpool import (
     Version,
     apply_bump,
     declared_reset,
+    declared_version,
     largest_bump,
     load_entries,
     next_version,
@@ -326,18 +327,74 @@ class Verdict:
     version: Version | None = None
     ships: bool | None = None
     migrated: int = 0
+    tolerated: int = 0  # release leftovers labelled for a later version (#152)
 
 
 def _is_entry_path(path: str) -> bool:
     return path.startswith(UNRELEASED_REL + "/") and path.endswith(".md")
 
 
+def _release_pending_scope(
+    cs: ChangeSet, expected: Version | None, restart: Version | None,
+    problems: list[str],
+) -> int:
+    """Judge a release's leftover entries against its version (#152).
+
+    Vira's ruling (2026-12-13): a release requires only its own
+    version's entries be clear — entries labelled for a later version
+    are the labelled next pool and may sit in the pool during the
+    release. A leftover entry's version is the one it declares for
+    itself (``declared_version``: its reset target, else its label).
+    An entry declaring the release's version or an earlier one blocks:
+    it belongs to this release or to a pool already gone — in a
+    sequential repo an earlier label is a step on the chain this
+    release takes, in a pooled repo a stale label from an earlier
+    pool — and either way it is named, never silently tolerated. Two
+    exceptions keep the whole-pool rule: a restart, which redraws the
+    version line so no label reads as "later" across it, and a
+    release whose version could not be derived, where there is
+    nothing to scope against. Leftover entries whose reset
+    declarations conflict declare no derivable version at all; that
+    fails plainly rather than passing as a next pool. Returns the
+    count of tolerated (later-version) entries.
+    """
+    if not cs.pending:
+        return 0
+    try:
+        declared_reset(cs.pending)
+    except EntryError as exc:
+        problems.append(f"the pending entries' version cannot be derived: {exc}")
+        return 0
+    if restart is not None or expected is None:
+        names = ", ".join(entry.name for entry in cs.pending)
+        problems.append(f"a release leaves no entries pending, but found: {names}")
+        return 0
+
+    def at_or_before(entry: Entry) -> bool:
+        declared = declared_version(entry)
+        return (declared.major, declared.minor, declared.patch) <= (
+            expected.major, expected.minor, expected.patch,
+        )
+
+    blocking = [entry for entry in cs.pending if at_or_before(entry)]
+    if blocking:
+        names = ", ".join(entry.name for entry in blocking)
+        problems.append(
+            f"a release leaves no entries pending that derive {expected} "
+            f"or an earlier version, but found: {names}"
+        )
+    return len(cs.pending) - len(blocking)
+
+
 def check_changeset(cs: ChangeSet) -> Verdict:
     """Validate one change set against the scheme's rules.
 
     A normal change set carries exactly one new (or corrected) entry and
-    deletes none. A release change set deletes pending entries, changes
-    CHANGELOG.md, and leaves no entries pending; its new top version must
+    deletes none. A release change set deletes pending entries and
+    changes CHANGELOG.md; it may leave pending only entries labelled
+    for a later version — the labelled next pool (issue #152; a
+    restart, which redraws the version line, still consumes the whole
+    pool — see ``_release_pending_scope``). Its new top version must
     be the version the consumed entries derive under the repo's mode —
     or the restart target a consumed entry declares with ``reset:`` —
     and the package version file must match it. In a sequential repo a
@@ -349,9 +406,6 @@ def check_changeset(cs: ChangeSet) -> Verdict:
         mode = "release"
         if cs.touched:
             problems.append("a release adds no new entry, but this change adds one")
-        if cs.pending:
-            names = ", ".join(entry.name for entry in cs.pending)
-            problems.append(f"a release leaves no entries pending, but found: {names}")
         derived = derive_version(cs.base, cs.removed, cs.derivation)
         restart = declared_reset(cs.removed)
         if (
@@ -367,9 +421,11 @@ def check_changeset(cs: ChangeSet) -> Verdict:
             # change — invisible among the consumed entries, which are
             # read from the base. The check validates the restart's
             # internal consistency instead (top heading against the
-            # version file below; the whole pool consumed, above).
+            # version file below; the whole pool consumed, in
+            # _release_pending_scope).
             restart = cs.new_versions[0]
         expected = restart if restart is not None else derived
+        tolerated = _release_pending_scope(cs, expected, restart, problems)
         if expected is None:
             problems.append("release deletes no parseable entries")
         else:
@@ -389,7 +445,10 @@ def check_changeset(cs: ChangeSet) -> Verdict:
                     f"package version is {cs.version_file}; the release derives {expected}"
                 )
         ships = any(entry.ship for entry in cs.removed)
-        return Verdict(not problems, mode, problems, expected, ships, len(cs.migrated))
+        return Verdict(
+            not problems, mode, problems, expected, ships,
+            len(cs.migrated), tolerated,
+        )
     if cs.removed:
         problems.append(
             "entries were deleted but CHANGELOG.md did not change — "
@@ -946,6 +1005,13 @@ def changelog(ctx) -> tuple[str, dict]:
             "changelog's Unreleased section into entry files (migration, "
             "not new entries)"
         )
+    if verdict.tolerated:
+        ctx.out.line(
+            f"note: {verdict.tolerated} pending "
+            f"entr{'y is' if verdict.tolerated == 1 else 'ies are'} labelled "
+            "for a later version — the next pool, which a release may "
+            "leave pending (issue #152)"
+        )
     for problem in verdict.problems:
         ctx.out.line(f"problem: {problem}")
     fields: dict = {"action": "check", "mode": verdict.mode, "derivation": cs.derivation}
@@ -953,4 +1019,6 @@ def changelog(ctx) -> tuple[str, dict]:
         fields["version"] = str(verdict.version)
     if verdict.ships is not None:
         fields["ships"] = "yes" if verdict.ships else "no"
+    if verdict.tolerated:
+        fields["tolerated"] = verdict.tolerated
     return ("PASS" if verdict.ok else "FAIL"), fields

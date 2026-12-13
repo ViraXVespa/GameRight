@@ -159,6 +159,15 @@ def load_entries(unreleased: Path) -> tuple[list[Entry], list[str]]:
         except OSError as exc:
             problems.append(f"{path.name}: unreadable ({exc})")
     return entries, problems
+def declared_version(entry: Entry) -> Version:
+    """The version one entry declares for itself: its ``reset:``
+    target when it carries one — a declaration wins outright, as
+    it does in derivation — else the version its filename labels
+    it for. The release check scopes a release's leftover entries
+    by this declaration (issue #152)."""
+    return entry.reset if entry.reset is not None else entry.label
+
+
 def declared_reset(entries: list[Entry]) -> Version | None:
     """The version-line restart target declared by a pool, if any.
 
