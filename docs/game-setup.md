@@ -190,13 +190,16 @@ DepthDriver's own documentation's job, not this page's.
 - **No bug-report relay.** The relay is production
   infrastructure for shipped builds and stays with the game
   repos.
-- **The shot flows' live retest is still owed.** The shot
-  toolset's capture/flow/movie/fullmap paths are verified by
-  its own suite; their live end-to-end validation runs against
-  a real game once one implements the protocol — the frozen
-  demo can no longer be driven through GameRight (it parses
-  only the old `--wdb-shot-*` flags), by the recorded trade in
-  the toolset's package README.
+- **The shot flows' live retest has run.** The shot toolset's
+  capture/flow paths took their live end-to-end validation
+  against the new WhatDwellsBelow game, which implements the
+  `--gameright-shot-*` protocol from the start
+  (WhatDwellsBelow PR #74, merged 2026-12-08): captures and
+  flows passed there, and the scenes that game does not have
+  are refused plainly by name. The frozen demo can still no
+  longer be driven through GameRight (it parses only the old
+  `--wdb-shot-*` flags), by the recorded trade in the
+  toolset's package README.
 - **Some demo analyses were not portable** and did not come
   across: the bake inputs/leak/roof/soles analyses (they read
   one game's own hub bake data) and movie's `--refs` two-ref
