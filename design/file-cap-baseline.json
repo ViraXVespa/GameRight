@@ -29,7 +29,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 20582,
+    "bytes": 22393,
     "raises": [
       {
         "from": 13498,
@@ -54,6 +54,12 @@
         "to": 20582,
         "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
         "issue": "#508"
+      },
+      {
+        "from": 20582,
+        "to": 22393,
+        "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#511"
       }
     ]
   },
@@ -71,7 +77,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 22344,
+    "bytes": 22508,
     "raises": [
       {
         "from": 21915,
@@ -96,6 +102,12 @@
         "to": 22344,
         "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
         "issue": "#508"
+      },
+      {
+        "from": 22344,
+        "to": 22508,
+        "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#511"
       }
     ]
   },
@@ -132,6 +144,18 @@
     ]
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/statusgauges.py",
+    "bytes": 30954,
+    "raises": [
+      {
+        "from": null,
+        "to": 30954,
+        "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#511"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/statusmechanism.py",
     "bytes": 37684,
     "raises": [
@@ -151,7 +175,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 87562,
+    "bytes": 89192,
     "raises": [
       {
         "from": 64770,
@@ -176,12 +200,18 @@
         "to": 87562,
         "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
         "issue": "#508"
+      },
+      {
+        "from": 87562,
+        "to": 89192,
+        "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#511"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusreport.py",
-    "bytes": 20660,
+    "bytes": 22064,
     "raises": [
       {
         "from": null,
@@ -212,6 +242,12 @@
         "to": 20660,
         "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
         "issue": "#508"
+      },
+      {
+        "from": 20660,
+        "to": 22064,
+        "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#511"
       }
     ]
   },
@@ -265,7 +301,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 11525,
+    "bytes": 11603,
     "raises": [
       {
         "from": 11251,
@@ -290,6 +326,12 @@
         "to": 11525,
         "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
         "issue": "#508"
+      },
+      {
+        "from": 11525,
+        "to": 11603,
+        "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#511"
       }
     ]
   },
@@ -334,6 +376,18 @@
     ]
   },
   {
+    "path": "packages/gameright-core/tests/test_statusgauges.py",
+    "bytes": 24355,
+    "raises": [
+      {
+        "from": null,
+        "to": 24355,
+        "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#511"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/tests/test_statusmechanism.py",
     "bytes": 25285,
     "raises": [
@@ -353,11 +407,11 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 53070
+    "bytes": 52984
   },
   {
     "path": "packages/gameright-core/tests/test_statusreport.py",
-    "bytes": 21743,
+    "bytes": 22716,
     "raises": [
       {
         "from": null,
@@ -382,6 +436,12 @@
         "to": 21743,
         "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
         "issue": "#508"
+      },
+      {
+        "from": 21743,
+        "to": 22716,
+        "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#511"
       }
     ]
   },

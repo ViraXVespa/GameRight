@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.5 · registry: 99 commands · sha256: ba57f8b9b9b21a64dbddb0746954ba1fcbf1b989ef2bbcca89873117d10e2df0
+Producer: gameright 0.2.5 · registry: 100 commands · sha256: 875e7e56ea36c63582b18910b01eb3254c8a1dc3b1b75c2cfcd6cf00295cf583
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1216,6 +1216,16 @@ Arguments:
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--job` (option, str) — Stamp this job id (from the tree's constitution table) into the emitted skeleton.
 - `--check` (option, str) — Validate the filled report at this path instead of emitting the skeleton.
+
+### `gameright status gauges-check`
+
+Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is read through the same transport as its roadmap (GitHub in github mode, the configured checkout in checkout mode) in the same run and compared against the packet's recomputed figures — a divergence is named with both figures and fails the run, and a badge that cannot be read in the run leaves the gauge UNMEASURED with its reason, never a stale figure carried as current. Every checkout design/status.yaml configures is named with its measured state (missing, unversioned, current, behind with the commit count, ahead, diverged, or unmeasured with its reason), whatever the read mode, so a dormant entry is never a silent one. Reads only — no packet is generated and no watermark moves. Run `gameright status about` for the design/status.yaml configuration example.
+
+Arguments:
+
+- `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in).
+- `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool and read source. An unconfigured name watches the default pool.
+- `--repo` (option, str, repeatable) — Watch this repo (owner/name) instead of the configured pool; repeatable.
 
 ### `gameright status mechanism-check`
 

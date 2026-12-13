@@ -378,6 +378,9 @@
     "status claims-check": {
       "produces": "The claims ledger across the watched repos: every contributor-protocol §3 claim on every open issue, parsed in the full grammar (Agent/Row/Date) — who holds what, since when, and each claim's liveness computed over the protocol's 48 hours from its last activity (the claim, a later progress note, or an open PR that references the issue). Two live claims on one issue are a collision, named with both claimants, and fail the run; a lapsed claim is flagged on the ledger, and a claim comment that fails the grammar is named malformed with its defect — writing nothing, and moving no watermark."
     },
+    "status gauges-check": {
+      "produces": "The roadmap gauges cross-checked at read time: each watched repo's committed roadmap-badge.json read through the same transport as its roadmap in the same run and compared against the packet's recomputed figures — a divergence named with both figures and failing the run, a badge that cannot be read leaving the gauge UNMEASURED with its reason, never a stale figure carried as current — and every configured checkout named with its measured state (missing, unversioned, current, behind with the commit count, ahead, diverged, or unmeasured with its reason), whatever the read mode, writing nothing and moving no watermark."
+    },
     "status packet": {
       "examples": [
         "status-packet"
