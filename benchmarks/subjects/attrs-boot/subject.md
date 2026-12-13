@@ -1,7 +1,13 @@
 # Subject: attrs — the boot-context battery (generic path)
 
 - **Repo:** https://github.com/python-attrs/attrs
-- **Pinned commit:** `024bf01` (the tree adopted under #97)
+- **Pinned commit:** `024bf01` — the upstream commit the adoption
+  was built ON. The adopted tree itself is a later state (adoption
+  commit `81d1769` in the adopted checkout, plus two follow-ups;
+  adopted HEAD `325ac17`): both arms run in the ADOPTED tree, never
+  in the pin. (This line's earlier wording — "the tree adopted" —
+  caused the 2026-12-13 staging error that staged the pin instead
+  of the adopted tree; the two commits are named distinctly now.)
 - **License:** MIT (verified from its LICENSE file during #97)
 - **Size at the pin:** 19 Python modules under `src/` (13 in
   `src/attr/`, 6 in `src/attrs/`), plus tests and docs.
