@@ -1,7 +1,15 @@
 [
   {
     "path": "CHANGELOG.md",
-    "bytes": 380132
+    "bytes": 427967,
+    "raises": [
+      {
+        "from": 380132,
+        "to": 427967,
+        "reason": "Release 0.2.5: CHANGELOG.md grows by the assembled 0.2.5 section (23 entries) \u2014 the standing release-completion banking, as at 0.2.4 (PR #448)",
+        "issue": "#490"
+      }
+    ]
   },
   {
     "path": "README.md",
