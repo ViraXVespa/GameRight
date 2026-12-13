@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -342,6 +342,29 @@ def register(registry: Registry) -> None:
                 Arg(
                     "requester",
                     help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool. An unconfigured name watches the default pool.",
+                ),
+                Arg(
+                    "repo",
+                    many=True,
+                    help="Watch this repo (owner/name) instead of the configured pool; repeatable.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="gauges-check",
+            group="status",
+            help="Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is read through the same transport as its roadmap (GitHub in github mode, the configured checkout in checkout mode) in the same run and compared against the packet's recomputed figures — a divergence is named with both figures and fails the run, and a badge that cannot be read in the run leaves the gauge UNMEASURED with its reason, never a stale figure carried as current. Every checkout design/status.yaml configures is named with its measured state (missing, unversioned, current, behind with the commit count, ahead, diverged, or unmeasured with its reason), whatever the read mode, so a dormant entry is never a silent one. Reads only — no packet is generated and no watermark moves. Run `gameright status about` for the design/status.yaml configuration example.",
+            handler="gameright.core.statusgauges:gauges_check",
+            args=(
+                Arg(
+                    "root",
+                    help="The watching tree: holds design/status.yaml (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "requester",
+                    help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool and read source. An unconfigured name watches the default pool.",
                 ),
                 Arg(
                     "repo",

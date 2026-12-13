@@ -1371,10 +1371,7 @@ class ConfigExampleTests(unittest.TestCase):
         self.assertEqual(gadget.repos, ["acme/gadgets"])
         self.assertEqual(
             config.checkouts,
-            {
-                "acme/widgets": "~/workspace/widgets",
-                "acme/gadgets": "~/workspace/gadgets",
-            },
+            {"acme/widgets": "~/workspace/widgets"},
         )
         watch = statuspacket.resolve_watch(config, "hub", None, "")
         self.assertEqual(watch.mode, "archive")
