@@ -2,7 +2,7 @@
   "producer": {
     "gameright": "0.2.4",
     "commands": 94,
-    "registry_sha256": "3b5195fcd13a0c438374bd1d6ae91025211395fe547ba22d55d060f2225489aa"
+    "registry_sha256": "fc52fc5eef0cba53dfc1de4d9f484798de8fd736cf157cf0a4d025594c1da8e9"
   },
   "tools": [
     {
@@ -3124,6 +3124,15 @@
           "repo": {
             "type": "string",
             "description": "The GitHub repo as owner/name for board reads \u2014 derivation in list/show/render/check, plus issues and sync (default: inferred from the tree's git origin)."
+          },
+          "triage": {
+            "type": "string",
+            "enum": [
+              "lane",
+              "state",
+              "desk"
+            ],
+            "description": "List only: group every item by one label family read off its cited issues \u2014 lane, state or desk \u2014 instead of by milestone/pillar. Gated items name their gate (the item's `needs:`); disputed families list separately."
           },
           "dry_run": {
             "type": "boolean",

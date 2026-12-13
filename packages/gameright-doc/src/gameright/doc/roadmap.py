@@ -136,13 +136,32 @@ for the derivation pass rather than failing an offline run or
 silently passing it. A partial read is no read: one unreadable
 cited issue degrades the whole derivation.
 
+**The label layer** (#465) rides on the same read: the
+taxonomy labels a cited item's issues carry — ``lane:``,
+``desk:`` and ``state:`` — derive its lane, desk and triage
+state, under the agreement and precedence rules stated in
+``roadmap_labels`` (a disputed family is reported, never
+silently picked; the board's done outranks every label; the
+progress state still derives from the board alone).
+``list --triage lane|state|desk`` groups every item by one
+family; ``show`` names an item's labels; the committed
+renders stay at summary granularity. When the board cannot
+be read, no labels derive either, and the same source-state /
+UNMEASURED note covers them.
+
 The ``issues`` action reconciles the two sides read-only,
 through the ``gh`` CLI: it reports issues carrying a group
 label no item claims, items naming an issue that lacks their
 group's label, and disagreements between the board and the
 stored fallback statuses (a closed issue whose item's stored
 status is not done, an open issue whose item's stored status
-is done).
+is done). Since #465 it also reports the label layer's drift
+(disputed families, partially labelled citations, `state:`
+labels the board contradicts) and, from one unfiltered sweep
+read, issues carrying only taxonomy labels that no item
+claims, by family — the holding-pen report a backfill pass
+consumes; a sweep that cannot be read is named, not skipped
+silently.
 
 The ``sync`` action is the one deliberate bridge from GitHub
 back into the source (Vira's automation loop: tag on GitHub,
@@ -196,6 +215,7 @@ from datetime import date
 from pathlib import Path
 
 from . import docio
+from . import roadmap_labels
 from gameright.core.found import (
     Found,
     _action_result,
@@ -2384,7 +2404,23 @@ def _issue_suffix(it: Item) -> str:
     return f" — #{it.issue}" if it.issue else ""
 
 
-def _do_list(root: Path, rm: Roadmap, today: date) -> Found:
+def _status_word(d: Derivation, it: Item) -> str:
+    """The state word a generation surface prints for an item:
+    the label layer's triage state when the item was derived
+    live with labels (#465 — a gated item reads gated), else
+    the item's progress status. Counts and percentages never
+    read this word; they stand on the progress state alone."""
+    lab = d.labels.get(it.id)
+    if lab is not None:
+        return lab.triage_state
+    return it.status
+
+
+def _do_list(root: Path, d: Derivation, today: date) -> Found:
+    # `deriv` because the group-summary loop below binds `d` to a
+    # done-count; the label layer reads the derivation throughout.
+    deriv = d
+    rm = d.rm
     counted = rm.counted_items()
     done, total = _counts(counted)
     pen = rm.pen_items()
@@ -2416,30 +2452,32 @@ def _do_list(root: Path, rm: Roadmap, today: date) -> Found:
         if subgroups is None:
             for it in open_items:
                 lines.append(
-                    f"  open: {it.id} — {it.title} ({it.status})"
-                    f"{_issue_suffix(it)}"
+                    f"  open: {it.id} — {it.title} "
+                    f"({_status_word(deriv, it)}){_issue_suffix(it)}"
                 )
         else:
             for _key, label, members in subgroups:
                 lines.append(f"  {label}:")
                 for it in members:
                     lines.append(
-                        f"    open: {it.id} — {it.title} ({it.status})"
-                        f"{_issue_suffix(it)}"
+                        f"    open: {it.id} — {it.title} "
+                        f"({_status_word(deriv, it)}){_issue_suffix(it)}"
                     )
     if pen:
         lines.append("Holding pen")
         for it in pen:
             tag = "done" if it.status == "done" else "open"
             lines.append(
-                f"  {tag}: {it.id} — {it.title} ({it.status}){_issue_suffix(it)}"
+                f"  {tag}: {it.id} — {it.title} "
+                f"({_status_word(deriv, it)}){_issue_suffix(it)}"
             )
     if stretch and not rm.stretch_phase():
         lines.append("Stretch — beyond the plan")
         for it in stretch:
             tag = "done" if it.status == "done" else "open"
             lines.append(
-                f"  {tag}: {it.id} — {it.title} ({it.status}){_issue_suffix(it)}"
+                f"  {tag}: {it.id} — {it.title} "
+                f"({_status_word(deriv, it)}){_issue_suffix(it)}"
             )
     pace = pace_lines(rm, today)
     if pace:
@@ -2451,7 +2489,86 @@ def _do_list(root: Path, rm: Roadmap, today: date) -> Found:
     )
 
 
-def _do_show(rm: Roadmap, target: str, today: date) -> Found:
+def _triage_key(d: Derivation, it: Item, family: str) -> str | None:
+    """An item's grouping key under one triage family: its
+    triage state for `state`, its agreed label for `lane` /
+    `desk` — None when the item carries no value there (no
+    labels read, the family absent, or the family disputed:
+    disputed items group under their own heading, printed by
+    `_do_triage` after the families)."""
+    if family == "state":
+        return _status_word(d, it)
+    lab = d.labels.get(it.id)
+    if lab is None or family in lab.disputed:
+        return None
+    return lab.value(family)
+
+
+def _do_triage(root: Path, d: Derivation, family: str) -> Found:
+    """`list --triage <family>`: every item grouped by one
+    label family read off its cited issues (#465) — the view
+    HQ's backfill and distribution work consumes. Items with
+    no value in the family group under (none); items whose
+    family is disputed list separately, with the rival values,
+    so a triage reader sees the disagreement instead of a
+    silently picked side. When the board was not read the
+    label layer is empty — every cited item falls under
+    (none) — and the derivation note the dispatcher appends
+    names the output source-state, UNMEASURED."""
+    rm = d.rm
+    groups: dict[str, list[Item]] = {}
+    disputed: list[Item] = []
+    for it in rm.items:
+        lab = d.labels.get(it.id)
+        if lab is not None and family in lab.disputed:
+            disputed.append(it)
+            continue
+        key = _triage_key(d, it, family)
+        groups.setdefault(key or "(none)", []).append(it)
+    if family == "state":
+        order = {
+            name: i
+            for i, name in enumerate(roadmap_labels.TRIAGE_STATE_ORDER)
+        }
+        keys = sorted(groups, key=lambda k: (order.get(k, 99), k))
+    else:
+        keys = sorted(groups, key=lambda k: (k == "(none)", k))
+    done, total = _counts(rm.counted_items())
+    lines = [
+        f"# roadmap triage by {family} under {root} "
+        f"({total} items, {done} done)"
+    ]
+    for key in keys:
+        members = groups[key]
+        lines.append(f"{family}: {key} ({len(members)})")
+        for it in members:
+            line = (
+                f"  {it.id} — {it.title} ({_status_word(d, it)})"
+                f"{_issue_suffix(it)}"
+            )
+            lab = d.labels.get(it.id)
+            if lab is not None and lab.triage_state == "gated":
+                line += f" — gate: {lab.gate}" if lab.gate else " — gate: (unnamed)"
+            lines.append(line)
+    if disputed:
+        lines.append(f"disputed {family} ({len(disputed)})")
+        for it in disputed:
+            lab = d.labels[it.id]
+            rivals = ", ".join(lab.disputed[family])
+            lines.append(
+                f"  {it.id} — {it.title} ({_status_word(d, it)})"
+                f"{_issue_suffix(it)} — cited issues disagree: {rivals}"
+            )
+    return _pass(
+        lines, items=total, done=done, pen=0, pen_done=0,
+    )
+
+
+def _do_show(d: Derivation, target: str, today: date) -> Found:
+    # `deriv` because the group branch's summary loop binds `d`
+    # to a done-count, as in `_do_list`.
+    deriv = d
+    rm = d.rm
     if not target:
         counted = rm.counted_items()
         done, total = _counts(counted)
@@ -2481,13 +2598,29 @@ def _do_show(rm: Roadmap, target: str, today: date) -> Found:
             f"id: {item.id}",
             f"title: {item.title}",
             f"{rm.group_noun}: {gid or '(holding pen)'}",
-            f"status: {item.status}",
+            f"status: {_status_word(deriv, item)}",
         ]
         if rm.is_stretch(item):
             via = "" if _truthy(item.stretch) or not gid else f" (via {gid})"
             lines.append(f"stretch: yes{via}")
         if item.issue:
             lines.append(f"issue: #{item.issue}")
+        lab = d.labels.get(item.id)
+        if lab is not None:
+            for family in roadmap_labels.FAMILIES:
+                if family in lab.disputed:
+                    rivals = ", ".join(lab.disputed[family])
+                    lines.append(
+                        f"{family}: disputed — cited issues "
+                        f"disagree ({rivals})"
+                    )
+                elif lab.value(family):
+                    lines.append(f"{family}: {lab.value(family)}")
+            if lab.triage_state == "gated":
+                lines.append(
+                    f"gate: {lab.gate}" if lab.gate
+                    else "gate: (unnamed — no `needs:` on the item)"
+                )
         if item.manual:
             lines.append(f"manual: {item.manual}")
         if item.needs:
@@ -2510,7 +2643,9 @@ def _do_show(rm: Roadmap, target: str, today: date) -> Found:
             lines.append(f"by: {g.by}")
         for it in items:
             suffix = " — stretch" if rm.is_stretch(it) else ""
-            lines.append(f"  {it.id} — {it.title} ({it.status}){suffix}")
+            lines.append(
+                f"  {it.id} — {it.title} ({_status_word(deriv, it)}){suffix}"
+            )
         return _pass(lines, id=g.id)
     known = ", ".join(
         [it.id for it in rm.items]
@@ -2881,17 +3016,17 @@ def _derived_status(states: list[str]) -> str:
     return "planned"
 
 
-def _read_issue_states(
+def _read_issue_records(
     root: Path, rm: Roadmap, opts: dict,
-) -> tuple[dict[int, str] | None, str]:
-    """(states, "") — the live state of every issue the roadmap's
-    items cite — or (None, reason) when the board cannot be read
-    whole. The read is `_read_universe` itself (the drift read's
-    universe: group labels plus the issues items name), so
-    derivation stands on exactly the read `issues` and `sync`
-    already trust. A partial read is no read: a cited issue that
-    could not be read degrades the whole derivation, with the
-    reason named."""
+) -> tuple[dict[int, dict] | None, str]:
+    """(records, "") — the live record (state, labels, title)
+    of every issue the roadmap's items cite — or (None, reason)
+    when the board cannot be read whole. The read is
+    `_read_universe` itself (the drift read's universe: group
+    labels plus the issues items name), so derivation stands on
+    exactly the read `issues` and `sync` already trust. A
+    partial read is no read: a cited issue that could not be
+    read degrades the whole derivation, with the reason named."""
     captured: list[str] = []
 
     def info(lines: list[str], repo: str = "") -> Found:
@@ -2912,7 +3047,20 @@ def _read_issue_states(
             f"the issue(s) cited by {names} could not be read on "
             f"{repo} through `gh` — the issue(s) may not exist"
         )
-    return {num: rec["state"] for num, rec in known.items()}, ""
+    return known, ""
+
+
+def _read_issue_states(
+    root: Path, rm: Roadmap, opts: dict,
+) -> tuple[dict[int, str] | None, str]:
+    """(states, "") — the live state of every issue the roadmap's
+    items cite — or (None, reason) when the board cannot be read
+    whole. `_read_issue_records` with the labels stripped: the
+    state-only view the state derivation was first built on."""
+    records, reason = _read_issue_records(root, rm, opts)
+    if records is None:
+        return None, reason
+    return {num: rec["state"] for num, rec in records.items()}, ""
 
 
 @dataclass
@@ -2920,12 +3068,22 @@ class Derivation:
     """One derivation attempt's outcome: the roadmap to render
     (derived when live, the source itself when not), whether the
     board was read, the degradation reason when it was not, and
-    the items whose derived state differs from the stored one."""
+    the items whose derived state differs from the stored one.
+    `labels` is the label layer (#465): per cited item, the
+    taxonomy labels its issues agree on, its triage state and
+    its gate — empty when the board was not read, so a surface
+    rendering labels from a non-live derivation renders none
+    and leans on the derivation note to say so. `disputed`
+    names the items carrying a disputed label family."""
 
     rm: Roadmap
     live: bool
     note: str = ""
     changed: list[str] = dc_field(default_factory=list)
+    labels: dict[str, roadmap_labels.ItemLabels] = dc_field(
+        default_factory=dict
+    )
+    disputed: list[str] = dc_field(default_factory=list)
 
 
 def _cite_label(it: Item) -> str:
@@ -2946,18 +3104,28 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
     False: the caller renders the fallback and names it."""
     if not any(it.cited_issues for it in rm.items):
         return Derivation(rm=rm, live=True)
-    states, reason = _read_issue_states(root, rm, opts)
-    if states is None:
+    records, reason = _read_issue_records(root, rm, opts)
+    if records is None:
         return Derivation(rm=rm, live=False, note=reason)
+    states = {num: rec["state"] for num, rec in records.items()}
     items: list[Item] = []
     changed: list[str] = []
+    labels: dict[str, roadmap_labels.ItemLabels] = {}
+    disputed: list[str] = []
     for it in rm.items:
         if not it.cited_issues:
             items.append(it)
             continue
-        derived = _derived_status(
+        board = _derived_status(
             [states[num] for num in it.cited_issues]
         )
+        labels[it.id] = roadmap_labels.item_labels(
+            [records[num]["labels"] for num in it.cited_issues],
+            it.cited_issues, board, it.needs,
+        )
+        if labels[it.id].disputed:
+            disputed.append(it.id)
+        derived = board
         if derived == it.status:
             items.append(it)
             continue
@@ -2972,7 +3140,7 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
             section_lines=rm.section_lines, mode_value=rm.mode_value,
             start=rm.start, deadline=rm.deadline, top_lines=rm.top_lines,
         ),
-        live=True, changed=changed,
+        live=True, changed=changed, labels=labels, disputed=disputed,
     )
 
 
@@ -2987,15 +3155,23 @@ def _derivation_line(d: Derivation, cited: int) -> str | None:
         return None
     if d.live:
         if d.changed:
-            return (
+            line = (
                 "state derived live from GitHub issues: "
                 f"{len(d.changed)} item(s) differ from the source's "
                 f"stored status ({', '.join(d.changed)})"
             )
-        return (
-            "state derived live from GitHub issues: every cited "
-            "item's derived state agrees with the source"
-        )
+        else:
+            line = (
+                "state derived live from GitHub issues: every cited "
+                "item's derived state agrees with the source"
+            )
+        if d.disputed:
+            line += (
+                f"; {len(d.disputed)} item(s) carry disputed label "
+                f"families ({', '.join(d.disputed)}) — `issues` "
+                "names the disagreements"
+            )
+        return line
     return (
         f"state NOT derived: {d.note}; the state shown is the "
         "source's stored status — source-state, UNMEASURED "
@@ -3031,6 +3207,33 @@ def _whole_citations(rm: Roadmap, known: dict, unreadable: list):
         yield it, cited, states
 
 
+def _taxonomy_sweep(repo: str, known: dict[int, dict]) -> str | None:
+    """One unfiltered issue read, merged into `known`: the
+    issues the group-label universe cannot see — the ones
+    carrying only taxonomy labels (#465), or no label at all.
+    The drift read's unclaimed-by-family report stands on this
+    read; without it, an issue born with neither a citation nor
+    a group label is invisible to every report. Returns None
+    when the read ran, else the reason it did not (the caller
+    names the gap on the report rather than passing silently
+    over partial coverage). One read, capped at 1000 issues
+    like the labelled reads."""
+    try:
+        raw = _gh_json(
+            "issue", "list", "--repo", repo, "--state", "all",
+            "--limit", "1000", "--json", "number,state,labels,title",
+        )
+    except Exception:
+        raw = None
+    if not isinstance(raw, list):
+        return "the unfiltered issue read failed"
+    for entry in raw:
+        rec = _issue_record(entry)
+        if rec is not None and rec[0] not in known:
+            known[rec[0]] = rec[1]
+    return None
+
+
 def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
     got = _read_universe(root, rm, opts, "drift read", "", _issues_info)
     if isinstance(got, Found):
@@ -3046,6 +3249,7 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
             f"nothing to reconcile on {repo}: no issue carries a "
             f"{prefix}<id> label and no roadmap item names an issue."
         ], repo)
+    sweep_gap = _taxonomy_sweep(repo, known)
     drift: list[str] = []
     claimed = _claimed_by_issue(named)
     claimed_any = _claimed_by_citation(rm.items)
@@ -3071,6 +3275,23 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
                     f"issue #{num}{title} carries {lab}, a {noun} the "
                     "roadmap does not declare, and no roadmap item claims it"
                 )
+    # Taxonomy labels on unclaimed issues, by family (#465):
+    # the holding-pen report HQ's backfill consumes — an issue
+    # carrying lane:/desk:/state: that no item claims is work
+    # the roadmap has not taken up, whatever group labels it
+    # also carries (those are reported above).
+    for num in sorted(known):
+        if num in claimed_any:
+            continue
+        rec = known[num]
+        title = f" ({rec['title']})" if rec["title"] else ""
+        for family, value in roadmap_labels.taxonomy_labels(rec["labels"]):
+            drift.append(
+                f"issue #{num}{title} carries {family}:{value} but "
+                "no roadmap item claims it — cite it from the item "
+                "it tracks (`issue: "
+                f"{num}`), or drop the label"
+            )
     for num in sorted(claimed):
         it = claimed[num]
         rec = known.get(num)
@@ -3133,21 +3354,44 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
                 "which is still open, but the source stores done — "
                 "close the issue, or correct the stored fallback"
             )
+    # The label layer, judged per item over its whole citation
+    # (#465): disputed families, partially labelled citations,
+    # and `state:` labels the board's derivation contradicts.
+    for it, cited, states in _whole_citations(rm, known, unreadable):
+        label_sets = [known[n]["labels"] for n in cited]
+        labs = roadmap_labels.item_labels(
+            label_sets, cited, _derived_status(states), it.needs
+        )
+        drift += roadmap_labels.reconciliation_lines(
+            it.id, cited, label_sets, _derived_status(states), labs
+        )
     for it in unreadable:
         what = _citation_what(it)
         drift.append(
             f"item {it.id} names {what}, which could not be "
             f"read on {repo} — the issue may not exist"
         )
+    sweep_note = None
+    if sweep_gap is not None:
+        sweep_note = (
+            f"note: the taxonomy sweep could not be read on {repo} "
+            f"({sweep_gap}) — issues carrying only lane:/desk:/state: "
+            "labels may be missing from this report"
+        )
     if drift:
         lines = [f"{len(drift)} roadmap/GitHub drift item(s) against {repo}:"]
         lines += [f"- {d}" for d in drift]
+        if sweep_note:
+            lines.append(sweep_note)
         return _fail(lines, repo=repo, issues=len(known), drift=len(drift))
+    pass_lines = [
+        f"roadmap issues ok: {len(known)} issue(s) read from {repo} — "
+        f"{noun} labels, citations and states all agree"
+    ]
+    if sweep_note:
+        pass_lines.append(sweep_note)
     return _pass(
-        [
-            f"roadmap issues ok: {len(known)} issue(s) read from {repo} — "
-            f"{noun} labels, citations and states all agree"
-        ],
+        pass_lines,
         repo=repo, issues=len(known), drift=0,
     )
 
@@ -3414,9 +3658,21 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     if action == "check":
         return _do_check(root, rm, d)
     if action == "list":
-        found = _do_list(root, d.rm, today)
+        triage = str(opts.get("triage") or "")
+        if triage:
+            if triage not in roadmap_labels.FAMILIES:
+                return _fail(
+                    [
+                        f"--triage is {triage!r}; a triage family is "
+                        "one of lane, state, desk."
+                    ],
+                    action=action, changed=0,
+                )
+            found = _do_triage(root, d, triage)
+        else:
+            found = _do_list(root, d, today)
     elif action == "show":
-        found = _do_show(d.rm, str(opts.get("id") or ""), today)
+        found = _do_show(d, str(opts.get("id") or ""), today)
     else:  # render
         found = _do_render(root, d.rm)
     note = _derivation_line(
@@ -3436,6 +3692,7 @@ def roadmap(ctx) -> tuple[str, dict]:
         (
             "id", "title", "milestone", "pillar", "status", "needs", "want",
             "issue", "manual", "repo", "mode", "stretch", "by", "dry_run",
+            "triage",
         ),
         aliases={"group": "subgroup"},
     )

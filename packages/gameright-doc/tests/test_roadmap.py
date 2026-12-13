@@ -1830,7 +1830,13 @@ class PillarDriftReadTests(TreeCase):
         )
         found = self.run_issues(gh)
         self.assertEqual(found.status, "PASS")
-        labels = {call[call.index("--label") + 1] for call in gh.calls}
+        # The drift read also runs one unfiltered taxonomy sweep
+        # (#465) — a call with no --label at all; the labelled
+        # reads are the ones this assertion is about.
+        labels = {
+            call[call.index("--label") + 1]
+            for call in gh.calls if "--label" in call
+        }
         self.assertEqual(labels, {"pillar:P1"})
 
     def test_unclaimed_pillar_label_drifts(self):
