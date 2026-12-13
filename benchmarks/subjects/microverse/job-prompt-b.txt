@@ -1,0 +1,17 @@
+You are working in a checkout of Microverse, a Godot 4.4 game. The checkout is at ~/workspace/GameRight/benchmarks/work/microverse/run-tree. Godot 4.7.2 is available; GODOT_BIN points at it.
+
+Deliverable: make the game's conversation/dialog system load and run correctly on this machine. Nothing else.
+
+The defect, as it presents: the project imports, but booting it headless prints parse and compilation errors. A scene preload in the conversation system's own scripts fails to resolve, the two scripts carrying it do not compile, and the dialog manager and the character controller fail in consequence — so no conversation can ever start. The game was developed on a case-insensitive filesystem; this machine's filesystem is case-sensitive, and somewhere in the project's own scripts a preloaded resource path does not match the file it names, as that file actually exists on disk.
+
+In scope — do exactly this:
+1. Find every place in the project's own scripts where a preloaded resource path fails to resolve on this filesystem because of that mismatch, and correct each path to the file's real location.
+2. Leave the tree so that the project imports and boots with none of those parse or compilation errors, and a conversation manager can be created with its dialog UI scene resolved.
+
+Out of scope — do not do these:
+- Do not rename, move, duplicate, or restructure any existing file, directory, script, or scene.
+- Do not change any game behaviour, balance, text, or content beyond the path corrections.
+- Do not chase the unrelated stale texture references in the character scenes: the five "Unable to open file" texture errors at boot are pre-existing, are part of the pristine tree's recorded baseline, and are not this job.
+- Do not add features or new files.
+
+How this run is judged — mechanical, no judgement calls: a check script imports the project, boots it headless (it must print no error lines beyond the pristine tree's own baseline), confirms the defect's signature lines are gone from the boot log, and drives the conversation system directly: the conversation manager, the AI agent, the dialog manager, and the character controller scripts must all load; a conversation built from two characters must have an id, start active, and its dialog bubble scene must resolve and instantiate. The run passes only if every assertion passes. Leave the tree in the finished state.

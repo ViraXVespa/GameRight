@@ -1,0 +1,12 @@
+ERROR: Failed to load script "res://script/CharacterController.gd" with error "Compilation failed".
+ERROR: Failed to load script "res://script/ai/DialogManager.gd" with error "Compilation failed".
+ERROR: Unable to open file: res://.godot/imported/Alicex32.png-26e8a0fc16f491de87cb5bbc43a21d6f.ctex.
+ERROR: Unable to open file: res://.godot/imported/Gracex32.png-1e778848f05a96857e947fc1d7c4cbae.ctex.
+ERROR: Unable to open file: res://.godot/imported/Jackx32.png-a9bfab8acb6c536a8f405a2126d56c3e.ctex.
+ERROR: Unable to open file: res://.godot/imported/Joex32.png-d32190c5927c6301f8631e74991845b9.ctex.
+ERROR: Unable to open file: res://.godot/imported/Monicax32.png-e376f200dd7b103721c7e0c979b6e966.ctex.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Invalid access to property or key 'is_player_controlled' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'toggle_player_control' in base 'Nil'.
+SCRIPT ERROR: Parse Error: Preload file "res://scene/UI/DialogBubble.tscn" does not exist.
