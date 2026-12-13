@@ -137,17 +137,28 @@ silently passing it. A partial read is no read: one unreadable
 cited issue degrades the whole derivation.
 
 **The label layer** (#465) rides on the same read: the
-taxonomy labels a cited item's issues carry — ``lane:``,
-``desk:`` and ``state:`` — derive its lane, desk and triage
-state, under the agreement and precedence rules stated in
-``roadmap_labels`` (a disputed family is reported, never
-silently picked; the board's done outranks every label; the
-progress state still derives from the board alone).
-``list --triage lane|state|desk`` groups every item by one
-family; ``show`` names an item's labels; the committed
-renders stay at summary granularity. When the board cannot
-be read, no labels derive either, and the same source-state /
-UNMEASURED note covers them.
+taxonomy labels a cited item's issues carry — ``desk:`` and
+``state:`` — derive its owner and triage state, under the
+agreement and precedence rules stated in ``roadmap_labels``
+(a disputed family is reported, never silently picked; the
+board's done outranks every label; the progress state still
+derives from the board alone). The ``needs:`` LABEL family
+on issues is a resource marker set (unioned, never
+disputed) — a different object from the item's ``needs:``
+FIELD, which names its gate. **The row axis** (#465 as
+re-keyed by the adoption ruling) is derived, not labelled:
+each cited item's system row comes from the tree's
+code-map and its cited issues' evidence — measured from a
+closing PR's files, predicted from the row recorded on the
+issue — under the rules in ``roadmap_rows``; ``lane:``,
+the labelled area axis this replaces, is not read.
+``list --triage desk|state|row`` groups every item by one
+axis; ``show`` names an item's labels, row and markers; the
+committed renders stay at summary granularity. When the
+board cannot be read, no labels or rows derive either, and
+the same source-state / UNMEASURED note covers them; a tree
+with no code-map degrades the row axis alone, named on its
+own line.
 
 The ``issues`` action reconciles the two sides read-only,
 through the ``gh`` CLI: it reports issues carrying a group
@@ -157,11 +168,14 @@ stored fallback statuses (a closed issue whose item's stored
 status is not done, an open issue whose item's stored status
 is done). Since #465 it also reports the label layer's drift
 (disputed families, partially labelled citations, `state:`
-labels the board contradicts) and, from one unfiltered sweep
-read, issues carrying only taxonomy labels that no item
-claims, by family — the holding-pen report a backfill pass
-consumes; a sweep that cannot be read is named, not skipped
-silently.
+labels the board contradicts), the row axis's derivation
+misses (a prediction a closing PR's measurement contradicts,
+the `row:` cache label disagreeing with — or standing
+without — its record, a recorded row the code-map does not
+declare), and, from one unfiltered sweep read, issues
+carrying only taxonomy labels that no item claims, by
+family — the holding-pen report a backfill pass consumes; a
+sweep that cannot be read is named, not skipped silently.
 
 The ``sync`` action is the one deliberate bridge from GitHub
 back into the source (Vira's automation loop: tag on GitHub,
@@ -214,8 +228,10 @@ from dataclasses import dataclass, field as dc_field
 from datetime import date
 from pathlib import Path
 
+from . import codemap
 from . import docio
 from . import roadmap_labels
+from . import roadmap_rows
 from gameright.core.found import (
     Found,
     _action_result,
@@ -231,6 +247,7 @@ from gameright.core.found import (
 )
 
 ROADMAP_REL = "design/roadmap.yaml"
+CODEMAP_REL = "design/code-map.md"
 README_REL = "README.md"
 DOC_REL = "ROADMAP.md"
 BADGE_REL = "roadmap-badge.json"
@@ -2490,31 +2507,101 @@ def _do_list(root: Path, d: Derivation, today: date) -> Found:
 
 
 def _triage_key(d: Derivation, it: Item, family: str) -> str | None:
-    """An item's grouping key under one triage family: its
-    triage state for `state`, its agreed label for `lane` /
-    `desk` — None when the item carries no value there (no
-    labels read, the family absent, or the family disputed:
-    disputed items group under their own heading, printed by
-    `_do_triage` after the families)."""
+    """An item's grouping key under one triage axis: its
+    triage state for `state`, its derived row slug for `row`,
+    its agreed label for an agreement family (`desk`) — None
+    when the item carries no value there (no labels read, the
+    family absent, or the family disputed: disputed items
+    group under their own heading, printed by `_do_triage`
+    after the families)."""
     if family == "state":
         return _status_word(d, it)
+    if family == "row":
+        row = d.rows.get(it.id)
+        return row.slug if row is not None else None
     lab = d.labels.get(it.id)
     if lab is None or family in lab.disputed:
         return None
     return lab.value(family)
 
 
+def _resource_markers(d: Derivation, it: Item) -> list[str]:
+    """An item's resource markers as `needs:<value>` names —
+    the issues' `needs:` LABEL family (resource markers),
+    unioned over the item's cited issues. Not the item's
+    `needs:` FIELD: that one names the item's gate, in the
+    source. The two share a word and nothing else; surfaces
+    keep them apart by always naming the label family with
+    its colon form and the field as the gate."""
+    lab = d.labels.get(it.id)
+    if lab is None:
+        return []
+    out: list[str] = []
+    for family in roadmap_labels.RESOURCE_FAMILIES:
+        out += [f"{family}:{v}" for v in lab.resources.get(family, ())]
+    return out
+
+
+def _batch_qualifier(d: Derivation, members: list[Item]) -> str:
+    """A triage group's batch qualifier, derived from its
+    member items' resource markers: a batch is GPU-serial —
+    its work queues on the single GPU — iff any member item
+    carries the `needs:gpu` label marker. Other resource
+    markers name themselves."""
+    seen: list[str] = []
+    for it in members:
+        for marker in _resource_markers(d, it):
+            if marker not in seen:
+                seen.append(marker)
+    parts: list[str] = []
+    for marker in seen:
+        if marker == "needs:gpu":
+            parts.append("GPU-serial (a member carries needs:gpu)")
+        else:
+            parts.append(f"carries {marker}")
+    return " — " + "; ".join(parts) if parts else ""
+
+
+def _triage_suffix(d: Derivation, it: Item, family: str) -> str:
+    """The qualifiers a triage line carries past its status
+    word: the gate (the item's `needs:` FIELD) when gated,
+    the derived row with its kind named when the grouping is
+    not itself by row, the kind alone when it is, and the
+    item's resource markers (the issues' `needs:` LABELS)."""
+    out = ""
+    lab = d.labels.get(it.id)
+    if lab is not None and lab.triage_state == "gated":
+        out += f" — gate: {lab.gate}" if lab.gate else " — gate: (unnamed)"
+    row = d.rows.get(it.id)
+    if row is not None:
+        if family == "row":
+            if row.slug:
+                out += f" — {row.kind_name()}"
+        elif row.slug:
+            out += f" — row: {row.slug} ({row.kind_name()})"
+        else:
+            out += " — row: (none)"
+    markers = _resource_markers(d, it)
+    if markers:
+        out += " — " + ", ".join(markers)
+    return out
+
+
 def _do_triage(root: Path, d: Derivation, family: str) -> Found:
-    """`list --triage <family>`: every item grouped by one
-    label family read off its cited issues (#465) — the view
+    """`list --triage <axis>`: every item grouped by one axis
+    read off its cited issues (#465) — an agreement label
+    family, the triage state, or the derived row — the view
     HQ's backfill and distribution work consumes. Items with
-    no value in the family group under (none); items whose
+    no value on the axis group under (none); items whose
     family is disputed list separately, with the rival values,
     so a triage reader sees the disagreement instead of a
-    silently picked side. When the board was not read the
-    label layer is empty — every cited item falls under
-    (none) — and the derivation note the dispatcher appends
-    names the output source-state, UNMEASURED."""
+    silently picked side. Every line names its item's gate,
+    row (with its kind — measured or predicted) and resource
+    markers, and every group header carries the batch
+    qualifier its members' markers derive. When the board was
+    not read the layers are empty — every cited item falls
+    under (none) — and the derivation note the dispatcher
+    appends names the output source-state, UNMEASURED."""
     rm = d.rm
     groups: dict[str, list[Item]] = {}
     disputed: list[Item] = []
@@ -2540,16 +2627,15 @@ def _do_triage(root: Path, d: Derivation, family: str) -> Found:
     ]
     for key in keys:
         members = groups[key]
-        lines.append(f"{family}: {key} ({len(members)})")
+        lines.append(
+            f"{family}: {key} ({len(members)})"
+            f"{_batch_qualifier(d, members)}"
+        )
         for it in members:
-            line = (
+            lines.append(
                 f"  {it.id} — {it.title} ({_status_word(d, it)})"
-                f"{_issue_suffix(it)}"
+                f"{_issue_suffix(it)}{_triage_suffix(d, it, family)}"
             )
-            lab = d.labels.get(it.id)
-            if lab is not None and lab.triage_state == "gated":
-                line += f" — gate: {lab.gate}" if lab.gate else " — gate: (unnamed)"
-            lines.append(line)
     if disputed:
         lines.append(f"disputed {family} ({len(disputed)})")
         for it in disputed:
@@ -2558,6 +2644,7 @@ def _do_triage(root: Path, d: Derivation, family: str) -> Found:
             lines.append(
                 f"  {it.id} — {it.title} ({_status_word(d, it)})"
                 f"{_issue_suffix(it)} — cited issues disagree: {rivals}"
+                f"{_triage_suffix(d, it, family)}"
             )
     return _pass(
         lines, items=total, done=done, pen=0, pen_done=0,
@@ -2619,7 +2706,26 @@ def _do_show(d: Derivation, target: str, today: date) -> Found:
             if lab.triage_state == "gated":
                 lines.append(
                     f"gate: {lab.gate}" if lab.gate
-                    else "gate: (unnamed — no `needs:` on the item)"
+                    else "gate: (unnamed — no `needs:` field on the item)"
+                )
+        markers = _resource_markers(deriv, item)
+        if markers:
+            lines.append(
+                "resources: " + ", ".join(markers)
+                + " (the cited issues' `needs:` labels — resource"
+                " markers, not the item's `needs:` field)"
+            )
+        row = deriv.rows.get(item.id)
+        if row is not None:
+            if row.slug:
+                lines.append(f"row: {row.slug} ({row.kind_name()})")
+                if row.satellites:
+                    lines.append(
+                        "row satellites: " + ", ".join(row.satellites)
+                    )
+            else:
+                lines.append(
+                    "row: (none — no measured or recorded row)"
                 )
         if item.manual:
             lines.append(f"manual: {item.manual}")
@@ -2806,6 +2912,9 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     note = _derivation_line(d, cited)
     if note:
         lines.append(note)
+    row_line = _row_axis_line(d, cited)
+    if row_line:
+        lines.append(row_line)
     if span is None and not doc_exists and not badge_exists:
         lines.append("not rendered yet (no README markers, no ROADMAP.md)")
     fields = dict(
@@ -3016,17 +3125,18 @@ def _derived_status(states: list[str]) -> str:
     return "planned"
 
 
-def _read_issue_records(
+def _read_board(
     root: Path, rm: Roadmap, opts: dict,
-) -> tuple[dict[int, dict] | None, str]:
-    """(records, "") — the live record (state, labels, title)
-    of every issue the roadmap's items cite — or (None, reason)
-    when the board cannot be read whole. The read is
-    `_read_universe` itself (the drift read's universe: group
-    labels plus the issues items name), so derivation stands on
-    exactly the read `issues` and `sync` already trust. A
-    partial read is no read: a cited issue that could not be
-    read degrades the whole derivation, with the reason named."""
+) -> tuple[dict[int, dict] | None, str, str]:
+    """(records, repo, "") — the live record (state, labels,
+    title) of every issue the roadmap's items cite, and the
+    repo they were read from — or (None, "", reason) when the
+    board cannot be read whole. The read is `_read_universe`
+    itself (the drift read's universe: group labels plus the
+    issues items name), so derivation stands on exactly the
+    read `issues` and `sync` already trust. A partial read is
+    no read: a cited issue that could not be read degrades the
+    whole derivation, with the reason named."""
     captured: list[str] = []
 
     def info(lines: list[str], repo: str = "") -> Found:
@@ -3037,17 +3147,27 @@ def _read_issue_records(
     if isinstance(got, Found):
         line = captured[0] if captured else "the GitHub read did not run"
         reason = line.removesuffix(" The derivation was not run.")
-        return None, reason.rstrip()
+        return None, "", reason.rstrip()
     repo, known, unreadable = got
     if unreadable:
         names = ", ".join(
             f"item {it.id} ({_cite_label(it)})" for it in unreadable
         )
-        return None, (
+        return None, "", (
             f"the issue(s) cited by {names} could not be read on "
             f"{repo} through `gh` — the issue(s) may not exist"
         )
-    return known, ""
+    return known, repo, ""
+
+
+def _read_issue_records(
+    root: Path, rm: Roadmap, opts: dict,
+) -> tuple[dict[int, dict] | None, str]:
+    """(records, "") — `_read_board` without the repo: the
+    live record of every issue the roadmap's items cite, or
+    (None, reason) when the board cannot be read whole."""
+    records, _repo, reason = _read_board(root, rm, opts)
+    return records, reason
 
 
 def _read_issue_states(
@@ -3063,6 +3183,94 @@ def _read_issue_states(
     return {num: rec["state"] for num, rec in records.items()}, ""
 
 
+def _load_codemap(root: Path) -> list[codemap.Row] | None:
+    """The tree's code-map rows, or None when the tree carries
+    no design/code-map.md — the row axis's own absence, which
+    degrades the axis (named on the output) rather than the
+    derivation."""
+    path = root / CODEMAP_REL
+    if not path.is_file():
+        return None
+    try:
+        return codemap.parse_rows(path.read_text(encoding="utf-8"))
+    except OSError:
+        return None
+
+
+def _read_closing_prs(
+    repo: str,
+) -> dict[int, tuple[int, list[str]]] | None:
+    """issue number → (PR number, its file paths) for every
+    merged PR that closes an issue, in ONE read — the measured
+    half of the row axis. None when the read cannot run (the
+    axis degrades to predicted-only, named on the output)."""
+    try:
+        raw = _gh_json(
+            "pr", "list", "--repo", repo, "--state", "merged",
+            "--limit", "1000", "--json",
+            "number,files,closingIssuesReferences",
+        )
+    except Exception:
+        return None
+    if not isinstance(raw, list):
+        return None
+    out: dict[int, tuple[int, list[str]]] = {}
+    for entry in raw:
+        if not isinstance(entry, dict):
+            continue
+        files = [
+            f["path"] for f in entry.get("files") or []
+            if isinstance(f, dict) and f.get("path")
+        ]
+        for ref in entry.get("closingIssuesReferences") or []:
+            if isinstance(ref, dict) and isinstance(ref.get("number"), int):
+                out[ref["number"]] = (entry.get("number") or 0, files)
+    return out
+
+
+def _row_evidence(
+    repo: str,
+    nums: list[int],
+    records: dict[int, dict],
+    map_rows: list[codemap.Row],
+    prs: dict[int, tuple[int, list[str]]] | None,
+) -> dict[int, roadmap_rows.IssueRow]:
+    """Each cited issue's row evidence: its `row:` cache label
+    (from the board record), its recorded prediction (one view
+    read per issue — body plus comments), and its measured row
+    (from its closing PR's files, when the PR read ran and the
+    issue has one). A view that cannot be read leaves the
+    prediction absent — the miss report never calls an
+    unreadable record a missing one."""
+    out: dict[int, roadmap_rows.IssueRow] = {}
+    for num in nums:
+        ev = roadmap_rows.IssueRow(num=num)
+        for name in records.get(num, {}).get("labels", set()):
+            if name.startswith("row:") and len(name) > 4:
+                ev.label_slug = name[4:]
+        view = _gh_json(
+            "issue", "view", str(num), "--repo", repo,
+            "--json", "body,comments",
+        )
+        if isinstance(view, dict):
+            comments = [
+                c.get("body") or ""
+                for c in view.get("comments") or []
+                if isinstance(c, dict)
+            ]
+            ev.prediction = roadmap_rows.find_prediction(
+                view.get("body") or "", comments
+            )
+        if prs is not None and num in prs:
+            pr_num, files = prs[num]
+            ev.pr = pr_num
+            slug, sats = roadmap_rows.measured_row(files, map_rows)
+            ev.measured_slug = slug
+            ev.measured_satellites = sats
+        out[num] = ev
+    return out
+
+
 @dataclass
 class Derivation:
     """One derivation attempt's outcome: the roadmap to render
@@ -3074,7 +3282,13 @@ class Derivation:
     its gate — empty when the board was not read, so a surface
     rendering labels from a non-live derivation renders none
     and leans on the derivation note to say so. `disputed`
-    names the items carrying a disputed label family."""
+    names the items carrying a disputed label family. `rows`
+    is the derived row axis (#465 as re-keyed): per cited
+    item, its derived system row and the kinds the evidence
+    came in; `row_note` names the axis's own degradation when
+    it could not run whole (no code-map, or the merged-PR read
+    failed) — the axis degrades by naming itself, never by
+    silently blanking."""
 
     rm: Roadmap
     live: bool
@@ -3084,6 +3298,8 @@ class Derivation:
         default_factory=dict
     )
     disputed: list[str] = dc_field(default_factory=list)
+    rows: dict[str, roadmap_rows.ItemRow] = dc_field(default_factory=dict)
+    row_note: str = ""
 
 
 def _cite_label(it: Item) -> str:
@@ -3095,6 +3311,47 @@ def _cite_label(it: Item) -> str:
     return "cites " + ", ".join(f"#{n}" for n in it.cited_issues)
 
 
+def _derive_rows(
+    root: Path, rm: Roadmap, repo: str, records: dict[int, dict],
+) -> tuple[dict[str, roadmap_rows.ItemRow], str]:
+    """The derived row axis for every cited item, plus the
+    axis's degradation note ("" when the axis ran whole). The
+    axis stands on the tree's code-map and two reads — the
+    merged-PR read (measured rows) and one view per cited
+    issue (recorded predictions). No code-map: the axis is
+    UNMEASURED and says so. A failed PR read: rows derive
+    from predictions alone, and say so. Neither failure
+    touches the state derivation — the axis degrades by
+    naming itself, the way the board read does."""
+    map_rows = _load_codemap(root)
+    if map_rows is None:
+        return {}, (
+            f"area axis UNMEASURED: no {CODEMAP_REL} in this tree "
+            "— rows not derived"
+        )
+    if not map_rows:
+        return {}, (
+            f"area axis UNMEASURED: {CODEMAP_REL} declares no "
+            "system rows — rows not derived"
+        )
+    cited = sorted({n for it in rm.items for n in it.cited_issues})
+    prs = _read_closing_prs(repo)
+    evidence = _row_evidence(repo, cited, records, map_rows, prs)
+    rows = {
+        it.id: roadmap_rows.item_row(
+            [evidence[n] for n in it.cited_issues]
+        )
+        for it in rm.items if it.cited_issues
+    }
+    note = ""
+    if prs is None:
+        note = (
+            "row measurement UNMEASURED: the merged-PR read did "
+            "not run — rows are predicted-only"
+        )
+    return rows, note
+
+
 def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
     """The roadmap with cited items' states derived from the
     board. Manual items — and a roadmap citing nothing — keep
@@ -3104,9 +3361,10 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
     False: the caller renders the fallback and names it."""
     if not any(it.cited_issues for it in rm.items):
         return Derivation(rm=rm, live=True)
-    records, reason = _read_issue_records(root, rm, opts)
+    records, repo, reason = _read_board(root, rm, opts)
     if records is None:
         return Derivation(rm=rm, live=False, note=reason)
+    rows, row_note = _derive_rows(root, rm, repo, records)
     states = {num: rec["state"] for num, rec in records.items()}
     items: list[Item] = []
     changed: list[str] = []
@@ -3141,6 +3399,7 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
             start=rm.start, deadline=rm.deadline, top_lines=rm.top_lines,
         ),
         live=True, changed=changed, labels=labels, disputed=disputed,
+        rows=rows, row_note=row_note,
     )
 
 
@@ -3177,6 +3436,18 @@ def _derivation_line(d: Derivation, cited: int) -> str | None:
         "source's stored status — source-state, UNMEASURED "
         "against the board"
     )
+
+
+def _row_axis_line(d: Derivation, cited: int) -> str | None:
+    """The row axis's own provenance line, printed beside the
+    state derivation line: the axis names its degradation
+    itself (no code-map, or measurement unread) rather than
+    blanking silently. None when the axis ran whole, when
+    nothing is cited, or when the board itself was not read —
+    the state line already names that failure for every axis."""
+    if not cited or not d.live or not d.row_note:
+        return None
+    return d.row_note
 
 
 def _citation_what(it: Item) -> str:
@@ -3365,6 +3636,33 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
         drift += roadmap_labels.reconciliation_lines(
             it.id, cited, label_sets, _derived_status(states), labs
         )
+    # The row axis's derivation misses (#465 as re-keyed): a
+    # prediction a measurement contradicts, the `row:` cache
+    # label disagreeing with — or standing without — its
+    # record, a recorded row the code-map does not declare.
+    # Judged per cited issue, once, however many items cite it.
+    row_note = None
+    map_rows = _load_codemap(root)
+    if map_rows:
+        valid = roadmap_rows.row_slugs(map_rows)
+        prs = _read_closing_prs(repo)
+        cited_nums = sorted(
+            {n for it in rm.items for n in it.cited_issues if n in known}
+        )
+        evidence = _row_evidence(repo, cited_nums, known, map_rows, prs)
+        for num in cited_nums:
+            drift += roadmap_rows.miss_lines(evidence[num], valid)
+        if prs is None:
+            row_note = (
+                "note: the merged-PR read could not be read on "
+                f"{repo} — prediction/measurement misses are not "
+                "covered by this report"
+            )
+    elif map_rows is None:
+        row_note = (
+            f"note: no {CODEMAP_REL} in this tree — row "
+            "derivation misses are not covered by this report"
+        )
     for it in unreadable:
         what = _citation_what(it)
         drift.append(
@@ -3383,6 +3681,8 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
         lines += [f"- {d}" for d in drift]
         if sweep_note:
             lines.append(sweep_note)
+        if row_note:
+            lines.append(row_note)
         return _fail(lines, repo=repo, issues=len(known), drift=len(drift))
     pass_lines = [
         f"roadmap issues ok: {len(known)} issue(s) read from {repo} — "
@@ -3390,6 +3690,8 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
     ]
     if sweep_note:
         pass_lines.append(sweep_note)
+    if row_note:
+        pass_lines.append(row_note)
     return _pass(
         pass_lines,
         repo=repo, issues=len(known), drift=0,
@@ -3660,11 +3962,13 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     if action == "list":
         triage = str(opts.get("triage") or "")
         if triage:
-            if triage not in roadmap_labels.FAMILIES:
+            if triage not in roadmap_labels.FAMILIES + ("row",):
                 return _fail(
                     [
-                        f"--triage is {triage!r}; a triage family is "
-                        "one of lane, state, desk."
+                        f"--triage is {triage!r}; a triage axis is "
+                        "one of "
+                        + ", ".join(roadmap_labels.FAMILIES + ("row",))
+                        + "."
                     ],
                     action=action, changed=0,
                 )
@@ -3675,11 +3979,13 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
         found = _do_show(d, str(opts.get("id") or ""), today)
     else:  # render
         found = _do_render(root, d.rm)
-    note = _derivation_line(
-        d, sum(1 for it in rm.items if it.cited_issues)
-    )
+    cited_count = sum(1 for it in rm.items if it.cited_issues)
+    note = _derivation_line(d, cited_count)
     if note:
         found.lines.append(note)
+    row_line = _row_axis_line(d, cited_count)
+    if row_line:
+        found.lines.append(row_line)
     return found
 
 
