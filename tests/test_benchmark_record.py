@@ -14,7 +14,12 @@ otherwise); mechanisms are disclosed, never silently pooled. A
 verified row also carries the attach evidence itself
 (--env-mcp-evidence, issue #480): the bundle `runner.py check-env`
 produces by probing the server (mcpprobe.py), so the record holds
-the evidence, not the operator's assertion. These tests pin the
+the evidence, not the operator's assertion. Every new row also
+names the host's Godot version (--env-godot, required — the
+owner's ruling, 2026-12-13: the version is a recorded fact read
+from the host at run time, never a version the suite staged);
+rows predating the field render with no version clause invented
+for them. These tests pin the
 accept/refuse matrix, the mechanism and evidence recording, the
 summary's flagging of unavailable runs, and check-env's evidence
 production against the tree's own `gameright doc mcp`. The
@@ -50,13 +55,15 @@ def _load_record():
 
 def _setup_argv(tier: str, input_tokens: int, output_tokens: int,
                 version: str = "0.1.1",
-                instrument: str = "test-instrument") -> list:
+                instrument: str = "test-instrument",
+                godot: str = "4.7.2.stable.test") -> list:
     return [
         "add", "--kind", "setup", "--subject", "test-subject",
         "--tier", tier, "--agent-id", "agent-1", "--model", "test-model",
         "--input-tokens", str(input_tokens),
         "--output-tokens", str(output_tokens),
         "--tool-calls", "5", "--gameright-version", version,
+        "--env-godot", godot,
         "--instrument", instrument,
         "--prompt-sha256", "abc123",
     ]
@@ -84,6 +91,7 @@ def _run_argv(arm: str, env_cli: str, env_mcp: str, run: int = 1,
               version: str = "0.1.1", input_tokens: int = 100,
               output_tokens: int = 10,
               instrument: str = "test-instrument",
+              godot: str = "4.7.2.stable.test",
               mechanism: str | None = "catalog-dispatch") -> list:
     argv = [
         "add", "--kind", "run", "--subject", "test-subject",
@@ -92,7 +100,8 @@ def _run_argv(arm: str, env_cli: str, env_mcp: str, run: int = 1,
         "--input-tokens", str(input_tokens),
         "--output-tokens", str(output_tokens),
         "--tool-calls", "3", "--turns", "2", "--success", "yes",
-        "--gameright-version", version, "--instrument", instrument,
+        "--gameright-version", version, "--env-godot", godot,
+        "--instrument", instrument,
         "--prompt-sha256", "abc123",
         "--env-cli", env_cli, "--env-mcp", env_mcp,
     ]
@@ -355,6 +364,7 @@ class BenchmarkRecordTests(unittest.TestCase):
                    version: str = "0.1.6", input_tokens: int = 100,
                    output_tokens: int = 10,
                    instrument: str = "test-instrument",
+                   godot: str = "4.7.2.stable.test",
                    mechanism: str | None = "catalog-dispatch") -> list:
         argv = [
             "add", "--kind", "run", "--subject", "attrs-boot",
@@ -363,7 +373,8 @@ class BenchmarkRecordTests(unittest.TestCase):
             "--input-tokens", str(input_tokens),
             "--output-tokens", str(output_tokens),
             "--tool-calls", "3", "--success", "yes",
-            "--gameright-version", version, "--instrument", instrument,
+            "--gameright-version", version, "--env-godot", godot,
+            "--instrument", instrument,
             "--prompt-sha256", "abc123",
             "--env-cli", env_cli, "--env-mcp", env_mcp,
         ]
@@ -481,6 +492,88 @@ class BenchmarkRecordTests(unittest.TestCase):
             self._add(_run_argv("without", "absent", "absent",
                                 instrument="grok-usage")), 0)
         self.assertEqual(self._rows()[0]["instrument"], "grok-usage")
+
+    def test_env_godot_required_on_new_rows(self):
+        # Every kind: a run row and a setup row without the
+        # host's Godot version do not record (owner's ruling,
+        # 2026-12-13 — the version is a recorded fact on the
+        # row, so a row that cannot name it would pool runs
+        # across engine builds the summary cannot tell apart).
+        for argv in (_run_argv("without", "absent", "absent"),
+                     _setup_argv("simple", 100, 10)):
+            idx = argv.index("--env-godot")
+            del argv[idx:idx + 2]
+            with self.assertRaises(SystemExit):
+                self._add(argv)
+        self.assertEqual(self._rows(), [])
+
+    def test_env_godot_recorded_on_the_row(self):
+        self.assertEqual(
+            self._add(_run_argv(
+                "without", "absent", "absent",
+                godot="4.7.2.stable.steam.ed1daf0bf")), 0)
+        self.assertEqual(self._rows()[0]["env_godot"],
+                         "4.7.2.stable.steam.ed1daf0bf")
+        self.assertEqual(
+            self._add(_setup_argv("simple", 100, 10,
+                                  godot="4.7.2.stable.official.abc1234")),
+            0)
+        self.assertEqual(self._rows()[1]["env_godot"],
+                         "4.7.2.stable.official.abc1234")
+
+    def test_summary_names_godot_versions(self):
+        # Two arms recorded under two different host builds:
+        # the summary names each arm's version apart — versions
+        # are disclosed per row, never silently pooled.
+        for run in (1, 2, 3):
+            self._add(_run_argv("without", "absent", "absent", run=run,
+                                godot="4.7.2.stable.steam.ed1daf0bf"))
+            self._add(_run_argv("with-simple", "present", "unavailable",
+                                run=run,
+                                godot="4.7.2.stable.official.abc1234"))
+        self._add(["render"])
+        text = self.summary.read_text(encoding="utf-8")
+        self.assertIn(
+            "Godot versions (named per row, not pooled): "
+            "without 4.7.2.stable.steam.ed1daf0bf, "
+            "with-simple 4.7.2.stable.official.abc1234.", text)
+
+    def test_boot_summary_names_godot_version(self):
+        for run in (1, 2, 3):
+            self._add(self._boot_argv("without", "absent", "absent",
+                                      run=run))
+            self._add(self._boot_argv("with-boot", "present",
+                                      "unavailable", run=run))
+        self._add(["render"])
+        text = self.summary.read_text(encoding="utf-8")
+        self.assertIn(
+            "Godot versions (named per row, not pooled): "
+            "without 4.7.2.stable.test, "
+            "with-boot 4.7.2.stable.test.", text)
+
+    def test_old_shape_row_renders_without_godot_clause(self):
+        # A row recorded before the field existed: written to
+        # the record directly, with no env_godot key. It renders
+        # as it always did — the field's absence is a fact about
+        # the row, and no clause is invented for it.
+        row = {
+            "kind": "run", "subject": "attrs-boot",
+            "arm": "without", "battery": "boot-context", "run": 1,
+            "prompt": "a", "agent_id": "agent-old", "model": "m",
+            "input_tokens": 100, "output_tokens": 10,
+            "total_tokens": 110, "tool_calls": 3, "turns": 2,
+            "duration_seconds": None, "success": True,
+            "gameright_version": "0.1.6", "prompt_sha256": "abc123",
+            "env_cli": "absent", "env_mcp": "absent",
+            "drift": "none", "date": "2026-12-09", "notes": "",
+        }
+        self.results.write_text(json.dumps(row, sort_keys=True) + "\n",
+                                encoding="utf-8")
+        self._add(["render"])
+        text = self.summary.read_text(encoding="utf-8")
+        self.assertIn("| without | 1 | agent-ol | 100 | 10 | 110 "
+                      "| yes |", text)
+        self.assertNotIn("Godot versions", text)
 
     def test_summary_does_not_pool_two_instruments(self):
         # Same version, one arm, two counters: three runs at total

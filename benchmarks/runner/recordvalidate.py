@@ -73,6 +73,18 @@ def validate_add_args(parser, args) -> None:
     if not getattr(args, "instrument", None):
         parser.error("rows require --instrument, the token counter "
                      "that produced the figures (named on the row)")
+    # The host's Godot version is a recorded fact on every row
+    # (owner's ruling, 2026-12-13): whatever version the host
+    # actually carries, read from the host at run time and named
+    # on the row — never a version the suite installed, pinned
+    # or staged. Rows already in the record predate the field
+    # and are not rewritten; a new row that omits it would pool
+    # runs across engine builds the summary cannot tell apart.
+    if not getattr(args, "env_godot", None):
+        parser.error("rows require --env-godot, the Godot version "
+                     "the host reported for this cell (the output "
+                     "of `godot --version` on the machine that ran "
+                     "it, named on the row)")
     if args.kind == "setup" and (not args.tier or not args.prompt_sha256):
         parser.error("setup rows require --tier and --prompt-sha256")
     if args.kind == "run":

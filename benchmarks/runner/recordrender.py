@@ -166,6 +166,42 @@ def mechanism_phrase(pairs: list[tuple[str, str]]) -> str:
             + ", ".join(bits) + ".")
 
 
+def row_godot(row: dict) -> str:
+    """The Godot version named on the row — the host's own
+    version string, read from the host at run time (owner's
+    ruling, 2026-12-13: the version is a recorded fact, never
+    a staging step). Empty when the row predates the field —
+    those rows are not backfilled."""
+    value = row.get("env_godot")
+    return value if isinstance(value, str) and value else ""
+
+
+def arm_godots(rows: list[dict]) -> list[str]:
+    """The distinct Godot versions named on a group's rows,
+    first-seen order."""
+    order: list[str] = []
+    for row in rows:
+        name = row_godot(row)
+        if name and name not in order:
+            order.append(name)
+    return order
+
+
+def godot_phrase(pairs: list[tuple[str, str]]) -> str:
+    """A naming clause disclosing the Godot versions a group's
+    rows were recorded under (owner's ruling, 2026-12-13:
+    versions are facts about the host, disclosed per row,
+    never silently pooled). Empty when no row names one, so a
+    summary over rows that predate the field does not grow
+    the label."""
+    if not pairs or not any(godot for _, godot in pairs):
+        return ""
+    bits = [f"{arm} {godot or 'unrecorded'}"
+            for arm, godot in pairs]
+    return (" Godot versions (named per row, not pooled): "
+            + ", ".join(bits) + ".")
+
+
 def historical_line(version: str, arm: str, marker: str, stats: dict,
                     instrument: str, show_instrument: bool) -> str:
     """One older-version median line. The instrument clause is
@@ -296,6 +332,20 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
                                  if durations[tier] is not None),
                     "",
                 ]
+
+        godot_pairs = []
+        for tier in TIERS:
+            for version in setup_versions:
+                tier_rows = [r for r in setup_groups[version]
+                             if r.get("tier") == tier]
+                if tier_rows:
+                    names = arm_godots(tier_rows)
+                    if names:
+                        godot_pairs.append((tier, "/".join(names)))
+                    break
+        gphrase = godot_phrase(godot_pairs)
+        if gphrase:
+            lines += [gphrase.strip(), ""]
 
     # The matrix: every prompt is reported separately, never blended —
     # whether the harness advantage holds under loose prompting, and
@@ -478,6 +528,16 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
         mphrase = mechanism_phrase(mech_pairs)
         if mphrase:
             lines += [mphrase.strip(), ""]
+        godot_pairs = []
+        for arm in ARMS:
+            if not arm_versions[arm]:
+                continue
+            names = arm_godots(arm_groups[arm][arm_versions[arm][0]])
+            if names:
+                godot_pairs.append((arm, "/".join(names)))
+        gphrase = godot_phrase(godot_pairs)
+        if gphrase:
+            lines += [gphrase.strip(), ""]
 
     lines += [
         "Break-even is an estimate, not a promise: setup cost ÷ savings per "
@@ -632,6 +692,16 @@ def render_boot_subject(subject: str, rows: list[dict]) -> list[str]:
     mphrase = mechanism_phrase(mech_pairs)
     if mphrase:
         lines += [mphrase.strip(), ""]
+    godot_pairs = []
+    for arm in BOOT_ARMS:
+        if not arm_versions[arm]:
+            continue
+        names = arm_godots(arm_groups[arm][arm_versions[arm][0]])
+        if names:
+            godot_pairs.append((arm, "/".join(names)))
+    gphrase = godot_phrase(godot_pairs)
+    if gphrase:
+        lines += [gphrase.strip(), ""]
     drifted = [r for r in runs
                if r.get("drift") and r["drift"] != "none"]
     if drifted:
