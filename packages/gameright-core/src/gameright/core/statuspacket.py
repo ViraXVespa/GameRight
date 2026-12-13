@@ -690,7 +690,6 @@ requesters:
       - acme/gadgets
 checkouts:
   acme/widgets: ~/workspace/widgets
-  acme/gadgets: ~/workspace/gadgets
 """
 
 
@@ -712,6 +711,10 @@ def about_lines() -> list[str]:
     profile repos, and the point the third carried — a
     profile's pool may name repos outside the default pool —
     is stated in words on the ``requesters`` line below. The
+    line ``gauges-check``'s entry costs (issue #511) is the
+    example's second checkouts entry (``acme/gadgets``): one
+    entry carries the map's shape, and the ``checkouts`` line
+    below states that an entry may name any repo. The
     budget is spent deliberately, never silently."""
     return [
         "Configuration — design/status.yaml in the watching tree (the routes.yaml subset: block style, no YAML library; optional — pass --repo to skip it).",
@@ -720,7 +723,7 @@ def about_lines() -> list[str]:
         "read — where each repo's roadmap is read from: checkout (the default when no read is declared) reads the local copy named in checkouts:, github reads the file from the repo's default branch on GitHub through gh, so no stale local copy can freeze the numbers. A profile may name its own read, --read overrides one run, and the top-level read: may instead be a map — a default: entry plus one entry per repo — for a mixed pool.",
         "repos — the default pool: the repos the default requester watches, one `- owner/name` line each.",
         "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, every requester tracks its own watermarks, and --requester <name> selects a profile (an unconfigured name watches the default pool); a profile's pool may name repos outside the default pool. A profile (or the top level) may also declare the report wiring: deadlines: — a name → instant map the packet counts down from — the checkpoint:/bullets: paths `status report` reads, and the mechanisms: substrate commands the mechanism gate reads.",
-        "checkouts — owner/name → the path of that repo's local checkout; the checkout roadmap read stands on it, and in checkout mode a repo with no checkout configured gets no roadmap section. The packet names the checkout's HEAD and whether its roadmap file has uncommitted changes, so a stale copy is visible in the packet itself. In github mode a checkouts: entry is not used for the roadmap read at all.",
+        "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); the checkout roadmap read stands on it, and in checkout mode a repo with no checkout configured gets no roadmap section. The packet names the checkout's HEAD and whether its roadmap file has uncommitted changes, so a stale copy is visible in the packet itself. In github mode a checkouts: entry is not used for the roadmap read at all — but the gauges check names every configured checkout's state (missing, behind, current) either way, so a dormant entry is never a silent one.",
     ]
 
 
@@ -1849,6 +1852,7 @@ def build_packet(
     active_work: list[tuple[str, str]] | None = None,
     next_steps: list[dict] | None = None,
     claims_ledger: bool = False,
+    gauges: bool = False,
 ) -> tuple[Found, dict | None]:
     """Build one packet over the resolved watch. Returns
     (Found, packet) — the packet dict is None when the run refused
@@ -1889,7 +1893,16 @@ def build_packet(
     #508): every §3 claim on the watched boards, parsed and
     judged, from one claims read per repo. The ledger needs
     no checkpoint input — its source is the boards alone —
-    and it reads only, exactly as the checks beside it do."""
+    and it reads only, exactly as the checks beside it do.
+
+    A caller asking for the gauges (``gauges=True`` — the
+    same report) gets the gauges section beside them
+    (``gameright.core.statusgauges``, issue #511): each
+    repo's committed roadmap badge read through the same
+    transport in this same run and compared against the
+    figures above, and every configured checkout's state
+    measured and named. The gauges read only, exactly as
+    the checks beside them do."""
     moment = now if now is not None else datetime.now(timezone.utc)
     config, problems = load_config(root)
     if problems:
@@ -2055,6 +2068,23 @@ def build_packet(
 
         packet["claims"] = statusclaims.section_for_packet(
             sections, moment
+        )
+    if gauges:
+        # The roadmap gauges (issue #511): the same caller
+        # asks for them, and the cross-check is computed
+        # here, over this run's own roadmap sections — the
+        # badge read goes through the transport each
+        # roadmap was read through, in this run — so the
+        # packet carries the verdicts beside the figures
+        # they judge. The repos whose roadmap read failed
+        # (their watermarks are held below) are named to
+        # the check, so it judges them unverified rather
+        # than roadmap-less. It reads only, exactly as the
+        # checks beside it do.
+        from . import statusgauges
+
+        packet["gauges"] = statusgauges.section_for_packet(
+            sections, config, watch, root, moment, held
         )
     fields: dict = {
         "requester": watch.requester,

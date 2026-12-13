@@ -60,6 +60,18 @@ claims: a collision is printed there, with both claimants;
 a lapsed claim is flagged, never a failure. The standalone
 gate is ``gameright status claims-check``.
 
+The roadmap gauges are cross-checked the same way (issue
+#511, ``gameright.core.statusgauges``): each repo's
+committed badge is read through the same transport in the
+same run and compared against the packet's recomputed
+figures, and every configured checkout's state is measured
+and named — the verdicts are structured into the packet's
+``gauges`` section, their plain-words lines printed in the
+same Active Work area. A divergence is printed there, with
+both figures; a named read path or an unmeasured gauge is
+a flag, never a failure. The standalone gate is
+``gameright status gauges-check``.
+
 MCP classification (see ``gameright.core.mcp.ACCESS``): a report
 run is a **write** — it generates the packet, which writes the
 packet file and moves the requester's watermarks.
@@ -70,7 +82,13 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from . import statusactive, statusclaims, statusmechanism, statuspacket
+from . import (
+    statusactive,
+    statusclaims,
+    statusgauges,
+    statusmechanism,
+    statuspacket,
+)
 from .found import Found, _root
 
 _HEADING_PREFIX = "## Active Work (machine-lifted"
@@ -271,6 +289,13 @@ def _render(
         # (issue #508): every collision named with both
         # claimants, every lapse flagged, in the same area.
         lines.extend(statusclaims.section_lines(claims))
+    gauges = packet.get("gauges")
+    if gauges:
+        # The gauges' verdicts ride beside them (issue
+        # #511): every divergence named with both figures,
+        # every configured read path named with its state,
+        # in the same area.
+        lines.extend(statusgauges.section_lines(gauges))
     lines += ["", "Completed Work:"]
     blocks: list[list[str]] = []
     progress: list[str] = []
@@ -433,6 +458,7 @@ def build_report(
         active_work=entries,
         next_steps=steps,
         claims_ledger=True,
+        gauges=True,
     )
     if packet is None or found.status == "FAIL":
         return found, None
@@ -480,6 +506,15 @@ def build_report(
         fields["claims_check"] = claims["state"]
         fields["claims_collisions"] = claims["counts"]["collisions"]
         fields["claims_lapsed"] = claims["counts"]["lapsed"]
+    gauges = packet.get("gauges")
+    if gauges:
+        # The same carriage for the gauges (issue #511):
+        # the render stands, the verdicts print on it, and
+        # the fields carry its state and its divergence
+        # and unmeasured counts.
+        fields["gauges_check"] = gauges["state"]
+        fields["gauges_diverged"] = gauges["counts"]["diverged"]
+        fields["gauges_unmeasured"] = gauges["counts"]["unmeasured"]
     return Found(lines=lines, status="PASS", fields=fields), text
 
 
