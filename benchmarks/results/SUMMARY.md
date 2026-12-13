@@ -26,9 +26,9 @@ Direction (medians, successful runs): the with-boot median is 334,317 tokens HIG
 
 ## microverse
 
-Setup cost (one-time per project, median tokens) — GameRight 0.2.5 (current): simple: 3,823,888 (input 3,800,984 · output 22,904)
+Setup cost (one-time per project, median tokens) — GameRight 0.2.5 (current): simple: 3,823,888 (input 3,800,984 · output 22,904) · full: 18,627,397 (input 18,562,260 · output 65,137)
 
-Setup sessions per tier: simple — 1 at GameRight 0.2.5
+Setup sessions per tier: simple — 1 at GameRight 0.2.5 · full — 1 at GameRight 0.2.5
 
 ### Prompt A — direct
 
