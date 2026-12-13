@@ -35,6 +35,9 @@ def register(registry: Registry) -> None:
                 Arg("limit", type="int", default=10000, help="Size cap in bytes; a script at or over it fails (default 10000)."),
                 Arg("baseline", help="Cap baseline the verdict ratchets against (default design/script-cap-baseline.json when it stands; an empty value disables the ratchet)."),
                 Arg("save-baseline", help="Write the current oversize scripts and duplicate basenames as a cap baseline JSON here (the whole standing debt; takes no --limit override)."),
+                Arg("allow-raise", help="With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry, a dupe at more paths) as deliberate; the reason is recorded on each raised entry beside its --raise-issue."),
+                Arg("raise-issue", help="With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry."),
+                Arg("baseline-base", help="Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run."),
             ),
         )
     )

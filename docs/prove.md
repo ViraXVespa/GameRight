@@ -262,6 +262,30 @@ untouched, updating only the measured sizes and paths
 ratchet: the checks behave exactly as they did before baselines
 existed.
 
+The re-save itself enforces the ratchet's "never up" half
+(issue #472): a re-save that would raise an entry — a recorded
+file's new size above its recorded size, a recorded dupe at
+more paths than recorded — or add an entry the baseline never
+recorded is refused in plain words naming the baseline, the
+entry, and the old and new values, and writes nothing. A
+deliberate raise lands only when the save carries
+`--allow-raise "<reason>"` with `--raise-issue #<issue>`; the
+authorised move is then written onto the entry it authorises
+as a record in the entry's `raises` list (`from`, `to`,
+`reason`, `issue` — `from` is null for a new entry), where it
+rides the #463 carry on every later re-save while the entry
+stands, and leaves with the entry into the baseline file's
+committed history when the debt is paid off. The checks also
+take `--baseline-base REF`, judging the standing baseline
+against its version at a git ref: an entry that rose since
+the ref must be covered by raise records chaining byte-exact
+from the value at the ref to the standing value, the records
+standing at the ref are append-only, and a record added with
+no move under it fails — the half that catches a baseline
+edited by hand. The base check judges size entries only, and
+a baseline that does not stand at the ref is not judged: its
+introduction lands whole in one reviewed change.
+
 The cap checks' baselines also record duplicate basenames
 (issue #338): a `{"dupe", "paths"}` record beside the size
 records names a duplicate basename and the paths it stands at,

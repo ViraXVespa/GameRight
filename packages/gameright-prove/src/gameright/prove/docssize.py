@@ -21,6 +21,7 @@ from .baselines import (
     _baseline_split,
     _load_size_baseline,
     _write_size_baseline,
+    baseline_base_problems,
 )
 
 
@@ -70,6 +71,8 @@ def docs_size(
     list_all: bool = False,
     baseline: str | None = None,
     save_baseline: str | None = None,
+    allow_raise: tuple[str, str] | None = None,
+    baseline_base: str | None = None,
 ) -> Found:
     """List docs at or over the size limit, largest first (a sweep).
 
@@ -90,7 +93,16 @@ def docs_size(
     ratchet — and `save_baseline` writes the current over-budget
     map to the named file instead of judging against one. The
     flat sweep carries no baseline: an INFO listing fails
-    nothing, so there is no verdict to ratchet."""
+    nothing, so there is no verdict to ratchet.
+
+    A re-save is refused when it would raise an entry or add
+    one the baseline never recorded (issue #472), unless
+    `allow_raise` carries the deliberate raise's (reason,
+    issue), which is then recorded on each raised entry. And
+    `baseline_base` names a git ref the standing baseline is
+    also judged against — the base check of the same issue:
+    upward moves since the ref must be covered by the raise
+    records standing on the entries."""
     if limit < 0:
         return Found(
             lines=[
@@ -179,7 +191,19 @@ def docs_size(
     }
     over_map = {rel: size for size, rel, _tier_name, _budget in over_rows}
     if save_baseline:
-        _write_size_baseline(root, save_baseline, over_map)
+        refused = _write_size_baseline(
+            root, save_baseline, over_map, allowance=allow_raise
+        )
+        if refused:
+            return Found(
+                lines=lines + refused + ["Nothing was written."],
+                status="FAIL",
+                fields={
+                    **fields,
+                    "error": "baseline-raise-refused",
+                    "baseline": save_baseline,
+                },
+            )
         lines.append(
             f"baseline: wrote {len(over_map)} standing over-budget "
             f"doc(s) to {save_baseline}"
@@ -190,6 +214,18 @@ def docs_size(
             fields={**fields, "baseline": save_baseline, "baselined": len(over_map)},
         )
     baseline_rel = DOCS_BASELINE if baseline is None else baseline
+    if baseline_base is not None and not baseline_rel:
+        return Found(
+            lines=[
+                "--baseline-base judges the standing baseline "
+                "against a git ref, but the baseline is disabled "
+                "here (--baseline \"\"), so there is no baseline "
+                "judgement for it to join. Drop one of the two. "
+                "Nothing was judged."
+            ],
+            status="FAIL",
+            fields={"error": "baseline-base-without-baseline"},
+        )
     recorded = None
     if baseline_rel:
         recorded, problem = _load_size_baseline(root, baseline_rel)
@@ -203,20 +239,35 @@ def docs_size(
                 status="FAIL",
                 fields={"error": "size-baseline-unreadable", "files": len(files)},
             )
+    base_problems: list[str] = []
+    if baseline_base is not None:
+        base_problems = baseline_base_problems(
+            root, baseline_rel, baseline_base
+        )
     if recorded is None:
         return Found(
-            lines=lines,
-            status="FAIL" if over_rows else "PASS",
-            fields=fields,
+            lines=lines + base_problems,
+            status="FAIL" if (over_rows or base_problems) else "PASS",
+            fields=(
+                {**fields, "baseline_base_problems": len(base_problems)}
+                if base_problems
+                else fields
+            ),
         )
     standing, new, grown, stale = _baseline_split(over_map, recorded)
     lines += _baseline_lines(
         "docs-size", baseline_rel, recorded, standing, new, grown, stale, over_map
     )
+    lines += base_problems
+    judged_fields = _baseline_fields(
+        fields, baseline_rel, standing, new, grown, stale
+    )
+    if base_problems:
+        judged_fields["baseline_base_problems"] = len(base_problems)
     return Found(
         lines=lines,
-        status="FAIL" if (new or grown or stale) else "PASS",
-        fields=_baseline_fields(fields, baseline_rel, standing, new, grown, stale),
+        status="FAIL" if (new or grown or stale or base_problems) else "PASS",
+        fields=judged_fields,
     )
 
 
