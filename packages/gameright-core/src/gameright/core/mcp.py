@@ -230,6 +230,8 @@ ACCESS: dict[str, object] = {
     # claims-check run reads the boards alone, and writes
     # nothing either. The gauges-check run reads the boards,
     # the committed badges and the configured checkouts, and
+    # writes nothing either. The receipts-check run reads
+    # the named boards and the batch it is handed, and
     # writes nothing either.
     "status about": "read",
     "status active-check": "read",
@@ -238,6 +240,7 @@ ACCESS: dict[str, object] = {
     "status cluster-report": "read",
     "status gauges-check": "read",
     "status mechanism-check": "read",
+    "status receipts-check": "read",
     "status packet": lambda a: not _flag(a, "dry_run"),
     "status report": "write",
 }

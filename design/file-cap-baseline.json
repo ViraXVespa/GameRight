@@ -29,7 +29,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 22393,
+    "bytes": 24361,
     "raises": [
       {
         "from": 13498,
@@ -60,6 +60,12 @@
         "to": 22393,
         "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
         "issue": "#511"
+      },
+      {
+        "from": 22393,
+        "to": 24361,
+        "reason": "Incorporation step 6 (#513): the new statusreceipts module and its tests at the status family's established module shape, plus the registration growth in definitions.py, mcp.py, statuspacket.py's budget ledger and the federation pin",
+        "issue": "#513"
       }
     ]
   },
@@ -77,7 +83,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 22508,
+    "bytes": 22658,
     "raises": [
       {
         "from": 21915,
@@ -108,6 +114,12 @@
         "to": 22508,
         "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
         "issue": "#511"
+      },
+      {
+        "from": 22508,
+        "to": 22658,
+        "reason": "Incorporation step 6 (#513): the new statusreceipts module and its tests at the status family's established module shape, plus the registration growth in definitions.py, mcp.py, statuspacket.py's budget ledger and the federation pin",
+        "issue": "#513"
       }
     ]
   },
@@ -175,7 +187,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 89192,
+    "bytes": 89451,
     "raises": [
       {
         "from": 64770,
@@ -206,6 +218,24 @@
         "to": 89192,
         "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
         "issue": "#511"
+      },
+      {
+        "from": 89192,
+        "to": 89451,
+        "reason": "Incorporation step 6 (#513): the new statusreceipts module and its tests at the status family's established module shape, plus the registration growth in definitions.py, mcp.py, statuspacket.py's budget ledger and the federation pin",
+        "issue": "#513"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusreceipts.py",
+    "bytes": 25063,
+    "raises": [
+      {
+        "from": null,
+        "to": 25063,
+        "reason": "Incorporation step 6 (#513): the new statusreceipts module and its tests at the status family's established module shape, plus the registration growth in definitions.py, mcp.py, statuspacket.py's budget ledger and the federation pin",
+        "issue": "#513"
       }
     ]
   },
@@ -301,7 +331,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 11603,
+    "bytes": 11653,
     "raises": [
       {
         "from": 11251,
@@ -332,6 +362,12 @@
         "to": 11603,
         "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
         "issue": "#511"
+      },
+      {
+        "from": 11603,
+        "to": 11653,
+        "reason": "Incorporation step 6 (#513): the new statusreceipts module and its tests at the status family's established module shape, plus the registration growth in definitions.py, mcp.py, statuspacket.py's budget ledger and the federation pin",
+        "issue": "#513"
       }
     ]
   },
@@ -407,7 +443,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 52984
+    "bytes": 52968
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusreceipts.py",
+    "bytes": 13195,
+    "raises": [
+      {
+        "from": null,
+        "to": 13195,
+        "reason": "Incorporation step 6 (#513): the new statusreceipts module and its tests at the status family's established module shape, plus the registration growth in definitions.py, mcp.py, statuspacket.py's budget ledger and the federation pin",
+        "issue": "#513"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_statusreport.py",

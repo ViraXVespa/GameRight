@@ -49,7 +49,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 35527,
+    "bytes": 39000,
     "raises": [
       {
         "from": 16080,
@@ -80,6 +80,12 @@
         "to": 35527,
         "reason": "Incorporation step 5, the roadmap gauges: docs/status.md gains the gauges section in the same shape as the ledger's \u2014 the growth is the registration's own documentation",
         "issue": "#511"
+      },
+      {
+        "from": 35527,
+        "to": 39000,
+        "reason": "Incorporation step 6 (#513): docs/status.md gains the receipts-completeness section beside the other status checks",
+        "issue": "#513"
       }
     ]
   }

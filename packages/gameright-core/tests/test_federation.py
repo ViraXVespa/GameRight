@@ -52,7 +52,7 @@ class CoreOnlySurface(unittest.TestCase):
                 "setup ci", "setup starter", "status about",
                 "status active-check", "status claims-check",
                 "status gauges-check", "status mechanism-check",
-                "status packet",
+                "status packet", "status receipts-check",
                 "status report",
             ],
         )
@@ -69,7 +69,7 @@ class CoreOnlySurface(unittest.TestCase):
                 "setup about", "setup ci", "setup starter", "status about",
                 "status active-check", "status claims-check",
                 "status gauges-check", "status mechanism-check",
-                "status packet",
+                "status packet", "status receipts-check",
                 "status report",
             ],
         )
