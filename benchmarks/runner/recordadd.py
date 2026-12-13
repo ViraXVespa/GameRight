@@ -46,6 +46,9 @@ def cmd_add(args, results) -> int:
         row["prompt_sha256"] = args.prompt_sha256
         row["env_cli"] = args.env_cli
         row["env_mcp"] = args.env_mcp
+        mechanism = getattr(args, "env_mcp_mechanism", None)
+        if mechanism:
+            row["env_mcp_mechanism"] = mechanism
         row["drift"] = args.drift or "none"
     results.parent.mkdir(parents=True, exist_ok=True)
     with results.open("a", encoding="utf-8") as fh:
