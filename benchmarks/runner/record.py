@@ -30,6 +30,14 @@ two record kinds:
           "verified" row (for example "catalog search-and-dispatch");
           required when env_mcp is "verified", refused otherwise —
           mechanisms are disclosed, never silently pooled,
+          "env_mcp_evidence" — the attach evidence bundle on a
+          "verified" row (issue #480): the JSON object
+          `runner.py check-env` produces by probing the server —
+          server command, catalog count, the dispatched call and
+          its round-trip result — required when env_mcp is
+          "verified", refused otherwise, and its mechanism must
+          match "env_mcp_mechanism", so the record holds the
+          evidence, not the operator's assertion,
           "drift" ("none" or a short description of out-of-scope work),
           "date", "instrument", "notes"}
 
@@ -54,7 +62,7 @@ Usage:
       --success yes|no --gameright-version V --instrument NAME \
       --prompt-sha256 H --env-cli absent|present \
       --env-mcp absent|verified|unavailable \
-      [--env-mcp-mechanism NAME] \
+      [--env-mcp-mechanism NAME] [--env-mcp-evidence JSON] \
       [--drift "none"|"<description>"] [--date D] [--notes T]
   record.py render     regenerate results/SUMMARY.md from the record
 """
@@ -166,6 +174,11 @@ def main() -> int:
                    help="run rows: the MCP attach mechanism named on "
                         "the row (required with --env-mcp verified, "
                         "refused otherwise)")
+    p.add_argument("--env-mcp-evidence",
+                   help="run rows: the attach evidence bundle, the "
+                        "JSON object `runner.py check-env` printed "
+                        "(required with --env-mcp verified, refused "
+                        "otherwise)")
     p.add_argument("--drift",
                    help='run rows: "none" or a short description of '
                         'out-of-scope work observed')

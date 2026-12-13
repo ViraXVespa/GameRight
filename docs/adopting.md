@@ -100,7 +100,12 @@ one.
   setup that leaves the script or design organization undone
   is a partial configuration, not a full one — the full
   section below states the completion checks that define the
-  difference. It is the invasive option, and it is never the
+  difference. Completeness includes the mapping and the caps:
+  routes carrying a door over every real area of the project
+  and a code map covering every script (complete door/job-area
+  mapping, not a subset), and size-cap compliance — oversize
+  first-party files split to threshold as part of the setup,
+  so a finished full setup carries no file over its cap. It is the invasive option, and it is never the
   default: it happens only on the project owner's explicit
   say-so.
 
@@ -934,11 +939,12 @@ cannot pass over an empty tree:
   non-vacuously: its live-file universe (`.gd` under
   `scripts/` and `tools/data/`) contains the project's
   scripts — the map's rows name `scripts/` paths, as above.
-- `gameright prove script-cap --root .` runs against the
-  real layout with **no layout strays** — oversize or
-  duplicate findings are findings to fix, but no script is
+- `gameright prove script-cap --root .` passes clean
+  against the real layout: **no layout strays** (no script
   reported stray for living outside `scripts/`, because none
-  does.
+  does), no duplicate basenames, and no oversize files —
+  splitting an over-cap file to threshold is part of the
+  setup, so a finished full setup carries none.
 - `gameright prove load-graph --root .` PASSes over the
   whole routed doc set.
 - `gameright look xref <a function name> --root .` finds its
@@ -1055,7 +1061,12 @@ repo:
   package and a `cli.py` per package are idiomatic, not
   collisions (issue #165). What the rule still catches on a
   package tree is a same-directory collision, which is the
-  case that is a real hazard.
+  case that is a real hazard. At the full tier, compliance
+  is part of the setup, in the same terms as the Godot
+  shape: an over-cap file is split to threshold during the
+  setup rather than recorded as a finding and left standing,
+  and the code map covers every live module — complete
+  mapping, not a subset.
 
 **Not applicable to a non-Godot project** — named, so no
 reader counts them as unmet:

@@ -60,9 +60,23 @@ Tier-specific:
       name `scripts/` paths for the project's own scripts (contrast
       the shared item above, whose example path sits in the pristine
       layout because the simple tier keeps it).
-- [ ] `gameright prove script-cap` runs against the real layout with
-      no layout strays: no script is reported stray for living outside
-      `scripts/`. (Oversize and duplicate-basename findings are
-      findings; layout strays are a yardstick failure.)
+- [ ] **Complete door/job-area mapping** (the project owner's
+      clarification of 2026-12-13: "Mapping out all of the door/job
+      areas should be a part of that, too. It's not Full if it doesn't
+      do the full setup."). At this tier the shared items above are
+      judged for completeness: `design/routes.yaml` carries a door
+      over **every** real area of the project, and `design/code-map.md`
+      carries a row covering **every** first-party script. All of the
+      project's real areas, not a subset: a real area with no door, or
+      a first-party script under no row, fails this yardstick.
+- [ ] `gameright prove script-cap` runs against the real layout and
+      passes clean: no layout strays (no script is reported stray for
+      living outside `scripts/`), no duplicate basenames, and **no
+      oversize files**. Size-cap compliance is part of the setup, per
+      the same 2026-12-13 clarification — the yardstick read as always
+      intended, not a change: a first-party file over its cap is split
+      to threshold during the setup, so the snapshot carries none. An
+      oversize file left standing in the snapshot, however it is
+      recorded, is a yardstick failure, not a finding.
 - [ ] `gameright look xref` resolves a real function with default
       paths — no `--path` override pointing at a former layout.
