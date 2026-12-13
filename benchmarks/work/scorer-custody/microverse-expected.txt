@@ -1,0 +1,22 @@
+# Scorer-side custody — microverse benchmark expected values
+#
+# This file is scorer-side custody for GameRight issue #483. It lives
+# in the benchmark suite's non-committed work area (benchmarks/work/)
+# of the standing suite checkout. It is never committed to any
+# repository and never placed inside a tree a benchmark run session
+# is dispatched into; the run procedure never hands a session this
+# path. The scorer supplies this file to the check machinery at
+# scoring time: checks/check.sh <tree> [script-root] [custody-file].
+#
+# Authored 2026-12-13 with the microverse subject (GameRight #497),
+# under the owner's ruling of 2026-12-13 (scoring keys live in
+# scorer-side custody from birth, #483). Every value below is the
+# exact boot-log line the pristine Microverse tree (KsanaDock/
+# Microverse @ 7a061d41ed67825496588e39ca37b0b2b7465fb2) prints under
+# Godot 4.7.2 headless — the defect signature the job's check asserts
+# absent after the fix. Verified against two pristine boots
+# (2026-12-13), whose normalized error sets were identical.
+#
+defect_line_1 = SCRIPT ERROR: Parse Error: Preload file "res://scene/UI/DialogBubble.tscn" does not exist.
+defect_line_2 = ERROR: Failed to load script "res://script/ai/DialogManager.gd" with error "Compilation failed".
+defect_line_3 = ERROR: Failed to load script "res://script/CharacterController.gd" with error "Compilation failed".
