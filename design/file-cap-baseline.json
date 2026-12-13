@@ -109,12 +109,18 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusmechanism.py",
-    "bytes": 37680,
+    "bytes": 37684,
     "raises": [
       {
         "from": null,
         "to": 37680,
         "reason": "Incorporation step 2, the checkpoint mechanism gate: a new statusmechanism module in step 1's shape, the mechanisms: config map, the report wiring and the command registration \u2014 the growth is the registration's own code and docstrings",
+        "issue": "#505"
+      },
+      {
+        "from": 37680,
+        "to": 37684,
+        "reason": "Incorporation step 2 (#505): the loop-verdict fix and its regression test landed after the first banking \u2014 4 bytes in statusmechanism.py, 131 in its suite",
         "issue": "#505"
       }
     ]
@@ -275,12 +281,18 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusmechanism.py",
-    "bytes": 25154,
+    "bytes": 25285,
     "raises": [
       {
         "from": null,
         "to": 25154,
         "reason": "Incorporation step 2, the checkpoint mechanism gate: a new statusmechanism module in step 1's shape, the mechanisms: config map, the report wiring and the command registration \u2014 the growth is the registration's own code and docstrings",
+        "issue": "#505"
+      },
+      {
+        "from": 25154,
+        "to": 25285,
+        "reason": "Incorporation step 2 (#505): the loop-verdict fix and its regression test landed after the first banking \u2014 4 bytes in statusmechanism.py, 131 in its suite",
         "issue": "#505"
       }
     ]
