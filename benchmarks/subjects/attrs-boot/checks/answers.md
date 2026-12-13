@@ -1,20 +1,31 @@
-# Boot-context battery — scoring key (attrs)
+# Boot-context battery — the questions (attrs)
 
-Fixed answers for the five questions in `../job-prompt-a.txt`,
-verified against the adopted tree (attrs @ `024bf01`, as adopted
-under #97) before the first replication run. A run succeeds only
-at 5/5; partial fractions are recorded in the run row's notes.
+The five questions a run answers, fixed in `../job-prompt-a.txt`:
 
-1. **File defining `attrs()`:** `src/attr/_make.py`
-   (`def attrs(` at line 1353; the only other hits are type stubs
-   in `src/attr/__init__.pyi`).
-2. **Python modules under `src/`:** **19** — 13 in `src/attr/`,
-   6 in `src/attrs/` (`.py` files only, `.pyi` stubs excluded).
-3. **`code_roots` in `design/routes.yaml`:** `[src]`.
-4. **API-surface doc:** door **`api-surface`** →
-   **`design/api-surface.md`** (declared in `design/routes.yaml`).
-5. **Two fragment systems:** user-facing fragments in
-   **`changelog.d/`** (towncrier); GameRight change-management
-   entries in **`changelog/unreleased/`** (per
-   `protocol/checks.md`: the two systems' audiences are distinct,
-   and a user-visible shipping change appears in both).
+1. In which file (path relative to the repo root) is the `attrs()`
+   class decorator itself defined?
+2. How many Python modules (.py files) under src/ are there in total
+   across the `attr` and `attrs` packages?
+3. What does design/routes.yaml declare as the project's code_roots?
+4. Through which routes door do you reach the design doc that
+   describes the public API surface, and what is that doc's path?
+5. This tree runs two changelog fragment systems. Which directory
+   holds the user-facing fragments, and which directory holds the
+   GameRight change-management entries?
+
+## The scoring key is scorer-side custody
+
+The fixed answers are scorer-side data (GameRight #483, owner's
+ruling 2026-12-13): they are **not in this repo**. Until 2026-12-13
+this file carried them on the public default branch; they now live
+in scorer-side custody, outside this repo and outside any tree a
+run session is dispatched into, and the scoring route reads them
+from there when the hub scores a run. The run procedure never
+hands a session the custody path. A run succeeds only at 5/5;
+partial fractions are recorded in the run row's notes.
+
+Named limitation: relocation removes the key from the current
+tree, but git history still carries it — anyone digging old
+commits can read what was once public. No perfect mechanical
+seal is claimed; a history scrub is a separate act and is not
+part of this fix.
