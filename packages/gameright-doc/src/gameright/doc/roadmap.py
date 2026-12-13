@@ -233,6 +233,7 @@ from . import docio
 from . import roadmap_doors
 from . import roadmap_labels
 from . import roadmap_rows
+from gameright.core import judge as _judge
 from gameright.core.found import (
     Found,
     _action_result,
@@ -4462,7 +4463,21 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
 def roadmap(ctx) -> tuple[str, dict]:
     # The CLI flag is --subgroup (the CLI's --group is its phase-group
     # selector); the source field it writes is `group:`.
-    return _action_result(
+    action = str(getattr(ctx.args, "action", "") or "")
+    identity = None
+    if action == "check":
+        # The judging-installs gate (issue #515): the roadmap check
+        # is the wrapper-consumed verdict — DD's tools/roadmap_check.py
+        # locates an install and gates on this command — so its
+        # verdict names the install that produced it, and code no
+        # installed distribution carries refuses before the check
+        # runs instead of passing on nothing.
+        identity = _judge.judge_for(__name__)
+        if identity is None:
+            refusal = _judge.unnamed_refusal(ctx.command, __name__)
+            ctx.out.extend(refusal.lines)
+            return refusal.status, {"action": action, **refusal.fields}
+    status, fields = _action_result(
         ctx,
         build_roadmap,
         (
@@ -4472,3 +4487,6 @@ def roadmap(ctx) -> tuple[str, dict]:
         ),
         aliases={"group": "subgroup"},
     )
+    if identity is not None:
+        fields = {**fields, **_judge.verdict_fields(identity)}
+    return status, fields
