@@ -89,7 +89,7 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-    "bytes": 13380
+    "bytes": 13674
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/patch.py",
@@ -101,7 +101,7 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 135267
+    "bytes": 146152
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/scaffold.py",
@@ -129,7 +129,11 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 106821
+    "bytes": 107060
+  },
+  {
+    "path": "packages/gameright-doc/tests/test_roadmap_labels.py",
+    "bytes": 12758
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py",
