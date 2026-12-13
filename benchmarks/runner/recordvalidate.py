@@ -66,6 +66,13 @@ def validate_add_args(parser, args) -> None:
         if value is not None and value < 0:
             parser.error(f"--{name.replace('_', '-')} must not be "
                          f"negative (got {value})")
+    # The token counter is named on the row (#188 ruling, 2026-12-13).
+    # Rows already in the record predate the field and are not
+    # rewritten; a new row that omits it would pool into whatever
+    # counter the summary assumed.
+    if not getattr(args, "instrument", None):
+        parser.error("rows require --instrument, the token counter "
+                     "that produced the figures (named on the row)")
     if args.kind == "setup" and (not args.tier or not args.prompt_sha256):
         parser.error("setup rows require --tier and --prompt-sha256")
     if args.kind == "run":

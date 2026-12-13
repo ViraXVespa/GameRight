@@ -49,6 +49,18 @@ SUBJECTS = {
     },
 }
 
+# attrs-boot is cloneable at its pin. It is not in SUBJECTS: prepare,
+# snapshot, and verify are the open-rpg-guard golden-tree flow, and a
+# pristine attrs clone is not the adopted starting tree those commands
+# assume. The adopted tree lives outside the repo (subject record).
+CLONE_SUBJECTS = {
+    **SUBJECTS,
+    "attrs-boot": {
+        "repo": "https://github.com/python-attrs/attrs.git",
+        "sha": "024bf0140284fa1c8134d3b0e2d950438c54ee4a",
+    },
+}
+
 ARMS = ("without", "with-simple", "with-full")
 TIERS = ("simple", "full")
 ARM_TO_TIER = {"with-simple": "simple", "with-full": "full"}
@@ -104,7 +116,7 @@ def snapshot_record_path(work_root: Path, subject_id: str, tier: str) -> Path:
 
 
 def cmd_clone(args) -> int:
-    return clone_at_pin(SUBJECTS[args.subject], Path(args.dest))
+    return clone_at_pin(CLONE_SUBJECTS[args.subject], Path(args.dest))
 
 
 def cmd_prepare(args) -> int:
@@ -235,7 +247,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("clone")
-    p.add_argument("--subject", required=True, choices=sorted(SUBJECTS))
+    p.add_argument("--subject", required=True, choices=sorted(CLONE_SUBJECTS))
     p.add_argument("--dest", required=True)
     p.set_defaults(fn=cmd_clone)
 
@@ -262,7 +274,9 @@ def main() -> int:
     p.set_defaults(fn=cmd_verify)
 
     p = sub.add_parser("check-env")
-    p.add_argument("--arm", required=True, choices=ARMS)
+    # with-boot uses the same CLI-present rule as the other with-arms.
+    # The MCP half stays the manual assertion printed by cmd_check_env.
+    p.add_argument("--arm", required=True, choices=ARMS + ("with-boot",))
     p.set_defaults(fn=cmd_check_env)
 
     args = parser.parse_args()
