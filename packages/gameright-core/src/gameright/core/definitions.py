@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -296,6 +296,29 @@ def register(registry: Registry) -> None:
                 Arg(
                     "requester",
                     help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool and its checkpoint path. An unconfigured name watches the default pool.",
+                ),
+                Arg(
+                    "repo",
+                    many=True,
+                    help="Watch this repo (owner/name) instead of the configured pool; repeatable.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="mechanism-check",
+            group="status",
+            help="Gate the driver checkpoint's next steps on live mechanisms (R6): every mechanism a step names — a board reference (#NNN), the laptop queue, a cron, a worker, a desk's claim loop — is resolved against its substrate, the boards through gh or the substrate command design/status.yaml declares under mechanisms: for its kind. A mechanism-less step is a defect, a spent or absent reference is named, and a mechanism the check cannot verify is reported unverified, never as standing. Reads only — no packet is generated and no watermark moves — and the run fails on any state but sound, so a cadence can gate on it. Run `gameright status about` for the design/status.yaml configuration example.",
+            handler="gameright.core.statusmechanism:mechanism_check",
+            args=(
+                Arg(
+                    "root",
+                    help="The watching tree: holds design/status.yaml and the checkpoint it names (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "requester",
+                    help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool, its checkpoint path, and its mechanism substrates. An unconfigured name watches the default pool.",
                 ),
                 Arg(
                     "repo",
