@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -419,6 +419,29 @@ def register(registry: Registry) -> None:
                 Arg(
                     "registry",
                     help="The approval-gates registry to verify, named directly: overrides the configured gates: path and the gates.md default, and the config is not loaded at all.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="rows-check",
+            group="status",
+            help="Compare every open issue's row: label with the row its derivation record names, on every watched board, and name each mismatch — disagreement, record without label, label without record, second label, undeclared row. An unread board is unverified, never clean. Reads only. Run `gameright status about` for the design/status.yaml configuration example.",
+            handler="gameright.core.statusrows:rows_check",
+            args=(
+                Arg(
+                    "root",
+                    help="The watching tree: holds design/status.yaml (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "requester",
+                    help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool. An unconfigured name watches the default pool.",
+                ),
+                Arg(
+                    "repo",
+                    many=True,
+                    help="Watch this repo (owner/name) instead of the configured pool; repeatable.",
                 ),
             ),
         )

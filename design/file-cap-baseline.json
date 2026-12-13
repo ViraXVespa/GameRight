@@ -29,7 +29,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 26179,
+    "bytes": 27446,
     "raises": [
       {
         "from": 13498,
@@ -72,6 +72,12 @@
         "to": 26179,
         "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
         "issue": "#518"
+      },
+      {
+        "from": 26179,
+        "to": 27446,
+        "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
+        "issue": "#522"
       }
     ]
   },
@@ -97,7 +103,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 30681,
+    "bytes": 30810,
     "raises": [
       {
         "from": 21915,
@@ -143,7 +149,13 @@
       },
       {
         "from": 22803,
-        "to": 30681,
+        "to": 22932,
+        "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
+        "issue": "#522"
+      },
+      {
+        "from": 22932,
+        "to": 30810,
         "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
         "issue": "#524"
       }
@@ -225,7 +237,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 90285,
+    "bytes": 90457,
     "raises": [
       {
         "from": 64770,
@@ -268,6 +280,12 @@
         "to": 90285,
         "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
         "issue": "#518"
+      },
+      {
+        "from": 90285,
+        "to": 90457,
+        "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
+        "issue": "#522"
       }
     ]
   },
@@ -326,6 +344,18 @@
     ]
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/statusrows.py",
+    "bytes": 25732,
+    "raises": [
+      {
+        "from": null,
+        "to": 25732,
+        "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
+        "issue": "#522"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/tests/test_changelog.py",
     "bytes": 61772,
     "raises": [
@@ -375,7 +405,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 11729,
+    "bytes": 11771,
     "raises": [
       {
         "from": 11251,
@@ -418,6 +448,12 @@
         "to": 11729,
         "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
         "issue": "#518"
+      },
+      {
+        "from": 11729,
+        "to": 11771,
+        "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
+        "issue": "#522"
       }
     ]
   },
@@ -521,7 +557,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 52961
+    "bytes": 53136,
+    "raises": [
+      {
+        "from": 52961,
+        "to": 53136,
+        "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
+        "issue": "#522"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_statusreceipts.py",
@@ -568,6 +612,18 @@
         "to": 22716,
         "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
         "issue": "#511"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusrows.py",
+    "bytes": 17430,
+    "raises": [
+      {
+        "from": null,
+        "to": 17430,
+        "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
+        "issue": "#522"
       }
     ]
   },
