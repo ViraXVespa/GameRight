@@ -120,7 +120,7 @@ removed_count="$(printf '%s\n' "$removed" | grep -c .)"
   if [ -n "$added" ] && [ -z "$removed" ]; then
     echo "Registry state: AHEAD OF PUBLISHED. The tree's registry carries $added_count command(s) the published build (gameright $published_version) does not:"
     printf '%s\n' "$added" | sed 's/^/- `gameright /; s/$/`/'
-    echo "The published prove failure above is the lag, named: a published build cannot prove surfaces that name commands it does not carry (issue #502). The tree's build proves the change set instead."
+    echo "The published prove failure above is the lag, named: a published build cannot prove surfaces that name commands it does not carry (issue #502). The tree's build is asked to prove the change set instead; its verdict is appended below."
   elif [ -n "$removed" ]; then
     echo "Registry state: DIVERGED FROM PUBLISHED. The tree's registry no longer carries $removed_count command(s) the published build (gameright $published_version) does:"
     printf '%s\n' "$removed" | sed 's/^/- `gameright /; s/$/`/'
@@ -128,7 +128,7 @@ removed_count="$(printf '%s\n' "$removed" | grep -c .)"
       echo "It also carries $added_count command(s) the published build does not:"
       printf '%s\n' "$added" | sed 's/^/- `gameright /; s/$/`/'
     fi
-    echo "Only the tree's build can judge what its own registry does to the tree's surfaces, so the tree's build proves the change set (issue #502)."
+    echo "Only the tree's build can judge what its own registry does to the tree's surfaces, so the tree's build is asked to prove the change set (issue #502); its verdict is appended below."
   else
     echo "Registry state: IDENTICAL. The tree's registry is the published registry, command for command — the two builds disagree on code alone, the fix-PR shape: the change set is asked to repair what the published build (gameright $published_version) cannot prove. The published failure above stays on this run; the release workflow's published-surface verification stands as the published build's judge."
   fi
@@ -138,9 +138,17 @@ tree_gameright="$venv/bin/gameright"
 tree_status=$?
 if [ $tree_status -ne 0 ]; then
   echo "The tree's build also fails this change set (above): unproven under both builds, the prove verdict is FAIL."
+  {
+    echo "## prove: verdict — FAIL under both builds"
+    echo "The tree's build also fails this change set: unproven under both builds, the prove verdict is FAIL."
+  } >> "$GITHUB_STEP_SUMMARY"
   exit 1
 fi
 echo "The tree's build proves this change set (above). The prove verdict rests on the tree's build, for the registry reason named on this run (issue #502)."
+{
+  echo "## prove: verdict — the tree's build proves this change set"
+  echo "The prove verdict rests on the tree's build, for the registry reason named above (issue #502)."
+} >> "$GITHUB_STEP_SUMMARY"
 exit 0"""
 
 
