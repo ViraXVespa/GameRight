@@ -61,7 +61,11 @@ the baseline the report renderer's Roadmap Progress delta
 measures from. ``gameright status report``
 (``gameright.core.statusreport``) renders the report itself from
 one generated packet, the driver checkpoint's machine-lifted
-Active Work block, and a bullets file.
+Active Work block, and a bullets file. The report's run also
+carries the block's entries into the packet build, which
+cross-checks them against the boards it read and records the
+verdicts as the packet's ``active_work`` section
+(``gameright.core.statusactive``, issue #493).
 
 Reads go through the `gh` CLI (the roadmap drift read's
 discipline, mirrored): no `gh`, no network, or an unreadable repo
@@ -631,12 +635,14 @@ def about_lines() -> list[str]:
     first must show the shape, not just name the file (#170).
     The block is sized to the contract's stdout budget (30 lines
     for the whole about output); the tests pin that it fits, so
-    an addition that would silently truncate fails there first."""
+    an addition that would silently truncate fails there first.
+    The separator line after the example is the line the
+    ``active-check`` command's own list entry cost (issue
+    #493): the budget is spent deliberately, never silently."""
     return [
         "Configuration — design/status.yaml in the watching tree (the routes.yaml subset: block style, no YAML library; optional — pass --repo to skip it).",
         "",
         *CONFIG_EXAMPLE.splitlines(),
-        "",
         "mode — the default output mode: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.",
         "read — where each repo's roadmap is read from: checkout (the default when no read is declared) reads the local copy named in checkouts:, github reads the file from the repo's default branch on GitHub through gh, so no stale local copy can freeze the numbers. A profile may name its own read, --read overrides one run, and the top-level read: may instead be a map — a default: entry plus one entry per repo — for a mixed pool.",
         "repos — the default pool: the repos the default requester watches, one `- owner/name` line each.",
@@ -1767,6 +1773,7 @@ def build_packet(
     read_override: str = "",
     dry_run: bool = False,
     now: datetime | None = None,
+    active_work: list[tuple[str, str]] | None = None,
 ) -> tuple[Found, dict | None]:
     """Build one packet over the resolved watch. Returns
     (Found, packet) — the packet dict is None when the run refused
@@ -1784,7 +1791,13 @@ def build_packet(
     state, before any of it moves (see :func:`_clocks`), and the
     state save that advances the watermarks also records each
     advancing repo's roadmap figures in the roadmap memory, in
-    the same write."""
+    the same write.
+
+    A caller carrying the checkpoint's Active Work entries
+    (the report, which validated them before generation) gets
+    the cross-check section beside the repo sections: see
+    ``gameright.core.statusactive``. A plain packet run passes
+    none and carries no such section."""
     moment = now if now is not None else datetime.now(timezone.utc)
     config, problems = load_config(root)
     if problems:
@@ -1900,6 +1913,21 @@ def build_packet(
         "clocks": clocks,
         "repos": sections,
     }
+    if active_work is not None:
+        # The Active Work cross-check (issue #493): the caller
+        # — the report, which lifted and validated the block
+        # before generation — hands the block's entries in, and
+        # the check is computed here, over this run's own repo
+        # read plus one claims read per repo, so the packet
+        # carries the verdicts beside the figures they judge.
+        # The check consumes no delta window of its own: it
+        # reads only, and the watermark movement below is the
+        # packet's, exactly as a run without the check moves it.
+        from . import statusactive
+
+        packet["active_work"] = statusactive.section_for_packet(
+            active_work, sections, moment
+        )
     fields: dict = {
         "requester": watch.requester,
         "repos": len(watch.repos),
