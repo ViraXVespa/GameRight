@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -397,6 +397,28 @@ def register(registry: Registry) -> None:
                 Arg(
                     "until",
                     help="The window's closing instant (ISO, inclusive; default: the run's instant).",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="gates-check",
+            group="status",
+            help="Verify the Author's approval-gates registry at signal time: the registry (--registry PATH, or the path design/status.yaml declares under gates:, or gates.md at the watching tree's root) is read fresh and never edited. Every entry must carry its held work, its gate and a state in the registry's vocabulary (WAITING, RELEASED, PARKED); a gate marked RELEASED must cite its releasing event — a date and a source — on its State line. A malformed entry, an unknown state and an uncited release are named defects, and a registry that cannot be read is unverified, never an empty pass. The verdict names every gate's state, and the run fails on any state but sound, so a go-signal can gate on the exit. Reads only — nothing is written and no watermark moves.",
+            handler="gameright.core.statusgates:gates_check",
+            args=(
+                Arg(
+                    "root",
+                    help="The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused when --registry names the registry directly.",
+                ),
+                Arg(
+                    "requester",
+                    help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its gates: path wins over the top-level one. Unused when --registry names the registry directly.",
+                ),
+                Arg(
+                    "registry",
+                    help="The approval-gates registry to verify, named directly: overrides the configured gates: path and the gates.md default, and the config is not loaded at all.",
                 ),
             ),
         )
