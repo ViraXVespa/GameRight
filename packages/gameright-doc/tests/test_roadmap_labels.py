@@ -1,12 +1,13 @@
 """Roadmap label-layer tests (#465): the taxonomy labels on a
-cited item's issues — lane:/desk:/state: — deriving the item's
-lane, desk and triage state, the triage renderings, and the
-drift read's label reports.
+cited item's issues — desk:/state: agreement families and the
+needs: resource family — deriving the item's owner, triage
+state and resource markers, and the drift read's label
+reports.
 
-The fixture board is DepthDriver-shaped: one milestone, seven
-cited items covering agreement, dispute, a partially labelled
-citation, every state: value, and a gate label that outlived
-closed work.
+The area axis is not here: `lane:` retired under the adoption
+ruling (2026-12-13) in favour of the derived row — those
+tests live in test_roadmap_rows.py, and one test below pins
+that lane: labels are simply not read any more.
 """
 import json
 import sys
@@ -74,17 +75,19 @@ M1 = "milestone:M1"
 def labels_gh(sweep=None):
     """The board for LABELS_SOURCE. Every cited issue rides the
     milestone label read, so derivation sees states and labels
-    in one universe."""
+    in one universe. Issue #22 alone carries the needs:gpu
+    resource label — flying-piece's marking is partial on
+    purpose (a union does not care)."""
     board = [
-        gh_issue(21, "OPEN", [M1, "lane:gpu", "desk:hq", "state:gated"], "Gated"),
+        gh_issue(21, "OPEN", [M1, "desk:hq", "state:gated"], "Gated"),
         gh_issue(29, "OPEN", [M1, "state:gated"], "Gateless"),
-        gh_issue(22, "OPEN", [M1, "lane:cpu", "state:in-flight"], "Fly A"),
-        gh_issue(23, "CLOSED", [M1, "lane:cpu"], "Fly B"),
-        gh_issue(24, "OPEN", [M1, "lane:gpu"], "Dispute A"),
-        gh_issue(25, "OPEN", [M1, "lane:cpu"], "Dispute B"),
+        gh_issue(22, "OPEN", [M1, "state:in-flight", "needs:gpu"], "Fly A"),
+        gh_issue(23, "CLOSED", [M1], "Fly B"),
+        gh_issue(24, "OPEN", [M1, "desk:hq"], "Dispute A"),
+        gh_issue(25, "OPEN", [M1, "desk:pool"], "Dispute B"),
         gh_issue(26, "OPEN", [M1, "state:standing", "desk:pool"], "Standing"),
-        gh_issue(27, "OPEN", [M1, "state:buildable", "lane:smoke"], "Buildable"),
-        gh_issue(28, "CLOSED", [M1, "state:gated", "lane:gpu"], "Done"),
+        gh_issue(27, "OPEN", [M1, "state:buildable"], "Buildable"),
+        gh_issue(28, "CLOSED", [M1, "state:gated"], "Done"),
     ]
     return SweepGh(labelled={M1: board}, sweep=sweep)
 
@@ -107,22 +110,23 @@ class SweepGh(FakeGh):
 
 
 class LabelUnitTests(unittest.TestCase):
-    """The pure rules: agreement, dispute, missing, precedence."""
+    """The pure rules: agreement, dispute, missing, precedence,
+    resource union."""
 
     def test_agreement_carries_the_value(self):
         labs = roadmap_labels.item_labels(
-            [{"lane:gpu", "desk:hq"}, {"lane:gpu"}], [1, 2], "planned", ""
+            [{"desk:hq", "state:gated"}, {"desk:hq"}], [1, 2], "planned", ""
         )
-        self.assertEqual(labs.value("lane"), "gpu")
         self.assertEqual(labs.value("desk"), "hq")
+        self.assertEqual(labs.value("state"), "gated")
         self.assertEqual(labs.disputed, {})
 
     def test_disagreement_carries_no_value(self):
         labs = roadmap_labels.item_labels(
-            [{"lane:gpu"}, {"lane:cpu"}], [1, 2], "planned", ""
+            [{"desk:hq"}, {"desk:pool"}], [1, 2], "planned", ""
         )
-        self.assertIsNone(labs.value("lane"))
-        self.assertEqual(labs.disputed, {"lane": ("cpu", "gpu")})
+        self.assertIsNone(labs.value("desk"))
+        self.assertEqual(labs.disputed, {"desk": ("hq", "pool")})
 
     def test_missing_family_is_a_gap_not_a_block(self):
         labs = roadmap_labels.item_labels(
@@ -130,6 +134,36 @@ class LabelUnitTests(unittest.TestCase):
         )
         self.assertEqual(labs.value("state"), "in-flight")
         self.assertEqual(labs.missing, {"state": (2,)})
+
+    def test_lane_labels_are_not_read(self):
+        # The adoption ruling retired lane: as an axis: it is in
+        # no family declaration, so a board still carrying it
+        # derives nothing from it.
+        labs = roadmap_labels.item_labels(
+            [{"lane:gpu"}, {"lane:cpu"}], [1, 2], "planned", ""
+        )
+        self.assertEqual(labs.values, {})
+        self.assertEqual(labs.disputed, {})
+        self.assertEqual(
+            roadmap_labels.taxonomy_labels({"lane:gpu", "desk:hq"}),
+            [("desk", "hq")],
+        )
+
+    def test_resources_union_without_dispute_or_missing(self):
+        # needs: is a resource family, not an agreement family:
+        # partial marking carries the marker, earns no dispute
+        # and no missing report — if any part of the work needs
+        # the GPU, the item's work queues on it.
+        labs = roadmap_labels.item_labels(
+            [{"needs:gpu"}, set()], [1, 2], "planned", ""
+        )
+        self.assertEqual(labs.resources, {"needs": ("gpu",)})
+        self.assertEqual(labs.disputed, {})
+        self.assertEqual(labs.missing, {})
+        none = roadmap_labels.item_labels(
+            [{"desk:hq"}, {"desk:hq"}], [1, 2], "planned", ""
+        )
+        self.assertEqual(none.resources, {})
 
     def test_precedence_done_outranks_every_label(self):
         self.assertEqual(
@@ -173,11 +207,9 @@ class LabelUnitTests(unittest.TestCase):
         )
 
     def test_a_new_family_joins_by_declaration_alone(self):
-        # The steer on #465 (Vira's triage re-think, 2026-12-13):
-        # the family set is declared in exactly one place, so a
-        # `door:` family — if issue organization re-keys to
-        # GameRight's door routing — joins by naming it in
-        # FAMILIES. Patch the declaration and the whole
+        # The steer on #465: the family set is declared in
+        # exactly one place, so a new family joins by naming it
+        # in FAMILIES. Patch the declaration and the whole
         # machinery (agreement, dispute, taxonomy listing)
         # handles the new family with no per-family code.
         with mock.patch.object(
@@ -185,13 +217,13 @@ class LabelUnitTests(unittest.TestCase):
             roadmap_labels.FAMILIES + ("door",),
         ):
             labs = roadmap_labels.item_labels(
-                [{"door:media"}, {"door:media", "lane:gpu"}],
+                [{"door:media"}, {"door:media", "desk:hq"}],
                 [1, 2], "planned", "",
             )
             self.assertEqual(labs.value("door"), "media")
             self.assertEqual(
-                roadmap_labels.taxonomy_labels({"door:media", "lane:gpu"}),
-                [("lane", "gpu"), ("door", "media")],
+                roadmap_labels.taxonomy_labels({"door:media", "desk:hq"}),
+                [("desk", "hq"), ("door", "media")],
             )
             disputed = roadmap_labels.item_labels(
                 [{"door:media"}, {"door:doc"}], [1, 2], "planned", ""
@@ -201,7 +233,7 @@ class LabelUnitTests(unittest.TestCase):
                 disputed.disputed, {"door": ("doc", "media")}
             )
 
-    def test_gate_is_the_items_needs(self):
+    def test_gate_is_the_items_needs_field(self):
         labs = roadmap_labels.item_labels(
             [{"state:gated"}], [1], "planned", "gpu"
         )
@@ -245,16 +277,26 @@ class LabelSurfaceTests(TreeCase):
         shown = self.run_action("show", gh, id="gated-piece")
         text = "\n".join(shown.lines)
         self.assertIn("status: gated", text)
-        self.assertIn("lane: gpu", text)
         self.assertIn("desk: hq", text)
         self.assertIn("state: gated", text)
         self.assertIn("gate: gpu", text)
         shown = self.run_action("show", gh, id="disputed-piece")
         text = "\n".join(shown.lines)
         self.assertIn(
-            "lane: disputed — cited issues disagree (cpu, gpu)", text
+            "desk: disputed — cited issues disagree (hq, pool)", text
         )
         self.assertIn("status: planned", text)
+
+    def test_show_names_resource_markers_apart_from_the_needs_field(self):
+        # flying-piece's item carries no `needs:` field; the
+        # marker comes from issue #22's needs: LABEL — and the
+        # line says so, because the two share a word.
+        shown = self.run_action("show", labels_gh(), id="flying-piece")
+        text = "\n".join(shown.lines)
+        self.assertIn("resources: needs:gpu", text)
+        self.assertIn("the cited issues' `needs:` labels", text)
+        shown = self.run_action("show", labels_gh(), id="gated-piece")
+        self.assertNotIn("resources:", "\n".join(shown.lines))
 
     def test_derivation_note_names_disputed_items(self):
         found = self.run_action("list", labels_gh())
@@ -263,18 +305,6 @@ class LabelSurfaceTests(TreeCase):
             "1 item(s) carry disputed label families (disputed-piece)",
             text,
         )
-
-    def test_triage_by_lane(self):
-        found = self.run_action("list", labels_gh(), triage="lane")
-        self.assertEqual(found.status, "PASS")
-        text = "\n".join(found.lines)
-        self.assertIn("# roadmap triage by lane", text)
-        self.assertIn("lane: gpu (2)", text)
-        self.assertIn("lane: cpu (1)", text)
-        self.assertIn("lane: smoke (1)", text)
-        self.assertIn("lane: (none) (2)", text)
-        self.assertIn("disputed lane (1)", text)
-        self.assertIn("cited issues disagree: cpu, gpu", text)
 
     def test_triage_by_state_orders_the_work(self):
         found = self.run_action("list", labels_gh(), triage="state")
@@ -287,7 +317,8 @@ class LabelSurfaceTests(TreeCase):
             [
                 "state: gated (2)",
                 "state: buildable (1)",
-                "state: in-progress (1)",
+                "state: in-progress (1) — GPU-serial "
+                "(a member carries needs:gpu)",
                 "state: standing (1)",
                 "state: planned (1)",
                 "state: done (1)",
@@ -297,26 +328,36 @@ class LabelSurfaceTests(TreeCase):
             "gated-piece — Gated piece (gated) — #21 — gate: gpu", text
         )
         self.assertIn("gate: (unnamed)", text)
+        # The marker rides the item line too: flying-piece's
+        # partial needs:gpu marking (one of two issues) is
+        # enough — the union rule.
+        self.assertIn(
+            "flying-piece — Flying piece (in-progress) — #22, 23"
+            " — needs:gpu",
+            text,
+        )
 
     def test_triage_by_desk(self):
         found = self.run_action("list", labels_gh(), triage="desk")
         text = "\n".join(found.lines)
         self.assertIn("desk: hq (1)", text)
         self.assertIn("desk: pool (1)", text)
-        self.assertIn("desk: (none) (5)", text)
+        self.assertIn("desk: (none) (4)", text)
+        self.assertIn("disputed desk (1)", text)
+        self.assertIn("cited issues disagree: hq, pool", text)
 
     def test_offline_degradation_names_labels_unmeasured(self):
         gh = FakeGh(fail_lists=True)
-        found = self.run_action("list", gh, triage="lane")
+        found = self.run_action("list", gh, triage="desk")
         text = "\n".join(found.lines)
         # No board, no labels: every cited item falls under
         # (none) and the derivation note names the output
         # source-state, UNMEASURED — the label layer degrades
         # under exactly the state derivation's contract.
-        self.assertIn("lane: (none) (7)", text)
+        self.assertIn("desk: (none) (7)", text)
         self.assertIn("UNMEASURED", text)
         shown = self.run_action("show", gh, id="gated-piece")
-        self.assertNotIn("lane:", "\n".join(shown.lines))
+        self.assertNotIn("desk:", "\n".join(shown.lines))
 
 
 class LabelDriftReadTests(TreeCase):
@@ -325,13 +366,16 @@ class LabelDriftReadTests(TreeCase):
         self.write("design/roadmap.yaml", LABELS_SOURCE)
 
     def test_label_drift_lines(self):
-        sweep = [gh_issue(77, "OPEN", ["lane:voice"], "Orphan")]
+        sweep = [
+            gh_issue(77, "OPEN", ["state:buildable"], "Orphan"),
+            gh_issue(78, "OPEN", ["lane:voice"], "Retired axis"),
+        ]
         found = self.run_issues(labels_gh(sweep=sweep))
         self.assertEqual(found.status, "FAIL")
         text = "\n".join(found.lines)
         self.assertIn(
-            "item disputed-piece's cited issues disagree on lane: — "
-            "#24 carries lane:gpu and #25 carries lane:cpu",
+            "item disputed-piece's cited issues disagree on desk: — "
+            "#24 carries desk:hq and #25 carries desk:pool",
             text,
         )
         self.assertIn(
@@ -351,10 +395,13 @@ class LabelDriftReadTests(TreeCase):
             text,
         )
         self.assertIn(
-            "issue #77 (Orphan) carries lane:voice but no roadmap "
-            "item claims it",
+            "issue #77 (Orphan) carries state:buildable but no "
+            "roadmap item claims it",
             text,
         )
+        # lane: is retired as an axis: the sweep does not report
+        # it, even on an unclaimed issue carrying nothing else.
+        self.assertNotIn("#78", text)
 
     def test_sweep_gap_is_named_not_silent(self):
         # The plain FakeGh cannot answer the unfiltered sweep;
@@ -381,7 +428,7 @@ items:
                 M1: [
                     gh_issue(
                         31, "OPEN",
-                        [M1, "lane:cpu", "state:buildable"], "Tidy",
+                        [M1, "desk:hq", "state:buildable"], "Tidy",
                     )
                 ]
             },
