@@ -1,13 +1,19 @@
 [
   {
     "path": "CHANGELOG.md",
-    "bytes": 427967,
+    "bytes": 454098,
     "raises": [
       {
         "from": 380132,
         "to": 427967,
         "reason": "Release 0.2.5: CHANGELOG.md grows by the assembled 0.2.5 section (23 entries) \u2014 the standing release-completion banking, as at 0.2.4 (PR #448)",
         "issue": "#490"
+      },
+      {
+        "from": 427967,
+        "to": 454098,
+        "reason": "Release 0.3.0: CHANGELOG.md grows by the assembled 0.3.0 section (21 entries) \u2014 the standing release-completion banking, as at 0.2.5 (PR #490)",
+        "issue": "#529"
       }
     ]
   },
