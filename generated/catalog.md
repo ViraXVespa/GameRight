@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.4 · registry: 94 commands · sha256: fc52fc5eef0cba53dfc1de4d9f484798de8fd736cf157cf0a4d025594c1da8e9
+Producer: gameright 0.2.4 · registry: 94 commands · sha256: 0fe314264afafcaa454d525ff1d132f18d7b5ff3e21981ffdd24e086bb94798b
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1071,7 +1071,7 @@ Arguments:
 - `--issue` (option, str) — The GitHub issue(s) the item tracks — one number or a comma-separated list (add/set; empty clears it on set). A cited item's state derives from its issues at generation time.
 - `--manual` (option, str) — Mark the item as kept by hand, with the reason (add/set; empty clears it on set). An item citing no issue must carry this mark — check fails an item with neither, since its state would have no source of truth.
 - `--repo` (option, str) — The GitHub repo as owner/name for board reads — derivation in list/show/render/check, plus issues and sync (default: inferred from the tree's git origin).
-- `--triage` (option, str) — List only: group every item by one label family read off its cited issues — lane, state or desk — instead of by milestone/pillar. Gated items name their gate (the item's `needs:`); disputed families list separately.
+- `--triage` (option, str) — List only: group every item by one label family read off its cited issues instead of by milestone/pillar. Gated items name their gate (the item's `needs:`); disputed families list separately. The choices are the label layer's declared families (roadmap_labels.FAMILIES) — the CLI names no family of its own.
 - `--dry-run` (flag) — Sync only: print what would change; write nothing.
 - `--needs` (option, str) — The item's needs note (add/set; empty clears it on set).
 - `--subgroup` (option, str) — The item's subgroup label, stored as its `group:` field (add/set; empty clears it on set). `--group` itself is the CLI's phase-group selector, so the flag is spelled --subgroup.

@@ -89,7 +89,7 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-    "bytes": 13674
+    "bytes": 13792
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/patch.py",
@@ -133,7 +133,7 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap_labels.py",
-    "bytes": 12758
+    "bytes": 14102
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py",
