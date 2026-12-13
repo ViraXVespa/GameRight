@@ -29,6 +29,7 @@ def cmd_add(args, results) -> int:
         "turns": args.turns,
         "duration_seconds": args.duration_seconds,
         "gameright_version": args.gameright_version,
+        "env_godot": args.env_godot,
         "date": args.date or date_cls.today().isoformat(),
         "notes": args.notes or "",
         "instrument": args.instrument,

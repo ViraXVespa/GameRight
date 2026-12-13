@@ -7,7 +7,7 @@ two record kinds:
   setup  {"kind": "setup", "subject", "tier" (simple|full), "agent_id",
           "model", "input_tokens", "output_tokens", "total_tokens",
           "tool_calls", "turns", "duration_seconds", "gameright_version",
-          "prompt_sha256", "date", "instrument", "notes"}
+          "env_godot", "prompt_sha256", "date", "instrument", "notes"}
   run    {"kind": "run", "subject", "arm" (without|with-simple|with-full,
           or with-boot for a boot-context battery subject), "battery"
           ("boot-context" on boot-battery rows, absent on job rows),
@@ -15,6 +15,13 @@ two record kinds:
           "model", "input_tokens", "output_tokens", "total_tokens",
           "tool_calls", "turns", "duration_seconds", "success",
           "gameright_version",
+          "env_godot" (the Godot version the host reported for
+          this cell — the output of `godot --version` on the
+          machine that ran it, flavour included; a recorded fact
+          about the host, required on every row under the owner's
+          ruling, 2026-12-13: the version is tracked in the
+          benchmarks, never installed, pinned or staged by the
+          suite as a setup step),
           "prompt_sha256" (the hash of the prompt text that ran),
           "env_cli" ("absent"|"present"),
           "env_mcp" ("absent"|"verified"|"unavailable") — the per-arm
@@ -54,12 +61,13 @@ Usage:
   record.py add --kind setup --subject S --tier simple --agent-id A \
       --model M --input-tokens N --output-tokens N --tool-calls N \
       [--turns N] [--duration-seconds N] --gameright-version V \
-      --instrument NAME \
+      --env-godot V --instrument NAME \
       --prompt-sha256 H [--date D] [--notes T]
   record.py add --kind run --subject S --arm without --run 1 --prompt a \
       --agent-id A --model M --input-tokens N --output-tokens N \
       --tool-calls N [--turns N] [--duration-seconds N] \
-      --success yes|no --gameright-version V --instrument NAME \
+      --success yes|no --gameright-version V --env-godot V \
+      --instrument NAME \
       --prompt-sha256 H --env-cli absent|present \
       --env-mcp absent|verified|unavailable \
       [--env-mcp-mechanism NAME] [--env-mcp-evidence JSON] \
@@ -105,9 +113,12 @@ SUMMARY = HERE.parent / "results" / "SUMMARY.md"
 # that load record.py by path keep working unchanged.
 _median_field = recordrender._median_field
 _version_key = recordrender._version_key
+arm_godots = recordrender.arm_godots
 arm_mechanisms = recordrender.arm_mechanisms
 fmt = recordrender.fmt
+godot_phrase = recordrender.godot_phrase
 mechanism_phrase = recordrender.mechanism_phrase
+row_godot = recordrender.row_godot
 row_mechanism = recordrender.row_mechanism
 group_by_version = recordrender.group_by_version
 median_duration = recordrender.median_duration
@@ -162,6 +173,11 @@ def main() -> int:
     p.add_argument("--duration-seconds", type=int, default=None)
     p.add_argument("--success", choices=("yes", "no"))
     p.add_argument("--gameright-version", required=True)
+    p.add_argument("--env-godot",
+                   help="the Godot version the host reported for "
+                        "this cell (the output of `godot --version` "
+                        "on the machine that ran it), named on the "
+                        "row (required on every row)")
     p.add_argument("--instrument",
                    help="the token counter that produced the "
                         "figures, named on the row (for example "
