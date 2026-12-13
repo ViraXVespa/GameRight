@@ -41,7 +41,6 @@ requesters:
     repos:
       - acme/widgets
       - acme/gadgets
-      - acme/sprockets
   gadget-watch:
     repos:
       - acme/gadgets
@@ -503,6 +502,84 @@ reads the configured checkpoint, the boards and the declared
 substrates, writes nothing, moves no watermark, and fails on
 any state but `sound`, so the driver or the heartbeat can
 gate on its exit.
+
+## The claims ledger: `gameright status claims-check`
+
+The cross-check counts live claims; the ledger **is** the
+claims. Claims live as protocol comments on issues (§3 of
+the contributor protocol), and the 48-hour lapse rule was
+enforced by memory: nobody could read, in one place, who
+holds what, since when, and what has lapsed — a second live
+claim on a held issue was discovered by collision, if at
+all. The ledger parses the §3 grammar across the watched
+repos into one record and gates it:
+
+- **No issue under two live claims.** Two agents' claims
+  live on one open issue is a **collision**, named with
+  both claimants; the earliest stands (the protocol's
+  *first claim wins*).
+- **Lapsed claims flagged.** A claim whose window has
+  closed is printed on the ledger as lapsed — a flag, not
+  a failure: the protocol makes lapsing a normal event,
+  the release valve that returns an issue to the pool.
+
+The ledger is the **full-grammar** reader, where the
+cross-check reads loosely (a claim counts there on a valid
+date alone, because that check only asks whether a stream
+has live work). All three fields — `Agent:`, `Row:`,
+`Date:` — are required; the Row line's shape is parsed out
+(`<system> — batch: <name>`, or the door form
+`none — door:<door>`); and a comment that opens with
+`/claim` but fails the grammar is a **malformed** record of
+its own class, named with its defect, never guessed into
+validity.
+
+**Liveness** is the cross-check's definition, extended by
+the half that check deferred to this one. A claim is live
+while its last activity stands within 48 hours of the run
+instant, the boundary included. Activity is the claim
+itself, any later comment on the issue that is not another
+agent's claim block (a rival's claim is a competing act,
+not a progress note on the standing claim), and the PR
+half: an open PR that references the issue and was opened
+at or after the claim's first block counts as the claim's
+PR, its creation and latest update standing as activity. A
+holder's release comment is not parsed — a released claim
+reads live until it lapses, and the lapse flag is where a
+release becomes visible mechanically.
+
+**Supersession, pinned.** Identity lives in the grammar —
+the `Agent:` line is who is claiming — so supersession
+does too. A later claim block by the *same* agent
+supersedes that agent's earlier block: the ledger's record
+is the latest block's, and the hold's *since* is the first
+block's. A prose correction note (the house's practice on
+issue #493, where a holder's note corrected a claim's Row
+slug) carries no grammar identity, so the ledger counts it
+as progress activity, never as an amendment of the parsed
+record — the thread is the record the house keeps, and the
+ledger does not rewrite parsed fields from prose. The gate
+judges the standing board: two claims that overlapped in
+the past but no longer stand live together read as the
+lapse they ended in, not as a collision.
+
+Per claim the state is `standing`, `colliding` or
+`lapsed`; per issue the verdict is `held`, `collision`,
+`lapsed` or `malformed`; the section's state is
+`collision`, `partial` (a board could not be read — its
+claims are **unverified**, never a zero), `flagged`, or
+`clean`. Like the checks beside it, the ledger runs in two
+forms: inside `status report`, where the packet gains a
+`claims` section (per-repo, per-issue, per-claim verdicts
+and the read's provenance), the rendered report prints the
+section's plain-words lines in its Active Work area, and
+the run's fields carry `claims_check`, `claims_collisions`
+and `claims_lapsed`; and standalone as
+`gameright status claims-check`, which reads the watched
+boards alone (no checkpoint input — the boards are its
+only source), writes nothing, moves no watermark, and
+fails on a collision or on a board it could not read. A
+lapse alone never fails it.
 
 ## The bot worklist: `gameright status bot-status`
 

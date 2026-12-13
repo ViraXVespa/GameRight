@@ -1364,7 +1364,7 @@ class ConfigExampleTests(unittest.TestCase):
         hub = config.requesters["hub"]
         self.assertEqual(hub.mode, "archive")
         self.assertEqual(
-            hub.repos, ["acme/widgets", "acme/gadgets", "acme/sprockets"]
+            hub.repos, ["acme/widgets", "acme/gadgets"]
         )
         gadget = config.requesters["gadget-watch"]
         self.assertEqual(gadget.mode, "")
