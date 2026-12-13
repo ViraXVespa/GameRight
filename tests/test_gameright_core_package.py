@@ -46,7 +46,8 @@ registry.register(
     Command("about", "look", "Describe the group.", "some.module:about")
 )
 tools = generate.mcp_tools(registry)
-assert [tool["name"] for tool in tools] == ["gameright_look_about"], tools
+assert [tool["name"] for tool in tools] == ["gameright_look", "gameright_server"], tools
+assert tools[0]["inputSchema"]["properties"]["op"]["enum"] == ["about"], tools
 catalog = generate.catalog_md(registry)
 assert "gameright look about" in catalog or "look" in catalog
 

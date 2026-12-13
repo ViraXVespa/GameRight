@@ -91,11 +91,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/generate.py",
-    "bytes": 15397
+    "bytes": 21455,
+    "raises": [
+      {
+        "from": 15397,
+        "to": 21455,
+        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
+        "issue": "#524"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 22932,
+    "bytes": 30810,
     "raises": [
       {
         "from": 21915,
@@ -144,6 +152,12 @@
         "to": 22932,
         "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
         "issue": "#522"
+      },
+      {
+        "from": 22932,
+        "to": 30810,
+        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
+        "issue": "#524"
       }
     ]
   },
@@ -449,11 +463,27 @@
   },
   {
     "path": "packages/gameright-core/tests/test_generate.py",
-    "bytes": 14534
+    "bytes": 15593,
+    "raises": [
+      {
+        "from": 14534,
+        "to": 15593,
+        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
+        "issue": "#524"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_mcp.py",
-    "bytes": 12520
+    "bytes": 19157,
+    "raises": [
+      {
+        "from": 12520,
+        "to": 19157,
+        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
+        "issue": "#524"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_starter.py",
@@ -663,7 +693,15 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 107060
+    "bytes": 107507,
+    "raises": [
+      {
+        "from": 107060,
+        "to": 107507,
+        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
+        "issue": "#524"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap_doors.py",
@@ -863,7 +901,15 @@
   },
   {
     "path": "packages/gameright-media/tests/test_media.py",
-    "bytes": 118991
+    "bytes": 119166,
+    "raises": [
+      {
+        "from": 118991,
+        "to": 119166,
+        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
+        "issue": "#524"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",

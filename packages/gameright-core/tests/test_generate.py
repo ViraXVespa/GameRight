@@ -41,29 +41,52 @@ class McpGenerationTests(unittest.TestCase):
         self.registry = load_registry()
         self.tools = generate.mcp_tools(self.registry)
         self.by_name = {tool["name"]: tool for tool in self.tools}
+        self.op_schemas = generate.mcp_op_schemas(self.registry)
 
-    def test_one_tool_per_command(self):
-        commands = self.registry.commands()
-        self.assertEqual(len(self.tools), len(commands))
+    def test_one_root_per_group_plus_the_server_root(self):
+        groups = []
+        for group, _purpose in self.registry.groups():
+            if self.registry.commands(group):
+                groups.append(group)
         self.assertEqual(
             sorted(self.by_name),
-            sorted(command.tool_name for command in commands),
+            sorted([generate.root_name(g) for g in groups] + [generate.SERVER_ROOT]),
         )
 
-    def test_tool_descriptions_and_schemas_come_from_the_definition(self):
-        for command in self.registry.commands():
-            tool = self.by_name[command.tool_name]
-            self.assertEqual(tool["description"], command.help)
+    def test_root_descriptions_and_op_enums_come_from_the_definitions(self):
+        purposes = dict(self.registry.groups())
+        for group, _purpose in self.registry.groups():
+            commands = self.registry.commands(group)
+            if not commands:
+                continue
+            tool = self.by_name[generate.root_name(group)]
+            self.assertTrue(tool["description"].startswith(purposes[group]))
             schema = tool["inputSchema"]
+            self.assertEqual(schema["required"], ["op"])
+            self.assertEqual(
+                schema["properties"]["op"]["enum"],
+                [command.name for command in commands],
+            )
+            for command in commands:
+                self.assertIn(
+                    f"- {command.name} — {command.help}", tool["description"]
+                )
+
+    def test_op_schemas_come_from_the_definition(self):
+        for command in self.registry.commands():
+            schema = self.op_schemas[generate.root_name(command.group)][command.name]
             self.assertEqual(schema["type"], "object")
             self.assertEqual(
                 sorted(schema["properties"]),
-                sorted(arg.name.replace("-", "_") for arg in command.args),
+                sorted(
+                    generate.mcp_argument_key(command, arg)
+                    for arg in command.args
+                ),
             )
 
     @requires_full_surface
     def test_flag_argument_becomes_a_boolean_property(self):
-        schema = self.by_name["gameright_look_about"]["inputSchema"]
+        schema = self.op_schemas["gameright_look"]["about"]
         self.assertEqual(
             schema["properties"]["verbose"],
             {
@@ -75,6 +98,7 @@ class McpGenerationTests(unittest.TestCase):
 
     def test_generation_is_deterministic(self):
         self.assertEqual(generate.mcp_tools(load_registry()), self.tools)
+        self.assertEqual(generate.mcp_op_schemas(load_registry()), self.op_schemas)
 
 
 class CatalogGenerationTests(unittest.TestCase):
@@ -233,7 +257,7 @@ class ProducerStampTests(unittest.TestCase):
         )
         document = json.loads(rendered[generate.MCP_FILE])
         self.assertEqual(document["producer"], self.stamp)
-        # The tools array itself is unchanged in shape and content.
+        # The document's tools are the generator's own rendering.
         self.assertEqual(document["tools"], generate.mcp_tools(self.registry))
         self.assertEqual(
             generate.file_stamp(generate.MCP_FILE, rendered[generate.MCP_FILE]),
