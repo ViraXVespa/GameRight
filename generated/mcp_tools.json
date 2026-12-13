@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.2.5",
-    "commands": 98,
-    "registry_sha256": "ffebefb70bcaf7eec408c717bcf3929a772cc52f0a9a505c763b10c8bd0e38bd"
+    "commands": 99,
+    "registry_sha256": "ba57f8b9b9b21a64dbddb0746954ba1fcbf1b989ef2bbcca89873117d10e2df0"
   },
   "tools": [
     {
@@ -3518,6 +3518,30 @@
             "type": "boolean",
             "default": false,
             "description": "Measure and report, but record nothing: the wake state in design/bot-status.json does not move."
+          }
+        }
+      }
+    },
+    {
+      "name": "gameright_status_claims_check",
+      "description": "Read the claims ledger across the watched repos: every contributor-protocol \u00a73 claim on every open issue, parsed in the full grammar (Agent/Row/Date), its liveness computed over 48 hours from its last activity \u2014 the claim, a later progress note, or an open PR that references the issue. No issue may stand under two live claims: a collision is named with both claimants and fails the run. A lapsed claim is flagged on the ledger, never a failure, and a claim comment that fails the grammar is named malformed with its defect. Reads only \u2014 no packet is generated and no watermark moves. Run `gameright status about` for the design/status.yaml configuration example.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "root": {
+            "type": "string",
+            "description": "The watching tree: holds design/status.yaml (default: the project tree the working directory is in)."
+          },
+          "requester": {
+            "type": "string",
+            "description": "Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml \u2014 its repo pool. An unconfigured name watches the default pool."
+          },
+          "repo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Watch this repo (owner/name) instead of the configured pool; repeatable."
           }
         }
       }

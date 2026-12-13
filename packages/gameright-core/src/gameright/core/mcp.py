@@ -226,10 +226,13 @@ ACCESS: dict[str, object] = {
     # a --dry-run run writes nothing. The report run generates a
     # packet, so it writes as the packet does. The active-check
     # and mechanism-check runs read the checkpoint, the boards
-    # and the declared substrates and write nothing.
+    # and the declared substrates and write nothing; the
+    # claims-check run reads the boards alone, and writes
+    # nothing either.
     "status about": "read",
     "status active-check": "read",
     "status bot-status": lambda a: not _flag(a, "dry_run"),
+    "status claims-check": "read",
     "status cluster-report": "read",
     "status mechanism-check": "read",
     "status packet": lambda a: not _flag(a, "dry_run"),

@@ -49,7 +49,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 28035,
+    "bytes": 31877,
     "raises": [
       {
         "from": 16080,
@@ -68,6 +68,12 @@
         "to": 28035,
         "reason": "Incorporation step 2, the checkpoint mechanism gate: docs/status.md gains the mechanisms: wiring and the gate's own section",
         "issue": "#505"
+      },
+      {
+        "from": 28035,
+        "to": 31877,
+        "reason": "Incorporation step 3, the claims ledger: docs/status.md gains the ledger's section in the same shape as the cross-check's and the mechanism gate's \u2014 the growth is the registration's own documentation",
+        "issue": "#508"
       }
     ]
   }

@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.5 · registry: 98 commands · sha256: ffebefb70bcaf7eec408c717bcf3929a772cc52f0a9a505c763b10c8bd0e38bd
+Producer: gameright 0.2.5 · registry: 99 commands · sha256: ba57f8b9b9b21a64dbddb0746954ba1fcbf1b989ef2bbcca89873117d10e2df0
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1196,6 +1196,16 @@ Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--dry-run` (flag) — Measure and report, but record nothing: the wake state in design/bot-status.json does not move.
+
+### `gameright status claims-check`
+
+Read the claims ledger across the watched repos: every contributor-protocol §3 claim on every open issue, parsed in the full grammar (Agent/Row/Date), its liveness computed over 48 hours from its last activity — the claim, a later progress note, or an open PR that references the issue. No issue may stand under two live claims: a collision is named with both claimants and fails the run. A lapsed claim is flagged on the ledger, never a failure, and a claim comment that fails the grammar is named malformed with its defect. Reads only — no packet is generated and no watermark moves. Run `gameright status about` for the design/status.yaml configuration example.
+
+Arguments:
+
+- `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in).
+- `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool. An unconfigured name watches the default pool.
+- `--repo` (option, str, repeatable) — Watch this repo (owner/name) instead of the configured pool; repeatable.
 
 ### `gameright status cluster-report`
 

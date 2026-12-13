@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.2.5 · registry: 98 commands · sha256: ffebefb70bcaf7eec408c717bcf3929a772cc52f0a9a505c763b10c8bd0e38bd -->
+<!-- producer: gameright 0.2.5 · registry: 99 commands · sha256: ba57f8b9b9b21a64dbddb0746954ba1fcbf1b989ef2bbcca89873117d10e2df0 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -74,6 +74,16 @@ RESULT INFO group=status</pre>
 <p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-claims-check" data-command="status claims-check">
+<h3><code>gameright status claims-check</code></h3>
+<p>Read the claims ledger across the watched repos: every contributor-protocol §3 claim on every open issue, parsed in the full grammar (Agent/Row/Date), its liveness computed over 48 hours from its last activity — the claim, a later progress note, or an open PR that references the issue. No issue may stand under two live claims: a collision is named with both claimants and fails the run. A lapsed claim is flagged on the ledger, never a failure, and a claim comment that fails the grammar is named malformed with its defect. Reads only — no packet is generated and no watermark moves. Run `gameright status about` for the design/status.yaml configuration example.</p>
+<p class="label">What it produces</p>
+<p>The claims ledger across the watched repos: every contributor-protocol §3 claim on every open issue, parsed in the full grammar (Agent/Row/Date) — who holds what, since when, and each claim&#x27;s liveness computed over the protocol&#x27;s 48 hours from its last activity (the claim, a later progress note, or an open PR that references the issue). Two live claims on one issue are a collision, named with both claimants, and fail the run; a lapsed claim is flagged on the ledger, and a claim comment that fails the grammar is named malformed with its defect — writing nothing, and moving no watermark.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-status-cluster-report" data-command="status cluster-report">
 <h3><code>gameright status cluster-report</code></h3>
