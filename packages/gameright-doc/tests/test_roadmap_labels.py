@@ -113,22 +113,22 @@ class LabelUnitTests(unittest.TestCase):
         labs = roadmap_labels.item_labels(
             [{"lane:gpu", "desk:hq"}, {"lane:gpu"}], [1, 2], "planned", ""
         )
-        self.assertEqual(labs.lane, "gpu")
-        self.assertEqual(labs.desk, "hq")
+        self.assertEqual(labs.value("lane"), "gpu")
+        self.assertEqual(labs.value("desk"), "hq")
         self.assertEqual(labs.disputed, {})
 
     def test_disagreement_carries_no_value(self):
         labs = roadmap_labels.item_labels(
             [{"lane:gpu"}, {"lane:cpu"}], [1, 2], "planned", ""
         )
-        self.assertIsNone(labs.lane)
+        self.assertIsNone(labs.value("lane"))
         self.assertEqual(labs.disputed, {"lane": ("cpu", "gpu")})
 
     def test_missing_family_is_a_gap_not_a_block(self):
         labs = roadmap_labels.item_labels(
             [{"state:in-flight"}, set()], [1, 2], "in-progress", ""
         )
-        self.assertEqual(labs.state, "in-flight")
+        self.assertEqual(labs.value("state"), "in-flight")
         self.assertEqual(labs.missing, {"state": (2,)})
 
     def test_precedence_done_outranks_every_label(self):
@@ -171,6 +171,35 @@ class LabelUnitTests(unittest.TestCase):
         self.assertEqual(
             roadmap_labels.triage_state("planned", "someday"), "planned"
         )
+
+    def test_a_new_family_joins_by_declaration_alone(self):
+        # The steer on #465 (Vira's triage re-think, 2026-12-13):
+        # the family set is declared in exactly one place, so a
+        # `door:` family — if issue organization re-keys to
+        # GameRight's door routing — joins by naming it in
+        # FAMILIES. Patch the declaration and the whole
+        # machinery (agreement, dispute, taxonomy listing)
+        # handles the new family with no per-family code.
+        with mock.patch.object(
+            roadmap_labels, "FAMILIES",
+            roadmap_labels.FAMILIES + ("door",),
+        ):
+            labs = roadmap_labels.item_labels(
+                [{"door:media"}, {"door:media", "lane:gpu"}],
+                [1, 2], "planned", "",
+            )
+            self.assertEqual(labs.value("door"), "media")
+            self.assertEqual(
+                roadmap_labels.taxonomy_labels({"door:media", "lane:gpu"}),
+                [("lane", "gpu"), ("door", "media")],
+            )
+            disputed = roadmap_labels.item_labels(
+                [{"door:media"}, {"door:doc"}], [1, 2], "planned", ""
+            )
+            self.assertIsNone(disputed.value("door"))
+            self.assertEqual(
+                disputed.disputed, {"door": ("doc", "media")}
+            )
 
     def test_gate_is_the_items_needs(self):
         labs = roadmap_labels.item_labels(

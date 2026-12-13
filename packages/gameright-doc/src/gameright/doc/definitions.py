@@ -10,6 +10,8 @@ from __future__ import annotations
 from gameright.core.definitions import register_about
 from gameright.core.registry import Arg, Command, Registry
 
+from . import roadmap_labels
+
 root_arg = Arg(
     "root",
     help="Tree to look in (default: the project tree the working directory is in).",
@@ -179,7 +181,7 @@ def register(registry: Registry) -> None:
                 Arg("issue", help="The GitHub issue(s) the item tracks — one number or a comma-separated list (add/set; empty clears it on set). A cited item's state derives from its issues at generation time."),
                 Arg("manual", help="Mark the item as kept by hand, with the reason (add/set; empty clears it on set). An item citing no issue must carry this mark — check fails an item with neither, since its state would have no source of truth."),
                 Arg("repo", help="The GitHub repo as owner/name for board reads — derivation in list/show/render/check, plus issues and sync (default: inferred from the tree's git origin)."),
-                Arg("triage", help="List only: group every item by one label family read off its cited issues — lane, state or desk — instead of by milestone/pillar. Gated items name their gate (the item's `needs:`); disputed families list separately.", choices=("lane", "state", "desk")),
+                Arg("triage", help="List only: group every item by one label family read off its cited issues instead of by milestone/pillar. Gated items name their gate (the item's `needs:`); disputed families list separately. The choices are the label layer's declared families (roadmap_labels.FAMILIES) — the CLI names no family of its own.", choices=roadmap_labels.FAMILIES),
                 Arg("dry-run", kind="flag", help="Sync only: print what would change; write nothing."),
                 Arg("needs", help="The item's needs note (add/set; empty clears it on set)."),
                 Arg("subgroup", help="The item's subgroup label, stored as its `group:` field (add/set; empty clears it on set). `--group` itself is the CLI's phase-group selector, so the flag is spelled --subgroup."),
