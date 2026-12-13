@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.2.5",
-    "commands": 97,
-    "registry_sha256": "ef5ea91f620fc9d0c220a3ef15cd40ce6b312ee51b3c7c12d8bc8a109be3f128"
+    "commands": 98,
+    "registry_sha256": "ffebefb70bcaf7eec408c717bcf3929a772cc52f0a9a505c763b10c8bd0e38bd"
   },
   "tools": [
     {
@@ -3539,6 +3539,30 @@
           "check": {
             "type": "string",
             "description": "Validate the filled report at this path instead of emitting the skeleton."
+          }
+        }
+      }
+    },
+    {
+      "name": "gameright_status_mechanism_check",
+      "description": "Gate the driver checkpoint's next steps on live mechanisms (R6): every mechanism a step names \u2014 a board reference (#NNN), the laptop queue, a cron, a worker, a desk's claim loop \u2014 is resolved against its substrate, the boards through gh or the substrate command design/status.yaml declares under mechanisms: for its kind. A mechanism-less step is a defect, a spent or absent reference is named, and a mechanism the check cannot verify is reported unverified, never as standing. Reads only \u2014 no packet is generated and no watermark moves \u2014 and the run fails on any state but sound, so a cadence can gate on it. Run `gameright status about` for the design/status.yaml configuration example.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "root": {
+            "type": "string",
+            "description": "The watching tree: holds design/status.yaml and the checkpoint it names (default: the project tree the working directory is in)."
+          },
+          "requester": {
+            "type": "string",
+            "description": "Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml \u2014 its repo pool, its checkpoint path, and its mechanism substrates. An unconfigured name watches the default pool."
+          },
+          "repo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Watch this repo (owner/name) instead of the configured pool; repeatable."
           }
         }
       }

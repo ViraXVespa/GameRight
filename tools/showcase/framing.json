@@ -372,6 +372,9 @@
     "status active-check": {
       "produces": "A verdict on the driver checkpoint's Active Work block against the watched repos' live boards: every stream the block names has live work (an open PR, or an open issue carrying a live contributor-protocol claim), and every stream with live work is named — per-stream verdicts with the counts and the read's provenance, failing on a mismatch, and writing nothing."
     },
+    "status mechanism-check": {
+      "produces": "A verdict on the driver checkpoint's next steps (R6): every mechanism a step names — a board reference, the laptop queue, a cron, a worker, a desk's claim loop — resolved against its substrate, the boards through gh or the substrate command the config declares for its kind. A mechanism-less step is a defect, a spent or absent reference is named, and a mechanism the check cannot verify is reported unverified, never as standing — per-step verdicts with the substrates' state and the read's provenance, failing on any state but sound, and writing nothing."
+    },
     "status packet": {
       "examples": [
         "status-packet"
