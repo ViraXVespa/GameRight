@@ -1,0 +1,17 @@
+# External dependencies of the gameright-prove toolset (issue #96).
+#
+# One manifest per toolset: this file declares only the deps the
+# prove toolset's own sources invoke, and it is bundled inside the
+# package as data so the declaration travels with an installed
+# distribution. `gameright prove deps` aggregates the manifests of
+# the toolsets actually installed and judges that install. The
+# field reference lives in the repo-root deps.toml
+# (gameright-core's manifest).
+
+[git]
+kind = "program"
+required = false
+find = ["git"]
+version_args = ["--version"]
+needed_by = "the size checks' --baseline-base judgement (gameright prove file-cap / docs-size, and script-cap through the shared baselines module): the standing baseline is read at a git ref and compared; without git that one judgement fails in plain words and every other check works"
+get = "Install git from your package manager or https://git-scm.com and keep it on PATH."

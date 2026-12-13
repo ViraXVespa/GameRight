@@ -936,12 +936,19 @@ def baseline_base_problems(root: Path, rel: str, ref: str) -> list[str]:
     in plain words, never a silent pass; a baseline that does
     not stand at the ref is not judged (its introduction is
     the record — see the section header)."""
-    probe = subprocess.run(
-        ["git", "-C", str(root), "rev-parse", "--verify", "--quiet",
-         f"{ref}^{{commit}}"],
-        capture_output=True,
-        text=True,
-    )
+    try:
+        probe = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--verify", "--quiet",
+             f"{ref}^{{commit}}"],
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return [
+            f"{rel}: the baseline base {ref!r} could not be read "
+            "— git itself could not be run on this machine, so "
+            "the standing baseline cannot be judged against it."
+        ]
     if probe.returncode != 0:
         return [
             f"{rel}: the baseline base {ref!r} could not be read "
@@ -950,11 +957,18 @@ def baseline_base_problems(root: Path, rel: str, ref: str) -> list[str]:
             "against it. Pass a ref that resolves (a merge "
             "base, a branch, a commit)."
         ]
-    show = subprocess.run(
-        ["git", "-C", str(root), "show", f"{ref}:{rel}"],
-        capture_output=True,
-        text=True,
-    )
+    try:
+        show = subprocess.run(
+            ["git", "-C", str(root), "show", f"{ref}:{rel}"],
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return [
+            f"{rel}: the baseline base {ref!r} could not be read "
+            "— git itself could not be run on this machine, so "
+            "the standing baseline cannot be judged against it."
+        ]
     if show.returncode != 0:
         return []
     base_entries, base_records, problem = _parse_size_records_text(
