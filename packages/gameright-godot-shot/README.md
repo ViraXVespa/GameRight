@@ -92,7 +92,7 @@ this group.
 - `gameright.godot_shot.parse` — the small text-parsing helpers
   (`_float`, `_box`, `_masks`, `_floats`) every half shares.
 
-## The protocol flag rename — a recorded trade, and a retest owed
+## The protocol flag rename — a recorded trade, and the retest it owed
 
 Until this step, the capture side launched Godot with
 `--wdb-shot-*` user args. Vira's ruling for the reorganization
@@ -126,17 +126,38 @@ GameRight* — e.g. shooting the demo as a comparison baseline with
 this toolset. Vira's call, made with that consequence on the
 table: "We're good with driving the original demo at this point."
 
-**The retest obligation that replaces it:** the shot flows are to
-be **retested against the new WhatDwellsBelow game repo once it
-is complete enough to drive**. The new game has not implemented
-the shot protocol yet (it is a clean slate), so when its shot tool
-is built it should implement `--gameright-shot-*` from the start,
-and this toolset's capture/flow/movie/fullmap paths get their
-live end-to-end validation there — not against the demo. Until
-then, this package's verification bar is its own test suite (the
-capture plumbing, argv construction, flow machinery, and verdict
-logic are all covered without a live game), and no live shot run
-against a real project is claimed for this step.
+**The retest obligation that replaced it — discharged
+2026-12-08:** the shot flows were to be **retested against the
+new WhatDwellsBelow game repo once it implemented the protocol**.
+The new game implemented `--gameright-shot-*` from the start
+(its `game/debug/` shot driver, over the game's CliArgs and Dbg
+doors), and the retest ran in the implementing change —
+WhatDwellsBelow PR #74, merged 2026-12-08, with GameRight
+installed from this tree (the nine dists at 0.1.0) into a fresh
+venv and run against the game on Godot 4.7.2. Capture passed on
+the hub (1920×1080, band good), the title, and the placeholder
+dungeon floor, and on a posed, zoomed, HUD-off hub capture with
+the player centred at the posed world point; `splash` and
+`fs_gate` were refused plainly by name — scenes this game
+ditched by design, so the refusal is the protocol working, not
+coverage missing. The flows passed (`title`, `title-to-hub`,
+`hub`, and a `--no-pixels` run; the title-to-hub final frame
+byte-identical to the direct hub capture), `shot gaps` reported
+its survey (10 states, 2 covered, 8 gaps, 0 problems), and
+`shot textsize` passed (3 screens measured, nothing under the
+12px floor). The retest earned its keep: it caught two real
+game-side defects, both fixed in that PR — the runner's
+last-frame copy silently failing on a bare file name (flows
+printed ok yet produced no `last.png`), and the pose placing
+the player in the practice yard's local coordinate space
+instead of the world space the flags name. `shot bake-check`
+reported found=0 on that tree, correctly: its pairs are the
+demo's bake layout, not portable, as the provenance notes below
+record of the bake machinery. What this package's own suite
+covers without a live game (the capture plumbing, argv
+construction, flow machinery, and verdict logic) stands as
+before; the live end-to-end validation the obligation promised
+has now happened, against the new game — not against the demo.
 
 ## Install and dependencies
 
