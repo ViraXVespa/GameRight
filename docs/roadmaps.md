@@ -47,6 +47,49 @@ reason. (This is issue #260: a roadmap whose state is kept by
 hand in the source freezes while work lands — the renders
 agree with the source, and both disagree with reality.)
 
+**The label layer** (issue #465) rides on the same read. The
+taxonomy labels a cited item's issues carry — `lane:<name>`,
+`desk:<name>` and `state:<name>` — derive the item's lane,
+desk and workflow state at generation time, exactly the way
+its progress derives from open/closed. A family speaks when
+the cited issues carrying it agree on one value; two values
+make the family *disputed* — the item carries no value for
+it, and the drift read (`issues`) names the disagreement
+rather than letting a value be picked silently. A cited issue
+missing a family its siblings carry does not block the
+agreement; the gap is reported as labelling debt.
+
+The agreed `state:` steers the item's *display* state — the
+word `list` and `show` print — by a fixed precedence, first
+match wins: **done** (every cited issue closed; the board
+outranks every label, and a `state:` label still standing on
+finished work is drift), then **gated** (the gate is named by
+the item's `needs:`), **standing**, **in-progress** (agreed
+`state:in-flight`, or the board's own in-progress),
+**buildable**, and finally the board's **planned**. Only the
+display word follows this precedence: the progress state the
+counts, percentages and badge stand on still derives from
+the board alone, so nothing that mirrors progress can
+disagree with it. `list --triage lane|state|desk` renders
+every item grouped by one family — the view a backfill or
+distribution pass works from — and `show` names an item's
+labels and gate. The committed renders (ROADMAP.md, the
+README block, the badge) stay at summary granularity and do
+not carry the label layer. When the board cannot be read,
+no labels derive either: the same source-state, UNMEASURED
+note that covers the state derivation covers them, under
+exactly the same contract (a partial read is no read).
+
+The drift read reports the label layer too: disputed
+families, partially labelled citations, `state:` labels the
+board derivation contradicts (a gate label outliving closed
+work, a gated item naming no gate, buildable work already in
+progress), and — from one unfiltered sweep read — issues
+carrying only taxonomy labels that no item claims, grouped
+by family: the holding-pen report a backfill pass consumes.
+When the sweep cannot be read, the report says so rather
+than passing over the gap silently.
+
 Items that belong to no group yet sit in the **holding pen**:
 the landing spot for new findings and ideas before anyone
 decides where they belong. Pen items count in no group's
