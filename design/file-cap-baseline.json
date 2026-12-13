@@ -511,7 +511,15 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 176378
+    "bytes": 177294,
+    "raises": [
+      {
+        "from": 176378,
+        "to": 177294,
+        "reason": "Issue #515's judging-installs gate: the doc roadmap handler applies the gate for its check action (the import and the handler's gate call grow roadmap.py); core's cli.py dispatch gate and the new judge module stay under the cap",
+        "issue": "#515"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap_doors.py",

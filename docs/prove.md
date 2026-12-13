@@ -300,6 +300,31 @@ its oversize scripts and duplicate basenames — its strays are
 never baselined, because a stray is a placement error, not
 standing debt.
 
+## The judging install: every verdict names its install
+
+A check verdict is only as good as the install that produced it,
+and installs differ — a prescribed venv, a working install, CI's
+latest-always can stand on different versions with different
+registries. So every prove-group verdict carries its judging
+install on its RESULT line — `judged_by` (the distribution that
+provides the check's handler module), `judge_version`, and
+`judge_via` (`installed`: the distribution's recorded files carry
+the module; `editable`: its `direct_url` names the source checkout
+the module was imported from) — derived at run time from the
+running interpreter's installed distribution metadata, never from
+a string the caller supplies. The floor is nameability plus
+coverage, not a minimum version: an older install that names
+itself and carries the surface judges legitimately, beside CI's
+latest-always. Code no installed distribution carries — a bare
+source tree on `PYTHONPATH`, a broken install — issues no verdict
+at all: the gate refuses in plain words before the check runs
+(`RESULT FAIL error=judge-unnamed`), so no PASS can be minted by
+code nobody can name. The doc roadmap check — the verdict
+DepthDriver's `tools/roadmap_check.py` wrapper locates an install
+to consume — carries the same gate in its handler. The group's
+`about` listing judges nothing and is not gated. The machinery is
+`gameright.core.judge` (issue #515).
+
 ## The prove ruleset: `design/prove_rules.yaml`
 
 The selection above is the *default* ruleset. A tree can declare

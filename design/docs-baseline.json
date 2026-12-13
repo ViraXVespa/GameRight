@@ -33,13 +33,19 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 21234,
+    "bytes": 22672,
     "raises": [
       {
         "from": 19865,
         "to": 21234,
         "reason": "issue #472: docs/prove.md documents the never-up enforcement and the base check",
         "issue": "#472"
+      },
+      {
+        "from": 21234,
+        "to": 22672,
+        "reason": "Issue #515's judging-installs gate: docs/prove.md gains the judging-install section naming the gate's fields, its floor, and its refusal",
+        "issue": "#515"
       }
     ]
   },
