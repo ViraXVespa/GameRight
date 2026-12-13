@@ -1357,7 +1357,10 @@ class ConfigExampleTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         config, problems = statuspacket.load_config(root)
         self.assertEqual(problems, [])
-        self.assertEqual(config.mode, "rolling")
+        # The example declares no top-level mode (its line paid
+        # for rows-check's about entry, issue #522); the watch
+        # still resolves to the rolling default below.
+        self.assertEqual(config.mode, "")
         self.assertEqual(config.read, "github")
         self.assertEqual(config.read_repos, {})
         self.assertEqual(config.repos, ["acme/widgets"])
