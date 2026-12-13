@@ -10,11 +10,17 @@ session's MCP catalog, and calls dispatched by the harness to the
 server with a successful round-trip as evidence — no
 schema-in-function-list clause. A verified row names its attach
 mechanism (--env-mcp-mechanism, required with verified, refused
-otherwise); mechanisms are disclosed, never silently pooled.
-These tests pin the accept/refuse matrix, the mechanism recording,
-and the summary's flagging of unavailable runs. The recorder is
-driven as a module with its results/summary paths redirected to a
-temp directory; the real results record is never touched.
+otherwise); mechanisms are disclosed, never silently pooled. A
+verified row also carries the attach evidence itself
+(--env-mcp-evidence, issue #480): the bundle `runner.py check-env`
+produces by probing the server (mcpprobe.py), so the record holds
+the evidence, not the operator's assertion. These tests pin the
+accept/refuse matrix, the mechanism and evidence recording, the
+summary's flagging of unavailable runs, and check-env's evidence
+production against the tree's own `gameright doc mcp`. The
+recorder is driven as a module with its results/summary paths
+redirected to a temp directory; the real results record is never
+touched.
 """
 from __future__ import annotations
 
@@ -22,6 +28,8 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -54,6 +62,24 @@ def _setup_argv(tier: str, input_tokens: int, output_tokens: int,
     ]
 
 
+def _evidence_json(mechanism: str = "catalog-dispatch") -> str:
+    """A canned attach-evidence bundle in check-env's shape
+    (mcpprobe.probe_mcp's fields), naming the given mechanism."""
+    return json.dumps({
+        "server_command": "gameright doc mcp",
+        "server_name": "gameright",
+        "server_version": "0.1.1",
+        "protocol_version": "2024-11-05",
+        "catalog_count": 96,
+        "call_tool": "gameright_doc_changelog",
+        "call_arguments": {"action": "check"},
+        "call_result": "RESULT PASS action=check mode=local entries=1",
+        "call_result_sha256": "0" * 64,
+        "call_result_bytes": 83,
+        "mechanism": mechanism,
+    }, sort_keys=True)
+
+
 def _run_argv(arm: str, env_cli: str, env_mcp: str, run: int = 1,
               version: str = "0.1.1", input_tokens: int = 100,
               output_tokens: int = 10,
@@ -71,7 +97,8 @@ def _run_argv(arm: str, env_cli: str, env_mcp: str, run: int = 1,
         "--env-cli", env_cli, "--env-mcp", env_mcp,
     ]
     if env_mcp == "verified" and mechanism is not None:
-        argv += ["--env-mcp-mechanism", mechanism]
+        argv += ["--env-mcp-mechanism", mechanism,
+                 "--env-mcp-evidence", _evidence_json(mechanism)]
     return argv
 
 
@@ -137,6 +164,70 @@ class BenchmarkRecordTests(unittest.TestCase):
         # unavailable row has no attach to name.
         argv = _run_argv("with-simple", "present", "unavailable")
         argv += ["--env-mcp-mechanism", "catalog-dispatch"]
+        with self.assertRaises(SystemExit):
+            self._add(argv)
+        self.assertEqual(self._rows(), [])
+
+    def test_verified_without_evidence_refused(self):
+        # A verified claim with a mechanism but no evidence bundle
+        # is the caller's word — the record cannot tell it from a
+        # typed flag, so it is not recorded (issue #480).
+        argv = _run_argv("with-full", "present", "verified")
+        idx = argv.index("--env-mcp-evidence")
+        del argv[idx:idx + 2]
+        with self.assertRaises(SystemExit):
+            self._add(argv)
+        self.assertEqual(self._rows(), [])
+
+    def test_evidence_recorded_on_verified_row(self):
+        self.assertEqual(
+            self._add(_run_argv("with-full", "present", "verified",
+                                mechanism="catalog-dispatch")), 0)
+        evidence = self._rows()[0]["env_mcp_evidence"]
+        self.assertEqual(evidence["server_command"], "gameright doc mcp")
+        self.assertEqual(evidence["catalog_count"], 96)
+        self.assertEqual(evidence["call_tool"],
+                         "gameright_doc_changelog")
+        self.assertEqual(evidence["mechanism"], "catalog-dispatch")
+        self.assertIn("call_result_sha256", evidence)
+
+    def test_evidence_with_unavailable_refused(self):
+        # The evidence evidences a verified attach; an unavailable
+        # row has no attach to evidence.
+        argv = _run_argv("with-simple", "present", "unavailable")
+        argv += ["--env-mcp-evidence", _evidence_json()]
+        with self.assertRaises(SystemExit):
+            self._add(argv)
+        self.assertEqual(self._rows(), [])
+
+    def test_evidence_mechanism_mismatch_refused(self):
+        # The bundle and the row must name the same attach —
+        # evidence produced under one mechanism cannot be recorded
+        # under another's name.
+        argv = _run_argv("with-full", "present", "verified",
+                         mechanism="stdio direct attach")
+        idx = argv.index("--env-mcp-evidence")
+        argv[idx + 1] = _evidence_json("catalog-dispatch")
+        with self.assertRaises(SystemExit):
+            self._add(argv)
+        self.assertEqual(self._rows(), [])
+
+    def test_malformed_evidence_refused(self):
+        argv = _run_argv("with-full", "present", "verified")
+        idx = argv.index("--env-mcp-evidence")
+        argv[idx + 1] = "not json"
+        with self.assertRaises(SystemExit):
+            self._add(argv)
+        self.assertEqual(self._rows(), [])
+
+    def test_evidence_without_round_trip_refused(self):
+        # A bundle with a catalog but no dispatched call's result
+        # evidences at most two of the bar's three legs.
+        bundle = json.loads(_evidence_json())
+        del bundle["call_result_sha256"]
+        argv = _run_argv("with-full", "present", "verified")
+        idx = argv.index("--env-mcp-evidence")
+        argv[idx + 1] = json.dumps(bundle, sort_keys=True)
         with self.assertRaises(SystemExit):
             self._add(argv)
         self.assertEqual(self._rows(), [])
@@ -277,7 +368,8 @@ class BenchmarkRecordTests(unittest.TestCase):
             "--env-cli", env_cli, "--env-mcp", env_mcp,
         ]
         if env_mcp == "verified" and mechanism is not None:
-            argv += ["--env-mcp-mechanism", mechanism]
+            argv += ["--env-mcp-mechanism", mechanism,
+                     "--env-mcp-evidence", _evidence_json(mechanism)]
         if battery:
             argv += ["--battery", "boot-context"]
         return argv
@@ -468,6 +560,27 @@ def _load_runner():
     return module
 
 
+class BenchmarkRunnerWorkRootTests(unittest.TestCase):
+    """The suite's work area is repo-defined (owner's architecture
+    ruling, 2026-12-13): the default root is benchmarks/work/ under
+    the repo root, derived from the runner's own location — never a
+    home-directory folder. The env override still wins."""
+
+    def setUp(self):
+        self.runner = _load_runner()
+
+    def test_default_work_root_is_under_the_repo_root(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            root = self.runner.default_work_root()
+        self.assertEqual(root, ROOT / "benchmarks" / "work")
+
+    def test_env_override_wins(self):
+        with mock.patch.dict(os.environ,
+                             {"GAMERIGHT_BENCH_WORK": "/somewhere/else"}):
+            self.assertEqual(self.runner.default_work_root(),
+                             Path("/somewhere/else"))
+
+
 class BenchmarkRunnerPrepareTests(unittest.TestCase):
     """runner.py prepare reads the golden snapshot record: corrupt
     state refuses in the runner's plain `runner: FAIL` shape."""
@@ -557,6 +670,97 @@ class BenchmarkRunnerPrepareTests(unittest.TestCase):
         self.assertEqual(len(sha), 40)
         self.assertTrue(sha.startswith("024bf01"))
         self.assertNotIn("attrs-boot", self.runner.SUBJECTS)
+
+
+def _gameright_script() -> str | None:
+    """The tree's gameright CLI: on PATH, or beside the interpreter
+    running the suite (the venv's console script)."""
+    found = shutil.which("gameright")
+    if found:
+        return found
+    sibling = Path(sys.executable).with_name("gameright")
+    return str(sibling) if sibling.is_file() else None
+
+
+@unittest.skipUnless(_gameright_script(),
+                     "needs the tree's gameright CLI installed")
+class BenchmarkCheckEnvEvidenceTests(unittest.TestCase):
+    """runner.py check-env produces the attach evidence for the
+    with arms (issue #480): it probes the tree's own
+    `gameright doc mcp` — attach, catalog, one dispatched call
+    against the probe's scratch tree — and prints the bundle
+    record.py accepts, instead of the manual assertion it used
+    to print. A surface that will not attach produces no bundle
+    and a plain failure."""
+
+    def setUp(self):
+        self.runner = _load_runner()
+        self.probe = self.runner.mcpprobe
+        self.script = _gameright_script()
+
+    def _check_env(self, arm: str, mcp_server: str | None) -> tuple:
+        args = mock.Mock()
+        args.arm = arm
+        args.mcp_server = mcp_server
+        out = io.StringIO()
+        with mock.patch.object(self.runner.shutil, "which",
+                               return_value=self.script):
+            with contextlib.redirect_stdout(out):
+                code = self.runner.cmd_check_env(args)
+        return code, out.getvalue()
+
+    def test_probe_produces_the_evidence_bundle(self):
+        bundle = self.probe.probe_mcp([self.script, "doc", "mcp"])
+        self.assertEqual(bundle["server_name"], "gameright")
+        self.assertTrue(bundle["server_version"])
+        self.assertGreaterEqual(bundle["catalog_count"], 1)
+        self.assertEqual(bundle["call_tool"],
+                         "gameright_doc_changelog")
+        self.assertTrue(
+            bundle["call_result"].startswith("RESULT PASS"))
+        self.assertEqual(len(bundle["call_result_sha256"]), 64)
+        self.assertEqual(bundle["mechanism"], "stdio direct attach")
+
+    def test_probe_failures_are_plain_words(self):
+        with self.assertRaises(self.probe.ProbeError):
+            self.probe.probe_mcp(["no-such-server-binary-xyz"])
+        with self.assertRaises(self.probe.ProbeError):
+            self.probe.probe_mcp([sys.executable, "-c", "pass"])
+
+    def test_check_env_prints_recordable_evidence(self):
+        code, text = self._check_env("with-simple", None)
+        self.assertEqual(code, 0)
+        line = next(ln for ln in text.splitlines()
+                    if "MCP evidence JSON:" in ln)
+        bundle = json.loads(line.split("MCP evidence JSON: ", 1)[1])
+        self.assertEqual(bundle["mechanism"], "stdio direct attach")
+        self.assertIn('--env-mcp-mechanism "stdio direct attach"',
+                      text)
+        # The recorder takes the bundle exactly as printed.
+        record = _load_record()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        record.RESULTS = Path(tmp.name) / "results.jsonl"
+        argv = _run_argv("with-simple", "present", "verified",
+                         mechanism="stdio direct attach")
+        idx = argv.index("--env-mcp-evidence")
+        argv[idx + 1] = json.dumps(bundle, sort_keys=True)
+        with mock.patch.object(sys, "argv", ["record.py"] + argv):
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(record.main(), 0)
+        row = json.loads(record.RESULTS.read_text().splitlines()[0])
+        self.assertEqual(row["env_mcp_evidence"]["catalog_count"],
+                         bundle["catalog_count"])
+        self.assertEqual(row["env_mcp_mechanism"],
+                         "stdio direct attach")
+
+    def test_check_env_unverifiable_server_fails_plainly(self):
+        code, text = self._check_env(
+            "with-full", "no-such-server-binary-xyz doc mcp")
+        self.assertEqual(code, 1)
+        self.assertIn("MCP surface NOT verified", text)
+        self.assertNotIn("MCP verified", text)
+        self.assertNotIn("MCP evidence JSON:", text)
 
 
 if __name__ == "__main__":

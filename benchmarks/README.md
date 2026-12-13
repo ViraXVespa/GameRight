@@ -21,6 +21,20 @@ whatever the runs show.
 Nothing in this directory is shipped in the GameRight packages. It is repo
 tooling: subjects, checks, a runner, and the results record.
 
+**The suite is self-contained with this repo** (the project owner's
+architecture ruling, 2026-12-13: "all of this benchmark stuff should be
+specific to the GameRight repo"). Machinery, subjects, and procedure live
+in the repo; everything else the suite needs — subject trees, golden
+setup snapshots, run state, and the scorer-side key custody (#483) —
+lives in the repo-defined work area, `benchmarks/work/` under the repo
+root: never committed (gitignored), and never scattered across a
+machine's home directories. The runner derives that root from its own
+location, so any clone on any machine resolves its own; `--work-root`
+and `$GAMERIGHT_BENCH_WORK` override it deliberately. The pre-ruling
+sprawl (suite state in home-directory folders outside any repo) is the
+counterexample this retires; recorded rows and historical notes that
+name those paths stand as history.
+
 ## The measurement source
 
 Token counts come from Muse's own per-agent usage records. Every agent
@@ -83,6 +97,36 @@ else's game is never committed into this repo).
   checkout. The version expected for a subject is pinned in its subject
   record; the version actually installed is recorded in every result row.
 
+**Subject selection — the mess is a requirement, not a preference
+(the owner's methodology ruling, 2026-12-13).** A subject proves only
+what its state exercises. The current subjects exercise the harness's
+orientation and layout claims, but a subject with no size problems
+cannot measure the full tier's cap-compliance value: as the owner put
+it, "if you weren't doing full size checks, but there weren't any
+size issues in the repo you used to test, is it really a good
+benchmark repo to use?" — and, correcting an earlier framing of this
+as a future nicety: "Not a future subject. Our benchmarks should
+benchmark what they are supposed to benchmark." The gap is a defect
+in the current suite, fixed in the pass that records it: the suite
+carries a subject that is messy in the dimensions the full tier
+claims to fix — oversize files, a foreign layout, unmapped areas —
+selected and pinned under the same discipline as the existing
+subjects, with the mess documented in its subject record as the
+reason for its selection. Until that subject's cells exist, the
+full-vs-simple delta on the tidy subjects mostly measures overhead,
+and their rows are read with that qualification.
+
+For this run the headline measurement comes from that one
+comprehensive case (the owner's final shape, the same day: "the
+main benchmark should really be able cover everything in one go").
+The guard and attrs subjects complete the owed matrix as they
+stand — the guard's reorganize evidence is its own case in the
+record, not lost work. **Focused dimensional cases** (a pure size
+case, a pure reorganize case, run to isolate which dimension
+drives the effect) are **deferred by the owner's ruling, gated on
+her Grok Build quota** — recorded on issue #110 with the GameRight
+desk as their watcher; they are not part of this run.
+
 Every run is a fresh agent session with no knowledge of the other arms or
 of previous runs. Same model, same job prompt, same starting state per arm.
 
@@ -143,15 +187,32 @@ Pre-run checklist:
   the MCP surface verified, as defined below: the server attached to
   the session, its tools discoverable in the session's MCP catalog,
   and a call dispatched by the harness to the server round-tripped —
-  before the job prompt is given. The attach mechanism is recorded
-  on the row (`--env-mcp-mechanism`). **A run where the MCP surface
+  before the job prompt is given. The attach mechanism and the
+  attach evidence are recorded on the row (`--env-mcp-mechanism`,
+  `--env-mcp-evidence` — the bundle `runner.py check-env`
+  produces). **A run where the MCP surface
   silently failed to connect is invalid: it is re-run, not
   recorded.** The with-arm agent may then use CLI and MCP as it
   chooses; the protocol measures the harness as actually shipped,
   both surfaces on.
 
-`runner.py check-env --arm <arm>` performs the CLI half of the check
-and prints the MCP half as the manual assertion it is.
+`runner.py check-env --arm <arm>` performs both halves of the
+check. The CLI half is the PATH/version probe above. The MCP half
+is produced, not asserted (issue #480): check-env spawns the
+configured MCP server (`gameright doc mcp`, or the command named
+by `--mcp-server`), attaches to it over stdio, reads the catalog
+(`tools/list`), and dispatches one call (`tools/call` on
+`gameright_doc_changelog`, against a scratch tree the probe
+creates) — and prints the attach evidence bundle: the server
+command and its info answer, the catalog result, the dispatched
+call and its round-trip result, and the attach mechanism the
+probe observed (its own: "stdio direct attach"). The operator
+records a verified row from that output (`--env-mcp-evidence`
+carries the bundle onto the row); `record.py` refuses a verified
+row without the bundle, or whose bundle names a different
+mechanism than the row. A surface that will not attach produces
+no bundle: check-env fails in plain words, and the run is
+re-run, not recorded.
 
 **What "verified" means (corrected by ruling, 2026-12-13).**
 `env_mcp: verified` = the server attached to the session, its
@@ -262,6 +323,21 @@ cost and payoff of that partial configuration, and a full-tier trial
 under the tightened definition is a new measurement, not a correction
 to these rows.
 
+**The yardstick clarified (2026-12-13).** The project owner, on the
+full tier: "That always should have been the yardstick, so it's not
+actually a change. Mapping out all of the door/job areas should be a
+part of that, too. It's not Full if it doesn't do the full setup."
+This is the yardstick read as always intended, not an amendment: a
+full setup includes size-cap compliance — oversize first-party files
+split to threshold as part of the setup, not merely recorded as
+findings — and complete door/job-area mapping, routes and code map
+over all of the project's real areas, not a subset. The adoption
+guide's full tier and this suite's setup yardstick
+(`subjects/open-rpg-guard/setup-manifest.md`) now state both.
+Recorded rows stand as measured, as under the 2026-12-08 note;
+snapshots verified against the earlier wording are re-read under
+this one.
+
 ## Running trials (the procedure)
 
 1. **Prepare.** `runner/runner.py clone` fetches the subject at its pinned
@@ -275,15 +351,19 @@ to these rows.
    tier's golden state.
 3. **Job runs.** For each cell of the matrix (prompt A and prompt B ×
    the three arms): verify the arm's environment (Environment control —
-   `runner.py check-env` plus the MCP assertion), prepare the arm's
+   `runner.py check-env` and the attach evidence it produces),
+   prepare the arm's
    starting state (the runner's default destination is the fixed
    run-tree path the prompts name), dispatch a fresh agent with that
    prompt verbatim, let it finish, then run the subject's check
-   (`checks/check.sh <tree>`) for the binary success verdict. Record the
+   (`checks/check.sh <tree> [arena-path] [custody-file]` — the
+   scorer supplies the custody file holding the check's expected
+   values; see Scoring keys) for the binary success verdict. Record the
    row (`record.py add --kind run ...`) with the usage summed by
    `agent_id`, which prompt ran and its SHA-256, the verified
-   environment (`--env-cli`, `--env-mcp`, and
-   `--env-mcp-mechanism` naming the attach on verified rows), and
+   environment (`--env-cli`, `--env-mcp`, and, on verified rows,
+   `--env-mcp-mechanism` naming the attach and
+   `--env-mcp-evidence` carrying check-env's bundle), and
    the run's drift observation (`--drift none` or a short
    description of any out-of-scope work). A with-arm run whose MCP
    surface failed to connect is invalid — re-run it; do not record
@@ -296,6 +376,26 @@ Steps that need an agent runtime (dispatching the setup and job agents,
 reading their usage rows) are hub steps by design — the runner automates
 the mechanics (clone, reset, snapshot, check, record, render) and does
 not pretend to automate the rest.
+
+## Scoring keys: scorer-side custody
+
+The checks' expected values are scorer-side data, not repo content
+(owner's ruling, 2026-12-13, #483). The check machinery stays public —
+`checks/check.sh`, `checks/guard_driver.gd`, the questions in
+`checks/answers.md` — but the values it compares against (the attrs
+battery's five answers; the guard check's expected numbers and entry
+headers) live in scorer-side custody, outside this repo and outside
+any tree a run session is dispatched into. The scorer supplies them
+when scoring: `check.sh` takes the custody file as an argument (or
+`$GUARD_CUSTODY`), and the hub reads the attrs key from custody
+directly. The run procedure never hands a session the custody path.
+
+Named limitation: relocation removes the keys from the current tree,
+but this repo's git history still carries them — anyone digging old
+commits can read what was once public. No perfect mechanical seal is
+claimed; a history scrub is a separate act and is not part of this
+fix. Recorded rows are unaffected: there is no evidence any recorded
+run read a key, and their treatment stands as recorded on #483.
 
 ## Aggregation and the payback estimate
 

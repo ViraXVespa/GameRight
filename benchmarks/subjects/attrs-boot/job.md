@@ -28,9 +28,12 @@ battery's wording is not the variable under study; the arm is.
 
 ## Scoring
 
-Correctness first, against the fixed key in
-`checks/answers.md` (kept out of the run agents' reach — it is
-not part of the job prompt). A run **succeeds** only at 5/5;
+Correctness first, against the fixed key held in scorer-side
+custody (#483): the key is scorer-side data — it is not part of
+this repo, not part of the job prompt, and never placed in a tree
+a run session is dispatched into; the hub reads it from custody
+when scoring. (`checks/answers.md` carries the questions and the
+custody note.) A run **succeeds** only at 5/5;
 the fraction is recorded in the row's notes either way. Token
 figures (input/output split, summed by `agent_id` from the
 runtime's per-agent usage records) are reported per run and as
