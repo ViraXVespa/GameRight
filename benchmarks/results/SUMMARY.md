@@ -24,15 +24,33 @@ Boot-context battery: five fixed orientation questions, scored against a fixed k
 
 Direction (medians, successful runs): the with-boot median is 334,317 tokens HIGHER than without on this battery — the harness boot cost more here, as recorded.
 
+## microverse
+
+Setup cost (one-time per project, median tokens) — GameRight 0.2.5 (current): simple: 3,823,888 (input 3,800,984 · output 22,904) · full: 18,627,397 (input 18,562,260 · output 65,137)
+
+Setup sessions per tier: simple — 1 at GameRight 0.2.5 · full — 1 at GameRight 0.2.5
+
+### Prompt A — direct
+
+No runs yet for this prompt.
+
+### Prompt B — loose
+
+No runs yet for this prompt.
+
+Break-even is an estimate, not a promise: setup cost ÷ savings per job, assuming savings stay roughly constant per similar job. See the suite README for the protocol and confounds.
+
 ## open-rpg-guard
 
-Setup cost (one-time per project, median tokens) — GameRight 0.1.6 (current): simple: 3,980,442.5 (input 3,965,509.5 · output 14,933) · full: 6,482,062 (input 6,464,160 · output 15,256)
+Setup cost (one-time per project, median tokens) — GameRight 0.2.5 (current): full: 15,390,336 (input 15,324,243 · output 66,093)
+
+Setup cost (one-time per project, median tokens) — GameRight 0.1.6 (historical record): simple: 3,980,442.5 (input 3,965,509.5 · output 14,933) · full: 6,482,062 (input 6,464,160 · output 15,256)
 
 Setup cost (one-time per project, median tokens) — GameRight 0.1.1 (historical record): simple: 5,893,236 (input 5,875,966 · output 17,270) · full: 10,927,167 (input 10,767,423 · output 159,744)
 
-Setup sessions per tier: simple — 4 at GameRight 0.1.6, 1 at GameRight 0.1.1 · full — 4 at GameRight 0.1.6, 1 at GameRight 0.1.1
+Setup sessions per tier: simple — 4 at GameRight 0.1.6, 1 at GameRight 0.1.1 · full — 1 at GameRight 0.2.5, 4 at GameRight 0.1.6, 1 at GameRight 0.1.1
 
-Setup wall-clock (median seconds) — GameRight 0.1.6 (current): simple: 951 · full: 1,899
+Setup wall-clock (median seconds) — GameRight 0.1.6 (historical record): simple: 951 · full: 1,899
 
 Setup wall-clock (median seconds) — GameRight 0.1.1 (historical record): simple: 280 · full: 1,221
 
@@ -72,7 +90,7 @@ MCP-unavailable runs († — recorded with env_mcp: unavailable, so these with-
 | Tier | Savings per job vs WITHOUT (this prompt) | Break-even repetitions |
 | --- | --- | --- |
 | simple | 323,192 | 12.3 |
-| full | 579,285 | 11.2 |
+| full | 579,285 | 26.6 |
 
 ### Prompt B — loose
 
