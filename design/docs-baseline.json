@@ -55,7 +55,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 44632,
+    "bytes": 47670,
     "raises": [
       {
         "from": 16080,
@@ -104,6 +104,12 @@
         "to": 44632,
         "reason": "issue #522: the rows-check section in docs/status.md \u2014 the drift gate's classes, precedence and standalone rationale are the feature's documentation",
         "issue": "#522"
+      },
+      {
+        "from": 44632,
+        "to": 47670,
+        "reason": "Issue #526 slice 1: the status manual gains the signal gate's section \u2014 the op's resolution, its override rule, and its shadow/binding modes, the manual being where the status family's design is carried.",
+        "issue": "#526"
       }
     ]
   }
