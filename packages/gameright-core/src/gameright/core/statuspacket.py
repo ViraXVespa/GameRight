@@ -44,6 +44,25 @@ timer-driven runs leave a browsable trail. Watermarks live apart
 from the packets, in ``design/status-watermarks.json`` — state
 and output stay separate concerns.
 
+The packet also carries its **two clocks** (issue #475), the
+pair Vira's report format opens with. The deadline clock counts
+down to the nearest future instant among the watch's declared
+``deadlines:`` (a name → instant map in the config, layered like
+the read source): no deadlines declared, or every one past, is
+a named absence in the packet — never a fabricated zero. The
+since-last-report clock measures from the requester's
+pre-advance watermark — the previous run's start, read before
+this run moves it — and names that provenance; a requester's
+first run is its baseline and carries the absence instead.
+Beside the watermarks, the state remembers each repo's last-read
+roadmap figures (``roadmaps`` in the same file, written from
+state version 2; a version-1 state reads as an empty memory) —
+the baseline the report renderer's Roadmap Progress delta
+measures from. ``gameright status report``
+(``gameright.core.statusreport``) renders the report itself from
+one generated packet, the driver checkpoint's machine-lifted
+Active Work block, and a bullets file.
+
 Reads go through the `gh` CLI (the roadmap drift read's
 discipline, mirrored): no `gh`, no network, or an unreadable repo
 degrades that repo's section to a plain-words note inside the
@@ -79,7 +98,8 @@ re-covers the window.
 MCP classification (see ``gameright.core.mcp.ACCESS``): a packet
 run is a **write** — it writes the packet file and moves
 watermarks — except a ``--dry-run`` run, which writes nothing and
-classifies as a read.
+classifies as a read. A report run is a write the same way: it
+generates a packet.
 """
 from __future__ import annotations
 
@@ -90,6 +110,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from .found import (
     Found,
@@ -115,8 +136,13 @@ READ_SOURCES = ("checkout", "github")
 DEFAULT_READ = "checkout"
 DEFAULT_REQUESTER = "default"
 REPO_RE = re.compile(r"[^/\s]+/[^/\s]+$")
-_CONFIG_KEYS = ("mode", "read", "repos", "requesters", "checkouts")
-_PROFILE_KEYS = ("mode", "repos", "read")
+_CONFIG_KEYS = (
+    "mode", "read", "repos", "requesters", "checkouts",
+    "deadlines", "checkpoint", "bullets",
+)
+_PROFILE_KEYS = (
+    "mode", "repos", "read", "deadlines", "checkpoint", "bullets",
+)
 
 
 # ---------------------------------------------------------------------------
@@ -150,6 +176,53 @@ def _parse_ts(text: object) -> datetime | None:
     return moment
 
 
+def _parse_deadline(text: object) -> datetime | None:
+    """One declared deadline instant, or None when the text does
+    not name one unambiguously. Two shapes name an instant:
+    ISO-8601 carrying its own offset (``2027-01-01T00:00:00-06:00``,
+    or a ``Z``), and a local time followed by its IANA zone name
+    (``2027-01-01 00:00 America/Chicago``). A bare local time
+    names no instant — two readers in two zones would count down
+    to different moments — so it does not parse, and the config
+    read names the accepted shapes instead of guessing."""
+    if not isinstance(text, str) or not text.strip():
+        return None
+    text = text.strip()
+    try:
+        moment = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        moment = None
+    if moment is not None and moment.tzinfo is not None:
+        return moment
+    head, sep, zone_name = text.rpartition(" ")
+    if sep and "/" in zone_name:
+        try:
+            zone = ZoneInfo(zone_name)
+        except (KeyError, ValueError):
+            return None
+        try:
+            local = datetime.fromisoformat(head)
+        except ValueError:
+            return None
+        if local.tzinfo is None:
+            return local.replace(tzinfo=zone)
+        return local
+    return None
+
+
+def _hhmmss(seconds: int) -> str:
+    """An elapsed span in the report format's clock shape,
+    ``hh:mm:ss``: minutes and seconds zero-padded to two digits,
+    the hours zero-padded to two and unbounded above them — a
+    448-hour countdown prints ``448:00:00``, never a wrapped
+    day count."""
+    seconds = int(seconds)
+    sign = "-" if seconds < 0 else ""
+    hours, rem = divmod(abs(seconds), 3600)
+    minutes, secs = divmod(rem, 60)
+    return f"{sign}{hours:02d}:{minutes:02d}:{secs:02d}"
+
+
 # ---------------------------------------------------------------------------
 # the config — design/status.yaml in the routes subset.
 # ---------------------------------------------------------------------------
@@ -160,6 +233,9 @@ class Profile:
     mode: str = ""
     repos: list[str] = field(default_factory=list)
     read: str = ""
+    deadlines: dict[str, str] = field(default_factory=dict)
+    checkpoint: str = ""
+    bullets: str = ""
 
 
 @dataclass
@@ -170,6 +246,9 @@ class Config:
     checkouts: dict[str, str] = field(default_factory=dict)
     read: str = ""
     read_repos: dict[str, str] = field(default_factory=dict)
+    deadlines: dict[str, str] = field(default_factory=dict)
+    checkpoint: str = ""
+    bullets: str = ""
 
 
 def _repo_list(raw: object, where: str, problems: list[str]) -> list[str]:
@@ -261,6 +340,66 @@ def _read_setting(
             )
 
 
+def _deadline_map(
+    raw: object, where: str, problems: list[str]
+) -> dict[str, str]:
+    """A ``deadlines:`` setting: a mapping of deadline name to
+    the instant it falls at. Every value is validated here, by
+    :func:`_parse_deadline`, so an instant the countdown cannot
+    stand on is a config problem in plain words — named at load,
+    never discovered at packet time."""
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        problems.append(
+            f"{where} must be a mapping of deadline name to its "
+            f"instant, one `name: instant` line each, not {raw!r}"
+        )
+        return {}
+    deadlines: dict[str, str] = {}
+    for name, value in raw.items():
+        name = str(name).strip()
+        if not name:
+            problems.append(f"{where} names a deadline with no name")
+            continue
+        if not isinstance(value, str) or _parse_deadline(value) is None:
+            problems.append(
+                f"{where} deadline {name!r} is {value!r}; an instant "
+                "is ISO-8601 with its UTC offset "
+                "(2027-01-01T00:00:00-06:00) or a local time with "
+                "its IANA zone named after it "
+                "(2027-01-01 00:00 America/Chicago)"
+            )
+            continue
+        deadlines[name] = value.strip()
+    return deadlines
+
+
+def _path_setting(raw: object, where: str, problems: list[str]) -> str:
+    """A single path setting (``checkpoint:`` / ``bullets:``):
+    a non-empty string, or a plain-words problem."""
+    if raw is None:
+        return ""
+    if not isinstance(raw, str) or not raw.strip():
+        problems.append(f"{where} must be a path, not {raw!r}")
+        return ""
+    return raw.strip()
+
+
+def _report_settings(
+    raw: dict, where: str, problems: list[str]
+) -> tuple[dict[str, str], str, str]:
+    """The report wiring one config level declares: its
+    (deadlines, checkpoint, bullets), each parsed by the same
+    helpers at the top level and inside a profile, so the two
+    levels can never drift into different shapes."""
+    return (
+        _deadline_map(raw.get("deadlines"), f"{where} deadlines", problems),
+        _path_setting(raw.get("checkpoint"), f"{where} checkpoint", problems),
+        _path_setting(raw.get("bullets"), f"{where} bullets", problems),
+    )
+
+
 def load_config(root: Path) -> tuple[Config, list[str]]:
     """(config, problems) for the tree's design/status.yaml.
 
@@ -291,6 +430,11 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
     config.mode = _mode(data.get("mode"), f"{CONFIG_REL} mode", problems)
     _read_setting(data.get("read"), config, problems)
     config.repos = _repo_list(data.get("repos"), f"{CONFIG_REL} repos", problems)
+    (
+        config.deadlines,
+        config.checkpoint,
+        config.bullets,
+    ) = _report_settings(data, CONFIG_REL, problems)
     raw_profiles = data.get("requesters")
     if raw_profiles is not None:
         if not isinstance(raw_profiles, dict):
@@ -339,6 +483,15 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                         f"{CONFIG_REL} requester {name!r} repos",
                         problems,
                     )
+                    (
+                        profile.deadlines,
+                        profile.checkpoint,
+                        profile.bullets,
+                    ) = _report_settings(
+                        raw_profile,
+                        f"{CONFIG_REL} requester {name!r}",
+                        problems,
+                    )
                 config.requesters[str(name)] = profile
     raw_checkouts = data.get("checkouts")
     if raw_checkouts is not None:
@@ -368,13 +521,19 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
 @dataclass
 class Watch:
     """One run's resolved watch: who is asking, what pool, what
-    mode, and where each repo's roadmap is read from."""
+    mode, where each repo's roadmap is read from, and the report
+    wiring the run carries (the declared deadlines the packet
+    counts down from, and the checkpoint/bullets paths
+    ``status report`` reads)."""
 
     requester: str
     mode: str
     repos: list[str]
     read: str = DEFAULT_READ
     read_repos: dict[str, str] = field(default_factory=dict)
+    deadlines: dict[str, str] = field(default_factory=dict)
+    checkpoint: str = ""
+    bullets: str = ""
 
     def read_for(self, repo: str) -> str:
         """The read source for one repo: its per-repo entry when
@@ -414,6 +573,17 @@ def resolve_watch(
     else:
         read = config.read or DEFAULT_READ
         read_repos = dict(config.read_repos)
+    # The report wiring layers like the read source: a profile
+    # that declares deadlines replaces the top-level map whole
+    # (a profile's countdown is its own), and a profile's
+    # checkpoint/bullets path wins over the top-level one.
+    deadlines = (
+        profile.deadlines
+        if profile is not None and profile.deadlines
+        else config.deadlines
+    )
+    checkpoint = (profile.checkpoint if profile else "") or config.checkpoint
+    bullets = (profile.bullets if profile else "") or config.bullets
     deduped: list[str] = []
     for repo in repos:
         if repo not in deduped:
@@ -421,6 +591,7 @@ def resolve_watch(
     return Watch(
         requester=requester, mode=mode, repos=deduped,
         read=read, read_repos=read_repos,
+        deadlines=dict(deadlines), checkpoint=checkpoint, bullets=bullets,
     )
 
 
@@ -462,15 +633,14 @@ def about_lines() -> list[str]:
     for the whole about output); the tests pin that it fits, so
     an addition that would silently truncate fails there first."""
     return [
-        "Configuration — design/status.yaml in the watching tree (the routes.yaml",
-        "subset: block style, no YAML library; optional — pass --repo to skip it).",
+        "Configuration — design/status.yaml in the watching tree (the routes.yaml subset: block style, no YAML library; optional — pass --repo to skip it).",
         "",
         *CONFIG_EXAMPLE.splitlines(),
         "",
         "mode — the default output mode: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.",
         "read — where each repo's roadmap is read from: checkout (the default when no read is declared) reads the local copy named in checkouts:, github reads the file from the repo's default branch on GitHub through gh, so no stale local copy can freeze the numbers. A profile may name its own read, --read overrides one run, and the top-level read: may instead be a map — a default: entry plus one entry per repo — for a mixed pool.",
         "repos — the default pool: the repos the default requester watches, one `- owner/name` line each.",
-        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, every requester tracks its own watermarks, and --requester <name> selects a profile (an unconfigured name watches the default pool).",
+        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, every requester tracks its own watermarks, and --requester <name> selects a profile (an unconfigured name watches the default pool). A profile (or the top level) may also declare the report wiring: deadlines: — a name → instant map the packet counts down from — and the checkpoint:/bullets: paths `status report` reads.",
         "checkouts — owner/name → the path of that repo's local checkout; the checkout roadmap read stands on it, and in checkout mode a repo with no checkout configured gets no roadmap section. The packet names the checkout's HEAD and whether its roadmap file has uncommitted changes, so a stale copy is visible in the packet itself. In github mode a checkouts: entry is not used for the roadmap read at all.",
     ]
 
@@ -480,8 +650,10 @@ def about_lines() -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-def load_watermarks(root: Path) -> tuple[dict[str, dict[str, str]], str]:
-    """(watermarks, problem): {requester: {repo: iso instant}}.
+def _load_state_file(root: Path) -> tuple[dict | None, str]:
+    """(state mapping, problem) for the state file, the one read
+    the watermark and roadmap-memory loads share, so the two can
+    never disagree about the file's shape.
 
     A missing file is an empty state. A present file that cannot
     be read or is not the state's shape is a problem, never a
@@ -493,17 +665,41 @@ def load_watermarks(root: Path) -> tuple[dict[str, dict[str, str]], str]:
     try:
         data = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, UnicodeDecodeError, ValueError):
-        return {}, (
+        return None, (
             f"{STATE_REL} cannot be read as the watermark state "
             "(JSON mapping requesters to repos to instants). Nothing "
             "was written; fix or remove the file to start over."
         )
     if not isinstance(data, dict) or not isinstance(data.get("watermarks", {}), dict):
-        return {}, (
+        return None, (
             f"{STATE_REL} is not the watermark state's shape "
             "({'watermarks': {requester: {repo: instant}}}). Nothing "
             "was written; fix or remove the file to start over."
         )
+    return data, ""
+
+
+def load_state(
+    root: Path,
+) -> tuple[
+    dict[str, dict[str, str]],
+    dict[str, dict[str, dict[str, int]]],
+    str,
+]:
+    """(watermarks, roadmap memory, problem) for the state file.
+
+    The watermarks map {requester: {repo: iso instant}}. The
+    roadmap memory maps {requester: {repo: {done, total,
+    percent}}}: the roadmap figures the requester's last
+    successful run read for each repo — the baseline the report's
+    Roadmap Progress delta measures from (issue #475). A state
+    written before the memory existed (version 1, no ``roadmaps``
+    key) reads as an empty memory: the figures were never
+    recorded, and the report says so rather than inventing a
+    baseline."""
+    data, problem = _load_state_file(root)
+    if data is None:
+        return {}, {}, problem
     marks: dict[str, dict[str, str]] = {}
     for requester, per_repo in data.get("watermarks", {}).items():
         if not isinstance(per_repo, dict):
@@ -513,14 +709,61 @@ def load_watermarks(root: Path) -> tuple[dict[str, dict[str, str]], str]:
             for repo, instant in per_repo.items()
             if isinstance(instant, str) and _parse_ts(instant) is not None
         }
-    return marks, ""
+    memory: dict[str, dict[str, dict[str, int]]] = {}
+    raw_memory = data.get("roadmaps", {})
+    if isinstance(raw_memory, dict):
+        for requester, per_repo in raw_memory.items():
+            if not isinstance(per_repo, dict):
+                continue
+            entry: dict[str, dict[str, int]] = {}
+            for repo, figures in per_repo.items():
+                if isinstance(figures, dict) and all(
+                    isinstance(figures.get(key), int)
+                    for key in ("done", "total", "percent")
+                ):
+                    entry[str(repo)] = {
+                        key: figures[key]
+                        for key in ("done", "total", "percent")
+                    }
+            memory[str(requester)] = entry
+    return marks, memory, ""
+
+
+def load_watermarks(root: Path) -> tuple[dict[str, dict[str, str]], str]:
+    """(watermarks, problem): {requester: {repo: iso instant}} —
+    the watermark half of :func:`load_state`, kept for the callers
+    that track windows only."""
+    marks, _memory, problem = load_state(root)
+    return marks, problem
+
+
+def save_state(
+    root: Path,
+    marks: dict[str, dict[str, str]],
+    memory: dict[str, dict[str, dict[str, int]]],
+) -> None:
+    """Write the whole state — watermarks and roadmap memory in
+    one file, one write, so a run can never advance a window
+    without recording the figures it read beside it. State
+    version 2: version 1 carried the watermarks alone, and
+    :func:`load_state` still reads it."""
+    path = root / STATE_REL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    body = (
+        json.dumps(
+            {"version": 2, "watermarks": marks, "roadmaps": memory},
+            indent=2,
+        )
+        + "\n"
+    )
+    path.write_text(body, encoding="utf-8")
 
 
 def save_watermarks(root: Path, marks: dict[str, dict[str, str]]) -> None:
-    path = root / STATE_REL
-    path.parent.mkdir(parents=True, exist_ok=True)
-    body = json.dumps({"version": 1, "watermarks": marks}, indent=2) + "\n"
-    path.write_text(body, encoding="utf-8")
+    """Save the watermarks, preserving the roadmap memory already
+    on disk — the old call shape over :func:`save_state`."""
+    _marks, memory, _problem = load_state(root)
+    save_state(root, marks, memory)
 
 
 # ---------------------------------------------------------------------------
@@ -1381,6 +1624,123 @@ def _read_repo(
 
 
 # ---------------------------------------------------------------------------
+# the clocks — the report format's opening pair, computed by the
+# packet itself (issue #475) so no coordinator re-derives them.
+# ---------------------------------------------------------------------------
+
+
+def _clocks(
+    watch: Watch,
+    per_requester: dict[str, str],
+    moment: datetime,
+) -> dict:
+    """The packet's ``clocks`` section, from the watch's declared
+    deadlines and the requester's pre-advance watermarks.
+
+    The deadline clock names the nearest future deadline among
+    the declared ones; with none declared, or every one past, the
+    clock is the named absence — the report renderer refuses on
+    it rather than printing a countdown to nothing. The
+    since-last-report clock measures from the newest pre-advance
+    watermark across the pool (the previous run's start: every
+    repo that run advanced carries that instant), and names the
+    state file it read as its provenance; a requester with no
+    watermark standing is on its baseline run and carries the
+    absence instead."""
+    declared: list[tuple[datetime, str]] = []
+    for name, text in watch.deadlines.items():
+        instant = _parse_deadline(text)
+        if instant is not None:
+            declared.append((instant, name))
+    deadline_clock: dict
+    if not declared:
+        deadline_clock = {"state": "none-declared"}
+    else:
+        future = [(i, n) for i, n in declared if i > moment]
+        if future:
+            instant, name = min(future)
+            remaining = int((instant - moment).total_seconds())
+            deadline_clock = {
+                "state": "live",
+                "name": name,
+                "at": _iso(instant),
+                "remaining_seconds": remaining,
+                "remaining": _hhmmss(remaining),
+            }
+        else:
+            instant, name = max(declared)
+            deadline_clock = {
+                "state": "all-passed",
+                "nearest_past": {"name": name, "at": _iso(instant)},
+            }
+    previous: datetime | None = None
+    for repo in watch.repos:
+        instant = _parse_ts(per_requester.get(repo, ""))
+        if instant is not None and (previous is None or instant > previous):
+            previous = instant
+    since_clock: dict
+    if previous is None:
+        since_clock = {
+            "state": "first-run",
+            "source": (
+                f"no watermark stands in {STATE_REL} for requester "
+                f"{watch.requester!r} — this run is its baseline"
+            ),
+        }
+    else:
+        elapsed = int((moment - previous).total_seconds())
+        since_clock = {
+            "state": "measured",
+            "seconds": elapsed,
+            "elapsed": _hhmmss(elapsed),
+            "previous_run_at": _iso(previous),
+            "source": (
+                f"the {STATE_REL} watermark for requester "
+                f"{watch.requester!r}, read before this run "
+                f"advanced it (the previous run began "
+                f"{_iso(previous)})"
+            ),
+        }
+    return {"deadline": deadline_clock, "since_last_report": since_clock}
+
+
+def _clock_line(clocks: dict) -> str:
+    """The two clocks in one summary line for the packet's own
+    output — the same facts the packet's ``clocks`` section
+    carries, in words."""
+    deadline = clocks["deadline"]
+    if deadline["state"] == "live":
+        words = (
+            f"{deadline['remaining']} to the {deadline['name']} "
+            f"deadline ({deadline['at']})"
+        )
+    elif deadline["state"] == "all-passed":
+        past = deadline["nearest_past"]
+        words = (
+            f"every declared deadline has passed (the nearest, "
+            f"{past['name']}, fell at {past['at']}), so no "
+            "countdown is carried"
+        )
+    else:
+        words = (
+            "no deadline is declared for this watch, so no "
+            "countdown is carried"
+        )
+    since = clocks["since_last_report"]
+    if since["state"] == "measured":
+        words += (
+            f"; {since['elapsed']} since the last report "
+            f"({since['previous_run_at']})"
+        )
+    else:
+        words += (
+            "; this run is the requester's baseline, so no "
+            "since-last-report span is carried"
+        )
+    return f"clocks: {words}."
+
+
+# ---------------------------------------------------------------------------
 # the packet run.
 # ---------------------------------------------------------------------------
 
@@ -1418,7 +1778,13 @@ def build_packet(
     leaves every window where it was. A failed GitHub roadmap
     read counts as a failed read for this purpose: the repo's
     issues/PRs still land in the packet, but its watermark stays,
-    so the next run re-covers the window."""
+    so the next run re-covers the window.
+
+    The packet's ``clocks`` are computed from the pre-advance
+    state, before any of it moves (see :func:`_clocks`), and the
+    state save that advances the watermarks also records each
+    advancing repo's roadmap figures in the roadmap memory, in
+    the same write."""
     moment = now if now is not None else datetime.now(timezone.utc)
     config, problems = load_config(root)
     if problems:
@@ -1427,7 +1793,7 @@ def build_packet(
             status="FAIL",
             fields={"requester": requester, "error": "bad-config"},
         ), None
-    marks, problem = load_watermarks(root)
+    marks, memory, problem = load_state(root)
     if problem:
         return Found(
             lines=[problem],
@@ -1451,13 +1817,15 @@ def build_packet(
         ), None
 
     per_requester = marks.get(watch.requester, {})
+    clocks = _clocks(watch, per_requester, moment)
     sections: list[dict] = []
     read_ok: list[str] = []
     failed: list[str] = []
     held: list[str] = []
     lines: list[str] = [
         f"status packet for requester {watch.requester!r} "
-        f"({watch.mode} mode, {len(watch.repos)} repo(s))"
+        f"({watch.mode} mode, {len(watch.repos)} repo(s))",
+        _clock_line(clocks),
     ]
     for repo in watch.repos:
         since = _parse_ts(per_requester.get(repo, ""))
@@ -1529,6 +1897,7 @@ def build_packet(
         "requester": watch.requester,
         "mode": watch.mode,
         "generated_at": _iso(moment),
+        "clocks": clocks,
         "repos": sections,
     }
     fields: dict = {
@@ -1567,8 +1936,24 @@ def build_packet(
             per[repo] = _iso(moment)
             advanced += 1
         marks[watch.requester] = per
+        # The roadmap memory advances with the watermarks, in the
+        # same write: each advancing repo's figures from this run
+        # become the baseline its next report's delta measures
+        # from. A repo that did not advance keeps its remembered
+        # figures, like its watermark.
+        remembered = dict(memory.get(watch.requester, {}))
+        by_repo = {section["repo"]: section for section in sections}
+        for repo in advancing:
+            roadmap = by_repo[repo].get("roadmap")
+            if roadmap is not None:
+                remembered[repo] = {
+                    "done": roadmap["done"],
+                    "total": roadmap["total"],
+                    "percent": roadmap["percent"],
+                }
+        memory[watch.requester] = remembered
         try:
-            save_watermarks(root, marks)
+            save_state(root, marks, memory)
         except OSError as exc:
             lines.append(
                 f"the packet was written to {out_path}, but the "

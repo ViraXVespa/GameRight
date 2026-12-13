@@ -21,7 +21,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 13498
+    "bytes": 15838,
+    "raises": [
+      {
+        "from": 13498,
+        "to": 15838,
+        "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
+        "issue": "#475"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/deps.py",
@@ -37,7 +45,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 21915
+    "bytes": 22019,
+    "raises": [
+      {
+        "from": 21915,
+        "to": 22019,
+        "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
+        "issue": "#475"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/session.py",
@@ -49,7 +65,33 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 64770
+    "bytes": 80145,
+    "raises": [
+      {
+        "from": 64770,
+        "to": 80145,
+        "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
+        "issue": "#475"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusreport.py",
+    "bytes": 15924,
+    "raises": [
+      {
+        "from": null,
+        "to": 15842,
+        "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
+        "issue": "#475"
+      },
+      {
+        "from": 15842,
+        "to": 15924,
+        "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
+        "issue": "#475"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_changelog.py",
@@ -85,7 +127,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 11251
+    "bytes": 11317,
+    "raises": [
+      {
+        "from": 11251,
+        "to": 11317,
+        "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
+        "issue": "#475"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_found.py",
@@ -106,6 +156,18 @@
   {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
     "bytes": 53088
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusreport.py",
+    "bytes": 20265,
+    "raises": [
+      {
+        "from": null,
+        "to": 20265,
+        "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
+        "issue": "#475"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
