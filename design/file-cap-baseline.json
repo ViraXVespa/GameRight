@@ -1,7 +1,15 @@
 [
   {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 40463
+    "bytes": 43454,
+    "raises": [
+      {
+        "from": 40463,
+        "to": 43454,
+        "reason": "Issue #152's scoped release rule adds the pending-scope check and its tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#152"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
@@ -45,7 +53,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_changelog.py",
-    "bytes": 54144
+    "bytes": 61772,
+    "raises": [
+      {
+        "from": 54144,
+        "to": 61772,
+        "reason": "Issue #152's scoped release rule adds the pending-scope check and its tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#152"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_cisetup.py",

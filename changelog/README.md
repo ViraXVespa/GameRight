@@ -170,6 +170,17 @@ assigns `__version__` — and deletes the entry files. All of that rides in
 the release PR, reviewed like any other change — the version enters
 the tree *with* the release, never in a bot commit after it.
 
+The release check scopes its pending-entries requirement to the
+release's own version (issue #152): a release may leave pending
+entries labelled for a later version — the labelled next pool,
+which typically lands while the release PR sits in its gate — but
+no entry deriving the release's version or an earlier one, where
+an entry's version is the one it declares for itself (its `reset:`
+target if it carries one, else its filename's label). A restart is
+the exception: it redraws the version line, so no label reads as
+"later" across it, and a restart release still consumes the whole
+pool.
+
 When a release PR merges, CI places the `v<version>` tag on the merge
 commit and reports whether the release contains any `ship: yes`
 entries. A release made only of `ship: no` entries is still versioned
