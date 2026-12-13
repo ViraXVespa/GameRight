@@ -45,6 +45,13 @@ FLOW_KEYS = ("scene", "hud", "show", "zoom", "settle_ms", "seed", "floor", "px",
 FLOW_DIR = "tools/data/shot-flows"
 
 
+# A shot line is any line that starts with SHOT_PREFIX. SHOT_MARK_PATTERN
+# is the one parsed mark (name and frame); movie cutting reads it here.
+SHOT_PREFIX = "SHOT:"
+SHOT_MARK_PATTERN = r"SHOT: mark name=(\S+) frame=(\d+)"
+SHOT_MARK_RE = re.compile(SHOT_MARK_PATTERN)
+
+
 @dataclass
 class ShotConfig:
     scene: str = "dungeon"
@@ -180,7 +187,7 @@ def png_band(nbytes: int, width: int, height: int) -> str:
 
 def scan_output(text: str) -> tuple[list[str], list[str]]:
     """(SHOT lines, error lines) in a Godot run's combined output."""
-    shots = [ln for ln in text.splitlines() if ln.startswith("SHOT:")]
+    shots = [ln for ln in text.splitlines() if ln.startswith(SHOT_PREFIX)]
     errors = [ln for ln in text.splitlines() if any(n in ln for n in ERROR_NEEDLES)]
     return shots, errors
 
