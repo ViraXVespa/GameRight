@@ -685,7 +685,6 @@ def resolve_watch(
 # the shapes the subset parser carries (a flow list folded over
 # two lines, as an earlier docs example had it, does NOT parse).
 CONFIG_EXAMPLE = """\
-mode: rolling
 read: github
 repos:
   - acme/widgets
@@ -734,6 +733,11 @@ def about_lines() -> list[str]:
     profiles now declare repos only, and the point that
     line carried — a profile may declare its own mode —
     is stated in words on the ``requesters`` line below.
+    The line ``rows-check``'s entry costs (issue #522) is
+    the example's top-level ``mode: rolling`` line: the
+    ``mode`` line below states the default output mode in
+    words, and a top-level mode declaration is the same
+    shape the profiles' own modes already show.
     The budget is spent deliberately, never silently."""
     return [
         "Configuration — design/status.yaml in the watching tree (the routes.yaml subset: block style, no YAML library; optional — pass --repo to skip it).",
@@ -741,7 +745,7 @@ def about_lines() -> list[str]:
         "mode — the default output mode: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.",
         "read — where each repo's roadmap is read from: checkout (the default when no read is declared) reads the local copy named in checkouts:, github reads the file from the repo's default branch on GitHub through gh, so no stale local copy can freeze the numbers. A profile may name its own read, --read overrides one run, and the top-level read: may instead be a map — a default: entry plus one entry per repo — for a mixed pool.",
         "repos — the default pool: the repos the default requester watches, one `- owner/name` line each.",
-        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, every requester tracks its own watermarks, and --requester <name> selects a profile (an unconfigured name watches the default pool); a profile's pool may name repos outside the default pool. A profile (or the top level) may also declare the report wiring: deadlines: — a name → instant map the packet counts down from — the checkpoint:/bullets: paths `status report` reads, the mechanisms: substrate commands the mechanism gate reads, and the gates: path the gates check reads (default: gates.md at the watching tree's root).",
+        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, every requester tracks its own watermarks, and --requester <name> selects a profile (an unconfigured name watches the default pool); a profile's pool may name repos outside the default pool. A profile (or the top level) may also declare the report wiring: deadlines: (a name → instant map the packet counts down from), the checkpoint:/bullets: paths, the mechanisms: substrate commands, and the gates: path (default: gates.md at the root).",
         "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); the checkout roadmap read stands on it, and in checkout mode a repo with no checkout configured gets no roadmap section. The packet names the checkout's HEAD and whether its roadmap file has uncommitted changes, so a stale copy is visible in the packet itself. In github mode a checkouts: entry is not used for the roadmap read at all — but the gauges check names every configured checkout's state (missing, behind, current) either way, so a dormant entry is never a silent one.",
     ]
 
