@@ -233,11 +233,14 @@ def cmd_check_env(args) -> int:
     ).stdout.strip()
     print(f"check-env: CLI present ({version or 'version unknown'}) — OK "
           f"for {args.arm}")
-    print("check-env: MANUAL — assert the GameRight MCP surface is enabled "
-          "and its tools actually list/connect (MCP tools/list returns "
-          "the registry tools) BEFORE the job prompt is given; a run on a "
-          "silently-dead MCP surface is invalid and is re-run, not "
-          "recorded. Then record --env-cli present --env-mcp verified")
+    print("check-env: MANUAL — assert the GameRight MCP server is "
+          "attached to the session, its tools discoverable in the "
+          "session's MCP catalog, and a call dispatched by the harness "
+          "to the server round-trips, BEFORE the job prompt is given; "
+          "a run whose surface silently failed is invalid and is "
+          "re-run, not recorded. Then record --env-cli present "
+          "--env-mcp verified --env-mcp-mechanism <the attach "
+          "mechanism>")
     return 0
 
 
