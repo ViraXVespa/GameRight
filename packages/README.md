@@ -34,7 +34,9 @@ importable without the `gameright` CLI or the rest of this repo.
   its own minimal PNG machinery, never on imglib, by design. The
   shot toolset to split out (step 5). Its README records the
   `--gameright-shot-*` protocol flag rename, the trade it made,
-  and the retest it owes the new game repo.
+  and the retest it owed the new game repo — discharged by
+  that repo's shot-protocol implementation (WhatDwellsBelow
+  PR #74, merged 2026-12-08).
 - `gameright-core/` — GameRight core: the define-once federated
   command registry, the tool contract kit, CLI/MCP/catalog
   generation, the CLI framework (this package ships the `gameright`
