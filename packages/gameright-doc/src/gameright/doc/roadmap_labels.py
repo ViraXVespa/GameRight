@@ -3,17 +3,33 @@
 The board derivation (#260) reads a cited item's progress off
 its issues' open/closed states. DepthDriver's issue organization
 adds a second, orthogonal read: the taxonomy labels the issues
-themselves carry — ``lane:<name>``, ``desk:<name>`` and
-``state:<name>`` (DD's live families: lanes ci / cpu / front-door
-/ gpu / mesh / program / smoke / store / studio / voice; states
-buildable / gated / in-flight / standing; desks cutter / hq /
-hub / isekai / marketing / pool / timelapse / video-a / video-b).
-This module is the pure half of that read: given one item's cited
-issues' label sets, its board-derived state and its ``needs:``,
-it computes the item's labels, its triage state and the
-reconciliation lines the drift read reports. It does no I/O and
-imports nothing from the roadmap module, so the rules can be
-tested — and read — on their own.
+themselves carry — the agreement families ``desk:<name>`` (who
+owns the work; the label is the SOURCE of ownership, rendered
+never derived) and ``state:<name>`` (buildable / gated /
+in-flight / standing), plus the resource family
+``needs:<name>`` (below). The area axis is NOT a label family
+any more: ``lane:`` retired under Vira's adoption ruling
+(2026-12-13) in favour of the derived row (see
+``roadmap_rows``), and this module does not read it. This
+module is the pure half of the label read: given one item's
+cited issues' label sets, its board-derived state and its
+``needs:`` field, it computes the item's labels, its resource
+markers, its triage state and the reconciliation lines the
+drift read reports. It does no I/O and imports nothing from
+the roadmap module, so the rules can be tested — and read —
+on their own.
+
+**Resource markers.** The ``needs:`` LABEL family on issues
+(today only ``needs:gpu``) is a different object from the
+item's ``needs:`` FIELD in the roadmap source (which names
+the item's gate): the field lives in the yaml, the labels
+live on GitHub, and the two share only the word — code and
+docs keep them apart by always saying which is meant.
+Resource families do not follow the agreement rule: a marker
+is a UNION over the item's cited issues — if any part of the
+work needs the GPU, the item's work queues on the GPU — so
+there is no dispute and no missing-family report for them;
+partial marking is not a conflict.
 
 **Agreement.** A family speaks for an item when the cited issues
 that carry the family agree on one value; that value is the
@@ -56,13 +72,26 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field as dc_field
 
-# The taxonomy families the derivation reads off cited issues,
-# in the order surfaces name them. This tuple is the ONE
-# declaration of the family set — the derivation, the triage
-# renderer, the drift read and the CLI's --triage choices all
-# read it from here, so a family joins or leaves by editing
-# this line alone (plus the regenerated catalog surfaces).
-FAMILIES = ("lane", "desk", "state")
+# The agreement families the derivation reads off cited
+# issues, in the order surfaces name them. This tuple is the
+# ONE declaration of the family set — the derivation, the
+# triage renderer, the drift read and the CLI's --triage
+# choices all read it from here, so a family joins or leaves
+# by editing this line alone (plus the regenerated catalog
+# surfaces). (`lane:` stood here until the adoption ruling
+# retired it for the derived row; the machinery did not
+# change — the declaration did, which is the point of it.)
+FAMILIES = ("desk", "state")
+
+# The resource families: `needs:` labels on issues are
+# resource markers, unioned over an item's cited issues (see
+# the module docstring). Declared apart from FAMILIES because
+# their semantics differ — no agreement, no dispute — but
+# data-driven the same way: a second resource family joins
+# by naming it here. NOT the item's `needs:` field (the
+# gate's name, in the source): label family and field share
+# a word, never a meaning.
+RESOURCE_FAMILIES = ("needs",)
 
 # DD's state vocabulary. Other `state:` values are read as
 # labels like any other (they agree or dispute), but only these
@@ -87,18 +116,20 @@ class ItemLabels:
     value per family, keyed by family name (absent when the
     family is absent or disputed), the disputed families with
     their rival values, the cited issues missing a family
-    their siblings carry, the item's triage state, and its
-    gate (the item's ``needs:`` when gated).
+    their siblings carry, the resource markers (per resource
+    family, the union of values over the cited issues), the
+    item's triage state, and its gate (the item's ``needs:``
+    FIELD when gated).
 
     The values live in a dict keyed by the names in FAMILIES,
-    deliberately not one field per family: a new family (a
-    `door:` axis, say) joins by naming it in FAMILIES alone —
-    the machinery below is written against the dict and needs
-    no per-family code."""
+    deliberately not one field per family: a new family joins
+    by naming it in FAMILIES alone — the machinery below is
+    written against the dict and needs no per-family code."""
 
     values: dict[str, str] = dc_field(default_factory=dict)
     disputed: dict[str, tuple[str, ...]] = dc_field(default_factory=dict)
     missing: dict[str, tuple[int, ...]] = dc_field(default_factory=dict)
+    resources: dict[str, tuple[str, ...]] = dc_field(default_factory=dict)
     triage_state: str = "planned"
     gate: str = ""
 
@@ -119,10 +150,11 @@ def family_values(label_sets: list[set[str]], family: str) -> set[str]:
 
 
 def taxonomy_labels(labels: set[str]) -> list[tuple[str, str]]:
-    """An issue's taxonomy labels as (family, value) pairs,
-    families in FAMILIES order, values sorted."""
+    """An issue's taxonomy labels as (family, value) pairs —
+    the agreement families in FAMILIES order, then the
+    resource families, values sorted within each."""
     out: list[tuple[str, str]] = []
-    for family in FAMILIES:
+    for family in FAMILIES + RESOURCE_FAMILIES:
         prefix = f"{family}:"
         for name in sorted(labels):
             if name.startswith(prefix) and len(name) > len(prefix):
@@ -155,8 +187,10 @@ def item_labels(
 ) -> ItemLabels:
     """One item's label layer from its cited issues' label sets
     (aligned with ``cited``), its board-derived state and its
-    ``needs:``. Agreement, dispute and missing are computed per
-    family; the triage state follows the precedence."""
+    ``needs:`` FIELD. Agreement, dispute and missing are
+    computed per agreement family; resource markers are
+    unioned per resource family; the triage state follows the
+    precedence."""
     out = ItemLabels()
     for family in FAMILIES:
         values = family_values(label_sets, family)
@@ -171,6 +205,10 @@ def item_labels(
             out.missing[family] = lacking
         if values:
             out.values[family] = next(iter(values))
+    for family in RESOURCE_FAMILIES:
+        union = family_values(label_sets, family)
+        if union:
+            out.resources[family] = tuple(sorted(union))
     out.triage_state = triage_state(board_state, out.value("state"))
     if out.value("state") == STATE_GATED:
         out.gate = needs

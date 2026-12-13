@@ -48,47 +48,105 @@ hand in the source freezes while work lands — the renders
 agree with the source, and both disagree with reality.)
 
 **The label layer** (issue #465) rides on the same read. The
-taxonomy labels a cited item's issues carry — `lane:<name>`,
-`desk:<name>` and `state:<name>` — derive the item's lane,
-desk and workflow state at generation time, exactly the way
-its progress derives from open/closed. A family speaks when
-the cited issues carrying it agree on one value; two values
-make the family *disputed* — the item carries no value for
-it, and the drift read (`issues`) names the disagreement
-rather than letting a value be picked silently. A cited issue
-missing a family its siblings carry does not block the
-agreement; the gap is reported as labelling debt.
+taxonomy labels a cited item's issues carry — the agreement
+families `desk:<name>` and `state:<name>` — derive the
+item's owner and workflow state at generation time, exactly
+the way its progress derives from open/closed. `desk:` is
+the *source* of ownership: the label says who owns the work,
+and derivation renders it, never replaces it. A family
+speaks when the cited issues carrying it agree on one value;
+two values make the family *disputed* — the item carries no
+value for it, and the drift read (`issues`) names the
+disagreement rather than letting a value be picked
+silently. A cited issue missing a family its siblings carry
+does not block the agreement; the gap is reported as
+labelling debt.
+
+Two `needs:` live here, and they are different objects that
+share a word — every mention in these docs says which one it
+means. The item's **`needs:` field** (in the roadmap source)
+names the item's gate: what the item waits on. The issues'
+**`needs:` labels** (on GitHub; today only `needs:gpu`) are
+resource markers: they say the work needs a serialized
+resource. Resource markers follow a union rule, not the
+agreement rule — an item carries the marker if *any* cited
+issue carries it (if any part of the work needs the GPU, the
+item's work queues on the GPU) — so partial marking is never
+a dispute and never reported as one. Triage lines show an
+item's markers, and a triage group's header derives the
+batch qualifier from its members' markers: a batch is
+GPU-serial iff any member item carries `needs:gpu`.
 
 The agreed `state:` steers the item's *display* state — the
 word `list` and `show` print — by a fixed precedence, first
 match wins: **done** (every cited issue closed; the board
 outranks every label, and a `state:` label still standing on
-finished work is drift), then **gated** (the gate is named by
-the item's `needs:`), **standing**, **in-progress** (agreed
-`state:in-flight`, or the board's own in-progress),
+finished work is drift), then **gated** (the gate is named
+by the item's `needs:` *field*), **standing**, **in-progress**
+(agreed `state:in-flight`, or the board's own in-progress),
 **buildable**, and finally the board's **planned**. Only the
 display word follows this precedence: the progress state the
 counts, percentages and badge stand on still derives from
 the board alone, so nothing that mirrors progress can
-disagree with it. `list --triage lane|state|desk` renders
-every item grouped by one family — the view a backfill or
-distribution pass works from — and `show` names an item's
-labels and gate. The committed renders (ROADMAP.md, the
-README block, the badge) stay at summary granularity and do
-not carry the label layer. When the board cannot be read,
-no labels derive either: the same source-state, UNMEASURED
-note that covers the state derivation covers them, under
-exactly the same contract (a partial read is no read).
+disagree with it.
 
-The drift read reports the label layer too: disputed
-families, partially labelled citations, `state:` labels the
-board derivation contradicts (a gate label outliving closed
-work, a gated item naming no gate, buildable work already in
-progress), and — from one unfiltered sweep read — issues
-carrying only taxonomy labels that no item claims, grouped
-by family: the holding-pen report a backfill pass consumes.
-When the sweep cannot be read, the report says so rather
-than passing over the gap silently.
+**The row axis** (issue #465, as re-keyed by the adoption
+ruling of 2026-12-13) says where the work lives — and it is
+*derived*, not labelled. (The labelled area axis it
+replaces, `lane:`, is retired: the derivation does not read
+it.) Each cited item's system row comes from this tree's
+code-map (`design/code-map.md`) and its cited issues'
+evidence, in two kinds, and every rendered triage line names
+which kind it carries:
+
+- **Measured** — a cited issue's closing PR exists: the PR
+  diff's files map through the code-map; the row holding the
+  majority of files is the issue's primary row, the rest are
+  its satellites.
+- **Predicted** — no closing PR yet: the row recorded on the
+  issue itself, in the settled grammar: a record whose first
+  line is `Row (predicted): <system-slug>`, followed by a
+  `Satellites: <slugs>` line where the work is cross-row —
+  or, instead of a row, an exception line: `Row: none —
+  door:<name>` (doc/design-shaped work), `Row: none —
+  programme`, or `Row: none — <the miss reason>`. The record
+  stands in the issue *body* (issues born under the revised
+  template) or in a single *migration derivation comment*;
+  the wording is identical in both places. The `row:` label
+  the filing/migration pass also applies is a filter *cache*
+  only: it must agree with the record, and a disagreement is
+  a derivation miss (below) — the label never outranks the
+  record.
+
+An item's row is the plurality of its cited issues' rows
+(measured evidence breaks ties), with the other touched
+rows as its satellites. `list --triage desk|state|row`
+renders every item grouped by one axis — the view a backfill
+or batching pass works from — and `show` names an item's
+labels, gate, resource markers and row. The committed
+renders (ROADMAP.md, the README block, the badge) stay at
+summary granularity and carry none of this layer. When the
+board cannot be read, no labels or rows derive either: the
+same source-state, UNMEASURED note covers every axis, under
+exactly the same contract (a partial read is no read). A
+tree with no code-map degrades the *row axis alone*: the
+output names it (`area axis UNMEASURED — rows not derived`),
+and a merged-PR read that fails degrades measurement alone
+the same way (`rows are predicted-only`), never silently.
+
+The drift read reports both layers: disputed families,
+partially labelled citations, `state:` labels the board
+derivation contradicts (a gate label outliving closed work,
+a gated item naming no gate — no `needs:` *field* —,
+buildable work already in progress); the row axis's
+*derivation misses* (a prediction a later measurement
+contradicts, the `row:` cache label disagreeing with or
+standing without its record, a recorded row the code-map
+does not declare); and — from one unfiltered sweep read —
+issues carrying only taxonomy labels that no item claims,
+grouped by family: the holding-pen report a backfill pass
+consumes. When the sweep cannot be read, the report says so
+rather than passing over the gap silently.
 
 Items that belong to no group yet sit in the **holding pen**:
 the landing spot for new findings and ideas before anyone
