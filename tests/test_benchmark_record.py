@@ -28,6 +28,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -557,6 +558,27 @@ def _load_runner():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+class BenchmarkRunnerWorkRootTests(unittest.TestCase):
+    """The suite's work area is repo-defined (owner's architecture
+    ruling, 2026-12-13): the default root is benchmarks/work/ under
+    the repo root, derived from the runner's own location — never a
+    home-directory folder. The env override still wins."""
+
+    def setUp(self):
+        self.runner = _load_runner()
+
+    def test_default_work_root_is_under_the_repo_root(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            root = self.runner.default_work_root()
+        self.assertEqual(root, ROOT / "benchmarks" / "work")
+
+    def test_env_override_wins(self):
+        with mock.patch.dict(os.environ,
+                             {"GAMERIGHT_BENCH_WORK": "/somewhere/else"}):
+            self.assertEqual(self.runner.default_work_root(),
+                             Path("/somewhere/else"))
 
 
 class BenchmarkRunnerPrepareTests(unittest.TestCase):

@@ -5,10 +5,18 @@ Automates only the mechanical steps of the benchmark protocol (see
 ../README.md). Dispatching agents and reading their token usage are hub
 steps and are deliberately not faked here.
 
-Work area: golden setup snapshots and other bulky state live OUTSIDE this
-repo (fetch-don't-vendor — the subject game is never committed here).
-Default work root: ~/workspace/gameright-benchmark-work, override with
---work-root or $GAMERIGHT_BENCH_WORK.
+Work area: the suite is self-contained with this repo (the owner's
+architecture ruling, 2026-12-13: "all of this benchmark stuff should be
+specific to the GameRight repo"). Golden setup snapshots, subject trees,
+run state, and the scorer-side key custody live in the repo-defined work
+area, benchmarks/work/ under the repo root — never committed (gitignored),
+and never scattered across a machine's home directories. The subject game
+is still never committed here (fetch-don't-vendor); it lives in the work
+area as state, not in the tree as content.
+Default work root: <repo root>/benchmarks/work, derived from this file's
+location so any clone on any machine resolves its own; override with
+--work-root or $GAMERIGHT_BENCH_WORK (a deliberate override is named
+configuration, not sprawl).
 
 Commands:
   clone          --subject S --dest DIR     pristine clone at the pinned commit
@@ -83,7 +91,9 @@ def default_work_root() -> Path:
     env = os.environ.get("GAMERIGHT_BENCH_WORK")
     if env:
         return Path(env).expanduser()
-    return Path.home() / "workspace" / "gameright-benchmark-work"
+    # The repo root is three levels up from this file
+    # (benchmarks/runner/runner.py); the work area lives under it.
+    return Path(__file__).resolve().parents[2] / "benchmarks" / "work"
 
 
 def fail(msg: str) -> int:
