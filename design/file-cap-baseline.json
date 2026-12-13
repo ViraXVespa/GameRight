@@ -541,13 +541,19 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 10352,
+    "bytes": 10661,
     "raises": [
       {
         "from": null,
         "to": 10352,
         "reason": "issue #472: the never-up enforcement itself \u2014 the raise-records section in baselines.py, the check/handler/CLI wiring, and its tests grow these files; two definitions files cross the cap on the new flags",
         "issue": "#472"
+      },
+      {
+        "from": 10352,
+        "to": 10661,
+        "reason": "Simulation banking for the #502 trap test: the dummy command grows the prove definitions and umbrella modules.",
+        "issue": "#502"
       }
     ]
   },
@@ -585,13 +591,19 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 13871,
+    "bytes": 14000,
     "raises": [
       {
         "from": 11915,
         "to": 13871,
         "reason": "issue #472: the never-up enforcement itself \u2014 the raise-records section in baselines.py, the check/handler/CLI wiring, and its tests grow these files; two definitions files cross the cap on the new flags",
         "issue": "#472"
+      },
+      {
+        "from": 13871,
+        "to": 14000,
+        "reason": "Simulation banking for the #502 trap test: the dummy command grows the prove definitions and umbrella modules.",
+        "issue": "#502"
       }
     ]
   },

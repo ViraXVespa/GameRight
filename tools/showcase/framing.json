@@ -193,6 +193,9 @@
         "prove-contracts"
       ]
     },
+    "prove dummy-502": {
+      "produces": "a simulation verdict line, produced by the dummy command"
+    },
     "prove deps": {
       "examples": [
         "prove-deps"

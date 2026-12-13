@@ -35,6 +35,15 @@ prove_root = Arg(
 def register(registry: Registry) -> None:
     registry.register(
         Command(
+            name="dummy-502",
+            group="prove",
+            help="Simulation dummy for issue #502's trap test: a registry-growing command no published build carries.",
+            handler="gameright.prove.prove:dummy_502",
+            args=(),
+        )
+    )
+    registry.register(
+        Command(
             name="contracts",
             group="prove",
             help="Check the command contract: every registered handler resolves, the CLI parser carries every command, and command ids and MCP tool names are unique.",

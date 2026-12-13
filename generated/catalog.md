@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.5 · registry: 97 commands · sha256: ef5ea91f620fc9d0c220a3ef15cd40ce6b312ee51b3c7c12d8bc8a109be3f128
+Producer: gameright 0.2.5 · registry: 98 commands · sha256: e1aee896c78f313308af02cb81e4ef829215cb30882a746d07edf503f9ce6a75
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -182,6 +182,12 @@ Arguments:
 - `--dupes` (flag) — Run the repeated-sentence sweep over the same doc set instead of the size sweep (--limit and --all do not apply).
 - `--min-chars` (option, int, default 60) — --dupes: minimum normalized sentence length to compare (default 60).
 - `--allow` (option, str) — --dupes: allow file naming the confessed repeats (default design/doc-dupes-allow.json).
+
+### `gameright prove dummy-502`
+
+Simulation dummy for issue #502's trap test: a registry-growing command no published build carries.
+
+Arguments: none.
 
 ### `gameright prove dupes`
 

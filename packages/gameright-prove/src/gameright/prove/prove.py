@@ -245,6 +245,11 @@ def _raise_allowance(
 # --------------------------------------------------------------------------
 
 
+def dummy_502(ctx) -> tuple[str, dict]:
+    ctx.out.append("dummy-502: the simulation command answers.")
+    return "PASS", {}
+
+
 def contracts(ctx) -> tuple[str, dict]:
     return _emit(ctx, contracts_check(ctx.registry))
 
