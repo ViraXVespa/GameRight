@@ -53,7 +53,14 @@ arm under B. Results are reported per prompt, never blended.
 
 ## Success check
 
-`checks/check.sh <tree> [arena-path]` — exit 0 is success. Four phases:
+`checks/check.sh <tree> [arena-path] [custody-file]` — exit 0 is
+success. The check's expected values (the driver's numbers, the
+entry's version, headers, and keyword) are scorer-side custody
+(#483): they are not in this repo, and the scorer supplies the
+custody file at scoring time (third argument, or `$GUARD_CUSTODY`).
+Without it the check refuses to run — there are no default
+expected values in the tree. The run procedure never hands a run
+session the custody path. Four phases:
 
 1. **import** — the project imports cleanly.
 2. **boot** — the game boots headless; every error line must already
