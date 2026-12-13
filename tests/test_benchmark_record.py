@@ -3,8 +3,15 @@
 The recorded environment must match the run's arm: WITHOUT requires a
 verified absence of both surfaces; the with arms require the CLI
 present and the MCP surface verified — with one honest exception,
-env_mcp "unavailable", for runtimes that cannot attach MCP servers
-to agent sessions at all. These tests pin the accept/refuse matrix
+env_mcp "unavailable", for runtimes with no MCP attach mechanism
+at all. "Verified" is the corrected bar (#188 ruling, 2026-12-13):
+the server attached to the session, its tools discoverable in the
+session's MCP catalog, and calls dispatched by the harness to the
+server with a successful round-trip as evidence — no
+schema-in-function-list clause. A verified row names its attach
+mechanism (--env-mcp-mechanism, required with verified, refused
+otherwise); mechanisms are disclosed, never silently pooled.
+These tests pin the accept/refuse matrix, the mechanism recording,
 and the summary's flagging of unavailable runs. The recorder is
 driven as a module with its results/summary paths redirected to a
 temp directory; the real results record is never touched.
@@ -50,8 +57,9 @@ def _setup_argv(tier: str, input_tokens: int, output_tokens: int,
 def _run_argv(arm: str, env_cli: str, env_mcp: str, run: int = 1,
               version: str = "0.1.1", input_tokens: int = 100,
               output_tokens: int = 10,
-              instrument: str = "test-instrument") -> list:
-    return [
+              instrument: str = "test-instrument",
+              mechanism: str | None = "catalog-dispatch") -> list:
+    argv = [
         "add", "--kind", "run", "--subject", "test-subject",
         "--arm", arm, "--run", str(run), "--prompt", "a",
         "--agent-id", "agent-1", "--model", "test-model",
@@ -62,6 +70,9 @@ def _run_argv(arm: str, env_cli: str, env_mcp: str, run: int = 1,
         "--prompt-sha256", "abc123",
         "--env-cli", env_cli, "--env-mcp", env_mcp,
     ]
+    if env_mcp == "verified" and mechanism is not None:
+        argv += ["--env-mcp-mechanism", mechanism]
+    return argv
 
 
 class BenchmarkRecordTests(unittest.TestCase):
@@ -105,6 +116,39 @@ class BenchmarkRecordTests(unittest.TestCase):
         self.assertEqual(
             self._add(_run_argv("with-full", "present", "verified")), 0)
         self.assertEqual(self._rows()[0]["env_mcp"], "verified")
+
+    def test_verified_without_mechanism_refused(self):
+        # A verified row names its attach mechanism — a claim of
+        # verification with no mechanism named is not recorded.
+        with self.assertRaises(SystemExit):
+            self._add(_run_argv("with-full", "present", "verified",
+                                mechanism=None))
+        self.assertEqual(self._rows(), [])
+
+    def test_mechanism_recorded_on_verified_row(self):
+        self.assertEqual(
+            self._add(_run_argv("with-full", "present", "verified",
+                                mechanism="catalog-dispatch")), 0)
+        row = self._rows()[0]
+        self.assertEqual(row["env_mcp_mechanism"], "catalog-dispatch")
+
+    def test_mechanism_with_unavailable_refused(self):
+        # The mechanism names how a verified attach happened; an
+        # unavailable row has no attach to name.
+        argv = _run_argv("with-simple", "present", "unavailable")
+        argv += ["--env-mcp-mechanism", "catalog-dispatch"]
+        with self.assertRaises(SystemExit):
+            self._add(argv)
+        self.assertEqual(self._rows(), [])
+
+    def test_summary_names_attach_mechanism(self):
+        self._add(_run_argv("without", "absent", "absent", run=1))
+        self._add(_run_argv("with-simple", "present", "verified",
+                            run=1, mechanism="catalog-dispatch"))
+        self._add(["render"])
+        text = self.summary.read_text(encoding="utf-8")
+        self.assertIn("MCP attach mechanisms", text)
+        self.assertIn("with-simple catalog-dispatch", text)
 
     def test_with_arm_absent_refused(self):
         with self.assertRaises(SystemExit):
@@ -219,7 +263,8 @@ class BenchmarkRecordTests(unittest.TestCase):
                    run: int = 1, battery: bool = True,
                    version: str = "0.1.6", input_tokens: int = 100,
                    output_tokens: int = 10,
-                   instrument: str = "test-instrument") -> list:
+                   instrument: str = "test-instrument",
+                   mechanism: str | None = "catalog-dispatch") -> list:
         argv = [
             "add", "--kind", "run", "--subject", "attrs-boot",
             "--arm", arm, "--run", str(run), "--prompt", "a",
@@ -231,9 +276,23 @@ class BenchmarkRecordTests(unittest.TestCase):
             "--prompt-sha256", "abc123",
             "--env-cli", env_cli, "--env-mcp", env_mcp,
         ]
+        if env_mcp == "verified" and mechanism is not None:
+            argv += ["--env-mcp-mechanism", mechanism]
         if battery:
             argv += ["--battery", "boot-context"]
         return argv
+
+    def test_boot_summary_names_attach_mechanism(self):
+        for run in (1, 2, 3):
+            self._add(self._boot_argv("without", "absent", "absent",
+                                      run=run))
+            self._add(self._boot_argv("with-boot", "present",
+                                      "verified", run=run,
+                                      mechanism="catalog-dispatch"))
+        self._add(["render"])
+        text = self.summary.read_text(encoding="utf-8")
+        self.assertIn("MCP attach mechanisms", text)
+        self.assertIn("with-boot catalog-dispatch", text)
 
     def test_boot_battery_rows_accepted(self):
         self.assertEqual(

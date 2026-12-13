@@ -19,9 +19,17 @@ two record kinds:
           "env_cli" ("absent"|"present"),
           "env_mcp" ("absent"|"verified"|"unavailable") — the per-arm
           environment verified before the run (see ../README.md,
-          Environment control); "unavailable" records a runtime that
-          cannot attach MCP servers to agent sessions at all, so a
-          with-arm run there exercises the CLI surface only,
+          Environment control); "verified" means the server attached
+          to the session, its tools discoverable in the session's
+          MCP catalog, and calls dispatched by the harness to the
+          server with a successful round-trip as evidence (#188
+          ruling, 2026-12-13); "unavailable" records a runtime with
+          no MCP attach mechanism at all, so a with-arm run there
+          exercises the CLI surface only,
+          "env_mcp_mechanism" — the attach mechanism named on a
+          "verified" row (for example "catalog search-and-dispatch");
+          required when env_mcp is "verified", refused otherwise —
+          mechanisms are disclosed, never silently pooled,
           "drift" ("none" or a short description of out-of-scope work),
           "date", "instrument", "notes"}
 
@@ -46,6 +54,7 @@ Usage:
       --success yes|no --gameright-version V --instrument NAME \
       --prompt-sha256 H --env-cli absent|present \
       --env-mcp absent|verified|unavailable \
+      [--env-mcp-mechanism NAME] \
       [--drift "none"|"<description>"] [--date D] [--notes T]
   record.py render     regenerate results/SUMMARY.md from the record
 """
@@ -88,7 +97,10 @@ SUMMARY = HERE.parent / "results" / "SUMMARY.md"
 # that load record.py by path keep working unchanged.
 _median_field = recordrender._median_field
 _version_key = recordrender._version_key
+arm_mechanisms = recordrender.arm_mechanisms
 fmt = recordrender.fmt
+mechanism_phrase = recordrender.mechanism_phrase
+row_mechanism = recordrender.row_mechanism
 group_by_version = recordrender.group_by_version
 median_duration = recordrender.median_duration
 median_input = recordrender.median_input
@@ -150,6 +162,10 @@ def main() -> int:
     p.add_argument("--prompt-sha256")
     p.add_argument("--env-cli", choices=("absent", "present"))
     p.add_argument("--env-mcp", choices=("absent", "verified", "unavailable"))
+    p.add_argument("--env-mcp-mechanism",
+                   help="run rows: the MCP attach mechanism named on "
+                        "the row (required with --env-mcp verified, "
+                        "refused otherwise)")
     p.add_argument("--drift",
                    help='run rows: "none" or a short description of '
                         'out-of-scope work observed')

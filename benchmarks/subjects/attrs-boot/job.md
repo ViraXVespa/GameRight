@@ -18,9 +18,13 @@ battery's wording is not the variable under study; the arm is.
   — `look context` first — and uses GameRight commands as its
   primary route to the answers; plain file reads only to confirm
   what a command surfaced. The MCP surface follows the suite's
-  environment rules: in a runtime that cannot attach MCP servers
-  to sessions, with-boot rows record `env_mcp: unavailable` (†)
-  and measure the CLI surface only.
+  environment rules: with-boot rows record `env_mcp: verified`
+  when the server is attached under the suite's corrected bar
+  (tools discoverable in the session's MCP catalog, a dispatched
+  call round-tripped, the attach mechanism named on the row);
+  in a runtime with no MCP attach mechanism at all, with-boot
+  rows record `env_mcp: unavailable` (†) and measure the CLI
+  surface only.
 
 ## Scoring
 

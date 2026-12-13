@@ -133,50 +133,74 @@ environment contradicts its arm.
 | | WITHOUT | WITH-SIMPLE / WITH-FULL |
 | --- | --- | --- |
 | `gameright` CLI | **absent** — not on PATH (cleanest: not installed in the run environment at all) | **present** — installed from PyPI at the pinned version |
-| GameRight MCP surface | **absent** — no GameRight MCP server configured or connected | **enabled and verified** — the MCP surface as shipped at the pinned version, connected |
+| GameRight MCP surface | **absent** — no GameRight MCP server configured or connected | **enabled and verified** — the MCP surface as shipped at the pinned version, attached and verified as defined below |
 
 Pre-run checklist:
 
 - WITHOUT: assert the CLI is not on PATH and no GameRight MCP server is
   configured in the run environment. Both absences, every run.
-- WITH arms: assert the CLI answers (`gameright --version`) **and** the
-  MCP tools actually list/connect (an MCP `tools/list` against the
-  GameRight server returns the registry's tools) — before the job
-  prompt is given. **A run where the MCP surface silently failed to
-  connect is invalid: it is re-run, not recorded.** The with-arm agent
-  may then use CLI and MCP as it chooses; the protocol measures the
-  harness as actually shipped, both surfaces on.
+- WITH arms: assert the CLI answers (`gameright --version`) **and**
+  the MCP surface verified, as defined below: the server attached to
+  the session, its tools discoverable in the session's MCP catalog,
+  and a call dispatched by the harness to the server round-tripped —
+  before the job prompt is given. The attach mechanism is recorded
+  on the row (`--env-mcp-mechanism`). **A run where the MCP surface
+  silently failed to connect is invalid: it is re-run, not
+  recorded.** The with-arm agent may then use CLI and MCP as it
+  chooses; the protocol measures the harness as actually shipped,
+  both surfaces on.
 
 `runner.py check-env --arm <arm>` performs the CLI half of the check
 and prints the MCP half as the manual assertion it is.
 
+**What "verified" means (corrected by ruling, 2026-12-13).**
+`env_mcp: verified` = the server attached to the session, its
+tools discoverable in the session's MCP catalog, and calls
+dispatched by the harness to the server with a successful
+round-trip as evidence — with the attach mechanism named on each
+recorded row (`--env-mcp-mechanism`; mechanisms are disclosed,
+never silently pooled — the same rule the token-instrument
+ruling applies to counters). An earlier form of this bar also
+required the GameRight schemas to appear in the session's system
+tool list — the function list sent to the model. That clause was
+wrong: MCP tools stay in the catalog behind the runtime's
+search-and-dispatch tools by design, `tool_definitions.json`
+leaves the server entries out by design, and no real attach mode
+puts the schemas in the function list. The owner's ruling of
+2026-12-13 removed the clause; the probe that evidenced it and
+the ruling are recorded on issue #188.
+
 **When the runtime cannot attach MCP at all.** Some agent runtimes
-cannot attach an MCP server to a session — there is no mechanism, so
-the GameRight MCP surface cannot be connected there no matter what
-the checklist says. A with-arm run in such a runtime records
+have no MCP attach mechanism at all — there is no way to connect
+the GameRight MCP server to a session there, no matter what the
+checklist says. A with-arm run in such a runtime records
 `env_mcp: "unavailable"` instead of `"verified"`: the run exercises
 the CLI surface only (the same generated registry the MCP surface
 serves), and the summary flags every such run (†) — the MCP-enabled
-comparison for those cells is still owed, to be run in a runtime that
-can attach the server. "verified" remains the standard the suite
-prefers; "unavailable" exists so a runtime limitation is recorded as
-provenance rather than papered over — a with-arm row claiming
-"verified" from a runtime that cannot attach MCP would be a false
-record, and a silently-dead surface in a runtime that *can* attach
-remains invalid, not "unavailable". WITHOUT rows still require
-"absent": a harness runtime that cannot attach MCP is not a verified
-absence, and `record.py` refuses the combination.
+comparison for those cells is still owed, to be run in a runtime
+that can attach the server. "verified" remains the standard the
+suite prefers; "unavailable" exists so a runtime limitation is
+recorded as provenance rather than papered over — a with-arm row
+claiming "verified" from a runtime that cannot attach MCP would
+be a false record, and a silently-dead surface in a runtime that
+*can* attach remains invalid, not "unavailable". WITHOUT rows
+still require "absent": a harness runtime that cannot attach MCP
+is not a verified absence, and `record.py` refuses the
+combination.
 
 **The server now exists.** When the `unavailable` state was added,
 GameRight shipped only the generated MCP tool *definitions* — there
 was no server for any runtime to attach, in this harness or any
 other. That blocker is closed on the GameRight side: the release
 after 0.1.1 ships `gameright doc mcp`, a stdio MCP server serving
-the generated tool list (read-only unless `--write`). The remaining
-blocker for the owed MCP-enabled cells is purely a harness one: an
-agent runtime that can attach an MCP server to its sessions. The
-Muse runtime that ran the first trials cannot, so its with-arm
-rows stay `unavailable` (†) until the cells are re-run elsewhere.
+the generated tool list (read-only unless `--write`). The Muse
+runtime that ran the first trials recorded its with-arm rows
+`unavailable` (†); those rows stand as recorded. Under the
+corrected bar the owed MCP-enabled cells are runnable — a runtime
+that attaches the server, with its tools discoverable in the
+session's MCP catalog and calls dispatched by the harness,
+verifies — and the cells stay owed until they are re-run and
+recorded that way.
 
 ## The setup phase (a measured cost, per tier)
 
@@ -273,10 +297,12 @@ this one.
    (`checks/check.sh <tree>`) for the binary success verdict. Record the
    row (`record.py add --kind run ...`) with the usage summed by
    `agent_id`, which prompt ran and its SHA-256, the verified
-   environment (`--env-cli`, `--env-mcp`), and the run's drift
-   observation (`--drift none` or a short description of any
-   out-of-scope work). A with-arm run whose MCP surface failed to
-   connect is invalid — re-run it; do not record it.
+   environment (`--env-cli`, `--env-mcp`, and
+   `--env-mcp-mechanism` naming the attach on verified rows), and
+   the run's drift observation (`--drift none` or a short
+   description of any out-of-scope work). A with-arm run whose MCP
+   surface failed to connect is invalid — re-run it; do not record
+   it.
 4. **Report.** `record.py render` regenerates `results/SUMMARY.md` from
    `results/results.jsonl`. The hub commits updated results; numbers are
    never edited by hand.
@@ -314,7 +340,7 @@ Cells are owed, run, or quotable — never blurred:
 | --- | --- | --- | --- |
 | open-rpg-guard (Godot) | code-change job, prompts A + B | without / with-simple / with-full | Run at 0.1.1 (3/arm/prompt, all CLI-only †, full tier a partial configuration by the current definition) and re-run complete at 0.1.6 — #191 (with-full from the tightened-definition trial, #189; without and with-simple run 2026-12-09, all CLI-only †). At 0.1.6 prompt A holds 3/3 in every arm and with-arms are cheaper (see results/SUMMARY.md); prompt B's success collapsed in the without and with-simple arms (0/3 each — every behavioural assertion passed, the changelog entry's exact form failed) while with-full held 3/3. |
 | attrs-boot (Python, generic path) | boot-context battery (five orientation questions) | without / with-boot | First measured under #97 at 0.1.5, n=1 per arm, against the harness. Replicated 2026-12-09 at 0.1.6, n=3 per arm, all runs 5/5 — direction unchanged (see results/SUMMARY.md). |
-| every with-arm above | — | with arms with the MCP surface attached and verified | **Owed** — #188. The blocker is named there: the runtime that ran the trials cannot attach MCP servers to sessions. |
+| every with-arm above | — | with arms with the MCP surface attached and verified | **Owed** — #188. Runnable under the corrected bar (ruling, 2026-12-13; see Environment control): every with-arm row recorded to date is CLI-only (†), and the MCP-enabled re-run has not yet been recorded. |
 
 Setup costs are cells too: one row per setup session per tier.
 Run at n=3 per tier on the 0.1.6 line (#190, 2026-12-09); the
@@ -346,7 +372,9 @@ current evidence — only when its cell meets all of:
   their version, never silently quoted as current.
 - **Environment honesty:** the row's recorded environment is the
   one the claim describes — a CLI-only (†) cell supports a
-  CLI-surface claim, not an MCP one.
+  CLI-surface claim, not an MCP one; a verified row names its
+  attach mechanism, and figures are never pooled across
+  mechanisms without naming them.
 - **Correctness first:** the cell's success rate stands beside
   every token figure; a cheaper-but-wrong cell claims nothing.
 
