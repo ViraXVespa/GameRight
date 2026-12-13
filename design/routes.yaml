@@ -60,42 +60,61 @@ indexes:
 # README's table opens onto, and the door is how the tools name
 # it. Jobs ride the constitution's table (the refactorer gate
 # below), so the doors carry none of their own yet.
+#
+# systems: a door may declare the code-map systems its doc
+# governs — the row→door join the roadmap's door axis reads
+# (issue #469): a batch on a row ingests its governing door's
+# packet. Every code-map row needs a join decision — a door's
+# systems list, or a deliberate doorless entry in a top-level
+# doorless_systems list (this tree needs none: every row is
+# governed). `gameright doc roadmap check` judges a declared
+# join like the code map itself; an undecided row fails it,
+# and a batch packet on an undecided row refuses outright.
 doors:
   core:
     file: docs/core.md
     read_when: the core package, the registry, or core's own commands
+    systems: [gameright-core]
     jobs: {}
   doc:
     file: docs/doc.md
     read_when: the doc group or the design-document system
+    systems: [gameright-doc]
     jobs: {}
   prove:
     file: docs/prove.md
     read_when: the prove checks or the diff-driven umbrella
+    systems: [gameright-prove]
     jobs: {}
   look:
     file: docs/look.md
     read_when: context packets or the find batch
+    systems: [gameright-look]
     jobs: {}
   media:
     file: docs/media.md
     read_when: clip edits or placeholder sound effects
+    systems: [gameright-media]
     jobs: {}
   img:
     file: docs/img.md
     read_when: the image commands or the imglib library
+    systems: [gameright-img]
     jobs: {}
   godot:
     file: docs/godot.md
     read_when: the Godot toolset or the godot-qa kit
+    systems: [gameright-godot]
     jobs: {}
   godot-shot:
     file: docs/godot-shot.md
     read_when: screenshots or the shot protocol
+    systems: [gameright-godot-shot]
     jobs: {}
   godot-ship:
     file: docs/godot-ship.md
     read_when: the ship group, web export, or post-export stamping
+    systems: [gameright-godot]
     jobs: {}
   setup:
     file: docs/setup.md
