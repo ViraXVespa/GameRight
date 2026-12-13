@@ -103,7 +103,7 @@ def rows_gh(prs=None, extra_views=None, extra_board=()):
             body="No record in the body.",
             comments=("Migration derivation.\nRow (predicted): gamma-delta",),
         ),
-        44: view(body="Row: none — door:docs"),
+        44: view(body="Row: none — door:story-scenes"),
         45: view(body="Row (predicted): beta"),
     }
     views.update(extra_views or {})
@@ -187,9 +187,38 @@ class PredictionGrammarTests(unittest.TestCase):
         self.assertEqual(rec.source, "body")
 
     def test_exception_door(self):
-        rec = roadmap_rows.parse_prediction("Row: none — door:docs")
+        # The door value is the routes.yaml door slug, as it
+        # stands on the live board (2 open: door:story-scenes).
+        rec = roadmap_rows.parse_prediction("Row: none — door:story-scenes")
         self.assertEqual(rec.kind, "none")
-        self.assertEqual(rec.reason, "door:docs")
+        self.assertEqual(rec.reason, "door:story-scenes")
+
+    def test_the_migrated_comment_shape_verbatim(self):
+        # DD #1697's migration derivation comment, verbatim —
+        # the worked example HQ's conformance pin names: record
+        # line, satellites line, a Basis paragraph, and the
+        # pass footer that itself mentions the cache label
+        # (which must not be mistaken for a second record).
+        comment = (
+            "Row (predicted): imaging\n"
+            "Satellites: drivers\n"
+            "\n"
+            "Basis: Guide-vs-master deviation is keyreg's "
+            "measurement (imaging/keyreg.py); the keeps the rule "
+            "governs are the keyset loop's (Drivers).\n"
+            "\n"
+            "Door/row migration pass (#1769, 2026-12-13): this "
+            "comment is the derivation record; the `row:imaging` "
+            "label is its cache for board filtering. At PR time "
+            "the measured row (from the diff) supersedes this "
+            "prediction — a miss between them is reported, not "
+            "hidden."
+        )
+        rec = roadmap_rows.find_prediction("", [comment])
+        self.assertEqual(rec.kind, "row")
+        self.assertEqual(rec.slug, "imaging")
+        self.assertEqual(rec.satellites, ("drivers",))
+        self.assertEqual(rec.source, "comment")
 
     def test_exception_programme(self):
         rec = roadmap_rows.parse_prediction("Row: none — programme")
