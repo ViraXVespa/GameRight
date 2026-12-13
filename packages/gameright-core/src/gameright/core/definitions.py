@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -370,6 +370,33 @@ def register(registry: Registry) -> None:
                     "repo",
                     many=True,
                     help="Watch this repo (owner/name) instead of the configured pool; repeatable.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="receipts-check",
+            group="status",
+            help="Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive, named on the verdict) are derived from the board through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form — its PR number named as a PR (PR #512, PRs #499/#507). A merge the batch never names is missing; a merge it names only bare is ambiguous, counted neither way; a merge it names that the board does not confirm (no such PR, an issue, a PR open or closed-unmerged) is unconfirmed, named with its reason; a board that cannot be read leaves the run unverified, never complete. The gate judges coverage only — the gloss stays hand-written. A desk's hourly receipts cron runs it with --since set to its last successful send and holds the send on a non-zero exit. Reads only — nothing is written and no watermark moves.",
+            handler="gameright.core.statusreceipts:receipts_check",
+            args=(
+                Arg(
+                    "repo",
+                    many=True,
+                    help="The board whose merges the batch must cover (owner/name); repeatable.",
+                ),
+                Arg(
+                    "batch",
+                    help="The receipts batch to check: a file path, or - to read the batch from stdin.",
+                ),
+                Arg(
+                    "since",
+                    help="The window's opening instant (ISO; a merge at exactly this instant is in the window). A desk's receipts cron passes its last successful send.",
+                ),
+                Arg(
+                    "until",
+                    help="The window's closing instant (ISO, inclusive; default: the run's instant).",
                 ),
             ),
         )

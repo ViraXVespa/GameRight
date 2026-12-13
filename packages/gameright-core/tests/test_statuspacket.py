@@ -1360,7 +1360,7 @@ class ConfigExampleTests(unittest.TestCase):
         self.assertEqual(config.mode, "rolling")
         self.assertEqual(config.read, "github")
         self.assertEqual(config.read_repos, {})
-        self.assertEqual(config.repos, ["acme/widgets", "acme/gadgets"])
+        self.assertEqual(config.repos, ["acme/widgets"])
         hub = config.requesters["hub"]
         self.assertEqual(hub.mode, "archive")
         self.assertEqual(

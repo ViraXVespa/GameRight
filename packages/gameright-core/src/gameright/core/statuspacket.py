@@ -678,7 +678,6 @@ mode: rolling
 read: github
 repos:
   - acme/widgets
-  - acme/gadgets
 requesters:
   hub:
     mode: archive
@@ -715,6 +714,11 @@ def about_lines() -> list[str]:
     example's second checkouts entry (``acme/gadgets``): one
     entry carries the map's shape, and the ``checkouts`` line
     below states that an entry may name any repo. The
+    line ``receipts-check``'s entry costs (issue #513) is
+    the example's second default-pool repo (``acme/gadgets``
+    under the top-level ``repos:``): the hub profile's pool
+    still shows a two-repo list, and the ``repos`` line
+    below states the shape in words. The
     budget is spent deliberately, never silently."""
     return [
         "Configuration — design/status.yaml in the watching tree (the routes.yaml subset: block style, no YAML library; optional — pass --repo to skip it).",

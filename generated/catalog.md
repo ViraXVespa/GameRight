@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.2.5 · registry: 100 commands · sha256: 875e7e56ea36c63582b18910b01eb3254c8a1dc3b1b75c2cfcd6cf00295cf583
+Producer: gameright 0.2.5 · registry: 101 commands · sha256: 7bc2bc094d949f006a5973ecb8ec21938979848749acda04d6c18847d9380d81
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1249,6 +1249,17 @@ Arguments:
 - `--mode` (option, str) — Output mode for this run, overriding the profile's: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.
 - `--read` (option, str) — Roadmap read source for this run, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub, so a stale or missing local checkout cannot freeze the numbers.
 - `--dry-run` (flag) — Build the packet and print the summary, but write nothing: no packet file, no watermark movement.
+
+### `gameright status receipts-check`
+
+Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive, named on the verdict) are derived from the board through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form — its PR number named as a PR (PR #512, PRs #499/#507). A merge the batch never names is missing; a merge it names only bare is ambiguous, counted neither way; a merge it names that the board does not confirm (no such PR, an issue, a PR open or closed-unmerged) is unconfirmed, named with its reason; a board that cannot be read leaves the run unverified, never complete. The gate judges coverage only — the gloss stays hand-written. A desk's hourly receipts cron runs it with --since set to its last successful send and holds the send on a non-zero exit. Reads only — nothing is written and no watermark moves.
+
+Arguments:
+
+- `--repo` (option, str, repeatable) — The board whose merges the batch must cover (owner/name); repeatable.
+- `--batch` (option, str) — The receipts batch to check: a file path, or - to read the batch from stdin.
+- `--since` (option, str) — The window's opening instant (ISO; a merge at exactly this instant is in the window). A desk's receipts cron passes its last successful send.
+- `--until` (option, str) — The window's closing instant (ISO, inclusive; default: the run's instant).
 
 ### `gameright status report`
 
