@@ -2,7 +2,7 @@
   "producer": {
     "gameright": "0.2.4",
     "commands": 94,
-    "registry_sha256": "0fe314264afafcaa454d525ff1d132f18d7b5ff3e21981ffdd24e086bb94798b"
+    "registry_sha256": "e2db1af916470327524f868e7922e5b6454a992daffad81135aacac502021cf6"
   },
   "tools": [
     {
@@ -3128,11 +3128,11 @@
           "triage": {
             "type": "string",
             "enum": [
-              "lane",
               "desk",
-              "state"
+              "state",
+              "row"
             ],
-            "description": "List only: group every item by one label family read off its cited issues instead of by milestone/pillar. Gated items name their gate (the item's `needs:`); disputed families list separately. The choices are the label layer's declared families (roadmap_labels.FAMILIES) \u2014 the CLI names no family of its own."
+            "description": "List only: group every item by one triage axis instead of by milestone/pillar \u2014 a label family read off its cited issues (the label layer's declared families, roadmap_labels.FAMILIES), or row, the derived system row from the tree's code-map. Gated items name their gate (the item's `needs:` field); lines name each item's row kind (measured or predicted) and its resource markers (the cited issues' `needs:` labels \u2014 a different object from the item's `needs:` field); disputed families list separately."
           },
           "dry_run": {
             "type": "boolean",
