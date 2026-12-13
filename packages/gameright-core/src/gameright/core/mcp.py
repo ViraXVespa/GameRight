@@ -223,11 +223,13 @@ ACCESS: dict[str, object] = {
     "setup starter": lambda a: not _flag(a, "classify"),
     # status — the packet run reads GitHub and local roadmaps, but
     # writes the packet file and moves the requester's watermarks;
-    # a --dry-run run writes nothing.
+    # a --dry-run run writes nothing. The report run generates a
+    # packet, so it writes as the packet does.
     "status about": "read",
     "status bot-status": lambda a: not _flag(a, "dry_run"),
     "status cluster-report": "read",
     "status packet": lambda a: not _flag(a, "dry_run"),
+    "status report": "write",
 }
 
 

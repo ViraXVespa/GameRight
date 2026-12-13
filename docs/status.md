@@ -19,7 +19,10 @@ written from the packet, not from memory and re-derivation.
    writes the packet file.
 3. **Report**: read the packet and write the status report from
    its fields (the mapping is below). Nothing else needs looking
-   up.
+   up. Where the report wiring is configured (deadlines, a
+   checkpoint, a bullets file — see *The wired report*, below),
+   `gameright status report` does steps 2–3 in one run and
+   prints the finished report.
 
 ## Configuring the watch
 
@@ -82,6 +85,13 @@ successful run began. The packet's per-repo `window` names the
 - **First runs are baselines.** A requester's first packet for a
   repo reports the snapshot (open issues, open PRs, roadmap) with
   empty delta lists; deltas count from that run on.
+- **The roadmap memory.** Beside the watermarks, the state
+  remembers each repo's last-read roadmap figures (`roadmaps`:
+  per requester and repo, `done` / `total` / `percent`), written
+  in the same save that advances the watermarks — the baseline
+  the report's *Roadmap Progress* delta measures from. State
+  version 2 carries both halves; a version-1 state (watermarks
+  alone) still reads, as an empty memory.
 - `--dry-run` builds the packet and prints the summary but
   writes nothing — no packet file, no watermark movement.
 
@@ -98,8 +108,24 @@ only persistence.
 
 ## The packet, field by field
 
-Top level: `requester`, `mode`, `generated_at`, and `repos` —
-one section per watched repo:
+Top level: `requester`, `mode`, `generated_at`, `clocks`, and
+`repos` — one section per watched repo:
+
+- `clocks`: the report format's opening pair, computed by the
+  packet itself. `clocks.deadline` is the countdown to the
+  nearest future deadline among the watch's declared
+  `deadlines:` — `{state: "live", name, at, remaining_seconds,
+  remaining}` with `remaining` in the format's `hh:mm:ss` shape
+  (hours unbounded) — or a named absence: `{"state":
+  "none-declared"}` when the config declares none, `{"state":
+  "all-passed", "nearest_past": {...}}` when every declared
+  deadline has passed. Never a fabricated zero.
+  `clocks.since_last_report` measures from the requester's
+  pre-advance watermark — the previous run's start, read before
+  this run moves it — as `{state: "measured", seconds, elapsed,
+  previous_run_at, source}`, the `source` naming the state file
+  it read; a requester's first run carries `{"state":
+  "first-run", "source": ...}` instead.
 
 - `issues.new` / `issues.closed`: `{number, title}` lists for
   the window, with `new_count` / `closed_count` beside them, and
@@ -256,8 +282,92 @@ for exactly this reason (`gameright prove deps` reports it).
 
 Over MCP, `status packet` classifies as a **write** — it writes
 the packet file and moves watermarks — except `--dry-run`,
-which writes nothing and classifies as a read. See
-[core.md](core.md) for core's other commands.
+which writes nothing and classifies as a read. `status report`
+classifies as a **write** the same way: it generates a packet.
+See [core.md](core.md) for core's other commands.
+
+## The wired report: `gameright status report`
+
+The report itself — Vira's fixed template, the two clocks over
+Active Work, Completed Work and the Progress lines — is
+rendered by `gameright status report`, so the coordinator's
+one hand-written input is the bullets. One run generates the
+packet through the packet's own code path (watermarks advance
+exactly once, exactly as a packet run's do) and renders from
+three inputs only: the fresh packet, the driver checkpoint's
+Active Work block, and the bullets file.
+
+The wiring lives in the same `design/status.yaml`, layered like
+the read source — a requester profile's declarations win over
+the top level's:
+
+```yaml
+mode: rolling
+read: github
+repos:
+  - ViraXVespa/DepthDriver
+  - ViraXVespa/WhatDwellsBelow
+  - ViraXVespa/GameRight
+requesters:
+  hub:
+    mode: rolling
+    read: github
+    repos:
+      - ViraXVespa/DepthDriver
+      - ViraXVespa/WhatDwellsBelow
+      - ViraXVespa/GameRight
+    deadlines:
+      game release: 2027-01-01 00:00 America/Chicago
+    checkpoint: ~/workspace/goals/dd-program/hidden_files/driver-checkpoint.md
+    bullets: ~/workspace/coordination/status-bullets.md
+```
+
+- **`deadlines:`** — a name → instant map. An instant is
+  ISO-8601 with its UTC offset (`2027-01-01T00:00:00-06:00`),
+  or a local time with its IANA zone named after it
+  (`2027-01-01 00:00 America/Chicago`); a bare local time names
+  no instant and is a config refusal. The packet counts down
+  to the nearest future one.
+- **`checkpoint:`** — the driver checkpoint's path. The
+  report lifts Active Work from its machine-lifted block, and
+  only from there:
+
+  ```
+  ## Active Work (machine-lifted — gameright status report)
+  - DepthDriver - <the work being done>
+  - WhatDwellsBelow - <the work being done>
+  ```
+
+  One line per active worker or stream, in the driver's own
+  order; the renderer numbers them from 1. The block is
+  lifted, never scraped — nothing else in the checkpoint is
+  read.
+- **`bullets:`** — the one hand-written input: per-repo
+  sections, a `## <Repo>` heading (the repo's display name)
+  over `- <bullet>` lines, naming that repo's notable work for
+  the period. A repo with no section renders no *Notable Work*
+  block, the template's own rule; a configured file that does
+  not stand yet reads as no bullets anywhere.
+
+Every field is sourced, or the render refuses in plain words
+naming what is missing — a report that prints a blank or a
+stale figure in the template's shape is worse than none. The
+input files are validated *before* the packet is generated, so
+a broken checkpoint or bullets file never consumes a delta
+window: no checkpoint configured, a checkpoint that is not a
+file, a block absent, empty or carrying a line that is not an
+entry, a bullets section naming an unwatched repo or a line
+that is not a bullet. What only the run can decide is refused
+after generation, and the refusal says the packet stands: a
+repo whose read failed, a repo carrying no roadmap section, a
+clock the packet could only name as absent (no deadline
+declared, every deadline past, a baseline run's missing
+since-last-report span), and a *Roadmap Progress* delta whose
+prior figure was never recorded — that one is self-healing,
+because the run that hits it records the current figure in the
+state's roadmap memory, and the next report carries the delta.
+On a baseline run the delta is 0 by the baseline's own
+definition: deltas count from that run on.
 
 ## The bot worklist: `gameright status bot-status`
 
