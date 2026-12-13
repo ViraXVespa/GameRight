@@ -96,10 +96,10 @@ def validate_add_args(parser, args) -> None:
         # The recorded environment must match the arm's contract
         # (README: Environment control). A contradicting row is a
         # contaminated or invalid run — re-run it, don't record it.
-        # With-arm exception: env_mcp "unavailable" — a runtime that
-        # cannot attach MCP servers to agent sessions records the
-        # limitation instead of claiming a verification it could
-        # not perform. WITHOUT still requires a verified absence.
+        # With-arm exception: env_mcp "unavailable" — a runtime
+        # with no MCP attach mechanism at all records the limitation
+        # instead of claiming a verification it could not perform.
+        # WITHOUT still requires a verified absence.
         if args.arm == "without":
             env_ok = (args.env_cli, args.env_mcp) == ("absent", "absent")
             expected = "env_cli=absent, env_mcp=absent"
@@ -107,11 +107,31 @@ def validate_add_args(parser, args) -> None:
             env_ok = (args.env_cli == "present"
                       and args.env_mcp in ("verified", "unavailable"))
             expected = ("env_cli=present, env_mcp=verified "
-                        "(or unavailable — a runtime that cannot "
-                        "attach MCP servers)")
+                        "(or unavailable — a runtime with no MCP "
+                        "attach mechanism)")
         if not env_ok:
             parser.error(
                 f"environment mismatch for arm {args.arm}: expected "
                 f"{expected}, got env_cli={args.env_cli}, "
                 f"env_mcp={args.env_mcp} — this run is invalid and "
                 "must be re-run, not recorded")
+        # A verified row names its attach mechanism (#188 ruling,
+        # 2026-12-13: verified = the server attached to the
+        # session, its tools discoverable in the session's MCP
+        # catalog, and calls dispatched by the harness to the
+        # server with a successful round-trip as evidence).
+        # Mechanisms are disclosed, never silently pooled — the
+        # same rule the instrument field applies to counters — so
+        # the mechanism is required exactly when there is an
+        # attach to name, and refused otherwise.
+        mechanism = getattr(args, "env_mcp_mechanism", None)
+        if args.env_mcp == "verified" and not mechanism:
+            parser.error(
+                "env_mcp verified requires --env-mcp-mechanism, "
+                "the attach mechanism named on the row (mechanisms "
+                "are disclosed, never silently pooled)")
+        if mechanism and args.env_mcp != "verified":
+            parser.error(
+                "--env-mcp-mechanism names how a verified attach "
+                "happened; it is recorded only with "
+                "--env-mcp verified")
