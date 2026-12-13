@@ -78,6 +78,11 @@ GUARD_FILES = {
 #: named in the map. A reason is a claim a reader can check in the
 #: named file — keep it that way when adding one.
 NAMED_REASONS: dict[str, str] = {
+    "prove dummy-502": (
+        "the issue #502 trap simulation's dummy command: it exists to "
+        "grow the registry in a scratch tree, and its handler is a "
+        "three-line PASS stub no suite needs to drive."
+    ),
     "look changed": (
         "gameright-look's test_look.py drives changed_list directly over "
         "real git fixtures — plain, --since, --history, --scope, and the "

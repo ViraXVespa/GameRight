@@ -50,7 +50,7 @@ definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
     "doc changelog", "doc mcp", "prove about", "prove catalogs", "prove contracts",
-    "prove deps", "prove docs-size", "prove file-cap", "prove load-graph",
+    "prove deps", "prove docs-size", "prove dummy-502", "prove file-cap", "prove load-graph",
     "prove prove", "prove selftests", "setup about", "setup ci", "setup starter", "status about", "status active-check", "status bot-status", "status cluster-report", "status packet", "status report",
 ], ids
 
