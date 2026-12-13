@@ -23,6 +23,17 @@ from recordvalidate import (
     TIERS,
 )
 
+
+class _NotPooled:
+    """A headline figure whose rows name more than one token counter.
+
+    Those rows are not one median (#188 ruling: counters are not
+    silently pooled). Identity-compared; never a token count.
+    """
+
+
+NOT_POOLED = _NotPooled()
+
 def _median_field(rows: list[dict], field: str) -> float | None:
     if not rows:
         return None
@@ -84,6 +95,82 @@ def group_by_version(rows: list[dict]) -> dict:
             for version in versions_newest_first(rows)}
 
 
+def row_instrument(row: dict) -> str:
+    """The token counter named on the row. Empty when the row
+    predates the field — those rows are the Muse source the suite
+    README named when they were recorded, and the jsonl is not
+    backfilled."""
+    value = row.get("instrument")
+    return value if isinstance(value, str) and value else ""
+
+
+def instrument_groups(rows: list[dict]) -> list[tuple[str, list[dict]]]:
+    """Split rows by instrument, first-seen order. One group when
+    every row names the same counter, including all-absent. Two
+    counters are never one median (#188 ruling: not silently pooled)."""
+    order: list[str] = []
+    groups: dict[str, list[dict]] = {}
+    for row in rows:
+        key = row_instrument(row)
+        if key not in groups:
+            order.append(key)
+            groups[key] = []
+        groups[key].append(row)
+    return [(key, groups[key]) for key in order]
+
+
+def instrument_phrase(pairs: list[tuple[str, str]]) -> str:
+    """A naming clause for a comparison whose arms do not share one
+    recorded counter. Empty when every arm's counter is unrecorded,
+    so a Muse-only summary does not grow a label the rows do not
+    carry."""
+    if not pairs or not any(instrument for _, instrument in pairs):
+        return ""
+    bits = [f"{arm} {instrument or 'unrecorded'}"
+            for arm, instrument in pairs]
+    return " Token instruments (not pooled): " + ", ".join(bits) + "."
+
+
+def historical_line(version: str, arm: str, marker: str, stats: dict,
+                    instrument: str, show_instrument: bool) -> str:
+    """One older-version median line. The instrument clause is
+    omitted when the group is a single unrecorded counter, so a
+    Muse-only summary keeps the line it had before the field existed."""
+    line = (
+        f"- GameRight {version} — {arm}{marker}: "
+        f"{stats['n']} runs, {stats['ok']} succeeded; "
+        f"median total {fmt(stats['median'])} "
+        f"(input {fmt(stats['median_input'])} · "
+        f"output {fmt(stats['median_output'])})")
+    if show_instrument:
+        line += f", instrument {instrument or 'unrecorded'}"
+    if stats["median_duration"] is not None:
+        line += f"; median duration {fmt(stats['median_duration'])} s"
+    return line
+
+
+def _tier_segments(tier_rows: list[dict]) -> list[str]:
+    """Setup-cost fragments for one tier at one version. One counter
+    keeps the unlabelled fragment; two counters are listed apart and
+    are not averaged."""
+    parts = instrument_groups(tier_rows)
+    if len(parts) <= 1:
+        return [
+            f"{tier_rows[0].get('tier')}: {fmt(median_total(tier_rows))} "
+            f"(input {fmt(median_input(tier_rows))} · "
+            f"output {fmt(median_output(tier_rows))})"
+        ]
+    segments = []
+    for name, part in parts:
+        label = name or "unrecorded"
+        tier = part[0].get("tier")
+        segments.append(
+            f"{tier} [{label}]: {fmt(median_total(part))} "
+            f"(input {fmt(median_input(part))} · "
+            f"output {fmt(median_output(part))})")
+    return segments
+
+
 def run_stats(runs: list[dict]) -> dict:
     """Run counts and medians over one homogeneous group of runs
     (the successful-run population carries every median)."""
@@ -121,9 +208,14 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
             tier_rows = [r for r in setup_groups[version]
                          if r.get("tier") == tier]
             if tier_rows:
-                setup_cost[tier] = median_total(tier_rows)
-                setup_input[tier] = median_input(tier_rows)
-                setup_output[tier] = median_output(tier_rows)
+                if len(instrument_groups(tier_rows)) > 1:
+                    setup_cost[tier] = NOT_POOLED
+                    setup_input[tier] = NOT_POOLED
+                    setup_output[tier] = NOT_POOLED
+                else:
+                    setup_cost[tier] = median_total(tier_rows)
+                    setup_input[tier] = median_input(tier_rows)
+                    setup_output[tier] = median_output(tier_rows)
                 break
     if setups:
         for idx, version in enumerate(setup_versions):
@@ -133,10 +225,7 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
             for tier in TIERS:
                 tier_rows = [r for r in group if r.get("tier") == tier]
                 if tier_rows:
-                    segments.append(
-                        f"{tier}: {fmt(median_total(tier_rows))} "
-                        f"(input {fmt(median_input(tier_rows))} · "
-                        f"output {fmt(median_output(tier_rows))})")
+                    segments.extend(_tier_segments(tier_rows))
             lines += [
                 f"Setup cost (one-time per project, median tokens) — "
                 f"GameRight {version} ({tag}): "
@@ -191,13 +280,24 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
         arm_versions = {}
         arm_groups = {}
         arm_stats = {}
+        arm_parts = {}
+        arm_instrument = {}
         for arm in ARMS:
             arm_runs = [r for r in prompt_runs if r["arm"] == arm]
             arm_groups[arm] = group_by_version(arm_runs)
             arm_versions[arm] = list(arm_groups[arm])
             headline = (arm_groups[arm][arm_versions[arm][0]]
                         if arm_versions[arm] else [])
-            arm_stats[arm] = run_stats(headline)
+            parts = instrument_groups(headline)
+            arm_parts[arm] = parts
+            # One counter, named or unrecorded, is one median. Two
+            # counters in the same version are not averaged.
+            if len(parts) <= 1:
+                arm_stats[arm] = run_stats(headline)
+                arm_instrument[arm] = parts[0][0] if parts else ""
+            else:
+                arm_stats[arm] = None
+                arm_instrument[arm] = ""
 
         lines += [
             "| Arm | Runs | Succeeded | Median total tokens (successful runs) "
@@ -207,16 +307,25 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
             "| --- | --- | --- | --- | --- | --- | --- |",
         ]
         for arm in ARMS:
-            s = arm_stats[arm]
-            headline = (arm_groups[arm][arm_versions[arm][0]]
-                        if arm_versions[arm] else [])
-            marker = (" †" if any(r.get("env_mcp") == "unavailable"
-                                   for r in headline) else "")
-            lines.append(
-                f"| {arm}{marker} | {s['n']} | {s['ok']} | "
-                f"{fmt(s['median'])} | {fmt(s['median_input'])} | "
-                f"{fmt(s['median_output'])} | {fmt(s['median_duration'])} |"
-            )
+            if arm_stats[arm] is None:
+                rendered = [
+                    (f"{arm} [{name or 'unrecorded'}]", run_stats(group),
+                     group)
+                    for name, group in arm_parts[arm]
+                ]
+            else:
+                headline = (arm_groups[arm][arm_versions[arm][0]]
+                            if arm_versions[arm] else [])
+                rendered = [(arm, arm_stats[arm], headline)]
+            for label, s, group in rendered:
+                marker = (" †" if any(r.get("env_mcp") == "unavailable"
+                                       for r in group) else "")
+                lines.append(
+                    f"| {label}{marker} | {s['n']} | {s['ok']} | "
+                    f"{fmt(s['median'])} | {fmt(s['median_input'])} | "
+                    f"{fmt(s['median_output'])} | "
+                    f"{fmt(s['median_duration'])} |"
+                )
         lines.append("")
 
         historical = [(arm, version) for arm in ARMS
@@ -233,19 +342,14 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
             ]
             for arm, version in historical:
                 group = arm_groups[arm][version]
-                s = run_stats(group)
-                marker = (" †" if any(r.get("env_mcp") == "unavailable"
-                                       for r in group) else "")
-                line = (
-                    f"- GameRight {version} — {arm}{marker}: "
-                    f"{s['n']} runs, {s['ok']} succeeded; "
-                    f"median total {fmt(s['median'])} "
-                    f"(input {fmt(s['median_input'])} · "
-                    f"output {fmt(s['median_output'])})")
-                if s["median_duration"] is not None:
-                    line += (f"; median duration "
-                             f"{fmt(s['median_duration'])} s")
-                lines.append(line)
+                parts = instrument_groups(group) or [("", group)]
+                show = len(parts) > 1 or bool(parts[0][0])
+                for name, part in parts:
+                    marker = (" †" if any(
+                        r.get("env_mcp") == "unavailable" for r in part)
+                        else "")
+                    lines.append(historical_line(
+                        version, arm, marker, run_stats(part), name, show))
             lines.append("")
 
         drifted = [r for r in prompt_runs
@@ -255,7 +359,10 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
                          "drifted runs that pass still pass):")
             lines.append("")
             for r in drifted:
-                lines.append(f"- {r['arm']} run {r['run']}: {r['drift']}")
+                lines.append(
+                    f"- {r['arm']} run {r['run']} "
+                    f"(GameRight {r.get('gameright_version', '')}): "
+                    f"{r['drift']}")
             lines.append("")
 
         mcp_flagged = [r for r in prompt_runs
@@ -267,10 +374,18 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
                          "CLI surface only):")
             lines.append("")
             for r in mcp_flagged:
-                lines.append(f"- † {r['arm']} run {r['run']}")
+                lines.append(
+                    f"- † {r['arm']} run {r['run']} "
+                    f"(GameRight {r.get('gameright_version', '')})")
             lines.append("")
 
-        counts = [arm_stats[a]["n"] for a in ARMS]
+        counts = []
+        for arm in ARMS:
+            if arm_stats[arm] is None:
+                counts.append(min(len(group)
+                                   for _, group in arm_parts[arm]))
+            else:
+                counts.append(arm_stats[arm]["n"])
         if min(counts) < MIN_RUNS_FOR_HEADLINE:
             lines += [
                 f"_Preliminary: fewer than {MIN_RUNS_FOR_HEADLINE} runs in "
@@ -278,18 +393,26 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
                 "",
             ]
 
-        without = arm_stats["without"]["median"]
         lines += [
             "| Tier | Savings per job vs WITHOUT (this prompt) "
             "| Break-even repetitions |",
             "| --- | --- | --- |",
         ]
         for tier in TIERS:
-            tier_median = arm_stats[ARM_OF_TIER[tier]]["median"]
+            tier_arm = ARM_OF_TIER[tier]
+            without_stats = arm_stats["without"]
+            tier_stats = arm_stats[tier_arm]
+            split = (without_stats is None or tier_stats is None
+                     or setup_cost[tier] is NOT_POOLED)
             savings = None
-            if without is not None and tier_median is not None:
-                savings = without - tier_median
-            if setup_cost[tier] is None:
+            if not split:
+                without = without_stats["median"]
+                tier_median = tier_stats["median"]
+                if without is not None and tier_median is not None:
+                    savings = without - tier_median
+            if split:
+                payback = "— (token instruments are not pooled)"
+            elif setup_cost[tier] is None:
                 payback = "— (no setup measured)"
             elif savings is None:
                 payback = "— (no job medians yet)"
@@ -299,6 +422,18 @@ def render_subject(subject: str, rows: list[dict]) -> list[str]:
                 payback = f"{setup_cost[tier] / savings:.1f}"
             lines.append(f"| {tier} | {fmt(savings)} | {payback} |")
         lines.append("")
+        pairs = []
+        for arm in ARMS:
+            if not arm_versions[arm]:
+                continue
+            if arm_stats[arm] is None:
+                for name, _group in arm_parts[arm]:
+                    pairs.append((f"{arm} [{name or 'unrecorded'}]", name))
+            else:
+                pairs.append((arm, arm_instrument[arm]))
+        phrase = instrument_phrase(pairs)
+        if phrase:
+            lines += [phrase.strip(), ""]
 
     lines += [
         "Break-even is an estimate, not a promise: setup cost ÷ savings per "
@@ -348,23 +483,39 @@ def render_boot_subject(subject: str, rows: list[dict]) -> list[str]:
     arm_versions = {}
     arm_groups = {}
     stats = {}
+    arm_parts = {}
+    arm_instrument = {}
     for arm in BOOT_ARMS:
         arm_runs = [r for r in runs if r["arm"] == arm]
         arm_groups[arm] = group_by_version(arm_runs)
         arm_versions[arm] = list(arm_groups[arm])
         headline = (arm_groups[arm][arm_versions[arm][0]]
                     if arm_versions[arm] else [])
-        stats[arm] = run_stats(headline)
+        parts = instrument_groups(headline)
+        arm_parts[arm] = parts
+        if len(parts) <= 1:
+            stats[arm] = run_stats(headline)
+            arm_instrument[arm] = parts[0][0] if parts else ""
+        else:
+            stats[arm] = None
+            arm_instrument[arm] = ""
     lines += [
         "| Arm | Runs | Succeeded | Median total (successful) | "
         "Median input | Median output |",
         "| --- | --- | --- | --- | --- | --- |",
     ]
     for arm in BOOT_ARMS:
-        s = stats[arm]
-        lines.append(
-            f"| {arm} | {s['n']} | {s['ok']} | {fmt(s['median'])} | "
-            f"{fmt(s['median_input'])} | {fmt(s['median_output'])} |")
+        if stats[arm] is None:
+            rendered = [
+                (f"{arm} [{name or 'unrecorded'}]", run_stats(group))
+                for name, group in arm_parts[arm]
+            ]
+        else:
+            rendered = [(arm, stats[arm])]
+        for label, s in rendered:
+            lines.append(
+                f"| {label} | {s['n']} | {s['ok']} | {fmt(s['median'])} | "
+                f"{fmt(s['median_input'])} | {fmt(s['median_output'])} |")
     lines.append("")
     historical = [(arm, version) for arm in BOOT_ARMS
                   for version in arm_versions[arm][1:]]
@@ -379,42 +530,64 @@ def render_boot_subject(subject: str, rows: list[dict]) -> list[str]:
             "",
         ]
         for arm, version in historical:
-            s = run_stats(arm_groups[arm][version])
-            lines.append(
-                f"- GameRight {version} — {arm}: {s['n']} runs, "
-                f"{s['ok']} succeeded; median total {fmt(s['median'])} "
-                f"(input {fmt(s['median_input'])} · "
-                f"output {fmt(s['median_output'])})")
+            group = arm_groups[arm][version]
+            parts = instrument_groups(group) or [("", group)]
+            show = len(parts) > 1 or bool(parts[0][0])
+            for name, part in parts:
+                # The boot historical line has never carried the †
+                # marker (the per-run table above does). Keep that.
+                lines.append(historical_line(
+                    version, arm, "", run_stats(part), name, show))
         lines.append("")
-    counts = [stats[a]["n"] for a in BOOT_ARMS]
+    counts = []
+    for arm in BOOT_ARMS:
+        if stats[arm] is None:
+            counts.append(min(len(group) for _, group in arm_parts[arm]))
+        else:
+            counts.append(stats[arm]["n"])
     if min(counts) < MIN_RUNS_FOR_HEADLINE:
         lines += [
             f"_Preliminary: fewer than {MIN_RUNS_FOR_HEADLINE} runs "
             "in some arm — medians are not headline numbers yet._",
             "",
         ]
-    without = stats["without"]["median"]
-    with_boot = stats["with-boot"]["median"]
-    if without is not None and with_boot is not None:
-        diff = with_boot - without
-        if diff < 0:
-            verdict = (f"the with-boot median is {fmt(-diff)} tokens "
-                       "LOWER than without on this battery")
-        elif diff > 0:
-            verdict = (f"the with-boot median is {fmt(diff)} tokens "
-                       "HIGHER than without on this battery — the "
-                       "harness boot cost more here, as recorded")
-        else:
-            verdict = "the two medians are equal on this battery"
-        lines += [f"Direction (medians, successful runs): {verdict}.",
-                  ""]
+    if stats["without"] is None or stats["with-boot"] is None:
+        lines += [
+            "Direction: token instruments are not pooled, so no "
+            "single median difference is stated.",
+            "",
+        ]
+    else:
+        without = stats["without"]["median"]
+        with_boot = stats["with-boot"]["median"]
+        if without is not None and with_boot is not None:
+            diff = with_boot - without
+            if diff < 0:
+                verdict = (f"the with-boot median is {fmt(-diff)} tokens "
+                           "LOWER than without on this battery")
+            elif diff > 0:
+                verdict = (f"the with-boot median is {fmt(diff)} tokens "
+                           "HIGHER than without on this battery — the "
+                           "harness boot cost more here, as recorded")
+            else:
+                verdict = "the two medians are equal on this battery"
+            pairs = [(arm, arm_instrument[arm])
+                     for arm in BOOT_ARMS if arm_versions[arm]]
+            phrase = instrument_phrase(pairs)
+            lines += [
+                f"Direction (medians, successful runs): {verdict}.{phrase}",
+                "",
+            ]
     drifted = [r for r in runs
                if r.get("drift") and r["drift"] != "none"]
     if drifted:
         lines.append("Drift observed (an observation, not a score):")
         lines.append("")
         for r in drifted:
-            lines.append(f"- {r['arm']} run {r['run']}: {r['drift']}")
+            lines.append(
+                f"- {r['arm']} run {r['run']} "
+                f"(GameRight {r.get('gameright_version', '')}): "
+                f"{r['drift']}")
         lines.append("")
     return lines
 

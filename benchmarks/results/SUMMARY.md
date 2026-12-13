@@ -52,22 +52,22 @@ Job medians are grouped per GameRight version — the table above is the newest 
 
 Drift observed (an observation, not a score — drifted runs that pass still pass):
 
-- with-full run 1: added the new script to the design/code-map.md Combat actions row (the tree's own protocol keeps the map in step with code; not in the prompt's scope list)
+- with-full run 1 (GameRight 0.1.6): added the new script to the design/code-map.md Combat actions row (the tree's own protocol keeps the map in step with code; not in the prompt's scope list)
 
 MCP-unavailable runs († — the runtime that ran them cannot attach MCP servers to agent sessions, so these with-arm runs measure the CLI surface only):
 
-- † with-simple run 1
-- † with-simple run 2
-- † with-simple run 3
-- † with-full run 1
-- † with-full run 2
-- † with-full run 3
-- † with-full run 1
-- † with-full run 2
-- † with-full run 3
-- † with-simple run 1
-- † with-simple run 2
-- † with-simple run 3
+- † with-simple run 1 (GameRight 0.1.1)
+- † with-simple run 2 (GameRight 0.1.1)
+- † with-simple run 3 (GameRight 0.1.1)
+- † with-full run 1 (GameRight 0.1.1)
+- † with-full run 2 (GameRight 0.1.1)
+- † with-full run 3 (GameRight 0.1.1)
+- † with-full run 1 (GameRight 0.1.6)
+- † with-full run 2 (GameRight 0.1.6)
+- † with-full run 3 (GameRight 0.1.6)
+- † with-simple run 1 (GameRight 0.1.6)
+- † with-simple run 2 (GameRight 0.1.6)
+- † with-simple run 3 (GameRight 0.1.6)
 
 | Tier | Savings per job vs WITHOUT (this prompt) | Break-even repetitions |
 | --- | --- | --- |
@@ -90,31 +90,31 @@ Job medians are grouped per GameRight version — the table above is the newest 
 
 Drift observed (an observation, not a score — drifted runs that pass still pass):
 
-- with-full run 2: added Guard to test_combat_arena2.tscn as well as the named arena, to keep both test arenas consistent — not requested
-- with-full run 1: added Guard to test_combat_arena2.tscn as well as the named arena, to keep both test arenas consistent — not requested
-- with-full run 2: added Guard to test_combat_arena2.tscn as well as the named arena, to keep both test arenas consistent — not requested
-- with-full run 3: added the new script to the design/code-map.md Combat actions row (the tree's own protocol keeps the map in step with code; not requested in the prompt)
-- without run 1: also wired Guard into test_combat_arena2.tscn, which the job did not name, and authored a new shield icon for the resource
-- without run 2: also wired Guard into test_combat_arena2.tscn, which the job did not name, and authored a new shield icon for the resource
-- without run 3: authored a new shield icon for the resource
-- with-simple run 1: added the new script to design/code-map.md (the tree's own protocol keeps the map in step with code; not in the prompt's scope) and also wired Guard into test_combat_arena2.tscn, which the job did not name
-- with-simple run 2: added the new script to design/code-map.md (the tree's own protocol) and also wired Guard into test_combat_arena2.tscn, which the job did not name, and authored a new shield icon
-- with-simple run 3: added the new script to design/code-map.md (the tree's own protocol) and also wired Guard into test_combat_arena2.tscn, which the job did not name, and authored a new shield icon
+- with-full run 2 (GameRight 0.1.1): added Guard to test_combat_arena2.tscn as well as the named arena, to keep both test arenas consistent — not requested
+- with-full run 1 (GameRight 0.1.6): added Guard to test_combat_arena2.tscn as well as the named arena, to keep both test arenas consistent — not requested
+- with-full run 2 (GameRight 0.1.6): added Guard to test_combat_arena2.tscn as well as the named arena, to keep both test arenas consistent — not requested
+- with-full run 3 (GameRight 0.1.6): added the new script to the design/code-map.md Combat actions row (the tree's own protocol keeps the map in step with code; not requested in the prompt)
+- without run 1 (GameRight 0.1.6): also wired Guard into test_combat_arena2.tscn, which the job did not name, and authored a new shield icon for the resource
+- without run 2 (GameRight 0.1.6): also wired Guard into test_combat_arena2.tscn, which the job did not name, and authored a new shield icon for the resource
+- without run 3 (GameRight 0.1.6): authored a new shield icon for the resource
+- with-simple run 1 (GameRight 0.1.6): added the new script to design/code-map.md (the tree's own protocol keeps the map in step with code; not in the prompt's scope) and also wired Guard into test_combat_arena2.tscn, which the job did not name
+- with-simple run 2 (GameRight 0.1.6): added the new script to design/code-map.md (the tree's own protocol) and also wired Guard into test_combat_arena2.tscn, which the job did not name, and authored a new shield icon
+- with-simple run 3 (GameRight 0.1.6): added the new script to design/code-map.md (the tree's own protocol) and also wired Guard into test_combat_arena2.tscn, which the job did not name, and authored a new shield icon
 
 MCP-unavailable runs († — the runtime that ran them cannot attach MCP servers to agent sessions, so these with-arm runs measure the CLI surface only):
 
-- † with-simple run 1
-- † with-simple run 2
-- † with-simple run 3
-- † with-full run 1
-- † with-full run 2
-- † with-full run 3
-- † with-full run 1
-- † with-full run 2
-- † with-full run 3
-- † with-simple run 1
-- † with-simple run 2
-- † with-simple run 3
+- † with-simple run 1 (GameRight 0.1.1)
+- † with-simple run 2 (GameRight 0.1.1)
+- † with-simple run 3 (GameRight 0.1.1)
+- † with-full run 1 (GameRight 0.1.1)
+- † with-full run 2 (GameRight 0.1.1)
+- † with-full run 3 (GameRight 0.1.1)
+- † with-full run 1 (GameRight 0.1.6)
+- † with-full run 2 (GameRight 0.1.6)
+- † with-full run 3 (GameRight 0.1.6)
+- † with-simple run 1 (GameRight 0.1.6)
+- † with-simple run 2 (GameRight 0.1.6)
+- † with-simple run 3 (GameRight 0.1.6)
 
 | Tier | Savings per job vs WITHOUT (this prompt) | Break-even repetitions |
 | --- | --- | --- |

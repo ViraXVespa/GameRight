@@ -46,6 +46,25 @@ own check — a failed job counts as failed regardless of tokens), the agent
 and model ids, the GameRight version in play, the job prompt's SHA-256,
 any drift observed (see Prompt discipline), and the date.
 
+## The instrument is named
+
+New rows name the token counter that produced the figures
+(`--instrument` on `runner/record.py add`). The summary does not pool
+two counters into one median. A comparison whose arms name a counter
+names each counter, and cross-instrument figures are not silently
+combined. Rows already in the record predate the field. They are the
+Muse source named above and are not backfilled. An empty instrument
+on those rows means that source.
+
+`benchmarks/token_usage.py` reads a Grok Build session through
+`grok usage` and emits the row's token fields with the instrument
+`grok-usage`. Input is the session's `inputTokens` (tokens processed,
+including cache re-reads). Output is `outputTokens`. Total is
+`totalTokens`, and the script refuses the row unless total equals
+input plus output. The headless `--output-format json` split, where
+`input_tokens` is uncached only, is a different counter and is not
+accepted.
+
 ## Arms and starting states
 
 All three arms start from the same pinned clone of the subject repo
@@ -374,6 +393,7 @@ benchmarks/
     recordadd.py             — record: build and append one result row
     recordrender.py          — render: the summary's figures and text
     recordvalidate.py        — validate: the record's vocabulary and rules
+  token_usage.py             — read `grok usage` into a row fragment
   results/
     results.jsonl            — the results record (starts empty)
     SUMMARY.md               — the rendered summary (starts "no runs yet")

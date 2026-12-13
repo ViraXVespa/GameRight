@@ -7,7 +7,7 @@ two record kinds:
   setup  {"kind": "setup", "subject", "tier" (simple|full), "agent_id",
           "model", "input_tokens", "output_tokens", "total_tokens",
           "tool_calls", "turns", "duration_seconds", "gameright_version",
-          "prompt_sha256", "date", "notes"}
+          "prompt_sha256", "date", "instrument", "notes"}
   run    {"kind": "run", "subject", "arm" (without|with-simple|with-full,
           or with-boot for a boot-context battery subject), "battery"
           ("boot-context" on boot-battery rows, absent on job rows),
@@ -23,12 +23,12 @@ two record kinds:
           cannot attach MCP servers to agent sessions at all, so a
           with-arm run there exercises the CLI surface only,
           "drift" ("none" or a short description of out-of-scope work),
-          "date", "notes"}
+          "date", "instrument", "notes"}
 
-Token numbers are facts the hub reads from Muse's per-agent usage
-records (agent.agent_message_token_usage summed by agent_id — see
-../README.md) and passes in here; this script never invents or fetches
-them. total_tokens is input + output unless given explicitly.
+Token numbers are facts the hub passes in; this script never invents
+or fetches them. The counter that produced them is --instrument,
+named on the row (see ../README.md, "The instrument is named").
+total_tokens is input + output unless given explicitly.
 duration_seconds is the session's wall-clock (spawn to completion, from
 the same runtime records); --turns and --duration-seconds are optional
 because a runtime may expose no trustworthy per-agent turn count —
@@ -38,11 +38,12 @@ Usage:
   record.py add --kind setup --subject S --tier simple --agent-id A \
       --model M --input-tokens N --output-tokens N --tool-calls N \
       [--turns N] [--duration-seconds N] --gameright-version V \
+      --instrument NAME \
       --prompt-sha256 H [--date D] [--notes T]
   record.py add --kind run --subject S --arm without --run 1 --prompt a \
       --agent-id A --model M --input-tokens N --output-tokens N \
       --tool-calls N [--turns N] [--duration-seconds N] \
-      --success yes|no --gameright-version V \
+      --success yes|no --gameright-version V --instrument NAME \
       --prompt-sha256 H --env-cli absent|present \
       --env-mcp absent|verified|unavailable \
       [--drift "none"|"<description>"] [--date D] [--notes T]
@@ -141,6 +142,11 @@ def main() -> int:
     p.add_argument("--duration-seconds", type=int, default=None)
     p.add_argument("--success", choices=("yes", "no"))
     p.add_argument("--gameright-version", required=True)
+    p.add_argument("--instrument",
+                   help="the token counter that produced the "
+                        "figures, named on the row (for example "
+                        "grok-usage, or "
+                        "muse:agent.agent_message_token_usage)")
     p.add_argument("--prompt-sha256")
     p.add_argument("--env-cli", choices=("absent", "present"))
     p.add_argument("--env-mcp", choices=("absent", "verified", "unavailable"))
