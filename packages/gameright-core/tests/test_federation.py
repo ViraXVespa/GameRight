@@ -50,6 +50,7 @@ class CoreOnlySurface(unittest.TestCase):
             [
                 "doc changelog", "doc mcp", "prove deps", "setup about",
                 "setup ci", "setup starter", "status about", "status packet",
+                "status report",
             ],
         )
 
@@ -63,6 +64,7 @@ class CoreOnlySurface(unittest.TestCase):
             [
                 "doc changelog", "doc mcp", "look frobnicate", "prove deps",
                 "setup about", "setup ci", "setup starter", "status about", "status packet",
+                "status report",
             ],
         )
 

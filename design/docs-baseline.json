@@ -41,6 +41,14 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 16080
+    "bytes": 21132,
+    "raises": [
+      {
+        "from": 16080,
+        "to": 21132,
+        "reason": "issue #475: the status report wiring passage \u2014 the clocks, the report wiring and its refusals documented in docs/status.md",
+        "issue": "#475"
+      }
+    ]
   }
 ]

@@ -370,6 +370,9 @@
       "examples": [
         "status-packet"
       ]
+    },
+    "status report": {
+      "produces": "The finished status report in Vira's fixed template, rendered in one run: the packet's two clocks (the countdown to the nearest declared deadline, the span since the last report), Active Work lifted from the driver checkpoint's machine-lifted block, Completed Work per repo with its roadmap-progress delta, and the Progress lines — the per-repo notable bullets are the only hand-written input, and any field the run cannot source is a plain-words refusal instead of a blank."
     }
   },
   "departments": {
