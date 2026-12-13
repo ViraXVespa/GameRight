@@ -102,6 +102,15 @@ reason for its selection. Until that subject's cells exist, the
 full-vs-simple delta on the tidy subjects mostly measures overhead,
 and their rows are read with that qualification.
 
+The subject set is dimensional (the owner's refinement, the same
+day): each subject is the case that stresses one of the full tier's
+claim dimensions — the guard subject stands as the **reorganize**
+case (its layout restructuring and mapping were real, and are not
+lost work), the size-messy subject added under this ruling is the
+**size** case, and the attrs subject is the **boot/orientation**
+battery for the package shape. Results read per-dimension: a
+full-tier win on one case says nothing about the others.
+
 Every run is a fresh agent session with no knowledge of the other arms or
 of previous runs. Same model, same job prompt, same starting state per arm.
 
