@@ -103,22 +103,30 @@ gameright doc mcp            # read-only
 gameright doc mcp --write    # write commands allowed
 ```
 
-`tools/list` answers with the generated definitions, and
-`tools/call` dispatches into the
-same handlers the CLI dispatches to, through the CLI's own
-parser, returning the command's contract output (body + RESULT
-line) as the tool result. The posture mirrors DepthDriver's
-`dd mcp`: **read-only by default** — a call whose command writes
-refuses plainly in the result, and `--write` allows the full set.
-Which commands write is classified per command in the server
-module (`gameright.core.mcp`), keyed on the deciding argument for
-the action-polymorphic commands (a `doc changelog check` reads;
-an `assemble` writes; a writer's `--dry-run` writes nothing). A
+`tools/list` answers with the generated definitions in the
+roots×actions shape (issue #524): one root tool per phase group
+(`gameright_doc`, `gameright_prove`, …), each called with `op`
+set to a command name and that command's arguments beside it,
+plus the `gameright_server` root — its `orient` op serves the
+discovery map and any op's full input schema, composed from the
+live registry, and its `server_info` op names the server, its
+version and its surface shape. `tools/call` validates the
+arguments against the resolved command's own generated schema,
+then dispatches into the same handlers the CLI dispatches to,
+through the CLI's own parser, returning the command's contract
+output (body + RESULT line) as the tool result. The posture
+mirrors DepthDriver's `dd mcp`: **read-only by default** — a call
+whose command writes refuses plainly in the result, and
+`--write` allows the full set. Which commands write is
+classified per command in the server module
+(`gameright.core.mcp`), keyed on the deciding argument for the
+action-polymorphic commands (a `doc changelog check` reads; an
+`assemble` writes; a writer's `--dry-run` writes nothing). A
 command with no classification counts as writing, and a test pins
 the table against the registry so a new command cannot ship
 unclassified. The server is the surface whatever toolsets are
 installed provide: install only the generic toolsets and the
-tools are the generic commands.
+roots are the generic groups.
 
 
 ## `gameright setup ci`: the tree's checks, wired into GitHub Actions

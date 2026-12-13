@@ -285,10 +285,14 @@ def cmd_check_env(args) -> int:
           f"{evidence['server_command']} "
           f"({evidence['server_name']} {evidence['server_version']}, "
           f"protocol {evidence['protocol_version']})")
+    call_name = evidence['call_tool']
+    if evidence.get('call_op'):
+        call_name += f" (op {evidence['call_op']})"
     print(f"check-env: MCP evidence — catalog: "
-          f"{evidence['catalog_count']} tools discoverable, "
-          f"{evidence['call_tool']} among them")
-    print(f"check-env: MCP evidence — call: {evidence['call_tool']} "
+          f"{evidence['catalog_count']} tools discoverable "
+          f"(surface: {evidence['surface_shape']}), "
+          f"{call_name} among them")
+    print(f"check-env: MCP evidence — call: {call_name} "
           f"{json.dumps(evidence['call_arguments'])} -> "
           f"{evidence['call_result']} "
           f"(sha256 {evidence['call_result_sha256'][:12]}…, "

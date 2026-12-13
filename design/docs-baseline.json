@@ -17,7 +17,15 @@
   },
   {
     "path": "docs/core.md",
-    "bytes": 14989
+    "bytes": 15484,
+    "raises": [
+      {
+        "from": 14989,
+        "to": 15484,
+        "reason": "Issue #524: the mandated docs rewrites \u2014 docs/roadmaps.md's MCP path and docs/core.md's server section describe the restored roots\u00d7actions surface",
+        "issue": "#524"
+      }
+    ]
   },
   {
     "path": "docs/godot-ship.md",
@@ -51,7 +59,15 @@
   },
   {
     "path": "docs/roadmaps.md",
-    "bytes": 23535
+    "bytes": 23840,
+    "raises": [
+      {
+        "from": 23535,
+        "to": 23840,
+        "reason": "Issue #524: the mandated docs rewrites \u2014 docs/roadmaps.md's MCP path and docs/core.md's server section describe the restored roots\u00d7actions surface",
+        "issue": "#524"
+      }
+    ]
   },
   {
     "path": "docs/status.md",
