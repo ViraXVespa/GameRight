@@ -42,6 +42,11 @@ truncation note. A target with no matches — or a root that does not
 exist — still returns a plain-words packet explaining what was searched
 and what was missing, with status INFO and exit 0.
 
+This packet is the keyword packet. The structured packet for the
+adopted door/row triage — one code-map row's door card, code-map row
+and buildable queue, assembled from the declared row→door join — is
+`gameright doc roadmap batch --row <system>`; see `docs/roadmaps.md`.
+
 ## The look find batch: `gameright look <xref|func|route|stat|changed>`
 
 The demo's `find.py` — the read-only lookup set — rebuilt as registry
