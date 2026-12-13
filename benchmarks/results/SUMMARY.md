@@ -24,6 +24,22 @@ Boot-context battery: five fixed orientation questions, scored against a fixed k
 
 Direction (medians, successful runs): the with-boot median is 334,317 tokens HIGHER than without on this battery — the harness boot cost more here, as recorded.
 
+## microverse
+
+Setup cost (one-time per project, median tokens) — GameRight 0.2.5 (current): simple: 3,823,888 (input 3,800,984 · output 22,904)
+
+Setup sessions per tier: simple — 1 at GameRight 0.2.5
+
+### Prompt A — direct
+
+No runs yet for this prompt.
+
+### Prompt B — loose
+
+No runs yet for this prompt.
+
+Break-even is an estimate, not a promise: setup cost ÷ savings per job, assuming savings stay roughly constant per similar job. See the suite README for the protocol and confounds.
+
 ## open-rpg-guard
 
 Setup cost (one-time per project, median tokens) — GameRight 0.2.5 (current): full: 15,390,336 (input 15,324,243 · output 66,093)
