@@ -19,9 +19,12 @@ ROOT = Path(__file__).resolve().parents[3]
 # The per-toolset layout (issue #96): each toolset's source roots and
 # the manifest that must declare what those sources invoke — or None
 # for a toolset that invokes nothing external itself (look rides
-# core's shared git helper; prove's runner executes other programs'
-# own argv; img's module deps are its pyproject's, by the standing
-# boundary) and therefore bundles no manifest.
+# core's shared git helper; img's module deps are its pyproject's,
+# by the standing boundary) and therefore bundles no manifest.
+# Prove bundles one since issue #472: its baselines module runs git
+# itself for the --baseline-base judgement (its runner executing
+# other programs' own argv is core's helper work, not an invocation
+# of prove's own).
 TOOLSETS = (
     (
         "gameright-core",
@@ -59,7 +62,7 @@ TOOLSETS = (
     (
         "gameright-prove",
         (ROOT / "packages" / "gameright-prove" / "src" / "gameright" / "prove",),
-        None,
+        ROOT / "packages" / "gameright-prove" / "src" / "gameright" / "prove" / "data" / "deps.toml",
     ),
     (
         "gameright-img",

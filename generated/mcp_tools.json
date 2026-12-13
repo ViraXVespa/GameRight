@@ -2,7 +2,7 @@
   "producer": {
     "gameright": "0.2.4",
     "commands": 94,
-    "registry_sha256": "e827c0d69db64d10e54869d426c6471560909b86396db85f7824d80f8dbb5b87"
+    "registry_sha256": "47cdfcc98399281d42dbb9b968b23197cc15be4a63faa4c5fa32f67ef2f4c81c"
   },
   "tools": [
     {
@@ -395,6 +395,18 @@
             "type": "string",
             "description": "Write the current over-budget docs, judged under the tree's prove-ruleset tiers, as a size baseline JSON here."
           },
+          "allow_raise": {
+            "type": "string",
+            "description": "With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry) as deliberate; the reason is recorded on each raised entry beside its --raise-issue."
+          },
+          "raise_issue": {
+            "type": "string",
+            "description": "With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry."
+          },
+          "baseline_base": {
+            "type": "string",
+            "description": "Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run."
+          },
           "dupes": {
             "type": "boolean",
             "default": false,
@@ -560,6 +572,18 @@
           "save_baseline": {
             "type": "string",
             "description": "Write the current over-cap files as a size baseline JSON here (the whole standing debt; takes no --type/--limit slice)."
+          },
+          "allow_raise": {
+            "type": "string",
+            "description": "With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry, a dupe at more paths) as deliberate; the reason is recorded on each raised entry beside its --raise-issue."
+          },
+          "raise_issue": {
+            "type": "string",
+            "description": "With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry."
+          },
+          "baseline_base": {
+            "type": "string",
+            "description": "Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run."
           }
         }
       }
@@ -688,6 +712,18 @@
           "save_baseline": {
             "type": "string",
             "description": "Write the current oversize scripts and duplicate basenames as a cap baseline JSON here (the whole standing debt; takes no --limit override)."
+          },
+          "allow_raise": {
+            "type": "string",
+            "description": "With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry, a dupe at more paths) as deliberate; the reason is recorded on each raised entry beside its --raise-issue."
+          },
+          "raise_issue": {
+            "type": "string",
+            "description": "With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry."
+          },
+          "baseline_base": {
+            "type": "string",
+            "description": "Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run."
           }
         }
       }

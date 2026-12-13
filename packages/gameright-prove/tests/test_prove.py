@@ -278,11 +278,12 @@ class DocsSizeTests(unittest.TestCase):
 
     TIERS = (("guide", 12_000, ("docs/*.md",)),)
 
-    def _save_docs_baseline(self) -> None:
+    def _save_docs_baseline(self, **kwargs) -> None:
         found = docs_size(
             self.root,
             tiers=self.TIERS,
             save_baseline="design/docs-baseline.json",
+            **kwargs,
         )
         self.assertEqual(found.status, "PASS", found.lines)
 
@@ -350,7 +351,12 @@ class DocsSizeTests(unittest.TestCase):
             )
             + "\n",
         )
-        self._save_docs_baseline()
+        # The re-save raises the entry (12000 -> 13000), so under
+        # #472 it lands only with the raise allowance; the
+        # allowance's record rides the entry it authorises.
+        self._save_docs_baseline(
+            allow_raise=("the guide grew on purpose", "#472")
+        )
         records = json.loads(
             (self.root / "design/docs-baseline.json").read_text(
                 encoding="utf-8"
@@ -364,8 +370,52 @@ class DocsSizeTests(unittest.TestCase):
                     "bytes": 13_000,
                     "note": "release-check: allow",
                     "owner": "docs",
+                    "raises": [
+                        {
+                            "from": 12_000,
+                            "to": 13_000,
+                            "reason": "the guide grew on purpose",
+                            "issue": "#472",
+                        }
+                    ],
                 }
             ],
+        )
+
+    def test_resave_refuses_a_raise_bare(self):
+        # Issue #472: the docs-size writer shares the never-up
+        # enforcement — a bare re-save that would raise the
+        # recorded entry is refused and writes nothing.
+        write(self.root, "docs/guide.md", "x" * 13_000)
+        write(
+            self.root,
+            "design/docs-baseline.json",
+            json.dumps(
+                [{"path": "docs/guide.md", "bytes": 12_000}], indent=2
+            )
+            + "\n",
+        )
+        before = (self.root / "design/docs-baseline.json").read_text(
+            encoding="utf-8"
+        )
+        found = docs_size(
+            self.root,
+            tiers=self.TIERS,
+            save_baseline="design/docs-baseline.json",
+        )
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(
+            any(
+                "docs/guide.md" in line and "12000 -> 13000" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+        self.assertEqual(
+            (self.root / "design/docs-baseline.json").read_text(
+                encoding="utf-8"
+            ),
+            before,
         )
 
     def test_flat_sweep_never_ratchets(self):
