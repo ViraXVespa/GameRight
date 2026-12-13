@@ -21,7 +21,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import TextIO
 
-from . import __version__, contract, found
+from . import __version__, contract, found, judge
 from .registry import (
     GROUP_NAMES,
     Arg,
@@ -165,10 +165,24 @@ def main(
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     overflow = root / f"{command.group}-{command.name}" / f"{stamp}.txt"
 
+    # The judging-installs gate (issue #515): a prove-group verdict
+    # names the install that produced it, and code no installed
+    # distribution carries issues no verdict at all. The judge is
+    # derived from the handler module's providing distribution,
+    # before the handler runs, so an unnameable install refuses
+    # instead of passing on nothing.
+    gated = judge.is_verdict_command(command)
+    module_name = command.handler.partition(":")[0]
+    identity = judge.judge_for(module_name) if gated else None
+
     def body(out: contract.Reporter) -> tuple[str, dict]:
         ctx = Context(command, args, out, registry)
+        if gated and identity is None:
+            refusal = judge.unnamed_refusal(command, module_name)
+            out.extend(refusal.lines)
+            return refusal.status, refusal.fields
         try:
-            return handler(ctx)
+            status, fields = handler(ctx)
         except found.RootRefusal as exc:
             # No --root and no project tree under the working
             # directory: the handler refused before reading or
@@ -176,5 +190,8 @@ def main(
             # never an invented root.
             out.line(str(exc))
             return "FAIL", {"error": "no-root"}
+        if gated:
+            fields = {**fields, **judge.verdict_fields(identity)}
+        return status, fields
 
     return contract.run(body, stream=stream, overflow_path=overflow)
