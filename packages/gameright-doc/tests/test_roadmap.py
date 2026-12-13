@@ -16,7 +16,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
-from gameright.core import cli, mcp
+from gameright.core import cli, generate, mcp
 from gameright.core import found as found_mod
 from gameright.core.registry import Registry
 from gameright.doc import definitions as doc_definitions
@@ -996,8 +996,9 @@ class V3SurfacesAgreeTests(TreeCase):
                         "id": 1,
                         "method": "tools/call",
                         "params": {
-                            "name": "gameright_doc_roadmap",
+                            "name": "gameright_doc",
                             "arguments": {
+                                "op": "roadmap",
                                 "action": "list",
                                 "root": str(self.root),
                             },
@@ -2125,8 +2126,16 @@ class McpSurfaceTests(unittest.TestCase):
             )
         )
         tools = {t["name"]: t for t in reply["result"]["tools"]}
-        tool = tools["gameright_doc_roadmap"]
-        enum = tool["inputSchema"]["properties"]["action"]["enum"]
+        # The roots×actions surface (#524): the doc root's op enum
+        # names the command; the command's own action set lives in
+        # its per-op schema, served by orient / the generator's
+        # op-schema map.
+        root = tools["gameright_doc"]
+        self.assertIn(
+            "roadmap", root["inputSchema"]["properties"]["op"]["enum"]
+        )
+        schema = generate.mcp_op_schemas(_registry)["gameright_doc"]["roadmap"]
+        enum = schema["properties"]["action"]["enum"]
         self.assertEqual(set(enum), set(roadmap_mod.ACTIONS))
 
     def test_read_write_split_per_action(self):
@@ -2156,8 +2165,8 @@ class McpSurfaceTests(unittest.TestCase):
                         "id": 1,
                         "method": "tools/call",
                         "params": {
-                            "name": "gameright_doc_roadmap",
-                            "arguments": {"action": "init"},
+                            "name": "gameright_doc",
+                            "arguments": {"op": "roadmap", "action": "init"},
                         },
                     }
                 )
