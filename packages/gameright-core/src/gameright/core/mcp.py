@@ -234,7 +234,9 @@ ACCESS: dict[str, object] = {
     # the named boards and the batch it is handed, and
     # writes nothing either. The gates-check run reads
     # the approval-gates registry it is pointed at, and
-    # writes nothing either.
+    # writes nothing either. The rows-check run reads
+    # the boards and their code-maps, and writes
+    # nothing either.
     "status about": "read",
     "status active-check": "read",
     "status bot-status": lambda a: not _flag(a, "dry_run"),
@@ -244,6 +246,7 @@ ACCESS: dict[str, object] = {
     "status gauges-check": "read",
     "status mechanism-check": "read",
     "status receipts-check": "read",
+    "status rows-check": "read",
     "status packet": lambda a: not _flag(a, "dry_run"),
     "status report": "write",
 }
