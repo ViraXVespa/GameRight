@@ -49,13 +49,19 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 21132,
+    "bytes": 24132,
     "raises": [
       {
         "from": 16080,
         "to": 21132,
         "reason": "issue #475: the status report wiring passage \u2014 the clocks, the report wiring and its refusals documented in docs/status.md",
         "issue": "#475"
+      },
+      {
+        "from": 21132,
+        "to": 24132,
+        "reason": "Issue #493's Active Work cross-check section grows docs/status.md: the live-work definition, the two run forms, and the named simplification are the feature's documentation",
+        "issue": "#493"
       }
     ]
   }
