@@ -236,12 +236,16 @@ ACCESS: dict[str, object] = {
     # the approval-gates registry it is pointed at, and
     # writes nothing either. The rows-check run reads
     # the boards and their code-maps, and writes
-    # nothing either.
+    # nothing either. The signal run reads the same
+    # registry and prints its verdict or the signal
+    # text; printing is not a write to any surface the
+    # house keeps, and no watermark moves.
     "status about": "read",
     "status active-check": "read",
     "status bot-status": lambda a: not _flag(a, "dry_run"),
     "status claims-check": "read",
     "status gates-check": "read",
+    "status signal": "read",
     "status cluster-report": "read",
     "status gauges-check": "read",
     "status mechanism-check": "read",

@@ -232,6 +232,42 @@ class VerdictTests(unittest.TestCase):
         lines = statusgates.section_lines(section)
         self.assertTrue(any("no gate entries" in line for line in lines))
 
+    def test_a_cited_override_stands_on_a_waiting_gate(self):
+        # The Author's word recorded on the entry (issue
+        # #526): the gate still stands WAITING — the
+        # registry is sound, the override is cited, and
+        # the board's line says both.
+        section = self.section(
+            "## G-1 · The trailer shoot\n"
+            "- **Held work:** the reveal trailer's shoot.\n"
+            "- **Gate:** the Author's certification.\n"
+            "- **State:** WAITING.\n"
+            "- **Override:** her word, 2026-12-13, on #526 —\n"
+            "  shoot this once despite the gate.\n"
+        )
+        self.assertEqual(section["state"], "sound")
+        gate = section["gates"][0]
+        self.assertTrue(gate["override"])
+        self.assertTrue(gate["override_cited"])
+        lines = statusgates.section_lines(section)
+        self.assertTrue(any("an override stands" in line for line in lines))
+
+    def test_an_uncited_override_is_a_named_defect(self):
+        section = self.section(
+            "## G-1 · The trailer shoot\n"
+            "- **Held work:** the reveal trailer's shoot.\n"
+            "- **Gate:** the Author's certification.\n"
+            "- **State:** WAITING.\n"
+            "- **Override:** she said go, trust me.\n"
+        )
+        self.assertEqual(section["state"], "defective")
+        kinds = [
+            defect["kind"]
+            for gate in section["gates"]
+            for defect in gate["defects"]
+        ]
+        self.assertEqual(kinds, ["uncited-override"])
+
 
 class RunTests(unittest.TestCase):
     def test_an_unreadable_registry_is_unverified_never_a_pass(self):
