@@ -37,6 +37,17 @@ Active Work area; the render stands either way, because the
 report is the surface the finding belongs on. The standalone
 gate is ``gameright status active-check``.
 
+The checkpoint's next steps are gated the same way (issue
+#505, ``gameright.core.statusmechanism``): every mechanism a
+step names is resolved against its substrate — the boards,
+or the substrate command the config declares for its kind —
+and the verdicts are structured into the packet's
+``mechanisms`` section, their plain-words lines printed in
+the same Active Work area. A mechanism-less step is a
+defect (R6), and a named mechanism the check cannot verify
+is printed as unverified, never carried as standing. The
+standalone gate is ``gameright status mechanism-check``.
+
 MCP classification (see ``gameright.core.mcp.ACCESS``): a report
 run is a **write** — it generates the packet, which writes the
 packet file and moves the requester's watermarks.
@@ -47,7 +58,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from . import statusactive, statuspacket
+from . import statusactive, statusmechanism, statuspacket
 from .found import Found, _root
 
 _HEADING_PREFIX = "## Active Work (machine-lifted"
@@ -235,6 +246,13 @@ def _render(
         # entries (a plain packet run's) carries no section,
         # and nothing is printed for it here.
         lines.extend(statusactive.section_lines(active))
+    mechanisms = packet.get("mechanisms")
+    if mechanisms:
+        # The mechanism gate's verdicts ride beside them
+        # (issue #505): every next step standing on a live
+        # mechanism stated, a defect or an unverified name
+        # printed line by line in the same area.
+        lines.extend(statusmechanism.section_lines(mechanisms))
     lines += ["", "Completed Work:"]
     blocks: list[list[str]] = []
     progress: list[str] = []
@@ -359,6 +377,12 @@ def build_report(
             requester, "bad-checkpoint",
             problem.rstrip(".") + ". Nothing was written.",
         )
+    # The mechanism gate's input (issue #505): the same
+    # checkpoint's next-step lines, parsed here — the parse
+    # never refuses, because a checkpoint naming no step
+    # lines is the gate's own named state (no-steps), stated
+    # in the packet and the report, not a broken input.
+    steps = statusmechanism.parse_next_steps(checkpoint_text)
     bullets: dict[str, list[str]] = {}
     if watch.bullets:
         bullets_path = _resolve(root, watch.bullets)
@@ -389,6 +413,7 @@ def build_report(
         read_override=read_override,
         now=now,
         active_work=entries,
+        next_steps=steps,
     )
     if packet is None or found.status == "FAIL":
         return found, None
@@ -415,6 +440,17 @@ def build_report(
             if stream["verdict"] in (
                 "named-not-live", "live-not-named", "named-not-watched",
             )
+        )
+    mechanisms = packet.get("mechanisms")
+    if mechanisms:
+        # The same carriage for the mechanism gate (issue
+        # #505): the render stands, the verdicts print on it,
+        # and the fields carry its state and defect count.
+        fields["mechanism_check"] = mechanisms["state"]
+        fields["mechanism_problems"] = sum(
+            1
+            for step in mechanisms["steps"]
+            if step["verdict"] in ("dead", "bare")
         )
     return Found(lines=lines, status="PASS", fields=fields), text
 

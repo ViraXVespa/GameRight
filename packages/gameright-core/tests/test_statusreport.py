@@ -359,6 +359,7 @@ Active Work:
 Active Work check: widgets is named in the block, but no live work stands on its board (acme/widgets: 0 open PRs, 0 live claims) — the block names work the board does not show.
 Active Work check: gadgets is named in the block, but no watched repo carries that name — the check cannot stand behind it.
 Active Work check: the block and the boards disagree — the lines above name where.
+Next-step check: the checkpoint names no next steps in the shape the check reads (a line opening 'Next step ... :'), so there is nothing for the check to stand behind — either the steps stand in another shape, or none stand.
 
 Completed Work:
 -- widgets --
