@@ -57,7 +57,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_deps.py",
-    "bytes": 28707
+    "bytes": 28963,
+    "raises": [
+      {
+        "from": 28707,
+        "to": 28963,
+        "reason": "issue #472: baselines.py grows the git-missing plain-words guard for the base check; test_deps.py registers the prove toolset's new deps manifest",
+        "issue": "#472"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
@@ -345,12 +353,18 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 40060,
+    "bytes": 40614,
     "raises": [
       {
         "from": 18003,
         "to": 40060,
         "reason": "issue #472: the never-up enforcement itself \u2014 the raise-records section in baselines.py, the check/handler/CLI wiring, and its tests grow these files; two definitions files cross the cap on the new flags",
+        "issue": "#472"
+      },
+      {
+        "from": 40060,
+        "to": 40614,
+        "reason": "issue #472: baselines.py grows the git-missing plain-words guard for the base check; test_deps.py registers the prove toolset's new deps manifest",
         "issue": "#472"
       }
     ]
