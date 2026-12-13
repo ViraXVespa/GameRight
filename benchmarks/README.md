@@ -57,8 +57,9 @@ database themselves; the numbers are passed in as recorded facts.
 
 Also recorded per run: tool calls, turns, success (binary, by the subject's
 own check — a failed job counts as failed regardless of tokens), the agent
-and model ids, the GameRight version in play, the job prompt's SHA-256,
-any drift observed (see Prompt discipline), and the date.
+and model ids, the GameRight version in play, the Godot version the host
+reported (see below), the job prompt's SHA-256, any drift observed (see
+Prompt discipline), and the date.
 
 ## The instrument is named
 
@@ -78,6 +79,22 @@ including cache re-reads). Output is `outputTokens`. Total is
 input plus output. The headless `--output-format json` split, where
 `input_tokens` is uncached only, is a different counter and is not
 accepted.
+
+## The Godot version is recorded, not staged
+
+Every row names the Godot version the host actually carried
+(`--env-godot` on `runner/record.py add`, required on new rows): the
+output of `godot --version` on the machine that ran the cell, flavour
+included — `4.7.2.stable.steam.ed1daf0bf` is a fact; `4.7.2` alone is
+a summary. The version is **read from the host at run time and
+recorded, never installed, pinned, or staged by the suite** (the
+owner's ruling, 2026-12-13: "That's something that should be tracked
+in the benchmarks, not an additional setup step."). The suite has no
+Godot staging step: whatever engine the host carries is the engine
+the cell ran on, and the row says which. The summary names the
+versions a group's rows were recorded under, per arm or tier, and
+does not silently pool two builds into one figure. Rows already in
+the record predate the field and are not backfilled.
 
 ## Arms and starting states
 
@@ -363,7 +380,9 @@ this one.
    `agent_id`, which prompt ran and its SHA-256, the verified
    environment (`--env-cli`, `--env-mcp`, and, on verified rows,
    `--env-mcp-mechanism` naming the attach and
-   `--env-mcp-evidence` carrying check-env's bundle), and
+   `--env-mcp-evidence` carrying check-env's bundle), the host's
+   Godot version (`--env-godot`, read from the host at run time —
+   see "The Godot version is recorded, not staged"), and
    the run's drift observation (`--drift none` or a short
    description of any out-of-scope work). A with-arm run whose MCP
    surface failed to connect is invalid — re-run it; do not record
