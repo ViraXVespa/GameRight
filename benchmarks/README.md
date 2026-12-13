@@ -143,15 +143,32 @@ Pre-run checklist:
   the MCP surface verified, as defined below: the server attached to
   the session, its tools discoverable in the session's MCP catalog,
   and a call dispatched by the harness to the server round-tripped —
-  before the job prompt is given. The attach mechanism is recorded
-  on the row (`--env-mcp-mechanism`). **A run where the MCP surface
+  before the job prompt is given. The attach mechanism and the
+  attach evidence are recorded on the row (`--env-mcp-mechanism`,
+  `--env-mcp-evidence` — the bundle `runner.py check-env`
+  produces). **A run where the MCP surface
   silently failed to connect is invalid: it is re-run, not
   recorded.** The with-arm agent may then use CLI and MCP as it
   chooses; the protocol measures the harness as actually shipped,
   both surfaces on.
 
-`runner.py check-env --arm <arm>` performs the CLI half of the check
-and prints the MCP half as the manual assertion it is.
+`runner.py check-env --arm <arm>` performs both halves of the
+check. The CLI half is the PATH/version probe above. The MCP half
+is produced, not asserted (issue #480): check-env spawns the
+configured MCP server (`gameright doc mcp`, or the command named
+by `--mcp-server`), attaches to it over stdio, reads the catalog
+(`tools/list`), and dispatches one call (`tools/call` on
+`gameright_doc_changelog`, against a scratch tree the probe
+creates) — and prints the attach evidence bundle: the server
+command and its info answer, the catalog result, the dispatched
+call and its round-trip result, and the attach mechanism the
+probe observed (its own: "stdio direct attach"). The operator
+records a verified row from that output (`--env-mcp-evidence`
+carries the bundle onto the row); `record.py` refuses a verified
+row without the bundle, or whose bundle names a different
+mechanism than the row. A surface that will not attach produces
+no bundle: check-env fails in plain words, and the run is
+re-run, not recorded.
 
 **What "verified" means (corrected by ruling, 2026-12-13).**
 `env_mcp: verified` = the server attached to the session, its
@@ -275,15 +292,17 @@ to these rows.
    tier's golden state.
 3. **Job runs.** For each cell of the matrix (prompt A and prompt B ×
    the three arms): verify the arm's environment (Environment control —
-   `runner.py check-env` plus the MCP assertion), prepare the arm's
+   `runner.py check-env` and the attach evidence it produces),
+   prepare the arm's
    starting state (the runner's default destination is the fixed
    run-tree path the prompts name), dispatch a fresh agent with that
    prompt verbatim, let it finish, then run the subject's check
    (`checks/check.sh <tree>`) for the binary success verdict. Record the
    row (`record.py add --kind run ...`) with the usage summed by
    `agent_id`, which prompt ran and its SHA-256, the verified
-   environment (`--env-cli`, `--env-mcp`, and
-   `--env-mcp-mechanism` naming the attach on verified rows), and
+   environment (`--env-cli`, `--env-mcp`, and, on verified rows,
+   `--env-mcp-mechanism` naming the attach and
+   `--env-mcp-evidence` carrying check-env's bundle), and
    the run's drift observation (`--drift none` or a short
    description of any out-of-scope work). A with-arm run whose MCP
    surface failed to connect is invalid — re-run it; do not record

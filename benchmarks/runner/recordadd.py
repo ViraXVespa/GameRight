@@ -49,6 +49,12 @@ def cmd_add(args, results) -> int:
         mechanism = getattr(args, "env_mcp_mechanism", None)
         if mechanism:
             row["env_mcp_mechanism"] = mechanism
+        evidence = getattr(args, "env_mcp_evidence", None)
+        if evidence:
+            # Validated as a bundle by recordvalidate; stored as
+            # the object itself so the record holds the evidence,
+            # not a string quoting it (issue #480).
+            row["env_mcp_evidence"] = json.loads(evidence)
         row["drift"] = args.drift or "none"
     results.parent.mkdir(parents=True, exist_ok=True)
     with results.open("a", encoding="utf-8") as fh:

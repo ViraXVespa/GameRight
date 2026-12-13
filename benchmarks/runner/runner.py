@@ -24,10 +24,13 @@ Commands:
                                             the tier's golden snapshot
   verify         --subject S [--tier T]     check golden snapshots against the
                                             setup manifest's basics
-  check-env      --arm A                    the CLI half of the per-arm
-                                            environment check (README:
-                                            Environment control); prints the
-                                            MCP half as a manual assertion
+  check-env      --arm A                    the per-arm environment check
+                                            (README: Environment control):
+                                            the CLI half, and for the with
+                                            arms the MCP attach evidence,
+                                            produced by probing the server
+                                            (mcpprobe.py) — never a manual
+                                            assertion
 """
 
 from __future__ import annotations
@@ -35,10 +38,20 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+# The probe lives in a sibling module, as the recorder's parts do
+# (record.py's split under #309): make it importable both when this
+# file runs as a script and when the benchmark suites load it by path.
+_RUNNER_DIR = str(Path(__file__).resolve().parent)
+if _RUNNER_DIR not in sys.path:
+    sys.path.insert(0, _RUNNER_DIR)
+
+import mcpprobe
 
 SUBJECTS = {
     "open-rpg-guard": {
@@ -233,14 +246,40 @@ def cmd_check_env(args) -> int:
     ).stdout.strip()
     print(f"check-env: CLI present ({version or 'version unknown'}) — OK "
           f"for {args.arm}")
-    print("check-env: MANUAL — assert the GameRight MCP server is "
-          "attached to the session, its tools discoverable in the "
-          "session's MCP catalog, and a call dispatched by the harness "
-          "to the server round-trips, BEFORE the job prompt is given; "
-          "a run whose surface silently failed is invalid and is "
-          "re-run, not recorded. Then record --env-cli present "
-          "--env-mcp verified --env-mcp-mechanism <the attach "
-          "mechanism>")
+    # The MCP half is evidence, not assertion (issue #480): probe the
+    # configured server — attach, read the catalog, dispatch a call —
+    # and print the bundle the recorder accepts, so a verified row is
+    # recorded from this output, not from the operator's word.
+    if args.mcp_server:
+        server_cmd = shlex.split(args.mcp_server)
+    else:
+        server_cmd = [cli, "doc", "mcp"]
+    try:
+        evidence = mcpprobe.probe_mcp(server_cmd)
+    except mcpprobe.ProbeError as exc:
+        return fail(
+            f"{args.arm} arm: MCP surface NOT verified — {exc}. "
+            "A run on an unverified surface is invalid and is "
+            "re-run, not recorded; fix the attach and re-check "
+            "BEFORE the job prompt is given")
+    print(f"check-env: MCP evidence — server: "
+          f"{evidence['server_command']} "
+          f"({evidence['server_name']} {evidence['server_version']}, "
+          f"protocol {evidence['protocol_version']})")
+    print(f"check-env: MCP evidence — catalog: "
+          f"{evidence['catalog_count']} tools discoverable, "
+          f"{evidence['call_tool']} among them")
+    print(f"check-env: MCP evidence — call: {evidence['call_tool']} "
+          f"{json.dumps(evidence['call_arguments'])} -> "
+          f"{evidence['call_result']} "
+          f"(sha256 {evidence['call_result_sha256'][:12]}…, "
+          f"{evidence['call_result_bytes']} bytes)")
+    bundle = json.dumps(evidence, sort_keys=True)
+    print(f"check-env: MCP evidence JSON: {bundle}")
+    print(f"check-env: MCP verified (mechanism: "
+          f"{evidence['mechanism']}) — record --env-cli present "
+          f"--env-mcp verified --env-mcp-mechanism "
+          f"\"{evidence['mechanism']}\" --env-mcp-evidence '{bundle}'")
     return 0
 
 
@@ -278,8 +317,15 @@ def main() -> int:
 
     p = sub.add_parser("check-env")
     # with-boot uses the same CLI-present rule as the other with-arms.
-    # The MCP half stays the manual assertion printed by cmd_check_env.
+    # The MCP half is the probe's evidence (mcpprobe.py), produced
+    # against the configured server — by default the CLI on PATH
+    # serving `doc mcp`; --mcp-server names another configured
+    # server command when the run environment configures one.
     p.add_argument("--arm", required=True, choices=ARMS + ("with-boot",))
+    p.add_argument("--mcp-server", default=None,
+                   help="the configured MCP server command, as one "
+                        "string (default: \"<gameright on PATH> doc "
+                        "mcp\")")
     p.set_defaults(fn=cmd_check_env)
 
     args = parser.parse_args()
