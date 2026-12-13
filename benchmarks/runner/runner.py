@@ -154,7 +154,7 @@ def cmd_prepare(args) -> int:
             return fail(f"golden snapshot record {record} is not readable "
                         "JSON — re-run the setup snapshot for this tier")
     print(f"runner: prepared {args.arm} tree -> {dest}")
-    print(f"runner: check with: checks/check.sh {dest} {arena}")
+    print(f"runner: check with: checks/check.sh {dest} {arena} <custody-file>")
     return 0
 
 
