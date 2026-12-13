@@ -279,7 +279,9 @@ to these rows.
    starting state (the runner's default destination is the fixed
    run-tree path the prompts name), dispatch a fresh agent with that
    prompt verbatim, let it finish, then run the subject's check
-   (`checks/check.sh <tree>`) for the binary success verdict. Record the
+   (`checks/check.sh <tree> [arena-path] [custody-file]` — the
+   scorer supplies the custody file holding the check's expected
+   values; see Scoring keys) for the binary success verdict. Record the
    row (`record.py add --kind run ...`) with the usage summed by
    `agent_id`, which prompt ran and its SHA-256, the verified
    environment (`--env-cli`, `--env-mcp`, and
@@ -296,6 +298,26 @@ Steps that need an agent runtime (dispatching the setup and job agents,
 reading their usage rows) are hub steps by design — the runner automates
 the mechanics (clone, reset, snapshot, check, record, render) and does
 not pretend to automate the rest.
+
+## Scoring keys: scorer-side custody
+
+The checks' expected values are scorer-side data, not repo content
+(owner's ruling, 2026-12-13, #483). The check machinery stays public —
+`checks/check.sh`, `checks/guard_driver.gd`, the questions in
+`checks/answers.md` — but the values it compares against (the attrs
+battery's five answers; the guard check's expected numbers and entry
+headers) live in scorer-side custody, outside this repo and outside
+any tree a run session is dispatched into. The scorer supplies them
+when scoring: `check.sh` takes the custody file as an argument (or
+`$GUARD_CUSTODY`), and the hub reads the attrs key from custody
+directly. The run procedure never hands a session the custody path.
+
+Named limitation: relocation removes the keys from the current tree,
+but this repo's git history still carries them — anyone digging old
+commits can read what was once public. No perfect mechanical seal is
+claimed; a history scrub is a separate act and is not part of this
+fix. Recorded rows are unaffected: there is no evidence any recorded
+run read a key, and their treatment stands as recorded on #483.
 
 ## Aggregation and the payback estimate
 
