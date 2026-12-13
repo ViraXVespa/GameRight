@@ -29,8 +29,13 @@ emitted here run:
   scratch venv (one pip resolution over the tree's package
   dirs and the metapackage, so the internal exact pins resolve
   against the tree, never the index — the ci.yml install
-  chain's rule), and the two builds' registries are dumped and
-  compared. The comparison names the state on the run and in
+  chain's rule). The install runs on a **copy** of the tree,
+  never the checkout itself: a local-directory install leaves
+  `build/` and egg-info artefacts in the source tree, and the
+  tree prove below judges this tree — it must judge the change
+  set, not the install's litter (the file-cap's duplicate and
+  over-cap walks would fail on the copies). The two builds'
+  registries are then dumped and compared. The comparison names the state on the run and in
   the step summary: registry ahead of published (with the new
   commands listed), registry diverged (removals listed), or
   registries identical — the builds disagree on code alone,
@@ -88,7 +93,16 @@ if [ $? -ne 0 ]; then
   echo "A scratch venv for the tree's build could not be created, so no second judge can sit: the published build's verdict stands."
   exit 1
 fi
-"$venv/bin/python" -m pip install ./packages/gameright-*/ .
+src="$RUNNER_TEMP/prove-tree-src"
+mkdir -p "$src"
+cp -r packages "$src/"
+cp pyproject.toml README.md LICENSE "$src/"
+# The install runs on the copy, never the checkout: a
+# local-directory install leaves build/ and egg-info artefacts
+# in its source tree, and the tree prove below judges this
+# tree — it would be judging the install's litter, not the
+# change set.
+( cd "$src" && "$venv/bin/python" -m pip install ./packages/gameright-*/ . )
 if [ $? -ne 0 ]; then
   echo "The tree's own build could not be installed (above), so it cannot prove the change set: the published build's verdict stands."
   exit 1

@@ -151,11 +151,11 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 33807,
+    "bytes": 34002,
     "raises": [
       {
         "from": 31396,
-        "to": 33807,
+        "to": 34002,
         "reason": "Issue #502's fallback: the prove job's second judge grows ciworkflow's job builder and its generator tests; the new ciproove module carries the script itself so the growth is the wiring, not the mechanism.",
         "issue": "#502"
       }

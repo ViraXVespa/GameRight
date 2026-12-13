@@ -459,13 +459,17 @@ class RenderTests(unittest.TestCase):
         self.assertIn("AHEAD OF PUBLISHED", text)
         self.assertIn("DIVERGED FROM PUBLISHED", text)
         self.assertIn("IDENTICAL", text)
-        # The tree build installs from the tree in one
-        # resolution (the internal pins resolve locally, never
-        # against the index) and proves the same range.
+        # The tree build installs from a copy of the tree in
+        # one resolution (the internal pins resolve locally,
+        # never against the index; the copy keeps the install's
+        # build artefacts out of the tree the prove judges) and
+        # proves the same range.
         self.assertIn(
-            '"$venv/bin/python" -m pip install ./packages/gameright-*/ .',
+            '( cd "$src" && "$venv/bin/python" -m pip install '
+            './packages/gameright-*/ . )',
             text,
         )
+        self.assertIn('cp -r packages "$src/"', text)
         self.assertIn(
             '"$tree_gameright" prove prove --root . --range "$BASE_REF...HEAD"',
             text,
