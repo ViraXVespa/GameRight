@@ -21,6 +21,20 @@ whatever the runs show.
 Nothing in this directory is shipped in the GameRight packages. It is repo
 tooling: subjects, checks, a runner, and the results record.
 
+**The suite is self-contained with this repo** (the project owner's
+architecture ruling, 2026-12-13: "all of this benchmark stuff should be
+specific to the GameRight repo"). Machinery, subjects, and procedure live
+in the repo; everything else the suite needs — subject trees, golden
+setup snapshots, run state, and the scorer-side key custody (#483) —
+lives in the repo-defined work area, `benchmarks/work/` under the repo
+root: never committed (gitignored), and never scattered across a
+machine's home directories. The runner derives that root from its own
+location, so any clone on any machine resolves its own; `--work-root`
+and `$GAMERIGHT_BENCH_WORK` override it deliberately. The pre-ruling
+sprawl (suite state in home-directory folders outside any repo) is the
+counterexample this retires; recorded rows and historical notes that
+name those paths stand as history.
+
 ## The measurement source
 
 Token counts come from Muse's own per-agent usage records. Every agent
