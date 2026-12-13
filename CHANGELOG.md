@@ -8,6 +8,820 @@ entries into this file under the new version's heading. The format
 and mechanics are documented in `changelog/README.md`; the tooling is
 `gameright doc changelog`.
 
+## 0.2.5 — 2026-12-13
+
+- The size-baseline writers behind `prove file-cap`, `prove
+  docs-size` and `prove script-cap` no longer eat the user's own
+  annotations on a re-save (issue #463). A baseline entry may
+  carry keys beyond the ones the check judges by — DepthDriver's
+  live baseline carries `{"path": "depthdriver/smoke/media.py",
+  "bytes": 17885, "note": "release-check: allow"}` — and the
+  writers previously reconstructed every record from the measured
+  maps alone, silently dropping the `note` (and any other extra
+  key) on every `--save-baseline`; three DepthDriver re-saves
+  (#1625/#1632/#1634) each lost the note and were hand-reverted.
+  The writers in `gameright.prove.baselines` now read the standing
+  file back before rewriting it and carry each standing record
+  forward whole — on size records and on `{"dupe", "paths"}`
+  records alike — updating only the judged value (`bytes` /
+  `paths`); entries added or removed under the checks' standing
+  rules change as they always have, and a standing file that
+  cannot be read carries nothing forward, so a re-save remains
+  the remedy for a broken baseline. Regression tests pin the
+  round trip in all three suites: a `note` entry (the DD shape),
+  an entry with arbitrary extra keys whose `bytes` updates while
+  the keys and their order stand, an untouched baseline that
+  re-saves byte-identically, and a dupe record's note. Growth
+  disclosed: this fix's own additions grew four files standing in
+  this tree's file-cap baseline, banked by re-saving that
+  baseline with the check's own `--save-baseline` (the re-save
+  diff is exactly those four entries; no budget moved):
+  baselines.py 15205 → 18003, test_file_cap.py 41967 → 46211,
+  test_prove.py (prove) 102532 → 103814, test_prove.py (godot)
+  21337 → 22783. The docs/prove.md paragraph likewise grew that
+  doc past its docs-baseline entry, banked the same way
+  (docs/prove.md 19602 → 19865; the docs re-save diff is exactly
+  that one entry).
+
+- The size baselines behind `prove file-cap`, `prove docs-size`
+  and `prove script-cap` can no longer ratchet up (issue #472).
+  The ratchet's doctrine was always "the baseline only ever
+  shrinks", but the save path never enforced the "never up"
+  half: a `--save-baseline` re-save overwrote each entry's
+  recorded size with the current measurement, so growth on
+  baselined debt could be pardoned by the very command the
+  report lines prescribe as the remedy for a shrink — the hole
+  DepthDriver measured on its own board (DD #1730: 33 of 58
+  landings touching its file-cap baseline raised an entry) and
+  guarded with its own pawl script and growth ledger. The
+  writers in `gameright.prove.baselines` now compare every
+  re-save against the baseline as it stands: a raise (a recorded
+  entry's new size above its recorded size, a recorded dupe at
+  more paths than recorded) or an entry the baseline never
+  recorded is refused in plain words naming the baseline, the
+  entry, and the old and new values, and nothing is written.
+  Lowering and removing entries still pass bare, as do the
+  first save and the re-save that repairs a broken baseline. A
+  deliberate raise lands only when the save carries
+  `--allow-raise "<reason>"` with `--raise-issue #<issue>`; the
+  move is then recorded on the entry it authorises, in the
+  entry's `raises` list (`from`, `to`, `reason`, `issue` —
+  `from` is null for a new entry), riding the #463 extra-key
+  carry on later re-saves while the entry stands and leaving
+  with the entry into the baseline file's committed history
+  when the debt is paid off — no separate ledger file. The
+  three checks also take `--baseline-base REF`, the pawl's CI
+  half: the standing baseline is judged against its version at
+  the ref, so a hand-edited raise fails unless raise records
+  added in the change chain byte-exact from the value at the
+  ref to the standing value, the records standing at the ref
+  are append-only, and a record added with no move under it
+  fails. The base check judges size entries only (the pawl
+  never judged dupes either; the save path does guard them),
+  and a baseline that does not stand at the ref is not judged —
+  its introduction lands whole in one reviewed change. Tests:
+  sixteen new ratchet tests on file-cap (refusal wording and
+  the untouched file, new entries, lowering/removal, the
+  recorded override, allowance validation, record survival
+  across a shrink, no second raise on an old record, dupe
+  refusal and annotation, and the base check's hand-raise,
+  recorded raise, edited record, record-without-move, bad ref
+  and introduction cases), a docs-size refusal test, and a
+  script-cap refusal-and-record test; the three pre-existing
+  #463 carry tests whose re-saves raised their entries now land
+  those re-saves under the allowance, their expected records
+  carrying the raise record. Growth disclosed: this change's
+  own additions grew ten files standing in (or entering) this
+  tree's file-cap baseline, banked by re-saving that baseline
+  with the check's own `--save-baseline` under the new rule —
+  each entry carries its `--allow-raise` record citing #472,
+  and no budget moved: baselines.py 18003 → 40614,
+  test_file_cap.py 46211 → 59172, test_prove.py (prove)
+  103814 → 105595, godot prove.py 23746 → 28027, test_prove.py
+  (godot) 22783 → 25058, docssize.py 17296 → 19304,
+  filecap.py 13711 → 16143, prove.py 11915 → 13871,
+  test_deps.py 28707 → 28963, and new
+  entries for the two definitions files the new flags pushed
+  over the cap (prove definitions.py 10352, godot
+  definitions/prove.py 10216). The docs/prove.md passage
+  likewise grew that doc past its docs-baseline entry, banked
+  the same way (docs/prove.md 19865 → 21234). One declaration
+  rides with the change: the base check is gameright-prove's
+  first direct invocation of an external program, so the
+  toolset now bundles its own deps manifest
+  (`gameright/prove/data/deps.toml`, declaring git, optional —
+  only the `--baseline-base` judgement degrades without it),
+  registered in the core deps guard's toolset table.
+
+- Benchmark rows now name the token counter that produced them.
+  New rows require `--instrument`. The summary does not pool two
+  counters into one median, and it names the GameRight version on
+  drift lines and on MCP-unavailable run lines. `check-env` accepts
+  the with-boot arm, and `clone` can fetch the attrs-boot pin.
+  `benchmarks/token_usage.py` reads `grok usage` and emits the row's
+  token fields under the instrument `grok-usage`. Recorded figures
+  are unchanged. Historical rows are not backfilled.
+
+- `shot campaign`'s verify step now consumes gameright-media's
+  freeze scan (issue #458, the wiring #385's landing deliberately
+  left out). A build's `verify` expectations may name
+  `max_freeze_worst` and `max_freeze_total` (seconds); when either
+  is named, the captured clip is scanned with
+  `gameright.media.freezescan.scan_clip` at the `media freezescan`
+  command's own defaults (freezedetect at −55 dB, runs of 0.4 s or
+  longer), the measured stats (duration, runs, frozen total,
+  worst run) are attached to the record's probe, and a clip over
+  either limit is recorded as failed with the measured numbers in
+  the same plain-words shape as the existing expectation failures
+  ("longest freeze 2.0s is over the declared max_freeze_worst
+  1.0."). A scan that cannot read the clip back fails the build
+  with the reason rather than passing it unexamined. Builds
+  naming no freeze limit verify exactly as before — no scan runs
+  and the record's probe carries no freeze stats. Validation
+  stays total and pre-write: a non-numeric freeze limit refuses
+  with nothing captured. Tests carry the proof end to end over a
+  60-frame frozen fixture clip (a limit under the measured run
+  fails with the numbers in the record, an admitting limit
+  verifies with the stats on the probe, the total limit names its
+  own sentence, no limits means no scan, malformed limits refuse
+  pre-write), in their own module (test_campaign_freeze.py) so
+  the standing campaign test file stays under the file cap; the
+  standing campaign suite remains the kill-and-resume
+  regression record. Docs: the campaign section of
+  docs/godot-shot.md names the new keys, and the docs baseline
+  re-save records exactly that growth (docs/godot-shot.md
+  14084 → 14504 bytes); no file-cap baseline entry was needed.
+
+- New command: `gameright shot campaign` (issue #383, from the
+  Video B timelapse tooling harvest). The production that proved
+  the need ran 33 archived builds through a hand-rolled driver —
+  per build a `shot movie` capture, a verification, and a
+  checkpoint in a progress file, resumable with verified builds
+  skipped — because GameRight shipped the per-build primitives
+  and not the campaign layer over them. The command generalises
+  that driver as data: a campaign JSON file names the builds,
+  each with its capture recipe in `shot movie`'s own vocabulary
+  (`movie`, `root`, `out`, optionally `game`, `godot`, `show`,
+  `keep_raw`, `lenient`, `timeout`, `log_dir`) and its verify
+  expectations (`verify`: `min_sec`, `max_sec`, `width`,
+  `height`); paths resolve against the campaign file's folder.
+  Each capture dispatches through the CLI itself, the clip is
+  probed back with gameright-media's clip info and held against
+  the declared expectations, and the progress record
+  (`<campaign>.progress.json`, or `--state`) checkpoints after
+  every build, atomically. Resume reads the record, never the
+  filesystem: a build is skipped when the record says verified —
+  a clip on disk proves nothing, and a verified build whose clip
+  was later deleted is still skipped on the record (`--force`
+  re-captures, `--only` selects builds, `--dry-run` prints the
+  queue and writes nothing). Validation is total before anything
+  runs: unknown keys, duplicate ids, missing recipe fields and a
+  corrupt progress record all refuse in plain words with nothing
+  captured. The registry grows to 87 commands; the catalog, MCP
+  tool list and showcase site are regenerated, the showcase
+  framing gains the command's produces line, and the MCP ACCESS
+  table classifies it as a writer except under `--dry-run`.
+  Tests dispatch it end to end over fake-Godot fixture campaigns
+  (the full run, resume-on-the-record, a verify failure recorded
+  while the campaign continues, the refusal shapes, and a
+  kill-and-resume run that SIGKILLs a campaign mid-capture and
+  proves the checkpoint survives and the verified build is not
+  re-captured), which also suite-references it for the #310
+  coverage map. File-cap: the two new modules and the new test
+  file were cut to fit under the cap rather than baselined; the
+  baseline re-saves record exactly the grown files this change
+  carries (core/mcp.py 21148 → 21204 bytes for the ACCESS entry;
+  docs/godot-shot.md 12900 → 14084 in the docs baseline for the
+  campaign section).
+
+- The changelog release check now scopes its pending-entries requirement to the release's own version (issue #152, Vira's ruling: "Tolerate the labelled next pool — a release only requires its own version's entries be clear"). A release may leave pending entries labelled for a later version — the labelled next pool that lands while a release PR sits in its gate — while an entry deriving the release's version or an earlier one still blocks, named; a restart still consumes the whole pool, and leftover entries whose version cannot be derived fail plainly rather than passing as a next pool. The check reports how many entries it tolerated. The file-cap raises for the checker and its tests are recorded on their baseline entries under this issue, through the never-up ratchet's own override.
+
+- Issue #386: the two Video B discoverability findings,
+  checked against the tree and answered in docs/media.md.
+  Finding 1: the media docs never named a still differ, so a
+  producer mid-composition hand-rolled a 13-line PNG differ
+  while `gameright shot diff` sat in the shot group. The
+  `media frames` section now names it at the verification
+  point: two PNGs (or folders paired by name), `--tol`,
+  `--max-ratio`, optional masks and diff images — the differ
+  for composition stills too, not only game captures.
+  Finding 3: gameright-media's clip join IS importable —
+  verified by calling `gameright.media.clip.join` directly
+  (two 1 s clips and a 0.25 s crossfade produced a 1.77 s
+  output; a zero fade raises `ClipError` in plain words) —
+  but nothing documented that. The clip section now states
+  the library surface: the ops are plain functions in
+  `gameright.media.clip` (segment joins in
+  `gameright.media.track`), paths in and the output path
+  back, `ClipError` for refusals, the CLI a dispatch over
+  the same functions; the package README's clip line says
+  the same in short. Docs only: no code changes, no new
+  repeated sentences for the doc-dupes sweep. Disclosure:
+  the two notes grow docs/media.md 8300 → 13449 bytes, past
+  its guide-tier budget of 12000, so the page enters
+  design/docs-baseline.json at its new standing size via
+  the check's own --save-baseline (the #443/#389 shape for
+  deliberate doc growth; the tier budget itself is
+  unchanged, and the other eight recorded files stand as
+  recorded).
+
+- The repo's own repeated-sentence sweep (`gameright prove
+  docs-size --dupes`) FAILed on this tree with 3 unconfessed
+  repeats (issue #450); it now stands resolved with zero
+  unconfessed. No doc text changed and no sentence was deleted
+  from anywhere: all three pairs are confessed in the new
+  design/doc-dupes-allow.json, each with its reason written.
+  The roadmap status sentence stands in both README.md and
+  ROADMAP.md because both are renders of the one source
+  (design/roadmap.yaml) — neither may be hand-edited. The
+  other two pairs stand against CHANGELOG.md, whose shipped
+  sections are history and are not rewritten: one is the deps
+  report's own plain-words status formula, which docs/core.md
+  documents for the live command, and one is a literal command
+  line (`python3 -m gameright.core.cisetup autorender`), which
+  cannot be paraphrased without losing what it says. The
+  sweep's verdict on this tree is now INFO with the three
+  confessions quoted.
+
+- New command: `gameright media audiocheck` (issue #384, from
+  the Video B tooling harvest). It proves a delivered file's
+  audio sits where its picture says it must — the check the
+  Video B production ran by hand against its finals: locally
+  normalised cross-correlation of the delivered audio against a
+  template window cut from the source (`--window START,END`,
+  searched around `--expect`), the attack peak's frame
+  (`--peak` with `--frame` at `--fps`), RMS continuity windows
+  (a silent interior window in a loud file is a dropout), and
+  the closing fade's slope (`--fade`). Every verdict is plain
+  words with the measured numbers in it — the offset in
+  milliseconds with the correlation's strength — and the
+  command writes nothing, so the MCP ACCESS table classifies
+  it as a read. The correlation engine is a pure-Python FFT in
+  its own module (the media toolset carries no numeric
+  dependency). Tests prove the checker against constructed
+  ground truth, the #304 discipline: source and delivered files
+  built sample by sample with known alignments — in sync
+  (measured +0.00 ms), +250 ms and −180 ms shifts (measured as
+  built), a no-match file (refused as no convincing match), a
+  peak that lands in frame 103 aligned and frame 111 shifted,
+  a dropout, and fades that fall and rise. The registry grows
+  by one command; the catalog, MCP tool list and showcase site
+  are regenerated, and the dispatch tests suite-reference the
+  command for the #310 coverage map. File-cap: the two new
+  modules and the edited definitions file were cut to fit
+  under the cap rather than baselined; the baseline re-save
+  records exactly two grown files (core/mcp.py 21204 → 21323
+  bytes for the ACCESS entry, media tests/test_media.py
+  95722 → 106170 for the new tests). The docs-size baseline
+  likewise records docs/media.md's growth: the guide sat
+  58 bytes under its tier budget, so the new command's section
+  (13934 bytes of file with it) is recorded as standing debt
+  the way CHANGELOG.md's growth was, rather than cutting the
+  other commands' sections down to make room; the pooled
+  record stands at 15441 after #386's discoverability growth
+  landed in the same file.
+
+- New command: `gameright media composite` (issue #387, from
+  the Video A / Isekai tooling harvest). It ports the novel
+  build's panel-composition pipeline — the method adopted after
+  panel 2's single-shot route failed across 15 takes on size,
+  angle, geography and stray-object grounds — as a pipeline of
+  record in the media family, alongside #379's panel-book
+  package. The composition is data: a spec names one locked
+  master plate per setting (with an optional crop and scale
+  framing the canvas), the subject layers in order, their
+  placements, the sun, and an optional polish source. Every
+  layer is keyed (its own alpha, or the production's HSV green
+  key) and staged at its size of record: a layer naming a
+  DepthDriver subject document (`dd.export/1`) takes its staged
+  height from the record's `draw_scale`; a record declaring
+  `"exempt"` leaves the size to the scene and the spec names the
+  height, as does a layer with no record; a spec height beside
+  a numeric `draw_scale` refuses — one source per size, and a
+  size never comes from the frame it lands in. Cast shadows are
+  projected from the layers' own silhouettes onto the plate
+  before the subjects land, and the polish is a distinct final
+  stage that never re-composes: a polished redraw contributes
+  only its light (the shade transfer), so its geometry cannot
+  enter the frame. The build writes the flat, the final, a
+  masks canvas and a build record, and the delivered frame is
+  verified against that record before the result may PASS —
+  each subject's contrast surviving over its footprint at its
+  record place and size, the plate outside the subjects
+  unchanged past what a smooth-light model explains — and
+  `RECORD --verify FINAL` re-runs the re-check standalone
+  against any finished frame, hash-checking the plate and flat
+  of record first and writing nothing. The registry grows to
+  89 commands; the catalog, MCP tool list and showcase site are
+  regenerated, and the MCP ACCESS table classifies the command
+  as a writer, a reader under `--verify`. Tests dispatch it end
+  to end over constructed fixtures: a faithful build (plain and
+  shade-transfer) PASSes; a missing subject, a shifted subject,
+  a prop painted onto the plate and a swapped plate each FAIL
+  with the catching measure named; the refusal shapes (two size
+  sources, an exempt record with no spec height, no size source
+  at all, a missing plate, an unknown key, a layer keyed to
+  nothing, a layer wholly off-canvas) write nothing, which also
+  suite-references the command for the #310 coverage map.
+  File-cap: the four new modules and the new test file were cut
+  to fit under the cap rather than baselined, and the media
+  definitions file was re-laid-out at zero string change to fit
+  the registration; the baseline re-save records exactly two
+  grown files (core/mcp.py 21323 → 21509 bytes for the ACCESS
+  entry, docs/media.md 15441 → 18100 for the new section, the
+  docs tier budget unchanged).
+
+- Issue #381: docs/media.md now names the two production
+  conventions the Video A tooling harvest (items 5–6) judged
+  worth keeping. The caps-file text-source pattern — caption
+  wording lives in a per-scene `caps/` directory, one verbatim
+  plain-text file per line, speaker prefix included, and the
+  edit script hands the file to the renderer as the text
+  source instead of embedding strings — is stated beside the
+  clip commands. The batch manifest discipline — one manifest
+  per panel batch naming the anchor of record, one row per
+  panel with its file of record and verdict, superseded
+  attempts listed do-not-use with their reasons, anchor
+  changes and corrections logged in the open — is stated
+  beside the animatic assembler whose panels manifest it
+  governs. Both notes were written from the production
+  records themselves (the prod-scene/poc-scene1 caps files
+  and edit scripts; novel/panels/MANIFEST-A/B/C.md), and each
+  names that evidence. Docs only: no tool changes, media.md
+  stays inside its docs-size tier (5053 → 7385 bytes), and
+  the doc-dupes sweep shows no new repeated sentences.
+
+- New command: `gameright media frames` (issue #380, from the
+  Video B / Isekai tooling harvest). It samples still frames from
+  a clip by position in one invocation — head, mid and tail by
+  default, or named positions via repeatable `--at` (a percent
+  like `25%`, a time like `12.5s`, a frame index like `f40`) —
+  where the productions previously re-derived ad-hoc ffmpeg
+  one-liners per film. Each frame lands as
+  `<clip stem>-<label>.png` in `--out` (default
+  `<root>/_logs/frames`) with a manifest line per frame in the
+  result (source, frame index, timestamp, path). Positions are
+  resolved against the probed frame count before anything is
+  written: an unnamed position, a percent past 100, a time past
+  the end, or a frame index the clip does not have refuses in
+  plain words with nothing written, and renders stage as `.part`
+  files that move into place only once every frame is out. The
+  registry grows to 86 commands; the catalog, MCP tool list and
+  showcase site are regenerated, and the MCP ACCESS table
+  classifies the command as a writer. Tests dispatch it end to
+  end over a real lavfi fixture clip (the default trio, named
+  positions, and the refusal shapes), which also suite-references
+  it for the #310 coverage map. File-cap: the new module and the
+  edited definitions file were cut to fit under the cap rather
+  than baselined; the baseline re-save records exactly two grown
+  files (core/mcp.py 21076 → 21148 bytes for the ACCESS entry,
+  media tests/test_media.py 90905 → 95722 for the new tests).
+
+- New commands: the media verification group (issue #385, from
+  the Video B tooling harvest) — three verify-side companions to
+  the media group's output, over one shared engine.
+  `gameright.media.seqframes` decodes a video stream to raw
+  frames through a pipe and counts the frames itself as they
+  pass: ffmpeg's frame-counting filters restart their count
+  where a joined file changes stream parameters mid-stream
+  (measured on a constructed join whose second segment changes
+  resolution — `select='eq(n,5)'` fires twice, once per
+  segment; `select='eq(n,25)'` never fires; `trim=end_frame=25`
+  passes all 40 frames; the production's final-v3 lesson,
+  `trim=end_frame=111` passing 220, in miniature).
+  `gameright media seqextract` extracts named frames by that
+  count (`--at f40` or `40`, repeatable): a frame the stream
+  does not hold fails the run with nothing written, since on
+  these files the probed count is the thing that lies.
+  `gameright media joincheck` verifies a joined file against
+  its source segments — sequential counts on both sides,
+  boundary frames classified against both sides at encode-noise
+  level (`--tol`), and the exit frame held to a max-diff
+  contract (`--exit-tol`, default 0) — the method that caught
+  the defective first v3-swap file's corrupted body segment,
+  which the joiner had not. `gameright media freezescan`
+  renders freezedetect as per-clip statistics (freeze runs,
+  frozen total, worst run), with `--max-worst` / `--max-total`
+  verdict limits. The registry grows to 91 commands; the
+  catalog, MCP tool list and showcase site are regenerated.
+  The MCP ACCESS table classes seqextract as a writer and
+  joincheck and freezescan as reads (verifiers: they decode
+  and measure, and write nothing). The commands are registered
+  from a new `definitions_verify` module, which also takes over
+  the `frames` registration, so media's definitions file stays
+  under the file cap. Each verifier is proven against
+  constructed fixtures with known answers: the hazard join
+  (frame 5 red, frame 25 blue, exactly 40 frames, no frame 40),
+  a clean join (every verdict passes at diff 0), a
+  swapped-segment claim (boundary and exit failures), a
+  crossfade join (count failure and a blend frame classified as
+  neither side), and a clip with a frozen stretch built in by
+  the loop filter (one run in the measured range; a moving
+  clip has none). File-cap: the new modules are all under the
+  cap unbaselined and media definitions.py shrinks
+  (9999 → 9514 bytes); the baseline re-saves record exactly
+  the grown files — core/mcp.py 21323 → 21538 (the ACCESS
+  entries) and media tests/test_media.py 106170 → 118960 (the
+  new tests) — and the docs baseline records docs/media.md
+  15441 → 18713 for the group's sections.
+
+- New commands: `gameright media letter` and `gameright media
+  book` (issue #379, pieces 1–2 of the panel-book package, from
+  the Video A / Isekai tooling harvest; piece 3, `media animatic`,
+  landed in 0.2.4). The package is designed data-model first: a
+  book is four JSON files keyed by panel id — a panels manifest,
+  a lettering map, a dwell map and a pages map — held in the new
+  `gameright.media.panelbook`, whose loaders the letterer, the
+  composer and the animatic share (a test pins the panel loader
+  agreeing with the animatic's own on the strict shapes). The
+  manifest is the animatic's strict FINAL-MANIFEST shape,
+  extended at the model's edge with text-card entries
+  (`{"card": words}`): the letterer and composer materialise a
+  card into an image file and write the strict shape back out,
+  so what reaches the animatic is always the shape it already
+  consumes — the end-to-end test carries a five-panel book
+  lettering → pages/PDF → animatic and checks the timeline
+  against the dwell sum plus the page-turn flash.
+
+  `media letter` is the lettering engine, the generalisation of
+  the novel build's `letter()`: speech balloons with tails,
+  double-border radio boxes in italic, caption boxes, and bare
+  stroked sfx, driven by a declarative lettering map (`{text,
+  kind, pos}` in panel pixels, with optional `size`, `maxw`,
+  `tail` and `fit`); text wraps greedily, boxes size to the
+  wrapped text, and a `fit: [w, h]` item shrinks its type until
+  its box fits — the novel build's one-off sign shrink, carried
+  in the data. Fonts are files (`--font` / `--font-italic`),
+  never fontconfig. `media book` is the composer, the
+  generalisation of the novel build's `compose.py`: panels
+  stack down paginated pages (borders, gutters, page numbers)
+  into page images and a PDF, and the composer writes the data
+  model beside them — the manifest naming every panel image,
+  the pages map, the dwell map when given — so the output
+  folder is a complete animatic input set. Both commands refuse
+  in plain words before anything is written and stage their
+  outputs until every piece has rendered. Two divergences from
+  the originals, both generalisations: the novel build's
+  panel-1 warehouse sign is not ported (a `fit` item letters any
+  such band), and compose.py's inline maps are replaced by the
+  data-model files. The registry grows 88 → 90 commands; the
+  catalog, MCP tool list and showcase site are regenerated, and
+  the MCP ACCESS table classifies both commands as writers.
+  Tests dispatch both commands end to end over synthetic panels
+  (the lettered pixels, the page geometry, the PDF header, the
+  refusal shapes) and suite-reference them for the #310 coverage
+  map. File-cap: the new modules were cut to fit under the cap
+  and the media definitions were split along the panel-book seam
+  (`definitions_book.py`) rather than grown; the baseline
+  re-saves record exactly the ACCESS growth (core/mcp.py
+  21323 → 21514 bytes), the media suite's registry pin growing
+  by the two names (media tests/test_media.py 106170 → 106201
+  bytes), and the docs growth for the new sections
+  (docs/media.md 15441 → 18093 bytes).
+
+- `gameright doc roadmap` is re-keyed to the adopted triage
+  taxonomy (issue #465, extended by Vira's adoption ruling of
+  2026-12-13 — "Actually, fuck the pilot. Let's just adopt
+  it."). The area axis is now the DERIVED ROW, and `lane:` is
+  retired as an input family — the derivation no longer reads
+  it. Each cited item's system row derives from the adopting
+  tree's code-map (`design/code-map.md`, parsed by the
+  code-map module under the same subset discipline) and its
+  cited issues' evidence, in two kinds every rendered triage
+  line names: MEASURED, from a cited issue's closing PR (one
+  merged-PR read maps closing issues to their PRs; the PR
+  diff's files map through the code-map, the majority row is
+  primary, the rest satellites), and PREDICTED, from the row
+  recorded on the issue in the settled grammar (HQ,
+  2026-12-13): a record whose first line is `Row (predicted):
+  <system-slug>` with a following `Satellites:` line where
+  cross-row, or an exception line — `Row: none — door:<name>`,
+  `Row: none — programme`, or `Row: none — <miss reason>` —
+  standing in the issue body (born form) or in a single
+  migration derivation comment. The `row:` label is a filter
+  cache only: the `issues` reconciliation reports derivation
+  misses — a prediction a measurement contradicts, the cache
+  label disagreeing with or standing without its record, a
+  recorded row the code-map does not declare. `list --triage`
+  gains the `row` axis; `show` names an item's row, kind and
+  satellites. The GPU resource marker survives lane:'s
+  retirement as its own one-purpose family (HQ amendment,
+  2026-12-13): the issues' `needs:` LABELS (today `needs:gpu`)
+  are resource markers under a union rule — an item carries
+  the marker if any cited issue does; partial marking is
+  never a dispute — triage lines show the markers and a
+  group's header derives its batch qualifier from them (a
+  batch is GPU-serial iff any member item carries
+  `needs:gpu`). The `needs:` label family and the item's
+  `needs:` FIELD (the gate's name, in the source) are
+  different objects sharing a word; the docs disambiguate
+  them at every mention, and neither is renamed. `desk:`
+  stays the source of ownership (rendered, never derived);
+  `state:`, the gated derivation and the precedence are
+  unchanged; the family machinery stays data-driven (the
+  agreement families are declared once in
+  `roadmap_labels.FAMILIES` — now desk/state — and the
+  resource families once in `RESOURCE_FAMILIES`). The row
+  axis degrades by naming itself, like the board read: no
+  code-map → `area axis UNMEASURED — rows not derived`; a
+  failed merged-PR read → rows predicted-only, named.
+  Conformance: `doc roadmap check` passes with zero new
+  problems against BOTH fixtures — DepthDriver's live
+  roadmap + code-map (12 milestones, 114 items, 88 done,
+  problems=0, before and after) and GameRight's own tree
+  (16 items, problems=0, before and after). Growth
+  disclosed, banked via the checks' own `--save-baseline`
+  with no budget moved: roadmap.py 146152 → 158395,
+  definitions.py 13792 → 14001, test_roadmap_labels.py
+  14102 → 16208 on their standing entries; new entries for
+  roadmap_labels.py (11857 — it crossed the cap carrying the
+  resource-family rules), roadmap_rows.py (11735, the new
+  pure row module) and test_roadmap_rows.py (17026 — the
+  verbatim migrated-comment fixture rides in it);
+  docs/roadmaps.md 17612 → 20574 on its docs entry. The
+  re-save diffs are exactly those entries.
+
+- `gameright doc roadmap` gains the door side of the adopted
+  door/row triage (issue #469, part 2 of Vira's adoption
+  ruling of 2026-12-13 — "Actually, fuck the pilot. Let's
+  just adopt it."). The DOOR axis derives for doc/design-
+  shaped items from the adopting tree's routes file
+  (`design/routes.yaml`, parsed through core's one routes
+  reader — the same subset discipline as the code-map, the
+  same file `prove load-graph` checks), with predicted/
+  measured naming identical in spirit to the row axis and
+  from the same two reads (no second board pass): MEASURED
+  from a cited issue's closing PR — the door whose design
+  doc the diff amended, primary by door name, the rest
+  satellites — and PREDICTED from the record's exception
+  line, `Row: none — door:<name>`: the population the row
+  grammar already names as door-keyed becomes a derived
+  door. An item with neither code files nor a design doc
+  derives no door and renders its area as the named
+  exception class (`area: none — programme`), never a
+  guessed door. `list --triage` gains the `door` axis;
+  `show` names an item's door, kind and satellites; the
+  `issues` drift read reports a record naming a door the
+  routes file does not declare as a derivation miss. The
+  row→door JOIN is a declared table in the adopting repo's
+  design record: a door in `design/routes.yaml` may carry a
+  `systems:` list (the code-map systems its doc governs),
+  and a top-level `doorless_systems:` list records the
+  deliberate no-door decisions. Where an item derives a
+  row, the render names the row's governing door(s) — the
+  triage-by-row group headers carry them, other lines name
+  them as the item's `(join)` door. The join is checked
+  like the code-map, but only once a tree declares it: from
+  then on a row with no join decision fails `check` in
+  plain words, as does a door naming a system the code-map
+  does not declare; a tree that declares no join is judged
+  on nothing here. GameRight's own routes file declares its
+  join as dogfood (every one of its eight code-map rows is
+  governed; the ship door joins the godot row it documents).
+  New action `batch` — `gameright doc roadmap batch --row
+  <system>` — assembles the row-keyed batch packet, a batch
+  owner's one ingestion: the governing door's card (name,
+  doc, `read_when`, the design doc's own heading digest),
+  the code-map row, and the row's queue from the derivation
+  (states, gates, resource markers named; done items
+  counted), closing with the derivation notes so a degraded
+  read names itself on the packet's face. The packet
+  refuses rather than assemble half of itself: no `--row`,
+  an undeclared row, no readable routes file, a join
+  declaration with problems, or a row with no join decision
+  — in a batch context a row is never silently doorless; a
+  row declared doorless assembles without a door card, and
+  says so. Landed-seam notes (the issue was filed against
+  the #465 sketch): the landed `_derive_rows` seam became
+  `_derive_area`, computing rows, doors and the join from
+  one shared evidence pass; the batch packet stands on the
+  roadmap surface (the issue's named alternative) rather
+  than `look context`, whose packet stays the keyword one —
+  `docs/look.md` now points at the batch packet for the
+  structured read; and DD's live routes file carries 17
+  doors where the issue text says 16 (the live file is the
+  fixture; the derivation counts nothing). Conformance:
+  `doc roadmap check` passes with zero new problems against
+  BOTH fixtures — DepthDriver's live roadmap + board (12
+  milestones, 114 items, 88 done, problems=0 before and
+  after; DD declares no join, so the join check judges
+  nothing there) and GameRight's own tree (16 items,
+  problems=0, its declared join complete). DD's `issues`
+  drift read is unchanged in kind (225 pre-existing drift
+  lines before; the after-read adds no door-miss lines —
+  DD's two live `door:story-scenes` records name a declared
+  door). Growth disclosed, banked via the checks' own
+  `--save-baseline` with no budget moved: roadmap.py
+  158395 → 176378, definitions.py 14001 → 14614 on their
+  standing entries; new entries for roadmap_doors.py
+  (13563, the new pure door module) and
+  test_roadmap_doors.py (16499); docs/roadmaps.md 20574 →
+  23535 on its docs entry. The re-save diffs are exactly
+  those entries.
+
+- The roadmap label layer's family handling is now fully
+  data-driven (follow-up to issue #465, under Vira's triage
+  re-think of 2026-12-13: issue organization may re-key from
+  `lane:` to GameRight's door/job routing, and the machinery
+  must take a `door:` family without rework). The family set
+  is declared in exactly one place — `roadmap_labels.FAMILIES`
+  — and everything reads it from there: `ItemLabels` stores
+  agreed values in a dict keyed by family name instead of one
+  dataclass field per family, and the CLI's `--triage` choices
+  are `roadmap_labels.FAMILIES` rather than a second hard-coded
+  list in the command definitions. A test pins the property:
+  patching the declaration to add a `door` family makes
+  agreement, dispute and the taxonomy listing handle `door:`
+  labels with no per-family code anywhere. No behaviour
+  changes: the shipped families, the gated precedence, the
+  reconciliation lines and the degradation contract are
+  exactly as #465 landed them, and DepthDriver's roadmap
+  `check` still passes with identical counts (12 milestones,
+  114 items, 88 done, 0 problems). Growth disclosed:
+  definitions.py grew on its standing file-cap entry
+  (13674 → 13792, the derived choices) and
+  test_roadmap_labels.py on its (12758 → 14102, the new
+  declaration test), banked by re-saving the baseline with
+  the check's own `--save-baseline` — the re-save diff is
+  exactly those two entries, no budget moved.
+  roadmap_labels.py itself was trimmed back under the cap
+  (9960 bytes) and carries no entry.
+
+- `gameright doc roadmap` derivation now reads the label layer
+  (issue #465): the taxonomy labels a cited item's issues carry —
+  `lane:`, `desk:` and `state:` (DepthDriver's live families) —
+  derive the item's lane, desk and triage state at generation
+  time, off the same whole-board read the state derivation
+  (#260) already stands on. A family speaks when the cited
+  issues carrying it agree on one value; two values make the
+  family disputed — the item carries no value for it, and the
+  disagreement is reported, never silently resolved by picking
+  one. The agreed `state:` steers the item's display state in
+  `list`/`show` by a stated precedence — done (the board)
+  first, then gated (its gate named by the item's `needs:`),
+  standing, in-flight / board-in-progress, buildable, planned —
+  while the progress state the counts, percentages and badge
+  stand on still derives from the board alone, so the status
+  packet's mirrored reader cannot disagree about progress.
+  `list --triage lane|state|desk` renders every item grouped
+  by one family, with disputed families listed separately;
+  `show` names an item's labels and gate. The committed
+  renders (ROADMAP.md, the README block, the badge) stay at
+  summary granularity, unchanged. The `issues` drift read now
+  also reports the label layer — disputed families, cited
+  issues missing a family their siblings carry, `state:` labels
+  the board derivation contradicts (a gate label outliving
+  closed work, a gated item naming no gate, buildable work
+  already in progress) — and, from one unfiltered sweep read,
+  issues carrying only taxonomy labels that no item claims,
+  grouped by family: the holding-pen report a backfill pass
+  consumes; a sweep that cannot be read is named on the
+  report, never skipped silently. No schema change: labels
+  live on issues, not items, and `needs:` was already the
+  gate's home. When the board cannot be read, no labels derive
+  either — the same source-state / UNMEASURED note covers them.
+  DepthDriver conformance: `doc roadmap check` against
+  DepthDriver's live roadmap passes before and after (12
+  milestones, 114 items, 88 done, 0 problems); its `issues`
+  read now reports the label layer's drift on the live board
+  (283 items, the bulk the new unclaimed-by-family report).
+  Growth disclosed: roadmap.py grew on its standing file-cap
+  entry (135267 → 146152) carrying the wiring, with the pure
+  rules in a new module, roadmap_labels.py (9489 bytes, under
+  the cap, no entry); test_roadmap.py grew 239 bytes on its
+  entry (106821 → 107060, one assertion widened to the new
+  sweep call) and the new test_roadmap_labels.py stands at
+  12758 on a new entry; definitions.py grew on its entry
+  (13380 → 13674, the --triage flag). All banked by re-saving
+  the baseline with the check's own `--save-baseline` — the
+  re-save diff is exactly those entries, no budget moved, and
+  every standing record's extra keys carried forward whole.
+  docs/roadmaps.md likewise grew past its docs-baseline entry
+  (15278 → 17612), banked the same way (the docs re-save diff
+  is exactly that one entry).
+
+- The shot protocol's consumer-side surface is generated from
+  protocol.py: the `--gameright-shot-*` flag family and each
+  flag's value shape, the flow keys, the flow directory, the
+  `SHOT:` mark formats, and the error needles.
+  `generated/shot_protocol.json` in the godot-shot package is
+  that rendering, drift-checked so a hand-edit or a stale
+  regeneration fails, and `gameright shot protocol-emit` writes
+  the same artifact at a path the consumer declares. The
+  file-cap baseline is re-saved for record.py, which shrank
+  when the movie-mark pattern moved into protocol.py. Issue #284.
+
+- Issue #284: the package record now matches the shot-protocol
+  retest's discharged state. The retest the step-5 flag rename
+  owed — the shot flows re-run live against a game implementing
+  `--gameright-shot-*` unadapted — ran on 2026-12-08 in the
+  implementing change, WhatDwellsBelow PR #74: the new game
+  implements the flag family from the start, and capture (hub,
+  title, dungeon, and a posed/zoomed/HUD-off hub capture),
+  flows, gaps, and textsize passed against it, with `splash`
+  and `fs_gate` refused plainly by name (scenes that game
+  ditched by design) and two real game-side defects caught and
+  fixed by the run. Three record surfaces still stated the
+  retest as outstanding and are corrected to the discharged
+  state: the gameright-godot-shot README's rename section,
+  docs/game-setup.md's not-provided list, and the packages
+  index line. Record correction only: no code changes, and
+  statements that remain true (the demo trade, bake-check's
+  demo-layout pairs recorded as not portable) stand untouched.
+
+- The large-media slice-push procedure now has its docs home
+  (issue #382): a closing section in docs/media.md states the
+  failure it answers (a multi-GB push dying mid-sideband when
+  no single file breaks the per-file limit), the precondition
+  (the oversized history must be unpublished), the procedure
+  step by step — sub-1 GB slice commits from a side worktree,
+  the cherry-pick replay of the commits above them, the
+  tree-hash verification that the replay is complete, and the
+  `git reset --keep` repoint that preserves working-tree
+  modifications — and the evidence it was proved on (the
+  ~5.3 GB isekai-time push, 2026-12-11). The inventory that
+  raised it judged it a procedure note, not a tool: it is two
+  commands and a worktree discipline, and the next person who
+  needs it will look in the docs while staring at a failed
+  push. No code changes.
+
+- The status report is wired up (issue #475): the packet emits
+  its two clocks itself, and a new `gameright status report`
+  command renders Vira's fixed template in one run, leaving the
+  per-repo notable bullets as the only hand-written input. The
+  packet's new `clocks` section carries the countdown to the
+  nearest future deadline among the watch's declared
+  `deadlines:` — a name → instant map now accepted in
+  `design/status.yaml`, at the top level and per requester
+  (an instant is ISO-8601 with its UTC offset, or a local time
+  with its IANA zone named after it; a bare local time names no
+  instant and is a config refusal) — and the span since the last
+  report, measured from the requester's pre-advance watermark
+  with that provenance named. No deadlines declared, every one
+  past, or a first run: the clock is a named absence, never a
+  fabricated zero. Beside the watermarks, the state now
+  remembers each repo's last-read roadmap figures (state
+  version 2; a version-1 state still reads, as an empty memory),
+  the baseline the report's Roadmap Progress delta measures
+  from. `status report` generates the packet through the
+  packet's own code path — watermarks advance exactly once,
+  exactly as a packet run's do — and renders the template from
+  the fresh packet, the driver checkpoint's machine-lifted
+  Active Work block (lifted, never scraped: only the lines
+  under its heading, in the `- <Repo> - <work>` shape the
+  driver writes), and the bullets file the config names
+  (`## <Repo>` sections over `- <bullet>` lines; a repo with
+  no section renders no bullets, the template's own rule). The
+  `checkpoint:`/`bullets:` paths layer like the read source,
+  profile over top level. Every field is sourced or the render
+  refuses in plain words: the input files are validated before
+  generation, so a broken checkpoint or bullets file never
+  consumes a delta window, and what only the run can decide —
+  a failed read, a missing roadmap section, an absent clock, a
+  delta whose prior figure was never recorded — is refused
+  after generation with the packet standing; that last refusal
+  is self-healing, since the run records the current figure
+  and the next report carries the delta. Over MCP the command
+  classifies as a write, as the packet does. Tests: thirty new
+  tests in core (deadline shapes, clock maths and absences,
+  the state memory and its version-1 read, the golden render,
+  the handler, and every refusal), plus the registry-surface
+  expectations updated for the new command. Growth disclosed:
+  the change grows three files standing in this tree's
+  file-cap baseline and enters two new ones, banked by
+  re-saving that baseline with the check's own `--save-baseline`
+  under the never-up ratchet — each entry carries its
+  `--allow-raise` record citing #475, and no budget moved:
+  statuspacket.py 64770 → 80145, core definitions.py
+  13498 → 15838, mcp.py 21915 → 22019, test_federation.py
+  11251 → 11317, and new entries for statusreport.py (15924)
+  and test_statusreport.py (20265). The docs/status.md
+  passage likewise grew that doc past its docs-baseline
+  entry, banked the same way (16080 → 21132). One surface
+  deliberately unchanged: the
+  `design/status.yaml` worked example in `status about` /
+  docs/status.md does not grow the new keys — the about
+  output's stdout budget (30 lines, pinned) has exactly the one
+  line the new command's own listing consumes — so the wiring
+  is documented in docs/status.md with its own worked block,
+  which a test runs through the config parser.
+
+- The deprecated $WDB_TESSERACT fallback is removed (issue #404,
+  the follow-up #303 promised): `gameright shot ocr`'s
+  `tesseract_exe()` now reads $GAMERIGHT_TESSERACT, then PATH —
+  the legacy read and its stderr notice are gone, one full
+  release (0.2.4) after the rename shipped with them. The old
+  name is not read at all: a tree still setting only it gets
+  the plain-words not-installed refusal, which now names only
+  the places still looked at ($GAMERIGHT_TESSERACT, then PATH).
+  In TesseractExeTests the legacy-fallback test is deleted;
+  the primary-name and fall-through tests stay, their env
+  dicts no longer setting the removed name. The file-cap
+  baseline is re-saved for the two baselined files that shrank
+  by these lines (godot_shot/images.py 51229 → 50630 bytes,
+  tests/test_shot2.py 140022 → 139581), recorded here rather
+  than hidden.
+
 ## 0.2.4 — 2026-12-12
 
 - The MCP read/write classification catches up with the
