@@ -34,20 +34,23 @@ def _load_record():
 
 
 def _setup_argv(tier: str, input_tokens: int, output_tokens: int,
-                version: str = "0.1.1") -> list:
+                version: str = "0.1.1",
+                instrument: str = "test-instrument") -> list:
     return [
         "add", "--kind", "setup", "--subject", "test-subject",
         "--tier", tier, "--agent-id", "agent-1", "--model", "test-model",
         "--input-tokens", str(input_tokens),
         "--output-tokens", str(output_tokens),
         "--tool-calls", "5", "--gameright-version", version,
+        "--instrument", instrument,
         "--prompt-sha256", "abc123",
     ]
 
 
 def _run_argv(arm: str, env_cli: str, env_mcp: str, run: int = 1,
               version: str = "0.1.1", input_tokens: int = 100,
-              output_tokens: int = 10) -> list:
+              output_tokens: int = 10,
+              instrument: str = "test-instrument") -> list:
     return [
         "add", "--kind", "run", "--subject", "test-subject",
         "--arm", arm, "--run", str(run), "--prompt", "a",
@@ -55,7 +58,8 @@ def _run_argv(arm: str, env_cli: str, env_mcp: str, run: int = 1,
         "--input-tokens", str(input_tokens),
         "--output-tokens", str(output_tokens),
         "--tool-calls", "3", "--turns", "2", "--success", "yes",
-        "--gameright-version", version, "--prompt-sha256", "abc123",
+        "--gameright-version", version, "--instrument", instrument,
+        "--prompt-sha256", "abc123",
         "--env-cli", env_cli, "--env-mcp", env_mcp,
     ]
 
@@ -128,6 +132,7 @@ class BenchmarkRecordTests(unittest.TestCase):
         self.assertIn("still owed", text)
         # …and the per-run flag.
         self.assertIn("- † with-simple run 1", text)
+        self.assertIn("- † with-simple run 1 (GameRight 0.1.1)", text)
 
     def test_summary_quiet_without_unavailable_runs(self):
         self._add(_run_argv("with-simple", "present", "verified", run=1))
@@ -213,7 +218,8 @@ class BenchmarkRecordTests(unittest.TestCase):
     def _boot_argv(self, arm: str, env_cli: str, env_mcp: str,
                    run: int = 1, battery: bool = True,
                    version: str = "0.1.6", input_tokens: int = 100,
-                   output_tokens: int = 10) -> list:
+                   output_tokens: int = 10,
+                   instrument: str = "test-instrument") -> list:
         argv = [
             "add", "--kind", "run", "--subject", "attrs-boot",
             "--arm", arm, "--run", str(run), "--prompt", "a",
@@ -221,7 +227,8 @@ class BenchmarkRecordTests(unittest.TestCase):
             "--input-tokens", str(input_tokens),
             "--output-tokens", str(output_tokens),
             "--tool-calls", "3", "--success", "yes",
-            "--gameright-version", version, "--prompt-sha256", "abc123",
+            "--gameright-version", version, "--instrument", instrument,
+            "--prompt-sha256", "abc123",
             "--env-cli", env_cli, "--env-mcp", env_mcp,
         ]
         if battery:
@@ -310,6 +317,63 @@ class BenchmarkRecordTests(unittest.TestCase):
         self.assertNotIn("historical record", text)
         self.assertNotIn("grouped per GameRight version", text)
 
+    def test_instrument_required_on_new_rows(self):
+        argv = _run_argv("without", "absent", "absent")
+        idx = argv.index("--instrument")
+        del argv[idx:idx + 2]
+        with self.assertRaises(SystemExit):
+            self._add(argv)
+        self.assertEqual(self._rows(), [])
+
+    def test_instrument_recorded_on_the_row(self):
+        self.assertEqual(
+            self._add(_run_argv("without", "absent", "absent",
+                                instrument="grok-usage")), 0)
+        self.assertEqual(self._rows()[0]["instrument"], "grok-usage")
+
+    def test_summary_does_not_pool_two_instruments(self):
+        # Same version, one arm, two counters: three runs at total
+        # 100 and three at total 1,000. A pooled median would be 550.
+        # The summary names both counters and does not print 550.
+        for run in (1, 2, 3):
+            self._add(_run_argv("without", "absent", "absent", run=run,
+                                input_tokens=90, output_tokens=10,
+                                instrument="counter-a"))
+            self._add(_run_argv("without", "absent", "absent", run=run,
+                                input_tokens=900, output_tokens=100,
+                                instrument="counter-b"))
+        self._add(["render"])
+        text = self.summary.read_text(encoding="utf-8")
+        self.assertNotIn("550", text)
+        self.assertIn("counter-a", text)
+        self.assertIn("counter-b", text)
+        self.assertIn("token instruments are not pooled", text)
+        self.assertIn("| without [counter-a] | 3 | 3 | 100 |", text)
+        self.assertIn("| without [counter-b] | 3 | 3 | 1,000 |", text)
+
+    def test_boot_summary_does_not_pool_two_instruments(self):
+        for run in (1, 2, 3):
+            self._add(self._boot_argv(
+                "without", "absent", "absent", run=run,
+                input_tokens=90, output_tokens=10,
+                instrument="counter-a"))
+            self._add(self._boot_argv(
+                "with-boot", "present", "unavailable", run=run,
+                input_tokens=90, output_tokens=10,
+                instrument="counter-a"))
+            self._add(self._boot_argv(
+                "with-boot", "present", "unavailable", run=run,
+                input_tokens=900, output_tokens=100,
+                instrument="counter-b"))
+        self._add(["render"])
+        text = self.summary.read_text(encoding="utf-8")
+        self.assertNotIn("550", text)
+        self.assertIn("not pooled", text)
+        self.assertNotIn("LOWER", text)
+        self.assertNotIn("HIGHER", text)
+        self.assertIn("| with-boot [counter-a] | 3 | 3 | 100 |", text)
+        self.assertIn("| with-boot [counter-b] | 3 | 3 | 1,000 |", text)
+
     def test_negative_token_counts_refused(self):
         for field in ("--input-tokens", "--output-tokens"):
             argv = _run_argv("without", "absent", "absent")
@@ -390,6 +454,50 @@ class BenchmarkRunnerPrepareTests(unittest.TestCase):
                                encoding="utf-8")
         self.assertEqual(self._prepare(), 0)
         self.assertTrue((self.work / "dest" / "project.godot").is_file())
+
+    def test_check_env_with_boot_is_a_cli_check(self):
+        # with-boot is a legal arm. A missing CLI fails the check
+        # (exit 1), it is not an argparse rejection (exit 2).
+        with mock.patch.object(sys, "argv",
+                               ["runner.py", "check-env", "--arm",
+                                "with-boot"]):
+            with mock.patch.object(self.runner.shutil, "which",
+                                   return_value=None):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    code = self.runner.main()
+        self.assertEqual(code, 1)
+        self.assertIn("with-boot", out.getvalue())
+        self.assertIn("CLI not on PATH", out.getvalue())
+
+    def test_clone_attrs_boot_is_a_known_subject(self):
+        err = io.StringIO()
+        with mock.patch.object(sys, "argv",
+                               ["runner.py", "clone", "--subject",
+                                "attrs-boot"]):
+            with self.assertRaises(SystemExit) as caught:
+                with contextlib.redirect_stderr(err):
+                    self.runner.main()
+        self.assertEqual(caught.exception.code, 2)
+        self.assertNotIn("invalid choice", err.getvalue())
+        self.assertIn("--dest", err.getvalue())
+
+    def test_prepare_rejects_attrs_boot(self):
+        err = io.StringIO()
+        with mock.patch.object(sys, "argv",
+                               ["runner.py", "prepare", "--subject",
+                                "attrs-boot", "--arm", "without"]):
+            with self.assertRaises(SystemExit) as caught:
+                with contextlib.redirect_stderr(err):
+                    self.runner.main()
+        self.assertEqual(caught.exception.code, 2)
+        self.assertIn("invalid choice", err.getvalue())
+
+    def test_attrs_boot_pin_is_the_full_sha(self):
+        sha = self.runner.CLONE_SUBJECTS["attrs-boot"]["sha"]
+        self.assertEqual(len(sha), 40)
+        self.assertTrue(sha.startswith("024bf01"))
+        self.assertNotIn("attrs-boot", self.runner.SUBJECTS)
 
 
 if __name__ == "__main__":
