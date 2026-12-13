@@ -17,7 +17,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 10090
+    "bytes": 10995,
+    "raises": [
+      {
+        "from": 10090,
+        "to": 10995,
+        "reason": "Issue #502's fallback: the prove job's second judge grows ciworkflow's job builder and its generator tests; the new ciproove module carries the script itself so the growth is the wiring, not the mechanism.",
+        "issue": "#502"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
@@ -143,7 +151,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 31396
+    "bytes": 33807,
+    "raises": [
+      {
+        "from": 31396,
+        "to": 33807,
+        "reason": "Issue #502's fallback: the prove job's second judge grows ciworkflow's job builder and its generator tests; the new ciproove module carries the script itself so the growth is the wiring, not the mechanism.",
+        "issue": "#502"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
