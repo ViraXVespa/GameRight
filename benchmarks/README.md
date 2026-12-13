@@ -279,6 +279,21 @@ cost and payoff of that partial configuration, and a full-tier trial
 under the tightened definition is a new measurement, not a correction
 to these rows.
 
+**The yardstick clarified (2026-12-13).** The project owner, on the
+full tier: "That always should have been the yardstick, so it's not
+actually a change. Mapping out all of the door/job areas should be a
+part of that, too. It's not Full if it doesn't do the full setup."
+This is the yardstick read as always intended, not an amendment: a
+full setup includes size-cap compliance — oversize first-party files
+split to threshold as part of the setup, not merely recorded as
+findings — and complete door/job-area mapping, routes and code map
+over all of the project's real areas, not a subset. The adoption
+guide's full tier and this suite's setup yardstick
+(`subjects/open-rpg-guard/setup-manifest.md`) now state both.
+Recorded rows stand as measured, as under the 2026-12-08 note;
+snapshots verified against the earlier wording are re-read under
+this one.
+
 ## Running trials (the procedure)
 
 1. **Prepare.** `runner/runner.py clone` fetches the subject at its pinned
