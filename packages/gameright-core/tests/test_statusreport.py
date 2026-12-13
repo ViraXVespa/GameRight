@@ -356,6 +356,9 @@ Time Since Last Report: 156:00:00
 Active Work:
 1 - widgets - Wiring the status report
 2 - gadgets - Polishing the sprockets
+Active Work check: widgets is named in the block, but no live work stands on its board (acme/widgets: 0 open PRs, 0 live claims) — the block names work the board does not show.
+Active Work check: gadgets is named in the block, but no watched repo carries that name — the check cannot stand behind it.
+Active Work check: the block and the boards disagree — the lines above name where.
 
 Completed Work:
 -- widgets --
@@ -395,6 +398,13 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(text, GOLDEN)
         self.assertEqual(found.fields["active"], 2)
         self.assertTrue(found.fields["packet"].endswith("status-packet.json"))
+        # The fixture's block names gadgets, which the pool
+        # does not watch, and widgets stands with no open PR
+        # and no live claim: the cross-check (issue #493)
+        # prints both in the golden's Active Work area, and
+        # the run's fields carry the state.
+        self.assertEqual(found.fields["active_check"], "mismatch")
+        self.assertEqual(found.fields["active_problems"], 2)
 
     def test_no_bullets_file_renders_no_notable_work(self):
         root = self.seeded_report_tree(bullets=None)

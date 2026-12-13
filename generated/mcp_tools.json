@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.2.5",
-    "commands": 96,
-    "registry_sha256": "d9b943d656151d3cb9996c16cec6748b15747ace9c129c4c4372ccf53240680b"
+    "commands": 97,
+    "registry_sha256": "ef5ea91f620fc9d0c220a3ef15cd40ce6b312ee51b3c7c12d8bc8a109be3f128"
   },
   "tools": [
     {
@@ -3478,6 +3478,30 @@
       "inputSchema": {
         "type": "object",
         "properties": {}
+      }
+    },
+    {
+      "name": "gameright_status_active_check",
+      "description": "Cross-check the driver checkpoint's Active Work block against the watched repos' live boards: every stream the block names must have live work (an open PR, or an open issue carrying a live contributor-protocol claim), and every stream with live work must be named. Reads only \u2014 no packet is generated and no watermark moves \u2014 and the run fails on a mismatch, so a cadence can gate on it. Run `gameright status about` for the design/status.yaml configuration example.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "root": {
+            "type": "string",
+            "description": "The watching tree: holds design/status.yaml and the checkpoint it names (default: the project tree the working directory is in)."
+          },
+          "requester": {
+            "type": "string",
+            "description": "Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml \u2014 its repo pool and its checkpoint path. An unconfigured name watches the default pool."
+          },
+          "repo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Watch this repo (owner/name) instead of the configured pool; repeatable."
+          }
+        }
       }
     },
     {

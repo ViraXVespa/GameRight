@@ -224,8 +224,10 @@ ACCESS: dict[str, object] = {
     # status — the packet run reads GitHub and local roadmaps, but
     # writes the packet file and moves the requester's watermarks;
     # a --dry-run run writes nothing. The report run generates a
-    # packet, so it writes as the packet does.
+    # packet, so it writes as the packet does. The active-check
+    # run reads the checkpoint and the boards and writes nothing.
     "status about": "read",
+    "status active-check": "read",
     "status bot-status": lambda a: not _flag(a, "dry_run"),
     "status cluster-report": "read",
     "status packet": lambda a: not _flag(a, "dry_run"),
