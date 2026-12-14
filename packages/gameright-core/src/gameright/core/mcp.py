@@ -264,11 +264,13 @@ ACCESS: dict[str, object] = {
     # registry and prints its verdict or the signal
     # text; printing is not a write to any surface the
     # house keeps, and no watermark moves. The
-    # decisions-check run reads the decisions register,
-    # the sources its entries cite and the boards its
-    # cards name, and writes nothing either. The
-    # lag-check run reads the surfaces it is named and
-    # writes nothing either.
+    # verify-check run reads the named claims sources
+    # and the substrates they name, and writes
+    # nothing either. The decisions-check run reads
+    # the decisions register, the sources its entries
+    # cite and the boards its cards name, and writes
+    # nothing either. The lag-check run reads the
+    # surfaces it is named and writes nothing either.
     "status about": "read",
     "status active-check": "read",
     "status bot-status": lambda a: not _flag(a, "dry_run"),
@@ -284,6 +286,7 @@ ACCESS: dict[str, object] = {
     "status mechanism-check": "read",
     "status receipts-check": "read",
     "status rows-check": "read",
+    "status verify-check": "read",
     "status packet": lambda a: not _flag(a, "dry_run"),
     "status report": "write",
 }
