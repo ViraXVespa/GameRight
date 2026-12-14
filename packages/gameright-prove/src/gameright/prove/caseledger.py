@@ -1,0 +1,246 @@
+"""prove case ledger — verdicts, fingerprints, staleness
+(issue #545, slice S2).
+
+The runner (``caserunner``) appends one row per case outcome
+to the tree's verdict ledger, ``design/prove-ledger.jsonl`` —
+append-only JSON lines, machine-written. Each row names the
+case, its verdict, the case's fingerprint at the run, the
+judge kind, the judging install (the #515/#516 gate's stamp:
+a verdict that cannot name the install that produced it is
+not a verdict), the instant, and one line of detail.
+
+A case's fingerprint (design §5, DD #717's rule) covers three
+things: its declaration (the case's own settings — identity,
+covers, route, run, judge kind and the judge's parameters;
+the ``why`` prose is not in it, because rewording a claim
+does not stale its proof), the bytes of its inputs (the
+files its ``when`` patterns match in the tree — or every
+file, for a case with no path patterns, which stands guard
+over the whole tree), and nothing else. The declaration file
+and the ledger itself are never inputs: the declaration
+enters through the case's own settings above, and the ledger
+is the record, not an input — a ledger that staled its own
+verdicts by growing would make every verdict stale the
+moment it was written.
+
+Staleness is a comparison, not a judgement: the coverage
+read recomputes each live case's fingerprint and compares
+it with the fingerprint on the case's latest ledger row.
+"""
+from __future__ import annotations
+
+import fnmatch
+import hashlib
+import json
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+from gameright.core.found import _rel, _walk
+
+from .cases import PROVE_CASES_FILE, Case
+
+
+PROVE_LEDGER_FILE = "design/prove-ledger.jsonl"
+
+# The verdicts a ledger row can carry. PASS and FAIL are
+# judged verdicts; UNRUNNABLE is the run that could not
+# start (or a check that declined to judge); SKIPPED is the
+# record of a case that stood skipped or disabled — written
+# so the record shows it, never counted as a run.
+CASE_VERDICTS = ("PASS", "FAIL", "UNRUNNABLE", "SKIPPED")
+
+_ROW_KEYS = (
+    "case",
+    "verdict",
+    "fingerprint",
+    "judge",
+    "judged_by",
+    "judge_version",
+    "judge_via",
+    "at",
+    "detail",
+)
+
+
+@dataclass(frozen=True)
+class LedgerRow:
+    """One recorded case verdict, as written to the ledger."""
+
+    case: str
+    verdict: str
+    fingerprint: str
+    judge: str
+    judged_by: str
+    judge_version: str
+    judge_via: str
+    at: str
+    detail: str
+
+
+def now_stamp() -> str:
+    """The current instant, UTC, in the ledger's format."""
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def tree_files(root: Path) -> list[str]:
+    """The tree's files, relative and sorted — the walk the
+    whole cases family shares (the coverage read's walk, the
+    fingerprint's input universe)."""
+    files: list[str] = []
+    for dirpath, filenames in _walk(root):
+        for name in filenames:
+            files.append(_rel(root, dirpath / name))
+    return sorted(files)
+
+
+def case_inputs(root: Path, case: Case, files: list[str] | None = None) -> list[str]:
+    """The files a case's fingerprint covers: the tree files
+    its ``when`` patterns match — or every tree file, for a
+    case declaring no path patterns (a status-triggered or
+    routeless case stands guard over the whole tree). The
+    declaration and the ledger are never inputs."""
+    universe = tree_files(root) if files is None else files
+    candidates = [
+        path
+        for path in universe
+        if path not in (PROVE_CASES_FILE, PROVE_LEDGER_FILE)
+    ]
+    if not case.when:
+        return candidates
+    return [
+        path
+        for path in candidates
+        if any(fnmatch.fnmatchcase(path, pattern) for pattern in case.when)
+    ]
+
+
+def _declaration_form(case: Case) -> dict:
+    """The case's settings as fingerprint data: everything
+    that decides what runs and how it is judged. ``why`` is
+    prose and stays out (see the module docstring)."""
+    return {
+        "id": case.id,
+        "covers": list(case.covers),
+        "when": list(case.when),
+        "when_status": list(case.when_status),
+        "run": case.run,
+        "run_kind": case.run_kind,
+        "judge": case.judge,
+        "expect_present": list(case.expect_present),
+        "expect_absent": list(case.expect_absent),
+        "flow": case.flow,
+        "classes": list(case.classes),
+        "exclusive": case.exclusive,
+        "enabled": case.enabled,
+        "skip": case.skip,
+    }
+
+
+def case_fingerprint(
+    root: Path, case: Case, files: list[str] | None = None
+) -> tuple[str, str]:
+    """(fingerprint, problem): the case's fingerprint over
+    its declaration and its inputs' bytes. problem is set
+    when an input cannot be read — the fingerprint then
+    names nothing, and the caller decides what an
+    unfingerprintable case is (the runner: unrunnable; the
+    coverage read: unproved, with this problem as its
+    reason)."""
+    digest = hashlib.sha256()
+    digest.update(
+        json.dumps(_declaration_form(case), sort_keys=True).encode("utf-8")
+    )
+    for rel in case_inputs(root, case, files):
+        try:
+            data = (root / rel).read_bytes()
+        except OSError as exc:
+            return "", (
+                f"its input {rel} cannot be read "
+                f"({exc.strerror or exc})"
+            )
+        digest.update(rel.encode("utf-8"))
+        digest.update(hashlib.sha256(data).digest())
+    return digest.hexdigest(), ""
+
+
+def append_rows(root: Path, rows: list[LedgerRow]) -> str:
+    """Append rows to the tree's ledger; '' or a plain-words
+    problem. The ledger is created on first append."""
+    if not rows:
+        return ""
+    path = root / PROVE_LEDGER_FILE
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as handle:
+            for row in rows:
+                record = {key: getattr(row, key) for key in _ROW_KEYS}
+                handle.write(json.dumps(record, sort_keys=True) + "\n")
+    except OSError as exc:
+        return (
+            f"the verdict ledger ({PROVE_LEDGER_FILE}) cannot "
+            f"be written: {exc.strerror or exc}"
+        )
+    return ""
+
+
+def read_ledger(root: Path) -> tuple[list[LedgerRow] | None, str]:
+    """(rows, problem): the ledger's rows in append order.
+    rows is None when the tree carries no ledger — no case
+    has ever been recorded there. A present but malformed
+    ledger gives a plain-words problem naming the line: the
+    ledger is machine-written, so a line the reader cannot
+    use means the record itself is damaged, and reading a
+    partial ledger would judge cases against verdicts that
+    may not be the latest."""
+    path = root / PROVE_LEDGER_FILE
+    if not path.exists():
+        return None, ""
+    if not path.is_file():
+        return None, f"{PROVE_LEDGER_FILE} is a directory, not a file"
+    try:
+        text = path.read_bytes().decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        detail = exc.strerror if isinstance(exc, OSError) else "not UTF-8 text"
+        return None, f"{PROVE_LEDGER_FILE} cannot be read: {detail}"
+    rows: list[LedgerRow] = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+        except ValueError:
+            return None, (
+                f"{PROVE_LEDGER_FILE} line {number} is not a "
+                "ledger row (not JSON) — the ledger is "
+                "machine-written; repair or remove the line "
+                "before its verdicts can be read"
+            )
+        if not isinstance(record, dict) or any(
+            not isinstance(record.get(key), str) for key in _ROW_KEYS
+        ):
+            return None, (
+                f"{PROVE_LEDGER_FILE} line {number} is not a "
+                "ledger row (a row names case, verdict, "
+                "fingerprint, judge, the judging install, the "
+                "instant and a detail line) — the ledger is "
+                "machine-written; repair or remove the line "
+                "before its verdicts can be read"
+            )
+        if record["verdict"] not in CASE_VERDICTS:
+            return None, (
+                f"{PROVE_LEDGER_FILE} line {number} names "
+                f"verdict {record['verdict']!r}, which is not "
+                f"a case verdict ({', '.join(CASE_VERDICTS)})"
+            )
+        rows.append(LedgerRow(**{key: record[key] for key in _ROW_KEYS}))
+    return rows, ""
+
+
+def latest_by_case(rows: list[LedgerRow]) -> dict[str, LedgerRow]:
+    """Each case's latest row: append order is time order,
+    so the last row for a case is its standing verdict."""
+    latest: dict[str, LedgerRow] = {}
+    for row in rows:
+        latest[row.case] = row
+    return latest

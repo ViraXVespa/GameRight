@@ -1,28 +1,39 @@
 """prove cases / prove coverage — the reads over a tree's
-declared prove cases (issue #545, slice S1).
+declared prove cases (issue #545, slices S1–S2).
 
 ``prove cases`` is the routing table as a view: every declared
 case with its trigger, its judge and its areas, in declaration
 order (which is run order). ``prove coverage`` counts the
 declaration against the tree: per code-map area, the live and
 skipped cases standing for it; the uncovered areas; the
-unrouted cases; the judge kinds in use.
+unrouted cases; the judge kinds in use; and — since S2 — the
+unproved cases, counted from the runner's verdict ledger
+(``caseledger``): a live case is proved only while a PASS
+verdict stands in the ledger over its current fingerprint,
+so a case that never ran, whose inputs moved since its last
+verdict (stale, named as such), or whose standing verdict is
+a failure counts as unproved, with the reason on the read's
+face.
 
-Both reads are over declarations only — nothing runs. Of the
-design's four coverage zeros, two are countable here
-(uncovered areas, unrouted cases); the other two — unproved
-cases and unreached shot states — ride the verdict ledger
-(S2) and the shot cases (S3), and this read renders them as
-not-counted on its face rather than as zeros it has not
-measured.
+Neither read runs a case. Of the design's four coverage
+zeros, three are counted here (uncovered areas, unrouted
+cases, unproved cases); the fourth — unreached shot states —
+rides the shot cases (S3) and still renders as not-counted
+on the verdict's face rather than as a zero not measured.
 """
 from __future__ import annotations
 
 import fnmatch
 from pathlib import Path
 
-from gameright.core.found import Found, _rel, _walk
+from gameright.core.found import Found
 
+from .caseledger import (
+    case_fingerprint,
+    latest_by_case,
+    read_ledger,
+    tree_files,
+)
 from .cases import (
     CODE_MAP_FILE,
     JUDGE_KINDS,
@@ -149,12 +160,56 @@ def cases_listing(root: Path) -> Found:
     )
 
 
-def _tree_files(root: Path) -> list[str]:
-    files: list[str] = []
-    for dirpath, filenames in _walk(root):
-        for name in filenames:
-            files.append(_rel(root, dirpath / name))
-    return files
+def _unproved(
+    root: Path, live_cases: list[Case], files: list[str]
+) -> tuple[list[tuple[str, str]] | None, Found | None]:
+    """(unproved, refusal): each live case that does not
+    stand proved, with its reason — never run, stale (its
+    fingerprint moved since its latest verdict), a standing
+    failure or unrunnable over its current inputs, or a
+    fingerprint that cannot be taken. A case stands proved
+    only while its latest ledger verdict is a PASS over its
+    current fingerprint. refusal is set when the ledger
+    itself cannot be read: the read then judges nothing
+    from it."""
+    rows, problem = read_ledger(root)
+    if problem:
+        return None, Found(
+            lines=[
+                f"prove coverage: the verdict ledger could not "
+                f"be read: {problem}",
+                "Coverage is unverified: which cases stand "
+                "proved is read from the ledger, and this "
+                "ledger cannot be read.",
+            ],
+            status="FAIL",
+            fields={"error": "prove-ledger-unusable"},
+        )
+    latest = latest_by_case(rows or [])
+    unproved: list[tuple[str, str]] = []
+    for case in live_cases:
+        fingerprint, fp_problem = case_fingerprint(root, case, files)
+        if fp_problem:
+            unproved.append((case.id, f"its fingerprint cannot be taken: {fp_problem}"))
+            continue
+        row = latest.get(case.id)
+        if row is None:
+            unproved.append((case.id, "never run"))
+        elif row.fingerprint != fingerprint:
+            unproved.append(
+                (case.id, "stale — its inputs moved since its last verdict")
+            )
+        elif row.verdict == "PASS":
+            continue
+        elif row.verdict == "FAIL":
+            unproved.append(
+                (case.id, "standing fail — its last run failed over these inputs")
+            )
+        elif row.verdict == "UNRUNNABLE":
+            unproved.append((case.id, "unrunnable at its last run"))
+        else:
+            unproved.append((case.id, "its last run declared a skip"))
+    return unproved, None
 
 
 def _routed(case: Case, files: list[str]) -> bool:
@@ -175,7 +230,8 @@ def _routed(case: Case, files: list[str]) -> bool:
 
 def prove_coverage(root: Path) -> Found:
     """The coverage read: the declaration counted against
-    the tree and its code map. Counts only — nothing runs."""
+    the tree, its code map and its verdict ledger. Counts
+    only — nothing runs."""
     cases, refusal = _load(root, "prove coverage")
     if refusal is not None:
         if refusal.status == "INFO":
@@ -210,7 +266,7 @@ def prove_coverage(root: Path) -> Found:
     problem = cases_map_problem(cases, vocabulary)
     if problem:
         return _unusable("prove coverage", problem)
-    files = _tree_files(root)
+    files = tree_files(root)
     live, skipped, disabled = _counts(cases)
     live_cases = [case for case in cases if case.state == "live"]
     unrouted = [case.id for case in live_cases if not _routed(case, files)]
@@ -275,22 +331,28 @@ def prove_coverage(root: Path) -> Found:
             "evidence-grade judging (result, expect or shot) "
             "is in use — reported, not failed"
         )
-    lines.append(
-        "unproved cases: not counted — verdicts and staleness "
-        "ride the case runner's ledger (programme slice S2); "
-        "this read does not certify them"
-    )
+    unproved, refusal = _unproved(root, live_cases, files)
+    if refusal is not None:
+        return refusal
+    assert unproved is not None
+    lines.append(f"unproved cases: {len(unproved)}")
+    if unproved:
+        lines.append(
+            "unproved: "
+            + "; ".join(f"{case_id} ({reason})" for case_id, reason in unproved)
+        )
     lines.append(
         "shot states: not counted — shot-flow cases land in "
         "programme slice S3"
     )
-    gaps = len(uncovered) + len(unrouted)
+    gaps = len(uncovered) + len(unrouted) + len(unproved)
     if gaps:
         lines.append(
             "full coverage is defined as four zeros — uncovered "
             "areas, unrouted cases, unproved cases, unreached "
-            "shot states without a reason; the two this read "
-            f"counts stand at {len(uncovered)} and {len(unrouted)}"
+            "shot states without a reason; the three this read "
+            f"counts stand at {len(uncovered)}, {len(unrouted)} "
+            f"and {len(unproved)}"
         )
     return Found(
         lines=lines,
@@ -303,7 +365,7 @@ def prove_coverage(root: Path) -> Found:
             "areas": len(vocabulary),
             "uncovered": len(uncovered),
             "unrouted": len(unrouted),
-            "unproved": "not-counted",
+            "unproved": len(unproved),
             "shot_states": "not-counted",
         },
     )

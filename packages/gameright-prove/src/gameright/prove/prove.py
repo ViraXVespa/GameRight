@@ -28,8 +28,10 @@ tree, with no Godot runtime:
                 (design/prove_cases.yaml), rendered as the
                 routing table (issue #545, slice S1)
     coverage    the declared cases counted against the tree's
-                code map: uncovered areas, unrouted cases, the
-                judge kinds in use (issue #545, slice S1)
+                code map and its verdict ledger: uncovered
+                areas, unrouted cases, unproved cases (never
+                run, stale, standing failures), the judge
+                kinds in use (issue #545, slices S1–S2)
     prove       diff-driven: pick the checks a change set needs, run
                 them, one verdict (demo: prove) — the selection is
                 the tree's own data where the tree declares it:
@@ -37,7 +39,11 @@ tree, with no Godot runtime:
                 default ruleset (issue #277), and under a declared
                 ruleset a failing check's verdict line carries its
                 failure class (drift / claim / stale — the demo's
-                check_prove failure classes)
+                check_prove failure classes). The declared prove
+                cases whose routes fire over the same change set
+                run after the built-in checks, judged and
+                recorded in the verdict ledger; --case runs one
+                named case alone (issue #545, slice S2)
 
 The prove group's Godot half lives in the Godot toolset
 (``gameright.godot``, step 5): ``script-cap`` and the godot-qa
@@ -68,9 +74,11 @@ two size checks share), ``docssize`` (docs-size and its --dupes
 mode), ``filecap``, ``loadgraph``, ``contracts``, ``catalogs``,
 ``selftests``, ``ruleset`` (the prove ruleset reader),
 ``diffprove`` (the diff-driven selection engine), ``cases``
-(the prove-cases declaration and its validation) and
-``casecoverage`` (the cases listing and the coverage read).
-This module is
+(the prove-cases declaration and its validation),
+``casecoverage`` (the cases listing and the coverage read),
+``caseledger`` (the verdict ledger, the case fingerprints
+and staleness) and ``caserunner`` / ``caseexec`` (case
+selection, execution and judging). This module is
 the thin composition: it re-exports every check and helper the
 families define, so the import paths this module has always
 offered keep working, and it holds the registry handlers at the
@@ -214,6 +222,29 @@ from .cases import (
 from .casecoverage import (
     cases_listing,
     prove_coverage,
+)
+from .caseledger import (
+    PROVE_LEDGER_FILE,
+    CASE_VERDICTS,
+    LedgerRow,
+    append_rows,
+    case_fingerprint,
+    case_inputs,
+    latest_by_case,
+    now_stamp,
+    read_ledger,
+    tree_files,
+)
+from .caseexec import (
+    CaseOutcome,
+    execute_case,
+)
+from .caserunner import (
+    changed_statuses,
+    execute_cases,
+    outcome_lines,
+    plan_cases,
+    run_one_case,
 )
 from .diffprove import (
     _godot_tool,
@@ -423,6 +454,7 @@ def prove(ctx) -> tuple[str, dict]:
             timeout=int(getattr(ctx.args, "timeout", 120) or 120),
             registry=ctx.registry,
             gates=bool(getattr(ctx.args, "gates", False)),
+            case_id=getattr(ctx.args, "case", None) or None,
         ),
     )
 
