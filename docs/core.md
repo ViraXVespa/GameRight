@@ -27,7 +27,7 @@ What core carries:
   by the standing ruling.
 
 Installing only gameright-core gives a working CLI carrying
-core's own seven commands (documented below) plus the `about`
+core's own commands (documented below) plus the `about`
 command of every group whose toolset is installed. A group
 no installed toolset serves is still on the bare menu,
 marked not installed with the distribution that provides
@@ -131,17 +131,43 @@ most hosts share:
 }
 ```
 
-(The `gameright` on the host's PATH is the one that serves —
-the project's own environment's install, per
-[install.md](install.md).) To verify the surface by hand, the
-exchange is one JSON-RPC message per line over the server's
-stdio: send an `initialize` request, then the
-`notifications/initialized` notification, then a `tools/list`
-request — the answer is the root tools named above. A host
-that attaches the server performs the same handshake itself;
-"verify it answers a tools/list" means that exchange, by
-whichever route the host gives you. Which commands write is
-classified per command in the server module
+The bare `gameright` in that example resolves the way any
+command name does: the host finds it on its PATH. GameRight
+installs into the project's own environment (per
+[install.md](install.md)), so the name resolves while that
+environment is active, or while its `bin` directory
+(`Scripts` on Windows) is on the host's PATH. A host that
+launches outside the activated environment will not find
+it — point the registration's `command` at the
+environment's `gameright` binary instead. Whichever install
+the PATH resolves to is the one that serves.
+
+To verify the surface by hand, the exchange is one JSON-RPC
+message per line over the server's stdio — these three
+lines, verbatim, are the whole handshake:
+
+```json
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "by-hand", "version": "0"}}}
+{"jsonrpc": "2.0", "method": "notifications/initialized"}
+{"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}
+```
+
+The first line opens a session (the `clientInfo` names your
+client — any name serves); the second is the notification
+that the client is ready (it carries no `id`, and
+notifications get no answer); the third asks for the tool
+list. The server answers the two requests, one line each:
+the `initialize` answer names the server and its version,
+and the `tools/list` answer is the root tools named above.
+One more line follows when the server exits (its stdin
+closing): its `RESULT` line — `RESULT INFO tools=…
+write=…` — the contract summary every command ends with.
+It is the server's sign-off, not a fourth message of the
+exchange. A host that attaches the server performs the same handshake
+itself; "verify it answers a tools/list" means that
+exchange, by whichever route the host gives you.
+
+Which commands write is classified per command in the server module
 (`gameright.core.mcp`), keyed on the deciding argument for the
 action-polymorphic commands (a `doc changelog check` reads; an
 `assemble` writes; a writer's `--dry-run` writes nothing). A

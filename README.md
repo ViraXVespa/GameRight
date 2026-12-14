@@ -137,34 +137,52 @@ checked against everything. The full story is
 GameRight is installed tooling, not vendored code: a project
 adopts the changelog discipline, the `design/` and `tools/data/`
 surfaces the commands read, and — for Godot games — the shot
-protocol its driver must implement.
-[docs/game-setup.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/game-setup.md) walks through a game
-project's adoption, including where DepthDriver's remit begins —
-its opening section is the ordered route a brand-new project
-follows from an empty directory;
-most of its surfaces are engine-free, and
-[docs/non-godot.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/non-godot.md) covers the portable path
-on other engines. For a game repo that already exists — its own
-layout, changelog, and history — [docs/adopting.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/adopting.md)
-is the incremental path.
+protocol its driver must implement. There are two starting
+points, by where the project stands:
+
+- **A brand-new project** starts on
+  [docs/game-setup.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/game-setup.md):
+  its opening section is the ordered route from an empty
+  directory, each step in order and each step's page named.
+  That page also describes the end state the route produces,
+  section by section, including where DepthDriver's remit
+  begins; most of its surfaces are engine-free, and
+  [docs/non-godot.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/non-godot.md) covers the portable path
+  on other engines.
+- **A game repo that already exists** — its own layout,
+  changelog, and history — starts on
+  [docs/adopting.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/adopting.md),
+  the incremental path: GameRight added file by file, nothing
+  restructured.
 
 ## See it work first
 
 [examples/sample-project/](https://github.com/ViraXVespa/GameRight/tree/main/examples/sample-project/) is a tiny
 fictional game project whose paperwork is kept the GameRight
-way. Clone this repo, `pip install gameright`, and run three
-commands in that folder — the tool checks itself, the project's
-routing checks itself, and the plan checks itself, each ending
-in a plain `RESULT PASS`. Two minutes, nothing of yours at
-risk.
+way. Clone this repo, `pip install gameright`, and run these
+three commands in that folder:
+
+```
+gameright prove contracts
+gameright prove load-graph --root .
+gameright doc roadmap check
+```
+
+The tool checks itself, the project's routing checks itself,
+and the plan checks itself — each ends in a plain
+`RESULT PASS`. Two minutes, nothing of yours at risk.
 
 ## Try it in your game
 
-Paste this prompt to the agent that works in your game repo.
-It installs GameRight, follows the adoption guide's simple
-setup (no restructuring), and reports back — the full setup
-that restructures a repo into GameRight's layout happens only
-if you say so.
+This prompt is for a game repo that already exists. (A
+brand-new project starts on
+[docs/game-setup.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/game-setup.md)'s
+route instead — it begins from an empty directory.) Paste it
+to the agent that works in your game repo. It installs
+GameRight, follows the adoption guide's simple setup (no
+restructuring), and reports back — the full setup that
+restructures a repo into GameRight's layout happens only if
+you say so.
 
 <!-- try-it-prompt:start -->
 ```text

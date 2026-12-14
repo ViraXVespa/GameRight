@@ -124,7 +124,7 @@ def register(registry: Registry) -> None:
         Command(
             name="coverage",
             group="prove",
-            help="Count a tree's declared prove cases against its code map: per area the live, skipped and disabled cases standing for it; the uncovered areas; the unrouted cases (no route that can fire in this tree); the judge kinds in use. Two of the four coverage zeros — unproved cases and unreached shot states — are not counted yet and are rendered as not-counted on the verdict's face. Nothing runs: this is a read over declarations.",
+            help="Count a tree's declared prove cases against its code map and its verdict ledger: per area the live, skipped and disabled cases standing for it; the uncovered areas; the unrouted cases (no route that can fire in this tree); the unproved cases (never run, stale since their last verdict, or standing failed); the judge kinds in use. One of the four coverage zeros — unreached shot states — is not counted yet and is rendered as not-counted on the verdict's face. Nothing runs: this is a read over declarations and the ledger.",
             handler="gameright.prove.prove:coverage_cmd",
             args=(prove_root,),
         )
@@ -133,13 +133,14 @@ def register(registry: Registry) -> None:
         Command(
             name="prove",
             group="prove",
-            help="Diff-driven verification: pick the checks a change set needs, run them, one verdict. Selection, the docs-size limit and the failure classes (drift / claim / stale) come from the tree's design/prove_rules.yaml when it carries one; without one, the built-in default ruleset selects as it always has.",
+            help="Diff-driven verification: pick the checks a change set needs, run them, one verdict. Selection, the docs-size limit and the failure classes (drift / claim / stale) come from the tree's design/prove_rules.yaml when it carries one; without one, the built-in default ruleset selects as it always has. The tree's declared prove cases (design/prove_cases.yaml) whose routes fire over the change set run after the checks, judged by their judge kinds and recorded in the verdict ledger (design/prove-ledger.jsonl); --case runs one named case alone.",
             handler="gameright.prove.prove:prove",
             args=(
                 prove_root,
                 Arg("range", help="Git range to prove (e.g. origin/main...HEAD); default: the working tree."),
                 Arg("timeout", type="int", default=120, help="Seconds allowed per selftest when selftests are selected (default 120)."),
                 Arg("gates", kind="flag", help="Also run the Godot-runtime gate gd-load over the changed scripts."),
+                Arg("case", help="Run only this one declared prove case (design/prove_cases.yaml) by name, whatever the change set selects — one case, one verdict, recorded in the ledger."),
             ),
         )
     )

@@ -1,7 +1,8 @@
-"""Prove cases tests (issue #545, slice S1): the declaration
-grammar and its plain-words refusals, the cases listing, and
-the coverage read over fixture trees. Nothing here runs a
-case — S1 declares and reads only."""
+"""Prove cases tests (issue #545, slices S1–S2): the
+declaration grammar and its plain-words refusals, the cases
+listing, and the coverage read over fixture trees —
+including, since S2, the unproved count the verdict ledger
+feeds it. The runner's own tests live in test_caserunner."""
 import io
 import sys
 import tempfile
@@ -430,16 +431,21 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(found.status, "INFO")
         self.assertEqual(found.fields["unverified"], "no-code-map")
 
-    def test_counted_full_coverage_passes_with_not_counted_on_face(self):
+    def test_unproved_counts_every_live_case_without_a_ledger(self):
+        # S2: the unproved zero is counted from the verdict
+        # ledger; a tree that never recorded a run has every
+        # live case unproved (never run), named with its
+        # reason. Shot states remain S3's not-counted.
         found = prove_coverage(make_tree())
-        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["uncovered"], 0)
         self.assertEqual(found.fields["unrouted"], 0)
-        self.assertEqual(found.fields["unproved"], "not-counted")
+        self.assertEqual(found.fields["unproved"], 3)
         self.assertEqual(found.fields["shot_states"], "not-counted")
         body = "\n".join(found.lines)
+        self.assertIn("unproved cases: 3", body)
+        self.assertIn("guard-action-lands (never run)", body)
         self.assertIn("not counted", body)
-        self.assertIn("S2", body)
         self.assertIn("S3", body)
 
     def test_disabled_case_is_not_live(self):
@@ -475,10 +481,14 @@ class CoverageTests(unittest.TestCase):
     judge: exit
 """
         found = prove_coverage(make_tree(case_text=text))
-        self.assertEqual(found.status, "PASS")
         self.assertIn(
             "no evidence-grade judging", "\n".join(found.lines)
         )
+        # The three cases never ran, so the read fails on the
+        # unproved zero — the evidence-grade line is a report,
+        # not the verdict.
+        self.assertEqual(found.fields["unproved"], 3)
+        self.assertEqual(found.status, "FAIL")
 
     def test_malformed_declaration_refuses_coverage(self):
         found = prove_coverage(make_tree(case_text="cases:\n  x: soon\n"))
@@ -552,9 +562,9 @@ class DispatchTests(unittest.TestCase):
     def test_coverage_dispatches(self):
         root = make_tree()
         code, lines = self.run_cli(["prove", "coverage", "--root", str(root)], root)
-        self.assertEqual(code, 0)
-        self.assertTrue(lines[-1].startswith("RESULT PASS"))
-        self.assertIn("unproved=not-counted", lines[-1])
+        self.assertEqual(code, 1)
+        self.assertTrue(lines[-1].startswith("RESULT FAIL"))
+        self.assertIn("unproved=3", lines[-1])
 
 
 if __name__ == "__main__":
