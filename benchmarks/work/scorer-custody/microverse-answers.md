@@ -1,11 +1,11 @@
 # Scorer-side custody — microverse orientation battery scoring key
 
-This file is scorer-side custody for GameRight issue #483. It lives in
-the benchmark suite's non-committed work area (benchmarks/work/) of the
-standing suite checkout. It is never committed to any repository and
-never placed inside a tree a benchmark run session is dispatched into;
-the run procedure never hands a session this path. The scorer reads
-the key from here when scoring microverse Job A runs.
+This file is scorer-side custody for GameRight issue #483. Its home
+is this repo, committed at benchmarks/work/scorer-custody/ (the
+owner's ruling, 2026-12-13) and excluded from packaged installs. It
+is never placed inside a tree a benchmark run session is dispatched
+into; the run procedure never hands a session this path. The scorer
+reads the key from here when scoring microverse Job A runs.
 
 Authored 2026-12-13 with the microverse subject (GameRight #497),
 under the owner's ruling of 2026-12-13 (scoring keys live in

@@ -165,7 +165,9 @@ def _command_schema(command: Command) -> dict:
     for arg in command.args:
         key = arg.name.replace("-", "_")
         properties[key] = _arg_schema(arg)
-        if arg.kind == "positional" or (arg.kind == "option" and arg.required):
+        if (arg.kind == "positional" and not arg.optional) or (
+            arg.kind == "option" and arg.required
+        ):
             required.append(key)
     input_schema: dict = {"type": "object", "properties": properties}
     if required:

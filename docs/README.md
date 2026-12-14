@@ -32,6 +32,13 @@ why, and worked examples.
 - [status.md](status.md) — status packets: polling watched
   repos (issues, PRs, roadmap progress) into one report-ready
   packet, windowed per requester, rolling or archived.
+- [job-cycle.md](job-cycle.md) — the job cycle: Gather,
+  Understand, Implement, Prove — the flow a piece of work
+  follows in a GameRight tree, from one gather to an honest
+  finish.
+- [skills.md](skills.md) — the agent skills bundled with
+  GameRight: procedures an agent loads whole (`gameright doc
+  skills`), starting with oversized-files.
 
 ## The toolsets
 

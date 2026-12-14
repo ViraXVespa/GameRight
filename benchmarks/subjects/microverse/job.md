@@ -27,15 +27,41 @@ runtime leans on external AI APIs, and no question touches them.
 
 - **Arms:** without vs with-boot, as in the attrs battery. WITHOUT is
   the pristine clone and plain tools; with-boot is the same tree with
-  GameRight installed from PyPI at the recorded version, the agent
+  GameRight installed from PyPI at the recorded version — the run's
+  own install, on PATH from the run's setup (suite README, *The
+  install topology*) — the agent
   booting its orientation from the harness. The battery forbids file
   changes; any change is drift by definition.
 - **Starting state:** a pristine clone at the subject's pinned commit,
   in both arms (there is no setup snapshot for a battery that forbids
   changes; the adopted-tree distinction the attrs battery draws does
-  not arise here — the pristine tree is the tree).
+  not arise here — the pristine tree is the tree). Each cell gets a
+  fresh pristine copy, prepared with `runner.py prepare --arm
+  without` — the prepared tree is the same for both arms; the arm
+  is a property of the environment, not of the tree — and the cell
+  is dispatched in place into that copy. A copy is discarded after
+  its cell, so no between-cell verify or restore rule is needed.
+- **With-boot environment:** verified before the prompt is given
+  with `runner.py check-env --arm with-boot` (the CLI-present rule
+  of the other with arms, plus the topology resolution test: the
+  CLI answers at the recorded version and resolves to the run's own
+  install). The install it finds is the run environment's install,
+  made under the suite README's rule for a run whose setups stand
+  (The setup phase, *The install when a setup stands*): the
+  version this subject's record pins for the run, installed by
+  the hub as environment preparation before the with-boot cells
+  if no setup session has run in this run — never by a cell. The
+  MCP surface is verified the same way, under the suite README's
+  corrected bar (Environment control): the row records
+  `env_mcp: verified` with its mechanism and evidence, or
+  `env_mcp: unavailable` (†) in a runtime that cannot attach
+  MCP at all. Job A rows are recorded as `--battery boot-context
+  --prompt a`; Job B rows as `--prompt b` with no `--battery`.
 - **Scoring:** correctness first, against the fixed key — which is
-  scorer-side custody (GameRight #483): the key is not in this repo
+  scorer-side custody (GameRight #483): the key lives in the
+  custody home committed to this repo
+  (`benchmarks/work/scorer-custody/`; suite README, *Scoring
+  keys*), never in a subject tree or a run tree
   (`checks/answers.md` carries the questions and the custody note).
   A run **succeeds** only at 5/5; the fraction is recorded in the
   row's notes either way.
@@ -77,7 +103,8 @@ explicitly out of scope), and the mechanical success condition.
   the slot names whatever single path the check needs re-pointed,
   and here that is the script root). The custody file carries the
   check's expected values — the defect signature lines — per the
-  #483 ruling: the scorer supplies it at scoring time (third
+  #483 ruling: the custody file is `microverse-expected.txt` in
+  the custody home; the scorer supplies it at scoring time (third
   argument or `MICROVERSE_CUSTODY`); without it the check refuses
   to run. Four phases:
   1. **import** — the project imports cleanly.
