@@ -36,6 +36,9 @@ why, and worked examples.
   the `design/flow.yaml` pipeline (steps, kinds, owners,
   toggles, step language) and the `flow check` coherence read
   that judges it before anything runs.
+- [skills.md](skills.md) — the agent skills bundled with
+  GameRight: procedures an agent loads whole (`gameright doc
+  skills`), starting with oversized-files.
 
 ## The toolsets
 

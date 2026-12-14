@@ -94,6 +94,11 @@ class Arg:
     help: str = ""
     choices: tuple[str, ...] = ()
     many: bool = False  # positional: one or more values; option: repeatable
+    # positional only: the caller may omit it (argparse nargs="?"). Every
+    # positional before issue #543 was required by position; the field
+    # defaults to False so existing definitions keep that behaviour, in
+    # the CLI and in the generated MCP schema alike.
+    optional: bool = False
 
     def __post_init__(self) -> None:
         if self.kind not in ARG_KINDS:
@@ -104,6 +109,10 @@ class Arg:
             raise ValueError(f"arg {self.name!r}: type must be one of {ARG_TYPES}")
         if self.many and self.kind == "flag":
             raise ValueError(f"arg {self.name!r}: flags cannot be many")
+        if self.optional and (self.kind != "positional" or self.many):
+            raise ValueError(
+                f"arg {self.name!r}: optional is for a single positional only"
+            )
 
 
 @dataclass(frozen=True)

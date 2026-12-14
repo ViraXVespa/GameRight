@@ -13,7 +13,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 38069,
+    "bytes": 38757,
     "raises": [
       {
         "from": 35011,
@@ -23,8 +23,14 @@
       },
       {
         "from": 36069,
-        "to": 38069,
-        "reason": "Issue #552 S1: the flow group lands in gameright-core \u2014 flowcheck.py and its test suite are new files; definitions.py, mcp.py and test_federation.py grow by the flow registrations, ACCESS entries and surface pins",
+        "to": 36757,
+        "reason": "the doc skills command's own bytes (#543): definitions.py gains the command definition, mcp.py its access entry, cli.py and generate.py the optional-positional handling \u2014 the feature itself, no slack to cut",
+        "issue": "#543"
+      },
+      {
+        "from": 36757,
+        "to": 38757,
+        "reason": "Issue #552 S1 on the merged tree: flowcheck.py and its suite enter as new baselined files; definitions.py, mcp.py, test_federation.py and test_cli.py carry the flow registrations and pins over the merged baseline",
         "issue": "#552"
       }
     ]
@@ -35,12 +41,12 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
-    "bytes": 33478,
+    "bytes": 33444,
     "raises": [
       {
         "from": null,
-        "to": 33478,
-        "reason": "Issue #552 S1: the flow group lands in gameright-core \u2014 flowcheck.py and its test suite are new files; definitions.py, mcp.py and test_federation.py grow by the flow registrations, ACCESS entries and surface pins",
+        "to": 33444,
+        "reason": "Issue #552 S1 on the merged tree: flowcheck.py and its suite enter as new baselined files; definitions.py, mcp.py, test_federation.py and test_cli.py carry the flow registrations and pins over the merged baseline",
         "issue": "#552"
       }
     ]
@@ -51,11 +57,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/generate.py",
-    "bytes": 21455
+    "bytes": 21500,
+    "raises": [
+      {
+        "from": 21455,
+        "to": 21500,
+        "reason": "the doc skills command's own bytes (#543): definitions.py gains the command definition, mcp.py its access entry, cli.py and generate.py the optional-positional handling \u2014 the feature itself, no slack to cut",
+        "issue": "#543"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 33055,
+    "bytes": 33081,
     "raises": [
       {
         "from": 31698,
@@ -65,8 +79,14 @@
       },
       {
         "from": 32742,
-        "to": 33055,
-        "reason": "Issue #552 S1: the flow group lands in gameright-core \u2014 flowcheck.py and its test suite are new files; definitions.py, mcp.py and test_federation.py grow by the flow registrations, ACCESS entries and surface pins",
+        "to": 32768,
+        "reason": "the doc skills command's own bytes (#543): definitions.py gains the command definition, mcp.py its access entry, cli.py and generate.py the optional-positional handling \u2014 the feature itself, no slack to cut",
+        "issue": "#543"
+      },
+      {
+        "from": 32768,
+        "to": 33081,
+        "reason": "Issue #552 S1 on the merged tree: flowcheck.py and its suite enter as new baselined files; definitions.py, mcp.py, test_federation.py and test_cli.py carry the flow registrations and pins over the merged baseline",
         "issue": "#552"
       }
     ]
@@ -77,7 +97,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 110355
+    "bytes": 110543,
+    "raises": [
+      {
+        "from": 110355,
+        "to": 110543,
+        "reason": "Trace G code-map advice and Trace F generated changelog example add lines under the cap bank; both are issue #539's in-scope string corrections",
+        "issue": "#539"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusactive.py",
@@ -161,7 +189,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 13633
+    "bytes": 13641,
+    "raises": [
+      {
+        "from": 13633,
+        "to": 13641,
+        "reason": "Issue #552 S1 on the merged tree: flowcheck.py and its suite enter as new baselined files; definitions.py, mcp.py, test_federation.py and test_cli.py carry the flow registrations and pins over the merged baseline",
+        "issue": "#552"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_deps.py",
@@ -169,7 +205,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12291,
+    "bytes": 12319,
     "raises": [
       {
         "from": 12127,
@@ -179,8 +215,14 @@
       },
       {
         "from": 12175,
-        "to": 12291,
-        "reason": "Issue #552 S1: the flow group lands in gameright-core \u2014 flowcheck.py and its test suite are new files; definitions.py, mcp.py and test_federation.py grow by the flow registrations, ACCESS entries and surface pins",
+        "to": 12203,
+        "reason": "the doc skills command's own bytes (#543): definitions.py gains the command definition, mcp.py its access entry, cli.py and generate.py the optional-positional handling \u2014 the feature itself, no slack to cut",
+        "issue": "#543"
+      },
+      {
+        "from": 12203,
+        "to": 12319,
+        "reason": "Issue #552 S1 on the merged tree: flowcheck.py and its suite enter as new baselined files; definitions.py, mcp.py, test_federation.py and test_cli.py carry the flow registrations and pins over the merged baseline",
         "issue": "#552"
       }
     ]
@@ -192,7 +234,7 @@
       {
         "from": null,
         "to": 20995,
-        "reason": "Issue #552 S1: the flow group lands in gameright-core \u2014 flowcheck.py and its test suite are new files; definitions.py, mcp.py and test_federation.py grow by the flow registrations, ACCESS entries and surface pins",
+        "reason": "Issue #552 S1 on the merged tree: flowcheck.py and its suite enter as new baselined files; definitions.py, mcp.py, test_federation.py and test_cli.py carry the flow registrations and pins over the merged baseline",
         "issue": "#552"
       }
     ]
@@ -279,7 +321,15 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
-    "bytes": 42032
+    "bytes": 42641,
+    "raises": [
+      {
+        "from": 42032,
+        "to": 42641,
+        "reason": "Trace G code-map advice and Trace F generated changelog example add lines under the cap bank; both are issue #539's in-scope string corrections",
+        "issue": "#539"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",

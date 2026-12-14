@@ -105,11 +105,10 @@ later step produces is refused the same way.
 
 A step's language reference resolves in two homes, in order:
 the tree's own ``design/<ref>.md`` (the declaration's home —
-the store the design's S2 fallback names, and the only home
-until the #543 skills store lands), then the bundled skills
-store in core's package data (``data/skills/<ref>.md``). A
-reference that resolves in neither is refused, naming the
-reference and both homes.
+the store the design's S2 fallback names), then the bundled
+skills store in core's package data (``data/skills/<ref>.md``
+— the #543 store). A reference that resolves in neither is
+refused, naming the reference and both homes.
 
 The read's state is one of ``coherent`` (PASS), ``defective``
 (shape or coherence problems, all named → FAIL; nothing runs

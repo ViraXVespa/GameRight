@@ -6,7 +6,10 @@ and habits already in place. It says how to add GameRight
 incrementally, what state GameRight keeps in a project file by
 file, and what each step costs and pays. ([game-setup.md](game-setup.md)
 is the companion page written from the new-project angle: what
-a game repo that adopts GameRight from day one looks like.)
+a game repo that adopts GameRight from day one looks like —
+and its opening section is the ordered route a brand-new
+project follows, which points back here only for the closing
+checks, with the new-tree expectations stated there.)
 
 Every command, file, and expected result on this page was
 verified against the real CLI on a small existing-shaped Godot
@@ -30,16 +33,19 @@ Set up GameRight in this game repo.
    project is not a Godot project, install only the generic
    toolsets instead: `pip install gameright-core gameright-look
    gameright-prove gameright-doc gameright-media gameright-img`.
-   Install the latest published release — do not pin it:
-   GameRight is latest-always, and a pinned install strands a
-   project on a stale harness. Then run `gameright --version`
+   Install the latest published release: GameRight is
+   latest-always, and a setup runs the current release — pin
+   the version only if I ask for a pin; a pin is a project's
+   own choice, never a requirement. Then run `gameright --version`
    and keep the version for your report: a setup that cannot
    name its tool version cannot be reproduced or compared.
 2. Read GameRight's adoption guide and follow it:
    https://github.com/ViraXVespa/GameRight/blob/main/docs/adopting.md
    Do the SIMPLE setup: the minimum viable steps first, then its
    numbered steps in order. Pass `--root` pointing at this repo
-   to every GameRight command. Do not restructure this repo,
+   to the commands that work on this repo's tree (the guide's
+   rule 1 says when); the MCP server in step 4 takes no
+   `--root`. Do not restructure this repo,
    rename its layout, or reformat its existing changelog or docs.
 3. FULL setup is opt-in only: if — and only if — I say "full",
    also do the guide's full-tier section, which restructures this
@@ -74,7 +80,9 @@ which tool produced it. **Register the MCP surface** (step 4): the
 harness ships two surfaces over one registry, and a setup that
 never connects the MCP server is a partial configuration of the
 tool as shipped — the same discipline the full tier applies to
-layout. A host that genuinely cannot attach MCP servers is a
+layout. [core.md](core.md) carries the mechanics: the
+registration example and the tools/list verification exchange.
+A host that genuinely cannot attach MCP servers is a
 fact to report, not a step to skip quietly. Together with the
 guide's closing checks, those are what "configured correctly"
 means when the benchmark suite (benchmarks/README.md) measures
@@ -146,10 +154,16 @@ file simple adoption creates is a file full adoption uses.
 ## Step 1 (simple): install, and pass the deps gate
 
 Install per [install.md](install.md) — the metapackage
-(`pip install gameright`) or only the toolsets you need — and
-pin the version your project uses; a tools release never
-reaches into a game repo. GameRight is installed tooling: the
-game repo carries no copy of it.
+(`pip install gameright`) or only the toolsets you need.
+Install the latest published release: GameRight is
+latest-always, and the default path installs the current
+release and updates automatically. Pinning is a project's
+own opt-in — a project may pin the version it uses, as its
+own choice; it is never a requirement and never the default
+path. Run `gameright --version` and
+record the version you installed in the setup record: the
+resolved version is what is reported. GameRight is
+installed tooling: the game repo carries no copy of it.
 
 Then finish the machine setup ([setup.md](setup.md)):
 
@@ -184,6 +198,13 @@ gameright look xref add_score --root .
 gameright look func reset_run --root .
 gameright look context score --root .
 ```
+
+The names in these examples (`add_score`, `reset_run`,
+`score`) are the guide's worked example's own. On a repo with
+no code yet — a fresh starter tree — the two lookups answer
+INFO with no hits, which is the correct result there; once
+your project has a function of its own, run the same commands
+with its name and expect PASS with the hit listed.
 
 `xref` and `func` answer from the code as it lies. `context`
 assembles a packet from the sources the tree has and **names
@@ -551,7 +572,9 @@ Remember rule 3: with no map at all, this command **fails**
 failure is the signal to author the first table, which for
 most projects is a few rows. Upkeep is one command per change
 (`gameright doc code-map patch --system Player --add
-scripts/ui.gd --root .`), and `look context` reads the map
+scripts/ui.gd --root .`) — patch maintains rows that exist;
+it cannot create the first one, which is authored by hand
+like the table above — and `look context` reads the map
 once it exists.
 
 **Tasks — `design/tasks/`.** Shared task files, one per open
@@ -1137,11 +1160,11 @@ proves.
 
 ```
 gameright prove deps                                  # step 1: RESULT PASS (or FAIL naming the missing program — install it, re-run)
-gameright prove contracts                             # step 1: RESULT PASS commands=80 (full install)
+gameright prove contracts                             # step 1: RESULT PASS, with a commands count — the registry's size on your install; it grows as commands are added, so the PASS is the expectation, not any fixed count
 gameright look xref <a function name from your code> --root .   # step 2: PASS, with the hit listed
 gameright look context <a keyword from your game> --root .      # step 2: an INFO packet; its header names any sources still missing
 gameright prove gd-load --all --root .                # step 2 (Godot): PASS, every script loads
-gameright doc changelog next --root .                 # step 3: INFO naming your base version (and the next, once an entry exists)
+gameright doc changelog next --root .                 # step 3: INFO naming your base version (and the next, once an entry exists) — a tree with no base version yet (a brand-new starter project, before its first release) FAILs "no base version": that is the expected pre-release state, and game-setup.md's route states the pick-up
 gameright prove load-graph --root .                   # step 4: PASS once routes.yaml routes your design docs (INFO before)
 gameright doc code-map check --root .                 # step 4: PASS once the map exists (FAIL missing-code-map before — author the table)
 gameright shot flows --root .                         # step 5: the flow survey (INFO while there are no flow files)
