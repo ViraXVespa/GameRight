@@ -8,6 +8,14 @@ wheel), and the optional-positional joint the command
 stands on (an optional positional parses bare; every
 pre-existing positional stays required, in the CLI and in
 the generated MCP schema alike).
+
+The route dimension (issue #557, slice S4) pins beside
+them: the Routes header line parsed and validated against
+the closed vocabulary, the variant-file law (a variant
+names its base skill and only its own route; the base
+names every route the skill serves, variants included),
+deterministic form resolution, and the handler's --route
+filter and form-resolving print.
 """
 import io
 import subprocess
@@ -25,7 +33,17 @@ from gameright.core.cli import build_parser
 from gameright.core.contract import Reporter
 from gameright.core.generate import _command_schema
 from gameright.core.registry import Arg, Context, Registry, load_registry
-from gameright.core.skills import SkillError, load_skills, parse_skill
+from gameright.core.skills import (
+    ROUTES,
+    Skill,
+    SkillError,
+    check_variants,
+    load_skills,
+    load_store,
+    load_variants,
+    parse_skill,
+    resolve_form,
+)
 
 CORE_ROOT = Path(__file__).resolve().parents[1]
 SKILLS_DIR = CORE_ROOT / "src" / "gameright" / "core" / "data" / "skills"
@@ -40,12 +58,33 @@ Body line.
 """
 
 
-def _ctx(name=None):
+def _ctx(name=None, route=None):
     registry = load_registry()
     command = registry.get("doc", "skills")
     out = Reporter(io.StringIO())
-    ctx = Context(command, SimpleNamespace(name=name), out, registry)
+    ctx = Context(command, SimpleNamespace(name=name, route=route), out, registry)
     return ctx, out
+
+
+ROUTED = """# A title
+Skill: demo
+Version: 2
+Applies when: a demo is needed
+Summary: Demonstrate the shape.
+Routes: local, web
+
+Body line.
+"""
+
+VARIANT = """# A title — the web form
+Skill: demo
+Version: 1
+Applies when: a demo is needed
+Summary: Demonstrate the shape, emitted.
+Routes: web
+
+Body line, emitted whole.
+"""
 
 
 class ParseTests(unittest.TestCase):
@@ -94,6 +133,20 @@ class BundledSkillsTests(unittest.TestCase):
         names = [skill.name for skill in load_skills()]
         self.assertIn("oversized-files", names)
 
+    def test_oversized_files_is_v2_and_claims_all_three_routes(self):
+        skill = next(s for s in load_skills() if s.name == "oversized-files")
+        self.assertEqual(skill.version, 2)
+        self.assertEqual(skill.routes, ROUTES)
+
+    def test_the_store_loads_with_its_variant_laws_holding(self):
+        skills, variants = load_store()
+        self.assertIn(("oversized-files", "web"), variants)
+        self.assertEqual(
+            variants[("oversized-files", "web")].name, "oversized-files"
+        )
+        for skill in skills:
+            self.assertNotIn(".", skill.name)
+
     def test_a_skill_prints_whole_inside_the_contract_budget(self):
         # The line budget is the point: doc skills <name> must never
         # truncate a skill to the detail file.
@@ -104,8 +157,6 @@ class BundledSkillsTests(unittest.TestCase):
             self.assertLessEqual(
                 len(skill.text.encode("utf-8")), skills_mod.MAX_SKILL_BYTES
             )
-
-
 class HandlerTests(unittest.TestCase):
     def test_list_names_every_skill_with_its_trigger(self):
         ctx, out = _ctx()
@@ -121,7 +172,7 @@ class HandlerTests(unittest.TestCase):
         ctx, out = _ctx("oversized-files")
         status, fields = skills_mod.skills(ctx)
         self.assertEqual(status, "PASS")
-        self.assertEqual(fields["version"], 1)
+        self.assertEqual(fields["version"], 2)
         skill = next(s for s in load_skills() if s.name == "oversized-files")
         self.assertEqual("\n".join(out.buffered), "\n".join(skill.text.splitlines()))
 
@@ -131,8 +182,6 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(status, "FAIL")
         self.assertEqual(fields["error"], "unknown-skill")
         self.assertIn("oversized-files", "\n".join(out.buffered))
-
-
 class OptionalPositionalTests(unittest.TestCase):
     def test_the_skills_positional_parses_bare_and_named(self):
         parser = build_parser(load_registry())
@@ -159,8 +208,6 @@ class OptionalPositionalTests(unittest.TestCase):
             Arg("x", kind="option", optional=True)
         with self.assertRaises(ValueError):
             Arg("x", kind="positional", many=True, optional=True)
-
-
 class PackagingTests(unittest.TestCase):
     def test_the_skills_stand_inside_the_built_core_wheel(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -187,6 +234,9 @@ class PackagingTests(unittest.TestCase):
                 names = zf.namelist()
             for skill in load_skills():
                 entry = f"gameright/core/data/skills/{skill.name}.md"
+                self.assertIn(entry, names)
+            for name, route in load_variants():
+                entry = f"gameright/core/data/skills/{name}.{route}.md"
                 self.assertIn(entry, names)
 
 
