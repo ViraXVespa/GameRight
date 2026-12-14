@@ -27,7 +27,9 @@ runtime leans on external AI APIs, and no question touches them.
 
 - **Arms:** without vs with-boot, as in the attrs battery. WITHOUT is
   the pristine clone and plain tools; with-boot is the same tree with
-  GameRight installed from PyPI at the recorded version, the agent
+  GameRight installed from PyPI at the recorded version — the run's
+  own install, on PATH from the run's setup (suite README, *The
+  install topology*) — the agent
   booting its orientation from the harness. The battery forbids file
   changes; any change is drift by definition.
 - **Starting state:** a pristine clone at the subject's pinned commit,

@@ -7,6 +7,11 @@ snapshots, run state, and the scorer-side key custody
 (`scorer-custody/`, GameRight #483) — never scattered across a
 machine's home directories.
 
+A run's GameRight install is run state in the same sense: it lives
+in the run's own environment, in the run's own area — never in a
+venv placed elsewhere on the machine, beside the benchmark
+materials or anywhere else (suite README, *The install topology*).
+
 The contents of this directory are gitignored state, not source —
 any clone on any machine grows its own — **with one exception: the
 scorer custody is committed** (the owner's ruling, 2026-12-13: "The
