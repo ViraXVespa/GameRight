@@ -196,6 +196,18 @@
     "bytes": 23840
   },
   {
+    "path": "docs/setup.md",
+    "bytes": 13112,
+    "raises": [
+      {
+        "from": null,
+        "to": 13112,
+        "reason": "Issue #556: docs/setup.md's scenario section is rewritten present-tense for the guided setup it now documents \u2014 the profiles as tool behaviour (the record block, the closing set and CI following it, the change path), cut ~1100 bytes in the rewrite and still over the guide budget on the mechanism's own prose",
+        "issue": "#556"
+      }
+    ]
+  },
+  {
     "path": "docs/status.md",
     "bytes": 67926,
     "raises": [

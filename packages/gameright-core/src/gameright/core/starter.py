@@ -43,6 +43,28 @@ into a target tree:
   are recorded under the boot section of
   ``design/routes.yaml``, the one declaration home the
   readers (routedecl.py) validate;
+- the usage scenario the run is given (``--scenario``,
+  issue #556): one of the profiles docs/setup.md states
+  (``shared`` — several people and agents work in the repo
+  at once; ``solo`` — one operator). The profile is a plan
+  input like the routes: the shared profile lays its
+  coordination modules (``sessions``, ``worker``,
+  ``automation``) by default, the solo profile pre-fills
+  the coordination layer's deliberate skips, and the
+  profile is recorded in ``SETUP_NOTES.md`` as data — a
+  machine-kept block between the ``gameright-scenario``
+  markers (scenarioprofile.py) that ``setup proof``'s
+  closing set and ``setup ci``'s check set read back. A
+  recorded profile supplies the run's defaults until a
+  run names another; naming another is the profile
+  change — the module set changes with it, so the change
+  takes the deliberate path every set change takes (the
+  differing files refused over, ``--force`` replacing
+  them), the block is rewritten in the run that lands
+  it, and the change re-opens exactly the setup steps
+  the new profile's set adds or drops. A run that names
+  no scenario on a tree that records none lays down
+  exactly the plain shape — the profile is never assumed;
 - ``design/prove_rules.yaml``, the prove umbrella's
   selection declared as the tree's own data (issue #277),
   with the default selection written out in full, so the
@@ -142,7 +164,7 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from . import cisetup, routegen
+from . import cisetup, routegen, scenarioprofile
 from .agentroutes import PRESETS, RouteError
 from .found import Found, _missing_root, _rel, _root, _tree_root_from, read_routes
 from .registry import load_registry
@@ -278,7 +300,8 @@ class _Plan:
                  modules: list[str], languages: list[str], machines: list[str],
                  tool_areas: list[str],
                  routes: list[Route] | None = None,
-                 profiles: list[Profile] | None = None):
+                 profiles: list[Profile] | None = None,
+                 scenario: str | None = None):
         self.topic = topic
         self.surfaces = surfaces
         self.code_roots = code_roots
@@ -288,6 +311,11 @@ class _Plan:
         self.tool_areas = tool_areas
         self.routes = routes or []
         self.profiles = profiles or []
+        # The effective scenario profile (issue #556): the
+        # run's --scenario when named, else the profile the
+        # tree already records; None is no profile — the
+        # plain shape, exactly as before profiles existed.
+        self.scenario = scenario
         # Route-family files already standing in the tree that
         # this declaration does not render (issue #557 S2):
         # build_starter fills this in before the index renders,
@@ -715,8 +743,18 @@ def _standing_covers(rel: str) -> str:
         return (f"Setting up the {name[len('agent-'):-len('-setup')]} "
                 "agent — left standing: the current declaration "
                 "does not render it")
+    if name.startswith("session-"):
+        return (f"The {name[len('session-'):]} surface's session "
+                "entry — left standing: the current selection "
+                "does not render it")
+    if name == "worker":
+        return ("The restricted worker's constitution — left "
+                "standing: the current selection does not render it")
+    if name == "automation":
+        return ("Scheduled jobs and local-model automation — left "
+                "standing: the current selection does not render it")
     return ("A protocol doc — left standing: the current "
-            "declaration does not render it")
+            "selection does not render it")
 
 
 def _protocol_index(plan: _Plan) -> str:
@@ -940,6 +978,37 @@ def _setup_notes(plan: _Plan) -> str:
                     f"down as frames at {paths}"
                 )
             routes_block += "."
+    scenario_line = ""
+    skipped_block = """- <A surface the project has no use for yet, a tier not
+  taken, a module not selected — each named with its reason.
+  A recorded skip is a decision; a silent one is a hole the
+  next session falls into. The starter skipped nothing it was
+  asked to lay down; the project's own skips start here.>"""
+    scenario_section = ""
+    if plan.scenario:
+        profile = scenarioprofile.PROFILES[plan.scenario]
+        scenario_line = (
+            f"\n- Scenario: the `{plan.scenario}` profile — "
+            f"{profile.title.lower()} (docs/setup.md states "
+            "the profiles' shapes; the machine-kept block "
+            "under \"Scenario\" below is the data the tools "
+            "read back)."
+        )
+        scenario_section = (
+            "\n## Scenario\n\n"
+            + scenarioprofile.render_block(
+                plan.scenario, date.today().isoformat())
+            + "\n"
+        )
+        if plan.scenario == "solo":
+            skipped_block = """- The coordination layer, by the solo profile's shape:
+  no status-packet discipline, no claims or decisions
+  registers, and none of the coordination starter modules
+  (`sessions`, `worker`, `automation`) — one operator works
+  in this repo, so the machinery that keeps simultaneous
+  workers checked has nothing to check. A recorded skip,
+  not an omission: if the repo's shape changes, re-run the
+  starter naming `--scenario shared`."""
     return f"""# Setup notes
 
 The setup's record of itself — what was configured, what was
@@ -966,7 +1035,7 @@ Laid down by `gameright setup starter` on {date.today().isoformat()}:
 {operating_line}
 - Actor surfaces: {surfaces_line}.{routes_block}
 - Code roots: {roots_line}.
-- Opt-in modules: {module_line}.
+- Opt-in modules: {module_line}.{scenario_line}
 - Generated surfaces, through their owning commands: the
   roadmap (`doc roadmap init`, rendered by `doc roadmap
   render`), the start-here task and the task index
@@ -986,11 +1055,7 @@ to this section as it lands.>
 
 ## What was deliberately skipped, and why
 
-- <A surface the project has no use for yet, a tier not
-  taken, a module not selected — each named with its reason.
-  A recorded skip is a decision; a silent one is a hole the
-  next session falls into. The starter skipped nothing it was
-  asked to lay down; the project's own skips start here.>
+{skipped_block}
 
 ## Layout seams found
 
@@ -998,7 +1063,7 @@ to this section as it lands.>
   awkwardly, and how each was answered: declared, moved, or
   left standing on purpose. A fresh tree has none yet; the
   project's start here.>
-
+{scenario_section}
 ## Proof record
 
 <!-- gameright-proof:start -->
@@ -2243,6 +2308,9 @@ def _validate(plan_args: dict) -> str | None:
                     f"it names a file (protocol/{label}-<name>.md "
                     "or a routes key), so it must be one."
                 )
+    scenario = plan_args.get("scenario")
+    if scenario is not None and scenario not in scenarioprofile.PROFILES:
+        return scenarioprofile.unknown_problem(scenario, flag=True)
     unknown = [m for m in plan_args["modules"] if m not in MODULES]
     if unknown:
         menu = ", ".join(sorted(MODULES))
@@ -2370,6 +2438,7 @@ def build_starter(root, *, topic: str = "first-topic",
                   tool_areas: tuple[str, ...] | list[str] = (),
                   routes: tuple[str, ...] | list[str] = (),
                   agents: tuple[str, ...] | list[str] = (),
+                  scenario: str | None = None,
                   roadmap_mode: str = "milestones",
                   force: bool = False,
                   available: set[str] | None = None) -> Found:
@@ -2400,6 +2469,7 @@ def build_starter(root, *, topic: str = "first-topic",
         "tool_areas": list(tool_areas),
         "routes": list(routes),
         "agents": list(agents),
+        "scenario": scenario,
     }
     problem = _validate(plan_args)
     if problem:
@@ -2411,6 +2481,48 @@ def build_starter(root, *, topic: str = "first-topic",
             "note: the phases module includes the sessions module; "
             "both are laid down."
         )
+
+    # The scenario (issue #556): the effective profile is the
+    # run's --scenario when named, else the profile the tree
+    # already records in SETUP_NOTES.md's scenario block —
+    # a recorded profile supplies the run's defaults until a
+    # run names another. A block naming no profile refuses
+    # plainly, before anything is written: the record is
+    # the tools' data, and no run reads past it.
+    recorded_scenario, scenario_problem = (
+        scenarioprofile.recorded_scenario(root_path)
+    )
+    if scenario_problem:
+        return fail("scenario-unreadable", scenario_problem)
+    eff_scenario = scenario or recorded_scenario
+    if (
+        scenario is not None
+        and recorded_scenario is not None
+        and scenario != recorded_scenario
+    ):
+        lines.append(
+            f"note: this run changes the recorded scenario from "
+            f"{recorded_scenario} to {scenario}; the module set "
+            "follows the new profile, so files the old profile's "
+            "set rendered are refused over below if they differ "
+            "— re-run with --force to replace them deliberately, "
+            "the deliberate-change path every set change takes."
+        )
+    if eff_scenario:
+        profile_defaults = [
+            name
+            for name in scenarioprofile.PROFILES[eff_scenario].modules
+            if name not in selected
+        ]
+        if profile_defaults:
+            selected += profile_defaults
+            lines.append(
+                f"note: the {eff_scenario} scenario profile lays "
+                "its coordination modules by default ("
+                + ", ".join(profile_defaults)
+                + "); --module names more, and the profile's set "
+                "stands while the profile stands."
+            )
 
     # The route declaration (issue #557, slice S2): the plan's
     # routes and profiles are the union of what the tree already
@@ -2483,7 +2595,9 @@ def build_starter(root, *, topic: str = "first-topic",
         languages=plan_args["languages"], machines=plan_args["machines"],
         tool_areas=plan_args["tool_areas"],
         routes=eff_routes, profiles=eff_profiles,
+        scenario=eff_scenario,
     )
+    fields["scenario"] = eff_scenario or "none"
     fields["modules"] = ",".join(selected) if selected else "none"
     fields["routes"] = (
         ",".join(route.name for route in eff_routes) if eff_routes else "none"
@@ -2543,6 +2657,17 @@ def build_starter(root, *, topic: str = "first-topic",
                     standing.add(rel)
         if not plan.cloud and (protocol_dir / "refactorer.md").is_file():
             standing.add("protocol/refactorer.md")
+        # Module docs an earlier selection laid down that this
+        # plan does not render — a module deselected, or (issue
+        # #556) a scenario change to a profile that does not
+        # carry it: the same left-standing treatment, so a
+        # changed tree's index stays truthful about the docs
+        # that stand in it instead of failing its own routing
+        # check over rows it dropped.
+        for path in sorted(protocol_dir.glob("*.md")):
+            rel = _rel(root_path, path)
+            if rel not in authored and _is_starter_path(rel):
+                standing.add(rel)
     for profile in declared_in_tree[1]:
         for path, _what in profile.files:
             if (path.startswith("protocol/") and path.endswith(".md")
@@ -2700,6 +2825,44 @@ def build_starter(root, *, topic: str = "first-topic",
             "cause and re-run — a re-run completes the rest.",
         )
 
+    # The scenario record (issue #556): a run that names a
+    # profile keeps the block in SETUP_NOTES.md current —
+    # the one part of a create-once file the starter still
+    # maintains, between its markers only, the way `setup
+    # proof` maintains its block in the same file. A fresh
+    # lay-down's frame already carries the block (the plan
+    # rendered it), so this writes only when the file on
+    # disk disagrees with the named profile: the first
+    # recording on an existing tree, and every change.
+    if scenario is not None:
+        notes_path = root_path / SETUP_NOTES_REL
+        on_disk = scenarioprofile.parse_scenario(
+            notes_path.read_text(encoding="utf-8", errors="replace")
+        )
+        if on_disk != scenario:
+            scenarioprofile.write_block(
+                notes_path, scenario, date.today().isoformat()
+            )
+            if recorded_scenario is None:
+                lines.append(
+                    f"scenario: the {scenario} profile is recorded "
+                    "in SETUP_NOTES.md (the gameright-scenario "
+                    "block) — the starter's defaults, `setup "
+                    "proof`'s closing set and `setup ci`'s check "
+                    "set read it back from there."
+                )
+            else:
+                lines.append(
+                    f"scenario: changed from {recorded_scenario} "
+                    f"to {scenario} — the block in SETUP_NOTES.md "
+                    "is rewritten. In `setup proof`, the steps "
+                    f"the {scenario} profile's closing set adds "
+                    "stand owed and the steps it drops take no "
+                    "part; the fingerprinted steps' verdicts are "
+                    "untouched — the profile is not among their "
+                    "inputs."
+                )
+
     # Route-family files an earlier lay-down wrote that this
     # declaration no longer renders (issue #557 S2): they stay
     # starter-owned by their path family and are reported by
@@ -2716,6 +2879,10 @@ def build_starter(root, *, topic: str = "first-topic",
                     leftovers.add(rel)
         if not plan.cloud and (protocol_dir / "refactorer.md").is_file():
             leftovers.add("protocol/refactorer.md")
+        for path in sorted(protocol_dir.glob("*.md")):
+            rel = _rel(root_path, path)
+            if rel not in authored and _is_starter_path(rel):
+                leftovers.add(rel)
     for profile in declared_in_tree[1]:
         for path, _what in profile.files:
             if path not in authored and (root_path / path).is_file():
@@ -2723,9 +2890,9 @@ def build_starter(root, *, topic: str = "first-topic",
     for rel in sorted(leftovers):
         lines.append(
             f"left standing: {rel} — a starter-owned file this "
-            "declaration does not render; it is not compared or "
-            "removed (delete it by hand, or declare the route "
-            "or profile that renders it)"
+            "run does not render; it is not compared or "
+            "removed (delete it by hand, or declare the route, "
+            "profile or module selection that renders it)"
         )
     fields["left_standing"] = len(leftovers)
 
@@ -3060,6 +3227,7 @@ def starter(ctx):
             tool_areas=tuple(getattr(ctx.args, "tool_area", None) or ()),
             routes=tuple(getattr(ctx.args, "route", None) or ()),
             agents=tuple(getattr(ctx.args, "agent", None) or ()),
+            scenario=getattr(ctx.args, "scenario", None),
             roadmap_mode=getattr(ctx.args, "roadmap_mode", None) or "milestones",
             force=bool(getattr(ctx.args, "force", False)),
         )

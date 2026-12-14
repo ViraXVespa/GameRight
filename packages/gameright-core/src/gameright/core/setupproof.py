@@ -41,6 +41,23 @@ re-run. The per-step input sets are defined once, in
 section states the same table — the two are the one
 definition in its two homes (code and prose), and the
 tests pin the code half.
+
+The closing set follows the tree's scenario (issue
+#556): the profile recorded in SETUP_NOTES.md's
+``gameright-scenario`` block (scenarioprofile.py). The
+shared profile's set adds the coordination verification
+steps — ``status claims-check``, ``status
+decisions-check``, ``status gates-check`` — as EXCLUDED
+steps: their subject is the coordination state as it
+stands when they run, not a fixed tree input set, so
+they are re-run every session and never fingerprinted.
+A solo tree's set is the working core's alone, and a
+tree with no recorded scenario renders exactly the set
+above. Changing the profile re-opens exactly the
+affected steps: the fingerprinted steps' inputs do not
+include the profile, so their verdicts stand across a
+change; the added steps stand owed, the dropped steps
+take no part.
 """
 from __future__ import annotations
 
@@ -50,7 +67,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, deps
+from . import __version__, deps, scenarioprofile
 from .found import _git, _missing_root, _root, code_roots
 
 NOTES_REL = "SETUP_NOTES.md"
@@ -95,6 +112,20 @@ EXCLUDED: tuple[tuple[str, str], ...] = (
         "always re-run",
     ),
 )
+
+
+def closing_excluded(
+    scenario_name: str | None,
+) -> tuple[tuple[str, str], ...]:
+    """The closing set's never-skipped steps for a tree
+    serving ``scenario_name`` (issue #556): the standing
+    exclusions, plus the recorded profile's own additions
+    — the shared profile's coordination verification
+    steps. A solo tree and a tree with no recorded
+    scenario carry the standing set alone."""
+    if scenario_name is None:
+        return EXCLUDED
+    return EXCLUDED + scenarioprofile.PROFILES[scenario_name].closing_extra
 
 # The code-map check's live-file suffixes (gameright.doc's
 # FILE_SUFFIXES, mirrored: core does not import the doc
@@ -276,7 +307,10 @@ def parse_block(text: str) -> dict | None:
     return record
 
 
-def render_block(record: dict) -> str:
+def render_block(
+    record: dict,
+    excluded: tuple[tuple[str, str], ...] = EXCLUDED,
+) -> str:
     lines = [
         MARK_START,
         "## Proof record — machine-kept by `gameright setup proof`",
@@ -300,18 +334,22 @@ def render_block(record: dict) -> str:
         lines.append(f"  verdict: {entry['verdict']}")
         lines.append(f"  fingerprint: {entry['fingerprint']}")
         lines.append(f"  inputs: {entry['inputs']}")
-    for step_id, reason in EXCLUDED:
+    for step_id, reason in excluded:
         lines.append(f"- step: {step_id}")
         lines.append(f"  excluded: {reason}")
     lines.append(MARK_END)
     return "\n".join(lines)
 
 
-def write_block(notes_path: Path, record: dict) -> None:
+def write_block(
+    notes_path: Path,
+    record: dict,
+    excluded: tuple[tuple[str, str], ...] = EXCLUDED,
+) -> None:
     """Rewrite the block between the markers; append it
     when the file carries none; create a minimal record
     file when none stands."""
-    block = render_block(record)
+    block = render_block(record, excluded)
     if not notes_path.is_file():
         notes_path.write_text(
             "# Setup notes\n\nThe setup's record of itself.\n\n"
@@ -400,7 +438,12 @@ def _now() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
-def _render_states(states: list[dict], record: dict | None) -> list[str]:
+def _render_states(
+    states: list[dict],
+    record: dict | None,
+    excluded: tuple[tuple[str, str], ...] = EXCLUDED,
+    scenario_name: str | None = None,
+) -> list[str]:
     lines = []
     if record is None:
         lines.append(
@@ -411,6 +454,12 @@ def _render_states(states: list[dict], record: dict | None) -> list[str]:
         lines.append(
             f"Proof record: gameright {record.get('version', '?')}, "
             f"recorded {record.get('recorded', '?')}."
+        )
+    if scenario_name is not None:
+        lines.append(
+            f"Scenario: the {scenario_name} profile is recorded "
+            "in SETUP_NOTES.md — the closing set below is that "
+            "profile's."
         )
     for state in states:
         step = state["step"]
@@ -439,7 +488,7 @@ def _render_states(states: list[dict], record: dict | None) -> list[str]:
                 f"- {step}: ABSENT — this install carries no such "
                 "command; the step takes no part"
             )
-    for step_id, reason in EXCLUDED:
+    for step_id, reason in excluded:
         lines.append(f"- {step_id}: EXCLUDED — {reason}")
     return lines
 
@@ -462,15 +511,21 @@ def proof(ctx) -> tuple[str, dict]:
             "rewrites it. Name one."
         )
         return "FAIL", {"error": "check-and-record"}
+    scenario_name, scenario_problem = scenarioprofile.recorded_scenario(root)
+    if scenario_problem:
+        ctx.out.line(scenario_problem)
+        return "FAIL", {"error": "scenario-unreadable"}
+    excluded = closing_excluded(scenario_name)
     notes_path = root / NOTES_REL
     text = notes_path.read_text(encoding="utf-8") if notes_path.is_file() else ""
     record = parse_block(text) if text else None
     states = step_states(root, ctx.registry, record)
 
     if not record_flag:
-        lines = _render_states(states, record)
+        lines = _render_states(states, record, excluded, scenario_name)
         owed = [s for s in states if s["state"] in ("STALE", "FAILED", "UNRECORDED")]
         fields = {
+            "scenario": scenario_name or "none",
             "proved": sum(1 for s in states if s["state"] == "PROVED"),
             "stale": sum(1 for s in states if s["state"] == "STALE"),
             "failed": sum(1 for s in states if s["state"] == "FAILED"),
@@ -497,7 +552,7 @@ def proof(ctx) -> tuple[str, dict]:
             "PROVED, so no check ran and the record was "
             "left untouched — nothing was re-proved."
         )
-        return "PASS", {"ran": 0}
+        return "PASS", {"ran": 0, "scenario": scenario_name or "none"}
     lines = []
     new_steps: dict[str, dict] = {}
     if record:
@@ -531,7 +586,7 @@ def proof(ctx) -> tuple[str, dict]:
         "version": __version__,
         "recorded": instant,
         "steps": new_steps,
-    })
+    }, excluded)
     lines.append(
         f"Proof record rewritten in {NOTES_REL}: {len(ran)} "
         "step(s) ran; the PROVED steps were not re-run."
@@ -544,4 +599,6 @@ def proof(ctx) -> tuple[str, dict]:
             + ", ".join(unhealthy) + "."
         )
     ctx.out.extend(lines)
-    return ("INFO" if unhealthy else "PASS"), {"ran": len(ran)}
+    return ("INFO" if unhealthy else "PASS"), {
+        "ran": len(ran), "scenario": scenario_name or "none",
+    }
