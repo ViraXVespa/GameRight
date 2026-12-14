@@ -8,6 +8,176 @@ entries into this file under the new version's heading. The format
 and mechanics are documented in `changelog/README.md`; the tooling is
 `gameright doc changelog`.
 
+## 0.3.1 — 2026-12-14
+
+- Incorporation slice 0 (issue #526): the coordination
+  tree — the watching tree the status family runs from —
+  is declared as a GameRight project in its own local git
+  home. Its design/routes.yaml names six doors (status,
+  gates, decisions, dispatch, receipts, programmes), each
+  declaring the surfaces behind it and the check that
+  guards it; its design/code-map.md is the surface
+  registry, one row per surface the coordinating chat
+  produces or trusts, each with its source, its renderer
+  or check, and its verdict — gated, or hand-kept and
+  labelled hand-kept, the labels also written onto the
+  surfaces that carry them. The doc family's checks prove
+  the declaration over the tree as it stands: load-graph
+  passes, and the code-map check verifies every ticked
+  data file (its unmapped half honestly reports INFO —
+  the tree holds no code). The roadmap machinery is
+  deliberately not adopted for the house's programmes, a
+  knowing decision recorded with the declaration. The
+  change here is the manual's account of the project;
+  the declarations themselves live in the coordination
+  tree's own home, not in this repo.
+
+- The decisions register and the continuity lag stamps
+  land (issue #534; incorporation slice 5 of #526, the
+  programme's final slice): `gameright status
+  decisions-check` verifies the watching tree's
+  open-decisions register — every Decided entry must
+  carry its citation (a date, and the ruling's verbatim
+  or a pointer that resolves: a GitHub issue, pull or
+  comment URL, a `file:` citation, or a comment id whose
+  repo the entry names), and every Open entry is checked
+  against the record, with the family's named defect
+  classes (uncited-decision, unresolvable-citation,
+  unresolved-quote, already-decided, stale-decided) and
+  an unverified verdict, never a pass, over anything it
+  cannot read. A Decided entry whose citation is the
+  date and the verbatim it carries is named
+  cited-in-register on the verdict's face. With
+  `--issue owner/repo#N` the same command answers for
+  one proposed decision card whether a ruling already
+  stands — the deck-preparation gate against the
+  2026-12-11 re-ask. The status config gains a
+  `decisions:` path, layered like `gates:`.
+  `gameright status lag-check` reads the lag stamps of
+  the hand-kept surfaces it is named: one stamp line per
+  surface naming when it was last reconciled, against
+  what, and the freshness bound it declares, with
+  fresh / stale / unstamped / malformed-stamp verdicts
+  per surface. Both runs read only and are classified
+  read on the MCP surface.
+
+- The dispatch records land (issue #531; incorporation
+  slice 2 of #526): `gameright status dispatch` renders
+  the brief for one dispatch record — a changelog-shaped
+  entry in the watching tree's dispatch store — and
+  renders it only after the entry's authority quote is
+  resolved verbatim against its cited source in that run
+  (a GitHub issue, pull, or comment URL, or a `file:`
+  citation into the tree). The brief prints her words
+  first, under their citation, then the coordinator's
+  gloss under its own label; an entry recorded as the
+  coordinator's own direction renders with that fact on
+  its face, and an unresolved quote refuses the render
+  before any brief exists. `gameright status
+  dispatch-check` verifies the whole store — every
+  entry's shape, every quote's resolution, and every
+  named gate against the approval-gates registry — with
+  the family's named defect classes (malformed,
+  missing-quote, uncited-quote, unresolvable-citation,
+  unresolved-quote, gate-unknown, gate-state-conflict)
+  and an unverified verdict, never a pass, over anything
+  it cannot read. A store declared by its README and
+  carrying no entries yet is sound at zero, and says so.
+  The status config gains a `dispatch:` path, layered
+  like `gates:`. Both runs read only and are classified
+  read on the MCP surface.
+
+- The done-before-open gate lands (issue #538):
+  `gameright status landing-check` runs the preventable
+  checks a tree declares for itself — in
+  `design/landing.yaml` by default, at the `landing:`
+  path in design/status.yaml, or at a `--config` named
+  directly — and renders the verdict before a PR opens:
+  PASS, or MISS with each miss's declared `fix:` printed
+  verbatim beside the bounded tail of its output. Every
+  entry declares its `run:` command and its `fix:`
+  remediation; entries run in declaration order, all of
+  them, without a shell. An entry that cannot run is
+  named unrunnable — its own class, never skipped,
+  never a pass — a malformed declaration runs nothing,
+  and no declaration anywhere is unverified, never a
+  vacuous pass. Test suites are excluded by design and
+  the verdict says so on its face; enforcement is
+  declaration-shape only, stated plainly. The gate
+  writes nothing itself, and it is a local CLI surface:
+  classified write in the MCP access table, and refused
+  outright through the server, since it executes
+  config-declared commands. The status config schema
+  gains the `landing:` path key, layered like `gates:`.
+
+- The MCP dispatch path now passes through the same
+  handler-invocation layer as the CLI (judge.dispatch),
+  so the judging-installs gate binds and stamps by either
+  door (issue #533). A prove-group verdict served over MCP
+  carries judged_by / judge_version / judge_via exactly as
+  the CLI's verdict for the same inputs — the two payloads
+  are byte-identical — and a verdict whose judge cannot be
+  named refuses identically by either door, before the
+  handler runs. The doc roadmap check, which stamps
+  in-handler, is never stamped twice.
+
+- Incorporation slice 1 (issue #526): the signal gate.
+  A new `gameright status signal` command puts the
+  approval-gates check on the path of the act it guards:
+  it runs the gates read fresh against the registry and
+  prints the go-signal text itself — the kinds are the
+  registry header's own (settled-build, release, shoot,
+  send, publish) — so the text a coordinator relays is
+  the text the checked path produced. The named work is
+  matched against every gate's title and held work;
+  every matching gate must stand RELEASED with its
+  releasing event cited, or carry the Author's word
+  recorded on its entry as a cited `**Override:**`
+  field. A matching WAITING or PARKED gate refuses in
+  plain words naming the gate, its state, and what
+  releases it, and a refusal prints no signal text; a
+  defective registry refuses outright and an unreadable
+  one refuses as unverified. The override has no caller
+  side — the command takes no override argument; the
+  Author's recorded word on the entry is the only path,
+  and gates-check now names an override that cites
+  nothing as an uncited-override defect. The gate's mode
+  is a declared state, not a code edit: `signal:` in
+  design/status.yaml (`mode: shadow` or `mode: binding`,
+  layered like `gates:`), or `--mode` for one run.
+  Undeclared, the mode is shadow — the run prints what
+  it would print or refuse, framed as advice, and passes
+  either way; binding makes the printed text the signal
+  and fails a refusal. Live proof over the real registry:
+  a binding shoot signal for the reveal trailer is
+  refused by G-1, standing WAITING on the Author's
+  certification, and a send signal for the Microverse
+  gift is refused by G-2 — the correct refusals are the
+  proof. The registry grows to 104 commands.
+
+- The verification-evidence records land (issue #526,
+  incorporation slice 4): `gameright status verify-check`
+  reads the map-moving claims in the named sources
+  (`--claims <path>`, repeatable; or the status config's
+  new `claims:` list, layered like `gates:`; or the
+  configured checkpoint) and judges each claim's
+  evidence block — substrate, evidence kind (rendered
+  or flag), provenance with its instant. A substrate
+  this machine can re-read (a GitHub issue, pull or
+  comment URL, a file in the watching tree) is re-read
+  in the run and an asserted figure compared where the
+  substrate yields one. The named classes: unrecorded
+  (a claim with no block), malformed (a partial block
+  or an unknown kind), disagrees (the figure against
+  the re-read state), unresolved (an unreadable
+  substrate, or a provenance carrying no instant) and
+  unreached (a substrate in no re-readable form) — and
+  a claim resting on a flag read where a rendered read
+  exists is weak: accepted, and labelled the weaker
+  kind on the record, permanently. No claims in the
+  sources is unverified, never a vacuous pass. The run
+  reads only and is classified read on the MCP surface.
+
 ## 0.3.0 — 2026-12-13
 
 - The status report's Active Work block is now cross-checked

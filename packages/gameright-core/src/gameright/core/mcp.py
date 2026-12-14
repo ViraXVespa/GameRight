@@ -272,6 +272,14 @@ ACCESS: dict[str, object] = {
     # cite and the boards its cards name, and writes
     # nothing either. The lag-check run reads the
     # surfaces it is named and writes nothing either.
+    # The landing-check run is the family's one
+    # execution surface: it runs the commands the
+    # tree's own declaration names, and a declared
+    # check may itself write — so it classifies as
+    # writing here, and dispatch refuses it outright
+    # below, as it refuses the server itself: executing
+    # config-declared commands is a local CLI act, not
+    # a call a server caller may make by naming a tree.
     "status about": "read",
     "status active-check": "read",
     "status bot-status": lambda a: not _flag(a, "dry_run"),
@@ -281,6 +289,7 @@ ACCESS: dict[str, object] = {
     "status dispatch-check": "read",
     "status gates-check": "read",
     "status lag-check": "read",
+    "status landing-check": "write",  # executes declared commands; dispatch refuses it outright
     "status signal": "read",
     "status cluster-report": "read",
     "status gauges-check": "read",
@@ -559,6 +568,19 @@ class Server:
                         "type": "text",
                         "text": "gameright doc mcp is the MCP server itself; "
                         "it cannot be called through the server.",
+                    }
+                ],
+                "isError": True,
+            }
+        if command.id == "status landing-check":
+            return {
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "gameright status landing-check executes "
+                        "the commands a tree's own landing declaration "
+                        "names; it is a local CLI surface and cannot be "
+                        "called through the server.",
                     }
                 ],
                 "isError": True,
