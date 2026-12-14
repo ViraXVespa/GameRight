@@ -309,10 +309,13 @@ ACCESS: dict[str, object] = {
     # flow — the declaration reads: flow check reads the tree's
     # design/flow.yaml and renders its coherence verdict, flow
     # steps renders the same read as the pipeline view; neither
-    # executes a step and neither writes.
+    # executes a step and neither writes. flow gather executes
+    # the gather step and writes the run record — a write, and
+    # MCP refuses it like the other executing surfaces.
     "flow about": "read",
     "flow check": "read",
     "flow steps": "read",
+    "flow gather": "write",
 }
 
 
