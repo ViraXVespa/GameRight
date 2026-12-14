@@ -5,11 +5,12 @@ Understand, Implement, Prove — is the harness's core loop.
 `gameright flow` makes the pipeline itself data: a tree declares
 its steps in `design/flow.yaml`, and the declaration can be
 checked for coherence before anything runs, toggled per step,
-and varied per experiment. This page covers slices S1–S4 of
+and varied per experiment. This page covers slices S1–S5 of
 the programme (issue #552): the declaration and its check,
 the language store the steps' language lives in, the first
-runnable step — the gather, under its two core arms — and
-the Understand/Implement runners that stand on its record.
+runnable step — the gather, under its two core arms — the
+Understand/Implement runners that stand on its record, and
+the Prove binding that closes the pipeline.
 
 ## The declaration
 
@@ -215,6 +216,63 @@ language it was assigned: a variant changed since the
 assignment refuses, naming both. A disabled step is
 recorded as skipped, with its why.
 
+## Running prove
+
+```
+gameright flow prove [--root TREE] [--config PATH] [--experiment PATH]
+    --task TEXT [--run ID] [--timeout SECONDS]
+```
+
+Prove is a harness step (S5): its verdicts come from the
+judging harness, so they stay comparable and stamped. The
+binding is direct to the prove-cases machinery (#545) —
+the interim binding the design named is unnecessary now
+that the case runner, the verdict ledger and derivation
+have landed. Two registered implementations stand behind
+the contract, and the record names which one ran:
+
+- **prove-cases** — selection is by the change, and the
+  change is the run's own diff artefact: the changed paths
+  (and the deletion/rename statuses a path pattern cannot
+  see) are read out of the patch implement sealed, the
+  case universe — declared cases plus the ones derived
+  from the tree's shot flows — is routed over them, the
+  selected cases run through the shipped runner, and every
+  verdict lands in the tree's verdict ledger
+  (`design/prove-ledger.jsonl`) under the judging
+  install's name. With the diff standing as a recorded
+  absence (implement off), there is no change to select
+  over and the run is a baseline capture: every live case
+  in the universe runs.
+- **prove-umbrella** — the interim binding, kept because
+  the declaration still admits it: the `prove prove`
+  umbrella over the tree's ruleset and cases, selected
+  over the working tree the way the umbrella itself
+  selects, its case verdicts in the same ledger.
+
+The step's product is the verdicts artefact
+(`flow-runs/<run-id>/verdicts.md`), and it is *read back
+from the ledger*: after the run, the step takes each run
+case's latest ledger row — the verdict, its failure
+classes, the judging install's stamp — so the record's
+outcome and the ledger's standing verdict are the same
+fact read twice. Verdicts the runner could not record (no
+judging install can be named, the ledger cannot be
+written) are not verdicts: the step records a failed step
+naming the problem, and no artefact is fabricated over
+them. The artefact also carries the coverage read's four
+zeros — uncovered areas, unrouted cases, unproved cases,
+unreached shot states — taken after the run. The outcome
+word is the run's prove verdict: **PASS** when the judged
+cases all stand passed, **FAIL** with its failure classes
+when any case fails or cannot run, **UNPROVED** when
+nothing was judged — a tree with no prove setup records
+exactly that, a completed step with an honest outcome,
+never a crash dressed as a pass. A disabled prove is
+recorded as skipped with its why, and the run ends
+unproved on its face: a pipeline that ends at implement
+never reads as proved.
+
 ## Where the slices go from here
 
 S2 (landed) binds the language store: the step languages
@@ -224,7 +282,9 @@ S3 (landed) binds the two core Gather implementations above.
 S4 (landed) binds the Understand/Implement runners above
 and the per-step test rig (declaration/refusal, record
 schema, the Understand symptom/cause fixtures, the
-Implement recorded-fixture replay). S5 brings the Prove
-binding (#545); S6 the benchmark matrix. The local
-gather-pick arm is a stretch item, out of the pre-Jan-1
-core.
+Implement recorded-fixture replay). S5 (landed) binds the
+Prove step above and its rig (verdict fidelity against the
+ledger, the baseline capture, the no-setup tree, the
+failing case's classes). S6 brings the benchmark matrix.
+The local gather-pick arm is a stretch item, out of the
+pre-Jan-1 core.

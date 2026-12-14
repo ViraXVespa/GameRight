@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 121 commands · sha256: 1557256958fbc41cfd89cf110f02df3e1f67b4a319c43b5083f0c142b2ef00ef
+Producer: gameright 0.3.2 · registry: 122 commands · sha256: 33dd8f9ee406772ef9b6a116d681ee2f9952760f4e29f8863f1a0b5ece6e493d
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1461,6 +1461,20 @@ Arguments:
 - `--task-file` (option, str) — A file holding the task text, read instead of --task.
 - `--run` (option, str) — The run's id: the run stands under flow-runs/<id>/ — continue that run (an awaiting implement is completed by naming its run with --diff), or start a new run under the id. Default: a fresh id from the instant.
 - `--diff` (option, str) — The diff file the agent session produced, deposited as the run's diff artefact and validated against the step's contract (present at the contracted path, non-empty).
+
+### `gameright flow prove`
+
+Run the declared pipeline's prove step once and write the run record (flow-runs/<run-id>/): the step is a harness step binding directly to the prove-cases machinery — selection by the change read out of the run's diff artefact (a baseline capture over every live case when the diff stands as a recorded absence), the selected cases run through the shipped runner, and the verdicts artefact (verdicts.md) is read back from the tree's verdict ledger with the coverage read's four zeros, sealed into the record with the outcome (PASS, FAIL with its failure classes, or UNPROVED). The interim prove-umbrella binding runs the prove umbrella over the working tree. Verdicts the runner cannot record record a failed step instead; a disabled prove is recorded as skipped and the run ends unproved. Local only: it executes a step and writes the record, and MCP refuses it.
+
+Arguments:
+
+- `--root` (option, str) — The tree whose pipeline is declared (default: the project tree the working directory is in).
+- `--config` (option, str) — The flow declaration to read, named directly: overrides the design/flow.yaml default.
+- `--experiment` (option, str) — An experiment descriptor to read with the declaration: variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The run names every selection it applied.
+- `--task` (option, str) — The task the run exists for — the run's seed, in words. A continuing run (--run) may omit it: the record carries its task.
+- `--task-file` (option, str) — A file holding the task text, read instead of --task.
+- `--run` (option, str) — The run's id: the run stands under flow-runs/<id>/ — continue that run (its gather, understand and implement steps stand in its record), or start a new run under the id. Default: a fresh id from the instant.
+- `--timeout` (option, int, default 120) — Seconds allowed per prove case (default 120).
 
 ### `gameright flow steps`
 
