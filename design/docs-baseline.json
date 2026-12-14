@@ -13,7 +13,15 @@
   },
   {
     "path": "README.md",
-    "bytes": 13434
+    "bytes": 13585,
+    "raises": [
+      {
+        "from": 13434,
+        "to": 13585,
+        "reason": "README gains the front-door pointer to the new docs/job-cycle.md manual (issue #544); the file stands over its door budget as recorded debt and the pointer is the deliberate growth",
+        "issue": "#544"
+      }
+    ]
   },
   {
     "path": "docs/core.md",
