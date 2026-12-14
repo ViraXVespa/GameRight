@@ -13,7 +13,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 42107,
+    "bytes": 42231,
     "raises": [
       {
         "from": 35011,
@@ -44,6 +44,12 @@
         "to": 42107,
         "reason": "the doc routes command registration (definitions.py), its MCP ACCESS line (mcp.py), and its standalone-registry pin (test_federation.py) \u2014 the command's own growth, nothing else",
         "issue": "#557"
+      },
+      {
+        "from": 42107,
+        "to": 42231,
+        "reason": "Issue #567: the starter's self-created root \u2014 _starter_root and the on-its-face note in starter.py, the --root help naming the exception in definitions.py, and the three pinning tests in test_starter.py. The growth is the fix and its pins, not new debt by drift.",
+        "issue": "#567"
       }
     ]
   },
@@ -139,7 +145,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 111035,
+    "bytes": 113513,
     "raises": [
       {
         "from": 110355,
@@ -152,6 +158,12 @@
         "to": 111035,
         "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
         "issue": "#539"
+      },
+      {
+        "from": 111035,
+        "to": 113513,
+        "reason": "Issue #567: the starter's self-created root \u2014 _starter_root and the on-its-face note in starter.py, the --root help naming the exception in definitions.py, and the three pinning tests in test_starter.py. The growth is the fix and its pins, not new debt by drift.",
+        "issue": "#567"
       }
     ]
   },
@@ -333,7 +345,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_starter.py",
-    "bytes": 28198
+    "bytes": 30891,
+    "raises": [
+      {
+        "from": 28198,
+        "to": 30891,
+        "reason": "Issue #567: the starter's self-created root \u2014 _starter_root and the on-its-face note in starter.py, the --root help naming the exception in definitions.py, and the three pinning tests in test_starter.py. The growth is the fix and its pins, not new debt by drift.",
+        "issue": "#567"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_statusactive.py",
