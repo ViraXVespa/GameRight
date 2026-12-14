@@ -64,7 +64,7 @@ ship_definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
     "doc changelog", "doc mcp", "doc routes", "doc skills", "flow about", "flow check",
-    "flow gather", "flow steps",
+    "flow gather", "flow implement", "flow steps", "flow understand",
     "lint about", "lint blanks", "lint move", "lint requal", "lint split",
     "look facade", "look scenes", "look scripts",
     "prove build", "prove deps", "prove dupes", "prove extract", "prove gd-load",

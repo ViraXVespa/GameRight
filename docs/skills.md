@@ -73,6 +73,26 @@ variant changes wording only. The agent steps' languages
 declare the routes they serve (`Routes: local, cloud`): the
 routes whose agents can work a tree.
 
+## The Prove setup skills
+
+Two skills cover Prove's setup operations.
+**stand-up-prove-coverage** takes a project from a code
+map and no cases to the coverage read's four zeros —
+every area stood for by a live, routed, proved case,
+every shot state reached or skipped with its reason —
+declaring cases in the areas' own terms, using the
+derived `shot-<flow>` identities where they serve, and
+judging with evidence rather than exit codes alone.
+**add-prove-case** adds one case to a standing setup:
+the new area, behaviour or flow gets a case that covers
+a real area, routes on real paths, and stands proved in
+the ledger before it is called added. Both were measured
+before they shipped, under the skills programme's
+acceptance discipline: fresh agents given only the skill
+text performed each operation on a fixture project, the
+shipped coverage read scored the result, and the runs
+stand in the corpus below beside their no-skill controls.
+
 ## Where skills live
 
 One Markdown file per skill, in gameright-core's package

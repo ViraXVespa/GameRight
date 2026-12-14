@@ -311,11 +311,15 @@ ACCESS: dict[str, object] = {
     # steps renders the same read as the pipeline view; neither
     # executes a step and neither writes. flow gather executes
     # the gather step and writes the run record — a write, and
-    # MCP refuses it like the other executing surfaces.
+    # MCP refuses it like the other executing surfaces. flow
+    # understand and flow implement execute their steps the
+    # same way — writes both.
     "flow about": "read",
     "flow check": "read",
     "flow steps": "read",
     "flow gather": "write",
+    "flow understand": "write",
+    "flow implement": "write",
 }
 
 
