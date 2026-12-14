@@ -152,3 +152,20 @@ outside the record entirely: the block holds entries for
 the seven fingerprinted steps only — `--record` runs
 those seven, the ones owed — and the excluded three are
 run directly, each session, leaving no entry.
+
+**The set follows the tree's scenario**
+([setup.md](setup.md#scenario-profiles-a-setup-carries-what-its-scenario-needs)):
+a tree serving the shared profile adds the coordination
+verification steps — `status claims-check`, `status
+decisions-check`, `status gates-check` — as EXCLUDED
+steps of the same kind: their subject is the
+coordination state as it stands when they run, not a
+fixed tree input set, so no fingerprint can stand for
+them and they are re-run every session, leaving no entry
+in the block. A solo tree's set never carries them, and a
+tree with no recorded scenario renders exactly the set
+above. Changing the profile re-opens exactly the
+affected steps: the added steps stand owed, the dropped
+steps take no part, and the seven fingerprinted steps'
+verdicts stand across the change — the profile is not
+among their inputs.
