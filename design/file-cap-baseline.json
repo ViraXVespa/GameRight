@@ -13,7 +13,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 35011
+    "bytes": 36069,
+    "raises": [
+      {
+        "from": 35011,
+        "to": 36069,
+        "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
+        "issue": "#538"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/deps.py",
@@ -29,7 +37,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 31698
+    "bytes": 32742,
+    "raises": [
+      {
+        "from": 31698,
+        "to": 32742,
+        "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
+        "issue": "#538"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/session.py",
@@ -64,12 +80,32 @@
     "bytes": 30954
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/statuslanding.py",
+    "bytes": 19306,
+    "raises": [
+      {
+        "from": null,
+        "to": 19306,
+        "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
+        "issue": "#538"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/statusmechanism.py",
     "bytes": 37684
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 98532
+    "bytes": 99882,
+    "raises": [
+      {
+        "from": 98532,
+        "to": 99882,
+        "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
+        "issue": "#538"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusreceipts.py",
@@ -109,7 +145,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12127
+    "bytes": 12175,
+    "raises": [
+      {
+        "from": 12127,
+        "to": 12175,
+        "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
+        "issue": "#538"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_found.py",
@@ -150,6 +194,18 @@
   {
     "path": "packages/gameright-core/tests/test_statusgauges.py",
     "bytes": 24355
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statuslanding.py",
+    "bytes": 14844,
+    "raises": [
+      {
+        "from": null,
+        "to": 14844,
+        "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
+        "issue": "#538"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_statusmechanism.py",
