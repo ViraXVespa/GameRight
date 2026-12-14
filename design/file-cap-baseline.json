@@ -13,19 +13,37 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 36069,
+    "bytes": 38069,
     "raises": [
       {
         "from": 35011,
         "to": 36069,
         "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
         "issue": "#538"
+      },
+      {
+        "from": 36069,
+        "to": 38069,
+        "reason": "Issue #552 S1: the flow group lands in gameright-core \u2014 flowcheck.py and its test suite are new files; definitions.py, mcp.py and test_federation.py grow by the flow registrations, ACCESS entries and surface pins",
+        "issue": "#552"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/deps.py",
     "bytes": 22055
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
+    "bytes": 33478,
+    "raises": [
+      {
+        "from": null,
+        "to": 33478,
+        "reason": "Issue #552 S1: the flow group lands in gameright-core \u2014 flowcheck.py and its test suite are new files; definitions.py, mcp.py and test_federation.py grow by the flow registrations, ACCESS entries and surface pins",
+        "issue": "#552"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/found.py",
@@ -37,13 +55,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 32742,
+    "bytes": 33055,
     "raises": [
       {
         "from": 31698,
         "to": 32742,
         "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
         "issue": "#538"
+      },
+      {
+        "from": 32742,
+        "to": 33055,
+        "reason": "Issue #552 S1: the flow group lands in gameright-core \u2014 flowcheck.py and its test suite are new files; definitions.py, mcp.py and test_federation.py grow by the flow registrations, ACCESS entries and surface pins",
+        "issue": "#552"
       }
     ]
   },
@@ -145,13 +169,31 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12175,
+    "bytes": 12291,
     "raises": [
       {
         "from": 12127,
         "to": 12175,
         "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
         "issue": "#538"
+      },
+      {
+        "from": 12175,
+        "to": 12291,
+        "reason": "Issue #552 S1: the flow group lands in gameright-core \u2014 flowcheck.py and its test suite are new files; definitions.py, mcp.py and test_federation.py grow by the flow registrations, ACCESS entries and surface pins",
+        "issue": "#552"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_flowcheck.py",
+    "bytes": 20995,
+    "raises": [
+      {
+        "from": null,
+        "to": 20995,
+        "reason": "Issue #552 S1: the flow group lands in gameright-core \u2014 flowcheck.py and its test suite are new files; definitions.py, mcp.py and test_federation.py grow by the flow registrations, ACCESS entries and surface pins",
+        "issue": "#552"
       }
     ]
   },

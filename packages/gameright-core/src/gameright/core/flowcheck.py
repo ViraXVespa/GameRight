@@ -111,15 +111,14 @@ store in core's package data (``data/skills/<ref>.md``). A
 reference that resolves in neither is refused, naming the
 reference and both homes.
 
-The read's state is one of ``coherent`` (the declaration
-stands as written → PASS), ``defective`` (shape or coherence
-problems, all named → FAIL, and nothing runs over a defective
-declaration), and ``unverified`` (no declaration anywhere, or
-one that cannot be read → FAIL in plain words) — never a
-vacuous PASS over a pipeline the read did not read.
-Provenance rides on the verdict's face: the declaration's
-path, the tree, the read instant. The read writes nothing and
-runs no step.
+The read's state is one of ``coherent`` (PASS), ``defective``
+(shape or coherence problems, all named → FAIL; nothing runs
+over a defective declaration), and ``unverified`` (no
+declaration anywhere, or one that cannot be read → FAIL in
+plain words) — never a vacuous PASS over a pipeline the read
+did not read. Provenance rides on the verdict's face: the
+declaration's path, the tree, the read instant. The read
+writes nothing and runs no step.
 
 MCP classification (see ``gameright.core.mcp.ACCESS``): both
 flow commands are **read** — they read one declaration file
