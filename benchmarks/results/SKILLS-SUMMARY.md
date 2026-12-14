@@ -8,6 +8,7 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 | Operation | Skill | State |
 |---|---|---|
+| add-prove-case | add-prove-case | measured |
 | add-shot-flow | — | none |
 | attach-and-verify-mcp | — | none |
 | author-code-map-row | — | none |
@@ -18,11 +19,17 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 | resolve-dupes | — | none |
 | run-landing-check | — | none |
 | split-oversized-file | oversized-files | measured |
+| stand-up-prove-coverage | stand-up-prove-coverage | measured |
 | sweep-docs-budget | — | none |
 | triage-prove-failures | — | none |
 | write-changelog-entry | — | none |
 
 ## Runs
+
+### add-prove-case
+
+- with-skill: 1 run(s); 1 of 1 runs complete.
+- without-skill: 1 run(s); 1 of 1 runs complete.
 
 ### install-and-adopt
 
@@ -32,4 +39,9 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 ### split-oversized-file
 
 - with-skill: 1 run(s); 1 of 1 runs complete.
+- without-skill: 1 run(s); 1 of 1 runs complete.
+
+### stand-up-prove-coverage
+
+- with-skill: 2 run(s); 2 of 2 runs complete.
 - without-skill: 1 run(s); 1 of 1 runs complete.
