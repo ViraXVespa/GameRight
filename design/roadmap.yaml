@@ -188,7 +188,7 @@ items:
     title: "Portable Prove programme: user-configurable cases, routing, shots flows"
     pillar: P4
     issue: 545
-    status: planned
+    status: done
     group: prove
     want: >-
       Cases are per-tree data (design/prove_cases.yaml) judged by a closed
@@ -208,7 +208,7 @@ items:
     title: "prove gd-load: the RESULT token names the missing project file (trace X)"
     pillar: P4
     issue: 580
-    status: planned
+    status: done
     group: prove
     want: >-
       Round-3 trace X: the RESULT token godot=missing names a missing
@@ -219,7 +219,7 @@ items:
     title: "GUIP mechanics: steps as data, toggleable, benchmarked before Jan 1"
     pillar: P4
     issue: 552
-    status: planned
+    status: done
     group: guip
     want: >-
       Each step of the Gather–Understand–Implement–Prove flow is declared in
@@ -255,7 +255,7 @@ items:
     title: "Agent routes: Local / Cloud / Web incorporations, generated per agent"
     pillar: P4
     issue: 557
-    status: planned
+    status: done
     group: routes
     want: >-
       A route is a capability vector — reach, code access, execution,
@@ -269,7 +269,7 @@ items:
     title: "Guided scenario setup: the installation adjusts to the project's scenario"
     pillar: P4
     issue: 556
-    status: planned
+    status: done
     group: routes
     want: >-
       The starter takes the project's usage scenario (a shared multi-agent
@@ -327,7 +327,7 @@ items:
     title: "Docs: the closing set lives on the route page (traces V + W)"
     pillar: P4
     issue: 579
-    status: planned
+    status: done
     group: docs
     want: >-
       Round-3 traces V + W: the new-project route is found at once but
@@ -340,7 +340,7 @@ items:
     title: "Roadmap rework: the completion programme tracked on the roadmap"
     pillar: P4
     issue: 582
-    status: planned
+    status: done
     group: docs
     want: >-
       This rework: the audit of the whole completion programme against this
@@ -352,7 +352,7 @@ items:
     title: "Benchmark text: check-env's probe target, the WITHOUT arm's halves, the pin wording"
     pillar: P4
     issue: 581
-    status: planned
+    status: done
     group: benchmarks
     want: >-
       Round-3 traces Y + Z: benchmarks/README names check-env's probe
@@ -487,7 +487,7 @@ items:
     title: "look context: a nonexistent --root is disclosed on the run's face"
     pillar: P4
     issue: 554
-    status: planned
+    status: done
     group: findings
     want: >-
       look context with a nonexistent --root discloses the fact only when
@@ -515,7 +515,7 @@ items:
   - id: prove-published-catalogs
     title: "prove job installs published gameright, so catalogs fails on newer commands"
     issue: 489
-    status: planned
+    status: done
     want: >-
       The prove job installs published gameright, so catalogs fails on
       commands newer than the release. The registry-growth deadlock behind
