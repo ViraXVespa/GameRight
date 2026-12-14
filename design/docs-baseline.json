@@ -33,6 +33,14 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 63392
+    "bytes": 67926,
+    "raises": [
+      {
+        "from": 63392,
+        "to": 67926,
+        "reason": "Issue #538: docs/status.md gains the landing-check section",
+        "issue": "#538"
+      }
+    ]
   }
 ]
