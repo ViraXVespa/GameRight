@@ -10,6 +10,7 @@ the toolset (argument validation, the injected-availability
 refusal) run everywhere.
 """
 import io
+import os
 import sys
 import tempfile
 import unittest
@@ -516,6 +517,64 @@ class LayDownTests(unittest.TestCase):
         code, lines = run_cli(["setup", "starter", "--classify", "--root", str(self.root)])
         self.assertEqual(code, 0, lines)
         self.assertTrue(any(line.startswith("RESULT INFO") for line in lines))
+
+
+class SelfCreatedRootTests(unittest.TestCase):
+    """Issue #567: the starter creates its own root. Root
+    resolution demands a project marker, and the starter is
+    the command that creates the markers — so run bare in an
+    empty directory (the documented clean case) it takes the
+    working directory itself as the root and says so on its
+    face. The exception is the starter handler's alone: a
+    marked ancestor still wins, and every other command
+    still refuses no-root."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        self._cwd = os.getcwd()
+        self.addCleanup(os.chdir, self._cwd)
+
+    @unittest.skipUnless(DOC_AVAILABLE, "the doc toolset is not installed")
+    def test_bare_starter_in_an_empty_directory_creates_its_own_root(self):
+        os.chdir(self.root)
+        code, lines = run_cli(["setup", "starter"])
+        self.assertEqual(code, 0, lines)
+        self.assertTrue(
+            any("creates its own root" in line for line in lines), lines
+        )
+        result = [line for line in lines if line.startswith("RESULT")][-1]
+        self.assertTrue(result.startswith("RESULT PASS"), result)
+        self.assertIn("root_source=working-directory", result)
+        # The starter tree stands in the directory itself.
+        for rel in ("AGENTS.md", "SETUP_NOTES.md", "design/routes.yaml"):
+            self.assertTrue((self.root / rel).is_file(), rel)
+
+    @unittest.skipUnless(DOC_AVAILABLE, "the doc toolset is not installed")
+    def test_bare_starter_under_a_marked_ancestor_resolves_to_it(self):
+        (self.root / ".git").mkdir()
+        nested = self.root / "inner" / "deeper"
+        nested.mkdir(parents=True)
+        os.chdir(nested)
+        code, lines = run_cli(["setup", "starter"])
+        self.assertEqual(code, 0, lines)
+        self.assertFalse(
+            any("creates its own root" in line for line in lines), lines
+        )
+        result = [line for line in lines if line.startswith("RESULT")][-1]
+        self.assertNotIn("root_source", result)
+        # The lay-down anchored at the marked ancestor, not
+        # in the directory the command was run from.
+        self.assertTrue((self.root / "design" / "routes.yaml").is_file())
+        self.assertFalse((nested / "design").exists())
+
+    def test_another_command_bare_in_an_empty_directory_still_refuses(self):
+        os.chdir(self.root)
+        code, lines = run_cli(["doc", "changelog", "next"])
+        self.assertEqual(code, 1, lines)
+        self.assertIn("error=no-root", lines[-1])
+        self.assertEqual(list(self.root.iterdir()), [])
 
 
 class RefusalTests(unittest.TestCase):

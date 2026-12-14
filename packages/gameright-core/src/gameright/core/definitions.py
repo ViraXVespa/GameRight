@@ -100,7 +100,7 @@ def register(registry: Registry) -> None:
             args=(
                 Arg(
                     "root",
-                    help="Repo tree to lay the starter into (default: the project tree the working directory is in).",
+                    help="Repo tree to lay the starter into (default: the project tree the working directory is in — or, in an empty directory with no project tree above it, the working directory itself: the starter creates its own root).",
                 ),
                 Arg(
                     "topic",

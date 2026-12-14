@@ -128,7 +128,11 @@ file simple adoption creates is a file full adoption uses.
    marker (a `.git` entry, a `design/` folder, a
    `project.godot` file, or the changelog layout), and outside
    any tree the command
-   refuses in plain words rather than guessing. (The default
+   refuses in plain words rather than guessing. The one
+   exception is `gameright setup starter` — the command that
+   creates the markers: when no root resolves, it takes the
+   working directory itself as its root (an empty directory
+   is its clean case) and says so on its face. (The default
    used to be the checkout holding the *installed GameRight
    code* — for a pip install, the venv's `site-packages`, so a
    command run inside a game repo without `--root` searched the
