@@ -47,10 +47,10 @@ ordered path, each step's page named:
    host that cannot attach MCP servers at all is a fact to
    record in the setup record, not a step to skip silently.
 6. **Run the closing checks** — [closing-checks.md](closing-checks.md)
-   carries the set, self-contained: every check with its
-   expectation stated in place, for a brand-new tree and
-   for an existing repo where the two differ. The
-   expectations that surprise on a new tree: `gameright
+   carries the set, self-contained, every expectation
+   stated in place for a new tree and an existing repo
+   alike. The expectations that surprise on a new tree:
+   `gameright
    doc changelog next` FAILs `no base version` until the
    first release picks the anchor up (the tree's own
    `changelog/README.md`, laid down by the starter, states
@@ -67,8 +67,8 @@ ordered path, each step's page named:
    writes each check's verdict and input fingerprint into
    `SETUP_NOTES.md`, so the next session runs `gameright
    setup proof --check` first and re-runs only what
-   changed (closing-checks.md's proof-record section
-   states the flow and the table).
+   changed (the page's proof-record section states the
+   flow and the table).
 7. **Then grow.** As the first code lands: the code map's
    first row is authored by hand (adopting.md's step 4), and
    `gameright setup ci --check` goes stale as new capped
