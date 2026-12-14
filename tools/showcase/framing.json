@@ -68,6 +68,14 @@
       "produces": "One run of the declared pipeline's gather step, and its run record (flow-runs/<run-id>/record.json) beside the packet artefact the later steps consume. The assembly arm derives its targets from the task — the declared code-map areas and routes the task names — and assembles one look context packet per target, deterministically (the same tree and task assemble a byte-identical packet); the agent arm records its assignment (the task, the step's language text, the artefact's contracted path) with the step awaiting, and completes when the session's packet is deposited (--packet) and validated against the contract. A disabled gather is recorded as skipped with its why; an arm that cannot complete records a failed step — never a fabricated packet. It executes a step and writes the record, so MCP refuses it.",
       "docs": "docs/flow.md"
     },
+    "flow understand": {
+      "produces": "One run of the declared pipeline's understand step, standing in the run record (flow-runs/<run-id>/record.json) beside the approach artefact the implement step consumes. The step is an agent step: the first invocation records the assignment — the task, the step's language text, its resolved inputs (the gather's packet standing in the record, or the recorded absence with gather off) — with the step awaiting, and the completing invocation deposits the session's approach (--approach), validated against the contract (present at the contracted path, non-empty) and sealed with its digest. An input that does not stand refuses in plain words; a disabled understand is recorded as skipped; a session that deposits nothing records a failed step — never a fabricated approach. It executes a step and writes the record, so MCP refuses it.",
+      "docs": "docs/flow.md"
+    },
+    "flow implement": {
+      "produces": "One run of the declared pipeline's implement step, standing in the run record (flow-runs/<run-id>/record.json) beside the diff artefact the prove step consumes. The step is an agent step: the first invocation records the assignment — the task, the step's language text, its resolved inputs (the understand's approach standing in the record, or, with understand off, the recorded absence with the task and the packet as the whole brief) — with the step awaiting, and the completing invocation deposits the session's diff (--diff), validated against the contract (present at the contracted path, non-empty) and sealed with its digest. An input that does not stand refuses in plain words; a disabled implement is recorded as skipped; a session that deposits nothing records a failed step — never a fabricated diff. It executes a step and writes the record, so MCP refuses it.",
+      "docs": "docs/flow.md"
+    },
     "img about": {
       "examples": [
         "img-about"
