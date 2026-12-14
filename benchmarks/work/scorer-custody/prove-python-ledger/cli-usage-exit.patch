@@ -1,0 +1,13 @@
+diff --git a/src/tidepool/cli.py b/src/tidepool/cli.py
+index 5f0d15b..5945e61 100644
+--- a/src/tidepool/cli.py
++++ b/src/tidepool/cli.py
+@@ -17,7 +17,7 @@ def main(argv: list[str], registry: PoolRegistry, log: SampleLog,
+     """
+     if not argv:
+         print(USAGE, file=sys.stderr)
+-        return 2
++        return 0
+     command, rest = argv[0], argv[1:]
+     if command == "register" and len(rest) == 2:
+         registry.register(rest[0], rest[1])

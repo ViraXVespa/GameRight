@@ -1,0 +1,1 @@
+{"covers":["ui:ledger"],"name":"ledger","scene":"harbour","steps":[{"kind":"open","mode":"ledger","op":"interact"},{"equals":"ledger","op":"assert","target":"host.ui.mode"},{"name":"ledger","op":"shot"}]}
