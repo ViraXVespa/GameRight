@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 from gameright.core import cli
+from gameright.prove.cases import _case_entry
 from gameright.prove.prove import cases_listing, prove_cases, prove_coverage
 
 
@@ -233,6 +234,29 @@ checks:
 
     def test_case_not_a_mapping_refused(self):
         self.assert_refused("cases:\n  x: soon\n", "not a mapping of settings")
+
+    def test_colon_name_key_refused_with_the_hyphen_grammar(self):
+        # Issue #588's input: a kind:name written as a key.
+        # The parser splits the line on its first colon, so
+        # the entry arrives as the name's tail — the refusal
+        # names the real cause (one hyphenated word), never
+        # the misleading "not a mapping of settings".
+        text = "cases:\n  shot:pause:\n    covers: [ui]\n"
+        cases, problem = prove_cases(make_tree(case_text=text))
+        self.assertIsNone(cases)
+        self.assertIn("one word", problem)
+        self.assertIn("shot-pause", problem)
+        self.assertNotIn("not a mapping of settings", problem)
+
+    def test_colon_bearing_id_refused_by_the_name_check(self):
+        # A colon-bearing id is refused by the name check
+        # itself, wherever the id arrives from: the grammar
+        # the refusal names is the hyphen form only.
+        case, problem = _case_entry("shot:pause", {"covers": ["ui"]})
+        self.assertIsNone(case)
+        self.assertIn("one word", problem)
+        self.assertIn("shot-pause", problem)
+        self.assertNotIn("kind:name", problem)
 
     def test_expect_judge_without_lines_refused(self):
         self.assert_refused(
