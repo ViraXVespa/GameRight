@@ -1,0 +1,7 @@
+cases:
+  docs-coverage:
+    covers: [survey]
+    when: ["docs/*", "design/*"]
+    run: "python3 tools/check_docs.py"
+    judge: exit
+    why: "every module stands in the code map and the guide"

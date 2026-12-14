@@ -1,0 +1,21 @@
+steps:
+  gather:
+    kind: harness
+    impl: assembly
+    language: flow-gather-assembly
+  understand:
+    kind: agent
+    language: flow-understand
+    needs: [packet, task]
+    produces: [approach]
+  implement:
+    kind: agent
+    language: flow-implement
+    needs: [task, approach]
+    produces: [diff]
+  prove:
+    kind: harness
+    impl: prove-cases
+    language: flow-prove
+    needs: [diff]
+    produces: [verdicts]

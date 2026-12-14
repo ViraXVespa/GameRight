@@ -1,0 +1,1 @@
+functions=build_report,render_report
