@@ -159,7 +159,7 @@ def run_gather(root: Path, declaration: str, **kwargs):
 
 
 def record_of(root: Path, run_id: str = "run1") -> dict:
-    path = root / "design" / "flow-runs" / run_id / "record.json"
+    path = root / "flow-runs" / run_id / "record.json"
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -249,7 +249,7 @@ class AssemblyRunTests(unittest.TestCase):
             self.assertEqual(status, "PASS", lines)
             self.assertEqual(fields["state"], "done")
             self.assertEqual(fields["arm"], "assembly")
-            packet_path = root / "design" / "flow-runs" / "run1" / "packet.md"
+            packet_path = root / "flow-runs" / "run1" / "packet.md"
             data = packet_path.read_bytes()
             self.assertEqual(fields["sha256"], hashlib.sha256(data).hexdigest())
             entry = gather_entry(root)
@@ -285,7 +285,7 @@ class AssemblyRunTests(unittest.TestCase):
             self.assertEqual(entry["state"], "failed")
             self.assertIn("gameright-look", entry["detail"])
             self.assertFalse(
-                (root / "design" / "flow-runs" / "run1" / "packet.md").exists()
+                (root / "flow-runs" / "run1" / "packet.md").exists()
             )
 
 
@@ -303,10 +303,10 @@ class AgentRunTests(unittest.TestCase):
             self.assertEqual(assignment["language"], "flow-gather-agent")
             self.assertIn("Gather — agent", assignment["language_text"])
             self.assertEqual(
-                assignment["artefact"], "design/flow-runs/run1/packet.md"
+                assignment["artefact"], "flow-runs/run1/packet.md"
             )
             self.assertFalse(
-                (root / "design" / "flow-runs" / "run1" / "packet.md").exists()
+                (root / "flow-runs" / "run1" / "packet.md").exists()
             )
 
     def test_a_stub_session_depositing_a_packet_seals_the_step(self):
@@ -420,7 +420,7 @@ class SkipAndRefusalTests(unittest.TestCase):
             self.assertEqual(entry["state"], "skipped")
             self.assertIn("no-gather control arm", entry["detail"])
             self.assertFalse(
-                (root / "design" / "flow-runs" / "run1" / "packet.md").exists()
+                (root / "flow-runs" / "run1" / "packet.md").exists()
             )
 
     def test_a_gather_with_no_core_arm_is_refused_and_writes_nothing(self):
@@ -430,7 +430,7 @@ class SkipAndRefusalTests(unittest.TestCase):
             self.assertEqual(status, "FAIL", lines)
             self.assertEqual(fields["error"], "no-g-arm")
             self.assertIsNone(record)
-            self.assertFalse((root / "design" / "flow-runs").exists())
+            self.assertFalse((root / "flow-runs").exists())
 
     def test_no_gather_step_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -446,7 +446,7 @@ class SkipAndRefusalTests(unittest.TestCase):
             status, lines, fields, _r = run_gather(root, broken)
             self.assertEqual(status, "FAIL", lines)
             self.assertEqual(fields["error"], "defective-declaration")
-            self.assertFalse((root / "design" / "flow-runs").exists())
+            self.assertFalse((root / "flow-runs").exists())
 
     def test_a_bad_run_id_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

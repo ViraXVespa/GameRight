@@ -740,7 +740,7 @@ def register(registry: Registry) -> None:
         Command(
             name="gather",
             group="flow",
-            help="Run the declared pipeline's gather step once, under its selected arm, and write the run record (design/flow-runs/<run-id>/): the assembly arm derives its targets from the task and assembles the packet deterministically; the agent arm assigns the step's language and completes when the session's packet is deposited (--packet FILE) at the contracted path. A disabled gather is recorded as skipped; an arm that cannot complete records a failed step — never a fabricated packet. Local only: it executes a step and writes the record, and MCP refuses it.",
+            help="Run the declared pipeline's gather step once, under its selected arm, and write the run record (flow-runs/<run-id>/): the assembly arm derives its targets from the task and assembles the packet deterministically; the agent arm assigns the step's language and completes when the session's packet is deposited (--packet FILE) at the contracted path. A disabled gather is recorded as skipped; an arm that cannot complete records a failed step — never a fabricated packet. Local only: it executes a step and writes the record, and MCP refuses it.",
             handler="gameright.core.flowrun:flow_gather",
             args=(
                 Arg(
@@ -765,7 +765,7 @@ def register(registry: Registry) -> None:
                 ),
                 Arg(
                     "run",
-                    help="The run's id: the run stands under design/flow-runs/<id>/ — continue that run (an awaiting agent gather is completed by naming its run with --packet), or start a new run under the id. Default: a fresh id from the instant.",
+                    help="The run's id: the run stands under flow-runs/<id>/ — continue that run (an awaiting agent gather is completed by naming its run with --packet), or start a new run under the id. Default: a fresh id from the instant.",
                 ),
                 Arg(
                     "packet",

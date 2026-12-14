@@ -13,7 +13,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 47010,
+    "bytes": 46996,
     "raises": [
       {
         "from": 35011,
@@ -107,12 +107,18 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowrun.py",
-    "bytes": 35128,
+    "bytes": 35437,
     "raises": [
       {
         "from": null,
         "to": 35128,
         "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery (the arms parser, the application read, the handler wiring); definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group. Re-banked on the merged tree after origin/main (0.3.2 shipped, #577 landed) moved the baseline",
+        "issue": "#552"
+      },
+      {
+        "from": 35128,
+        "to": 35437,
+        "reason": "Issue #552 S3 correction before merge: the run record moves from design/flow-runs/ to flow-runs/ at the tree root \u2014 under design/ the assembly builder's docs sweep fed each run the previous run's packet, breaking successive-run determinism; flowrun.py grows by the docstring recording why the record stands outside every sweep, and definitions.py/test_flowrun.py shrink by the shorter path",
         "issue": "#552"
       }
     ]
@@ -411,7 +417,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowrun.py",
-    "bytes": 26799,
+    "bytes": 26715,
     "raises": [
       {
         "from": null,

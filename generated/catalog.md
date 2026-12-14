@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 119 commands · sha256: 6cf58258e12d5a01bd2d631bfb9bf531e7cbb3e26335524d033e53a775cd170d
+Producer: gameright 0.3.2 · registry: 119 commands · sha256: 5505e0bea8c9ed6dfd2bbf4bd5221212aa947623c8427a880cf9565a9e7d0765
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1434,7 +1434,7 @@ Arguments:
 
 ### `gameright flow gather`
 
-Run the declared pipeline's gather step once, under its selected arm, and write the run record (design/flow-runs/<run-id>/): the assembly arm derives its targets from the task and assembles the packet deterministically; the agent arm assigns the step's language and completes when the session's packet is deposited (--packet FILE) at the contracted path. A disabled gather is recorded as skipped; an arm that cannot complete records a failed step — never a fabricated packet. Local only: it executes a step and writes the record, and MCP refuses it.
+Run the declared pipeline's gather step once, under its selected arm, and write the run record (flow-runs/<run-id>/): the assembly arm derives its targets from the task and assembles the packet deterministically; the agent arm assigns the step's language and completes when the session's packet is deposited (--packet FILE) at the contracted path. A disabled gather is recorded as skipped; an arm that cannot complete records a failed step — never a fabricated packet. Local only: it executes a step and writes the record, and MCP refuses it.
 
 Arguments:
 
@@ -1443,7 +1443,7 @@ Arguments:
 - `--experiment` (option, str) — An experiment descriptor to read with the declaration: variants: {step: variant} and arms: {gather: assembly|agent}, selecting the step's language variant and the gather arm over the declaration's own — the benchmark arm's data form. The run names every selection it applied.
 - `--task` (option, str) — The task the run exists for — the run's seed, in words: the gather derives its targets from it. A continuing run (--run) may omit it: the record carries its task.
 - `--task-file` (option, str) — A file holding the task text, read instead of --task.
-- `--run` (option, str) — The run's id: the run stands under design/flow-runs/<id>/ — continue that run (an awaiting agent gather is completed by naming its run with --packet), or start a new run under the id. Default: a fresh id from the instant.
+- `--run` (option, str) — The run's id: the run stands under flow-runs/<id>/ — continue that run (an awaiting agent gather is completed by naming its run with --packet), or start a new run under the id. Default: a fresh id from the instant.
 - `--packet` (option, str) — Agent arm only: the packet file the agent session produced, deposited as the run's packet artefact and validated against the step's contract (present at the contracted path, non-empty).
 
 ### `gameright flow steps`
