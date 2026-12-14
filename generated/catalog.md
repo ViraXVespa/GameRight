@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 119 commands · sha256: 37a3add9e1e2cace2b91a2f80122d881cd1c8d8853dd5a4575f785d496eb7208
+Producer: gameright 0.3.2 · registry: 121 commands · sha256: 1557256958fbc41cfd89cf110f02df3e1f67b4a319c43b5083f0c142b2ef00ef
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1448,6 +1448,20 @@ Arguments:
 - `--run` (option, str) — The run's id: the run stands under flow-runs/<id>/ — continue that run (an awaiting agent gather is completed by naming its run with --packet), or start a new run under the id. Default: a fresh id from the instant.
 - `--packet` (option, str) — Agent arm only: the packet file the agent session produced, deposited as the run's packet artefact and validated against the step's contract (present at the contracted path, non-empty).
 
+### `gameright flow implement`
+
+Run the declared pipeline's implement step once and write the run record (flow-runs/<run-id>/): the step is an agent step — the first invocation records the assignment (the task, the step's language text, its resolved inputs: the understand's approach standing in the record, or — with understand off — the recorded absence, with the task and the packet as the whole brief) with the step awaiting; the completing invocation deposits the session's diff (--diff FILE) at the contracted path, validated against the contract (present, non-empty) and sealed into the record. An input that does not stand refuses in plain words; a disabled implement is recorded as skipped. Local only: it executes a step and writes the record, and MCP refuses it.
+
+Arguments:
+
+- `--root` (option, str) — The tree whose pipeline is declared (default: the project tree the working directory is in).
+- `--config` (option, str) — The flow declaration to read, named directly: overrides the design/flow.yaml default.
+- `--experiment` (option, str) — An experiment descriptor to read with the declaration: variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The run names every selection it applied.
+- `--task` (option, str) — The task the run exists for — the run's seed, in words. A continuing run (--run) may omit it: the record carries its task.
+- `--task-file` (option, str) — A file holding the task text, read instead of --task.
+- `--run` (option, str) — The run's id: the run stands under flow-runs/<id>/ — continue that run (an awaiting implement is completed by naming its run with --diff), or start a new run under the id. Default: a fresh id from the instant.
+- `--diff` (option, str) — The diff file the agent session produced, deposited as the run's diff artefact and validated against the step's contract (present at the contracted path, non-empty).
+
 ### `gameright flow steps`
 
 Render the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead. An experiment descriptor (--experiment PATH) may select step-language variants over the declaration without editing it.
@@ -1457,3 +1471,17 @@ Arguments:
 - `--root` (option, str) — The tree whose pipeline is declared (default: the project tree the working directory is in).
 - `--config` (option, str) — The flow declaration to read, named directly: overrides the design/flow.yaml default.
 - `--experiment` (option, str) — An experiment descriptor to read with the declaration: a file naming variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The read names every selection it applied.
+
+### `gameright flow understand`
+
+Run the declared pipeline's understand step once and write the run record (flow-runs/<run-id>/): the step is an agent step — the first invocation records the assignment (the task, the step's language text, its resolved inputs: the gather's packet standing in the record, or the recorded absence with gather off) with the step awaiting; the completing invocation deposits the session's approach (--approach FILE) at the contracted path, validated against the contract (present, non-empty) and sealed into the record. An input that does not stand refuses in plain words; a disabled understand is recorded as skipped. Local only: it executes a step and writes the record, and MCP refuses it.
+
+Arguments:
+
+- `--root` (option, str) — The tree whose pipeline is declared (default: the project tree the working directory is in).
+- `--config` (option, str) — The flow declaration to read, named directly: overrides the design/flow.yaml default.
+- `--experiment` (option, str) — An experiment descriptor to read with the declaration: variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The run names every selection it applied.
+- `--task` (option, str) — The task the run exists for — the run's seed, in words. A continuing run (--run) may omit it: the record carries its task.
+- `--task-file` (option, str) — A file holding the task text, read instead of --task.
+- `--run` (option, str) — The run's id: the run stands under flow-runs/<id>/ — continue that run (an awaiting understand is completed by naming its run with --approach), or start a new run under the id. Default: a fresh id from the instant.
+- `--approach` (option, str) — The approach file the agent session produced, deposited as the run's approach artefact and validated against the step's contract (present at the contracted path, non-empty).
