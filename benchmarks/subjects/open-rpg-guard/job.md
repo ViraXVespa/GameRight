@@ -16,7 +16,9 @@ ran (`prompt: a|b`) and its SHA-256 (`prompt_sha256`). The arms differ
 only in the starting tree and the environment, which is controlled per
 arm (suite README, Environment control): WITHOUT has neither the
 `gameright` CLI on PATH nor a GameRight MCP server configured; the
-with arms have the PyPI-installed CLI and the MCP surface enabled and
+with arms have the run's own PyPI-installed CLI on PATH (inherited
+from the run's setup — job cells never install; suite README, *The
+install topology*) and the MCP surface enabled and
 verified connected before the prompt is given — a with-arm run on a
 silently-dead MCP surface is invalid and re-run, never recorded. The
 verified environment is recorded in each run row, and `record.py`
@@ -56,8 +58,12 @@ arm under B. Results are reported per prompt, never blended.
 `checks/check.sh <tree> [arena-path] [custody-file]` — exit 0 is
 success. The check's expected values (the driver's numbers, the
 entry's version, headers, and keyword) are scorer-side custody
-(#483): they are not in this repo, and the scorer supplies the
-custody file at scoring time (third argument, or `$GUARD_CUSTODY`).
+(#483): they live in the custody home committed to this repo
+(`benchmarks/work/scorer-custody/`; suite README, *Scoring
+keys*), never in a subject tree or a run tree. The custody file
+is `open-rpg-guard-expected.txt` in that home; the scorer
+supplies it at scoring time (third argument, or
+`$GUARD_CUSTODY`).
 Without it the check refuses to run — there are no default
 expected values in the tree. The run procedure never hands a run
 session the custody path. Four phases:

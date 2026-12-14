@@ -7,6 +7,42 @@ Take all of it, or only the toolsets you need — every toolset
 stands on `gameright-core`, and the CLI surface you get is
 exactly the toolsets you installed.
 
+## The environment it lives in
+
+Install GameRight into a Python virtual environment that
+belongs to the project — create it in the project, activate
+it, and install there:
+
+```
+python3 -m venv .venv
+source .venv/bin/activate      # Scripts\activate on Windows
+pip install gameright
+```
+
+The environment is the project's own: the install serves that
+project and nothing else, and the version it carries is the
+project's to report (`gameright --version`). A system-wide
+install is not the expected shape — and on a growing number
+of systems it is not available at all: an externally managed
+system Python (PEP 668) refuses a bare `pip install` outright,
+which is the refusal a venv answers. (`pipx install gameright`
+is the machine-level alternative when one CLI for the machine,
+rather than per project, is genuinely what is wanted.)
+
+If an install fails with "No space left on device" while
+unpacking, despite free space on the disk the project sits
+on, the constraint is pip's temporary directory: point
+`TMPDIR` at a roomier directory and retry.
+
+**Which install for a project that does not exist yet:**
+classify by what the project will be. A project that will be
+a Godot game takes the full install even while it is still
+empty; the generic-only path is for projects that will not be
+Godot projects. An undecided project takes the full install —
+the generic toolsets are a subset of it, nothing has to be
+undone when the engine choice lands, and `prove deps` judges
+only the toolsets actually installed either way.
+
 ## Everything
 
 ```

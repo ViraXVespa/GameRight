@@ -61,9 +61,13 @@ every handler resolves, every command is in the CLI parser, MCP tool names are u
 RESULT PASS commands=84 problems=0
 ```
 
-Every one of the 84 registered commands resolves to a real
+Every registered command resolves to a real
 handler and is present in the CLI parser — the catalogue cannot
-claim a command the tool does not have.
+claim a command the tool does not have. (84 commands in the
+0.2.3 run captured above; the count is the registry's size at
+the version you run, and grows as commands are added — a
+higher count on a newer install is the tool growing, not a
+wrong install.)
 
 **2. The project's paperwork checks itself.**
 
