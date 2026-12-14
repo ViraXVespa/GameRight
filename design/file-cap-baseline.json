@@ -179,7 +179,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_deps.py",
-    "bytes": 28963
+    "bytes": 29184,
+    "raises": [
+      {
+        "from": 28963,
+        "to": 29184,
+        "reason": "Issue #539: the deps manifest pins in test_deps.py grew with the godot declaration they pin",
+        "issue": "#539"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
