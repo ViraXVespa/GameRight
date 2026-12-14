@@ -420,3 +420,62 @@ and `gameright setup starter` lays that same default
 selection down for a new adoption (issue #274), so an
 adopting tree runs the umbrella under a declared ruleset
 from its first day.
+
+## The prove cases: `design/prove_cases.yaml`
+
+The ruleset tunes the built-in checks; the *cases* are the
+tree's own (issue #545 — the prove programme). A tree declares
+its cases in `design/prove_cases.yaml`, a sibling of the
+ruleset written in the same routes-subset YAML and held to
+the same refusal discipline: a declaration the format cannot
+carry is refused in plain words before anything is read from
+it, never partially applied and never silently replaced by a
+default. Each case names:
+
+- `covers: [areas]` — the `design/code-map.md` systems-table
+  areas the case stands for. An area the code map does not
+  declare is a refusal, not a finding: the declaration and
+  the map disagree about the tree's own vocabulary.
+- `when: [patterns]` — the case's route: fnmatch patterns
+  over the tree's paths, `*` spanning folders. `when: ["*"]`
+  is the always class. A case with no route at all is not a
+  refusal — it is a coverage finding (below).
+- `when_status: [D, R]` — git-status triggers for changes no
+  path pattern can name: `D` a deletion, `R` a rename.
+- `run:` — what runs: either the name of a registered prove
+  check (`catalogs`, `contracts`, …) or the project's own
+  command line. A bare word naming neither is refused.
+- `judge:` — how the run is judged, from a closed vocabulary:
+  `exit` (the exit code alone), `result` (the command's own
+  RESULT verdict), `expect` (lines the output must or must
+  not carry, via `expect_present:` / `expect_absent:`), and
+  `shot` (a shot flow, named by `flow:` — declared now; shot
+  cases run in a later slice of the programme).
+- `why:` — the claim the case proves, in the tree's own
+  words.
+- `classes: [...]` — the failure classes (above) a failure
+  of this case carries.
+- `enabled: false`, or `skip:` with its reason — the never
+  classes. A skip without a reason is refused: an unexplained
+  skip is exactly the hole coverage exists to name.
+
+Declaration order is run order.
+
+Two reads ship with the declaration; neither runs anything:
+
+- `gameright prove cases` — the routing table as a view:
+  every declared case with its areas, its route, its judge
+  and what runs, skips and disables named as such.
+- `gameright prove coverage` — the declaration counted
+  against the tree: per code-map area the live, skipped and
+  disabled cases standing for it; the uncovered areas; the
+  unrouted cases (no route that can fire in this tree); the
+  judge kinds in use. Full coverage is four zeros — uncovered
+  areas, unrouted cases, unproved cases, unreached shot
+  states without a reason. This read counts the first two;
+  unproved cases ride the case runner's verdict ledger and
+  shot states ride the shot cases, both later slices, and
+  until they land the verdict's face renders them
+  `not-counted` rather than as zeros it has not measured. A
+  tree with no declaration, or no readable code map, gets an
+  unverified INFO — never a vacuous full-coverage claim.

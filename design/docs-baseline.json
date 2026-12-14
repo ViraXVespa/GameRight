@@ -73,13 +73,19 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 22913,
+    "bytes": 25875,
     "raises": [
       {
         "from": 22672,
         "to": 22913,
         "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
         "issue": "#543"
+      },
+      {
+        "from": 22913,
+        "to": 25875,
+        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree: docs/prove.md gains the prove-cases declaration and coverage section the two new commands document.",
+        "issue": "#545"
       }
     ]
   },
