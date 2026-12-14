@@ -37,13 +37,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 32742,
+    "bytes": 32799,
     "raises": [
       {
         "from": 31698,
         "to": 32742,
         "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
         "issue": "#538"
+      },
+      {
+        "from": 32742,
+        "to": 32799,
+        "reason": "Prove programme S1 (issue #545): the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage).",
+        "issue": "#545"
       }
     ]
   },
@@ -480,12 +486,44 @@
     "bytes": 31198
   },
   {
+    "path": "packages/gameright-prove/src/gameright/prove/casecoverage.py",
+    "bytes": 11013,
+    "raises": [
+      {
+        "from": null,
+        "to": 11013,
+        "reason": "Prove programme S1 (issue #545): the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage).",
+        "issue": "#545"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/cases.py",
+    "bytes": 18973,
+    "raises": [
+      {
+        "from": null,
+        "to": 18973,
+        "reason": "Prove programme S1 (issue #545): the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage).",
+        "issue": "#545"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-prove/src/gameright/prove/clusterreport.py",
     "bytes": 15371
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 10352
+    "bytes": 11530,
+    "raises": [
+      {
+        "from": 10352,
+        "to": 11530,
+        "reason": "Prove programme S1 (issue #545): the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage).",
+        "issue": "#545"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
@@ -505,7 +543,15 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 13871
+    "bytes": 14807,
+    "raises": [
+      {
+        "from": 13871,
+        "to": 14807,
+        "reason": "Prove programme S1 (issue #545): the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage).",
+        "issue": "#545"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
@@ -514,6 +560,24 @@
   {
     "path": "packages/gameright-prove/tests/test_botstatus.py",
     "bytes": 18638
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_cases.py",
+    "bytes": 15970,
+    "raises": [
+      {
+        "from": null,
+        "to": 14840,
+        "reason": "Prove programme S1 (issue #545): the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage).",
+        "issue": "#545"
+      },
+      {
+        "from": 14840,
+        "to": 15970,
+        "reason": "Prove programme S1 (issue #545): test_cases.py grows by its two CLI dispatch tests, which the command-coverage guard (issue #310) requires so prove cases / prove coverage are suite-referenced, not guard-only.",
+        "issue": "#545"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/tests/test_clusterreport.py",

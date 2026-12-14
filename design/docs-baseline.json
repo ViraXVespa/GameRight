@@ -33,7 +33,15 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 22672
+    "bytes": 25634,
+    "raises": [
+      {
+        "from": 22672,
+        "to": 25634,
+        "reason": "Prove programme S1 (issue #545): docs/prove.md gains the prove-cases declaration and coverage section the two new commands document.",
+        "issue": "#545"
+      }
+    ]
   },
   {
     "path": "docs/roadmaps.md",
