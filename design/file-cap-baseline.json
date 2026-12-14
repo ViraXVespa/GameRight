@@ -16,7 +16,7 @@
       {
         "from": 37979,
         "to": 39643,
-        "reason": "Issue #556: the guided scenario setup \u2014 scenarioprofile.py (the profiles' machine home) and its suite test_scenarioprofile.py land at family size; starter.py, setupproof.py, cisetup.py, ciworkflow.py and definitions.py grow by the feature itself (the --scenario plan input and its record block, the profile-following closing set, the coordination CI surfaces and their registration) \u2014 the feature's own bytes, no slack to cut",
+        "reason": "Issue #556 merged with origin/main (#557 S4 skills route dimension, #580): the merged tree's standing files re-banked \u2014 starter.py, definitions.py and test_starter.py carry the union of the guided scenario setup and the skills route dimension, each file grown by exactly the two changes' additions",
         "issue": "#556"
       }
     ]
@@ -34,14 +34,14 @@
       {
         "from": 11167,
         "to": 11616,
-        "reason": "Issue #556: the guided scenario setup \u2014 scenarioprofile.py (the profiles' machine home) and its suite test_scenarioprofile.py land at family size; starter.py, setupproof.py, cisetup.py, ciworkflow.py and definitions.py grow by the feature itself (the --scenario plan input and its record block, the profile-following closing set, the coordination CI surfaces and their registration) \u2014 the feature's own bytes, no slack to cut",
+        "reason": "Issue #556 merged with origin/main (#557 S4 skills route dimension, #580): the merged tree's standing files re-banked \u2014 starter.py, definitions.py and test_starter.py carry the union of the guided scenario setup and the skills route dimension, each file grown by exactly the two changes' additions",
         "issue": "#556"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 50126,
+    "bytes": 50489,
     "raises": [
       {
         "from": 35011,
@@ -111,8 +111,14 @@
       },
       {
         "from": 48072,
-        "to": 50126,
-        "reason": "Issue #556: the guided scenario setup \u2014 scenarioprofile.py (the profiles' machine home) and its suite test_scenarioprofile.py land at family size; starter.py, setupproof.py, cisetup.py, ciworkflow.py and definitions.py grow by the feature itself (the --scenario plan input and its record block, the profile-following closing set, the coordination CI surfaces and their registration) \u2014 the feature's own bytes, no slack to cut",
+        "to": 48435,
+        "reason": "issue #557 slice S4: skills.py gains the route dimension (Routes header, variant files, deterministic resolution) and definitions.py gains the doc skills --route argument; the test growth was cut instead (the skills tests split under the floor)",
+        "issue": "#557"
+      },
+      {
+        "from": 48435,
+        "to": 50489,
+        "reason": "Issue #556 merged with origin/main (#557 S4 skills route dimension, #580): the merged tree's standing files re-banked \u2014 starter.py, definitions.py and test_starter.py carry the union of the guided scenario setup and the skills route dimension, each file grown by exactly the two changes' additions",
         "issue": "#556"
       }
     ]
@@ -262,8 +268,20 @@
       {
         "from": 21227,
         "to": 23475,
-        "reason": "Issue #556: the guided scenario setup \u2014 scenarioprofile.py (the profiles' machine home) and its suite test_scenarioprofile.py land at family size; starter.py, setupproof.py, cisetup.py, ciworkflow.py and definitions.py grow by the feature itself (the --scenario plan input and its record block, the profile-following closing set, the coordination CI surfaces and their registration) \u2014 the feature's own bytes, no slack to cut",
+        "reason": "Issue #556 merged with origin/main (#557 S4 skills route dimension, #580): the merged tree's standing files re-banked \u2014 starter.py, definitions.py and test_starter.py carry the union of the guided scenario setup and the skills route dimension, each file grown by exactly the two changes' additions",
         "issue": "#556"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/skills.py",
+    "bytes": 13800,
+    "raises": [
+      {
+        "from": null,
+        "to": 13800,
+        "reason": "issue #557 slice S4: skills.py gains the route dimension (Routes header, variant files, deterministic resolution) and definitions.py gains the doc skills --route argument; the test growth was cut instead (the skills tests split under the floor)",
+        "issue": "#557"
       }
     ]
   },
@@ -310,7 +328,7 @@
       {
         "from": 129974,
         "to": 138117,
-        "reason": "Issue #556: the guided scenario setup \u2014 scenarioprofile.py (the profiles' machine home) and its suite test_scenarioprofile.py land at family size; starter.py, setupproof.py, cisetup.py, ciworkflow.py and definitions.py grow by the feature itself (the --scenario plan input and its record block, the profile-following closing set, the coordination CI surfaces and their registration) \u2014 the feature's own bytes, no slack to cut",
+        "reason": "Issue #556 merged with origin/main (#557 S4 skills route dimension, #580): the merged tree's standing files re-banked \u2014 starter.py, definitions.py and test_starter.py carry the union of the guided scenario setup and the skills route dimension, each file grown by exactly the two changes' additions",
         "issue": "#556"
       }
     ]
@@ -542,7 +560,7 @@
       {
         "from": null,
         "to": 16438,
-        "reason": "Issue #556: the guided scenario setup \u2014 scenarioprofile.py (the profiles' machine home) and its suite test_scenarioprofile.py land at family size; starter.py, setupproof.py, cisetup.py, ciworkflow.py and definitions.py grow by the feature itself (the --scenario plan input and its record block, the profile-following closing set, the coordination CI surfaces and their registration) \u2014 the feature's own bytes, no slack to cut",
+        "reason": "Issue #556 merged with origin/main (#557 S4 skills route dimension, #580): the merged tree's standing files re-banked \u2014 starter.py, definitions.py and test_starter.py carry the union of the guided scenario setup and the skills route dimension, each file grown by exactly the two changes' additions",
         "issue": "#556"
       }
     ]
@@ -785,7 +803,15 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/gates.py",
-    "bytes": 46156
+    "bytes": 46284,
+    "raises": [
+      {
+        "from": 46156,
+        "to": 46284,
+        "reason": "#580: the not-a-project token fix (2-line comment + longer field key in gates.py; the distinctness test pins in test_gates.py)",
+        "issue": "#580"
+      }
+    ]
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/lint.py",
@@ -825,7 +851,15 @@
   },
   {
     "path": "packages/gameright-godot/tests/test_gates.py",
-    "bytes": 32377
+    "bytes": 33000,
+    "raises": [
+      {
+        "from": 32377,
+        "to": 33000,
+        "reason": "#580: the not-a-project token fix (2-line comment + longer field key in gates.py; the distinctness test pins in test_gates.py)",
+        "issue": "#580"
+      }
+    ]
   },
   {
     "path": "packages/gameright-godot/tests/test_lint.py",
