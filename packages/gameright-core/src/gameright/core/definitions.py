@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -301,6 +301,50 @@ def register(registry: Registry) -> None:
                     "repo",
                     many=True,
                     help="Watch this repo (owner/name) instead of the configured pool; repeatable.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="dispatch",
+            group="status",
+            help="Render the brief for one dispatch record: the entry (--entry PATH, one file in the dispatch store) is read, and its authority quote is resolved verbatim against its cited source (a GitHub issue or comment URL, or a file: citation into the watching tree) in this run. On a pass the brief prints — her words first, under their citation, then main's gloss under its own label, so no dispatch goes out carrying words attributed to her that are not hers. An entry recorded as main's own direction (authority: none) renders with that fact labelled on its face. On an unresolved quote, a defective entry, or an unreadable source, the render refuses in plain words and no brief exists. Reads only — the brief prints to output and nothing is written.",
+            handler="gameright.core.statusdispatch:dispatch_render",
+            args=(
+                Arg(
+                    "entry",
+                    help="The dispatch entry file to render (its path, as given). File citations in the entry resolve against the tree that holds its store.",
+                ),
+                Arg(
+                    "root",
+                    help="The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Used for file citations when the entry does not stand in a dispatch.d store.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="dispatch-check",
+            group="status",
+            help="Verify the dispatch store: every entry (--store PATH, or the path design/status.yaml declares under dispatch:, or dispatch.d at the watching tree's root) is read in its shape — authority, target, date, gates, and the scope gloss under its own heading — and every authority quote is resolved verbatim against its cited source in this run. A citation with no quote is missing-quote; a quote with no resolvable citation is uncited-quote; a quote the source does not carry character for character is unresolved-quote. The gates half compares every gate an entry names with the approval-gates registry (--registry PATH, or as gates-check resolves it): a gate the entry claims stood RELEASED while the registry reads it otherwise is a named defect; a gate released since the dispatch is a note. A store or source that cannot be read is unverified, never a pass; a store with its declaration and no entries yet is sound at zero, and says so. Reads only — nothing is written and no watermark moves.",
+            handler="gameright.core.statusdispatch:dispatch_check",
+            args=(
+                Arg(
+                    "root",
+                    help="The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused for the store when --store names it directly; the config still resolves the registry path unless --registry is given.",
+                ),
+                Arg(
+                    "requester",
+                    help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its dispatch: and gates: paths win over the top-level ones.",
+                ),
+                Arg(
+                    "store",
+                    help="The dispatch store directory to verify, named directly: overrides the configured dispatch: path and the dispatch.d default.",
+                ),
+                Arg(
+                    "registry",
+                    help="The approval-gates registry the gates half compares against, named directly: overrides the configured gates: path and the gates.md default.",
                 ),
             ),
         )

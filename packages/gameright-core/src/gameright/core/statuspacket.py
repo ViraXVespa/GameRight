@@ -149,10 +149,11 @@ MECHANISM_KINDS = ("queue", "cron", "worker")
 _CONFIG_KEYS = (
     "mode", "read", "repos", "requesters", "checkouts",
     "deadlines", "checkpoint", "bullets", "mechanisms", "gates",
+    "dispatch",
 )
 _PROFILE_KEYS = (
     "mode", "repos", "read", "deadlines", "checkpoint", "bullets",
-    "mechanisms", "gates",
+    "mechanisms", "gates", "dispatch",
 )
 
 
@@ -249,6 +250,7 @@ class Profile:
     bullets: str = ""
     mechanisms: dict[str, str] = field(default_factory=dict)
     gates: str = ""
+    dispatch: str = ""
 
 
 @dataclass
@@ -264,6 +266,7 @@ class Config:
     bullets: str = ""
     mechanisms: dict[str, str] = field(default_factory=dict)
     gates: str = ""
+    dispatch: str = ""
 
 
 def _repo_list(raw: object, where: str, problems: list[str]) -> list[str]:
@@ -448,18 +451,19 @@ def _mechanism_map(
 
 def _report_settings(
     raw: dict, where: str, problems: list[str]
-) -> tuple[dict[str, str], str, str, dict[str, str], str]:
+) -> tuple[dict[str, str], str, str, dict[str, str], str, str]:
     """The report wiring one config level declares: its
-    (deadlines, checkpoint, bullets, mechanisms, gates), each
-    parsed by the same helpers at the top level and inside a
-    profile, so the two levels can never drift into different
-    shapes."""
+    (deadlines, checkpoint, bullets, mechanisms, gates,
+    dispatch), each parsed by the same helpers at the top
+    level and inside a profile, so the two levels can never
+    drift into different shapes."""
     return (
         _deadline_map(raw.get("deadlines"), f"{where} deadlines", problems),
         _path_setting(raw.get("checkpoint"), f"{where} checkpoint", problems),
         _path_setting(raw.get("bullets"), f"{where} bullets", problems),
         _mechanism_map(raw.get("mechanisms"), f"{where} mechanisms", problems),
         _path_setting(raw.get("gates"), f"{where} gates", problems),
+        _path_setting(raw.get("dispatch"), f"{where} dispatch", problems),
     )
 
 
@@ -499,6 +503,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
         config.bullets,
         config.mechanisms,
         config.gates,
+        config.dispatch,
     ) = _report_settings(data, CONFIG_REL, problems)
     raw_profiles = data.get("requesters")
     if raw_profiles is not None:
@@ -554,6 +559,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                         profile.bullets,
                         profile.mechanisms,
                         profile.gates,
+                        profile.dispatch,
                     ) = _report_settings(
                         raw_profile,
                         f"{CONFIG_REL} requester {name!r}",
@@ -592,8 +598,9 @@ class Watch:
     wiring the run carries (the declared deadlines the packet
     counts down from, the checkpoint/bullets paths
     ``status report`` reads, the mechanism substrate
-    commands the mechanism gate reads, and the gates
-    registry path the gates check reads)."""
+    commands the mechanism gate reads, the gates
+    registry path the gates check reads, and the
+    dispatch store path the dispatch check reads)."""
 
     requester: str
     mode: str
@@ -605,6 +612,7 @@ class Watch:
     bullets: str = ""
     mechanisms: dict[str, str] = field(default_factory=dict)
     gates: str = ""
+    dispatch: str = ""
 
     def read_for(self, repo: str) -> str:
         """The read source for one repo: its per-repo entry when
@@ -666,6 +674,8 @@ def resolve_watch(
     # The gates registry path layers like the checkpoint path:
     # a profile's declaration wins over the top-level one.
     gates = (profile.gates if profile else "") or config.gates
+    # The dispatch store path layers the same way.
+    dispatch = (profile.dispatch if profile else "") or config.dispatch
     deduped: list[str] = []
     for repo in repos:
         if repo not in deduped:
@@ -675,6 +685,7 @@ def resolve_watch(
         read=read, read_repos=read_repos,
         deadlines=dict(deadlines), checkpoint=checkpoint, bullets=bullets,
         mechanisms=dict(mechanisms), gates=gates,
+        dispatch=dispatch,
     )
 
 
