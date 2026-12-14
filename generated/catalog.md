@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.1 · registry: 114 commands · sha256: a91a8b6e69f8bc2e3c6ccc0e706f3fe29f71984fe8b6bb46360670e7fe422ff7
+Producer: gameright 0.3.1 · registry: 116 commands · sha256: adac092d715e5328c92360f4fb7835a0371666370c1bf2834758515f3de01233
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1176,19 +1176,9 @@ Arguments:
 - `--force` (flag) — Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).
 - `--auto-render` (flag) — Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render today) and commits any changes back, so they never sit stale on the default branch.
 
-### `gameright setup proof`
-
-The setup proof record in SETUP_NOTES.md (issue #539): the closing checks' verdicts stand while their inputs stand, so a returning session does not re-run what is already proved. --check recomputes each closing check's input fingerprint without running any check and renders per step PROVED (skip), STALE (naming the changed input group), FAILED (a recorded failure is never skipped), UNRECORDED, EXCLUDED (prove deps and the step-2 lookups, named in docs/adopting.md) or ABSENT (not in this install); --record runs only the STALE, FAILED and UNRECORDED steps and rewrites the machine-kept block between the gameright-proof markers. The installed gameright version is an input to every step: a version change invalidates the whole record. With neither flag, the read (--check) runs.
-
-Arguments:
-
-- `--root` (option, str) — Repo tree whose SETUP_NOTES.md carries the record (default: the project tree the working directory is in).
-- `--check` (flag) — Read only: recompute the fingerprints, render each step's state, run nothing (the default).
-- `--record` (flag) — Run the steps that are STALE, FAILED or UNRECORDED — never a PROVED one — and rewrite the proof block with their fresh verdicts and fingerprints.
-
 ### `gameright setup starter`
 
-Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution — protocol/refactorer.md, the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. SETUP_NOTES.md carries one machine-kept section the starter only frames: the proof block between the gameright-proof markers, which `setup proof` maintains. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).
+Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution — protocol/refactorer.md, the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).
 
 Arguments:
 
@@ -1398,3 +1388,29 @@ Arguments:
 - `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused for the sources when --claims names them directly; file substrates still resolve against it.
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its claims: list wins over the top-level one. Unused when --claims names the sources directly.
 - `--claims` (option, str, repeatable) — A claims source to verify, named directly (a receipts batch, the checkpoint, any file carrying claims); repeatable. Overrides the configured claims: list, and the config is not loaded at all.
+
+## flow — The declared job cycle: GUIP steps as data — declare, toggle, and check the pipeline before it runs.
+
+### `gameright flow about`
+
+Describe the flow phase group and list its commands.
+
+Arguments: none.
+
+### `gameright flow check`
+
+Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect. No declaration is unverified, never a pass. The check runs no step and writes nothing.
+
+Arguments:
+
+- `--root` (option, str) — The tree whose pipeline is declared (default: the project tree the working directory is in).
+- `--config` (option, str) — The flow declaration to read, named directly: overrides the design/flow.yaml default.
+
+### `gameright flow steps`
+
+Render the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead.
+
+Arguments:
+
+- `--root` (option, str) — The tree whose pipeline is declared (default: the project tree the working directory is in).
+- `--config` (option, str) — The flow declaration to read, named directly: overrides the design/flow.yaml default.
