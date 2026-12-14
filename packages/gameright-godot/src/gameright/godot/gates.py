@@ -112,11 +112,8 @@ def _no_godot(what: str) -> Found:
 
 
 def _not_a_project(root: Path, what: str) -> Found:
-    # The field names the project file, not the binary: this refusal
-    # is reached before any Godot lookup, so a godot=missing token
-    # here would claim the binary is absent when it was never sought
-    # (round-3 trace X). _no_godot keeps godot=missing for the case
-    # where the binary itself is what is missing.
+    # project_godot=missing, not godot=missing: this refusal is
+    # reached before any binary lookup (trace X, #580).
     return Found(
         lines=[
             f"No project.godot under {root}.",
