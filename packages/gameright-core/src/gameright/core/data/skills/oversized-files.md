@@ -1,8 +1,9 @@
 # Handling an oversized file
 Skill: oversized-files
-Version: 1
+Version: 2
 Applies when: a file-cap check names a file over the size floor its project declares, or a size sweep is chartered
 Summary: Bring an over-cap file under its floor by moving whole functions behind a facade — no behaviour change, proved before and after.
+Routes: local, cloud, web
 
 A file is oversized only against the cap its own project declares: read the cap from the project's declaration (where its file-cap check reads it), never from this skill. Worked example: the demo project declares a 10,000-byte ship floor — a file at or over it fails — and a 5,000-byte sweep target for chartered sweeps. Your project's numbers are its own.
 
