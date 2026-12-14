@@ -434,8 +434,7 @@ default. A case's name is one word — letters, digits, hyphens
 (`guard-action-lands`, `boot-clean`): a kind rides inside the
 word (`shot-pause`), never across a colon, because the
 declaration grammar reads a colon as the split between a key
-and its value, so a colon name cannot be written as a key.
-Each case names:
+and its value. Each case names:
 
 - `covers: [areas]` — the `design/code-map.md` systems-table
   areas the case stands for. An area the code map does not

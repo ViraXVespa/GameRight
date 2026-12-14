@@ -151,7 +151,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 30983,
+    "bytes": 31231,
     "raises": [
       {
         "from": 22672,
@@ -182,6 +182,12 @@
         "to": 30983,
         "reason": "Prove programme S4 (issue #545): docs/prove.md gains the derivation and failure-classes documentation the slice lands",
         "issue": "#545"
+      },
+      {
+        "from": 30983,
+        "to": 31231,
+        "reason": "issue #588: docs/prove.md gains the case-name grammar paragraph where case ids are taught; trimmed before banking",
+        "issue": "#588"
       }
     ]
   },
