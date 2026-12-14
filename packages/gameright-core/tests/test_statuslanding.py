@@ -140,10 +140,9 @@ class ParseTests(unittest.TestCase):
             self.assertTrue(problems, text)
 
     def test_the_docstring_example_parses_cleanly(self):
-        # The declaration example in the module docstring is the
-        # shape the docs promise; it must be a shape the parser
-        # takes (issue #597: the example once wrapped its fix:
-        # value, a form the parser refuses).
+        # The module docstring's declaration example must be a
+        # shape the parser takes (issue #597: it once wrapped
+        # its fix: value, a form the parser refuses).
         lines = statuslanding.__doc__.splitlines()
         start = lines.index("    checks:")
         block = []
