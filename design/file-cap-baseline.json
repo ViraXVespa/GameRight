@@ -13,7 +13,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 36757,
+    "bytes": 38757,
     "raises": [
       {
         "from": 35011,
@@ -26,12 +26,30 @@
         "to": 36757,
         "reason": "the doc skills command's own bytes (#543): definitions.py gains the command definition, mcp.py its access entry, cli.py and generate.py the optional-positional handling \u2014 the feature itself, no slack to cut",
         "issue": "#543"
+      },
+      {
+        "from": 36757,
+        "to": 38757,
+        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+        "issue": "#552"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/deps.py",
     "bytes": 22055
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
+    "bytes": 33444,
+    "raises": [
+      {
+        "from": null,
+        "to": 33444,
+        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+        "issue": "#552"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/found.py",
@@ -51,7 +69,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 32825,
+    "bytes": 33138,
     "raises": [
       {
         "from": 31698,
@@ -70,6 +88,12 @@
         "to": 32825,
         "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
         "issue": "#545"
+      },
+      {
+        "from": 32825,
+        "to": 33138,
+        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+        "issue": "#552"
       }
     ]
   },
@@ -171,7 +195,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 13633
+    "bytes": 13641,
+    "raises": [
+      {
+        "from": 13633,
+        "to": 13641,
+        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+        "issue": "#552"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_deps.py",
@@ -179,7 +211,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12203,
+    "bytes": 12319,
     "raises": [
       {
         "from": 12127,
@@ -192,6 +224,24 @@
         "to": 12203,
         "reason": "the doc skills command's own bytes (#543): definitions.py gains the command definition, mcp.py its access entry, cli.py and generate.py the optional-positional handling \u2014 the feature itself, no slack to cut",
         "issue": "#543"
+      },
+      {
+        "from": 12203,
+        "to": 12319,
+        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+        "issue": "#552"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_flowcheck.py",
+    "bytes": 20995,
+    "raises": [
+      {
+        "from": null,
+        "to": 20995,
+        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+        "issue": "#552"
       }
     ]
   },

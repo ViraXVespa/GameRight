@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``flow check``, ``flow steps``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -6,7 +6,7 @@ commands are core's own — their handlers live in this package
 (``changelog``, ``deps``, ``mcp``, ``cisetup``, ``starter``, ``statuspacket`` and ``statusreport``), they are the load-bearing mechanics every
 consumer repo needs, and they must work with nothing but gameright-core
 installed. Core registers them itself, before any discovered provider.
-The ``setup`` and ``status`` groups are core's own too, so core registers
+The ``setup``, ``status`` and ``flow`` groups are core's own too, so core registers
 their ``about`` commands itself (no toolset provider carries them).
 
 This module also carries the one handler every group shares:
@@ -623,6 +623,43 @@ def register(registry: Registry) -> None:
                 Arg(
                     "config",
                     help="The landing declaration to run, named directly: overrides the configured landing: path and the design/landing.yaml default, and the status config is not loaded at all.",
+                ),
+            ),
+        )
+    )
+    register_about(registry, "flow")
+    registry.register(
+        Command(
+            name="check",
+            group="flow",
+            help="Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect. No declaration is unverified, never a pass. The check runs no step and writes nothing.",
+            handler="gameright.core.flowcheck:flow_check",
+            args=(
+                Arg(
+                    "root",
+                    help="The tree whose pipeline is declared (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "config",
+                    help="The flow declaration to read, named directly: overrides the design/flow.yaml default.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="steps",
+            group="flow",
+            help="Render the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead.",
+            handler="gameright.core.flowcheck:flow_steps",
+            args=(
+                Arg(
+                    "root",
+                    help="The tree whose pipeline is declared (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "config",
+                    help="The flow declaration to read, named directly: overrides the design/flow.yaml default.",
                 ),
             ),
         )

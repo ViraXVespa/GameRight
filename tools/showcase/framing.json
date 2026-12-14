@@ -48,6 +48,15 @@
     "doc tunable": {
       "produces": "Reads or writes one row of the design/tunables tables and prints the row back — the number, its unit and its note."
     },
+    "flow about": {
+      "produces": "The flow department's own card: what the group is for and its commands, listed from the same registry the catalog and the MCP surface are generated from."
+    },
+    "flow check": {
+      "produces": "The coherence verdict over the tree's declared GUIP pipeline (design/flow.yaml, or the --config declaration): PASS with the assembled plan — every step's owner (harness or project), kind, language, each need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect: an unmet need, a duplicate producer, an unknown kind or artefact, a language that resolves in neither home. No declaration is unverified, never a pass. The check runs no step and writes nothing."
+    },
+    "flow steps": {
+      "produces": "The declared pipeline as a rendered view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead."
+    },
     "img about": {
       "examples": [
         "img-about"
@@ -444,6 +453,12 @@
       "situation": 3,
       "who": "For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)"
     },
+    "flow": {
+      "docs": "docs/flow.md",
+      "package": "gameright-core",
+      "situation": 1,
+      "who": "For projects whose agents run the GUIP job cycle — Gather, Understand, Implement, Prove: the pipeline is declared as data in design/flow.yaml (steps, kinds, owners, toggles, step language), a project's own steps route in beside the harness's, and flow check judges the declaration's coherence before anything runs, so a step can be toggled or reworded and the difference measured instead of re-derived every session."
+    },
     "img": {
       "docs": "docs/img.md",
       "package": "gameright-img",
@@ -507,7 +522,8 @@
     {
       "answer": "The agent asks for the one thing it needs instead of reading the tree: short-output lookup commands return a declaration, a route card, a size table — never a file dump — and the context command assembles one bounded packet for an area, from the tree's own routes, code map and docs.",
       "departments": [
-        "look"
+        "look",
+        "flow"
       ],
       "n": 1,
       "proof": "The design goal, stated as a goal: outputs are short by contract and packets are bounded by construction. A benchmark program is turning the saving into a published number; until it lands, this floor claims the mechanism, not a figure.",
