@@ -7,7 +7,10 @@ following [adopting.md](adopting.md) run the same closing
 set to prove the setup is done. The set lives on this page
 alone — each check names the step it proves, and where a
 brand-new tree and an existing repo answer differently,
-the expectation is stated in place for both.
+the expectation is stated in place for both. The step
+numbers are adopting.md's — the existing-repo route's
+steps; game-setup.md's route reaches the whole set at its
+own step 6.
 
 Run from your repo's root; each check names the step it
 proves.
@@ -19,11 +22,17 @@ gameright look xref <a function name from your code> --root .   # step 2: INFO w
 gameright look context <a keyword from your game> --root .      # step 2: an INFO packet; its header names any sources still missing
 gameright prove gd-load --all --root .                # step 2 (Godot): PASS, every script loads, on a tree with a project.godot; INFO before the tree has one
 gameright doc changelog next --root .                 # step 3: INFO naming your base version (and the next, once an entry exists) — a tree with no base version yet (a brand-new starter project, before its first release) FAILs "no base version": that is the expected pre-release state, and the tree's own changelog/README.md states the pick-up
-gameright prove load-graph --root .                   # step 4: PASS once routes.yaml routes your design docs (INFO before)
-gameright doc code-map check --root .                 # step 4: INFO while the code roots hold no live code (never a PASS over an empty universe); PASS once the map exists and the roots hold code (FAIL missing-code-map before — author the table)
+gameright prove load-graph --root .                   # step 4: PASS once routes.yaml routes your design docs — the starter's lay-down is such a tree, so a brand-new project PASSes here; INFO on a tree with no routes yet
+gameright doc code-map check --root .                 # step 4: FAIL missing-code-map while the tree has no code map at all (author the table — the starter lays one down); INFO once the map exists while the code roots hold no live code (never a PASS over an empty universe); PASS once the roots hold code
 gameright shot flows --root .                         # step 5: the flow survey (INFO while there are no flow files)
 gameright shot gaps --root .                          # step 5: the coverage report (INFO while there is no states.json)
 ```
+
+The two paragraphs below belong to adopting.md's opt-in
+full setup: they define done for a full adoption, and
+they turn on a live-code universe. The brand-new route's
+close is the set above — a new tree does not owe these
+at its first close.
 
 For a **full** adoption, four more results define done
 (adopting.md's full-setup section): `gameright doc

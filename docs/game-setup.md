@@ -55,7 +55,7 @@ ordered path, each step's page named:
    first release picks the anchor up (the tree's own
    `changelog/README.md`, laid down by the starter, states
    the pick-up) — on a pre-release tree that is the
-   expected state, not a broken setup; the step-2 lookup
+   expected state, not a broken setup; the lookup
    examples answer INFO with no hits until the project has
    code of its own for them to find; `gameright prove
    gd-load` degrades to INFO on a tree with no
