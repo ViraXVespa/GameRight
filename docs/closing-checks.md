@@ -28,6 +28,11 @@ gameright shot flows --root .                         # step 5: the flow survey 
 gameright shot gaps --root .                          # step 5: the coverage report (INFO while there is no states.json — a brand-new tree has none)
 ```
 
+On a tree with no code of its own yet, the step-2
+lookups take any name and keyword as their argument —
+their answers there (no hits; a packet naming the
+missing sources) do not depend on the choice.
+
 The two paragraphs below belong to adopting.md's opt-in
 full setup: they define done for a full adoption, and
 they turn on a live-code universe. The brand-new route's
@@ -142,4 +147,8 @@ which is the check itself; and the step-2 lookups
 `look xref` and `look context` — their argument is a name
 or keyword the session chooses each time, so there is no
 fixed input set to fingerprint. Both always re-run; they
-are cheap, and their freshness is the point.
+are cheap, and their freshness is the point. They stand
+outside the record entirely: the block holds entries for
+the seven fingerprinted steps only — `--record` runs
+those seven, the ones owed — and the excluded three are
+run directly, each session, leaving no entry.
