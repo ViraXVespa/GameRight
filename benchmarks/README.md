@@ -115,6 +115,22 @@ versions a group's rows were recorded under, per arm or tier, and
 does not silently pool two builds into one figure. Rows already in
 the record predate the field and are not backfilled.
 
+**The engine is the one installed on the machine.** `GODOT_BIN`
+names that executable. The tools launch it with the subject
+project as the working directory, and pass that same directory as
+`--path`. Leave the executable where the install put it. Do not
+copy it into the work area, a cell, or a second directory on
+`PATH`.
+
+The installed program is the executable plus the files beside it.
+A Steam install includes `steam_api64.dll` in that directory.
+Those files are found because they sit next to the executable.
+The working directory of a run is the project, not the install
+directory, so a copied executable does not bring the install with
+it. A session that cannot start that copy searches the rest of
+the disk, and that search is how it finds the other prompts and
+the earlier runs.
+
 ## Arms and starting states
 
 All three arms start from the same pinned clone of the subject repo
