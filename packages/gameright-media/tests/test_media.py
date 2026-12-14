@@ -86,12 +86,15 @@ class TestRegistryExtensions(unittest.TestCase):
         self.assertEqual(args.box, ["1,2,3,4", "5,6,7,8"])
 
     def test_generated_schema_types(self):
-        tools = {t["name"]: t for t in generate.mcp_tools(load_registry())}
-        clip = tools["gameright_media_clip"]["inputSchema"]["properties"]
+        # The roots×actions projection (#524): clip's schema is the
+        # media root's `clip` op schema, and clip's own `op`
+        # argument rides under its projected key, `clip_op`.
+        op_schemas = generate.mcp_op_schemas(load_registry())
+        clip = op_schemas["gameright_media"]["clip"]["properties"]
         self.assertEqual(clip["start"]["type"], "number")
         self.assertEqual(clip["inputs"]["type"], "array")
         self.assertEqual(clip["box"]["type"], "array")
-        self.assertEqual(clip["op"]["enum"][0], "info")
+        self.assertEqual(clip["clip_op"]["enum"][0], "info")
 
 
 class TestSfxSynth(unittest.TestCase):
