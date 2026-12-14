@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.1 · registry: 118 commands · sha256: bd645b6f6265ff95ad7cbb91b72e3669228e158f78ff792c6e0e27e836a4d58b
+Producer: gameright 0.3.1 · registry: 118 commands · sha256: 1cfdc41ff91aa47badfc6e8651d191943f2e634e7ef33cf72101ee0f85394f3d
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1205,7 +1205,7 @@ Lay down the design/protocol starter: the minimal core (slim AGENTS.md router se
 
 Arguments:
 
-- `--root` (option, str) — Repo tree to lay the starter into (default: the project tree the working directory is in).
+- `--root` (option, str) — Repo tree to lay the starter into (default: the project tree the working directory is in — or, in an empty directory with no project tree above it, the working directory itself: the starter creates its own root).
 - `--topic` (option, str) — Slug of the first design topic; names its door file design/<topic>.md (default: first-topic).
 - `--surface` (option, str, repeatable) — An actor surface to record in the AGENTS.md path table and the routes boot paths (repeatable; default: a single surface named 'default').
 - `--code-root` (option, str, repeatable) — A folder holding the project's own code, declared as code_roots in design/routes.yaml (repeatable; omitted: the checkers' default roots apply and no line is written).
@@ -1424,18 +1424,20 @@ Arguments: none.
 
 ### `gameright flow check`
 
-Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect. No declaration is unverified, never a pass. The check runs no step and writes nothing.
+Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect. No declaration is unverified, never a pass. An experiment descriptor (--experiment PATH) may select step-language variants over the declaration without editing it. The check runs no step and writes nothing.
 
 Arguments:
 
 - `--root` (option, str) — The tree whose pipeline is declared (default: the project tree the working directory is in).
 - `--config` (option, str) — The flow declaration to read, named directly: overrides the design/flow.yaml default.
+- `--experiment` (option, str) — An experiment descriptor to read with the declaration: a file naming variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The read names every selection it applied.
 
 ### `gameright flow steps`
 
-Render the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead.
+Render the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead. An experiment descriptor (--experiment PATH) may select step-language variants over the declaration without editing it.
 
 Arguments:
 
 - `--root` (option, str) — The tree whose pipeline is declared (default: the project tree the working directory is in).
 - `--config` (option, str) — The flow declaration to read, named directly: overrides the design/flow.yaml default.
+- `--experiment` (option, str) — An experiment descriptor to read with the declaration: a file naming variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The read names every selection it applied.
