@@ -157,11 +157,11 @@ DEFAULT_SIGNAL_MODE = "shadow"
 _CONFIG_KEYS = (
     "mode", "read", "repos", "requesters", "checkouts",
     "deadlines", "checkpoint", "bullets", "mechanisms", "gates",
-    "signal",
+    "dispatch", "signal",
 )
 _PROFILE_KEYS = (
     "mode", "repos", "read", "deadlines", "checkpoint", "bullets",
-    "mechanisms", "gates", "signal",
+    "mechanisms", "gates", "dispatch", "signal",
 )
 
 
@@ -258,6 +258,7 @@ class Profile:
     bullets: str = ""
     mechanisms: dict[str, str] = field(default_factory=dict)
     gates: str = ""
+    dispatch: str = ""
     signal_mode: str = ""
 
 
@@ -274,6 +275,7 @@ class Config:
     bullets: str = ""
     mechanisms: dict[str, str] = field(default_factory=dict)
     gates: str = ""
+    dispatch: str = ""
     signal_mode: str = ""
 
 
@@ -496,18 +498,20 @@ def _signal_setting(raw: object, where: str, problems: list[str]) -> str:
 
 def _report_settings(
     raw: dict, where: str, problems: list[str]
-) -> tuple[dict[str, str], str, str, dict[str, str], str, str]:
+) -> tuple[dict[str, str], str, str, dict[str, str], str, str, str]:
     """The report wiring one config level declares: its
     (deadlines, checkpoint, bullets, mechanisms, gates,
-    signal mode), each parsed by the same helpers at the
-    top level and inside a profile, so the two levels can
-    never drift into different shapes."""
+    dispatch, signal mode), each parsed by the same
+    helpers at the top level and inside a profile, so
+    the two levels can never drift into different
+    shapes."""
     return (
         _deadline_map(raw.get("deadlines"), f"{where} deadlines", problems),
         _path_setting(raw.get("checkpoint"), f"{where} checkpoint", problems),
         _path_setting(raw.get("bullets"), f"{where} bullets", problems),
         _mechanism_map(raw.get("mechanisms"), f"{where} mechanisms", problems),
         _path_setting(raw.get("gates"), f"{where} gates", problems),
+        _path_setting(raw.get("dispatch"), f"{where} dispatch", problems),
         _signal_setting(raw.get("signal"), f"{where} signal", problems),
     )
 
@@ -548,6 +552,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
         config.bullets,
         config.mechanisms,
         config.gates,
+        config.dispatch,
         config.signal_mode,
     ) = _report_settings(data, CONFIG_REL, problems)
     raw_profiles = data.get("requesters")
@@ -604,6 +609,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                         profile.bullets,
                         profile.mechanisms,
                         profile.gates,
+                        profile.dispatch,
                         profile.signal_mode,
                     ) = _report_settings(
                         raw_profile,
@@ -644,7 +650,8 @@ class Watch:
     counts down from, the checkpoint/bullets paths
     ``status report`` reads, the mechanism substrate
     commands the mechanism gate reads, the gates
-    registry path the gates check reads, and the signal
+    registry path the gates check reads, the dispatch
+    store path the dispatch check reads, and the signal
     gate's declared mode)."""
 
     requester: str
@@ -657,6 +664,7 @@ class Watch:
     bullets: str = ""
     mechanisms: dict[str, str] = field(default_factory=dict)
     gates: str = ""
+    dispatch: str = ""
     signal_mode: str = ""
 
     def read_for(self, repo: str) -> str:
@@ -719,6 +727,8 @@ def resolve_watch(
     # The gates registry path layers like the checkpoint path:
     # a profile's declaration wins over the top-level one.
     gates = (profile.gates if profile else "") or config.gates
+    # The dispatch store path layers the same way.
+    dispatch = (profile.dispatch if profile else "") or config.dispatch
     # The signal gate's mode layers the same way: a profile's
     # declared mode wins over the top-level one, and a run
     # that declares neither runs in shadow (the constant,
@@ -736,6 +746,7 @@ def resolve_watch(
         read=read, read_repos=read_repos,
         deadlines=dict(deadlines), checkpoint=checkpoint, bullets=bullets,
         mechanisms=dict(mechanisms), gates=gates,
+        dispatch=dispatch,
         signal_mode=signal_mode,
     )
 
@@ -810,7 +821,32 @@ def about_lines() -> list[str]:
     (docs/status.md) carries — the checkouts line's
     gauges colour went the same way — and no point any
     line carried is lost to the shipped surface, only
-    to this summary of it.
+    to this summary of it. The ``dispatch`` and
+    ``dispatch-check`` entries (issue #531, the same
+    programme's slice 2) draw on the same removal and
+    the same trims, and pay the rest from the
+    about-pointer sentence that seven command helps in
+    this group each carried (``Run gameright status
+    about for the design/status.yaml configuration
+    example.``): in this listing the sentence pointed
+    at the block it stood in, seven times over, and the
+    block's own header below names the file and its
+    shape, so the pointer's information stands on the
+    block's face without the repetition — and from two
+    sibling helps' detail the manual carries in full
+    (gauges-check's checkout-state enumeration,
+    receipts-check's cron mechanics). The ``dispatch:``
+    path is stated in words on the ``requesters`` line
+    below, beside ``gates:`` and ``signal:``. The two
+    slices meeting on main cost a further round of the
+    same species — sibling helps' detail the manual
+    carries in full (the report's two-clocks gloss,
+    active-check's live-work definition, claims-check's
+    activity definition, gauges-check's transport
+    parenthetical, receipts-check's unconfirmed
+    enumeration, mechanism-check's substrate clause,
+    gates-check's State-line phrase) — recorded here so
+    the merged ledger names every payment once.
     The budget is spent deliberately, never silently."""
     return [
         "Configuration — design/status.yaml (block style, no YAML library; optional — pass --repo to skip it).",
@@ -818,8 +854,8 @@ def about_lines() -> list[str]:
         "mode — the default output mode: rolling keeps one status-packet.json; archive keeps one stamped file per run under status-packets/.",
         "read — where roadmaps are read from: checkout (the default when no read is declared) reads the checkouts: copy, github reads the repo's default branch through gh, so no stale copy freezes the numbers. A profile may name its own read, --read overrides one run, and the top-level read: may instead be a per-repo map.",
         "repos — the default pool: the repos the default requester watches, one `- owner/name` line each.",
-        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, each requester tracks its own watermarks, and --requester <name> selects one (an unconfigured name watches the default pool); a profile's pool may name repos outside the default pool, and a tree may carry several profiles. A profile (or the top level) may also declare the report wiring: deadlines: (the countdown map), the checkpoint:/bullets: paths, the mechanisms: substrate commands, the gates: path (default: gates.md at the root), and the signal: mode (shadow, the default, or binding).",
-        "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); the checkout roadmap read stands on it, and in checkout mode a repo with no checkout configured gets no roadmap section. The packet names the checkout's HEAD and uncommitted roadmap changes, so a stale copy shows in the packet itself.",
+        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, each requester tracks its own watermarks, and --requester <name> selects one (an unconfigured name watches the default pool); a profile's pool may name repos outside the default pool, and a tree may carry several profiles. Either level may also declare the report wiring: deadlines: (the countdown map), the checkpoint:/bullets: paths, the mechanisms: substrate commands, the gates: path (default: gates.md at the root), the dispatch: path (default: dispatch.d at the root), and the signal: mode (shadow, the default, or binding).",
+        "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); the checkout roadmap read stands on it, and in checkout mode a repo with no checkout configured gets no roadmap section. The packet names the checkout's HEAD and uncommitted roadmap changes, so staleness shows in the packet itself.",
     ]
 
 
