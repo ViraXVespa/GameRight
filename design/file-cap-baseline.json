@@ -43,13 +43,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 32742,
+    "bytes": 32903,
     "raises": [
       {
         "from": 31698,
         "to": 32742,
         "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
         "issue": "#538"
+      },
+      {
+        "from": 32742,
+        "to": 32903,
+        "reason": "Issue #539: the MCP classification entry and the registry pins grew two baselined files; the new test file's recorded size settled after its harness edits",
+        "issue": "#539"
       }
     ]
   },
@@ -177,13 +183,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12175,
+    "bytes": 12205,
     "raises": [
       {
         "from": 12127,
         "to": 12175,
         "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
         "issue": "#538"
+      },
+      {
+        "from": 12175,
+        "to": 12205,
+        "reason": "Issue #539: the MCP classification entry and the registry pins grew two baselined files; the new test file's recorded size settled after its harness edits",
+        "issue": "#539"
       }
     ]
   },
@@ -201,7 +213,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_setuproof.py",
-    "bytes": 12715,
+    "bytes": 12669,
     "raises": [
       {
         "from": null,
