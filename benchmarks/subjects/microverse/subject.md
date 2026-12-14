@@ -7,8 +7,9 @@
 - **Size at the pin:** ~37 MB clone, 4,407 files, 30 `.gd` files —
   every one of them the project's own (there is no vendored `addons/`
   tree).
-- **GameRight version for trials:** 0.2.5 (expected pin — the current
-  published release; the version actually installed is recorded in
+- **GameRight version for trials:** 0.2.5 (expected pin — the line
+  this subject's standing setups and goldens were produced on;
+  the version actually installed is recorded in
   every result row).
 - **Godot:** the project targets Godot 4.4 (`config/features`);
   trials use Godot 4.7.2. The pinned tree was verified to import

@@ -20,7 +20,7 @@ alias `gr`). The six generic toolsets are the portable path:
 install only those and the harness is built to work on a
 Unity, Unreal, Godot, or custom-engine project — the
 portable claim is proven once, and the proof's seams are on
-the record ([docs/non-godot.md](docs/non-godot.md)). The
+the record ([docs/non-godot.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/non-godot.md)). The
 Godot toolsets are
 first-class packages, but they are optional — they are not the
 identity. Every command is defined once, in its toolset; the CLI
@@ -35,7 +35,7 @@ The MCP surface is served, not just generated:
 as a tool, dispatched through the same handlers as the CLI —
 read-only by default, with `--write` allowing the write commands.
 
-This is a focused harness at 0.2.0, not a framework or an IDE —
+This is a focused harness, not a framework or an IDE —
 that narrowness is deliberate. Nothing here was designed up
 front as a suite: every tool exists because a real need arose
 while building a game with agents, and a new tool earns its
@@ -59,21 +59,21 @@ distributions are published on PyPI.
 
 | Distribution | Kind | What it's for | Docs |
 |---|---|---|---|
-| `gameright-core` | generic | The foundation: the CLI itself, the federated registry, the contract kit, generation, the deps and changelog machinery, the MCP server, `setup ci`/`setup starter`, and the status packet | [docs/core.md](docs/core.md) |
-| `gameright-look` | generic | Context packets and the find batch: look things up without dumping files | [docs/look.md](docs/look.md) |
-| `gameright-prove` | generic | The static checks and the diff-driven prove umbrella (the Godot runtime gates live in `gameright-godot`) | [docs/prove.md](docs/prove.md) |
-| `gameright-doc` | generic | The writing commands: patch, task, tunable, code-map, roadmap, prune | [docs/doc.md](docs/doc.md) |
-| `gameright-media` | generic | ffmpeg clip edits (with the compose layer) and placeholder SFX | [docs/media.md](docs/media.md) |
-| `gameright-img` | generic | The image commands over the imglib library, folded into the same distribution | [docs/img.md](docs/img.md) |
-| `gameright-godot` | Godot | The Godot halves of look and prove, the runtime gates, the lint writers, the ship group (release exports: Pages and itch.io targets), and the godot-qa kit, folded in | [docs/godot.md](docs/godot.md) |
-| `gameright-godot-shot` | Godot | Screenshots and image evidence through the shot protocol | [docs/godot-shot.md](docs/godot-shot.md) |
+| `gameright-core` | generic | The foundation: the CLI itself, the federated registry, the contract kit, generation, the deps and changelog machinery, the MCP server, `setup ci`/`setup starter`, and the status packet | [docs/core.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/core.md) |
+| `gameright-look` | generic | Context packets and the find batch: look things up without dumping files | [docs/look.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/look.md) |
+| `gameright-prove` | generic | The static checks and the diff-driven prove umbrella (the Godot runtime gates live in `gameright-godot`) | [docs/prove.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md) |
+| `gameright-doc` | generic | The writing commands: patch, task, tunable, code-map, roadmap, prune | [docs/doc.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/doc.md) |
+| `gameright-media` | generic | ffmpeg clip edits (with the compose layer) and placeholder SFX | [docs/media.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md) |
+| `gameright-img` | generic | The image commands over the imglib library, folded into the same distribution | [docs/img.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/img.md) |
+| `gameright-godot` | Godot | The Godot halves of look and prove, the runtime gates, the lint writers, the ship group (release exports: Pages and itch.io targets), and the godot-qa kit, folded in | [docs/godot.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md) |
+| `gameright-godot-shot` | Godot | Screenshots and image evidence through the shot protocol | [docs/godot-shot.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md) |
 | `gameright` (metapackage) | — | Installs every toolset at the unified version; a pure metapackage — pins only, no code of its own | — |
 
 Installing only gameright-core gives a working CLI carrying core's
 own commands; each installed toolset adds its groups, and every
 group's `about` command describes the group and lists its commands
 from the registry. The full generated reference is the
-[command catalog](generated/catalog.md).
+[command catalog](https://github.com/ViraXVespa/GameRight/blob/main/generated/catalog.md).
 
 ## How the tools behave
 
@@ -106,17 +106,18 @@ All nine distributions are live on
 unified version line (the badge at the top shows the current
 release); the metapackage pins the other eight at the
 exact version, so the umbrella install is one tested combination.
-From a checkout, and for the pick-and-choose details:
-[docs/install.md](docs/install.md). The generic path on a
+Install into a virtual environment that belongs to the
+project — [docs/install.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/install.md) states the
+environment rule and the pick-and-choose details. The generic path on a
 non-Godot project has its own page:
-[docs/non-godot.md](docs/non-godot.md).
+[docs/non-godot.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/non-godot.md).
 
 ## Setup
 
 The tools shell out to external programs — ffmpeg, Godot,
 Tesseract, and friends — and those programs are part of the setup,
 not optional extras. They are declared per toolset, in each
-toolset's own `deps.toml` ([deps.toml](deps.toml) at the root is
+toolset's own `deps.toml` ([deps.toml](https://github.com/ViraXVespa/GameRight/blob/main/deps.toml) at the root is
 core's manifest and the field reference); setup is finished when
 the gate says so:
 
@@ -129,7 +130,7 @@ prints one line per dep that install needs — found, or MISSING
 with how to get it — and fails while any required dep is absent.
 A generic-only install is never asked for Godot; a full install is
 checked against everything. The full story is
-[docs/setup.md](docs/setup.md).
+[docs/setup.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/setup.md).
 
 ## Using GameRight with a project
 
@@ -137,17 +138,19 @@ GameRight is installed tooling, not vendored code: a project
 adopts the changelog discipline, the `design/` and `tools/data/`
 surfaces the commands read, and — for Godot games — the shot
 protocol its driver must implement.
-[docs/game-setup.md](docs/game-setup.md) walks through a game
-project's adoption, including where DepthDriver's remit begins;
+[docs/game-setup.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/game-setup.md) walks through a game
+project's adoption, including where DepthDriver's remit begins —
+its opening section is the ordered route a brand-new project
+follows from an empty directory;
 most of its surfaces are engine-free, and
-[docs/non-godot.md](docs/non-godot.md) covers the portable path
+[docs/non-godot.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/non-godot.md) covers the portable path
 on other engines. For a game repo that already exists — its own
-layout, changelog, and history — [docs/adopting.md](docs/adopting.md)
+layout, changelog, and history — [docs/adopting.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/adopting.md)
 is the incremental path.
 
 ## See it work first
 
-[examples/sample-project/](examples/sample-project/) is a tiny
+[examples/sample-project/](https://github.com/ViraXVespa/GameRight/tree/main/examples/sample-project/) is a tiny
 fictional game project whose paperwork is kept the GameRight
 way. Clone this repo, `pip install gameright`, and run three
 commands in that folder — the tool checks itself, the project's
@@ -171,16 +174,19 @@ Set up GameRight in this game repo.
    project is not a Godot project, install only the generic
    toolsets instead: `pip install gameright-core gameright-look
    gameright-prove gameright-doc gameright-media gameright-img`.
-   Install the latest published release — do not pin it:
-   GameRight is latest-always, and a pinned install strands a
-   project on a stale harness. Then run `gameright --version`
+   Install the latest published release: GameRight is
+   latest-always, and a setup runs the current release — pin
+   the version only if I ask for a pin; a pin is a project's
+   own choice, never a requirement. Then run `gameright --version`
    and keep the version for your report: a setup that cannot
    name its tool version cannot be reproduced or compared.
 2. Read GameRight's adoption guide and follow it:
    https://github.com/ViraXVespa/GameRight/blob/main/docs/adopting.md
    Do the SIMPLE setup: the minimum viable steps first, then its
    numbered steps in order. Pass `--root` pointing at this repo
-   to every GameRight command. Do not restructure this repo,
+   to the commands that work on this repo's tree (the guide's
+   rule 1 says when); the MCP server in step 4 takes no
+   `--root`. Do not restructure this repo,
    rename its layout, or reformat its existing changelog or docs.
 3. FULL setup is opt-in only: if — and only if — I say "full",
    also do the guide's full-tier section, which restructures this
@@ -205,9 +211,9 @@ Set up GameRight in this game repo.
 
 "Token-efficient" above is a claim this project tests in the
 open, negative results included — the full record, per run, is
-[`benchmarks/results/SUMMARY.md`](benchmarks/results/SUMMARY.md)
+[`benchmarks/results/SUMMARY.md`](https://github.com/ViraXVespa/GameRight/blob/main/benchmarks/results/SUMMARY.md)
 under the protocol in
-[`benchmarks/README.md`](benchmarks/README.md), which also
+[`benchmarks/README.md`](https://github.com/ViraXVespa/GameRight/blob/main/benchmarks/README.md), which also
 states the publication rule: a number is quotable only when its
 cell has at least three runs per arm on a current version.
 What the evidence supports today, in the audit's qualified
@@ -233,10 +239,10 @@ claim.
 
 ## Roadmap
 
-The plan lives in [`design/roadmap.yaml`](design/roadmap.yaml), the
+The plan lives in [`design/roadmap.yaml`](https://github.com/ViraXVespa/GameRight/blob/main/design/roadmap.yaml), the
 single source of truth; the block below is generated from it by
 `gameright doc roadmap render`, and the full roadmap is
-[ROADMAP.md](ROADMAP.md).
+[ROADMAP.md](https://github.com/ViraXVespa/GameRight/blob/main/ROADMAP.md).
 
 ![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ViraXVespa/GameRight/main/roadmap-badge.json)
 
@@ -264,14 +270,17 @@ local content pipeline the game's art and data are made with.
 
 ## Documentation
 
-- [docs/](docs/README.md) — the usage documentation, one page
+- [docs/](https://github.com/ViraXVespa/GameRight/blob/main/docs/README.md) — the usage documentation, one page
   per toolset.
-- [generated/catalog.md](generated/catalog.md) — the full command
+- [docs/job-cycle.md](docs/job-cycle.md) — the job cycle
+  (Gather, Understand, Implement, Prove): how a piece of work
+  is run in a GameRight tree.
+- [generated/catalog.md](https://github.com/ViraXVespa/GameRight/blob/main/generated/catalog.md) — the full command
   catalog, generated from the registry (with
   `generated/mcp_tools.json`, the MCP tool list).
-- [CHANGELOG.md](CHANGELOG.md) — the release record;
-  [changelog/README.md](changelog/README.md) specifies the
+- [CHANGELOG.md](https://github.com/ViraXVespa/GameRight/blob/main/CHANGELOG.md) — the release record;
+  [changelog/README.md](https://github.com/ViraXVespa/GameRight/blob/main/changelog/README.md) specifies the
   mechanics.
-- [docs/publishing.md](docs/publishing.md) — how the nine
+- [docs/publishing.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/publishing.md) — how the nine
   distributions reach PyPI.
-- [CONVENTIONS.md](CONVENTIONS.md) — the working conventions.
+- [CONVENTIONS.md](https://github.com/ViraXVespa/GameRight/blob/main/CONVENTIONS.md) — the working conventions.

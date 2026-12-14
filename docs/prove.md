@@ -159,6 +159,12 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   or functionality loss, never by raising the limit to fit
   it.
 
+  What to *do* about a file the cap names is the bundled
+  agent skill's subject: `gameright doc skills
+  oversized-files` — whole-function moves behind a facade,
+  no behaviour change, proved before and after
+  ([skills.md](skills.md)).
+
   Under each type's cap sits the sweep band (issue #278, the
   demo's second tier): a file at or over the type's band floor
   and under its cap is listed as a `BAND` row — working
