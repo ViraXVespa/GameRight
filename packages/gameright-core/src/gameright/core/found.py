@@ -322,7 +322,9 @@ def parse_routes(text: str) -> dict:
     return root_node
 
 
-def _subset_scan_problem(text: str, noun: str, clip: Callable[[str], str]) -> str:
+def _subset_scan_problem(
+    text: str, noun: str, clip: Callable[[str], str], remedy: str = ""
+) -> str:
     """The first line of subset text the parser cannot use, or ''.
 
     The one scan behind every subset file's readability judgement —
@@ -341,7 +343,12 @@ def _subset_scan_problem(text: str, noun: str, clip: Callable[[str], str]) -> st
     ``noun`` names the file's kind in the messages (``routes``,
     ``prove-rules``); ``clip`` shortens a line for display. Each
     reader keeps the noun and clipping its messages have always
-    used, so sharing the scan changes no file's wording."""
+    used, so sharing the scan changes no file's wording. A reader
+    may also pass ``remedy``: the clause the no-'key:'-shape refusal
+    appends, naming what the writer does instead — a reader whose
+    commonest cause of that refusal is one known shape (landing's
+    wrapped value) names its remedy, and readers that pass none
+    keep the refusal exactly as it has always read."""
     content = 0
     keys = 0
     block_indent: int | None = None
@@ -360,10 +367,13 @@ def _subset_scan_problem(text: str, noun: str, clip: Callable[[str], str]) -> st
         keys += 1
         _key, sep, value = stripped.partition(":")
         if not sep:
-            return (
+            problem = (
                 f"line {number} is not a {noun} entry: "
                 f"{clip(stripped)!r} has no 'key:' shape"
             )
+            if remedy:
+                problem += f"; {remedy}"
+            return problem
         value = value.strip()
         if value in ("|", ">"):
             block_indent = indent

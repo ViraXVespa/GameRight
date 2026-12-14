@@ -33,8 +33,9 @@ Set up GameRight in this game repo.
 
 1. Install it: `pip install gameright` (all toolsets). If this
    project is not a Godot project, install only the generic
-   toolsets instead: `pip install gameright-core gameright-look
-   gameright-prove gameright-doc gameright-media gameright-img`.
+   toolsets instead: `pip install gameright-look
+   gameright-prove gameright-doc gameright-media gameright-img`
+   (gameright-core comes with any of them).
    Install the latest published release: GameRight is
    latest-always, and a setup runs the current release — pin
    the version only if I ask for a pin; a pin is a project's
@@ -225,7 +226,14 @@ GameRight surfaces that reads `sources missing:
 design/routes.yaml, design/codemap.md or design/code-map.md,
 generated/catalog.md, CONVENTIONS.md, design/*.md`, and the
 packet still carries the matching commands and whatever your
-`README.md` says. Nothing is created in the tree by these
+`README.md` says. Two of those names stand apart:
+`generated/catalog.md` exists only in trees that vendor
+GameRight's own generated surfaces, and `CONVENTIONS.md` is
+a file a project authors itself when it has conventions to
+state — no setup step creates either, so on a correct
+starter tree both stand missing permanently. That is the
+packet naming what it did not read, not a defect in the
+setup. Nothing is created in the tree by these
 commands (a result too long for stdout is written in full to a
 detail file under `_logs/` and the output names it — that is
 the only write the read-only surface ever makes).
@@ -442,7 +450,11 @@ Two records ride along as **create-once** files:
 `changelog/README.md` — step 3's local record, carrying the
 new line's 0.1.0 anchor — and `SETUP_NOTES.md`, the closing
 section's setup record, its configured section pre-filled
-from the run's own facts. Each is written only when absent
+from the run's own facts — with one named exception: the
+finishing checks' verdicts stand as a fill-in line for the
+session that ran the starter to copy from the run's output,
+and their durable form is the machine-kept proof record
+`setup proof --record` writes. Each is written only when absent
 and never compared or replaced on a re-run, `--force`
 included: both exist to be edited by the adopter, so the
 starter's ownership of them ends at their creation.
@@ -596,6 +608,13 @@ scripts/ui.gd --root .`) — patch maintains rows that exist;
 it cannot create the first one, which is authored by hand
 like the table above — and `look context` reads the map
 once it exists.
+
+A *system* is one part of the project with a job of its
+own — the files that work together on one capability. A
+new file joins the row of the system whose job it does; it
+earns a new row only when it starts a job no existing row
+owns. A file stands in exactly one row — the check's
+DUPLICATE finding is that rule, enforced.
 
 The map's unit is the file: a row says which files a system
 owns, and the check diffs file membership — nothing inside a

@@ -41,6 +41,13 @@ Setup is finished when the check says so:
 gameright prove deps
 ```
 
+The gate keeps failing while a required dep is missing, and
+setup is not finished by its measure — but a missing dep
+blocks only the commands that name it, each failing in plain
+words when run. A project that uses none of them records the
+absence in its setup record as a deliberate skip and
+proceeds, re-running the gate when the machine changes.
+
 ## Starting a project: `setup starter`
 
 Machine setup is half of it; a new project also needs the
@@ -74,6 +81,14 @@ gameright setup starter --module graph --module worker --language python
 gameright setup starter --scenario shared     # the coordination profile
 gameright setup starter --scenario solo       # the lean core, skips recorded
 ```
+
+`--language <name>` is its own opt-in flag, not a module:
+each name lays down one language-law doc
+(`protocol/language-<name>.md`) plus a routes gate for that
+language, and the flag repeats. Pass it only for a language
+the project wants a written law for — a Python project is
+not expected to pass `--language python`, and nothing else
+depends on it.
 
 The starter's prerequisites are few, and they are all of
 them: the target directory exists (an empty directory is the
@@ -178,7 +193,12 @@ the first `project.godot` or the first scripts and
 `gameright setup ci --check` reports the workflow
 out of date — regenerate it with `gameright setup ci
 --force`. That staleness is the expected consequence of the
-tree growing, not a defect in the lay-down. Other CI systems get no generator — the
+tree growing, not a defect in the lay-down. Which of its
+three causes applies — the generating version moved, the
+check surfaces moved, or the file was edited by hand — is
+readable from the workflow's stamped header and job set
+against the check's RESULT line; [game-setup.md](game-setup.md)'s
+route (step 7) states the reading. Other CI systems get no generator — the
 workflow is a thin shell over these raw commands, run from the
 repo root on each pull request, and any CI can run them as-is
 (install the latest `gameright` first — `pip install gameright`;
