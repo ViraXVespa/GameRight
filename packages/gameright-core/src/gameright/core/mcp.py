@@ -256,6 +256,10 @@ ACCESS: dict[str, object] = {
     # the approval-gates registry it is pointed at, and
     # writes nothing either. The rows-check run reads
     # the boards and their code-maps, and writes
+    # nothing either. The dispatch run renders one
+    # entry's brief to the caller's output and writes
+    # nothing; the dispatch-check run reads the store,
+    # the registry and the cited sources, and writes
     # nothing either. The signal run reads the same
     # registry and prints its verdict or the signal
     # text; printing is not a write to any surface the
@@ -264,6 +268,8 @@ ACCESS: dict[str, object] = {
     "status active-check": "read",
     "status bot-status": lambda a: not _flag(a, "dry_run"),
     "status claims-check": "read",
+    "status dispatch": "read",
+    "status dispatch-check": "read",
     "status gates-check": "read",
     "status signal": "read",
     "status cluster-report": "read",

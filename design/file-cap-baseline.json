@@ -29,7 +29,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 29675,
+    "bytes": 31587,
     "raises": [
       {
         "from": 13498,
@@ -84,6 +84,12 @@
         "to": 29675,
         "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
         "issue": "#526"
+      },
+      {
+        "from": 29675,
+        "to": 31587,
+        "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
+        "issue": "#526"
       }
     ]
   },
@@ -109,7 +115,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 31019,
+    "bytes": 31300,
     "raises": [
       {
         "from": 21915,
@@ -176,6 +182,12 @@
         "to": 31019,
         "reason": "Issue #526 slice 1, recorded at the 0.3.0 merge-in: mcp.py stands on the restoration's reworked file, and the signal gate's ACCESS line (status signal: read) is the growth over it.",
         "issue": "#526"
+      },
+      {
+        "from": 31019,
+        "to": 31300,
+        "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
+        "issue": "#526"
       }
     ]
   },
@@ -208,6 +220,18 @@
         "to": 28601,
         "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
         "issue": "#508"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusdispatch.py",
+    "bytes": 37889,
+    "raises": [
+      {
+        "from": null,
+        "to": 37889,
+        "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
+        "issue": "#526"
       }
     ]
   },
@@ -261,7 +285,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 93250,
+    "bytes": 95088,
     "raises": [
       {
         "from": 64770,
@@ -315,6 +339,12 @@
         "from": 90457,
         "to": 93250,
         "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#526"
+      },
+      {
+        "from": 93250,
+        "to": 95088,
+        "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
         "issue": "#526"
       }
     ]
@@ -447,7 +477,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 11805,
+    "bytes": 11925,
     "raises": [
       {
         "from": 11251,
@@ -501,6 +531,12 @@
         "from": 11771,
         "to": 11805,
         "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#526"
+      },
+      {
+        "from": 11805,
+        "to": 11925,
+        "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
         "issue": "#526"
       }
     ]
@@ -558,6 +594,18 @@
         "to": 25072,
         "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
         "issue": "#508"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusdispatch.py",
+    "bytes": 20851,
+    "raises": [
+      {
+        "from": null,
+        "to": 20851,
+        "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
+        "issue": "#526"
       }
     ]
   },
