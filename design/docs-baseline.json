@@ -1,7 +1,15 @@
 [
   {
     "path": "CHANGELOG.md",
-    "bytes": 454098
+    "bytes": 462760,
+    "raises": [
+      {
+        "from": 454098,
+        "to": 462760,
+        "reason": "CHANGELOG.md growth is the assembled 0.3.1 release section itself (7 entries, PR #542) \u2014 the standing release-completion banking, as at 0.3.0 (PR #529) and 0.2.5 (PR #490)",
+        "issue": "#542"
+      }
+    ]
   },
   {
     "path": "README.md",
@@ -61,6 +69,14 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 63392
+    "bytes": 67926,
+    "raises": [
+      {
+        "from": 63392,
+        "to": 67926,
+        "reason": "Issue #538: docs/status.md gains the landing-check section",
+        "issue": "#538"
+      }
+    ]
   }
 ]

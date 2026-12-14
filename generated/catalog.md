@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.0 · registry: 109 commands · sha256: 9d2dcff37e386339983c8e6361b96dd212eb1eba1393d7a745df37c7f219d072
+Producer: gameright 0.3.1 · registry: 110 commands · sha256: e7ec462ae16a94ecdf206e5084bf15415246850807ca6df9cbaef91f1849cbdf
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1199,7 +1199,7 @@ Arguments:
 
 ### `gameright status claims-check`
 
-Read the claims ledger across the watched repos: every contributor-protocol §3 claim on every open issue, parsed in the full grammar (Agent/Row/Date), its liveness computed over 48 hours. No issue may stand under two live claims: a collision is named with both claimants and fails the run. A lapsed claim is flagged, never a failure; a claim that fails the grammar is named malformed with its defect. Reads only.
+Read the claims ledger across the watched repos: every contributor-protocol §3 claim on every open issue, parsed in the §3 grammar, its liveness computed over 48 hours. No issue may stand under two live claims: a collision is named with both claimants and fails the run. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.
 
 Arguments:
 
@@ -1219,7 +1219,7 @@ Arguments:
 
 ### `gameright status decisions-check`
 
-Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation — a date, and the ruling's verbatim or a pointer that resolves — and an Open entry whose subject stands decided, or whose cited issue stands closed, is stale. --issue owner/repo#N (repeatable) answers for one proposed card whether a ruling stands. An unread register or source is unverified, never a pass. Reads only.
+Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation — a date, and the ruling's verbatim or a pointer that resolves — and an Open entry whose subject stands decided, or whose cited issue stands closed, is stale. --issue owner/repo#N answers whether a ruling stands for one proposed card. An unread register or source is unverified, never a pass. Reads only.
 
 Arguments:
 
@@ -1230,7 +1230,7 @@ Arguments:
 
 ### `gameright status dispatch`
 
-Render the brief for one dispatch record (--entry PATH, a store entry): its authority quote resolves verbatim against its cited source in this run, and only then does the brief print — her words first, under their citation, then main's gloss under its own label. An own-direction entry (authority: none) renders labelled as such. On an unresolved quote the render refuses and no brief exists. Reads only.
+Render the brief for one dispatch record (--entry PATH): its authority quote resolves verbatim against its cited source in this run, and only then does the brief print — her words first, under their citation, then main's gloss under its own label. An own-direction entry (authority: none) renders labelled as such; an unresolved quote refuses, and no brief exists. Reads only.
 
 Arguments:
 
@@ -1239,7 +1239,7 @@ Arguments:
 
 ### `gameright status dispatch-check`
 
-Verify the dispatch store (--store PATH, or the configured dispatch: path, or dispatch.d at the root): every entry is read and every authority quote resolved verbatim against its cited source. The gates half compares each entry's named gates with the registry (--registry PATH): a claimed RELEASED it reads otherwise is a named defect. An unread store or source is unverified, never a pass; a declared store with no entries yet is sound at zero. Reads only.
+Verify the dispatch store (--store PATH, or the configured dispatch: path, or dispatch.d at the root): every entry's authority quote is resolved verbatim against its cited source. The gates half compares each entry's named gates with the registry (--registry PATH): a claimed RELEASED it reads otherwise is a named defect. An unread store or source is unverified, never a pass; a declared store with no entries is sound at zero. Reads only.
 
 Arguments:
 
@@ -1250,7 +1250,7 @@ Arguments:
 
 ### `gameright status gates-check`
 
-Verify the Author's approval-gates registry at signal time: the registry (--registry PATH, or the gates: path in design/status.yaml, or gates.md at the root) is read fresh. Every entry must carry its held work, its gate and a state in the registry's vocabulary (WAITING, RELEASED, PARKED); a gate marked RELEASED must cite its releasing event. Malformed entries, unknown states and uncited releases are named defects; an unread registry is unverified, never an empty pass. The run fails on any state but sound, so a go-signal can gate on the exit. Reads only — nothing written, no watermark moves.
+Verify the Author's approval-gates registry at signal time: the registry (--registry PATH, or the gates: path in design/status.yaml, or gates.md at the root) is read fresh. Every entry must carry its held work, its gate and a state in the registry's vocabulary (WAITING, RELEASED, PARKED); a gate marked RELEASED must cite its releasing event. Malformed entries, unknown states and uncited releases are named defects; an unread registry is unverified, never an empty pass, and the run fails on any state but sound. Reads only.
 
 Arguments:
 
@@ -1260,7 +1260,7 @@ Arguments:
 
 ### `gameright status gauges-check`
 
-Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is read in the same run and compared with the packet's recomputed figures — a divergence is named with both figures and fails the run, and an unreadable badge leaves the gauge UNMEASURED with its reason, never a stale figure carried as current. Every configured checkout is named with its measured state, so a dormant entry is never a silent one. Reads only — no packet, no watermark moves.
+Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is read in the same run and compared with the packet's recomputed figures — a divergence is named with both figures and fails the run, and an unreadable badge leaves the gauge UNMEASURED with its reason, never a stale figure carried as current. Reads only.
 
 Arguments:
 
@@ -1276,9 +1276,19 @@ Arguments:
 
 - `--surface` (option, str, repeatable) — A hand-kept surface whose lag stamp the run reads; repeatable. A relative path stands on the working directory.
 
+### `gameright status landing-check`
+
+Run the tree's declared preventable checks before a PR opens: PASS, or MISS with each miss's declared fix printed verbatim. The set is the tree's own declaration (--config PATH, or the landing: path in design/status.yaml, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped, and no declaration is unverified, never a pass. Tests are not landing checks — excluded by design. Local only: it executes declared commands, and MCP refuses it.
+
+Arguments:
+
+- `--root` (option, str) — The tree the declared checks run in: holds design/status.yaml (default: the project tree the working directory is in).
+- `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its landing: path wins over the top-level one. Unused when --config names the declaration directly.
+- `--config` (option, str) — The landing declaration to run, named directly: overrides the configured landing: path and the design/landing.yaml default, and the status config is not loaded at all.
+
 ### `gameright status mechanism-check`
 
-Gate the driver checkpoint's next steps on live mechanisms (R6): every mechanism a step names — a board reference (#NNN), the laptop queue, a cron, a worker, a desk's claim loop — is resolved against its substrate. A mechanism-less step is a defect, a spent or absent reference is named, and an unverifiable mechanism is reported unverified, never as standing. Reads only, and the run fails on any state but sound, so a cadence can gate on it.
+Gate the driver checkpoint's next steps on live mechanisms (R6): every mechanism a step names — a board reference (#NNN), the laptop queue, a cron, a worker, a desk's claim loop — is resolved against its substrate. A mechanism-less step is a defect, a spent or absent reference is named, and an unverifiable mechanism is reported unverified, never as standing. Reads only; the run fails on any state but sound.
 
 Arguments:
 
@@ -1301,7 +1311,7 @@ Arguments:
 
 ### `gameright status receipts-check`
 
-Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive) are derived from the board through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form — its PR number named as a PR (PR #512, PRs #499/#507). A merge the batch never names is missing; one it names only bare is ambiguous; one the board does not confirm is unconfirmed, named; an unread board leaves the run unverified, never complete. Reads only — nothing is written and no watermark moves.
+Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive) are derived from the board through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form — its PR number named as a PR. A merge the batch never names is missing; one it names only bare is ambiguous; one the board does not confirm is unconfirmed; an unread board leaves the run unverified, never complete. Reads only.
 
 Arguments:
 
@@ -1334,7 +1344,7 @@ Arguments:
 
 ### `gameright status signal`
 
-Print the go-signal for gated work, or refuse it in plain words: the registry is read fresh, and every gate naming the work (--work) must stand RELEASED with its releasing event cited, or carry the Author's cited Override on its entry — a WAITING or PARKED gate refuses, as does a defective registry. Shadow (the default) advises; binding (signal: mode:) makes the printed text the signal. Reads only.
+Print the go-signal for gated work, or refuse it in plain words: the registry is read fresh, and every gate naming the work (--work) must stand RELEASED with its releasing event cited, or carry the Author's cited Override — a WAITING or PARKED gate refuses, as does a defective registry. Shadow (the default) advises; binding makes the printed text the signal. Reads only.
 
 Arguments:
 
@@ -1347,7 +1357,7 @@ Arguments:
 
 ### `gameright status verify-check`
 
-Verify the evidence records behind map-moving claims in the named sources (--claims, the claims: list, or the checkpoint): each claim must carry its block: substrate, kind (rendered or flag), provenance, instant. No block: unrecorded; partial: malformed. A re-readable substrate is re-read, an asserted figure compared (mismatch: disagrees); an unreadable one leaves the claim unresolved, an unreachable one unreached. A flag-read claim where a rendered read exists is weak, labelled permanently. No claims: unverified, never a vacuous pass. Reads only.
+Verify the evidence records behind map-moving claims in the named sources (--claims, the claims: list, or the checkpoint): each claim must carry its evidence block (substrate, kind, provenance, instant). No block: unrecorded; partial: malformed. A re-readable substrate is re-read and its figures compared (mismatch: disagrees); an unreadable one leaves the claim unresolved, an unreachable one unreached. A flag-read claim where a rendered read exists is weak, labelled permanently. No claims: unverified, never a vacuous pass. Reads only.
 
 Arguments:
 
