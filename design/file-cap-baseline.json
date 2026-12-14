@@ -29,7 +29,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 27446,
+    "bytes": 29675,
     "raises": [
       {
         "from": 13498,
@@ -78,6 +78,12 @@
         "to": 27446,
         "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
         "issue": "#522"
+      },
+      {
+        "from": 27446,
+        "to": 29675,
+        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#526"
       }
     ]
   },
@@ -103,7 +109,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 30810,
+    "bytes": 31019,
     "raises": [
       {
         "from": 21915,
@@ -158,6 +164,18 @@
         "to": 30810,
         "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
         "issue": "#524"
+      },
+      {
+        "from": 22932,
+        "to": 23141,
+        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#526"
+      },
+      {
+        "from": 30810,
+        "to": 31019,
+        "reason": "Issue #526 slice 1, recorded at the 0.3.0 merge-in: mcp.py stands on the restoration's reworked file, and the signal gate's ACCESS line (status signal: read) is the growth over it.",
+        "issue": "#526"
       }
     ]
   },
@@ -195,13 +213,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusgates.py",
-    "bytes": 17826,
+    "bytes": 19976,
     "raises": [
       {
         "from": null,
         "to": 17826,
         "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
         "issue": "#518"
+      },
+      {
+        "from": 17826,
+        "to": 19976,
+        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#526"
       }
     ]
   },
@@ -237,7 +261,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 90457,
+    "bytes": 93250,
     "raises": [
       {
         "from": 64770,
@@ -286,6 +310,12 @@
         "to": 90457,
         "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
         "issue": "#522"
+      },
+      {
+        "from": 90457,
+        "to": 93250,
+        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#526"
       }
     ]
   },
@@ -356,6 +386,18 @@
     ]
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/statussignal.py",
+    "bytes": 13251,
+    "raises": [
+      {
+        "from": null,
+        "to": 13251,
+        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#526"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/tests/test_changelog.py",
     "bytes": 61772,
     "raises": [
@@ -405,7 +447,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 11771,
+    "bytes": 11805,
     "raises": [
       {
         "from": 11251,
@@ -454,6 +496,12 @@
         "to": 11771,
         "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
         "issue": "#522"
+      },
+      {
+        "from": 11771,
+        "to": 11805,
+        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#526"
       }
     ]
   },
@@ -515,13 +563,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusgates.py",
-    "bytes": 13530,
+    "bytes": 15066,
     "raises": [
       {
         "from": null,
         "to": 13530,
         "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
         "issue": "#518"
+      },
+      {
+        "from": 13530,
+        "to": 15066,
+        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#526"
       }
     ]
   },
@@ -557,13 +611,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 53136,
+    "bytes": 55673,
     "raises": [
       {
         "from": 52961,
         "to": 53136,
         "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
         "issue": "#522"
+      },
+      {
+        "from": 53136,
+        "to": 55673,
+        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#526"
       }
     ]
   },
@@ -624,6 +684,18 @@
         "to": 17430,
         "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
         "issue": "#522"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statussignal.py",
+    "bytes": 12857,
+    "raises": [
+      {
+        "from": null,
+        "to": 12857,
+        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#526"
       }
     ]
   },

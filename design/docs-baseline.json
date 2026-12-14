@@ -77,7 +77,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 46766,
+    "bytes": 49804,
     "raises": [
       {
         "from": 16080,
@@ -131,6 +131,12 @@
         "from": 44632,
         "to": 46766,
         "reason": "docs/status.md grows by the coordination-project section (incorporation slice 0): the manual's account of the coordination tree as a declared project \u2014 its doors, its surface registry, and the checks that prove the declaration",
+        "issue": "#526"
+      },
+      {
+        "from": 46766,
+        "to": 49804,
+        "reason": "Issue #526, both slices on one tree at the merge: the status manual carries slice 0's coordination-project section and slice 1's signal-gate section together (49,804 bytes); each slice's raise was recorded on its own PR (#528, #530) and this entry records their union.",
         "issue": "#526"
       }
     ]
