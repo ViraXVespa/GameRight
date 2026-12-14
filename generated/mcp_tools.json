@@ -1,8 +1,8 @@
 {
   "producer": {
-    "gameright": "0.3.1",
+    "gameright": "0.3.2",
     "commands": 118,
-    "registry_sha256": "55bd5640a5aa658494d93aba64f22a221b497078c2f576d4ac026fc30dbaef65"
+    "registry_sha256": "9c0bca7c7d49ddc5dafd28bd65e4aa9bcf391e8e847631244f5ba27f94f87b50"
   },
   "tools": [
     {
@@ -302,7 +302,7 @@
     },
     {
       "name": "gameright_flow",
-      "description": "The declared job cycle: GUIP steps as data \u2014 declare, toggle, and check the pipeline before it runs.\n\nOne root for the flow commands: call it with `op` set to a command name and that command's arguments beside it. `gameright_server` op `orient` serves any op's full input schema.\n\nOperations:\n- about \u2014 Describe the flow phase group and list its commands.\n- check \u2014 Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan \u2014 each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences \u2014 or a plain-words refusal naming every defect. No declaration is unverified, never a pass. The check runs no step and writes nothing.\n- steps \u2014 Render the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces \u2014 skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead.",
+      "description": "The declared job cycle: GUIP steps as data \u2014 declare, toggle, and check the pipeline before it runs.\n\nOne root for the flow commands: call it with `op` set to a command name and that command's arguments beside it. `gameright_server` op `orient` serves any op's full input schema.\n\nOperations:\n- about \u2014 Describe the flow phase group and list its commands.\n- check \u2014 Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan \u2014 each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences \u2014 or a plain-words refusal naming every defect. No declaration is unverified, never a pass. An experiment descriptor (--experiment PATH) may select step-language variants over the declaration without editing it. The check runs no step and writes nothing.\n- steps \u2014 Render the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces \u2014 skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead. An experiment descriptor (--experiment PATH) may select step-language variants over the declaration without editing it.",
       "inputSchema": {
         "type": "object",
         "properties": {
