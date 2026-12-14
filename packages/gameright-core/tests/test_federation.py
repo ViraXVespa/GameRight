@@ -50,7 +50,7 @@ class CoreOnlySurface(unittest.TestCase):
             [
                 "doc changelog", "doc mcp", "doc skills", "flow about",
                 "flow check", "flow steps", "prove deps", "setup about",
-                "setup ci", "setup starter", "status about",
+                "setup ci", "setup proof", "setup starter", "status about",
                 "status active-check", "status claims-check",
                 "status decisions-check", "status dispatch", "status dispatch-check",
                 "status gates-check",
@@ -72,7 +72,7 @@ class CoreOnlySurface(unittest.TestCase):
             [
                 "doc changelog", "doc mcp", "doc skills", "flow about",
                 "flow check", "flow steps", "look frobnicate", "prove deps",
-                "setup about", "setup ci", "setup starter", "status about",
+                "setup about", "setup ci", "setup proof", "setup starter", "status about",
                 "status active-check", "status claims-check",
                 "status decisions-check", "status dispatch", "status dispatch-check",
                 "status gates-check",
