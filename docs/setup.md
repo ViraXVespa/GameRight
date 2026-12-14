@@ -8,8 +8,8 @@ come from PyPI at all.
 
 The tools shell out to external programs, and those programs are part
 of the setup, on the same footing as checking out the repo: without
-them you get silent test skips and confusing failures instead of
-working tools. They are declared per toolset — each toolset's own
+them you get silent test skips and confusing failures. They are
+declared per toolset — each toolset's own
 `deps.toml`, bundled inside its package, with
 [`deps.toml`](../deps.toml) at the repo root carrying core's manifest
 and the field reference — what each one is, which commands need it,
@@ -125,7 +125,7 @@ as the decision it was.
 
 The closing checks and proof record work the same under
 either profile. A guided setup that asks the scenario and
-adjusts the installation itself is named follow-up work
+adjusts the installation is named follow-up work
 (issue #556), not a behaviour this page claims.
 
 ## Which agents: routes
@@ -153,7 +153,7 @@ It detects the check surfaces the tree carries and writes
 (see [core.md](core.md)). The workflow goes stale as the
 project grows: add
 the first `project.godot` or the first scripts and
-`gameright setup ci --check` reports the generated workflow
+`gameright setup ci --check` reports the workflow
 out of date — regenerate it with `gameright setup ci
 --force`. That staleness is the expected consequence of the
 tree growing, not a defect in the lay-down. Other CI systems get no generator — the
@@ -199,7 +199,7 @@ it is the setup gate this page opened with.
 The checks catch a stale generated surface on a pull request —
 but detection alone leaves a window: merge a change to
 `design/roadmap.yaml` without rendering, and the default branch
-sits stale (ROADMAP.md, the README roadmap block and
+sits stale (ROADMAP.md, the README block and
 roadmap-badge.json out of step with their source) until someone
 renders by hand. Stale generated files are also merge-conflict
 bait: two branches carrying different renders of the same source
@@ -228,11 +228,11 @@ its own: its commit holds regenerated files and nothing else.
 
 So the pair divides the work: **the PR checks catch staleness
 before it merges; the auto-render means the default branch is
-never stale after it merges**, and generated files stop being a
-standing conflict source. One case remains, and it is a
+never stale after it merges**, and generated files stop being
+merge-conflict bait. One case remains, and it is a
 thirty-second fix: two live branches that both change the source
 and render can still conflict on the generated files when they
-merge. Resolve it the way the stale check already tells you —
+merge. Resolve it the way the stale check tells you —
 after merging the source, run the render once
 (`gameright doc roadmap render`) and commit the result; the
 conflict was never in the generated files, only in which render
