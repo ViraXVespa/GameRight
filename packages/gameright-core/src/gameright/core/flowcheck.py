@@ -131,12 +131,25 @@ makes a variant delta a measurement rather than a rewiring.
 An **experiment descriptor** (``--experiment PATH``) selects
 variants per step without editing the declaration — the
 design §2/§5 selection rule, and the benchmark arm's data
-form. The descriptor is a routes-subset file whose one
-mapping, ``variants:``, names a variant per step; the
-descriptor wins over a step's declared variant, the read
-names every selection it applied, and a descriptor naming an
-unknown step, a step with no language, or a malformed
-variant refuses in plain words before anything is judged.
+form. The descriptor is a routes-subset file whose mapping
+``variants:`` names a variant per step; the descriptor wins
+over a step's declared variant, the read names every
+selection it applied, and a descriptor naming an unknown
+step, a step with no language, or a malformed variant
+refuses in plain words before anything is judged. S3 adds
+the descriptor's second mapping, ``arms:``: the gather
+step's implementation selected per experiment (``assembly``
+or ``agent`` — the two core G arms), applied over the
+declaration's own form of the step before the variant
+selections, and named on the read the same way. The arm
+flip changes the step's driver, never its contract: needs
+and produces stand as declared (the assembly default the
+step may have leaned on is already material in the parsed
+step), and a step carrying its own gather language keeps it
+— the shipped language is supplied only where the step
+carried one of the shipped gather languages or none. The
+local gather-pick arm is named and refused: a stretch item,
+designed for, not built in the core.
 
 The read's state is one of ``coherent`` (PASS), ``defective``
 (shape or coherence problems, all named → FAIL; nothing runs
@@ -213,6 +226,25 @@ NONE_TOLERANCES: dict[str, tuple[str, ...]] = {
 
 # The standing seeds every run opens with.
 SEEDS = ("task", "record")
+
+# The gather step's core implementations (design §3): the
+# arms an experiment descriptor may select. The contract
+# admits a third — the local gather-pick — as a stretch
+# item, designed for and unbuilt; _apply_arms names it.
+GATHER_ARMS = ("assembly", "agent")
+_ARM_LANGUAGES = {
+    "assembly": "flow-gather-assembly",
+    "agent": "flow-gather-agent",
+}
+# The shipped gather languages, in both homes' shapes (the
+# bundled store's flat flow-<step> and the design's
+# flow/<step>): an arm flip replaces one of these with the
+# selected arm's shipped language, and leaves a step's own
+# language standing.
+GATHER_LANGUAGES = (
+    "flow-gather-assembly", "flow/gather-assembly",
+    "flow-gather-agent", "flow/gather-agent",
+)
 
 _VARIANT_RE = re.compile(r"[a-z0-9][a-z0-9-]*$")
 
@@ -548,22 +580,24 @@ def parse_experiment(text: str) -> tuple[dict | None, list[str]]:
     problems: list[str] = []
     data = parse_routes(text)
     for key in data:
-        if key != "variants":
+        if key not in ("variants", "arms"):
             problems.append(
                 f"the experiment descriptor names unknown key "
                 f"{key!r} — an experiment descriptor names "
                 "variants (its per-step variant selections) "
-                "and nothing else"
+                "and arms (the gather step's implementation "
+                "selections), and nothing else"
             )
     raw = data.get("variants")
-    if raw is None:
+    if raw is None and "arms" not in data:
         problems.append(
             "the experiment descriptor names no variants — "
             "write variants: with one line per step it "
-            "re-words (step: variant)"
+            "re-words (step: variant), or arms: with the "
+            "gather step's implementation it selects"
         )
         return None, problems
-    if not isinstance(raw, dict) or not raw:
+    if raw is not None and (not isinstance(raw, dict) or not raw):
         problems.append(
             f"variants is {raw!r}, not a mapping of step "
             "name to variant name — write one line per step, "
@@ -571,7 +605,7 @@ def parse_experiment(text: str) -> tuple[dict | None, list[str]]:
         )
         return None, problems
     overrides: dict[str, str] = {}
-    for name, variant in raw.items():
+    for name, variant in (raw or {}).items():
         if not isinstance(variant, str) or not _VARIANT_RE.match(variant.strip()):
             problems.append(
                 f"the experiment selects variant {variant!r} "
@@ -584,6 +618,41 @@ def parse_experiment(text: str) -> tuple[dict | None, list[str]]:
     if problems:
         return None, problems
     return overrides, []
+
+
+def parse_experiment_arms(text: str) -> tuple[dict, list[str]]:
+    """(arms, problems) for one experiment descriptor's
+    ``arms:`` mapping: {step name: arm name}, shape only —
+    which steps carry arms and which arms the core ships is
+    _apply_arms' judgement, over the parsed declaration. A
+    descriptor with no arms: mapping selects no arm and is
+    not a problem."""
+    scan = _subset_scan_problem(text, "experiment", lambda line: _clip(line, 80))
+    if scan:
+        return {}, [f"the experiment descriptor is not readable: {scan}"]
+    data = parse_routes(text)
+    raw = data.get("arms")
+    if raw is None:
+        return {}, []
+    if not isinstance(raw, dict) or not raw:
+        return {}, [
+            f"arms is {raw!r}, not a mapping of step name "
+            "to arm name — write one line per step it "
+            "re-implements, e.g. gather: agent"
+        ]
+    arms: dict[str, str] = {}
+    problems: list[str] = []
+    for name, arm in raw.items():
+        if not isinstance(arm, str) or not _VARIANT_RE.match(arm.strip()):
+            problems.append(
+                f"the experiment selects arm {arm!r} for "
+                f"step {name!r} — write a plain arm name "
+                "(lowercase letters, digits, dashes), e.g. "
+                "assembly or agent"
+            )
+        else:
+            arms[str(name)] = arm.strip()
+    return arms, problems
 
 
 def _apply_experiment(
@@ -626,6 +695,89 @@ def _apply_experiment(
             f"  {name}: variant {variant!r} (the declaration "
             "named none)"
         )
+    return problems, lines
+
+
+def _step_form(step: dict) -> str:
+    """One step's driver in words, for the arm read: what the
+    declaration itself made of the step."""
+    if step["kind"] == "harness":
+        return f"harness step, impl {step['impl']}"
+    if step["kind"] == "agent":
+        return "agent step"
+    return "command step"
+
+
+def _apply_arms(
+    steps: list[dict], arms: dict
+) -> tuple[list[str], list[str]]:
+    """(problems, applied lines) for an experiment
+    descriptor's arm selections: the gather step's
+    implementation flipped to the selected core arm. The
+    flip rewrites the step's driver (kind, impl, and the
+    shipped language where the step carried a shipped gather
+    language or none) and nothing else — the contract the
+    declaration wrote stands, which is what makes an arm
+    delta a measurement rather than a rewiring."""
+    problems: list[str] = []
+    lines: list[str] = []
+    by_name = {step["name"]: step for step in steps}
+    for name, arm in arms.items():
+        if name != "gather":
+            problems.append(
+                f"the experiment selects arm {arm!r} for "
+                f"step {name!r} — arms belong to the gather "
+                "step alone: the G step's implementations "
+                "are the experiment's arm dimension, and no "
+                "other step has arms to select"
+            )
+            continue
+        step = by_name.get("gather")
+        if step is None:
+            problems.append(
+                f"the experiment selects arm {arm!r} for "
+                "step 'gather', which the declaration does "
+                "not declare — an experiment re-implements "
+                "the steps a declaration names; declare the "
+                "gather step, or drop the selection"
+            )
+            continue
+        if arm == "pick":
+            problems.append(
+                "the experiment selects arm 'pick' for step "
+                "'gather' — the local gather-pick arm is a "
+                "stretch item, designed for but not built "
+                "in the core; the core ships two G arms "
+                "(assembly, agent), and a descriptor cannot "
+                "select what the core does not ship"
+            )
+            continue
+        if arm not in GATHER_ARMS:
+            problems.append(
+                f"the experiment selects arm {arm!r} for "
+                "step 'gather', which is not a G arm (the "
+                "core's G arms are assembly and agent)"
+            )
+            continue
+        form = _step_form(step)
+        if arm == "assembly":
+            step["kind"] = "harness"
+            step["impl"] = "assembly"
+        else:
+            step["kind"] = "agent"
+            step["impl"] = None
+        if step["language"] and step["language"] not in GATHER_LANGUAGES:
+            lines.append(
+                f"  gather: arm {arm!r} (the declaration's "
+                f"form: {form}; the step's own language "
+                f"{step['language']!r} stands)"
+            )
+        else:
+            step["language"] = _ARM_LANGUAGES[arm]
+            lines.append(
+                f"  gather: arm {arm!r} (the declaration's "
+                f"form: {form})"
+            )
     return problems, lines
 
 
@@ -818,9 +970,10 @@ def read_flow(
     read both flow commands render. detail carries the parsed
     steps, the plan, and every problem, for the tests and the
     second view. ``experiment`` is (shown path, variant
-    overrides) from a parsed experiment descriptor, applied
-    over the declaration before the language and coherence
-    reads."""
+    overrides, arm selections) from a parsed experiment
+    descriptor — the arm selections may ride as a third
+    element or be absent — applied over the declaration
+    before the language and coherence reads."""
     moment = moment or datetime.now(timezone.utc)
     shown = _clip(str(declaration), 160)
     try:
@@ -845,11 +998,14 @@ def read_flow(
     exp_lines: list[str] = []
     if steps is not None:
         if experiment is not None:
+            arms = experiment[2] if len(experiment) > 2 else {}
+            arm_problems, arm_lines = _apply_arms(steps, arms)
             exp_problems, applied = _apply_experiment(steps, experiment[1])
-            problems = problems + exp_problems
-            if applied and not exp_problems:
+            problems = problems + arm_problems + exp_problems
+            applied = arm_lines + applied
+            if applied and not arm_problems and not exp_problems:
                 exp_lines = [
-                    f"experiment: {experiment[0]} — variant "
+                    f"experiment: {experiment[0]} — "
                     "selections applied over the declaration:",
                     *applied,
                 ]
@@ -870,6 +1026,7 @@ def read_flow(
         }
         if experiment is not None:
             fields["experiment"] = experiment[0]
+            fields["arms"] = len(experiment[2]) if len(experiment) > 2 else 0
         return Found(lines=lines, status="FAIL", fields=fields), {
             "steps": steps or [], "plan": plan, "problems": problems,
             "experiment": exp_lines,
@@ -895,6 +1052,7 @@ def read_flow(
     if experiment is not None:
         fields["experiment"] = experiment[0]
         fields["variants"] = len(experiment[1])
+        fields["arms"] = len(experiment[2]) if len(experiment) > 2 else 0
     return Found(lines=lines, status="PASS", fields=fields), {
         "steps": steps, "plan": plan, "problems": [],
         "experiment": exp_lines,
@@ -920,26 +1078,27 @@ def _declaration_path(ctx) -> tuple[Path | None, Path]:
     return None, root
 
 
-def _experiment(ctx) -> tuple[str | None, dict | None, list[str]]:
-    """(shown, overrides, problems) for the --experiment
-    argument: (None, None, []) when no descriptor was named;
-    otherwise the descriptor's path as shown, and exactly one
-    of overrides (its parsed variant selections) or problems
-    (why it selects nothing)."""
+def _experiment(ctx) -> tuple[str | None, dict | None, dict | None, list[str]]:
+    """(shown, overrides, arms, problems) for the
+    --experiment argument: (None, None, None, []) when no
+    descriptor was named; otherwise the descriptor's path as
+    shown, its parsed variant selections and arm selections,
+    and any problems (why it selects nothing)."""
     arg = str(getattr(ctx.args, "experiment", "") or "")
     if not arg:
-        return None, None, []
+        return None, None, None, []
     path = Path(arg).expanduser()
     shown = _clip(str(path), 160)
     try:
         text = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError):
-        return shown, None, [
+        return shown, None, None, [
             "the descriptor could not be read as UTF-8 text, "
             "so it selects nothing"
         ]
     overrides, problems = parse_experiment(text)
-    return shown, overrides, problems
+    arms, arm_problems = parse_experiment_arms(text)
+    return shown, overrides, arms, problems + arm_problems
 
 
 def _refuse_experiment(ctx, verb: str, shown: str, problems: list[str]):
@@ -976,10 +1135,12 @@ def flow_check(ctx) -> tuple[str, dict]:
             "error": "no-declaration", "state": "unverified",
             "steps": 0, "enabled": 0, "skipped": 0, "project": 0,
         }
-    exp_shown, overrides, exp_problems = _experiment(ctx)
+    exp_shown, overrides, arms, exp_problems = _experiment(ctx)
     if exp_problems:
         return _refuse_experiment(ctx, "flow check", exp_shown, exp_problems)
-    experiment = (exp_shown, overrides) if exp_shown is not None else None
+    experiment = (
+        (exp_shown, overrides, arms) if exp_shown is not None else None
+    )
     found, _detail = read_flow(declaration, root, experiment=experiment)
     ctx.out.extend(found.lines)
     return found.status, dict(found.fields)
@@ -1000,10 +1161,12 @@ def flow_steps(ctx) -> tuple[str, dict]:
             "error": "no-declaration", "state": "unverified",
             "steps": 0, "enabled": 0, "skipped": 0, "project": 0,
         }
-    exp_shown, overrides, exp_problems = _experiment(ctx)
+    exp_shown, overrides, arms, exp_problems = _experiment(ctx)
     if exp_problems:
         return _refuse_experiment(ctx, "flow steps", exp_shown, exp_problems)
-    experiment = (exp_shown, overrides) if exp_shown is not None else None
+    experiment = (
+        (exp_shown, overrides, arms) if exp_shown is not None else None
+    )
     found, detail = read_flow(declaration, root, experiment=experiment)
     if found.status == "FAIL":
         ctx.out.extend(found.lines)

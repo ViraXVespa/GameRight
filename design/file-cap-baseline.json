@@ -13,7 +13,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 43019,
+    "bytes": 45581,
     "raises": [
       {
         "from": 35011,
@@ -50,6 +50,12 @@
         "to": 43019,
         "reason": "Issue #552 S2: flowcheck.py grows by the experiment-descriptor machinery (parser, application read, handler wiring); test_flowstore.py is the slice's new suite",
         "issue": "#552"
+      },
+      {
+        "from": 43019,
+        "to": 45581,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery (the arms parser, the application read, the handler wiring); definitions.py and mcp.py grow by the flow gather registration and its write classification; test_flowcheck.py's surface pins move to the four-command flow group",
+        "issue": "#552"
       }
     ]
   },
@@ -59,7 +65,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
-    "bytes": 41602,
+    "bytes": 48527,
     "raises": [
       {
         "from": null,
@@ -71,6 +77,24 @@
         "from": 33444,
         "to": 41602,
         "reason": "Issue #552 S2: flowcheck.py grows by the experiment-descriptor machinery (parser, application read, handler wiring); test_flowstore.py is the slice's new suite",
+        "issue": "#552"
+      },
+      {
+        "from": 41602,
+        "to": 48527,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery (the arms parser, the application read, the handler wiring); definitions.py and mcp.py grow by the flow gather registration and its write classification; test_flowcheck.py's surface pins move to the four-command flow group",
+        "issue": "#552"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/flowrun.py",
+    "bytes": 35128,
+    "raises": [
+      {
+        "from": null,
+        "to": 35128,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery (the arms parser, the application read, the handler wiring); definitions.py and mcp.py grow by the flow gather registration and its write classification; test_flowcheck.py's surface pins move to the four-command flow group",
         "issue": "#552"
       }
     ]
@@ -93,7 +117,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 33325,
+    "bytes": 33495,
     "raises": [
       {
         "from": 31698,
@@ -130,6 +154,12 @@
         "to": 33325,
         "reason": "the doc routes command registration (definitions.py), its MCP ACCESS line (mcp.py), and its standalone-registry pin (test_federation.py) \u2014 the command's own growth, nothing else",
         "issue": "#557"
+      },
+      {
+        "from": 33325,
+        "to": 33495,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery (the arms parser, the application read, the handler wiring); definitions.py and mcp.py grow by the flow gather registration and its write classification; test_flowcheck.py's surface pins move to the four-command flow group",
+        "issue": "#552"
       }
     ]
   },
@@ -273,7 +303,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12377,
+    "bytes": 12407,
     "raises": [
       {
         "from": 12127,
@@ -304,17 +334,41 @@
         "to": 12377,
         "reason": "the doc routes command registration (definitions.py), its MCP ACCESS line (mcp.py), and its standalone-registry pin (test_federation.py) \u2014 the command's own growth, nothing else",
         "issue": "#557"
+      },
+      {
+        "from": 12377,
+        "to": 12407,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery (the arms parser, the application read, the handler wiring); definitions.py and mcp.py grow by the flow gather registration and its write classification; test_flowcheck.py's surface pins move to the four-command flow group",
+        "issue": "#552"
       }
     ]
   },
   {
     "path": "packages/gameright-core/tests/test_flowcheck.py",
-    "bytes": 20995,
+    "bytes": 21453,
     "raises": [
       {
         "from": null,
         "to": 20995,
         "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+        "issue": "#552"
+      },
+      {
+        "from": 20995,
+        "to": 21453,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery (the arms parser, the application read, the handler wiring); definitions.py and mcp.py grow by the flow gather registration and its write classification; test_flowcheck.py's surface pins move to the four-command flow group",
+        "issue": "#552"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_flowrun.py",
+    "bytes": 26799,
+    "raises": [
+      {
+        "from": null,
+        "to": 26799,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery (the arms parser, the application read, the handler wiring); definitions.py and mcp.py grow by the flow gather registration and its write classification; test_flowcheck.py's surface pins move to the four-command flow group",
         "issue": "#552"
       }
     ]

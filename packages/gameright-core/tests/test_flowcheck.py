@@ -492,15 +492,26 @@ class SurfaceTests(unittest.TestCase):
     def test_flow_commands_register(self):
         registry = load_registry()
         ids = sorted(c.id for c in registry.commands("flow"))
-        self.assertEqual(ids, ["flow about", "flow check", "flow steps"])
+        self.assertEqual(
+            ids, ["flow about", "flow check", "flow gather", "flow steps"]
+        )
 
     def test_flow_commands_are_read_classified(self):
+        # The S1 posture was reads all the way down; S3's
+        # gather executes a step and writes the run record,
+        # so it classifies as write — the reads keep theirs.
         registry = load_registry()
         for command in registry.commands("flow"):
-            self.assertFalse(
-                mcp.command_writes(command, {}),
-                f"{command.id} must classify as read",
-            )
+            if command.id == "flow gather":
+                self.assertTrue(
+                    mcp.command_writes(command, {}),
+                    "flow gather must classify as write",
+                )
+            else:
+                self.assertFalse(
+                    mcp.command_writes(command, {}),
+                    f"{command.id} must classify as read",
+                )
 
 
 if __name__ == "__main__":

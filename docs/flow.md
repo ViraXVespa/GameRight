@@ -5,11 +5,10 @@ Understand, Implement, Prove — is the harness's core loop.
 `gameright flow` makes the pipeline itself data: a tree declares
 its steps in `design/flow.yaml`, and the declaration can be
 checked for coherence before anything runs, toggled per step,
-and varied per experiment. This page covers slices S1–S2 of
-the programme (issue #552): the declaration and its check, and
-the language store the steps' language lives in. The steps do
-not execute yet — the shape is proven checkable before it
-runs anything.
+and varied per experiment. This page covers slices S1–S3 of
+the programme (issue #552): the declaration and its check,
+the language store the steps' language lives in, and the
+first runnable step — the gather, under its two core arms.
 
 ## The declaration
 
@@ -133,14 +132,49 @@ renders no verdict over a pipeline it did not read.
 steps themselves, in order — for a reader who wants the
 pipeline rather than a verdict.
 
+## Running the gather
+
+```
+gameright flow gather [--root TREE] [--config PATH] [--experiment PATH]
+    --task TEXT [--run ID] [--packet FILE]
+```
+
+
+The gather runs (S3) over the checked declaration — a
+defective one runs nothing — and the run's task. Each run
+writes its record under `design/flow-runs/<run-id>/`:
+`record.json` (the task, the declaration, one entry per
+step with its arm, state and artefact digests) and the
+artefact files — the gather's is `packet.md`, the packet
+the next steps consume. The arms:
+
+- **assembly** — the step derives its targets from the
+  task (the declared areas and routes it names) and
+  assembles one `look context` packet per target into the
+  artefact. Deterministic: the same tree and task assemble
+  a byte-identical packet.
+- **agent** — the step's language is the execution
+  surface. The first invocation records the assignment
+  (task, language text, the artefact's contracted path)
+  with the step *awaiting*; the session gathers, and the
+  completing invocation deposits its packet
+  (`--packet FILE`) to be validated against the contract —
+  present, non-empty — and sealed into the record. A
+  session that deposits nothing records a failed step.
+
+An experiment descriptor's `arms:` mapping selects the
+gather's arm over the declaration's form — the benchmark's
+arm-selection form. A disabled gather is recorded as
+skipped, with its why; an arm that cannot complete records
+a failed step, never a fabricated packet.
+
 ## Where the slices go from here
 
 S2 (landed) binds the language store: the step languages
 above stand in the bundled skills store, variant resolution
 runs against it by declaration and by experiment descriptor.
-S3 binds the two core Gather implementations (deterministic
-assembly, frontier-agent gather); S4 the Understand/Implement
-runners and the per-step test rig; S5 the Prove binding on
-the prove-cases machinery (#545); S6 the benchmark matrix.
-The local gather-pick arm is a designed-for stretch item, out
-of the pre-Jan-1 core.
+S3 (landed) binds the two core Gather implementations above.
+S4 brings the Understand/Implement runners and the per-step
+test rig; S5 the Prove binding (#545); S6 the benchmark
+matrix. The local gather-pick arm is a stretch item, out of
+the pre-Jan-1 core.
