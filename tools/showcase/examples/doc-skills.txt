@@ -1,0 +1,4 @@
+Bundled agent skills — load one whole: gameright doc skills <name>
+oversized-files (v1) — Bring an over-cap file under its floor by moving whole functions behind a facade — no behaviour change, proved before and after.
+  applies when: a file-cap check names a file over the size floor its project declares, or a size sweep is chartered
+RESULT PASS skills=1

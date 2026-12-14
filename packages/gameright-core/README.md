@@ -43,6 +43,12 @@ ships the `gameright` command (and its `gr` alias).
 - `gameright.core.changelog` — the changelog mechanics (entry check,
   next-version derivation, release assembly) that this repo — and
   the game repos that adopt the same scheme — run.
+- `gameright.core.skills` — the bundled agent skills behind
+  `doc skills`: the reader for the Markdown procedures shipped
+  in this package's data (`data/skills/`), their strict header
+  shape and loadable-whole budgets, and the list/print handler.
+  The list derives from the packaged files; there is no
+  hand-kept index.
 - `gameright.core.cisetup` — the generator behind `setup ci`:
   detects the check surfaces a tree carries (changelog scheme,
   roadmap, code map, routes, capped code, a deps manifest) and

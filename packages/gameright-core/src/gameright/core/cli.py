@@ -41,7 +41,12 @@ def _add_arg(parser: argparse.ArgumentParser, arg: Arg) -> None:
     if arg.choices:
         choices = [py_type(c) for c in arg.choices]
     if arg.kind == "positional":
-        extra = {"nargs": "+"} if arg.many else {}
+        if arg.many:
+            extra = {"nargs": "+"}
+        elif arg.optional:
+            extra = {"nargs": "?"}
+        else:
+            extra = {}
         parser.add_argument(arg.name, type=py_type, help=arg.help, choices=choices, **extra)
     elif arg.kind == "flag":
         parser.add_argument(f"--{arg.name}", action="store_true", help=arg.help)
