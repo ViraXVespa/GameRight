@@ -41,8 +41,13 @@ namespaces = true
 # falls back to this bundled copy when no checkout manifest is found.
 # It is a byte-for-byte copy of the repo-root deps.toml (the single
 # declaration); a test in tests/test_deps.py fails if the two drift.
+# The bundled agent skills (issue #543) ship the same way: one
+# Markdown procedure per skill under data/skills/, read through
+# importlib.resources by gameright.core.skills — core is the one
+# distribution every install includes, so the skills surface
+# exists on a core-only install exactly as on the full one.
 [tool.setuptools.package-data]
-"gameright.core" = ["data/deps.toml"]
+"gameright.core" = ["data/deps.toml", "data/skills/*.md"]
 
 # The test suite's measured median duration in CI, in seconds
 # (medians over recent PR runs, the PR #258 measurement). ci.yml's

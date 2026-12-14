@@ -15,6 +15,13 @@
     "doc code-map": {
       "produces": "For check: the coverage verdict — live scripts with no map row, rows naming dead files — each gap listed by name. The map is a claim about the tree, and this is the claim being tested."
     },
+    "doc skills": {
+      "examples": [
+        "doc-skills"
+      ],
+      "package": "gameright-core",
+      "docs": "docs/skills.md"
+    },
     "doc mcp": {
       "produces": "Serves the registry as MCP tools over stdio — this catalog's commands, as tools — read-only by default; write commands refuse plainly unless --write is passed.",
       "package": "gameright-core",
@@ -183,6 +190,11 @@
       "package": "gameright-godot",
       "docs": "docs/godot.md"
     },
+    "prove cases": {
+      "produces": "The routing table of a tree's own declared prove cases (design/prove_cases.yaml): every case with the code-map areas it covers, its route — when patterns and status triggers — its judge kind (exit, result, expect or shot) and what runs, in declaration order. A malformed declaration is refused in plain words before anything is read from it.",
+      "package": "gameright-prove",
+      "docs": "docs/prove.md"
+    },
     "prove catalogs": {
       "examples": [
         "prove-catalogs"
@@ -192,6 +204,11 @@
       "examples": [
         "prove-contracts"
       ]
+    },
+    "prove coverage": {
+      "produces": "The declared prove cases counted against the tree: per code-map area the live, skipped and disabled cases standing for it, the uncovered areas and the unrouted cases named, and the judge kinds in use — with unproved cases and shot states rendered as not-counted on the verdict's face until the runner's ledger and the shot cases land. Nothing runs; it is a read over declarations.",
+      "package": "gameright-prove",
+      "docs": "docs/prove.md"
     },
     "prove deps": {
       "examples": [
