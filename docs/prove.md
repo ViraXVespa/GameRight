@@ -449,8 +449,9 @@ default. Each case names:
   `exit` (the exit code alone), `result` (the command's own
   RESULT verdict), `expect` (lines the output must or must
   not carry, via `expect_present:` / `expect_absent:`), and
-  `shot` (a shot flow, named by `flow:` — declared now; shot
-  cases run in a later slice of the programme).
+  `shot` (a shot flow, named by `flow:`; the flow runs
+  through the shot machinery and its marks, its frames and
+  the states it stands for are the evidence).
 - `why:` — the claim the case proves, in the tree's own
   words.
 - `classes: [...]` — the failure classes (above) a failure
@@ -471,14 +472,19 @@ Two reads ship with the declaration; neither runs anything:
   code-map area the live, skipped and disabled cases
   standing for it; the uncovered areas; the unrouted cases
   (no route that can fire in this tree); the unproved cases;
-  the judge kinds in use. Full coverage is four zeros —
-  uncovered areas, unrouted cases, unproved cases, unreached
-  shot states without a reason. This read counts the first
-  three; shot states ride the shot cases, a later slice, and
-  until they land the verdict's face renders them
-  `not-counted` rather than as a zero it has not measured. A
-  tree with no declaration, or no readable code map, gets an
-  unverified INFO — never a vacuous full-coverage claim.
+  the judge kinds in use; and the shot states. Full
+  coverage is four zeros — uncovered areas, unrouted cases,
+  unproved cases, unreached shot states without a reason —
+  and this read counts all four. The shot states are the
+  ones the tree declares in its shot-state sources
+  (`tools/data/shot-flows/states.json`): a state counts
+  reached when a proved shot case's flow stands for it,
+  skipped when a reason is recorded for it (the states
+  file's `ignore` entry, or the skip of a case whose flow
+  stands for it), and unreached otherwise, named with the
+  file that declares it. A tree with no declaration, or no
+  readable code map, gets an unverified INFO — never a
+  vacuous full-coverage claim.
 
 ## Running the cases: the runner and the verdict ledger
 
@@ -511,9 +517,16 @@ timeout, a check that answers without judging — is
 UNRUNNABLE, its own verdict class: never a pass, never a
 silent skip. A skipped or disabled case whose route fires
 is recorded as skipped with its reason and does not run.
-Shot-judged cases are declared and validated but do not
-run yet; a selected shot case reports exactly that as an
-UNRUNNABLE verdict until the shot slice lands.
+A shot-judged case runs its named flow through the shot
+toolset's case-runner adapter (issue #545, slice S3): the
+verdict is the flow run's own — clean, failed on its error
+lines or its frames, or UNRUNNABLE when the flow cannot
+run (not found, unreadable, misshapen, or no Godot to run
+it). A flow whose declared covers names a state the tree's
+shot states do not declare fails on its face, before any
+launch. Nothing about the shot protocol or the flow format
+changes: the adapter is a caller of the shot machinery,
+not a second flow system.
 
 Every outcome is appended to the tree's verdict ledger,
 `design/prove-ledger.jsonl` — one JSON row per outcome
@@ -525,7 +538,10 @@ judge's evidence line. Each row also carries the case's
 **fingerprint**: a hash over its declaration, the bytes of
 its inputs (the files its `when` patterns match — or the
 whole tree, for a case with no path patterns), and its
-judge kind and parameters. That fingerprint is what makes
+judge kind and parameters. A shot case's inputs always
+include its flow's definition file, whatever its route
+matches: the flow's bytes determine the states it stands
+for, so a flow edit stales its verdict. That fingerprint is what makes
 coverage's third zero a measurement instead of a claim:
 `prove coverage` recomputes each live case's fingerprint
 and counts the case unproved unless a PASS verdict stands
