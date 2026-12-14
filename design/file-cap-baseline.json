@@ -30,7 +30,7 @@
       {
         "from": 36757,
         "to": 38757,
-        "reason": "Issue #552 S1 on the merged tree: flowcheck.py and its suite enter as new baselined files; definitions.py, mcp.py, test_federation.py and test_cli.py carry the flow registrations and pins over the merged baseline",
+        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
         "issue": "#552"
       }
     ]
@@ -46,7 +46,7 @@
       {
         "from": null,
         "to": 33444,
-        "reason": "Issue #552 S1 on the merged tree: flowcheck.py and its suite enter as new baselined files; definitions.py, mcp.py, test_federation.py and test_cli.py carry the flow registrations and pins over the merged baseline",
+        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
         "issue": "#552"
       }
     ]
@@ -69,7 +69,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 33081,
+    "bytes": 33138,
     "raises": [
       {
         "from": 31698,
@@ -85,8 +85,14 @@
       },
       {
         "from": 32768,
-        "to": 33081,
-        "reason": "Issue #552 S1 on the merged tree: flowcheck.py and its suite enter as new baselined files; definitions.py, mcp.py, test_federation.py and test_cli.py carry the flow registrations and pins over the merged baseline",
+        "to": 32825,
+        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
+        "issue": "#545"
+      },
+      {
+        "from": 32825,
+        "to": 33138,
+        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
         "issue": "#552"
       }
     ]
@@ -194,7 +200,7 @@
       {
         "from": 13633,
         "to": 13641,
-        "reason": "Issue #552 S1 on the merged tree: flowcheck.py and its suite enter as new baselined files; definitions.py, mcp.py, test_federation.py and test_cli.py carry the flow registrations and pins over the merged baseline",
+        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
         "issue": "#552"
       }
     ]
@@ -222,7 +228,7 @@
       {
         "from": 12203,
         "to": 12319,
-        "reason": "Issue #552 S1 on the merged tree: flowcheck.py and its suite enter as new baselined files; definitions.py, mcp.py, test_federation.py and test_cli.py carry the flow registrations and pins over the merged baseline",
+        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
         "issue": "#552"
       }
     ]
@@ -234,7 +240,7 @@
       {
         "from": null,
         "to": 20995,
-        "reason": "Issue #552 S1 on the merged tree: flowcheck.py and its suite enter as new baselined files; definitions.py, mcp.py, test_federation.py and test_cli.py carry the flow registrations and pins over the merged baseline",
+        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
         "issue": "#552"
       }
     ]
@@ -572,12 +578,44 @@
     "bytes": 31198
   },
   {
+    "path": "packages/gameright-prove/src/gameright/prove/casecoverage.py",
+    "bytes": 11013,
+    "raises": [
+      {
+        "from": null,
+        "to": 11013,
+        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
+        "issue": "#545"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/cases.py",
+    "bytes": 18973,
+    "raises": [
+      {
+        "from": null,
+        "to": 18973,
+        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
+        "issue": "#545"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-prove/src/gameright/prove/clusterreport.py",
     "bytes": 15371
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 10352
+    "bytes": 11530,
+    "raises": [
+      {
+        "from": 10352,
+        "to": 11530,
+        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
+        "issue": "#545"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
@@ -597,7 +635,15 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 13871
+    "bytes": 14807,
+    "raises": [
+      {
+        "from": 13871,
+        "to": 14807,
+        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
+        "issue": "#545"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
@@ -606,6 +652,18 @@
   {
     "path": "packages/gameright-prove/tests/test_botstatus.py",
     "bytes": 18638
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_cases.py",
+    "bytes": 15970,
+    "raises": [
+      {
+        "from": null,
+        "to": 15970,
+        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
+        "issue": "#545"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/tests/test_clusterreport.py",

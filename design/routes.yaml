@@ -147,6 +147,9 @@ doors:
   flow:
     file: docs/flow.md
     read_when: the GUIP flow as data — declaring steps, toggles, owners, and step language
+  job-cycle:
+    file: docs/job-cycle.md
+    read_when: starting, resuming or finishing a piece of work — the Gather–Understand–Implement–Prove flow
     jobs: {}
   adding-a-command:
     file: docs/adding-a-command.md
@@ -191,6 +194,7 @@ boot_max:
     - docs/godot-shot.md
     - docs/godot.md
     - docs/img.md
+    - docs/job-cycle.md
     - docs/install.md
     - docs/look.md
     - docs/media.md
@@ -224,6 +228,7 @@ boot_budgets:
     - docs/godot.md
     - docs/img.md
     - docs/install.md
+    - docs/job-cycle.md
     - docs/look.md
     - docs/media.md
     - docs/non-godot.md
