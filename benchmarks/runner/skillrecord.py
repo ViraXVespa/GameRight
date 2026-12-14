@@ -19,6 +19,11 @@ Two append-only records live beside results.jsonl:
      without-skill row), "tool_calls", "reads" (reads beyond the
      skill — the completion-without-extra-reads measure), "steps",
      "completion" ("complete" | "partial" | "failed"),
+     "route" (the agent route the run exercised — "local" |
+     "cloud" | "web", the store's closed vocabulary of issue
+     #557; rows recorded before the route dimension carry no
+     such key, and a row recorded without --route carries null:
+     the dimension unrecorded, never a route invented),
      "gameright_version" (the harness version the run exercised;
      a tree build carries the tree marker, so programme evidence
      is never mistaken for a released-version measurement),
@@ -42,7 +47,8 @@ Usage:
   skillrecord.py add --operation OP --arm with-skill|without-skill \
       --completion complete|partial|failed --gameright-version V \
       --provenance TEXT [--skill NAME] [--skill-version N] \
-      [--agent-id A] [--model M] [--input-tokens N] \
+      [--route local|cloud|web] [--agent-id A] [--model M] \
+      [--input-tokens N] \
       [--output-tokens N] [--total-tokens N] [--skill-tokens N] \
       [--tool-calls N] [--reads N] [--steps N] [--instrument NAME] \
       [--date D] [--notes T]
@@ -67,6 +73,7 @@ SUMMARY_FILE = "SKILLS-SUMMARY.md"
 ARMS = ("with-skill", "without-skill")
 COMPLETIONS = ("complete", "partial", "failed")
 STATES = ("none", "unmeasured", "measured")
+ROUTES = ("local", "cloud", "web")
 
 
 def _die(msg: str) -> None:
@@ -129,6 +136,7 @@ def cmd_add(args, results: Path) -> int:
         "reads": args.reads,
         "steps": args.steps,
         "completion": args.completion,
+        "route": args.route,
         "gameright_version": args.gameright_version,
         "instrument": args.instrument,
         "date": args.date or date_cls.today().isoformat(),
@@ -205,19 +213,36 @@ def render_summary(run_rows: list[dict], coverage_rows: list[dict]) -> str:
             if not rows:
                 lines.append(f"- {arm}: no runs recorded.")
                 continue
-            done = [r for r in rows if r["completion"] == "complete"]
-            totals = [
-                r["total_tokens"] for r in done if r.get("total_tokens") is not None
-            ]
-            median = _median(totals)
-            median_text = (
-                f"median total tokens {median:g} over {len(totals)} completed runs"
-                if median is not None and len(totals) >= 3
-                else f"{len(done)} of {len(rows)} runs complete"
-            )
-            lines.append(
-                f"- {arm}: {len(rows)} run(s); {median_text}."
-            )
+            # Rows recorded since the route dimension (issue
+            # #557) carry a route; older rows carry none and
+            # group as the arm unqualified, so a summary over
+            # pre-dimension rows renders exactly as it did.
+            groups: list[tuple[str | None, list[dict]]] = []
+            for row in rows:
+                route = row.get("route")
+                for key, members in groups:
+                    if key == route:
+                        members.append(row)
+                        break
+                else:
+                    groups.append((route, [row]))
+            for route, members in groups:
+                label = arm if route is None else f"{arm} (route: {route})"
+                done = [r for r in members if r["completion"] == "complete"]
+                totals = [
+                    r["total_tokens"]
+                    for r in done
+                    if r.get("total_tokens") is not None
+                ]
+                median = _median(totals)
+                median_text = (
+                    f"median total tokens {median:g} over {len(totals)} completed runs"
+                    if median is not None and len(totals) >= 3
+                    else f"{len(done)} of {len(members)} runs complete"
+                )
+                lines.append(
+                    f"- {label}: {len(members)} run(s); {median_text}."
+                )
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -251,6 +276,7 @@ def main(argv: list[str] | None = None) -> int:
     add.add_argument("--reads", type=int)
     add.add_argument("--steps", type=int)
     add.add_argument("--instrument")
+    add.add_argument("--route", choices=ROUTES)
     add.add_argument("--date")
     add.add_argument("--notes")
     add.set_defaults(fn=cmd_add)

@@ -112,12 +112,14 @@ def _no_godot(what: str) -> Found:
 
 
 def _not_a_project(root: Path, what: str) -> Found:
+    # project_godot=missing, not godot=missing: this refusal is
+    # reached before any binary lookup (trace X, #580).
     return Found(
         lines=[
             f"No project.godot under {root}.",
             f"{what} gates a Godot project; this tree has none to run.",
         ],
-        fields={"godot": "missing"},
+        fields={"project_godot": "missing"},
     )
 
 

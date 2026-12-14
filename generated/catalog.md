@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 119 commands · sha256: b553692a443ec567aba02001380c5e42f4b4e8b7f506c93e3cc01a7ebcfb53c6
+Producer: gameright 0.3.2 · registry: 119 commands · sha256: 6395e3e21a7719d30c17f4446f008fa7b3c06d69c518c0258d931e658e0ed327
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1133,6 +1133,7 @@ The agent skills bundled with GameRight — procedures an agent loads whole and 
 Arguments:
 
 - `name` (positional, str) — The skill to print whole; omit to list the bundled skills.
+- `--route` (option, str) — Serve the skills for one agent route — local, cloud or web: the list shows only the skills serving it (each line names the routes its skill serves), and a named skill prints in that route's form where a variant file stands, the result saying which form it served.
 
 ### `gameright doc task`
 
