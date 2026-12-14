@@ -144,6 +144,10 @@ doors:
     file: docs/status.md
     read_when: status packets or watched-repo polling
     jobs: {}
+  job-cycle:
+    file: docs/job-cycle.md
+    read_when: starting, resuming or finishing a piece of work — the Gather–Understand–Implement–Prove flow
+    jobs: {}
   adding-a-command:
     file: docs/adding-a-command.md
     read_when: adding a command to a toolset
@@ -187,6 +191,7 @@ boot_max:
     - docs/godot-shot.md
     - docs/godot.md
     - docs/img.md
+    - docs/job-cycle.md
     - docs/install.md
     - docs/look.md
     - docs/media.md
@@ -220,6 +225,7 @@ boot_budgets:
     - docs/godot.md
     - docs/img.md
     - docs/install.md
+    - docs/job-cycle.md
     - docs/look.md
     - docs/media.md
     - docs/non-godot.md
