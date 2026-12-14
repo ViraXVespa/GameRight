@@ -3033,7 +3033,18 @@ def _starter_root(ctx) -> tuple[Path, bool]:
 def starter(ctx):
     """Lay down the design/protocol starter (or, with
     --classify, print the classification worksheet for an
-    existing corpus)."""
+    existing corpus; or, with --check, read the route drift
+    and write nothing)."""
+    if getattr(ctx.args, "check", False):
+        # The drift read (issue #557, slice S3): a plain read
+        # under the ordinary root resolution — the starter's
+        # self-created root is a lay-down act, and a check
+        # creates nothing.
+        from .routedrift import check_route_drift
+
+        found = check_route_drift(_root(ctx))
+        ctx.out.extend(found.lines)
+        return found.status, dict(found.fields)
     root, created = _starter_root(ctx)
     if getattr(ctx.args, "classify", False):
         found = classify_tree(root)
