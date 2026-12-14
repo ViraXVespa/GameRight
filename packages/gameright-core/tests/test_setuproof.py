@@ -28,7 +28,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core import __version__, definitions, setupproof, starter
 from gameright.core.contract import Reporter
-from gameright.core.registry import Command, Context, Registry, load_registry
+from gameright.core.registry import (
+    GROUP_NAMES, Command, Context, Registry, load_registry,
+)
+
+
+def _full_surface() -> bool:
+    """Every built-in toolset installed (test_generate's
+    idiom): the starter's own run generates surfaces through
+    the doc toolset's commands, so the tests that run it end
+    to end skip on a single-package install."""
+    groups = {c.group for c in load_registry().commands()}
+    return set(GROUP_NAMES) <= groups
+
+
+requires_full_surface = unittest.skipUnless(
+    _full_surface(), "needs every toolset installed (full-install job)"
+)
 
 
 def dummy_registry() -> Registry:
@@ -163,6 +179,7 @@ class BlockTests(unittest.TestCase):
         self.assertEqual(text2.count(setupproof.MARK_START), 1)
         self.assertTrue(text2.startswith("# Setup notes\n\nThe record.\n"))
 
+    @requires_full_surface
     def test_the_starter_frame_parses_as_unrecorded(self):
         tmp, root = make_tree({})
         self.addCleanup(tmp.cleanup)
@@ -267,6 +284,7 @@ class HandlerTests(unittest.TestCase):
 
 
 class IntegrationTests(unittest.TestCase):
+    @requires_full_surface
     def test_a_starter_tree_records_skips_and_reruns_one(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

@@ -1,5 +1,305 @@
 [
   {
+    "path": "packages/gameright-core/build/lib/gameright/core/changelog.py",
+    "bytes": 43454,
+    "raises": [
+      {
+        "from": null,
+        "to": 43454,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/cisetup.py",
+    "bytes": 36981,
+    "raises": [
+      {
+        "from": null,
+        "to": 36981,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciworkflow.py",
+    "bytes": 10995,
+    "raises": [
+      {
+        "from": null,
+        "to": 10995,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/definitions.py",
+    "bytes": 38621,
+    "raises": [
+      {
+        "from": null,
+        "to": 38621,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/deps.py",
+    "bytes": 22055,
+    "raises": [
+      {
+        "from": null,
+        "to": 22055,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/found.py",
+    "bytes": 58290,
+    "raises": [
+      {
+        "from": null,
+        "to": 58290,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/generate.py",
+    "bytes": 21500,
+    "raises": [
+      {
+        "from": null,
+        "to": 21500,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/mcp.py",
+    "bytes": 32986,
+    "raises": [
+      {
+        "from": null,
+        "to": 32986,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/session.py",
+    "bytes": 13696,
+    "raises": [
+      {
+        "from": null,
+        "to": 13696,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/setupproof.py",
+    "bytes": 21227,
+    "raises": [
+      {
+        "from": null,
+        "to": 21227,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/starter.py",
+    "bytes": 111035,
+    "raises": [
+      {
+        "from": null,
+        "to": 111035,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusactive.py",
+    "bytes": 21896,
+    "raises": [
+      {
+        "from": null,
+        "to": 21896,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusclaims.py",
+    "bytes": 28601,
+    "raises": [
+      {
+        "from": null,
+        "to": 28601,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusdecisions.py",
+    "bytes": 56536,
+    "raises": [
+      {
+        "from": null,
+        "to": 56536,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusdispatch.py",
+    "bytes": 37889,
+    "raises": [
+      {
+        "from": null,
+        "to": 37889,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusgates.py",
+    "bytes": 19976,
+    "raises": [
+      {
+        "from": null,
+        "to": 19976,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusgauges.py",
+    "bytes": 30954,
+    "raises": [
+      {
+        "from": null,
+        "to": 30954,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statuslanding.py",
+    "bytes": 19306,
+    "raises": [
+      {
+        "from": null,
+        "to": 19306,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusmechanism.py",
+    "bytes": 37684,
+    "raises": [
+      {
+        "from": null,
+        "to": 37684,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statuspacket.py",
+    "bytes": 99882,
+    "raises": [
+      {
+        "from": null,
+        "to": 99882,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusreceipts.py",
+    "bytes": 25063,
+    "raises": [
+      {
+        "from": null,
+        "to": 25063,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusreport.py",
+    "bytes": 22064,
+    "raises": [
+      {
+        "from": null,
+        "to": 22064,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusrows.py",
+    "bytes": 25732,
+    "raises": [
+      {
+        "from": null,
+        "to": 25732,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statussignal.py",
+    "bytes": 13251,
+    "raises": [
+      {
+        "from": null,
+        "to": 13251,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusverify.py",
+    "bytes": 26214,
+    "raises": [
+      {
+        "from": null,
+        "to": 26214,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
     "bytes": 43454
   },
@@ -253,12 +553,18 @@
   },
   {
     "path": "packages/gameright-core/tests/test_setuproof.py",
-    "bytes": 12669,
+    "bytes": 13221,
     "raises": [
       {
         "from": null,
         "to": 12669,
         "reason": "Issue #539 merged with main's #545/#555 growth; re-judging the merged tree",
+        "issue": "#539"
+      },
+      {
+        "from": 12669,
+        "to": 13221,
+        "reason": "Issue #539: test_setuproof.py grew by the full-surface skip idiom its starter-running tests need on single-package installs",
         "issue": "#539"
       }
     ]
