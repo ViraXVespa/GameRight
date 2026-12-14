@@ -338,7 +338,7 @@ gameright setup starter --classify            # worksheet only, writes nothing
 
 ## `gameright setup proof`: not re-running what is already proved
 
-The closing checks (adopting.md's "Check your adoption")
+The closing checks ([closing-checks.md](closing-checks.md))
 are deterministic functions of what they read, so a
 verdict can stand while its inputs stand — and a returning
 session should not pay to re-run what is already proved.
@@ -361,13 +361,13 @@ check and renders each step PROVED (skip it), STALE
 (naming the input group that changed), FAILED (a recorded
 failure is never skipped), UNRECORDED, EXCLUDED
 (`prove deps` and the step-2 lookups — named in
-adopting.md, with their reasons), or ABSENT (the command
-is not in this install). `--record` runs exactly the
-STALE, FAILED and UNRECORDED steps and rewrites the
+closing-checks.md, with their reasons), or ABSENT (the
+command is not in this install). `--record` runs exactly
+the STALE, FAILED and UNRECORDED steps and rewrites the
 block; a PROVED step is never re-run, and a gameright
 version change invalidates the whole record at once.
 The per-step input table and the returning-session flow
-are adopting.md's closing section.
+are closing-checks.md's proof-record section.
 
 ## `gameright status packet`: the report-ready progress packet
 
