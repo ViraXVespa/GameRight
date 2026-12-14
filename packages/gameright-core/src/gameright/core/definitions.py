@@ -616,7 +616,7 @@ def register(registry: Registry) -> None:
         Command(
             name="check",
             group="flow",
-            help="Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect (an unmet need, a duplicate producer, an unknown kind or artefact, a language that resolves in neither home). No declaration is unverified, never a pass. The check runs no step and writes nothing.",
+            help="Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect. No declaration is unverified, never a pass. The check runs no step and writes nothing.",
             handler="gameright.core.flowcheck:flow_check",
             args=(
                 Arg(

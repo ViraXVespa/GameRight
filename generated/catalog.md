@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.1 · registry: 113 commands · sha256: 62e43872a3f940ecdc580681be7e8a2f4eab04c7e893f80fe0d34c825766f3ed
+Producer: gameright 0.3.1 · registry: 113 commands · sha256: 484c928164c128be98ab066eeea1653e7fefebf86337c84f3e7069ce5094d40a
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1375,7 +1375,7 @@ Arguments: none.
 
 ### `gameright flow check`
 
-Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect (an unmet need, a duplicate producer, an unknown kind or artefact, a language that resolves in neither home). No declaration is unverified, never a pass. The check runs no step and writes nothing.
+Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect. No declaration is unverified, never a pass. The check runs no step and writes nothing.
 
 Arguments:
 
