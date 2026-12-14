@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.1 · registry: 114 commands · sha256: 71a03f8c1d2c085f80cb5d74ba5e4e0f23603860a2b28cb13f1626c3cd91cbfb -->
+<!-- producer: gameright 0.3.1 · registry: 116 commands · sha256: adac092d715e5328c92360f4fb7835a0371666370c1bf2834758515f3de01233 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -53,6 +53,16 @@ RESULT INFO group=prove</pre>
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the godot docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
+<article class="card" id="cmd-prove-cases" data-command="prove cases">
+<h3><code>gameright prove cases</code></h3>
+<p>Show a tree&#x27;s own declared prove cases (design/prove_cases.yaml) as the routing table: every case with the areas it covers, its route (when patterns and status triggers), its judge kind and what runs, in declaration order. A malformed declaration is refused in plain words; a tree with no declaration is told so.</p>
+<p class="label">What it produces</p>
+<p>The routing table of a tree&#x27;s own declared prove cases (design/prove_cases.yaml): every case with the code-map areas it covers, its route — when patterns and status triggers — its judge kind (exit, result, expect or shot) and what runs, in declaration order. A malformed declaration is refused in plain words before anything is read from it.</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+</article>
 <article class="card" id="cmd-prove-catalogs" data-command="prove catalogs">
 <h3><code>gameright prove catalogs</code></h3>
 <p>Check a tree&#x27;s generated surfaces against the registry and its docs&#x27; gameright references against the command list.</p>
@@ -74,6 +84,16 @@ RESULT PASS refs=427 stale=0 problems=0</pre>
 every handler resolves, every command is in the CLI parser, MCP tool names are unique
 RESULT PASS commands=80 problems=0</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-prove-coverage" data-command="prove coverage">
+<h3><code>gameright prove coverage</code></h3>
+<p>Count a tree&#x27;s declared prove cases against its code map: per area the live, skipped and disabled cases standing for it; the uncovered areas; the unrouted cases (no route that can fire in this tree); the judge kinds in use. Two of the four coverage zeros — unproved cases and unreached shot states — are not counted yet and are rendered as not-counted on the verdict&#x27;s face. Nothing runs: this is a read over declarations.</p>
+<p class="label">What it produces</p>
+<p>The declared prove cases counted against the tree: per code-map area the live, skipped and disabled cases standing for it, the uncovered areas and the unrouted cases named, and the judge kinds in use — with unproved cases and shot states rendered as not-counted on the verdict&#x27;s face until the runner&#x27;s ledger and the shot cases land. Nothing runs; it is a read over declarations.</p>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>
