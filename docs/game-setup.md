@@ -65,11 +65,12 @@ ordered path, each step's page named:
    while the tree's code roots hold no live code — never a
    PASS over an empty universe. Close the step by
    recording the proof — `gameright setup proof --record`
-   writes each check's verdict and input fingerprint into
-   `SETUP_NOTES.md`, so the next session runs `gameright
-   setup proof --check` first and re-runs only what
-   changed (the page's proof-record section states the
-   flow and the table).
+   writes the recorded steps' verdicts and input
+   fingerprints into `SETUP_NOTES.md`, so the next session
+   runs `gameright setup proof --check` first and re-runs
+   only what changed (the page's proof-record section
+   states the flow and the table — and which three steps
+   stand outside the record).
 7. **Then grow.** As the first code lands: the code map's
    first row is authored by hand (adopting.md's step 4), and
    `gameright setup ci --check` goes stale as new capped
