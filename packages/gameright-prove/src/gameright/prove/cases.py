@@ -34,7 +34,8 @@ CODE_MAP_FILE = "design/code-map.md"
 # the verdict), result (the command speaks the RESULT grammar;
 # its line is the verdict), expect (named lines must be present
 # or absent in the output), shot (a shot flow's marks and frames
-# are the evidence — declared here, run by the shot slice).
+# are the evidence — the flow runs through the godot-shot
+# adapter, slice S3).
 JUDGE_KINDS = ("exit", "result", "expect", "shot")
 
 # The git-status triggers a case can route on (the demo's

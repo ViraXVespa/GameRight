@@ -1,34 +1,42 @@
 """prove cases / prove coverage — the reads over a tree's
-declared prove cases (issue #545, slices S1–S2).
+declared prove cases (issue #545, slices S1–S3).
 
 ``prove cases`` is the routing table as a view: every declared
 case with its trigger, its judge and its areas, in declaration
 order (which is run order). ``prove coverage`` counts the
 declaration against the tree: per code-map area, the live and
 skipped cases standing for it; the uncovered areas; the
-unrouted cases; the judge kinds in use; and — since S2 — the
-unproved cases, counted from the runner's verdict ledger
-(``caseledger``): a live case is proved only while a PASS
-verdict stands in the ledger over its current fingerprint,
-so a case that never ran, whose inputs moved since its last
-verdict (stale, named as such), or whose standing verdict is
-a failure counts as unproved, with the reason on the read's
-face.
+unrouted cases; the judge kinds in use; the unproved cases,
+counted from the runner's verdict ledger (``caseledger``): a
+live case is proved only while a PASS verdict stands in the
+ledger over its current fingerprint, so a case that never
+ran, whose inputs moved since its last verdict (stale, named
+as such), or whose standing verdict is a failure counts as
+unproved, with the reason on the read's face; and — since
+S3 — the shot states: the states the tree declares in its
+shot-state sources, counted reached when a proved shot
+case's flow stands for them, skipped when a reason is
+recorded (the states file's ignore entry, or the covering
+case's own skip), and unreached otherwise, named with the
+file that declares them.
 
-Neither read runs a case. Of the design's four coverage
-zeros, three are counted here (uncovered areas, unrouted
-cases, unproved cases); the fourth — unreached shot states —
-rides the shot cases (S3) and still renders as not-counted
-on the verdict's face rather than as a zero not measured.
+Neither read runs a case. All four of the design's coverage
+zeros are counted here; the shot-state count reads through
+the Godot shot toolset's adapter, reached lazily — a tree
+whose shot states cannot be read for want of that toolset
+gets an unverified verdict for that zero, never a zero it
+did not measure.
 """
 from __future__ import annotations
 
 import fnmatch
+import importlib
 from pathlib import Path
 
 from gameright.core.found import Found
 
 from .caseledger import (
+    SHOT_FLOW_DIR,
     case_fingerprint,
     latest_by_case,
     read_ledger,
@@ -212,6 +220,139 @@ def _unproved(
     return unproved, None
 
 
+def _shot_state_count(
+    root: Path, cases: list[Case], proved_ids: set[str]
+) -> tuple[list[str], dict, int, str] | Found:
+    """(lines, fields, unreached, unverified) for the
+    shot-state zero — or the refusal Found, when the tree's
+    shot states are present but cannot be read.
+
+    The universe is the states the tree declares in its
+    shot-state sources, read through the godot-shot adapter
+    (an optional install, reached lazily, like every Godot
+    reach in this family). A state is reached when a proved
+    live shot case's flow stands for it — proved in the
+    ledger's sense, over the case's current fingerprint, the
+    same standing the unproved count judges. A state is
+    skipped when a reason is recorded for it: the states
+    file's ignore entry, or a skipped shot case whose flow
+    stands for it, carrying the case's own reason. Anything
+    else is unreached and named — the fourth zero."""
+    shot_cases = [case for case in cases if case.judge == "shot"]
+    try:
+        adapter = importlib.import_module("gameright.godot_shot.caserun")
+    except ImportError:
+        adapter = None
+    if adapter is None:
+        if not shot_cases and not (root / SHOT_FLOW_DIR / "states.json").exists():
+            return (
+                [
+                    "shot states: none declared — this tree "
+                    "carries no shot cases and no shot-state "
+                    f"declaration ({SHOT_FLOW_DIR}/states.json), "
+                    "so there are no declared states to reach"
+                ],
+                {"shot_states": 0, "shot_reached": 0,
+                 "shot_skipped": 0, "shot_unreached": 0},
+                0,
+                "",
+            )
+        return (
+            [
+                "shot states: not counted — the Godot shot "
+                "toolset (gameright-godot-shot) is not "
+                "installed, so this tree's shot states cannot "
+                "be read"
+            ],
+            {"shot_states": "unavailable"},
+            0,
+            "shot-toolset-missing",
+        )
+    universe, ignore, problem = adapter.state_universe(root)
+    if problem:
+        return Found(
+            lines=[
+                f"prove coverage: the tree's shot states "
+                f"could not be read: {problem}",
+                "Coverage is unverified: the shot states are "
+                "read from the tree's shot-state declaration, "
+                "and this one cannot be read.",
+            ],
+            status="FAIL",
+            fields={"error": "shot-states-unusable"},
+        )
+    if universe is None:
+        return (
+            [
+                "shot states: none declared — this tree "
+                f"carries no shot-state declaration "
+                f"({SHOT_FLOW_DIR}/states.json), so there are "
+                "no declared states to reach"
+            ],
+            {"shot_states": 0, "shot_reached": 0,
+             "shot_skipped": 0, "shot_unreached": 0},
+            0,
+            "",
+        )
+    cover: dict[str, set[str]] = {}
+    unreadable: list[tuple[str, str]] = []
+    for case in shot_cases:
+        states, _declared, flow_problem = adapter.flow_cover(root, case.flow)
+        if flow_problem:
+            unreadable.append((case.id, flow_problem))
+            cover[case.id] = set()
+        else:
+            cover[case.id] = set(states or [])
+    reached: set[str] = set()
+    for case in shot_cases:
+        if case.state == "live" and case.id in proved_ids:
+            reached |= cover[case.id] & set(universe)
+    skipped: dict[str, str] = {}
+    for state in sorted(universe):
+        if state in reached:
+            continue
+        reason = ignore.get(state, "")
+        if reason:
+            skipped[state] = reason
+    for case in shot_cases:
+        if case.state != "skipped":
+            continue
+        for state in sorted(cover[case.id] & set(universe)):
+            if state not in reached and state not in skipped:
+                skipped[state] = case.skip
+    unreached = sorted(
+        state for state in universe
+        if state not in reached and state not in skipped
+    )
+    lines = [
+        f"shot states: {len(universe)} declared, {len(reached)} "
+        f"reached, {len(skipped)} skipped with a reason, "
+        f"{len(unreached)} unreached without a reason"
+    ]
+    if skipped:
+        lines.append(
+            "shot states skipped: "
+            + "; ".join(f"{state} — {skipped[state]}" for state in sorted(skipped))
+        )
+    if unreached:
+        lines.append(
+            "unreached shot states: "
+            + ", ".join(f"{state} (from {universe[state]})" for state in unreached)
+        )
+    if unreadable:
+        lines.append(
+            "shot cases whose flow could not be read: "
+            + "; ".join(f"{case_id} ({prob})" for case_id, prob in unreadable)
+        )
+    fields = {
+        "shot_states": len(universe),
+        "shot_reached": len(reached),
+        "shot_skipped": len(skipped),
+        "shot_unreached": len(unreached),
+    }
+    return lines, fields, len(unreached), ""
+
+
 def _routed(case: Case, files: list[str]) -> bool:
     """A live case is routed when some route can fire for it:
     a status trigger (deletions and renames are not in the
@@ -341,31 +482,39 @@ def prove_coverage(root: Path) -> Found:
             "unproved: "
             + "; ".join(f"{case_id} ({reason})" for case_id, reason in unproved)
         )
-    lines.append(
-        "shot states: not counted — shot-flow cases land in "
-        "programme slice S3"
-    )
-    gaps = len(uncovered) + len(unrouted) + len(unproved)
+    proved_ids = {case.id for case in live_cases} - {
+        case_id for case_id, _reason in unproved
+    }
+    shot = _shot_state_count(root, cases, proved_ids)
+    if isinstance(shot, Found):
+        return shot
+    shot_lines, shot_fields, shot_unreached, shot_unverified = shot
+    lines += shot_lines
+    gaps = len(uncovered) + len(unrouted) + len(unproved) + shot_unreached
     if gaps:
         lines.append(
             "full coverage is defined as four zeros — uncovered "
             "areas, unrouted cases, unproved cases, unreached "
-            "shot states without a reason; the three this read "
-            f"counts stand at {len(uncovered)}, {len(unrouted)} "
-            f"and {len(unproved)}"
+            "shot states without a reason; they stand at "
+            f"{len(uncovered)}, {len(unrouted)}, {len(unproved)} "
+            f"and {shot_unreached}"
         )
-    return Found(
-        lines=lines,
-        status="FAIL" if gaps else "PASS",
-        fields={
-            "cases": len(cases),
-            "live": live,
-            "skipped": skipped,
-            "disabled": disabled,
-            "areas": len(vocabulary),
-            "uncovered": len(uncovered),
-            "unrouted": len(unrouted),
-            "unproved": len(unproved),
-            "shot_states": "not-counted",
-        },
-    )
+    fields = {
+        "cases": len(cases),
+        "live": live,
+        "skipped": skipped,
+        "disabled": disabled,
+        "areas": len(vocabulary),
+        "uncovered": len(uncovered),
+        "unrouted": len(unrouted),
+        "unproved": len(unproved),
+        **shot_fields,
+    }
+    if gaps:
+        status = "FAIL"
+    elif shot_unverified:
+        status = "INFO"
+        fields["unverified"] = shot_unverified
+    else:
+        status = "PASS"
+    return Found(lines=lines, status=status, fields=fields)
