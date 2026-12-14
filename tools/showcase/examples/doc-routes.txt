@@ -1,0 +1,9 @@
+Agent routes declared in design/routes.yaml (boot):
+  local — the Local preset: reach local, code write, execution full, persistence workspace.
+  cloud — the Cloud preset: reach hosted, code propose, execution full, persistence workspace.
+  review-tablet — custom route: reach none, code emit, execution none, persistence session; nearest preset Web (differs on execution).
+Agent profiles declared:
+  grok-build — rides the local route: reach local, code write, execution full, persistence workspace.
+  tablet-reviewer — rides the review-tablet route: reach none, code emit, execution none, persistence session.
+The route model — the four capabilities, the presets, and how an agent is classified — is docs/routes.md in GameRight's documentation.
+RESULT PASS routes=3 profiles=2 declared=True
