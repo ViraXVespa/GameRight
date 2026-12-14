@@ -1,8 +1,10 @@
 # Setup — external deps are required, not optional
 
 Part of [GameRight](../README.md). Machine setup is the other
-half of [installing](install.md): the packages come from PyPI,
-the programs they shell out to do not.
+half of [installing](install.md): the packages come from PyPI
+— into the project's own environment, per install.md's
+environment rule — and the programs they shell out to do not
+come from PyPI at all.
 
 The tools shell out to external programs, and those programs are part
 of the setup, on the same footing as checking out the repo: without
@@ -75,6 +77,18 @@ gameright setup starter                       # the minimal core
 gameright setup starter --module graph --module worker --language python
 ```
 
+The starter's prerequisites are few, and they are all of
+them: the target directory exists (an empty directory is the
+clean case; run in it, or name it with `--root` — the same
+run either way), and nothing else — no git repo, no engine
+project, no prior GameRight state. Files already present that
+differ from the starter's own are refused in plain words,
+never overwritten (`--force` replaces deliberately, and
+never reaches the create-once files); a tree that already
+carries a design/protocol corpus is refused toward
+`--classify`, the worksheet that precedes any move on such a
+tree.
+
 ## The checks in CI
 
 Every check is a headless command with an exit code, so CI wiring
@@ -86,7 +100,13 @@ gameright setup ci
 
 It detects the check surfaces the tree carries and writes
 `.github/workflows/gameright.yml` with one job per wired surface
-(see [core.md](core.md)). Other CI systems get no generator — the
+(see [core.md](core.md)). The workflow tracks the surfaces
+the tree carries, so it goes stale as the project grows: add
+the first `project.godot` or the first scripts and
+`gameright setup ci --check` reports the generated workflow
+out of date — regenerate it with `gameright setup ci
+--force`. That staleness is the expected consequence of the
+tree growing, not a defect in the lay-down. Other CI systems get no generator — the
 workflow is a thin shell over these raw commands, run from the
 repo root on each pull request, and any CI can run them as-is
 (install the latest `gameright` first — `pip install gameright`,

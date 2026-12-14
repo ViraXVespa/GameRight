@@ -22,9 +22,10 @@ setup row.
    for that version before dispatching it (the 0.1.1 rows record
    `9059cb061c5aaaffce5b255cdc56f344250a2e0c3c03af6541858cbd528577ce`;
    the 0.2.5 rows record
-   `11dee43b00031668dc355508faad5ff19ae7f2b9ed577517b28526e31655514f`,
-   which the current checkout's copy also hashes to, verified
-   2026-12-14). A copy that does not hash to the recorded value for
+   `11dee43b00031668dc355508faad5ff19ae7f2b9ed577517b28526e31655514f`;
+   the current checkout's copy no longer hashes to it — the
+   prompt's `--root` instruction was corrected after 0.3.0 — so
+   the release tag's text is the source for that line). A copy that does not hash to the recorded value for
    its version is not that version's text, and the release tag's
    text governs.
 2. Dispatch a fresh agent session whose instructions are composed

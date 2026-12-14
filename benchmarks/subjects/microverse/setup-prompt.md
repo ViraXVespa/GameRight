@@ -32,9 +32,10 @@ environment the prompt is handed to, not its wording.
    surrounding code fence not part of the text); verify any copy
    against that hash before dispatching it — a copy that does not
    hash to it is not the pinned text, and the release tag's text
-   governs. (The copy in the current checkout hashes to the same
-   value, verified 2026-12-14, so it is a valid source for this
-   subject's text today.)
+   governs. (The current checkout's copy no longer hashes to it:
+   the prompt's `--root` instruction was corrected after 0.3.0,
+   so for this subject's line the release tag's text is the
+   source, not the checkout's.)
 2. Dispatch a fresh agent session whose instructions are composed
    exactly as the suite README's setup phase prescribes ("The
    dispatch, exactly"): that prompt text verbatim, plus the path of

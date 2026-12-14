@@ -10,14 +10,61 @@ that already exists — its own layout, changelog, and history —
 adopts incrementally instead: see
 [adopting.md](adopting.md).
 
+## A brand-new project: the route, in order
+
+A project that does not exist yet takes this route — one
+ordered path, each step's page named:
+
+1. **Create the project directory.** An empty directory is
+   the clean case. Git is not a prerequisite: nothing in this
+   route needs a repo, and `git init` can happen whenever the
+   project wants one.
+2. **Install GameRight into the project's own environment**
+   ([install.md](install.md) states the environment rule). A
+   project that will be a Godot game takes the full install
+   even while it is still empty (install.md's classification
+   rule for not-yet-existing projects).
+3. **Finish the machine setup:** `gameright prove deps`
+   until it says `RESULT PASS` ([setup.md](setup.md)).
+4. **Lay down the project's system:** `gameright setup
+   starter`, run in the project directory (or with `--root`
+   naming it — the same run either way). Its prerequisites
+   are only that the directory exists; files already present
+   that differ from the starter's are refused in plain words,
+   never overwritten, and a tree already carrying a
+   design/protocol corpus is refused toward `--classify`
+   ([setup.md](setup.md)'s starter section states them).
+5. **Run the closing checks** — [adopting.md](adopting.md)'s
+   "Check your adoption" set, with two new-tree expectations
+   that differ from an existing repo's: `gameright doc
+   changelog next` reports `no base version` until the first
+   release picks the anchor up (the tree's own
+   `changelog/README.md`, laid down by the starter, states
+   the pick-up) — on a pre-release tree that is the expected
+   state, not a broken setup; and the step-2 lookup examples
+   answer INFO with no hits until the project has code of its
+   own for them to find.
+6. **Then grow.** As the first code lands: the code map's
+   first row is authored by hand (adopting.md's step 4), and
+   `gameright setup ci --check` goes stale as new capped
+   surfaces appear — re-run `gameright setup ci --force` to
+   regenerate the workflow; that staleness is the expected
+   consequence of the tree growing, not a failure of the
+   lay-down.
+
+The rest of this page describes the end state that route
+produces, section by section.
+
 ## 1. Install the toolsets on the machines that do the work
 
 GameRight is installed tooling, not vendored code: the game
 repo does not carry a copy of it. Install the metapackage, or
-the toolsets the project uses, per [install.md](install.md),
-and pin the version the project uses — a tools release never
-reaches into a game repo, and game repos pin the tools version
-they use (see [CONVENTIONS.md](../CONVENTIONS.md)).
+the toolsets the project uses, per [install.md](install.md).
+Install the latest published release — do not pin it:
+GameRight is latest-always, and a pinned install strands a
+project on a stale harness; the version a machine runs is the
+one its setup record reports (`gameright --version`), never a
+pin a repo carries.
 
 Then finish the machine setup: the tools shell out to external
 programs (Godot 4, ffmpeg, Tesseract, …) declared in

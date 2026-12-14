@@ -724,7 +724,15 @@ the tree `v{STARTING_VERSION}` when the first release is
 cut, and let the first entry carry `reset: {STARTING_VERSION}`
 — the first release then takes exactly {STARTING_VERSION},
 and every later release derives from the newest heading the
-last one left.
+last one left. An entry's header is its first lines, one
+declaration per line, then a blank line and the summary;
+the first entry's header reads:
+
+```
+bump: patch
+ship: yes
+reset: {STARTING_VERSION}
+```
 
 The anchor moves only when the line restarts. A restart is
 declared by a `reset:` entry; when one is declared, update
