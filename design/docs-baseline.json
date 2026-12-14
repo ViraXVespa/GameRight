@@ -77,7 +77,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 46766,
+    "bytes": 51353,
     "raises": [
       {
         "from": 16080,
@@ -131,6 +131,12 @@
         "from": 44632,
         "to": 46766,
         "reason": "docs/status.md grows by the coordination-project section (incorporation slice 0): the manual's account of the coordination tree as a declared project \u2014 its doors, its surface registry, and the checks that prove the declaration",
+        "issue": "#526"
+      },
+      {
+        "from": 46766,
+        "to": 51353,
+        "reason": "Incorporation slice 2 (issue #531): docs/status.md gains the dispatch records section \u2014 the two new status commands documented in the family's style.",
         "issue": "#526"
       }
     ]
