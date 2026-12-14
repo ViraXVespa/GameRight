@@ -89,6 +89,48 @@ carries a design/protocol corpus is refused toward
 `--classify`, the worksheet that precedes any move on such a
 tree.
 
+## Scenario profiles: a setup carries what its scenario needs
+
+Setup is guided by the project's usage scenario — the
+installation a repo needs depends on who works in it, and
+a setup carries only what its scenario needs. Two
+profiles name the shapes; a project declares its profile
+at setup and records it (with the omissions, and their
+reasons) in `SETUP_NOTES.md`, in the "deliberately
+skipped" section — a profile's omissions are decisions,
+not holes.
+
+**Shared multi-agent repo** — several people and agents
+work in the repo at the same time (the shape of a project
+whose tracker carries agent issue triage and claims).
+It carries the coordination machinery: the full tier;
+the `status` family in working use — packets a
+coordinator turns into status reports, claims and
+decisions verification, gates; the starter's
+coordination modules (`sessions`, `worker`,
+`automation`) as the project takes them up; and the full
+closing-check set wired into CI, so simultaneous work is
+checked the same way whoever lands it.
+
+**Solo-operator repo** — one operator works in the repo
+(the shape of a single-author game project). It carries
+the working core: the design/protocol system, the checks
+either tier defines, and a bug-report route for the
+project's users that needs no agent machinery behind it.
+It omits the coordination layer: no status-packet
+discipline, no claims or decisions registers, no
+multi-session coordination modules — recorded as
+deliberate skips, so a later session reads the absence
+as the decision it was.
+
+The profiles today are an adoption shape: the docs and
+the starter's module choices are how a setup takes its
+profile's shape, and the closing checks and proof record
+work the same under either. A guided setup that asks the
+scenario and adjusts the installation itself is named
+follow-up work (issue #556), not a behaviour this page
+claims.
+
 ## The checks in CI
 
 Every check is a headless command with an exit code, so CI wiring

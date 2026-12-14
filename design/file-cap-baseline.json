@@ -13,13 +13,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 36069,
+    "bytes": 37933,
     "raises": [
       {
         "from": 35011,
         "to": 36069,
         "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
         "issue": "#538"
+      },
+      {
+        "from": 36069,
+        "to": 37933,
+        "reason": "Issue #539's proof mechanism: the new setupproof module and its test suite, plus the starter/definitions growth the new command and template frame required",
+        "issue": "#539"
       }
     ]
   },
@@ -52,13 +58,31 @@
     "bytes": 13696
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/setupproof.py",
+    "bytes": 21227,
+    "raises": [
+      {
+        "from": null,
+        "to": 21227,
+        "reason": "Issue #539's proof mechanism: the new setupproof module and its test suite, plus the starter/definitions growth the new command and template frame required",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 110543,
+    "bytes": 111035,
     "raises": [
       {
         "from": 110355,
         "to": 110543,
         "reason": "Trace G code-map advice and Trace F generated changelog example add lines under the cap bank; both are issue #539's in-scope string corrections",
+        "issue": "#539"
+      },
+      {
+        "from": 110543,
+        "to": 111035,
+        "reason": "Issue #539's proof mechanism: the new setupproof module and its test suite, plus the starter/definitions growth the new command and template frame required",
         "issue": "#539"
       }
     ]
@@ -174,6 +198,18 @@
   {
     "path": "packages/gameright-core/tests/test_mcp.py",
     "bytes": 19157
+  },
+  {
+    "path": "packages/gameright-core/tests/test_setuproof.py",
+    "bytes": 12715,
+    "raises": [
+      {
+        "from": null,
+        "to": 12715,
+        "reason": "Issue #539's proof mechanism: the new setupproof module and its test suite, plus the starter/definitions growth the new command and template frame required",
+        "issue": "#539"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_starter.py",
