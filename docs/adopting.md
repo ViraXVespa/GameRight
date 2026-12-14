@@ -597,6 +597,16 @@ it cannot create the first one, which is authored by hand
 like the table above — and `look context` reads the map
 once it exists.
 
+The map's unit is the file: a row says which files a system
+owns, and the check diffs file membership — nothing inside a
+file is the map's business. Moving a function between two
+listed files, or changing its signature, leaves every row
+true, so the check reports nothing about either change and
+both files stay mapped. Verify function-level changes with
+`gameright look func <name>` (the definition, where it now
+lives) and `gameright look xref <name>` (its callers)
+instead — the map workflow alone verifies neither.
+
 **Tasks — `design/tasks/`.** Shared task files, one per open
 task. You don't create the folder; the command does:
 
