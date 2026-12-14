@@ -5,31 +5,43 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 37979,
+    "bytes": 39643,
     "raises": [
       {
         "from": 36981,
         "to": 37979,
         "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
+      },
+      {
+        "from": 37979,
+        "to": 39643,
+        "reason": "Issue #556: the guided scenario setup \u2014 scenarioprofile.py (the profiles' machine home) and its suite test_scenarioprofile.py land at family size; starter.py, setupproof.py, cisetup.py, ciworkflow.py and definitions.py grow by the feature itself (the --scenario plan input and its record block, the profile-following closing set, the coordination CI surfaces and their registration) \u2014 the feature's own bytes, no slack to cut",
+        "issue": "#556"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 11167,
+    "bytes": 11616,
     "raises": [
       {
         "from": 10995,
         "to": 11167,
         "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
+      },
+      {
+        "from": 11167,
+        "to": 11616,
+        "reason": "Issue #556: the guided scenario setup \u2014 scenarioprofile.py (the profiles' machine home) and its suite test_scenarioprofile.py land at family size; starter.py, setupproof.py, cisetup.py, ciworkflow.py and definitions.py grow by the feature itself (the --scenario plan input and its record block, the profile-following closing set, the coordination CI surfaces and their registration) \u2014 the feature's own bytes, no slack to cut",
+        "issue": "#556"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 48072,
+    "bytes": 50126,
     "raises": [
       {
         "from": 35011,
@@ -96,6 +108,12 @@
         "to": 48072,
         "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
         "issue": "#552"
+      },
+      {
+        "from": 48072,
+        "to": 50126,
+        "reason": "Issue #556: the guided scenario setup \u2014 scenarioprofile.py (the profiles' machine home) and its suite test_scenarioprofile.py land at family size; starter.py, setupproof.py, cisetup.py, ciworkflow.py and definitions.py grow by the feature itself (the --scenario plan input and its record block, the profile-following closing set, the coordination CI surfaces and their registration) \u2014 the feature's own bytes, no slack to cut",
+        "issue": "#556"
       }
     ]
   },
@@ -233,19 +251,25 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/setupproof.py",
-    "bytes": 21227,
+    "bytes": 23475,
     "raises": [
       {
         "from": null,
         "to": 21227,
         "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
         "issue": "#539"
+      },
+      {
+        "from": 21227,
+        "to": 23475,
+        "reason": "Issue #556: the guided scenario setup \u2014 scenarioprofile.py (the profiles' machine home) and its suite test_scenarioprofile.py land at family size; starter.py, setupproof.py, cisetup.py, ciworkflow.py and definitions.py grow by the feature itself (the --scenario plan input and its record block, the profile-following closing set, the coordination CI surfaces and their registration) \u2014 the feature's own bytes, no slack to cut",
+        "issue": "#556"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 129974,
+    "bytes": 138117,
     "raises": [
       {
         "from": 110355,
@@ -282,6 +306,12 @@
         "to": 129974,
         "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
+      },
+      {
+        "from": 129974,
+        "to": 138117,
+        "reason": "Issue #556: the guided scenario setup \u2014 scenarioprofile.py (the profiles' machine home) and its suite test_scenarioprofile.py land at family size; starter.py, setupproof.py, cisetup.py, ciworkflow.py and definitions.py grow by the feature itself (the --scenario plan input and its record block, the profile-following closing set, the coordination CI surfaces and their registration) \u2014 the feature's own bytes, no slack to cut",
+        "issue": "#556"
       }
     ]
   },
@@ -502,6 +532,18 @@
         "to": 15667,
         "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_scenarioprofile.py",
+    "bytes": 16438,
+    "raises": [
+      {
+        "from": null,
+        "to": 16438,
+        "reason": "Issue #556: the guided scenario setup \u2014 scenarioprofile.py (the profiles' machine home) and its suite test_scenarioprofile.py land at family size; starter.py, setupproof.py, cisetup.py, ciworkflow.py and definitions.py grow by the feature itself (the --scenario plan input and its record block, the profile-following closing set, the coordination CI surfaces and their registration) \u2014 the feature's own bytes, no slack to cut",
+        "issue": "#556"
       }
     ]
   },
