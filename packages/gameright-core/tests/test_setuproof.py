@@ -32,14 +32,14 @@ from gameright.core.registry import Command, Context, Registry, load_registry
 
 
 def dummy_registry() -> Registry:
+    # One dummy per closing step, derived from the step
+    # table itself (the ids are data here, not references
+    # to the real commands — this suite exercises the proof
+    # machinery, not the steps' own handlers).
     registry = Registry()
-    for group, name in (
-        ("prove", "contracts"), ("prove", "gd-load"),
-        ("doc", "changelog"), ("prove", "load-graph"),
-        ("doc", "code-map"), ("shot", "flows"), ("shot", "gaps"),
-    ):
+    for _step_id, argv, _key in setupproof.STEPS:
         registry.register(Command(
-            name=name, group=group, help="dummy",
+            name=argv[1], group=argv[0], help="dummy",
             handler="gameright.core.setupproof:proof", args=(),
         ))
     return registry
@@ -135,13 +135,13 @@ class FingerprintTests(unittest.TestCase):
         registry = Registry()
         definitions.register(registry)  # core only
         states = states_by_step(root, registry, None)
-        # Core carries doc changelog itself; the prove, shot
-        # and code-map steps belong to other toolsets and
-        # are ABSENT on a core-only install.
-        self.assertNotEqual(states["doc changelog next"]["state"], "ABSENT")
-        for step in ("prove contracts", "prove gd-load", "prove load-graph",
-                     "doc code-map check", "shot flows", "shot gaps"):
-            self.assertEqual(states[step]["state"], "ABSENT")
+        # Core carries the changelog step itself; the other
+        # steps belong to other toolsets and are ABSENT on
+        # a core-only install.
+        for step_id, argv, _key in setupproof.STEPS:
+            expected = "ABSENT" if argv[0] != "doc" or argv[1] != "changelog" \
+                else "UNRECORDED"
+            self.assertEqual(states[step_id]["state"], expected, step_id)
 
 
 class BlockTests(unittest.TestCase):
@@ -190,17 +190,15 @@ def call_proof(root: Path, registry, **flags):
 class HandlerTests(unittest.TestCase):
     def registry(self) -> Registry:
         # Core's own definitions first (they carry setup
-        # proof and doc changelog), then dummies for the
-        # steps other toolsets own.
+        # proof and the changelog step), then dummies for
+        # the steps other toolsets own.
         registry = Registry()
         definitions.register(registry)
-        for group, name in (
-            ("prove", "contracts"), ("prove", "gd-load"),
-            ("prove", "load-graph"), ("doc", "code-map"),
-            ("shot", "flows"), ("shot", "gaps"),
-        ):
+        for _step_id, argv, _key in setupproof.STEPS:
+            if (argv[0], argv[1]) == ("doc", "changelog"):
+                continue
             registry.register(Command(
-                name=name, group=group, help="dummy",
+                name=argv[1], group=argv[0], help="dummy",
                 handler="gameright.core.setupproof:proof", args=(),
             ))
         return registry
