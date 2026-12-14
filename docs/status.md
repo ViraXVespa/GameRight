@@ -38,9 +38,6 @@ requesters:
     repos:
       - acme/widgets
       - acme/gadgets
-  gadget-watch:
-    repos:
-      - acme/gadgets
 checkouts:
   acme/widgets: ~/workspace/widgets
 ```

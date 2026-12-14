@@ -1369,9 +1369,12 @@ class ConfigExampleTests(unittest.TestCase):
         self.assertEqual(
             hub.repos, ["acme/widgets", "acme/gadgets"]
         )
-        gadget = config.requesters["gadget-watch"]
-        self.assertEqual(gadget.mode, "")
-        self.assertEqual(gadget.repos, ["acme/gadgets"])
+        # The example carries one profile (its second,
+        # gadget-watch, paid for the dispatch and
+        # dispatch-check about entries, issue #531); an
+        # unconfigured requester name still resolves to
+        # the default pool below.
+        self.assertEqual(list(config.requesters), ["hub"])
         self.assertEqual(
             config.checkouts,
             {"acme/widgets": "~/workspace/widgets"},
@@ -1382,8 +1385,8 @@ class ConfigExampleTests(unittest.TestCase):
         self.assertEqual(watch.read_for("acme/widgets"), "github")
         watch = statuspacket.resolve_watch(config, "gadget-watch", None, "")
         self.assertEqual(watch.mode, "rolling")
-        self.assertEqual(watch.repos, ["acme/gadgets"])
-        self.assertEqual(watch.read_for("acme/gadgets"), "github")
+        self.assertEqual(watch.repos, ["acme/widgets"])
+        self.assertEqual(watch.read_for("acme/widgets"), "github")
 
     def test_about_prints_the_example_and_the_key_lines(self):
         registry = Registry()

@@ -704,9 +704,6 @@ requesters:
     repos:
       - acme/widgets
       - acme/gadgets
-  gadget-watch:
-    repos:
-      - acme/gadgets
 checkouts:
   acme/widgets: ~/workspace/widgets
 """
@@ -749,15 +746,43 @@ def about_lines() -> list[str]:
     ``mode`` line below states the default output mode in
     words, and a top-level mode declaration is the same
     shape the profiles' own modes already show.
+    The lines and bytes the ``dispatch`` and
+    ``dispatch-check`` entries cost (issue #531) are
+    paid from prose trims on the header, ``mode``,
+    ``read``, ``requesters`` and ``checkouts`` lines
+    below — each trim shortens a summary whose full
+    shape the manual (docs/status.md) carries, and no
+    point any line carried is lost to the shipped
+    surface, only to this summary of it — from the
+    example's second profile (``gadget-watch``), a
+    removal slice 1's ``signal`` entry (issue #526)
+    draws on as well: one profile carries the profile
+    shape in full, the ``requesters`` line states in
+    words that a tree may carry several, and the
+    ``dispatch:`` path is stated in words there too,
+    beside ``gates:`` — a scalar path setting, the
+    shape the report-wiring settings already take in
+    that line — from the about-pointer sentence that
+    seven command helps in this group each carried
+    (``Run gameright status about for the
+    design/status.yaml configuration example.``): in
+    this listing the sentence pointed at the block it
+    stood in, seven times over, and the block's own
+    header below names the file and its shape, so the
+    pointer's information stands on the block's face
+    without the repetition — and from two sibling
+    helps' detail the manual carries in full
+    (gauges-check's checkout-state enumeration,
+    receipts-check's cron mechanics).
     The budget is spent deliberately, never silently."""
     return [
-        "Configuration — design/status.yaml in the watching tree (the routes.yaml subset: block style, no YAML library; optional — pass --repo to skip it).",
+        "Configuration — design/status.yaml (block style, no YAML library; optional — pass --repo to skip it).",
         *CONFIG_EXAMPLE.splitlines(),
-        "mode — the default output mode: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.",
-        "read — where each repo's roadmap is read from: checkout (the default when no read is declared) reads the local copy named in checkouts:, github reads the file from the repo's default branch on GitHub through gh, so no stale local copy can freeze the numbers. A profile may name its own read, --read overrides one run, and the top-level read: may instead be a map — a default: entry plus one entry per repo — for a mixed pool.",
+        "mode — the default output mode: rolling keeps one status-packet.json; archive keeps one stamped file per run under status-packets/.",
+        "read — where roadmaps are read from: checkout (the default when no read is declared) reads the checkouts: copy, github reads the repo's default branch through gh, so no stale copy freezes the numbers. A profile may name its own read, --read overrides one run, and the top-level read: may instead be a per-repo map.",
         "repos — the default pool: the repos the default requester watches, one `- owner/name` line each.",
-        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, every requester tracks its own watermarks, and --requester <name> selects a profile (an unconfigured name watches the default pool); a profile's pool may name repos outside the default pool. A profile (or the top level) may also declare the report wiring: deadlines: (a name → instant map the packet counts down from), the checkpoint:/bullets: paths, the mechanisms: substrate commands, and the gates: path (default: gates.md at the root).",
-        "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); the checkout roadmap read stands on it, and in checkout mode a repo with no checkout configured gets no roadmap section. The packet names the checkout's HEAD and whether its roadmap file has uncommitted changes, so a stale copy is visible in the packet itself. In github mode a checkouts: entry is not used for the roadmap read at all — but the gauges check names every configured checkout's state (missing, behind, current) either way, so a dormant entry is never a silent one.",
+        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, each requester tracks its own watermarks, and --requester <name> selects one (an unconfigured name watches the default pool); a profile's pool may name repos outside the default pool, and a tree may carry several profiles. Either level may also declare the report wiring: deadlines: (the countdown map), the checkpoint:/bullets: paths, the mechanisms: substrate commands, the gates: path (default: gates.md at the root), and the dispatch: path (default: dispatch.d at the root).",
+        "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); the checkout roadmap read stands on it, and in checkout mode a repo with no checkout configured gets no roadmap section. The packet names the checkout's HEAD and uncommitted roadmap changes, so staleness shows in the packet itself.",
     ]
 
 

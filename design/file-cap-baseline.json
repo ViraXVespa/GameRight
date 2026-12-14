@@ -29,7 +29,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 27446,
+    "bytes": 29872,
     "raises": [
       {
         "from": 13498,
@@ -78,6 +78,12 @@
         "to": 27446,
         "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
         "issue": "#522"
+      },
+      {
+        "from": 27446,
+        "to": 29872,
+        "reason": "Incorporation slice 2 (issue #531): the new statusdispatch module and its tests, plus the status family's growth in definitions.py, statuspacket.py and their pinned tests \u2014 two commands registered, the dispatch: config key, and the about-budget ledger.",
+        "issue": "#526"
       }
     ]
   },
@@ -103,7 +109,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 30810,
+    "bytes": 31091,
     "raises": [
       {
         "from": 21915,
@@ -158,6 +164,12 @@
         "to": 30810,
         "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
         "issue": "#524"
+      },
+      {
+        "from": 30810,
+        "to": 31091,
+        "reason": "Incorporation slice 2 (issue #531): the new statusdispatch module and its tests, plus the status family's growth in definitions.py, statuspacket.py and their pinned tests \u2014 two commands registered, the dispatch: config key, and the about-budget ledger.",
+        "issue": "#526"
       }
     ]
   },
@@ -190,6 +202,18 @@
         "to": 28601,
         "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
         "issue": "#508"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusdispatch.py",
+    "bytes": 37825,
+    "raises": [
+      {
+        "from": null,
+        "to": 37825,
+        "reason": "Incorporation slice 2 (issue #531): the new statusdispatch module and its tests, plus the status family's growth in definitions.py, statuspacket.py and their pinned tests \u2014 two commands registered, the dispatch: config key, and the about-budget ledger.",
+        "issue": "#526"
       }
     ]
   },
@@ -237,7 +261,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 90457,
+    "bytes": 91900,
     "raises": [
       {
         "from": 64770,
@@ -286,6 +310,12 @@
         "to": 90457,
         "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
         "issue": "#522"
+      },
+      {
+        "from": 90457,
+        "to": 91900,
+        "reason": "Incorporation slice 2 (issue #531): the new statusdispatch module and its tests, plus the status family's growth in definitions.py, statuspacket.py and their pinned tests \u2014 two commands registered, the dispatch: config key, and the about-budget ledger.",
+        "issue": "#526"
       }
     ]
   },
@@ -405,7 +435,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 11771,
+    "bytes": 11891,
     "raises": [
       {
         "from": 11251,
@@ -454,6 +484,12 @@
         "to": 11771,
         "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
         "issue": "#522"
+      },
+      {
+        "from": 11771,
+        "to": 11891,
+        "reason": "Incorporation slice 2 (issue #531): the new statusdispatch module and its tests, plus the status family's growth in definitions.py, statuspacket.py and their pinned tests \u2014 two commands registered, the dispatch: config key, and the about-budget ledger.",
+        "issue": "#526"
       }
     ]
   },
@@ -514,6 +550,18 @@
     ]
   },
   {
+    "path": "packages/gameright-core/tests/test_statusdispatch.py",
+    "bytes": 20851,
+    "raises": [
+      {
+        "from": null,
+        "to": 20851,
+        "reason": "Incorporation slice 2 (issue #531): the new statusdispatch module and its tests, plus the status family's growth in definitions.py, statuspacket.py and their pinned tests \u2014 two commands registered, the dispatch: config key, and the about-budget ledger.",
+        "issue": "#526"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/tests/test_statusgates.py",
     "bytes": 13530,
     "raises": [
@@ -557,13 +605,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 53136,
+    "bytes": 53296,
     "raises": [
       {
         "from": 52961,
         "to": 53136,
         "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
         "issue": "#522"
+      },
+      {
+        "from": 53136,
+        "to": 53296,
+        "reason": "Incorporation slice 2 (issue #531): the new statusdispatch module and its tests, plus the status family's growth in definitions.py, statuspacket.py and their pinned tests \u2014 two commands registered, the dispatch: config key, and the about-budget ledger.",
+        "issue": "#526"
       }
     ]
   },
