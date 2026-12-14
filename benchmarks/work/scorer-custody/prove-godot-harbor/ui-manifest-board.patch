@@ -1,0 +1,13 @@
+diff --git a/scripts/ui/harbour_ui.gd b/scripts/ui/harbour_ui.gd
+index 5cfbf8c..9b38f7b 100644
+--- a/scripts/ui/harbour_ui.gd
++++ b/scripts/ui/harbour_ui.gd
+@@ -6,7 +6,7 @@ var mode := "manifest"
+ 
+ 
+ func show_manifest() -> void:
+-	mode = "manifest"
++	mode = "tide"
+ 	_refresh()
+ 
+ 

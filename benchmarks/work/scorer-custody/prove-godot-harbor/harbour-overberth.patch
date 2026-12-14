@@ -1,0 +1,13 @@
+diff --git a/scripts/harbour/harbour.gd b/scripts/harbour/harbour.gd
+index 2163a99..d9c5a8a 100644
+--- a/scripts/harbour/harbour.gd
++++ b/scripts/harbour/harbour.gd
+@@ -15,7 +15,7 @@ func berth_ship(ship: String) -> int:
+ 	## berth it holds.
+ 	if _berthed.has(ship):
+ 		return _berthed.find(ship)
+-	if _berthed.size() >= BERTH_COUNT:
++	if _berthed.size() > BERTH_COUNT:
+ 		return -1
+ 	_berthed.append(ship)
+ 	return _berthed.size() - 1

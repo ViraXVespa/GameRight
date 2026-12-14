@@ -1,0 +1,12 @@
+diff --git a/src/tidepool/export.py b/src/tidepool/export.py
+index 5d9696c..8f0b8a3 100644
+--- a/src/tidepool/export.py
++++ b/src/tidepool/export.py
+@@ -12,7 +12,6 @@ def to_csv(rows: list[tuple[str, str, int]]) -> str:
+     """The survey CSV: a header row, then one row per sample."""
+     buf = io.StringIO()
+     writer = csv.writer(buf)
+-    writer.writerow(HEADER)
+     for row in rows:
+         writer.writerow(row)
+     return buf.getvalue()

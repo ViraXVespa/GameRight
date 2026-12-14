@@ -1,0 +1,1 @@
+{"ignore":{},"sources":[{"glob":"scripts/ui/**/*.gd","prefix":"ui:","regex":"mode\\s*=\\s*\"(\\w+)\""}]}
