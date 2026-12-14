@@ -42,7 +42,7 @@ runtime leans on external AI APIs, and no question touches them.
   is dispatched in place into that copy. A copy is discarded after
   its cell, so no between-cell verify or restore rule is needed.
 - **With-boot environment:** verified before the prompt is given
-  with `runner.py check-env --arm with-boot` (the CLI-present rule
+  with `runner.py check-env --subject microverse --arm with-boot` (the CLI-present rule
   of the other with arms, plus the topology resolution test: the
   CLI answers at the recorded version and resolves to the run's own
   install). The install it finds is the run environment's install,
