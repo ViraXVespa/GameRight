@@ -10,6 +10,7 @@ the toolset (argument validation, the injected-availability
 refusal) run everywhere.
 """
 import io
+import os
 import sys
 import tempfile
 import unittest
@@ -53,7 +54,6 @@ CORE_FILES = [
     "protocol/tools.md",
     "protocol/doc-library.md",
     "protocol/release.md",
-    "protocol/refactorer.md",
     "changelog/README.md",
     "SETUP_NOTES.md",
     ".github/workflows/gameright.yml",
@@ -210,7 +210,9 @@ class LayDownTests(unittest.TestCase):
         # statement per job, and its serving tools. The prose
         # table and the block are one table in two renderings:
         # every goal in the block stands in the prose too.
-        build_starter(self.root)
+        # The constitution is laid down under the cloud route
+        # (issue #557 S2: it is the Cloud route's charter).
+        build_starter(self.root, routes=["cloud"])
         text = (self.root / "protocol/refactorer.md").read_text(encoding="utf-8")
         self.assertIn("## The job table", text)
         self.assertIn("Builders never measure", text)
@@ -259,8 +261,9 @@ class LayDownTests(unittest.TestCase):
         # starter-managed authored files, not create-once —
         # an adopter's edit is never silently rewritten: the
         # re-run refuses in plain words naming the file, and
-        # --force replaces it deliberately.
-        build_starter(self.root)
+        # --force replaces it deliberately. (The constitution
+        # rides the cloud route since issue #557 S2.)
+        build_starter(self.root, routes=["cloud"])
         for rel in ("protocol/refactorer.md", "design/prove_rules.yaml"):
             target = self.root / rel
             original = target.read_text(encoding="utf-8")
@@ -518,6 +521,284 @@ class LayDownTests(unittest.TestCase):
         self.assertTrue(any(line.startswith("RESULT INFO") for line in lines))
 
 
+@unittest.skipUnless(DOC_AVAILABLE, "the doc toolset is not installed")
+class RouteGenerationTests(unittest.TestCase):
+    """Issue #557, slice S2: the starter takes the route
+    declaration as plan inputs and renders the agent-facing
+    files from it — the router table's Recognize column, one
+    protocol file per route, per-profile incorporation and
+    setup files, and the Refactorer constitution as the
+    Cloud route's maintenance charter."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def _declared(self):
+        data, problem = read_routes(self.root / "design/routes.yaml")
+        self.assertEqual(problem, "")
+        from gameright.core.routedecl import declared_routes
+        return declared_routes(data)
+
+    def test_no_routes_renders_no_route_family_and_no_refactorer(self):
+        # The no-route default: today's starter shape minus the
+        # absorbed Refactorer fixture — the constitution, its
+        # router row, its index row and its gate are all gone,
+        # and nothing of the route family stands.
+        found = build_starter(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["routes"], "none")
+        self.assertFalse((self.root / "protocol/refactorer.md").exists())
+        self.assertEqual(list((self.root / "protocol").glob("route-*.md")), [])
+        self.assertEqual(list((self.root / "protocol").glob("agent-*-setup.md")), [])
+        for rel in ("AGENTS.md", "protocol/README.md",
+                    "design/routes.yaml", "SETUP_NOTES.md"):
+            text = (self.root / rel).read_text(encoding="utf-8")
+            self.assertNotIn("efactorer", text, rel)
+        # The Recognize column stands even with no routes: the
+        # table's shape is the demo's, restored whole.
+        agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("| Who is acting | Recognize | Start from |", agents)
+
+    def test_local_renders_its_protocol_and_the_recognize_column(self):
+        found = build_starter(self.root, routes=["local"])
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["checks"], "5/5")
+        route_doc = (self.root / "protocol/route-local.md").read_text(encoding="utf-8")
+        self.assertIn("The Local route", route_doc)
+        self.assertIn("worktree the user opened", route_doc)
+        agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("| Who is acting | Recognize | Start from |", agents)
+        self.assertIn("You can write the checkout where you run", agents)
+        self.assertIn("`protocol/route-local.md`", agents)
+        # Local alone carries no Refactorer fixture.
+        self.assertFalse((self.root / "protocol/refactorer.md").exists())
+        routes, profiles = self._declared()
+        self.assertEqual([r.name for r in routes], ["local"])
+        self.assertEqual(profiles, [])
+
+    def test_cloud_renders_the_charter(self):
+        found = build_starter(self.root, routes=["cloud"])
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertTrue((self.root / "protocol/refactorer.md").is_file())
+        route_doc = (self.root / "protocol/route-cloud.md").read_text(encoding="utf-8")
+        self.assertIn("chartered maintenance role", route_doc)
+        self.assertIn("protocol/refactorer.md", route_doc)
+        agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("The Refactorer (size and clutter work only)", agents)
+        data, problem = read_routes(self.root / "design/routes.yaml")
+        self.assertEqual(problem, "")
+        self.assertIn("refactorer", data["gates"])
+        # Cloud solo: no profile, so no setup docs.
+        self.assertEqual(list((self.root / "protocol").glob("agent-*-setup.md")), [])
+
+    def test_web_renders_the_emit_language(self):
+        found = build_starter(self.root, routes=["web"])
+        self.assertEqual(found.status, "PASS", found.lines)
+        route_doc = (self.root / "protocol/route-web.md").read_text(encoding="utf-8")
+        self.assertIn('"gates pass", not "proved"', route_doc)
+        self.assertIn("cannot access or edit the", route_doc)
+        self.assertFalse((self.root / "protocol/refactorer.md").exists())
+
+    def test_grok_profile_renders_its_files_and_setup_doc(self):
+        found = build_starter(self.root, routes=["local"], agents=["grok-build"])
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["profiles"], "grok-build")
+        frame = (self.root / ".grok/config.toml").read_text(encoding="utf-8")
+        self.assertIn("frame, not a finished config", frame)
+        self.assertIn("What this file is: Grok's project config", frame)
+        self.assertIn("owner section", frame)
+        setup = (self.root / "protocol/agent-grok-build-setup.md").read_text(encoding="utf-8")
+        self.assertIn("## What it may do without asking", setup)
+        self.assertIn("## What it must ask for first", setup)
+        self.assertIn("## The first message", setup)
+        self.assertIn("`.grok/config.toml`", setup)
+        agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("The grok-build agent (Local)", agents)
+        # The declaration the tree carries is the declaration
+        # the generation rendered from: the profile's facts
+        # round-trip through the reader.
+        _routes, profiles = self._declared()
+        self.assertEqual(len(profiles), 1)
+        profile = profiles[0]
+        self.assertEqual(profile.name, "grok-build")
+        self.assertEqual(profile.route, "local")
+        self.assertEqual(
+            profile.files,
+            ((".grok/config.toml",
+              "Grok's project config: the MCP server declaration "
+              "and the permission allowlist Grok loads when the "
+              "folder is trusted"),),
+        )
+        self.assertIn("a design decision", profile.ask)
+        self.assertTrue(profile.boot.startswith("The user's first message"))
+
+    def test_a_profiles_route_is_declared_with_it(self):
+        # --agent alone: the profile's route joins the declared
+        # routes, and its route file renders too.
+        found = build_starter(self.root, agents=["grok-bot"])
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["routes"], "cloud")
+        self.assertTrue((self.root / "protocol/route-cloud.md").is_file())
+        self.assertTrue((self.root / "protocol/refactorer.md").is_file())
+        self.assertTrue((self.root / "protocol/agent-grok-bot-setup.md").is_file())
+
+    def test_routed_rerun_is_idempotent(self):
+        build_starter(self.root, routes=["local"], agents=["grok-build"])
+        before = snapshot(self.root)
+        found = build_starter(self.root, routes=["local"], agents=["grok-build"])
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["written"], 0)
+        self.assertEqual(snapshot(self.root), before)
+
+    def test_dropped_declaration_reports_left_standing(self):
+        # Lay down cloud, then replace the declaration with a
+        # plain tree's (the owner's hand edit): the re-render
+        # leaves the charter and the route file standing, and
+        # reports both by name — never silently orphaned.
+        build_starter(self.root, routes=["cloud"])
+        with tempfile.TemporaryDirectory() as tmp:
+            plain = Path(tmp)
+            build_starter(plain)
+            plain_routes = (plain / "design/routes.yaml").read_text(encoding="utf-8")
+        (self.root / "design/routes.yaml").write_text(plain_routes, encoding="utf-8")
+        found = build_starter(self.root, force=True)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["left_standing"], 2)
+        named = "\n".join(found.lines)
+        self.assertIn("left standing: protocol/refactorer.md", named)
+        self.assertIn("left standing: protocol/route-cloud.md", named)
+        self.assertTrue((self.root / "protocol/refactorer.md").is_file())
+        # The protocol index stays truthful about what stands:
+        # both files are indexed, marked as left standing, so
+        # the tree still passes its own checks (5/5 above).
+        index = (self.root / "protocol/README.md").read_text(encoding="utf-8")
+        self.assertIn("protocol/refactorer.md", index)
+        self.assertIn("left standing", index)
+
+    def test_custom_route_declared_in_the_tree_renders(self):
+        # A custom route (and a profile riding it, with facts)
+        # declared by hand in design/routes.yaml: the starter
+        # takes the file over with --force and renders the
+        # route's file from the nearest preset's language, the
+        # substitutions stated on its face.
+        design = self.root / "design"
+        design.mkdir()
+        (design / "routes.yaml").write_text(
+            "version: 1\n"
+            "\n"
+            "boot:\n"
+            "  agents: AGENTS.md\n"
+            "  paths:\n"
+            "    default: protocol/work-cycle.md\n"
+            "  routes:\n"
+            "    review-tablet:\n"
+            "      reach: none\n"
+            "      code: emit\n"
+            "      execution: none\n"
+            "      persistence: session\n"
+            "  profiles:\n"
+            "    tablet-reviewer:\n"
+            "      route: review-tablet\n"
+            "      allow:\n"
+            "        - a written review of the change it was handed\n",
+            encoding="utf-8",
+        )
+        found = build_starter(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "files-differ")
+        found = build_starter(self.root, force=True)
+        self.assertEqual(found.status, "PASS", found.lines)
+        route_doc = (self.root / "protocol/route-review-tablet.md").read_text(encoding="utf-8")
+        self.assertIn("custom vector", route_doc)
+        self.assertIn("nearest preset is Web", route_doc)
+        self.assertIn("Execution is none", route_doc)
+        setup = (self.root / "protocol/agent-tablet-reviewer-setup.md").read_text(encoding="utf-8")
+        self.assertIn("a written review of the change it was handed", setup)
+        routes, profiles = self._declared()
+        self.assertEqual([r.name for r in routes], ["review-tablet"])
+        self.assertEqual(profiles[0].route, "review-tablet")
+
+    def test_profile_declaring_a_managed_path_is_refused(self):
+        design = self.root / "design"
+        design.mkdir()
+        (design / "routes.yaml").write_text(
+            "version: 1\n"
+            "\n"
+            "boot:\n"
+            "  profiles:\n"
+            "    squatter:\n"
+            "      route: local\n"
+            "      files:\n"
+            "        SETUP_NOTES.md: the agent's own notes\n",
+            encoding="utf-8",
+        )
+        found = build_starter(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "route-file-collision")
+        self.assertIn("SETUP_NOTES.md", "\n".join(found.lines))
+        self.assertFalse((self.root / "protocol/agent-protocol.md").exists())
+
+
+class SelfCreatedRootTests(unittest.TestCase):
+    """Issue #567: the starter creates its own root. Root
+    resolution demands a project marker, and the starter is
+    the command that creates the markers — so run bare in an
+    empty directory (the documented clean case) it takes the
+    working directory itself as the root and says so on its
+    face. The exception is the starter handler's alone: a
+    marked ancestor still wins, and every other command
+    still refuses no-root."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        self._cwd = os.getcwd()
+        self.addCleanup(os.chdir, self._cwd)
+
+    @unittest.skipUnless(DOC_AVAILABLE, "the doc toolset is not installed")
+    def test_bare_starter_in_an_empty_directory_creates_its_own_root(self):
+        os.chdir(self.root)
+        code, lines = run_cli(["setup", "starter"])
+        self.assertEqual(code, 0, lines)
+        self.assertTrue(
+            any("creates its own root" in line for line in lines), lines
+        )
+        result = [line for line in lines if line.startswith("RESULT")][-1]
+        self.assertTrue(result.startswith("RESULT PASS"), result)
+        self.assertIn("root_source=working-directory", result)
+        # The starter tree stands in the directory itself.
+        for rel in ("AGENTS.md", "SETUP_NOTES.md", "design/routes.yaml"):
+            self.assertTrue((self.root / rel).is_file(), rel)
+
+    @unittest.skipUnless(DOC_AVAILABLE, "the doc toolset is not installed")
+    def test_bare_starter_under_a_marked_ancestor_resolves_to_it(self):
+        (self.root / ".git").mkdir()
+        nested = self.root / "inner" / "deeper"
+        nested.mkdir(parents=True)
+        os.chdir(nested)
+        code, lines = run_cli(["setup", "starter"])
+        self.assertEqual(code, 0, lines)
+        self.assertFalse(
+            any("creates its own root" in line for line in lines), lines
+        )
+        result = [line for line in lines if line.startswith("RESULT")][-1]
+        self.assertNotIn("root_source", result)
+        # The lay-down anchored at the marked ancestor, not
+        # in the directory the command was run from.
+        self.assertTrue((self.root / "design" / "routes.yaml").is_file())
+        self.assertFalse((nested / "design").exists())
+
+    def test_another_command_bare_in_an_empty_directory_still_refuses(self):
+        os.chdir(self.root)
+        code, lines = run_cli(["doc", "changelog", "next"])
+        self.assertEqual(code, 1, lines)
+        self.assertIn("error=no-root", lines[-1])
+        self.assertEqual(list(self.root.iterdir()), [])
+
+
 class RefusalTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -529,6 +810,24 @@ class RefusalTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["error"], "bad-arguments")
         self.assertTrue(any("graph" in line for line in found.lines))
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_unknown_route_refused(self):
+        found = build_starter(self.root, routes=["sideways"])
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "bad-arguments")
+        text = "\n".join(found.lines)
+        self.assertIn("sideways", text)
+        self.assertIn("local, cloud, web", text)
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_unknown_agent_refused(self):
+        found = build_starter(self.root, agents=["nobody"])
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "bad-arguments")
+        text = "\n".join(found.lines)
+        self.assertIn("nobody", text)
+        self.assertIn("grok-bot, grok-build, opencode", text)
         self.assertEqual(list(self.root.iterdir()), [])
 
     def test_parameterised_module_without_its_parameter_refused(self):

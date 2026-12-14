@@ -120,14 +120,32 @@ and its permission facts (what it may do without asking,
 what it must ask for). A profile adds facts and fragments;
 it never restates the route's protocol.
 
-Profiles are declared beside the routes:
+Profiles are declared beside the routes. Beside its route,
+a profile declares its **facts** — the agent-specific data
+the generation renders from:
 
 ```yaml
 boot:
   profiles:
     grok-build:
       route: local
+      boot: The user's first message names the command
+      files:
+        .grok/config.toml: Grok's project config
+      allow:
+        - the same-system work the task names
+      ask:
+        - a design decision
 ```
+
+The facts are: `boot` (the command or first message that
+starts it, one line), `files` (its incorporation files — a
+mapping of tree-relative path to what the file is),
+`allow` / `ask` (its permission facts: what it may do
+without asking, what it must ask for first), and
+`addendum` (a fragment merged into the router file's
+starter section). A profile adds facts and fragments; it
+never restates its route's protocol.
 
 **Grok is the worked example.** The Grok-specific material
 the demo repo carries — the x.ai setup steps, the `.grok/`
@@ -136,8 +154,59 @@ Refactorer persona — is profile data for two profiles
 (Grok Build over Local, Grok Bot over Cloud), never
 template text: the route protocols are written once, in
 generic capability language, and the generation renders
-each profile's files from its route plus its facts. That
-generation — the per-route path files and per-profile
-incorporation and setup files rendered from these
-declarations — is the programme's next slice; this page and
-the read carry the model it generates from.
+each profile's files from its route plus its facts. The
+starter ships the Grok profiles (and OpenCode, whose demo
+addendum is the addendum shape's evidence) as example
+profile data: a tree receives one only when it is named
+with `--agent` or declared in the tree itself — never as
+a default in every tree.
+
+## Generation: the starter renders the declaration
+
+`gameright setup starter` takes the routes as plan inputs
+beside the scenario (issue #556's input, when it lands —
+scenario selects the module and CI defaults, routes select
+the agent-facing files, and neither implies the other):
+
+```sh
+gameright setup starter --route local --agent grok-build
+```
+
+`--route` names a preset, or a custom route the tree
+already declares; `--agent` names a profile the tree
+declares, or a shipped example. A profile's route is
+declared and rendered with it. From the declaration the
+starter renders:
+
+- the **AGENTS.md router table**, with the *Recognize*
+  column restored — one row per route and profile, each
+  carrying the capability test the demo's path table keys
+  on, plus a profile's addendum where one is declared;
+- one **path file per route**, `protocol/route-<route>.md`
+  — the preset's protocol in generic capability language;
+  a custom route's file reuses its nearest preset's
+  language with the differing capabilities substituted,
+  stated on the file's face;
+- per profile, its **incorporation files** — a frame at
+  each declared path, carrying the profile's facts and a
+  marked owner section for the agent-specific body — and
+  its **human-side setup doc**,
+  `protocol/agent-<name>-setup.md`: what to set up, what
+  the agent may do, and the first message that starts it;
+- the **Refactorer constitution** when — and only when —
+  the tree declares the Cloud route: the constitution is
+  the Cloud preset's maintenance charter, absorbed from
+  the starter's old unconditional fixture. A tree that
+  does not declare Cloud receives no Refactorer doc, row
+  or gate.
+
+Generated files are written under the starter's standing
+disciplines: compared before writing, never silently
+overwritten. A route or profile an earlier lay-down
+rendered that the declaration no longer names is reported
+as *left standing* by name — starter-owned, never silently
+orphaned, never removed by the starter — and the protocol
+index keeps naming it, marked as left standing, so the
+tree's own load graph stays truthful about what stands in
+it. Checking the rendered files against the declaration as
+a standing audit is the programme's next slice.
