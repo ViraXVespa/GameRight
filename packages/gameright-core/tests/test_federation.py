@@ -51,10 +51,12 @@ class CoreOnlySurface(unittest.TestCase):
                 "doc changelog", "doc mcp", "prove deps", "setup about",
                 "setup ci", "setup starter", "status about",
                 "status active-check", "status claims-check",
+                "status dispatch", "status dispatch-check",
                 "status gates-check",
                 "status gauges-check", "status mechanism-check",
                 "status packet", "status receipts-check",
                 "status report", "status rows-check", "status signal",
+                "status verify-check",
             ],
         )
 
@@ -69,10 +71,12 @@ class CoreOnlySurface(unittest.TestCase):
                 "doc changelog", "doc mcp", "look frobnicate", "prove deps",
                 "setup about", "setup ci", "setup starter", "status about",
                 "status active-check", "status claims-check",
+                "status dispatch", "status dispatch-check",
                 "status gates-check",
                 "status gauges-check", "status mechanism-check",
                 "status packet", "status receipts-check",
                 "status report", "status rows-check", "status signal",
+                "status verify-check",
             ],
         )
 

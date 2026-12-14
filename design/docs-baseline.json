@@ -77,7 +77,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 49804,
+    "bytes": 57992,
     "raises": [
       {
         "from": 16080,
@@ -137,6 +137,18 @@
         "from": 46766,
         "to": 49804,
         "reason": "Issue #526, both slices on one tree at the merge: the status manual carries slice 0's coordination-project section and slice 1's signal-gate section together (49,804 bytes); each slice's raise was recorded on its own PR (#528, #530) and this entry records their union.",
+        "issue": "#526"
+      },
+      {
+        "from": 49804,
+        "to": 54439,
+        "reason": "Incorporation slices 1+2 union merge (issues #526/#531): docs/status.md carries both the signal gate and the dispatch records sections on the merged tree.",
+        "issue": "#526"
+      },
+      {
+        "from": 54439,
+        "to": 57992,
+        "reason": "Incorporation slice 4 (issue #526): docs/status.md gains the verification-evidence section beside the other status checks \u2014 the record grammar, the re-read gate, the named classes and the permanent flag asymmetry are the feature's documentation",
         "issue": "#526"
       }
     ]

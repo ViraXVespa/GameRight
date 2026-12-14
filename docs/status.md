@@ -38,8 +38,6 @@ requesters:
     repos:
       - acme/widgets
       - acme/gadgets
-checkouts:
-  acme/widgets: ~/workspace/widgets
 ```
 
 This is the same example `gameright status about` prints, from
@@ -921,6 +919,182 @@ desks at intake and claim time and hygiene sweeps, the
 verdict is a per-issue named list rather than a report
 figure, and the packet's claims read already covers the
 same boards for live-work purposes.
+
+## The dispatch records: `gameright status dispatch` and `gameright status dispatch-check`
+
+A dispatch that carries the owner's direction used to
+leave the coordinator's head as prose: her words quoted
+from memory, the gloss fused with them, and nothing
+downstream able to tell where her sentence ended and
+the coordinator's began — the relay-widening failure the
+house's records doctrine exists to prevent. The dispatch
+record is the artefact that carries the dispatch
+instead: one changelog-shaped entry per
+direction-carrying dispatch, in the watching tree's
+dispatch store (`dispatch.d` at its root, or the path
+design/status.yaml declares under `dispatch:`, layered
+top-level / profile exactly like `gates:`).
+
+Each entry carries the fields on its face: an
+`Authority` citation and, under it, her words verbatim
+as a blockquote; the `Target`; the `Date`; the `Gates`
+consulted, each with its state at dispatch time; and
+the scope under its own `## Scope` heading — the
+coordinator's gloss, labelled as the coordinator's,
+never fused with the quote. Records cover
+direction-carrying dispatches only, for new programmes
+only — the store is never retrofitted onto dispatch
+history.
+
+**Quote resolution is the gate.** `gameright status
+dispatch --entry <file>` renders the brief from one
+entry, and renders it only after the entry's quote is
+found in its cited source **character for character, in
+that run**: a GitHub issue, pull, or comment URL (read
+through `gh`), or a `file:PATH[#L<a>[-L<b>]]` citation
+resolved against the watching tree. On a pass the brief
+prints her words first, under their citation, then the
+gloss under its own label. On any failure — the quote
+not carried by the source, the citation unresolvable,
+the entry defective, the source unreadable — the render
+**refuses in plain words and no brief exists**: the
+refusal happens before any brief, so no dispatch goes
+out carrying words attributed to her that are not hers.
+An entry recorded as the coordinator's own direction
+(`Authority: none — main's own direction`, no quote)
+renders with that fact labelled on the brief's face; a
+quote is never manufactured for it.
+
+`gameright status dispatch-check` verifies the whole
+store in the same shape: every entry's grammar, every
+quote's resolution, and the gates half — each gate an
+entry names is compared with the approval-gates
+registry (resolved exactly as gates-check resolves it).
+The named classes:
+
+- **malformed** — the entry is missing its title,
+  Authority, Target, Date, or Scope section, carries a
+  date that is not YYYY-MM-DD, carries a quote under an
+  authority of none, names a gate in a state word
+  outside the registry's vocabulary, or shares its name
+  with another entry;
+- **missing-quote** — a citation stands and no quote
+  does;
+- **uncited-quote** — a quote stands and its citation
+  is not one of the resolvable forms;
+- **unresolvable-citation** — an authority that is
+  neither a resolvable citation nor the own-direction
+  record, with no quote to judge;
+- **unresolved-quote** — the cited source does not
+  carry the quote character for character;
+- **gate-unknown** — the entry names a gate the
+  registry does not carry;
+- **gate-state-conflict** — the entry claims a gate
+  stood RELEASED and the registry reads it otherwise:
+  the entry asserts a release the record does not hold.
+  (A gate the entry recorded WAITING that the registry
+  has since released is a **note**, `gate-released-since`
+  — the ordinary order of events, named so the entry is
+  not mistaken for stale.)
+
+A store or source that cannot be read makes the run
+**unverified**, never a pass — the family's rule. A
+store directory carrying its declaration (a README
+naming it the dispatch store) and no entries yet is
+**sound at zero**, and the run says plainly that no
+entry was verified: the store's honest birth state,
+stated rather than passed over. An empty directory
+without the declaration is defective — format drift,
+not a pass. One honest limit, named: the check
+verifies the store side only. That a sent dispatch
+matches its entry is not mechanically compared — the
+sent side lives in the coordinator runtime's own
+submission records, which no status-family check reads,
+and coupling the harness to that store is refused; the
+gate that stands is the render's: no brief exists
+without a resolving entry behind it.
+
+Both runs read only — the brief prints to output and
+nothing is written, no watermark moves. Standalone,
+like gates-check: the consumer is the coordinator at
+dispatch time, and the verdict is a per-entry named
+list rather than a report figure.
+
+## The verification evidence: `gameright status verify-check`
+
+A claim that moves the map — *the pool is drained,
+the gate stands verified, the fix has landed* — used
+to rest on the word of whoever relayed it: a desk's
+"verified" relayed as a board read, a lane judgement
+relayed as a measurement, and nothing downstream able
+to tell a rendered-state witness from a flag someone
+glanced at. The verification-evidence record is the
+artefact that carries the claim's grounds instead:
+every map-moving claim carries, in the same unit that
+asserts it, an evidence block naming three things —
+the **substrate** it read (the board, the diff, the
+store, the queue, the deployed build), the **evidence
+kind** (a rendered-state witness, or a flag/property
+read), and the **provenance** (who read it, through
+what, when). Records are written for claims as they
+are made, in the channels the house already keeps —
+a receipts batch, the driver checkpoint — never
+retrofitted onto old claims.
+
+`gameright status verify-check` reads the claims in
+the named sources — `--claims <path>`, repeatable,
+which skips the config entirely; or the `claims:`
+list design/status.yaml declares, layered top-level /
+profile exactly like `gates:` (a profile's non-empty
+list replaces the top-level one); or, with neither,
+the configured checkpoint, the standing claims
+surface. With no source named anywhere the run
+refuses in plain words before reading anything. A
+unit of a source — a top-level bullet, or a paragraph
+standing on its own — is a claim when it asserts a
+state in the check's vocabulary (verified, live,
+passing, drained, landed, merged, closed, shipped,
+published, released, green, complete, and their
+kin), and its evidence block is the field lines the
+unit itself carries (`substrate:`, `evidence:`,
+`provenance:`, and an optional `figure:` — the state
+the claim asserts of its substrate), in plain or
+bold dress.
+
+**The re-read is the gate.** A substrate this machine
+can re-read — a GitHub issue, pull or comment URL, a
+file in the watching tree — is re-read in the run,
+and an asserted figure is compared where the
+substrate yields one (an issue's or pull's state):
+agreement is named on the claim's line, and a
+disagreement is a named defect. The classes the run
+names: **unrecorded** (a map-moving claim with no
+evidence block), **malformed** (a partial block, or
+an evidence kind outside the two the grammar
+carries), **disagrees** (the figure against the
+re-read state), **unresolved** (the substrate could
+not be read in the run, or the provenance carries no
+instant — it does not resolve), and **unreached** (a
+substrate in no form this machine can re-read — the
+honest remainder, named rather than passed over).
+
+**The asymmetry is permanent.** A claim resting on a
+flag read, where the substrate stands in a form a
+rendered read could witness, is **weak**: accepted,
+and labelled the weaker kind on the record — the
+label derived from the record's own declared kind on
+every run, so it is never silently upgraded; the only
+upgrade is re-making the record on a rendered read.
+Where no rendered read exists to be had, the kind
+stands labelled and the weakness rule does not bite.
+The section's states run defective over unverified
+over weakened over sound; the run passes on sound and
+weakened, and fails otherwise — and a set of sources
+carrying no map-moving claims at all is unverified,
+never a vacuous pass over an empty universe. The run
+reads only: no packet is generated, no watermark
+moves, and the verdict is a per-claim named list
+rather than a report figure.
 
 ## The coordination project: the watching tree as a declared project
 
