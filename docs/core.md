@@ -291,12 +291,20 @@ modules (`--module`: graph, sessions, phases, worker, language,
 refactor, tools-code-map, tool-catalogues, machine, media,
 coverage, freeze, archives, automation, skills) the project
 names. None is forced; an unselected module leaves no file, route
-or index row behind. Two further files stand apart from the
+or index row behind. The `language` entry is the exception in
+shape: it is selected per language by `--language <name>` —
+one law doc (`protocol/language-<name>.md`) per name, the
+flag repeatable — not by naming it to `--module`. Two further files stand apart from the
 managed set as **create-once**: `changelog/README.md` — the
 changelog scheme's local record (the entry scheme and the
 version anchor, 0.1.0 for a new line) — and `SETUP_NOTES.md`,
 the setup's record of itself, its configured section pre-filled
-from the run's own facts. Both exist to be edited by the
+from the run's own facts — with one named exception: the
+finishing checks' verdicts stand in it as a fill-in line for
+the session that ran the starter to copy from the run's
+output, and their durable form is the machine-kept proof
+record `setup proof --record` writes into the same file.
+Both exist to be edited by the
 adopter, so the starter writes each only when absent and never
 replaces it afterwards.
 
