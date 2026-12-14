@@ -31,7 +31,9 @@ tree, with no Godot runtime:
                 code map and its verdict ledger: uncovered
                 areas, unrouted cases, unproved cases (never
                 run, stale, standing failures), the judge
-                kinds in use (issue #545, slices S1–S2)
+                kinds in use, and the shot states — reached,
+                skipped with a reason, or unreached
+                (issue #545, slices S1–S3)
     prove       diff-driven: pick the checks a change set needs, run
                 them, one verdict (demo: prove) — the selection is
                 the tree's own data where the tree declares it:
