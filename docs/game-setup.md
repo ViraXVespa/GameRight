@@ -34,17 +34,30 @@ ordered path, each step's page named:
    never overwritten, and a tree already carrying a
    design/protocol corpus is refused toward `--classify`
    ([setup.md](setup.md)'s starter section states them).
-5. **Run the closing checks** — [adopting.md](adopting.md)'s
-   "Check your adoption" set, with two new-tree expectations
+5. **Register the MCP surface with your agent host** — the
+   server is `gameright doc mcp` (stdio; read-only by
+   default); [core.md](core.md) carries the registration
+   example and the verification exchange. Verify it answers
+   a `tools/list` before you finish. A setup that never
+   connects the MCP server is a partial configuration of the
+   tool as shipped (adopting.md states the discipline); a
+   host that cannot attach MCP servers at all is a fact to
+   record in the setup record, not a step to skip silently.
+6. **Run the closing checks** — [adopting.md](adopting.md)'s
+   "Check your adoption" set, with new-tree expectations
    that differ from an existing repo's: `gameright doc
    changelog next` reports `no base version` until the first
    release picks the anchor up (the tree's own
    `changelog/README.md`, laid down by the starter, states
    the pick-up) — on a pre-release tree that is the expected
-   state, not a broken setup; and the step-2 lookup examples
+   state, not a broken setup; the step-2 lookup examples
    answer INFO with no hits until the project has code of its
-   own for them to find.
-6. **Then grow.** As the first code lands: the code map's
+   own for them to find; `gameright prove gd-load` degrades
+   to INFO on a tree with no `project.godot` yet (§4 states
+   the rule for the runtime gates); and `gameright doc
+   code-map check` answers INFO while the tree's code roots
+   hold no live code — never a PASS over an empty universe.
+7. **Then grow.** As the first code lands: the code map's
    first row is authored by hand (adopting.md's step 4), and
    `gameright setup ci --check` goes stale as new capped
    surfaces appear — re-run `gameright setup ci --force` to
