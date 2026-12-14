@@ -5,31 +5,43 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 37979,
+    "bytes": 39643,
     "raises": [
       {
         "from": 36981,
         "to": 37979,
         "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
+      },
+      {
+        "from": 37979,
+        "to": 39643,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 11167,
+    "bytes": 11616,
     "raises": [
       {
         "from": 10995,
         "to": 11167,
         "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
+      },
+      {
+        "from": 11167,
+        "to": 11616,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 53670,
+    "bytes": 55724,
     "raises": [
       {
         "from": 35011,
@@ -108,6 +120,12 @@
         "to": 53670,
         "reason": "Issue #552 S4: the Understand/Implement runners \u2014 flowsteps.py and its section-8 rig suite (test_flowsteps.py) land at family size, as flowrun.py and its suite did at S3; definitions.py and mcp.py grow by the flow understand / flow implement registrations and their write classifications; the surface pins in test_flowcheck.py, test_federation.py, test_cli.py and the standalone package suites move to the six-command flow group and the 120-command registry. Re-banked on the merged tree after origin/main moved (#598 landed)",
         "issue": "#552"
+      },
+      {
+        "from": 53670,
+        "to": 55724,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
       }
     ]
   },
@@ -263,13 +281,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/setupproof.py",
-    "bytes": 21227,
+    "bytes": 23475,
     "raises": [
       {
         "from": null,
         "to": 21227,
         "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
         "issue": "#539"
+      },
+      {
+        "from": 21227,
+        "to": 23475,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
       }
     ]
   },
@@ -287,7 +311,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 129974,
+    "bytes": 138117,
     "raises": [
       {
         "from": 110355,
@@ -324,6 +348,12 @@
         "to": 129974,
         "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
+      },
+      {
+        "from": 129974,
+        "to": 138117,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
       }
     ]
   },
@@ -568,6 +598,18 @@
         "to": 15667,
         "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_scenarioprofile.py",
+    "bytes": 16438,
+    "raises": [
+      {
+        "from": null,
+        "to": 16438,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
       }
     ]
   },
