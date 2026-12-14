@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.1 · registry: 110 commands · sha256: e7ec462ae16a94ecdf206e5084bf15415246850807ca6df9cbaef91f1849cbdf
+Producer: gameright 0.3.1 · registry: 113 commands · sha256: 62e43872a3f940ecdc580681be7e8a2f4eab04c7e893f80fe0d34c825766f3ed
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1364,3 +1364,29 @@ Arguments:
 - `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused for the sources when --claims names them directly; file substrates still resolve against it.
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its claims: list wins over the top-level one. Unused when --claims names the sources directly.
 - `--claims` (option, str, repeatable) — A claims source to verify, named directly (a receipts batch, the checkpoint, any file carrying claims); repeatable. Overrides the configured claims: list, and the config is not loaded at all.
+
+## flow — The declared job cycle: GUIP steps as data — declare, toggle, and check the pipeline before it runs.
+
+### `gameright flow about`
+
+Describe the flow phase group and list its commands.
+
+Arguments: none.
+
+### `gameright flow check`
+
+Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect (an unmet need, a duplicate producer, an unknown kind or artefact, a language that resolves in neither home). No declaration is unverified, never a pass. The check runs no step and writes nothing.
+
+Arguments:
+
+- `--root` (option, str) — The tree whose pipeline is declared (default: the project tree the working directory is in).
+- `--config` (option, str) — The flow declaration to read, named directly: overrides the design/flow.yaml default.
+
+### `gameright flow steps`
+
+Render the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead.
+
+Arguments:
+
+- `--root` (option, str) — The tree whose pipeline is declared (default: the project tree the working directory is in).
+- `--config` (option, str) — The flow declaration to read, named directly: overrides the design/flow.yaml default.
