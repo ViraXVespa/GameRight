@@ -419,10 +419,13 @@ UNMAPPED / MISSING / DUPLICATE, with the fix named for each; when the
 roots hold no live code at all, `check` reports INFO saying so rather
 than passing over an empty universe; `row` prints the one row for a script path or system name
 instead of reading the whole ~21 KB map; `patch` mutates one row
-(`--add` / `--remove` / `--rename old=new`, comma-separated where the
-demo repeated flags; `--dry-run` writes nothing) with the demo's
-tick-placement rules and its BOM/EOL-preserving write discipline;
-`sweep` prints a per-system coverage checklist. Validated against the
+that already exists (`--add` / `--remove` / `--rename old=new`,
+comma-separated where the demo repeated flags; `--dry-run` writes
+nothing) with the demo's tick-placement rules and its
+BOM/EOL-preserving write discipline — it cannot create a row: a
+system with no row yet, the first system or any new one, gets its
+row written into the table by hand, and `patch` maintains it from
+there; `sweep` prints a per-system coverage checklist. Validated against the
 frozen demo: check reproduces the demo tool's verdict exactly
 (593 scripts, all mapped), a patch applied by both tools to scratch
 copies of the demo's map is byte-identical, and sweep reproduces the
@@ -431,6 +434,18 @@ the demo checks a folder tick with `is_file()`, so it reports the
 folder missing and fails the sweep; GameRight's sweep tests a
 folder tick as a folder (`is_dir()`), so a map that ticks folders
 sweeps differently here — it passes when the folders exist.
+
+The map's model is files. A row claims files for a system, and
+everything the code-map commands judge is file membership: which
+files exist, and which row lists them. What happens inside a file
+is below the map's grain — moving a function from one listed file
+to another, or changing a function's signature, changes no
+membership, so the map has nothing to report on either and both
+files stay mapped. Function-level change is verified by the lookup
+commands instead: `gameright look func <name>` reads a function's
+definition where it now lives, and `gameright look xref <name>`
+finds its callers — after a move or a signature change, those two
+are the verification; the map workflow alone verifies neither.
 
 Sweep's cluster lines — the files that belong with a listed file —
 are per-language by design. `CLUSTER_SHAPES` in
