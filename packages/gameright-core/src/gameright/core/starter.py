@@ -825,6 +825,19 @@ to this section as it lands.>
   awkwardly, and how each was answered: declared, moved, or
   left standing on purpose. A fresh tree has none yet; the
   project's start here.>
+
+## Proof record
+
+<!-- gameright-proof:start -->
+Not yet recorded. The first session runs the closing
+checks in full (docs/adopting.md, "Check your adoption"),
+then `gameright setup proof --record` writes this block:
+each check's verdict and input fingerprint, kept by the
+tool between these markers. Returning sessions run
+`gameright setup proof --check` first and re-run only
+the steps it names — a proved step whose inputs have
+not changed is not run again.
+<!-- gameright-proof:end -->
 """
 
 

@@ -142,7 +142,7 @@ class ManifestTests(unittest.TestCase):
         # watched-repo reads (issue #148).
         manifest = deps.parse_manifest((ROOT / "deps.toml").read_text(encoding="utf-8"))
         names = {d.name for d in manifest}
-        self.assertEqual(names, {"python", "git", "gh"})
+        self.assertEqual(names, {"python", "git", "gh", "godot"})
         for dep in manifest:
             self.assertTrue(dep.needed_by, dep.name)
             self.assertTrue(dep.get, dep.name)
@@ -174,9 +174,12 @@ class ManifestTests(unittest.TestCase):
         # it, and merges into one required entry. (The ship group's
         # declaration was the third until issue #98 folded it into
         # gameright-godot's manifest with the group itself.)
+        # gameright-core also declares it — optionally, since
+        # issue #539: setup proof resolves it through the shared
+        # finder for the gd-load fingerprint, and never runs it.
         self.assertEqual(
             set(by_name["godot"].owners),
-            {"gameright-godot", "gameright-godot-shot"},
+            {"gameright-core", "gameright-godot", "gameright-godot-shot"},
         )
         self.assertTrue(by_name["godot"].required)
         self.assertTrue(by_name["git"].required)

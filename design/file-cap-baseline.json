@@ -13,7 +13,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 38757,
+    "bytes": 40621,
     "raises": [
       {
         "from": 35011,
@@ -32,6 +32,12 @@
         "to": 38757,
         "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
         "issue": "#552"
+      },
+      {
+        "from": 38757,
+        "to": 40621,
+        "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
+        "issue": "#539"
       }
     ]
   },
@@ -69,7 +75,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 33138,
+    "bytes": 33299,
     "raises": [
       {
         "from": 31698,
@@ -94,6 +100,12 @@
         "to": 33138,
         "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
         "issue": "#552"
+      },
+      {
+        "from": 33138,
+        "to": 33299,
+        "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
+        "issue": "#539"
       }
     ]
   },
@@ -102,13 +114,31 @@
     "bytes": 13696
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/setupproof.py",
+    "bytes": 21227,
+    "raises": [
+      {
+        "from": null,
+        "to": 21227,
+        "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 110543,
+    "bytes": 111035,
     "raises": [
       {
         "from": 110355,
         "to": 110543,
         "reason": "Trace G code-map advice and Trace F generated changelog example add lines under the cap bank; both are issue #539's in-scope string corrections",
+        "issue": "#539"
+      },
+      {
+        "from": 110543,
+        "to": 111035,
+        "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
         "issue": "#539"
       }
     ]
@@ -207,11 +237,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_deps.py",
-    "bytes": 28963
+    "bytes": 29184,
+    "raises": [
+      {
+        "from": 28963,
+        "to": 29184,
+        "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
+        "issue": "#539"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12319,
+    "bytes": 12349,
     "raises": [
       {
         "from": 12127,
@@ -230,6 +268,12 @@
         "to": 12319,
         "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
         "issue": "#552"
+      },
+      {
+        "from": 12319,
+        "to": 12349,
+        "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
+        "issue": "#539"
       }
     ]
   },
@@ -256,6 +300,18 @@
   {
     "path": "packages/gameright-core/tests/test_mcp.py",
     "bytes": 19157
+  },
+  {
+    "path": "packages/gameright-core/tests/test_setuproof.py",
+    "bytes": 13221,
+    "raises": [
+      {
+        "from": null,
+        "to": 13221,
+        "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
+        "issue": "#539"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_starter.py",
