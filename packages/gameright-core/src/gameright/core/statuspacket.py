@@ -157,11 +157,12 @@ DEFAULT_SIGNAL_MODE = "shadow"
 _CONFIG_KEYS = (
     "mode", "read", "repos", "requesters", "checkouts",
     "deadlines", "checkpoint", "bullets", "mechanisms", "gates",
-    "dispatch", "signal", "claims", "decisions",
+    "dispatch", "signal", "claims", "decisions", "landing",
 )
 _PROFILE_KEYS = (
     "mode", "repos", "read", "deadlines", "checkpoint", "bullets",
     "mechanisms", "gates", "dispatch", "signal", "claims", "decisions",
+    "landing",
 )
 
 
@@ -262,6 +263,7 @@ class Profile:
     signal_mode: str = ""
     claims: list[str] = field(default_factory=list)
     decisions: str = ""
+    landing: str = ""
 
 
 @dataclass
@@ -281,6 +283,7 @@ class Config:
     signal_mode: str = ""
     claims: list[str] = field(default_factory=list)
     decisions: str = ""
+    landing: str = ""
 
 
 def _repo_list(raw: object, where: str, problems: list[str]) -> list[str]:
@@ -528,13 +531,14 @@ def _path_list(raw: object, where: str, problems: list[str]) -> list[str]:
 
 def _report_settings(
     raw: dict, where: str, problems: list[str]
-) -> tuple[dict[str, str], str, str, dict[str, str], str, str, str, list[str], str]:
+) -> tuple[dict[str, str], str, str, dict[str, str], str, str, str, list[str], str, str]:
     """The report wiring one config level declares: its
     (deadlines, checkpoint, bullets, mechanisms, gates,
-    dispatch, signal mode, claims sources, decisions),
-    each parsed by the same helpers at the top level
-    and inside a profile, so the two levels can never
-    drift into different shapes."""
+    dispatch, signal mode, claims sources, decisions,
+    landing declaration path), each parsed by the same
+    helpers at the top level and inside a profile, so
+    the two levels can never drift into different
+    shapes."""
     return (
         _deadline_map(raw.get("deadlines"), f"{where} deadlines", problems),
         _path_setting(raw.get("checkpoint"), f"{where} checkpoint", problems),
@@ -545,6 +549,7 @@ def _report_settings(
         _signal_setting(raw.get("signal"), f"{where} signal", problems),
         _path_list(raw.get("claims"), f"{where} claims", problems),
         _path_setting(raw.get("decisions"), f"{where} decisions", problems),
+        _path_setting(raw.get("landing"), f"{where} landing", problems),
     )
 
 
@@ -588,6 +593,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
         config.signal_mode,
         config.claims,
         config.decisions,
+        config.landing,
     ) = _report_settings(data, CONFIG_REL, problems)
     raw_profiles = data.get("requesters")
     if raw_profiles is not None:
@@ -647,6 +653,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                         profile.signal_mode,
                         profile.claims,
                         profile.decisions,
+                        profile.landing,
                     ) = _report_settings(
                         raw_profile,
                         f"{CONFIG_REL} requester {name!r}",
@@ -689,8 +696,9 @@ class Watch:
     registry path the gates check reads, the dispatch
     store path the dispatch check reads, the signal
     gate's declared mode, the claims source paths
-    the verify check reads, and the decisions register
-    path the decisions check reads)."""
+    the verify check reads, the decisions register
+    path the decisions check reads, and the landing
+    declaration path the landing check reads)."""
 
     requester: str
     mode: str
@@ -706,6 +714,7 @@ class Watch:
     signal_mode: str = ""
     claims: list[str] = field(default_factory=list)
     decisions: str = ""
+    landing: str = ""
 
     def read_for(self, repo: str) -> str:
         """The read source for one repo: its per-repo entry when
@@ -789,6 +798,8 @@ def resolve_watch(
     # The decisions register path layers like the
     # dispatch store path.
     decisions = (profile.decisions if profile else "") or config.decisions
+    # The landing declaration path layers the same way.
+    landing = (profile.landing if profile else "") or config.landing
     deduped: list[str] = []
     for repo in repos:
         if repo not in deduped:
@@ -802,6 +813,7 @@ def resolve_watch(
         signal_mode=signal_mode,
         claims=list(claims),
         decisions=decisions,
+        landing=landing,
     )
 
 
@@ -932,15 +944,34 @@ def about_lines() -> list[str]:
     The ``requesters`` line states the
     ``decisions:`` path in its compressed wiring
     list, beside ``claims:``, at the cost of one word.
+    The line and bytes ``landing-check``'s entry
+    costs (issue #538) are paid from the
+    ``requesters`` line's watermark clause (the
+    packet's own help and the manual carry per-
+    requester watermarks), from short trims of the
+    ``read`` and ``checkouts`` lines (the manual
+    carries both shapes in full), and from sibling
+    helps whose detail the manual carries in full
+    (gates-check's go-signal tail and watermark
+    clause, receipts-check's checkable-form example,
+    gauges-check's checkout enumeration and
+    watermark tail, verify-check's kind enumeration,
+    mechanism-check's cadence tail, claims-check's
+    grammar expansion, dispatch's store-entry gloss
+    and refusal tail, dispatch-check's read clause,
+    signal's entry and mode-key glosses, decisions-
+    check's card-clause order) — and the
+    ``requesters`` line's wiring list states the
+    ``landing:`` path beside ``decisions:``.
     The budget is spent deliberately, never silently."""
     return [
         "Configuration — design/status.yaml (block style, no YAML library; optional).",
         *CONFIG_EXAMPLE.splitlines(),
         "mode — the output mode: rolling keeps one status-packet.json; archive keeps one stamped file per run.",
-        "read — where roadmaps are read from: checkout (the default) reads the checkouts: copy; github reads the repo's default branch through gh, so no stale copy freezes the numbers. A profile may name its own read and --read overrides one run.",
+        "read — where roadmaps are read from: checkout (the default) reads the checkouts: copy; github reads the repo's default branch through gh, so no stale copy freezes the numbers. A profile may name its own; --read overrides one run.",
         "repos — the default pool the default requester watches, one `- owner/name` line each.",
-        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read; each tracks its own watermarks; --requester <name> selects one (an unconfigured name watches the default pool). A profile's pool may name repos outside the default pool; a tree may carry several profiles. Either level may declare the report wiring: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:, and signal: (shadow, the default, or binding).",
-        "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); in checkout mode a repo with no checkout configured gets no roadmap section; the packet names the checkout's HEAD and uncommitted changes, so staleness shows in the packet itself.",
+        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read; --requester <name> selects one (an unconfigured name watches the default pool). A profile's pool may name repos outside the default pool; a tree may carry several profiles. Either level may declare the report wiring: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:, and signal: (shadow, the default, or binding).",
+        "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); in checkout mode a repo with no checkout configured gets no roadmap section; the packet names the checkout's HEAD and uncommitted changes, so staleness shows.",
     ]
 
 
