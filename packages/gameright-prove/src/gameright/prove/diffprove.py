@@ -20,6 +20,15 @@ from gameright.core.found import (
 )
 from gameright.core.registry import Registry, load_registry
 
+from .caserunner import (
+    CaseOutcome,
+    changed_statuses,
+    execute_cases,
+    outcome_lines,
+    plan_cases,
+    run_one_case,
+)
+from .cases import prove_cases
 from .catalogs import catalogs_check
 from .contracts import contracts_check
 from .docssize import docs_size
@@ -89,6 +98,7 @@ def prove_diff(
     timeout: int = 120,
     registry: Registry | None = None,
     gates: bool = False,
+    case_id: str | None = None,
 ) -> Found:
     """Select the checks a change set needs, run them, one verdict.
 
@@ -99,11 +109,21 @@ def prove_diff(
     docs-size tiers (issue #279), and reclass its failures — and
     a failing check's line then carries its failure classes. A
     tree with no ruleset file gets exactly the long-standing
-    selection and output."""
+    selection and output.
+
+    The tree's declared prove cases (design/prove_cases.yaml,
+    issue #545) are the second selection source: the cases whose
+    own route fires over the same change set run after the
+    built-in checks, in declaration order with exclusive cases
+    last, and their verdicts land in the tree's verdict ledger.
+    With ``case_id``, only that one named case runs — no change
+    set is read and no built-in check is selected."""
     if (bad := _negative_timeout(timeout)) is not None:
         return bad
     if not root.is_dir():
         return _missing_root(root, "a change set")
+    if case_id is not None:
+        return run_one_case(root, case_id, registry=registry, timeout=timeout)
     code, _, _err = _git(root, "rev-parse", "--git-dir")
     if code != 0:
         return Found(
@@ -142,6 +162,25 @@ def prove_diff(
                 "changed": len(changed),
                 "checks": 0,
                 "error": "prove-rules-unusable",
+            },
+        )
+
+    declared, cases_problem = prove_cases(root)
+    if cases_problem:
+        # The cases declaration gets the ruleset's discipline:
+        # an unreadable declaration refuses the run in plain
+        # words rather than selecting over a partial read.
+        return Found(
+            lines=[
+                "prove: the tree's prove cases could not be used; "
+                "no checks were run.",
+                f"FAIL\t{cases_problem}",
+            ],
+            status="FAIL",
+            fields={
+                "changed": len(changed),
+                "checks": 0,
+                "error": "prove-cases-unusable",
             },
         )
 
@@ -254,9 +293,43 @@ def prove_diff(
         run("selftests", selftests_run(root, timeout=timeout))
 
     scope = f"range {range_spec}" if range_spec else "working tree"
-    if not plan:
+
+    # The declared cases (issue #545, slice S2): selected by
+    # their own routes over the same change set, run after the
+    # built-in checks, every verdict recorded in the ledger.
+    case_outcomes: list[CaseOutcome] = []
+    case_problem = ""
+    if declared is not None:
+        to_run, to_record = plan_cases(
+            declared, changed, changed_statuses(root, range_spec)
+        )
+        if to_run or to_record:
+            case_outcomes, case_problem = execute_cases(
+                root,
+                to_run,
+                to_record,
+                registry=registry,
+                rules=rules,
+                timeout=timeout,
+                range_spec=range_spec,
+            )
+    if case_problem and not case_outcomes:
+        return Found(
+            lines=[
+                "prove: the tree's declared cases could not be "
+                "run; no case verdicts were recorded.",
+                f"FAIL\t{case_problem}",
+            ],
+            status="FAIL",
+            fields={
+                "changed": len(changed),
+                "checks": len(plan),
+                "error": "case-run-unrecorded",
+            },
+        )
+    if not plan and not case_outcomes:
         if rules is not None:
-            return Found(
+            empty = Found(
                 lines=[
                     f"prove: {len(changed)} changed path(s) in the {scope}; "
                     "no checks selected for them.",
@@ -270,18 +343,27 @@ def prove_diff(
                     "ruleset": PROVE_RULES_FILE,
                 },
             )
-        return Found(
-            lines=[
-                f"prove: {len(changed)} changed path(s) in the {scope}; "
-                "no checks selected for them.",
-                "Checks are selected by what changed: .gd -> script-cap "
-                "(+ gd-load with --gates), a configured file type's "
-                "extensions -> file-cap, design/docs -> load-graph + "
-                "docs-size, .py -> selftests (+ contracts/catalogs in a "
-                "tools-shaped tree).",
-            ],
-            fields={"changed": len(changed), "checks": 0},
-        )
+        else:
+            empty = Found(
+                lines=[
+                    f"prove: {len(changed)} changed path(s) in the {scope}; "
+                    "no checks selected for them.",
+                    "Checks are selected by what changed: .gd -> script-cap "
+                    "(+ gd-load with --gates), a configured file type's "
+                    "extensions -> file-cap, design/docs -> load-graph + "
+                    "docs-size, .py -> selftests (+ contracts/catalogs in a "
+                    "tools-shaped tree).",
+                ],
+                fields={"changed": len(changed), "checks": 0},
+            )
+        if declared is not None:
+            empty.lines.append(
+                f"cases: {len(declared)} declared in "
+                "design/prove_cases.yaml, none selected for this "
+                "change set."
+            )
+            empty.fields["cases"] = len(declared)
+        return empty
 
     lines = [
         f"prove: {len(changed)} changed path(s) in the {scope}, "
@@ -311,8 +393,34 @@ def prove_diff(
             lines += ["  " + line for line in found.lines]
         elif found.status == "PASS":
             saw_pass = True
-    status = "FAIL" if failed else ("PASS" if saw_pass else "INFO")
+    case_failed = 0
+    case_skipped = 0
+    if declared is not None:
+        ran = [o for o in case_outcomes if o.verdict != "SKIPPED"]
+        case_skipped = len(case_outcomes) - len(ran)
+        lines.append(
+            f"cases: {len(ran)} run, {case_skipped} recorded "
+            f"skipped, of {len(declared)} declared"
+        )
+        for outcome in case_outcomes:
+            lines += outcome_lines(outcome)
+            if outcome.verdict in ("FAIL", "UNRUNNABLE"):
+                case_failed += 1
+            elif outcome.verdict == "PASS":
+                saw_pass = True
+        if case_problem:
+            lines.append(
+                "cases: the verdicts above could not be recorded "
+                f"in the ledger: {case_problem}"
+            )
+            case_failed += 1
+    status = "FAIL" if (failed or case_failed) else ("PASS" if saw_pass else "INFO")
     fields = {"changed": len(changed), "checks": len(plan), "failed": failed}
+    if declared is not None:
+        fields["cases"] = len(declared)
+        fields["cases_run"] = len(case_outcomes) - case_skipped
+        fields["cases_failed"] = case_failed
+        fields["cases_skipped"] = case_skipped
     if rules is not None:
         fields["ruleset"] = PROVE_RULES_FILE
         fields["failed_classes"] = sorted(failed_classes)
