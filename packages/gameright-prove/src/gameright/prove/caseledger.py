@@ -16,12 +16,13 @@ the ``why`` prose is not in it, because rewording a claim
 does not stale its proof), the bytes of its inputs (the
 files its ``when`` patterns match in the tree — or every
 file, for a case with no path patterns, which stands guard
-over the whole tree), and nothing else. The declaration file
-and the ledger itself are never inputs: the declaration
-enters through the case's own settings above, and the ledger
-is the record, not an input — a ledger that staled its own
-verdicts by growing would make every verdict stale the
-moment it was written.
+over the whole tree), and nothing else. A shot case's
+inputs always include its flow's definition file, whatever
+its route matches: the flow's bytes determine the states
+the flow stands for, so a flow edit stales its verdict.
+The declaration file and the ledger itself are never
+inputs — a ledger that staled its own verdicts by growing
+would make every verdict stale the moment it was written.
 
 Staleness is a comparison, not a judgement: the coverage
 read recomputes each live case's fingerprint and compares
@@ -94,12 +95,35 @@ def tree_files(root: Path) -> list[str]:
     return sorted(files)
 
 
+# The shot protocol's flow dir (godot-shot's
+# protocol.FLOW_DIR), named here because gameright-prove
+# carries no godot-shot dependency.
+SHOT_FLOW_DIR = "tools/data/shot-flows"
+
+
+def _flow_input(root: Path, case: Case) -> str | None:
+    """A shot case's flow definition, as a tree-relative
+    input path — or None when no file answers to the case's
+    flow name (the run then answers UNRUNNABLE)."""
+    name = case.flow
+    candidate = root / name
+    if candidate.is_file():
+        return name.replace("\\", "/")
+    leaf = name if name.endswith(".json") else f"{name}.json"
+    flow_path = root / SHOT_FLOW_DIR / leaf
+    if flow_path.is_file():
+        return f"{SHOT_FLOW_DIR}/{leaf}"
+    return None
+
+
 def case_inputs(root: Path, case: Case, files: list[str] | None = None) -> list[str]:
     """The files a case's fingerprint covers: the tree files
     its ``when`` patterns match — or every tree file, for a
     case declaring no path patterns (a status-triggered or
-    routeless case stands guard over the whole tree). The
-    declaration and the ledger are never inputs."""
+    routeless case stands guard over the whole tree) — plus,
+    for a shot case, its flow's definition file, whatever
+    the route matches. The declaration and ledger are never
+    inputs."""
     universe = tree_files(root) if files is None else files
     candidates = [
         path
@@ -107,12 +131,18 @@ def case_inputs(root: Path, case: Case, files: list[str] | None = None) -> list[
         if path not in (PROVE_CASES_FILE, PROVE_LEDGER_FILE)
     ]
     if not case.when:
-        return candidates
-    return [
-        path
-        for path in candidates
-        if any(fnmatch.fnmatchcase(path, pattern) for pattern in case.when)
-    ]
+        inputs = candidates
+    else:
+        inputs = [
+            path
+            for path in candidates
+            if any(fnmatch.fnmatchcase(path, pattern) for pattern in case.when)
+        ]
+    if case.judge == "shot":
+        flow_rel = _flow_input(root, case)
+        if flow_rel is not None and flow_rel not in inputs:
+            inputs = sorted(inputs + [flow_rel])
+    return inputs
 
 
 def _declaration_form(case: Case) -> dict:
