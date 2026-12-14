@@ -139,6 +139,47 @@ class ParseTests(unittest.TestCase):
             _e, problems = parse_declaration(text)
             self.assertTrue(problems, text)
 
+    def test_the_docstring_example_parses_cleanly(self):
+        # The declaration example in the module docstring is the
+        # shape the docs promise; it must be a shape the parser
+        # takes (issue #597: the example once wrapped its fix:
+        # value, a form the parser refuses).
+        lines = statuslanding.__doc__.splitlines()
+        start = lines.index("    checks:")
+        block = []
+        for line in lines[start:]:
+            if line.strip() and not line.startswith("    "):
+                break
+            block.append(line[4:])
+            if not line.strip():
+                break
+        entries, problems = parse_declaration("\n".join(block) + "\n")
+        self.assertEqual(problems, [])
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]["name"], "changelog")
+        self.assertEqual(entries[0]["run"], "gameright doc changelog check")
+        self.assertEqual(
+            entries[0]["fix"],
+            "Add the entry this change owes under "
+            "changelog/unreleased/, in the pool's shape.",
+        )
+        self.assertEqual(entries[0]["timeout"], 120)
+
+    def test_a_wrapped_value_is_refused_with_the_single_line_remedy(self):
+        entries, problems = parse_declaration(
+            "checks:\n"
+            "  changelog:\n"
+            "    run: gameright doc changelog check\n"
+            "    fix: Add the entry this change owes under\n"
+            "      changelog/unreleased/, in the pool's shape.\n"
+        )
+        self.assertEqual(entries, [])
+        self.assertEqual(len(problems), 1)
+        self.assertIn("line 5 is not a landing entry", problems[0])
+        self.assertIn("has no 'key:' shape", problems[0])
+        self.assertIn("values are single-line", problems[0])
+        self.assertIn("the whole value belongs on its key's line", problems[0])
+
 
 class RunTests(unittest.TestCase):
     def setUp(self):
