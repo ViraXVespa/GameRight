@@ -705,9 +705,10 @@ def section_lines(section: dict) -> list[str]:
             "the quotes above stand on their own evidence."
         )
     if section["state"] == "sound" and section["entries"]:
+        verb = "stands" if counts["entries"] == 1 else "stand"
         lines.append(
             f"Dispatch check: all {counts['entries']} "
-            f"{_entry_word(counts['entries'])} stand — "
+            f"{_entry_word(counts['entries'])} {verb} — "
             f"{counts['resolved']} quote(s) "
             f"resolved, {counts['own_direction']} recorded as "
             "main's own direction, no defect on the store."
