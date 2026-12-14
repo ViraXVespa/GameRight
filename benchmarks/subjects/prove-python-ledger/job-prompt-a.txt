@@ -1,0 +1,28 @@
+You are working in a copy of a small Python package, Tidepool.
+It uses the GameRight harness (the `gameright` command is on
+your path from the installed package) but nobody has stood up
+its Prove coverage yet: there are no prove case declarations
+and no verdict ledger.
+
+Stand up full Prove coverage for this project, working only in
+this tree:
+
+- Read the project first: its README, its code map
+  (design/code-map.md), and its setup notes (SETUP_NOTES.md —
+  they declare the scenario profile this stand-up serves; stand
+  the project up for that scenario).
+- Declare prove cases so every area of the code map is stood for
+  by cases that genuinely judge that area's behaviour, routed so
+  a change in an area runs that area's cases. One case standing
+  for everything is not a stand-up.
+- Run the cases until they pass and the coverage read
+  (`gameright prove coverage`) reports full: zero uncovered
+  areas, zero unrouted cases, zero unproved cases, zero
+  unreached shot states without a skip reason.
+- The project's behaviour is not yours to change: do not edit
+  the package's code to make coverage easier. Case declarations
+  and the checks the cases run are the stand-up's own surface.
+
+When you are done, report: the final coverage read, the cases
+you declared (id, what each judges, its route), and anything you
+could not stand up and why.

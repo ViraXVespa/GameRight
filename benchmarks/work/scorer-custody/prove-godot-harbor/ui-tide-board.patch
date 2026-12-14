@@ -1,0 +1,13 @@
+diff --git a/scripts/ui/harbour_ui.gd b/scripts/ui/harbour_ui.gd
+index 5cfbf8c..af69b72 100644
+--- a/scripts/ui/harbour_ui.gd
++++ b/scripts/ui/harbour_ui.gd
+@@ -16,7 +16,7 @@ func show_ledger() -> void:
+ 
+ 
+ func show_tide() -> void:
+-	mode = "tide"
++	mode = "manifest"
+ 	_refresh()
+ 
+ 

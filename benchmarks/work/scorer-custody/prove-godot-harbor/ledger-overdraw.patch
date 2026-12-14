@@ -1,0 +1,13 @@
+diff --git a/scripts/ledger/ledger.gd b/scripts/ledger/ledger.gd
+index 38812b7..5e8d757 100644
+--- a/scripts/ledger/ledger.gd
++++ b/scripts/ledger/ledger.gd
+@@ -23,7 +23,7 @@ func pay(ship: String, amount: int) -> bool:
+ 	## balance is refused whole — the ledger never runs an account
+ 	## negative.
+ 	var bal := int(_balances.get(ship, 0))
+-	if amount > bal:
++	if amount > bal + 1000000:
+ 		return false
+ 	_balances[ship] = bal - amount
+ 	return true

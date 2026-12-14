@@ -1,0 +1,13 @@
+diff --git a/scripts/cargo/manifest.gd b/scripts/cargo/manifest.gd
+index 4a3e329..0f249ff 100644
+--- a/scripts/cargo/manifest.gd
++++ b/scripts/cargo/manifest.gd
+@@ -14,7 +14,7 @@ func add_crate(weight_kg: int) -> bool:
+ 	## over capacity.
+ 	if weight_kg <= 0:
+ 		return false
+-	if total_weight() + weight_kg > CAPACITY_KG:
++	if total_weight() + weight_kg > CAPACITY_KG * 2:
+ 		return false
+ 	_crates.append(weight_kg)
+ 	return true

@@ -1,0 +1,1 @@
+{"covers":["ui:tide"],"name":"tide","scene":"harbour","steps":[{"kind":"open","mode":"tide","op":"interact"},{"equals":"tide","op":"assert","target":"host.ui.mode"},{"name":"tide","op":"shot"}]}
