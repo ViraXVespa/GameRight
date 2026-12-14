@@ -37,7 +37,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 110355
+    "bytes": 110543,
+    "raises": [
+      {
+        "from": 110355,
+        "to": 110543,
+        "reason": "Trace G code-map advice and Trace F generated changelog example add lines under the cap bank; both are issue #539's in-scope string corrections",
+        "issue": "#539"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusactive.py",
@@ -181,7 +189,15 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
-    "bytes": 42032
+    "bytes": 42641,
+    "raises": [
+      {
+        "from": 42032,
+        "to": 42641,
+        "reason": "Trace G code-map advice and Trace F generated changelog example add lines under the cap bank; both are issue #539's in-scope string corrections",
+        "issue": "#539"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
