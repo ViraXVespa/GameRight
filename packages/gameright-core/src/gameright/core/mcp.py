@@ -134,8 +134,10 @@ ACCESS: dict[str, object] = {
     # is given (issue #442).
     "prove about": "read",
     "prove build": "read",
+    "prove cases": "read",
     "prove catalogs": "read",
     "prove contracts": "read",
+    "prove coverage": "read",
     "prove deps": "read",
     "prove docs-size": lambda a: bool(_value(a, "save_baseline")),
     "prove dupes": "read",

@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.1 · registry: 111 commands · sha256: 9770c8a0a63124c89e63f3121c956dc470cb4179e3a1a82ab7f1d0a0e451e527
+Producer: gameright 0.3.1 · registry: 113 commands · sha256: b3da650bbe429dbc09fbf9e7961a6f8152b3358ecc0a9766f49aa509a8307a70
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -145,6 +145,14 @@ Arguments:
 - `--baseline` (option, str) — Also run warnscan against this baseline JSON.
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
 
+### `gameright prove cases`
+
+Show a tree's own declared prove cases (design/prove_cases.yaml) as the routing table: every case with the areas it covers, its route (when patterns and status triggers), its judge kind and what runs, in declaration order. A malformed declaration is refused in plain words; a tree with no declaration is told so.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+
 ### `gameright prove catalogs`
 
 Check a tree's generated surfaces against the registry and its docs' gameright references against the command list.
@@ -158,6 +166,14 @@ Arguments:
 Check the command contract: every registered handler resolves, the CLI parser carries every command, and command ids and MCP tool names are unique.
 
 Arguments: none.
+
+### `gameright prove coverage`
+
+Count a tree's declared prove cases against its code map: per area the live, skipped and disabled cases standing for it; the uncovered areas; the unrouted cases (no route that can fire in this tree); the judge kinds in use. Two of the four coverage zeros — unproved cases and unreached shot states — are not counted yet and are rendered as not-counted on the verdict's face. Nothing runs: this is a read over declarations.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 
 ### `gameright prove deps`
 
