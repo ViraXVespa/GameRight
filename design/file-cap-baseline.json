@@ -5,15 +5,31 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 36981
+    "bytes": 37979,
+    "raises": [
+      {
+        "from": 36981,
+        "to": 37979,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 10995
+    "bytes": 11167,
+    "raises": [
+      {
+        "from": 10995,
+        "to": 11167,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 44448,
+    "bytes": 48072,
     "raises": [
       {
         "from": 35011,
@@ -68,6 +84,18 @@
         "to": 44448,
         "reason": "the #557 S2 branch merged with #567's starter change (PR #575, landed on main mid-flight) and the #573 flow-S2 landing: starter.py, definitions.py and test_starter.py now carry the union of the route generation and the self-created root \u2014 each file grew past both sides' banked sizes by exactly the other change's addition, nothing else",
         "issue": "#557"
+      },
+      {
+        "from": 44448,
+        "to": 45524,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      },
+      {
+        "from": 45524,
+        "to": 48072,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
+        "issue": "#552"
       }
     ]
   },
@@ -77,7 +105,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
-    "bytes": 41602,
+    "bytes": 48527,
     "raises": [
       {
         "from": null,
@@ -89,6 +117,24 @@
         "from": 33444,
         "to": 41602,
         "reason": "Issue #552 S2: flowcheck.py grows by the experiment-descriptor machinery (parser, application read, handler wiring); test_flowstore.py is the slice's new suite",
+        "issue": "#552"
+      },
+      {
+        "from": 41602,
+        "to": 48527,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
+        "issue": "#552"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/flowrun.py",
+    "bytes": 35437,
+    "raises": [
+      {
+        "from": null,
+        "to": 35437,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
         "issue": "#552"
       }
     ]
@@ -111,7 +157,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 33325,
+    "bytes": 33495,
     "raises": [
       {
         "from": 31698,
@@ -148,6 +194,24 @@
         "to": 33325,
         "reason": "the doc routes command registration (definitions.py), its MCP ACCESS line (mcp.py), and its standalone-registry pin (test_federation.py) \u2014 the command's own growth, nothing else",
         "issue": "#557"
+      },
+      {
+        "from": 33325,
+        "to": 33495,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
+        "issue": "#552"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/routedrift.py",
+    "bytes": 14836,
+    "raises": [
+      {
+        "from": null,
+        "to": 14836,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
       }
     ]
   },
@@ -181,7 +245,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 129478,
+    "bytes": 129974,
     "raises": [
       {
         "from": 110355,
@@ -211,6 +275,12 @@
         "from": 127000,
         "to": 129478,
         "reason": "the #557 S2 branch merged with #567's starter change (PR #575, landed on main mid-flight) and the #573 flow-S2 landing: starter.py, definitions.py and test_starter.py now carry the union of the route generation and the self-created root \u2014 each file grew past both sides' banked sizes by exactly the other change's addition, nothing else",
+        "issue": "#557"
+      },
+      {
+        "from": 129478,
+        "to": 129974,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
       }
     ]
@@ -321,7 +391,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12377,
+    "bytes": 12407,
     "raises": [
       {
         "from": 12127,
@@ -352,17 +422,41 @@
         "to": 12377,
         "reason": "the doc routes command registration (definitions.py), its MCP ACCESS line (mcp.py), and its standalone-registry pin (test_federation.py) \u2014 the command's own growth, nothing else",
         "issue": "#557"
+      },
+      {
+        "from": 12377,
+        "to": 12407,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
+        "issue": "#552"
       }
     ]
   },
   {
     "path": "packages/gameright-core/tests/test_flowcheck.py",
-    "bytes": 20995,
+    "bytes": 21453,
     "raises": [
       {
         "from": null,
         "to": 20995,
         "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+        "issue": "#552"
+      },
+      {
+        "from": 20995,
+        "to": 21453,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
+        "issue": "#552"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_flowrun.py",
+    "bytes": 26715,
+    "raises": [
+      {
+        "from": null,
+        "to": 26715,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
         "issue": "#552"
       }
     ]
@@ -390,6 +484,18 @@
   {
     "path": "packages/gameright-core/tests/test_mcp.py",
     "bytes": 19157
+  },
+  {
+    "path": "packages/gameright-core/tests/test_routedrift.py",
+    "bytes": 15667,
+    "raises": [
+      {
+        "from": null,
+        "to": 15667,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_setuproof.py",
