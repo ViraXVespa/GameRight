@@ -15,7 +15,8 @@ the CLI; ``context`` is the thin handler the registry points at.
 Sources are declared, not discovered by convention creep: the first
 existing candidate wins, and absent sources are named in the packet —
 never an error. An unknown target or a missing root still returns a
-plain-words packet with status INFO.
+plain-words packet with status INFO, and a missing root is disclosed
+in the header block on every path — matched or not (issue #554).
 """
 from __future__ import annotations
 
@@ -245,6 +246,7 @@ def build_packet(root, target: str, registry) -> Packet:
     header = [
         f"# Context packet: {target}",
         f"root: {root}",
+        *([f"Root not found: {root} is not a directory."] if not root_ok else []),
         f"sources read: {', '.join(packet.found) if packet.found else 'none'}",
         f"sources missing: {', '.join(packet.missing) if packet.missing else 'none'}",
     ]
@@ -301,8 +303,6 @@ def build_packet(root, target: str, registry) -> Packet:
 
     if packet.matches == 0:
         lines = list(header)
-        if not root_ok:
-            lines.append(f"Root not found: {root} is not a directory.")
         lines += [
             f'No matches for "{target}".',
             "Searched: "

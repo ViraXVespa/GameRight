@@ -1015,7 +1015,15 @@
   },
   {
     "path": "packages/gameright-look/src/gameright/look/context.py",
-    "bytes": 13304
+    "bytes": 13390,
+    "raises": [
+      {
+        "from": 13304,
+        "to": 13390,
+        "reason": "look/context.py +86 bytes: the one-line header disclosure itself (issue #554) after comment and docstring trims; test debt paid in full by splitting the new tests into test_context_root.py",
+        "issue": "#554"
+      }
+    ]
   },
   {
     "path": "packages/gameright-look/src/gameright/look/look.py",
