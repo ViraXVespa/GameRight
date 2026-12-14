@@ -430,7 +430,11 @@ ruleset written in the same routes-subset YAML and held to
 the same refusal discipline: a declaration the format cannot
 carry is refused in plain words before anything is read from
 it, never partially applied and never silently replaced by a
-default. Each case names:
+default. A case's name is one word — letters, digits, hyphens
+(`guard-action-lands`, `boot-clean`): a kind rides inside the
+word (`shot-pause`), never across a colon, because the
+declaration grammar reads a colon as the split between a key
+and its value. Each case names:
 
 - `covers: [areas]` — the `design/code-map.md` systems-table
   areas the case stands for. An area the code map does not
