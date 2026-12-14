@@ -17,7 +17,16 @@ setup row.
 
 1. Take the canonical prompt text from the published guide at the pinned
    version — the README and `docs/adopting` page as they stood at that
-   version's release tag — verbatim. Compute its SHA-256.
+   version's release tag — verbatim. Compute its SHA-256, and verify
+   the copy against the hash the subject's recorded setup rows carry
+   for that version before dispatching it (the 0.1.1 rows record
+   `9059cb061c5aaaffce5b255cdc56f344250a2e0c3c03af6541858cbd528577ce`;
+   the 0.2.5 rows record
+   `11dee43b00031668dc355508faad5ff19ae7f2b9ed577517b28526e31655514f`,
+   which the current checkout's copy also hashes to, verified
+   2026-12-14). A copy that does not hash to the recorded value for
+   its version is not that version's text, and the release tag's
+   text governs.
 2. Dispatch a fresh agent session whose instructions are composed
    exactly as the suite README's setup phase prescribes ("The
    dispatch, exactly"): that prompt text verbatim, plus the path of
