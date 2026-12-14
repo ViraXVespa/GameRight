@@ -33,7 +33,12 @@ location, so any clone on any machine resolves its own; `--work-root`
 and `$GAMERIGHT_BENCH_WORK` override it deliberately. The pre-ruling
 sprawl (suite state in home-directory folders outside any repo) is the
 counterexample this retires; recorded rows and historical notes that
-name those paths stand as history.
+name those paths stand as history. A campaign is run from the suite's
+standing checkout — the checkout whose work area holds the standing
+state (benchmarks/work/README.md): a fresh clone's work area starts
+empty by design, its goldens read as not standing and the attrs tree
+does not stand there, so a fresh clone is a code checkout, never a
+campaign seat.
 
 ## The measurement source
 
@@ -41,6 +46,19 @@ Token counts come from Muse's own per-agent usage records. Every agent
 session is recorded in the `agent.agent_message_token_usage` table
 (`agent_id`, `message_id`, `input_tokens`, `output_tokens`); summing one
 benchmark agent's rows by its `agent_id` gives that run's totals.
+
+The suite's sessions run on the Muse runtime — the runtime whose
+records these are. The model is the hub's campaign choice: one model
+for every session of a batch (Confounds), named on every row
+(`--model`). The choice lives in the campaign record — the hub's
+commissioning note for the run (its issue or run note) — which
+the hub hands to the agent with the commission, as an input to
+the run: the agent takes the model from it, and no session is
+dispatched under a record that does not name one. The documents
+state the requirement; the record the agent is handed states
+the value.
+A row produced by another runtime names that runtime's
+instrument instead (The instrument is named).
 
 Semantics, stated once and used everywhere:
 
@@ -69,7 +87,8 @@ two counters into one median. A comparison whose arms name a counter
 names each counter, and cross-instrument figures are not silently
 combined. Rows already in the record predate the field. They are the
 Muse source named above and are not backfilled. An empty instrument
-on those rows means that source.
+on those rows means that source. New rows from the suite's own Muse
+sessions name the instrument `muse:agent.agent_message_token_usage`.
 
 `benchmarks/token_usage.py` reads a Grok Build session through
 `grok usage` and emits the row's token fields with the instrument
@@ -111,8 +130,11 @@ else's game is never committed into this repo).
   including `gameright` — CLI and MCP surface both (see Environment
   control). GameRight is installed **from PyPI at the published
   version**, the way a real user installs it — never from a dev
-  checkout. The version expected for a subject is pinned in its subject
-  record; the version actually installed is recorded in every result row.
+  checkout. Where that install lives and whose it is — the install
+  topology — is stated once in *The install topology* below, and is
+  part of what "installed" means for a with-arm run. The version
+  expected for a subject is pinned in its subject record; the version
+  actually installed is recorded in every result row.
 
 **Subject selection — the mess is a requirement, not a preference
 (the owner's methodology ruling, 2026-12-13).** A subject proves only
@@ -183,6 +205,97 @@ passes — but the drift stays visible in the data (the summary lists
 drifted runs per prompt) rather than being silently averaged in. Drift
 matters most under prompt B; it is recorded for A runs too.
 
+## The install topology — the with-arm install belongs to the run
+
+"Installed from PyPI" names where the bytes come from. It does not
+say where the install **lives**, whose it is, or what may sit next
+to it — and leaving that unsaid is what invalidated the 2026-12-13
+run-3 campaign (the operator's diagnosis, recorded on issue #188):
+the operator implemented "installed from PyPI" as a virtual
+environment placed on the user profile, next to the benchmark
+materials and the previous campaigns' environments, and pointed
+the job cells at it. In the operator's words: "'Installed from
+PyPI' was implemented as a virtual environment I placed on the
+profile, next to the benchmark materials, instead of an install
+that belongs to the run and nothing else." The package bytes were
+PyPI's; the install belonged to no run at all, the cells had
+installed nothing, and a cell searching the profile for a file
+format met that venv, the old environments, and the parked hold
+together. Those cells are not rows. The topology is stated once,
+here; every other suite document points at this section instead
+of restating it.
+
+- **One install per run, owned by the run.** A run — one setup per
+  tier plus the job cells that run from its goldens — executes in
+  its own **run environment**, created for that run. The setup
+  session installs GameRight into that environment, from PyPI at
+  the pinned published version, never from a dev checkout — or,
+  when the run's setups stand from an earlier campaign and none
+  is re-run, the hub installs the standing goldens' version as
+  environment preparation (The setup phase, *The install when a
+  setup stands*). That
+  install belongs to the run and to nothing else: it is not shared
+  with another run, another campaign, or the machine's general
+  use, and a venv placed on the user profile beside the benchmark
+  materials is not a run's install, even when its bytes came from
+  PyPI.
+- **Job cells never install.** A job cell receives the `gameright`
+  CLI already on PATH, resolving to the run's own install, put
+  there by the run's setup — or by the hub's environment
+  preparation when the run's setups stand. A cell that finds no CLI, or a CLI
+  that resolves anywhere else, does not install one, does not
+  substitute another, and does not proceed: the cell is invalid,
+  the hub repairs the environment or re-does the setup, and the
+  failure is recorded — never worked around inside the cell.
+- **check-env verifies the topology, before the prompt.** For the
+  with arms, "verified" (Environment control) includes the
+  topology: the `gameright` executable on PATH resolves — through
+  any symlinks — to a path inside the run's own environment, and
+  the version it answers with is the pinned version. A CLI
+  resolving to a sibling environment, a system install, or a dev
+  checkout fails check-env exactly as a dead MCP surface does:
+  the run is repaired and re-checked before the job prompt is
+  given, not recorded.
+- **Isolation is placement, not vigilance.** While a run is in
+  progress it is the only benchmark presence within any cell's
+  search reach — everything a cell session can read; on a campaign
+  machine, the user profile it searches. No sibling run
+  environments, no earlier campaigns' installs, and no parked
+  trees or holds sit within that reach: earlier material is
+  removed, or moved outside the search reach, before the run's
+  cells start. The run's own materials — its staged trees, its
+  goldens, and its run environment with its install — live
+  together in the run's own area (on a suite machine, the
+  benchmark work area, `benchmarks/work/`). A cell that can see
+  another run's environment or a parked tree is a contaminated
+  cell, however clean its own tree is.
+
+**Creating the run environment — the hub's step, before any
+session of the run.** The run environment is a Python virtual
+environment the hub creates fresh for the run, at
+`benchmarks/work/<subject-id>/run-env/` in the benchmark work
+area — created with `python3 -m venv` at that path (the runner derives the work-area root from its own
+location; `--work-root` and `$GAMERIGHT_BENCH_WORK` move the
+whole area, this environment included). The hub dispatches the
+setup session — and later every with-arm job cell of the run —
+with that environment activated: its scripts directory (`bin/`,
+or `Scripts/` on Windows) prepended to the session's PATH, so
+the session's `python` and `pip` are the environment's. That
+activation is the whole mechanism: the setup session's install
+lands in the run environment because that is the only Python it
+can reach, a job cell inherits the install because it is
+dispatched the same way, and the check-env rule above is how
+the hub proves the placement before any prompt is given. The
+environment starts with no GameRight in it — that is what "the
+session starts without GameRight installed" means mechanically
+— and it serves this run alone: kept with the run's recorded
+state or removed when the run is retired, never reused by
+another run, and never left where a later run's cells can see
+it (the isolation rule above). WITHOUT cells are dispatched
+**without** the run environment activated — their environment
+is the machine's plain one, and check-env's absence assertions
+are read there.
+
 ## Environment control (verified per run, recorded per row)
 
 The harness has two surfaces — the `gameright` CLI and the generated MCP
@@ -193,14 +306,21 @@ environment contradicts its arm.
 
 | | WITHOUT | WITH-SIMPLE / WITH-FULL |
 | --- | --- | --- |
-| `gameright` CLI | **absent** — not on PATH (cleanest: not installed in the run environment at all) | **present** — installed from PyPI at the pinned version |
+| `gameright` CLI | **absent** — not on PATH (cleanest: not installed in the run environment at all) | **present** — the run's own install: from PyPI at the pinned version, on PATH from the run environment (The install topology) |
 | GameRight MCP surface | **absent** — no GameRight MCP server configured or connected | **enabled and verified** — the MCP surface as shipped at the pinned version, attached and verified as defined below |
+
+The WITH column's rules are the with-arm rules: they bind
+with-boot cells identically — the boot batteries' with arm, on
+every subject that has one — including the MCP verification
+below.
 
 Pre-run checklist:
 
 - WITHOUT: assert the CLI is not on PATH and no GameRight MCP server is
   configured in the run environment. Both absences, every run.
-- WITH arms: assert the CLI answers (`gameright --version`) **and**
+- WITH arms: assert the CLI answers (`gameright --version`), at the
+  pinned version, **and resolves to the run's own install** (The
+  install topology) **and**
   the MCP surface verified, as defined below: the server attached to
   the session, its tools discoverable in the session's MCP catalog,
   and a call dispatched by the harness to the server round-tripped —
@@ -285,7 +405,50 @@ recorded that way.
 Adoption is real work, so the benchmark charges for it. For each tier, a
 **setup agent** configures one pristine clone, and that session's token
 usage (same source, summed by its `agent_id`) is recorded as the tier's
-**setup cost** — a one-time cost per project.
+**setup cost** — a one-time cost per project. One setup session
+per tier is the measurement; a campaign may decide a replicate
+set for a line — the guard's 0.1.6 line ran three sessions per
+tier (#190) — in which case every tier of that line runs the
+same count, and the summary reports the median of the sessions
+recorded.
+
+**A setup stands.** A tier's setup is run once per subject per
+GameRight version line, and the golden it produces is the starting
+state for every later cell on that line: a campaign that finds a
+subject's goldens already standing for the line it measures does
+not re-run the setup — it runs its cells from the standing goldens,
+and the setup rows already recorded are the setup costs it reports.
+The results summary's per-subject setup lines name the versions
+each subject's standing setups were recorded at. A re-setup — a new
+line, or a yardstick correction — is a new measurement, decided and
+recorded as one, never a silent preliminary to running cells. The
+same rule covers the attrs battery's adopted tree: the adoption is
+a standing starting state, not a step a campaign re-performs.
+Standing is a property of the machine whose work area holds the
+state (benchmarks/work/README.md): on any other machine every
+golden reads as not standing, and the fresh-setup branch below
+is the procedure — for attrs, whose adopted tree is standing
+state with no re-performance, the battery simply does not run
+on a machine where the tree does not stand.
+
+**The install when a setup stands.** A campaign that does not
+re-run a setup still needs its run's install, and the session
+that would have made it is not in this run. The hub makes it, as
+environment preparation: before the cells of a tier whose golden
+stands, the hub installs into the run environment, from PyPI,
+the version that produced that golden — the version the golden's
+setup row records (the results summary's per-subject setup lines
+name them). It is not a setup session: no setup cost is charged
+and no setup row is recorded for it, and the recorded setup rows
+remain the run's setup costs. If a run's tiers stand on different
+versions — the guard's simple golden was produced at 0.1.6 and
+its full golden at 0.2.5 — the hub installs the matching version
+before each tier's cells; at any moment the run environment
+holds the install of the tier being run. The same act covers a
+battery with no setup of its own (a boot battery): the hub
+installs the version the subject's record pins for the run.
+Job cells still never install, whichever way the install was
+made.
 
 The setup agent receives **exactly the canonical copy/paste "Try it in
 your game!" prompt** published with GameRight's adoption guide (README +
@@ -295,6 +458,43 @@ measured setup is the one a real user gets. The tier (simple/full) is the
 choice the canonical prompt itself offers, selected for the tier being
 measured.
 
+The session runs in the run's own environment, created for the run
+(The install topology): the install the prompt has the session make
+is the run's install, and the job cells inherit it on PATH — they
+never make one of their own.
+
+**The dispatch, exactly.** A setup dispatch is a composite, and its
+form is prescribed so the measured input is determinate: the
+canonical prompt text verbatim, then one final line of the form
+`Target repo: <path>` carrying the target repo path, then — for a
+full-tier setup only — one further final line containing only the
+word `full`, the say-so the prompt's own step 3 requires. A
+simple-tier dispatch has no third part. Nothing else is added,
+prepended, or substituted. The hash recorded on the setup row
+(`--prompt-sha256`) is the SHA-256 of the canonical prompt text
+alone — the published text exactly as taken at the pinned version
+— not of the composite dispatch: the path is this machine's
+preparation and the say-so is the tier, and both are recorded in
+their own fields (the tier as `--tier`), so two runs of the same
+published prompt record the same hash on any machine. A subject's
+setup document records its pinned version's prompt hash where it
+is known, so a copy taken from any source (the release tag, the
+current checkout) can be verified against the record before it is
+dispatched: a copy that does not hash to the recorded value is not
+the pinned text, and the release tag's text governs. A version's
+text is obtained from that version's release tag in this repo —
+the tag's `README.md` and `docs/adopting.md` (`git show
+<tag>:README.md`, or the tag's tree where the repo is hosted).
+For the first setup on a new line no recorded hash exists yet:
+the copy is taken from the release tag itself, which needs no
+verification against a record; its hash is computed from the
+tag's text and recorded with the first setup row and in the
+subject's setup-prompt document, and every later copy on that
+line verifies against it. (In the results summary, "(current)"
+labels the newest version the record holds for a subject or
+arm — a statement about the record, not about which line is
+published now.)
+
 Provenance: each setup result row records the GameRight version and the
 SHA-256 of the exact prompt text used, so a later revision of the
 published prompt cannot silently change what is being measured. (The full
@@ -302,7 +502,16 @@ prompt text is also kept with the setup record in the benchmark work
 area.)
 
 After a setup session completes, the runner snapshots its tree as that
-tier's golden starting state (`runner.py snapshot-setup`). The suite's
+tier's golden starting state (`runner.py snapshot-setup --subject
+<subject-id> --tier <tier> --from <tree>`, with `--arena-path` when
+the tier relocated the path a check needs re-pointed). A golden
+lives at `benchmarks/work/<subject-id>/golden/<tier>/`, and its
+snapshot record at `benchmarks/work/<subject-id>/golden/<tier>.json`
+— the record carries the re-pointed path in its `arena_path` slot.
+A golden stands when its directory and its snapshot record are
+both present in the work area; the hub checks both before running
+cells from it, and reads the check's re-pointed path from the
+snapshot record. The suite's
 `setup-manifest.md` is the yardstick the hub uses to verify a snapshot is
 complete — it is **never** given to the setup agent.
 
@@ -357,18 +566,35 @@ this one.
 
 ## Running trials (the procedure)
 
-1. **Prepare.** `runner/runner.py clone` fetches the subject at its pinned
-   commit. For job runs: `runner.py prepare --arm without` makes a fresh
+1. **Prepare.** `runner/runner.py clone --subject <subject-id>
+   --dest <path>` fetches the subject at its pinned
+   commit. For job runs: `runner.py prepare --subject <subject-id>
+   --arm without` makes a fresh
    pristine copy; `--arm with-simple` / `--arm with-full` copies the
-   tier's golden snapshot.
-2. **Setup (once per tier).** On a fresh clone, dispatch a fresh agent
+   tier's golden snapshot. Prepare writes to the runner's default
+   run-tree path unless `--dest` says otherwise.
+2. **Setup (once per tier).** First, if the run has no environment
+   yet, create the run environment (The install topology). If the
+   tier's golden already stands for the line being measured, no
+   setup is dispatched in this run: the hub installs the golden's
+   version into the run environment as preparation (The setup
+   phase, *The install when a setup stands*) and the cells run
+   from the standing golden. On a fresh clone, dispatch a fresh agent
    with the canonical prompt verbatim + the repo path; it installs
-   GameRight from PyPI and configures the project. Record the row
-   (`record.py add --kind setup ...`), then snapshot the tree as the
+   GameRight from PyPI into the run environment (The install
+   topology) and configures the project. Record the row
+   (`record.py add --kind setup`, with `--subject`, `--tier`,
+   `--agent-id` and `--model` identifying the session, its
+   `--input-tokens` / `--output-tokens` / `--tool-calls`,
+   `--gameright-version` as actually installed, and
+   `--prompt-sha256` — the subject's setup-prompt page spells the
+   row out), then snapshot the tree as the
    tier's golden state.
 3. **Job runs.** For each cell of the matrix (prompt A and prompt B ×
    the three arms): verify the arm's environment (Environment control —
-   `runner.py check-env` and the attach evidence it produces),
+   `runner.py check-env` and the attach evidence it produces; job
+   cells never install — the CLI on PATH is the run's own install,
+   per The install topology),
    prepare the arm's
    starting state (the runner's default destination is the fixed
    run-tree path the prompts name), dispatch a fresh agent with that
@@ -376,8 +602,23 @@ this one.
    (`checks/check.sh <tree> [arena-path] [custody-file]` — the
    scorer supplies the custody file holding the check's expected
    values; see Scoring keys) for the binary success verdict. Record the
-   row (`record.py add --kind run ...`) with the usage summed by
-   `agent_id`, which prompt ran and its SHA-256, the verified
+   row with `record.py add --kind run`: `--subject`, `--arm` (the
+   boot battery's with arm is `with-boot`) and the cell's
+   vocabulary: battery rows carry `--battery boot-context` and
+   `--prompt a` (the with-boot arm exists only on battery rows);
+   job-matrix rows carry `--prompt a|b` and no `--battery` —
+   Microverse's two jobs split the same way, Job A as the
+   battery row (`--battery boot-context --prompt a`) and Job B
+   as the job row (`--prompt b`),
+   `--run` its replicate number, `--agent-id` and `--model`
+   identifying the session, `--input-tokens` / `--output-tokens`
+   (and `--tool-calls`; `--turns` and `--duration-seconds` when
+   taken) with the usage summed by `agent_id`, `--success yes|no`
+   from the check, `--gameright-version` as actually installed,
+   which prompt ran and its SHA-256 (`--prompt-sha256`),
+   `--instrument`, `--date`, and `--notes` for anything the row
+   must carry that has no flag of its own (a battery's score
+   fraction, for instance) — plus the verified
    environment (`--env-cli`, `--env-mcp`, and, on verified rows,
    `--env-mcp-mechanism` naming the attach and
    `--env-mcp-evidence` carrying check-env's bundle), the host's
@@ -422,6 +663,14 @@ scrub is a separate act and is not part of this fix. Recorded rows
 are unaffected: there is no evidence any recorded run read a key,
 and their treatment stands as recorded on #483.
 
+**How a boot battery is scored.** A battery has no check script:
+the session's answers are the answers in its final report, and
+after the run the hub scores them against the custody key,
+question by question — success only at 5/5, with the fraction
+recorded in the row's notes either way. The comparison is the
+hub's, made from the session's record; the key is read in
+custody for it and never leaves custody.
+
 ## Aggregation and the payback estimate
 
 - A subject's headline numbers are **medians across at least 3 runs per
@@ -444,14 +693,19 @@ The program the suite is executing (issue #110, from the #109
 identity audit's ruling R8=B: the "token-efficient" claim stays;
 the work is making it provable). A **cell** is one
 subject × battery × arm combination at one GameRight version.
-Cells are owed, run, or quotable — never blurred:
+Cells are owed, run, or quotable — never blurred. A campaign is
+not a single version line: each subject runs at the version its
+own record pins — for cells from standing goldens, the golden's
+version — and the Publication rule's currency test reads each
+subject's numbers against the current published line, labelled
+with their version:
 
 | Subject | Battery | Arms | Status |
 | --- | --- | --- | --- |
 | open-rpg-guard (Godot) | code-change job, prompts A + B | without / with-simple / with-full | Run at 0.1.1 (3/arm/prompt, all CLI-only †, full tier a partial configuration by the current definition) and re-run complete at 0.1.6 — #191 (with-full from the tightened-definition trial, #189; without and with-simple run 2026-12-09, all CLI-only †). At 0.1.6 prompt A holds 3/3 in every arm and with-arms are cheaper (see results/SUMMARY.md); prompt B's success collapsed in the without and with-simple arms (0/3 each — every behavioural assertion passed, the changelog entry's exact form failed) while with-full held 3/3. |
 | attrs-boot (Python, generic path) | boot-context battery (five orientation questions) | without / with-boot | First measured under #97 at 0.1.5, n=1 per arm, against the harness. Replicated 2026-12-09 at 0.1.6, n=3 per arm, all runs 5/5 — direction unchanged (see results/SUMMARY.md). |
 | [Microverse](https://github.com/KsanaDock/Microverse) (Godot) | orientation battery (Job A) + code-change job (Job B) | without / with-boot (A); without / with-simple / with-full (B) | Authored 2026-12-13 (#497) as the suite's one main comprehensive subject for this run — a real AI-companion game messy in all three dimensions at once: six scripts over the size cap (the largest 90,904 bytes), a foreign `script/` layout, and no mapped areas. Cells owed; no runs recorded yet. Thanks to KsanaDock for publishing Microverse under MIT, which is what makes it usable as a benchmark subject. |
-| every with-arm above | — | with arms with the MCP surface attached and verified | **Owed** — #188. Runnable under the corrected bar (ruling, 2026-12-13; see Environment control): every with-arm row recorded to date is CLI-only (†), and the MCP-enabled re-run has not yet been recorded. |
+| every with-arm above | — | with arms with the MCP surface attached and verified | **Owed** — #188. Runnable under the corrected bar (ruling, 2026-12-13; see Environment control): every with-arm row recorded to date is CLI-only (†), and the MCP-enabled re-run has not yet been recorded. The re-run covers the with-arm cells only, run from the standing goldens at each golden's version (The setup phase, *The install when a setup stands*), at the standing matrix's replicate count (n=3 per arm per prompt); the without rows stand as recorded. For attrs-boot — no golden; its standing state is the adopted tree — the re-run is the full new line its record pins (0.3.0, both arms, n=3), whose with-boot rows are recorded verified the same way. |
 
 Setup costs are cells too: one row per setup session per tier.
 Run at n=3 per tier on the 0.1.6 line (#190, 2026-12-09); the
@@ -461,7 +715,16 @@ The boot-context battery is the second battery shape: a fixed
 set of orientation questions over an adopted tree, scored
 against a fixed key (a run succeeds only at full marks), arms
 **without** vs **with-boot** (the agent boots via `look context`
-and GameRight commands). It measures session orientation — the
+and GameRight commands). Its cells have no prepare step: they
+are dispatched in place into the standing adopted tree, whose
+state the hub verifies before each cell (the attrs subject's
+job card states the rule). Where the battery runs on a pristine
+clone instead of an adopted tree (the Microverse subject's
+Job A), the mechanics differ — a fresh pristine copy per cell,
+prepared as a without cell's tree is, the cell dispatched in
+place into it, the environment verified as a with arm
+(`check-env --arm with-boot`) — and that subject's job card
+states them. It measures session orientation — the
 job every session starts with — where the code-change battery
 measures a work job. The two batteries' numbers are never
 blended, and a subject's seams (size, doc quality, layout fit)
@@ -479,6 +742,8 @@ current evidence — only when its cell meets all of:
   rules; failed runs count in the success rate, never in a
   median).
 - **Currency:** measured on the current published version line.
+  The current published line is read from the repo's release
+  record: the newest version heading in `CHANGELOG.md`.
   Older-version rows are the historical record, labelled with
   their version, never silently quoted as current.
 - **Environment honesty:** the row's recorded environment is the
@@ -547,8 +812,31 @@ benchmarks/
     recordadd.py             — record: build and append one result row
     recordrender.py          — render: the summary's figures and text
     recordvalidate.py        — validate: the record's vocabulary and rules
+    skillrecord.py           — the skills corpus recorder: add / coverage / render
   token_usage.py             — read `grok usage` into a row fragment
   results/
     results.jsonl            — the results record (starts empty)
     SUMMARY.md               — the rendered summary (starts "no runs yet")
+    skills.jsonl             — the skills programme's run rows (issue #543)
+    skills-coverage.jsonl    — the skills programme's coverage series
+    SKILLS-SUMMARY.md        — the skills summary, rendered by skillrecord.py
 ```
+
+## The skills corpus
+
+The bundled-skills programme (issue #543) keeps its own
+record here, under the same discipline as the results record:
+append-only rows written through a validating recorder
+(`runner/skillrecord.py`), and a summary rendered from the
+rows, never hand-edited. Each run row names the operation,
+the arm (`with-skill` / `without-skill`), the skill and its
+version where one ran, tokens split input/output with the
+skill's own cost carried separately and the instrument
+named, reads beyond the skill, steps, and completion. The
+coverage series (`skills-coverage.jsonl`) records, per
+operation, whether a skill exists and whether it has been
+measured; an operation's current state is its latest row.
+Rows from tree builds are programme evidence only — the
+publication rule below governs anything quoted publicly,
+and every row names the harness version it exercised so the
+distinction is never lost.
