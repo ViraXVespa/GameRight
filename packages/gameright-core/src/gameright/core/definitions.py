@@ -247,6 +247,10 @@ def register(registry: Registry) -> None:
                     optional=True,
                     help="The skill to print whole; omit to list the bundled skills.",
                 ),
+                Arg(
+                    "route",
+                    help="Serve the skills for one agent route — local, cloud or web: the list shows only the skills serving it (each line names the routes its skill serves), and a named skill prints in that route's form where a variant file stands, the result saying which form it served.",
+                ),
             ),
         )
     )
