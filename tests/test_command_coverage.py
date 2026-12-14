@@ -126,12 +126,6 @@ NAMED_REASONS: dict[str, str] = {
         "(test_gd_load_good_and_broken, test_gd_load_all_and_changed). "
         "gd_load_cmd adapts argv to gd_load."
     ),
-    "prove prove": (
-        "The composition command: every constituent check is "
-        "unit-tested in its own suite, and the repo's generated CI "
-        "workflow runs `gameright prove prove` over this tree on every "
-        "PR — the command is dispatched end-to-end in CI by design."
-    ),
     "prove selftests": (
         "Discovery and verdict classification are unit-tested in "
         "gameright-prove's test_prove.py (SelftestsTests, including the "
