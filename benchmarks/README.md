@@ -246,6 +246,32 @@ of restating it.
   another run's environment or a parked tree is a contaminated
   cell, however clean its own tree is.
 
+**Creating the run environment — the hub's step, before any
+session of the run.** The run environment is a Python virtual
+environment the hub creates fresh for the run, at
+`benchmarks/work/<subject-id>/run-env/` in the benchmark work
+area (the runner derives the work-area root from its own
+location; `--work-root` and `$GAMERIGHT_BENCH_WORK` move the
+whole area, this environment included). The hub dispatches the
+setup session — and later every with-arm job cell of the run —
+with that environment activated: its scripts directory (`bin/`,
+or `Scripts/` on Windows) prepended to the session's PATH, so
+the session's `python` and `pip` are the environment's. That
+activation is the whole mechanism: the setup session's install
+lands in the run environment because that is the only Python it
+can reach, a job cell inherits the install because it is
+dispatched the same way, and the check-env rule above is how
+the hub proves the placement before any prompt is given. The
+environment starts with no GameRight in it — that is what "the
+session starts without GameRight installed" means mechanically
+— and it serves this run alone: kept with the run's recorded
+state or removed when the run is retired, never reused by
+another run, and never left where a later run's cells can see
+it (the isolation rule above). WITHOUT cells are dispatched
+**without** the run environment activated — their environment
+is the machine's plain one, and check-env's absence assertions
+are read there.
+
 ## Environment control (verified per run, recorded per row)
 
 The harness has two surfaces — the `gameright` CLI and the generated MCP
@@ -464,7 +490,8 @@ this one.
    commit. For job runs: `runner.py prepare --arm without` makes a fresh
    pristine copy; `--arm with-simple` / `--arm with-full` copies the
    tier's golden snapshot.
-2. **Setup (once per tier).** On a fresh clone, dispatch a fresh agent
+2. **Setup (once per tier).** First, if the run has no environment
+   yet, create the run environment (The install topology). On a fresh clone, dispatch a fresh agent
    with the canonical prompt verbatim + the repo path; it installs
    GameRight from PyPI into the run environment (The install
    topology) and configures the project. Record the row
