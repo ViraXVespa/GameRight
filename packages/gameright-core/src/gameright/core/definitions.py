@@ -213,6 +213,36 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="routes",
+            group="doc",
+            help="Agent routes: the capability model that classifies an agent as Local, Cloud or Web — render the routes and agent profiles a tree declares under the boot section of design/routes.yaml, or classify an agent by answering the four capabilities (--reach, --code, --execution, --persistence, all four together).",
+            handler="gameright.core.agentroutes:routes",
+            args=(
+                Arg(
+                    "root",
+                    help="Tree to look in (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "reach",
+                    help="Classify an agent: where it runs — local (the user's own environment), hosted (a provider workspace) or none (a chat surface with no environment).",
+                ),
+                Arg(
+                    "code",
+                    help="Classify an agent: its code access — write, propose, emit or none.",
+                ),
+                Arg(
+                    "execution",
+                    help="Classify an agent: whether it runs the project's tools itself — full, host-mediated or none.",
+                ),
+                Arg(
+                    "persistence",
+                    help="Classify an agent: what survives between its sessions — workspace or session.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="mcp",
             group="doc",
             help="Serve the command registry as an MCP server over stdio: every command as a tool, read-only unless --write.",

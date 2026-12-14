@@ -35,6 +35,10 @@ why, and worked examples.
 - [skills.md](skills.md) — the agent skills bundled with
   GameRight: procedures an agent loads whole (`gameright doc
   skills`), starting with oversized-files.
+- [routes.md](routes.md) — agent routes: the capability
+  model that classifies an agent as Local, Cloud or Web (or
+  a custom vector), the declarations a project makes in
+  `design/routes.yaml`, and agent profiles over a route.
 
 ## The toolsets
 
