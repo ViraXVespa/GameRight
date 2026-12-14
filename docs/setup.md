@@ -84,21 +84,26 @@ run either way), and nothing else — no git repo, no engine
 project, no prior GameRight state. Files already present that
 differ from the starter's own are refused in plain words,
 never overwritten (`--force` replaces deliberately, and
-never reaches the create-once files); a tree that already
-carries a design/protocol corpus is refused toward
-`--classify`, the worksheet that precedes any move on such a
-tree.
+never reaches the create-once files). One presence is not a
+difference: the project's own environment — the `.venv` the
+install step created inside the project — is excluded from
+that refusal, so the documented route's target, which holds
+`.venv` by the time the starter runs, is still the clean
+case. A tree that already carries a design/protocol corpus
+is refused toward `--classify`, the worksheet that precedes
+any move on such a tree.
 
 ## Scenario profiles: a setup carries what its scenario needs
 
 Setup is guided by the project's usage scenario — the
 installation a repo needs depends on who works in it, and
 a setup carries only what its scenario needs. Two
-profiles name the shapes; a project declares its profile
-at setup and records it (with the omissions, and their
-reasons) in `SETUP_NOTES.md`, in the "deliberately
-skipped" section — a profile's omissions are decisions,
-not holes.
+profiles name the shapes. A profile is taken, not declared
+to a tool: the adopter follows the profile's shape through
+the docs and the starter's module choices, and records the
+choice (with the omissions, and their reasons) in
+`SETUP_NOTES.md`, in the "deliberately skipped" section —
+a profile's omissions are decisions, not holes.
 
 **Shared multi-agent repo** — several people and agents
 work in the repo at the same time (the shape of a project
