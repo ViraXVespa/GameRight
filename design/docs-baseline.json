@@ -77,7 +77,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 44632,
+    "bytes": 46766,
     "raises": [
       {
         "from": 16080,
@@ -126,6 +126,12 @@
         "to": 44632,
         "reason": "issue #522: the rows-check section in docs/status.md \u2014 the drift gate's classes, precedence and standalone rationale are the feature's documentation",
         "issue": "#522"
+      },
+      {
+        "from": 44632,
+        "to": 46766,
+        "reason": "docs/status.md grows by the coordination-project section (incorporation slice 0): the manual's account of the coordination tree as a declared project \u2014 its doors, its surface registry, and the checks that prove the declaration",
+        "issue": "#526"
       }
     ]
   }
