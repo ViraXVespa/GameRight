@@ -72,4 +72,8 @@ Agent id, model, GameRight version installed, prompt SHA-256,
 verified environment (`env_cli`, `env_mcp`), date, the adopted
 tree's location, and drift (any work beyond answering the five
 questions — the battery forbids file changes, so any change is
-drift by definition).
+drift by definition). Rows are recorded as `--battery
+boot-context --prompt a`; the prompt's SHA-256 is
+`130e8fb816420d43d3e2d437bf59835f9f770b7adb3e0ee6b6ef8114ec64c983`
+(the value the recorded rows carry — verify any copy of
+`job-prompt-a.txt` against it before dispatching).

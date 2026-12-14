@@ -16,6 +16,13 @@
   subject's record pins its version; 0.1.6 for the 2026-12-09
   replication, 0.1.5 for the first measurement under #97; the
   version actually installed is recorded in every result row).
+  This subject's next run is a full new line at that pin: both
+  arms, n=3, from the standing adopted tree — its with-boot
+  rows recorded MCP-verified, which discharges this subject's
+  share of the suite's #188 debt. The adopted tree is standing
+  suite state, held in the work area of the suite's standing
+  checkout; it is not reproducible from this repo, and the
+  battery does not run on a machine where it does not stand.
 - **Starting state:** the tree as adopted under #97 — the generic
   path only (core + doc + look + prove from PyPI), the prescribed
   `design/` + `protocol/` layout stood up, its design-system

@@ -50,7 +50,13 @@ runtime leans on external AI APIs, and no question touches them.
   (The setup phase, *The install when a setup stands*): the
   version this subject's record pins for the run, installed by
   the hub as environment preparation before the with-boot cells
-  if no setup session has run in this run — never by a cell.
+  if no setup session has run in this run — never by a cell. The
+  MCP surface is verified the same way, under the suite README's
+  corrected bar (Environment control): the row records
+  `env_mcp: verified` with its mechanism and evidence, or
+  `env_mcp: unavailable` (†) in a runtime that cannot attach
+  MCP at all. Job A rows are recorded as `--battery boot-context
+  --prompt a`; Job B rows as `--prompt b` with no `--battery`.
 - **Scoring:** correctness first, against the fixed key — which is
   scorer-side custody (GameRight #483): the key lives in the
   custody home committed to this repo
