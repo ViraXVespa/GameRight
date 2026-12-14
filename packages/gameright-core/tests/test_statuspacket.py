@@ -1429,10 +1429,14 @@ class ConfigExampleTests(unittest.TestCase):
         self.assertEqual(
             hub.repos, ["acme/widgets", "acme/gadgets"]
         )
-        self.assertEqual(
-            config.checkouts,
-            {"acme/widgets": "~/workspace/widgets"},
-        )
+        # The example carries no checkouts block (it paid
+        # for the decisions-check and lag-check about
+        # entries, issue #534); the checkouts key's shape
+        # is stated in words on the about output's
+        # checkouts line, and the parser's handling of a
+        # declared block is pinned by the config tests
+        # above.
+        self.assertEqual(config.checkouts, {})
         watch = statuspacket.resolve_watch(config, "hub", None, "")
         self.assertEqual(watch.mode, "rolling")
         self.assertEqual(watch.repos, hub.repos)

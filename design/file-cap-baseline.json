@@ -29,7 +29,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 31587,
+    "bytes": 33555,
     "raises": [
       {
         "from": 13498,
@@ -90,6 +90,12 @@
         "to": 31587,
         "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
         "issue": "#526"
+      },
+      {
+        "from": 31587,
+        "to": 33555,
+        "reason": "Incorporation slice 5 (GameRight #534): the new statusdecisions module lands at its landing size, and statuspacket/definitions/mcp grow by the decisions: config plumbing, the two command registrations, and the about-budget ledger entry",
+        "issue": "#526"
       }
     ]
   },
@@ -115,7 +121,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 31300,
+    "bytes": 31617,
     "raises": [
       {
         "from": 21915,
@@ -188,6 +194,12 @@
         "to": 31300,
         "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
         "issue": "#526"
+      },
+      {
+        "from": 31300,
+        "to": 31617,
+        "reason": "Incorporation slice 5 (GameRight #534): the new statusdecisions module lands at its landing size, and statuspacket/definitions/mcp grow by the decisions: config plumbing, the two command registrations, and the about-budget ledger entry",
+        "issue": "#526"
       }
     ]
   },
@@ -220,6 +232,18 @@
         "to": 28601,
         "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
         "issue": "#508"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusdecisions.py",
+    "bytes": 56536,
+    "raises": [
+      {
+        "from": null,
+        "to": 56536,
+        "reason": "Incorporation slice 5 (GameRight #534): the new statusdecisions module lands at its landing size, and statuspacket/definitions/mcp grow by the decisions: config plumbing, the two command registrations, and the about-budget ledger entry",
+        "issue": "#526"
       }
     ]
   },
@@ -285,7 +309,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 95088,
+    "bytes": 96325,
     "raises": [
       {
         "from": 64770,
@@ -345,6 +369,12 @@
         "from": 93250,
         "to": 95088,
         "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
+        "issue": "#526"
+      },
+      {
+        "from": 95088,
+        "to": 96325,
+        "reason": "Incorporation slice 5 (GameRight #534): the new statusdecisions module lands at its landing size, and statuspacket/definitions/mcp grow by the decisions: config plumbing, the two command registrations, and the about-budget ledger entry",
         "issue": "#526"
       }
     ]
@@ -477,7 +507,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 11925,
+    "bytes": 12049,
     "raises": [
       {
         "from": 11251,
@@ -538,6 +568,12 @@
         "to": 11925,
         "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
         "issue": "#526"
+      },
+      {
+        "from": 11925,
+        "to": 12049,
+        "reason": "Incorporation slice 5 (GameRight #534): the new statusdecisions module lands at its landing size, and statuspacket/definitions/mcp grow by the decisions: config plumbing, the two command registrations, and the about-budget ledger entry",
+        "issue": "#526"
       }
     ]
   },
@@ -594,6 +630,18 @@
         "to": 25072,
         "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
         "issue": "#508"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusdecisions.py",
+    "bytes": 21492,
+    "raises": [
+      {
+        "from": null,
+        "to": 21492,
+        "reason": "Incorporation slice 5 (GameRight #534): the new statusdecisions module lands at its landing size, and statuspacket/definitions/mcp grow by the decisions: config plumbing, the two command registrations, and the about-budget ledger entry",
+        "issue": "#526"
       }
     ]
   },
@@ -659,7 +707,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 55673,
+    "bytes": 55951,
     "raises": [
       {
         "from": 52961,
@@ -671,6 +719,12 @@
         "from": 53136,
         "to": 55673,
         "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#526"
+      },
+      {
+        "from": 55673,
+        "to": 55951,
+        "reason": "Incorporation slice 5 (GameRight #534): the new statusdecisions module lands at its landing size, and statuspacket/definitions/mcp grow by the decisions: config plumbing, the two command registrations, and the about-budget ledger entry",
         "issue": "#526"
       }
     ]

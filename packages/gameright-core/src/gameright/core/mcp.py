@@ -263,14 +263,21 @@ ACCESS: dict[str, object] = {
     # nothing either. The signal run reads the same
     # registry and prints its verdict or the signal
     # text; printing is not a write to any surface the
-    # house keeps, and no watermark moves.
+    # house keeps, and no watermark moves. The
+    # decisions-check run reads the decisions register,
+    # the sources its entries cite and the boards its
+    # cards name, and writes nothing either. The
+    # lag-check run reads the surfaces it is named and
+    # writes nothing either.
     "status about": "read",
     "status active-check": "read",
     "status bot-status": lambda a: not _flag(a, "dry_run"),
     "status claims-check": "read",
+    "status decisions-check": "read",
     "status dispatch": "read",
     "status dispatch-check": "read",
     "status gates-check": "read",
+    "status lag-check": "read",
     "status signal": "read",
     "status cluster-report": "read",
     "status gauges-check": "read",
