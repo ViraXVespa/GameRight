@@ -44,21 +44,18 @@ gameright prove deps
 ## Starting a project: `setup starter`
 
 Machine setup is half of it; a new project also needs the
-design/protocol system the tools read. `gameright setup
-starter` lays that system down in one run instead of a
-hand-authoring exercise: the minimal core — the slim
+design/protocol system the tools read, and `gameright setup
+starter` lays it down in one run: the minimal core — the slim
 `AGENTS.md` router section, the design index and first design
 docs, the `design/routes.yaml` skeleton, the code map and
-tunables starter surfaces, the core protocol docs, the
-Refactorer constitution (`protocol/refactorer.md` — the
-chartered cutter role and its job table of goal statements),
-and `design/prove_rules.yaml`, the prove umbrella's default
+tunables starter surfaces, the core protocol docs, and
+`design/prove_rules.yaml`, the prove umbrella's default
 selection declared as the tree's own data — plus
 whichever opt-in modules (`--module`) the project names; an
 unselected module leaves no trace. Generated surfaces come
 from their owning commands (`doc roadmap`, `doc task`,
 `setup ci`), never static starter text, and the run finishes
-by passing the laid-down tree's own checks. The full
+by passing the tree's own checks. The full
 description is in [core.md](core.md#gameright-setup-starter-the-designprotocol-system-laid-down);
 [adopting.md](adopting.md)'s step 4 walks the lay-down.
 
@@ -66,28 +63,26 @@ The starter's surfaces include the size caps — the file
 types and limits `prove file-cap` enforces, and the
 docs-size limit declared in `design/prove_rules.yaml`.
 Those numbers exist so an agent can always read a file
-whole: they are a floor to work down toward, not a
-ceiling to renegotiate, and when a file outgrows its cap
-the answer is to cut the file, never to raise the number
-or the baseline standing behind it. [prove.md](prove.md)
-states the caps' doctrine in full.
+whole: a floor to work down toward, not a ceiling to
+renegotiate — when a file outgrows its cap the answer is
+to cut the file, never to raise the number or the baseline
+behind it. [prove.md](prove.md) states the doctrine.
 
 ```
 gameright setup starter                       # the minimal core
 gameright setup starter --module graph --module worker --language python
 ```
 
-The starter's prerequisites are few, and they are all of
-them: the target directory exists (an empty directory is the
+The starter's prerequisites are few: the target directory
+exists (an empty directory is the
 clean case; run in it, or name it with `--root` — the same
 run either way), and nothing else — no git repo, no engine
 project, no prior GameRight state. Files already present that
-differ from the starter's own are refused in plain words,
-never overwritten (`--force` replaces deliberately, and
-never reaches the create-once files); a tree that already
-carries a design/protocol corpus is refused toward
-`--classify`, the worksheet that precedes any move on such a
-tree.
+differ are refused in plain words, never overwritten
+(`--force` replaces deliberately, and never reaches the
+create-once files); a tree already carrying a design/protocol
+corpus is refused toward `--classify`, the worksheet that
+precedes any move on such a tree.
 
 ## Scenario profiles: a setup carries what its scenario needs
 
@@ -95,22 +90,20 @@ Setup is guided by the project's usage scenario — the
 installation a repo needs depends on who works in it, and
 a setup carries only what its scenario needs. Two
 profiles name the shapes; a project declares its profile
-at setup and records it (with the omissions, and their
-reasons) in `SETUP_NOTES.md`, in the "deliberately
-skipped" section — a profile's omissions are decisions,
-not holes.
+at setup and records it — with the omissions and their
+reasons — in `SETUP_NOTES.md`'s "deliberately skipped"
+section: a profile's omissions are decisions, not holes.
 
 **Shared multi-agent repo** — several people and agents
 work in the repo at the same time (the shape of a project
 whose tracker carries agent issue triage and claims).
 It carries the coordination machinery: the full tier;
-the `status` family in working use — packets a
-coordinator turns into status reports, claims and
-decisions verification, gates; the starter's
+the `status` family in working use (packets, claims and
+decisions verification, gates); the starter's
 coordination modules (`sessions`, `worker`,
 `automation`) as the project takes them up; and the full
 closing-check set wired into CI, so simultaneous work is
-checked the same way whoever lands it.
+checked one way whoever lands it.
 
 **Solo-operator repo** — one operator works in the repo
 (the shape of a single-author game project). It carries
@@ -119,14 +112,14 @@ either tier defines, and a bug-report route for the
 project's users that needs no agent machinery behind it.
 It omits the coordination layer: no status-packet
 discipline, no claims or decisions registers, no
-multi-session coordination modules — recorded as
-deliberate skips, so a later session reads the absence
-as the decision it was.
+multi-session coordination modules. The omissions are
+recorded as deliberate skips, so a later session reads
+each absence as the decision it was.
 
 The profiles today are an adoption shape: the docs and
-the starter's module choices are how a setup takes its
-profile's shape, and the closing checks and proof record
-work the same under either. A guided setup that asks the
+the starter's module choices give a setup its profile's
+shape; the closing checks and proof record work the same
+under either. A guided setup that asks the
 scenario and adjusts the installation itself is named
 follow-up work (issue #556), not a behaviour this page
 claims.
@@ -136,6 +129,15 @@ claims.
 Scenario selects the machinery; routes select the
 agent-facing files. A project declares its routes and
 profiles in `design/routes.yaml`: [routes.md](routes.md).
+The starter takes them as plan inputs
+(`gameright setup starter --route local --agent
+grok-build`) and renders the agent-facing files from the
+declaration — the route protocols, the per-profile files,
+and the Refactorer constitution for trees declaring the
+Cloud route; the routes page gives the full account.
+When the guided
+scenario input lands (issue #556) the two compose,
+neither implying the other.
 
 ## The checks in CI
 
@@ -148,8 +150,8 @@ gameright setup ci
 
 It detects the check surfaces the tree carries and writes
 `.github/workflows/gameright.yml` with one job per wired surface
-(see [core.md](core.md)). The workflow tracks the surfaces
-the tree carries, so it goes stale as the project grows: add
+(see [core.md](core.md)). The workflow tracks those surfaces,
+so it goes stale as the project grows: add
 the first `project.godot` or the first scripts and
 `gameright setup ci --check` reports the generated workflow
 out of date — regenerate it with `gameright setup ci
@@ -186,8 +188,8 @@ gameright prove prove --root . --range "origin/<base>...HEAD"
 system: it proves a machine is set up for the tools — the
 external programs the dependency manifests declare, actually
 installed — and a stock CI runner is never that machine, so
-wiring it would ship a job that is red from its first run
-without saying anything about the tree (issue #361). The
+wiring it would ship a job red from its first run that says
+nothing about the tree (issue #361). The
 generated workflow carries a comment saying so where the job
 would have stood. Run the check on a set-up machine instead —
 it is the setup gate this page opened with.
@@ -200,11 +202,11 @@ but detection alone leaves a window: merge a change to
 sits stale (ROADMAP.md, the README roadmap block and
 roadmap-badge.json out of step with their source) until someone
 renders by hand. Stale generated files are also merge-conflict
-bait: two branches carrying different renders of the same source
+bait: two branches rendering the same source differently
 collide on files neither author really edited.
 
 `gameright setup ci --auto-render` closes the window. Beside the
-checks workflow it generates a second, separate workflow,
+checks workflow it generates a second workflow,
 `.github/workflows/gameright-autorender.yml` — separate so the
 checks workflow stays read-only and the one workflow that writes
 is small, carries `contents: write` alone, and can be deleted
@@ -216,10 +218,10 @@ python3 -m gameright.core.cisetup autorender --root . --branch <branch>
 ```
 
 The runner re-renders the tree's generated surfaces (today: the
-roadmap render), and if rendering changed anything it commits
+roadmap render); if rendering changed anything it commits
 the regenerated files back — `Regenerate surfaces (gameright
 setup ci)` — and pushes. If the tree was already fresh it no-ops,
-which is the loop guard: the workflow's own push re-triggers it,
+which is the loop guard: its own push re-triggers it,
 the re-run finds nothing to commit, and the chain stops. It
 refuses, in plain words, over a tree with uncommitted changes of
 its own: its commit holds regenerated files and nothing else.
@@ -227,8 +229,8 @@ its own: its commit holds regenerated files and nothing else.
 So the pair divides the work: **the PR checks catch staleness
 before it merges; the auto-render means the default branch is
 never stale after it merges**, and generated files stop being a
-standing conflict source. One case remains, and it is a
-thirty-second fix: two live branches that both change the source
+standing conflict source. One case remains, a thirty-second
+fix: two live branches that both change the source
 and render can still conflict on the generated files when they
 merge. Resolve it the way the stale check already tells you —
 after merging the source, run the render once
@@ -242,12 +244,11 @@ with push credentials, and the same freshness holds.
 
 It prints one line per declared dep — found (with version and where)
 or MISSING with how to get it — and **fails** while any required dep
-is absent. Run it after installing, and run it first when a tool
+is absent. Run it after installing, and first when a tool
 misbehaves on a new machine. CI installs the declared deps it can
 (ffmpeg, xvfb, fontconfig, tesseract-ocr, Pillow) before running the test suite, so
 dep-backed tests actually run there instead of skipping. CI also
 installs the gameright-img package from `packages/gameright-img`
-— the imglib library's deps
-(numpy, OpenCV, Pillow) stay declared in that package's own
-pyproject, per the deps.toml boundary — and runs the package's own
-suite, so the OpenCV-backed tests run in CI too.
+and runs its suite, so the OpenCV-backed tests run in CI too; the
+imglib deps (numpy, OpenCV, Pillow) stay declared in that package's
+own pyproject, per the deps.toml boundary.

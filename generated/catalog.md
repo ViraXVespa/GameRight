@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.1 · registry: 118 commands · sha256: 1e0606e31e6423a71794d71703032504ac7318e35d96b487351d051627df066d
+Producer: gameright 0.3.1 · registry: 118 commands · sha256: 54db76ca5db6bf82455381714b18582b4556b85d511ce08992a89ffb91ceb5c9
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1200,7 +1200,7 @@ Arguments:
 
 ### `gameright setup starter`
 
-Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution — protocol/refactorer.md, the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. SETUP_NOTES.md carries one machine-kept section the starter only frames: the proof block between the gameright-proof markers, which `setup proof` maintains. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).
+Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution when the cloud route is declared — protocol/refactorer.md, the Cloud route's maintenance charter: the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module and the agent routes and profiles named with --route/--agent (one protocol/route-<route>.md per route, per-profile incorporation files and setup docs, all recorded under the boot section of design/routes.yaml); generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. SETUP_NOTES.md carries one machine-kept section the starter only frames: the proof block between the gameright-proof markers, which `setup proof` maintains. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).
 
 Arguments:
 
@@ -1212,6 +1212,8 @@ Arguments:
 - `--language` (option, str, repeatable) — A language the language module writes a law doc for, protocol/language-<name>.md (repeatable; required by --module language).
 - `--machine` (option, str, repeatable) — A machine the machine module writes a protocol for, protocol/machine-<name>.md — a descriptive name, never a path (repeatable; required by --module machine).
 - `--tool-area` (option, str, repeatable) — A tool area the tool-catalogues module writes a catalogue for, protocol/tools-<area>.md (repeatable; required by --module tool-catalogues).
+- `--route` (option, str, repeatable) — An agent route to declare and render for (repeatable): a preset — local, cloud, web — or a custom route already declared under boot.routes in design/routes.yaml. Routes select the agent-facing files: one protocol/route-<route>.md per route, the router table's Recognize column, and — for cloud — the Refactorer constitution as the route's maintenance charter. Recorded under boot.routes in design/routes.yaml.
+- `--agent` (option, str, repeatable) — An agent profile to incorporate (repeatable): a profile declared under boot.profiles in design/routes.yaml, or a shipped example profile (grok-build, grok-bot, opencode). Renders the profile's incorporation files (a frame at each declared path) and its human-side setup doc, protocol/agent-<name>-setup.md, and declares the profile's route with it.
 - `--roadmap-mode` (option, str) — The roadmap mode the starter's `doc roadmap init` scaffolds: milestones (default) or pillars.
 - `--classify` (flag) — Worksheet only: classify the tree's existing design/ and protocol/ docs (routes role, header status, functional class, proposed destination) and write nothing. The migration path for a tree that already has a corpus.
 - `--force` (flag) — Replace starter-managed files that already exist with different content (without it, a differing file is a refusal and nothing is written). Create-once files (changelog/README.md, SETUP_NOTES.md) are never replaced, with or without --force.

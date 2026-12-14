@@ -28,7 +28,21 @@ into a target tree:
   as goal statements with the serving tools named — in prose
   and as a machine-readable data block in the routes /
   prove-rules subset shape, for the job loop that routes by
-  it — and the per-job report format;
+  it — and the per-job report format. Since the agent-routes
+  programme (issue #557, slice S2) the constitution is the
+  Cloud route's maintenance charter: it is laid down only
+  when the tree declares the cloud route — a tree that does
+  not declare Cloud receives no Refactorer fixture;
+- the agent routes and profiles the run is given
+  (``--route`` / ``--agent``, issue #557 slice S2): one
+  ``protocol/route-<route>.md`` per declared route, rendered
+  from the route model (routegen.py) in generic capability
+  language; per profile, its incorporation files (a frame at
+  each declared path) and its human-side setup doc,
+  ``protocol/agent-<name>-setup.md``; the routes and profiles
+  are recorded under the boot section of
+  ``design/routes.yaml``, the one declaration home the
+  readers (routedecl.py) validate;
 - ``design/prove_rules.yaml``, the prove umbrella's
   selection declared as the tree's own data (issue #277),
   with the default selection written out in full, so the
@@ -117,9 +131,11 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from . import cisetup
+from . import cisetup, routegen
+from .agentroutes import PRESETS, RouteError
 from .found import Found, _missing_root, _rel, _root, read_routes
 from .registry import load_registry
+from .routedecl import Profile, Route, declared_routes
 
 # The commands the starter orchestrates: the roadmap and task
 # generators. Without them the starter cannot keep its
@@ -249,7 +265,9 @@ class _Plan:
 
     def __init__(self, *, topic: str, surfaces: list[str], code_roots: list[str],
                  modules: list[str], languages: list[str], machines: list[str],
-                 tool_areas: list[str]):
+                 tool_areas: list[str],
+                 routes: list[Route] | None = None,
+                 profiles: list[Profile] | None = None):
         self.topic = topic
         self.surfaces = surfaces
         self.code_roots = code_roots
@@ -257,9 +275,27 @@ class _Plan:
         self.languages = languages
         self.machines = machines
         self.tool_areas = tool_areas
+        self.routes = routes or []
+        self.profiles = profiles or []
+        # Route-family files already standing in the tree that
+        # this declaration does not render (issue #557 S2):
+        # build_starter fills this in before the index renders,
+        # so the protocol index stays truthful about them.
+        self.standing: tuple[str, ...] = ()
 
     def has(self, module: str) -> bool:
         return module in self.modules
+
+    @property
+    def cloud(self) -> bool:
+        """The Cloud preset is among the declared routes — the
+        trigger for the Refactorer charter (issue #557 S2): the
+        constitution is the Cloud route's maintenance charter,
+        laid down only for trees that declare the route."""
+        return any(route.preset == "cloud" for route in self.routes)
+
+    def route_file(self, name: str) -> str:
+        return f"protocol/route-{name}.md"
 
     def session_file(self, surface: str) -> str:
         return f"protocol/session-{surface}.md"
@@ -269,19 +305,46 @@ def _agents_section(plan: _Plan) -> str:
     """The starter's marked section of the root AGENTS.md: the
     actor/path table, the boot set, the Need → File table, and
     the two folders' pointer in the prescribed three sentences."""
-    rows = ["| Any agent, on the default path | `protocol/work-cycle.md` |"]
+    rows = [
+        "| Any agent, on the default path | No route or surface "
+        "names you | `protocol/work-cycle.md` |"
+    ]
     for surface in plan.surfaces:
         target = plan.session_file(surface) if plan.has("sessions") else "protocol/work-cycle.md"
-        rows.append(f"| The {surface} surface | `{target}` |")
-    rows.append("| The Refactorer (size and clutter work only) | `protocol/refactorer.md` |")
+        rows.append(
+            f"| The {surface} surface | The session was opened as "
+            f"the {surface} surface | `{target}` |"
+        )
+    route_files = {plan.route_file(route.name) for route in plan.routes}
+    for route in plan.routes:
+        rows.append(routegen.route_row(route))
+    for profile in plan.profiles:
+        rows.append(routegen.profile_row(profile, route_files))
+    if plan.cloud:
+        rows.append(
+            "| The Refactorer (size and clutter work only) | It is "
+            "chartered for a size or clutter job under the Cloud "
+            "route | `protocol/refactorer.md` |"
+        )
     paths = "\n".join(rows)
+    addenda = "".join(
+        f"\n**{profile.name} addendum.** {profile.addendum}\n"
+        for profile in plan.profiles
+        if profile.addendum
+    )
+    unsure = (
+        "\nIf no row matches you, ask — and until you are told, "
+        "work as the Web route would: hand over artefacts, do not "
+        "touch the tree.\n"
+        if plan.routes else ""
+    )
     return f"""{STARTER_BEGIN}
 ## Working in this repo — the design/protocol system
 
-| Who is acting | Start from |
-|---|---|
+| Who is acting | Recognize | Start from |
+|---|---|---|
 {paths}
-
+{addenda}{unsure}
 Boot with this file, your path file, `protocol/agent-protocol.md`
 and `design/constraints.md` — nothing else until a route sends
 you further. The human topic index is `design/README.md`; it is
@@ -341,6 +404,17 @@ def _routes_text(plan: _Plan) -> str:
     for surface in plan.surfaces:
         if plan.has("sessions"):
             out.append(f"    {surface}: {plan.session_file(surface)}")
+    if plan.routes or plan.profiles:
+        out += [
+            "  # The agent routes and profiles this tree works",
+            "  # under (issue #557): a route is a capability",
+            "  # vector — a preset by name, a custom route as its",
+            "  # four values; a profile rides a route and declares",
+            "  # its facts. The model is the routes page of",
+            "  # GameRight's own documentation; the read",
+            "  # `gameright doc routes` renders this declaration.",
+        ]
+        out += routegen.boot_decl_lines(plan.routes, plan.profiles)
     out += [
         "",
         "requires:",
@@ -392,10 +466,13 @@ def _routes_text(plan: _Plan) -> str:
         "  release:",
         "    file: protocol/release.md",
         "    when: ship_or_release_a_version",
-        "  refactorer:",
-        "    file: protocol/refactorer.md",
-        "    when: size_or_clutter_work_is_assigned_or_reported",
     ]
+    if plan.cloud:
+        out += [
+            "  refactorer:",
+            "    file: protocol/refactorer.md",
+            "    when: size_or_clutter_work_is_assigned_or_reported",
+        ]
     module_gates: list[tuple[str, str, str]] = []
     if plan.has("refactor"):
         module_gates.append(("refactor", "protocol/refactor.md", "splitting_or_moving_code"))
@@ -577,7 +654,6 @@ def _classification_rows(plan: _Plan) -> list[tuple[str, str, str]]:
         ("design/tasks/README.md (the index block)", "generated", "`doc task` — the block between its markers"),
         ("protocol/README.md", "authored", "the project"),
         ("protocol/*.md", "authored", "the project"),
-        ("protocol/refactorer.md", "authored", "the project — amended by decision, never by drift; its job table's data block is the part a job loop reads"),
         ("changelog/unreleased/<entry>.md", "authored", "whoever makes the change the entry records"),
         ("CHANGELOG.md", "generated", "`doc changelog assemble`, at release time"),
         ("changelog/README.md", "create-once", "`setup starter` writes it once, at lay-down; the project owns it from then on — never compared or replaced on re-runs"),
@@ -586,7 +662,50 @@ def _classification_rows(plan: _Plan) -> list[tuple[str, str, str]]:
         (".github/workflows/gameright-autorender.yml", "tool-maintained", "`setup ci --auto-render` generates it; it commits regenerated surfaces back"),
         ("the checks' verdicts", "CI-derived", "the workflows above, on every pull request"),
     ]
+    if plan.cloud:
+        rows.append((
+            "protocol/refactorer.md", "authored",
+            "the project — amended by decision, never by drift; its job table's data block is the part a job loop reads",
+        ))
+    for route in plan.routes:
+        rows.append((
+            plan.route_file(route.name), "authored",
+            "the project; rendered by `setup starter` from the route declaration in `design/routes.yaml`",
+        ))
+    for profile in plan.profiles:
+        rows.append((
+            f"protocol/agent-{profile.name}-setup.md", "authored",
+            "the project; rendered by `setup starter` from the profile declaration in `design/routes.yaml`",
+        ))
+        for path, _what in profile.files:
+            rows.append((
+                path, "authored",
+                f"the project; the frame by `setup starter` from the {profile.name} profile declaration — its owner section is the project's to complete",
+            ))
     return rows
+
+
+def _standing_covers(rel: str) -> str:
+    """The protocol index's Covers line for a route-family file
+    left standing by an earlier declaration (issue #557 S2):
+    the file exists, so the index names it — marked as standing
+    outside the current declaration, so the tree's own load
+    graph stays truthful until the owner deletes it or declares
+    the route or profile that renders it again."""
+    if rel == "protocol/refactorer.md":
+        return ("The Refactorer constitution — left standing: "
+                "the current declaration does not render it")
+    name = rel.removeprefix("protocol/").removesuffix(".md")
+    if name.startswith("route-"):
+        return (f"The {name[len('route-'):]} route's protocol — "
+                "left standing: the current declaration does not "
+                "render it")
+    if name.startswith("agent-") and name.endswith("-setup"):
+        return (f"Setting up the {name[len('agent-'):-len('-setup')]} "
+                "agent — left standing: the current declaration "
+                "does not render it")
+    return ("A protocol doc — left standing: the current "
+            "declaration does not render it")
 
 
 def _protocol_index(plan: _Plan) -> str:
@@ -603,8 +722,15 @@ def _protocol_index(plan: _Plan) -> str:
         ("protocol/tools.md", "The tool facade: jobs, starting tools, ownership", "open"),
         ("protocol/doc-library.md", "Scripted document edits: the editors, idempotence, refusal before write", "open"),
         ("protocol/release.md", "The release procedure, on GameRight's changelog scheme", "open"),
-        ("protocol/refactorer.md", "The Refactorer constitution: the chartered cutter role, its job table of goal statements, and the per-job report format", "open"),
     ]
+    if plan.cloud:
+        rows.append(("protocol/refactorer.md", "The Refactorer constitution: the Cloud route's maintenance charter — the chartered cutter role, its job table of goal statements, and the per-job report format", "open"))
+    for route in plan.routes:
+        rows.append((plan.route_file(route.name), routegen.route_covers(route), "open"))
+    for profile in plan.profiles:
+        rows.append((f"protocol/agent-{profile.name}-setup.md", f"Setting up the {profile.name} agent: its incorporation files, permissions and first message — the human's half of the profile", "open"))
+    for rel in plan.standing:
+        rows.append((rel, _standing_covers(rel), "open"))
     if plan.has("graph"):
         rows.append(("protocol/load-graph.md", "The human sketch of the routing graph and its citation rules", "open"))
     for surface in plan.surfaces:
@@ -762,6 +888,47 @@ def _setup_notes(plan: _Plan) -> str:
     else:
         roots_line = "none declared — the checkers' default roots apply"
     surfaces_line = ", ".join(f"`{name}`" for name in plan.surfaces)
+    if plan.cloud:
+        operating_line = """- The operating layer: `protocol/refactorer.md`, the
+  Refactorer constitution (the chartered cutter role, its
+  job table of goal statements, and the per-job report
+  format), and `design/prove_rules.yaml` — the prove
+  umbrella's selection declared as this tree's own data,
+  with the default selection written out in full."""
+    else:
+        operating_line = """- The operating layer: `design/prove_rules.yaml` — the prove
+  umbrella's selection declared as this tree's own data,
+  with the default selection written out in full."""
+    routes_block = ""
+    if plan.routes or plan.profiles:
+        route_names = ", ".join(f"`{route.name}`" for route in plan.routes)
+        routes_block = (
+            f"\n- Agent routes: {route_names} (declared in "
+            "`design/routes.yaml`, boot section); one protocol "
+            "file per route under `protocol/route-<route>.md`."
+        )
+        if plan.cloud:
+            routes_block += (
+                " The Cloud route carries the Refactorer "
+                "constitution as its maintenance charter."
+            )
+        for profile in plan.profiles:
+            rides = (
+                f"the {profile.route} route" if profile.route
+                else "its own capability vector"
+            )
+            routes_block += (
+                f"\n- Agent profile: `{profile.name}` (rides "
+                f"{rides}) — its setup doc is "
+                f"`protocol/agent-{profile.name}-setup.md`"
+            )
+            if profile.files:
+                paths = ", ".join(f"`{path}`" for path, _what in profile.files)
+                routes_block += (
+                    f", and its incorporation files were laid "
+                    f"down as frames at {paths}"
+                )
+            routes_block += "."
     return f"""# Setup notes
 
 The setup's record of itself — what was configured, what was
@@ -785,13 +952,8 @@ Laid down by `gameright setup starter` on {date.today().isoformat()}:
   (`design/{plan.topic}.md`), `design/routes.yaml`, the code
   map, the tunables facade, the refs and benchmarks
   conventions, and the core protocol docs.
-- The operating layer: `protocol/refactorer.md`, the
-  Refactorer constitution (the chartered cutter role, its
-  job table of goal statements, and the per-job report
-  format), and `design/prove_rules.yaml` — the prove
-  umbrella's selection declared as this tree's own data,
-  with the default selection written out in full.
-- Actor surfaces: {surfaces_line}.
+{operating_line}
+- Actor surfaces: {surfaces_line}.{routes_block}
 - Code roots: {roots_line}.
 - Opt-in modules: {module_line}.
 - Generated surfaces, through their owning commands: the
@@ -961,10 +1123,15 @@ def _refactorer_doc() -> str:
         "Refactorer constitution",
         "chartered as this repo's Refactorer; assigning, running or reporting size and clutter work",
         f"""The charter of this repo's Refactorer: the one role
-that owns size and clutter here. The demo harness kept this
-constitution as its BOT.md, with the role named Grok Bot,
-the Refactorer; the starter carries the operator over with
-the instruments, so this repo gets both.
+that owns size and clutter here. This constitution is the
+maintenance charter the Cloud route carries
+(`protocol/route-cloud.md`) — the demo harness kept it as
+its BOT.md, with the role named Grok Bot, the Refactorer;
+the starter carries the operator over with the
+instruments, so this repo gets both. It is laid down only
+for trees that declare the cloud route: the chartered role
+is a hosted teammate's shape, and a tree with no Cloud
+agent has no Refactorer to charter.
 
 ## The role
 
@@ -1478,7 +1645,8 @@ stand; the file the starter laid down declares the
 defaults in full, so the selection this tree runs is the
 selection it can read.""",
     )
-    files["protocol/refactorer.md"] = _refactorer_doc()
+    if plan.cloud:
+        files["protocol/refactorer.md"] = _refactorer_doc()
     files["protocol/tools.md"] = _protocol_doc(
         "Tools",
         "picking, running, adding or documenting a tool",
@@ -1549,6 +1717,30 @@ restated here.
   is placed (CI on merge, or by hand) — the owner's call,
   recorded here when made.>""",
     )
+    return files
+
+
+def _route_files(plan: _Plan) -> dict[str, str]:
+    """The route family's files (issue #557, slice S2): one
+    protocol file per declared route, rendered from the preset
+    (or, for a custom route, its nearest preset with the
+    substitutions stated); one human-side setup doc per
+    profile; and a frame at each incorporation path a profile
+    declares. All rendered from the declaration by routegen, in
+    the starter's doc shapes — the declaration is the one
+    source, so a re-render from the same declaration is the
+    same files."""
+    files: dict[str, str] = {}
+    for route in plan.routes:
+        riders = [p for p in plan.profiles if p.route == route.name]
+        title, read_when, body = routegen.route_doc(route, riders)
+        files[plan.route_file(route.name)] = _protocol_doc(title, read_when, body)
+    for profile in plan.profiles:
+        title, read_when, body = routegen.setup_doc(profile)
+        files[f"protocol/agent-{profile.name}-setup.md"] = _protocol_doc(
+            title, read_when, body
+        )
+        files.update(routegen.incorporation_files(profile))
     return files
 
 
@@ -2022,6 +2214,8 @@ def _validate(plan_args: dict) -> str | None:
         ("machine", plan_args["machines"]),
         ("tool-area", plan_args["tool_areas"]),
         ("code-root", plan_args["code_roots"]),
+        ("route", plan_args["routes"]),
+        ("agent", plan_args["agents"]),
     ):
         for value in values:
             if label == "code-root":
@@ -2072,6 +2266,8 @@ _STARTER_PATH_RES = tuple(re.compile(p) for p in (
     r"|refactorer|load-graph|worker|refactor|media-generation|coverage|freeze|automation|skills)\.md",
     r"protocol/(session|language|machine|tools)-[a-z0-9][a-z0-9-]*\.md",
     r"protocol/worker-jobs/README\.md",
+    r"protocol/route-[a-z0-9][a-z0-9-]*\.md",
+    r"protocol/agent-[a-z0-9][a-z0-9-]*-setup\.md",
 ))
 
 
@@ -2161,6 +2357,8 @@ def build_starter(root, *, topic: str = "first-topic",
                   languages: tuple[str, ...] | list[str] = (),
                   machines: tuple[str, ...] | list[str] = (),
                   tool_areas: tuple[str, ...] | list[str] = (),
+                  routes: tuple[str, ...] | list[str] = (),
+                  agents: tuple[str, ...] | list[str] = (),
                   roadmap_mode: str = "milestones",
                   force: bool = False,
                   available: set[str] | None = None) -> Found:
@@ -2189,6 +2387,8 @@ def build_starter(root, *, topic: str = "first-topic",
         "languages": list(languages),
         "machines": list(machines),
         "tool_areas": list(tool_areas),
+        "routes": list(routes),
+        "agents": list(agents),
     }
     problem = _validate(plan_args)
     if problem:
@@ -2200,13 +2400,86 @@ def build_starter(root, *, topic: str = "first-topic",
             "note: the phases module includes the sessions module; "
             "both are laid down."
         )
+
+    # The route declaration (issue #557, slice S2): the plan's
+    # routes and profiles are the union of what the tree already
+    # declares in design/routes.yaml and what this run names.
+    # --route takes a preset, or a custom route the tree
+    # declares; --agent takes a profile the tree declares, or
+    # one of the shipped example profiles (routegen). A
+    # profile's route joins the declared routes with it — the
+    # profile renders its route's file too.
+    declared_in_tree: tuple[list[Route], list[Profile]] = ([], [])
+    routes_file = root_path / "design/routes.yaml"
+    if routes_file.is_file():
+        data, problem = read_routes(routes_file)
+        if problem:
+            return fail("routes-unreadable", problem)
+        try:
+            declared_in_tree = declared_routes(data or {})
+        except RouteError as exc:
+            return fail("routes-declaration", str(exc))
+    eff_routes: list[Route] = list(declared_in_tree[0])
+    eff_profiles: list[Profile] = list(declared_in_tree[1])
+    route_names = {route.name for route in eff_routes}
+    for name in dict.fromkeys(plan_args["routes"]):
+        if name in route_names:
+            continue
+        if name in PRESETS:
+            eff_routes.append(Route(name, dict(PRESETS[name]), name))
+            route_names.add(name)
+            continue
+        return fail(
+            "bad-arguments",
+            f"--route {name!r} is not a preset (local, cloud, "
+            "web), and this tree declares no custom route by "
+            "that name under boot.routes in design/routes.yaml. "
+            "Declare the custom route's four capabilities there "
+            "first, or name a preset. Nothing was written.",
+        )
+    profile_names = {profile.name for profile in eff_profiles}
+    for name in dict.fromkeys(plan_args["agents"]):
+        if name in profile_names:
+            continue
+        example = routegen.example_profile(name)
+        if example is None:
+            return fail(
+                "bad-arguments",
+                f"--agent {name!r} is not a profile this tree "
+                "declares under boot.profiles in "
+                "design/routes.yaml, and the starter ships no "
+                "example profile by that name (the shipped "
+                f"examples: {', '.join(routegen.example_names())}). "
+                "Declare the profile — its route and its facts — "
+                "in design/routes.yaml, then re-run. Nothing was "
+                "written.",
+            )
+        eff_profiles.append(example)
+        profile_names.add(name)
+    for profile in eff_profiles:
+        if profile.route and profile.route not in route_names:
+            if profile.route in PRESETS:
+                eff_routes.append(Route(
+                    profile.route, dict(PRESETS[profile.route]),
+                    profile.route,
+                ))
+                route_names.add(profile.route)
+            # A custom route a profile rides was validated with
+            # the declaration it came from, so it stands declared.
     plan = _Plan(
         topic=topic, surfaces=plan_args["surfaces"],
         code_roots=plan_args["code_roots"], modules=selected,
         languages=plan_args["languages"], machines=plan_args["machines"],
         tool_areas=plan_args["tool_areas"],
+        routes=eff_routes, profiles=eff_profiles,
     )
     fields["modules"] = ",".join(selected) if selected else "none"
+    fields["routes"] = (
+        ",".join(route.name for route in eff_routes) if eff_routes else "none"
+    )
+    fields["profiles"] = (
+        ",".join(p.name for p in eff_profiles) if eff_profiles else "none"
+    )
 
     # The generators first: without the doc toolset the starter
     # cannot keep its no-static-copies rule, so refuse before
@@ -2226,6 +2499,48 @@ def build_starter(root, *, topic: str = "first-topic",
 
     authored = _core_files(plan)
     authored.update(_module_files(plan))
+    route_files = _route_files(plan)
+    managed = {AGENTS_REL, README_REL, CHANGELOG_README_REL, SETUP_NOTES_REL}
+    collisions = sorted(
+        rel for rel in route_files if rel in authored or rel in managed
+    )
+    if collisions:
+        return fail(
+            "route-file-collision",
+            "A profile declares an incorporation file at "
+            + ", ".join(collisions)
+            + " — a path the starter manages for its own system "
+            "(the router file, the records, a core doc). An "
+            "incorporation file lives at the agent's own path; "
+            "rename it in the profile declaration. Nothing was "
+            "written.",
+        )
+    authored.update(route_files)
+
+    # Route-family files already standing in the tree that this
+    # declaration does not render: the protocol index is
+    # re-rendered naming them as left standing, so the tree's
+    # own load graph stays truthful about what stands in it
+    # (the post-write accounting below reports the same set).
+    standing: set[str] = set()
+    protocol_dir = root_path / "protocol"
+    if protocol_dir.is_dir():
+        for pattern in ("route-*.md", "agent-*-setup.md"):
+            for path in sorted(protocol_dir.glob(pattern)):
+                rel = _rel(root_path, path)
+                if rel not in authored:
+                    standing.add(rel)
+        if not plan.cloud and (protocol_dir / "refactorer.md").is_file():
+            standing.add("protocol/refactorer.md")
+    for profile in declared_in_tree[1]:
+        for path, _what in profile.files:
+            if (path.startswith("protocol/") and path.endswith(".md")
+                    and path not in authored
+                    and (root_path / path).is_file()):
+                standing.add(path)
+    if standing:
+        plan.standing = tuple(sorted(standing))
+        authored["protocol/README.md"] = _protocol_index(plan)
     section = _agents_section(plan)
 
     # An existing corpus the starter did not write: classify
@@ -2373,6 +2688,35 @@ def build_starter(root, *, topic: str = "first-topic",
             + ". The rest of the lay-down is written; fix the "
             "cause and re-run — a re-run completes the rest.",
         )
+
+    # Route-family files an earlier lay-down wrote that this
+    # declaration no longer renders (issue #557 S2): they stay
+    # starter-owned by their path family and are reported by
+    # name — never silently orphaned, and never removed by the
+    # starter. (The declaration-vs-files audit is slice S3's
+    # drift check; this is the lay-down's own accounting.)
+    leftovers: set[str] = set()
+    protocol_dir = root_path / "protocol"
+    if protocol_dir.is_dir():
+        for pattern in ("route-*.md", "agent-*-setup.md"):
+            for path in sorted(protocol_dir.glob(pattern)):
+                rel = _rel(root_path, path)
+                if rel not in authored:
+                    leftovers.add(rel)
+        if not plan.cloud and (protocol_dir / "refactorer.md").is_file():
+            leftovers.add("protocol/refactorer.md")
+    for profile in declared_in_tree[1]:
+        for path, _what in profile.files:
+            if path not in authored and (root_path / path).is_file():
+                leftovers.add(path)
+    for rel in sorted(leftovers):
+        lines.append(
+            f"left standing: {rel} — a starter-owned file this "
+            "declaration does not render; it is not compared or "
+            "removed (delete it by hand, or declare the route "
+            "or profile that renders it)"
+        )
+    fields["left_standing"] = len(leftovers)
 
     # ---- the generated surfaces, through their owning commands --------
     generated: list[str] = []
@@ -2668,6 +3012,8 @@ def starter(ctx):
             languages=tuple(getattr(ctx.args, "language", None) or ()),
             machines=tuple(getattr(ctx.args, "machine", None) or ()),
             tool_areas=tuple(getattr(ctx.args, "tool_area", None) or ()),
+            routes=tuple(getattr(ctx.args, "route", None) or ()),
+            agents=tuple(getattr(ctx.args, "agent", None) or ()),
             roadmap_mode=getattr(ctx.args, "roadmap_mode", None) or "milestones",
             force=bool(getattr(ctx.args, "force", False)),
         )
