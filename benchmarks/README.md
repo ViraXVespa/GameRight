@@ -210,7 +210,11 @@ of restating it.
   tier plus the job cells that run from its goldens — executes in
   its own **run environment**, created for that run. The setup
   session installs GameRight into that environment, from PyPI at
-  the pinned published version, never from a dev checkout. That
+  the pinned published version, never from a dev checkout — or,
+  when the run's setups stand from an earlier campaign and none
+  is re-run, the hub installs the standing goldens' version as
+  environment preparation (The setup phase, *The install when a
+  setup stands*). That
   install belongs to the run and to nothing else: it is not shared
   with another run, another campaign, or the machine's general
   use, and a venv placed on the user profile beside the benchmark
@@ -218,7 +222,8 @@ of restating it.
   PyPI.
 - **Job cells never install.** A job cell receives the `gameright`
   CLI already on PATH, resolving to the run's own install, put
-  there by the run's setup. A cell that finds no CLI, or a CLI
+  there by the run's setup — or by the hub's environment
+  preparation when the run's setups stand. A cell that finds no CLI, or a CLI
   that resolves anywhere else, does not install one, does not
   substitute another, and does not proceed: the cell is invalid,
   the hub repairs the environment or re-does the setup, and the
@@ -391,6 +396,25 @@ recorded as one, never a silent preliminary to running cells. The
 same rule covers the attrs battery's adopted tree: the adoption is
 a standing starting state, not a step a campaign re-performs.
 
+**The install when a setup stands.** A campaign that does not
+re-run a setup still needs its run's install, and the session
+that would have made it is not in this run. The hub makes it, as
+environment preparation: before the cells of a tier whose golden
+stands, the hub installs into the run environment, from PyPI,
+the version that produced that golden — the version the golden's
+setup row records (the results summary's per-subject setup lines
+name them). It is not a setup session: no setup cost is charged
+and no setup row is recorded for it, and the recorded setup rows
+remain the run's setup costs. If a run's tiers stand on different
+versions — the guard's simple golden was produced at 0.1.6 and
+its full golden at 0.2.5 — the hub installs the matching version
+before each tier's cells; at any moment the run environment
+holds the install of the tier being run. The same act covers a
+battery with no setup of its own (a boot battery): the hub
+installs the version the subject's record pins for the run.
+Job cells still never install, whichever way the install was
+made.
+
 The setup agent receives **exactly the canonical copy/paste "Try it in
 your game!" prompt** published with GameRight's adoption guide (README +
 `docs/adopting` page) at the pinned GameRight version, plus the target repo
@@ -491,7 +515,12 @@ this one.
    pristine copy; `--arm with-simple` / `--arm with-full` copies the
    tier's golden snapshot.
 2. **Setup (once per tier).** First, if the run has no environment
-   yet, create the run environment (The install topology). On a fresh clone, dispatch a fresh agent
+   yet, create the run environment (The install topology). If the
+   tier's golden already stands for the line being measured, no
+   setup is dispatched in this run: the hub installs the golden's
+   version into the run environment as preparation (The setup
+   phase, *The install when a setup stands*) and the cells run
+   from the standing golden. On a fresh clone, dispatch a fresh agent
    with the canonical prompt verbatim + the repo path; it installs
    GameRight from PyPI into the run environment (The install
    topology) and configures the project. Record the row

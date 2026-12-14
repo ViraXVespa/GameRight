@@ -30,8 +30,11 @@ from the same state.
   on PATH in the run environment) and none may be invoked.
 - **with-boot** — the same tree, with GameRight installed from
   PyPI at the recorded version (generic toolsets: core, doc,
-  look, prove) — the run's own install, on PATH from the run's
-  setup (suite README, *The install topology*), verified before
+  look, prove) — the run's own install: this battery has no
+  setup session, so the hub installs the version this subject's
+  record pins for the run into the run environment as
+  environment preparation (suite README, *The setup phase*, *The
+  install when a setup stands*), verified before
   the prompt is given with `runner.py check-env --arm with-boot`.
   The agent boots
   its orientation from the harness
