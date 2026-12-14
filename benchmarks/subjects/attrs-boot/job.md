@@ -35,7 +35,7 @@ from the same state.
   record pins for the run into the run environment as
   environment preparation (suite README, *The setup phase*, *The
   install when a setup stands*), verified before
-  the prompt is given with `runner.py check-env --arm with-boot`.
+  the prompt is given with `runner.py check-env --subject attrs-boot --arm with-boot`.
   The agent boots
   its orientation from the harness
   — `look context` first — and uses GameRight commands as its
