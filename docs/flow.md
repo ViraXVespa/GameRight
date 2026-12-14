@@ -5,37 +5,40 @@ Understand, Implement, Prove — is the harness's core loop.
 `gameright flow` makes the pipeline itself data: a tree declares
 its steps in `design/flow.yaml`, and the declaration can be
 checked for coherence before anything runs, toggled per step,
-and varied per experiment. This page covers slice S1 of the
-programme (issue #552): the declaration and its check. The
-steps do not execute yet — the shape is proven checkable before
-it runs anything.
+and varied per experiment. This page covers slices S1–S2 of
+the programme (issue #552): the declaration and its check, and
+the language store the steps' language lives in. The steps do
+not execute yet — the shape is proven checkable before it
+runs anything.
 
 ## The declaration
 
 `design/flow.yaml` is written in the routes.yaml subset — block
 style, two-space indents, no YAML library involved. One
 top-level mapping, `steps:`, in declaration order — that order
-is the run order:
+is the run order. This is the shipped pipeline, declared
+against the bundled language store:
 
 ```yaml
 steps:
   gather:
     kind: harness          # harness | agent | command
     impl: assembly         # harness only: the registered impl
-    language: flow/gather-assembly   # optional for harness
+    language: flow-gather-assembly   # optional for harness
   understand:
     kind: agent
-    language: flow/understand        # required for agent
+    language: flow-understand        # required for agent
     needs: [packet, task]
     produces: [approach]
   implement:
     kind: agent
-    language: flow/implement
+    language: flow-implement
     needs: [task, approach]
     produces: [diff]
   prove:
     kind: harness
     impl: prove-cases
+    language: flow-prove
     needs: [diff]
     produces: [verdicts]
 ```
@@ -53,12 +56,27 @@ Each step names:
   the declaration's face.
 - **language** — a reference into the language store (a step's
   language is a bundled skill, #543): required for agent steps,
-  optional for harness steps. **variant** beside it selects a
-  variant file — `variant: terse` resolves
-  `flow/understand-terse`; the un-suffixed file is the shipped
-  variant. A reference resolves against the tree's own
-  `design/<ref>.md` first, then the bundled skills store
-  (`gameright doc skills` lists what the store carries).
+  optional for harness steps. The shipped steps' languages are
+  bundled: `flow-gather-assembly` and `flow-gather-agent` (the
+  gather step's two arms), `flow-understand`, `flow-implement`,
+  `flow-prove` — so the shipped pipeline above resolves against
+  a bare tree, no files of the tree's own needed. The store is
+  flat (one file per skill, named by its stem), so bundled
+  names take the `flow-<step>` form; a tree's own language file
+  stands at `design/<ref>.md` under either shape of name and
+  wins for its reference. **variant** beside a language selects
+  a variant file — `variant: terse` resolves
+  `flow-understand-terse`; the un-suffixed file is the shipped
+  variant. The bundled variants are `flow-understand-terse` and
+  `flow-gather-agent-terse`. An **experiment descriptor** (a
+  file naming `variants: {step: variant}`, passed with
+  `--experiment`) selects variants per step *without editing
+  the declaration* — the benchmark arm's data form; the read
+  names every selection it applied. Language is wording only:
+  a step's contract lives in the declaration, and no language
+  text can move it — which is what makes a variant delta a
+  measurement rather than a rewiring. `gameright doc skills`
+  lists what the store carries.
 - **owner** — `harness` or `project`. A project's own steps
   route into the pipeline beside the harness's as ordinary data
   under the same rules (a project's issue triage, its PR
@@ -84,8 +102,8 @@ seed more with a top-level `inputs:` list.
 ## The check
 
 ```
-gameright flow check [--root TREE] [--config PATH]
-gameright flow steps [--root TREE] [--config PATH]
+gameright flow check [--root TREE] [--config PATH] [--experiment PATH]
+gameright flow steps [--root TREE] [--config PATH] [--experiment PATH]
 ```
 
 `flow check` reads the declaration and judges its coherence
@@ -117,10 +135,12 @@ pipeline rather than a verdict.
 
 ## Where the slices go from here
 
-S2 binds the language store (step languages as bundled skills,
-variant resolution against the store); S3 binds the two core
-Gather implementations (deterministic assembly, frontier-agent
-gather); S4 the Understand/Implement runners and the per-step
-test rig; S5 the Prove binding on the prove-cases machinery
-(#545); S6 the benchmark matrix. The local gather-pick arm is
-a designed-for stretch item, out of the pre-Jan-1 core.
+S2 (landed) binds the language store: the step languages
+above stand in the bundled skills store, variant resolution
+runs against it by declaration and by experiment descriptor.
+S3 binds the two core Gather implementations (deterministic
+assembly, frontier-agent gather); S4 the Understand/Implement
+runners and the per-step test rig; S5 the Prove binding on
+the prove-cases machinery (#545); S6 the benchmark matrix.
+The local gather-pick arm is a designed-for stretch item, out
+of the pre-Jan-1 core.
