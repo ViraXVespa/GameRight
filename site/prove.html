@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 118 commands · sha256: 1cfdc41ff91aa47badfc6e8651d191943f2e634e7ef33cf72101ee0f85394f3d -->
+<!-- producer: gameright 0.3.2 · registry: 118 commands · sha256: 008f0101986b4edf4b87834c36d497133f9e7201154d156f443871b668a4b501 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -91,7 +91,7 @@ RESULT PASS commands=80 problems=0</pre>
 </article>
 <article class="card" id="cmd-prove-coverage" data-command="prove coverage">
 <h3><code>gameright prove coverage</code></h3>
-<p>Count a tree&#x27;s declared prove cases against its code map and its verdict ledger: per area the live, skipped and disabled cases standing for it; the uncovered areas; the unrouted cases (no route that can fire in this tree); the unproved cases (never run, stale since their last verdict, or standing failed); the judge kinds in use. One of the four coverage zeros — unreached shot states — is not counted yet and is rendered as not-counted on the verdict&#x27;s face. Nothing runs: this is a read over declarations and the ledger.</p>
+<p>Count a tree&#x27;s declared prove cases against its code map and its verdict ledger: per area the live, skipped and disabled cases standing for it; the uncovered areas; the unrouted cases (no route that can fire in this tree); the unproved cases (never run, stale since their last verdict, or standing failed); the judge kinds in use; and the shot states the tree declares — reached when a proved shot case&#x27;s flow stands for them, skipped when a reason is recorded, unreached and named otherwise. Nothing runs: this is a read over declarations, the ledger and the shot declarations.</p>
 <p class="label">What it produces</p>
 <p>The declared prove cases counted against the tree: per code-map area the live, skipped and disabled cases standing for it, the uncovered areas and the unrouted cases named, and the judge kinds in use — with unproved cases and shot states rendered as not-counted on the verdict&#x27;s face until the runner&#x27;s ledger and the shot cases land. Nothing runs; it is a read over declarations.</p>
 <p class="label">Who it is for</p>
