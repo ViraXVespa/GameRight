@@ -313,13 +313,16 @@ ACCESS: dict[str, object] = {
     # the gather step and writes the run record — a write, and
     # MCP refuses it like the other executing surfaces. flow
     # understand and flow implement execute their steps the
-    # same way — writes both.
+    # same way — writes both. flow prove executes the prove
+    # step — it runs the tree's cases, writes their verdicts
+    # to the ledger and the record — a write the same way.
     "flow about": "read",
     "flow check": "read",
     "flow steps": "read",
     "flow gather": "write",
     "flow understand": "write",
     "flow implement": "write",
+    "flow prove": "write",
 }
 
 

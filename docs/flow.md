@@ -5,11 +5,12 @@ Understand, Implement, Prove — is the harness's core loop.
 `gameright flow` makes the pipeline itself data: a tree declares
 its steps in `design/flow.yaml`, and the declaration can be
 checked for coherence before anything runs, toggled per step,
-and varied per experiment. This page covers slices S1–S4 of
+and varied per experiment. This page covers slices S1–S5 of
 the programme (issue #552): the declaration and its check,
 the language store the steps' language lives in, the first
-runnable step — the gather, under its two core arms — and
-the Understand/Implement runners that stand on its record.
+runnable step — the gather, under its two core arms — the
+Understand/Implement runners that stand on its record, and
+the Prove binding that closes the pipeline.
 
 ## The declaration
 
@@ -215,6 +216,49 @@ language it was assigned: a variant changed since the
 assignment refuses, naming both. A disabled step is
 recorded as skipped, with its why.
 
+## Running prove
+
+```
+gameright flow prove [--root TREE] [--config PATH] [--experiment PATH]
+    --task TEXT [--run ID] [--timeout SECONDS]
+```
+
+Prove is a harness step (S5): its verdicts come from the
+judging harness, so they stay comparable and stamped, and
+the binding is direct to the prove-cases machinery (#545)
+— the design's interim binding is unnecessary now that
+its runner, ledger and derivation have landed. The record
+names which registered implementation ran:
+
+- **prove-cases** — selection is by the change, and the
+  change is the run's own diff artefact: the changed paths
+  (and the deletion/rename statuses a path pattern cannot
+  see) are read out of the patch implement sealed, the
+  case universe — declared ∪ derived — is routed over
+  them, and the selected cases run through the shipped
+  runner into the tree's verdict ledger
+  (`design/prove-ledger.jsonl`). With the diff a recorded
+  absence (implement off), the run is a baseline capture:
+  every live case runs.
+- **prove-umbrella** — the interim binding: the
+  `prove prove` umbrella over the working tree, same
+  ledger.
+
+The product is the verdicts artefact
+(`flow-runs/<run-id>/verdicts.md`), *read back from the
+ledger* — each run case's latest row, with its failure
+classes and the judging install's stamp — so the record's
+outcome and the ledger's standing verdict are the same
+fact read twice. Verdicts the runner could not record are
+not verdicts: a failed step names the problem, and no
+artefact is fabricated over them. The artefact carries
+the coverage read's four zeros after the run, and its
+outcome word is the run's prove verdict: **PASS** when
+the judged cases all stand passed, **FAIL** with its
+classes when any case fails or cannot run, **UNPROVED**
+when nothing was judged. A disabled prove is recorded as
+skipped with its why, and the run ends unproved.
+
 ## Where the slices go from here
 
 S2 (landed) binds the language store: the step languages
@@ -224,7 +268,9 @@ S3 (landed) binds the two core Gather implementations above.
 S4 (landed) binds the Understand/Implement runners above
 and the per-step test rig (declaration/refusal, record
 schema, the Understand symptom/cause fixtures, the
-Implement recorded-fixture replay). S5 brings the Prove
-binding (#545); S6 the benchmark matrix. The local
-gather-pick arm is a stretch item, out of the pre-Jan-1
-core.
+Implement recorded-fixture replay). S5 (landed) binds the
+Prove step above and its rig (verdict fidelity against the
+ledger, the baseline capture, the no-setup tree, the
+failing case's classes). S6 brings the benchmark matrix.
+The local gather-pick arm is a stretch item, out of the
+pre-Jan-1 core.
