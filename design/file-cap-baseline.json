@@ -743,7 +743,15 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/gates.py",
-    "bytes": 46156
+    "bytes": 46284,
+    "raises": [
+      {
+        "from": 46156,
+        "to": 46284,
+        "reason": "#580: the not-a-project token fix (2-line comment + longer field key in gates.py; the distinctness test pins in test_gates.py)",
+        "issue": "#580"
+      }
+    ]
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/lint.py",
@@ -783,7 +791,15 @@
   },
   {
     "path": "packages/gameright-godot/tests/test_gates.py",
-    "bytes": 32377
+    "bytes": 33000,
+    "raises": [
+      {
+        "from": 32377,
+        "to": 33000,
+        "reason": "#580: the not-a-project token fix (2-line comment + longer field key in gates.py; the distinctness test pins in test_gates.py)",
+        "issue": "#580"
+      }
+    ]
   },
   {
     "path": "packages/gameright-godot/tests/test_lint.py",
