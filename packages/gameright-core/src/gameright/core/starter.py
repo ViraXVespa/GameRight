@@ -56,7 +56,7 @@ Plus the opt-in modules of #139's menu, each individually
 selectable with ``--module``: nothing unselected is written,
 routed, or indexed.
 
-Four disciplines govern the whole run:
+Five disciplines govern the whole run:
 
 - **Generated files come from their owning commands, never
   from static starter text.** The roadmap is created by
@@ -101,6 +101,17 @@ Four disciplines govern the whole run:
   class, proposed destination) and writes nothing. That is
   #139's migration rule: worksheet first, moves later, by
   hand, with the worksheet in view.
+- **The starter creates its own root** (issue #567). Root
+  resolution demands a project marker, and this command is
+  the one that creates the markers: run bare in an empty
+  directory — the documented clean case — no root resolves
+  from the working directory's ancestors, so the working
+  directory itself is the root and the run says so on its
+  face. Every other command keeps the plain no-root
+  refusal; the fallback is this handler's alone, it is the
+  caller's own directory (never an invented parent — the
+  #137 lesson stands), and it changes only where the
+  lay-down anchors, never what it writes.
 
 The run finishes by proving its own work: the prescribed
 checks (``prove load-graph``, ``doc code-map check``,
@@ -133,7 +144,7 @@ from pathlib import Path
 
 from . import cisetup, routegen
 from .agentroutes import PRESETS, RouteError
-from .found import Found, _missing_root, _rel, _root, read_routes
+from .found import Found, _missing_root, _rel, _root, _tree_root_from, read_routes
 from .registry import load_registry
 from .routedecl import Profile, Route, declared_routes
 
@@ -2995,11 +3006,35 @@ def classify_tree(root) -> Found:
 # ---------------------------------------------------------------------------
 
 
+def _starter_root(ctx) -> tuple[Path, bool]:
+    """The starter's root, and whether the run created it.
+
+    Every other command resolves its root by the marker walk
+    and refuses plainly when no ancestor carries a marker
+    (issue #137). The starter is the one exception, because
+    it is the command that creates the markers: run bare in
+    an empty directory — the documented clean case — no root
+    can resolve, and refusing there makes the lay-down
+    impossible in its in-place form (issue #567). So when no
+    --root was given and no root resolves, the working
+    directory itself is the root. The fallback is the
+    caller's own directory, never an invented parent, and it
+    changes only where the lay-down anchors, never what it
+    writes."""
+    if getattr(ctx.args, "root", None):
+        return _root(ctx), False
+    cwd = Path.cwd().resolve()
+    root = _tree_root_from(cwd)
+    if root is not None:
+        return root, False
+    return cwd, True
+
+
 def starter(ctx):
     """Lay down the design/protocol starter (or, with
     --classify, print the classification worksheet for an
     existing corpus)."""
-    root = _root(ctx)
+    root, created = _starter_root(ctx)
     if getattr(ctx.args, "classify", False):
         found = classify_tree(root)
     else:
@@ -3016,6 +3051,27 @@ def starter(ctx):
             agents=tuple(getattr(ctx.args, "agent", None) or ()),
             roadmap_mode=getattr(ctx.args, "roadmap_mode", None) or "milestones",
             force=bool(getattr(ctx.args, "force", False)),
+        )
+    if created:
+        # The self-created root is said on the run's face,
+        # ahead of the run's own lines: no ancestor carried a
+        # marker, so this directory is the root by the
+        # starter's own act, not by resolution.
+        found = Found(
+            lines=[
+                "root: no project root resolved from the working "
+                f"directory — no ancestor of {root} carries a "
+                "project marker — so the working directory "
+                "itself is the root: the starter creates its "
+                "own root here (the documented clean case).",
+                *found.lines,
+            ],
+            status=found.status,
+            fields={
+                **found.fields,
+                "root": str(root),
+                "root_source": "working-directory",
+            },
         )
     ctx.out.extend(found.lines)
     return found.status, dict(found.fields)
