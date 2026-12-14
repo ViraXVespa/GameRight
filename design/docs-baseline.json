@@ -85,7 +85,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 25875,
+    "bytes": 28603,
     "raises": [
       {
         "from": 22672,
@@ -97,6 +97,12 @@
         "from": 22913,
         "to": 25875,
         "reason": "Prove programme S1 (issue #545), re-banked on the merged tree: docs/prove.md gains the prove-cases declaration and coverage section the two new commands document.",
+        "issue": "#545"
+      },
+      {
+        "from": 25875,
+        "to": 28603,
+        "reason": "Prove programme S2 (issue #545): docs/prove.md gains the case runner and verdict ledger section the slice documents",
         "issue": "#545"
       }
     ]
