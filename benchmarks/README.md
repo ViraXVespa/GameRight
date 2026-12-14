@@ -42,6 +42,12 @@ session is recorded in the `agent.agent_message_token_usage` table
 (`agent_id`, `message_id`, `input_tokens`, `output_tokens`); summing one
 benchmark agent's rows by its `agent_id` gives that run's totals.
 
+The suite's sessions run on the Muse runtime — the runtime whose
+records these are. The model is the hub's campaign choice: one model
+for every session of a batch (Confounds), named on every row
+(`--model`). A row produced by another runtime names that runtime's
+instrument instead (The instrument is named).
+
 Semantics, stated once and used everywhere:
 
 - **Input tokens** = the total tokens processed across the session,
@@ -69,7 +75,8 @@ two counters into one median. A comparison whose arms name a counter
 names each counter, and cross-instrument figures are not silently
 combined. Rows already in the record predate the field. They are the
 Muse source named above and are not backfilled. An empty instrument
-on those rows means that source.
+on those rows means that source. New rows from the suite's own Muse
+sessions name the instrument `muse:agent.agent_message_token_usage`.
 
 `benchmarks/token_usage.py` reads a Grok Build session through
 `grok usage` and emits the row's token fields with the instrument
@@ -255,7 +262,7 @@ of restating it.
 session of the run.** The run environment is a Python virtual
 environment the hub creates fresh for the run, at
 `benchmarks/work/<subject-id>/run-env/` in the benchmark work
-area (the runner derives the work-area root from its own
+area — created with `python3 -m venv` at that path (the runner derives the work-area root from its own
 location; `--work-root` and `$GAMERIGHT_BENCH_WORK` move the
 whole area, this environment included). The hub dispatches the
 setup session — and later every with-arm job cell of the run —
@@ -381,7 +388,12 @@ recorded that way.
 Adoption is real work, so the benchmark charges for it. For each tier, a
 **setup agent** configures one pristine clone, and that session's token
 usage (same source, summed by its `agent_id`) is recorded as the tier's
-**setup cost** — a one-time cost per project.
+**setup cost** — a one-time cost per project. One setup session
+per tier is the measurement; a campaign may decide a replicate
+set for a line — the guard's 0.1.6 line ran three sessions per
+tier (#190) — in which case every tier of that line runs the
+same count, and the summary reports the median of the sessions
+recorded.
 
 **A setup stands.** A tier's setup is run once per subject per
 GameRight version line, and the golden it produces is the starting
@@ -455,7 +467,16 @@ prompt text is also kept with the setup record in the benchmark work
 area.)
 
 After a setup session completes, the runner snapshots its tree as that
-tier's golden starting state (`runner.py snapshot-setup`). The suite's
+tier's golden starting state (`runner.py snapshot-setup --subject
+<subject-id> --tier <tier> --from <tree>`, with `--arena-path` when
+the tier relocated the path a check needs re-pointed). A golden
+lives at `benchmarks/work/<subject-id>/golden/<tier>/`, and its
+snapshot record at `benchmarks/work/<subject-id>/golden/<tier>.json`
+— the record carries the re-pointed path in its `arena_path` slot.
+A golden stands when its directory and its snapshot record are
+both present in the work area; the hub checks both before running
+cells from it, and reads the check's re-pointed path from the
+snapshot record. The suite's
 `setup-manifest.md` is the yardstick the hub uses to verify a snapshot is
 complete — it is **never** given to the setup agent.
 
@@ -510,10 +531,13 @@ this one.
 
 ## Running trials (the procedure)
 
-1. **Prepare.** `runner/runner.py clone` fetches the subject at its pinned
-   commit. For job runs: `runner.py prepare --arm without` makes a fresh
+1. **Prepare.** `runner/runner.py clone --subject <subject-id>
+   --dest <path>` fetches the subject at its pinned
+   commit. For job runs: `runner.py prepare --subject <subject-id>
+   --arm without` makes a fresh
    pristine copy; `--arm with-simple` / `--arm with-full` copies the
-   tier's golden snapshot.
+   tier's golden snapshot. Prepare writes to the runner's default
+   run-tree path unless `--dest` says otherwise.
 2. **Setup (once per tier).** First, if the run has no environment
    yet, create the run environment (The install topology). If the
    tier's golden already stands for the line being measured, no
@@ -621,14 +645,19 @@ The program the suite is executing (issue #110, from the #109
 identity audit's ruling R8=B: the "token-efficient" claim stays;
 the work is making it provable). A **cell** is one
 subject × battery × arm combination at one GameRight version.
-Cells are owed, run, or quotable — never blurred:
+Cells are owed, run, or quotable — never blurred. A campaign is
+not a single version line: each subject runs at the version its
+own record pins — for cells from standing goldens, the golden's
+version — and the Publication rule's currency test reads each
+subject's numbers against the current published line, labelled
+with their version:
 
 | Subject | Battery | Arms | Status |
 | --- | --- | --- | --- |
 | open-rpg-guard (Godot) | code-change job, prompts A + B | without / with-simple / with-full | Run at 0.1.1 (3/arm/prompt, all CLI-only †, full tier a partial configuration by the current definition) and re-run complete at 0.1.6 — #191 (with-full from the tightened-definition trial, #189; without and with-simple run 2026-12-09, all CLI-only †). At 0.1.6 prompt A holds 3/3 in every arm and with-arms are cheaper (see results/SUMMARY.md); prompt B's success collapsed in the without and with-simple arms (0/3 each — every behavioural assertion passed, the changelog entry's exact form failed) while with-full held 3/3. |
 | attrs-boot (Python, generic path) | boot-context battery (five orientation questions) | without / with-boot | First measured under #97 at 0.1.5, n=1 per arm, against the harness. Replicated 2026-12-09 at 0.1.6, n=3 per arm, all runs 5/5 — direction unchanged (see results/SUMMARY.md). |
 | [Microverse](https://github.com/KsanaDock/Microverse) (Godot) | orientation battery (Job A) + code-change job (Job B) | without / with-boot (A); without / with-simple / with-full (B) | Authored 2026-12-13 (#497) as the suite's one main comprehensive subject for this run — a real AI-companion game messy in all three dimensions at once: six scripts over the size cap (the largest 90,904 bytes), a foreign `script/` layout, and no mapped areas. Cells owed; no runs recorded yet. Thanks to KsanaDock for publishing Microverse under MIT, which is what makes it usable as a benchmark subject. |
-| every with-arm above | — | with arms with the MCP surface attached and verified | **Owed** — #188. Runnable under the corrected bar (ruling, 2026-12-13; see Environment control): every with-arm row recorded to date is CLI-only (†), and the MCP-enabled re-run has not yet been recorded. |
+| every with-arm above | — | with arms with the MCP surface attached and verified | **Owed** — #188. Runnable under the corrected bar (ruling, 2026-12-13; see Environment control): every with-arm row recorded to date is CLI-only (†), and the MCP-enabled re-run has not yet been recorded. The re-run covers the with-arm cells only, run from the standing goldens at each golden's version (The setup phase, *The install when a setup stands*); the without rows stand as recorded. |
 
 Setup costs are cells too: one row per setup session per tier.
 Run at n=3 per tier on the 0.1.6 line (#190, 2026-12-09); the
