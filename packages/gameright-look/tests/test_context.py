@@ -120,44 +120,6 @@ class PacketTests(unittest.TestCase):
         self.assertIn("No matches", joined)
         self.assertIn("design/routes.yaml", packet.missing)
 
-    def test_missing_root_disclosed_when_target_matches_commands(self):
-        # Issue #554: the disclosure used to ride only on the
-        # zero-match path, so a target matching registry commands
-        # produced a packet indistinguishable from a bare tree's.
-        missing = Path(self._tmp.name) / "does-not-exist"
-        packet = build_packet(missing, "changelog", self.registry)
-        self.assertGreater(packet.matches, 0)
-        self.assertEqual(packet.found, [])
-        joined = "\n".join(packet.lines)
-        disclosure = f"Root not found: {missing} is not a directory."
-        self.assertIn(disclosure, joined)
-        self.assertEqual(joined.count("Root not found:"), 1)
-        # The disclosure is in the header block, ahead of the matches.
-        self.assertLess(
-            packet.lines.index(disclosure), packet.lines.index("## Commands")
-        )
-
-    def test_missing_root_disclosed_for_empty_target(self):
-        missing = Path(self._tmp.name) / "does-not-exist"
-        packet = build_packet(missing, "", self.registry)
-        self.assertIn(
-            f"Root not found: {missing} is not a directory.",
-            "\n".join(packet.lines),
-        )
-
-    def test_existing_bare_root_with_matching_target_names_no_root_error(self):
-        # An existing directory that is not a project keeps its
-        # standing behaviour on the matched path too: sources read
-        # as none, missing named, and no root error — the directory
-        # exists, so "Root not found" would be a false claim.
-        empty = Path(self._tmp.name) / "empty"
-        empty.mkdir()
-        packet = build_packet(empty, "changelog", self.registry)
-        self.assertGreater(packet.matches, 0)
-        joined = "\n".join(packet.lines)
-        self.assertNotIn("Root not found:", joined)
-        self.assertIn("sources read: none", joined)
-
     def test_empty_root_degrades_without_crashing(self):
         empty = Path(self._tmp.name) / "empty"
         empty.mkdir()
@@ -204,29 +166,6 @@ class CliBudgetTests(unittest.TestCase):
         self.assertGreater(len(detail_lines), 30)
         self.assertIn("combat filler line 4 8", detail_lines)
         self.assertNotIn("combat filler line 4 8", kept)
-
-    def test_missing_root_disclosed_via_cli_from_inside_a_tree(self):
-        # Issue #554's reproduction at the CLI face: run from inside
-        # a real tree (whose content a silently-ignored --root would
-        # leak) with a matching target and a nonexistent --root. The
-        # packet must say the root does not exist and carry none of
-        # the surrounding tree's content.
-        tree = make_tree(Path(self._tmp.name) / "leaktree")
-        missing = Path(self._tmp.name) / "definitely-not-a-tree-xyz"
-        cwd = os.getcwd()
-        os.chdir(tree)
-        try:
-            code, output = self.run_cli(
-                ["look", "context", "changelog", "--root", str(missing)]
-            )
-        finally:
-            os.chdir(cwd)
-        self.assertEqual(code, 0)
-        self.assertIn(f"Root not found: {missing} is not a directory.", output)
-        self.assertIn("sources read: none", output)
-        self.assertNotIn("Melee combat resolution", output)
-        self.assertNotIn("CM-combat-melee", output)
-        self.assertTrue(output.splitlines()[-1].startswith("RESULT INFO"))
 
     def test_unknown_target_via_cli_is_info_and_exit_zero(self):
         code, output = self.run_cli(

@@ -16,8 +16,7 @@ Sources are declared, not discovered by convention creep: the first
 existing candidate wins, and absent sources are named in the packet —
 never an error. An unknown target or a missing root still returns a
 plain-words packet with status INFO, and a missing root is disclosed
-in the packet's header block on every path — matched or not — so a
-mistyped ``--root`` never reads like a bare tree's honest answer.
+in the header block on every path — matched or not (issue #554).
 """
 from __future__ import annotations
 
@@ -247,14 +246,7 @@ def build_packet(root, target: str, registry) -> Packet:
     header = [
         f"# Context packet: {target}",
         f"root: {root}",
-    ]
-    if not root_ok:
-        # The disclosure rides in the header itself, on every path:
-        # a packet that matched registry commands used to carry no
-        # line saying the root does not exist, so a mistyped --root
-        # read exactly like a bare tree's honest answer (issue #554).
-        header.append(f"Root not found: {root} is not a directory.")
-    header += [
+        *([f"Root not found: {root} is not a directory."] if not root_ok else []),
         f"sources read: {', '.join(packet.found) if packet.found else 'none'}",
         f"sources missing: {', '.join(packet.missing) if packet.missing else 'none'}",
     ]

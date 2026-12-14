@@ -723,13 +723,19 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
-    "bytes": 42641,
+    "bytes": 43565,
     "raises": [
       {
         "from": 42032,
         "to": 42641,
         "reason": "Trace G code-map advice and Trace F generated changelog example add lines under the cap bank; both are issue #539's in-scope string corrections",
         "issue": "#539"
+      },
+      {
+        "from": 42641,
+        "to": 43565,
+        "reason": "Issue #585: the empty-map refusal wording in codemap.py (shared _no_rows_refusal helper for patch and sweep) and its mandated wording pins in test_codemap.py; prose trimmed and the two refusal sites factored before banking the remainder.",
+        "issue": "#585"
       }
     ]
   },
@@ -775,7 +781,15 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_codemap.py",
-    "bytes": 40634
+    "bytes": 42496,
+    "raises": [
+      {
+        "from": 40634,
+        "to": 42496,
+        "reason": "Issue #585: the empty-map refusal wording in codemap.py (shared _no_rows_refusal helper for patch and sweep) and its mandated wording pins in test_codemap.py; prose trimmed and the two refusal sites factored before banking the remainder.",
+        "issue": "#585"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/tests/test_doc.py",
@@ -947,7 +961,15 @@
   },
   {
     "path": "packages/gameright-look/src/gameright/look/context.py",
-    "bytes": 13304
+    "bytes": 13390,
+    "raises": [
+      {
+        "from": 13304,
+        "to": 13390,
+        "reason": "look/context.py +86 bytes: the one-line header disclosure itself (issue #554) after comment and docstring trims; test debt paid in full by splitting the new tests into test_context_root.py",
+        "issue": "#554"
+      }
+    ]
   },
   {
     "path": "packages/gameright-look/src/gameright/look/look.py",
