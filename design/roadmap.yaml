@@ -237,6 +237,20 @@ items:
       verdicts on every arm and unusable results logged as first-class
       data. The local-model Gather arm is a stretch goal beyond this
       programme, not a cell in its matrix.
+  - id: flow-reentry-loop
+    title: "Flow: the one-corrective-edit / implement re-entry loop"
+    pillar: P4
+    issue: 611
+    status: planned
+    group: guip
+    want: >-
+      The GUIP discipline's bounded loop, named as #552 S5's remainder and
+      filed by the forgot-to-build audit (2026-12-14): a run whose Implement
+      step fails verification gets one corrective edit and a re-entry into
+      Implement under the same run — the edit and the re-attempt first-class
+      in the run record, the discipline's counting read from the records,
+      a second failure terminal. S4's terminal-state rule forbids the naive
+      form; the slice designs the re-entry against it.
   - id: agent-routes
     title: "Agent routes: Local / Cloud / Web incorporations, generated per agent"
     pillar: P4
