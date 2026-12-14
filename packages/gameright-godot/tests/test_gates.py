@@ -242,13 +242,27 @@ class DegradationTests(unittest.TestCase):
             build_gate(self.root),
         ):
             self.assertEqual(found.status, "INFO")
-            self.assertEqual(found.fields.get("godot"), "missing")
+            # The token names the project file: the binary was never
+            # sought on this path, so godot=missing would lie (#580).
+            self.assertEqual(found.fields.get("project_godot"), "missing")
+            self.assertNotIn("godot", found.fields)
 
     def test_project_without_godot_is_info(self):
         make_project(self.root)
         found = gd_load(self.root, files=["good.gd"], godot="/no/such/godot")
         self.assertEqual(found.status, "INFO")
         self.assertEqual(found.fields.get("godot"), "missing")
+        self.assertNotIn("project_godot", found.fields)
+
+    def test_missing_binary_and_missing_project_render_distinctly(self):
+        # Trace X's pin: the two refusals must not share a token —
+        # each names the thing that is actually missing (#580).
+        no_project = gd_load(self.root)
+        make_project(self.root)
+        no_binary = gd_load(self.root, files=["good.gd"], godot="/no/such/godot")
+        self.assertNotEqual(no_project.fields, no_binary.fields)
+        self.assertEqual(no_project.fields.get("project_godot"), "missing")
+        self.assertEqual(no_binary.fields.get("godot"), "missing")
 
     def test_smoke_door_without_routes_is_info(self):
         make_project(self.root)
