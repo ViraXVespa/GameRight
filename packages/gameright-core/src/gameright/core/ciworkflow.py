@@ -63,7 +63,8 @@ from .cisteps import _job_setup_steps, _run_lines
 # Surface keys in job order, in the workflow and the report.
 SURFACE_ORDER = (
     "changelog", "roadmap", "code-map", "contracts", "load-graph",
-    "routes", "tasks", "file-cap", "script-cap", "deps", "prove",
+    "routes", "claims", "decisions", "gates", "tasks", "file-cap",
+    "script-cap", "deps", "prove",
 )
 
 # Surfaces detected and reported but deliberately given no job:
@@ -209,6 +210,18 @@ _JOB_BUILDERS = {
     "routes": lambda: _plain_job(
         "routes", "Check the route files against their declaration",
         "gameright setup starter --check --root .",
+    ),
+    "claims": lambda: _plain_job(
+        "claims", "Check the claims",
+        "gameright status claims-check --root .",
+    ),
+    "decisions": lambda: _plain_job(
+        "decisions", "Check the decisions register",
+        "gameright status decisions-check --root .",
+    ),
+    "gates": lambda: _plain_job(
+        "gates", "Check the gates registry",
+        "gameright status gates-check --root .",
     ),
     "tasks": lambda: _plain_job(
         "tasks", "Check the task files", "gameright doc task check --root ."

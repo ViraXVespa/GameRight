@@ -186,13 +186,29 @@ def _case_entry(case_id: str, spec: object) -> tuple[Case | None, str]:
     Anything the format cannot carry is refused here, in words,
     rather than ignored in silence downstream (the ruleset's
     _rules_entry discipline)."""
-    if not isinstance(case_id, str) or not case_id.strip() or case_id.split() != [case_id]:
+    if (
+        not isinstance(case_id, str)
+        or not case_id.strip()
+        or case_id.split() != [case_id]
+        or ":" in case_id
+    ):
         return None, (
             f"{PROVE_CASES_FILE}: a case is named {case_id!r} — "
             "write each case's name as one word (letters, digits, "
-            "hyphens; kind:name if the tree wants kinds)"
+            "hyphens; a kind rides inside the word — shot-pause, "
+            "never shot:pause, because the grammar reads a colon "
+            "as the split between a key and its value)"
         )
     if not isinstance(spec, dict):
+        if isinstance(spec, str) and spec.rstrip().endswith(":"):
+            return None, (
+                f"{PROVE_CASES_FILE}: the entry for case "
+                f"{case_id!r} is the text {spec!r} — the tail of "
+                f"a colon name ({case_id}:{spec}), and a case "
+                "name is one word: write it hyphenated "
+                f"({case_id}-{spec.rstrip(':')}) and indent its "
+                "settings under that name"
+            )
         return None, (
             f"{PROVE_CASES_FILE}: the entry for case {case_id!r} "
             f"is {spec!r}, not a mapping of settings — write it "
