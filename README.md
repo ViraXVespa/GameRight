@@ -265,14 +265,15 @@ single source of truth; the block below is generated from it by
 ![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ViraXVespa/GameRight/main/roadmap-badge.json)
 
 <!-- roadmap:begin -->
-**15 of 16 pieces done (94%), and 0 in the holding pen (5 done).** The plan is complete — the roadmap is in its stretch phase.
+**16 of 38 pieces done (42%), and 3 in the holding pen (5 done), and 3 stretch items beyond the plan.**
 
-█████████░ 94%
+████░░░░░░ 42%
 
 - P1 — The harness: 10 of 10 done (Done)
 - P2 — Portability in practice: 3 of 3 done (Done)
-- P3 — Reach and discovery: 2 of 3 done (In Progress)
-- Holding pen — 0 open (5 done), not yet assigned to a pillar
+- P3 — Reach and discovery: 0 of 0 done (Stretch)
+- P4 — The completion programme: 3 of 25 done (In Progress)
+- Holding pen — 3 open (5 done), not yet assigned to a pillar
 
 Full roadmap: [ROADMAP.md](ROADMAP.md)
 <!-- roadmap:end -->
