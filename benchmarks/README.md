@@ -597,7 +597,13 @@ against a fixed key (a run succeeds only at full marks), arms
 and GameRight commands). Its cells have no prepare step: they
 are dispatched in place into the standing adopted tree, whose
 state the hub verifies before each cell (the attrs subject's
-job card states the rule). It measures session orientation — the
+job card states the rule). Where the battery runs on a pristine
+clone instead of an adopted tree (the Microverse subject's
+Job A), the mechanics differ — a fresh pristine copy per cell,
+prepared as a without cell's tree is, the cell dispatched in
+place into it, the environment verified as a with arm
+(`check-env --arm with-boot`) — and that subject's job card
+states them. It measures session orientation — the
 job every session starts with — where the code-change battery
 measures a work job. The two batteries' numbers are never
 blended, and a subject's seams (size, doc quality, layout fit)

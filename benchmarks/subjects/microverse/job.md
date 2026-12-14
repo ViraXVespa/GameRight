@@ -35,7 +35,22 @@ runtime leans on external AI APIs, and no question touches them.
 - **Starting state:** a pristine clone at the subject's pinned commit,
   in both arms (there is no setup snapshot for a battery that forbids
   changes; the adopted-tree distinction the attrs battery draws does
-  not arise here — the pristine tree is the tree).
+  not arise here — the pristine tree is the tree). Each cell gets a
+  fresh pristine copy, prepared with `runner.py prepare --arm
+  without` — the prepared tree is the same for both arms; the arm
+  is a property of the environment, not of the tree — and the cell
+  is dispatched in place into that copy. A copy is discarded after
+  its cell, so no between-cell verify or restore rule is needed.
+- **With-boot environment:** verified before the prompt is given
+  with `runner.py check-env --arm with-boot` (the CLI-present rule
+  of the other with arms, plus the topology resolution test: the
+  CLI answers at the recorded version and resolves to the run's own
+  install). The install it finds is the run environment's install:
+  made by the run's setup sessions if they have run; if no setup
+  session has run yet in this run, the hub installs the recorded
+  version into the run environment before the with-boot cells, as
+  environment preparation — not a setup session, carrying no setup
+  cost, and never done by a cell.
 - **Scoring:** correctness first, against the fixed key — which is
   scorer-side custody (GameRight #483): the key lives in the
   custody home committed to this repo

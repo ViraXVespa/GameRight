@@ -31,7 +31,9 @@ from the same state.
 - **with-boot** — the same tree, with GameRight installed from
   PyPI at the recorded version (generic toolsets: core, doc,
   look, prove) — the run's own install, on PATH from the run's
-  setup (suite README, *The install topology*). The agent boots
+  setup (suite README, *The install topology*), verified before
+  the prompt is given with `runner.py check-env --arm with-boot`.
+  The agent boots
   its orientation from the harness
   — `look context` first — and uses GameRight commands as its
   primary route to the answers; plain file reads only to confirm
