@@ -466,6 +466,9 @@
     },
     "status report": {
       "produces": "The finished status report in Vira's fixed template, rendered in one run: the packet's two clocks (the countdown to the nearest declared deadline, the span since the last report), Active Work lifted from the driver checkpoint's machine-lifted block, Completed Work per repo with its roadmap-progress delta, and the Progress lines — the per-repo notable bullets are the only hand-written input, and any field the run cannot source is a plain-words refusal instead of a blank."
+    },
+    "flow prove": {
+      "produces": "One run of the declared pipeline's prove step, standing in the run record (flow-runs/<run-id>/record.json) beside the verdicts artefact. The step is a harness step binding directly to the prove-cases machinery: selection is by the change read out of the run's diff artefact, the selected cases run through the shipped runner into the tree's verdict ledger, and the verdicts artefact is read back from that ledger — each case's standing verdict with its failure classes and the judging install's stamp — beside the coverage read's four zeros and the outcome word (PASS, FAIL, or UNPROVED). The interim prove-umbrella binding runs the prove umbrella over the working tree instead. Verdicts the runner cannot record record a failed step, never a fabricated artefact; a disabled prove is recorded as skipped and the run ends unproved."
     }
   },
   "departments": {
