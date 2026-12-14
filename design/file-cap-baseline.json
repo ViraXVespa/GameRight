@@ -29,7 +29,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 48072,
+    "bytes": 48435,
     "raises": [
       {
         "from": 35011,
@@ -96,6 +96,12 @@
         "to": 48072,
         "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
         "issue": "#552"
+      },
+      {
+        "from": 48072,
+        "to": 48435,
+        "reason": "issue #557 slice S4: skills.py gains the route dimension (Routes header, variant files, deterministic resolution) and definitions.py gains the doc skills --route argument; the test growth was cut instead (the skills tests split under the floor)",
+        "issue": "#557"
       }
     ]
   },
@@ -240,6 +246,18 @@
         "to": 21227,
         "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
         "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/skills.py",
+    "bytes": 13800,
+    "raises": [
+      {
+        "from": null,
+        "to": 13800,
+        "reason": "issue #557 slice S4: skills.py gains the route dimension (Routes header, variant files, deterministic resolution) and definitions.py gains the doc skills --route argument; the test growth was cut instead (the skills tests split under the floor)",
+        "issue": "#557"
       }
     ]
   },
