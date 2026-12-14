@@ -499,6 +499,7 @@ class SurfaceTests(unittest.TestCase):
                 "flow check",
                 "flow gather",
                 "flow implement",
+                "flow prove",
                 "flow steps",
                 "flow understand",
             ],
@@ -510,11 +511,16 @@ class SurfaceTests(unittest.TestCase):
         # so it classifies as write — the reads keep theirs.
         # S4's runners execute steps and write the record the
         # same way, so they classify as write beside it.
+        # S5's prove runner executes the prove step — it
+        # runs the tree's cases, writes their verdicts to
+        # the ledger and the step's entry to the record —
+        # a write the same way.
         registry = load_registry()
         for command in registry.commands("flow"):
             if command.id in (
                 "flow gather",
                 "flow implement",
+                "flow prove",
                 "flow understand",
             ):
                 self.assertTrue(
