@@ -73,11 +73,12 @@ produces, section by section.
 GameRight is installed tooling, not vendored code: the game
 repo does not carry a copy of it. Install the metapackage, or
 the toolsets the project uses, per [install.md](install.md).
-Install the latest published release — do not pin it:
-GameRight is latest-always, and a pinned install strands a
-project on a stale harness; the version a machine runs is the
-one its setup record reports (`gameright --version`), never a
-pin a repo carries.
+Install the latest published release: GameRight is
+latest-always, and the default path installs the current
+release and updates automatically. A project may pin the
+version it uses as its own opt-in; pinning is never a
+requirement. The version a machine runs is the
+one its setup record reports (`gameright --version`).
 
 Then finish the machine setup: the tools shell out to external
 programs (Godot 4, ffmpeg, Tesseract, …) declared in

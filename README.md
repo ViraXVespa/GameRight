@@ -174,9 +174,10 @@ Set up GameRight in this game repo.
    project is not a Godot project, install only the generic
    toolsets instead: `pip install gameright-core gameright-look
    gameright-prove gameright-doc gameright-media gameright-img`.
-   Install the latest published release — do not pin it:
-   GameRight is latest-always, and a pinned install strands a
-   project on a stale harness. Then run `gameright --version`
+   Install the latest published release: GameRight is
+   latest-always, and a setup runs the current release — pin
+   the version only if I ask for a pin; a pin is a project's
+   own choice, never a requirement. Then run `gameright --version`
    and keep the version for your report: a setup that cannot
    name its tool version cannot be reproduced or compared.
 2. Read GameRight's adoption guide and follow it:
