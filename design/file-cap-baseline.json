@@ -109,7 +109,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 31019,
+    "bytes": 30944,
     "raises": [
       {
         "from": 21915,
