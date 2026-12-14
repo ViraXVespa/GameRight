@@ -9,7 +9,7 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 | Subject | Arm | Scenario | Runs | Complete | Success rate | Median total tokens (successful) | Mutations caught (all runs) |
 |---|---|---|---|---|---|---|---|
 | prove-godot-harbor | with-skills | shared | 2 | 2 | 2/2 | — | 12/12 |
-| prove-python-ledger | with-skills | shared | 2 | 2 | 2/2 | — | 10/10 |
+| prove-python-ledger | with-skills | shared | 3 | 3 | 3/3 | 856172 over 3 | 15/15 |
 
 ## Per-cell detail
 
@@ -22,6 +22,7 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 - rep 1: complete — usability usable; coverage zeros (uncovered 0, unrouted 0, unproved 0, unreached 0) over 5 cases; clean pass; mutations 5/5 caught (missed: none); tokens in 851411 / out 4761; tool calls 48.
 - rep 2: complete — usability usable; coverage zeros (uncovered 0, unrouted 0, unproved 0, unreached 0) over 5 cases; clean pass; mutations 5/5 caught (missed: none); tokens in 620100 / out 3806; tool calls 22.
+- rep 3: complete — usability usable; coverage zeros (uncovered 0, unrouted 0, unproved 0, unreached 0) over 5 cases; clean pass; mutations 5/5 caught (missed: none); tokens in 1420864 / out 9252; tool calls 72.
 
 ## Unusable results
 
