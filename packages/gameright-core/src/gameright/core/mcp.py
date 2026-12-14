@@ -22,8 +22,10 @@ schema before dispatch — plus the ``gameright_server`` root, whose
 ``server_info`` op names the server and its surface shape. Dispatch
 enters the same handlers the CLI dispatches to, through the CLI's
 own parser, so defaults, choices and coercion are the parser's, not
-a second implementation. The result text is the command's contract
-output (body + RESULT line), exactly what a CLI caller sees.
+a second implementation, and through the CLI's own handler-invocation
+layer (``judge.dispatch``), so the judging-installs gate binds and
+stamps identically by either door. The result text is the command's
+contract output (body + RESULT line), exactly what a CLI caller sees.
 
 Posture, mirroring ``dd mcp``: **read-only by default**. A call whose
 command writes refuses plainly in the result; ``--write`` allows the
@@ -61,7 +63,7 @@ import traceback
 import weakref
 from typing import TextIO
 
-from . import __version__, contract, found, generate
+from . import __version__, contract, generate, judge
 from .registry import Command, Context, Registry
 
 PROTOCOL_VERSION = "2024-11-05"
@@ -418,14 +420,12 @@ def _dispatch(registry: Registry, command: Command, arguments: dict) -> dict:
 
     def body(out: contract.Reporter) -> tuple[str, dict]:
         ctx = Context(command, parsed, out, registry)
-        try:
-            return handler(ctx)
-        except found.RootRefusal as exc:
-            # The CLI dispatch's refusal, same words, same verdict:
-            # no --root and no project tree under the working
-            # directory (issue #137).
-            out.line(str(exc))
-            return "FAIL", {"error": "no-root"}
+        # Through the same handler-invocation layer the CLI
+        # dispatches through (judge.dispatch): the judging-installs
+        # gate binds here too, so a prove verdict carries its judge
+        # by this door exactly as by the CLI's (issue #533), and a
+        # no-root refusal answers in the same words (issue #137).
+        return judge.dispatch(command, handler, ctx)
 
     # The reporter writes to the buffer; stray prints land there too,
     # never on the protocol stream.
