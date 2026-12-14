@@ -44,21 +44,18 @@ gameright prove deps
 ## Starting a project: `setup starter`
 
 Machine setup is half of it; a new project also needs the
-design/protocol system the tools read. `gameright setup
-starter` lays that system down in one run: the minimal
-core — the slim
+design/protocol system the tools read, and `gameright setup
+starter` lays it down in one run: the minimal core — the slim
 `AGENTS.md` router section, the design index and first design
 docs, the `design/routes.yaml` skeleton, the code map and
-tunables starter surfaces, the core protocol docs, the
-Refactorer constitution (`protocol/refactorer.md` — the
-chartered cutter role and its job table of goal statements),
-and `design/prove_rules.yaml`, the prove umbrella's default
+tunables starter surfaces, the core protocol docs, and
+`design/prove_rules.yaml`, the prove umbrella's default
 selection declared as the tree's own data — plus
 whichever opt-in modules (`--module`) the project names; an
 unselected module leaves no trace. Generated surfaces come
 from their owning commands (`doc roadmap`, `doc task`,
 `setup ci`), never static starter text, and the run finishes
-by passing the laid-down tree's own checks. The full
+by passing the tree's own checks. The full
 description is in [core.md](core.md#gameright-setup-starter-the-designprotocol-system-laid-down);
 [adopting.md](adopting.md)'s step 4 walks the lay-down.
 
@@ -66,11 +63,10 @@ The starter's surfaces include the size caps — the file
 types and limits `prove file-cap` enforces, and the
 docs-size limit declared in `design/prove_rules.yaml`.
 Those numbers exist so an agent can always read a file
-whole: they are a floor to work down toward, not a
-ceiling to renegotiate, and when a file outgrows its cap
-the answer is to cut the file, never to raise the number
-or the baseline standing behind it. [prove.md](prove.md)
-states the caps' doctrine in full.
+whole: a floor to work down toward, not a ceiling to
+renegotiate — when a file outgrows its cap the answer is
+to cut the file, never to raise the number or the baseline
+behind it. [prove.md](prove.md) states the doctrine.
 
 ```
 gameright setup starter                       # the minimal core
@@ -99,7 +95,7 @@ installation a repo needs depends on who works in it, and
 a setup carries only what its scenario needs. Two
 profiles name the shapes. A profile is taken, not declared
 to a tool: the adopter follows its shape through the docs
-and the starter's module choices, and records the choice
+and module choices, and records the choice
 (with the omissions, and their reasons) in
 `SETUP_NOTES.md`'s "deliberately skipped" section — a
 profile's omissions are decisions, not holes.
@@ -135,8 +131,12 @@ adjusts the installation itself is named follow-up work
 ## Which agents: routes
 
 Scenario selects the machinery; routes select the
-agent-facing files. A project declares its routes and
-profiles in `design/routes.yaml`: [routes.md](routes.md).
+agent-facing files, declared in `design/routes.yaml`.
+The starter takes them as plan inputs
+(`--route local --agent grok-build`) and renders the
+agent-facing files from it — route protocols,
+per-profile files, the Cloud route's Refactorer charter.
+[routes.md](routes.md) gives the full account.
 
 ## The checks in CI
 
