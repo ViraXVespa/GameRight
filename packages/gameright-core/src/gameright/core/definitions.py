@@ -100,7 +100,7 @@ def register(registry: Registry) -> None:
             args=(
                 Arg(
                     "root",
-                    help="Repo tree to lay the starter into (default: the project tree the working directory is in).",
+                    help="Repo tree to lay the starter into (default: the project tree the working directory is in — or, in an empty directory with no project tree above it, the working directory itself: the starter creates its own root).",
                 ),
                 Arg(
                     "topic",
@@ -686,7 +686,7 @@ def register(registry: Registry) -> None:
         Command(
             name="check",
             group="flow",
-            help="Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect. No declaration is unverified, never a pass. The check runs no step and writes nothing.",
+            help="Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect. No declaration is unverified, never a pass. An experiment descriptor (--experiment PATH) may select step-language variants over the declaration without editing it. The check runs no step and writes nothing.",
             handler="gameright.core.flowcheck:flow_check",
             args=(
                 Arg(
@@ -697,6 +697,10 @@ def register(registry: Registry) -> None:
                     "config",
                     help="The flow declaration to read, named directly: overrides the design/flow.yaml default.",
                 ),
+                Arg(
+                    "experiment",
+                    help="An experiment descriptor to read with the declaration: a file naming variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The read names every selection it applied.",
+                ),
             ),
         )
     )
@@ -704,7 +708,7 @@ def register(registry: Registry) -> None:
         Command(
             name="steps",
             group="flow",
-            help="Render the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead.",
+            help="Render the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead. An experiment descriptor (--experiment PATH) may select step-language variants over the declaration without editing it.",
             handler="gameright.core.flowcheck:flow_steps",
             args=(
                 Arg(
@@ -714,6 +718,10 @@ def register(registry: Registry) -> None:
                 Arg(
                     "config",
                     help="The flow declaration to read, named directly: overrides the design/flow.yaml default.",
+                ),
+                Arg(
+                    "experiment",
+                    help="An experiment descriptor to read with the declaration: a file naming variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The read names every selection it applied.",
                 ),
             ),
         )

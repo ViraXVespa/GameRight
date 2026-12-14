@@ -45,8 +45,8 @@ gameright prove deps
 
 Machine setup is half of it; a new project also needs the
 design/protocol system the tools read. `gameright setup
-starter` lays that system down in one run instead of a
-hand-authoring exercise: the minimal core — the slim
+starter` lays that system down in one run: the minimal
+core — the slim
 `AGENTS.md` router section, the design index and first design
 docs, the `design/routes.yaml` skeleton, the code map and
 tunables starter surfaces, the core protocol docs, the
@@ -84,21 +84,25 @@ run either way), and nothing else — no git repo, no engine
 project, no prior GameRight state. Files already present that
 differ from the starter's own are refused in plain words,
 never overwritten (`--force` replaces deliberately, and
-never reaches the create-once files); a tree that already
-carries a design/protocol corpus is refused toward
-`--classify`, the worksheet that precedes any move on such a
-tree.
+never reaches the create-once files). One presence is not a
+difference: the project's own `.venv` is excluded from that
+refusal — a target holding only `.venv` is still the clean
+case. A
+tree that already carries a design/protocol corpus is
+refused toward `--classify`, the worksheet that precedes any
+move on such a tree.
 
 ## Scenario profiles: a setup carries what its scenario needs
 
 Setup is guided by the project's usage scenario — the
 installation a repo needs depends on who works in it, and
 a setup carries only what its scenario needs. Two
-profiles name the shapes; a project declares its profile
-at setup and records it (with the omissions, and their
-reasons) in `SETUP_NOTES.md`, in the "deliberately
-skipped" section — a profile's omissions are decisions,
-not holes.
+profiles name the shapes. A profile is taken, not declared
+to a tool: the adopter follows its shape through the docs
+and the starter's module choices, and records the choice
+(with the omissions, and their reasons) in
+`SETUP_NOTES.md`'s "deliberately skipped" section — a
+profile's omissions are decisions, not holes.
 
 **Shared multi-agent repo** — several people and agents
 work in the repo at the same time (the shape of a project
@@ -123,13 +127,10 @@ multi-session coordination modules — recorded as
 deliberate skips, so a later session reads the absence
 as the decision it was.
 
-The profiles today are an adoption shape: the docs and
-the starter's module choices are how a setup takes its
-profile's shape, and the closing checks and proof record
-work the same under either. A guided setup that asks the
-scenario and adjusts the installation itself is named
-follow-up work (issue #556), not a behaviour this page
-claims.
+The closing checks and proof record work the same under
+either profile. A guided setup that asks the scenario and
+adjusts the installation itself is named follow-up work
+(issue #556), not a behaviour this page claims.
 
 ## Which agents: routes
 
@@ -247,7 +248,6 @@ misbehaves on a new machine. CI installs the declared deps it can
 (ffmpeg, xvfb, fontconfig, tesseract-ocr, Pillow) before running the test suite, so
 dep-backed tests actually run there instead of skipping. CI also
 installs the gameright-img package from `packages/gameright-img`
-— the imglib library's deps
-(numpy, OpenCV, Pillow) stay declared in that package's own
-pyproject, per the deps.toml boundary — and runs the package's own
-suite, so the OpenCV-backed tests run in CI too.
+(its deps stay declared in that package's own pyproject, per
+the deps.toml boundary) and runs its suite, so the
+OpenCV-backed tests run in CI too.
