@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``flow check``, ``flow steps``, ``flow gather``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -66,7 +66,7 @@ def register(registry: Registry) -> None:
         Command(
             name="ci",
             group="setup",
-            help="Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch.",
+            help="Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch. A tree serving the shared scenario profile (recorded in SETUP_NOTES.md) that declares its coordination config in design/status.yaml also gets the coordination checks (status claims-check, status decisions-check, status gates-check) as jobs.",
             handler="gameright.core.cisetup:ci",
             args=(
                 Arg(
@@ -95,7 +95,7 @@ def register(registry: Registry) -> None:
         Command(
             name="starter",
             group="setup",
-            help="Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution when the cloud route is declared — protocol/refactorer.md, the Cloud route's maintenance charter: the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module and the agent routes and profiles named with --route/--agent (one protocol/route-<route>.md per route, per-profile incorporation files and setup docs, all recorded under the boot section of design/routes.yaml); generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. SETUP_NOTES.md carries one machine-kept section the starter only frames: the proof block between the gameright-proof markers, which `setup proof` maintains. With --classify, print the classification worksheet for an existing corpus instead (writes nothing). With --check, write nothing and read the route drift instead: the generated route surfaces compared against the declaration in design/routes.yaml, each named current, drifted, missing or leftover.",
+            help="Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution when the cloud route is declared — protocol/refactorer.md, the Cloud route's maintenance charter: the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module and the agent routes and profiles named with --route/--agent (one protocol/route-<route>.md per route, per-profile incorporation files and setup docs, all recorded under the boot section of design/routes.yaml); generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. SETUP_NOTES.md carries two machine-kept sections: the proof block between the gameright-proof markers, which `setup proof` maintains, and — when a scenario is recorded — the scenario block between the gameright-scenario markers, which the starter maintains when a run names --scenario. With --scenario <profile>, the run lays the starter down for one of the usage scenario profiles docs/setup.md states (shared: several people and agents work in the repo at once — the coordination machinery; solo: one operator — the lean core): the profile's module set is laid down by default, and the profile is recorded in SETUP_NOTES.md as data that `setup proof`'s closing set and `setup ci`'s check set read back; a recorded profile supplies later runs' defaults until a run names another, and changing it re-opens exactly the setup steps the new profile's set adds or drops. With --classify, print the classification worksheet for an existing corpus instead (writes nothing). With --check, write nothing and read the route drift instead: the generated route surfaces compared against the declaration in design/routes.yaml, each named current, drifted, missing or leftover.",
             handler="gameright.core.starter:starter",
             args=(
                 Arg(
@@ -147,6 +147,10 @@ def register(registry: Registry) -> None:
                     help="An agent profile to incorporate (repeatable): a profile declared under boot.profiles in design/routes.yaml, or a shipped example profile (grok-build, grok-bot, opencode). Renders the profile's incorporation files (a frame at each declared path) and its human-side setup doc, protocol/agent-<name>-setup.md, and declares the profile's route with it.",
                 ),
                 Arg(
+                    "scenario",
+                    help="The usage scenario profile this setup serves: shared (several people and agents work in the repo at the same time; the starter lays the coordination modules — sessions, worker, automation — by default, and the closing set and the generated CI carry the coordination checks) or solo (one operator; the lean core, with the coordination layer recorded as deliberate skips in SETUP_NOTES.md). The profile is recorded in SETUP_NOTES.md's gameright-scenario block as data the tools read back, and supplies later runs' defaults until a run names another. Omit to take no profile — the starter's plain shape; a scenario composes with --route/--agent and neither implies the other.",
+                ),
+                Arg(
                     "roadmap-mode",
                     help="The roadmap mode the starter's `doc roadmap init` scaffolds: milestones (default) or pillars.",
                     choices=("milestones", "pillars"),
@@ -173,7 +177,7 @@ def register(registry: Registry) -> None:
         Command(
             name="proof",
             group="setup",
-            help="The setup proof record in SETUP_NOTES.md (issue #539): the closing checks' verdicts stand while their inputs stand, so a returning session does not re-run what is already proved. --check recomputes each closing check's input fingerprint without running any check and renders per step PROVED (skip), STALE (naming the changed input group), FAILED (a recorded failure is never skipped), UNRECORDED, EXCLUDED (prove deps and the step-2 lookups, named in docs/adopting.md) or ABSENT (not in this install); --record runs only the STALE, FAILED and UNRECORDED steps and rewrites the machine-kept block between the gameright-proof markers. The installed gameright version is an input to every step: a version change invalidates the whole record. With neither flag, the read (--check) runs.",
+            help="The setup proof record in SETUP_NOTES.md (issue #539): the closing checks' verdicts stand while their inputs stand, so a returning session does not re-run what is already proved. --check recomputes each closing check's input fingerprint without running any check and renders per step PROVED (skip), STALE (naming the changed input group), FAILED (a recorded failure is never skipped), UNRECORDED, EXCLUDED (prove deps and the step-2 lookups, named in docs/adopting.md) or ABSENT (not in this install); --record runs only the STALE, FAILED and UNRECORDED steps and rewrites the machine-kept block between the gameright-proof markers. The installed gameright version is an input to every step: a version change invalidates the whole record. The closing set follows the scenario recorded in SETUP_NOTES.md (issue #556): a tree serving the shared profile adds the coordination verification steps (status claims-check, status decisions-check, status gates-check) as EXCLUDED steps — always re-run, never skipped — and a solo tree's set never carries them. With neither flag, the read (--check) runs.",
             handler="gameright.core.setupproof:proof",
             args=(
                 Arg(
@@ -779,6 +783,82 @@ def register(registry: Registry) -> None:
                 Arg(
                     "packet",
                     help="Agent arm only: the packet file the agent session produced, deposited as the run's packet artefact and validated against the step's contract (present at the contracted path, non-empty).",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="understand",
+            group="flow",
+            help="Run the declared pipeline's understand step once and write the run record (flow-runs/<run-id>/): the step is an agent step — the first invocation records the assignment (the task, the step's language text, its resolved inputs: the gather's packet standing in the record, or the recorded absence with gather off) with the step awaiting; the completing invocation deposits the session's approach (--approach FILE) at the contracted path, validated against the contract (present, non-empty) and sealed into the record. An input that does not stand refuses in plain words; a disabled understand is recorded as skipped. Local only: it executes a step and writes the record, and MCP refuses it.",
+            handler="gameright.core.flowsteps:flow_understand",
+            args=(
+                Arg(
+                    "root",
+                    help="The tree whose pipeline is declared (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "config",
+                    help="The flow declaration to read, named directly: overrides the design/flow.yaml default.",
+                ),
+                Arg(
+                    "experiment",
+                    help="An experiment descriptor to read with the declaration: variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The run names every selection it applied.",
+                ),
+                Arg(
+                    "task",
+                    help="The task the run exists for — the run's seed, in words. A continuing run (--run) may omit it: the record carries its task.",
+                ),
+                Arg(
+                    "task-file",
+                    help="A file holding the task text, read instead of --task.",
+                ),
+                Arg(
+                    "run",
+                    help="The run's id: the run stands under flow-runs/<id>/ — continue that run (an awaiting understand is completed by naming its run with --approach), or start a new run under the id. Default: a fresh id from the instant.",
+                ),
+                Arg(
+                    "approach",
+                    help="The approach file the agent session produced, deposited as the run's approach artefact and validated against the step's contract (present at the contracted path, non-empty).",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="implement",
+            group="flow",
+            help="Run the declared pipeline's implement step once and write the run record (flow-runs/<run-id>/): the step is an agent step — the first invocation records the assignment (the task, the step's language text, its resolved inputs: the understand's approach standing in the record, or — with understand off — the recorded absence, with the task and the packet as the whole brief) with the step awaiting; the completing invocation deposits the session's diff (--diff FILE) at the contracted path, validated against the contract (present, non-empty) and sealed into the record. An input that does not stand refuses in plain words; a disabled implement is recorded as skipped. Local only: it executes a step and writes the record, and MCP refuses it.",
+            handler="gameright.core.flowsteps:flow_implement",
+            args=(
+                Arg(
+                    "root",
+                    help="The tree whose pipeline is declared (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "config",
+                    help="The flow declaration to read, named directly: overrides the design/flow.yaml default.",
+                ),
+                Arg(
+                    "experiment",
+                    help="An experiment descriptor to read with the declaration: variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The run names every selection it applied.",
+                ),
+                Arg(
+                    "task",
+                    help="The task the run exists for — the run's seed, in words. A continuing run (--run) may omit it: the record carries its task.",
+                ),
+                Arg(
+                    "task-file",
+                    help="A file holding the task text, read instead of --task.",
+                ),
+                Arg(
+                    "run",
+                    help="The run's id: the run stands under flow-runs/<id>/ — continue that run (an awaiting implement is completed by naming its run with --diff), or start a new run under the id. Default: a fresh id from the instant.",
+                ),
+                Arg(
+                    "diff",
+                    help="The diff file the agent session produced, deposited as the run's diff artefact and validated against the step's contract (present at the contracted path, non-empty).",
                 ),
             ),
         )
