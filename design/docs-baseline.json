@@ -13,16 +13,42 @@
   },
   {
     "path": "README.md",
-    "bytes": 13434
+    "bytes": 15157,
+    "raises": [
+      {
+        "from": 13434,
+        "to": 15157,
+        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+        "issue": "#543"
+      }
+    ]
   },
   {
     "path": "docs/core.md",
-    "bytes": 16047,
+    "bytes": 16851,
     "raises": [
       {
         "from": 15484,
         "to": 16047,
         "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
+        "issue": "#543"
+      },
+      {
+        "from": 16047,
+        "to": 16851,
+        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+        "issue": "#543"
+      }
+    ]
+  },
+  {
+    "path": "docs/game-setup.md",
+    "bytes": 13703,
+    "raises": [
+      {
+        "from": null,
+        "to": 13703,
+        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
         "issue": "#543"
       }
     ]
