@@ -142,11 +142,14 @@ gameright flow gather [--root TREE] [--config PATH] [--experiment PATH]
 
 The gather runs (S3) over the checked declaration — a
 defective one runs nothing — and the run's task. Each run
-writes its record under `design/flow-runs/<run-id>/`:
+writes its record under `flow-runs/<run-id>/`:
 `record.json` (the task, the declaration, one entry per
 step with its arm, state and artefact digests) and the
 artefact files — the gather's is `packet.md`, the packet
-the next steps consume. The arms:
+the next steps consume. The record stands at the root,
+not under `design/`, on purpose: the assembly sweeps the
+tree's design documents, so a record kept there would
+feed the next run its own prior packet. The arms:
 
 - **assembly** — the step derives its targets from the
   task (the declared areas and routes it names) and

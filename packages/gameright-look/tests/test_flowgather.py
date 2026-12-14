@@ -102,7 +102,7 @@ class RealAssemblyTests(unittest.TestCase):
                 registry=load_registry(),
             )
             self.assertEqual(status, "PASS", lines)
-            packet_path = root / "design" / "flow-runs" / "run1" / "packet.md"
+            packet_path = root / "flow-runs" / "run1" / "packet.md"
             data = packet_path.read_bytes()
             self.assertEqual(fields["sha256"], hashlib.sha256(data).hexdigest())
             self.assertEqual(
@@ -112,6 +112,28 @@ class RealAssemblyTests(unittest.TestCase):
             self.assertIn(
                 "# Context packet: receipts gate", data.decode("utf-8")
             )
+
+    def test_successive_runs_over_one_tree_are_byte_identical(self):
+        # The record stands at the tree's root, outside the
+        # builder's design-documents sweep: a first run's
+        # packet must never feed a second run's assembly.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_tree(Path(tmp))
+            packets = []
+            for run_id in ("run1", "run2"):
+                status, lines, _fields, _record = execute_gather(
+                    root,
+                    root / "design" / "flow.yaml",
+                    task=TASK,
+                    run_id=run_id,
+                    moment=NOW,
+                    registry=load_registry(),
+                )
+                self.assertEqual(status, "PASS", lines)
+                packets.append(
+                    (root / "flow-runs" / run_id / "packet.md").read_bytes()
+                )
+            self.assertEqual(packets[0], packets[1])
 
 
 if __name__ == "__main__":

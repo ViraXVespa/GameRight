@@ -44,11 +44,18 @@ it, and an experiment naming it is refused by the read.
 
 **The run record** is the seam S4's Understand/Implement
 runners stand on. A run is a directory,
-``design/flow-runs/<run-id>/``, holding ``record.json``
+``flow-runs/<run-id>/`` at the tree's root, holding
+``record.json``
 (machine-written: the run's id, declaration, task, start
 instant, and one entry per executed step — its arm, its
 state, its artefacts with digests) and the steps' artefact
-files (the gather's is ``packet.md``). A run is continued
+files (the gather's is ``packet.md``). The root, not
+``design/``: the assembly arm's builder sweeps the tree's
+design documents into the packet, so a record kept there
+would feed the next run's assembly its own prior packet —
+successive runs over one tree stay byte-identical because
+the record stands outside every sweep the builder makes.
+A run is continued
 by naming its id: the record's task must match, a step in a
 terminal state (done, failed, skipped) is not re-run under
 the same run — a re-run is a new run — and an awaiting
@@ -79,7 +86,7 @@ from .flowcheck import (
 from .found import _clip, _rel, _subset_scan_problem, parse_routes
 from .statuspacket import _iso
 
-FLOW_RUNS_REL = "design/flow-runs"
+FLOW_RUNS_REL = "flow-runs"
 RECORD_NAME = "record.json"
 PACKET_NAME = "packet.md"
 MAX_TARGETS = 5
