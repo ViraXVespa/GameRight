@@ -31,8 +31,11 @@ ordered path, each step's page named:
    naming it — the same run either way). Its prerequisites
    are only that the directory exists; files already present
    that differ from the starter's are refused in plain words,
-   never overwritten, and a tree already carrying a
-   design/protocol corpus is refused toward `--classify`
+   never overwritten — the `.venv` step 2 created inside the
+   project excepted: the starter excludes the project's own
+   environment from that refusal, so a directory holding
+   only `.venv` is still the clean case — and a tree already
+   carrying a design/protocol corpus is refused toward `--classify`
    ([setup.md](setup.md)'s starter section states them).
 5. **Register the MCP surface with your agent host** — the
    server is `gameright doc mcp` (stdio; read-only by
@@ -46,7 +49,7 @@ ordered path, each step's page named:
 6. **Run the closing checks** — [adopting.md](adopting.md)'s
    "Check your adoption" set, with new-tree expectations
    that differ from an existing repo's: `gameright doc
-   changelog next` reports `no base version` until the first
+   changelog next` FAILs `no base version` until the first
    release picks the anchor up (the tree's own
    `changelog/README.md`, laid down by the starter, states
    the pick-up) — on a pre-release tree that is the expected
