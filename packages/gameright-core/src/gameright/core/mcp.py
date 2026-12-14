@@ -239,8 +239,11 @@ ACCESS: dict[str, object] = {
     and not _flag(a, "dry_run"),
     # setup — the bootstrap group: `about` reads; `ci` writes the
     # workflow file, except a --check run, which is a pure drift read.
+    # `proof` reads the record, except a --record run, which runs the
+    # owed checks and rewrites the block.
     "setup about": "read",
     "setup ci": lambda a: not _flag(a, "check"),
+    "setup proof": lambda a: _flag(a, "record"),
     "setup starter": lambda a: not _flag(a, "classify"),
     # status — the packet run reads GitHub and local roadmaps, but
     # writes the packet file and moves the requester's watermarks;

@@ -49,7 +49,7 @@ class CoreOnlySurface(unittest.TestCase):
             sorted(c.id for c in registry.commands()),
             [
                 "doc changelog", "doc mcp", "prove deps", "setup about",
-                "setup ci", "setup starter", "status about",
+                "setup ci", "setup proof", "setup starter", "status about",
                 "status active-check", "status claims-check",
                 "status decisions-check", "status dispatch", "status dispatch-check",
                 "status gates-check",
@@ -70,7 +70,7 @@ class CoreOnlySurface(unittest.TestCase):
             sorted(c.id for c in registry.commands()),
             [
                 "doc changelog", "doc mcp", "look frobnicate", "prove deps",
-                "setup about", "setup ci", "setup starter", "status about",
+                "setup about", "setup ci", "setup proof", "setup starter", "status about",
                 "status active-check", "status claims-check",
                 "status decisions-check", "status dispatch", "status dispatch-check",
                 "status gates-check",
