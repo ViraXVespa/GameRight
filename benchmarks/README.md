@@ -495,7 +495,12 @@ this one.
    with the canonical prompt verbatim + the repo path; it installs
    GameRight from PyPI into the run environment (The install
    topology) and configures the project. Record the row
-   (`record.py add --kind setup ...`), then snapshot the tree as the
+   (`record.py add --kind setup`, with `--subject`, `--tier`,
+   `--agent-id` and `--model` identifying the session, its
+   `--input-tokens` / `--output-tokens` / `--tool-calls`,
+   `--gameright-version` as actually installed, and
+   `--prompt-sha256` — the subject's setup-prompt page spells the
+   row out), then snapshot the tree as the
    tier's golden state.
 3. **Job runs.** For each cell of the matrix (prompt A and prompt B ×
    the three arms): verify the arm's environment (Environment control —
@@ -509,8 +514,18 @@ this one.
    (`checks/check.sh <tree> [arena-path] [custody-file]` — the
    scorer supplies the custody file holding the check's expected
    values; see Scoring keys) for the binary success verdict. Record the
-   row (`record.py add --kind run ...`) with the usage summed by
-   `agent_id`, which prompt ran and its SHA-256, the verified
+   row with `record.py add --kind run`: `--subject`, `--arm` (the
+   boot battery's with arm is `with-boot`) and, where the subject
+   splits its jobs, `--battery` and `--prompt` naming the cell,
+   `--run` its replicate number, `--agent-id` and `--model`
+   identifying the session, `--input-tokens` / `--output-tokens`
+   (and `--tool-calls`; `--turns` and `--duration-seconds` when
+   taken) with the usage summed by `agent_id`, `--success yes|no`
+   from the check, `--gameright-version` as actually installed,
+   which prompt ran and its SHA-256 (`--prompt-sha256`),
+   `--instrument`, `--date`, and `--notes` for anything the row
+   must carry that has no flag of its own (a battery's score
+   fraction, for instance) — plus the verified
    environment (`--env-cli`, `--env-mcp`, and, on verified rows,
    `--env-mcp-mechanism` naming the attach and
    `--env-mcp-evidence` carrying check-env's bundle), the host's
