@@ -13,7 +13,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 40621,
+    "bytes": 41533,
     "raises": [
       {
         "from": 35011,
@@ -38,6 +38,12 @@
         "to": 40621,
         "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
         "issue": "#539"
+      },
+      {
+        "from": 40621,
+        "to": 41533,
+        "reason": "Issue #552 S2: flowcheck.py grows by the experiment-descriptor machinery (parser, application read, handler wiring); test_flowstore.py is the slice's new suite",
+        "issue": "#552"
       }
     ]
   },
@@ -47,12 +53,18 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
-    "bytes": 33444,
+    "bytes": 41602,
     "raises": [
       {
         "from": null,
         "to": 33444,
         "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+        "issue": "#552"
+      },
+      {
+        "from": 33444,
+        "to": 41602,
+        "reason": "Issue #552 S2: flowcheck.py grows by the experiment-descriptor machinery (parser, application read, handler wiring); test_flowstore.py is the slice's new suite",
         "issue": "#552"
       }
     ]
@@ -285,6 +297,18 @@
         "from": null,
         "to": 20995,
         "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+        "issue": "#552"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_flowstore.py",
+    "bytes": 17413,
+    "raises": [
+      {
+        "from": null,
+        "to": 17413,
+        "reason": "Issue #552 S2: flowcheck.py grows by the experiment-descriptor machinery (parser, application read, handler wiring); test_flowstore.py is the slice's new suite",
         "issue": "#552"
       }
     ]
