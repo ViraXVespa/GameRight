@@ -180,3 +180,69 @@ class DeclaredRoutesTests(unittest.TestCase):
         self.assertIn("mapping", str(caught.exception))
 
 
+FACTS = DECLARED.replace(
+    "    grok-build:\n      route: local\n",
+    "    grok-build:\n"
+    "      route: local\n"
+    "      boot: run the named command\n"
+    "      files:\n"
+    "        .grok/config.toml: Grok's project config\n"
+    "      allow:\n"
+    "        - the same-system work the task names\n"
+    "      ask:\n"
+    "        - a design decision\n"
+    "      addendum: worktree rules stand in BOT.md\n",
+)
+
+
+class ProfileFactsTests(unittest.TestCase):
+    """Issue #557, slice S2: a profile's facts live in the
+    same declaration the generation renders from."""
+
+    def test_facts_parse_into_the_profile(self):
+        _routes, profiles = _declared(FACTS)
+        by_name = {p.name: p for p in profiles}
+        grok = by_name["grok-build"]
+        self.assertEqual(grok.boot, "run the named command")
+        self.assertEqual(
+            grok.files,
+            ((".grok/config.toml", "Grok's project config"),))
+        self.assertEqual(
+            grok.allow, ("the same-system work the task names",))
+        self.assertEqual(grok.ask, ("a design decision",))
+        self.assertEqual(grok.addendum, "worktree rules stand in BOT.md")
+        # A profile without facts carries none, unchanged.
+        self.assertEqual(by_name["tablet-reviewer"].files, ())
+        self.assertIsNone(by_name["tablet-reviewer"].boot)
+
+    def test_fact_refusals(self):
+        cases = [
+            # files that are not a mapping
+            (FACTS.replace("      files:\n"
+                           "        .grok/config.toml: Grok's project config\n",
+                           "      files: .grok/config.toml\n"),
+             "mapping"),
+            # a file path that escapes the tree
+            (FACTS.replace(".grok/config.toml", "../outside.toml"),
+             "tree-relative"),
+            # an absolute file path
+            (FACTS.replace(".grok/config.toml", "/abs/config.toml"),
+             "tree-relative"),
+            # a file with nothing saying what it is
+            (FACTS.replace(": Grok's project config", ":"), "what it is"),
+            # allow that is not a list
+            (FACTS.replace("      allow:\n"
+                           "        - the same-system work the task names\n",
+                           "      allow: everything\n"),
+             "list of plain-words lines"),
+            # boot that is not a line of text
+            (FACTS.replace("boot: run the named command",
+                           "boot:\n        named: command"), "one line"),
+        ]
+        for text, named in cases:
+            with self.subTest(named=named):
+                with self.assertRaises(RouteError) as caught:
+                    _declared(text)
+                self.assertIn(named, str(caught.exception))
+
+

@@ -13,7 +13,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 43143,
+    "bytes": 44448,
     "raises": [
       {
         "from": 35011,
@@ -47,6 +47,12 @@
       },
       {
         "from": 42107,
+        "to": 43412,
+        "reason": "issue #557 slice S2: the starter's route generation \u2014 the --route/--agent plan inputs and their registration (definitions.py), the generation in the starter and its new routegen module (the preset protocols and example profile data as harness data), and the generation's tests (test_starter.py)",
+        "issue": "#557"
+      },
+      {
+        "from": 42107,
         "to": 43019,
         "reason": "Issue #552 S2: flowcheck.py grows by the experiment-descriptor machinery (parser, application read, handler wiring); test_flowstore.py is the slice's new suite",
         "issue": "#552"
@@ -56,6 +62,12 @@
         "to": 43143,
         "reason": "Issue #567: the starter's self-created root \u2014 _starter_root and the on-its-face note in starter.py, the --root help naming the exception in definitions.py, and the three pinning tests in test_starter.py. The growth is the fix and its pins, not new debt by drift.",
         "issue": "#567"
+      },
+      {
+        "from": 43412,
+        "to": 44448,
+        "reason": "the #557 S2 branch merged with #567's starter change (PR #575, landed on main mid-flight) and the #573 flow-S2 landing: starter.py, definitions.py and test_starter.py now carry the union of the route generation and the self-created root \u2014 each file grew past both sides' banked sizes by exactly the other change's addition, nothing else",
+        "issue": "#557"
       }
     ]
   },
@@ -140,6 +152,18 @@
     ]
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/routegen.py",
+    "bytes": 27900,
+    "raises": [
+      {
+        "from": null,
+        "to": 27900,
+        "reason": "issue #557 slice S2: the starter's route generation \u2014 the --route/--agent plan inputs and their registration (definitions.py), the generation in the starter and its new routegen module (the preset protocols and example profile data as harness data), and the generation's tests (test_starter.py)",
+        "issue": "#557"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/session.py",
     "bytes": 13696
   },
@@ -157,7 +181,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 113513,
+    "bytes": 129478,
     "raises": [
       {
         "from": 110355,
@@ -173,9 +197,21 @@
       },
       {
         "from": 111035,
+        "to": 127000,
+        "reason": "issue #557 slice S2: the starter's route generation \u2014 the --route/--agent plan inputs and their registration (definitions.py), the generation in the starter and its new routegen module (the preset protocols and example profile data as harness data), and the generation's tests (test_starter.py)",
+        "issue": "#557"
+      },
+      {
+        "from": 111035,
         "to": 113513,
         "reason": "Issue #567: the starter's self-created root \u2014 _starter_root and the on-its-face note in starter.py, the --root help naming the exception in definitions.py, and the three pinning tests in test_starter.py. The growth is the fix and its pins, not new debt by drift.",
         "issue": "#567"
+      },
+      {
+        "from": 127000,
+        "to": 129478,
+        "reason": "the #557 S2 branch merged with #567's starter change (PR #575, landed on main mid-flight) and the #573 flow-S2 landing: starter.py, definitions.py and test_starter.py now carry the union of the route generation and the self-created root \u2014 each file grew past both sides' banked sizes by exactly the other change's addition, nothing else",
+        "issue": "#557"
       }
     ]
   },
@@ -369,13 +405,25 @@
   },
   {
     "path": "packages/gameright-core/tests/test_starter.py",
-    "bytes": 30891,
+    "bytes": 43248,
     "raises": [
+      {
+        "from": 28198,
+        "to": 40555,
+        "reason": "issue #557 slice S2: the starter's route generation \u2014 the --route/--agent plan inputs and their registration (definitions.py), the generation in the starter and its new routegen module (the preset protocols and example profile data as harness data), and the generation's tests (test_starter.py)",
+        "issue": "#557"
+      },
       {
         "from": 28198,
         "to": 30891,
         "reason": "Issue #567: the starter's self-created root \u2014 _starter_root and the on-its-face note in starter.py, the --root help naming the exception in definitions.py, and the three pinning tests in test_starter.py. The growth is the fix and its pins, not new debt by drift.",
         "issue": "#567"
+      },
+      {
+        "from": 40555,
+        "to": 43248,
+        "reason": "the #557 S2 branch merged with #567's starter change (PR #575, landed on main mid-flight) and the #573 flow-S2 landing: starter.py, definitions.py and test_starter.py now carry the union of the route generation and the self-created root \u2014 each file grew past both sides' banked sizes by exactly the other change's addition, nothing else",
+        "issue": "#557"
       }
     ]
   },
