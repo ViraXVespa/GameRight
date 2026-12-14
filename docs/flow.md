@@ -224,54 +224,40 @@ gameright flow prove [--root TREE] [--config PATH] [--experiment PATH]
 ```
 
 Prove is a harness step (S5): its verdicts come from the
-judging harness, so they stay comparable and stamped. The
-binding is direct to the prove-cases machinery (#545) —
-the interim binding the design named is unnecessary now
-that the case runner, the verdict ledger and derivation
-have landed. Two registered implementations stand behind
-the contract, and the record names which one ran:
+judging harness, so they stay comparable and stamped, and
+the binding is direct to the prove-cases machinery (#545)
+— the design's interim binding is unnecessary now that
+its runner, ledger and derivation have landed. The record
+names which registered implementation ran:
 
 - **prove-cases** — selection is by the change, and the
   change is the run's own diff artefact: the changed paths
   (and the deletion/rename statuses a path pattern cannot
   see) are read out of the patch implement sealed, the
-  case universe — declared cases plus the ones derived
-  from the tree's shot flows — is routed over them, the
-  selected cases run through the shipped runner, and every
-  verdict lands in the tree's verdict ledger
-  (`design/prove-ledger.jsonl`) under the judging
-  install's name. With the diff standing as a recorded
-  absence (implement off), there is no change to select
-  over and the run is a baseline capture: every live case
-  in the universe runs.
-- **prove-umbrella** — the interim binding, kept because
-  the declaration still admits it: the `prove prove`
-  umbrella over the tree's ruleset and cases, selected
-  over the working tree the way the umbrella itself
-  selects, its case verdicts in the same ledger.
+  case universe — declared ∪ derived — is routed over
+  them, and the selected cases run through the shipped
+  runner into the tree's verdict ledger
+  (`design/prove-ledger.jsonl`). With the diff a recorded
+  absence (implement off), the run is a baseline capture:
+  every live case runs.
+- **prove-umbrella** — the interim binding: the
+  `prove prove` umbrella over the working tree, same
+  ledger.
 
-The step's product is the verdicts artefact
-(`flow-runs/<run-id>/verdicts.md`), and it is *read back
-from the ledger*: after the run, the step takes each run
-case's latest ledger row — the verdict, its failure
-classes, the judging install's stamp — so the record's
+The product is the verdicts artefact
+(`flow-runs/<run-id>/verdicts.md`), *read back from the
+ledger* — each run case's latest row, with its failure
+classes and the judging install's stamp — so the record's
 outcome and the ledger's standing verdict are the same
-fact read twice. Verdicts the runner could not record (no
-judging install can be named, the ledger cannot be
-written) are not verdicts: the step records a failed step
-naming the problem, and no artefact is fabricated over
-them. The artefact also carries the coverage read's four
-zeros — uncovered areas, unrouted cases, unproved cases,
-unreached shot states — taken after the run. The outcome
-word is the run's prove verdict: **PASS** when the judged
-cases all stand passed, **FAIL** with its failure classes
-when any case fails or cannot run, **UNPROVED** when
-nothing was judged — a tree with no prove setup records
-exactly that, a completed step with an honest outcome,
-never a crash dressed as a pass. A disabled prove is
-recorded as skipped with its why, and the run ends
-unproved on its face: a pipeline that ends at implement
-never reads as proved.
+fact read twice. Verdicts the runner could not record are
+not verdicts: a failed step names the problem, and no
+artefact is fabricated over them. The artefact carries
+the coverage read's four zeros after the run, and its
+outcome word is the run's prove verdict: **PASS** when
+the judged cases all stand passed, **FAIL** with its
+classes when any case fails or cannot run, **UNPROVED**
+when nothing was judged. A disabled prove is recorded as
+skipped with its why, and the run ends unproved.
 
 ## Where the slices go from here
 
