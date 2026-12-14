@@ -57,7 +57,8 @@ definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
     "doc changelog", "doc mcp", "doc routes", "doc skills", "flow about", "flow check",
-    "flow gather", "flow implement", "flow steps", "flow understand", "img about", "img compare", "img info", "img key",
+    "flow gather", "flow implement", "flow prove", "flow steps",
+    "flow understand", "img about", "img compare", "img info", "img key",
     "img matte", "img remap", "prove deps", "setup about", "setup ci", "setup proof", "setup starter", "status about", "status active-check", "status claims-check", "status decisions-check", "status dispatch", "status dispatch-check", "status gates-check", "status gauges-check", "status lag-check", "status landing-check", "status mechanism-check", "status packet", "status receipts-check", "status report", "status rows-check", "status signal", "status verify-check",
 ], ids
 
