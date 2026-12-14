@@ -16,7 +16,8 @@ setup row.
 ## Procedure
 
 1. Take the canonical prompt text from the published guide at the pinned
-   version, verbatim. Compute its SHA-256.
+   version — the README and `docs/adopting` page as they stood at that
+   version's release tag — verbatim. Compute its SHA-256.
 2. Dispatch a fresh agent session whose instructions are that prompt
    text plus the path of a pristine clone of the subject (prepared with
    `runner.py clone`). The session starts in the run's own environment
