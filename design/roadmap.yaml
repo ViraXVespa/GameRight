@@ -188,7 +188,7 @@ items:
     title: "Portable Prove programme: user-configurable cases, routing, shots flows"
     pillar: P4
     issue: 545
-    status: planned
+    status: done
     group: prove
     want: >-
       Cases are per-tree data (design/prove_cases.yaml) judged by a closed
@@ -208,7 +208,7 @@ items:
     title: "prove gd-load: the RESULT token names the missing project file (trace X)"
     pillar: P4
     issue: 580
-    status: planned
+    status: done
     group: prove
     want: >-
       Round-3 trace X: the RESULT token godot=missing names a missing
@@ -219,7 +219,7 @@ items:
     title: "GUIP mechanics: steps as data, toggleable, benchmarked before Jan 1"
     pillar: P4
     issue: 552
-    status: planned
+    status: done
     group: guip
     want: >-
       Each step of the Gather–Understand–Implement–Prove flow is declared in
@@ -237,11 +237,40 @@ items:
       verdicts on every arm and unusable results logged as first-class
       data. The local-model Gather arm is a stretch goal beyond this
       programme, not a cell in its matrix.
+  - id: flow-reentry-loop
+    title: "Flow: the one-corrective-edit / implement re-entry loop"
+    pillar: P4
+    issue: 611
+    status: planned
+    group: guip
+    want: >-
+      The GUIP discipline's bounded loop, named as #552 S5's remainder and
+      filed by the forgot-to-build audit (2026-12-14): a run whose Implement
+      step fails verification gets one corrective edit and a re-entry into
+      Implement under the same run — the edit and the re-attempt first-class
+      in the run record, the discipline's counting read from the records,
+      a second failure terminal. S4's terminal-state rule forbids the naive
+      form; the slice designs the re-entry against it.
+  - id: roadmap-render-stored-state
+    title: "doc roadmap render: live-derived states written over stored statuses, silently"
+    pillar: P4
+    issue: 613
+    status: planned
+    group: doc
+    want: >-
+      The render derives item states live and writes the surfaces from
+      them, but stays silent when a written state disagrees with the
+      source's stored status — while CI's check, its derivation pass
+      unable to run there, compares the surfaces against the stored
+      statuses and fails the tree as stale. Filed from PR #612's two
+      failed runs (2026-12-14): the render names the divergence per item
+      at render time, or offers to bring the stored statuses along under
+      an explicit flag. The defect is the silence, not the choice.
   - id: agent-routes
     title: "Agent routes: Local / Cloud / Web incorporations, generated per agent"
     pillar: P4
     issue: 557
-    status: planned
+    status: done
     group: routes
     want: >-
       A route is a capability vector — reach, code access, execution,
@@ -255,7 +284,7 @@ items:
     title: "Guided scenario setup: the installation adjusts to the project's scenario"
     pillar: P4
     issue: 556
-    status: planned
+    status: done
     group: routes
     want: >-
       The starter takes the project's usage scenario (a shared multi-agent
@@ -313,7 +342,7 @@ items:
     title: "Docs: the closing set lives on the route page (traces V + W)"
     pillar: P4
     issue: 579
-    status: planned
+    status: done
     group: docs
     want: >-
       Round-3 traces V + W: the new-project route is found at once but
@@ -326,7 +355,7 @@ items:
     title: "Roadmap rework: the completion programme tracked on the roadmap"
     pillar: P4
     issue: 582
-    status: planned
+    status: done
     group: docs
     want: >-
       This rework: the audit of the whole completion programme against this
@@ -338,7 +367,7 @@ items:
     title: "Benchmark text: check-env's probe target, the WITHOUT arm's halves, the pin wording"
     pillar: P4
     issue: 581
-    status: planned
+    status: done
     group: benchmarks
     want: >-
       Round-3 traces Y + Z: benchmarks/README names check-env's probe
@@ -473,7 +502,7 @@ items:
     title: "look context: a nonexistent --root is disclosed on the run's face"
     pillar: P4
     issue: 554
-    status: planned
+    status: done
     group: findings
     want: >-
       look context with a nonexistent --root discloses the fact only when
@@ -501,7 +530,7 @@ items:
   - id: prove-published-catalogs
     title: "prove job installs published gameright, so catalogs fails on newer commands"
     issue: 489
-    status: planned
+    status: done
     want: >-
       The prove job installs published gameright, so catalogs fails on
       commands newer than the release. The registry-growth deadlock behind
