@@ -9,7 +9,7 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 | Subject | Arm | Scenario | Runs | Complete | Success rate | Median total tokens (successful) | Mutations caught (all runs) |
 |---|---|---|---|---|---|---|---|
 | prove-godot-harbor | with-skills | shared | 3 | 3 | 3/3 | 989318 over 3 | 18/18 |
-| prove-godot-harbor | without-skills | shared | 1 | 1 | 1/1 | — | 6/6 |
+| prove-godot-harbor | without-skills | shared | 2 | 2 | 2/2 | — | 12/12 |
 | prove-python-ledger | with-skills | shared | 3 | 3 | 3/3 | 856172 over 3 | 15/15 |
 | prove-python-ledger | without-skills | shared | 1 | 1 | 1/1 | — | 5/5 |
 
@@ -24,6 +24,7 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 ### prove-godot-harbor — without-skills (shared)
 
 - rep 1: complete — usability usable; coverage zeros (uncovered 0, unrouted 0, unproved 0, unreached 0) over 7 cases; clean pass; mutations 6/6 caught (missed: none); tokens in 1980526 / out 11372; tool calls 62.
+- rep 2: complete — usability usable; coverage zeros (uncovered 0, unrouted 0, unproved 0, unreached 0) over 8 cases; clean pass; mutations 6/6 caught (missed: none); tokens in 1711110 / out 11927; tool calls 50.
 
 ### prove-python-ledger — with-skills (shared)
 
