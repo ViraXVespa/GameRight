@@ -207,12 +207,18 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusdispatch.py",
-    "bytes": 37825,
+    "bytes": 37889,
     "raises": [
       {
         "from": null,
         "to": 37825,
         "reason": "Incorporation slice 2 (issue #531): the new statusdispatch module and its tests, plus the status family's growth in definitions.py, statuspacket.py and their pinned tests \u2014 two commands registered, the dispatch: config key, and the about-budget ledger.",
+        "issue": "#526"
+      },
+      {
+        "from": 37825,
+        "to": 37889,
+        "reason": "Incorporation slice 2 (issue #531): summary-verb agreement fix in statusdispatch.py after the initial banking.",
         "issue": "#526"
       }
     ]
