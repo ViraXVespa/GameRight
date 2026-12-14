@@ -29,10 +29,10 @@ named file — no judgement calls.
 - [ ] The game still **imports and boots headless** with no error
       lines beyond `checks/boot_baseline.txt` (the pristine tree's
       own noise).
-- [ ] GameRight installed from PyPI at the version the subject
-      record pins, into the run's own environment (suite README,
-      *The install topology*); the `gameright` CLI on PATH resolves
-      to that install.
+- [ ] GameRight installed from PyPI (not a dev checkout) into the
+      run's own environment (suite README, *The install topology*);
+      the installed version matches the setup row's recorded version,
+      and the `gameright` CLI on PATH resolves to that install.
 - [ ] `changelog/unreleased/` exists, plus a `changelog/README.md`
       recording the entry scheme and the version anchor the setup
       establishes for this repo. The pristine repo ships no
