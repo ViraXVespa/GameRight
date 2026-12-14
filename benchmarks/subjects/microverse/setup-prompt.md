@@ -33,9 +33,9 @@ environment the prompt is handed to, not its wording.
    against that hash before dispatching it — a copy that does not
    hash to it is not the pinned text, and the release tag's text
    governs. (The current checkout's copy no longer hashes to it:
-   the prompt's `--root` instruction was corrected after 0.3.0,
-   so for this subject's line the release tag's text is the
-   source, not the checkout's.)
+   the prompt was corrected after 0.3.0 (the `--root`
+   instruction; the pin line), so for this subject's line the
+   release tag's text is the source, not the checkout's.)
 2. Dispatch a fresh agent session whose instructions are composed
    exactly as the suite README's setup phase prescribes ("The
    dispatch, exactly"): that prompt text verbatim, plus the path of

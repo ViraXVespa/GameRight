@@ -109,8 +109,9 @@ out of date — regenerate it with `gameright setup ci
 tree growing, not a defect in the lay-down. Other CI systems get no generator — the
 workflow is a thin shell over these raw commands, run from the
 repo root on each pull request, and any CI can run them as-is
-(install the latest `gameright` first — `pip install gameright`,
-never a pinned version):
+(install the latest `gameright` first — `pip install gameright`;
+a project that has chosen to pin pins its CI the same way, as
+its own choice):
 
 ```
 # the changelog entry check — the one job with plumbing: it needs

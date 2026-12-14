@@ -50,7 +50,8 @@ they grow as the tools land.
 - Plain semver, this repo's own changelog. No week numbers, no pins from
   the game repos' release cadence.
 - Game repos install the latest tools release and record the
-  version they run; a tools release never reaches into a game
+  version they run — a repo may pin as its own choice, never
+  as a requirement; a tools release never reaches into a game
   repo.
 - Changelog mechanics are the settled scheme from the game repos,
   adapted in `changelog/README.md`: one entry file per change in

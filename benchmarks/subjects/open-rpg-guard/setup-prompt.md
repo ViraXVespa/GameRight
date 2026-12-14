@@ -24,7 +24,8 @@ setup row.
    the 0.2.5 rows record
    `11dee43b00031668dc355508faad5ff19ae7f2b9ed577517b28526e31655514f`;
    the current checkout's copy no longer hashes to it — the
-   prompt's `--root` instruction was corrected after 0.3.0 — so
+   prompt was corrected after 0.3.0 (the `--root` instruction;
+   the pin line) — so
    the release tag's text is the source for that line). A copy that does not hash to the recorded value for
    its version is not that version's text, and the release tag's
    text governs.

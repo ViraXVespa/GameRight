@@ -808,7 +808,7 @@ Laid down by `gameright setup starter` on {date.today().isoformat()}:
   copied from the run's output by the session that ran it>.
 
 <What the project configures from here — surfaces adopted,
-declarations made, the GameRight version pinned — is added
+declarations made, the GameRight version in use — is added
 to this section as it lands.>
 
 ## What was deliberately skipped, and why
