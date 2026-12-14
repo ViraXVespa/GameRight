@@ -16,6 +16,15 @@
 # started, in-progress = some pieces done or started but not all
 # done, done = every piece done. pending-verification does not
 # count as done.
+#
+# P4 was added 2026-12-14 (issue #582): the completion programme
+# — the Author's directive to complete everything planned, fix
+# the rough edges, and run every Muse-runnable benchmark
+# before the handover to Grok — tracked here line by line so
+# this roadmap is the programme's true shape. P3 stays the
+# stretch pillar: while P4's plan work stands open, P3's items
+# count as beyond the plan, which is where the gated listings
+# work in fact sits.
 
 mode: pillars
 
@@ -25,6 +34,7 @@ pillars:
   P3:
     title: Reach and discovery
     stretch: true
+  P4: The completion programme
 
 items:
   - id: define-once-registry
@@ -174,3 +184,328 @@ items:
     pillar: P3
     issue: 126
     status: done
+  - id: prove-programme
+    title: "Portable Prove programme: user-configurable cases, routing, shots flows"
+    pillar: P4
+    issue: 545
+    status: planned
+    group: prove
+    want: >-
+      Cases are per-tree data (design/prove_cases.yaml) judged by a closed
+      harness vocabulary (exit / result / expect / shot); routing lives on
+      the case; shots flows are a case kind; coverage reads four zeros — no
+      uncovered areas, no unrouted cases, no unproved cases, no unreached
+      shot states without a skip reason. Slices: S1 (declaration + coverage
+      read), S2 (the runner + verdict ledger) and S3 (shot cases) have
+      landed; S4 derivation, S5 the setup skills and S6 the Full setup
+      benchmark remain. S6 is the programme's proof at the publication bar:
+      a Godot
+      subject and a non-Godot Python control brought to full coverage by an
+      unaided agent, correctness proved both ways with scoring keys in
+      scorer custody, cost recorded with the instrument named, scenario
+      profiles measured as a dimension of the run.
+  - id: round3-gdload-token
+    title: "prove gd-load: the RESULT token names the missing project file (trace X)"
+    pillar: P4
+    issue: 580
+    status: planned
+    group: prove
+    want: >-
+      Round-3 trace X: the RESULT token godot=missing names a missing
+      project.godot one step after deps found the Godot binary; the token
+      should name the project file that is actually missing. A string-level
+      correction, pinned by tests both ways.
+  - id: guip-mechanics
+    title: "GUIP mechanics: steps as data, toggleable, benchmarked before Jan 1"
+    pillar: P4
+    issue: 552
+    status: planned
+    group: guip
+    want: >-
+      Each step of the Gather–Understand–Implement–Prove flow is declared in
+      design/flow.yaml, removable and testable in isolation; step language
+      is a bundled skill, and an experiment can select variants without
+      editing the declaration; project steps route in beside the harness's
+      own. Slices: S1 (declaration + flow check) and S2 (the step-language
+      store) have landed; S3 the two core Gather arms, S4 the
+      Understand/Implement runners and test rig, S5 the Prove binding and
+      S6 the benchmark matrix remain. S6 is the programme's proof at the
+      publication bar, landed before Jan 1, 2027: three subjects, per-step
+      toggle arms, the four-scenario Gather settlement (disabled / no
+      packet / session-plan flow / GameRight flow), language-variant deltas,
+      medians at n≥3, rows into benchmarks/results/flow.jsonl, underscoping
+      verdicts on every arm and unusable results logged as first-class
+      data. The local-model Gather arm is a stretch goal beyond this
+      programme, not a cell in its matrix.
+  - id: agent-routes
+    title: "Agent routes: Local / Cloud / Web incorporations, generated per agent"
+    pillar: P4
+    issue: 557
+    status: planned
+    group: routes
+    want: >-
+      A route is a capability vector — reach, code access, execution,
+      persistence — with Local / Cloud / Web presets and named agent
+      profiles over them; the starter generates the route protocols and the
+      per-agent incorporation files, and the skills store gains the route
+      dimension. Slices: S1 (the route model as data + docs) and S2
+      (starter generation) have landed; S3 the drift check and S4 the
+      skills dimension remain.
+  - id: guided-scenario-setup
+    title: "Guided scenario setup: the installation adjusts to the project's scenario"
+    pillar: P4
+    issue: 556
+    status: planned
+    group: routes
+    want: >-
+      The starter takes the project's usage scenario (a shared multi-agent
+      repo, a solo-operator repo) as a plan input beside the route and
+      agent inputs — scenario selects module and CI defaults, routes select
+      the agent-facing files, neither implies the other — and the lay-down
+      carries what the scenario needs and omits what it does not.
+  - id: bundled-skills
+    title: "Bundled agent skills: the store, the first skill, the acceptance corpus"
+    pillar: P4
+    issue: 543
+    status: done
+    group: skills
+    want: >-
+      Skills ship as package data in gameright-core behind gameright doc
+      skills — strict header, size caps, the list derived at run time —
+      beginning with oversized-files, the demo's oversized-file doctrine in
+      portable form. Acceptance is measured per skill: a fresh agent given
+      only the skill runs the operation end-to-end, completion / tokens /
+      steps against the no-skill path, every row into the benchmark corpus
+      (benchmarks/runner/skillrecord.py). The follow-on coverage series is
+      its own item (skills-coverage-series).
+  - id: skills-coverage-series
+    title: "Skills coverage series: the candidate operations, each acceptance-measured"
+    pillar: P4
+    issue: 583
+    status: planned
+    group: skills
+    want: >-
+      The corpus's coverage series names 13 candidate operations; one
+      (split-oversized-file) stands measured, twelve at coverage none. In
+      batches under the landed acceptance discipline: the skill authored
+      into the store, a fresh agent running its operation from the skill
+      alone, completion-without-extra-reads / total tokens / steps measured
+      against the no-skill path, rows appended to the corpus with the
+      harness version named — quotable only at the benchmark publication
+      bar (released version, medians at n≥3, tokens split input/output,
+      instrument named).
+  - id: docs-relaunch-proof
+    title: "Benchmark docs: the with-arm install topology, proved by cold walks"
+    pillar: P4
+    issue: 539
+    status: done
+    group: docs
+    want: >-
+      The benchmark and usage docs state the with-arm install topology
+      unambiguously — the install belongs to the run and nothing else, job
+      cells never install, check-env verifies the install before the
+      prompt — and the setup flow carries the proof-skip record, so a
+      returning agent re-runs only the steps whose inputs changed. The fix
+      carried a proof obligation, discharged by fresh-agent cold walks: the
+      fixed docs walked zero-hunt, and the round-3 re-run against published
+      0.3.2 completed three of three with zero improvised steps.
+  - id: round3-closing-set
+    title: "Docs: the closing set lives on the route page (traces V + W)"
+    pillar: P4
+    issue: 579
+    status: planned
+    group: docs
+    want: >-
+      Round-3 traces V + W: the new-project route is found at once but
+      assembled across four to five pages, the closing checks sitting deep
+      in adopting.md; and adopting.md's closing table leads with the PASS
+      expectation for the step-2 lookups where a new tree answers INFO.
+      Carry the closing set onto the route page and give the lookups line
+      both expectations in place.
+  - id: roadmap-rework
+    title: "Roadmap rework: the completion programme tracked on the roadmap"
+    pillar: P4
+    issue: 582
+    status: planned
+    group: docs
+    want: >-
+      This rework: the audit of the whole completion programme against this
+      roadmap, every gap closed — the programme's chains, findings, text
+      fixes and benchmark programmes tracked with their issue citations, so
+      the roadmap the status packet reads from GitHub main is the
+      programme's true shape.
+  - id: round3-benchmark-text
+    title: "Benchmark text: check-env's probe target, the WITHOUT arm's halves, the pin wording"
+    pillar: P4
+    issue: 581
+    status: planned
+    group: benchmarks
+    want: >-
+      Round-3 traces Y + Z: benchmarks/README names check-env's probe
+      target as a tool that does not exist (the gameright_doc root, op
+      changelog) and overstates the WITHOUT arm's halves; attrs-boot's
+      subject record calls its 0.3.0 pin the current published line. Text
+      fixes, verified against the runner's own prints.
+  - id: guip-migration
+    title: "GUIP migration and the demo completeness sweep"
+    pillar: P4
+    issue: 544
+    status: done
+    group: migration
+    want: >-
+      The Gather–Understand–Implement–Prove flow migrated from the
+      WhatDwellsBelow-demo harness as docs/job-cycle.md with its index and
+      adoption pointers, verified by a fresh-agent readback (eight of eight
+      rules stated back from the doc alone); the completeness sweep
+      reconciled the preservation enumeration — 21 migrated, 4 partial, 0
+      absent — and filed its six findings as the sweep items below.
+  - id: sweep-diff-detectors
+    title: The demo's diff-semantic prove detectors did not migrate
+    pillar: P4
+    issue: 546
+    status: planned
+    group: migration
+    want: >-
+      The demo's diff-semantic prove detectors have no GameRight
+      counterpart; migrate them into the prove family or record the
+      disposition on the issue.
+  - id: sweep-gdhealth-policy
+    title: gdhealth dependency policy as per-repo config did not migrate
+    pillar: P4
+    issue: 547
+    status: planned
+    group: migration
+    want: >-
+      The demo's gdhealth dependency policy was per-repo configuration;
+      GameRight's counterpart does not carry it as per-repo config.
+  - id: sweep-refactor-recipe
+    title: The starter's refactor recipe is thinner than the demo's recipe it replaces
+    pillar: P4
+    issue: 548
+    status: planned
+    group: migration
+    want: >-
+      Bring the starter's refactor recipe to parity with the demo's recipe
+      it replaces.
+  - id: sweep-warnscan-selection
+    title: warnscan lost its run-selection surface
+    pillar: P4
+    issue: 549
+    status: planned
+    group: migration
+    want: >-
+      warnscan lost its run-selection surface in the migration; restore the
+      selection surface.
+  - id: sweep-slice-disposition
+    title: The demo's slice/session machinery has no counterpart and no recorded disposition
+    pillar: P4
+    issue: 550
+    status: planned
+    group: migration
+    want: >-
+      The demo's slice/session machinery (slice.py) has no GameRight
+      counterpart and no recorded disposition; give it one — a counterpart
+      or a recorded decision.
+  - id: sweep-bot-status-queue
+    title: bot-status does not surface the tree's open task queue
+    pillar: P4
+    issue: 551
+    status: planned
+    group: migration
+    want: >-
+      bot-status does not surface the tree's open task queue; surface it.
+  - id: friction-filecap-result
+    title: "prove file-cap: the baseline-raise refusal's remedy reaches the RESULT line"
+    pillar: P4
+    issue: 561
+    status: planned
+    group: findings
+    want: >-
+      prove file-cap: the baseline-raise refusal's remedy never reaches the
+      RESULT line or the CI summary; carry it there.
+  - id: friction-baseline-rewrite
+    title: "prove baselines: a re-save touches only the entries it changed"
+    pillar: P4
+    issue: 562
+    status: planned
+    group: findings
+    want: >-
+      prove baselines: a re-save reformats every entry it did not change (a
+      full indent=2 rewrite); make the writer touch only what changed.
+  - id: friction-roadmap-staleness
+    title: "doc roadmap check: a stale render names what staled it"
+    pillar: P4
+    issue: 563
+    status: planned
+    group: findings
+    want: >-
+      doc roadmap check: a stale render does not say whether your change
+      staled it or the board moved under your branch; name the source of
+      the staleness.
+  - id: friction-changelog-concurrent
+    title: "changelog: sequential derivation names its blindness to concurrent entries"
+    pillar: P4
+    issue: 564
+    status: planned
+    group: findings
+    want: >-
+      changelog: sequential derivation is blind to concurrent in-flight
+      entries and does not name its blindness; name it.
+  - id: friction-changelog-check-perf
+    title: "changelog check: a scoped form for the base-tree read"
+    pillar: P4
+    issue: 565
+    status: planned
+    group: findings
+    want: >-
+      changelog check: the base-tree read is one git show per file — too
+      slow for a pre-PR gate, with no scoped form; give it one.
+  - id: friction-version-lag
+    title: "Consumer version lag is invisible: name the running version and its distance"
+    pillar: P4
+    issue: 566
+    status: planned
+    group: findings
+    want: >-
+      Consumer version lag is invisible: no surface names the running
+      gameright version or its distance from current; name it.
+  - id: look-context-root
+    title: "look context: a nonexistent --root is disclosed on the run's face"
+    pillar: P4
+    issue: 554
+    status: planned
+    group: findings
+    want: >-
+      look context with a nonexistent --root discloses the fact only when
+      the target matches nothing; disclose it on the run's face either way.
+  - id: shot-protocol-spellings
+    title: "Shot protocol: consumer-side spellings as a machine-readable artifact"
+    issue: 477
+    status: planned
+    want: >-
+      Generate the consumer-side spellings of the shot protocol as a
+      machine-readable artifact from protocol.py, the single source of
+      truth. Open board work outside the completion programme's named set;
+      held in the pen so the roadmap's coverage of the open board is
+      complete.
+  - id: benchmark-host-path
+    title: "Benchmarks: job prompts pin a host path, so byte-identical runs are host-locked"
+    issue: 486
+    status: planned
+    want: >-
+      Job prompts pin a host path, so byte-identical runs are host-locked.
+      The campaign runs were settled by the desk's comparability call on
+      the benchmark record; the issue stands open as the general protocol
+      question. Held in the pen: open board work outside the completion
+      programme's named set.
+  - id: prove-published-catalogs
+    title: "prove job installs published gameright, so catalogs fails on newer commands"
+    issue: 489
+    status: planned
+    want: >-
+      The prove job installs published gameright, so catalogs fails on
+      commands newer than the release. The registry-growth deadlock behind
+      it was fixed for the generated prove job (the ciprove divergence
+      fallback); whether this issue still states live work beyond that fix
+      is the desk's call — it is tracked here meanwhile so the roadmap's
+      coverage of the open board is complete.
