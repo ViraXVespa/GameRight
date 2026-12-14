@@ -5,31 +5,43 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 37979,
+    "bytes": 39643,
     "raises": [
       {
         "from": 36981,
         "to": 37979,
         "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
+      },
+      {
+        "from": 37979,
+        "to": 39643,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 11167,
+    "bytes": 11616,
     "raises": [
       {
         "from": 10995,
         "to": 11167,
         "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
+      },
+      {
+        "from": 11167,
+        "to": 11616,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 56358,
+    "bytes": 58412,
     "raises": [
       {
         "from": 35011,
@@ -111,7 +123,13 @@
       },
       {
         "from": 53670,
-        "to": 56358,
+        "to": 55724,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
+      },
+      {
+        "from": 55724,
+        "to": 58412,
         "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
         "issue": "#552"
       }
@@ -287,13 +305,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/setupproof.py",
-    "bytes": 21227,
+    "bytes": 23475,
     "raises": [
       {
         "from": null,
         "to": 21227,
         "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
         "issue": "#539"
+      },
+      {
+        "from": 21227,
+        "to": 23475,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
       }
     ]
   },
@@ -311,7 +335,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 129974,
+    "bytes": 138117,
     "raises": [
       {
         "from": 110355,
@@ -348,6 +372,12 @@
         "to": 129974,
         "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
+      },
+      {
+        "from": 129974,
+        "to": 138117,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
       }
     ]
   },
@@ -616,6 +646,18 @@
         "to": 15667,
         "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_scenarioprofile.py",
+    "bytes": 16438,
+    "raises": [
+      {
+        "from": null,
+        "to": 16438,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
       }
     ]
   },
@@ -1051,7 +1093,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/cases.py",
-    "bytes": 19545,
+    "bytes": 20202,
     "raises": [
       {
         "from": null,
@@ -1070,6 +1112,12 @@
         "to": 19545,
         "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
         "issue": "#545"
+      },
+      {
+        "from": 19545,
+        "to": 20202,
+        "reason": "issue #588: the colon-name refusal and its pinning tests grow cases.py and test_cases.py on baselined debt; the refusal text is the deliverable, trimmed before banking",
+        "issue": "#588"
       }
     ]
   },
@@ -1189,7 +1237,7 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_cases.py",
-    "bytes": 16828,
+    "bytes": 17874,
     "raises": [
       {
         "from": null,
@@ -1208,6 +1256,12 @@
         "to": 16828,
         "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
         "issue": "#545"
+      },
+      {
+        "from": 16828,
+        "to": 17874,
+        "reason": "issue #588: the colon-name refusal and its pinning tests grow cases.py and test_cases.py on baselined debt; the refusal text is the deliverable, trimmed before banking",
+        "issue": "#588"
       }
     ]
   },
