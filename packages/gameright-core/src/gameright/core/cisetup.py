@@ -43,6 +43,19 @@ on the tree never gets a job:
   on the record. An empty or misshapen doors section declares
   no doors, the same reading ``prove load-graph`` itself
   gives the section.
+- **claims / decisions / gates** — the tree serves the
+  shared scenario profile (recorded in ``SETUP_NOTES.md``'s
+  scenario block, issue #556) AND declares its coordination
+  config in ``design/status.yaml``. The three checks read
+  that config — the requester's repo pool, the registers'
+  paths — and over a tree without it each fails in plain
+  words (no repos configured; a register it cannot read is
+  unverified), so the profile alone earns no job: the
+  declaration is the trigger, the same rule as every other
+  surface. A shared tree that has not yet declared the
+  config still carries the three in ``setup proof``'s
+  closing set, run by the session; CI wires them when the
+  declaration lands.
 - **tasks** — ``design/tasks/`` exists (``doc task check``
   lints the task files' format; it fails over a missing folder,
   so the folder's presence is the surface).
@@ -139,6 +152,7 @@ from .ciworkflow import (
     _run_lines,
     render_workflow,
 )
+from . import scenarioprofile
 from .agentroutes import RouteError
 from .found import Found, _git, _missing_root, _root, _walk, code_roots, file_types, read_routes
 from .routedecl import declared_routes
@@ -154,6 +168,7 @@ ROUTES_REL = "design/routes.yaml"
 TASKS_REL = "design/tasks"
 DEPS_REL = "deps.toml"
 PROVE_RULES_REL = "design/prove_rules.yaml"
+STATUS_CONFIG_REL = "design/status.yaml"
 
 
 # What each surface's job is called, for the report lines.
@@ -164,6 +179,9 @@ SURFACE_TITLES = {
     "contracts": "CLI contracts check (prove contracts)",
     "load-graph": "routing check (prove load-graph)",
     "routes": "route drift check (setup starter --check)",
+    "claims": "claims check (status claims-check)",
+    "decisions": "decisions register check (status decisions-check)",
+    "gates": "gates registry check (status gates-check)",
     "tasks": "task check (doc task check)",
     "file-cap": "file cap check (prove file-cap)",
     "script-cap": "script cap check (prove script-cap)",
@@ -248,6 +266,19 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         surfaces.add("script-cap")
     if (root / PROVE_RULES_REL).is_file():
         surfaces.add("prove")
+
+    # The coordination checks (issue #556): the shared
+    # scenario profile's surfaces, earned by the profile AND
+    # the coordination declaration the checks themselves
+    # read (design/status.yaml) — over a tree without the
+    # declaration each of the three fails in plain words, so
+    # the profile alone wires no job. A scenario block naming
+    # no profile is a problem, like every broken declaration.
+    scenario_name, scenario_problem = scenarioprofile.recorded_scenario(root)
+    if scenario_problem:
+        problems.append(scenario_problem)
+    elif scenario_name == "shared" and (root / STATUS_CONFIG_REL).is_file():
+        surfaces.update(("claims", "decisions", "gates"))
 
     return [key for key in SURFACE_ORDER if key in surfaces], problems
 
