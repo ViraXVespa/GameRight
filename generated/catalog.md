@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.1 · registry: 118 commands · sha256: 79354102e21bde404228310ef9df8401e46b0d44e8255c58bd7974a4d4f506de
+Producer: gameright 0.3.1 · registry: 118 commands · sha256: fb510537709da46a42381d3d4435aec0958ef80359aedd977de71b161aad27c0
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1422,18 +1422,20 @@ Arguments: none.
 
 ### `gameright flow check`
 
-Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect. No declaration is unverified, never a pass. The check runs no step and writes nothing.
+Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect. No declaration is unverified, never a pass. An experiment descriptor (--experiment PATH) may select step-language variants over the declaration without editing it. The check runs no step and writes nothing.
 
 Arguments:
 
 - `--root` (option, str) — The tree whose pipeline is declared (default: the project tree the working directory is in).
 - `--config` (option, str) — The flow declaration to read, named directly: overrides the design/flow.yaml default.
+- `--experiment` (option, str) — An experiment descriptor to read with the declaration: a file naming variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The read names every selection it applied.
 
 ### `gameright flow steps`
 
-Render the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead.
+Render the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead. An experiment descriptor (--experiment PATH) may select step-language variants over the declaration without editing it.
 
 Arguments:
 
 - `--root` (option, str) — The tree whose pipeline is declared (default: the project tree the working directory is in).
 - `--config` (option, str) — The flow declaration to read, named directly: overrides the design/flow.yaml default.
+- `--experiment` (option, str) — An experiment descriptor to read with the declaration: a file naming variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The read names every selection it applied.
