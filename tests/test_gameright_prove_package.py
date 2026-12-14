@@ -49,8 +49,8 @@ core_definitions.register(registry)
 definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
-    "doc changelog", "doc mcp", "prove about", "prove catalogs", "prove contracts",
-    "prove deps", "prove docs-size", "prove file-cap", "prove load-graph",
+    "doc changelog", "doc mcp", "prove about", "prove cases", "prove catalogs", "prove contracts",
+    "prove coverage", "prove deps", "prove docs-size", "prove file-cap", "prove load-graph",
     "prove prove", "prove selftests", "setup about", "setup ci", "setup starter", "status about", "status active-check", "status bot-status", "status claims-check", "status cluster-report", "status decisions-check", "status dispatch", "status dispatch-check", "status gates-check", "status gauges-check", "status lag-check", "status landing-check", "status mechanism-check", "status packet", "status receipts-check", "status report", "status rows-check", "status signal", "status verify-check",
 ], ids
 
