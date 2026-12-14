@@ -1,15 +1,7 @@
 [
   {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 43454,
-    "raises": [
-      {
-        "from": 40463,
-        "to": 43454,
-        "reason": "Issue #152's scoped release rule adds the pending-scope check and its tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#152"
-      }
-    ]
+    "bytes": 43454
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
@@ -17,87 +9,11 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 10995,
-    "raises": [
-      {
-        "from": 10090,
-        "to": 10995,
-        "reason": "Issue #502's fallback: the prove job's second judge grows ciworkflow's job builder and its generator tests; the new ciproove module carries the script itself so the growth is the wiring, not the mechanism.",
-        "issue": "#502"
-      }
-    ]
+    "bytes": 10995
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 33069,
-    "raises": [
-      {
-        "from": 13498,
-        "to": 15838,
-        "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
-        "issue": "#475"
-      },
-      {
-        "from": 15838,
-        "to": 17282,
-        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
-        "issue": "#493"
-      },
-      {
-        "from": 17282,
-        "to": 18991,
-        "reason": "Incorporation step 2, the checkpoint mechanism gate: a new statusmechanism module in step 1's shape, the mechanisms: config map, the report wiring and the command registration \u2014 the growth is the registration's own code and docstrings",
-        "issue": "#505"
-      },
-      {
-        "from": 18991,
-        "to": 20582,
-        "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
-        "issue": "#508"
-      },
-      {
-        "from": 20582,
-        "to": 22393,
-        "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#511"
-      },
-      {
-        "from": 22393,
-        "to": 24361,
-        "reason": "Incorporation step 6 (#513): the new statusreceipts module and its tests at the status family's established module shape, plus the registration growth in definitions.py, mcp.py, statuspacket.py's budget ledger and the federation pin",
-        "issue": "#513"
-      },
-      {
-        "from": 24361,
-        "to": 26179,
-        "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
-        "issue": "#518"
-      },
-      {
-        "from": 26179,
-        "to": 27446,
-        "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
-        "issue": "#522"
-      },
-      {
-        "from": 27446,
-        "to": 29675,
-        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#526"
-      },
-      {
-        "from": 29675,
-        "to": 31587,
-        "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
-        "issue": "#526"
-      },
-      {
-        "from": 31587,
-        "to": 33069,
-        "reason": "slice 4 (issue #526): the new statusverify module and its tests enter at family size, and the claims: wiring grows statuspacket/definitions/mcp",
-        "issue": "#526"
-      }
-    ]
+    "bytes": 35011
   },
   {
     "path": "packages/gameright-core/src/gameright/core/deps.py",
@@ -109,99 +25,11 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/generate.py",
-    "bytes": 21455,
-    "raises": [
-      {
-        "from": 15397,
-        "to": 21455,
-        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
-        "issue": "#524"
-      }
-    ]
+    "bytes": 21455
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 31387,
-    "raises": [
-      {
-        "from": 21915,
-        "to": 22019,
-        "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
-        "issue": "#475"
-      },
-      {
-        "from": 22019,
-        "to": 22137,
-        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
-        "issue": "#493"
-      },
-      {
-        "from": 22137,
-        "to": 22225,
-        "reason": "Incorporation step 2, the checkpoint mechanism gate: a new statusmechanism module in step 1's shape, the mechanisms: config map, the report wiring and the command registration \u2014 the growth is the registration's own code and docstrings",
-        "issue": "#505"
-      },
-      {
-        "from": 22225,
-        "to": 22344,
-        "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
-        "issue": "#508"
-      },
-      {
-        "from": 22344,
-        "to": 22508,
-        "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#511"
-      },
-      {
-        "from": 22508,
-        "to": 22658,
-        "reason": "Incorporation step 6 (#513): the new statusreceipts module and its tests at the status family's established module shape, plus the registration growth in definitions.py, mcp.py, statuspacket.py's budget ledger and the federation pin",
-        "issue": "#513"
-      },
-      {
-        "from": 22658,
-        "to": 22803,
-        "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
-        "issue": "#518"
-      },
-      {
-        "from": 22803,
-        "to": 22932,
-        "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
-        "issue": "#522"
-      },
-      {
-        "from": 22932,
-        "to": 30810,
-        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
-        "issue": "#524"
-      },
-      {
-        "from": 22932,
-        "to": 23141,
-        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#526"
-      },
-      {
-        "from": 30810,
-        "to": 31019,
-        "reason": "Issue #526 slice 1, recorded at the 0.3.0 merge-in: mcp.py stands on the restoration's reworked file, and the signal gate's ACCESS line (status signal: read) is the growth over it.",
-        "issue": "#526"
-      },
-      {
-        "from": 31019,
-        "to": 31300,
-        "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
-        "issue": "#526"
-      },
-      {
-        "from": 31300,
-        "to": 31462,
-        "reason": "slice 4 (issue #526): the new statusverify module and its tests enter at family size, and the claims: wiring grows statuspacket/definitions/mcp",
-        "issue": "#526"
-      }
-    ]
+    "bytes": 31698
   },
   {
     "path": "packages/gameright-core/src/gameright/core/session.py",
@@ -213,369 +41,75 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusactive.py",
-    "bytes": 21896,
-    "raises": [
-      {
-        "from": null,
-        "to": 21896,
-        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
-        "issue": "#493"
-      }
-    ]
+    "bytes": 21896
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
-    "bytes": 28601,
-    "raises": [
-      {
-        "from": null,
-        "to": 28601,
-        "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
-        "issue": "#508"
-      }
-    ]
+    "bytes": 28601
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusdecisions.py",
+    "bytes": 56536
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusdispatch.py",
-    "bytes": 37889,
-    "raises": [
-      {
-        "from": null,
-        "to": 37889,
-        "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
-        "issue": "#526"
-      }
-    ]
+    "bytes": 37889
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusgates.py",
-    "bytes": 19976,
-    "raises": [
-      {
-        "from": null,
-        "to": 17826,
-        "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
-        "issue": "#518"
-      },
-      {
-        "from": 17826,
-        "to": 19976,
-        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#526"
-      }
-    ]
+    "bytes": 19976
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusgauges.py",
-    "bytes": 30954,
-    "raises": [
-      {
-        "from": null,
-        "to": 30954,
-        "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#511"
-      }
-    ]
+    "bytes": 30954
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusmechanism.py",
-    "bytes": 37684,
-    "raises": [
-      {
-        "from": null,
-        "to": 37680,
-        "reason": "Incorporation step 2, the checkpoint mechanism gate: a new statusmechanism module in step 1's shape, the mechanisms: config map, the report wiring and the command registration \u2014 the growth is the registration's own code and docstrings",
-        "issue": "#505"
-      },
-      {
-        "from": 37680,
-        "to": 37684,
-        "reason": "Incorporation step 2 (#505): the loop-verdict fix and its regression test landed after the first banking \u2014 4 bytes in statusmechanism.py, 131 in its suite",
-        "issue": "#505"
-      }
-    ]
+    "bytes": 37684
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 96981,
-    "raises": [
-      {
-        "from": 64770,
-        "to": 80145,
-        "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
-        "issue": "#475"
-      },
-      {
-        "from": 80145,
-        "to": 81629,
-        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
-        "issue": "#493"
-      },
-      {
-        "from": 81629,
-        "to": 86113,
-        "reason": "Incorporation step 2, the checkpoint mechanism gate: a new statusmechanism module in step 1's shape, the mechanisms: config map, the report wiring and the command registration \u2014 the growth is the registration's own code and docstrings",
-        "issue": "#505"
-      },
-      {
-        "from": 86113,
-        "to": 87562,
-        "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
-        "issue": "#508"
-      },
-      {
-        "from": 87562,
-        "to": 89192,
-        "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#511"
-      },
-      {
-        "from": 89192,
-        "to": 89451,
-        "reason": "Incorporation step 6 (#513): the new statusreceipts module and its tests at the status family's established module shape, plus the registration growth in definitions.py, mcp.py, statuspacket.py's budget ledger and the federation pin",
-        "issue": "#513"
-      },
-      {
-        "from": 89451,
-        "to": 90285,
-        "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
-        "issue": "#518"
-      },
-      {
-        "from": 90285,
-        "to": 90457,
-        "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
-        "issue": "#522"
-      },
-      {
-        "from": 90457,
-        "to": 93250,
-        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#526"
-      },
-      {
-        "from": 93250,
-        "to": 95088,
-        "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
-        "issue": "#526"
-      },
-      {
-        "from": 95088,
-        "to": 96981,
-        "reason": "slice 4 (issue #526): the new statusverify module and its tests enter at family size, and the claims: wiring grows statuspacket/definitions/mcp",
-        "issue": "#526"
-      }
-    ]
+    "bytes": 98532
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusreceipts.py",
-    "bytes": 25063,
-    "raises": [
-      {
-        "from": null,
-        "to": 25063,
-        "reason": "Incorporation step 6 (#513): the new statusreceipts module and its tests at the status family's established module shape, plus the registration growth in definitions.py, mcp.py, statuspacket.py's budget ledger and the federation pin",
-        "issue": "#513"
-      }
-    ]
+    "bytes": 25063
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusreport.py",
-    "bytes": 22064,
-    "raises": [
-      {
-        "from": null,
-        "to": 15842,
-        "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
-        "issue": "#475"
-      },
-      {
-        "from": 15842,
-        "to": 15924,
-        "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
-        "issue": "#475"
-      },
-      {
-        "from": 15924,
-        "to": 17521,
-        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
-        "issue": "#493"
-      },
-      {
-        "from": 17521,
-        "to": 19305,
-        "reason": "Incorporation step 2, the checkpoint mechanism gate: a new statusmechanism module in step 1's shape, the mechanisms: config map, the report wiring and the command registration \u2014 the growth is the registration's own code and docstrings",
-        "issue": "#505"
-      },
-      {
-        "from": 19305,
-        "to": 20660,
-        "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
-        "issue": "#508"
-      },
-      {
-        "from": 20660,
-        "to": 22064,
-        "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#511"
-      }
-    ]
+    "bytes": 22064
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusrows.py",
-    "bytes": 25732,
-    "raises": [
-      {
-        "from": null,
-        "to": 25732,
-        "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
-        "issue": "#522"
-      }
-    ]
+    "bytes": 25732
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statussignal.py",
-    "bytes": 13251,
-    "raises": [
-      {
-        "from": null,
-        "to": 13251,
-        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#526"
-      }
-    ]
+    "bytes": 13251
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusverify.py",
-    "bytes": 26214,
-    "raises": [
-      {
-        "from": null,
-        "to": 26214,
-        "reason": "slice 4 (issue #526): the new statusverify module and its tests enter at family size, and the claims: wiring grows statuspacket/definitions/mcp",
-        "issue": "#526"
-      }
-    ]
+    "bytes": 26214
   },
   {
     "path": "packages/gameright-core/tests/test_changelog.py",
-    "bytes": 61772,
-    "raises": [
-      {
-        "from": 54144,
-        "to": 61772,
-        "reason": "Issue #152's scoped release rule adds the pending-scope check and its tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#152"
-      }
-    ]
+    "bytes": 61772
   },
   {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 34002,
-    "raises": [
-      {
-        "from": 31396,
-        "to": 34002,
-        "reason": "Issue #502's fallback: the prove job's second judge grows ciworkflow's job builder and its generator tests; the new ciproove module carries the script itself so the growth is the wiring, not the mechanism.",
-        "issue": "#502"
-      }
-    ]
+    "bytes": 34002
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 13633,
-    "raises": [
-      {
-        "from": 13632,
-        "to": 13633,
-        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
-        "issue": "#493"
-      }
-    ]
+    "bytes": 13633
   },
   {
     "path": "packages/gameright-core/tests/test_deps.py",
-    "bytes": 28963,
-    "raises": [
-      {
-        "from": 28707,
-        "to": 28963,
-        "reason": "issue #472: baselines.py grows the git-missing plain-words guard for the base check; test_deps.py registers the prove toolset's new deps manifest",
-        "issue": "#472"
-      }
-    ]
+    "bytes": 28963
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12003,
-    "raises": [
-      {
-        "from": 11251,
-        "to": 11317,
-        "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
-        "issue": "#475"
-      },
-      {
-        "from": 11317,
-        "to": 11395,
-        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
-        "issue": "#493"
-      },
-      {
-        "from": 11395,
-        "to": 11447,
-        "reason": "Incorporation step 2, the checkpoint mechanism gate: a new statusmechanism module in step 1's shape, the mechanisms: config map, the report wiring and the command registration \u2014 the growth is the registration's own code and docstrings",
-        "issue": "#505"
-      },
-      {
-        "from": 11447,
-        "to": 11525,
-        "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
-        "issue": "#508"
-      },
-      {
-        "from": 11525,
-        "to": 11603,
-        "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#511"
-      },
-      {
-        "from": 11603,
-        "to": 11653,
-        "reason": "Incorporation step 6 (#513): the new statusreceipts module and its tests at the status family's established module shape, plus the registration growth in definitions.py, mcp.py, statuspacket.py's budget ledger and the federation pin",
-        "issue": "#513"
-      },
-      {
-        "from": 11653,
-        "to": 11729,
-        "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
-        "issue": "#518"
-      },
-      {
-        "from": 11729,
-        "to": 11771,
-        "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
-        "issue": "#522"
-      },
-      {
-        "from": 11771,
-        "to": 11805,
-        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#526"
-      },
-      {
-        "from": 11805,
-        "to": 11925,
-        "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
-        "issue": "#526"
-      },
-      {
-        "from": 11925,
-        "to": 12003,
-        "reason": "slice 4 (issue #526): the new statusverify module and its tests enter at family size, and the claims: wiring grows statuspacket/definitions/mcp",
-        "issue": "#526"
-      }
-    ]
+    "bytes": 12127
   },
   {
     "path": "packages/gameright-core/tests/test_found.py",
@@ -583,27 +117,11 @@
   },
   {
     "path": "packages/gameright-core/tests/test_generate.py",
-    "bytes": 15593,
-    "raises": [
-      {
-        "from": 14534,
-        "to": 15593,
-        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
-        "issue": "#524"
-      }
-    ]
+    "bytes": 15593
   },
   {
     "path": "packages/gameright-core/tests/test_mcp.py",
-    "bytes": 19157,
-    "raises": [
-      {
-        "from": 12520,
-        "to": 19157,
-        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
-        "issue": "#524"
-      }
-    ]
+    "bytes": 19157
   },
   {
     "path": "packages/gameright-core/tests/test_starter.py",
@@ -611,195 +129,55 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusactive.py",
-    "bytes": 16326,
-    "raises": [
-      {
-        "from": null,
-        "to": 16326,
-        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
-        "issue": "#493"
-      }
-    ]
+    "bytes": 16326
   },
   {
     "path": "packages/gameright-core/tests/test_statusclaims.py",
-    "bytes": 25072,
-    "raises": [
-      {
-        "from": null,
-        "to": 25072,
-        "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
-        "issue": "#508"
-      }
-    ]
+    "bytes": 25072
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusdecisions.py",
+    "bytes": 21492
   },
   {
     "path": "packages/gameright-core/tests/test_statusdispatch.py",
-    "bytes": 20851,
-    "raises": [
-      {
-        "from": null,
-        "to": 20851,
-        "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
-        "issue": "#526"
-      }
-    ]
+    "bytes": 20851
   },
   {
     "path": "packages/gameright-core/tests/test_statusgates.py",
-    "bytes": 15066,
-    "raises": [
-      {
-        "from": null,
-        "to": 13530,
-        "reason": "issue #518: the gates check \u2014 new statusgates module and its tests; the gates: config key plumbed through statuspacket, the command registered in definitions, classified in mcp; test_statuspacket's shrink re-recorded",
-        "issue": "#518"
-      },
-      {
-        "from": 13530,
-        "to": 15066,
-        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#526"
-      }
-    ]
+    "bytes": 15066
   },
   {
     "path": "packages/gameright-core/tests/test_statusgauges.py",
-    "bytes": 24355,
-    "raises": [
-      {
-        "from": null,
-        "to": 24355,
-        "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#511"
-      }
-    ]
+    "bytes": 24355
   },
   {
     "path": "packages/gameright-core/tests/test_statusmechanism.py",
-    "bytes": 25285,
-    "raises": [
-      {
-        "from": null,
-        "to": 25154,
-        "reason": "Incorporation step 2, the checkpoint mechanism gate: a new statusmechanism module in step 1's shape, the mechanisms: config map, the report wiring and the command registration \u2014 the growth is the registration's own code and docstrings",
-        "issue": "#505"
-      },
-      {
-        "from": 25154,
-        "to": 25285,
-        "reason": "Incorporation step 2 (#505): the loop-verdict fix and its regression test landed after the first banking \u2014 4 bytes in statusmechanism.py, 131 in its suite",
-        "issue": "#505"
-      }
-    ]
+    "bytes": 25285
   },
   {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 55822,
-    "raises": [
-      {
-        "from": 52961,
-        "to": 53136,
-        "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
-        "issue": "#522"
-      },
-      {
-        "from": 53136,
-        "to": 55673,
-        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#526"
-      },
-      {
-        "from": 55673,
-        "to": 55822,
-        "reason": "slice 4 (issue #526): the new statusverify module and its tests enter at family size, and the claims: wiring grows statuspacket/definitions/mcp",
-        "issue": "#526"
-      }
-    ]
+    "bytes": 55822
   },
   {
     "path": "packages/gameright-core/tests/test_statusreceipts.py",
-    "bytes": 13195,
-    "raises": [
-      {
-        "from": null,
-        "to": 13195,
-        "reason": "Incorporation step 6 (#513): the new statusreceipts module and its tests at the status family's established module shape, plus the registration growth in definitions.py, mcp.py, statuspacket.py's budget ledger and the federation pin",
-        "issue": "#513"
-      }
-    ]
+    "bytes": 13195
   },
   {
     "path": "packages/gameright-core/tests/test_statusreport.py",
-    "bytes": 22716,
-    "raises": [
-      {
-        "from": null,
-        "to": 20265,
-        "reason": "issue #475: the status report wiring \u2014 the packet's clocks and report config grow statuspacket.py, the new renderer and its suite enter as statusreport.py and test_statusreport.py, the command registration grows core definitions.py, the registry-surface expectations grow test_federation.py, and the MCP write classification grows mcp.py",
-        "issue": "#475"
-      },
-      {
-        "from": 20265,
-        "to": 21066,
-        "reason": "Issue #493's Active Work cross-check: the new statusactive module and its suite enter as new files; the check's hook grows statuspacket.py, its render lines and standalone wiring grow statusreport.py, the command registration grows definitions.py, the MCP read classification grows mcp.py, and the registry-surface pins grow test_statusreport.py, test_cli.py and test_federation.py",
-        "issue": "#493"
-      },
-      {
-        "from": 21066,
-        "to": 21293,
-        "reason": "Incorporation step 2, the checkpoint mechanism gate: a new statusmechanism module in step 1's shape, the mechanisms: config map, the report wiring and the command registration \u2014 the growth is the registration's own code and docstrings",
-        "issue": "#505"
-      },
-      {
-        "from": 21293,
-        "to": 21743,
-        "reason": "Incorporation step 3, the claims ledger: a new statusclaims module in step 1's shape, the packet/report wiring, the command registration and the registry-surface pins \u2014 the growth is the registration's own code, docstrings and tests",
-        "issue": "#508"
-      },
-      {
-        "from": 21743,
-        "to": 22716,
-        "reason": "Issue #511's gauges registration: the new statusgauges module and its tests, and the wiring growth in statuspacket/statusreport/definitions/mcp and their tests; the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#511"
-      }
-    ]
+    "bytes": 22716
   },
   {
     "path": "packages/gameright-core/tests/test_statusrows.py",
-    "bytes": 17430,
-    "raises": [
-      {
-        "from": null,
-        "to": 17430,
-        "reason": "issue #522: the rows-check command \u2014 new statusrows module and its tests; the command registered in definitions, classified in mcp, the about-budget payment recorded in statuspacket",
-        "issue": "#522"
-      }
-    ]
+    "bytes": 17430
   },
   {
     "path": "packages/gameright-core/tests/test_statussignal.py",
-    "bytes": 12857,
-    "raises": [
-      {
-        "from": null,
-        "to": 12857,
-        "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
-        "issue": "#526"
-      }
-    ]
+    "bytes": 12857
   },
   {
     "path": "packages/gameright-core/tests/test_statusverify.py",
-    "bytes": 14553,
-    "raises": [
-      {
-        "from": null,
-        "to": 14553,
-        "reason": "slice 4 (issue #526): the new statusverify module and its tests enter at family size, and the claims: wiring grows statuspacket/definitions/mcp",
-        "issue": "#526"
-      }
-    ]
+    "bytes": 14553
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
@@ -819,15 +197,7 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 177294,
-    "raises": [
-      {
-        "from": 176378,
-        "to": 177294,
-        "reason": "Issue #515's judging-installs gate: the doc roadmap handler applies the gate for its check action (the import and the handler's gate call grow roadmap.py); core's cli.py dispatch gate and the new judge module stay under the cap",
-        "issue": "#515"
-      }
-    ]
+    "bytes": 177294
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap_doors.py",
@@ -867,15 +237,7 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 107507,
-    "raises": [
-      {
-        "from": 107060,
-        "to": 107507,
-        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
-        "issue": "#524"
-      }
-    ]
+    "bytes": 107507
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap_doors.py",
@@ -935,15 +297,7 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/definitions/prove.py",
-    "bytes": 10216,
-    "raises": [
-      {
-        "from": null,
-        "to": 10216,
-        "reason": "issue #472: the never-up enforcement itself \u2014 the raise-records section in baselines.py, the check/handler/CLI wiring, and its tests grow these files; two definitions files cross the cap on the new flags",
-        "issue": "#472"
-      }
-    ]
+    "bytes": 10216
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/gates.py",
@@ -959,15 +313,7 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-    "bytes": 28027,
-    "raises": [
-      {
-        "from": 23746,
-        "to": 28027,
-        "reason": "issue #472: the never-up enforcement itself \u2014 the raise-records section in baselines.py, the check/handler/CLI wiring, and its tests grow these files; two definitions files cross the cap on the new flags",
-        "issue": "#472"
-      }
-    ]
+    "bytes": 28027
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/ship.py",
@@ -1003,15 +349,7 @@
   },
   {
     "path": "packages/gameright-godot/tests/test_prove.py",
-    "bytes": 25058,
-    "raises": [
-      {
-        "from": 22783,
-        "to": 25058,
-        "reason": "issue #472: the never-up enforcement itself \u2014 the raise-records section in baselines.py, the check/handler/CLI wiring, and its tests grow these files; two definitions files cross the cap on the new flags",
-        "issue": "#472"
-      }
-    ]
+    "bytes": 25058
   },
   {
     "path": "packages/gameright-godot/tests/test_ship.py",
@@ -1075,33 +413,11 @@
   },
   {
     "path": "packages/gameright-media/tests/test_media.py",
-    "bytes": 119166,
-    "raises": [
-      {
-        "from": 118991,
-        "to": 119166,
-        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
-        "issue": "#524"
-      }
-    ]
+    "bytes": 119166
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 40614,
-    "raises": [
-      {
-        "from": 18003,
-        "to": 40060,
-        "reason": "issue #472: the never-up enforcement itself \u2014 the raise-records section in baselines.py, the check/handler/CLI wiring, and its tests grow these files; two definitions files cross the cap on the new flags",
-        "issue": "#472"
-      },
-      {
-        "from": 40060,
-        "to": 40614,
-        "reason": "issue #472: baselines.py grows the git-missing plain-words guard for the base check; test_deps.py registers the prove toolset's new deps manifest",
-        "issue": "#472"
-      }
-    ]
+    "bytes": 40614
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/botstatus.py",
@@ -1113,15 +429,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 10352,
-    "raises": [
-      {
-        "from": null,
-        "to": 10352,
-        "reason": "issue #472: the never-up enforcement itself \u2014 the raise-records section in baselines.py, the check/handler/CLI wiring, and its tests grow these files; two definitions files cross the cap on the new flags",
-        "issue": "#472"
-      }
-    ]
+    "bytes": 10352
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
@@ -1129,27 +437,11 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
-    "bytes": 19304,
-    "raises": [
-      {
-        "from": 17296,
-        "to": 19304,
-        "reason": "issue #472: the never-up enforcement itself \u2014 the raise-records section in baselines.py, the check/handler/CLI wiring, and its tests grow these files; two definitions files cross the cap on the new flags",
-        "issue": "#472"
-      }
-    ]
+    "bytes": 19304
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
-    "bytes": 16143,
-    "raises": [
-      {
-        "from": 13711,
-        "to": 16143,
-        "reason": "issue #472: the never-up enforcement itself \u2014 the raise-records section in baselines.py, the check/handler/CLI wiring, and its tests grow these files; two definitions files cross the cap on the new flags",
-        "issue": "#472"
-      }
-    ]
+    "bytes": 16143
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/loadgraph.py",
@@ -1157,15 +449,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 13871,
-    "raises": [
-      {
-        "from": 11915,
-        "to": 13871,
-        "reason": "issue #472: the never-up enforcement itself \u2014 the raise-records section in baselines.py, the check/handler/CLI wiring, and its tests grow these files; two definitions files cross the cap on the new flags",
-        "issue": "#472"
-      }
-    ]
+    "bytes": 13871
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
@@ -1181,15 +465,7 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_file_cap.py",
-    "bytes": 59172,
-    "raises": [
-      {
-        "from": 46211,
-        "to": 59172,
-        "reason": "issue #472: the never-up enforcement itself \u2014 the raise-records section in baselines.py, the check/handler/CLI wiring, and its tests grow these files; two definitions files cross the cap on the new flags",
-        "issue": "#472"
-      }
-    ]
+    "bytes": 59172
   },
   {
     "path": "packages/gameright-prove/tests/test_parser_equivalence.py",
@@ -1197,14 +473,6 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_prove.py",
-    "bytes": 105595,
-    "raises": [
-      {
-        "from": 103814,
-        "to": 105595,
-        "reason": "issue #472: the never-up enforcement itself \u2014 the raise-records section in baselines.py, the check/handler/CLI wiring, and its tests grow these files; two definitions files cross the cap on the new flags",
-        "issue": "#472"
-      }
-    ]
+    "bytes": 105595
   }
 ]
