@@ -16,9 +16,14 @@ The five questions a run answers, fixed in `../job-prompt-a.txt`:
 ## The scoring key is scorer-side custody
 
 The fixed answers are scorer-side data (GameRight #483, owner's
-ruling 2026-12-13): they are **not in this repo**. Until 2026-12-13
+ruling 2026-12-13): they live in scorer-side custody committed to
+this repo at `benchmarks/work/scorer-custody/` (the owner's
+corrected ruling the same day — the custody home is this repo,
+never a subject tree or a run tree, and never carried by a
+packaged install; the suite README's *Scoring keys* section is
+the canonical statement). Until 2026-12-13
 this file carried them on the public default branch; they now live
-in scorer-side custody, outside this repo and outside any tree a
+in that custody home, outside any tree a
 run session is dispatched into, and the scoring route reads them
 from there when the hub scores a run. The run procedure never
 hands a session the custody path. A run succeeds only at 5/5;

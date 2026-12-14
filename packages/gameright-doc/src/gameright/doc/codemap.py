@@ -610,9 +610,24 @@ def build_check(root: Path) -> Found:
     lines += [f"DUPLICATE {s} rows={' | '.join(owners)}" for s, owners in dupes.items()]
     failed = bool(unmapped or missing or dupes)
     if failed:
+        if rows:
+            unmapped_fix = (
+                "UNMAPPED -> `gameright doc code-map patch "
+                "--system <System> --add <path>`; "
+            )
+        else:
+            # No rows at all: patch maintains existing rows and
+            # cannot create the first one — the first row is
+            # hand-authored (the empty-map moment, issue #539).
+            unmapped_fix = (
+                "UNMAPPED -> author the first row by hand in the "
+                "map's table (one row per system, its paths "
+                "ticked); `code-map patch` maintains existing "
+                "rows and cannot create the first; "
+            )
         lines += [
-            "next: UNMAPPED -> `gameright doc code-map patch --system <System> --add <path>`; "
-            "MISSING -> `--remove <path>` (or `--rename old=new`) on its row; "
+            "next: " + unmapped_fix
+            + "MISSING -> `--remove <path>` (or `--rename old=new`) on its row; "
             "DUPLICATE -> keep one row, `--remove` it from the others "
             "(name it there without backticks)",
         ]
