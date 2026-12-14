@@ -462,12 +462,35 @@ default. Each case names:
 
 Declaration order is run order.
 
+Not every case is declared. A tree's shot flows are a
+registry it already maintains, so each flow on disk
+(`tools/data/shot-flows/*.json`, the states file aside)
+derives a case of its own: `shot-<flow>`, judged by shot
+over that flow, routed on the flow's own definition file
+(issue #545, slice S4). A derived case covers no code-map
+area — which area a flow belongs to is what derivation
+cannot know — so it earns no area credit until a
+declaration says so; its states count toward the
+shot-states zero like any shot case's. The declaration
+composes with derivation by identity: declaring a case
+named `shot-<flow>` replaces the derived one wholesale —
+its covers, its route, its classes — and declaring it
+with `skip:` and a reason is how a tree stands a derived
+case down. A declared case naming the same flow under a
+different name is the tree's own addition, not an
+override: both stand, and the routing table marks the
+derived one DERIVED so the doubling is on the face.
+Derivation reads the flow files' existence, never their
+contents — a flow that cannot run derives a case whose
+run answers UNRUNNABLE with the reason.
+
 Two reads ship with the declaration; neither runs anything:
 
 - `gameright prove cases` — the routing table as a view:
-  every declared case with its areas, its route, its judge
-  and what runs, skips and disables named as such.
-- `gameright prove coverage` — the declaration counted
+  every case in the universe — declared, and derived as
+  above — with its areas, its route, its judge and what
+  runs, skips and disables named as such.
+- `gameright prove coverage` — the universe counted
   against the tree and its verdict ledger (below): per
   code-map area the live, skipped and disabled cases
   standing for it; the uncovered areas; the unrouted cases
@@ -534,7 +557,13 @@ naming the case, the verdict, the judge kind, the judging
 install (the same stamp the judging-installs gate puts on
 every prove verdict; the runner refuses before anything
 runs when no judge can be named), the instant, and the
-judge's evidence line. Each row also carries the case's
+judge's evidence line. A row also names the case's origin
+— declared, or derived — and, on a failure, the failure
+classes the verdict carried: the classes ride on the
+verdict itself (issue #545, slice S4), so coverage's
+standing-fail reason names them from the record and the
+umbrella's `failed_classes` aggregate joins them beside
+the ruleset checks' own. Each row also carries the case's
 **fingerprint**: a hash over its declaration, the bytes of
 its inputs (the files its `when` patterns match — or the
 whole tree, for a case with no path patterns), and its

@@ -7,7 +7,14 @@ append-only JSON lines, machine-written. Each row names the
 case, its verdict, the case's fingerprint at the run, the
 judge kind, the judging install (the #515/#516 gate's stamp:
 a verdict that cannot name the install that produced it is
-not a verdict), the instant, and one line of detail.
+not a verdict), the instant, and one line of detail. Since
+slice S4 a row also names the case's origin (declared or
+derived) and, on a FAIL row, the failure classes the
+verdict carried — the classes the case declares, recorded
+with the verdict, so the standing record classifies the
+failure and not just the run's output. Rows written before
+S4 carry neither key; the reader defaults them (declared,
+no classes) rather than refusing a standing record.
 
 A case's fingerprint (design §5, DD #717's rule) covers three
 things: its declaration (the case's own settings — identity,
@@ -39,7 +46,8 @@ from pathlib import Path
 
 from gameright.core.found import _rel, _walk
 
-from .cases import PROVE_CASES_FILE, Case
+from .cases import CASE_ORIGINS, PROVE_CASES_FILE, Case
+from .ruleset import FAILURE_CLASSES
 
 
 PROVE_LEDGER_FILE = "design/prove-ledger.jsonl"
@@ -66,7 +74,13 @@ _ROW_KEYS = (
 
 @dataclass(frozen=True)
 class LedgerRow:
-    """One recorded case verdict, as written to the ledger."""
+    """One recorded case verdict, as written to the ledger.
+    ``classes`` is the failure classes the verdict carried,
+    comma-joined as the run's face renders them — set on a
+    FAIL row whose case declares classes, empty otherwise.
+    ``origin`` is the case's provenance (declared/derived).
+    Both default to their pre-S4 readings for rows written
+    before the keys existed."""
 
     case: str
     verdict: str
@@ -77,6 +91,8 @@ class LedgerRow:
     judge_via: str
     at: str
     detail: str
+    classes: str = ""
+    origin: str = "declared"
 
 
 def now_stamp() -> str:
@@ -205,6 +221,8 @@ def append_rows(root: Path, rows: list[LedgerRow]) -> str:
         with path.open("a", encoding="utf-8") as handle:
             for row in rows:
                 record = {key: getattr(row, key) for key in _ROW_KEYS}
+                record["classes"] = row.classes
+                record["origin"] = row.origin
                 handle.write(json.dumps(record, sort_keys=True) + "\n")
     except OSError as exc:
         return (
@@ -263,7 +281,34 @@ def read_ledger(root: Path) -> tuple[list[LedgerRow] | None, str]:
                 f"verdict {record['verdict']!r}, which is not "
                 f"a case verdict ({', '.join(CASE_VERDICTS)})"
             )
-        rows.append(LedgerRow(**{key: record[key] for key in _ROW_KEYS}))
+        classes = record.get("classes", "")
+        origin = record.get("origin", "declared")
+        if (
+            not isinstance(classes, str)
+            or not isinstance(origin, str)
+            or origin not in CASE_ORIGINS
+            or any(
+                part.strip() not in FAILURE_CLASSES
+                for part in classes.split(",")
+                if part.strip()
+            )
+        ):
+            return None, (
+                f"{PROVE_LEDGER_FILE} line {number} carries "
+                f"a classes or origin the reader cannot use "
+                f"(classes names failure classes from "
+                f"{', '.join(FAILURE_CLASSES)}, or none; "
+                f"origin is one of {', '.join(CASE_ORIGINS)}) "
+                "— the ledger is machine-written; repair or "
+                "remove the line before its verdicts can be read"
+            )
+        rows.append(
+            LedgerRow(
+                **{key: record[key] for key in _ROW_KEYS},
+                classes=classes,
+                origin=origin,
+            )
+        )
     return rows, ""
 
 

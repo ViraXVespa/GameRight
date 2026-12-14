@@ -851,7 +851,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/casecoverage.py",
-    "bytes": 19295,
+    "bytes": 21117,
     "raises": [
       {
         "from": null,
@@ -870,12 +870,42 @@
         "to": 19295,
         "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
         "issue": "#545"
+      },
+      {
+        "from": 19295,
+        "to": 21117,
+        "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
+        "issue": "#545"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/caseledger.py",
+    "bytes": 11919,
+    "raises": [
+      {
+        "from": null,
+        "to": 11919,
+        "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
+        "issue": "#545"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/caserunner.py",
+    "bytes": 10466,
+    "raises": [
+      {
+        "from": null,
+        "to": 10466,
+        "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
+        "issue": "#545"
       }
     ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/cases.py",
-    "bytes": 18993,
+    "bytes": 19545,
     "raises": [
       {
         "from": null,
@@ -888,6 +918,12 @@
         "to": 18993,
         "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
         "issue": "#545"
+      },
+      {
+        "from": 18993,
+        "to": 19545,
+        "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
+        "issue": "#545"
       }
     ]
   },
@@ -897,7 +933,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 12121,
+    "bytes": 12677,
     "raises": [
       {
         "from": 10352,
@@ -916,17 +952,29 @@
         "to": 12121,
         "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
         "issue": "#545"
+      },
+      {
+        "from": 12121,
+        "to": 12677,
+        "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
+        "issue": "#545"
       }
     ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
-    "bytes": 16712,
+    "bytes": 18043,
     "raises": [
       {
         "from": 12726,
         "to": 16712,
         "reason": "Prove programme S2 (issue #545): the case runner's umbrella integration and the ledger-fed coverage read grow diffprove, casecoverage, prove, definitions and test_cases at family size; the new runner modules and their tests land under the floor",
+        "issue": "#545"
+      },
+      {
+        "from": 16712,
+        "to": 18043,
+        "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
         "issue": "#545"
       }
     ]
@@ -945,7 +993,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 15885,
+    "bytes": 16333,
     "raises": [
       {
         "from": 13871,
@@ -964,6 +1012,12 @@
         "to": 15885,
         "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
         "issue": "#545"
+      },
+      {
+        "from": 15885,
+        "to": 16333,
+        "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
+        "issue": "#545"
       }
     ]
   },
@@ -974,6 +1028,18 @@
   {
     "path": "packages/gameright-prove/tests/test_botstatus.py",
     "bytes": 18638
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_casederive.py",
+    "bytes": 11075,
+    "raises": [
+      {
+        "from": null,
+        "to": 11075,
+        "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
+        "issue": "#545"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/tests/test_cases.py",

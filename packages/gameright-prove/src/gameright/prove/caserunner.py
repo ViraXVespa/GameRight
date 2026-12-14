@@ -22,6 +22,13 @@ and are not recorded.
 case, run alone whatever the change set selects — the
 GUIP Verify discipline (cheapest check, one edit, one
 rerun; #552's P step binds here).
+
+Since slice S4 the runner works over the case universe
+(``casederive.case_universe``): declared cases plus the
+ones derivation reads off the tree's registries, under the
+same selection, judging and ledger discipline — a derived
+case's row names its origin, and a FAIL row records the
+failure classes its verdict carried.
 """
 from __future__ import annotations
 
@@ -32,6 +39,7 @@ from gameright.core.found import Found, _git
 from gameright.core.judge import Judge, judge_for
 from gameright.core.registry import Registry, load_registry
 
+from .casederive import case_universe
 from .caseexec import CaseOutcome, execute_case
 from .caseledger import (
     PROVE_LEDGER_FILE,
@@ -40,7 +48,7 @@ from .caseledger import (
     case_fingerprint,
     now_stamp,
 )
-from .cases import Case, prove_cases
+from .cases import Case
 from .ruleset import prove_ruleset
 from .selftests import _negative_timeout
 
@@ -150,6 +158,12 @@ def execute_cases(
             judge_via=judge.via,
             at=stamp,
             detail=outcome.detail,
+            classes=(
+                ", ".join(outcome.case.classes)
+                if outcome.verdict == "FAIL"
+                else ""
+            ),
+            origin=outcome.case.origin,
         )
         for outcome in outcomes
     ]
@@ -190,7 +204,7 @@ def run_one_case(
     recorded in the ledger like any run's."""
     if (bad := _negative_timeout(timeout)) is not None:
         return bad
-    cases, problem = prove_cases(root)
+    cases, _declared, problem = case_universe(root)
     if problem:
         return Found(
             lines=[
@@ -205,7 +219,8 @@ def run_one_case(
         return Found(
             lines=[
                 "this tree declares no prove cases "
-                "(design/prove_cases.yaml) — there is no case "
+                "(design/prove_cases.yaml) and derives none "
+                "from the shot flows on disk — there is no case "
                 f"{case_id!r} to run."
             ],
             status="FAIL",
@@ -215,9 +230,9 @@ def run_one_case(
     if not named:
         return Found(
             lines=[
-                f"no case named {case_id!r} is declared in "
-                "design/prove_cases.yaml — the declared cases "
-                f"are: {', '.join(case.id for case in cases)}"
+                f"no case named {case_id!r} in the tree's "
+                "case universe — the cases are: "
+                f"{', '.join(case.id for case in cases)}"
             ],
             status="FAIL",
             fields={"case": case_id, "error": "no-such-case"},
@@ -268,7 +283,10 @@ def run_one_case(
         "verdict": outcome.verdict,
         "fingerprint": outcome.fingerprint,
         "ledger": PROVE_LEDGER_FILE,
+        "origin": case.origin,
     }
+    if outcome.verdict == "FAIL" and case.classes:
+        fields["classes"] = list(case.classes)
     if problem:
         fields["error"] = "case-run-unrecorded"
     return Found(lines=lines, status=status, fields=fields)

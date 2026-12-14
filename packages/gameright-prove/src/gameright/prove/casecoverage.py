@@ -1,10 +1,12 @@
 """prove cases / prove coverage — the reads over a tree's
-declared prove cases (issue #545, slices S1–S3).
+prove cases (issue #545, slices S1–S4).
 
-``prove cases`` is the routing table as a view: every declared
-case with its trigger, its judge and its areas, in declaration
-order (which is run order). ``prove coverage`` counts the
-declaration against the tree: per code-map area, the live and
+``prove cases`` is the routing table as a view: every case
+in the universe with its trigger, its judge and its areas —
+declared cases in declaration order, derived cases (slice
+S4, ``casederive``) after them, marked DERIVED on the face
+(that order is run order). ``prove coverage`` counts the
+universe against the tree: per code-map area, the live and
 skipped cases standing for it; the uncovered areas; the
 unrouted cases; the judge kinds in use; the unproved cases,
 counted from the runner's verdict ledger (``caseledger``): a
@@ -12,7 +14,9 @@ live case is proved only while a PASS verdict stands in the
 ledger over its current fingerprint, so a case that never
 ran, whose inputs moved since its last verdict (stale, named
 as such), or whose standing verdict is a failure counts as
-unproved, with the reason on the read's face; and — since
+unproved, with the reason on the read's face — a standing
+failure naming the failure classes its verdict carried, as
+recorded on its ledger row; and — since
 S3 — the shot states: the states the tree declares in its
 shot-state sources, counted reached when a proved shot
 case's flow stands for them, skipped when a reason is
@@ -35,6 +39,7 @@ from pathlib import Path
 
 from gameright.core.found import Found
 
+from .casederive import case_universe
 from .caseledger import (
     SHOT_FLOW_DIR,
     case_fingerprint,
@@ -49,7 +54,6 @@ from .cases import (
     Case,
     cases_map_problem,
     code_map_vocabulary,
-    prove_cases,
 )
 
 
@@ -65,22 +69,26 @@ def _unusable(noun: str, problem: str) -> Found:
     )
 
 
-def _load(root: Path, noun: str) -> tuple[list[Case] | None, Found | None]:
-    """(cases, refusal): the tree's validated declaration, or
-    the Found that refuses / reports its absence. cases is
+def _load(
+    root: Path, noun: str
+) -> tuple[list[Case] | None, list[Case], Found | None]:
+    """(universe, declared, refusal): the tree's case
+    universe — its validated declaration plus the cases
+    derivation reads off its registries — or the Found that
+    refuses / reports the universe's absence. universe is
     None exactly when refusal is not."""
-    cases, problem = prove_cases(root)
+    universe, declared, problem = case_universe(root)
     if problem:
-        return None, _unusable(noun, problem)
-    if cases is None:
-        return None, Found(
+        return None, [], _unusable(noun, problem)
+    if universe is None:
+        return None, [], Found(
             lines=[
                 f"this tree declares no prove cases ({PROVE_CASES_FILE})",
             ],
             status="INFO",
             fields={"cases": 0},
         )
-    return cases, None
+    return universe, declared, None
 
 
 def _map_gate(
@@ -124,8 +132,8 @@ def _run_text(case: Case) -> str:
 
 
 def cases_listing(root: Path) -> Found:
-    """The routing table as a view: the declaration, rendered."""
-    cases, refusal = _load(root, "prove cases")
+    """The routing table as a view: the universe, rendered."""
+    cases, declared, refusal = _load(root, "prove cases")
     if refusal is not None:
         if refusal.status == "INFO":
             refusal.lines.append(
@@ -138,11 +146,23 @@ def cases_listing(root: Path) -> Found:
     if refusal is not None:
         return refusal
     live, skipped, disabled = _counts(cases)
-    lines = [
-        f"cases: {len(cases)} declared in {PROVE_CASES_FILE} "
-        f"({live} live, {skipped} skipped, {disabled} disabled), "
-        "in declaration order — declaration order is run order"
-    ]
+    derived = len(cases) - len(declared)
+    if derived:
+        header = (
+            f"cases: {len(cases)} in the universe ({len(declared)} "
+            f"declared in {PROVE_CASES_FILE}, {derived} derived "
+            "from the shot flows on disk) "
+            f"({live} live, {skipped} skipped, {disabled} disabled) — "
+            "declared cases in declaration order, derived cases "
+            "after them; that order is run order"
+        )
+    else:
+        header = (
+            f"cases: {len(cases)} declared in {PROVE_CASES_FILE} "
+            f"({live} live, {skipped} skipped, {disabled} disabled), "
+            "in declaration order — declaration order is run order"
+        )
+    lines = [header]
     for case in cases:
         line = (
             f"{case.id}: covers [{', '.join(case.covers)}] — "
@@ -152,6 +172,13 @@ def cases_listing(root: Path) -> Found:
             line += f" — SKIPPED: {case.skip}"
         elif case.state == "disabled":
             line += " — DISABLED"
+        if case.origin == "derived":
+            line += (
+                f" — DERIVED from the shot flow on disk "
+                f"({SHOT_FLOW_DIR}/{case.flow}.json): declare "
+                f"{case.id} in {PROVE_CASES_FILE} to override "
+                "it, or to skip it with a reason"
+            )
         if case.why:
             line += f" — {case.why}"
         lines.append(line)
@@ -161,11 +188,13 @@ def cases_listing(root: Path) -> Found:
             "names above are shown as declared, unchecked "
             "against a map"
         )
-    return Found(
-        lines=lines,
-        status="PASS",
-        fields={"cases": len(cases), "live": live, "skipped": skipped, "disabled": disabled},
-    )
+    fields = {
+        "cases": len(cases), "live": live,
+        "skipped": skipped, "disabled": disabled,
+    }
+    if derived:
+        fields["derived"] = derived
+    return Found(lines=lines, status="PASS", fields=fields)
 
 
 def _unproved(
@@ -210,9 +239,10 @@ def _unproved(
         elif row.verdict == "PASS":
             continue
         elif row.verdict == "FAIL":
-            unproved.append(
-                (case.id, "standing fail — its last run failed over these inputs")
-            )
+            reason = "standing fail — its last run failed over these inputs"
+            if row.classes:
+                reason += f" (failure classes: {row.classes})"
+            unproved.append((case.id, reason))
         elif row.verdict == "UNRUNNABLE":
             unproved.append((case.id, "unrunnable at its last run"))
         else:
@@ -370,10 +400,10 @@ def _routed(case: Case, files: list[str]) -> bool:
 
 
 def prove_coverage(root: Path) -> Found:
-    """The coverage read: the declaration counted against
+    """The coverage read: the case universe counted against
     the tree, its code map and its verdict ledger. Counts
     only — nothing runs."""
-    cases, refusal = _load(root, "prove coverage")
+    cases, declared, refusal = _load(root, "prove coverage")
     if refusal is not None:
         if refusal.status == "INFO":
             refusal.lines.append(
@@ -396,7 +426,7 @@ def prove_coverage(root: Path) -> Found:
             lines=[
                 f"coverage counts code-map areas, and {why}: "
                 "there is no area universe to count the "
-                f"{len(cases)} declared case(s) against.",
+                f"{len(cases)} case(s) in the universe against.",
                 "Coverage is unverified. Declare the tree's "
                 "systems in design/code-map.md to make it "
                 "countable.",
@@ -427,11 +457,21 @@ def prove_coverage(root: Path) -> Found:
     spread = {kind: 0 for kind in JUDGE_KINDS}
     for case in live_cases:
         spread[case.judge] += 1
-    lines = [
-        f"coverage: {len(cases)} cases declared ({live} live, "
-        f"{skipped} skipped, {disabled} disabled) over "
-        f"{len(vocabulary)} code-map areas"
-    ]
+    derived = len(cases) - len(declared)
+    if derived:
+        header = (
+            f"coverage: {len(cases)} cases in the universe "
+            f"({len(declared)} declared, {derived} derived) "
+            f"({live} live, {skipped} skipped, {disabled} "
+            f"disabled) over {len(vocabulary)} code-map areas"
+        )
+    else:
+        header = (
+            f"coverage: {len(cases)} cases declared ({live} live, "
+            f"{skipped} skipped, {disabled} disabled) over "
+            f"{len(vocabulary)} code-map areas"
+        )
+    lines = [header]
     for slug in vocabulary:
         area_live, area_skipped, area_disabled = per_area[slug]
         line = (
@@ -510,6 +550,8 @@ def prove_coverage(root: Path) -> Found:
         "unproved": len(unproved),
         **shot_fields,
     }
+    if derived:
+        fields["derived"] = derived
     if gaps:
         status = "FAIL"
     elif shot_unverified:
