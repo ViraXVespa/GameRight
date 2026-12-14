@@ -13,10 +13,16 @@ session has ended. It is not part of the protocol.)
 
 The tool list is not maintained here: ``tools/list`` answers with
 ``generate.mcp_tools(registry)`` — the exact dicts the generator
-writes to ``generated/mcp_tools.json`` — and ``tools/call`` dispatches
-into the same handlers the CLI dispatches to, through the CLI's own
-parser, so defaults, choices and coercion are the parser's, not a
-second implementation. The result text is the command's contract
+writes to ``generated/mcp_tools.json``. The served shape is the
+restored roots×actions format (issue #524): one root tool per phase
+group, called with ``op`` naming the command and the command's own
+arguments beside it, validated against the command's own generated
+schema before dispatch — plus the ``gameright_server`` root, whose
+``orient`` op serves the per-op schemas on demand and whose
+``server_info`` op names the server and its surface shape. Dispatch
+enters the same handlers the CLI dispatches to, through the CLI's
+own parser, so defaults, choices and coercion are the parser's, not
+a second implementation. The result text is the command's contract
 output (body + RESULT line), exactly what a CLI caller sees.
 
 Posture, mirroring ``dd mcp``: **read-only by default**. A call whose
@@ -59,6 +65,20 @@ from . import __version__, contract, found, generate
 from .registry import Command, Context, Registry
 
 PROTOCOL_VERSION = "2024-11-05"
+
+#: The surface shape this server serves, named on the record by
+#: ``server_info`` and the initialize instructions (issue #524): the
+#: restored roots×actions format. The flat one-tool-per-command list
+#: it replaced was shape "flat"; the benchmark probe derives the
+#: shape from the catalog it holds rather than trusting this word.
+SURFACE = "roots-actions"
+
+INSTRUCTIONS = (
+    "This server serves root tools, one per GameRight phase group: "
+    "call a root with `op` set to a command name and that command's "
+    "arguments beside it. `gameright_server` op `orient` maps the "
+    "surface — every root, its ops, and any op's full input schema."
+)
 
 READ_ONLY_MESSAGE = (
     "read-only: this command writes, and the MCP server was started "
@@ -426,18 +446,43 @@ def _plain(exc: BaseException) -> str:
 # ---- the server ------------------------------------------------------------------
 
 
+def _unproject(command: Command, arguments: dict) -> dict:
+    """A root call's arguments under the command's own key names.
+
+    Validation ran against the projected schema (``generate``'s
+    ``mcp_argument_key``); the ACCESS predicates and the argv
+    rebuild key on the command's own argument names, so a projected
+    key (today only ``media clip``'s ``clip_op``) is translated back
+    here, before either of them sees the call.
+    """
+    result = dict(arguments)
+    for arg in command.args:
+        key = arg.name.replace("-", "_")
+        projected = generate.mcp_argument_key(command, arg)
+        if projected != key and projected in result:
+            result[key] = result.pop(projected)
+    return result
+
+
 class Server:
-    """One MCP session: the generated tool list, the read-only gate, the protocol."""
+    """One MCP session: the generated root list, the read-only gate, the protocol."""
 
     def __init__(self, registry: Registry, write: bool = False) -> None:
         self.registry = registry
         self.write = bool(write)
-        self._tools = {c.tool_name: c for c in registry.commands()}
-        # The tool list is rendered once, here: _schemas derives from it
-        # and tools/list answers with it, instead of re-rendering the
-        # registry on every list request.
+        # The tool list is rendered once, here: the per-op schemas
+        # derive from the same registry rendering, and tools/list
+        # answers with the list, instead of re-rendering the
+        # registry on every request.
         self._tool_list = generate.mcp_tools(registry)
-        self._schemas = {t["name"]: t["inputSchema"] for t in self._tool_list}
+        self._op_schemas = generate.mcp_op_schemas(registry)
+        self._roots: dict[str, str] = {}
+        for group, _purpose in registry.groups():
+            if registry.commands(group):
+                self._roots[generate.root_name(group)] = group
+
+    def _root_names(self) -> list[str]:
+        return [t["name"] for t in self._tool_list]
 
     def _error(self, mid: object, code: int, message: str) -> str:
         return json.dumps(
@@ -451,6 +496,7 @@ class Server:
                 "protocolVersion": PROTOCOL_VERSION,
                 "capabilities": {"tools": {}},
                 "serverInfo": {"name": "gameright", "version": __version__},
+                "instructions": INSTRUCTIONS,
             }
         if method == "ping":
             return {}
@@ -466,11 +512,34 @@ class Server:
         name = params.get("name")
         if not isinstance(name, str):
             raise _ParamsError("tools/call needs a tool name")
-        command = self._tools.get(name)
-        if command is None:
-            raise _ParamsError(f"no tool {name!r}")
         arguments = params.get("arguments") or {}
-        _validate(self._schemas[name], arguments)
+        if not isinstance(arguments, dict):
+            raise _ParamsError("arguments must be an object")
+        if name == generate.SERVER_ROOT:
+            return self._call_server(arguments)
+        group = self._roots.get(name)
+        if group is None:
+            raise _ParamsError(
+                f"no tool {name!r}: this server serves root tools — "
+                f"{', '.join(self._root_names())}. Call a root with "
+                f"`op` set to a command name; `gameright_server` op "
+                f"`orient` maps the surface."
+            )
+        ops = self._op_schemas[name]
+        op = arguments.get("op")
+        if op is None:
+            raise _ParamsError(
+                f"{name} needs an op: one of {', '.join(ops)}"
+            )
+        if not isinstance(op, str) or op not in ops:
+            raise _ParamsError(
+                f"the {name} tool has no operation {op!r}; "
+                f"its operations are: {', '.join(ops)}"
+            )
+        command = self.registry.get(group, op)
+        rest = {k: v for k, v in arguments.items() if k != "op"}
+        _validate(ops[op], rest)
+        call_args = _unproject(command, rest)
         if command.id == "doc mcp":
             return {
                 "content": [
@@ -482,7 +551,7 @@ class Server:
                 ],
                 "isError": True,
             }
-        if not self.write and command_writes(command, arguments):
+        if not self.write and command_writes(command, call_args):
             return {
                 "content": [
                     {"type": "text", "text": f"{command.id}: {READ_ONLY_MESSAGE}"}
@@ -490,12 +559,121 @@ class Server:
                 "isError": True,
             }
         try:
-            return _dispatch(self.registry, command, arguments)
+            return _dispatch(self.registry, command, call_args)
         except _ParamsError:
             raise
         except Exception as exc:  # keep the server alive; traceback to stderr
             traceback.print_exc()
             return {"content": [{"type": "text", "text": _plain(exc)}], "isError": True}
+
+    # ---- the server root: orient and server_info --------------------
+
+    def _call_server(self, arguments: dict) -> dict:
+        op = arguments.get("op")
+        if op is None:
+            raise _ParamsError(
+                f"{generate.SERVER_ROOT} needs an op: one of "
+                f"{', '.join(generate.SERVER_OPS)}"
+            )
+        if op not in generate.SERVER_OPS:
+            raise _ParamsError(
+                f"the {generate.SERVER_ROOT} tool has no operation "
+                f"{op!r}; its operations are: "
+                f"{', '.join(generate.SERVER_OPS)}"
+            )
+        rest = {k: v for k, v in arguments.items() if k != "op"}
+        if op == "server_info":
+            if rest:
+                raise _ParamsError("server_info takes no arguments beside op")
+            text = json.dumps(
+                {
+                    "name": "gameright",
+                    "version": __version__,
+                    "surface": SURFACE,
+                    "roots": self._root_names(),
+                },
+                indent=2,
+            )
+            return {"content": [{"type": "text", "text": text}]}
+        for key in rest:
+            if key not in ("root", "operation"):
+                raise _ParamsError(f"no argument {key!r}")
+            if not isinstance(rest[key], str):
+                raise _ParamsError(f"arguments.{key} must be words")
+        return self._orient(rest.get("root"), rest.get("operation"))
+
+    def _orient(self, root: str | None, operation: str | None) -> dict:
+        """The discovery map, composed from the live registry.
+
+        No root: every root with its purpose and op count. A root:
+        its ops with their full help. A root and an operation: the
+        op's full help and its complete input schema — the per-op
+        schemas the flat list used to broadcast, served on demand.
+        Rendered from the registry the server dispatches from, so
+        the map cannot go stale.
+        """
+        purposes = dict(self.registry.groups())
+        if root is None:
+            if operation is not None:
+                raise _ParamsError("orient needs a root with an operation")
+            lines = [
+                "This server serves root tools (roots×actions): call a "
+                "root with `op` set to a command name and that "
+                "command's arguments beside it.",
+                "",
+            ]
+            for name in self._root_names():
+                if name == generate.SERVER_ROOT:
+                    lines.append(
+                        f"{name} — the server itself: orient (this map) "
+                        f"and server_info."
+                    )
+                    continue
+                group = self._roots[name]
+                lines.append(
+                    f"{name} — {purposes[group]} "
+                    f"({len(self._op_schemas[name])} ops)"
+                )
+            return {"content": [{"type": "text", "text": "\n".join(lines)}]}
+        if root == generate.SERVER_ROOT:
+            if operation is not None and operation not in generate.SERVER_OPS:
+                raise _ParamsError(
+                    f"the {generate.SERVER_ROOT} tool has no operation "
+                    f"{operation!r}; its operations are: "
+                    f"{', '.join(generate.SERVER_OPS)}"
+                )
+            tool = next(
+                t for t in self._tool_list if t["name"] == generate.SERVER_ROOT
+            )
+            return {"content": [{"type": "text", "text": tool["description"]}]}
+        group = self._roots.get(root)
+        if group is None and root in self._roots.values():
+            group = root
+            root = generate.root_name(group)
+        if group is None:
+            raise _ParamsError(
+                f"no root {root!r}: the roots are "
+                f"{', '.join(self._root_names())}"
+            )
+        commands = {c.name: c for c in self.registry.commands(group)}
+        if operation is None:
+            lines = [f"{root} — {purposes[group]}", ""]
+            for command in commands.values():
+                lines.append(f"- {command.name} — {command.help}")
+            return {"content": [{"type": "text", "text": "\n".join(lines)}]}
+        command = commands.get(operation)
+        if command is None:
+            raise _ParamsError(
+                f"the {root} tool has no operation {operation!r}; "
+                f"its operations are: {', '.join(commands)}"
+            )
+        text = (
+            f"{command.id} — {command.help}\n\n"
+            f"Call {root} with `op` set to {operation!r} and these "
+            f"arguments beside it:\n\n"
+            + json.dumps(self._op_schemas[root][operation], indent=2)
+        )
+        return {"content": [{"type": "text", "text": text}]}
 
     def handle(self, line: str) -> str | None:
         """One input line: the response line, or None for a notification."""

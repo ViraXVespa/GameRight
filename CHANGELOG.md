@@ -8,6 +8,481 @@ entries into this file under the new version's heading. The format
 and mechanics are documented in `changelog/README.md`; the tooling is
 `gameright doc changelog`.
 
+## 0.3.0 — 2026-12-13
+
+- The status report's Active Work block is now cross-checked
+  against the watched boards (issue #493 — step 1 of the
+  house-incorporation proposal). A new `gameright status
+  active-check` command, and the same check inside
+  `status report`'s own run, compare the driver checkpoint's
+  machine-lifted block with the live boards in both
+  directions: every stream the block names must have live
+  work, and every stream with live work must be named. Live
+  work is mechanical — an open PR, or an open issue carrying
+  a live contributor-protocol §3 claim (a `/claim` comment
+  not lapsed under the protocol's 48-hour expiry, measured
+  by its comment activity; a claim kept alive only by a PR
+  reads as lapsed here, the named simplification). The
+  packet gains an `active_work` section carrying per-stream
+  verdicts, the counts behind them, and the read's
+  provenance; the rendered report prints the agreement, or
+  one plain-words line per failing stream, in its Active
+  Work area, and the standalone check writes nothing, moves
+  no watermark, and fails on a mismatch so a cadence can
+  gate on it. The `status about` output spends the separator
+  line after its config example on the new command's list
+  entry, inside the same stdout budget.
+
+- The Author's approval gates now have a machine check
+  (issue #518 — the incorporation sequence's gates check,
+  queued after steps 1–6). A new `gameright status
+  gates-check` command verifies the approval-gates
+  registry — the file the coordinating chat consults
+  before any go-signal — reading it fresh and never
+  editing it: every entry must carry its held work, its
+  gate and a state in the registry's own vocabulary
+  (WAITING, RELEASED, PARKED), and a gate marked RELEASED
+  must cite its releasing event, a date and a source, on
+  its State line. A malformed entry, an unknown state and
+  an uncited release are named defects; a registry that
+  cannot be read is unverified, never an empty pass; the
+  verdict names every gate's state with its provenance,
+  and the run fails on any state but sound. The registry
+  path resolves from `--registry`, from the new `gates:`
+  setting in `design/status.yaml`, or from `gates.md` at
+  the watching tree's root. The check is standalone by
+  design — the registry is consulted at signal time, an
+  event, not a cadence — and the live proof over the real
+  registry reads all eight gates standing, no defects.
+
+- The attrs-boot subject record now names its two commits distinctly:
+  024bf01 is the upstream pin the adoption was built on; the adopted
+  tree both arms run in is the later adopted state (HEAD 325ac17).
+  The earlier wording ("the tree adopted") caused the 2026-12-13
+  staging error that staged the pre-adoption pin — no
+  design/routes.yaml, so attrs-boot could not launch. The custody
+  key's provenance line is corrected the same way (all five answers
+  re-verified against the adopted tree), and its header now states
+  the committed-home ruling.
+
+- The benchmark suite's `env_mcp: verified` is now evidenced, not
+  asserted (issue #480, under the corrected bar of 2026-12-13).
+  `runner.py check-env` used to print the MCP half of the
+  environment check as a manual assertion and leave the operator
+  to pass `--env-mcp verified` on their word; it now produces the
+  attach evidence itself. A new probe module
+  (`benchmarks/runner/mcpprobe.py`) spawns the configured MCP
+  server (`gameright doc mcp`, or `--mcp-server`'s command),
+  attaches over stdio, reads the catalog (`tools/list`),
+  dispatches one call (`tools/call` on `gameright_doc_changelog`
+  against a scratch tree the probe creates), and prints the
+  evidence bundle: the server command and info answer, the
+  catalog count, the dispatched call and its round-trip result
+  (verdict line, byte count, SHA-256), and the attach mechanism
+  the probe observed — "stdio direct attach", named like every
+  mechanism. A surface that will not attach produces no bundle:
+  check-env fails in plain words and the run is re-run, not
+  recorded. The recorder takes the bundle as
+  `--env-mcp-evidence`: required with `--env-mcp verified`,
+  refused otherwise, validated as a bundle (server named,
+  catalog non-empty, a dispatched call with a successful
+  round-trip) whose mechanism must match the row's
+  `--env-mcp-mechanism`, and stored on the row as
+  `env_mcp_evidence` — so the record can tell a real attach from
+  a typed flag. The suite README's environment control and
+  running-trials passages describe the producing machinery.
+  Recorded rows are untouched (none carries `verified`).
+
+- The driver checkpoint's next steps are now gated on live
+  mechanisms (issue #505 — step 2 of the house-incorporation
+  proposal, mechanizing HEARTBEAT.md's R6 rule). A new
+  `gameright status mechanism-check` command, and the same
+  gate inside `status report`'s own run, read the checkpoint's
+  `Next step ... :` lines and resolve every mechanism they
+  name against its substrate: a board reference (`#NNN`)
+  against the watched boards through `gh` — open is live,
+  closed or merged is spent, on no watched board is
+  unresolved, an unread board leaves it unverified, never
+  absent — and a queue, cron or worker reference against the
+  substrate command the watch config declares for its kind
+  under a new `mechanisms:` map (the queue's status counts; a
+  cron/worker listing's lines). A kind with no declared
+  substrate is reported unverified — named, not verifiably
+  live — as its own verdict class, never counted as standing;
+  a desk's claim loop resolves against the boards themselves,
+  and the owner named as a mechanism stands as a human gate
+  the check records but cannot verify. Per step the verdict
+  is ok, unverified, human-gated, dead, or bare (no mechanism
+  named — R6's defect); the packet gains a `mechanisms`
+  section carrying the verdicts and the substrates' state,
+  the rendered report prints the gate's plain-words lines in
+  its Active Work area, and the standalone check writes
+  nothing, moves no watermark, and fails on any state but
+  sound. The `status about` output spends the separator line
+  after its configuration header on the new command's list
+  entry, inside the same stdout budget.
+
+- The contributor protocol's §3 claims are now ledgered
+  across the watched boards (issue #508 — step 3 of the
+  house-incorporation proposal). A new
+  `gameright status claims-check` command, and the same
+  ledger inside `status report`'s own run, parse every
+  claim comment on every open issue in the full §3 grammar
+  (`Agent:` / `Row:` / `Date:` all required, the Row line's
+  batch or door form parsed out) and compute each claim's
+  liveness over the protocol's 48 hours from its last
+  activity — the claim itself, a later progress note, or an
+  open PR that references the issue (the PR half the Active
+  Work cross-check deferred to this step). The gate: no
+  issue under two live claims — a collision is named with
+  both claimants, the earliest standing, and fails the
+  standalone run — while a lapsed claim is flagged on the
+  ledger, never a failure, and a claim comment that fails
+  the grammar is named malformed with its defect. A later
+  claim block by the same agent supersedes that agent's
+  earlier block (the record is the latest block's, the
+  hold's since is the first block's); a prose correction
+  note counts as activity, never as an amendment of the
+  parsed record. The packet gains a `claims` section, the
+  rendered report prints the ledger's plain-words lines in
+  its Active Work area, and the standalone check writes
+  nothing and moves no watermark. The `status about`
+  output spends one line of the example's hub profile (its
+  third repo) on the new command's list entry, inside the
+  same stdout budget — the point that repo carried, that a
+  profile's pool may name repos outside the default pool,
+  is now stated on the example's `requesters` line.
+
+- Benchmark rows now record the host's Godot version (issue #521 —
+  the owner's ruling, 2026-12-13: "That's something that should be
+  tracked in the benchmarks, not an additional setup step."). The
+  recorder gains `--env-godot` beside `--env-cli` / `--env-mcp`,
+  required on every new row the way `--instrument` is: the value is
+  the output of `godot --version` on the machine that ran the cell,
+  flavour included, read from the host at run time — the suite
+  never installs, pins, or stages a Godot binary, and no staging
+  step is added. The summary names the versions each arm's or
+  tier's rows were recorded under ("Godot versions (named per row,
+  not pooled)"), following the instrument and attach-mechanism
+  disclosure pattern. Rows already in the record predate the field,
+  are not backfilled, and re-render byte-identically.
+
+- The benchmark protocol's `env_mcp: verified` bar is corrected
+  (owner's ruling, 2026-12-13, on issue #188). Verified no longer
+  requires the GameRight schemas to appear in the session's
+  system tool list — no real attach mode does that: MCP tools
+  stay in the catalog behind the runtime's search-and-dispatch
+  tools by design, and the function list sent to the model
+  leaves the server entries out by design. Verified now means
+  the server attached to the session, its tools discoverable in
+  the session's MCP catalog, and calls dispatched by the harness
+  to the server with a successful round-trip as evidence. A
+  verified row names its attach mechanism: the recorder takes
+  `--env-mcp-mechanism`, requires it with `--env-mcp verified`,
+  and refuses it otherwise; mechanisms are disclosed, never
+  silently pooled, and the rendered summary names them. The
+  suite README's environment control, `check-env`'s manual
+  assertion, the attrs-boot job card, and the summary's
+  MCP-unavailable caveat are corrected to the ruled definition.
+  The recorded (†) rows stand as history, unedited; the
+  MCP-enabled cells they flag are owed and runnable under the
+  corrected bar, not blocked on a runtime attaching some other
+  way.
+
+- The Full setup yardstick is stated as the project owner ruled
+  it was always intended (2026-12-13): "That always should have
+  been the yardstick, so it's not actually a change. Mapping
+  out all of the door/job areas should be a part of that, too.
+  It's not Full if it doesn't do the full setup." A full setup
+  now explicitly includes size-cap compliance — oversize
+  first-party files split to threshold as part of the setup,
+  not merely recorded as findings — and complete door/job-area
+  mapping: routes and code map over all of the project's real
+  areas, not a subset. The suite's setup yardstick
+  (`benchmarks/subjects/open-rpg-guard/setup-manifest.md`), the
+  adoption guide's full tier in both its Godot and non-Godot
+  shapes, and a dated clarification note in the suite README
+  beside the 2026-12-08 tightening note now state both.
+  Recorded rows stand as measured; snapshots verified against
+  the earlier wording are re-read under this one.
+
+- The judging installs are now a gate (issue #515 — the
+  house-incorporation proposal's adoption item 5). Local
+  verdicts come from whichever install a wrapper locates —
+  the prescribed venv, a working install, CI's
+  latest-always — and those installs stand on different
+  versions with different registries; a verdict that does
+  not name its install cannot be weighed. A new
+  `gameright.core.judge` module derives the judging
+  install at run time from the running interpreter's
+  installed distribution metadata: the distribution that
+  provides a check's handler module, its version, and how
+  it was located (`installed` — the distribution's
+  recorded files carry the module; `editable` — its
+  `direct_url` names the source checkout the module was
+  imported from; competing editable claims resolve to the
+  deepest root, the provider's own package dir). Metadata
+  sightings of one distribution merge — files unioned,
+  the editable root the first sighting that names one —
+  so an egg-info a build left in a source tree cannot
+  shadow the installed record and leave a healthy host
+  judgeless. Every
+  prove-group verdict now carries `judged_by`,
+  `judge_version` and `judge_via` on its RESULT line, and
+  the doc roadmap check — the verdict DepthDriver's
+  `tools/roadmap_check.py` wrapper gates on — carries the
+  same fields from its handler. Code no installed
+  distribution carries issues no verdict: the gate
+  refuses in plain words before the check runs (`RESULT
+  FAIL error=judge-unnamed`), so a bare source tree on
+  `PYTHONPATH` fails loud where it previously passed on
+  nothing. The floor is nameability plus coverage, not a
+  minimum version — an older install that names itself
+  and carries the surface judges legitimately, under the
+  house's unpinned doctrine; the group's `about` listing
+  judges nothing and is not gated.
+
+- The benchmark suite gains a third subject: Microverse
+  (https://github.com/KsanaDock/Microverse, MIT), pinned at
+  `7a061d41ed67825496588e39ca37b0b2b7465fb2`, registered in the
+  benchmark runner so clone/prepare/snapshot address it like the
+  other subjects. It is the suite's one main comprehensive subject
+  for this run — a real AI-companion game that is messy in all three
+  dimensions the full tier claims to fix at once: six first-party
+  scripts over the 10,000-byte cap (the largest at 90,904 bytes),
+  every script under a foreign `script/` layout, and no mapped
+  areas or design surfaces.
+
+  The subject ships two jobs in the suite's idioms: an orientation
+  battery (Job A — five fixed questions over the tree, scored
+  against a key held in scorer-side custody per the #483 ruling;
+  the subject was authored after the ruling, so its key was never
+  in the repo) and a bounded code-change job (Job B — repair the
+  dialog chain that fails to load on a case-sensitive filesystem,
+  checked by a four-phase mechanical check: import, boot against
+  the pristine baseline, defect signature absent, and a behavioural
+  driver over the conversation system). The subject record
+  documents the mess as the reason for selection, the setup
+  manifest states the full-tier yardstick for this subject
+  (including split-to-threshold cap compliance over the six
+  over-cap files and complete mapping over every real area), and
+  the suite README's cell matrix lists the subject with its cells
+  owed.
+
+- The generated prove job gains a second judge (issue #502):
+  the registry-divergence fallback. The job still proves the
+  change set with the published build first, and that verdict
+  stands on the run in full — but the published step is now
+  continue-on-error under a named id, and when it fails, a
+  fallback step names why before any verdict is taken from it.
+  A tree carrying no harness source has no build to substitute,
+  and the published verdict stands exactly as before. A
+  harness-shaped tree gets its own build installed into a
+  scratch venv; the two builds' registries are compared and the
+  state is named on the run and in the step summary — registry
+  ahead of published (the new commands listed), registry
+  diverged (the removals listed), or registries identical, the
+  fix-PR shape where the builds disagree on code alone — and
+  the tree's build proves the same range, its verdict carrying
+  the job. A change set that fails under both builds is red,
+  and a new command that is itself broken fails under its own
+  build's contracts and catalogs. This retires the one-merge
+  branch-protection bridge PR #499 crossed with: a
+  registry-growing PR no longer needs a protection window to
+  merge. What the published-first design (issue #392) bought
+  is preserved: the published failure is printed in full and
+  named even when the tree's build carries the PR, and the
+  release workflow's published-surface verification stands
+  unchanged as the published build's own judge.
+
+- Receipts completeness is now a gate, not a trust fall
+  (issue #513 — the final sequenced step of the
+  house-incorporation proposal, adoption item 10). A new
+  `gameright status receipts-check` command (MCP: read)
+  checks a desk's batched receipts against the board they
+  report: the merges on the named repo in an explicit
+  window (`--since` to `--until`, both inclusive and named
+  on the verdict) are derived from the board through `gh`,
+  and each must appear in the batch (`--batch PATH`, or
+  `-` for stdin) in the checkable form — its PR number
+  named as a PR (`PR #512`, `PRs #499/#507/#509`). A
+  merge the batch never names is missing; a merge it
+  names only bare is ambiguous, counted neither as
+  covered nor as missing; a merge it names that the board
+  does not confirm — no such PR, an issue, a PR open or
+  closed-unmerged — is unconfirmed, named with its
+  reason; a board that cannot be read leaves the run
+  unverified, never complete. A named merge confirmed
+  outside the window is stated as confirmed-outside: a
+  late receipt is a true statement, not a defect. The
+  gate judges coverage only — the gloss stays
+  hand-written, exactly as the proposal's gate (not a
+  replacement) requires. It is standalone by design:
+  receipts are per-desk channels, each desk's hourly cron
+  holds its own batch file and its last-send instant, and
+  the documented composition is the cron running the
+  check with `--since` set to its last successful send
+  and holding the send on a non-zero exit; the hub packet
+  has neither a receipts input nor a window source to
+  wire it into. The registry grows to 101 commands. The
+  `status about` budget payment, in the ledger style of
+  the steps before it: the worked example's second
+  default-pool repo (`acme/gadgets` under the top-level
+  `repos:`) pays for the new command's list entry — the
+  hub profile's pool still shows a two-repo list, and
+  the `repos` line of the about output states the shape
+  in words.
+
+- The benchmark suite is self-contained with this repo (the
+  project owner's architecture ruling, 2026-12-13: "all of
+  this benchmark stuff should be specific to the GameRight
+  repo"). The runner's default work root is now the
+  repo-defined work area, `benchmarks/work/` under the repo
+  root, derived from the runner's own location so any clone
+  on any machine resolves its own — replacing the
+  home-directory default (`~/workspace/gameright-benchmark-work`)
+  that scattered suite state outside any repo. Subject trees,
+  golden snapshots, run state, and the scorer-side key
+  custody (#483) live in that work area; its contents are
+  gitignored (a committed README marks the area), and
+  `--work-root` / `$GAMERIGHT_BENCH_WORK` remain as deliberate
+  overrides. The suite README records the principle; recorded
+  rows and historical notes naming the old paths stand as
+  history.
+
+- The status packet's roadmap figures are now cross-checked
+  against the committed roadmap badge at read time, and
+  every configured checkout is named with its measured
+  state (issue #511 — step 5 of the house-incorporation
+  proposal, its item 6). A new
+  `gameright status gauges-check` command, and the same
+  check inside `status report`'s own run, read each repo's
+  committed `roadmap-badge.json` through the same transport
+  the roadmap was read through (the GitHub contents API in
+  github mode, the configured checkout in checkout mode),
+  in the same run, and compare the same quantity both
+  surfaces count — the counted items' done and total.
+  Agreement is stated; a divergence is named on the
+  packet's face with both figures and each surface's
+  provenance, instead of the pair deriving separately and
+  diverging silently (measured before the check existed:
+  DepthDriver's packet 89 of 127 against its badge's 88 of
+  127; WhatDwellsBelow's 15 of 50 against 14 of 50). A
+  badge that cannot be read in the same run leaves the
+  repo's gauge UNMEASURED with the reason named — never a
+  stale figure presented as current — and a repo whose
+  board could not be read is unverified. The check's
+  second half names every `checkouts:` entry's state,
+  whatever the read mode: missing, unversioned, current,
+  behind (an ancestor of the default branch's head, with
+  the commit count from GitHub's compare), ahead,
+  diverged, or unmeasured with its reason — so a dormant
+  entry (the hub's config names three checkouts that do
+  not exist on its machine) is never a silent one. The
+  packet gains a `gauges` section, the rendered report
+  prints the check's plain-words lines in its Active Work
+  area, the run's fields carry `gauges_check`,
+  `gauges_diverged` and `gauges_unmeasured`, and the
+  standalone check writes nothing and moves no watermark.
+  The `status about` output spends the example's second
+  checkouts entry on the new command's list entry, inside
+  the same stdout budget — one entry carries the map's
+  shape, and the `checkouts` line now states that an entry
+  may name any repo.
+
+- The `row:` label cache now has a drift gate (issue
+  #522 — incorporation adoption item 7). A new
+  `gameright status rows-check` command compares, over
+  every open issue on a watched board, the row derived
+  from the issue's derivation record — the record is
+  the source; the body's record governs, then the first
+  record-carrying comment, the derivation family's own
+  precedence — against the issue's `row:` label, and
+  names every mismatch with the issue and the remedy: a
+  disagreement, a record standing without its label, a
+  label standing without a record, two `row:` labels on
+  one issue, and a record or label naming a row the
+  board's own `design/code-map.md` does not declare.
+  Issues with neither record nor label are outside the
+  triage system and counted, not named; a board that
+  cannot be read is unverified, never clean, and the
+  run fails on any state but clean. The check reads
+  only — it never writes a label; fixing on sight stays
+  the desks' act. Standalone by design, like
+  receipts-check and gates-check: its consumers are
+  desks at intake and claim time, and the verdict is a
+  per-issue named list, not a report figure.
+
+- The benchmark scoring keys' custody is committed to this repo at
+  benchmarks/work/scorer-custody/ (the owner's ruling, 2026-12-13:
+  "The home is committed to the repo, but not included with packaged
+  GameRight installs"). The ignore rules now except the custody from
+  the work area's state exclusion while the trees and snapshots stay
+  uncommitted. The packaged installs are proved clean on test builds:
+  all nine distributions (sdist + wheel) built from a tree carrying
+  the committed custody contain neither the custody path nor
+  benchmarks/ at all. The #483 defect that stands is keys living
+  inside subject trees; that stays fixed — custody never enters a
+  subject tree, a run tree, or a session's hands.
+
+- Benchmark scoring keys are relocated to scorer-side custody
+  (owner's ruling, 2026-12-13, issue #483). The check machinery
+  stays public; the expected values it compares against are no
+  longer in this repo. `benchmarks/subjects/attrs-boot/checks/
+  answers.md` now carries the battery's five questions and the
+  custody note — the five answers live in custody, and the hub
+  reads them from there when scoring. The open-rpg-guard check
+  takes its expected values as scorer-supplied input:
+  `checks/check.sh` accepts a custody file (third argument, or
+  `$GUARD_CUSTODY`) and refuses to run without one, and
+  `checks/guard_driver.gd` reads its numeric expectations from
+  the custody copy check.sh places beside it instead of embedding
+  them. The suite README gains a "Scoring keys" section stating
+  the route and the named limitation: relocation removes the
+  keys from the current tree, but git history still carries
+  them — no perfect mechanical seal is claimed, and a history
+  scrub is a separate act, not part of this fix. Recorded
+  benchmark rows are unchanged.
+
+- Three benchmark setup rows recorded at published 0.2.5: the
+  open-rpg-guard with-full re-run under the clarified yardstick
+  (the remedy for the gap recorded on #188 — script-cap and
+  code-map both verified PASS on the new golden by the desk),
+  and the new Microverse subject's with-simple and with-full
+  setup cells (the full cell splitting all six over-cap scripts,
+  AIAgent.gd 90,904 bytes into a 12-file inheritance chain;
+  script-cap PASS clean on its golden). SUMMARY.md re-rendered
+  by the runner from the appended rows; no recorded row altered.
+
+- The benchmark suite's subject-selection thinking records the
+  project owner's methodology caveat (2026-12-13): a subject
+  with no size problems cannot measure the full tier's
+  cap-compliance value, so the suite requires a subject that is messy in the dimensions
+  the full tier claims to fix — oversize files, foreign layout,
+  unmapped areas — selected and pinned under the same
+  discipline as the existing subjects, with the mess documented
+  as the reason for its selection. Corrected the same day from
+  an earlier framing as a forward criterion: the gap is a
+  defect in the current suite, fixed in the pass that records
+  it, not a nicety for a future subject. Recorded on
+  issue #110 and in benchmarks/README.md.
+
+- The MCP surface is restored to the roots×actions format
+  (issue #524): `gameright doc mcp` now serves one root tool per
+  phase group (`gameright_look`, `gameright_prove`, `gameright_doc`,
+  …), called with `op` set to a command name and that command's
+  arguments beside it, plus a `gameright_server` root whose
+  `orient` op serves the discovery map and any op's full input
+  schema and whose `server_info` op names the server and its
+  surface shape. This is a clean break: the flat
+  one-tool-per-command names (`gameright_doc_changelog`, …) are
+  not served or aliased. The registry, the CLI, every handler and
+  the read/write access table are unchanged — only the served
+  projection and the server's call resolution moved. The benchmark
+  attach probe names the surface shape (`surface_shape`) on its
+  evidence bundles, and the recorder requires it on new verified
+  rows.
+
 ## 0.2.5 — 2026-12-13
 
 - The size-baseline writers behind `prove file-cap`, `prove

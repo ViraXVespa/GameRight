@@ -78,6 +78,7 @@ def _evidence_json(mechanism: str = "catalog-dispatch") -> str:
         "server_version": "0.1.1",
         "protocol_version": "2024-11-05",
         "catalog_count": 96,
+        "surface_shape": "flat",
         "call_tool": "gameright_doc_changelog",
         "call_arguments": {"action": "check"},
         "call_result": "RESULT PASS action=check mode=local entries=1",
@@ -197,8 +198,24 @@ class BenchmarkRecordTests(unittest.TestCase):
         self.assertEqual(evidence["catalog_count"], 96)
         self.assertEqual(evidence["call_tool"],
                          "gameright_doc_changelog")
+        self.assertEqual(evidence["surface_shape"], "flat")
         self.assertEqual(evidence["mechanism"], "catalog-dispatch")
         self.assertIn("call_result_sha256", evidence)
+
+    def test_evidence_without_surface_shape_refused(self):
+        # A new bundle names the surface shape it ran against
+        # (#524): without it the row would pool across the flat
+        # and restored eras. Rows already recorded predate the
+        # field and stand; a new add does not.
+        bundle = json.loads(_evidence_json())
+        del bundle["surface_shape"]
+        argv = _run_argv("with-full", "present", "verified",
+                         mechanism="catalog-dispatch")
+        idx = argv.index("--env-mcp-evidence")
+        argv[idx + 1] = json.dumps(bundle, sort_keys=True)
+        with self.assertRaises(SystemExit):
+            self._add(argv)
+        self.assertEqual(self._rows(), [])
 
     def test_evidence_with_unavailable_refused(self):
         # The evidence evidences a verified attach; an unavailable
@@ -766,13 +783,19 @@ class BenchmarkRunnerPrepareTests(unittest.TestCase):
 
 
 def _gameright_script() -> str | None:
-    """The tree's gameright CLI: on PATH, or beside the interpreter
-    running the suite (the venv's console script)."""
-    found = shutil.which("gameright")
-    if found:
-        return found
+    """The tree's gameright CLI: beside the interpreter running
+    the suite (the venv's console script) first, then on PATH.
+
+    The order is load-bearing (#524's CI lesson): these tests
+    judge the tree's own server, and an environment can carry a
+    published install on PATH ahead of the tree's venv — the
+    prove job's registry-divergence fallback is exactly that
+    shape — where a PATH-first lookup would silently probe the
+    published server and judge it in the tree's name."""
     sibling = Path(sys.executable).with_name("gameright")
-    return str(sibling) if sibling.is_file() else None
+    if sibling.is_file():
+        return str(sibling)
+    return shutil.which("gameright")
 
 
 @unittest.skipUnless(_gameright_script(),
@@ -807,12 +830,38 @@ class BenchmarkCheckEnvEvidenceTests(unittest.TestCase):
         self.assertEqual(bundle["server_name"], "gameright")
         self.assertTrue(bundle["server_version"])
         self.assertGreaterEqual(bundle["catalog_count"], 1)
-        self.assertEqual(bundle["call_tool"],
-                         "gameright_doc_changelog")
+        self.assertEqual(bundle["surface_shape"], "roots-actions")
+        self.assertIn("gameright_doc", bundle["surface_roots"])
+        self.assertEqual(bundle["call_tool"], "gameright_doc")
+        self.assertEqual(bundle["call_op"], "changelog")
+        self.assertEqual(bundle["call_arguments"],
+                         {"op": "changelog", "action": "check"})
         self.assertTrue(
             bundle["call_result"].startswith("RESULT PASS"))
         self.assertEqual(len(bundle["call_result_sha256"]), 64)
         self.assertEqual(bundle["mechanism"], "stdio direct attach")
+
+    def test_surface_derivation_reads_both_eras(self):
+        # The shape is derived from the catalog, never asserted:
+        # the flat catalog's one op-carrying tool (media clip's
+        # own argument) must not misread the flat era as restored,
+        # and the restored era is known by its server root.
+        flat = [
+            {"name": "gameright_doc_changelog",
+             "inputSchema": {"properties": {}}},
+            {"name": "gameright_media_clip",
+             "inputSchema": {"properties": {"op": {"enum": ["info"]}}}},
+        ]
+        self.assertEqual(self.probe._surface(flat), ("flat", []))
+        roots = [
+            {"name": "gameright_doc",
+             "inputSchema": {"properties": {"op": {"enum": ["changelog"]}}}},
+            {"name": "gameright_server",
+             "inputSchema": {"properties": {"op": {"enum": ["orient"]}}}},
+        ]
+        shape, names = self.probe._surface(roots)
+        self.assertEqual(shape, "roots-actions")
+        self.assertEqual(names, ["gameright_doc", "gameright_server"])
 
     def test_probe_failures_are_plain_words(self):
         with self.assertRaises(self.probe.ProbeError):

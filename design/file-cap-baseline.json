@@ -97,11 +97,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/generate.py",
-    "bytes": 15397
+    "bytes": 21455,
+    "raises": [
+      {
+        "from": 15397,
+        "to": 21455,
+        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
+        "issue": "#524"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 23141,
+    "bytes": 31019,
     "raises": [
       {
         "from": 21915,
@@ -153,8 +161,20 @@
       },
       {
         "from": 22932,
+        "to": 30810,
+        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
+        "issue": "#524"
+      },
+      {
+        "from": 22932,
         "to": 23141,
         "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#526"
+      },
+      {
+        "from": 30810,
+        "to": 31019,
+        "reason": "Issue #526 slice 1, recorded at the 0.3.0 merge-in: mcp.py stands on the restoration's reworked file, and the signal gate's ACCESS line (status signal: read) is the growth over it.",
         "issue": "#526"
       }
     ]
@@ -491,11 +511,27 @@
   },
   {
     "path": "packages/gameright-core/tests/test_generate.py",
-    "bytes": 14534
+    "bytes": 15593,
+    "raises": [
+      {
+        "from": 14534,
+        "to": 15593,
+        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
+        "issue": "#524"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_mcp.py",
-    "bytes": 12520
+    "bytes": 19157,
+    "raises": [
+      {
+        "from": 12520,
+        "to": 19157,
+        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
+        "issue": "#524"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_starter.py",
@@ -729,7 +765,15 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 107060
+    "bytes": 107507,
+    "raises": [
+      {
+        "from": 107060,
+        "to": 107507,
+        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
+        "issue": "#524"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap_doors.py",
@@ -929,7 +973,15 @@
   },
   {
     "path": "packages/gameright-media/tests/test_media.py",
-    "bytes": 118991
+    "bytes": 119166,
+    "raises": [
+      {
+        "from": 118991,
+        "to": 119166,
+        "reason": "Issue #524: the MCP roots\u00d7actions restoration \u2014 the projection in generate.py, the server-root dispatch (orient/server_info) in mcp.py, and their tests are the build's own new surface; no assertion or function was cut to fit, and the design places the server handlers in mcp.py",
+        "issue": "#524"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
