@@ -8,6 +8,262 @@ entries into this file under the new version's heading. The format
 and mechanics are documented in `changelog/README.md`; the tooling is
 `gameright doc changelog`.
 
+## 0.3.2 — 2026-12-14
+
+- GameRight gains the agent-route model (issue #557, slice S1): a route is a capability vector, not an agent's name — reach (local / hosted / none), code access (write / propose / emit / none), execution (full / host-mediated / none) and persistence (workspace / session) — with three presets, Local, Cloud and Web, resolving to their exact vectors. A project declares its routes and agent profiles under the boot section of design/routes.yaml: a preset by name, a custom route as its four values, a profile riding a named route or carrying its own vector; the declaration is validated against the closed vocabularies and refused in plain words outside them. The new `gameright doc routes` command (also the `routes` op of the MCP `gameright_doc` root, read-only) renders a tree's declared routes and profiles, and classifies a described agent by its four capability answers — an exact match takes the preset; no match is a custom vector, reported with its nearest preset (fewest differing capabilities, ties named together). The model is documented in docs/routes.md, with Grok named as the worked-example profile; generation from the declarations is the programme's next slice.
+
+- GameRight now bundles agent skills — short procedures an agent loads whole and follows start to finish, shipped as package data in gameright-core so every install carries them. The new `gameright doc skills` command lists them and prints one entire (also the `skills` op of the MCP `gameright_doc` root), and the first skill is oversized-files: what to do when a file-cap check names a file over its floor — inventory first, caps from the project's own declaration, whole-function moves behind a facade, zero behaviour change, proved before and after. A positional argument may now be declared optional in the command registry (the skills command's name argument is the first), with the CLI and the generated MCP schema agreeing. The skills programme also gains its benchmark corpus under benchmarks/results/ — append-only with/without-skill run rows and a coverage record, recorded and rendered by benchmarks/runner/skillrecord.py.
+
+- Benchmark `runner.py check-env` now verifies the install topology its protocol claims (issue #568, setup-test round 2 Trace R). Given the run's subject (`--subject`), it finds the run's own environment at `benchmarks/work/<subject-id>/run-env/`, resolves the `gameright` executable on PATH through any symlinks, and fails in plain words when the resolved path sits outside the run environment (a sibling environment, a system install, or a dev checkout), when no run environment exists, or when the version the CLI answers with differs from the version the subject's record pins — a run that re-pins declares its version with `--expected-version`. The WITHOUT arm is verified symmetrically: a CLI resolving into a run environment fails it by name. The MCP attach-evidence half (issue #480) is unchanged and composes after the topology assertions pass. attrs-boot's pinned version (0.3.0) now stands in the runner's subject table beside the other subjects', and the suite README and the attrs-boot and microverse job cards name the `--subject` form.
+
+- Docs fix pass from setup-test round 2 (issue #569): the
+  README names the two starting points — a brand-new project
+  starts on game-setup.md's route, an existing repo on
+  adopting.md — and the try-it prompt's framing says it is for
+  a repo that already exists; "See it work first" names its
+  three tour commands. core.md's by-hand MCP exchange now
+  prints copyable payloads for the whole handshake, names the
+  server's closing RESULT line, and the
+  registration example states the PATH point (the bare
+  `gameright` resolves only while the project's environment is
+  active or its bin directory is on the host's PATH). The core
+  command-count disagreement is fixed in anti-rot form: neither
+  install.md nor core.md hand-counts core's commands any more.
+  benchmarks/README states the pin-vs-latest reconciliation
+  once, canonically — a subject's pin governs its setups, the
+  canonical prompt is taken at the pin's release tag, a fresh
+  setup on an old pin installs the pin — with the arms section
+  pointing at it. The U cluster: adopting.md's closing list
+  states the code-map INFO expectation on a code-less tree;
+  game-setup.md says changelog-next FAILs `no base version`;
+  setup.md's scenario profiles are worded as taken by the
+  adopter, not declared to a tool (the guided mechanism stays
+  #556's follow-up); adopting.md warns the prove umbrella
+  answers INFO on a non-git tree and runs nothing; the starter's
+  `.venv` exclusion is stated in setup.md's prerequisites and
+  game-setup.md's route; docs/README points at the benchmark
+  run-environment topology.
+
+- GUIP mechanics slice S1 (issue #552): the job cycle's steps
+  are data now. A tree declares its pipeline in
+  design/flow.yaml — each step's identity, kind (harness /
+  agent / command), language reference and variant, and its
+  needs/produces artefact contract over a closed vocabulary —
+  and the new flow group (gameright-core) reads it:
+  `gameright flow check` judges the declaration's coherence
+  before anything runs, PASS with the assembled plan (every
+  need beside its source; a skipped step named as a recorded
+  absence, never a silent one) or a plain-words refusal naming
+  every defect, and `gameright flow steps` renders the same
+  read as the pipeline view. Project steps are first-class: a
+  project routes its own steps (its issue triage, its PR
+  closing policies) into the same declaration under the same
+  rules, with ownership (harness | project) visible on the
+  declaration and on every line of the read. The check runs
+  no step and writes nothing; no declaration is unverified,
+  never a pass. Registry 110 → 113 commands.
+
+- GUIP mechanics slice S2 (issue #552): the shipped steps'
+  languages are bundled skills now. flow-gather-assembly,
+  flow-gather-agent, flow-understand, flow-implement and
+  flow-prove stand in gameright-core's skills store beside
+  oversized-files — same header, same budgets, discovered by
+  the same `gameright doc skills` — plus the terse variants
+  flow-gather-agent-terse and flow-understand-terse, so the
+  shipped pipeline's declaration resolves against a bare tree
+  with no language files of the tree's own. Variant selection
+  runs end-to-end by both of the design's paths: a
+  declaration's own variant: names the variant file, and a
+  new --experiment descriptor on `gameright flow check` and
+  `gameright flow steps` — a small file naming variants per
+  step — selects variants over the declaration without
+  editing it, the read naming every selection it applied and
+  refusing a descriptor that names an unknown step, a step
+  with no language, or a variant that resolves nowhere.
+  Language is wording only, pinned by tests: a step's kind,
+  needs and produces live in its declaration, and no text in
+  a language file can move them. The agent steps' languages
+  declare the routes they serve (Routes: local, cloud, per
+  the agent-routes programme's header discipline); the
+  harness steps' languages are reference text and declare
+  none.
+
+- The job cycle lands (issue #544): docs/job-cycle.md
+  migrates the Gather–Understand–Implement–Prove flow from
+  the WhatDwellsBelow-demo harness — the migration the
+  completeness sweep found had never happened. One gather
+  over the project's mapped context (code map, routes,
+  lookup packets), trusted and never re-read; the named
+  outcome implemented, not a guessed cause, with a bug's
+  reproduction distinguished from evidence of its cause;
+  the context-break and permission rules; prove as the
+  cheapest check that would fail, one corrective edit and
+  one rerun; and an honest finish — a skipped or red gate
+  reported as exactly that. The flow is stated in
+  GameRight's own terms (prove prove over the change, the
+  landing-check before a PR), with the demo's tool names
+  kept only as provenance and its game-specific recipes
+  left with the demo project. The docs index, the README
+  and the adopting guide point at it, and routes gains its
+  door.
+
+- The benchmark suite's documentation now states the with-arm
+  install topology once, canonically (benchmarks/README.md,
+  "The install topology"): the PyPI install belongs to the run
+  and nothing else — created by the run's setup session, inside
+  the run's own environment, never a venv placed on the user
+  profile beside the benchmark materials; job cells never
+  install and receive the CLI already on PATH from the run's
+  setup; check-env verifies, before the prompt is given, that
+  the CLI on PATH resolves to the run's own install at the
+  pinned version; and isolation from sibling environments and
+  parked material within a cell's search reach is a placement
+  rule, not a vigilance rule. Every other suite document
+  points at that section instead of restating it (issue #539).
+  The correction answers the run-3 invalidation: "installed
+  from PyPI" had been implemented as a venv on the profile,
+  and the cells that ran against it are not rows. The same
+  pass corrects the Microverse setup-prompt document, which
+  carried a suite-authored text presented as the canonical
+  published prompt (a pinned version against the prompt's
+  "install the latest", a brief-supplied tier, a hard-coded
+  checkout path); it now sources the setup prompt the way the
+  suite's rules state, in the guard subject's document shape.
+  The fresh-walker proof that gates this change (issue #539)
+  drove the rest: the setup dispatch is now prescribed exactly
+  (prompt verbatim, a final "Target repo:" line, a full-tier
+  say-so line; the recorded hash covers the prompt text alone),
+  each subject's setup document records its pinned prompt's
+  SHA-256 so any copy can be verified before dispatch, the
+  suite states that a setup stands (goldens are not re-run per
+  campaign), the guard subject's stale 0.1.1 pin is corrected
+  to the standing goldens' recorded versions, and the five
+  subject documents that still placed the scoring keys "not in
+  this repo" now state the committed custody home, and the
+  attrs subject record names its adopted tree's standing home
+  in the benchmark work area (the tree itself brought into the
+  work area as a copy, the original untouched).
+
+  The same correction's second half — the round-1 setup traces (A–N) — is recorded in this same entry:
+
+  The setup and adoption documentation is corrected against
+  the fourteen traces from the cold-walk round against the
+  published 0.3.0 docs (issue #539): the pin contradiction is
+  removed — every surface now states one line: the default
+  path installs the current release and updates automatically,
+  and pinning is a project's own opt-in, never a requirement
+  and never the default; install.md states the install
+  environment (a virtual environment that belongs to the
+  project, the PEP 668 refusal it answers, and how to classify
+  a project that does not exist yet); game-setup.md opens with
+  the ordered route a brand-new project follows from an empty
+  directory, with the starter's prerequisites and the new-tree
+  closing expectations stated; the canonical prompt's blanket
+  `--root` instruction is corrected to the guide's own rule
+  (the MCP server takes no `--root`); stale version and
+  command-count expectations are rewritten so they cannot rot
+  at the next release; the README's documentation links are
+  absolute, so they reach the docs from the PyPI page as well
+  as from GitHub; the MCP registration example and the
+  tools/list verification exchange are written down in
+  core.md; the starter's prerequisites and the CI workflow's
+  expected staleness as a tree grows are stated in setup.md;
+  the code-map check's advice at the empty-map moment now
+  names the hand-authored first row it previously pointed
+  away from (`code-map patch` maintains existing rows), and
+  the starter-generated changelog record exemplifies the
+  `reset:` entry header its anchor pick-up prescribes. One
+  trace (the starter writing its own finishing-check verdicts
+  into SETUP_NOTES) is a starter behaviour change, not a docs
+  correction; it is named as a follow-up on issue #539.
+
+- Prove programme slice S2 lands (issue #545): declared
+  prove cases now run, and their verdicts are kept. The
+  `gameright prove prove` umbrella gains a second selection
+  source beside the built-in checks — the tree's declared
+  cases (design/prove_cases.yaml) whose own route fires over
+  the same change set: a `when` pattern matching a changed
+  path, or a `when_status` trigger (a deletion, a rename)
+  the change set carries. Selected cases run after the
+  checks, in declaration order with `exclusive` cases
+  serialized last, and one named case runs alone with
+  `gameright prove prove --case <id>` — the cheapest-check
+  form the GUIP Verify discipline calls for. A case's `run`
+  executes as declared: a project command line without a
+  shell in the tree root, or a registered prove check
+  invoked by name with the umbrella's own arguments; the
+  case's judge kind reads the evidence — `exit`, `result`,
+  `expect` — and a run that cannot start is UNRUNNABLE, its
+  own verdict class, never a pass and never a silent skip.
+  Skipped and disabled cases whose route fires are recorded
+  as skipped with their reason and do not run; shot-judged
+  cases remain declared-only until slice S3 and report
+  exactly that when selected. Every outcome is appended to
+  the tree's verdict ledger, design/prove-ledger.jsonl,
+  under the judging install's name — the runner refuses
+  before anything runs when no judge can be named — with
+  the case's fingerprint over its declaration, its inputs'
+  bytes and its judge kind and parameters. `gameright prove
+  coverage` now counts the third of its four zeros from
+  that ledger: a live case stands proved only while a PASS
+  verdict stands over its current fingerprint, so never-run,
+  stale (named as such), standing-failed and unrunnable
+  cases count as unproved, each with its reason on the
+  verdict's face; a ledger line the reader cannot use
+  refuses the read in plain words.
+
+- Prove programme slice S1 lands (issue #545): a tree can
+  now declare its own prove cases, and GameRight can read
+  the declaration back. `design/prove_cases.yaml` — a
+  sibling of the prove ruleset in the same routes-subset
+  YAML — names each case's identity, the code-map areas it
+  `covers`, its route (`when` fnmatch patterns and
+  `when_status` git-status triggers; `when: ["*"]` is
+  always, `enabled: false` and `skip:` with a mandatory
+  reason are never), what `run`s (a registered prove check
+  name or the project's own command line) and how it is
+  judged, from the closed vocabulary `exit` / `result` /
+  `expect` / `shot` (shot is declared and validated now;
+  shot cases run in slice S3). A declaration the format
+  cannot carry — an unknown judge kind, a skip without its
+  reason, a covers naming an area the code map does not
+  declare, a run naming neither a check nor a command — is
+  refused in plain words before anything is read from it.
+  Two new reads ship with it, both declaration-only:
+  `gameright prove cases` renders the routing table, and
+  `gameright prove coverage` counts the declaration
+  against the tree — per-area live, skipped and disabled
+  cases, the uncovered areas and the unrouted cases named,
+  the judge kinds in use. Of the four coverage zeros, the
+  two that need the runner's verdict ledger (unproved
+  cases, slice S2) and the shot cases (unreached shot
+  states, slice S3) render as not-counted on the verdict's
+  face rather than as zeros not yet measured; a tree with
+  no declaration or no readable code map gets an
+  unverified verdict, never a vacuous full-coverage
+  claim. Nothing runs yet: the runner is slice S2.
+
+- New command: `gameright setup proof` — the setup proof
+  record (#539). The closing checks' verdicts stand while
+  their inputs stand: `setup proof --record` runs the
+  closing checks and writes each verdict with an input
+  fingerprint (a hash of exactly what that check reads, in
+  named groups; the installed gameright version is an input
+  to every step) into a machine-kept block in
+  SETUP_NOTES.md; `setup proof --check` recomputes the
+  fingerprints without running any check and renders each
+  step PROVED (skip), STALE (naming the changed input),
+  FAILED (a recorded failure is never skipped), UNRECORDED,
+  EXCLUDED (`prove deps` and the step-2 lookups, by name)
+  or ABSENT. A returning session re-runs only the steps
+  whose inputs changed. The starter lays the block's empty
+  frame in SETUP_NOTES.md, and the docs gain the flow and
+  the per-step input table (adopting.md), the command
+  section (core.md), and the scenario profiles a setup
+  takes its shape from (setup.md).
+
+- `gameright setup starter` creates its own root (issue #567): run bare in an empty directory — the documented clean case — it no longer fails `error=no-root`. Root resolution demands a project marker, and the starter is the command that creates the markers, so when no `--root` is given and no root resolves from the working directory's ancestors, the working directory itself is the root and the run says so on its face (the RESULT line carries `root_source=working-directory`). Root resolution for every other command is unchanged — a missing root there remains a plain-words refusal. The exception is the starter handler's alone, it anchors on the caller's own directory (never an invented parent), and it changes only where the lay-down anchors, never what it writes.
+
 ## 0.3.1 — 2026-12-14
 
 - Incorporation slice 0 (issue #526): the coordination
