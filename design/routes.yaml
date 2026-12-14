@@ -144,6 +144,10 @@ doors:
     file: docs/status.md
     read_when: status packets or watched-repo polling
     jobs: {}
+  flow:
+    file: docs/flow.md
+    read_when: the GUIP flow as data — declaring steps, toggles, owners, and step language
+    jobs: {}
   adding-a-command:
     file: docs/adding-a-command.md
     read_when: adding a command to a toolset

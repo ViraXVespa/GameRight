@@ -32,6 +32,10 @@ why, and worked examples.
 - [status.md](status.md) — status packets: polling watched
   repos (issues, PRs, roadmap progress) into one report-ready
   packet, windowed per requester, rolling or archived.
+- [flow.md](flow.md) — the GUIP job cycle declared as data:
+  the `design/flow.yaml` pipeline (steps, kinds, owners,
+  toggles, step language) and the `flow check` coherence read
+  that judges it before anything runs.
 
 ## The toolsets
 

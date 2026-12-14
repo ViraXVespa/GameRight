@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!-- producer: gameright 0.3.1 · registry: 113 commands · sha256: 62e43872a3f940ecdc580681be7e8a2f4eab04c7e893f80fe0d34c825766f3ed -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameRight — flow</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div class="wrap">
+<nav class="crumb"><a href="index.html">← the showroom floor</a></nav>
+<h2>gameright flow — The declared job cycle: GUIP steps as data — declare, toggle, and check the pipeline before it runs.</h2>
+<p class="lede">For projects whose agents run the GUIP job cycle — Gather, Understand, Implement, Prove: the pipeline is declared as data in design/flow.yaml (steps, kinds, owners, toggles, step language), a project&#x27;s own steps route in beside the harness&#x27;s, and flow check judges the declaration&#x27;s coherence before anything runs, so a step can be toggled or reworded and the difference measured instead of re-derived every session.</p>
+<div class="situation"><p class="visitor">My agent re-reads the whole project every session and burns my tokens on context.</p><p>The agent asks for the one thing it needs instead of reading the tree: short-output lookup commands return a declaration, a route card, a size table — never a file dump — and the context command assembles one bounded packet for an area, from the tree&#x27;s own routes, code map and docs.</p></div>
+<article class="card" id="cmd-flow-about" data-command="flow about">
+<h3><code>gameright flow about</code></h3>
+<p>Describe the flow phase group and list its commands.</p>
+<p class="label">What it produces</p>
+<p>The flow department&#x27;s own card: what the group is for and its commands, listed from the same registry the catalog and the MCP surface are generated from.</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose agents run the GUIP job cycle — Gather, Understand, Implement, Prove: the pipeline is declared as data in design/flow.yaml (steps, kinds, owners, toggles, step language), a project&#x27;s own steps route in beside the harness&#x27;s, and flow check judges the declaration&#x27;s coherence before anything runs, so a step can be toggled or reworded and the difference measured instead of re-derived every session.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/flow.md">the flow docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-flow-check" data-command="flow check">
+<h3><code>gameright flow check</code></h3>
+<p>Read the tree&#x27;s declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step&#x27;s owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect (an unmet need, a duplicate producer, an unknown kind or artefact, a language that resolves in neither home). No declaration is unverified, never a pass. The check runs no step and writes nothing.</p>
+<p class="label">What it produces</p>
+<p>The coherence verdict over the tree&#x27;s declared GUIP pipeline (design/flow.yaml, or the --config declaration): PASS with the assembled plan — every step&#x27;s owner (harness or project), kind, language, each need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect: an unmet need, a duplicate producer, an unknown kind or artefact, a language that resolves in neither home. No declaration is unverified, never a pass. The check runs no step and writes nothing.</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose agents run the GUIP job cycle — Gather, Understand, Implement, Prove: the pipeline is declared as data in design/flow.yaml (steps, kinds, owners, toggles, step language), a project&#x27;s own steps route in beside the harness&#x27;s, and flow check judges the declaration&#x27;s coherence before anything runs, so a step can be toggled or reworded and the difference measured instead of re-derived every session.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/flow.md">the flow docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-flow-steps" data-command="flow steps">
+<h3><code>gameright flow steps</code></h3>
+<p>Render the tree&#x27;s declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead.</p>
+<p class="label">What it produces</p>
+<p>The declared pipeline as a rendered view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead.</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose agents run the GUIP job cycle — Gather, Understand, Implement, Prove: the pipeline is declared as data in design/flow.yaml (steps, kinds, owners, toggles, step language), a project&#x27;s own steps route in beside the harness&#x27;s, and flow check judges the declaration&#x27;s coherence before anything runs, so a step can be toggled or reworded and the difference measured instead of re-derived every session.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/flow.md">the flow docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap">
+<p>Generated by tools/showcase.py from generated/catalog.md — do not edit by hand.<br>
+GameRight 0.3.1 · <a href="https://github.com/ViraXVespa/GameRight">github.com/ViraXVespa/GameRight</a> · <a href="https://pypi.org/project/gameright/">PyPI</a> · <a href="https://github.com/ViraXVespa/GameRight/blob/main/generated/catalog.md">the full command catalog</a></p>
+</div>
+</footer>
+</body>
+</html>
