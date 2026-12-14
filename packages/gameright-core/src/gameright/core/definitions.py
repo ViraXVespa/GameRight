@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``flow check``, ``flow steps``, ``flow gather``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -783,6 +783,82 @@ def register(registry: Registry) -> None:
                 Arg(
                     "packet",
                     help="Agent arm only: the packet file the agent session produced, deposited as the run's packet artefact and validated against the step's contract (present at the contracted path, non-empty).",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="understand",
+            group="flow",
+            help="Run the declared pipeline's understand step once and write the run record (flow-runs/<run-id>/): the step is an agent step — the first invocation records the assignment (the task, the step's language text, its resolved inputs: the gather's packet standing in the record, or the recorded absence with gather off) with the step awaiting; the completing invocation deposits the session's approach (--approach FILE) at the contracted path, validated against the contract (present, non-empty) and sealed into the record. An input that does not stand refuses in plain words; a disabled understand is recorded as skipped. Local only: it executes a step and writes the record, and MCP refuses it.",
+            handler="gameright.core.flowsteps:flow_understand",
+            args=(
+                Arg(
+                    "root",
+                    help="The tree whose pipeline is declared (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "config",
+                    help="The flow declaration to read, named directly: overrides the design/flow.yaml default.",
+                ),
+                Arg(
+                    "experiment",
+                    help="An experiment descriptor to read with the declaration: variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The run names every selection it applied.",
+                ),
+                Arg(
+                    "task",
+                    help="The task the run exists for — the run's seed, in words. A continuing run (--run) may omit it: the record carries its task.",
+                ),
+                Arg(
+                    "task-file",
+                    help="A file holding the task text, read instead of --task.",
+                ),
+                Arg(
+                    "run",
+                    help="The run's id: the run stands under flow-runs/<id>/ — continue that run (an awaiting understand is completed by naming its run with --approach), or start a new run under the id. Default: a fresh id from the instant.",
+                ),
+                Arg(
+                    "approach",
+                    help="The approach file the agent session produced, deposited as the run's approach artefact and validated against the step's contract (present at the contracted path, non-empty).",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="implement",
+            group="flow",
+            help="Run the declared pipeline's implement step once and write the run record (flow-runs/<run-id>/): the step is an agent step — the first invocation records the assignment (the task, the step's language text, its resolved inputs: the understand's approach standing in the record, or — with understand off — the recorded absence, with the task and the packet as the whole brief) with the step awaiting; the completing invocation deposits the session's diff (--diff FILE) at the contracted path, validated against the contract (present, non-empty) and sealed into the record. An input that does not stand refuses in plain words; a disabled implement is recorded as skipped. Local only: it executes a step and writes the record, and MCP refuses it.",
+            handler="gameright.core.flowsteps:flow_implement",
+            args=(
+                Arg(
+                    "root",
+                    help="The tree whose pipeline is declared (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "config",
+                    help="The flow declaration to read, named directly: overrides the design/flow.yaml default.",
+                ),
+                Arg(
+                    "experiment",
+                    help="An experiment descriptor to read with the declaration: variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The run names every selection it applied.",
+                ),
+                Arg(
+                    "task",
+                    help="The task the run exists for — the run's seed, in words. A continuing run (--run) may omit it: the record carries its task.",
+                ),
+                Arg(
+                    "task-file",
+                    help="A file holding the task text, read instead of --task.",
+                ),
+                Arg(
+                    "run",
+                    help="The run's id: the run stands under flow-runs/<id>/ — continue that run (an awaiting implement is completed by naming its run with --diff), or start a new run under the id. Default: a fresh id from the instant.",
+                ),
+                Arg(
+                    "diff",
+                    help="The diff file the agent session produced, deposited as the run's diff artefact and validated against the step's contract (present at the contracted path, non-empty).",
                 ),
             ),
         )
