@@ -46,26 +46,29 @@ ordered path, each step's page named:
    tool as shipped (adopting.md states the discipline); a
    host that cannot attach MCP servers at all is a fact to
    record in the setup record, not a step to skip silently.
-6. **Run the closing checks** — [adopting.md](adopting.md)'s
-   "Check your adoption" set, with new-tree expectations
-   that differ from an existing repo's: `gameright doc
-   changelog next` FAILs `no base version` until the first
-   release picks the anchor up (the tree's own
+6. **Run the closing checks** — [closing-checks.md](closing-checks.md)
+   carries the set, self-contained: every check with its
+   expectation stated in place, for a brand-new tree and
+   for an existing repo where the two differ. The
+   expectations that surprise on a new tree: `gameright
+   doc changelog next` FAILs `no base version` until the
+   first release picks the anchor up (the tree's own
    `changelog/README.md`, laid down by the starter, states
-   the pick-up) — on a pre-release tree that is the expected
-   state, not a broken setup; the step-2 lookup examples
-   answer INFO with no hits until the project has code of its
-   own for them to find; `gameright prove gd-load` degrades
-   to INFO on a tree with no `project.godot` yet (§4 states
-   the rule for the runtime gates); and `gameright doc
-   code-map check` answers INFO while the tree's code roots
-   hold no live code — never a PASS over an empty universe.
-   Close the step by recording the proof —
-   `gameright setup proof --record` writes each check's
-   verdict and input fingerprint into `SETUP_NOTES.md`, so
-   the next session runs `gameright setup proof --check`
-   first and re-runs only what changed (adopting.md's
-   proof-record section states the flow and the table).
+   the pick-up) — on a pre-release tree that is the
+   expected state, not a broken setup; the step-2 lookup
+   examples answer INFO with no hits until the project has
+   code of its own for them to find; `gameright prove
+   gd-load` degrades to INFO on a tree with no
+   `project.godot` yet (§4 states the rule for the runtime
+   gates); and `gameright doc code-map check` answers INFO
+   while the tree's code roots hold no live code — never a
+   PASS over an empty universe. Close the step by
+   recording the proof — `gameright setup proof --record`
+   writes each check's verdict and input fingerprint into
+   `SETUP_NOTES.md`, so the next session runs `gameright
+   setup proof --check` first and re-runs only what
+   changed (closing-checks.md's proof-record section
+   states the flow and the table).
 7. **Then grow.** As the first code lands: the code map's
    first row is authored by hand (adopting.md's step 4), and
    `gameright setup ci --check` goes stale as new capped

@@ -25,6 +25,11 @@ why, and worked examples.
   project that already exists: the copy-paste prompt for your
   agent, the incremental steps, the state file by file, and
   the opt-in full setup.
+- [closing-checks.md](closing-checks.md) — the closing
+  checks both setup routes end with: the set itself, each
+  check's expectation stated in place, and the proof record
+  that keeps a returning session from re-running what is
+  already proved.
 - [roadmaps.md](roadmaps.md) — the roadmap system as a worker's
   guide: the mode choice, the editing loop, stretch work and
   deadlines, recreating a roadmap from its renders, and the
