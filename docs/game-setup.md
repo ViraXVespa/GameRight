@@ -56,8 +56,9 @@ ordered path, each step's page named:
    `changelog/README.md`, laid down by the starter, states
    the pick-up) — on a pre-release tree that is the
    expected state, not a broken setup; the lookup
-   examples answer INFO with no hits until the project has
-   code of its own for them to find; `gameright prove
+   examples answer INFO until the project has code of its
+   own for them to find — xref with no hits, context as a
+   packet naming the sources still missing; `gameright prove
    gd-load` degrades to INFO on a tree with no
    `project.godot` yet (§4 states the rule for the runtime
    gates); and `gameright doc code-map check` answers INFO
