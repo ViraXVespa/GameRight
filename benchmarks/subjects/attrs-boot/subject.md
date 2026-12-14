@@ -17,9 +17,13 @@
 - **Starting state:** the tree as adopted under #97 — the generic
   path only (core + doc + look + prove from PyPI), the prescribed
   `design/` + `protocol/` layout stood up, its design-system
-  checks green. The adopted tree is a scratch clone kept outside
-  this repo (fetch-don't-vendor, as with every subject); its
-  location is named in each run's provenance notes.
+  checks green. The adopted tree stands in the benchmark work
+  area at `benchmarks/work/attrs-boot/adopted` (adopted HEAD
+  `325ac17`), where every subject tree lives (suite README); it
+  began as a scratch clone outside this repo (fetch-don't-vendor,
+  as with every subject) and was brought into the work area on
+  2026-12-14 so this record names its home. Each run's provenance
+  still records the location it ran in, as before.
 
 **Why this subject, in one line:** it is the suite's generic-path
 subject — a real, popular, non-Godot Python project that owes
