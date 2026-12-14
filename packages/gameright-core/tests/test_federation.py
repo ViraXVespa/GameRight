@@ -49,7 +49,8 @@ class CoreOnlySurface(unittest.TestCase):
             sorted(c.id for c in registry.commands()),
             [
                 "doc changelog", "doc mcp", "doc routes", "doc skills", "flow about",
-                "flow check", "flow gather", "flow steps", "prove deps", "setup about",
+                "flow check", "flow gather", "flow implement", "flow steps",
+                "flow understand", "prove deps", "setup about",
                 "setup ci", "setup proof", "setup starter", "status about",
                 "status active-check", "status claims-check",
                 "status decisions-check", "status dispatch", "status dispatch-check",
@@ -71,7 +72,8 @@ class CoreOnlySurface(unittest.TestCase):
             sorted(c.id for c in registry.commands()),
             [
                 "doc changelog", "doc mcp", "doc routes", "doc skills", "flow about",
-                "flow check", "flow gather", "flow steps", "look frobnicate", "prove deps",
+                "flow check", "flow gather", "flow implement", "flow steps",
+                "flow understand", "look frobnicate", "prove deps",
                 "setup about", "setup ci", "setup proof", "setup starter", "status about",
                 "status active-check", "status claims-check",
                 "status decisions-check", "status dispatch", "status dispatch-check",
