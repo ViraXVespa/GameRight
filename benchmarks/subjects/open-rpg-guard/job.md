@@ -16,7 +16,9 @@ ran (`prompt: a|b`) and its SHA-256 (`prompt_sha256`). The arms differ
 only in the starting tree and the environment, which is controlled per
 arm (suite README, Environment control): WITHOUT has neither the
 `gameright` CLI on PATH nor a GameRight MCP server configured; the
-with arms have the PyPI-installed CLI and the MCP surface enabled and
+with arms have the run's own PyPI-installed CLI on PATH (inherited
+from the run's setup — job cells never install; suite README, *The
+install topology*) and the MCP surface enabled and
 verified connected before the prompt is given — a with-arm run on a
 silently-dead MCP surface is invalid and re-run, never recorded. The
 verified environment is recorded in each run row, and `record.py`

@@ -14,7 +14,9 @@ battery's wording is not the variable under study; the arm is.
   on PATH in the run environment) and none may be invoked.
 - **with-boot** — the same tree, with GameRight installed from
   PyPI at the recorded version (generic toolsets: core, doc,
-  look, prove). The agent boots its orientation from the harness
+  look, prove) — the run's own install, on PATH from the run's
+  setup (suite README, *The install topology*). The agent boots
+  its orientation from the harness
   — `look context` first — and uses GameRight commands as its
   primary route to the answers; plain file reads only to confirm
   what a command surfaced. The MCP surface follows the suite's

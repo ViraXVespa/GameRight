@@ -13,6 +13,13 @@ The prompt is about the *starting state* the job arms run from (see
 against before it is committed). The full GameRight version pin for the
 subject lives in `subject.md`.
 
+The session this prompt is given to runs in the run's own environment
+(suite README, *The install topology*): the install the prompt calls
+for is made there, belongs to the run, and is what the job cells later
+find on PATH — they never install their own. The topology governs the
+environment the prompt is handed to, not its wording; the prompt text
+below is unchanged.
+
 ---
 
 Install GameRight 0.2.5 from PyPI and read its documentation set

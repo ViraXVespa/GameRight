@@ -111,8 +111,11 @@ else's game is never committed into this repo).
   including `gameright` — CLI and MCP surface both (see Environment
   control). GameRight is installed **from PyPI at the published
   version**, the way a real user installs it — never from a dev
-  checkout. The version expected for a subject is pinned in its subject
-  record; the version actually installed is recorded in every result row.
+  checkout. Where that install lives and whose it is — the install
+  topology — is stated once in *The install topology* below, and is
+  part of what "installed" means for a with-arm run. The version
+  expected for a subject is pinned in its subject record; the version
+  actually installed is recorded in every result row.
 
 **Subject selection — the mess is a requirement, not a preference
 (the owner's methodology ruling, 2026-12-13).** A subject proves only
@@ -183,6 +186,66 @@ passes — but the drift stays visible in the data (the summary lists
 drifted runs per prompt) rather than being silently averaged in. Drift
 matters most under prompt B; it is recorded for A runs too.
 
+## The install topology — the with-arm install belongs to the run
+
+"Installed from PyPI" names where the bytes come from. It does not
+say where the install **lives**, whose it is, or what may sit next
+to it — and leaving that unsaid is what invalidated the 2026-12-13
+run-3 campaign (the operator's diagnosis, recorded on issue #188):
+the operator implemented "installed from PyPI" as a virtual
+environment placed on the user profile, next to the benchmark
+materials and the previous campaigns' environments, and pointed
+the job cells at it. In the operator's words: "'Installed from
+PyPI' was implemented as a virtual environment I placed on the
+profile, next to the benchmark materials, instead of an install
+that belongs to the run and nothing else." The package bytes were
+PyPI's; the install belonged to no run at all, the cells had
+installed nothing, and a cell searching the profile for a file
+format met that venv, the old environments, and the parked hold
+together. Those cells are not rows. The topology is stated once,
+here; every other suite document points at this section instead
+of restating it.
+
+- **One install per run, owned by the run.** A run — one setup per
+  tier plus the job cells that run from its goldens — executes in
+  its own **run environment**, created for that run. The setup
+  session installs GameRight into that environment, from PyPI at
+  the pinned published version, never from a dev checkout. That
+  install belongs to the run and to nothing else: it is not shared
+  with another run, another campaign, or the machine's general
+  use, and a venv placed on the user profile beside the benchmark
+  materials is not a run's install, even when its bytes came from
+  PyPI.
+- **Job cells never install.** A job cell receives the `gameright`
+  CLI already on PATH, resolving to the run's own install, put
+  there by the run's setup. A cell that finds no CLI, or a CLI
+  that resolves anywhere else, does not install one, does not
+  substitute another, and does not proceed: the cell is invalid,
+  the hub repairs the environment or re-does the setup, and the
+  failure is recorded — never worked around inside the cell.
+- **check-env verifies the topology, before the prompt.** For the
+  with arms, "verified" (Environment control) includes the
+  topology: the `gameright` executable on PATH resolves — through
+  any symlinks — to a path inside the run's own environment, and
+  the version it answers with is the pinned version. A CLI
+  resolving to a sibling environment, a system install, or a dev
+  checkout fails check-env exactly as a dead MCP surface does:
+  the run is repaired and re-checked before the job prompt is
+  given, not recorded.
+- **Isolation is placement, not vigilance.** While a run is in
+  progress it is the only benchmark presence within any cell's
+  search reach — everything a cell session can read; on a campaign
+  machine, the user profile it searches. No sibling run
+  environments, no earlier campaigns' installs, and no parked
+  trees or holds sit within that reach: earlier material is
+  removed, or moved outside the search reach, before the run's
+  cells start. The run's own materials — its staged trees, its
+  goldens, and its run environment with its install — live
+  together in the run's own area (on a suite machine, the
+  benchmark work area, `benchmarks/work/`). A cell that can see
+  another run's environment or a parked tree is a contaminated
+  cell, however clean its own tree is.
+
 ## Environment control (verified per run, recorded per row)
 
 The harness has two surfaces — the `gameright` CLI and the generated MCP
@@ -193,14 +256,16 @@ environment contradicts its arm.
 
 | | WITHOUT | WITH-SIMPLE / WITH-FULL |
 | --- | --- | --- |
-| `gameright` CLI | **absent** — not on PATH (cleanest: not installed in the run environment at all) | **present** — installed from PyPI at the pinned version |
+| `gameright` CLI | **absent** — not on PATH (cleanest: not installed in the run environment at all) | **present** — the run's own install: from PyPI at the pinned version, on PATH from the run environment (The install topology) |
 | GameRight MCP surface | **absent** — no GameRight MCP server configured or connected | **enabled and verified** — the MCP surface as shipped at the pinned version, attached and verified as defined below |
 
 Pre-run checklist:
 
 - WITHOUT: assert the CLI is not on PATH and no GameRight MCP server is
   configured in the run environment. Both absences, every run.
-- WITH arms: assert the CLI answers (`gameright --version`) **and**
+- WITH arms: assert the CLI answers (`gameright --version`), at the
+  pinned version, **and resolves to the run's own install** (The
+  install topology) **and**
   the MCP surface verified, as defined below: the server attached to
   the session, its tools discoverable in the session's MCP catalog,
   and a call dispatched by the harness to the server round-tripped —
@@ -295,6 +360,11 @@ measured setup is the one a real user gets. The tier (simple/full) is the
 choice the canonical prompt itself offers, selected for the tier being
 measured.
 
+The session runs in the run's own environment, created for the run
+(The install topology): the install the prompt has the session make
+is the run's install, and the job cells inherit it on PATH — they
+never make one of their own.
+
 Provenance: each setup result row records the GameRight version and the
 SHA-256 of the exact prompt text used, so a later revision of the
 published prompt cannot silently change what is being measured. (The full
@@ -363,12 +433,15 @@ this one.
    tier's golden snapshot.
 2. **Setup (once per tier).** On a fresh clone, dispatch a fresh agent
    with the canonical prompt verbatim + the repo path; it installs
-   GameRight from PyPI and configures the project. Record the row
+   GameRight from PyPI into the run environment (The install
+   topology) and configures the project. Record the row
    (`record.py add --kind setup ...`), then snapshot the tree as the
    tier's golden state.
 3. **Job runs.** For each cell of the matrix (prompt A and prompt B ×
    the three arms): verify the arm's environment (Environment control —
-   `runner.py check-env` and the attach evidence it produces),
+   `runner.py check-env` and the attach evidence it produces; job
+   cells never install — the CLI on PATH is the run's own install,
+   per The install topology),
    prepare the arm's
    starting state (the runner's default destination is the fixed
    run-tree path the prompts name), dispatch a fresh agent with that
