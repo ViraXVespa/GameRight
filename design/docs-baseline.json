@@ -13,7 +13,7 @@
   },
   {
     "path": "README.md",
-    "bytes": 15308,
+    "bytes": 15871,
     "raises": [
       {
         "from": 13434,
@@ -26,12 +26,18 @@
         "to": 15308,
         "reason": "README gains the front-door pointer to the new docs/job-cycle.md manual (issue #544), re-based on the merged tree after #555; the file stands over its door budget as recorded debt and the pointer is the deliberate growth",
         "issue": "#544"
+      },
+      {
+        "from": 15308,
+        "to": 15871,
+        "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
+        "issue": "#569"
       }
     ]
   },
   {
     "path": "docs/core.md",
-    "bytes": 18369,
+    "bytes": 19626,
     "raises": [
       {
         "from": 15484,
@@ -50,12 +56,18 @@
         "to": 18369,
         "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
         "issue": "#539"
+      },
+      {
+        "from": 18369,
+        "to": 19626,
+        "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
+        "issue": "#569"
       }
     ]
   },
   {
     "path": "docs/game-setup.md",
-    "bytes": 14030,
+    "bytes": 14230,
     "raises": [
       {
         "from": null,
@@ -68,6 +80,12 @@
         "to": 14030,
         "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
         "issue": "#539"
+      },
+      {
+        "from": 14030,
+        "to": 14230,
+        "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
+        "issue": "#569"
       }
     ]
   },
