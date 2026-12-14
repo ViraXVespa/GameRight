@@ -55,7 +55,7 @@ whichever opt-in modules (`--module`) the project names; an
 unselected module leaves no trace. Generated surfaces come
 from their owning commands (`doc roadmap`, `doc task`,
 `setup ci`), never static starter text, and the run finishes
-by passing the tree's own checks. The full
+passing the tree's own checks. The full
 description is in [core.md](core.md#gameright-setup-starter-the-designprotocol-system-laid-down);
 [adopting.md](adopting.md)'s step 4 walks the lay-down.
 
@@ -134,9 +134,10 @@ Scenario selects the machinery; routes select the
 agent-facing files, declared in `design/routes.yaml`.
 The starter takes them as plan inputs
 (`--route local --agent grok-build`) and renders the
-agent-facing files from it — route protocols,
-per-profile files, the Cloud route's Refactorer charter.
-[routes.md](routes.md) gives the full account.
+agent-facing files — route protocols, per-profile files,
+the Cloud route's Refactorer charter — and
+`setup starter --check` audits them against the
+declaration. [routes.md](routes.md) gives the full account.
 
 ## The checks in CI
 
@@ -149,8 +150,8 @@ gameright setup ci
 
 It detects the check surfaces the tree carries and writes
 `.github/workflows/gameright.yml` with one job per wired surface
-(see [core.md](core.md)). The workflow tracks the surfaces
-the tree carries, so it goes stale as the project grows: add
+(see [core.md](core.md)). The workflow goes stale as the
+project grows: add
 the first `project.godot` or the first scripts and
 `gameright setup ci --check` reports the generated workflow
 out of date — regenerate it with `gameright setup ci
@@ -159,8 +160,7 @@ tree growing, not a defect in the lay-down. Other CI systems get no generator �
 workflow is a thin shell over these raw commands, run from the
 repo root on each pull request, and any CI can run them as-is
 (install the latest `gameright` first — `pip install gameright`;
-a project that has chosen to pin pins its CI the same way, as
-its own choice):
+a project that has chosen to pin pins its CI the same way):
 
 ```
 # the changelog entry check — the one job with plumbing: it needs
@@ -172,6 +172,7 @@ gameright doc roadmap check --root .    # when design/roadmap.yaml exists
 gameright doc code-map check --root .   # when design/code-map.md exists
 gameright prove contracts               # when design/routes.yaml declares doors
 gameright prove load-graph --root .     # when design/routes.yaml declares doors
+gameright setup starter --check --root .  # when design/routes.yaml declares routes
 gameright doc task check --root .       # when design/tasks/ exists
 gameright prove file-cap --root .       # when the code roots hold code
 gameright prove script-cap --root .     # when the tree carries .gd files
@@ -205,7 +206,7 @@ bait: two branches carrying different renders of the same source
 collide on files neither author really edited.
 
 `gameright setup ci --auto-render` closes the window. Beside the
-checks workflow it generates a second, separate workflow,
+checks workflow it generates a second workflow,
 `.github/workflows/gameright-autorender.yml` — separate so the
 checks workflow stays read-only and the one workflow that writes
 is small, carries `contents: write` alone, and can be deleted
@@ -246,7 +247,7 @@ or MISSING with how to get it — and **fails** while any required dep
 is absent. Run it after installing, and run it first when a tool
 misbehaves on a new machine. CI installs the declared deps it can
 (ffmpeg, xvfb, fontconfig, tesseract-ocr, Pillow) before running the test suite, so
-dep-backed tests actually run there instead of skipping. CI also
+dep-backed tests run there instead of skipping. CI also
 installs the gameright-img package from `packages/gameright-img`
 (its deps stay declared in that package's own pyproject, per
 the deps.toml boundary) and runs its suite, so the
