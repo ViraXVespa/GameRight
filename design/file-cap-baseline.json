@@ -13,7 +13,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 40621,
+    "bytes": 42107,
     "raises": [
       {
         "from": 35011,
@@ -38,6 +38,12 @@
         "to": 40621,
         "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
         "issue": "#539"
+      },
+      {
+        "from": 40621,
+        "to": 42107,
+        "reason": "the doc routes command registration (definitions.py), its MCP ACCESS line (mcp.py), and its standalone-registry pin (test_federation.py) \u2014 the command's own growth, nothing else",
+        "issue": "#557"
       }
     ]
   },
@@ -75,7 +81,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 33299,
+    "bytes": 33325,
     "raises": [
       {
         "from": 31698,
@@ -106,6 +112,12 @@
         "to": 33299,
         "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
         "issue": "#539"
+      },
+      {
+        "from": 33299,
+        "to": 33325,
+        "reason": "the doc routes command registration (definitions.py), its MCP ACCESS line (mcp.py), and its standalone-registry pin (test_federation.py) \u2014 the command's own growth, nothing else",
+        "issue": "#557"
       }
     ]
   },
@@ -249,7 +261,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12349,
+    "bytes": 12377,
     "raises": [
       {
         "from": 12127,
@@ -274,6 +286,12 @@
         "to": 12349,
         "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
         "issue": "#539"
+      },
+      {
+        "from": 12349,
+        "to": 12377,
+        "reason": "the doc routes command registration (definitions.py), its MCP ACCESS line (mcp.py), and its standalone-registry pin (test_federation.py) \u2014 the command's own growth, nothing else",
+        "issue": "#557"
       }
     ]
   },
