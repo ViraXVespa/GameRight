@@ -251,6 +251,21 @@ items:
       in the run record, the discipline's counting read from the records,
       a second failure terminal. S4's terminal-state rule forbids the naive
       form; the slice designs the re-entry against it.
+  - id: roadmap-render-stored-state
+    title: "doc roadmap render: live-derived states written over stored statuses, silently"
+    pillar: P4
+    issue: 613
+    status: planned
+    group: doc
+    want: >-
+      The render derives item states live and writes the surfaces from
+      them, but stays silent when a written state disagrees with the
+      source's stored status — while CI's check, its derivation pass
+      unable to run there, compares the surfaces against the stored
+      statuses and fails the tree as stale. Filed from PR #612's two
+      failed runs (2026-12-14): the render names the divergence per item
+      at render time, or offers to bring the stored statuses along under
+      an explicit flag. The defect is the silence, not the choice.
   - id: agent-routes
     title: "Agent routes: Local / Cloud / Web incorporations, generated per agent"
     pillar: P4
