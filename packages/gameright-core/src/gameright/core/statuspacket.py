@@ -157,11 +157,11 @@ DEFAULT_SIGNAL_MODE = "shadow"
 _CONFIG_KEYS = (
     "mode", "read", "repos", "requesters", "checkouts",
     "deadlines", "checkpoint", "bullets", "mechanisms", "gates",
-    "dispatch", "signal", "decisions",
+    "dispatch", "signal", "claims", "decisions",
 )
 _PROFILE_KEYS = (
     "mode", "repos", "read", "deadlines", "checkpoint", "bullets",
-    "mechanisms", "gates", "dispatch", "signal", "decisions",
+    "mechanisms", "gates", "dispatch", "signal", "claims", "decisions",
 )
 
 
@@ -260,6 +260,7 @@ class Profile:
     gates: str = ""
     dispatch: str = ""
     signal_mode: str = ""
+    claims: list[str] = field(default_factory=list)
     decisions: str = ""
 
 
@@ -278,6 +279,7 @@ class Config:
     gates: str = ""
     dispatch: str = ""
     signal_mode: str = ""
+    claims: list[str] = field(default_factory=list)
     decisions: str = ""
 
 
@@ -498,15 +500,41 @@ def _signal_setting(raw: object, where: str, problems: list[str]) -> str:
     return mode.strip()
 
 
+def _path_list(raw: object, where: str, problems: list[str]) -> list[str]:
+    """A list of paths from the parsed config: a list of
+    non-empty strings (the ``claims:`` sources the
+    verify check reads). Any other shape is a problem
+    in plain words."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        problems.append(
+            f"{where} must be a list of paths, one `- <path>` "
+            f"line each (or a flow list), not {raw!r}"
+        )
+        return []
+    paths: list[str] = []
+    for entry in raw:
+        if not isinstance(entry, str) or not entry.strip():
+            problems.append(
+                f"{where} names {entry!r}; a claims source is "
+                "a path to a file that carries claims"
+            )
+            continue
+        if entry.strip() not in paths:
+            paths.append(entry.strip())
+    return paths
+
+
 def _report_settings(
     raw: dict, where: str, problems: list[str]
-) -> tuple[dict[str, str], str, str, dict[str, str], str, str, str, str]:
+) -> tuple[dict[str, str], str, str, dict[str, str], str, str, str, list[str], str]:
     """The report wiring one config level declares: its
     (deadlines, checkpoint, bullets, mechanisms, gates,
-    dispatch, signal mode, decisions), each parsed by
-    the same helpers at the top level and inside a
-    profile, so the two levels can never drift into
-    different shapes."""
+    dispatch, signal mode, claims sources, decisions),
+    each parsed by the same helpers at the top level
+    and inside a profile, so the two levels can never
+    drift into different shapes."""
     return (
         _deadline_map(raw.get("deadlines"), f"{where} deadlines", problems),
         _path_setting(raw.get("checkpoint"), f"{where} checkpoint", problems),
@@ -515,6 +543,7 @@ def _report_settings(
         _path_setting(raw.get("gates"), f"{where} gates", problems),
         _path_setting(raw.get("dispatch"), f"{where} dispatch", problems),
         _signal_setting(raw.get("signal"), f"{where} signal", problems),
+        _path_list(raw.get("claims"), f"{where} claims", problems),
         _path_setting(raw.get("decisions"), f"{where} decisions", problems),
     )
 
@@ -557,6 +586,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
         config.gates,
         config.dispatch,
         config.signal_mode,
+        config.claims,
         config.decisions,
     ) = _report_settings(data, CONFIG_REL, problems)
     raw_profiles = data.get("requesters")
@@ -615,6 +645,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                         profile.gates,
                         profile.dispatch,
                         profile.signal_mode,
+                        profile.claims,
                         profile.decisions,
                     ) = _report_settings(
                         raw_profile,
@@ -657,7 +688,8 @@ class Watch:
     commands the mechanism gate reads, the gates
     registry path the gates check reads, the dispatch
     store path the dispatch check reads, the signal
-    gate's declared mode, and the decisions register
+    gate's declared mode, the claims source paths
+    the verify check reads, and the decisions register
     path the decisions check reads)."""
 
     requester: str
@@ -672,6 +704,7 @@ class Watch:
     gates: str = ""
     dispatch: str = ""
     signal_mode: str = ""
+    claims: list[str] = field(default_factory=list)
     decisions: str = ""
 
     def read_for(self, repo: str) -> str:
@@ -744,7 +777,17 @@ def resolve_watch(
     signal_mode = (
         profile.signal_mode if profile else ""
     ) or config.signal_mode
-    # The decisions register path layers the same way.
+    # The claims sources layer like the deadlines: a
+    # profile that declares any replaces the top-level
+    # list whole (a profile's claims channels are its
+    # own).
+    claims = (
+        profile.claims
+        if profile is not None and profile.claims
+        else config.claims
+    )
+    # The decisions register path layers like the
+    # dispatch store path.
     decisions = (profile.decisions if profile else "") or config.decisions
     deduped: list[str] = []
     for repo in repos:
@@ -757,6 +800,7 @@ def resolve_watch(
         mechanisms=dict(mechanisms), gates=gates,
         dispatch=dispatch,
         signal_mode=signal_mode,
+        claims=list(claims),
         decisions=decisions,
     )
 
@@ -764,8 +808,10 @@ def resolve_watch(
 # The one worked example of the config's shape. `gameright status
 # about` prints it (see about_lines), docs/status.md carries the
 # same block, and the tests run it through load_config and pin all
-# three to each other — it is written in block style throughout,
-# the shapes the subset parser carries (a flow list folded over
+# three to each other — it is written in block style, with
+# one flow list on a single line where the about budget
+# needed the lines (see the ledger in about_lines): the
+# shapes the subset parser carries (a flow list folded over
 # two lines, as an earlier docs example had it, does NOT parse).
 CONFIG_EXAMPLE = """\
 read: github
@@ -773,9 +819,7 @@ repos:
   - acme/widgets
 requesters:
   hub:
-    repos:
-      - acme/widgets
-      - acme/gadgets
+    repos: [acme/widgets, acme/gadgets]
 """
 
 
@@ -855,35 +899,48 @@ def about_lines() -> list[str]:
     enumeration, mechanism-check's substrate clause,
     gates-check's State-line phrase) — recorded here so
     the merged ledger names every payment once. The
-    lines the ``decisions-check`` and ``lag-check``
-    entries cost (issue #534, the same programme's
-    slice 5) are the example's whole ``checkouts:``
-    block: the ``checkouts`` line below states the
-    key's shape in words, and the manual carries a
-    checkouts example in its own config discussion.
-    Their bytes are paid from prose trims on the
-    header, ``mode``, ``read``, ``requesters`` and
-    ``checkouts`` lines below and from sibling helps'
-    detail the manual carries in full (gates-check's
-    release-citation and verdict phrases,
-    receipts-check's coverage gloss, gauges-check's
-    checkout enumeration, claims-check's liveness
-    tail, mechanism-check's substrate clause,
+    line and bytes ``verify-check``'s entry costs
+    (issue #526, the same programme's slice 4) are
+    paid from the example's ``checkouts:`` block (the
+    shape stated in words on the ``checkouts`` line
+    below and in the manual), a compressed wiring
+    list on the ``requesters`` line (the defaults the
+    manual carries in full are stated there, not
+    repeated here), short trims of the header,
+    ``mode``, ``read`` and ``checkouts`` lines below,
+    and short trims of the sibling command lines (the
+    receipts cron sentence, two no-packet tails, and
+    phrases the manual carries in full). The lines
+    and bytes the ``decisions-check`` and
+    ``lag-check`` entries cost (issue #534, the same
+    programme's slice 5, meeting slice 4 on the
+    merged tree) are paid from the example's hub
+    profile pool, which now stands as a one-line flow
+    list — the parser carries the shape, and the
+    example's point (a profile's two-repo pool) is
+    unchanged — from the ``read`` line's per-repo-map
+    tail (the manual carries the map's shape in
+    full), and from short trims of sibling helps
+    whose detail the manual carries (gates-check's
+    release-citation phrase, receipts-check's
+    coverage gloss, gauges-check's checkout
+    enumeration, claims-check's liveness tail,
+    mechanism-check's substrate clause,
     dispatch-check's class enumeration, signal's
-    refusal tail, the report's input gloss) — and
-    the ``requesters`` line now states the
-    ``decisions:`` path beside ``gates:`` and
-    ``dispatch:``, in fewer words than the three
-    defaults cost before.
+    refusal tail, the report's input gloss) and a
+    three-word trim of the status group line itself.
+    The ``requesters`` line states the
+    ``decisions:`` path in its compressed wiring
+    list, beside ``claims:``, at the cost of one word.
     The budget is spent deliberately, never silently."""
     return [
         "Configuration — design/status.yaml (block style, no YAML library; optional).",
         *CONFIG_EXAMPLE.splitlines(),
-        "mode — the default output mode: rolling keeps one status-packet.json; archive keeps one stamped file per run.",
+        "mode — the output mode: rolling keeps one status-packet.json; archive keeps one stamped file per run.",
         "read — where roadmaps are read from: checkout (the default) reads the checkouts: copy; github reads the repo's default branch through gh, so no stale copy freezes the numbers. A profile may name its own read and --read overrides one run.",
-        "repos — the default pool: the repos the default requester watches, one `- owner/name` line each.",
-        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read, each requester tracks its own watermarks, and --requester <name> selects one (an unconfigured name watches the default pool); a profile's pool may name repos outside the default pool, and a tree may carry several profiles. Either level may also declare the report wiring: deadlines: (the countdown map), the checkpoint:/bullets: paths, the mechanisms: substrate commands, the gates:, dispatch: and decisions: paths (root defaults: gates.md, dispatch.d, open-decisions.md) and the signal: mode (shadow, the default, or binding).",
-        "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); in checkout mode a repo with no checkout configured gets no roadmap section, and the packet names the checkout's HEAD and uncommitted roadmap changes, so staleness shows in the packet itself.",
+        "repos — the default pool the default requester watches, one `- owner/name` line each.",
+        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read; each tracks its own watermarks; --requester <name> selects one (an unconfigured name watches the default pool). A profile's pool may name repos outside the default pool; a tree may carry several profiles. Either level may declare the report wiring: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:, and signal: (shadow, the default, or binding).",
+        "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); in checkout mode a repo with no checkout configured gets no roadmap section; the packet names the checkout's HEAD and uncommitted changes, so staleness shows in the packet itself.",
     ]
 
 

@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status decisions-check``, ``status lag-check``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -215,7 +215,7 @@ def register(registry: Registry) -> None:
         Command(
             name="packet",
             group="status",
-            help="Poll the watched repos (issues, PRs, roadmap progress) and write one status packet, windowed per requester since that requester's last run.",
+            help="Poll the watched repos (issues, PRs, roadmap progress) and write one status packet, windowed per requester since its last run.",
             handler="gameright.core.statuspacket:packet",
             args=(
                 Arg(
@@ -286,7 +286,7 @@ def register(registry: Registry) -> None:
         Command(
             name="active-check",
             group="status",
-            help="Cross-check the driver checkpoint's Active Work block against the watched repos' live boards: every stream the block names must have live work, and every stream with live work must be named. Reads only — no packet, no watermark moves — and the run fails on a mismatch, so a cadence can gate on it.",
+            help="Cross-check the driver checkpoint's Active Work block against the watched repos' live boards: every stream the block names must have live work, and every stream with live work must be named. Reads only, and the run fails on a mismatch, so a cadence can gate on it.",
             handler="gameright.core.statusactive:active_check",
             args=(
                 Arg(
@@ -327,7 +327,7 @@ def register(registry: Registry) -> None:
         Command(
             name="dispatch-check",
             group="status",
-            help="Verify the dispatch store (--store PATH, or the configured dispatch: path, or dispatch.d at the root): every entry's shape is read and every authority quote resolved verbatim against its cited source. The gates half compares each entry's named gates with the registry (--registry PATH): a claimed RELEASED it reads otherwise is a named defect. An unread store or source is unverified, never a pass; a declared store with no entries yet is sound at zero. Reads only.",
+            help="Verify the dispatch store (--store PATH, or the configured dispatch: path, or dispatch.d at the root): every entry is read and every authority quote resolved verbatim against its cited source. The gates half compares each entry's named gates with the registry (--registry PATH): a claimed RELEASED it reads otherwise is a named defect. An unread store or source is unverified, never a pass; a declared store with no entries yet is sound at zero. Reads only.",
             handler="gameright.core.statusdispatch:dispatch_check",
             args=(
                 Arg(
@@ -345,6 +345,29 @@ def register(registry: Registry) -> None:
                 Arg(
                     "registry",
                     help="The approval-gates registry the gates half compares against, named directly: overrides the configured gates: path and the gates.md default.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="verify-check",
+            group="status",
+            help="Verify the evidence records behind map-moving claims in the named sources (--claims, the claims: list, or the checkpoint): each claim must carry its block: substrate, kind (rendered or flag), provenance, instant. No block: unrecorded; partial: malformed. A re-readable substrate is re-read, an asserted figure compared (mismatch: disagrees); an unreadable one leaves the claim unresolved, an unreachable one unreached. A flag-read claim where a rendered read exists is weak, labelled permanently. No claims: unverified, never a vacuous pass. Reads only.",
+            handler="gameright.core.statusverify:verify_check",
+            args=(
+                Arg(
+                    "root",
+                    help="The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused for the sources when --claims names them directly; file substrates still resolve against it.",
+                ),
+                Arg(
+                    "requester",
+                    help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its claims: list wins over the top-level one. Unused when --claims names the sources directly.",
+                ),
+                Arg(
+                    "claims",
+                    many=True,
+                    help="A claims source to verify, named directly (a receipts batch, the checkpoint, any file carrying claims); repeatable. Overrides the configured claims: list, and the config is not loaded at all.",
                 ),
             ),
         )
@@ -376,7 +399,7 @@ def register(registry: Registry) -> None:
         Command(
             name="claims-check",
             group="status",
-            help="Read the claims ledger across the watched repos: every contributor-protocol §3 claim on every open issue, parsed in the full grammar (Agent/Row/Date), its liveness computed over 48 hours. No issue may stand under two live claims: a collision is named with both claimants and fails the run. A lapsed claim is flagged, never a failure; a claim that fails the grammar is named malformed with its defect. Reads only — no packet is generated and no watermark moves.",
+            help="Read the claims ledger across the watched repos: every contributor-protocol §3 claim on every open issue, parsed in the full grammar (Agent/Row/Date), its liveness computed over 48 hours. No issue may stand under two live claims: a collision is named with both claimants and fails the run. A lapsed claim is flagged, never a failure; a claim that fails the grammar is named malformed with its defect. Reads only.",
             handler="gameright.core.statusclaims:claims_check",
             args=(
                 Arg(
@@ -399,7 +422,7 @@ def register(registry: Registry) -> None:
         Command(
             name="decisions-check",
             group="status",
-            help="Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation — a date, and the ruling's verbatim or a pointer that resolves — and an Open entry whose subject stands decided in the register, or whose cited issue stands closed, is stale. --issue owner/repo#N (repeatable) answers for one proposed card whether a ruling already stands. An unread register or source is unverified, never a pass. Reads only.",
+            help="Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation — a date, and the ruling's verbatim or a pointer that resolves — and an Open entry whose subject stands decided, or whose cited issue stands closed, is stale. --issue owner/repo#N (repeatable) answers for one proposed card whether a ruling stands. An unread register or source is unverified, never a pass. Reads only.",
             handler="gameright.core.statusdecisions:decisions_check",
             args=(
                 Arg(
@@ -426,7 +449,7 @@ def register(registry: Registry) -> None:
         Command(
             name="gauges-check",
             group="status",
-            help="Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is read in the same run and compared against the packet's recomputed figures — a divergence is named with both figures and fails the run, and an unreadable badge leaves the gauge UNMEASURED with its reason, never a stale figure carried as current. Every configured checkout is named with its measured state, whatever the read mode, so a dormant entry is never a silent one. Reads only — no packet, no watermark moves.",
+            help="Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is read in the same run and compared with the packet's recomputed figures — a divergence is named with both figures and fails the run, and an unreadable badge leaves the gauge UNMEASURED with its reason, never a stale figure carried as current. Every configured checkout is named with its measured state, so a dormant entry is never a silent one. Reads only — no packet, no watermark moves.",
             handler="gameright.core.statusgauges:gauges_check",
             args=(
                 Arg(
@@ -464,7 +487,7 @@ def register(registry: Registry) -> None:
         Command(
             name="receipts-check",
             group="status",
-            help="Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive) are derived from the board through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form — its PR number named as a PR (PR #512, PRs #499/#507). A merge the batch never names is missing; one it names only bare is ambiguous; one the board does not confirm is unconfirmed, named with its reason; an unread board leaves the run unverified, never complete. A desk's hourly receipts cron gates its send on it. Reads only — nothing is written and no watermark moves.",
+            help="Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive) are derived from the board through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form — its PR number named as a PR (PR #512, PRs #499/#507). A merge the batch never names is missing; one it names only bare is ambiguous; one the board does not confirm is unconfirmed, named; an unread board leaves the run unverified, never complete. Reads only — nothing is written and no watermark moves.",
             handler="gameright.core.statusreceipts:receipts_check",
             args=(
                 Arg(
@@ -491,7 +514,7 @@ def register(registry: Registry) -> None:
         Command(
             name="gates-check",
             group="status",
-            help="Verify the Author's approval-gates registry at signal time: the registry (--registry PATH, or the gates: path in design/status.yaml, or gates.md at the root) is read fresh and never edited. Every entry must carry its held work, its gate and a state in the registry's vocabulary (WAITING, RELEASED, PARKED); a gate marked RELEASED must cite its releasing event. Malformed entries, unknown states and uncited releases are named defects; an unread registry is unverified, never an empty pass. The run fails on any state but sound, so a go-signal can gate on the exit. Reads only — nothing is written and no watermark moves.",
+            help="Verify the Author's approval-gates registry at signal time: the registry (--registry PATH, or the gates: path in design/status.yaml, or gates.md at the root) is read fresh. Every entry must carry its held work, its gate and a state in the registry's vocabulary (WAITING, RELEASED, PARKED); a gate marked RELEASED must cite its releasing event. Malformed entries, unknown states and uncited releases are named defects; an unread registry is unverified, never an empty pass. The run fails on any state but sound, so a go-signal can gate on the exit. Reads only — nothing written, no watermark moves.",
             handler="gameright.core.statusgates:gates_check",
             args=(
                 Arg(
@@ -513,7 +536,7 @@ def register(registry: Registry) -> None:
         Command(
             name="signal",
             group="status",
-            help="Print the go-signal for gated work, or refuse it in plain words: the approval-gates registry is read fresh, and every gate naming the work (--work) must stand RELEASED with its releasing event cited, or carry the Author's cited Override on its entry — a WAITING or PARKED gate refuses, as does a defective registry. Shadow (the default) advises; binding (signal: mode:) makes the printed text the signal. Reads only.",
+            help="Print the go-signal for gated work, or refuse it in plain words: the registry is read fresh, and every gate naming the work (--work) must stand RELEASED with its releasing event cited, or carry the Author's cited Override on its entry — a WAITING or PARKED gate refuses, as does a defective registry. Shadow (the default) advises; binding (signal: mode:) makes the printed text the signal. Reads only.",
             handler="gameright.core.statussignal:signal",
             args=(
                 Arg(
@@ -547,7 +570,7 @@ def register(registry: Registry) -> None:
         Command(
             name="rows-check",
             group="status",
-            help="Compare every open issue's row: label with the row its derivation record names, on every watched board, and name each mismatch — disagreement, record without label, label without record, second label, undeclared row. An unread board is unverified, never clean. Reads only.",
+            help="Compare every open issue's row: label with its derivation record's row, on every watched board, and name each mismatch — disagreement, record without label, label without record, second label, undeclared row. An unread board is unverified, never clean. Reads only.",
             handler="gameright.core.statusrows:rows_check",
             args=(
                 Arg(

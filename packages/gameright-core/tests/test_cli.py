@@ -221,7 +221,7 @@ class PartialInstallTests(unittest.TestCase):
             self.assertIn(f"pip install {dist}", line, line)
         for group in ("prove", "doc", "setup", "status"):
             self.assertNotIn("not installed", self.group_line(lines, group))
-        self.assertEqual(lines[-1], "RESULT INFO commands=21")
+        self.assertEqual(lines[-1], "RESULT INFO commands=22")
 
     def test_core_only_missing_group_bare(self):
         code, lines = self.run_with([], ["look"])
