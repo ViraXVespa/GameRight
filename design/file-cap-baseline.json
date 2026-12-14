@@ -13,7 +13,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 36757,
+    "bytes": 38621,
     "raises": [
       {
         "from": 35011,
@@ -26,6 +26,12 @@
         "to": 36757,
         "reason": "the doc skills command's own bytes (#543): definitions.py gains the command definition, mcp.py its access entry, cli.py and generate.py the optional-positional handling \u2014 the feature itself, no slack to cut",
         "issue": "#543"
+      },
+      {
+        "from": 36757,
+        "to": 38621,
+        "reason": "Issue #539 merged with main's #545/#555 growth; re-judging the merged tree",
+        "issue": "#539"
       }
     ]
   },
@@ -51,7 +57,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 32825,
+    "bytes": 32986,
     "raises": [
       {
         "from": 31698,
@@ -70,6 +76,12 @@
         "to": 32825,
         "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
         "issue": "#545"
+      },
+      {
+        "from": 32825,
+        "to": 32986,
+        "reason": "Issue #539 merged with main's #545/#555 growth; re-judging the merged tree",
+        "issue": "#539"
       }
     ]
   },
@@ -78,13 +90,31 @@
     "bytes": 13696
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/setupproof.py",
+    "bytes": 21227,
+    "raises": [
+      {
+        "from": null,
+        "to": 21227,
+        "reason": "Issue #539 merged with main's #545/#555 growth; re-judging the merged tree",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 110543,
+    "bytes": 111035,
     "raises": [
       {
         "from": 110355,
         "to": 110543,
         "reason": "Trace G code-map advice and Trace F generated changelog example add lines under the cap bank; both are issue #539's in-scope string corrections",
+        "issue": "#539"
+      },
+      {
+        "from": 110543,
+        "to": 111035,
+        "reason": "Issue #539 merged with main's #545/#555 growth; re-judging the merged tree",
         "issue": "#539"
       }
     ]
@@ -175,11 +205,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_deps.py",
-    "bytes": 28963
+    "bytes": 29184,
+    "raises": [
+      {
+        "from": 28963,
+        "to": 29184,
+        "reason": "Issue #539 merged with main's #545/#555 growth; re-judging the merged tree",
+        "issue": "#539"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12203,
+    "bytes": 12233,
     "raises": [
       {
         "from": 12127,
@@ -192,6 +230,12 @@
         "to": 12203,
         "reason": "the doc skills command's own bytes (#543): definitions.py gains the command definition, mcp.py its access entry, cli.py and generate.py the optional-positional handling \u2014 the feature itself, no slack to cut",
         "issue": "#543"
+      },
+      {
+        "from": 12203,
+        "to": 12233,
+        "reason": "Issue #539 merged with main's #545/#555 growth; re-judging the merged tree",
+        "issue": "#539"
       }
     ]
   },
@@ -206,6 +250,18 @@
   {
     "path": "packages/gameright-core/tests/test_mcp.py",
     "bytes": 19157
+  },
+  {
+    "path": "packages/gameright-core/tests/test_setuproof.py",
+    "bytes": 12669,
+    "raises": [
+      {
+        "from": null,
+        "to": 12669,
+        "reason": "Issue #539 merged with main's #545/#555 growth; re-judging the merged tree",
+        "issue": "#539"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_starter.py",
