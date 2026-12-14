@@ -60,8 +60,9 @@ success. The check's expected values (the driver's numbers, the
 entry's version, headers, and keyword) are scorer-side custody
 (#483): they live in the custody home committed to this repo
 (`benchmarks/work/scorer-custody/`; suite README, *Scoring
-keys*), never in a subject tree or a run tree, and the scorer
-supplies the custody file at scoring time (third argument, or
+keys*), never in a subject tree or a run tree. The custody file
+is `open-rpg-guard-expected.txt` in that home; the scorer
+supplies it at scoring time (third argument, or
 `$GUARD_CUSTODY`).
 Without it the check refuses to run — there are no default
 expected values in the tree. The run procedure never hands a run

@@ -97,7 +97,8 @@ explicitly out of scope), and the mechanical success condition.
   the slot names whatever single path the check needs re-pointed,
   and here that is the script root). The custody file carries the
   check's expected values — the defect signature lines — per the
-  #483 ruling: the scorer supplies it at scoring time (third
+  #483 ruling: the custody file is `microverse-expected.txt` in
+  the custody home; the scorer supplies it at scoring time (third
   argument or `MICROVERSE_CUSTODY`); without it the check refuses
   to run. Four phases:
   1. **import** — the project imports cleanly.

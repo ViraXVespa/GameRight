@@ -12,7 +12,7 @@
   and 0.2.5 (full tier) — the results summary's setup lines for this
   subject are the record — and cells start from them (suite README,
   *The setup phase*: a setup stands). A re-setup is a new measurement
-  at the version the campaign measures. The version actually
+  at the version this subject's record pins for the campaign. The version actually
   installed is recorded in every result row.
 - **Godot:** the repo's README requires Godot 4.7.2 or newer; trials use
   Godot 4.7.2.
