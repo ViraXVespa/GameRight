@@ -45,7 +45,12 @@ benchmark agent's rows by its `agent_id` gives that run's totals.
 The suite's sessions run on the Muse runtime — the runtime whose
 records these are. The model is the hub's campaign choice: one model
 for every session of a batch (Confounds), named on every row
-(`--model`). A row produced by another runtime names that runtime's
+(`--model`). The choice lives in the campaign record — the hub's
+commissioning note for the run (its issue or run note) — which
+names the model before any session is dispatched; the documents
+state the requirement, the campaign record states the value, and
+no session is dispatched under a record that does not name one.
+A row produced by another runtime names that runtime's
 instrument instead (The instrument is named).
 
 Semantics, stated once and used everywhere:
@@ -297,6 +302,11 @@ environment contradicts its arm.
 | `gameright` CLI | **absent** — not on PATH (cleanest: not installed in the run environment at all) | **present** — the run's own install: from PyPI at the pinned version, on PATH from the run environment (The install topology) |
 | GameRight MCP surface | **absent** — no GameRight MCP server configured or connected | **enabled and verified** — the MCP surface as shipped at the pinned version, attached and verified as defined below |
 
+The WITH column's rules are the with-arm rules: they bind
+with-boot cells identically — the boot batteries' with arm, on
+every subject that has one — including the MCP verification
+below.
+
 Pre-run checklist:
 
 - WITHOUT: assert the CLI is not on PATH and no GameRight MCP server is
@@ -407,6 +417,12 @@ line, or a yardstick correction — is a new measurement, decided and
 recorded as one, never a silent preliminary to running cells. The
 same rule covers the attrs battery's adopted tree: the adoption is
 a standing starting state, not a step a campaign re-performs.
+Standing is a property of the machine whose work area holds the
+state (benchmarks/work/README.md): on any other machine every
+golden reads as not standing, and the fresh-setup branch below
+is the procedure — for attrs, whose adopted tree is standing
+state with no re-performance, the battery simply does not run
+on a machine where the tree does not stand.
 
 **The install when a setup stands.** A campaign that does not
 re-run a setup still needs its run's install, and the session
@@ -568,8 +584,13 @@ this one.
    scorer supplies the custody file holding the check's expected
    values; see Scoring keys) for the binary success verdict. Record the
    row with `record.py add --kind run`: `--subject`, `--arm` (the
-   boot battery's with arm is `with-boot`) and, where the subject
-   splits its jobs, `--battery` and `--prompt` naming the cell,
+   boot battery's with arm is `with-boot`) and the cell's
+   vocabulary: battery rows carry `--battery boot-context` and
+   `--prompt a` (the with-boot arm exists only on battery rows);
+   job-matrix rows carry `--prompt a|b` and no `--battery` —
+   Microverse's two jobs split the same way, Job A as the
+   battery row (`--battery boot-context --prompt a`) and Job B
+   as the job row (`--prompt b`),
    `--run` its replicate number, `--agent-id` and `--model`
    identifying the session, `--input-tokens` / `--output-tokens`
    (and `--tool-calls`; `--turns` and `--duration-seconds` when
@@ -657,7 +678,7 @@ with their version:
 | open-rpg-guard (Godot) | code-change job, prompts A + B | without / with-simple / with-full | Run at 0.1.1 (3/arm/prompt, all CLI-only †, full tier a partial configuration by the current definition) and re-run complete at 0.1.6 — #191 (with-full from the tightened-definition trial, #189; without and with-simple run 2026-12-09, all CLI-only †). At 0.1.6 prompt A holds 3/3 in every arm and with-arms are cheaper (see results/SUMMARY.md); prompt B's success collapsed in the without and with-simple arms (0/3 each — every behavioural assertion passed, the changelog entry's exact form failed) while with-full held 3/3. |
 | attrs-boot (Python, generic path) | boot-context battery (five orientation questions) | without / with-boot | First measured under #97 at 0.1.5, n=1 per arm, against the harness. Replicated 2026-12-09 at 0.1.6, n=3 per arm, all runs 5/5 — direction unchanged (see results/SUMMARY.md). |
 | [Microverse](https://github.com/KsanaDock/Microverse) (Godot) | orientation battery (Job A) + code-change job (Job B) | without / with-boot (A); without / with-simple / with-full (B) | Authored 2026-12-13 (#497) as the suite's one main comprehensive subject for this run — a real AI-companion game messy in all three dimensions at once: six scripts over the size cap (the largest 90,904 bytes), a foreign `script/` layout, and no mapped areas. Cells owed; no runs recorded yet. Thanks to KsanaDock for publishing Microverse under MIT, which is what makes it usable as a benchmark subject. |
-| every with-arm above | — | with arms with the MCP surface attached and verified | **Owed** — #188. Runnable under the corrected bar (ruling, 2026-12-13; see Environment control): every with-arm row recorded to date is CLI-only (†), and the MCP-enabled re-run has not yet been recorded. The re-run covers the with-arm cells only, run from the standing goldens at each golden's version (The setup phase, *The install when a setup stands*); the without rows stand as recorded. |
+| every with-arm above | — | with arms with the MCP surface attached and verified | **Owed** — #188. Runnable under the corrected bar (ruling, 2026-12-13; see Environment control): every with-arm row recorded to date is CLI-only (†), and the MCP-enabled re-run has not yet been recorded. The re-run covers the with-arm cells only, run from the standing goldens at each golden's version (The setup phase, *The install when a setup stands*); the without rows stand as recorded. For attrs-boot — no golden; its standing state is the adopted tree — the re-run is the full new line its record pins (0.3.0, both arms, n=3), whose with-boot rows are recorded verified the same way. |
 
 Setup costs are cells too: one row per setup session per tier.
 Run at n=3 per tier on the 0.1.6 line (#190, 2026-12-09); the

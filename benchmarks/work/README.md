@@ -13,7 +13,13 @@ venv placed elsewhere on the machine, beside the benchmark
 materials or anywhere else (suite README, *The install topology*).
 
 The contents of this directory are gitignored state, not source —
-any clone on any machine grows its own — **with one exception: the
+any clone on any machine grows its own. The suite's standing
+state (goldens, the attrs adopted tree) stands in the work area
+of the suite's standing checkout, on the machine that produced
+it; a campaign runs there, or treats every golden as not
+standing and re-runs the setups as a new measurement (suite
+README, *The setup phase*) — **with one exception to the
+gitignored rule: the
 scorer custody is committed** (the owner's ruling, 2026-12-13: "The
 home is committed to the repo, but not included with packaged
 GameRight installs"). The keys' home is this repo; they are never
