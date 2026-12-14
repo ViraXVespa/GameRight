@@ -91,29 +91,47 @@ class HandshakeTests(ServerTestCase):
 
 
 class ToolListTests(ServerTestCase):
-    def test_list_matches_the_registry(self):
+    def test_list_is_one_root_per_group_plus_the_server_root(self):
         tools = rpc(self.server, "tools/list")["result"]["tools"]
-        commands = self.registry.commands()
-        self.assertEqual(len(tools), len(commands))
+        groups = {c.group for c in self.registry.commands()}
         self.assertEqual(
             sorted(t["name"] for t in tools),
-            sorted(c.tool_name for c in commands),
+            sorted([f"gameright_{g}" for g in groups] + ["gameright_server"]),
         )
 
-    def test_list_carries_known_tools_with_schemas(self):
+    def test_each_root_names_its_groups_commands_as_ops(self):
         tools = {t["name"]: t for t in rpc(self.server, "tools/list")["result"]["tools"]}
-        changelog = tools["gameright_doc_changelog"]
-        self.assertIn("action", changelog["inputSchema"]["properties"])
-        self.assertIn("action", changelog["inputSchema"]["required"])
-        self.assertIn("gameright_doc_mcp", tools)
+        for group in {c.group for c in self.registry.commands()}:
+            root = tools[f"gameright_{group}"]
+            self.assertEqual(
+                root["inputSchema"]["properties"]["op"]["enum"],
+                [c.name for c in self.registry.commands(group)],
+            )
+            self.assertEqual(root["inputSchema"]["required"], ["op"])
+            for command in self.registry.commands(group):
+                self.assertIn(f"- {command.name} — ", root["description"])
+
+    def test_the_server_root_is_not_a_registry_command(self):
+        # orient/server_info are the server's own ops, not commands:
+        # the registry's count is the commands', and no command id
+        # names the server root.
+        self.assertFalse(
+            any(c.group == "server" for c in self.registry.commands())
+        )
+        tools = {t["name"]: t for t in rpc(self.server, "tools/list")["result"]["tools"]}
+        server = tools["gameright_server"]
+        self.assertEqual(
+            server["inputSchema"]["properties"]["op"]["enum"],
+            ["orient", "server_info"],
+        )
 
 
 class DispatchTests(ServerTestCase):
     def test_read_call_returns_the_commands_real_output(self):
         result = call_tool(
             self.server,
-            "gameright_doc_changelog",
-            {"action": "next", "root": str(self.tree.root)},
+            "gameright_doc",
+            {"op": "changelog", "action": "next", "root": str(self.tree.root)},
         )
         self.assertNotIn("isError", result)
         text = result_text(result)
@@ -124,8 +142,8 @@ class DispatchTests(ServerTestCase):
         before = self.tree.changelog.read_text(encoding="utf-8")
         result = call_tool(
             self.server,
-            "gameright_doc_changelog",
-            {"action": "assemble", "root": str(self.tree.root)},
+            "gameright_doc",
+            {"op": "changelog", "action": "assemble", "root": str(self.tree.root)},
         )
         self.assertTrue(result["isError"])
         self.assertIn("read-only", result_text(result))
@@ -137,8 +155,8 @@ class DispatchTests(ServerTestCase):
         server = mcp.Server(self.registry, write=True)
         result = call_tool(
             server,
-            "gameright_doc_changelog",
-            {"action": "assemble", "root": str(self.tree.root)},
+            "gameright_doc",
+            {"op": "changelog", "action": "assemble", "root": str(self.tree.root)},
         )
         self.assertNotIn("isError", result)
         self.assertFalse(self.tree.entry.exists())
@@ -151,15 +169,15 @@ class DispatchTests(ServerTestCase):
         # assemble also writes nothing, so it is allowed too.
         result = call_tool(
             self.server,
-            "gameright_doc_changelog",
-            {"action": "assemble", "root": str(self.tree.root), "dry_run": True},
+            "gameright_doc",
+            {"op": "changelog", "action": "assemble", "root": str(self.tree.root), "dry_run": True},
         )
         self.assertNotIn("isError", result)
         self.assertTrue(self.tree.entry.is_file())
 
     def test_the_server_refuses_to_call_itself(self):
         server = mcp.Server(self.registry, write=True)
-        result = call_tool(server, "gameright_doc_mcp", {})
+        result = call_tool(server, "gameright_doc", {"op": "mcp"})
         self.assertTrue(result["isError"])
         self.assertIn("itself", result_text(result))
 
@@ -168,8 +186,8 @@ class DispatchTests(ServerTestCase):
         # is a FAIL verdict: a tool result, not a protocol error.
         result = call_tool(
             self.server,
-            "gameright_doc_changelog",
-            {"action": "next", "root": str(Path(self._tmp.name) / "missing")},
+            "gameright_doc",
+            {"op": "changelog", "action": "next", "root": str(Path(self._tmp.name) / "missing")},
         )
         self.assertTrue(result["isError"])
         self.assertIn("RESULT", result_text(result))
@@ -188,9 +206,37 @@ class ProtocolErrorTests(ServerTestCase):
         reply = rpc(self.server, "tools/call", {"name": "gameright_nope", "arguments": {}})
         self.assertEqual(reply["error"]["code"], -32602)
         self.assertIn("no tool", reply["error"]["message"])
+        self.assertIn("root tools", reply["error"]["message"])
+
+    def test_a_flat_tool_name_is_refused(self):
+        # The clean break (#524): the pre-restoration one-tool-per-
+        # command names do not survive as aliases.
+        reply = rpc(
+            self.server,
+            "tools/call",
+            {"name": "gameright_doc_changelog", "arguments": {"action": "next"}},
+        )
+        self.assertEqual(reply["error"]["code"], -32602)
+        self.assertIn("no tool", reply["error"]["message"])
+
+    def test_missing_op_is_invalid_params_and_names_the_ops(self):
+        reply = rpc(self.server, "tools/call", {"name": "gameright_doc", "arguments": {}})
+        self.assertEqual(reply["error"]["code"], -32602)
+        self.assertIn("needs an op", reply["error"]["message"])
+        self.assertIn("changelog", reply["error"]["message"])
+
+    def test_unknown_op_is_invalid_params_and_names_the_ops(self):
+        reply = rpc(
+            self.server,
+            "tools/call",
+            {"name": "gameright_doc", "arguments": {"op": "nope"}},
+        )
+        self.assertEqual(reply["error"]["code"], -32602)
+        self.assertIn("has no operation 'nope'", reply["error"]["message"])
+        self.assertIn("changelog", reply["error"]["message"])
 
     def test_missing_required_argument_is_invalid_params(self):
-        reply = rpc(self.server, "tools/call", {"name": "gameright_doc_changelog", "arguments": {}})
+        reply = rpc(self.server, "tools/call", {"name": "gameright_doc", "arguments": {"op": "changelog"}})
         self.assertEqual(reply["error"]["code"], -32602)
         self.assertIn("missing argument", reply["error"]["message"])
 
@@ -198,7 +244,7 @@ class ProtocolErrorTests(ServerTestCase):
         reply = rpc(
             self.server,
             "tools/call",
-            {"name": "gameright_doc_changelog", "arguments": {"action": 5}},
+            {"name": "gameright_doc", "arguments": {"op": "changelog", "action": 5}},
         )
         self.assertEqual(reply["error"]["code"], -32602)
 
@@ -206,7 +252,7 @@ class ProtocolErrorTests(ServerTestCase):
         reply = rpc(
             self.server,
             "tools/call",
-            {"name": "gameright_doc_changelog", "arguments": {"action": "next", "bogus": 1}},
+            {"name": "gameright_doc", "arguments": {"op": "changelog", "action": "next", "bogus": 1}},
         )
         self.assertEqual(reply["error"]["code"], -32602)
         self.assertIn("no argument", reply["error"]["message"])
@@ -215,9 +261,114 @@ class ProtocolErrorTests(ServerTestCase):
         reply = rpc(
             self.server,
             "tools/call",
-            {"name": "gameright_doc_changelog", "arguments": {"action": "explode"}},
+            {"name": "gameright_doc", "arguments": {"op": "changelog", "action": "explode"}},
         )
         self.assertEqual(reply["error"]["code"], -32602)
+
+
+class ServerRootTests(ServerTestCase):
+    def test_initialize_names_the_shape_in_its_instructions(self):
+        reply = rpc(self.server, "initialize", {"protocolVersion": "2024-11-05"})
+        instructions = reply["result"]["instructions"]
+        self.assertIn("root tools", instructions)
+        self.assertIn("orient", instructions)
+
+    def test_server_info_names_the_server_and_the_surface(self):
+        result = call_tool(self.server, "gameright_server", {"op": "server_info"})
+        info = json.loads(result_text(result))
+        self.assertEqual(info["name"], "gameright")
+        self.assertEqual(info["surface"], "roots-actions")
+        self.assertIn("gameright_doc", info["roots"])
+        self.assertIn("gameright_server", info["roots"])
+
+    def test_orient_without_arguments_maps_every_root(self):
+        result = call_tool(self.server, "gameright_server", {"op": "orient"})
+        text = result_text(result)
+        for group in {c.group for c in self.registry.commands()}:
+            self.assertIn(f"gameright_{group}", text)
+        self.assertIn("gameright_server", text)
+
+    def test_orient_with_a_root_lists_its_ops_with_their_help(self):
+        result = call_tool(
+            self.server, "gameright_server", {"op": "orient", "root": "gameright_doc"}
+        )
+        text = result_text(result)
+        command = self.registry.get("doc", "changelog")
+        self.assertIn(f"- changelog — {command.help}", text)
+
+    def test_orient_accepts_a_group_name_for_the_root(self):
+        result = call_tool(
+            self.server, "gameright_server", {"op": "orient", "root": "doc"}
+        )
+        self.assertIn("changelog", result_text(result))
+
+    def test_orient_with_root_and_operation_serves_the_schema(self):
+        result = call_tool(
+            self.server,
+            "gameright_server",
+            {"op": "orient", "root": "gameright_doc", "operation": "changelog"},
+        )
+        text = result_text(result)
+        self.assertIn("doc changelog", text)
+        schema = json.loads(text.rsplit("\n\n", 1)[1])
+        self.assertIn("action", schema["properties"])
+        self.assertIn("action", schema["required"])
+
+    def test_orient_refuses_an_unknown_root_in_plain_words(self):
+        reply = rpc(
+            self.server,
+            "tools/call",
+            {"name": "gameright_server", "arguments": {"op": "orient", "root": "nope"}},
+        )
+        self.assertEqual(reply["error"]["code"], -32602)
+        self.assertIn("no root 'nope'", reply["error"]["message"])
+
+    def test_orient_refuses_an_operation_without_a_root(self):
+        reply = rpc(
+            self.server,
+            "tools/call",
+            {
+                "name": "gameright_server",
+                "arguments": {"op": "orient", "operation": "changelog"},
+            },
+        )
+        self.assertEqual(reply["error"]["code"], -32602)
+
+
+@requires_full_surface
+class OpArgumentProjectionTests(ServerTestCase):
+    """`media clip`'s own argument is named `op`: on a root call it
+    rides as `clip_op` (the dispatch `op` selects the command), and
+    the server validates and dispatches under the command's own key
+    names (issue #524's one projection exception)."""
+
+    def test_clip_op_validates_under_its_projected_key(self):
+        reply = rpc(
+            self.server,
+            "tools/call",
+            {
+                "name": "gameright_media",
+                "arguments": {"op": "clip", "clip_op": "bogus"},
+            },
+        )
+        self.assertEqual(reply["error"]["code"], -32602)
+        self.assertIn("clip_op", reply["error"]["message"])
+
+    def test_orient_serves_clips_schema_under_the_projected_key(self):
+        result = call_tool(
+            self.server,
+            "gameright_server",
+            {"op": "orient", "root": "gameright_media", "operation": "clip"},
+        )
+        text = result_text(result)
+        schema = json.loads(text.rsplit("\n\n", 1)[1])
+        self.assertIn("clip_op", schema["properties"])
+        self.assertNotIn("op", schema["properties"])
+        self.assertEqual(schema["properties"]["clip_op"]["enum"][0], "info")
+
+    def test_the_media_root_index_names_the_projection(self):
+        tools = {t["name"]: t for t in rpc(self.server, "tools/list")["result"]["tools"]}
+        self.assertIn("clip_op", tools["gameright_media"]["description"])
 
 
 class ClassificationTests(unittest.TestCase):
@@ -299,7 +450,8 @@ class ServeLoopTests(ServerTestCase):
         self.assertEqual(code, 0)
         replies = [json.loads(ln) for ln in out.getvalue().splitlines()]
         self.assertEqual([r["id"] for r in replies], [1, 2])  # notification unanswered
-        self.assertEqual(len(replies[1]["result"]["tools"]), len(self.registry.commands()))
+        groups = {c.group for c in self.registry.commands()}
+        self.assertEqual(len(replies[1]["result"]["tools"]), len(groups) + 1)
 
 
 if __name__ == "__main__":
