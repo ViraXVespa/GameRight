@@ -121,7 +121,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 28603,
+    "bytes": 29461,
     "raises": [
       {
         "from": 22672,
@@ -139,6 +139,12 @@
         "from": 25875,
         "to": 28603,
         "reason": "Prove programme S2 (issue #545): docs/prove.md gains the case runner and verdict ledger section the slice documents",
+        "issue": "#545"
+      },
+      {
+        "from": 28603,
+        "to": 29461,
+        "reason": "Prove programme S3 (issue #545): docs/prove.md gains the shot-case run and fourth-zero counting the slice lands",
         "issue": "#545"
       }
     ]

@@ -1,5 +1,5 @@
 """prove case execution — one case, run and judged
-(issue #545, slice S2).
+(issue #545, slices S2–S3).
 
 The per-case half of the runner (``caserunner`` holds the
 selection, the ledger write and the surfaces): a case's
@@ -14,9 +14,11 @@ output). A run that cannot start is UNRUNNABLE, its own
 verdict class — never a pass, never a silent skip — and a
 check that answers INFO has declined to judge, which the
 exit and result judges class the same way. A shot-judged
-case is declared and validated but not run here: shot
-cases run in slice S3, and a selected shot case says
-exactly that rather than passing in silence.
+case (slice S3) runs its named flow through the Godot shot
+toolset's case-runner adapter, reached lazily like the
+Godot checks: the adapter renders the flow run's verdict
+in the same classes, and the toolset's absence is an
+UNRUNNABLE naming it, never a pass in silence.
 """
 from __future__ import annotations
 
@@ -75,6 +77,26 @@ def _godot_missing(name: str) -> Found:
         status="INFO",
         fields={"gameright_godot": "missing"},
     )
+
+
+def _run_shot(root: Path, case: Case, timeout: int) -> tuple[str, str, list[str]]:
+    """(verdict, detail, output): a shot case through the
+    godot-shot case-runner adapter. The shot toolset is an
+    optional install, reached lazily like the Godot checks;
+    its absence is UNRUNNABLE in plain words — the case was
+    not run, and says so."""
+    try:
+        module = importlib.import_module("gameright.godot_shot.caserun")
+    except ImportError:
+        return (
+            "UNRUNNABLE",
+            "shot cases need the Godot shot toolset "
+            "(gameright-godot-shot), which is not installed "
+            "for this Python — the case was not run",
+            [],
+        )
+    result = module.run_shot_case(root, case.flow, timeout)
+    return result.verdict, result.detail, list(result.lines)
 
 
 def _run_check(
@@ -226,12 +248,8 @@ def execute_case(
         )
 
     if case.judge == "shot":
-        return done(
-            "UNRUNNABLE",
-            "shot cases are declared and validated, but they "
-            "run in the programme's slice S3 — this case was "
-            "not run",
-        )
+        verdict, detail, output = _run_shot(root, case, timeout)
+        return done(verdict, detail, output)
     if case.run_kind == "check":
         found = _run_check(
             root, case, registry=registry, rules=rules,
