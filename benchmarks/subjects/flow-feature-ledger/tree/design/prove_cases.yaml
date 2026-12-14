@@ -1,0 +1,7 @@
+cases:
+  ledger-suite:
+    covers: [ledger]
+    when: ["src/*"]
+    run: "python3 -m unittest tests.test_ledger -q"
+    judge: exit
+    why: "the ledger's own suite judges any change to the ledger"
