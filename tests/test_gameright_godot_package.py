@@ -70,7 +70,7 @@ assert ids == [
     "prove import", "prove script-cap", "prove smoke", "prove unused",
     "prove warnscan", "setup about", "setup ci", "setup starter",
     "ship about", "ship check", "ship export", "ship mips",
-    "ship notes", "ship postexport", "status about", "status active-check", "status claims-check", "status dispatch", "status dispatch-check", "status gates-check", "status gauges-check", "status mechanism-check", "status packet", "status receipts-check", "status report", "status rows-check",
+    "ship notes", "ship postexport", "status about", "status active-check", "status claims-check", "status dispatch", "status dispatch-check", "status gates-check", "status gauges-check", "status mechanism-check", "status packet", "status receipts-check", "status report", "status rows-check", "status signal",
 ], ids
 
 # The contract check passes over the partial registry: every handler

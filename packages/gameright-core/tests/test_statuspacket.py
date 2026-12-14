@@ -1343,6 +1343,60 @@ class ConfigTests(unittest.TestCase):
         self.assertIsNone(packet)
 
 
+class SignalSettingTests(unittest.TestCase):
+    """The signal gate's declared mode (issue #526): the
+    `signal:` setting parses at both levels, layers like
+    the gates path, and refuses shapes it cannot read —
+    an unreadable mode must never default to binding."""
+
+    def load(self, text):
+        tmp, root = make_tree({"design/status.yaml": text})
+        self.addCleanup(tmp.cleanup)
+        return statuspacket.load_config(root)
+
+    def test_undeclared_mode_stays_undeclared(self):
+        config, problems = self.load("repos:\n  - acme/widgets\n")
+        self.assertEqual(problems, [])
+        self.assertEqual(config.signal_mode, "")
+        watch = statuspacket.resolve_watch(config, "default", None, "")
+        self.assertEqual(watch.signal_mode, "")
+
+    def test_top_level_mode_resolves(self):
+        config, problems = self.load(
+            "signal:\n  mode: binding\nrepos:\n  - acme/widgets\n"
+        )
+        self.assertEqual(problems, [])
+        self.assertEqual(config.signal_mode, "binding")
+        watch = statuspacket.resolve_watch(config, "default", None, "")
+        self.assertEqual(watch.signal_mode, "binding")
+
+    def test_profile_mode_wins_over_top_level(self):
+        config, problems = self.load(
+            "signal:\n  mode: binding\n"
+            "requesters:\n  hub:\n    signal:\n      mode: shadow\n"
+        )
+        self.assertEqual(problems, [])
+        watch = statuspacket.resolve_watch(config, "hub", None, "")
+        self.assertEqual(watch.signal_mode, "shadow")
+        watch = statuspacket.resolve_watch(config, "default", None, "")
+        self.assertEqual(watch.signal_mode, "binding")
+
+    def test_unknown_mode_word_is_a_problem(self):
+        _config, problems = self.load("signal:\n  mode: loud\n")
+        self.assertTrue(
+            any("signal" in p and "loud" in p for p in problems),
+            problems,
+        )
+
+    def test_scalar_signal_is_a_problem(self):
+        _config, problems = self.load("signal: binding\n")
+        self.assertTrue(any("signal" in p for p in problems), problems)
+
+    def test_unknown_signal_key_is_a_problem(self):
+        _config, problems = self.load("signal:\n  force: yes\n")
+        self.assertTrue(any("force" in p for p in problems), problems)
+
+
 class ConfigExampleTests(unittest.TestCase):
     """Issue #170: the config schema must be discoverable from the
     shipped surface, and the worked example must never rot against
@@ -1364,17 +1418,17 @@ class ConfigExampleTests(unittest.TestCase):
         self.assertEqual(config.read, "github")
         self.assertEqual(config.read_repos, {})
         self.assertEqual(config.repos, ["acme/widgets"])
+        # The example carries one profile (its second,
+        # gadget-watch, paid for the signal command's
+        # about entry, issue #526); that a tree may carry
+        # several profiles is stated in words on the
+        # about output's requesters line.
+        self.assertEqual(list(config.requesters), ["hub"])
         hub = config.requesters["hub"]
         self.assertEqual(hub.mode, "")
         self.assertEqual(
             hub.repos, ["acme/widgets", "acme/gadgets"]
         )
-        # The example carries one profile (its second,
-        # gadget-watch, paid for the dispatch and
-        # dispatch-check about entries, issue #531); an
-        # unconfigured requester name still resolves to
-        # the default pool below.
-        self.assertEqual(list(config.requesters), ["hub"])
         self.assertEqual(
             config.checkouts,
             {"acme/widgets": "~/workspace/widgets"},
@@ -1383,6 +1437,8 @@ class ConfigExampleTests(unittest.TestCase):
         self.assertEqual(watch.mode, "rolling")
         self.assertEqual(watch.repos, hub.repos)
         self.assertEqual(watch.read_for("acme/widgets"), "github")
+        # An unconfigured requester name watches the
+        # default pool under the same defaults.
         watch = statuspacket.resolve_watch(config, "gadget-watch", None, "")
         self.assertEqual(watch.mode, "rolling")
         self.assertEqual(watch.repos, ["acme/widgets"])
