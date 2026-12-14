@@ -33,7 +33,12 @@ location, so any clone on any machine resolves its own; `--work-root`
 and `$GAMERIGHT_BENCH_WORK` override it deliberately. The pre-ruling
 sprawl (suite state in home-directory folders outside any repo) is the
 counterexample this retires; recorded rows and historical notes that
-name those paths stand as history.
+name those paths stand as history. A campaign is run from the suite's
+standing checkout — the checkout whose work area holds the standing
+state (benchmarks/work/README.md): a fresh clone's work area starts
+empty by design, its goldens read as not standing and the attrs tree
+does not stand there, so a fresh clone is a code checkout, never a
+campaign seat.
 
 ## The measurement source
 
@@ -47,9 +52,11 @@ records these are. The model is the hub's campaign choice: one model
 for every session of a batch (Confounds), named on every row
 (`--model`). The choice lives in the campaign record — the hub's
 commissioning note for the run (its issue or run note) — which
-names the model before any session is dispatched; the documents
-state the requirement, the campaign record states the value, and
-no session is dispatched under a record that does not name one.
+the hub hands to the agent with the commission, as an input to
+the run: the agent takes the model from it, and no session is
+dispatched under a record that does not name one. The documents
+state the requirement; the record the agent is handed states
+the value.
 A row produced by another runtime names that runtime's
 instrument instead (The instrument is named).
 
@@ -474,7 +481,19 @@ setup document records its pinned version's prompt hash where it
 is known, so a copy taken from any source (the release tag, the
 current checkout) can be verified against the record before it is
 dispatched: a copy that does not hash to the recorded value is not
-the pinned text, and the release tag's text governs.
+the pinned text, and the release tag's text governs. A version's
+text is obtained from that version's release tag in this repo —
+the tag's `README.md` and `docs/adopting.md` (`git show
+<tag>:README.md`, or the tag's tree where the repo is hosted).
+For the first setup on a new line no recorded hash exists yet:
+the copy is taken from the release tag itself, which needs no
+verification against a record; its hash is computed from the
+tag's text and recorded with the first setup row and in the
+subject's setup-prompt document, and every later copy on that
+line verifies against it. (In the results summary, "(current)"
+labels the newest version the record holds for a subject or
+arm — a statement about the record, not about which line is
+published now.)
 
 Provenance: each setup result row records the GameRight version and the
 SHA-256 of the exact prompt text used, so a later revision of the
@@ -643,6 +662,14 @@ was once public. No perfect mechanical seal is claimed; a history
 scrub is a separate act and is not part of this fix. Recorded rows
 are unaffected: there is no evidence any recorded run read a key,
 and their treatment stands as recorded on #483.
+
+**How a boot battery is scored.** A battery has no check script:
+the session's answers are the answers in its final report, and
+after the run the hub scores them against the custody key,
+question by question — success only at 5/5, with the fraction
+recorded in the row's notes either way. The comparison is the
+hub's, made from the session's record; the key is read in
+custody for it and never leaves custody.
 
 ## Aggregation and the payback estimate
 

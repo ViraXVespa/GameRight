@@ -18,7 +18,10 @@ state (goldens, the attrs adopted tree) stands in the work area
 of the suite's standing checkout, on the machine that produced
 it; a campaign runs there, or treats every golden as not
 standing and re-runs the setups as a new measurement (suite
-README, *The setup phase*) — **with one exception to the
+README, *The setup phase*). The standing checkout is identified
+by exactly that: its work area holds the standing state. A
+fresh clone's work area starts empty by design — a campaign is
+never run from one — **with one exception to the
 gitignored rule: the
 scorer custody is committed** (the owner's ruling, 2026-12-13: "The
 home is committed to the repo, but not included with packaged
