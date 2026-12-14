@@ -64,6 +64,10 @@
     "flow steps": {
       "produces": "The declared pipeline as a rendered view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead."
     },
+    "flow gather": {
+      "produces": "One run of the declared pipeline's gather step, and its run record (design/flow-runs/<run-id>/record.json) beside the packet artefact the later steps consume. The assembly arm derives its targets from the task — the declared code-map areas and routes the task names — and assembles one look context packet per target, deterministically (the same tree and task assemble a byte-identical packet); the agent arm records its assignment (the task, the step's language text, the artefact's contracted path) with the step awaiting, and completes when the session's packet is deposited (--packet) and validated against the contract. A disabled gather is recorded as skipped with its why; an arm that cannot complete records a failed step — never a fabricated packet. It executes a step and writes the record, so MCP refuses it.",
+      "docs": "docs/flow.md"
+    },
     "img about": {
       "examples": [
         "img-about"
