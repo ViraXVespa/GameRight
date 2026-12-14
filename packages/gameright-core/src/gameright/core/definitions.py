@@ -221,6 +221,22 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="skills",
+            group="doc",
+            help="The agent skills bundled with GameRight — procedures an agent loads whole and follows start to finish: list them, or print one with doc skills <name>. The first is oversized-files: what to do when a file-cap check names a file over its floor.",
+            handler="gameright.core.skills:skills",
+            args=(
+                Arg(
+                    "name",
+                    kind="positional",
+                    optional=True,
+                    help="The skill to print whole; omit to list the bundled skills.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="mcp",
             group="doc",
             help="Serve the command registry as an MCP server over stdio: every command as a tool, read-only unless --write.",

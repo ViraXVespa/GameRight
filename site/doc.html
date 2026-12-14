@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.1 · registry: 111 commands · sha256: 08b5568eb37bdc5e282cc3cf5b3c6c9d12ede7cf39b238380384549912bc584a -->
+<!-- producer: gameright 0.3.1 · registry: 113 commands · sha256: b3da650bbe429dbc09fbf9e7961a6f8152b3358ecc0a9766f49aa509a8307a70 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -126,6 +126,20 @@ RESULT PASS action=check milestones=0 items=16 done=15 pen=0 pen_done=5 problems
 <p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-doc</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/doc.md">the doc docs</a> · <a href="https://pypi.org/project/gameright-doc/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-doc-skills" data-command="doc skills">
+<h3><code>gameright doc skills</code></h3>
+<p>The agent skills bundled with GameRight — procedures an agent loads whole and follows start to finish: list them, or print one with doc skills &lt;name&gt;. The first is oversized-files: what to do when a file-cap check names a file over its floor.</p>
+<p class="label">What it looks like when it works</p>
+<pre>Bundled agent skills — load one whole: gameright doc skills &lt;name&gt;
+oversized-files (v1) — Bring an over-cap file under its floor by moving whole functions behind a facade — no behaviour change, proved before and after.
+  applies when: a file-cap check names a file over the size floor its project declares, or a size sweep is chartered
+RESULT PASS skills=1</pre>
+<p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/skills.md">the skills docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-doc-task" data-command="doc task">
 <h3><code>gameright doc task</code></h3>

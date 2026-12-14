@@ -151,6 +151,12 @@ file simple adoption creates is a file full adoption uses.
    (it is a generator; with no spec there is nothing to
    generate). Both name the missing file.
 
+The work itself, once these surfaces stand, runs on the job
+cycle — [job-cycle.md](job-cycle.md): one gather over the
+mapped context, the named outcome, the cheapest proving
+check, an honest finish. The steps below install the
+surfaces that cycle reads.
+
 ## Step 1 (simple): install, and pass the deps gate
 
 Install per [install.md](install.md) — the metapackage

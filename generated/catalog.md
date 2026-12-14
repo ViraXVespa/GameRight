@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.1 · registry: 111 commands · sha256: 08b5568eb37bdc5e282cc3cf5b3c6c9d12ede7cf39b238380384549912bc584a
+Producer: gameright 0.3.1 · registry: 113 commands · sha256: b3da650bbe429dbc09fbf9e7961a6f8152b3358ecc0a9766f49aa509a8307a70
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -145,6 +145,14 @@ Arguments:
 - `--baseline` (option, str) — Also run warnscan against this baseline JSON.
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
 
+### `gameright prove cases`
+
+Show a tree's own declared prove cases (design/prove_cases.yaml) as the routing table: every case with the areas it covers, its route (when patterns and status triggers), its judge kind and what runs, in declaration order. A malformed declaration is refused in plain words; a tree with no declaration is told so.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+
 ### `gameright prove catalogs`
 
 Check a tree's generated surfaces against the registry and its docs' gameright references against the command list.
@@ -158,6 +166,14 @@ Arguments:
 Check the command contract: every registered handler resolves, the CLI parser carries every command, and command ids and MCP tool names are unique.
 
 Arguments: none.
+
+### `gameright prove coverage`
+
+Count a tree's declared prove cases against its code map: per area the live, skipped and disabled cases standing for it; the uncovered areas; the unrouted cases (no route that can fire in this tree); the judge kinds in use. Two of the four coverage zeros — unproved cases and unreached shot states — are not counted yet and are rendered as not-counted on the verdict's face. Nothing runs: this is a read over declarations.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 
 ### `gameright prove deps`
 
@@ -1097,6 +1113,14 @@ Arguments:
 - `--by` (option, str) — A group's display-only target date, YYYY-MM-DD (pillar/milestone, no --title; empty clears it).
 - `--want` (option, str) — The item's want text (add/set; empty clears it on set).
 
+### `gameright doc skills`
+
+The agent skills bundled with GameRight — procedures an agent loads whole and follows start to finish: list them, or print one with doc skills <name>. The first is oversized-files: what to do when a file-cap check names a file over its floor.
+
+Arguments:
+
+- `name` (positional, str) — The skill to print whole; omit to list the bundled skills.
+
 ### `gameright doc task`
 
 Shared task files in design/tasks/: list, show, new, update, done, index, check.
@@ -1152,19 +1176,9 @@ Arguments:
 - `--force` (flag) — Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).
 - `--auto-render` (flag) — Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render today) and commits any changes back, so they never sit stale on the default branch.
 
-### `gameright setup proof`
-
-The setup proof record in SETUP_NOTES.md (issue #539): the closing checks' verdicts stand while their inputs stand, so a returning session does not re-run what is already proved. --check recomputes each closing check's input fingerprint without running any check and renders per step PROVED (skip), STALE (naming the changed input group), FAILED (a recorded failure is never skipped), UNRECORDED, EXCLUDED (prove deps and the step-2 lookups, named in docs/adopting.md) or ABSENT (not in this install); --record runs only the STALE, FAILED and UNRECORDED steps and rewrites the machine-kept block between the gameright-proof markers. The installed gameright version is an input to every step: a version change invalidates the whole record. With neither flag, the read (--check) runs.
-
-Arguments:
-
-- `--root` (option, str) — Repo tree whose SETUP_NOTES.md carries the record (default: the project tree the working directory is in).
-- `--check` (flag) — Read only: recompute the fingerprints, render each step's state, run nothing (the default).
-- `--record` (flag) — Run the steps that are STALE, FAILED or UNRECORDED — never a PROVED one — and rewrite the proof block with their fresh verdicts and fingerprints.
-
 ### `gameright setup starter`
 
-Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution — protocol/refactorer.md, the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. SETUP_NOTES.md carries one machine-kept section the starter only frames: the proof block between the gameright-proof markers, which `setup proof` maintains. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).
+Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution — protocol/refactorer.md, the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).
 
 Arguments:
 
