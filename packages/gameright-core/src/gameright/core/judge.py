@@ -1,38 +1,27 @@
 """The judging install: which installed distribution produced a verdict.
 
-Local verdicts come from whichever install a wrapper locates — the
-prescribed venv, a working install, the status packet's venv, CI's
-latest-always — and those installs stand on different versions and
-different registries (the incorporation proposal's judging-installs
-exhibit, adoption item 5). A verdict that does not name the install
-that produced it cannot be weighed: a PASS from an install too old
-to carry the surface it judged is the vacuous pass in install shape,
-the #64 doctrine's twin. This module is the floor the proposal
-names — not a minimum version (the house installs latest-always and
-pins nothing; an older install that names itself and carries the
-surface judges legitimately), but nameability plus coverage:
+Local verdicts come from whichever install a wrapper locates,
+standing on different versions and registries (the incorporation
+proposal's judging-installs exhibit, adoption item 5). A verdict
+that does not name the install that produced it cannot be weighed:
+a PASS from an install too old to carry the surface it judged is
+the vacuous pass in install shape, the #64 doctrine's twin. This
+module is the floor the proposal names — not a minimum version
+(the house installs latest-always and pins nothing; an older
+install that names itself and carries the surface judges
+legitimately), but nameability plus coverage:
 
 - ``judge_for`` derives the judging install at run time from the
-  running interpreter's installed distribution metadata
-  (``importlib.metadata``) — never a string the caller supplies. It
-  answers the distribution that provides a handler module: its name
-  and version from the metadata, and how it was located — ``via``
-  is ``editable`` when the distribution's ``direct_url`` names the
-  source checkout the module was imported from, ``installed`` when
-  the distribution's recorded files carry the module. No installed
-  distribution carries the module → no judge (``None``).
-- The gate (``verdict_gate``, applied by the CLI to the prove
-  group's verdict commands and by the doc roadmap handler to its
-  ``check`` action) refuses in plain words, before the handler
-  runs, when there is no judge: a check whose code no installed
-  distribution names issues no verdict. A gated verdict that does
-  run carries the judge on its RESULT line — ``judged_by``,
-  ``judge_version``, ``judge_via`` — so the wrapper or reader
-  holding the verdict can weigh it against the install that made
-  it.
-
-The metadata reads sit behind a seam (``records``) so the tests can
-fixture a host, in the deps module's style.
+  running interpreter's installed distribution metadata — never a
+  string the caller supplies. No distribution carries a handler
+  module → no judge (``None``).
+- The gate (``dispatch``, the one handler-invocation layer both
+  dispatch paths — CLI and MCP server — pass through) refuses in
+  plain words, before the handler runs, when there is no judge; a
+  gated verdict that runs carries the judge on its RESULT line —
+  ``judged_by``, ``judge_version``, ``judge_via``. (The doc roadmap
+  handler gates its own ``check`` in-handler; the dispatch gate
+  binds only the prove group, so no verdict is stamped twice.)
 """
 from __future__ import annotations
 
@@ -43,12 +32,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from .found import Found
+from .found import Found, RootRefusal
 from .registry import GROUP_PROVIDERS
 
-#: The handler every group's ``about`` listing shares. An about
-#: listing judges nothing — it is the federation's map, not a
-#: verdict — so the gate never binds it, whatever group it lists.
+#: The shared about handler: a listing judges nothing; never gated.
 ABOUT_HANDLER = "gameright.core.definitions:about"
 
 _NAME_NORM = re.compile(r"[-_.]+")
@@ -60,7 +47,7 @@ def _norm(name: str) -> str:
 
 def candidate_names() -> frozenset[str]:
     """The distributions a judge can be: the metapackage, core, and
-    every distribution the federation declares as a group provider."""
+    every group provider the federation declares."""
     names = {"gameright", "gameright-core"}
     for providers in GROUP_PROVIDERS.values():
         names.update(providers)
@@ -113,14 +100,13 @@ def dist_records() -> list[DistRecord]:
 
     The real metadata read (the seam's default): importlib.metadata
     over the installed distributions, reduced to DistRecords in name
-    order, so the derivation is deterministic. Sightings of one
-    distribution MERGE — files unioned, the editable root the first
-    sighting that names one: a build leaves an egg-info in its
-    source tree, and a run whose path reaches that tree sights the
-    egg-info (a record with no file list and no direct_url) ahead
-    of the installed dist-info; first-sighting-wins would let that
-    ghost shadow the real install and name no judge over a healthy
-    host (CI's tests job runs exactly that shape).
+    order. Sightings of one distribution MERGE — files unioned, the
+    editable root the first sighting that names one: a build's
+    egg-info left in its source tree (no file list, no direct_url)
+    can be sighted ahead of the installed dist-info, and
+    first-sighting-wins would let that ghost shadow the real
+    install and name no judge over a healthy host (CI's tests job
+    runs exactly that shape).
     """
     from importlib import metadata
 
@@ -151,8 +137,8 @@ def dist_records() -> list[DistRecord]:
 
 
 def _module_relpath(module) -> str:
-    """A module's path inside its package, posix-style: the shape a
-    distribution's recorded file list carries (``gameright/prove/prove.py``)."""
+    """A module's in-package path, posix-style — the shape a
+    distribution's recorded file list carries."""
     dotted = module.__name__.replace(".", "/")
     if Path(str(module.__file__)).name == "__init__.py":
         return f"{dotted}/__init__.py"
@@ -175,10 +161,9 @@ def judge_for(
     An editable distribution claims the module when the file it was
     imported from stands under the checkout its direct_url names;
     an installed distribution claims it when its recorded files
-    carry the module's in-package path (the match is on the recorded
-    path, so a checkout's ``src`` tree shadowing the installed copy
-    in a test run still names the distribution the metadata
-    installed). Editable claims are read first: an editable
+    carry the module's in-package path (matched on the recorded
+    path, so a shadowing ``src`` tree still names the installed
+    distribution). Editable claims are read first: an editable
     install's recorded files name its finder machinery, never its
     sources, so the file list cannot speak for it.
     """
@@ -191,10 +176,9 @@ def judge_for(
     relpath = _module_relpath(module)
     recs = dist_records() if records is None else records
     # Editable claims compete by root depth: a whole-tree editable
-    # install (the metapackage at a checkout's root) contains every
-    # module in the tree, but the distribution that provides the
-    # module is the one whose own package dir roots it — the
-    # deepest claim is the provider's.
+    # install contains every module in the tree, but the provider
+    # is the distribution whose own package dir roots the module —
+    # the deepest claim wins.
     claims = [
         record
         for record in recs
@@ -218,8 +202,7 @@ def judge_for(
 
 def is_verdict_command(command) -> bool:
     """Whether a command's dispatch is gated: the prove group's
-    commands issue the house's check verdicts; the group's about
-    listing (the shared about handler) judges nothing."""
+    commands, the shared about listing exempt."""
     return command.group == "prove" and command.handler != ABOUT_HANDLER
 
 
@@ -232,11 +215,42 @@ def verdict_fields(judge: Judge) -> dict:
     }
 
 
+def dispatch(command, handler, ctx) -> tuple[str, dict]:
+    """Invoke one command's handler under the judging-installs gate.
+
+    The shared handler-invocation layer: the CLI and the MCP server
+    both call the handler through here, so a verdict is gated and
+    stamped identically by either door (issue #533). A gated command
+    whose judge cannot be named refuses in plain words before the
+    handler runs; a gated verdict that runs carries its judge in
+    its fields; a handler's no-root refusal (``RootRefusal``)
+    answers the same way. Ungated commands pass through untouched,
+    and a handler that gates itself (the doc roadmap ``check``) is
+    never stamped twice — the gate binds only the prove group.
+    """
+    gated = is_verdict_command(command)
+    identity = None
+    if gated:
+        module_name = command.handler.partition(":")[0]
+        identity = judge_for(module_name)
+        if identity is None:
+            refusal = unnamed_refusal(command, module_name)
+            ctx.out.extend(refusal.lines)
+            return refusal.status, refusal.fields
+    try:
+        status, fields = handler(ctx)
+    except RootRefusal as exc:
+        # The no-root refusal (issue #137), same words by either door.
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-root"}
+    if gated:
+        fields = {**fields, **verdict_fields(identity)}
+    return status, fields
+
+
 def unnamed_refusal(command, module_name: str) -> Found:
     """The gate's refusal, in plain words, before any handler runs:
-    a check whose code no installed distribution carries issues no
-    verdict — the handler never runs, so no PASS can be minted by
-    code nobody can name."""
+    no PASS can be minted by code nobody can name."""
     return Found(
         lines=[
             f"{command.id}: this check cannot run here — no installed "
