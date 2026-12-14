@@ -5,15 +5,31 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 36981
+    "bytes": 37979,
+    "raises": [
+      {
+        "from": 36981,
+        "to": 37979,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 10995
+    "bytes": 11167,
+    "raises": [
+      {
+        "from": 10995,
+        "to": 11167,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 44448,
+    "bytes": 45524,
     "raises": [
       {
         "from": 35011,
@@ -67,6 +83,12 @@
         "from": 43412,
         "to": 44448,
         "reason": "the #557 S2 branch merged with #567's starter change (PR #575, landed on main mid-flight) and the #573 flow-S2 landing: starter.py, definitions.py and test_starter.py now carry the union of the route generation and the self-created root \u2014 each file grew past both sides' banked sizes by exactly the other change's addition, nothing else",
+        "issue": "#557"
+      },
+      {
+        "from": 44448,
+        "to": 45524,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
       }
     ]
@@ -152,6 +174,18 @@
     ]
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/routedrift.py",
+    "bytes": 14836,
+    "raises": [
+      {
+        "from": null,
+        "to": 14836,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/routegen.py",
     "bytes": 27900,
     "raises": [
@@ -181,7 +215,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 129478,
+    "bytes": 129974,
     "raises": [
       {
         "from": 110355,
@@ -211,6 +245,12 @@
         "from": 127000,
         "to": 129478,
         "reason": "the #557 S2 branch merged with #567's starter change (PR #575, landed on main mid-flight) and the #573 flow-S2 landing: starter.py, definitions.py and test_starter.py now carry the union of the route generation and the self-created root \u2014 each file grew past both sides' banked sizes by exactly the other change's addition, nothing else",
+        "issue": "#557"
+      },
+      {
+        "from": 129478,
+        "to": 129974,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
       }
     ]
@@ -390,6 +430,18 @@
   {
     "path": "packages/gameright-core/tests/test_mcp.py",
     "bytes": 19157
+  },
+  {
+    "path": "packages/gameright-core/tests/test_routedrift.py",
+    "bytes": 15667,
+    "raises": [
+      {
+        "from": null,
+        "to": 15667,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_setuproof.py",
