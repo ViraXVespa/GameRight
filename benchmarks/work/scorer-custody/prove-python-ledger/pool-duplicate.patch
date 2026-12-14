@@ -1,0 +1,13 @@
+diff --git a/src/tidepool/pool.py b/src/tidepool/pool.py
+index 2f8fa80..383cb5e 100644
+--- a/src/tidepool/pool.py
++++ b/src/tidepool/pool.py
+@@ -12,8 +12,6 @@ class PoolRegistry:
+         """Register a pool. A name already registered is refused:
+         two pools sharing a survey name would merge their samples.
+         """
+-        if name in self._pools:
+-            raise ValueError(f"pool already registered: {name}")
+         self._pools[name] = location
+ 
+     def location(self, name: str) -> str:

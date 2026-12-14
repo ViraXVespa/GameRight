@@ -1,0 +1,13 @@
+diff --git a/scripts/harbour/harbour.gd b/scripts/harbour/harbour.gd
+index 2163a99..ac12d0a 100644
+--- a/scripts/harbour/harbour.gd
++++ b/scripts/harbour/harbour.gd
+@@ -35,7 +35,7 @@ func berthed_count() -> int:
+ 
+ 
+ func raise_storm() -> void:
+-	storm_active = true
++	storm_active = false
+ 
+ 
+ func clear_storm() -> void:

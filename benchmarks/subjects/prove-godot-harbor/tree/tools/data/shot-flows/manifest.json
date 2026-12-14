@@ -1,0 +1,1 @@
+{"covers":["ui:manifest"],"name":"manifest","scene":"harbour","steps":[{"kind":"open","mode":"manifest","op":"interact"},{"equals":"manifest","op":"assert","target":"host.ui.mode"},{"name":"manifest","op":"shot"}]}

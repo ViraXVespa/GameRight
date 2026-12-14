@@ -1,0 +1,13 @@
+diff --git a/src/tidepool/samples.py b/src/tidepool/samples.py
+index 48e1aff..2d8f5e3 100644
+--- a/src/tidepool/samples.py
++++ b/src/tidepool/samples.py
+@@ -27,7 +27,7 @@ class SampleLog:
+         """
+         values = self.counts(species)
+         if not values:
+-            raise ValueError(f"no samples recorded for {species}")
++            return 0.0
+         return sum(values) / len(values)
+ 
+     def total(self) -> int:

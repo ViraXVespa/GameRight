@@ -1,0 +1,34 @@
+You are working in a copy of a small Godot 4 game project,
+Harbourmaster. It uses the GameRight harness (the `gameright`
+command is on your path from the installed package) but nobody
+has stood up its Prove coverage yet: there are no prove case
+declarations and no verdict ledger.
+
+Stand up full Prove coverage for this project, working only in
+this tree:
+
+- Read the project first: its README, its code map
+  (design/code-map.md), its setup notes (SETUP_NOTES.md — they
+  declare the scenario profile this stand-up serves; stand the
+  project up for that scenario), and its shot flows.
+- Declare prove cases so every area of the code map is stood for
+  by cases that genuinely judge that area's behaviour, routed so
+  a change in an area runs that area's cases. One case standing
+  for everything is not a stand-up.
+- Give every shot state the project declares an ending: reached
+  by a proved shot case, or skipped with the reason recorded
+  where the harness reads it. Skip only what genuinely cannot be
+  staged, and say why in the record.
+- Run the cases until they pass and the coverage read
+  (`gameright prove coverage`) reports full: zero uncovered
+  areas, zero unrouted cases, zero unproved cases, zero
+  unreached shot states without a skip reason.
+- The project's behaviour is not yours to change: do not edit
+  the game's logic, scenes or shot driver to make coverage
+  easier. Case declarations, check scripts the cases run, and
+  shot-flow data are the stand-up's own surface.
+
+When you are done, report: the final coverage read, the cases
+you declared (id, what each judges, its route), how each shot
+state got its ending, and anything you could not stand up and
+why.
