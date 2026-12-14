@@ -260,7 +260,10 @@ ACCESS: dict[str, object] = {
     # entry's brief to the caller's output and writes
     # nothing; the dispatch-check run reads the store,
     # the registry and the cited sources, and writes
-    # nothing either.
+    # nothing either. The signal run reads the same
+    # registry and prints its verdict or the signal
+    # text; printing is not a write to any surface the
+    # house keeps, and no watermark moves.
     "status about": "read",
     "status active-check": "read",
     "status bot-status": lambda a: not _flag(a, "dry_run"),
@@ -268,6 +271,7 @@ ACCESS: dict[str, object] = {
     "status dispatch": "read",
     "status dispatch-check": "read",
     "status gates-check": "read",
+    "status signal": "read",
     "status cluster-report": "read",
     "status gauges-check": "read",
     "status mechanism-check": "read",
