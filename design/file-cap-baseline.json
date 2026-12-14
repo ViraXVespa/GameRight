@@ -29,7 +29,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 53670,
+    "bytes": 56358,
     "raises": [
       {
         "from": 35011,
@@ -108,6 +108,12 @@
         "to": 53670,
         "reason": "Issue #552 S4: the Understand/Implement runners \u2014 flowsteps.py and its section-8 rig suite (test_flowsteps.py) land at family size, as flowrun.py and its suite did at S3; definitions.py and mcp.py grow by the flow understand / flow implement registrations and their write classifications; the surface pins in test_flowcheck.py, test_federation.py, test_cli.py and the standalone package suites move to the six-command flow group and the 120-command registry. Re-banked on the merged tree after origin/main moved (#598 landed)",
         "issue": "#552"
+      },
+      {
+        "from": 53670,
+        "to": 56358,
+        "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
+        "issue": "#552"
       }
     ]
   },
@@ -135,6 +141,18 @@
         "from": 41602,
         "to": 48527,
         "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
+        "issue": "#552"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/flowprove.py",
+    "bytes": 33180,
+    "raises": [
+      {
+        "from": null,
+        "to": 33180,
+        "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
         "issue": "#552"
       }
     ]
@@ -181,7 +199,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 33655,
+    "bytes": 33836,
     "raises": [
       {
         "from": 31698,
@@ -229,6 +247,12 @@
         "from": 33495,
         "to": 33655,
         "reason": "Issue #552 S4: the Understand/Implement runners \u2014 flowsteps.py and its section-8 rig suite (test_flowsteps.py) land at family size, as flowrun.py and its suite did at S3; definitions.py and mcp.py grow by the flow understand / flow implement registrations and their write classifications; the surface pins in test_flowcheck.py, test_federation.py, test_cli.py and the standalone package suites move to the six-command flow group and the 120-command registry. Re-banked on the merged tree after origin/main moved (#598 landed)",
+        "issue": "#552"
+      },
+      {
+        "from": 33655,
+        "to": 33836,
+        "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
         "issue": "#552"
       }
     ]
@@ -441,7 +465,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12513,
+    "bytes": 12573,
     "raises": [
       {
         "from": 12127,
@@ -484,12 +508,18 @@
         "to": 12513,
         "reason": "Issue #552 S4: the Understand/Implement runners \u2014 flowsteps.py and its section-8 rig suite (test_flowsteps.py) land at family size, as flowrun.py and its suite did at S3; definitions.py and mcp.py grow by the flow understand / flow implement registrations and their write classifications; the surface pins in test_flowcheck.py, test_federation.py, test_cli.py and the standalone package suites move to the six-command flow group and the 120-command registry. Re-banked on the merged tree after origin/main moved (#598 landed)",
         "issue": "#552"
+      },
+      {
+        "from": 12513,
+        "to": 12573,
+        "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
+        "issue": "#552"
       }
     ]
   },
   {
     "path": "packages/gameright-core/tests/test_flowcheck.py",
-    "bytes": 21837,
+    "bytes": 22106,
     "raises": [
       {
         "from": null,
@@ -507,6 +537,24 @@
         "from": 21453,
         "to": 21837,
         "reason": "Issue #552 S4: the Understand/Implement runners \u2014 flowsteps.py and its section-8 rig suite (test_flowsteps.py) land at family size, as flowrun.py and its suite did at S3; definitions.py and mcp.py grow by the flow understand / flow implement registrations and their write classifications; the surface pins in test_flowcheck.py, test_federation.py, test_cli.py and the standalone package suites move to the six-command flow group and the 120-command registry. Re-banked on the merged tree after origin/main moved (#598 landed)",
+        "issue": "#552"
+      },
+      {
+        "from": 21837,
+        "to": 22106,
+        "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
+        "issue": "#552"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_flowprove.py",
+    "bytes": 18514,
+    "raises": [
+      {
+        "from": null,
+        "to": 18514,
+        "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
         "issue": "#552"
       }
     ]
