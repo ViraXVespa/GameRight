@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``flow check``, ``flow steps``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``flow check``, ``flow steps``, ``flow gather``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -737,6 +737,44 @@ def register(registry: Registry) -> None:
                 Arg(
                     "experiment",
                     help="An experiment descriptor to read with the declaration: a file naming variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The read names every selection it applied.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="gather",
+            group="flow",
+            help="Run the declared pipeline's gather step once, under its selected arm, and write the run record (flow-runs/<run-id>/): the assembly arm derives its targets from the task and assembles the packet deterministically; the agent arm assigns the step's language and completes when the session's packet is deposited (--packet FILE) at the contracted path. A disabled gather is recorded as skipped; an arm that cannot complete records a failed step — never a fabricated packet. Local only: it executes a step and writes the record, and MCP refuses it.",
+            handler="gameright.core.flowrun:flow_gather",
+            args=(
+                Arg(
+                    "root",
+                    help="The tree whose pipeline is declared (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "config",
+                    help="The flow declaration to read, named directly: overrides the design/flow.yaml default.",
+                ),
+                Arg(
+                    "experiment",
+                    help="An experiment descriptor to read with the declaration: variants: {step: variant} and arms: {gather: assembly|agent}, selecting the step's language variant and the gather arm over the declaration's own — the benchmark arm's data form. The run names every selection it applied.",
+                ),
+                Arg(
+                    "task",
+                    help="The task the run exists for — the run's seed, in words: the gather derives its targets from it. A continuing run (--run) may omit it: the record carries its task.",
+                ),
+                Arg(
+                    "task-file",
+                    help="A file holding the task text, read instead of --task.",
+                ),
+                Arg(
+                    "run",
+                    help="The run's id: the run stands under flow-runs/<id>/ — continue that run (an awaiting agent gather is completed by naming its run with --packet), or start a new run under the id. Default: a fresh id from the instant.",
+                ),
+                Arg(
+                    "packet",
+                    help="Agent arm only: the packet file the agent session produced, deposited as the run's packet artefact and validated against the step's contract (present at the contracted path, non-empty).",
                 ),
             ),
         )
