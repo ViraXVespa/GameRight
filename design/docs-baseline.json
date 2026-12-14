@@ -13,11 +13,39 @@
   },
   {
     "path": "README.md",
-    "bytes": 13434
+    "bytes": 15157,
+    "raises": [
+      {
+        "from": 13434,
+        "to": 15207,
+        "reason": "Issue #539's docs corrections legitimately grow the setup/adoption and benchmark docs they correct (route, environment, topology, MCP sections); the growth is the fix's own content",
+        "issue": "#539"
+      }
+    ]
   },
   {
     "path": "docs/core.md",
-    "bytes": 15484
+    "bytes": 16288,
+    "raises": [
+      {
+        "from": 15484,
+        "to": 16288,
+        "reason": "Issue #539's docs corrections legitimately grow the setup/adoption and benchmark docs they correct (route, environment, topology, MCP sections); the growth is the fix's own content",
+        "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "docs/game-setup.md",
+    "bytes": 13703,
+    "raises": [
+      {
+        "from": null,
+        "to": 13703,
+        "reason": "Issue #539's docs corrections legitimately grow the setup/adoption and benchmark docs they correct (route, environment, topology, MCP sections); the growth is the fix's own content",
+        "issue": "#539"
+      }
+    ]
   },
   {
     "path": "docs/godot-ship.md",

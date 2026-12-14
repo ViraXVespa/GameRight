@@ -6,9 +6,17 @@
 - **License:** MIT
 - **Size at the pin:** ~43 MB clone, ~1,950 files, 342 `.gd` files of which
   78 are the project's own (the rest are the vendored Dialogic addon).
-- **GameRight version for trials:** 0.1.1 (expected pin — the release that
-  carries the canonical adoption prompt; the version actually installed is
-  recorded in every result row).
+- **GameRight version for trials:** 0.1.1 for the first trials (the
+  release that carries the canonical adoption prompt). The standing
+  goldens were produced by the recorded setups at 0.1.6 (simple tier)
+  and 0.2.5 (full tier) — the results summary's setup lines for this
+  subject are the record — and cells start from them (suite README,
+  *The setup phase*: a setup stands). A re-setup is a new measurement
+  at the current published line: the canonical prompt is sourced
+  at that line's release tag, and its SHA-256 is recorded in
+  setup-prompt.md alongside the earlier lines' hashes when the
+  first setup row on the line is recorded. The version actually
+  installed is recorded in every result row.
 - **Godot:** the repo's README requires Godot 4.7.2 or newer; trials use
   Godot 4.7.2.
 
