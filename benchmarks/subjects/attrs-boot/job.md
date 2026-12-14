@@ -7,6 +7,22 @@ is five fixed orientation questions about the adopted attrs tree
 records its SHA-256). There is one prompt, not an A/B pair — the
 battery's wording is not the variable under study; the arm is.
 
+## Starting state
+
+Both arms run in the standing adopted tree itself
+(`benchmarks/work/attrs-boot/adopted`, adopted HEAD `325ac17` —
+see `subject.md`). This battery has no prepare step and no
+per-cell copy: a cell is dispatched in place into the adopted
+tree, in both arms. The battery forbids file changes, so the
+starting state is self-guarding as long as it is checked: before
+each cell the hub verifies the tree still matches its adopted
+state (the adopted checkout's version-control status against
+HEAD `325ac17`, the harness's own `_logs/` residue excepted);
+any change a cell made is recorded as that cell's drift (see
+Scoring), and a tree found changed is restored to the adopted
+HEAD before the next cell is dispatched, so every cell starts
+from the same state.
+
 ## The arms
 
 - **without** — the adopted tree, plain shell/file tools only.
