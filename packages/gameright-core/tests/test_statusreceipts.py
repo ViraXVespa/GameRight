@@ -29,9 +29,11 @@ from gameright.core import definitions, found, mcp, statusreceipts
 from gameright.core.contract import Reporter
 from gameright.core.registry import Context, Registry
 from gameright.core.statusreceipts import (
+    compute_section,
     parse_batch,
     repo_verdict,
     run_receipts_check,
+    section_lines,
 )
 
 SINCE = datetime(2026, 12, 13, 20, 0, 0, tzinfo=timezone.utc)
@@ -185,6 +187,43 @@ class RepoVerdictTests(unittest.TestCase):
         self.assertEqual(result["problem"], "the read failed")
 
 
+class UnconfirmedSectionTests(unittest.TestCase):
+    """Issue #594: an unconfirmed claim is not a merge
+    record — a number and a reason, no title, no merge
+    instant. Passing it through the merge-record form
+    crashed the check with KeyError 'merged_at'."""
+
+    def test_every_unconfirmed_shape_renders_a_verdict(self):
+        verdict = repo_verdict(
+            REPO, board_of(), "",
+            parse_batch(
+                "PR #11 merged; PR #12 merged; "
+                "PR #13 merged; PR #14 merged."
+            ),
+            SINCE, UNTIL,
+            probe_from({11: "open-pr", 12: "unmerged-pr", 13: "issue"}),
+        )
+        section = compute_section(
+            [verdict], parse_batch(""), "the test batch", SINCE, UNTIL, NOW
+        )
+        self.assertEqual(section["state"], "incomplete")
+        self.assertEqual(section["counts"]["unconfirmed"], 4)
+        claims = section["repos"][0]["unconfirmed"]
+        self.assertEqual(
+            [claim["number"] for claim in claims], [11, 12, 13, 14]
+        )
+        for claim in claims:
+            self.assertEqual(sorted(claim), ["number", "reason"])
+        lines = section_lines(section)
+        for number, phrase in (
+            (11, "still open"), (12, "closed without merging"),
+            (13, "is an issue"), (14, "no pull request"),
+        ):
+            self.assertTrue(any(
+                f"PR #{number}" in line and phrase in line for line in lines
+            ))
+
+
 class FakeGh:
     """The seams' fixture: the merged-PR list per repo (a
     repo mapped to None answers None, as a failed read
@@ -253,6 +292,48 @@ class RunTests(unittest.TestCase):
         self.assertEqual(section["state"], "incomplete")
         self.assertTrue(
             any("PR #9" in line and "never names it" in line
+                for line in found_result.lines)
+        )
+
+    def test_a_batch_naming_unmerged_numbers_fails_never_crashes(self):
+        # Issue #594, end to end through the gh seams: the
+        # batch names an open PR, a draft PR, a
+        # closed-unmerged PR, an issue and an absent
+        # number — each an unconfirmed claim with its own
+        # reason, never a traceback.
+        def pull(number, **fields):
+            return f"repos/{REPO}/pulls/{number}", {
+                "number": number, "title": f"Work {number}",
+                "merged_at": None, **fields,
+            }
+
+        api = dict([
+            pull(11, state="open"),
+            pull(12, state="open", draft=True),
+            pull(13, state="closed"),
+            (f"repos/{REPO}/issues/14", {"number": 14, "title": "Work 14"}),
+        ])
+        gh = FakeGh(prs={REPO: []}, api=api)
+        found_result, section = self.run_check(
+            gh,
+            "PR #11 merged; PR #12 merged; PR #13 merged; "
+            "PR #14 merged; PR #15 merged.",
+        )
+        self.assertEqual(found_result.status, "FAIL")
+        self.assertEqual(section["state"], "incomplete")
+        self.assertEqual(found_result.fields["unconfirmed"], 5)
+        claims = section["repos"][0]["unconfirmed"]
+        self.assertEqual(
+            [claim["number"] for claim in claims], [11, 12, 13, 14, 15]
+        )
+        reasons = {claim["number"]: claim["reason"] for claim in claims}
+        self.assertIn("still open", reasons[11])
+        self.assertIn("still open", reasons[12])
+        self.assertIn("closed without merging", reasons[13])
+        self.assertIn("is an issue", reasons[14])
+        self.assertIn("no pull request and no issue", reasons[15])
+        self.assertTrue(
+            any("PR #13" in line and "did not happen" in line
                 for line in found_result.lines)
         )
 

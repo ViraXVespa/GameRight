@@ -336,6 +336,14 @@ def _public(entry: dict) -> dict:
     }
 
 
+def _public_claim(claim: dict) -> dict:
+    """One unconfirmed claim as the section carries it:
+    the number named and the board's reason no merge
+    stands under it — no title, no merge instant, so it
+    never goes through ``_public`` (issue #594)."""
+    return {"number": claim["number"], "reason": claim["reason"]}
+
+
 def compute_section(
     verdicts: list[dict],
     batch: dict,
@@ -360,11 +368,13 @@ def compute_section(
         if verdict["verdict"] == "unverified":
             carried["problem"] = verdict["problem"]
         else:
-            for key in (
-                "covered", "missing", "ambiguous", "unconfirmed", "outside",
-            ):
+            for key in ("covered", "missing", "ambiguous", "outside"):
                 carried[key] = [_public(entry) for entry in verdict[key]]
                 counts[key] += len(verdict[key])
+            carried["unconfirmed"] = [
+                _public_claim(claim) for claim in verdict["unconfirmed"]
+            ]
+            counts["unconfirmed"] += len(verdict["unconfirmed"])
             carried["unplaced"] = verdict["unplaced"]
         repos.append(carried)
     if any(verdict["verdict"] == "unverified" for verdict in verdicts):

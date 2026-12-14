@@ -339,7 +339,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusreceipts.py",
-    "bytes": 25063
+    "bytes": 25535,
+    "raises": [
+      {
+        "from": 25063,
+        "to": 25535,
+        "reason": "issue #594: the receipts-check crash fix adds _public_claim to statusreceipts.py and its regression pins to test_statusreceipts.py; both files carry baselined over-cap debt and the growth is the fix itself",
+        "issue": "#594"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusreport.py",
@@ -579,7 +587,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusreceipts.py",
-    "bytes": 13195
+    "bytes": 16524,
+    "raises": [
+      {
+        "from": 13195,
+        "to": 16524,
+        "reason": "issue #594: the receipts-check crash fix adds _public_claim to statusreceipts.py and its regression pins to test_statusreceipts.py; both files carry baselined over-cap debt and the growth is the fix itself",
+        "issue": "#594"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_statusreport.py",
