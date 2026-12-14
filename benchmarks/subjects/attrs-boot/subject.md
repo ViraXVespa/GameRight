@@ -11,15 +11,28 @@
 - **License:** MIT (verified from its LICENSE file during #97)
 - **Size at the pin:** 19 Python modules under `src/` (13 in
   `src/attr/`, 6 in `src/attrs/`), plus tests and docs.
-- **GameRight version for trials:** the current published line —
-  0.1.6 for the 2026-12-09 replication (the version actually
-  installed is recorded in every result row).
+- **GameRight version for trials:** 0.3.0 (expected pin — the
+  current published line, pinned exactly for this run, as every
+  subject's record pins its version; 0.1.6 for the 2026-12-09
+  replication, 0.1.5 for the first measurement under #97; the
+  version actually installed is recorded in every result row).
+  This subject's next run is a full new line at that pin: both
+  arms, n=3, from the standing adopted tree — its with-boot
+  rows recorded MCP-verified, which discharges this subject's
+  share of the suite's #188 debt. The adopted tree is standing
+  suite state, held in the work area of the suite's standing
+  checkout; it is not reproducible from this repo, and the
+  battery does not run on a machine where it does not stand.
 - **Starting state:** the tree as adopted under #97 — the generic
   path only (core + doc + look + prove from PyPI), the prescribed
   `design/` + `protocol/` layout stood up, its design-system
-  checks green. The adopted tree is a scratch clone kept outside
-  this repo (fetch-don't-vendor, as with every subject); its
-  location is named in each run's provenance notes.
+  checks green. The adopted tree stands in the benchmark work
+  area at `benchmarks/work/attrs-boot/adopted` (adopted HEAD
+  `325ac17`), where every subject tree lives (suite README); it
+  began as a scratch clone outside this repo (fetch-don't-vendor,
+  as with every subject) and was brought into the work area on
+  2026-12-14 so this record names its home. Each run's provenance
+  still records the location it ran in, as before.
 
 **Why this subject, in one line:** it is the suite's generic-path
 subject — a real, popular, non-Godot Python project that owes

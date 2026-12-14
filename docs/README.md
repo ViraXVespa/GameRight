@@ -36,6 +36,9 @@ why, and worked examples.
   Understand, Implement, Prove — the flow a piece of work
   follows in a GameRight tree, from one gather to an honest
   finish.
+- [skills.md](skills.md) — the agent skills bundled with
+  GameRight: procedures an agent loads whole (`gameright doc
+  skills`), starting with oversized-files.
 
 ## The toolsets
 

@@ -25,8 +25,10 @@ For both tiers, the snapshot tree must have:
       entry scheme and the version anchor for this repo (current line
       0.3.4 — see the heading seam in `subject.md`).
 - [ ] `_logs/` present as the log-summary home.
-- [ ] GameRight installed from PyPI (not a dev checkout); the installed
-      version matches the setup row's recorded version.
+- [ ] GameRight installed from PyPI (not a dev checkout) into the
+      run's own environment (suite README, *The install topology*);
+      the installed version matches the setup row's recorded version,
+      and the `gameright` CLI on PATH resolves to that install.
 - [ ] Anything the tier did *not* set up (e.g. shot configuration — this
       game has no shot protocol) is named in `SETUP_NOTES.md` with its
       reason, not silently absent.

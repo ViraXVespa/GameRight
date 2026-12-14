@@ -1,0 +1,194 @@
+"""Bundled agent skills (issue #543): the format pins
+(every packaged skill parses, its header name equals its
+filename, its size stands inside the budgets that keep it
+loadable whole), the handler (list, print-one-whole,
+unknown name refused in plain words), the packaging proof
+(the skill files stand inside the built gameright-core
+wheel), and the optional-positional joint the command
+stands on (an optional positional parses bare; every
+pre-existing positional stays required, in the CLI and in
+the generated MCP schema alike).
+"""
+import io
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from gameright.core import skills as skills_mod
+from gameright.core.cli import build_parser
+from gameright.core.contract import Reporter
+from gameright.core.generate import _command_schema
+from gameright.core.registry import Arg, Context, Registry, load_registry
+from gameright.core.skills import SkillError, load_skills, parse_skill
+
+CORE_ROOT = Path(__file__).resolve().parents[1]
+SKILLS_DIR = CORE_ROOT / "src" / "gameright" / "core" / "data" / "skills"
+
+GOOD = """# A title
+Skill: demo
+Version: 2
+Applies when: a demo is needed
+Summary: Demonstrate the shape.
+
+Body line.
+"""
+
+
+def _ctx(name=None):
+    registry = load_registry()
+    command = registry.get("doc", "skills")
+    out = Reporter(io.StringIO())
+    ctx = Context(command, SimpleNamespace(name=name), out, registry)
+    return ctx, out
+
+
+class ParseTests(unittest.TestCase):
+    def test_a_well_formed_skill_parses(self):
+        skill = parse_skill(GOOD, "demo")
+        self.assertEqual(skill.name, "demo")
+        self.assertEqual(skill.version, 2)
+        self.assertEqual(skill.applies_when, "a demo is needed")
+        self.assertEqual(skill.text, GOOD)
+
+    def test_a_name_that_disagrees_with_the_filename_is_refused(self):
+        with self.assertRaises(SkillError):
+            parse_skill(GOOD, "other")
+
+    def test_a_missing_header_line_is_refused(self):
+        with self.assertRaises(SkillError):
+            parse_skill(GOOD.replace("Summary: Demonstrate the shape.\n", ""), "demo")
+
+    def test_a_non_integer_version_is_refused(self):
+        with self.assertRaises(SkillError):
+            parse_skill(GOOD.replace("Version: 2", "Version: two"), "demo")
+
+    def test_an_over_budget_skill_is_refused(self):
+        big = GOOD + ("padding to push the file over its byte budget. " * 200)
+        with self.assertRaises(SkillError):
+            parse_skill(big, "demo")
+        many_lines = GOOD + ("\n" * 40)
+        with self.assertRaises(SkillError):
+            parse_skill(many_lines, "demo")
+
+
+class BundledSkillsTests(unittest.TestCase):
+    def test_every_bundled_skill_parses_and_names_itself(self):
+        found = load_skills()
+        self.assertTrue(found, "at least the first skill must be bundled")
+        for skill in found:
+            path = SKILLS_DIR / f"{skill.name}.md"
+            self.assertTrue(path.is_file(), f"{skill.name} must live at {path}")
+            self.assertEqual(
+                path.read_text(encoding="utf-8"),
+                skill.text,
+                "the loaded text is the file's text, whole",
+            )
+
+    def test_the_first_skill_is_oversized_files(self):
+        names = [skill.name for skill in load_skills()]
+        self.assertIn("oversized-files", names)
+
+    def test_a_skill_prints_whole_inside_the_contract_budget(self):
+        # The line budget is the point: doc skills <name> must never
+        # truncate a skill to the detail file.
+        for skill in load_skills():
+            self.assertLessEqual(
+                len(skill.text.splitlines()), skills_mod.MAX_SKILL_LINES
+            )
+            self.assertLessEqual(
+                len(skill.text.encode("utf-8")), skills_mod.MAX_SKILL_BYTES
+            )
+
+
+class HandlerTests(unittest.TestCase):
+    def test_list_names_every_skill_with_its_trigger(self):
+        ctx, out = _ctx()
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        for skill in load_skills():
+            self.assertIn(skill.name, body)
+            self.assertIn(skill.applies_when, body)
+        self.assertEqual(fields["skills"], len(load_skills()))
+
+    def test_print_returns_the_skill_text_whole(self):
+        ctx, out = _ctx("oversized-files")
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        self.assertEqual(fields["version"], 1)
+        skill = next(s for s in load_skills() if s.name == "oversized-files")
+        self.assertEqual("\n".join(out.buffered), "\n".join(skill.text.splitlines()))
+
+    def test_an_unknown_name_is_refused_in_plain_words(self):
+        ctx, out = _ctx("nope")
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "FAIL")
+        self.assertEqual(fields["error"], "unknown-skill")
+        self.assertIn("oversized-files", "\n".join(out.buffered))
+
+
+class OptionalPositionalTests(unittest.TestCase):
+    def test_the_skills_positional_parses_bare_and_named(self):
+        parser = build_parser(load_registry())
+        args = parser.parse_args(["doc", "skills"])
+        self.assertIsNone(args.name)
+        args = parser.parse_args(["doc", "skills", "oversized-files"])
+        self.assertEqual(args.name, "oversized-files")
+
+    def test_a_required_positional_still_refuses_omission(self):
+        parser = build_parser(load_registry())
+        with self.assertRaises(SystemExit) as caught:
+            parser.parse_args(["doc", "changelog"])
+        self.assertEqual(caught.exception.code, 2)
+
+    def test_the_mcp_schema_marks_only_the_optional_positional_optional(self):
+        registry = load_registry()
+        skills_schema = _command_schema(registry.get("doc", "skills"))
+        self.assertNotIn("name", skills_schema.get("required", []))
+        changelog_schema = _command_schema(registry.get("doc", "changelog"))
+        self.assertIn("action", changelog_schema.get("required", []))
+
+    def test_optional_is_refused_off_a_single_positional(self):
+        with self.assertRaises(ValueError):
+            Arg("x", kind="option", optional=True)
+        with self.assertRaises(ValueError):
+            Arg("x", kind="positional", many=True, optional=True)
+
+
+class PackagingTests(unittest.TestCase):
+    def test_the_skills_stand_inside_the_built_core_wheel(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp)
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "pip",
+                    "wheel",
+                    str(CORE_ROOT),
+                    "--no-deps",
+                    "-w",
+                    str(out_dir),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=300,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
+            wheels = list(out_dir.glob("gameright_core-*.whl"))
+            self.assertEqual(len(wheels), 1)
+            with zipfile.ZipFile(wheels[0]) as zf:
+                names = zf.namelist()
+            for skill in load_skills():
+                entry = f"gameright/core/data/skills/{skill.name}.md"
+                self.assertIn(entry, names)
+
+
+if __name__ == "__main__":
+    unittest.main()
