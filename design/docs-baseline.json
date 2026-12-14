@@ -19,7 +19,7 @@
   },
   {
     "path": "README.md",
-    "bytes": 15871,
+    "bytes": 15904,
     "raises": [
       {
         "from": 13434,
@@ -38,6 +38,24 @@
         "to": 15871,
         "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
         "issue": "#569"
+      },
+      {
+        "from": 15871,
+        "to": 15904,
+        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
+        "issue": "#582"
+      }
+    ]
+  },
+  {
+    "path": "ROADMAP.md",
+    "bytes": 15474,
+    "raises": [
+      {
+        "from": null,
+        "to": 15474,
+        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
+        "issue": "#582"
       }
     ]
   },
