@@ -435,18 +435,23 @@ class CoverageTests(unittest.TestCase):
         # S2: the unproved zero is counted from the verdict
         # ledger; a tree that never recorded a run has every
         # live case unproved (never run), named with its
-        # reason. Shot states remain S3's not-counted.
+        # reason. S3: the shot-state zero is counted too —
+        # this fixture declares no shot cases and no shot
+        # states, so the count stands at zero declared, said
+        # on the face, not rendered as not-counted.
         found = prove_coverage(make_tree())
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["uncovered"], 0)
         self.assertEqual(found.fields["unrouted"], 0)
         self.assertEqual(found.fields["unproved"], 3)
-        self.assertEqual(found.fields["shot_states"], "not-counted")
+        self.assertEqual(found.fields["shot_states"], 0)
+        self.assertEqual(found.fields["shot_unreached"], 0)
         body = "\n".join(found.lines)
         self.assertIn("unproved cases: 3", body)
         self.assertIn("guard-action-lands (never run)", body)
-        self.assertIn("not counted", body)
-        self.assertIn("S3", body)
+        self.assertIn("shot states: none declared", body)
+        self.assertNotIn("not counted", body)
+        self.assertNotIn("not-counted", body)
 
     def test_disabled_case_is_not_live(self):
         text = """cases:
