@@ -113,6 +113,24 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="cases",
+            group="prove",
+            help="Show a tree's own declared prove cases (design/prove_cases.yaml) as the routing table: every case with the areas it covers, its route (when patterns and status triggers), its judge kind and what runs, in declaration order. A malformed declaration is refused in plain words; a tree with no declaration is told so.",
+            handler="gameright.prove.prove:cases_cmd",
+            args=(prove_root,),
+        )
+    )
+    registry.register(
+        Command(
+            name="coverage",
+            group="prove",
+            help="Count a tree's declared prove cases against its code map: per area the live, skipped and disabled cases standing for it; the uncovered areas; the unrouted cases (no route that can fire in this tree); the judge kinds in use. Two of the four coverage zeros — unproved cases and unreached shot states — are not counted yet and are rendered as not-counted on the verdict's face. Nothing runs: this is a read over declarations.",
+            handler="gameright.prove.prove:coverage_cmd",
+            args=(prove_root,),
+        )
+    )
+    registry.register(
+        Command(
             name="prove",
             group="prove",
             help="Diff-driven verification: pick the checks a change set needs, run them, one verdict. Selection, the docs-size limit and the failure classes (drift / claim / stale) come from the tree's design/prove_rules.yaml when it carries one; without one, the built-in default ruleset selects as it always has.",

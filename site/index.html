@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.1 · registry: 112 commands · sha256: 2253c9335fdd95e51d82638348ced1a6445810500f2b86120517807f85a51705 -->
+<!-- producer: gameright 0.3.1 · registry: 117 commands · sha256: d1dae5554b104ed83e63f4718f55f3b46c7847b16894752fde85dd670abb991f -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -12,7 +12,7 @@
 <div class="wrap">
 <h1>GameRight</h1>
 <p class="tagline">The design-doc system, with a harness around it</p>
-<p class="meta">Version 0.3.1 · 112 commands in 10 departments · every card on this floor is generated from the command registry's own catalog, so nothing here can promise a command the tool does not have.</p>
+<p class="meta">Version 0.3.1 · 117 commands in 11 departments · every card on this floor is generated from the command registry's own catalog, so nothing here can promise a command the tool does not have.</p>
 </div>
 </header>
 <main>
@@ -23,13 +23,14 @@
 <p class="visitor">My agent re-reads the whole project every session and burns my tokens on context.</p>
 <p>The agent asks for the one thing it needs instead of reading the tree: short-output lookup commands return a declaration, a route card, a size table — never a file dump — and the context command assembles one bounded packet for an area, from the tree&#x27;s own routes, code map and docs.</p>
 <p class="proof"><strong>Proof status</strong> — The design goal, stated as a goal: outputs are short by contract and packets are bounded by construction. A benchmark program is turning the saving into a published number; until it lands, this floor claims the mechanism, not a figure.</p>
-<div class="depts"><a href="look.html">look — 11 commands</a></div>
+<div class="depts"><a href="look.html">look — 11 commands</a>
+<a href="flow.html">flow — 3 commands</a></div>
 </section>
 <section class="situation">
 <p class="visitor">The agent says it&#x27;s done and I can&#x27;t verify what actually changed.</p>
 <p>Proof is a command, not a claim. The prove group runs the checks a change set needs and ends in one verdict; the shot and img groups produce evidence a reviewer can open — screenshots, pixel diffs, image facts; and every command in the harness ends in the same machine-readable RESULT line, so &#x27;done&#x27; always names what was checked and what it found.</p>
 <p class="proof"><strong>Proof status</strong> — Proved in daily use on two repos: every change to this repo and to the game repo it serves lands behind these gates.</p>
-<div class="depts"><a href="prove.html">prove — 18 commands</a>
+<div class="depts"><a href="prove.html">prove — 20 commands</a>
 <a href="shot.html">shot — 20 commands</a>
 <a href="img.html">img — 6 commands</a>
 <a href="media.html">media — 12 commands</a>
@@ -39,28 +40,29 @@
 <p class="visitor">Everything my project knows lives in old chat sessions.</p>
 <p>The design-doc system — the headline. The roadmap is a single source of truth that renders its own progress; the code map ties docs to live files and is checked against them; tunables, task files and routes live in the tree in formats the tools read and write. When a session ends, the knowledge stays in the project, where the next session finds it.</p>
 <p class="proof"><strong>Proof status</strong> — In daily use: this repo&#x27;s own roadmap and changelog run on these commands — the doc department below shows their real output on this tree.</p>
-<div class="depts"><a href="doc.html">doc — 12 commands</a></div>
+<div class="depts"><a href="doc.html">doc — 11 commands</a></div>
 </section>
 <section class="situation">
 <p class="visitor">Every new agent project starts by reinventing the scaffolding.</p>
 <p>One harness, installed once and reused: a modular CLI whose parser, MCP tool list and catalog are generated from a single definition per command, toolsets that plug into a federated registry through entry points, CI wiring that is generated for the tree&#x27;s actual surfaces, and a ship group that takes a tree&#x27;s declared release target instead of a hand-rolled release script.</p>
 <p class="proof"><strong>Proof status</strong> — Portable by structure (see the portability note below); the generated-surfaces discipline is proved in this repo, where a stale generated file fails CI.</p>
-<div class="depts"><a href="setup.html">setup — 3 commands</a>
+<div class="depts"><a href="setup.html">setup — 4 commands</a>
 <a href="ship.html">ship — 6 commands</a>
 <a href="lint.html">lint — 5 commands</a></div>
 </section>
 <h2>The departments</h2>
 <div class="grid">
 <div class="dept"><h3><a href="look.html">gameright look</a></h3><p>Find things: lookups, summaries, route cards (read-only).</p><p>11 commands · answers situation 1 · <code>pip install gameright-look</code> · <code>pip install gameright-godot</code></p></div>
-<div class="dept"><h3><a href="prove.html">gameright prove</a></h3><p>Verify changes: gates, checks, smokes.</p><p>18 commands · answers situation 2 · <code>pip install gameright-prove</code> · <code>pip install gameright-godot</code> · <code>pip install gameright-core</code></p></div>
+<div class="dept"><h3><a href="prove.html">gameright prove</a></h3><p>Verify changes: gates, checks, smokes.</p><p>20 commands · answers situation 2 · <code>pip install gameright-prove</code> · <code>pip install gameright-godot</code> · <code>pip install gameright-core</code></p></div>
 <div class="dept"><h3><a href="lint.html">gameright lint</a></h3><p>Code hygiene writers: split, move, requal, blanks — they rewrite GDScript.</p><p>5 commands · answers situation 4 · <code>pip install gameright-godot</code></p></div>
 <div class="dept"><h3><a href="shot.html">gameright shot</a></h3><p>Produce evidence: screenshots, flow captures, bake checks.</p><p>20 commands · answers situation 2 · <code>pip install gameright-godot-shot</code></p></div>
 <div class="dept"><h3><a href="media.html">gameright media</a></h3><p>Media utilities: ffmpeg clip edits, placeholder SFX.</p><p>12 commands · answers situation 2 · <code>pip install gameright-media</code></p></div>
 <div class="dept"><h3><a href="img.html">gameright img</a></h3><p>Image operations on the imglib package: chroma keying, matte checks, image diffs.</p><p>6 commands · answers situation 2 · <code>pip install gameright-img</code></p></div>
 <div class="dept"><h3><a href="ship.html">gameright ship</a></h3><p>Release: exports and publishing.</p><p>6 commands · answers situation 4 · <code>pip install gameright-godot</code></p></div>
-<div class="dept"><h3><a href="doc.html">gameright doc</a></h3><p>Docs and numbers: documentation, tunables, catalogs.</p><p>12 commands · answers situation 3 · <code>pip install gameright-doc</code> · <code>pip install gameright-core</code></p></div>
-<div class="dept"><h3><a href="setup.html">gameright setup</a></h3><p>Set up a tree: generated wiring that puts the tools&#x27; checks to work.</p><p>3 commands · answers situation 4 · <code>pip install gameright-core</code></p></div>
+<div class="dept"><h3><a href="doc.html">gameright doc</a></h3><p>Docs and numbers: documentation, tunables, catalogs.</p><p>11 commands · answers situation 3 · <code>pip install gameright-doc</code> · <code>pip install gameright-core</code></p></div>
+<div class="dept"><h3><a href="setup.html">gameright setup</a></h3><p>Set up a tree: generated wiring that puts the tools&#x27; checks to work.</p><p>4 commands · answers situation 4 · <code>pip install gameright-core</code></p></div>
 <div class="dept"><h3><a href="status.html">gameright status</a></h3><p>Report progress: watched-repo packets a coordinator turns into a status report, and the Refactorer&#x27;s worklist.</p><p>19 commands · answers situation 2 · <code>pip install gameright-core</code> · <code>pip install gameright-prove</code></p></div>
+<div class="dept"><h3><a href="flow.html">gameright flow</a></h3><p>The declared job cycle: GUIP steps as data — declare, toggle, and check the pipeline before it runs.</p><p>3 commands · answers situation 1 · <code>pip install gameright-core</code></p></div>
 </div>
 <div class="strip"><h2>What it runs on</h2>
 <ul><li>Python 3.11+ (declared; CI-tested on 3.12)</li>
