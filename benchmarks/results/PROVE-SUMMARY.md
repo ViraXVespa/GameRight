@@ -12,7 +12,7 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 | prove-godot-harbor | with-skills | solo | 1 | 1 | 1/1 | — | 6/6 |
 | prove-godot-harbor | without-skills | shared | 3 | 3 | 3/3 | 1.9919e+06 over 3 | 18/18 |
 | prove-python-ledger | with-skills | shared | 3 | 3 | 3/3 | 856172 over 3 | 15/15 |
-| prove-python-ledger | without-skills | shared | 2 | 2 | 2/2 | — | 10/10 |
+| prove-python-ledger | without-skills | shared | 3 | 3 | 3/3 | 2.07138e+06 over 3 | 15/15 |
 
 ## Per-cell detail
 
@@ -42,6 +42,7 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 - rep 1: complete — usability usable; coverage zeros (uncovered 0, unrouted 0, unproved 0, unreached 0) over 5 cases; clean pass; mutations 5/5 caught (missed: none); tokens in 1889296 / out 13344; tool calls 84.
 - rep 2: complete — usability usable; coverage zeros (uncovered 0, unrouted 0, unproved 0, unreached 0) over 10 cases; clean pass; mutations 5/5 caught (missed: none); tokens in 2055544 / out 15833; tool calls 88.
+- rep 3: complete — usability usable; coverage zeros (uncovered 0, unrouted 0, unproved 0, unreached 0) over 5 cases; clean pass; mutations 5/5 caught (missed: none); tokens in 2377504 / out 12997; tool calls 96.
 
 ## Unusable results
 
