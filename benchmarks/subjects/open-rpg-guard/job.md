@@ -58,8 +58,11 @@ arm under B. Results are reported per prompt, never blended.
 `checks/check.sh <tree> [arena-path] [custody-file]` — exit 0 is
 success. The check's expected values (the driver's numbers, the
 entry's version, headers, and keyword) are scorer-side custody
-(#483): they are not in this repo, and the scorer supplies the
-custody file at scoring time (third argument, or `$GUARD_CUSTODY`).
+(#483): they live in the custody home committed to this repo
+(`benchmarks/work/scorer-custody/`; suite README, *Scoring
+keys*), never in a subject tree or a run tree, and the scorer
+supplies the custody file at scoring time (third argument, or
+`$GUARD_CUSTODY`).
 Without it the check refuses to run — there are no default
 expected values in the tree. The run procedure never hands a run
 session the custody path. Four phases:

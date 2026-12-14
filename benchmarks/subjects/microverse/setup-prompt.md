@@ -25,15 +25,28 @@ environment the prompt is handed to, not its wording.
 
 1. Take the canonical prompt text from the published guide at the
    pinned version — the README and `docs/adopting` page as they stood
-   at that version's release tag — verbatim. Compute its SHA-256.
-2. Dispatch a fresh agent session whose instructions are that prompt
-   text plus the path of a pristine clone of the subject (prepared
-   with `runner.py clone`, in the run's work area — the runner derives
-   that root from its own location, so the path is the one this
-   machine's preparation resolves, never a path written into a prompt
-   or a doc). The session starts in the run's own environment without
-   GameRight installed; the agent installs GameRight from PyPI and
-   configures the project, per the prompt.
+   at that version's release tag — verbatim. The pinned version's
+   prompt text (0.2.5) hashes to SHA-256
+   `11dee43b00031668dc355508faad5ff19ae7f2b9ed577517b28526e31655514f`
+   (the text between the guide's try-it-prompt markers, the
+   surrounding code fence not part of the text); verify any copy
+   against that hash before dispatching it — a copy that does not
+   hash to it is not the pinned text, and the release tag's text
+   governs. (The copy in the current checkout hashes to the same
+   value, verified 2026-12-14, so it is a valid source for this
+   subject's text today.)
+2. Dispatch a fresh agent session whose instructions are composed
+   exactly as the suite README's setup phase prescribes ("The
+   dispatch, exactly"): that prompt text verbatim, plus the path of
+   a pristine clone of the subject (prepared with `runner.py clone`,
+   in the run's work area — the runner derives that root from its
+   own location, so the path is the one this machine's preparation
+   resolves, never a path written into a prompt or a doc) carried
+   on a final `Target repo: <path>` line, plus — for the full tier
+   only — a final line containing only the word `full`. The session
+   starts in the run's own environment without GameRight installed;
+   the agent installs GameRight from PyPI and configures the
+   project, per the prompt.
 3. When the session completes, sum its usage by `agent_id` (see the
    suite README's measurement source) and record the setup row with
    `record.py add --kind setup`, including `--tier`,

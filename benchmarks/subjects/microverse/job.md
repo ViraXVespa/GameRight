@@ -37,7 +37,10 @@ runtime leans on external AI APIs, and no question touches them.
   changes; the adopted-tree distinction the attrs battery draws does
   not arise here — the pristine tree is the tree).
 - **Scoring:** correctness first, against the fixed key — which is
-  scorer-side custody (GameRight #483): the key is not in this repo
+  scorer-side custody (GameRight #483): the key lives in the
+  custody home committed to this repo
+  (`benchmarks/work/scorer-custody/`; suite README, *Scoring
+  keys*), never in a subject tree or a run tree
   (`checks/answers.md` carries the questions and the custody note).
   A run **succeeds** only at 5/5; the fraction is recorded in the
   row's notes either way.

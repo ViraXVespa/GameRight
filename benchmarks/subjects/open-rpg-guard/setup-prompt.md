@@ -18,9 +18,13 @@ setup row.
 1. Take the canonical prompt text from the published guide at the pinned
    version — the README and `docs/adopting` page as they stood at that
    version's release tag — verbatim. Compute its SHA-256.
-2. Dispatch a fresh agent session whose instructions are that prompt
-   text plus the path of a pristine clone of the subject (prepared with
-   `runner.py clone`). The session starts in the run's own environment
+2. Dispatch a fresh agent session whose instructions are composed
+   exactly as the suite README's setup phase prescribes ("The
+   dispatch, exactly"): that prompt text verbatim, plus the path of
+   a pristine clone of the subject (prepared with `runner.py clone`)
+   carried on a final `Target repo: <path>` line, plus — for the
+   full tier only — a final line containing only the word `full`.
+   The session starts in the run's own environment
    (suite README, *The install topology*) without GameRight installed;
    the agent installs GameRight from PyPI into that environment and
    configures the project, per the prompt. The install it makes is the
