@@ -110,6 +110,34 @@ skills store in core's package data (``data/skills/<ref>.md``
 — the #543 store). A reference that resolves in neither is
 refused, naming the reference and both homes.
 
+S2 (this slice) makes the bundled home real for the shipped
+steps: their languages stand in the store as skills —
+``flow-gather-assembly``, ``flow-gather-agent``,
+``flow-understand``, ``flow-implement``, ``flow-prove``, plus
+the terse variants the design names
+(``flow-understand-terse``, ``flow-gather-agent-terse``) — so
+the shipped pipeline's declaration resolves against a bare
+tree. The store is flat (one file per skill, its name the
+file's stem — ``oversized-files`` is the shape), so the
+bundled step languages carry the flat form ``flow-<step>``;
+the design's ``flow/<step>`` wording names the same citizens
+in the tree's design home, where a project's own file may
+stand at ``design/<ref>.md`` under either shape of name. A
+language file states wording only: the contract (kind,
+needs, produces) lives in the declaration, and nothing in a
+language file's text can move it — that separation is what
+makes a variant delta a measurement rather than a rewiring.
+
+An **experiment descriptor** (``--experiment PATH``) selects
+variants per step without editing the declaration — the
+design §2/§5 selection rule, and the benchmark arm's data
+form. The descriptor is a routes-subset file whose one
+mapping, ``variants:``, names a variant per step; the
+descriptor wins over a step's declared variant, the read
+names every selection it applied, and a descriptor naming an
+unknown step, a step with no language, or a malformed
+variant refuses in plain words before anything is judged.
+
 The read's state is one of ``coherent`` (PASS), ``defective``
 (shape or coherence problems, all named → FAIL; nothing runs
 over a defective declaration), and ``unverified`` (no
@@ -510,6 +538,97 @@ def parse_declaration(
     return steps, [], tuple(seeds)
 
 
+def parse_experiment(text: str) -> tuple[dict | None, list[str]]:
+    """(overrides, problems) for one experiment descriptor's
+    text: {step name: variant name} in declaration order, or
+    None with every shape problem in plain words."""
+    scan = _subset_scan_problem(text, "experiment", lambda line: _clip(line, 80))
+    if scan:
+        return None, [f"the experiment descriptor is not readable: {scan}"]
+    problems: list[str] = []
+    data = parse_routes(text)
+    for key in data:
+        if key != "variants":
+            problems.append(
+                f"the experiment descriptor names unknown key "
+                f"{key!r} — an experiment descriptor names "
+                "variants (its per-step variant selections) "
+                "and nothing else"
+            )
+    raw = data.get("variants")
+    if raw is None:
+        problems.append(
+            "the experiment descriptor names no variants — "
+            "write variants: with one line per step it "
+            "re-words (step: variant)"
+        )
+        return None, problems
+    if not isinstance(raw, dict) or not raw:
+        problems.append(
+            f"variants is {raw!r}, not a mapping of step "
+            "name to variant name — write one line per step, "
+            "e.g. understand: terse"
+        )
+        return None, problems
+    overrides: dict[str, str] = {}
+    for name, variant in raw.items():
+        if not isinstance(variant, str) or not _VARIANT_RE.match(variant.strip()):
+            problems.append(
+                f"the experiment selects variant {variant!r} "
+                f"for step {name!r} — write a plain variant "
+                "name (lowercase letters, digits, dashes), "
+                "e.g. terse; the shipped variant is named shipped"
+            )
+        else:
+            overrides[str(name)] = variant.strip()
+    if problems:
+        return None, problems
+    return overrides, []
+
+
+def _apply_experiment(
+    steps: list[dict], overrides: dict
+) -> tuple[list[str], list[str]]:
+    """(problems, applied lines) for an experiment descriptor's
+    variant selections applied over a parsed declaration: the
+    descriptor wins over a step's declared variant (selection
+    without editing the declaration is its whole purpose), and
+    each applied selection is recorded as a line for the
+    read's face."""
+    problems: list[str] = []
+    lines: list[str] = []
+    by_name = {step["name"]: step for step in steps}
+    for name, variant in overrides.items():
+        step = by_name.get(name)
+        if step is None:
+            problems.append(
+                f"the experiment selects variant {variant!r} "
+                f"for step {name!r}, which the declaration "
+                "does not declare — an experiment re-words "
+                "the steps a declaration names; declare the "
+                "step, or drop the selection"
+            )
+            continue
+        if not step["language"]:
+            problems.append(
+                f"the experiment selects variant {variant!r} "
+                f"for step {name!r}, which carries no "
+                "language — a variant selects among a "
+                "language's files; give the step a language, "
+                "or drop the selection"
+            )
+            continue
+        declared = step["variant"]
+        step["variant"] = variant
+        lines.append(
+            f"  {name}: variant {variant!r} (the declaration "
+            f"named {declared!r})" if declared else
+            f"  {name}: variant {variant!r} (the declaration "
+            "named none)"
+        )
+    return problems, lines
+
+
 # ---------------------------------------------------------------------------
 # language resolution and coherence — the reads over the parse.
 # ---------------------------------------------------------------------------
@@ -690,12 +809,18 @@ def _plan_lines(plan: list[dict]) -> list[str]:
 
 
 def read_flow(
-    declaration: Path, root: Path, moment: datetime | None = None
+    declaration: Path,
+    root: Path,
+    moment: datetime | None = None,
+    experiment: tuple[str, dict] | None = None,
 ) -> tuple[Found, dict]:
     """(found, detail) for one flow declaration: the coherence
     read both flow commands render. detail carries the parsed
     steps, the plan, and every problem, for the tests and the
-    second view."""
+    second view. ``experiment`` is (shown path, variant
+    overrides) from a parsed experiment descriptor, applied
+    over the declaration before the language and coherence
+    reads."""
     moment = moment or datetime.now(timezone.utc)
     shown = _clip(str(declaration), 160)
     try:
@@ -713,10 +838,21 @@ def read_flow(
         }
         return Found(lines=lines, status="FAIL", fields=fields), {
             "steps": [], "plan": [], "problems": ["the declaration cannot be read"],
+            "experiment": [],
         }
     steps, problems, seeds = parse_declaration(text)
     plan: list[dict] = []
+    exp_lines: list[str] = []
     if steps is not None:
+        if experiment is not None:
+            exp_problems, applied = _apply_experiment(steps, experiment[1])
+            problems = problems + exp_problems
+            if applied and not exp_problems:
+                exp_lines = [
+                    f"experiment: {experiment[0]} — variant "
+                    "selections applied over the declaration:",
+                    *applied,
+                ]
         problems = problems + _language_problems(root, steps)
         coherence_problems, plan = _coherence(steps, seeds)
         problems = problems + coherence_problems
@@ -732,8 +868,11 @@ def read_flow(
             "enabled": 0, "skipped": 0, "project": 0,
             "declaration": shown, "error": "defective-declaration",
         }
+        if experiment is not None:
+            fields["experiment"] = experiment[0]
         return Found(lines=lines, status="FAIL", fields=fields), {
             "steps": steps or [], "plan": plan, "problems": problems,
+            "experiment": exp_lines,
         }
     enabled = sum(1 for entry in plan if not entry["skipped"])
     skipped = len(plan) - enabled
@@ -744,6 +883,7 @@ def read_flow(
         f"{enabled} enabled, {skipped} skipped "
         f"(declaration {shown}, tree {root})",
         *_plan_lines(plan),
+        *exp_lines,
         "provenance: the declaration read fresh from "
         f"{shown} at {_iso(moment)}; the check ran no step "
         "and wrote nothing.",
@@ -752,8 +892,12 @@ def read_flow(
         "state": "coherent", "steps": len(plan), "enabled": enabled,
         "skipped": skipped, "project": project, "declaration": shown,
     }
+    if experiment is not None:
+        fields["experiment"] = experiment[0]
+        fields["variants"] = len(experiment[1])
     return Found(lines=lines, status="PASS", fields=fields), {
         "steps": steps, "plan": plan, "problems": [],
+        "experiment": exp_lines,
     }
 
 
@@ -776,6 +920,45 @@ def _declaration_path(ctx) -> tuple[Path | None, Path]:
     return None, root
 
 
+def _experiment(ctx) -> tuple[str | None, dict | None, list[str]]:
+    """(shown, overrides, problems) for the --experiment
+    argument: (None, None, []) when no descriptor was named;
+    otherwise the descriptor's path as shown, and exactly one
+    of overrides (its parsed variant selections) or problems
+    (why it selects nothing)."""
+    arg = str(getattr(ctx.args, "experiment", "") or "")
+    if not arg:
+        return None, None, []
+    path = Path(arg).expanduser()
+    shown = _clip(str(path), 160)
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        return shown, None, [
+            "the descriptor could not be read as UTF-8 text, "
+            "so it selects nothing"
+        ]
+    overrides, problems = parse_experiment(text)
+    return shown, overrides, problems
+
+
+def _refuse_experiment(ctx, verb: str, shown: str, problems: list[str]):
+    """Render a defective experiment descriptor's refusal:
+    the descriptor is the defective input, so the read renders
+    no verdict over the pipeline at all."""
+    ctx.out.line(
+        f"{verb} refused — the experiment descriptor at "
+        f"{shown} is defective, and a defective descriptor "
+        "selects nothing:"
+    )
+    ctx.out.extend(f"- {problem}" for problem in problems)
+    return "FAIL", {
+        "error": "defective-experiment", "state": "defective",
+        "steps": 0, "enabled": 0, "skipped": 0, "project": 0,
+        "experiment": shown,
+    }
+
+
 def flow_check(ctx) -> tuple[str, dict]:
     """Handler for ``gameright flow check``."""
     declaration, root = _declaration_path(ctx)
@@ -793,7 +976,11 @@ def flow_check(ctx) -> tuple[str, dict]:
             "error": "no-declaration", "state": "unverified",
             "steps": 0, "enabled": 0, "skipped": 0, "project": 0,
         }
-    found, _detail = read_flow(declaration, root)
+    exp_shown, overrides, exp_problems = _experiment(ctx)
+    if exp_problems:
+        return _refuse_experiment(ctx, "flow check", exp_shown, exp_problems)
+    experiment = (exp_shown, overrides) if exp_shown is not None else None
+    found, _detail = read_flow(declaration, root, experiment=experiment)
     ctx.out.extend(found.lines)
     return found.status, dict(found.fields)
 
@@ -813,7 +1000,11 @@ def flow_steps(ctx) -> tuple[str, dict]:
             "error": "no-declaration", "state": "unverified",
             "steps": 0, "enabled": 0, "skipped": 0, "project": 0,
         }
-    found, detail = read_flow(declaration, root)
+    exp_shown, overrides, exp_problems = _experiment(ctx)
+    if exp_problems:
+        return _refuse_experiment(ctx, "flow steps", exp_shown, exp_problems)
+    experiment = (exp_shown, overrides) if exp_shown is not None else None
+    found, detail = read_flow(declaration, root, experiment=experiment)
     if found.status == "FAIL":
         ctx.out.extend(found.lines)
         return found.status, dict(found.fields)
@@ -824,6 +1015,7 @@ def flow_steps(ctx) -> tuple[str, dict]:
         f"{len(plan) - enabled} skipped (declaration "
         f"{found.fields['declaration']}, tree {root}):",
         *_plan_lines(plan),
+        *detail["experiment"],
     ]
     ctx.out.extend(lines)
     return "INFO", dict(found.fields)

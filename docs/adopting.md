@@ -239,6 +239,14 @@ gameright prove docs-size --root .   # INFO listing of any oversize docs
 gameright prove prove --root .       # the umbrella: picks checks from your working-tree diff
 ```
 
+The umbrella has one precondition the others don't: it
+selects from a **git** working tree's diff, so on a tree
+that is not a git repo it answers INFO — `not a git working
+tree` — and runs nothing. Git is not a prerequisite for
+adoption (a brand-new project may not have a repo yet); on
+such a tree the individual checks above are the
+verification until the project takes one.
+
 For a Godot project, the Godot checks also work with no
 GameRight state at all — they need a `project.godot` and a
 Godot binary, nothing else:
@@ -1176,7 +1184,7 @@ gameright look context <a keyword from your game> --root .      # step 2: an INF
 gameright prove gd-load --all --root .                # step 2 (Godot): PASS, every script loads
 gameright doc changelog next --root .                 # step 3: INFO naming your base version (and the next, once an entry exists) — a tree with no base version yet (a brand-new starter project, before its first release) FAILs "no base version": that is the expected pre-release state, and game-setup.md's route states the pick-up
 gameright prove load-graph --root .                   # step 4: PASS once routes.yaml routes your design docs (INFO before)
-gameright doc code-map check --root .                 # step 4: PASS once the map exists (FAIL missing-code-map before — author the table)
+gameright doc code-map check --root .                 # step 4: INFO while the code roots hold no live code (never a PASS over an empty universe); PASS once the map exists and the roots hold code (FAIL missing-code-map before — author the table)
 gameright shot flows --root .                         # step 5: the flow survey (INFO while there are no flow files)
 gameright shot gaps --root .                          # step 5: the coverage report (INFO while there is no states.json)
 ```
