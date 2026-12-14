@@ -256,7 +256,7 @@ single source of truth; the block below is generated from it by
 - P3 — Reach and discovery: 2 of 3 done (In Progress)
 - Holding pen — 0 open (5 done), not yet assigned to a pillar
 
-Full roadmap: [ROADMAP.md](https://github.com/ViraXVespa/GameRight/blob/main/ROADMAP.md)
+Full roadmap: [ROADMAP.md](ROADMAP.md)
 <!-- roadmap:end -->
 
 ## The family
