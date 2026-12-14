@@ -467,15 +467,72 @@ Two reads ship with the declaration; neither runs anything:
   every declared case with its areas, its route, its judge
   and what runs, skips and disables named as such.
 - `gameright prove coverage` — the declaration counted
-  against the tree: per code-map area the live, skipped and
-  disabled cases standing for it; the uncovered areas; the
-  unrouted cases (no route that can fire in this tree); the
-  judge kinds in use. Full coverage is four zeros — uncovered
-  areas, unrouted cases, unproved cases, unreached shot
-  states without a reason. This read counts the first two;
-  unproved cases ride the case runner's verdict ledger and
-  shot states ride the shot cases, both later slices, and
+  against the tree and its verdict ledger (below): per
+  code-map area the live, skipped and disabled cases
+  standing for it; the uncovered areas; the unrouted cases
+  (no route that can fire in this tree); the unproved cases;
+  the judge kinds in use. Full coverage is four zeros —
+  uncovered areas, unrouted cases, unproved cases, unreached
+  shot states without a reason. This read counts the first
+  three; shot states ride the shot cases, a later slice, and
   until they land the verdict's face renders them
-  `not-counted` rather than as zeros it has not measured. A
+  `not-counted` rather than as a zero it has not measured. A
   tree with no declaration, or no readable code map, gets an
   unverified INFO — never a vacuous full-coverage claim.
+
+## Running the cases: the runner and the verdict ledger
+
+The umbrella runs the cases beside the built-in checks
+(issue #545, slice S2). Over the same change set it selects
+the built-ins from, a case is selected by its own route — a
+`when` pattern matching a changed path, or a `when_status`
+trigger the change set carries — and the selected cases run
+after the checks, in declaration order, with `exclusive`
+cases serialized last. One named case also runs alone,
+whatever the change set selects:
+
+```bash
+gameright prove prove --case <id>
+```
+
+That single-case form is the Verify discipline's tool: the
+cheapest check that would fail, one corrective edit, one
+rerun — not a whole umbrella pass.
+
+A case's `run` executes as declared: a project command line
+runs without a shell in the tree root, stdin closed; a
+registered check name invokes that check with the
+umbrella's own arguments. The case's judge kind reads the
+evidence — `exit` (the exit code, or a check's status),
+`result` (the run's own RESULT line, or a check's status),
+`expect` (the named lines present or absent in the output).
+A run that cannot start — a command that does not exist, a
+timeout, a check that answers without judging — is
+UNRUNNABLE, its own verdict class: never a pass, never a
+silent skip. A skipped or disabled case whose route fires
+is recorded as skipped with its reason and does not run.
+Shot-judged cases are declared and validated but do not
+run yet; a selected shot case reports exactly that as an
+UNRUNNABLE verdict until the shot slice lands.
+
+Every outcome is appended to the tree's verdict ledger,
+`design/prove-ledger.jsonl` — one JSON row per outcome
+naming the case, the verdict, the judge kind, the judging
+install (the same stamp the judging-installs gate puts on
+every prove verdict; the runner refuses before anything
+runs when no judge can be named), the instant, and the
+judge's evidence line. Each row also carries the case's
+**fingerprint**: a hash over its declaration, the bytes of
+its inputs (the files its `when` patterns match — or the
+whole tree, for a case with no path patterns), and its
+judge kind and parameters. That fingerprint is what makes
+coverage's third zero a measurement instead of a claim:
+`prove coverage` recomputes each live case's fingerprint
+and counts the case unproved unless a PASS verdict stands
+in the ledger over the fingerprint it has now — a case
+that never ran, whose inputs moved since its last verdict
+(stale, and named stale), or whose standing verdict is a
+failure is unproved, with the reason printed. The ledger
+is append-only and machine-written; a line the reader
+cannot use refuses the coverage read in plain words rather
+than judging cases against a partial record.

@@ -49,7 +49,7 @@ core_definitions.register(registry)
 definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
-    "doc changelog", "doc mcp", "doc skills", "flow about", "flow check",
+    "doc changelog", "doc mcp", "doc routes", "doc skills", "flow about", "flow check",
     "flow steps", "prove about", "prove cases", "prove catalogs",
     "prove contracts", "prove coverage", "prove deps", "prove docs-size",
     "prove file-cap", "prove load-graph",

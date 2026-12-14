@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.1 · registry: 117 commands · sha256: b6ea057064d058b26641d92efc6524ce995e2ba266662061fd6011b1f4e231c4
+Producer: gameright 0.3.1 · registry: 118 commands · sha256: 8213faffc2530979b487b2568f13e6eb00fdaacec37028e162889c24b16285c4
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -169,7 +169,7 @@ Arguments: none.
 
 ### `gameright prove coverage`
 
-Count a tree's declared prove cases against its code map: per area the live, skipped and disabled cases standing for it; the uncovered areas; the unrouted cases (no route that can fire in this tree); the judge kinds in use. Two of the four coverage zeros — unproved cases and unreached shot states — are not counted yet and are rendered as not-counted on the verdict's face. Nothing runs: this is a read over declarations.
+Count a tree's declared prove cases against its code map and its verdict ledger: per area the live, skipped and disabled cases standing for it; the uncovered areas; the unrouted cases (no route that can fire in this tree); the unproved cases (never run, stale since their last verdict, or standing failed); the judge kinds in use. One of the four coverage zeros — unreached shot states — is not counted yet and is rendered as not-counted on the verdict's face. Nothing runs: this is a read over declarations and the ledger.
 
 Arguments:
 
@@ -282,7 +282,7 @@ Arguments:
 
 ### `gameright prove prove`
 
-Diff-driven verification: pick the checks a change set needs, run them, one verdict. Selection, the docs-size limit and the failure classes (drift / claim / stale) come from the tree's design/prove_rules.yaml when it carries one; without one, the built-in default ruleset selects as it always has.
+Diff-driven verification: pick the checks a change set needs, run them, one verdict. Selection, the docs-size limit and the failure classes (drift / claim / stale) come from the tree's design/prove_rules.yaml when it carries one; without one, the built-in default ruleset selects as it always has. The tree's declared prove cases (design/prove_cases.yaml) whose routes fire over the change set run after the checks, judged by their judge kinds and recorded in the verdict ledger (design/prove-ledger.jsonl); --case runs one named case alone.
 
 Arguments:
 
@@ -290,6 +290,7 @@ Arguments:
 - `--range` (option, str) — Git range to prove (e.g. origin/main...HEAD); default: the working tree.
 - `--timeout` (option, int, default 120) — Seconds allowed per selftest when selftests are selected (default 120).
 - `--gates` (flag) — Also run the Godot-runtime gate gd-load over the changed scripts.
+- `--case` (option, str) — Run only this one declared prove case (design/prove_cases.yaml) by name, whatever the change set selects — one case, one verdict, recorded in the ledger.
 
 ### `gameright prove script-cap`
 
@@ -1112,6 +1113,18 @@ Arguments:
 - `--stretch` (option, str) — Mark the group (pillar/milestone, no --title) or item (add/set) as stretch work beyond the plan: true sets it, false or empty clears it.
 - `--by` (option, str) — A group's display-only target date, YYYY-MM-DD (pillar/milestone, no --title; empty clears it).
 - `--want` (option, str) — The item's want text (add/set; empty clears it on set).
+
+### `gameright doc routes`
+
+Agent routes: the capability model that classifies an agent as Local, Cloud or Web — render the routes and agent profiles a tree declares under the boot section of design/routes.yaml, or classify an agent by answering the four capabilities (--reach, --code, --execution, --persistence, all four together).
+
+Arguments:
+
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
+- `--reach` (option, str) — Classify an agent: where it runs — local (the user's own environment), hosted (a provider workspace) or none (a chat surface with no environment).
+- `--code` (option, str) — Classify an agent: its code access — write, propose, emit or none.
+- `--execution` (option, str) — Classify an agent: whether it runs the project's tools itself — full, host-mediated or none.
+- `--persistence` (option, str) — Classify an agent: what survives between its sessions — workspace or session.
 
 ### `gameright doc skills`
 
