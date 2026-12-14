@@ -29,7 +29,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 31587,
+    "bytes": 33069,
     "raises": [
       {
         "from": 13498,
@@ -90,6 +90,12 @@
         "to": 31587,
         "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
         "issue": "#526"
+      },
+      {
+        "from": 31587,
+        "to": 33069,
+        "reason": "slice 4 (issue #526): the new statusverify module and its tests enter at family size, and the claims: wiring grows statuspacket/definitions/mcp",
+        "issue": "#526"
       }
     ]
   },
@@ -115,7 +121,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 31300,
+    "bytes": 31462,
     "raises": [
       {
         "from": 21915,
@@ -187,6 +193,12 @@
         "from": 31019,
         "to": 31300,
         "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
+        "issue": "#526"
+      },
+      {
+        "from": 31300,
+        "to": 31462,
+        "reason": "slice 4 (issue #526): the new statusverify module and its tests enter at family size, and the claims: wiring grows statuspacket/definitions/mcp",
         "issue": "#526"
       }
     ]
@@ -285,7 +297,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 95088,
+    "bytes": 96981,
     "raises": [
       {
         "from": 64770,
@@ -345,6 +357,12 @@
         "from": 93250,
         "to": 95088,
         "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
+        "issue": "#526"
+      },
+      {
+        "from": 95088,
+        "to": 96981,
+        "reason": "slice 4 (issue #526): the new statusverify module and its tests enter at family size, and the claims: wiring grows statuspacket/definitions/mcp",
         "issue": "#526"
       }
     ]
@@ -428,6 +446,18 @@
     ]
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/statusverify.py",
+    "bytes": 26214,
+    "raises": [
+      {
+        "from": null,
+        "to": 26214,
+        "reason": "slice 4 (issue #526): the new statusverify module and its tests enter at family size, and the claims: wiring grows statuspacket/definitions/mcp",
+        "issue": "#526"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/tests/test_changelog.py",
     "bytes": 61772,
     "raises": [
@@ -477,7 +507,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 11925,
+    "bytes": 12003,
     "raises": [
       {
         "from": 11251,
@@ -537,6 +567,12 @@
         "from": 11805,
         "to": 11925,
         "reason": "Incorporation slices 1+2 union merge (issues #526/#531): the merged status family \u2014 statussignal and statusdispatch modules, the unioned definitions/statuspacket growth, and the reconciled test pins.",
+        "issue": "#526"
+      },
+      {
+        "from": 11925,
+        "to": 12003,
+        "reason": "slice 4 (issue #526): the new statusverify module and its tests enter at family size, and the claims: wiring grows statuspacket/definitions/mcp",
         "issue": "#526"
       }
     ]
@@ -659,7 +695,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 55673,
+    "bytes": 55822,
     "raises": [
       {
         "from": 52961,
@@ -671,6 +707,12 @@
         "from": 53136,
         "to": 55673,
         "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#526"
+      },
+      {
+        "from": 55673,
+        "to": 55822,
+        "reason": "slice 4 (issue #526): the new statusverify module and its tests enter at family size, and the claims: wiring grows statuspacket/definitions/mcp",
         "issue": "#526"
       }
     ]
@@ -743,6 +785,18 @@
         "from": null,
         "to": 12857,
         "reason": "Issue #526 slice 1: the signal gate \u2014 the new statussignal module and its tests land over the cap as new files, and the status family's files grow by the gate's wiring (the signal: config setting, the Override parse, the command registration); the growth is the ruled feature, recorded here per the never-up ratchet.",
+        "issue": "#526"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusverify.py",
+    "bytes": 14553,
+    "raises": [
+      {
+        "from": null,
+        "to": 14553,
+        "reason": "slice 4 (issue #526): the new statusverify module and its tests enter at family size, and the claims: wiring grows statuspacket/definitions/mcp",
         "issue": "#526"
       }
     ]

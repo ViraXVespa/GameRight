@@ -1429,10 +1429,11 @@ class ConfigExampleTests(unittest.TestCase):
         self.assertEqual(
             hub.repos, ["acme/widgets", "acme/gadgets"]
         )
-        self.assertEqual(
-            config.checkouts,
-            {"acme/widgets": "~/workspace/widgets"},
-        )
+        # The example declares no checkouts (its block
+        # paid for verify-check's about entry, issue
+        # #526 slice 4); the checkouts: shape is stated
+        # in words on the about output's checkouts line.
+        self.assertEqual(config.checkouts, {})
         watch = statuspacket.resolve_watch(config, "hub", None, "")
         self.assertEqual(watch.mode, "rolling")
         self.assertEqual(watch.repos, hub.repos)
