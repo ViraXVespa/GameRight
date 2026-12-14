@@ -13,13 +13,19 @@
   },
   {
     "path": "README.md",
-    "bytes": 15157,
+    "bytes": 15308,
     "raises": [
       {
         "from": 13434,
         "to": 15157,
         "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
         "issue": "#543"
+      },
+      {
+        "from": 15157,
+        "to": 15308,
+        "reason": "README gains the front-door pointer to the new docs/job-cycle.md manual (issue #544), re-based on the merged tree after #555; the file stands over its door budget as recorded debt and the pointer is the deliberate growth",
+        "issue": "#544"
       }
     ]
   },
