@@ -45,7 +45,7 @@ from gameright.core.flowprove import _diff_change_set, execute_prove
 from gameright.core.flowrun import execute_gather
 from gameright.core.flowsteps import execute_step
 from gameright.core.judge import Judge
-from gameright.core.registry import Context, Registry
+from gameright.core.registry import Context, Registry, load_registry
 from gameright.prove import caseledger
 
 NOW = datetime(2026, 12, 14, 8, 0, 0, tzinfo=timezone.utc)
@@ -391,6 +391,13 @@ class UmbrellaTests(unittest.TestCase):
         write(root, "src/combat/guard.gd", "extends Node  # changed\n")
         return root
 
+    @unittest.skipUnless(
+        "prove prove" in {c.id for c in load_registry().commands()},
+        "the prove toolset is not installed — the umbrella names its "
+        "judging install from the installed distributions, so a "
+        "core-only install honestly refuses it (the failed-step half "
+        "of this class still runs)",
+    )
     def test_the_interim_binding_runs_the_umbrella(self):
         root = self.git_tree()
         status, lines, fields, _r = run_prove(root)
