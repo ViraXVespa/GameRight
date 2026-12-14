@@ -567,7 +567,10 @@ The boot-context battery is the second battery shape: a fixed
 set of orientation questions over an adopted tree, scored
 against a fixed key (a run succeeds only at full marks), arms
 **without** vs **with-boot** (the agent boots via `look context`
-and GameRight commands). It measures session orientation — the
+and GameRight commands). Its cells have no prepare step: they
+are dispatched in place into the standing adopted tree, whose
+state the hub verifies before each cell (the attrs subject's
+job card states the rule). It measures session orientation — the
 job every session starts with — where the code-change battery
 measures a work job. The two batteries' numbers are never
 blended, and a subject's seams (size, doc quality, layout fit)
