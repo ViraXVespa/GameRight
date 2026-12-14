@@ -1,0 +1,21 @@
+# Prove Full-setup benchmark summary
+
+Rendered by `runner/proverecord.py render` from `prove.jsonl`. Do not edit by hand.
+
+Rows from tree builds are programme evidence only; public claims wait for released-version measurements (the #110/#188 bar). Medians are over successful runs only, quoted at n>=3 successful runs; failed runs count in the cell's success rate. An efficiency figure counts only on a usable result. Correctness runs both ways: a stood-up suite must pass the subject clean and catch the planted defects (the mutation set stays in scorer custody).
+
+## Cells
+
+| Subject | Arm | Scenario | Runs | Complete | Success rate | Median total tokens (successful) | Mutations caught (all runs) |
+|---|---|---|---|---|---|---|---|
+| prove-python-ledger | with-skills | shared | 1 | 1 | 1/1 | — | 5/5 |
+
+## Per-cell detail
+
+### prove-python-ledger — with-skills (shared)
+
+- rep 1: complete — usability usable; coverage zeros (uncovered 0, unrouted 0, unproved 0, unreached 0) over 5 cases; clean pass; mutations 5/5 caught (missed: none); tokens in 851411 / out 4761; tool calls 48.
+
+## Unusable results
+
+None recorded.
