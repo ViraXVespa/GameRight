@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``flow check``, ``flow steps``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -6,7 +6,7 @@ commands are core's own — their handlers live in this package
 (``changelog``, ``deps``, ``mcp``, ``cisetup``, ``starter``, ``statuspacket`` and ``statusreport``), they are the load-bearing mechanics every
 consumer repo needs, and they must work with nothing but gameright-core
 installed. Core registers them itself, before any discovered provider.
-The ``setup`` and ``status`` groups are core's own too, so core registers
+The ``setup``, ``status`` and ``flow`` groups are core's own too, so core registers
 their ``about`` commands itself (no toolset provider carries them).
 
 This module also carries the one handler every group shares:
@@ -95,7 +95,7 @@ def register(registry: Registry) -> None:
         Command(
             name="starter",
             group="setup",
-            help="Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution — protocol/refactorer.md, the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).",
+            help="Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution — protocol/refactorer.md, the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. SETUP_NOTES.md carries one machine-kept section the starter only frames: the proof block between the gameright-proof markers, which `setup proof` maintains. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).",
             handler="gameright.core.starter:starter",
             args=(
                 Arg(
@@ -156,6 +156,30 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="proof",
+            group="setup",
+            help="The setup proof record in SETUP_NOTES.md (issue #539): the closing checks' verdicts stand while their inputs stand, so a returning session does not re-run what is already proved. --check recomputes each closing check's input fingerprint without running any check and renders per step PROVED (skip), STALE (naming the changed input group), FAILED (a recorded failure is never skipped), UNRECORDED, EXCLUDED (prove deps and the step-2 lookups, named in docs/adopting.md) or ABSENT (not in this install); --record runs only the STALE, FAILED and UNRECORDED steps and rewrites the machine-kept block between the gameright-proof markers. The installed gameright version is an input to every step: a version change invalidates the whole record. With neither flag, the read (--check) runs.",
+            handler="gameright.core.setupproof:proof",
+            args=(
+                Arg(
+                    "root",
+                    help="Repo tree whose SETUP_NOTES.md carries the record (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "check",
+                    kind="flag",
+                    help="Read only: recompute the fingerprints, render each step's state, run nothing (the default).",
+                ),
+                Arg(
+                    "record",
+                    kind="flag",
+                    help="Run the steps that are STALE, FAILED or UNRECORDED — never a PROVED one — and rewrite the proof block with their fresh verdicts and fingerprints.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="changelog",
             group="doc",
             help="Changelog mechanics: check entries, derive the next version, assemble a release.",
@@ -207,6 +231,36 @@ def register(registry: Registry) -> None:
                     kind="positional",
                     optional=True,
                     help="The skill to print whole; omit to list the bundled skills.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="routes",
+            group="doc",
+            help="Agent routes: the capability model that classifies an agent as Local, Cloud or Web — render the routes and agent profiles a tree declares under the boot section of design/routes.yaml, or classify an agent by answering the four capabilities (--reach, --code, --execution, --persistence, all four together).",
+            handler="gameright.core.agentroutes:routes",
+            args=(
+                Arg(
+                    "root",
+                    help="Tree to look in (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "reach",
+                    help="Classify an agent: where it runs — local (the user's own environment), hosted (a provider workspace) or none (a chat surface with no environment).",
+                ),
+                Arg(
+                    "code",
+                    help="Classify an agent: its code access — write, propose, emit or none.",
+                ),
+                Arg(
+                    "execution",
+                    help="Classify an agent: whether it runs the project's tools itself — full, host-mediated or none.",
+                ),
+                Arg(
+                    "persistence",
+                    help="Classify an agent: what survives between its sessions — workspace or session.",
                 ),
             ),
         )
@@ -623,6 +677,43 @@ def register(registry: Registry) -> None:
                 Arg(
                     "config",
                     help="The landing declaration to run, named directly: overrides the configured landing: path and the design/landing.yaml default, and the status config is not loaded at all.",
+                ),
+            ),
+        )
+    )
+    register_about(registry, "flow")
+    registry.register(
+        Command(
+            name="check",
+            group="flow",
+            help="Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect. No declaration is unverified, never a pass. The check runs no step and writes nothing.",
+            handler="gameright.core.flowcheck:flow_check",
+            args=(
+                Arg(
+                    "root",
+                    help="The tree whose pipeline is declared (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "config",
+                    help="The flow declaration to read, named directly: overrides the design/flow.yaml default.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="steps",
+            group="flow",
+            help="Render the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead.",
+            handler="gameright.core.flowcheck:flow_steps",
+            args=(
+                Arg(
+                    "root",
+                    help="The tree whose pipeline is declared (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "config",
+                    help="The flow declaration to read, named directly: overrides the design/flow.yaml default.",
                 ),
             ),
         )

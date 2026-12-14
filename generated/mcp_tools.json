@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.3.1",
-    "commands": 113,
-    "registry_sha256": "9cd29132a05d2a61f6205af4245e2556f921ee677f8900cd7cff68a106ab00cf"
+    "commands": 118,
+    "registry_sha256": "79354102e21bde404228310ef9df8401e46b0d44e8255c58bd7974a4d4f506de"
   },
   "tools": [
     {
@@ -213,7 +213,7 @@
     },
     {
       "name": "gameright_doc",
-      "description": "Docs and numbers: documentation, tunables, catalogs.\n\nOne root for the doc commands: call it with `op` set to a command name and that command's arguments beside it. `gameright_server` op `orient` serves any op's full input schema.\n\nOperations:\n- about \u2014 Describe the doc phase group and list its commands.\n- changelog \u2014 Changelog mechanics: check entries, derive the next version, assemble a release.\n- code-map \u2014 The design/code-map.md table: check coverage, print a row, patch a row, sweep a system.\n- mcp \u2014 Serve the command registry as an MCP server over stdio: every command as a tool, read-only unless --write.\n- new \u2014 Scaffold one design or protocol doc in one command: the doc file with its prescribed header, its door (design) or gate (protocol) entry in design/routes.yaml, and its row in the folder index \u2014 refusing in plain words before writing anything when the name is taken or the kind/lifecycle is outside the vocabulary the tree's own index declares, and finishing by running prove load-graph over the result.\n- patch \u2014 Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.\n- prune \u2014 Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.\n- roadmap \u2014 The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync, batch.\n- skills \u2014 The agent skills bundled with GameRight \u2014 procedures an agent loads whole and follows start to finish: list them, or print one with doc skills <name>. The first is oversized-files: what to do when a file-cap check names a file over its floor.\n- task \u2014 Shared task files in design/tasks/: list, show, new, update, done, index, check.\n- tunable \u2014 The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.",
+      "description": "Docs and numbers: documentation, tunables, catalogs.\n\nOne root for the doc commands: call it with `op` set to a command name and that command's arguments beside it. `gameright_server` op `orient` serves any op's full input schema.\n\nOperations:\n- about \u2014 Describe the doc phase group and list its commands.\n- changelog \u2014 Changelog mechanics: check entries, derive the next version, assemble a release.\n- code-map \u2014 The design/code-map.md table: check coverage, print a row, patch a row, sweep a system.\n- mcp \u2014 Serve the command registry as an MCP server over stdio: every command as a tool, read-only unless --write.\n- new \u2014 Scaffold one design or protocol doc in one command: the doc file with its prescribed header, its door (design) or gate (protocol) entry in design/routes.yaml, and its row in the folder index \u2014 refusing in plain words before writing anything when the name is taken or the kind/lifecycle is outside the vocabulary the tree's own index declares, and finishing by running prove load-graph over the result.\n- patch \u2014 Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.\n- prune \u2014 Prune old run logs under _logs/ to a total-size budget. Dry-run unless --apply.\n- roadmap \u2014 The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync, batch.\n- routes \u2014 Agent routes: the capability model that classifies an agent as Local, Cloud or Web \u2014 render the routes and agent profiles a tree declares under the boot section of design/routes.yaml, or classify an agent by answering the four capabilities (--reach, --code, --execution, --persistence, all four together).\n- skills \u2014 The agent skills bundled with GameRight \u2014 procedures an agent loads whole and follows start to finish: list them, or print one with doc skills <name>. The first is oversized-files: what to do when a file-cap check names a file over its floor.\n- task \u2014 Shared task files in design/tasks/: list, show, new, update, done, index, check.\n- tunable \u2014 The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -228,6 +228,7 @@
               "patch",
               "prune",
               "roadmap",
+              "routes",
               "skills",
               "task",
               "tunable"
@@ -242,7 +243,7 @@
     },
     {
       "name": "gameright_setup",
-      "description": "Set up a tree: generated wiring that puts the tools' checks to work.\n\nOne root for the setup commands: call it with `op` set to a command name and that command's arguments beside it. `gameright_server` op `orient` serves any op's full input schema.\n\nOperations:\n- about \u2014 Describe the setup phase group and list its commands.\n- ci \u2014 Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch.\n- starter \u2014 Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution \u2014 protocol/refactorer.md, the chartered cutter role and its job table of goal statements \u2014 and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once \u2014 changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).",
+      "description": "Set up a tree: generated wiring that puts the tools' checks to work.\n\nOne root for the setup commands: call it with `op` set to a command name and that command's arguments beside it. `gameright_server` op `orient` serves any op's full input schema.\n\nOperations:\n- about \u2014 Describe the setup phase group and list its commands.\n- ci \u2014 Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch.\n- proof \u2014 The setup proof record in SETUP_NOTES.md (issue #539): the closing checks' verdicts stand while their inputs stand, so a returning session does not re-run what is already proved. --check recomputes each closing check's input fingerprint without running any check and renders per step PROVED (skip), STALE (naming the changed input group), FAILED (a recorded failure is never skipped), UNRECORDED, EXCLUDED (prove deps and the step-2 lookups, named in docs/adopting.md) or ABSENT (not in this install); --record runs only the STALE, FAILED and UNRECORDED steps and rewrites the machine-kept block between the gameright-proof markers. The installed gameright version is an input to every step: a version change invalidates the whole record. With neither flag, the read (--check) runs.\n- starter \u2014 Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution \u2014 protocol/refactorer.md, the chartered cutter role and its job table of goal statements \u2014 and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once \u2014 changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. SETUP_NOTES.md carries one machine-kept section the starter only frames: the proof block between the gameright-proof markers, which `setup proof` maintains. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -251,6 +252,7 @@
             "enum": [
               "about",
               "ci",
+              "proof",
               "starter"
             ],
             "description": "the command to run"
@@ -289,6 +291,27 @@
               "rows-check",
               "signal",
               "verify-check"
+            ],
+            "description": "the command to run"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      }
+    },
+    {
+      "name": "gameright_flow",
+      "description": "The declared job cycle: GUIP steps as data \u2014 declare, toggle, and check the pipeline before it runs.\n\nOne root for the flow commands: call it with `op` set to a command name and that command's arguments beside it. `gameright_server` op `orient` serves any op's full input schema.\n\nOperations:\n- about \u2014 Describe the flow phase group and list its commands.\n- check \u2014 Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan \u2014 each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences \u2014 or a plain-words refusal naming every defect. No declaration is unverified, never a pass. The check runs no step and writes nothing.\n- steps \u2014 Render the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces \u2014 skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "about",
+              "check",
+              "steps"
             ],
             "description": "the command to run"
           }
