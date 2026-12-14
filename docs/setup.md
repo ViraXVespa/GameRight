@@ -89,6 +89,20 @@ carries a design/protocol corpus is refused toward
 `--classify`, the worksheet that precedes any move on such a
 tree.
 
+## Which agents: routes
+
+A project also declares *which kinds of agent* work in it.
+GameRight classifies an agent by capability — where it
+runs, what it may do to the code, whether it runs the
+tools itself, what persists between its sessions — into
+the Local, Cloud and Web routes (or a custom vector), and
+a project declares its routes and its agents' profiles
+under the boot section of the same `design/routes.yaml`
+the starter lays down. The model, the classification
+questions and the declaration grammar are [routes.md](routes.md);
+`gameright doc routes` renders a tree's declaration and
+classifies a described agent against the presets.
+
 ## The checks in CI
 
 Every check is a headless command with an exit code, so CI wiring
