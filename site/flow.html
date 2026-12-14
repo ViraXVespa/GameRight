@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.1 · registry: 117 commands · sha256: d1dae5554b104ed83e63f4718f55f3b46c7847b16894752fde85dd670abb991f -->
+<!-- producer: gameright 0.3.1 · registry: 117 commands · sha256: 4d03133f55d9a3d7138fda9482ef70800d7319c24f2b07f6aafe7e00e36e6742 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -26,7 +26,7 @@
 </article>
 <article class="card" id="cmd-flow-check" data-command="flow check">
 <h3><code>gameright flow check</code></h3>
-<p>Read the tree&#x27;s declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step&#x27;s owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect. No declaration is unverified, never a pass. The check runs no step and writes nothing.</p>
+<p>Read the tree&#x27;s declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step&#x27;s owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect. No declaration is unverified, never a pass. An experiment descriptor (--experiment PATH) may select step-language variants over the declaration without editing it. The check runs no step and writes nothing.</p>
 <p class="label">What it produces</p>
 <p>The coherence verdict over the tree&#x27;s declared GUIP pipeline (design/flow.yaml, or the --config declaration): PASS with the assembled plan — every step&#x27;s owner (harness or project), kind, language, each need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect: an unmet need, a duplicate producer, an unknown kind or artefact, a language that resolves in neither home. No declaration is unverified, never a pass. The check runs no step and writes nothing.</p>
 <p class="label">Who it is for</p>
@@ -36,7 +36,7 @@
 </article>
 <article class="card" id="cmd-flow-steps" data-command="flow steps">
 <h3><code>gameright flow steps</code></h3>
-<p>Render the tree&#x27;s declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead.</p>
+<p>Render the tree&#x27;s declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead. An experiment descriptor (--experiment PATH) may select step-language variants over the declaration without editing it.</p>
 <p class="label">What it produces</p>
 <p>The declared pipeline as a rendered view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead.</p>
 <p class="label">Who it is for</p>

@@ -30,6 +30,24 @@ front of you, then follow it as written: a skill is
 self-contained — the whole process, start to finish, with no
 other reading required.
 
+## The flow's step languages
+
+The store also carries the GUIP flow's step languages
+([the flow](flow.md)): `flow-gather-assembly` and
+`flow-gather-agent` (the gather step's two arms),
+`flow-understand`, `flow-implement` and `flow-prove`, plus
+the terse variants `flow-gather-agent-terse` and
+`flow-understand-terse`. They are skills in the same format
+and budgets: a step's language is the text that tells the
+step what it is, and a flow declaration references it by name
+(`gameright doc skills flow-understand` prints one whole).
+Variants are how the flow's wording is experimented on — a
+declaration or an experiment descriptor selects one per step,
+and because a step's contract lives in its declaration, a
+variant changes wording only. The agent steps' languages
+declare the routes they serve (`Routes: local, cloud`): the
+routes whose agents can work a tree.
+
 ## Where skills live
 
 One Markdown file per skill, in gameright-core's package
