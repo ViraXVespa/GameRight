@@ -352,6 +352,19 @@ Adoption is real work, so the benchmark charges for it. For each tier, a
 usage (same source, summed by its `agent_id`) is recorded as the tier's
 **setup cost** — a one-time cost per project.
 
+**A setup stands.** A tier's setup is run once per subject per
+GameRight version line, and the golden it produces is the starting
+state for every later cell on that line: a campaign that finds a
+subject's goldens already standing for the line it measures does
+not re-run the setup — it runs its cells from the standing goldens,
+and the setup rows already recorded are the setup costs it reports.
+The results summary's per-subject setup lines name the versions
+each subject's standing setups were recorded at. A re-setup — a new
+line, or a yardstick correction — is a new measurement, decided and
+recorded as one, never a silent preliminary to running cells. The
+same rule covers the attrs battery's adopted tree: the adoption is
+a standing starting state, not a step a campaign re-performs.
+
 The setup agent receives **exactly the canonical copy/paste "Try it in
 your game!" prompt** published with GameRight's adoption guide (README +
 `docs/adopting` page) at the pinned GameRight version, plus the target repo
