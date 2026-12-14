@@ -174,9 +174,10 @@ def validate_add_args(parser, args) -> None:
 
 def _validate_evidence(parser, raw: str, mechanism) -> None:
     """The evidence bundle's own shape: a JSON object naming the
-    server, a non-empty catalog, the dispatched call, a successful
-    round-trip, and the same mechanism the row names. Anything
-    less is not evidence of the corrected bar's three legs."""
+    server, a non-empty catalog, the surface shape the catalog
+    showed, the dispatched call, a successful round-trip, and the
+    same mechanism the row names. Anything less is not evidence
+    of the corrected bar's three legs."""
     try:
         evidence = json.loads(raw)
     except ValueError:
@@ -202,6 +203,29 @@ def _validate_evidence(parser, raw: str, mechanism) -> None:
         parser.error("attach evidence names no dispatched call "
                      "(call_tool) — record the bundle check-env "
                      "printed, unedited")
+    # The bundle names the surface shape it ran against (#524):
+    # the probe derives it from the catalog it held, and a bundle
+    # without it would pool rows across the flat and restored
+    # eras the summary cannot tell apart — the #482 instrument
+    # rule's shape, applied to the surface. Rows already in the
+    # record predate the field and are not rewritten.
+    shape = evidence.get("surface_shape")
+    if shape not in ("flat", "roots-actions"):
+        parser.error("attach evidence names no surface shape "
+                     "(surface_shape) — record the bundle "
+                     "check-env printed, unedited")
+    elif shape == "roots-actions":
+        if not evidence.get("call_op"):
+            parser.error("attach evidence on the roots-actions "
+                         "surface names no dispatched op "
+                         "(call_op) — record the bundle "
+                         "check-env printed, unedited")
+        roots = evidence.get("surface_roots")
+        if not isinstance(roots, list) or not roots:
+            parser.error("attach evidence on the roots-actions "
+                         "surface names no roots (surface_roots) "
+                         "— record the bundle check-env printed, "
+                         "unedited")
     if not evidence.get("call_result") \
             or not evidence.get("call_result_sha256"):
         parser.error("attach evidence shows no successful "

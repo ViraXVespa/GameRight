@@ -15,7 +15,10 @@ What counts as a reference, in the three forms the suites use:
 - the command id as a string (``"doc changelog"`` — the package
   guards' pinned id lists, the federation tests, MCP access tests);
 - the argv pair (``["doc", "changelog", ...]`` — a CLI dispatch);
-- the MCP tool name (``gameright_doc_changelog``).
+- the MCP root+op form (``"gameright_doc"`` called with
+  ``"op": "changelog"`` — the roots×actions surface, issue #524:
+  a file naming a group's root tool and an ``op`` literal counts
+  for the command the pair names).
 
 Files are classed by role. The root package guards (and the
 metapackage test) pin each distribution's standalone registry by
@@ -157,18 +160,19 @@ def _patterns(commands):
     pair_group = {}
     for c in commands:
         pair_group.setdefault(c.group, {})[c.name] = c.id
-    mcp_alt = "|".join(
-        re.escape("gameright_" + c.group + "_" + c.name.replace("-", "_")) for c in commands
+    root_alt = "|".join(
+        re.escape("gameright_" + group)
+        for group in sorted({c.group for c in commands})
     )
-    mcp_re = re.compile(r"\b(" + mcp_alt + r")\b")
-    mcp_ids = {"gameright_" + c.group + "_" + c.name.replace("-", "_"): c.id for c in commands}
-    return id_re, pair_re, mcp_re, pair_group, mcp_ids
+    root_re = re.compile(r"\b(" + root_alt + r")\b")
+    op_re = re.compile(r"""["']op["']\s*:\s*["']([^"']+)["']""")
+    return id_re, pair_re, root_re, op_re, pair_group
 
 
 def build_map() -> dict[str, dict[str, list[str]]]:
     """command id -> {"suite": [files], "guard": [files]}."""
     commands = load_registry().commands()
-    id_re, pair_re, mcp_re, pair_group, mcp_ids = _patterns(commands)
+    id_re, pair_re, root_re, op_re, pair_group = _patterns(commands)
     found: dict[str, dict[str, set[str]]] = {
         c.id: {"suite": set(), "guard": set()} for c in commands
     }
@@ -185,8 +189,17 @@ def build_map() -> dict[str, dict[str, list[str]]]:
             lits = re.findall(r"""["']([^"']*)["']""", m.group(0))
             if len(lits) == 2 and lits[0] in pair_group and lits[1] in pair_group[lits[0]]:
                 hits.add(pair_group[lits[0]][lits[1]])
-        for m in mcp_re.finditer(text):
-            hits.add(mcp_ids[m.group(1)])
+        # The MCP root+op form: the file names a group's root tool
+        # and an op literal; the pair names the command.
+        groups_named = {
+            m.group(1).removeprefix("gameright_")
+            for m in root_re.finditer(text)
+        }
+        ops_named = {m.group(1) for m in op_re.finditer(text)}
+        for group in groups_named:
+            for name in ops_named:
+                if name in pair_group.get(group, {}):
+                    hits.add(pair_group[group][name])
         for cid in hits:
             found[cid][kind].add(rel)
     return {
