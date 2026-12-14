@@ -139,7 +139,9 @@ from .ciworkflow import (
     _run_lines,
     render_workflow,
 )
+from .agentroutes import RouteError
 from .found import Found, _git, _missing_root, _root, _walk, code_roots, file_types, read_routes
+from .routedecl import declared_routes
 
 WORKFLOW_REL = ".github/workflows/gameright.yml"
 AUTORENDER_WORKFLOW_REL = ".github/workflows/gameright-autorender.yml"
@@ -161,6 +163,7 @@ SURFACE_TITLES = {
     "code-map": "code-map check (doc code-map check)",
     "contracts": "CLI contracts check (prove contracts)",
     "load-graph": "routing check (prove load-graph)",
+    "routes": "route drift check (setup starter --check)",
     "tasks": "task check (doc task check)",
     "file-cap": "file cap check (prove file-cap)",
     "script-cap": "script cap check (prove script-cap)",
@@ -219,9 +222,12 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         data, problem = read_routes(routes_path)
         if problem:
             problems.append(problem)
-        elif _declares_doors(data):
-            surfaces.add("contracts")
-            surfaces.add("load-graph")
+        else:
+            if _declares_doors(data):
+                surfaces.add("contracts")
+                surfaces.add("load-graph")
+            if _declares_routes(data):
+                surfaces.add("routes")
 
     roots, roots_problem = code_roots(root)
     if roots_problem and roots_problem not in problems:
@@ -244,6 +250,25 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         surfaces.add("prove")
 
     return [key for key in SURFACE_ORDER if key in surfaces], problems
+
+
+def _declares_routes(data: dict | None) -> bool:
+    """Whether a parsed routes mapping declares agent routes
+    or profiles under its boot section (issue #557): the route
+    drift check's surface, earned by the declaration the check
+    itself reads. A boot section whose declaration the reader
+    refuses earns no surface here and adds no problem — the
+    plain-words refusal is the drift check's and ``doc
+    routes``' to give when they run; CI generation stands on
+    the doors and caps declarations, as it did before the
+    route set joined it."""
+    if not isinstance(data, dict):
+        return False
+    try:
+        declared, profiles = declared_routes(data)
+    except RouteError:
+        return False
+    return bool(declared or profiles)
 
 
 def _declares_doors(data: dict | None) -> bool:
