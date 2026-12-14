@@ -32,6 +32,7 @@ GROUPS: tuple[tuple[str, str], ...] = (
     ("doc", "Docs and numbers: documentation, tunables, catalogs."),
     ("setup", "Set up a tree: generated wiring that puts the tools' checks to work."),
     ("status", "Report progress: watched-repo packets a coordinator turns into a status report, and the Refactorer's worklist."),
+    ("flow", "The declared job cycle: GUIP steps as data — declare, toggle, and check the pipeline before it runs."),
 )
 
 GROUP_NAMES: tuple[str, ...] = tuple(name for name, _ in GROUPS)
@@ -65,6 +66,7 @@ GROUP_PROVIDERS: dict[str, tuple[str, ...]] = {
     "doc": ("gameright-core", "gameright-doc"),
     "setup": ("gameright-core",),
     "status": ("gameright-core", "gameright-prove"),
+    "flow": ("gameright-core",),
 }
 
 

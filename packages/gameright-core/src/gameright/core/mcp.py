@@ -302,6 +302,13 @@ ACCESS: dict[str, object] = {
     "status verify-check": "read",
     "status packet": lambda a: not _flag(a, "dry_run"),
     "status report": "write",
+    # flow — the declaration reads: flow check reads the tree's
+    # design/flow.yaml and renders its coherence verdict, flow
+    # steps renders the same read as the pipeline view; neither
+    # executes a step and neither writes.
+    "flow about": "read",
+    "flow check": "read",
+    "flow steps": "read",
 }
 
 

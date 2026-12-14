@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.1 · registry: 113 commands · sha256: b3da650bbe429dbc09fbf9e7961a6f8152b3358ecc0a9766f49aa509a8307a70 -->
+<!-- producer: gameright 0.3.1 · registry: 116 commands · sha256: adac092d715e5328c92360f4fb7835a0371666370c1bf2834758515f3de01233 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -12,7 +12,7 @@
 <div class="wrap">
 <h1>GameRight</h1>
 <p class="tagline">The design-doc system, with a harness around it</p>
-<p class="meta">Version 0.3.1 · 113 commands in 10 departments · every card on this floor is generated from the command registry's own catalog, so nothing here can promise a command the tool does not have.</p>
+<p class="meta">Version 0.3.1 · 116 commands in 11 departments · every card on this floor is generated from the command registry's own catalog, so nothing here can promise a command the tool does not have.</p>
 </div>
 </header>
 <main>
@@ -23,7 +23,8 @@
 <p class="visitor">My agent re-reads the whole project every session and burns my tokens on context.</p>
 <p>The agent asks for the one thing it needs instead of reading the tree: short-output lookup commands return a declaration, a route card, a size table — never a file dump — and the context command assembles one bounded packet for an area, from the tree&#x27;s own routes, code map and docs.</p>
 <p class="proof"><strong>Proof status</strong> — The design goal, stated as a goal: outputs are short by contract and packets are bounded by construction. A benchmark program is turning the saving into a published number; until it lands, this floor claims the mechanism, not a figure.</p>
-<div class="depts"><a href="look.html">look — 11 commands</a></div>
+<div class="depts"><a href="look.html">look — 11 commands</a>
+<a href="flow.html">flow — 3 commands</a></div>
 </section>
 <section class="situation">
 <p class="visitor">The agent says it&#x27;s done and I can&#x27;t verify what actually changed.</p>
@@ -61,6 +62,7 @@
 <div class="dept"><h3><a href="doc.html">gameright doc</a></h3><p>Docs and numbers: documentation, tunables, catalogs.</p><p>11 commands · answers situation 3 · <code>pip install gameright-doc</code> · <code>pip install gameright-core</code></p></div>
 <div class="dept"><h3><a href="setup.html">gameright setup</a></h3><p>Set up a tree: generated wiring that puts the tools&#x27; checks to work.</p><p>3 commands · answers situation 4 · <code>pip install gameright-core</code></p></div>
 <div class="dept"><h3><a href="status.html">gameright status</a></h3><p>Report progress: watched-repo packets a coordinator turns into a status report, and the Refactorer&#x27;s worklist.</p><p>19 commands · answers situation 2 · <code>pip install gameright-core</code> · <code>pip install gameright-prove</code></p></div>
+<div class="dept"><h3><a href="flow.html">gameright flow</a></h3><p>The declared job cycle: GUIP steps as data — declare, toggle, and check the pipeline before it runs.</p><p>3 commands · answers situation 1 · <code>pip install gameright-core</code></p></div>
 </div>
 <div class="strip"><h2>What it runs on</h2>
 <ul><li>Python 3.11+ (declared; CI-tested on 3.12)</li>

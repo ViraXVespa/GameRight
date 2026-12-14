@@ -144,6 +144,9 @@ doors:
     file: docs/status.md
     read_when: status packets or watched-repo polling
     jobs: {}
+  flow:
+    file: docs/flow.md
+    read_when: the GUIP flow as data — declaring steps, toggles, owners, and step language
   job-cycle:
     file: docs/job-cycle.md
     read_when: starting, resuming or finishing a piece of work — the Gather–Understand–Implement–Prove flow
