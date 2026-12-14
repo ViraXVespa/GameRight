@@ -40,6 +40,12 @@ Status: index
 | Gamma | No live files. |
 """
 
+EMPTY_MAP = """# Live code map
+
+| System | Live files |
+|--------|------------|
+"""
+
 SCRIPTS = (
     "scripts/alpha.gd",
     "scripts/alpha_hud.gd",
@@ -717,6 +723,26 @@ class PatchTests(TreeCase):
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["error"], "unknown-system")
         self.assertTrue(any("Alpha" in line for line in found.lines))
+        # The non-empty refusal keeps its shape: the systems list is
+        # meaningful there and still renders (issue #585).
+        self.assertTrue(any(
+            line.startswith("systems:") and "Beta" in line
+            for line in found.lines))
+
+    def test_unknown_system_on_empty_map_names_the_empty_map(self):
+        # Issue #585 (trace G): on an empty map the refusal rendered
+        # a bare `systems: ` — an empty list as evidence. It now
+        # names the empty map and the remedy; the error is unchanged.
+        (self.root / "design" / "code-map.md").write_text(
+            EMPTY_MAP, encoding="utf-8")
+        found = build_patch(self.root, "Player", ["scripts/player.gd"], [], [])
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "unknown-system")
+        body = "\n".join(found.lines)
+        self.assertIn("the code map has no rows", body)
+        self.assertIn("Author the first row by hand", body)
+        self.assertFalse(any(
+            line.strip() == "systems:" for line in found.lines))
 
     def test_patch_preserves_bom_and_crlf(self):
         path = self.root / "design" / "code-map.md"
@@ -784,6 +810,20 @@ class SweepTests(TreeCase):
         bad = build_sweep(self.root, "Zeta")
         self.assertEqual(bad.status, "FAIL")
         self.assertEqual(bad.fields["error"], "unknown-system")
+
+    def test_unknown_system_on_empty_map_names_the_empty_map(self):
+        # Issue #585: the sweep refusal shared patch's bare
+        # `systems: ` shape on an empty map; same fix as patch's.
+        (self.root / "design" / "code-map.md").write_text(
+            EMPTY_MAP, encoding="utf-8")
+        found = build_sweep(self.root, "Player")
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "unknown-system")
+        body = "\n".join(found.lines)
+        self.assertIn("the code map has no rows", body)
+        self.assertIn("Author the first row by hand", body)
+        self.assertFalse(any(
+            line.strip() == "systems:" for line in found.lines))
 
     def test_gdscript_sweep_output_is_byte_identical(self):
         # Issue #106 extracted the GDScript cluster block into a
