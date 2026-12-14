@@ -1,0 +1,7 @@
+cases:
+  vault-suite:
+    covers: [vault]
+    when: ["src/*"]
+    run: "python3 -m unittest tests.test_vault -q"
+    judge: exit
+    why: "the vault's own suite judges any change to the vault"
