@@ -267,14 +267,20 @@ ACCESS: dict[str, object] = {
     # house keeps, and no watermark moves. The
     # verify-check run reads the named claims sources
     # and the substrates they name, and writes
-    # nothing either.
+    # nothing either. The decisions-check run reads
+    # the decisions register, the sources its entries
+    # cite and the boards its cards name, and writes
+    # nothing either. The lag-check run reads the
+    # surfaces it is named and writes nothing either.
     "status about": "read",
     "status active-check": "read",
     "status bot-status": lambda a: not _flag(a, "dry_run"),
     "status claims-check": "read",
+    "status decisions-check": "read",
     "status dispatch": "read",
     "status dispatch-check": "read",
     "status gates-check": "read",
+    "status lag-check": "read",
     "status signal": "read",
     "status cluster-report": "read",
     "status gauges-check": "read",

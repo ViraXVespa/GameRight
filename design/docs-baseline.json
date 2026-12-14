@@ -1,21 +1,7 @@
 [
   {
     "path": "CHANGELOG.md",
-    "bytes": 454098,
-    "raises": [
-      {
-        "from": 380132,
-        "to": 427967,
-        "reason": "Release 0.2.5: CHANGELOG.md grows by the assembled 0.2.5 section (23 entries) \u2014 the standing release-completion banking, as at 0.2.4 (PR #448)",
-        "issue": "#490"
-      },
-      {
-        "from": 427967,
-        "to": 454098,
-        "reason": "Release 0.3.0: CHANGELOG.md grows by the assembled 0.3.0 section (21 entries) \u2014 the standing release-completion banking, as at 0.2.5 (PR #490)",
-        "issue": "#529"
-      }
-    ]
+    "bytes": 454098
   },
   {
     "path": "README.md",
@@ -23,15 +9,7 @@
   },
   {
     "path": "docs/core.md",
-    "bytes": 15484,
-    "raises": [
-      {
-        "from": 14989,
-        "to": 15484,
-        "reason": "Issue #524: the mandated docs rewrites \u2014 docs/roadmaps.md's MCP path and docs/core.md's server section describe the restored roots\u00d7actions surface",
-        "issue": "#524"
-      }
-    ]
+    "bytes": 15484
   },
   {
     "path": "docs/godot-ship.md",
@@ -47,110 +25,14 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 22672,
-    "raises": [
-      {
-        "from": 19865,
-        "to": 21234,
-        "reason": "issue #472: docs/prove.md documents the never-up enforcement and the base check",
-        "issue": "#472"
-      },
-      {
-        "from": 21234,
-        "to": 22672,
-        "reason": "Issue #515's judging-installs gate: docs/prove.md gains the judging-install section naming the gate's fields, its floor, and its refusal",
-        "issue": "#515"
-      }
-    ]
+    "bytes": 22672
   },
   {
     "path": "docs/roadmaps.md",
-    "bytes": 23840,
-    "raises": [
-      {
-        "from": 23535,
-        "to": 23840,
-        "reason": "Issue #524: the mandated docs rewrites \u2014 docs/roadmaps.md's MCP path and docs/core.md's server section describe the restored roots\u00d7actions surface",
-        "issue": "#524"
-      }
-    ]
+    "bytes": 23840
   },
   {
     "path": "docs/status.md",
-    "bytes": 57992,
-    "raises": [
-      {
-        "from": 16080,
-        "to": 21132,
-        "reason": "issue #475: the status report wiring passage \u2014 the clocks, the report wiring and its refusals documented in docs/status.md",
-        "issue": "#475"
-      },
-      {
-        "from": 21132,
-        "to": 24132,
-        "reason": "Issue #493's Active Work cross-check section grows docs/status.md: the live-work definition, the two run forms, and the named simplification are the feature's documentation",
-        "issue": "#493"
-      },
-      {
-        "from": 24132,
-        "to": 28035,
-        "reason": "Incorporation step 2, the checkpoint mechanism gate: docs/status.md gains the mechanisms: wiring and the gate's own section",
-        "issue": "#505"
-      },
-      {
-        "from": 28035,
-        "to": 31877,
-        "reason": "Incorporation step 3, the claims ledger: docs/status.md gains the ledger's section in the same shape as the cross-check's and the mechanism gate's \u2014 the growth is the registration's own documentation",
-        "issue": "#508"
-      },
-      {
-        "from": 31877,
-        "to": 35527,
-        "reason": "Incorporation step 5, the roadmap gauges: docs/status.md gains the gauges section in the same shape as the ledger's \u2014 the growth is the registration's own documentation",
-        "issue": "#511"
-      },
-      {
-        "from": 35527,
-        "to": 39000,
-        "reason": "Incorporation step 6 (#513): docs/status.md gains the receipts-completeness section beside the other status checks",
-        "issue": "#513"
-      },
-      {
-        "from": 39000,
-        "to": 41747,
-        "reason": "Incorporation: the gates check (issue #518): docs/status.md gains the gates-check section beside the other status checks, and the gates: key in the wired report's config list",
-        "issue": "#518"
-      },
-      {
-        "from": 41747,
-        "to": 44632,
-        "reason": "issue #522: the rows-check section in docs/status.md \u2014 the drift gate's classes, precedence and standalone rationale are the feature's documentation",
-        "issue": "#522"
-      },
-      {
-        "from": 44632,
-        "to": 46766,
-        "reason": "docs/status.md grows by the coordination-project section (incorporation slice 0): the manual's account of the coordination tree as a declared project \u2014 its doors, its surface registry, and the checks that prove the declaration",
-        "issue": "#526"
-      },
-      {
-        "from": 46766,
-        "to": 49804,
-        "reason": "Issue #526, both slices on one tree at the merge: the status manual carries slice 0's coordination-project section and slice 1's signal-gate section together (49,804 bytes); each slice's raise was recorded on its own PR (#528, #530) and this entry records their union.",
-        "issue": "#526"
-      },
-      {
-        "from": 49804,
-        "to": 54439,
-        "reason": "Incorporation slices 1+2 union merge (issues #526/#531): docs/status.md carries both the signal gate and the dispatch records sections on the merged tree.",
-        "issue": "#526"
-      },
-      {
-        "from": 54439,
-        "to": 57992,
-        "reason": "Incorporation slice 4 (issue #526): docs/status.md gains the verification-evidence section beside the other status checks \u2014 the record grammar, the re-read gate, the named classes and the permanent flag asymmetry are the feature's documentation",
-        "issue": "#526"
-      }
-    ]
+    "bytes": 63392
   }
 ]
