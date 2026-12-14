@@ -133,19 +133,9 @@ claims.
 
 ## Which agents: routes
 
-Scenario selects a setup's machinery; routes select its
-agent-facing files — the two compose, and neither implies
-the other. A project declares *which kinds of agent* work
-in it: GameRight classifies an agent by capability — where
-it runs, what it may do to the code, whether it runs the
-tools itself, what persists between its sessions — into
-the Local, Cloud and Web routes (or a custom vector), and
-a project declares its routes and its agents' profiles
-under the boot section of the same `design/routes.yaml`
-the starter lays down. The model, the classification
-questions and the declaration grammar are [routes.md](routes.md);
-`gameright doc routes` renders a tree's declaration and
-classifies a described agent against the presets.
+Scenario selects the machinery; routes select the
+agent-facing files. A project declares its routes and
+profiles in `design/routes.yaml`: [routes.md](routes.md).
 
 ## The checks in CI
 
