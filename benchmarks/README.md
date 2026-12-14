@@ -115,6 +115,22 @@ versions a group's rows were recorded under, per arm or tier, and
 does not silently pool two builds into one figure. Rows already in
 the record predate the field and are not backfilled.
 
+**The engine is the one installed on the machine.** `GODOT_BIN`
+names that executable. The tools launch it with the subject
+project as the working directory, and pass that same directory as
+`--path`. Leave the executable where the install put it. Do not
+copy it into the work area, a cell, or a second directory on
+`PATH`.
+
+The installed program is the executable plus the files beside it.
+A Steam install includes `steam_api64.dll` in that directory.
+Those files are found because they sit next to the executable.
+The working directory of a run is the project, not the install
+directory, so a copied executable does not bring the install with
+it. A session that cannot start that copy searches the rest of
+the disk, and that search is how it finds the other prompts and
+the earlier runs.
+
 ## Arms and starting states
 
 All three arms start from the same pinned clone of the subject repo
@@ -369,18 +385,21 @@ Pre-run checklist:
   both surfaces on.
 
 `runner.py check-env --subject <subject-id> --arm <arm>` performs
-both halves of the check. The CLI half is the topology probe
-above: the subject names the run, so check-env can find the run
-environment under the work root and the version the subject's
-record pins (a run that re-pins declares its version with
-`--expected-version`). A with arm named without its subject
-cannot be verified and refuses plainly. The MCP half
-is produced, not asserted (issue #480): check-env spawns the
-configured MCP server (`gameright doc mcp`, or the command named
-by `--mcp-server`), attaches to it over stdio, reads the catalog
-(`tools/list`), and dispatches one call (`tools/call` on
-`gameright_doc_changelog`, against a scratch tree the probe
-creates) — and prints the attach evidence bundle: the server
+the check — both halves itself for the with arms; for the WITHOUT
+arm it performs the CLI half and prints the MCP half as the
+operator's manual assertion (below). The with arms' CLI half is
+the topology probe above: the subject names the run, so check-env
+can find the run environment under the work root and the version
+the subject's record pins (a run that re-pins declares its
+version with `--expected-version`). A with arm named without its
+subject cannot be verified and refuses plainly. The with arms'
+MCP half is produced, not asserted (issue #480): check-env spawns
+the configured MCP server (`gameright doc mcp`, or the command
+named by `--mcp-server`), attaches to it over stdio, reads the
+catalog (`tools/list`), and dispatches one call (`tools/call` on
+the `gameright_doc` root, with `op` `changelog` and action
+`check`, against a scratch tree the probe creates) — and prints
+the attach evidence bundle: the server
 command and its info answer, the catalog result, the dispatched
 call and its round-trip result, and the attach mechanism the
 probe observed (its own: "stdio direct attach"). The operator
@@ -390,6 +409,17 @@ row without the bundle, or whose bundle names a different
 mechanism than the row. A surface that will not attach produces
 no bundle: check-env fails in plain words, and the run is
 re-run, not recorded.
+
+For the WITHOUT arm the halves split. check-env performs the CLI
+half itself: no `gameright` on PATH — and, when a subject is
+named, no CLI resolving into the subject's run environment
+either; a CLI found either way fails as contamination. The MCP
+half it prints as a manual assertion for the operator to make
+and record: `check-env: MANUAL — assert no GameRight MCP server
+is configured or connected in the run environment, then record
+--env-cli absent --env-mcp absent`. An absence is asserted, not
+produced — the command says so on its face, and the row records
+the assertion as the operator made it.
 
 **What "verified" means (corrected by ruling, 2026-12-13).**
 `env_mcp: verified` = the server attached to the session, its

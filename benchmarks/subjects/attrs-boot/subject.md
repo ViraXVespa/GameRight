@@ -11,9 +11,11 @@
 - **License:** MIT (verified from its LICENSE file during #97)
 - **Size at the pin:** 19 Python modules under `src/` (13 in
   `src/attr/`, 6 in `src/attrs/`), plus tests and docs.
-- **GameRight version for trials:** 0.3.0 (expected pin — the
-  current published line, pinned exactly for this run, as every
-  subject's record pins its version; 0.1.6 for the 2026-12-09
+- **GameRight version for trials:** 0.3.0 (this subject's
+  expected pin, pinned exactly for this run, as every subject's
+  record pins its version — the pin governs this subject's
+  setups even though the published line has since moved past
+  it; 0.1.6 for the 2026-12-09
   replication, 0.1.5 for the first measurement under #97; the
   version actually installed is recorded in every result row).
   This subject's next run is a full new line at that pin: both
