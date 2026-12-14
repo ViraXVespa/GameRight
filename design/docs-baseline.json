@@ -151,7 +151,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 29461,
+    "bytes": 30983,
     "raises": [
       {
         "from": 22672,
@@ -175,6 +175,12 @@
         "from": 28603,
         "to": 29461,
         "reason": "Prove programme S3 (issue #545): docs/prove.md gains the shot-case run and fourth-zero counting the slice lands",
+        "issue": "#545"
+      },
+      {
+        "from": 29461,
+        "to": 30983,
+        "reason": "Prove programme S4 (issue #545): docs/prove.md gains the derivation and failure-classes documentation the slice lands",
         "issue": "#545"
       }
     ]

@@ -44,6 +44,14 @@ JUDGE_KINDS = ("exit", "result", "expect", "shot")
 # file is gone or has moved.
 STATUS_TRIGGERS = ("D", "R")
 
+# Where a case in the universe comes from: declared (the
+# tree wrote it in prove_cases.yaml) or derived (slice S4 —
+# the harness derived it from a registry the tree carries,
+# casederive). Provenance is metadata, like `why`: it decides
+# nothing about what runs or how it is judged, so it stays
+# out of the fingerprint (caseledger._declaration_form).
+CASE_ORIGINS = ("declared", "derived")
+
 _CASE_ENTRY_KEYS = (
     "covers",
     "when",
@@ -63,10 +71,13 @@ _CASE_ENTRY_KEYS = (
 
 @dataclass(frozen=True)
 class Case:
-    """One declared prove case, validated. ``run_kind`` says
-    what ``run`` names: "check" (a registered prove check),
-    "command" (a project command line), or "shot" (no run of
-    its own — the shot protocol's runner, named by ``flow``)."""
+    """One prove case: declared in the tree's file and
+    validated here, or derived by ``casederive`` from a
+    registry the tree carries (``origin`` says which).
+    ``run_kind`` says what ``run`` names: "check" (a
+    registered prove check), "command" (a project command
+    line), or "shot" (no run of its own — the shot
+    protocol's runner, named by ``flow``)."""
 
     id: str
     covers: tuple[str, ...]
@@ -83,6 +94,7 @@ class Case:
     exclusive: bool
     enabled: bool
     skip: str
+    origin: str = "declared"
 
     @property
     def state(self) -> str:

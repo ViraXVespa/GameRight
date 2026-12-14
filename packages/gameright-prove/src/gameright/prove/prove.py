@@ -24,16 +24,18 @@ tree, with no Godot runtime:
                 python + gdscript defaults) — the generic answer to
                 the Godot toolset's script-cap (issue #101)
     selftests   run a target repo's own selftests (demo: selftests)
-    cases       the tree's own declared prove cases
-                (design/prove_cases.yaml), rendered as the
-                routing table (issue #545, slice S1)
-    coverage    the declared cases counted against the tree's
+    cases       the tree's own prove cases — declared in
+                design/prove_cases.yaml and derived from the
+                shot flows on disk (issue #545, slice S4) —
+                rendered as the routing table (slice S1)
+    coverage    the case universe counted against the tree's
                 code map and its verdict ledger: uncovered
                 areas, unrouted cases, unproved cases (never
-                run, stale, standing failures), the judge
-                kinds in use, and the shot states — reached,
-                skipped with a reason, or unreached
-                (issue #545, slices S1–S3)
+                run, stale, standing failures — a standing
+                failure naming the failure classes its verdict
+                carried), the judge kinds in use, and the shot
+                states — reached, skipped with a reason, or
+                unreached (issue #545, slices S1–S4)
     prove       diff-driven: pick the checks a change set needs, run
                 them, one verdict (demo: prove) — the selection is
                 the tree's own data where the tree declares it:
@@ -41,11 +43,13 @@ tree, with no Godot runtime:
                 default ruleset (issue #277), and under a declared
                 ruleset a failing check's verdict line carries its
                 failure class (drift / claim / stale — the demo's
-                check_prove failure classes). The declared prove
-                cases whose routes fire over the same change set
-                run after the built-in checks, judged and
-                recorded in the verdict ledger; --case runs one
-                named case alone (issue #545, slice S2)
+                check_prove failure classes). The prove cases
+                whose routes fire over the same change set —
+                declared and derived alike — run after the
+                built-in checks, judged and recorded in the
+                verdict ledger, a failed case's classes joining
+                the run's aggregate; --case runs one named case
+                alone (issue #545, slices S2/S4)
 
 The prove group's Godot half lives in the Godot toolset
 (``gameright.godot``, step 5): ``script-cap`` and the godot-qa
@@ -79,7 +83,9 @@ mode), ``filecap``, ``loadgraph``, ``contracts``, ``catalogs``,
 (the prove-cases declaration and its validation),
 ``casecoverage`` (the cases listing and the coverage read),
 ``caseledger`` (the verdict ledger, the case fingerprints
-and staleness) and ``caserunner`` / ``caseexec`` (case
+and staleness), ``casederive`` (case derivation and the
+universe the declared and derived cases compose) and
+``caserunner`` / ``caseexec`` (case
 selection, execution and judging). This module is
 the thin composition: it re-exports every check and helper the
 families define, so the import paths this module has always
@@ -212,6 +218,7 @@ from .ruleset import (
 from .cases import (
     PROVE_CASES_FILE,
     CODE_MAP_FILE,
+    CASE_ORIGINS,
     JUDGE_KINDS,
     STATUS_TRIGGERS,
     Case,
@@ -220,6 +227,10 @@ from .cases import (
     prove_cases,
     code_map_vocabulary,
     cases_map_problem,
+)
+from .casederive import (
+    case_universe,
+    derive_cases,
 )
 from .casecoverage import (
     cases_listing,

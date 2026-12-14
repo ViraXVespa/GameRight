@@ -20,6 +20,7 @@ from gameright.core.found import (
 )
 from gameright.core.registry import Registry, load_registry
 
+from .casederive import case_universe
 from .caserunner import (
     CaseOutcome,
     changed_statuses,
@@ -28,7 +29,6 @@ from .caserunner import (
     plan_cases,
     run_one_case,
 )
-from .cases import prove_cases
 from .catalogs import catalogs_check
 from .contracts import contracts_check
 from .docssize import docs_size
@@ -111,13 +111,17 @@ def prove_diff(
     tree with no ruleset file gets exactly the long-standing
     selection and output.
 
-    The tree's declared prove cases (design/prove_cases.yaml,
-    issue #545) are the second selection source: the cases whose
-    own route fires over the same change set run after the
-    built-in checks, in declaration order with exclusive cases
-    last, and their verdicts land in the tree's verdict ledger.
-    With ``case_id``, only that one named case runs — no change
-    set is read and no built-in check is selected."""
+    The tree's prove cases (design/prove_cases.yaml,
+    issue #545) are the second selection source: the cases
+    in the universe — declared, plus the ones derived from
+    the tree's registries (slice S4) — whose own route fires
+    over the same change set run after the built-in checks,
+    in universe order with exclusive cases last, and their
+    verdicts land in the tree's verdict ledger, a FAIL
+    verdict's failure classes joining the run's aggregate
+    beside the ruleset checks' own. With ``case_id``, only
+    that one named case runs — no change set is read and no
+    built-in check is selected."""
     if (bad := _negative_timeout(timeout)) is not None:
         return bad
     if not root.is_dir():
@@ -165,7 +169,7 @@ def prove_diff(
             },
         )
 
-    declared, cases_problem = prove_cases(root)
+    universe, declared, cases_problem = case_universe(root)
     if cases_problem:
         # The cases declaration gets the ruleset's discipline:
         # an unreadable declaration refuses the run in plain
@@ -294,14 +298,16 @@ def prove_diff(
 
     scope = f"range {range_spec}" if range_spec else "working tree"
 
-    # The declared cases (issue #545, slice S2): selected by
-    # their own routes over the same change set, run after the
-    # built-in checks, every verdict recorded in the ledger.
+    # The case universe (issue #545, slices S2/S4): declared
+    # cases plus derived ones, selected by their own routes
+    # over the same change set, run after the built-in
+    # checks, every verdict recorded in the ledger.
     case_outcomes: list[CaseOutcome] = []
     case_problem = ""
-    if declared is not None:
+    derived_count = len(universe) - len(declared) if universe is not None else 0
+    if universe is not None:
         to_run, to_record = plan_cases(
-            declared, changed, changed_statuses(root, range_spec)
+            universe, changed, changed_statuses(root, range_spec)
         )
         if to_run or to_record:
             case_outcomes, case_problem = execute_cases(
@@ -356,13 +362,22 @@ def prove_diff(
                 ],
                 fields={"changed": len(changed), "checks": 0},
             )
-        if declared is not None:
-            empty.lines.append(
-                f"cases: {len(declared)} declared in "
-                "design/prove_cases.yaml, none selected for this "
-                "change set."
-            )
-            empty.fields["cases"] = len(declared)
+        if universe is not None:
+            if derived_count:
+                empty.lines.append(
+                    f"cases: {len(universe)} in the universe "
+                    f"({len(declared)} declared in "
+                    "design/prove_cases.yaml, "
+                    f"{derived_count} derived), none selected "
+                    "for this change set."
+                )
+            else:
+                empty.lines.append(
+                    f"cases: {len(declared)} declared in "
+                    "design/prove_cases.yaml, none selected for this "
+                    "change set."
+                )
+            empty.fields["cases"] = len(universe)
         return empty
 
     lines = [
@@ -395,17 +410,27 @@ def prove_diff(
             saw_pass = True
     case_failed = 0
     case_skipped = 0
-    if declared is not None:
+    case_failed_classes: set[str] = set()
+    if universe is not None:
         ran = [o for o in case_outcomes if o.verdict != "SKIPPED"]
         case_skipped = len(case_outcomes) - len(ran)
-        lines.append(
-            f"cases: {len(ran)} run, {case_skipped} recorded "
-            f"skipped, of {len(declared)} declared"
-        )
+        if derived_count:
+            lines.append(
+                f"cases: {len(ran)} run, {case_skipped} recorded "
+                f"skipped, of {len(universe)} in the universe "
+                f"({len(declared)} declared, {derived_count} derived)"
+            )
+        else:
+            lines.append(
+                f"cases: {len(ran)} run, {case_skipped} recorded "
+                f"skipped, of {len(declared)} declared"
+            )
         for outcome in case_outcomes:
             lines += outcome_lines(outcome)
             if outcome.verdict in ("FAIL", "UNRUNNABLE"):
                 case_failed += 1
+                if outcome.verdict == "FAIL":
+                    case_failed_classes.update(outcome.case.classes)
             elif outcome.verdict == "PASS":
                 saw_pass = True
         if case_problem:
@@ -416,14 +441,17 @@ def prove_diff(
             case_failed += 1
     status = "FAIL" if (failed or case_failed) else ("PASS" if saw_pass else "INFO")
     fields = {"changed": len(changed), "checks": len(plan), "failed": failed}
-    if declared is not None:
-        fields["cases"] = len(declared)
+    if universe is not None:
+        fields["cases"] = len(universe)
         fields["cases_run"] = len(case_outcomes) - case_skipped
         fields["cases_failed"] = case_failed
         fields["cases_skipped"] = case_skipped
+        if derived_count:
+            fields["cases_derived"] = derived_count
     if rules is not None:
         fields["ruleset"] = PROVE_RULES_FILE
-        fields["failed_classes"] = sorted(failed_classes)
+    if rules is not None or case_failed_classes:
+        fields["failed_classes"] = sorted(failed_classes | case_failed_classes)
     return Found(
         lines=lines,
         status=status,
