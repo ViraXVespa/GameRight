@@ -27,7 +27,7 @@ What core carries:
   by the standing ruling.
 
 Installing only gameright-core gives a working CLI carrying
-core's own six commands (documented below) plus the `about`
+core's own seven commands (documented below) plus the `about`
 command of every group whose toolset is installed. A group
 no installed toolset serves is still on the bare menu,
 marked not installed with the distribution that provides
@@ -117,7 +117,30 @@ through the CLI's own parser, returning the command's contract
 output (body + RESULT line) as the tool result. The posture
 mirrors DepthDriver's `dd mcp`: **read-only by default** — a call
 whose command writes refuses plainly in the result, and
-`--write` allows the full set. Which commands write is
+`--write` allows the full set.
+
+**Registering and verifying it.** A host that speaks MCP over
+stdio registers the server as a command — in the JSON shape
+most hosts share:
+
+```json
+{
+  "mcpServers": {
+    "gameright": { "command": "gameright", "args": ["doc", "mcp"] }
+  }
+}
+```
+
+(The `gameright` on the host's PATH is the one that serves —
+the project's own environment's install, per
+[install.md](install.md).) To verify the surface by hand, the
+exchange is one JSON-RPC message per line over the server's
+stdio: send an `initialize` request, then the
+`notifications/initialized` notification, then a `tools/list`
+request — the answer is the root tools named above. A host
+that attaches the server performs the same handshake itself;
+"verify it answers a tools/list" means that exchange, by
+whichever route the host gives you. Which commands write is
 classified per command in the server module
 (`gameright.core.mcp`), keyed on the deciding argument for the
 action-polymorphic commands (a `doc changelog check` reads; an
@@ -128,6 +151,18 @@ unclassified. The server is the surface whatever toolsets are
 installed provide: install only the generic toolsets and the
 roots are the generic groups.
 
+
+## `gameright doc skills`: the bundled agent skills
+
+Core also carries the **agent skills** GameRight bundles
+with itself — short procedures an agent loads whole and
+follows start to finish, one Markdown file per skill in the
+package's data. `gameright doc skills` lists them with the
+line that says when each applies; `gameright doc skills
+<name>` prints one entire. The first is `oversized-files`,
+the handling that belongs with `prove file-cap`'s
+measurement. The mechanism — where skills live, the format,
+how to add one — is [skills.md](skills.md).
 
 ## `gameright setup ci`: the tree's checks, wired into GitHub Actions
 

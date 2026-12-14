@@ -1,0 +1,35 @@
+# Skills benchmark summary
+
+Rendered by `runner/skillrecord.py render` from `skills.jsonl` and `skills-coverage.jsonl`. Do not edit by hand.
+
+Rows from tree builds are programme evidence only; public claims wait for released-version measurements (the #110/#188 bar). Medians are over completed runs at n>=3; below that the runs are listed, not summarised.
+
+## Coverage
+
+| Operation | Skill | State |
+|---|---|---|
+| add-shot-flow | — | none |
+| attach-and-verify-mcp | — | none |
+| author-code-map-row | — | none |
+| install-and-adopt | — | none |
+| re-save-baseline | — | none |
+| read-roadmap-staleness | — | none |
+| render-status-report | — | none |
+| resolve-dupes | — | none |
+| run-landing-check | — | none |
+| split-oversized-file | oversized-files | measured |
+| sweep-docs-budget | — | none |
+| triage-prove-failures | — | none |
+| write-changelog-entry | — | none |
+
+## Runs
+
+### install-and-adopt
+
+- with-skill: no runs recorded.
+- without-skill: 4 run(s); 1 of 4 runs complete.
+
+### split-oversized-file
+
+- with-skill: 1 run(s); 1 of 1 runs complete.
+- without-skill: 1 run(s); 1 of 1 runs complete.

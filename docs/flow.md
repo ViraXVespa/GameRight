@@ -57,7 +57,8 @@ Each step names:
   variant file — `variant: terse` resolves
   `flow/understand-terse`; the un-suffixed file is the shipped
   variant. A reference resolves against the tree's own
-  `design/<ref>.md` first, then the bundled skills store.
+  `design/<ref>.md` first, then the bundled skills store
+  (`gameright doc skills` lists what the store carries).
 - **owner** — `harness` or `project`. A project's own steps
   route into the pipeline beside the harness's as ordinary data
   under the same rules (a project's issue triage, its PR

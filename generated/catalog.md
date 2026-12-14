@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.1 · registry: 113 commands · sha256: 484c928164c128be98ab066eeea1653e7fefebf86337c84f3e7069ce5094d40a
+Producer: gameright 0.3.1 · registry: 114 commands · sha256: 71a03f8c1d2c085f80cb5d74ba5e4e0f23603860a2b28cb13f1626c3cd91cbfb
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1096,6 +1096,14 @@ Arguments:
 - `--stretch` (option, str) — Mark the group (pillar/milestone, no --title) or item (add/set) as stretch work beyond the plan: true sets it, false or empty clears it.
 - `--by` (option, str) — A group's display-only target date, YYYY-MM-DD (pillar/milestone, no --title; empty clears it).
 - `--want` (option, str) — The item's want text (add/set; empty clears it on set).
+
+### `gameright doc skills`
+
+The agent skills bundled with GameRight — procedures an agent loads whole and follows start to finish: list them, or print one with doc skills <name>. The first is oversized-files: what to do when a file-cap check names a file over its floor.
+
+Arguments:
+
+- `name` (positional, str) — The skill to print whole; omit to list the bundled skills.
 
 ### `gameright doc task`
 
