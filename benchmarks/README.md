@@ -365,6 +365,26 @@ The session runs in the run's own environment, created for the run
 is the run's install, and the job cells inherit it on PATH — they
 never make one of their own.
 
+**The dispatch, exactly.** A setup dispatch is a composite, and its
+form is prescribed so the measured input is determinate: the
+canonical prompt text verbatim, then one final line of the form
+`Target repo: <path>` carrying the target repo path, then — for a
+full-tier setup only — one further final line containing only the
+word `full`, the say-so the prompt's own step 3 requires. A
+simple-tier dispatch has no third part. Nothing else is added,
+prepended, or substituted. The hash recorded on the setup row
+(`--prompt-sha256`) is the SHA-256 of the canonical prompt text
+alone — the published text exactly as taken at the pinned version
+— not of the composite dispatch: the path is this machine's
+preparation and the say-so is the tier, and both are recorded in
+their own fields (the tier as `--tier`), so two runs of the same
+published prompt record the same hash on any machine. A subject's
+setup document records its pinned version's prompt hash where it
+is known, so a copy taken from any source (the release tag, the
+current checkout) can be verified against the record before it is
+dispatched: a copy that does not hash to the recorded value is not
+the pinned text, and the release tag's text governs.
+
 Provenance: each setup result row records the GameRight version and the
 SHA-256 of the exact prompt text used, so a later revision of the
 published prompt cannot silently change what is being measured. (The full
