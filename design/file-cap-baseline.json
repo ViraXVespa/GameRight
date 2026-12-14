@@ -5,15 +5,31 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 36981
+    "bytes": 37979,
+    "raises": [
+      {
+        "from": 36981,
+        "to": 37979,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 10995
+    "bytes": 11167,
+    "raises": [
+      {
+        "from": 10995,
+        "to": 11167,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 44448,
+    "bytes": 45524,
     "raises": [
       {
         "from": 35011,
@@ -67,6 +83,12 @@
         "from": 43412,
         "to": 44448,
         "reason": "the #557 S2 branch merged with #567's starter change (PR #575, landed on main mid-flight) and the #573 flow-S2 landing: starter.py, definitions.py and test_starter.py now carry the union of the route generation and the self-created root \u2014 each file grew past both sides' banked sizes by exactly the other change's addition, nothing else",
+        "issue": "#557"
+      },
+      {
+        "from": 44448,
+        "to": 45524,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
       }
     ]
@@ -152,6 +174,18 @@
     ]
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/routedrift.py",
+    "bytes": 14836,
+    "raises": [
+      {
+        "from": null,
+        "to": 14836,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/routegen.py",
     "bytes": 27900,
     "raises": [
@@ -181,7 +215,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 129478,
+    "bytes": 129974,
     "raises": [
       {
         "from": 110355,
@@ -211,6 +245,12 @@
         "from": 127000,
         "to": 129478,
         "reason": "the #557 S2 branch merged with #567's starter change (PR #575, landed on main mid-flight) and the #573 flow-S2 landing: starter.py, definitions.py and test_starter.py now carry the union of the route generation and the self-created root \u2014 each file grew past both sides' banked sizes by exactly the other change's addition, nothing else",
+        "issue": "#557"
+      },
+      {
+        "from": 129478,
+        "to": 129974,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
         "issue": "#557"
       }
     ]
@@ -390,6 +430,18 @@
   {
     "path": "packages/gameright-core/tests/test_mcp.py",
     "bytes": 19157
+  },
+  {
+    "path": "packages/gameright-core/tests/test_routedrift.py",
+    "bytes": 15667,
+    "raises": [
+      {
+        "from": null,
+        "to": 15667,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_setuproof.py",
@@ -745,7 +797,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/casecoverage.py",
-    "bytes": 13559,
+    "bytes": 19295,
     "raises": [
       {
         "from": null,
@@ -758,17 +810,29 @@
         "to": 13559,
         "reason": "Prove programme S2 (issue #545): the case runner's umbrella integration and the ledger-fed coverage read grow diffprove, casecoverage, prove, definitions and test_cases at family size; the new runner modules and their tests land under the floor",
         "issue": "#545"
+      },
+      {
+        "from": 13559,
+        "to": 19295,
+        "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
+        "issue": "#545"
       }
     ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/cases.py",
-    "bytes": 18973,
+    "bytes": 18993,
     "raises": [
       {
         "from": null,
         "to": 18973,
         "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
+        "issue": "#545"
+      },
+      {
+        "from": 18973,
+        "to": 18993,
+        "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
         "issue": "#545"
       }
     ]
@@ -779,7 +843,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 12068,
+    "bytes": 12121,
     "raises": [
       {
         "from": 10352,
@@ -791,6 +855,12 @@
         "from": 11530,
         "to": 12068,
         "reason": "Prove programme S2 (issue #545): the case runner's umbrella integration and the ledger-fed coverage read grow diffprove, casecoverage, prove, definitions and test_cases at family size; the new runner modules and their tests land under the floor",
+        "issue": "#545"
+      },
+      {
+        "from": 12068,
+        "to": 12121,
+        "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
         "issue": "#545"
       }
     ]
@@ -821,7 +891,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 15783,
+    "bytes": 15885,
     "raises": [
       {
         "from": 13871,
@@ -833,6 +903,12 @@
         "from": 14807,
         "to": 15783,
         "reason": "Prove programme S2 (issue #545): the case runner's umbrella integration and the ledger-fed coverage read grow diffprove, casecoverage, prove, definitions and test_cases at family size; the new runner modules and their tests land under the floor",
+        "issue": "#545"
+      },
+      {
+        "from": 15783,
+        "to": 15885,
+        "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
         "issue": "#545"
       }
     ]
@@ -847,7 +923,7 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_cases.py",
-    "bytes": 16530,
+    "bytes": 16828,
     "raises": [
       {
         "from": null,
@@ -859,6 +935,12 @@
         "from": 15970,
         "to": 16530,
         "reason": "Prove programme S2 (issue #545): the case runner's umbrella integration and the ledger-fed coverage read grow diffprove, casecoverage, prove, definitions and test_cases at family size; the new runner modules and their tests land under the floor",
+        "issue": "#545"
+      },
+      {
+        "from": 16530,
+        "to": 16828,
+        "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
         "issue": "#545"
       }
     ]
