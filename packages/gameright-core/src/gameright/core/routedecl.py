@@ -15,15 +15,30 @@ The grammar, in the routes.yaml subset's block style:
       profiles:
         grok-build:           # a profile rides a route by name
           route: local
+          boot: The user's first message names the command
+          files:
+            .grok/config.toml: Grok's project config
+          allow:
+            - the same-system work the task names
+          ask:
+            - a design decision
+          addendum: Always write complete files.
 
 A preset entry takes no capability lines of its own — the
 preset's vector is fixed harness data; varying it means
 declaring a custom route under another name. A profile names
 a route (a preset, or a route declared in the same boot
 section), or declares its own four capabilities — never
-both. Everything else about a profile (its incorporation
-files, boot specifics, permissions) is declared with the
-generation that renders it, not here.
+both. Beside its route, a profile declares its facts — the
+facts slice S2's generation renders from: ``boot`` (the
+command or first message that starts it), ``files`` (its
+incorporation files: a mapping of tree-relative path to
+what the file is), ``allow`` / ``ask`` (its permission
+facts — lists of plain-words lines), and ``addendum`` (a
+fragment merged into the router file's starter section).
+The facts live here because design/routes.yaml is the one
+declaration home — the generation (routegen.py) reads
+them from here and keeps no second copy.
 """
 from __future__ import annotations
 
@@ -53,6 +68,91 @@ class Profile:
     name: str
     route: str | None  # the named route/preset it rides, if any
     vector: dict[str, str]
+    # The generation facts (slice S2): what the starter renders
+    # from. All optional — a profile that declares none is the
+    # S1 shape, a route and nothing else.
+    boot: str | None = None
+    files: tuple[tuple[str, str], ...] = ()
+    allow: tuple[str, ...] = ()
+    ask: tuple[str, ...] = ()
+    addendum: str | None = None
+
+
+# The profile keys that are facts, not routing: everything a
+# profile entry may carry beside `route` and the four axes.
+FACT_KEYS = ("boot", "files", "allow", "ask", "addendum")
+
+
+def _check_file_path(profile: str, path: str) -> None:
+    """An incorporation file's path: tree-relative, a file (not
+    a folder), and free of the characters the subset grammar
+    cannot carry as a mapping key."""
+    bad = (
+        not path
+        or path.startswith("/")
+        or path.endswith("/")
+        or ".." in path.split("/")
+        or ":" in path
+        or "\\" in path
+        or "//" in path
+        or path[0] in "[{'\"#"
+    )
+    if bad:
+        raise RouteError(
+            f"profile {profile!r} declares the incorporation "
+            f"file {path!r}, which is not a plain tree-relative "
+            "file path (no leading slash, no '..', no drive "
+            "tricks) — it is written at exactly this path"
+        )
+
+
+def _profile_facts(name: str, entry: dict):
+    """A profile entry's generation facts, validated."""
+    boot = entry.get("boot")
+    if boot is not None and not isinstance(boot, str):
+        raise RouteError(
+            f"profile {name!r}: boot must be one line of text — "
+            f"the command or first message that starts it; it "
+            f"is {_shape(boot)}"
+        )
+    addendum = entry.get("addendum")
+    if addendum is not None and not isinstance(addendum, str):
+        raise RouteError(
+            f"profile {name!r}: addendum must be one line of "
+            f"text — the fragment merged into the router file; "
+            f"it is {_shape(addendum)}"
+        )
+    raw_files = entry.get("files") or {}
+    if not isinstance(raw_files, dict):
+        raise RouteError(
+            f"profile {name!r}: files must be a mapping of "
+            f"tree-relative paths to what each file is, not "
+            f"{_shape(raw_files)}"
+        )
+    files: list[tuple[str, str]] = []
+    for path, what in raw_files.items():
+        _check_file_path(name, path)
+        if not isinstance(what, str) or not what.strip():
+            raise RouteError(
+                f"profile {name!r}: the incorporation file "
+                f"{path!r} must say what it is, in one line — "
+                "the generated frame and the setup doc both "
+                "carry that line"
+            )
+        files.append((path, what))
+    lists: dict[str, tuple[str, ...]] = {}
+    for key in ("allow", "ask"):
+        raw = entry.get(key) or []
+        if not isinstance(raw, list) or not all(
+            isinstance(item, str) for item in raw
+        ):
+            raise RouteError(
+                f"profile {name!r}: {key} must be a list of "
+                "plain-words lines — what the agent may do "
+                "without asking, or must ask for first"
+            )
+        lists[key] = tuple(raw)
+    return boot, tuple(files), lists["allow"], lists["ask"], addendum
 
 
 def _shape(value: object) -> str:
@@ -128,14 +228,17 @@ def declared_routes(data: dict) -> tuple[list[Route], list[Profile]]:
                 f"or its own four capabilities; it is {_shape(entry)}"
             )
         for key in entry:
-            if key != "route" and key not in AXIS_NAMES:
+            if key != "route" and key not in AXIS_NAMES and key not in FACT_KEYS:
                 raise RouteError(
                     f"profile {name!r} carries {key!r}, which is not "
                     "part of a profile declaration: a profile names a "
-                    "route, or declares its own four capabilities"
+                    "route (or declares its own four capabilities), "
+                    "and may carry the facts boot, files, allow, ask "
+                    "and addendum"
                 )
+        facts = _profile_facts(name, entry)
         if "route" in entry:
-            if len(entry) > 1:
+            if any(axis in entry for axis in AXIS_NAMES):
                 raise RouteError(
                     f"profile {name!r} names a route and also declares "
                     "capabilities — one or the other"
@@ -151,8 +254,9 @@ def declared_routes(data: dict) -> tuple[list[Route], list[Profile]]:
                     "which is not a preset (local, cloud, web) and "
                     "which this tree does not declare under boot.routes"
                 )
-            profiles.append(Profile(name, target, vector))
+            profiles.append(Profile(name, target, vector, *facts))
         else:
-            vector = validate_vector(entry, f"profile {name!r}")
-            profiles.append(Profile(name, None, vector))
+            axes = {axis: entry[axis] for axis in AXIS_NAMES if axis in entry}
+            vector = validate_vector(axes, f"profile {name!r}")
+            profiles.append(Profile(name, None, vector, *facts))
     return routes, profiles
