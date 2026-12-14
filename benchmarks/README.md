@@ -547,8 +547,31 @@ benchmarks/
     recordadd.py             — record: build and append one result row
     recordrender.py          — render: the summary's figures and text
     recordvalidate.py        — validate: the record's vocabulary and rules
+    skillrecord.py           — the skills corpus recorder: add / coverage / render
   token_usage.py             — read `grok usage` into a row fragment
   results/
     results.jsonl            — the results record (starts empty)
     SUMMARY.md               — the rendered summary (starts "no runs yet")
+    skills.jsonl             — the skills programme's run rows (issue #543)
+    skills-coverage.jsonl    — the skills programme's coverage series
+    SKILLS-SUMMARY.md        — the skills summary, rendered by skillrecord.py
 ```
+
+## The skills corpus
+
+The bundled-skills programme (issue #543) keeps its own
+record here, under the same discipline as the results record:
+append-only rows written through a validating recorder
+(`runner/skillrecord.py`), and a summary rendered from the
+rows, never hand-edited. Each run row names the operation,
+the arm (`with-skill` / `without-skill`), the skill and its
+version where one ran, tokens split input/output with the
+skill's own cost carried separately and the instrument
+named, reads beyond the skill, steps, and completion. The
+coverage series (`skills-coverage.jsonl`) records, per
+operation, whether a skill exists and whether it has been
+measured; an operation's current state is its latest row.
+Rows from tree builds are programme evidence only — the
+publication rule below governs anything quoted publicly,
+and every row names the harness version it exercised so the
+distinction is never lost.

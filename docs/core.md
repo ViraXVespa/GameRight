@@ -27,7 +27,7 @@ What core carries:
   by the standing ruling.
 
 Installing only gameright-core gives a working CLI carrying
-core's own six commands (documented below) plus the `about`
+core's own seven commands (documented below) plus the `about`
 command of every group whose toolset is installed. A group
 no installed toolset serves is still on the bare menu,
 marked not installed with the distribution that provides
@@ -128,6 +128,18 @@ unclassified. The server is the surface whatever toolsets are
 installed provide: install only the generic toolsets and the
 roots are the generic groups.
 
+
+## `gameright doc skills`: the bundled agent skills
+
+Core also carries the **agent skills** GameRight bundles
+with itself — short procedures an agent loads whole and
+follows start to finish, one Markdown file per skill in the
+package's data. `gameright doc skills` lists them with the
+line that says when each applies; `gameright doc skills
+<name>` prints one entire. The first is `oversized-files`,
+the handling that belongs with `prove file-cap`'s
+measurement. The mechanism — where skills live, the format,
+how to add one — is [skills.md](skills.md).
 
 ## `gameright setup ci`: the tree's checks, wired into GitHub Actions
 
