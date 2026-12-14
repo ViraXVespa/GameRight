@@ -13,19 +13,25 @@
   },
   {
     "path": "README.md",
-    "bytes": 15157,
+    "bytes": 15308,
     "raises": [
       {
         "from": 13434,
         "to": 15157,
         "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
         "issue": "#543"
+      },
+      {
+        "from": 15157,
+        "to": 15308,
+        "reason": "README gains the front-door pointer to the new docs/job-cycle.md manual (issue #544), re-based on the merged tree after #555; the file stands over its door budget as recorded debt and the pointer is the deliberate growth",
+        "issue": "#544"
       }
     ]
   },
   {
     "path": "docs/core.md",
-    "bytes": 16851,
+    "bytes": 18369,
     "raises": [
       {
         "from": 15484,
@@ -38,18 +44,30 @@
         "to": 16851,
         "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
         "issue": "#543"
+      },
+      {
+        "from": 16851,
+        "to": 18369,
+        "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
+        "issue": "#539"
       }
     ]
   },
   {
     "path": "docs/game-setup.md",
-    "bytes": 13703,
+    "bytes": 14030,
     "raises": [
       {
         "from": null,
         "to": 13703,
         "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
         "issue": "#543"
+      },
+      {
+        "from": 13703,
+        "to": 14030,
+        "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
+        "issue": "#539"
       }
     ]
   },
@@ -67,13 +85,19 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 22913,
+    "bytes": 25875,
     "raises": [
       {
         "from": 22672,
         "to": 22913,
         "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
         "issue": "#543"
+      },
+      {
+        "from": 22913,
+        "to": 25875,
+        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree: docs/prove.md gains the prove-cases declaration and coverage section the two new commands document.",
+        "issue": "#545"
       }
     ]
   },

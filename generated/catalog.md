@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.1 · registry: 112 commands · sha256: 2253c9335fdd95e51d82638348ced1a6445810500f2b86120517807f85a51705
+Producer: gameright 0.3.1 · registry: 117 commands · sha256: d1dae5554b104ed83e63f4718f55f3b46c7847b16894752fde85dd670abb991f
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -145,6 +145,14 @@ Arguments:
 - `--baseline` (option, str) — Also run warnscan against this baseline JSON.
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
 
+### `gameright prove cases`
+
+Show a tree's own declared prove cases (design/prove_cases.yaml) as the routing table: every case with the areas it covers, its route (when patterns and status triggers), its judge kind and what runs, in declaration order. A malformed declaration is refused in plain words; a tree with no declaration is told so.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+
 ### `gameright prove catalogs`
 
 Check a tree's generated surfaces against the registry and its docs' gameright references against the command list.
@@ -158,6 +166,14 @@ Arguments:
 Check the command contract: every registered handler resolves, the CLI parser carries every command, and command ids and MCP tool names are unique.
 
 Arguments: none.
+
+### `gameright prove coverage`
+
+Count a tree's declared prove cases against its code map: per area the live, skipped and disabled cases standing for it; the uncovered areas; the unrouted cases (no route that can fire in this tree); the judge kinds in use. Two of the four coverage zeros — unproved cases and unreached shot states — are not counted yet and are rendered as not-counted on the verdict's face. Nothing runs: this is a read over declarations.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 
 ### `gameright prove deps`
 
@@ -1097,18 +1113,6 @@ Arguments:
 - `--by` (option, str) — A group's display-only target date, YYYY-MM-DD (pillar/milestone, no --title; empty clears it).
 - `--want` (option, str) — The item's want text (add/set; empty clears it on set).
 
-### `gameright doc routes`
-
-Agent routes: the capability model that classifies an agent as Local, Cloud or Web — render the routes and agent profiles a tree declares under the boot section of design/routes.yaml, or classify an agent by answering the four capabilities (--reach, --code, --execution, --persistence, all four together).
-
-Arguments:
-
-- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
-- `--reach` (option, str) — Classify an agent: where it runs — local (the user's own environment), hosted (a provider workspace) or none (a chat surface with no environment).
-- `--code` (option, str) — Classify an agent: its code access — write, propose, emit or none.
-- `--execution` (option, str) — Classify an agent: whether it runs the project's tools itself — full, host-mediated or none.
-- `--persistence` (option, str) — Classify an agent: what survives between its sessions — workspace or session.
-
 ### `gameright doc skills`
 
 The agent skills bundled with GameRight — procedures an agent loads whole and follows start to finish: list them, or print one with doc skills <name>. The first is oversized-files: what to do when a file-cap check names a file over its floor.
@@ -1172,9 +1176,19 @@ Arguments:
 - `--force` (flag) — Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).
 - `--auto-render` (flag) — Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render today) and commits any changes back, so they never sit stale on the default branch.
 
+### `gameright setup proof`
+
+The setup proof record in SETUP_NOTES.md (issue #539): the closing checks' verdicts stand while their inputs stand, so a returning session does not re-run what is already proved. --check recomputes each closing check's input fingerprint without running any check and renders per step PROVED (skip), STALE (naming the changed input group), FAILED (a recorded failure is never skipped), UNRECORDED, EXCLUDED (prove deps and the step-2 lookups, named in docs/adopting.md) or ABSENT (not in this install); --record runs only the STALE, FAILED and UNRECORDED steps and rewrites the machine-kept block between the gameright-proof markers. The installed gameright version is an input to every step: a version change invalidates the whole record. With neither flag, the read (--check) runs.
+
+Arguments:
+
+- `--root` (option, str) — Repo tree whose SETUP_NOTES.md carries the record (default: the project tree the working directory is in).
+- `--check` (flag) — Read only: recompute the fingerprints, render each step's state, run nothing (the default).
+- `--record` (flag) — Run the steps that are STALE, FAILED or UNRECORDED — never a PROVED one — and rewrite the proof block with their fresh verdicts and fingerprints.
+
 ### `gameright setup starter`
 
-Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution — protocol/refactorer.md, the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).
+Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution — protocol/refactorer.md, the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module; generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. SETUP_NOTES.md carries one machine-kept section the starter only frames: the proof block between the gameright-proof markers, which `setup proof` maintains. With --classify, print the classification worksheet for an existing corpus instead (writes nothing).
 
 Arguments:
 
@@ -1384,3 +1398,29 @@ Arguments:
 - `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused for the sources when --claims names them directly; file substrates still resolve against it.
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its claims: list wins over the top-level one. Unused when --claims names the sources directly.
 - `--claims` (option, str, repeatable) — A claims source to verify, named directly (a receipts batch, the checkpoint, any file carrying claims); repeatable. Overrides the configured claims: list, and the config is not loaded at all.
+
+## flow — The declared job cycle: GUIP steps as data — declare, toggle, and check the pipeline before it runs.
+
+### `gameright flow about`
+
+Describe the flow phase group and list its commands.
+
+Arguments: none.
+
+### `gameright flow check`
+
+Read the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) and judge its coherence before anything runs: PASS with the assembled plan — each step's owner, kind, language, and every need beside its source, skipped steps named as recorded absences — or a plain-words refusal naming every defect. No declaration is unverified, never a pass. The check runs no step and writes nothing.
+
+Arguments:
+
+- `--root` (option, str) — The tree whose pipeline is declared (default: the project tree the working directory is in).
+- `--config` (option, str) — The flow declaration to read, named directly: overrides the design/flow.yaml default.
+
+### `gameright flow steps`
+
+Render the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead.
+
+Arguments:
+
+- `--root` (option, str) — The tree whose pipeline is declared (default: the project tree the working directory is in).
+- `--config` (option, str) — The flow declaration to read, named directly: overrides the design/flow.yaml default.

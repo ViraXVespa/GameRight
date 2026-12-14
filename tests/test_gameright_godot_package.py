@@ -63,12 +63,13 @@ lint_definitions.register(registry)
 ship_definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
-    "doc changelog", "doc mcp", "doc routes", "doc skills",
+    "doc changelog", "doc mcp", "doc routes", "doc skills", "flow about", "flow check",
+    "flow steps",
     "lint about", "lint blanks", "lint move", "lint requal", "lint split",
     "look facade", "look scenes", "look scripts",
     "prove build", "prove deps", "prove dupes", "prove extract", "prove gd-load",
     "prove import", "prove script-cap", "prove smoke", "prove unused",
-    "prove warnscan", "setup about", "setup ci", "setup starter",
+    "prove warnscan", "setup about", "setup ci", "setup proof", "setup starter",
     "ship about", "ship check", "ship export", "ship mips",
     "ship notes", "ship postexport", "status about", "status active-check", "status claims-check", "status decisions-check", "status dispatch", "status dispatch-check", "status gates-check", "status gauges-check", "status lag-check", "status landing-check", "status mechanism-check", "status packet", "status receipts-check", "status report", "status rows-check", "status signal", "status verify-check",
 ], ids

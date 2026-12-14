@@ -24,6 +24,12 @@ tree, with no Godot runtime:
                 python + gdscript defaults) — the generic answer to
                 the Godot toolset's script-cap (issue #101)
     selftests   run a target repo's own selftests (demo: selftests)
+    cases       the tree's own declared prove cases
+                (design/prove_cases.yaml), rendered as the
+                routing table (issue #545, slice S1)
+    coverage    the declared cases counted against the tree's
+                code map: uncovered areas, unrouted cases, the
+                judge kinds in use (issue #545, slice S1)
     prove       diff-driven: pick the checks a change set needs, run
                 them, one verdict (demo: prove) — the selection is
                 the tree's own data where the tree declares it:
@@ -60,8 +66,11 @@ Layout (issue #307): each check family lives in its own module
 under this package — ``baselines`` (the size-baseline ratchet the
 two size checks share), ``docssize`` (docs-size and its --dupes
 mode), ``filecap``, ``loadgraph``, ``contracts``, ``catalogs``,
-``selftests``, ``ruleset`` (the prove ruleset reader) and
-``diffprove`` (the diff-driven selection engine). This module is
+``selftests``, ``ruleset`` (the prove ruleset reader),
+``diffprove`` (the diff-driven selection engine), ``cases``
+(the prove-cases declaration and its validation) and
+``casecoverage`` (the cases listing and the coverage read).
+This module is
 the thin composition: it re-exports every check and helper the
 families define, so the import paths this module has always
 offered keep working, and it holds the registry handlers at the
@@ -189,6 +198,22 @@ from .ruleset import (
     _rules_entry,
     _rules_tiers,
     prove_ruleset,
+)
+from .cases import (
+    PROVE_CASES_FILE,
+    CODE_MAP_FILE,
+    JUDGE_KINDS,
+    STATUS_TRIGGERS,
+    Case,
+    _cases_problem,
+    _case_entry,
+    prove_cases,
+    code_map_vocabulary,
+    cases_map_problem,
+)
+from .casecoverage import (
+    cases_listing,
+    prove_coverage,
 )
 from .diffprove import (
     _godot_tool,
@@ -400,3 +425,11 @@ def prove(ctx) -> tuple[str, dict]:
             gates=bool(getattr(ctx.args, "gates", False)),
         ),
     )
+
+
+def cases_cmd(ctx) -> tuple[str, dict]:
+    return _emit(ctx, cases_listing(_root(ctx)))
+
+
+def coverage_cmd(ctx) -> tuple[str, dict]:
+    return _emit(ctx, prove_coverage(_root(ctx)))

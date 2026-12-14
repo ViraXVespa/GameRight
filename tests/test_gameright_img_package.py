@@ -56,8 +56,9 @@ core_definitions.register(registry)
 definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
-    "doc changelog", "doc mcp", "doc routes", "doc skills", "img about", "img compare", "img info", "img key",
-    "img matte", "img remap", "prove deps", "setup about", "setup ci", "setup starter", "status about", "status active-check", "status claims-check", "status decisions-check", "status dispatch", "status dispatch-check", "status gates-check", "status gauges-check", "status lag-check", "status landing-check", "status mechanism-check", "status packet", "status receipts-check", "status report", "status rows-check", "status signal", "status verify-check",
+    "doc changelog", "doc mcp", "doc routes", "doc skills", "flow about", "flow check",
+    "flow steps", "img about", "img compare", "img info", "img key",
+    "img matte", "img remap", "prove deps", "setup about", "setup ci", "setup proof", "setup starter", "status about", "status active-check", "status claims-check", "status decisions-check", "status dispatch", "status dispatch-check", "status gates-check", "status gauges-check", "status lag-check", "status landing-check", "status mechanism-check", "status packet", "status receipts-check", "status report", "status rows-check", "status signal", "status verify-check",
 ], ids
 
 # Every handler in the partial registry resolves from core + this
