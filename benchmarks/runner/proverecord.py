@@ -17,7 +17,10 @@ One append-only record lives beside results.jsonl:
      "scenario" ("shared" | "solo" — the setup profile the tree
      was stood up under, the cross-programme scenario dimension),
      "rep", "agent_id", "model", "input_tokens",
-     "output_tokens", "total_tokens", "tool_calls", "steps",
+     "output_tokens", "total_tokens", "tool_calls", "steps"
+     (the agent's message count where the runtime attributes
+     usage per message; null on runs it records as one message —
+     tool_calls carries the action count there),
      "duration_seconds",
      "coverage" (the scorer's read of the shipped `prove
      coverage` on the finished tree: {"cases", "live", "skipped",
@@ -344,6 +347,8 @@ def render_summary(rows: list[dict]) -> str:
                 else "tokens unmeasured (see notes)"
             )
             missed = ", ".join(cor["mutations_missed"]) or "none"
+            steps = (f"steps {row['steps']}; "
+                     if row.get("steps") is not None else "")
             lines.append(
                 f"- rep {row['rep']}: {row['completion']} — "
                 f"usability {row['usability']}; coverage zeros "
@@ -355,7 +360,7 @@ def render_summary(rows: list[dict]) -> str:
                 f"{cor['clean_verdict']}; mutations "
                 f"{cor['mutations_caught']}/"
                 f"{cor['mutations_planted']} caught (missed: "
-                f"{missed}); {tokens}; steps {row.get('steps')}; "
+                f"{missed}); {tokens}; {steps}"
                 f"tool calls {row.get('tool_calls')}."
             )
         lines.append("")
