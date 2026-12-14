@@ -88,6 +88,11 @@ Godot-specific tooling:
 - The changelog mechanics are specified in
   [changelog/README.md](../changelog/README.md); the release
   record itself is [CHANGELOG.md](../CHANGELOG.md).
+- The benchmark suite's protocol — the arms, the subjects,
+  and the run-environment topology (one install per run,
+  owned by the run; job cells never install; check-env
+  verifies the placement before the prompt) — is
+  [benchmarks/README.md](../benchmarks/README.md).
 - The subpackage index — what each package in `packages/` is —
   lives at [packages/README.md](../packages/README.md).
 - The feature showcase site in [site/](../site/) is generated
