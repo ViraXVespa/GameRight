@@ -81,3 +81,14 @@ find = ["gh"]
 version_args = ["--version"]
 needed_by = "gameright status packet — the watched-repo issue and PR reads go through the gh CLI; without it every repo read degrades to a plain-words note in the packet (and no watermark moves) and everything else works"
 get = "Install the GitHub CLI from https://cli.github.com and keep it on PATH, then run `gh auth login` once."
+
+[godot]
+kind = "program"
+required = false
+find = ["godot"]
+env = "GODOT_BIN"
+home_glob = ".local/share/godot/Godot_v*-stable_linux.x86_64"
+version_args = ["--version"]
+min_version = "4"
+needed_by = "gameright setup proof — the gd-load step's input fingerprint carries the host Godot version, resolved through the deps system's shared finder; without a Godot on the machine that one fingerprint reads 'absent' (which is also what the gd-load check itself reports) and everything else works. The gameright-godot toolset declares the same dep required for its own gates."
+get = "Install Godot 4 (the game repos pin 4.7.2): download from https://godotengine.org/download, then either put `godot` on PATH or set GODOT_BIN to the binary."
