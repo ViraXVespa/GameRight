@@ -19,7 +19,7 @@
   },
   {
     "path": "README.md",
-    "bytes": 15932,
+    "bytes": 15933,
     "raises": [
       {
         "from": 13434,
@@ -50,18 +50,30 @@
         "to": 15932,
         "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
         "issue": "#586"
+      },
+      {
+        "from": 15932,
+        "to": 15933,
+        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
+        "issue": "#611"
       }
     ]
   },
   {
     "path": "ROADMAP.md",
-    "bytes": 15474,
+    "bytes": 16554,
     "raises": [
       {
         "from": null,
         "to": 15474,
         "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
         "issue": "#582"
+      },
+      {
+        "from": 15474,
+        "to": 16554,
+        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
+        "issue": "#611"
       }
     ]
   },
