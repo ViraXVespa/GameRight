@@ -13,7 +13,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 42231,
+    "bytes": 43143,
     "raises": [
       {
         "from": 35011,
@@ -47,7 +47,13 @@
       },
       {
         "from": 42107,
-        "to": 42231,
+        "to": 43019,
+        "reason": "Issue #552 S2: flowcheck.py grows by the experiment-descriptor machinery (parser, application read, handler wiring); test_flowstore.py is the slice's new suite",
+        "issue": "#552"
+      },
+      {
+        "from": 43019,
+        "to": 43143,
         "reason": "Issue #567: the starter's self-created root \u2014 _starter_root and the on-its-face note in starter.py, the --root help naming the exception in definitions.py, and the three pinning tests in test_starter.py. The growth is the fix and its pins, not new debt by drift.",
         "issue": "#567"
       }
@@ -59,12 +65,18 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
-    "bytes": 33444,
+    "bytes": 41602,
     "raises": [
       {
         "from": null,
         "to": 33444,
         "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+        "issue": "#552"
+      },
+      {
+        "from": 33444,
+        "to": 41602,
+        "reason": "Issue #552 S2: flowcheck.py grows by the experiment-descriptor machinery (parser, application read, handler wiring); test_flowstore.py is the slice's new suite",
         "issue": "#552"
       }
     ]
@@ -315,6 +327,18 @@
         "from": null,
         "to": 20995,
         "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+        "issue": "#552"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_flowstore.py",
+    "bytes": 17413,
+    "raises": [
+      {
+        "from": null,
+        "to": 17413,
+        "reason": "Issue #552 S2: flowcheck.py grows by the experiment-descriptor machinery (parser, application read, handler wiring); test_flowstore.py is the slice's new suite",
         "issue": "#552"
       }
     ]
