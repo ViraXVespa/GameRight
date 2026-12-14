@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.1 · registry: 118 commands · sha256: fb510537709da46a42381d3d4435aec0958ef80359aedd977de71b161aad27c0
+Producer: gameright 0.3.1 · registry: 118 commands · sha256: 4add136c0f66514b49fcd4668930dcfdcb994e665091477a72ed81db54bb04a5
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1205,7 +1205,7 @@ Lay down the design/protocol starter: the minimal core (slim AGENTS.md router se
 
 Arguments:
 
-- `--root` (option, str) — Repo tree to lay the starter into (default: the project tree the working directory is in).
+- `--root` (option, str) — Repo tree to lay the starter into (default: the project tree the working directory is in — or, in an empty directory with no project tree above it, the working directory itself: the starter creates its own root).
 - `--topic` (option, str) — Slug of the first design topic; names its door file design/<topic>.md (default: first-topic).
 - `--surface` (option, str, repeatable) — An actor surface to record in the AGENTS.md path table and the routes boot paths (repeatable; default: a single surface named 'default').
 - `--code-root` (option, str, repeatable) — A folder holding the project's own code, declared as code_roots in design/routes.yaml (repeatable; omitted: the checkers' default roots apply and no line is written).
