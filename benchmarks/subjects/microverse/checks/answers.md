@@ -19,10 +19,15 @@ The five questions a Job A run answers, fixed in
 ## The scoring key is scorer-side custody
 
 The fixed answers are scorer-side data (GameRight #483, owner's
-ruling 2026-12-13): they are **not in this repo**. This subject was
-authored after the ruling, so its key was never published — it
-lives in scorer-side custody from birth, outside this repo and
-outside any tree a run session is dispatched into, and the scoring
+ruling 2026-12-13): they live in scorer-side custody committed to
+this repo at `benchmarks/work/scorer-custody/` (the owner's
+corrected ruling the same day — the custody home is this repo,
+never a subject tree or a run tree, and never carried by a
+packaged install; the suite README's *Scoring keys* section is
+the canonical statement). This subject was
+authored after the ruling, so its key was never published in a
+subject tree — it
+lives in scorer-side custody from birth, outside any tree a run session is dispatched into, and the scoring
 route reads it from there when the hub scores a run. The run
 procedure never hands a session the custody path. A run succeeds
 only at 5/5; partial fractions are recorded in the run row's notes.
