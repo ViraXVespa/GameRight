@@ -95,7 +95,7 @@ installation a repo needs depends on who works in it, and
 a setup carries only what its scenario needs. Two
 profiles name the shapes. A profile is taken, not declared
 to a tool: the adopter follows its shape through the docs
-and the starter's module choices, and records the choice
+and module choices, and records the choice
 (with the omissions, and their reasons) in
 `SETUP_NOTES.md`'s "deliberately skipped" section — a
 profile's omissions are decisions, not holes.
@@ -134,7 +134,7 @@ Scenario selects the machinery; routes select the
 agent-facing files, declared in `design/routes.yaml`.
 The starter takes them as plan inputs
 (`--route local --agent grok-build`) and renders the
-agent-facing files from the declaration — route protocols,
+agent-facing files from it — route protocols,
 per-profile files, the Cloud route's Refactorer charter.
 [routes.md](routes.md) gives the full account.
 
