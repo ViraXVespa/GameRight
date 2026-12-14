@@ -50,15 +50,17 @@ declaration order — that order is the run order:
     checks:
       changelog:
         run: gameright doc changelog check
-        fix: Add the entry this change owes under
-          changelog/unreleased/, in the pool's shape.
+        fix: Add the entry this change owes under changelog/unreleased/, in the pool's shape.
         timeout: 120
 
 Each entry declares ``run:`` (the command) and
 ``fix:`` (the remediation its miss prints — required:
 a check whose miss prints no remediation is the
 paragraph this replaces, in data form), and may
-declare ``timeout:`` in seconds. Unknown keys at
+declare ``timeout:`` in seconds. Values are
+single-line: the subset has no wrapped form, so a
+long ``fix:`` stands whole on its own line, as the
+example shows. Unknown keys at
 either level, a missing ``run:``/``fix:``, or a
 ``timeout:`` that is not a positive whole number are
 config problems in plain words, and a malformed
@@ -171,7 +173,14 @@ def parse_declaration(text: str) -> tuple[list[dict], list[str]]:
     renders them as the refusal."""
     problems: list[str] = []
     scan = _subset_scan_problem(
-        text, "landing", lambda line: _clip(line, 80)
+        text,
+        "landing",
+        lambda line: _clip(line, 80),
+        remedy=(
+            "values are single-line: a wrapped value does not "
+            "continue on the next line, so the whole value "
+            "belongs on its key's line"
+        ),
     )
     if scan:
         return [], [f"the declaration is not readable: {scan}"]
