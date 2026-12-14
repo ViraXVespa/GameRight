@@ -1003,7 +1003,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/cases.py",
-    "bytes": 19545,
+    "bytes": 20202,
     "raises": [
       {
         "from": null,
@@ -1022,6 +1022,12 @@
         "to": 19545,
         "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
         "issue": "#545"
+      },
+      {
+        "from": 19545,
+        "to": 20202,
+        "reason": "issue #588: the colon-name refusal and its pinning tests grow cases.py and test_cases.py on baselined debt; the refusal text is the deliverable, trimmed before banking",
+        "issue": "#588"
       }
     ]
   },
@@ -1141,7 +1147,7 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_cases.py",
-    "bytes": 16828,
+    "bytes": 17874,
     "raises": [
       {
         "from": null,
@@ -1160,6 +1166,12 @@
         "to": 16828,
         "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
         "issue": "#545"
+      },
+      {
+        "from": 16828,
+        "to": 17874,
+        "reason": "issue #588: the colon-name refusal and its pinning tests grow cases.py and test_cases.py on baselined debt; the refusal text is the deliverable, trimmed before banking",
+        "issue": "#588"
       }
     ]
   },
