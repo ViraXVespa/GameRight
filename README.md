@@ -190,8 +190,9 @@ Set up GameRight in this game repo.
 
 1. Install it: `pip install gameright` (all toolsets). If this
    project is not a Godot project, install only the generic
-   toolsets instead: `pip install gameright-core gameright-look
-   gameright-prove gameright-doc gameright-media gameright-img`.
+   toolsets instead: `pip install gameright-look
+   gameright-prove gameright-doc gameright-media gameright-img`
+   (gameright-core comes with any of them).
    Install the latest published release: GameRight is
    latest-always, and a setup runs the current release — pin
    the version only if I ask for a pin; a pin is a project's
