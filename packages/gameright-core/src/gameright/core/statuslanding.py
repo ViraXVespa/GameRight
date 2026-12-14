@@ -173,14 +173,10 @@ def parse_declaration(text: str) -> tuple[list[dict], list[str]]:
     renders them as the refusal."""
     problems: list[str] = []
     scan = _subset_scan_problem(
-        text,
-        "landing",
-        lambda line: _clip(line, 80),
-        remedy=(
-            "values are single-line: a wrapped value does not "
-            "continue on the next line, so the whole value "
-            "belongs on its key's line"
-        ),
+        text, "landing", lambda line: _clip(line, 80),
+        remedy="values are single-line: a wrapped value does not "
+        "continue on the next line, so the whole value "
+        "belongs on its key's line",
     )
     if scan:
         return [], [f"the declaration is not readable: {scan}"]

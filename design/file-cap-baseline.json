@@ -183,7 +183,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/found.py",
-    "bytes": 58290
+    "bytes": 58736,
+    "raises": [
+      {
+        "from": 58290,
+        "to": 58736,
+        "reason": "issue #597: the subset scan's per-reader remedy parameter and its docstring, the landing docstring correction, and the two regression tests",
+        "issue": "#597"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/generate.py",
@@ -383,13 +391,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuslanding.py",
-    "bytes": 19306,
+    "bytes": 19585,
     "raises": [
       {
         "from": null,
         "to": 19306,
         "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
         "issue": "#538"
+      },
+      {
+        "from": 19306,
+        "to": 19585,
+        "reason": "issue #597: the subset scan's per-reader remedy parameter and its docstring, the landing docstring correction, and the two regression tests",
+        "issue": "#597"
       }
     ]
   },
@@ -675,13 +689,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statuslanding.py",
-    "bytes": 14844,
+    "bytes": 16637,
     "raises": [
       {
         "from": null,
         "to": 14844,
         "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
         "issue": "#538"
+      },
+      {
+        "from": 14844,
+        "to": 16637,
+        "reason": "issue #597: the subset scan's per-reader remedy parameter and its docstring, the landing docstring correction, and the two regression tests",
+        "issue": "#597"
       }
     ]
   },
