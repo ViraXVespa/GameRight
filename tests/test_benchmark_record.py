@@ -741,8 +741,8 @@ class BenchmarkRunnerPrepareTests(unittest.TestCase):
         # with-boot is a legal arm. A missing CLI fails the check
         # (exit 1), it is not an argparse rejection (exit 2).
         with mock.patch.object(sys, "argv",
-                               ["runner.py", "check-env", "--arm",
-                                "with-boot"]):
+                               ["runner.py", "check-env", "--subject",
+                                "attrs-boot", "--arm", "with-boot"]):
             with mock.patch.object(self.runner.shutil, "which",
                                    return_value=None):
                 out = io.StringIO()
@@ -815,12 +815,34 @@ class BenchmarkCheckEnvEvidenceTests(unittest.TestCase):
         self.script = _gameright_script()
 
     def _check_env(self, arm: str, mcp_server: str | None) -> tuple:
+        # check-env verifies the topology (issue #568): the fixture
+        # is a real run environment — a temp work root whose
+        # run-env's bin carries the tree's CLI as its own console
+        # script (a copy, as pip lays one down; a symlink would
+        # resolve out of the environment, which is the failure the
+        # topology check exists to name). The run declares the
+        # tree's own version via --expected-version.
+        import subprocess
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        work = Path(tmp.name)
+        run_bin = work / "attrs-boot" / "run-env" / "bin"
+        run_bin.mkdir(parents=True)
+        cli = run_bin / "gameright"
+        shutil.copy(self.script, cli)
+        cli.chmod(cli.stat().st_mode | 0o111)
+        version = self.runner.parse_version(
+            subprocess.run([self.script, "--version"],
+                           capture_output=True, text=True).stdout)
         args = mock.Mock()
         args.arm = arm
+        args.subject = "attrs-boot"
+        args.expected_version = version
         args.mcp_server = mcp_server
+        args.work_root = work
         out = io.StringIO()
         with mock.patch.object(self.runner.shutil, "which",
-                               return_value=self.script):
+                               return_value=str(cli)):
             with contextlib.redirect_stdout(out):
                 code = self.runner.cmd_check_env(args)
         return code, out.getvalue()

@@ -333,8 +333,13 @@ Pre-run checklist:
   chooses; the protocol measures the harness as actually shipped,
   both surfaces on.
 
-`runner.py check-env --arm <arm>` performs both halves of the
-check. The CLI half is the PATH/version probe above. The MCP half
+`runner.py check-env --subject <subject-id> --arm <arm>` performs
+both halves of the check. The CLI half is the topology probe
+above: the subject names the run, so check-env can find the run
+environment under the work root and the version the subject's
+record pins (a run that re-pins declares its version with
+`--expected-version`). A with arm named without its subject
+cannot be verified and refuses plainly. The MCP half
 is produced, not asserted (issue #480): check-env spawns the
 configured MCP server (`gameright doc mcp`, or the command named
 by `--mcp-server`), attaches to it over stdio, reads the catalog
@@ -723,7 +728,7 @@ clone instead of an adopted tree (the Microverse subject's
 Job A), the mechanics differ — a fresh pristine copy per cell,
 prepared as a without cell's tree is, the cell dispatched in
 place into it, the environment verified as a with arm
-(`check-env --arm with-boot`) — and that subject's job card
+(`check-env --subject <subject-id> --arm with-boot`) — and that subject's job card
 states them. It measures session orientation — the
 job every session starts with — where the code-change battery
 measures a work job. The two batteries' numbers are never

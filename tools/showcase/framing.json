@@ -42,6 +42,13 @@
         "doc-roadmap-check"
       ]
     },
+    "doc routes": {
+      "examples": [
+        "doc-routes"
+      ],
+      "package": "gameright-core",
+      "docs": "docs/routes.md"
+    },
     "doc task": {
       "produces": "Lists, shows and updates the shared task files in design/tasks/ — a task's state lives in the tree, where the next session finds it, not in a chat."
     },

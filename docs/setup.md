@@ -131,6 +131,12 @@ scenario and adjusts the installation itself is named
 follow-up work (issue #556), not a behaviour this page
 claims.
 
+## Which agents: routes
+
+Scenario selects the machinery; routes select the
+agent-facing files. A project declares its routes and
+profiles in `design/routes.yaml`: [routes.md](routes.md).
+
 ## The checks in CI
 
 Every check is a headless command with an exit code, so CI wiring

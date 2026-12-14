@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.1 · registry: 117 commands · sha256: 4d03133f55d9a3d7138fda9482ef70800d7319c24f2b07f6aafe7e00e36e6742
+Producer: gameright 0.3.1 · registry: 118 commands · sha256: fe501d0cb2753fff20f1b98f1b846419c97e15bea91b59d887693f3402e917a1
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1112,6 +1112,18 @@ Arguments:
 - `--stretch` (option, str) — Mark the group (pillar/milestone, no --title) or item (add/set) as stretch work beyond the plan: true sets it, false or empty clears it.
 - `--by` (option, str) — A group's display-only target date, YYYY-MM-DD (pillar/milestone, no --title; empty clears it).
 - `--want` (option, str) — The item's want text (add/set; empty clears it on set).
+
+### `gameright doc routes`
+
+Agent routes: the capability model that classifies an agent as Local, Cloud or Web — render the routes and agent profiles a tree declares under the boot section of design/routes.yaml, or classify an agent by answering the four capabilities (--reach, --code, --execution, --persistence, all four together).
+
+Arguments:
+
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
+- `--reach` (option, str) — Classify an agent: where it runs — local (the user's own environment), hosted (a provider workspace) or none (a chat surface with no environment).
+- `--code` (option, str) — Classify an agent: its code access — write, propose, emit or none.
+- `--execution` (option, str) — Classify an agent: whether it runs the project's tools itself — full, host-mediated or none.
+- `--persistence` (option, str) — Classify an agent: what survives between its sessions — workspace or session.
 
 ### `gameright doc skills`
 
