@@ -17,21 +17,27 @@
     "raises": [
       {
         "from": 13434,
-        "to": 15207,
-        "reason": "Issue #539's docs corrections legitimately grow the setup/adoption and benchmark docs they correct (route, environment, topology, MCP sections); the growth is the fix's own content",
-        "issue": "#539"
+        "to": 15157,
+        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+        "issue": "#543"
       }
     ]
   },
   {
     "path": "docs/core.md",
-    "bytes": 16288,
+    "bytes": 16851,
     "raises": [
       {
         "from": 15484,
-        "to": 16288,
-        "reason": "Issue #539's docs corrections legitimately grow the setup/adoption and benchmark docs they correct (route, environment, topology, MCP sections); the growth is the fix's own content",
-        "issue": "#539"
+        "to": 16047,
+        "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
+        "issue": "#543"
+      },
+      {
+        "from": 16047,
+        "to": 16851,
+        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+        "issue": "#543"
       }
     ]
   },
@@ -42,8 +48,8 @@
       {
         "from": null,
         "to": 13703,
-        "reason": "Issue #539's docs corrections legitimately grow the setup/adoption and benchmark docs they correct (route, environment, topology, MCP sections); the growth is the fix's own content",
-        "issue": "#539"
+        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+        "issue": "#543"
       }
     ]
   },
@@ -61,7 +67,15 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 22672
+    "bytes": 22913,
+    "raises": [
+      {
+        "from": 22672,
+        "to": 22913,
+        "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
+        "issue": "#543"
+      }
+    ]
   },
   {
     "path": "docs/roadmaps.md",
