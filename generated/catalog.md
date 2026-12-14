@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 118 commands · sha256: 1cfdc41ff91aa47badfc6e8651d191943f2e634e7ef33cf72101ee0f85394f3d
+Producer: gameright 0.3.2 · registry: 118 commands · sha256: 10f43d14d31a71b91c761e1f279c46292bf832151f1f47e1871d56de68d949d2
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -169,7 +169,7 @@ Arguments: none.
 
 ### `gameright prove coverage`
 
-Count a tree's declared prove cases against its code map and its verdict ledger: per area the live, skipped and disabled cases standing for it; the uncovered areas; the unrouted cases (no route that can fire in this tree); the unproved cases (never run, stale since their last verdict, or standing failed); the judge kinds in use. One of the four coverage zeros — unreached shot states — is not counted yet and is rendered as not-counted on the verdict's face. Nothing runs: this is a read over declarations and the ledger.
+Count a tree's declared prove cases against its code map and its verdict ledger: per area the live, skipped and disabled cases standing for it; the uncovered areas; the unrouted cases (no route that can fire in this tree); the unproved cases (never run, stale since their last verdict, or standing failed); the judge kinds in use; and the shot states the tree declares — reached when a proved shot case's flow stands for them, skipped when a reason is recorded, unreached and named otherwise. Nothing runs: this is a read over declarations, the ledger and the shot declarations.
 
 Arguments:
 

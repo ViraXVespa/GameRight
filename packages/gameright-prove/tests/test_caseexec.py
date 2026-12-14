@@ -109,13 +109,6 @@ class JudgeTests(unittest.TestCase):
         outcomes, _ = run(root, [parse(root)["suite"]])
         self.assertEqual(outcomes[0].verdict, "FAIL")
 
-    def test_shot_case_is_unrunnable_until_s3(self):
-        verdict, detail = self.verdict(
-            "    covers: [boot]\n    judge: shot\n    flow: camp-mark-matrix"
-        )
-        self.assertEqual(verdict, "UNRUNNABLE")
-        self.assertIn("S3", detail)
-
     def test_skipped_case_records_with_its_reason(self):
         root = make_tree(
             "cases:\n  later:\n    covers: [boot]\n"
