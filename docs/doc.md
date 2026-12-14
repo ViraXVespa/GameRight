@@ -10,6 +10,12 @@ everything requires lives there) and is covered in
 [core.md](core.md); the mechanics themselves are specified in
 [changelog/README.md](../changelog/README.md).
 
+These pages describe the current release. Where a page
+names a version, it records when a behaviour arrived; the
+behaviour stands in that version and every later one, and
+a defect recorded against an older release is history about
+that release, not a claim about a current install.
+
 ## The design-documentation system
 
 The doc group is one surface of a system, and it is worth
@@ -402,6 +408,13 @@ tree's `design/code-map.md` is one table — one row per system, live
 files as backtick-ticked paths, a bare basename inheriting the folder
 of the last full-path tick before it, a tick ending in `/` covering
 its folder's children.
+
+A system is one part of the project with a job of its own —
+the files that work together on one capability. A new file
+joins the row of the system whose job it does, and earns a
+new row only when it starts a job no existing row owns; a
+file stands in exactly one row, which the check's DUPLICATE
+finding enforces.
 
 ```
 gameright doc code-map check --root ~/path/to/game-repo

@@ -26,6 +26,14 @@ ordered path, each step's page named:
    rule for not-yet-existing projects).
 3. **Finish the machine setup:** `gameright prove deps`
    until it says `RESULT PASS` ([setup.md](setup.md)).
+   The gate keeps failing while any required dep is missing,
+   and by its measure the setup is not finished — but a
+   missing dep blocks only the commands that name it (the
+   gate's output says which dep each command needs, and each
+   such command fails in plain words when run). A project
+   that uses none of those commands records the absence in
+   its setup record as a deliberate skip and proceeds;
+   re-run the gate when the machine changes.
 4. **Lay down the project's system:** `gameright setup
    starter`, run in the project directory (or with `--root`
    naming it — the same run either way). Its prerequisites
@@ -74,10 +82,16 @@ ordered path, each step's page named:
 7. **Then grow.** As the first code lands: the code map's
    first row is authored by hand (adopting.md's step 4), and
    `gameright setup ci --check` goes stale as new capped
-   surfaces appear — re-run `gameright setup ci --force` to
-   regenerate the workflow; that staleness is the expected
-   consequence of the tree growing, not a failure of the
-   lay-down.
+   surfaces appear. The check's message names none of its
+   three causes, but the cause is readable from the two
+   texts it compares: a workflow header version behind the
+   version the check's RESULT line names is the version
+   cause; a job set differing from the RESULT line's
+   surfaces is the surfaces cause; header and jobs matching
+   while the content still differs is a hand edit.
+   Re-run `gameright setup ci --force` to regenerate the
+   workflow; that staleness is the expected consequence of
+   the tree growing, not a failure of the lay-down.
 
 The rest of this page describes the end state that route
 produces, section by section.
@@ -118,7 +132,10 @@ established:
   context` assembles its packets from a tree's declared
   sources — routes, codemap, the catalog, README/CONVENTIONS,
   and the Markdown under `design/` — naming any source that is
-  absent rather than erroring.
+  absent rather than erroring. The declaration is one line —
+  `code_roots: [src]` — and the default roots hold whatever
+  code the project puts there: `scripts/` holds Python
+  modules as legitimately as GDScript.
 - **`protocol/`** — the project's working rules: operating
   procedures, machine protocols, checklists, and standing
   discipline, with its own `README.md` index. (The

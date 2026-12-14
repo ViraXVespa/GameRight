@@ -130,6 +130,11 @@ applicable rather than silently unmet. DepthDriver is the
 project whose adoption asked the question (issue #132);
 attrs, below, is the worked example that satisfies the tier.
 
+These pages describe the current release; where a page
+names a version below, it records when a behaviour arrived,
+and the behaviour stands in that version and every later
+one.
+
 ## Known seams
 
 Named plainly, because a portable claim that hides its seams
