@@ -7,8 +7,13 @@ checkout); a module no distribution carries has no judge; the CLI
 refuses a gated verdict whose judge cannot be named — in plain
 words, before the handler runs — and a gated verdict that runs
 carries judged_by / judge_version / judge_via on its RESULT line.
+Both dispatch paths pass through the one invocation layer
+(judge.dispatch), so the MCP server gates and stamps identically
+(issue #533): the parity pins below hold the two doors' payloads
+byte-identical, named judge and unnamed alike.
 """
 import io
+import json
 import sys
 import tempfile
 import unittest
@@ -18,7 +23,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from gameright.core import __version__, cli, judge
+from gameright.core import __version__, cli, judge, mcp
 from gameright.core import registry as registry_module
 from gameright.core.registry import Command, Registry
 
@@ -224,6 +229,81 @@ class DispatchGateTests(unittest.TestCase):
         code, lines = self.run_cli(["prove", "about"], records=[])
         self.assertEqual(code, 0, lines)
         self.assertEqual(lines[-1], "RESULT INFO group=prove")
+
+
+class DispatchParityTests(unittest.TestCase):
+    """CLI vs MCP payload parity for a gated verdict (issue #533).
+
+    The fixture prove command is dispatched through cli.main and
+    through the MCP server with the metadata seam fixtured both
+    ways: the two doors' payloads must be byte-identical — the
+    stamp present (exactly once) when a judge is named, the refusal
+    (and a handler that never ran) when none is.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        (self.root / "fake_checks.py").write_text(HANDLER_SOURCE, encoding="utf-8")
+        sys.path.insert(0, str(self.root))
+        self.addCleanup(lambda: sys.path.remove(str(self.root)))
+        self.addCleanup(lambda: sys.modules.pop("fake_checks", None))
+
+    def run_both(self, records):
+        import fake_checks
+
+        fake_checks.RAN.clear()
+        with mock.patch.object(
+            registry_module, "_provider_registrars",
+            return_value=[_fake_prove_provider()],
+        ), mock.patch.object(judge, "dist_records", return_value=records):
+            stream = io.StringIO()
+            cli_code = cli.main(
+                ["prove", "fixture-check"], stream=stream, log_root=self.root
+            )
+            cli_text = stream.getvalue()
+            registry = registry_module.load_registry()
+            # The fixture command is unclassified in the ACCESS
+            # table, so it counts as writing: serve with write on.
+            server = mcp.Server(registry, write=True)
+            line = json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "gameright_prove",
+                        "arguments": {"op": "fixture-check"},
+                    },
+                }
+            )
+            reply = json.loads(server.handle(line))
+        result = reply["result"]
+        mcp_text = result["content"][0]["text"]
+        mcp_code = 1 if result.get("isError") else 0
+        return cli_code, cli_text, mcp_code, mcp_text, fake_checks.RAN
+
+    def test_named_judge_payloads_are_byte_identical(self):
+        records = [_record("gameright-fake", files={"fake_checks.py"})]
+        cli_code, cli_text, mcp_code, mcp_text, ran = self.run_both(records)
+        self.assertEqual(cli_code, 0, cli_text)
+        self.assertEqual(mcp_code, 0, mcp_text)
+        self.assertEqual(ran, [True, True])  # the handler ran by both doors
+        self.assertEqual(cli_text, mcp_text)
+        self.assertEqual(cli_text.count("judged_by="), 1)
+        self.assertIn(
+            "judged_by=gameright-fake judge_version=1.2.3 judge_via=installed",
+            cli_text.splitlines()[-1],
+        )
+
+    def test_unnamed_judge_refuses_identically_by_both_doors(self):
+        cli_code, cli_text, mcp_code, mcp_text, ran = self.run_both(records=[])
+        self.assertEqual(cli_code, 1, cli_text)
+        self.assertEqual(mcp_code, 1, mcp_text)
+        self.assertEqual(ran, [])  # the handler never ran, either door
+        self.assertEqual(cli_text, mcp_text)
+        self.assertIn("error=judge-unnamed", cli_text.splitlines()[-1])
 
 
 class RealInstallTests(unittest.TestCase):

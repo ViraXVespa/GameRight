@@ -21,15 +21,17 @@ surface judges legitimately), but nameability plus coverage:
   source checkout the module was imported from, ``installed`` when
   the distribution's recorded files carry the module. No installed
   distribution carries the module → no judge (``None``).
-- The gate (``verdict_gate``, applied by the CLI to the prove
-  group's verdict commands and by the doc roadmap handler to its
-  ``check`` action) refuses in plain words, before the handler
-  runs, when there is no judge: a check whose code no installed
-  distribution names issues no verdict. A gated verdict that does
-  run carries the judge on its RESULT line — ``judged_by``,
-  ``judge_version``, ``judge_via`` — so the wrapper or reader
-  holding the verdict can weigh it against the install that made
-  it.
+- The gate (``dispatch``, the one handler-invocation layer both
+  dispatch paths — the CLI and the MCP server — pass through, so a
+  verdict means the same thing by either door) refuses in plain
+  words, before the handler runs, when there is no judge: a check
+  whose code no installed distribution names issues no verdict. A
+  gated verdict that does run carries the judge on its RESULT
+  line — ``judged_by``, ``judge_version``, ``judge_via`` — so the
+  wrapper or reader holding the verdict can weigh it against the
+  install that made it. (The doc roadmap handler gates its own
+  ``check`` action in-handler; the dispatch gate binds only the
+  prove group, so no verdict is stamped twice.)
 
 The metadata reads sit behind a seam (``records``) so the tests can
 fixture a host, in the deps module's style.
@@ -43,7 +45,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from .found import Found
+from .found import Found, RootRefusal
 from .registry import GROUP_PROVIDERS
 
 #: The handler every group's ``about`` listing shares. An about
@@ -230,6 +232,45 @@ def verdict_fields(judge: Judge) -> dict:
         "judge_version": judge.version,
         "judge_via": judge.via,
     }
+
+
+def dispatch(command, handler, ctx) -> tuple[str, dict]:
+    """Invoke one command's handler under the judging-installs gate.
+
+    The shared handler-invocation layer: the CLI's dispatch and the
+    MCP server's dispatch both call the handler through here, so a
+    verdict is gated and stamped identically by either door (issue
+    #533 — the MCP path used to serve prove verdicts bare). A gated
+    command (``is_verdict_command``) whose judge cannot be named
+    refuses in plain words before the handler runs; a gated verdict
+    that runs carries its judge in its fields. A handler's no-root
+    refusal (``RootRefusal``) answers the same way by either door.
+    Commands the gate does not bind pass through untouched — and a
+    handler that gates itself (the doc roadmap ``check``) is never
+    stamped a second time, because the gate binds only the prove
+    group.
+    """
+    gated = is_verdict_command(command)
+    identity = None
+    if gated:
+        module_name = command.handler.partition(":")[0]
+        identity = judge_for(module_name)
+        if identity is None:
+            refusal = unnamed_refusal(command, module_name)
+            ctx.out.extend(refusal.lines)
+            return refusal.status, refusal.fields
+    try:
+        status, fields = handler(ctx)
+    except RootRefusal as exc:
+        # No --root and no project tree under the working
+        # directory: the handler refused before reading or
+        # writing anything (issue #137). A plain-words FAIL,
+        # never an invented root.
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-root"}
+    if gated:
+        fields = {**fields, **verdict_fields(identity)}
+    return status, fields
 
 
 def unnamed_refusal(command, module_name: str) -> Found:
