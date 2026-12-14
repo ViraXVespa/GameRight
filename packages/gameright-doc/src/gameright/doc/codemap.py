@@ -793,6 +793,19 @@ def _unlistable(lines: list[str], fields0: dict, problem: str) -> Found:
     )
 
 
+def _no_rows_refusal(system: str, remedy: str) -> list[str]:
+    """The unknown-system lines when the map carries no rows at
+    all: the systems list would render empty, which reads as a
+    rendering bug (issue #585) — name the state and the
+    hand-authoring remedy instead (the first row is hand-authored
+    and the tools cannot create it; issue #539)."""
+    return [
+        f"No system row matches {system!r}: the code map has no rows.",
+        "Author the first row by hand in the map's table (one row "
+        f"per system, its paths ticked); {remedy}",
+    ]
+
+
 def build_patch(
     root: Path,
     system: str,
@@ -842,11 +855,18 @@ def build_patch(
     row = find_system(rows, system)
     lines = [f"# code-map patch: {system}", f"root: {root}"]
     if row is None:
-        choices = ", ".join(system_choices(rows, system))
-        lines += [
-            f"No system row matches {system!r}.",
-            f"systems: {choices}",
-        ]
+        if rows:
+            choices = ", ".join(system_choices(rows, system))
+            lines += [
+                f"No system row matches {system!r}.",
+                f"systems: {choices}",
+            ]
+        else:
+            lines += _no_rows_refusal(
+                system,
+                "patch maintains existing rows and cannot create "
+                "the first.",
+            )
         return Found(
             lines=lines,
             status="FAIL",
@@ -1018,10 +1038,13 @@ def build_sweep(root: Path, system: str = "") -> Found:
         f"root: {root}",
     ]
     if system and not targets:
-        lines += [
-            f"No system row matches {system!r}.",
-            "systems: " + ", ".join(system_choices(rows, system)),
-        ]
+        if rows:
+            lines += [
+                f"No system row matches {system!r}.",
+                "systems: " + ", ".join(system_choices(rows, system)),
+            ]
+        else:
+            lines += _no_rows_refusal(system, "then run the sweep again.")
         return Found(
             lines=lines,
             status="FAIL",
