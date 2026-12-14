@@ -25,24 +25,36 @@
   },
   {
     "path": "docs/core.md",
-    "bytes": 16288,
+    "bytes": 17806,
     "raises": [
       {
         "from": 15484,
         "to": 16288,
         "reason": "Issue #539's docs corrections legitimately grow the setup/adoption and benchmark docs they correct (route, environment, topology, MCP sections); the growth is the fix's own content",
         "issue": "#539"
+      },
+      {
+        "from": 16288,
+        "to": 17806,
+        "reason": "Issue #539's docs: the setup proof command section (core.md), the proof-record flow (adopting.md), the scenario profiles (setup.md) and the route's record step (game-setup.md) legitimately grow the docs they complete",
+        "issue": "#539"
       }
     ]
   },
   {
     "path": "docs/game-setup.md",
-    "bytes": 13703,
+    "bytes": 14030,
     "raises": [
       {
         "from": null,
         "to": 13703,
         "reason": "Issue #539's docs corrections legitimately grow the setup/adoption and benchmark docs they correct (route, environment, topology, MCP sections); the growth is the fix's own content",
+        "issue": "#539"
+      },
+      {
+        "from": 13703,
+        "to": 14030,
+        "reason": "Issue #539's docs: the setup proof command section (core.md), the proof-record flow (adopting.md), the scenario profiles (setup.md) and the route's record step (game-setup.md) legitimately grow the docs they complete",
         "issue": "#539"
       }
     ]
