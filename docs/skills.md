@@ -15,15 +15,40 @@ facade, with no behaviour change, proved before and after.
 ```sh
 gameright doc skills                    # list the bundled skills
 gameright doc skills oversized-files    # print one, whole
+gameright doc skills --route web        # list only the skills serving web
+gameright doc skills oversized-files --route web   # print its web form
 ```
 
-The list names each skill, its version, and the line that
-says when it applies. Printing a skill gives its full text —
-skills are sized to print entire inside the tool contract's
-stdout budget, never truncated. The same surface is on the
-MCP server as the `skills` op of the `gameright_doc` root
-(read-only), so an agent attached over MCP discovers it
-through `orient` like every other op.
+The list names each skill, its version, the routes it
+serves, and the line that says when it applies. Printing a
+skill gives its full text — skills are sized to print
+entire inside the tool contract's stdout budget, never
+truncated. The same surface is on the MCP server as the
+`skills` op of the `gameright_doc` root (read-only), so an
+agent attached over MCP discovers it through `orient` like
+every other op.
+
+## Routes: one store, three kinds of agent
+
+Agents differ in what they can do — a **local** agent edits
+a checkout where it runs, a **cloud** agent works a hosted
+workspace, a **web** agent is a chat interface that cannot
+touch code at all ([the route model](routes.md)). A skill
+declares the routes it serves on its `Routes:` header line;
+no line means it serves all three. Asking with `--route`
+filters the list to the skills serving that route, and
+printing a skill for a route serves that route's **variant
+file** where one stands — a whole second form of the
+procedure, written for what that route's agent can actually
+do — and otherwise the base form; the result line says
+which form it served. Asking with no route named returns
+the base form, exactly as a route-blind caller has always
+been served. The first variant is `oversized-files`' web
+form: the base procedure drives checks and moves code,
+which a web agent cannot do, so the web form emits the
+split instead — the inventory, the plan, and every
+resulting file whole, as artefacts for a code-capable hand
+to apply.
 
 Load a skill when its applies-when line matches the work in
 front of you, then follow it as written: a skill is
@@ -77,9 +102,22 @@ Skill: <name — the filename without .md>
 Version: <integer — bumped whenever the text changes>
 Applies when: <one line — the trigger, in plain words>
 Summary: <one line>
+Routes: <optional — the routes served: local, cloud, web>
 
 <the procedure>
 ```
+
+The `Routes:` line is the one optional header line. Its
+vocabulary is closed — `local`, `cloud`, `web` — and the
+store refuses anything else in plain words: routes, never
+agent brands. A variant file is named `<name>.<route>.md`
+beside its base; its `Skill:` line names the base skill and
+its `Routes:` line names only its own route, while the
+base's `Routes:` line names every route the skill serves,
+variants included. A variant is a whole skill under the
+same budgets, never a patch over the base text — where the
+routes need materially different *operations* rather than
+different forms, that is two skills, not a variant.
 
 Two budgets keep a skill loadable whole, and the test suite
 enforces both: at most **4,000 bytes** and at most **30
@@ -102,4 +140,7 @@ assumed: the skills programme keeps a benchmark corpus
 summary) recording with-skill and without-skill runs of the
 operations the skills cover — tokens, steps, extra reads and
 completion — so a skill that does not streamline its
-operation is a measured fact, not an opinion.
+operation is a measured fact, not an opinion. Runs are
+measured per skill × route served, and each row records the
+route it exercised; rows from before the route dimension
+carry none and stand unrewritten.
