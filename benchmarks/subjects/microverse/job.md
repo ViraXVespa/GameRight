@@ -45,12 +45,12 @@ runtime leans on external AI APIs, and no question touches them.
   with `runner.py check-env --arm with-boot` (the CLI-present rule
   of the other with arms, plus the topology resolution test: the
   CLI answers at the recorded version and resolves to the run's own
-  install). The install it finds is the run environment's install:
-  made by the run's setup sessions if they have run; if no setup
-  session has run yet in this run, the hub installs the recorded
-  version into the run environment before the with-boot cells, as
-  environment preparation — not a setup session, carrying no setup
-  cost, and never done by a cell.
+  install). The install it finds is the run environment's install,
+  made under the suite README's rule for a run whose setups stand
+  (The setup phase, *The install when a setup stands*): the
+  version this subject's record pins for the run, installed by
+  the hub as environment preparation before the with-boot cells
+  if no setup session has run in this run — never by a cell.
 - **Scoring:** correctness first, against the fixed key — which is
   scorer-side custody (GameRight #483): the key lives in the
   custody home committed to this repo
