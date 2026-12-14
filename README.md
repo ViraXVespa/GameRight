@@ -266,6 +266,9 @@ local content pipeline the game's art and data are made with.
 
 - [docs/](docs/README.md) — the usage documentation, one page
   per toolset.
+- [docs/job-cycle.md](docs/job-cycle.md) — the job cycle
+  (Gather, Understand, Implement, Prove): how a piece of work
+  is run in a GameRight tree.
 - [generated/catalog.md](generated/catalog.md) — the full command
   catalog, generated from the registry (with
   `generated/mcp_tools.json`, the MCP tool list).
