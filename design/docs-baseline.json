@@ -43,7 +43,7 @@
   },
   {
     "path": "docs/core.md",
-    "bytes": 19626,
+    "bytes": 19646,
     "raises": [
       {
         "from": 15484,
@@ -68,12 +68,18 @@
         "to": 19626,
         "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
         "issue": "#569"
+      },
+      {
+        "from": 19626,
+        "to": 19646,
+        "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
+        "issue": "#579"
       }
     ]
   },
   {
     "path": "docs/game-setup.md",
-    "bytes": 14230,
+    "bytes": 14311,
     "raises": [
       {
         "from": null,
@@ -92,6 +98,12 @@
         "to": 14230,
         "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
         "issue": "#569"
+      },
+      {
+        "from": 14230,
+        "to": 14311,
+        "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
+        "issue": "#579"
       }
     ]
   },
