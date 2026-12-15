@@ -109,7 +109,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 22497,
+    "bytes": 23017,
     "raises": [
       {
         "from": 15484,
@@ -369,7 +369,7 @@
  },
  {
     "path": "docs/skills.md",
-    "bytes": 27551,
+    "bytes": 28098,
     "raises": [
       {
         "from": null,

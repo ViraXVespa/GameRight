@@ -26,10 +26,12 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from gameright.core import __version__, definitions, setupproof, starter
+from gameright.core import (
+    __version__, definitions, scenarioprofile, setupproof, starter,
+)
 from gameright.core.contract import Reporter
 from gameright.core.registry import (
-    GROUP_NAMES, Command, Context, Registry, load_registry,
+    GROUP_NAMES, Arg, Command, Context, Registry, load_registry,
 )
 
 
@@ -281,6 +283,238 @@ class HandlerTests(unittest.TestCase):
             status, fields, text = call_proof(root, registry)
             self.assertEqual(status, "INFO")
             self.assertIn("FAILED", text)
+
+
+def run_registry(with_look: bool = True) -> Registry:
+    # Core's own definitions (setup proof itself, prove
+    # deps, the changelog step, the status coordination
+    # steps), then dummies for the steps other toolsets
+    # own — the proof machinery is what is exercised;
+    # _run_cli is faked, so no dummy's handler ever runs.
+    registry = Registry()
+    definitions.register(registry)
+    for _step_id, argv, _key in setupproof.STEPS:
+        if (argv[0], argv[1]) == ("doc", "changelog"):
+            continue
+        registry.register(Command(
+            name=argv[1], group=argv[0], help="dummy",
+            handler="gameright.core.setupproof:proof", args=(),
+        ))
+    if with_look:
+        registry.register(Command(
+            name="xref", group="look", help="dummy",
+            handler="gameright.core.setupproof:proof",
+            args=(Arg("pattern", kind="positional"), Arg("root")),
+        ))
+        registry.register(Command(
+            name="context", group="look", help="dummy",
+            handler="gameright.core.setupproof:proof",
+            args=(Arg("target", kind="positional"), Arg("root")),
+        ))
+    return registry
+
+
+def bare_registry() -> Registry:
+    # Only setup proof itself, the changelog step and the
+    # recorded steps' dummies: prove deps and the lookups
+    # are absent from this install.
+    full = Registry()
+    definitions.register(full)
+    registry = Registry()
+    registry.register(full.get("setup", "proof"))
+    registry.register(full.get("doc", "changelog"))
+    for _step_id, argv, _key in setupproof.STEPS:
+        if (argv[0], argv[1]) == ("doc", "changelog"):
+            continue
+        registry.register(Command(
+            name=argv[1], group=argv[0], help="dummy",
+            handler="gameright.core.setupproof:proof", args=(),
+        ))
+    return registry
+
+
+def call_run(root: Path, registry, **flags):
+    command = registry.get("setup", "proof")
+    values = {"root": str(root), "check": False, "record": False,
+              "run": False, "name": None, "keyword": None}
+    values.update(flags)
+    out = Reporter(io.StringIO())
+    ctx = Context(command, SimpleNamespace(**values), out, registry)
+    status, fields = setupproof.proof(ctx)
+    return status, fields, "\n".join(out.buffered)
+
+
+def fake_runner(calls: list, failures=()):
+    def fake_run_cli(argv, prefix="gameright-starter-"):
+        calls.append(list(argv))
+        if " ".join(argv[:2]) in failures:
+            return 1, ["RESULT FAIL judged"]
+        return 0, ["RESULT PASS judged"]
+    return fake_run_cli
+
+
+class RunTests(unittest.TestCase):
+    def test_excluded_argv_carries_the_sessions_choices(self):
+        choices = {"name": "app", "keyword": "routing"}
+        self.assertEqual(
+            setupproof.excluded_argv("look xref", choices),
+            ["look", "xref", "app"],
+        )
+        self.assertEqual(
+            setupproof.excluded_argv("look context", choices),
+            ["look", "context", "routing"],
+        )
+        self.assertEqual(
+            setupproof.excluded_argv("prove deps", choices),
+            ["prove", "deps"],
+        )
+        self.assertEqual(
+            setupproof.excluded_argv("status claims-check", choices),
+            ["status", "claims-check"],
+        )
+
+    def test_run_closes_the_set_on_a_first_adoption(self):
+        tmp, root = make_tree(BASE_FILES)
+        self.addCleanup(tmp.cleanup)
+        calls: list = []
+        with mock.patch.object(starter, "_run_cli", fake_runner(calls)):
+            status, fields, text = call_run(
+                root, run_registry(), run=True,
+                name="app", keyword="routing",
+            )
+        self.assertEqual(status, "PASS")
+        self.assertEqual(fields["ran"], len(setupproof.STEPS))
+        self.assertEqual(fields["excluded_ran"], 3)
+        heads = [tuple(c[:2]) for c in calls]
+        for _step_id, argv, _key in setupproof.STEPS:
+            self.assertIn((argv[0], argv[1]), heads)
+        self.assertIn(("prove", "deps"), heads)
+        # The lookups run on the session's named choices,
+        # with --root appended (their commands declare one);
+        # deps declares none and takes none.
+        self.assertIn(["look", "xref", "app", "--root", str(root)], calls)
+        self.assertIn(
+            ["look", "context", "routing", "--root", str(root)], calls)
+        self.assertIn(["prove", "deps"], calls)
+        self.assertIn("reads proved", text)
+        parsed = setupproof.parse_block(
+            (root / "SETUP_NOTES.md").read_text(encoding="utf-8"))
+        self.assertEqual(len(parsed["steps"]), len(setupproof.STEPS) + 3)
+
+    def test_run_stands_on_proved_and_reruns_only_the_never_skipped(self):
+        tmp, root = make_tree(BASE_FILES)
+        self.addCleanup(tmp.cleanup)
+        registry = run_registry()
+        calls: list = []
+        with mock.patch.object(starter, "_run_cli", fake_runner(calls)):
+            status, _fields, _text = call_run(root, registry, record=True)
+            self.assertEqual(status, "PASS")
+            calls.clear()
+            status, fields, text = call_run(
+                root, registry, run=True, name="app", keyword="routing",
+            )
+        self.assertEqual(status, "PASS")
+        self.assertEqual(fields["ran"], 0)
+        self.assertEqual(fields["excluded_ran"], 3)
+        heads = [tuple(c[:2]) for c in calls]
+        self.assertEqual(
+            heads, [("prove", "deps"), ("look", "xref"), ("look", "context")])
+        self.assertIn("stands PROVED", text)
+
+    def test_run_names_a_failing_never_skipped_step(self):
+        tmp, root = make_tree(BASE_FILES)
+        self.addCleanup(tmp.cleanup)
+        calls: list = []
+        with mock.patch.object(
+            starter, "_run_cli", fake_runner(calls, failures={"prove deps"})
+        ):
+            status, fields, text = call_run(
+                root, run_registry(), run=True,
+                name="app", keyword="routing",
+            )
+        self.assertEqual(status, "FAIL")
+        self.assertEqual(fields["failed"], "prove deps")
+        self.assertIn("does not read proved", text)
+        self.assertIn("prove deps", text)
+
+    def test_run_names_a_failing_recorded_step(self):
+        tmp, root = make_tree(BASE_FILES)
+        self.addCleanup(tmp.cleanup)
+        calls: list = []
+        with mock.patch.object(
+            starter, "_run_cli",
+            fake_runner(calls, failures={"doc changelog"}),
+        ):
+            status, fields, text = call_run(
+                root, run_registry(), run=True,
+                name="app", keyword="routing",
+            )
+        self.assertEqual(status, "FAIL")
+        self.assertEqual(fields["failed"], "doc changelog next")
+        self.assertIn("does not read proved", text)
+
+    def test_run_refuses_without_the_lookup_choices(self):
+        tmp, root = make_tree(BASE_FILES)
+        self.addCleanup(tmp.cleanup)
+        before = (root / "SETUP_NOTES.md").read_text(encoding="utf-8")
+        calls: list = []
+        with mock.patch.object(starter, "_run_cli", fake_runner(calls)):
+            status, fields, text = call_run(root, run_registry(), run=True)
+        self.assertEqual(status, "FAIL")
+        self.assertEqual(fields["error"], "run-arguments")
+        self.assertEqual(calls, [])
+        self.assertIn("Nothing ran", text)
+        self.assertEqual(
+            (root / "SETUP_NOTES.md").read_text(encoding="utf-8"), before)
+
+    def test_run_refuses_combined_modes(self):
+        tmp, root = make_tree(BASE_FILES)
+        self.addCleanup(tmp.cleanup)
+        calls: list = []
+        with mock.patch.object(starter, "_run_cli", fake_runner(calls)):
+            status, fields, _text = call_run(
+                root, run_registry(), run=True, check=True,
+                name="app", keyword="routing",
+            )
+        self.assertEqual(status, "FAIL")
+        self.assertEqual(fields["error"], "run-combines")
+        self.assertEqual(calls, [])
+
+    def test_run_absent_lookups_take_no_part_and_need_no_choices(self):
+        tmp, root = make_tree(BASE_FILES)
+        self.addCleanup(tmp.cleanup)
+        registry = bare_registry()
+        calls: list = []
+        with mock.patch.object(starter, "_run_cli", fake_runner(calls)):
+            status, fields, text = call_run(root, registry, run=True)
+        self.assertEqual(status, "PASS")
+        self.assertEqual(fields["excluded_ran"], 0)
+        self.assertIn("look xref: ABSENT", text)
+        self.assertIn("look context: ABSENT", text)
+        self.assertIn("prove deps: ABSENT", text)
+
+    def test_run_shared_tree_runs_the_coordination_steps(self):
+        files = dict(BASE_FILES)
+        files["SETUP_NOTES.md"] = (
+            "# Setup notes\n\nThe record.\n\n"
+            + scenarioprofile.render_block(
+                "shared", "2026-12-15T00:00:00+00:00")
+            + "\n"
+        )
+        tmp, root = make_tree(files)
+        self.addCleanup(tmp.cleanup)
+        calls: list = []
+        with mock.patch.object(starter, "_run_cli", fake_runner(calls)):
+            status, fields, text = call_run(
+                root, run_registry(), run=True,
+                name="app", keyword="routing",
+            )
+        self.assertEqual(status, "PASS")
+        self.assertEqual(fields["excluded_ran"], 6)
+        heads = [tuple(c[:2]) for c in calls]
+        for name in ("claims-check", "decisions-check", "gates-check"):
+            self.assertIn(("status", name), heads)
+        self.assertIn("the shared profile", text)
 
 
 class IntegrationTests(unittest.TestCase):

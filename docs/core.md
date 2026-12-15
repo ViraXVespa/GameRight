@@ -408,6 +408,8 @@ installed gameright version as an input to every step.
 ```
 gameright setup proof            # --check: read the record, run nothing
 gameright setup proof --record   # run only the owed steps, rewrite the record
+gameright setup proof --run --name <name> --keyword <word>
+                                 # run the closing set whole
 ```
 
 `--check` recomputes the fingerprints without running any
@@ -420,8 +422,16 @@ command is not in this install). `--record` runs exactly
 the STALE, FAILED and UNRECORDED steps and rewrites the
 block; a PROVED step is never re-run, and a gameright
 version change invalidates the whole record at once.
-The per-step input table and the returning-session flow
-are closing-checks.md's proof-record section.
+`--run` runs the closing set whole: the owed recorded
+steps, recorded as they run (PROVED steps stand), and
+every never-skipped step with it — `prove deps`, the
+two lookups on the session's `--name`/`--keyword`
+choices, and a shared tree's coordination steps — each
+verdict printed as rendered, closing PASS when every
+step that took part rendered healthy and FAIL naming
+the steps that did not. The per-step input table and
+the returning-session flow are closing-checks.md's
+proof-record section.
 
 ## `gameright status packet`: the report-ready progress packet
 
