@@ -1397,7 +1397,7 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_botstatus.py",
-    "bytes": 24910,
+    "bytes": 24903,
     "raises": [
       {
         "from": 18638,
