@@ -301,7 +301,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 20554,
+    "bytes": 20744,
     "raises": [
       {
         "from": null,
@@ -350,6 +350,12 @@
         "to": 20554,
         "reason": "sixth merge of origin/main unioned the last sibling skills section in docs/skills.md; the baseline re-derives over the merged tree",
         "issue": "#583"
+      },
+      {
+        "from": 20554,
+        "to": 20744,
+        "reason": "Issue #655 (merged-tree re-derivation): docs/skills.md's standing size over the merged tree",
+        "issue": "#655"
       }
     ]
   },
