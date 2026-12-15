@@ -21,7 +21,7 @@ gameright prove contracts                             # step 1: RESULT PASS, wit
 gameright look xref <a function name from your code> --root .   # step 2: INFO with no hits while the tree holds no code of its own for it to find; PASS, with the hit listed, once it does
 gameright look context <a keyword from your game> --root .      # step 2: an INFO packet; its header names any sources still missing
 gameright prove gd-load --all --root .                # step 2 (Godot): PASS, every script loads, on a tree with a project.godot; INFO before the tree has one
-gameright doc changelog next --root .                 # step 3: INFO naming your base version (and the next, once an entry exists) — a tree with no base version yet (a brand-new starter project, before its first release) FAILs "no base version": that is the expected pre-release state, and the tree's own changelog/README.md states the pick-up — its anchor is the hand-kept record of the first release, not an input the command reads (its inputs are CHANGELOG.md, the entries, and the tags)
+gameright doc changelog next --root .                 # step 3: INFO naming your base version (and the next, once an entry exists) — a tree with no base version yet (a brand-new starter project, before its first release) FAILs "no base version": that is the expected pre-release state, and the tree's own changelog/README.md states the pick-up — its anchor is the hand-kept record of the first release, not an input the command reads (its inputs are the CHANGELOG.md and the entries at the base ref the derivation anchors to — the remote's default branch, or the `--base-ref` named — and the tags; a tree with a remote but no discoverable base ref FAILs naming that, rather than denominating from its own pool alone)
 gameright prove load-graph --root .                   # step 4: PASS once routes.yaml routes your design docs — the starter's lay-down is such a tree, so a brand-new project PASSes here; INFO on a tree with no routes yet
 gameright doc code-map check --root .                 # step 4: FAIL missing-code-map while the tree has no code map at all (author the table — the starter lays one down); INFO once the map exists while the code roots hold no live code (never a PASS over an empty universe); PASS once the roots hold code
 gameright shot flows --root .                         # step 5: the flow survey (INFO while there are no flow files — a brand-new tree has none; the starter lays down no shot surfaces)
@@ -155,7 +155,7 @@ implements):
 | --- | --- |
 | `prove contracts` | the installed command registry |
 | `prove gd-load` | `project.godot`; the `.gd` files; the Godot program version |
-| `doc changelog next` | `CHANGELOG.md`; the unreleased entries; the git tags |
+| `doc changelog next` | `CHANGELOG.md` and the unreleased entries at the base ref (the remote's default branch, or `--base-ref`'s); the git tags |
 | `prove load-graph` | `design/routes.yaml`; the `design/`, `protocol/` and `docs/` docs |
 | `doc code-map check` | `design/code-map.md`; the code files under the code roots |
 | `shot flows` | the shot-flow files (`tools/data/shot-flows/*.json` except `states.json`) |

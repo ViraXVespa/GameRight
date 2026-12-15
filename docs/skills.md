@@ -273,8 +273,10 @@ prose.
 
 **write-changelog-entry** carries the changelog scheme's
 entry discipline: read the repo's mode and its pool with
-`doc changelog next` — reading its scope line, and anchoring
-to the base ref when on a branch — then write the fence-less
+`doc changelog next` — reading its scope line: the
+derivation anchors to the base the check judges (the
+remote's default branch, discovered; a `--base-ref`
+names another) — then write the fence-less
 entry with an honest bump and ship, and pass
 `doc changelog check`. In a pooled repo the entry's name is
 the pool's derived version, not the change's own step; in a
