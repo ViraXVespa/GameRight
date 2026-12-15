@@ -161,16 +161,29 @@ MECHANISM_KINDS = ("queue", "cron", "worker")
 # is the default, not a step anyone must remember.
 SIGNAL_MODES = ("shadow", "binding")
 DEFAULT_SIGNAL_MODE = "shadow"
+# The claims ledger's per-repo modes (issue #680): ``read``
+# is the ledger's standing behaviour — the board is read
+# and gated — and ``off`` is a declaration that the board
+# is not read at all: the ledger and claims-check skip it,
+# and the packet names it off, never silently absent. A
+# repo with no mode declared stands at ``read`` — the
+# declaration's absence never changes a board's treatment.
+# The mode governs the house's reading, never the act of
+# claiming: a §3 claim comment on an off board is still a
+# comment, and only the protocol's own discipline governs
+# the act.
+CLAIMS_MODES = ("read", "off")
+DEFAULT_CLAIMS_MODE = "read"
 _CONFIG_KEYS = (
     "mode", "read", "repos", "requesters", "checkouts",
     "deadlines", "checkpoint", "bullets", "mechanisms", "gates",
     "dispatch", "signal", "claims", "decisions", "landing",
-    "receipts",
+    "receipts", "claims_mode",
 )
 _PROFILE_KEYS = (
     "mode", "repos", "read", "deadlines", "checkpoint", "bullets",
     "mechanisms", "gates", "dispatch", "signal", "claims", "decisions",
-    "landing", "receipts",
+    "landing", "receipts", "claims_mode",
 )
 
 
@@ -273,6 +286,7 @@ class Profile:
     decisions: str = ""
     landing: str = ""
     receipts: list[str] = field(default_factory=list)
+    claims_mode: str = ""
 
 
 @dataclass
@@ -294,6 +308,8 @@ class Config:
     decisions: str = ""
     landing: str = ""
     receipts: list[str] = field(default_factory=list)
+    claims_mode: str = ""
+    claims_modes: dict[str, str] = field(default_factory=dict)
 
 
 def _repo_list(raw: object, where: str, problems: list[str]) -> list[str]:
@@ -382,6 +398,65 @@ def _read_setting(
             problems.append(
                 f"{CONFIG_REL} read names {key!r}; a read map's "
                 "keys are `default` or a repo (owner/name)"
+            )
+
+
+def _claims_mode_value(
+    raw: object, where: str, problems: list[str]
+) -> str:
+    """One claims-mode value: ``read`` or ``off``, or a
+    plain-words problem naming both."""
+    if raw is None:
+        return ""
+    if not isinstance(raw, str) or raw.strip() not in CLAIMS_MODES:
+        problems.append(
+            f"{where} is {raw!r}; the claims modes are "
+            f"{' and '.join(CLAIMS_MODES)} — read reads and "
+            "gates the board, off skips it and names it off "
+            "in the packet"
+        )
+        return ""
+    return raw.strip()
+
+
+def _claims_mode_setting(
+    raw: object, config: Config, problems: list[str]
+) -> None:
+    """The top-level ``claims_mode:`` setting: a scalar naming
+    the mode for every repo, or a map — ``default:`` plus one
+    entry per repo it overrides — for a mixed pool (the
+    per-repo shape the ``read:`` setting already establishes
+    in this config)."""
+    if raw is None:
+        return
+    if isinstance(raw, str):
+        config.claims_mode = _claims_mode_value(
+            raw, f"{CONFIG_REL} claims_mode", problems
+        )
+        return
+    if not isinstance(raw, dict):
+        problems.append(
+            f"{CONFIG_REL} claims_mode must be a claims mode "
+            f"({' or '.join(CLAIMS_MODES)}), or a mapping with "
+            "a default: entry and one entry per repo it "
+            f"overrides, not {raw!r}"
+        )
+        return
+    for key, value in raw.items():
+        mode = _claims_mode_value(
+            value, f"{CONFIG_REL} claims_mode for {key!r}", problems
+        )
+        if not mode:
+            continue
+        if key == "default":
+            config.claims_mode = mode
+        elif REPO_RE.fullmatch(str(key)):
+            config.claims_modes[str(key)] = mode
+        else:
+            problems.append(
+                f"{CONFIG_REL} claims_mode names {key!r}; a "
+                "claims_mode map's keys are `default` or a "
+                "repo (owner/name)"
             )
 
 
@@ -594,6 +669,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
             )
     config.mode = _mode(data.get("mode"), f"{CONFIG_REL} mode", problems)
     _read_setting(data.get("read"), config, problems)
+    _claims_mode_setting(data.get("claims_mode"), config, problems)
     config.repos = _repo_list(data.get("repos"), f"{CONFIG_REL} repos", problems)
     (
         config.deadlines,
@@ -649,6 +725,22 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                         profile.read = _read_source(
                             raw_read,
                             f"{CONFIG_REL} requester {name!r} read",
+                            problems,
+                        )
+                    raw_claims_mode = raw_profile.get("claims_mode")
+                    if isinstance(raw_claims_mode, dict):
+                        problems.append(
+                            f"{CONFIG_REL} requester {name!r} "
+                            "claims_mode is a mapping; a profile "
+                            "names one claims mode for its whole "
+                            "pool — per-repo claims modes live "
+                            "in the top-level claims_mode: map"
+                        )
+                    else:
+                        profile.claims_mode = _claims_mode_value(
+                            raw_claims_mode,
+                            f"{CONFIG_REL} requester {name!r} "
+                            "claims_mode",
                             problems,
                         )
                     profile.repos = _repo_list(
@@ -710,7 +802,8 @@ class Watch:
     registry path the gates check reads, the dispatch
     store path the dispatch check reads, the signal
     gate's declared mode, the claims source paths
-    the verify check reads, the decisions register
+    the verify check reads, the claims ledger's
+    per-repo modes (``claims_mode:``, issue #680), the decisions register
     path the decisions check reads, the landing
     declaration path the landing check reads, and the
     receipts batch sources the bullets gather reads)."""
@@ -731,11 +824,20 @@ class Watch:
     decisions: str = ""
     landing: str = ""
     receipts: list[str] = field(default_factory=list)
+    claims_mode: str = DEFAULT_CLAIMS_MODE
+    claims_modes: dict[str, str] = field(default_factory=dict)
 
     def read_for(self, repo: str) -> str:
         """The read source for one repo: its per-repo entry when
         the run carries one, else the run's source."""
         return self.read_repos.get(repo, self.read)
+
+    def claims_mode_for(self, repo: str) -> str:
+        """The claims mode for one repo: its per-repo entry
+        when the run carries one, else the run's mode. A repo
+        under ``off`` is not read by the claims ledger at
+        all — the ledger skips it and names it off."""
+        return self.claims_modes.get(repo, self.claims_mode)
 
 
 def resolve_watch(
@@ -770,6 +872,16 @@ def resolve_watch(
     else:
         read = config.read or DEFAULT_READ
         read_repos = dict(config.read_repos)
+    # The claims modes layer like the read source: a
+    # profile's scalar claims_mode replaces the top-level
+    # map whole for the run (a profile that declares its
+    # mode reads every repo that way), and a run that
+    # declares neither stands at the default, read.
+    if profile is not None and profile.claims_mode:
+        claims_mode, claims_modes = profile.claims_mode, {}
+    else:
+        claims_mode = config.claims_mode or DEFAULT_CLAIMS_MODE
+        claims_modes = dict(config.claims_modes)
     # The report wiring layers like the read source: a profile
     # that declares deadlines replaces the top-level map whole
     # (a profile's countdown is its own), and a profile's
@@ -840,6 +952,8 @@ def resolve_watch(
         decisions=decisions,
         landing=landing,
         receipts=list(receipts),
+        claims_mode=claims_mode,
+        claims_modes=claims_modes,
     )
 
 
@@ -2201,7 +2315,9 @@ def build_packet(
     validated before generation) gets the ledger's section
     beside them (``gameright.core.statusclaims``, issue
     #508): every §3 claim on the watched boards, parsed and
-    judged, from one claims read per repo. The ledger needs
+    judged, from one claims read per repo. A repo whose
+    claims mode is ``off`` (issue #680) is not read at all —
+    its ledger entry names it off, never silently absent. The ledger needs
     no checkpoint input — its source is the boards alone —
     and it reads only, exactly as the checks beside it do.
 
@@ -2387,7 +2503,8 @@ def build_packet(
         from . import statusclaims
 
         packet["claims"] = statusclaims.section_for_packet(
-            sections, moment
+            sections, moment,
+            {repo: watch.claims_mode_for(repo) for repo in watch.repos},
         )
     if gauges:
         # The roadmap gauges (issue #511): the same caller
