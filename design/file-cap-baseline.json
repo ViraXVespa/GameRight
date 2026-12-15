@@ -1,7 +1,7 @@
 [
  {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 57816,
+    "bytes": 61399,
     "raises": [
       {
         "from": 43454,
@@ -109,7 +109,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 87214,
+    "bytes": 87410,
     "raises": [
       {
         "from": 35011,
@@ -925,7 +925,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusorient.py",
-    "bytes": 22690,
+    "bytes": 24720,
     "raises": [
       {
         "from": null,
@@ -1183,7 +1183,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_changelog.py",
-    "bytes": 74300,
+    "bytes": 80455,
     "raises": [
       {
         "from": 61772,
@@ -1783,7 +1783,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_statusorient.py",
-    "bytes": 13649,
+    "bytes": 17844,
     "raises": [
       {
         "from": null,
