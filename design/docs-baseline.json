@@ -295,7 +295,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 15015,
+    "bytes": 16585,
     "raises": [
       {
         "from": null,
@@ -313,6 +313,12 @@
         "from": 13627,
         "to": 15015,
         "reason": "merged tree: docs/skills.md carries both the install-and-adopt and triage-prove-failures sections",
+        "issue": "#583"
+      },
+      {
+        "from": 15015,
+        "to": 16585,
+        "reason": "docs/skills.md grows by the sweep-docs-budget skill's documentation section (#583), merged over the sizes banked for the sibling skills sections: deliberate, current content the skills page exists to carry",
         "issue": "#583"
       }
     ]
