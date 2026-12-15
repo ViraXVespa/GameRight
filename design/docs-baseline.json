@@ -301,7 +301,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 19097,
+    "bytes": 20259,
     "raises": [
       {
         "from": null,
@@ -341,8 +341,14 @@
       },
       {
         "from": 18143,
-        "to": 19097,
-        "reason": "docs/skills.md re-derived on the merged tree after #657 and #660 landed",
+        "to": 19305,
+        "reason": "docs/skills.md carries the merged Wave 3 sections after the add-shot-flow landing (issue #583); the growth is the landed skills' own docs",
+        "issue": "#583"
+      },
+      {
+        "from": 19305,
+        "to": 20259,
+        "reason": "docs/skills.md re-derived on the merged tree after #653 landed",
         "issue": "#583"
       }
     ]
