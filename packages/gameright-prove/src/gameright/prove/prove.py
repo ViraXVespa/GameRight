@@ -87,8 +87,11 @@ two size checks share), ``docssize`` (docs-size and its --dupes
 mode), ``filecap``, ``loadgraph``, ``contracts``, ``catalogs``,
 ``selftests``, ``ruleset`` (the prove ruleset reader),
 ``diffprove`` (the diff-driven selection engine),
-``diffsemantics`` (the diff-semantic detectors), ``cases``
-(the prove-cases declaration and its validation),
+``diffsemantics`` (the diff-semantic detectors),
+``captioncorr`` / ``captionparse`` (caption-correspondence,
+the rendered-vs-denominated equality check over a built
+artefact and its rendered-text extraction half, issue #640),
+``cases`` (the prove-cases declaration and its validation),
 ``casecoverage`` (the cases listing and the coverage read),
 ``caseledger`` (the verdict ledger, the case fingerprints
 and staleness), ``casederive`` (case derivation and the
@@ -279,6 +282,7 @@ from .diffsemantics import (
     diff_drift,
     diff_stale,
 )
+from .captioncorr import caption_correspondence
 
 
 def _emit(ctx, found: Found) -> tuple[str, dict]:
@@ -525,3 +529,17 @@ def cases_cmd(ctx) -> tuple[str, dict]:
 
 def coverage_cmd(ctx) -> tuple[str, dict]:
     return _emit(ctx, prove_coverage(_root(ctx)))
+
+
+def caption_correspondence_cmd(ctx) -> tuple[str, dict]:
+    from pathlib import Path
+
+    return _emit(
+        ctx,
+        caption_correspondence(
+            Path(ctx.args.artefact),
+            Path(ctx.args.denominations),
+            card_attr=getattr(ctx.args, "card_attr", None) or "data-card",
+            population=bool(getattr(ctx.args, "population", False)),
+        ),
+    )
