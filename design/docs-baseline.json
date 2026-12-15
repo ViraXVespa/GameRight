@@ -301,7 +301,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 21508,
+    "bytes": 21698,
     "raises": [
       {
         "from": null,
@@ -356,6 +356,12 @@
         "to": 21508,
         "reason": "docs/skills.md re-derived on the merged tree after #651 and #662 landed",
         "issue": "#583"
+      },
+      {
+        "from": 21508,
+        "to": 21698,
+        "reason": "Issue #655 (merged-tree re-derivation, second landing wave)",
+        "issue": "#655"
       }
     ]
   },
