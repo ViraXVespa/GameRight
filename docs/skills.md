@@ -73,6 +73,20 @@ variant changes wording only. The agent steps' languages
 declare the routes they serve (`Routes: local, cloud`): the
 routes whose agents can work a tree.
 
+One of them states a contract rather than a procedure:
+`flow-prove`. The prove step is a harness step — its
+verdicts come from the judging harness — so its language
+names the contract of the command that runs it,
+`gameright flow prove` (selection by the change, the
+verdicts artefact read back from the ledger, the interim
+binding's composition with the landing check), and the
+one judgement in its loop: the corrective edit a FAIL
+verdict admits, which is the implement step's judgement,
+not the prove step's. The prose was reduced to that
+contract under the shape audit's mechanization programme
+(issue #724): the step's operations were always the
+command's, and the language now says so.
+
 ## The Prove setup skills
 
 Three skills cover Prove's setup operations.
@@ -375,26 +389,22 @@ standing within noise of each other on the
 self-naming species the fixture exercised, and the
 runs stand in the corpus below.
 
-## Attaching and verifying the MCP server
+## Attaching and verifying the MCP server — retired
 
-**attach-and-verify-mcp** carries the MCP attachment's
-verification: launch `gameright doc mcp`, read the
-`gameright_server` root's `server_info` answer for what
-it actually says — name, version, surface, roots —
-compare its version against the tree's own, check the
-served catalogue (`tools/list` and `orient`'s per-root
-op counts) against the tree's generated
-`generated/mcp_tools.json`, and prove dispatch with one
-read-class call, never a write-class probe. The surface
-must read `roots-actions`; a version or catalogue
-mismatch is named as the version lag it is, never
-reconciled by trusting one side silently, and the
-server's read-only-by-default posture is part of what
-the report states. It ships unmeasured: under the
-prompt-sweep programme's sequencing a skill is swept
-for coherence before it is acceptance-measured, so its
-measurement batch follows the sweeps rather than riding
-this landing.
+**attach-and-verify-mcp** is no longer a bundled skill.
+Its whole payload was deterministic comparison — the
+attached server's version against the tree's, the
+surface word, the served catalogue against the tree's
+generated one, one read-class dispatch probe — carried
+as agent prose, at token prices, every time: a pinning
+dependent skill, in the Author's denomination, and her
+verdict retired it ("a skill that costs more than its
+existence justifies"). The verification survives as
+machinery: **`gameright doc mcp-verify`** performs the
+comparisons itself and prints the lag verdict (see
+[core.md](core.md)). Its measurement in the skills
+corpus stands as history, denominated as measuring a
+mechanical check performed by prose.
 
 ## Where skills live
 

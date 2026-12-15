@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 142 commands · sha256: 5a19ecb9e99c3cf80cc67ce2825a33e53b391c8b9b182d741eb5e4f24f5e6619 -->
+<!-- producer: gameright 0.3.2 · registry: 143 commands · sha256: 851a3b5d3b238d19236219d9ab308c6d4a3ef6c596e85c68face8d3e736d12ac -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -71,6 +71,16 @@ RESULT INFO action=next base=0.1.6 base_from=changelog version=0.2.0 ships=yes</
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/core.md">the core docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
 </article>
+<article class="card" id="cmd-doc-mcp-verify" data-command="doc mcp-verify">
+<h3><code>gameright doc mcp-verify</code></h3>
+<p>Verify an MCP attachment mechanically: launch the server (this install&#x27;s own `gameright doc mcp` unless --server names another command), read its server_info, compare its served catalogue against the tree&#x27;s generated one, prove dispatch with one read-class call, and print the lag verdict.</p>
+<p class="label">What it produces</p>
+<p>The attach-and-verify check as a command: one session against a running MCP server, its served surface, identity and version read back and diffed against this tree&#x27;s generated catalogue — roots and per-root op counts — with one read-class dispatch probe, the lag verdict printed in plain words and the lagging side named; an unreadable surface refuses plainly with no verdict.</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/core.md">the core docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
 <article class="card" id="cmd-doc-new" data-command="doc new">
 <h3><code>gameright doc new</code></h3>
 <p>Scaffold one design or protocol doc in one command: the doc file with its prescribed header, its door (design) or gate (protocol) entry in design/routes.yaml, and its row in the folder index — refusing in plain words before writing anything when the name is taken or the kind/lifecycle is outside the vocabulary the tree&#x27;s own index declares, and finishing by running prove load-graph over the result.</p>
@@ -103,7 +113,7 @@ RESULT INFO action=next base=0.1.6 base_from=changelog version=0.2.0 ships=yes</
 </article>
 <article class="card" id="cmd-doc-roadmap" data-command="doc roadmap">
 <h3><code>gameright doc roadmap</code></h3>
-<p>The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, diagnose, issues, sync, batch.</p>
+<p>The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync, batch.</p>
 <p class="label">What it looks like when it works</p>
 <pre># roadmap under /home/hatch/workspace/GameRight-roadmaptruth (3 pillars, 16 items, 15 done, 0 in the holding pen (5 done), stretch phase)
 P1 — The harness: 10 of 10 done (Done)

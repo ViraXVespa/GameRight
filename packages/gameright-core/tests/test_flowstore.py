@@ -113,7 +113,8 @@ class BundledLanguageTests(unittest.TestCase):
         by_name = {skill.name: skill for skill in load_skills()}
         for name in STEP_LANGUAGES + VARIANT_LANGUAGES:
             self.assertIn(name, by_name, f"{name} must be a bundled skill")
-            self.assertEqual(by_name[name].version, 1)
+            # flow-prove is v2 (reduced, #724); the rest stand at v1.
+            self.assertEqual(by_name[name].version, 2 if name == "flow-prove" else 1)
             self.assertTrue(by_name[name].applies_when)
             self.assertTrue(by_name[name].summary)
 
