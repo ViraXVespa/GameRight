@@ -24,7 +24,22 @@ watcher that fired red on a skip would cry red on every
 PR. Any other completed conclusion is red, and the event
 names every failing run. State is one JSON-shaped dict,
 threaded explicitly through every call, so tests can
-replay a recorded delivery sequence."""
+replay a recorded delivery sequence.
+
+Beside the verdict rides the mergeable condition (issue
+#654): green earned against a stale base is green the
+desk cannot merge — DepthDriver #2031 sat exactly there,
+checks all passing while the PR stood conflicting, and
+nothing in its check state said so. So every event
+record carries a ``mergeable`` field — ``clean``,
+``conflicting`` or ``unknown`` — read from the pull
+request's own mergeable state, never folded into the
+verdict: the verdict judges the checks alone, and a
+settled-green PR standing conflicting fires its own
+named transition, "green, unmergeable: main moved",
+with the remedy on the event. The watcher surfaces; the
+repair stays the owning desk's, under its own authority
+— this module never merges, pushes, or resolves."""
 from __future__ import annotations
 
 import hashlib
@@ -34,6 +49,32 @@ from datetime import datetime, timezone
 GREEN_CONCLUSIONS = ("success", "skipped", "neutral")
 EVENT_KIND = "watch-event"
 EVENT_VERSION = 1
+UNMERGEABLE = "green-unmergeable"
+UNMERGEABLE_TITLE = "green, unmergeable: main moved"
+UNMERGEABLE_REMEDY = (
+    "the reconciler merges the base branch in, re-derives "
+    "what conflicts at landing, pushes, and lets a fresh "
+    "CI round settle on the reconciled head"
+)
+# The flag — reserved for valid issues (the Author's
+# amendment, 2026-12-14): the routine main-moved case is
+# reconciled by the system and never flagged; a flag
+# names the issue the reconciliation met, not the state
+# it met it in. Classes:
+FLAG_TRANSITION = "watch-flag"
+FLAG_CONTENT_CONFLICT = "content-conflict"
+FLAG_RED_ON_RECONCILED = "red-on-reconciled"
+FLAG_BASELINE_BEYOND_GROWTH = "baseline-beyond-growth"
+FLAG_REPEATED_FAILURE = "repeated-reconciliation-failure"
+# A PR whose reconciliation has failed this many times
+# stops being retried: the next trigger flags the
+# repetition itself.
+MAX_RECONCILE_FAILURES = 2
+# GitHub's mergeable_state words that carry no conflict:
+# the PR merges (unstable/behind/blocked are mergeable
+# states whose obstacle is not a conflict; draft is the
+# author's own hold). Only "dirty" names a conflict.
+_CLEAN_STATES = ("clean", "unstable", "behind", "blocked", "has_hooks", "draft")
 
 
 def verify_signature(secret: str, body: bytes, header: str | None) -> bool:
@@ -77,9 +118,74 @@ def verdict_for_runs(runs: list[dict]) -> dict:
     }
 
 
+def mergeable_from_pr(pr) -> str:
+    """``clean`` / ``conflicting`` / ``unknown`` from one
+    pull-request read — the shape the desk's verification
+    reads (the connector's pull request read): GitHub's
+    ``mergeable_state`` word first (``dirty`` is the
+    conflict; the clean words name mergeable states whose
+    obstacle is not a conflict), then the ``mergeable``
+    flag when no word stands. A definite ``false`` with
+    no cleaner word is read as conflicting: the API pairs
+    false with dirty in practice, and standing unknown on
+    a definite answer would hide the very condition this
+    field exists to surface. Anything unreadable — no
+    word, no flag, not a read at all — stands ``unknown``,
+    never guessed clean."""
+    if not isinstance(pr, dict):
+        return "unknown"
+    named = pr.get("mergeable_state") or ""
+    if named == "dirty":
+        return "conflicting"
+    if named in _CLEAN_STATES:
+        return "clean"
+    flag = pr.get("mergeable")
+    if flag is True:
+        return "clean"
+    if flag is False:
+        return "conflicting"
+    return "unknown"
+
+
+def note_mergeable(state: dict, repo: str, pr: int, value: str, sha: str = "") -> None:
+    """Record the latest mergeable fact for one PR,
+    keyed with the head sha it was read at. Only a
+    definite answer is recorded: an ``unknown`` read is
+    an absence of knowledge and never overwrites a
+    standing fact."""
+    if value not in ("clean", "conflicting"):
+        return
+    state.setdefault("mergeable", {})[f"{repo}|{int(pr)}"] = {
+        "value": value,
+        "sha": sha or "",
+    }
+
+
+def mergeable_for(state: dict, repo: str, pr: int, sha: str) -> str:
+    """The mergeable field for a firing at ``sha``: the
+    recorded fact when it was read at that head, else
+    ``unknown`` — a fact read at another head is about a
+    different PR in every way that matters here."""
+    fact = (state.get("mergeable") or {}).get(f"{repo}|{int(pr)}")
+    if not fact:
+        return "unknown"
+    if fact.get("sha") and sha and fact["sha"] != sha:
+        return "unknown"
+    return fact.get("value") or "unknown"
+
+
 def new_state() -> dict:
     """A fresh watch state."""
-    return {"version": 1, "registrations": [], "runs": {}, "suites": {}, "fired": []}
+    return {
+        "version": 1,
+        "registrations": [],
+        "runs": {},
+        "suites": {},
+        "fired": [],
+        "mergeable": {},
+        "reconciled": [],
+        "reconcile_failures": {},
+    }
 
 
 def _drop(state: dict, repo: str, pr: int) -> bool:
@@ -116,11 +222,13 @@ def _iso(now: datetime | None) -> str:
     return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _event(state, entry, sha, verdict, runs_count, source, now) -> dict | None:
+def _event(state, entry, sha, verdict, runs_count, source, now, mergeable="unknown") -> dict | None:
     """The one event record for a settled transition, or
     None when this (repo, pr, sha, verdict) already fired.
     A verdict flip on the same sha (a re-run) is a new
-    transition and fires its new verdict."""
+    transition and fires its new verdict. The record
+    carries the mergeable field beside the verdict —
+    the fact as it stood at the firing head."""
     key = f"{entry['repo']}|{entry['pr']}|{sha}|{verdict['verdict']}"
     if key in state["fired"]:
         return None
@@ -132,12 +240,149 @@ def _event(state, entry, sha, verdict, runs_count, source, now) -> dict | None:
         "pr": int(entry["pr"]),
         "head_sha": sha,
         "verdict": verdict["verdict"],
+        "mergeable": mergeable,
         "failing": verdict["failing"],
         "runs": runs_count,
         "destination": entry["destination"],
         "source": source,
         "fired_at": _iso(now),
     }
+
+
+def _unmergeable_transition(state, entry, sha, source, now) -> list[dict]:
+    """The named transition — "green, unmergeable: main
+    moved" — as its own event record, or nothing. It
+    fires when the green verdict stands fired for this
+    head and the mergeable fact at this head is
+    ``conflicting``, whichever of the two landed second:
+    the settle that completes the pair fires it. Dedup
+    is per (repo, pr, head, condition): the transition
+    fires at most once for a head, so a conflicting fact
+    re-read or re-delivered for the same head fires
+    nothing; a new head is a new condition and may fire
+    again. The transition is the reconciler's trigger
+    (``watch reconcile-act``): the routine case is
+    repaired by the system and never reaches a human;
+    the remedy on the event names the act it triggers."""
+    repo, pr = entry["repo"], int(entry["pr"])
+    if not sha:
+        return []
+    if f"{repo}|{pr}|{sha}|green" not in state["fired"]:
+        return []
+    if mergeable_for(state, repo, pr, sha) != "conflicting":
+        return []
+    key = f"{repo}|{pr}|{sha}|{UNMERGEABLE}"
+    if key in state["fired"]:
+        return []
+    state["fired"].append(key)
+    return [
+        {
+            "kind": EVENT_KIND,
+            "version": EVENT_VERSION,
+            "repo": repo,
+            "pr": pr,
+            "head_sha": sha,
+            "verdict": "green",
+            "mergeable": "conflicting",
+            "transition": UNMERGEABLE,
+            "title": UNMERGEABLE_TITLE,
+            "remedy": UNMERGEABLE_REMEDY,
+            "destination": entry["destination"],
+            "source": source,
+            "fired_at": _iso(now),
+        }
+    ]
+
+
+def note_reconciled(state: dict, repo: str, pr: int, sha: str) -> None:
+    """Record a head the reconciler produced for a PR,
+    so a red settle on that head is judged as what it
+    is — checks red on the reconciled tree, a valid
+    issue — and not as an ordinary red."""
+    if not sha:
+        return
+    rows = state.setdefault("reconciled", [])
+    row = {"repo": repo, "pr": int(pr), "sha": sha}
+    if row not in rows:
+        rows.append(row)
+
+
+def reconciled_shas(state: dict, repo: str, pr: int) -> set[str]:
+    return {
+        row["sha"]
+        for row in state.get("reconciled", [])
+        if row["repo"] == repo and int(row["pr"]) == int(pr)
+    }
+
+
+def note_reconcile_failure(state: dict, repo: str, pr: int, flag: str, now=None) -> int:
+    """Count one failed reconciliation for a PR and
+    return the standing count. The count is what the
+    repeated-failure flag reads."""
+    key = f"{repo}|{pr}"
+    rows = state.setdefault("reconcile_failures", {})
+    row = rows.get(key) or {"count": 0, "last_flag": "", "last_at": ""}
+    row["count"] += 1
+    row["last_flag"] = flag
+    row["last_at"] = _iso(now)
+    rows[key] = row
+    return row["count"]
+
+
+def reconcile_failure_count(state: dict, repo: str, pr: int) -> int:
+    row = (state.get("reconcile_failures") or {}).get(f"{repo}|{pr}")
+    return int(row["count"]) if row else 0
+
+
+def flag_event(state, entry, sha, flag, issue, source, now) -> dict | None:
+    """A flag record — the watcher's one escalation
+    shape, fired only for a valid issue. The record
+    names the issue in plain words, never the state
+    alone. Dedup is per (repo, pr, head, flag class):
+    the same issue on the same head flags once; a new
+    head carrying the same issue flags again."""
+    repo, pr = entry["repo"], int(entry["pr"])
+    key = f"{repo}|{pr}|{sha}|flag:{flag}"
+    if key in state["fired"]:
+        return None
+    state["fired"].append(key)
+    return {
+        "kind": EVENT_KIND,
+        "version": EVENT_VERSION,
+        "repo": repo,
+        "pr": pr,
+        "head_sha": sha,
+        "verdict": "",
+        "mergeable": mergeable_for(state, repo, pr, sha),
+        "transition": FLAG_TRANSITION,
+        "flag": flag,
+        "issue": issue,
+        "destination": entry["destination"],
+        "source": source,
+        "fired_at": _iso(now),
+    }
+
+
+def _red_on_reconciled(state, entry, sha, verdict, source, now) -> list[dict]:
+    """Checks settling red on a head the reconciler
+    produced flag as a valid issue beside the red
+    event: the reconciliation's own tree failed, which
+    no further automatic merge-in answers."""
+    if verdict["verdict"] != "red":
+        return []
+    if sha not in reconciled_shas(state, entry["repo"], int(entry["pr"])):
+        return []
+    names = [
+        fact.get("name", "") if isinstance(fact, dict) else str(fact)
+        for fact in verdict["failing"]
+    ]
+    failing = ", ".join(name for name in names if name) or "unnamed checks"
+    flag = flag_event(
+        state, entry, sha, FLAG_RED_ON_RECONCILED,
+        f"checks red on the reconciled tree: {failing}",
+        source, now,
+    )
+    return [flag] if flag is not None else []
 
 
 def _resolve(state, repo, prs, branch) -> list[dict]:
@@ -175,20 +420,39 @@ def _evaluate(state, repo, sha, source, now) -> list[dict]:
         branch = branch or fact["branch"]
     events = []
     for entry in _resolve(state, repo, prs, branch):
-        event = _event(state, entry, sha, verdict, len(runs), source, now)
+        mergeable = mergeable_for(state, repo, int(entry["pr"]), sha)
+        event = _event(state, entry, sha, verdict, len(runs), source, now, mergeable)
         if event is not None:
             events.append(event)
+            events.extend(_red_on_reconciled(state, entry, sha, verdict, source, now))
+        events.extend(_unmergeable_transition(state, entry, sha, source, now))
     return events
 
 
 def apply_event(state: dict, event_type: str, payload: dict, now: datetime | None = None) -> list[dict]:
     """Fold one webhook delivery (``check_run`` or
     ``check_suite``) into the state and return the events
-    it settles (usually none). Other types change
+    it settles (usually none). A ``pull_request`` delivery
+    settles nothing itself: it carries the PR's mergeable
+    fact, which is noted against its head sha — and when
+    that fact completes the green-but-conflicting pair
+    for a head whose green already fired, the delivery
+    fires the named transition. Other types change
     nothing."""
     repo = ((payload.get("repository") or {}).get("full_name")) or ""
     if not repo:
         return []
+    if event_type == "pull_request":
+        pr_obj = payload.get("pull_request") or {}
+        number = pr_obj.get("number")
+        if number is None:
+            return []
+        sha = ((pr_obj.get("head") or {}).get("sha")) or ""
+        note_mergeable(state, repo, int(number), mergeable_from_pr(pr_obj), sha)
+        entry = find_registration(state, repo, int(number))
+        if entry is None:
+            return []
+        return _unmergeable_transition(state, entry, sha, "webhook", now)
     if event_type == "check_run":
         run = payload.get("check_run") or {}
         suite = run.get("check_suite") or {}
@@ -228,16 +492,33 @@ def apply_event(state: dict, event_type: str, payload: dict, now: datetime | Non
     return []
 
 
-def apply_check_runs(state: dict, repo: str, pr: int, payload: dict, now: datetime | None = None) -> list[dict]:
+def apply_check_runs(
+    state: dict,
+    repo: str,
+    pr: int,
+    payload: dict,
+    now: datetime | None = None,
+    pr_read: dict | None = None,
+) -> list[dict]:
     """The reconciler's door into the same verdict: one
     ``get_check_runs`` read for one registered PR (the
     fallback for a missed delivery). Runs group by head
     sha, each group judged by ``verdict_for_runs``; a
     settled group fires unless the webhook already fired
-    that verdict for that sha."""
+    that verdict for that sha. ``pr_read`` — the saved
+    pull-request read for the same PR, when the desk
+    saved one — notes its mergeable fact before the
+    groups judge, so the condition rides this path
+    exactly as it rides the webhook path."""
     entry = find_registration(state, repo, pr)
     if entry is None:
         return []
+    if isinstance(pr_read, dict):
+        pr_obj = pr_read.get("pull_request")
+        if not isinstance(pr_obj, dict):
+            pr_obj = pr_read
+        fact_sha = ((pr_obj.get("head") or {}).get("sha")) or ""
+        note_mergeable(state, repo, pr, mergeable_from_pr(pr_obj), fact_sha)
     groups: dict[str, list[dict]] = {}
     for run in payload.get("check_runs") or []:
         fact = {k: run.get(k) or "" for k in ("name", "status")}
@@ -250,7 +531,12 @@ def apply_check_runs(state: dict, repo: str, pr: int, payload: dict, now: dateti
         verdict = verdict_for_runs(runs)
         if not verdict["settled"]:
             continue
-        event = _event(state, entry, sha, verdict, len(runs), "reconcile", now)
+        event = _event(
+            state, entry, sha, verdict, len(runs), "reconcile", now,
+            mergeable_for(state, repo, pr, sha),
+        )
         if event is not None:
             events.append(event)
+            events.extend(_red_on_reconciled(state, entry, sha, verdict, "reconcile", now))
+        events.extend(_unmergeable_transition(state, entry, sha, "reconcile", now))
     return events

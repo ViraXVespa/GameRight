@@ -55,7 +55,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 68416,
+    "bytes": 69810,
     "raises": [
       {
         "from": 35011,
@@ -173,9 +173,15 @@
       },
       {
         "from": 67293,
-        "to": 68416,
-        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
-        "issue": "#665"
+        "to": 67979,
+        "reason": "Issue #654: the watcher's mergeable condition \u2014 the mergeable mapping, fact store and named green-unmergeable transition in watchverdict.py, the reconcile --pr-read arg in definitions.py, and their fixture tests are the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 67979,
+        "to": 69810,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
       }
     ]
   },
@@ -293,7 +299,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 34672,
+    "bytes": 34671,
     "raises": [
       {
         "from": 31698,
@@ -363,9 +369,9 @@
       },
       {
         "from": 34635,
-        "to": 34672,
-        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
-        "issue": "#665"
+        "to": 34671,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
       }
     ]
   },
@@ -500,18 +506,6 @@
     "bytes": 21896
   },
   {
-    "path": "packages/gameright-core/src/gameright/core/statusbullets.py",
-    "bytes": 23116,
-    "raises": [
-      {
-        "from": null,
-        "to": 23116,
-        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
-        "issue": "#665"
-      }
-    ]
-  },
-  {
     "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
     "bytes": 28601
   },
@@ -579,7 +573,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 103199,
+    "bytes": 101269,
     "raises": [
       {
         "from": 98532,
@@ -598,12 +592,6 @@
         "to": 101269,
         "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
         "issue": "#615"
-      },
-      {
-        "from": 101269,
-        "to": 103199,
-        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
-        "issue": "#665"
       }
     ]
   },
@@ -642,6 +630,48 @@
   {
     "path": "packages/gameright-core/src/gameright/core/statusverify.py",
     "bytes": 26214
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/watch.py",
+    "bytes": 10177,
+    "raises": [
+      {
+        "from": null,
+        "to": 10177,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/watchact.py",
+    "bytes": 22722,
+    "raises": [
+      {
+        "from": null,
+        "to": 22722,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/watchverdict.py",
+    "bytes": 21111,
+    "raises": [
+      {
+        "from": null,
+        "to": 16890,
+        "reason": "Issue #654: the watcher's mergeable condition \u2014 the mergeable mapping, fact store and named green-unmergeable transition in watchverdict.py, the reconcile --pr-read arg in definitions.py, and their fixture tests are the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 16890,
+        "to": 21111,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_changelog.py",
@@ -709,7 +739,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12989,
+    "bytes": 12985,
     "raises": [
       {
         "from": 12127,
@@ -773,9 +803,9 @@
       },
       {
         "from": 12907,
-        "to": 12989,
-        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
-        "issue": "#665"
+        "to": 12985,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
       }
     ]
   },
@@ -972,18 +1002,6 @@
     ]
   },
   {
-    "path": "packages/gameright-core/tests/test_statusbullets.py",
-    "bytes": 17534,
-    "raises": [
-      {
-        "from": null,
-        "to": 17534,
-        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
-        "issue": "#665"
-      }
-    ]
-  },
-  {
     "path": "packages/gameright-core/tests/test_statusclaims.py",
     "bytes": 25640,
     "raises": [
@@ -1120,6 +1138,36 @@
   {
     "path": "packages/gameright-core/tests/test_statusverify.py",
     "bytes": 14553
+  },
+  {
+    "path": "packages/gameright-core/tests/test_watch.py",
+    "bytes": 14948,
+    "raises": [
+      {
+        "from": null,
+        "to": 14921,
+        "reason": "Issue #654: the watcher's mergeable condition \u2014 the mergeable mapping, fact store and named green-unmergeable transition in watchverdict.py, the reconcile --pr-read arg in definitions.py, and their fixture tests are the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 14921,
+        "to": 14948,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_watchact.py",
+    "bytes": 14565,
+    "raises": [
+      {
+        "from": null,
+        "to": 14565,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
@@ -1309,13 +1357,19 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/definitions/prove.py",
-    "bytes": 11204,
+    "bytes": 11632,
     "raises": [
       {
         "from": 10216,
         "to": 11204,
         "reason": "Issue #549: warnscan's run-selection surface (areas/list/repeat/out-md, scoped-save merge) lands in gates.py with its pins in test_gates.py and the new args in definitions/prove.py \u2014 the growth is the feature itself, in the files that already carry warnscan",
         "issue": "#549"
+      },
+      {
+        "from": 11204,
+        "to": 11632,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
       }
     ]
   },
@@ -1347,7 +1401,15 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-    "bytes": 28027
+    "bytes": 31079,
+    "raises": [
+      {
+        "from": 28027,
+        "to": 31079,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      }
+    ]
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/ship.py",
@@ -1473,7 +1535,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 48938,
+    "bytes": 63402,
     "raises": [
       {
         "from": 40614,
@@ -1486,6 +1548,12 @@
         "to": 48938,
         "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
         "issue": "#562"
+      },
+      {
+        "from": 48938,
+        "to": 63402,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
       }
     ]
   },
@@ -1591,7 +1659,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 12745,
+    "bytes": 13601,
     "raises": [
       {
         "from": 10352,
@@ -1622,6 +1690,12 @@
         "to": 12745,
         "reason": "Issue #551: bot-status gains the task-queue section (the queue measure, its docstring record and the staged-brief disposition) and its tests",
         "issue": "#551"
+      },
+      {
+        "from": 12745,
+        "to": 13601,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
       }
     ]
   },
@@ -1663,17 +1737,31 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
-    "bytes": 19304
+    "bytes": 21374,
+    "raises": [
+      {
+        "from": 19304,
+        "to": 21374,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
-    "bytes": 16458,
+    "bytes": 18748,
     "raises": [
       {
         "from": 16143,
         "to": 16458,
         "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
         "issue": "#561"
+      },
+      {
+        "from": 16458,
+        "to": 18748,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
       }
     ]
   },
@@ -1683,7 +1771,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 16909,
+    "bytes": 18144,
     "raises": [
       {
         "from": 13871,
@@ -1714,6 +1802,12 @@
         "to": 16909,
         "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
         "issue": "#546"
+      },
+      {
+        "from": 16909,
+        "to": 18144,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
       }
     ]
   },
@@ -1823,7 +1917,7 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_prove.py",
-    "bytes": 108262,
+    "bytes": 122129,
     "raises": [
       {
         "from": 105595,
@@ -1836,6 +1930,12 @@
         "to": 108262,
         "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
         "issue": "#562"
+      },
+      {
+        "from": 108262,
+        "to": 122129,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
       }
     ]
   }
