@@ -256,6 +256,7 @@ ACCESS: dict[str, object] = {
     # the closing set whole.
     "setup about": "read",
     "setup ci": lambda a: not _flag(a, "check"),
+    "setup install-check": "read",  # reads the install back; writes nothing
     "setup proof": lambda a: _flag(a, "record") or _flag(a, "run"),
     "setup starter": lambda a: not _flag(a, "classify"),
     # status — the packet run reads GitHub and local roadmaps, but

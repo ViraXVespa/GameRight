@@ -598,3 +598,16 @@ items:
       a build that exists. The remedy rides the warning: add the item through
       the roadmap's own machinery in the same landing, or record the
       exemption.
+  - id: install-route-upgrade
+    title: "Install route: upgrade semantics prescribed, the install read back and judged"
+    pillar: P4
+    issue: 782
+    status: in-progress
+    want: >-
+      The documented install route denominates an upgrade, not a no-op: every
+      prescribed name install carries pip install --upgrade, and the route's
+      own machinery reads the install back — gameright setup install-check
+      judges the installed distributions against the expected version and
+      refuses a stale one in plain words naming both versions, so the version
+      lag is caught at install time instead of surfacing as a gate that cannot
+      pass.

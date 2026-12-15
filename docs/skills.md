@@ -468,8 +468,13 @@ classify the project — a Godot project, or an undecided
 one, takes the full metapackage; a project that will
 not be a Godot project takes the generic toolsets
 only — install the latest release into the project's
-own venv, unpinned, with the resolved version carried
-into the setup record; pass the deps gate
+own venv, unpinned, the installs carrying `--upgrade`
+(a plain install against an older install reports
+success and changes nothing) and the read-back the
+command's: `gameright setup install-check` refuses a
+stale install in plain words, naming both versions.
+With the resolved version carried into the setup
+record; pass the deps gate
 (`gameright prove deps`) for the toolsets installed;
 lay down the starter and the CI workflow; and prove
 the adoption by running the closing set whole,
@@ -497,7 +502,13 @@ reduction to Version 6 followed under the shape
 audit's mechanization programme (issue #730): the
 measurement stands as history, denominated as
 measuring the prose procedure whose closing run is
-now the command's.
+now the command's. Version 7 followed under issue
+#782: the skill's installs carry the upgrade
+semantics and its read-back step names the
+`setup install-check` command, so the route the
+skill prescribes is the route the machinery enforces;
+the measurement stands as history against the
+Version 6 text.
 
 ## Triaging prove failures
 

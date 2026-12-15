@@ -18,50 +18,56 @@
   ]
  },
  {
-  "path": "README.md",
-  "bytes": 15933,
-  "raises": [
-   {
-    "from": 13434,
-    "to": 15157,
-    "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
-    "issue": "#543"
-   },
-   {
-    "from": 15157,
-    "to": 15308,
-    "reason": "README gains the front-door pointer to the new docs/job-cycle.md manual (issue #544), re-based on the merged tree after #555; the file stands over its door budget as recorded debt and the pointer is the deliberate growth",
-    "issue": "#544"
-   },
-   {
-    "from": 15308,
-    "to": 15871,
-    "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
-    "issue": "#569"
-   },
-   {
-    "from": 15871,
-    "to": 15904,
-    "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
-    "issue": "#582"
-   },
-   {
-    "from": 15904,
-    "to": 15932,
-    "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
-    "issue": "#586"
-   },
-   {
-    "from": 15932,
-    "to": 15933,
-    "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
-    "issue": "#611"
-   }
-  ]
- },
+    "path": "README.md",
+    "bytes": 15983,
+    "raises": [
+      {
+        "from": 13434,
+        "to": 15157,
+        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+        "issue": "#543"
+      },
+      {
+        "from": 15157,
+        "to": 15308,
+        "reason": "README gains the front-door pointer to the new docs/job-cycle.md manual (issue #544), re-based on the merged tree after #555; the file stands over its door budget as recorded debt and the pointer is the deliberate growth",
+        "issue": "#544"
+      },
+      {
+        "from": 15308,
+        "to": 15871,
+        "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
+        "issue": "#569"
+      },
+      {
+        "from": 15871,
+        "to": 15904,
+        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
+        "issue": "#582"
+      },
+      {
+        "from": 15904,
+        "to": 15932,
+        "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
+        "issue": "#586"
+      },
+      {
+        "from": 15932,
+        "to": 15933,
+        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
+        "issue": "#611"
+      },
+      {
+        "from": 15933,
+        "to": 15983,
+        "reason": "the install-check command's manual section (docs/core.md) and the install-and-adopt Version 7 note (docs/skills.md) \u2014 the #782 build's own documentation",
+        "issue": "#782"
+      }
+    ]
+  },
  {
     "path": "ROADMAP.md",
-    "bytes": 19349,
+    "bytes": 19854,
     "raises": [
       {
         "from": null,
@@ -110,12 +116,18 @@
         "to": 19349,
         "reason": "issue #722: the landing-check section of docs/status.md gains the issue-coverage read; ROADMAP.md re-rendered on the source-state basis with this build's item",
         "issue": "#722"
+      },
+      {
+        "from": 19349,
+        "to": 19854,
+        "reason": "the install-check command's manual section (docs/core.md) and the install-and-adopt Version 7 note (docs/skills.md) \u2014 the #782 build's own documentation",
+        "issue": "#782"
       }
     ]
   },
  {
     "path": "docs/core.md",
-    "bytes": 23017,
+    "bytes": 24420,
     "raises": [
       {
         "from": 15484,
@@ -170,6 +182,12 @@
         "to": 23017,
         "reason": "issue #730: the setup proof --run closing run documented in docs/core.md and docs/closing-checks.md, and the install-and-adopt reduction recorded in docs/skills.md",
         "issue": "#730"
+      },
+      {
+        "from": 23017,
+        "to": 24420,
+        "reason": "the install-check command's manual section (docs/core.md) and the install-and-adopt Version 7 note (docs/skills.md) \u2014 the #782 build's own documentation",
+        "issue": "#782"
       }
     ]
   },
@@ -250,9 +268,17 @@
   "bytes": 13323
  },
  {
-  "path": "docs/godot-shot.md",
-  "bytes": 14504
- },
+    "path": "docs/godot-shot.md",
+    "bytes": 14514,
+    "raises": [
+      {
+        "from": 14504,
+        "to": 14514,
+        "reason": "the install-check command's manual section (docs/core.md) and the install-and-adopt Version 7 note (docs/skills.md) \u2014 the #782 build's own documentation",
+        "issue": "#782"
+      }
+    ]
+  },
  {
   "path": "docs/media.md",
   "bytes": 25448,
@@ -368,26 +394,32 @@
   ]
  },
  {
-  "path": "docs/setup.md",
-  "bytes": 14106,
-  "raises": [
-   {
-    "from": null,
-    "to": 13112,
-    "reason": "Issue #556: docs/setup.md's scenario section is rewritten present-tense for the guided setup it now documents \u2014 the profiles as tool behaviour (the record block, the closing set and CI following it, the change path), cut ~1100 bytes in the rewrite and still over the guide budget on the mechanism's own prose",
-    "issue": "#556"
-   },
-   {
-    "from": 13112,
-    "to": 14106,
-    "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
-    "issue": "#586"
-   }
-  ]
- },
+    "path": "docs/setup.md",
+    "bytes": 14116,
+    "raises": [
+      {
+        "from": null,
+        "to": 13112,
+        "reason": "Issue #556: docs/setup.md's scenario section is rewritten present-tense for the guided setup it now documents \u2014 the profiles as tool behaviour (the record block, the closing set and CI following it, the change path), cut ~1100 bytes in the rewrite and still over the guide budget on the mechanism's own prose",
+        "issue": "#556"
+      },
+      {
+        "from": 13112,
+        "to": 14106,
+        "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
+        "issue": "#586"
+      },
+      {
+        "from": 14106,
+        "to": 14116,
+        "reason": "the install-check command's manual section (docs/core.md) and the install-and-adopt Version 7 note (docs/skills.md) \u2014 the #782 build's own documentation",
+        "issue": "#782"
+      }
+    ]
+  },
  {
     "path": "docs/skills.md",
-    "bytes": 29004,
+    "bytes": 29527,
     "raises": [
       {
         "from": null,
@@ -514,6 +546,12 @@
         "to": 29004,
         "reason": "Issue #778: the registration paragraph in docs/skills.md's Adding-a-skill section denominates the new standing check \u2014 deliberate growth of the skills doc by the build that adds the law, re-derived at landing on the merged tree",
         "issue": "#778"
+      },
+      {
+        "from": 29004,
+        "to": 29527,
+        "reason": "the install-check command's manual section (docs/core.md) and the install-and-adopt Version 7 note (docs/skills.md) \u2014 the #782 build's own documentation",
+        "issue": "#782"
       }
     ]
   },

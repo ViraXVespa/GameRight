@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 146 commands · sha256: 31848bf11c1bcc6ebe826abe0e6a2694f2da8dbd42da9a8f93ebd102e310b20f
+Producer: gameright 0.3.2 · registry: 147 commands · sha256: bd3756869775a92938b076e6a72b4213bbb615f4bb0267debf43df5ad068d123
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1254,6 +1254,15 @@ Arguments:
 - `--check` (flag) — Drift read only: PASS while the installed workflow is what this tree and version would generate; write nothing.
 - `--force` (flag) — Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).
 - `--auto-render` (flag) — Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render today) and commits any changes back, so they never sit stale on the default branch.
+
+### `gameright setup install-check`
+
+Read the installed GameRight distributions back and judge them against the expected version (issue #782): the install route's read-back, so a stale install is refused in plain words at install time instead of surfacing later as a gate that cannot pass. The expected version is --expect when named, else the version a GameRight checkout at --root carries, else the latest published release; when no source answers, the verdict is INFO naming the installed versions with the distance stated as unknown, never a fabricated pass. A distribution that is not installed is a stated fact (partial installs are the supported shape), and one ahead of the expected version is stated as ahead; what fails is an installed distribution behind the expected version — each refusal naming the installed version, the expected version, and the upgrade command (pip install --upgrade) that remedies it, because a plain pip install reports the installed version already satisfied and changes nothing. Writes nothing.
+
+Arguments:
+
+- `--root` (option, str) — Tree the expected version may be read from when it is a GameRight checkout (default: the project tree the working directory is in).
+- `--expect` (option, str) — The version the route denominates as expected; wins over the checkout's version and the published line.
 
 ### `gameright setup proof`
 

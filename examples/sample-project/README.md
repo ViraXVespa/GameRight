@@ -8,7 +8,7 @@ real (if small) tree instead of reading claims about them.
 You need Python 3.11+ and GameRight installed:
 
 ```bash
-pip install gameright
+pip install --upgrade gameright
 cd examples/sample-project
 ```
 

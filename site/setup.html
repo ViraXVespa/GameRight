@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 146 commands · sha256: 31848bf11c1bcc6ebe826abe0e6a2694f2da8dbd42da9a8f93ebd102e310b20f -->
+<!-- producer: gameright 0.3.2 · registry: 147 commands · sha256: bd3756869775a92938b076e6a72b4213bbb615f4bb0267debf43df5ad068d123 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -34,6 +34,16 @@ RESULT INFO group=setup</pre>
 <p>Generate the GitHub Actions workflow for this tree&#x27;s GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch. A tree serving the shared scenario profile (recorded in SETUP_NOTES.md) that declares its coordination config in design/status.yaml also gets the coordination checks (status claims-check, status decisions-check, status gates-check) as jobs.</p>
 <p class="label">What it produces</p>
 <p>Writes .github/workflows/gameright.yml tailored to the tree&#x27;s surfaces — plus the auto-render workflow with --auto-render; --check reports drift instead of writing.</p>
+<p class="label">Who it is for</p>
+<p class="who">For trees adopting the harness: the CI wiring is generated from the tree&#x27;s actual surfaces, and a --check mode reports drift instead of letting it accumulate.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/setup.md">the setup docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-setup-install-check" data-command="setup install-check">
+<h3><code>gameright setup install-check</code></h3>
+<p>Read the installed GameRight distributions back and judge them against the expected version (issue #782): the install route&#x27;s read-back, so a stale install is refused in plain words at install time instead of surfacing later as a gate that cannot pass. The expected version is --expect when named, else the version a GameRight checkout at --root carries, else the latest published release; when no source answers, the verdict is INFO naming the installed versions with the distance stated as unknown, never a fabricated pass. A distribution that is not installed is a stated fact (partial installs are the supported shape), and one ahead of the expected version is stated as ahead; what fails is an installed distribution behind the expected version — each refusal naming the installed version, the expected version, and the upgrade command (pip install --upgrade) that remedies it, because a plain pip install reports the installed version already satisfied and changes nothing. Writes nothing.</p>
+<p class="label">What it produces</p>
+<p>The install&#x27;s read-back: the installed GameRight distributions judged against the expected version — a stale one refused in plain words naming both versions and the upgrade command, an absent one stated as a fact, the distance stated as unknown when no source can denominate it.</p>
 <p class="label">Who it is for</p>
 <p class="who">For trees adopting the harness: the CI wiring is generated from the tree&#x27;s actual surfaces, and a --check mode reports drift instead of letting it accumulate.</p>
 <p class="label">Try it</p>

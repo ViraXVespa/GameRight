@@ -94,8 +94,8 @@ stands](#token-efficiency--the-evidence-as-it-stands) below.
 ## Install
 
 ```
-pip install gameright          # everything, incl. the Godot toolsets
-pip install gameright-look gameright-prove gameright-doc \
+pip install --upgrade gameright          # everything, incl. the Godot toolsets
+pip install --upgrade gameright-look gameright-prove gameright-doc \
             gameright-media gameright-img
                                # generic toolsets only — the portable
                                # path, for any engine (core comes with them)
@@ -159,7 +159,7 @@ points, by where the project stands:
 
 [examples/sample-project/](https://github.com/ViraXVespa/GameRight/tree/main/examples/sample-project/) is a tiny
 fictional game project whose paperwork is kept the GameRight
-way. Clone this repo, `pip install gameright`, and run these
+way. Clone this repo, `pip install --upgrade gameright`, and run these
 three commands in that folder:
 
 ```
@@ -188,9 +188,9 @@ you say so.
 ```text
 Set up GameRight in this game repo.
 
-1. Install it: `pip install gameright` (all toolsets). If this
+1. Install it: `pip install --upgrade gameright` (all toolsets). If this
    project is not a Godot project, install only the generic
-   toolsets instead: `pip install gameright-look
+   toolsets instead: `pip install --upgrade gameright-look
    gameright-prove gameright-doc gameright-media gameright-img`
    (gameright-core comes with any of them).
    Install the latest published release: GameRight is
@@ -266,14 +266,14 @@ single source of truth; the block below is generated from it by
 ![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ViraXVespa/GameRight/main/roadmap-badge.json)
 
 <!-- roadmap:begin -->
-**40 of 43 pieces done (93%), and 0 in the holding pen (8 done), and 3 stretch items beyond the plan.**
+**41 of 44 pieces done (93%), and 0 in the holding pen (8 done), and 3 stretch items beyond the plan.**
 
 █████████░ 93%
 
 - P1 — The harness: 10 of 10 done (Done)
 - P2 — Portability in practice: 3 of 3 done (Done)
 - P3 — Reach and discovery: 0 of 0 done (Stretch)
-- P4 — The completion programme: 27 of 30 done (In Progress)
+- P4 — The completion programme: 28 of 31 done (In Progress)
 - Holding pen — 0 open (8 done), not yet assigned to a pillar
 
 Full roadmap: [ROADMAP.md](ROADMAP.md)
