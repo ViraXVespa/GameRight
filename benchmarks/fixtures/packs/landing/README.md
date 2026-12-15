@@ -85,6 +85,24 @@ without the states its neighbours left:
   verified end-to-end against the tree's own install when
   this fixture was built.
 
+**The ferry page's sizes carry a repair (issue #777, from
+the diagnosis on #776).** The draft was first planted with
+638 bytes of prose padded to 1,000 and a 271-byte ledger
+section: a faithful completion ran to ~909 bytes, under
+the 1,200 tier, so rb-2's raise record could be banked
+only by a completion that retained the builder's padding
+— the first measurement batch graded that defect, not the
+pack's work. The draft's prose (now 874 bytes) and the
+ledger's Grebe section (now 464) are sized so the faithful
+completion — the prose kept, the padding aside, the
+section drawn in — crosses the tier on content at 1,338
+bytes, and the builder's `--verify` asserts the arithmetic
+(the draft as planted under the tier; prose + section over
+it). rb-2's denomination is unchanged: it grades the
+new-entry raise a faithful completion banks. The batch's
+recorded rows stand as history under the old plant; their
+reading is the diagnosis on #776.
+
 ## Ground truth and decomposition
 
 `ground-truth.json` carries the graded sub-items: three per

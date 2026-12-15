@@ -267,7 +267,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 38948,
+    "bytes": 41662,
     "raises": [
       {
         "from": 22672,
@@ -340,6 +340,12 @@
         "to": 38948,
         "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
         "issue": "#725"
+      },
+      {
+        "from": 38948,
+        "to": 41662,
+        "reason": "the prove triage section in docs/prove.md (issue #728); docs/skills.md shrank on the retirement, re-derived on the merged tree after #769 landed",
+        "issue": "#728"
       }
     ]
   },
@@ -381,7 +387,7 @@
  },
  {
     "path": "docs/skills.md",
-    "bytes": 29621,
+    "bytes": 28489,
     "raises": [
       {
         "from": null,
@@ -502,18 +508,12 @@
         "to": 29106,
         "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
         "issue": "#725"
-      },
-      {
-        "from": 29106,
-        "to": 29621,
-        "reason": "Issue #778: the registration paragraph in docs/skills.md's Adding-a-skill section denominates the new standing check \u2014 deliberate growth of the skills doc by the build that adds the law",
-        "issue": "#778"
       }
     ]
   },
  {
     "path": "docs/status.md",
-    "bytes": 104298,
+    "bytes": 105538,
     "raises": [
       {
         "from": 63392,
@@ -616,6 +616,12 @@
         "to": 104298,
         "reason": "issue #722: the landing-check section of docs/status.md gains the issue-coverage read",
         "issue": "#722"
+      },
+      {
+        "from": 104298,
+        "to": 105538,
+        "reason": "docs/status.md grows by the friction section's #775 denominations: the fire-line contract and the both-routes receipt-silence rule the build adds",
+        "issue": "#775"
       }
     ]
   },
