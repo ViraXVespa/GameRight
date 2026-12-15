@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 130 commands · sha256: 8a4a2b89742bd4c157a40967dbc1a46ff2720fc775ef7ca1b0608aa3db4e6e33
+Producer: gameright 0.3.2 · registry: 130 commands · sha256: b56a2efb59bf814b4f2276a8f8f29f6a337adab8cb81898a5b5319d036094672
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -340,17 +340,13 @@ Arguments:
 
 ### `gameright prove warnscan`
 
-Warning sweep: run a Godot project headless, parse warnings/errors into findings, diff against a baseline. The sweep's areas (import, boot) are selectable with --areas, listable with --list, repeatable with --repeat, and the findings write out as a document with --out-md.
+Warning sweep: run a Godot project headless, parse warnings/errors into findings, diff against a baseline.
 
 Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--baseline` (option, str) — Baseline JSON to diff against, per area: any NEW finding fails; FIXED findings are reported, never fail.
-- `--save-baseline` (option, str) — Write the current findings as a baseline JSON here. A scan that did not run every area keeps an existing baseline's rows for the areas it did not cover; it never erases them.
-- `--areas` (option, str) — Run only these areas, comma/space list (the scan's areas are import and boot; default: every area). Areas not run are not judged against a baseline.
-- `--list` (flag) — List the scan's areas and what each one runs, then stop — nothing is run and no Godot binary is needed.
-- `--repeat` (option, int, default 1) — Run the sweep this many times and merge the findings (the flakiness pass; default 1). A finding seen in some sweeps only is reported intermittent; the merged set is what a baseline diff judges.
-- `--out-md` (option, str) — Also write the findings as a Markdown document at this path.
+- `--save-baseline` (option, str) — Write the current findings as a baseline JSON here.
 - `--timeout` (option, int, default 120) — Seconds allowed per Godot run (default 120).
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
 
@@ -1007,17 +1003,17 @@ Arguments: none.
 
 ### `gameright doc changelog`
 
-Changelog mechanics: check entries, derive the next version, assemble a release.
+Changelog mechanics: check entries, derive the next version, land a change (assign its entry's sequential number at landing), assemble a release.
 
 Arguments:
 
-- `action` (positional, str) — What to do: check a change set, derive the next version, or assemble a release.
+- `action` (positional, str) — What to do: check a change set, derive the next version, land a change set, or assemble a release.
 - `--root` (option, str) — Repo tree to work on (default: the project tree the working directory is in).
 - `--diff` (option, str) — File holding `git diff --name-status` output for the change set (check only).
 - `--range` (option, str) — Git range to diff for the change set, e.g. origin/main...HEAD (check only).
-- `--base-ref` (option, str) — Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), or `next` derives against its pending pool and changelog instead of this tree's alone (next).
+- `--base-ref` (option, str) — Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), `next` derives against its pending pool and changelog instead of this tree's alone (next), or `land` assigns and corrects entry names against its live chain (land; required there).
 - `--date` (option, str) — Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today).
-- `--dry-run` (flag) — Preview the assembled release without writing anything (assemble only).
+- `--dry-run` (flag) — Preview without writing anything: the assembled release (assemble) or the landing step's assignments and corrections (land).
 
 ### `gameright doc code-map`
 

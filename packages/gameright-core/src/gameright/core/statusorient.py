@@ -117,11 +117,16 @@ def _changelog_section(root: Path) -> dict:
     )
     if mode_problem:
         section["problems"].append(mode_problem)
-    entries, entry_problems = load_entries(root / UNRELEASED_REL)
+    entries, entry_problems = load_entries(root / UNRELEASED_REL, mode)
     section["pending"] = [
         {
             "name": entry.name,
-            "label": str(entry.label),
+            "label": (
+                str(entry.label)
+                if entry.label is not None
+                else "unassigned (versionless working entry; the "
+                "landing step assigns its number)"
+            ),
             "bump": entry.bump,
             "ship": entry.ship,
         }
