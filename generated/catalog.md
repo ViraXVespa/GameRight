@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 144 commands · sha256: 307db8c48fb6334a86082412b7bda73fb70d4c168f0cd356306141d4a948596c
+Producer: gameright 0.3.2 · registry: 144 commands · sha256: aba4753d2ab8e4dc11224aa594124b24755de603af4f9e35d27fbed2e8f836d0
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1423,7 +1423,7 @@ Arguments:
 
 ### `gameright status landing-check`
 
-Run the tree's declared preventable checks before a PR opens: PASS, or MISS with each miss's declared fix printed verbatim. The set is the tree's own declaration (--config, the landing: path, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped. With --issue, the verdict also names the build's roadmap coverage: an issue no roadmap item cites prints as an uncovered warning with its remedy.
+Run the tree's checks before a PR opens: PASS, or MISS with each miss's fix verbatim. The set is the tree's declaration (--config, the landing: path, or design/landing.yaml); what cannot run is named unrunnable, never skipped. --issue adds the roadmap-coverage warning.
 
 Arguments:
 

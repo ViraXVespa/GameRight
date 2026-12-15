@@ -885,7 +885,7 @@ def register(registry: Registry) -> None:
         Command(
             name="landing-check",
             group="status",
-            help="Run the tree's declared preventable checks before a PR opens: PASS, or MISS with each miss's declared fix printed verbatim. The set is the tree's own declaration (--config, the landing: path, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped. With --issue, the verdict also names the build's roadmap coverage: an issue no roadmap item cites prints as an uncovered warning with its remedy.",
+            help="Run the tree's checks before a PR opens: PASS, or MISS with each miss's fix verbatim. The set is the tree's declaration (--config, the landing: path, or design/landing.yaml); what cannot run is named unrunnable, never skipped. --issue adds the roadmap-coverage warning.",
             handler="gameright.core.statuslanding:landing_check",
             args=(
                 Arg(
