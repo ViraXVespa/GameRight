@@ -419,7 +419,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 36585,
+    "bytes": 36703,
     "raises": [
       {
         "from": 31698,
@@ -576,6 +576,12 @@
         "to": 36585,
         "reason": "the doc mcp-verify landing grows definitions.py (the command's registration), mcp.py (its ACCESS classification) and test_federation.py (the expected-surface pin) \u2014 deliberate growth of this landing",
         "issue": "#717"
+      },
+      {
+        "from": 36585,
+        "to": 36703,
+        "reason": "mcp.py carries the prove baselines command's MCP classification entry, added by the mechanization that command completes",
+        "issue": "#725"
       }
     ]
   },
