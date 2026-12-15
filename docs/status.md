@@ -2121,3 +2121,75 @@ in it:
 Neither mode writes anything; over MCP the command
 classifies as a **read**. It is provided by the
 gameright-prove package, beside `bot-status`.
+
+## The merge verdict: `gameright status pr-verify`
+
+The verify-and-merge loop used to run as agent prose:
+one named probe, a verdict derived by fixed rules, a
+merge made or refused on that read. The shape audit
+denominated the procedure mechanical — the agent was
+the careful executor of a deterministic read protocol
+at token prices — and issue #729 mechanized it, in the
+disposition shape of the attach-and-verify type case
+(#717). The command derives the verdict; the skill
+that carried the prose is reduced to invoking it and
+keeping the judgement residue (conflict resolution on
+the branch, which no verdict derives).
+
+The reads are the connector's, saved as files — the
+connector call is the caller's, and the command judges
+what it is handed. Check state is one read: the GitHub
+connector's `pull_request_read` method `get_check_runs`
+for the PR (`--check-runs <file>`), beside the same
+connector's read of the pull request itself
+(`--pr-read <file>`). A read saved straight from the
+connector's CLI judges the same as the bare payload —
+the envelope is unwrapped one level. The legacy
+combined-status route stands refused on this surface,
+as it stood in the skill: its payload shape (a `state`
+and a `statuses` list, no `check_runs`) is refused on
+its face, with the artifact named — total_count 0 /
+"pending" forever is an instrument artifact, never
+evidence about a PR. An unreadable or misshapen read
+refuses in plain words; no verdict is fabricated over
+a read the command cannot parse.
+
+The derivation is the skill's fixed rules, unchanged.
+Runs repeat across pushes: dedupe by name keeping the
+latest `started_at`, and read every run standing in
+the newest cluster — two workflow families can carry
+one name in the same second. Only settled runs count
+as verdicts; a run in progress, including the glitch
+shape (a conclusion standing on an uncompleted
+status), is a wait, not a colour. An empty read is not
+a state: it concludes nothing — unless the PR read
+explains it, zero runs beside a conflicting PR being
+the conflict's own shape, named as one. Mergeability
+is stated as its own half, never folded into the
+check colour: the verdict is the conjunction, settled
+green AND mergeable, or NOT MERGEABLE with every
+reason named — red (the failing runs named),
+unsettled, conflicting, draft, or an unread half,
+which certifies nothing.
+
+After the merge — which stays a `gh` act, the
+connector's surface not covering it — the same
+command judges the landing from fresh reads: a PR
+read standing closed with a merge instant is the PR
+merged, and with `--issue-read <file>` the closing
+issue's state is judged beside it (standing open, it
+names the remedy: auto-close can miss; close it by
+hand, with the landing note). The remote branch's
+deletion is no connector read's field; the verdict
+names it as the one remaining read, taken through
+`gh`. The command reads only; over MCP it classifies
+as a **read**.
+
+The refused-route guard moved with the payload
+(issue #672, amended by #729): the skills store still
+refuses any bundled skill that names the legacy read
+except to refuse it, and now judges the new shape —
+verify-and-merge must stand bundled, naming the
+command and the canonical read, and the refusal with
+its symptom must stand on the command's own surface,
+so neither surface can retire it by deletion.

@@ -60,89 +60,101 @@
   ]
  },
  {
-    "path": "ROADMAP.md",
-    "bytes": 18110,
-    "raises": [
-      {
-        "from": null,
-        "to": 15474,
-        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
-        "issue": "#582"
-      },
-      {
-        "from": 15474,
-        "to": 16554,
-        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
-        "issue": "#611"
-      },
-      {
-        "from": 16187,
-        "to": 16215,
-        "reason": "the roadmap surfaces re-rendered on their documented stored-state basis for #611's landing (the CI roadmap gate measures source-state); ROADMAP.md's recorded size follows the corrected render",
-        "issue": "#611"
-      },
-      {
-        "from": 16215,
-        "to": 18110,
-        "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
-        "issue": "#713"
-      }
-    ]
-  },
+  "path": "ROADMAP.md",
+  "bytes": 18750,
+  "raises": [
+   {
+    "from": null,
+    "to": 15474,
+    "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
+    "issue": "#582"
+   },
+   {
+    "from": 15474,
+    "to": 16554,
+    "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
+    "issue": "#611"
+   },
+   {
+    "from": 16187,
+    "to": 16215,
+    "reason": "the roadmap surfaces re-rendered on their documented stored-state basis for #611's landing (the CI roadmap gate measures source-state); ROADMAP.md's recorded size follows the corrected render",
+    "issue": "#611"
+   },
+   {
+    "from": 16215,
+    "to": 18110,
+    "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
+    "issue": "#713"
+   },
+   {
+    "from": 16215,
+    "to": 16855,
+    "reason": "Issue #729: the pr-verify build's own growth \u2014 the status manual's pr-verify section and the roadmap render's new P4 line are the build itself",
+    "issue": "#729"
+   },
+   {
+    "from": 18110,
+    "to": 18750,
+    "reason": "Merge-in regeneration for #729's landing: the roadmap renders re-derived on the merged tree carry the union of the in-flight landings' lines (#713/#663's and #729's); the render's size follows the tracked programme's size",
+    "issue": "#729"
+   }
+  ]
+ },
  {
-    "path": "docs/core.md",
-    "bytes": 22497,
-    "raises": [
-      {
-        "from": 15484,
-        "to": 16047,
-        "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
-        "issue": "#543"
-      },
-      {
-        "from": 16047,
-        "to": 16851,
-        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
-        "issue": "#543"
-      },
-      {
-        "from": 16851,
-        "to": 18369,
-        "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
-        "issue": "#539"
-      },
-      {
-        "from": 18369,
-        "to": 19626,
-        "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
-        "issue": "#569"
-      },
-      {
-        "from": 19626,
-        "to": 19646,
-        "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
-        "issue": "#579"
-      },
-      {
-        "from": 19646,
-        "to": 20123,
-        "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
-        "issue": "#586"
-      },
-      {
-        "from": 20123,
-        "to": 22035,
-        "reason": "docs/core.md gains the doc mcp-verify section; docs/skills.md's attach-and-verify section is rewritten as the skill's retirement record \u2014 this landing's own docs",
-        "issue": "#717"
-      },
-      {
-        "from": 22035,
-        "to": 22497,
-        "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
-        "issue": "#713"
-      }
-    ]
-  },
+  "path": "docs/core.md",
+  "bytes": 22497,
+  "raises": [
+   {
+    "from": 15484,
+    "to": 16047,
+    "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
+    "issue": "#543"
+   },
+   {
+    "from": 16047,
+    "to": 16851,
+    "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+    "issue": "#543"
+   },
+   {
+    "from": 16851,
+    "to": 18369,
+    "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
+    "issue": "#539"
+   },
+   {
+    "from": 18369,
+    "to": 19626,
+    "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
+    "issue": "#569"
+   },
+   {
+    "from": 19626,
+    "to": 19646,
+    "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
+    "issue": "#579"
+   },
+   {
+    "from": 19646,
+    "to": 20123,
+    "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
+    "issue": "#586"
+   },
+   {
+    "from": 20123,
+    "to": 22035,
+    "reason": "docs/core.md gains the doc mcp-verify section; docs/skills.md's attach-and-verify section is rewritten as the skill's retirement record \u2014 this landing's own docs",
+    "issue": "#717"
+   },
+   {
+    "from": 22035,
+    "to": 22497,
+    "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
+    "issue": "#713"
+   }
+  ]
+ },
  {
   "path": "docs/flow.md",
   "bytes": 15147,
@@ -216,115 +228,115 @@
   ]
  },
  {
-    "path": "docs/godot-ship.md",
-    "bytes": 13323
-  },
+  "path": "docs/godot-ship.md",
+  "bytes": 13323
+ },
  {
-    "path": "docs/godot-shot.md",
-    "bytes": 14504
-  },
+  "path": "docs/godot-shot.md",
+  "bytes": 14504
+ },
  {
-    "path": "docs/media.md",
-    "bytes": 25448,
-    "raises": [
-      {
-        "from": 24048,
-        "to": 25448,
-        "reason": "docs/media.md documents the new media capture-review-media command",
-        "issue": "#641"
-      }
-    ]
-  },
+  "path": "docs/media.md",
+  "bytes": 25448,
+  "raises": [
+   {
+    "from": 24048,
+    "to": 25448,
+    "reason": "docs/media.md documents the new media capture-review-media command",
+    "issue": "#641"
+   }
+  ]
+ },
  {
-    "path": "docs/prove.md",
-    "bytes": 38073,
-    "raises": [
-      {
-        "from": 22672,
-        "to": 22913,
-        "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
-        "issue": "#543"
-      },
-      {
-        "from": 22913,
-        "to": 25875,
-        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree: docs/prove.md gains the prove-cases declaration and coverage section the two new commands document.",
-        "issue": "#545"
-      },
-      {
-        "from": 25875,
-        "to": 28603,
-        "reason": "Prove programme S2 (issue #545): docs/prove.md gains the case runner and verdict ledger section the slice documents",
-        "issue": "#545"
-      },
-      {
-        "from": 28603,
-        "to": 29461,
-        "reason": "Prove programme S3 (issue #545): docs/prove.md gains the shot-case run and fourth-zero counting the slice lands",
-        "issue": "#545"
-      },
-      {
-        "from": 29461,
-        "to": 30983,
-        "reason": "Prove programme S4 (issue #545): docs/prove.md gains the derivation and failure-classes documentation the slice lands",
-        "issue": "#545"
-      },
-      {
-        "from": 30983,
-        "to": 31231,
-        "reason": "issue #588: docs/prove.md gains the case-name grammar paragraph where case ids are taught; trimmed before banking",
-        "issue": "#588"
-      },
-      {
-        "from": 31231,
-        "to": 31466,
-        "reason": "issue #561: docs/prove.md states that the file-cap refusal's RESULT line names the remedy",
-        "issue": "#561"
-      },
-      {
-        "from": 31466,
-        "to": 33777,
-        "reason": "Issue #546: the prove manual gains the diff-semantic detectors' section (re-saved over the merged tree after origin/main moved)",
-        "issue": "#546"
-      },
-      {
-        "from": 33777,
-        "to": 34016,
-        "reason": "issue #562: docs/prove.md states that a baseline re-save preserves the form of the entries it does not change",
-        "issue": "#562"
-      },
-      {
-        "from": 34016,
-        "to": 35605,
-        "reason": "issue #661: docs/prove.md states the landing derivation the slice lands",
-        "issue": "#661"
-      },
-      {
-        "from": 35605,
-        "to": 38073,
-        "reason": "Issue #640: the caption-correspondence section in docs/prove.md \u2014 the new check's manual entry",
-        "issue": "#640"
-      }
-    ]
-  },
+  "path": "docs/prove.md",
+  "bytes": 38073,
+  "raises": [
+   {
+    "from": 22672,
+    "to": 22913,
+    "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
+    "issue": "#543"
+   },
+   {
+    "from": 22913,
+    "to": 25875,
+    "reason": "Prove programme S1 (issue #545), re-banked on the merged tree: docs/prove.md gains the prove-cases declaration and coverage section the two new commands document.",
+    "issue": "#545"
+   },
+   {
+    "from": 25875,
+    "to": 28603,
+    "reason": "Prove programme S2 (issue #545): docs/prove.md gains the case runner and verdict ledger section the slice documents",
+    "issue": "#545"
+   },
+   {
+    "from": 28603,
+    "to": 29461,
+    "reason": "Prove programme S3 (issue #545): docs/prove.md gains the shot-case run and fourth-zero counting the slice lands",
+    "issue": "#545"
+   },
+   {
+    "from": 29461,
+    "to": 30983,
+    "reason": "Prove programme S4 (issue #545): docs/prove.md gains the derivation and failure-classes documentation the slice lands",
+    "issue": "#545"
+   },
+   {
+    "from": 30983,
+    "to": 31231,
+    "reason": "issue #588: docs/prove.md gains the case-name grammar paragraph where case ids are taught; trimmed before banking",
+    "issue": "#588"
+   },
+   {
+    "from": 31231,
+    "to": 31466,
+    "reason": "issue #561: docs/prove.md states that the file-cap refusal's RESULT line names the remedy",
+    "issue": "#561"
+   },
+   {
+    "from": 31466,
+    "to": 33777,
+    "reason": "Issue #546: the prove manual gains the diff-semantic detectors' section (re-saved over the merged tree after origin/main moved)",
+    "issue": "#546"
+   },
+   {
+    "from": 33777,
+    "to": 34016,
+    "reason": "issue #562: docs/prove.md states that a baseline re-save preserves the form of the entries it does not change",
+    "issue": "#562"
+   },
+   {
+    "from": 34016,
+    "to": 35605,
+    "reason": "issue #661: docs/prove.md states the landing derivation the slice lands",
+    "issue": "#661"
+   },
+   {
+    "from": 35605,
+    "to": 38073,
+    "reason": "Issue #640: the caption-correspondence section in docs/prove.md \u2014 the new check's manual entry",
+    "issue": "#640"
+   }
+  ]
+ },
  {
-    "path": "docs/roadmaps.md",
-    "bytes": 25463,
-    "raises": [
-      {
-        "from": 23840,
-        "to": 24420,
-        "reason": "issue #613: the worker guide's CI stored-status note for the render change",
-        "issue": "#613"
-      },
-      {
-        "from": 24420,
-        "to": 25463,
-        "reason": "issue #726: docs/roadmaps.md gains the roadmap diagnose command's documentation",
-        "issue": "#726"
-      }
-    ]
-  },
+  "path": "docs/roadmaps.md",
+  "bytes": 25463,
+  "raises": [
+   {
+    "from": 23840,
+    "to": 24420,
+    "reason": "issue #613: the worker guide's CI stored-status note for the render change",
+    "issue": "#613"
+   },
+   {
+    "from": 24420,
+    "to": 25463,
+    "reason": "issue #726: docs/roadmaps.md gains the roadmap diagnose command's documentation",
+    "issue": "#726"
+   }
+  ]
+ },
  {
   "path": "docs/setup.md",
   "bytes": 14106,
@@ -344,207 +356,213 @@
   ]
  },
  {
-    "path": "docs/skills.md",
-    "bytes": 26202,
-    "raises": [
-      {
-        "from": null,
-        "to": 12364,
-        "reason": "docs/skills.md grew by the Wave 3 sibling skill sections merged in mid-flight (PRs #636, #637, #642); the growth is their landed docs, banked at the merge that must carry it",
-        "issue": "#583"
-      },
-      {
-        "from": 12364,
-        "to": 13610,
-        "reason": "docs/skills.md gains the render-status-report section, the skill's own manual account",
-        "issue": "#583"
-      },
-      {
-        "from": 13610,
-        "to": 14999,
-        "reason": "merge of origin/main unioned two skills sections in docs/skills.md; the baseline re-derives over the merged tree",
-        "issue": "#583"
-      },
-      {
-        "from": 14999,
-        "to": 16262,
-        "reason": "second merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
-        "issue": "#583"
-      },
-      {
-        "from": 16262,
-        "to": 17833,
-        "reason": "third merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
-        "issue": "#583"
-      },
-      {
-        "from": 17833,
-        "to": 18840,
-        "reason": "fourth merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
-        "issue": "#583"
-      },
-      {
-        "from": 18840,
-        "to": 19391,
-        "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
-        "issue": "#583"
-      },
-      {
-        "from": 19391,
-        "to": 20554,
-        "reason": "sixth merge of origin/main unioned the last sibling skills section in docs/skills.md; the baseline re-derives over the merged tree",
-        "issue": "#583"
-      },
-      {
-        "from": 20554,
-        "to": 21508,
-        "reason": "docs/skills.md re-derived on the merged tree after #651 and #662 landed",
-        "issue": "#583"
-      },
-      {
-        "from": 21508,
-        "to": 21698,
-        "reason": "Issue #655 (merged-tree re-derivation, second landing wave)",
-        "issue": "#655"
-      },
-      {
-        "from": 21698,
-        "to": 22107,
-        "reason": "docs/skills.md grows by the paragraph naming the refused-route guard's mechanical half, this issue's deliverable",
-        "issue": "#672"
-      },
-      {
-        "from": 22103,
-        "to": 22799,
-        "reason": "the #724 reduction's contract paragraph in docs/skills.md",
-        "issue": "#724"
-      },
-      {
-        "from": 22636,
-        "to": 26340,
-        "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
-        "issue": "#713"
-      }
-    ]
-  },
+  "path": "docs/skills.md",
+  "bytes": 26163,
+  "raises": [
+   {
+    "from": null,
+    "to": 12364,
+    "reason": "docs/skills.md grew by the Wave 3 sibling skill sections merged in mid-flight (PRs #636, #637, #642); the growth is their landed docs, banked at the merge that must carry it",
+    "issue": "#583"
+   },
+   {
+    "from": 12364,
+    "to": 13610,
+    "reason": "docs/skills.md gains the render-status-report section, the skill's own manual account",
+    "issue": "#583"
+   },
+   {
+    "from": 13610,
+    "to": 14999,
+    "reason": "merge of origin/main unioned two skills sections in docs/skills.md; the baseline re-derives over the merged tree",
+    "issue": "#583"
+   },
+   {
+    "from": 14999,
+    "to": 16262,
+    "reason": "second merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
+    "issue": "#583"
+   },
+   {
+    "from": 16262,
+    "to": 17833,
+    "reason": "third merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
+    "issue": "#583"
+   },
+   {
+    "from": 17833,
+    "to": 18840,
+    "reason": "fourth merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
+    "issue": "#583"
+   },
+   {
+    "from": 18840,
+    "to": 19391,
+    "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
+    "issue": "#583"
+   },
+   {
+    "from": 19391,
+    "to": 20554,
+    "reason": "sixth merge of origin/main unioned the last sibling skills section in docs/skills.md; the baseline re-derives over the merged tree",
+    "issue": "#583"
+   },
+   {
+    "from": 20554,
+    "to": 21508,
+    "reason": "docs/skills.md re-derived on the merged tree after #651 and #662 landed",
+    "issue": "#583"
+   },
+   {
+    "from": 21508,
+    "to": 21698,
+    "reason": "Issue #655 (merged-tree re-derivation, second landing wave)",
+    "issue": "#655"
+   },
+   {
+    "from": 21698,
+    "to": 22107,
+    "reason": "docs/skills.md grows by the paragraph naming the refused-route guard's mechanical half, this issue's deliverable",
+    "issue": "#672"
+   },
+   {
+    "from": 22103,
+    "to": 22799,
+    "reason": "the #724 reduction's contract paragraph in docs/skills.md",
+    "issue": "#724"
+   },
+   {
+    "from": 22636,
+    "to": 26340,
+    "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
+    "issue": "#713"
+   }
+  ]
+ },
  {
-    "path": "docs/status.md",
-    "bytes": 99276,
-    "raises": [
-      {
-        "from": 63392,
-        "to": 67926,
-        "reason": "Issue #538: docs/status.md gains the landing-check section",
-        "issue": "#538"
-      },
-      {
-        "from": 67926,
-        "to": 68797,
-        "reason": "Issue #551: docs/status.md gains the bot-status task-queue section",
-        "issue": "#551"
-      },
-      {
-        "from": 68797,
-        "to": 69893,
-        "reason": "Issue #566: docs/status.md gains the packet's tool section in its field-by-field account",
-        "issue": "#566"
-      },
-      {
-        "from": 69893,
-        "to": 73712,
-        "reason": "Issue #615: docs/status.md gains the orientation bundle section",
-        "issue": "#615"
-      },
-      {
-        "from": 73712,
-        "to": 75610,
-        "reason": "issue #659: docs/status.md documents the direct: section and the coverage read",
-        "issue": "#659"
-      },
-      {
-        "from": 75610,
-        "to": 79272,
-        "reason": "docs/status.md grows by the bullets-gather section the new command's manual account requires",
-        "issue": "#665"
-      },
-      {
-        "from": 79272,
-        "to": 80759,
-        "reason": "issue #680: docs/status.md documents the per-repo claims mode in the claims ledger section",
-        "issue": "#680"
-      },
-      {
-        "from": 80759,
-        "to": 85403,
-        "reason": "issue #681: docs/status.md gains the release grammar and the claim act section beside the claims ledger it extends",
-        "issue": "#681"
-      },
-      {
-        "from": 85403,
-        "to": 88959,
-        "reason": "issue #675 adds the scripture-check command: docs/status.md gains the check's account",
-        "issue": "#675"
-      },
-      {
-        "from": 80759,
-        "to": 82827,
-        "reason": "docs/status.md growth is the receipts-draft section, the new status command's manual account (issue #677)",
-        "issue": "#677"
-      },
-      {
-        "from": 85403,
-        "to": 87471,
-        "reason": "The merged tree carries both landings' manual growth: the claim act's section (issue #681, landed on main) and the receipts-draft section (issue #677)",
-        "issue": "#677"
-      },
-      {
-        "from": 88959,
-        "to": 91027,
-        "reason": "the merged meeting of issues #675 and #677: docs/status.md carries both landings' accounts",
-        "issue": "#675"
-      },
-      {
-        "from": 91027,
-        "to": 95122,
-        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
-        "issue": "#639"
-      },
-      {
-        "from": 91027,
-        "to": 95181,
-        "reason": "Issue #638: docs/status.md gains the closure-sweep section \u2014 the new command's manual account, the feature's own documentation, no slack to cut",
-        "issue": "#638"
-      },
-      {
-        "from": 95181,
-        "to": 99276,
-        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
-        "issue": "#639"
-      }
-    ]
-  },
+  "path": "docs/status.md",
+  "bytes": 102626,
+  "raises": [
+   {
+    "from": 63392,
+    "to": 67926,
+    "reason": "Issue #538: docs/status.md gains the landing-check section",
+    "issue": "#538"
+   },
+   {
+    "from": 67926,
+    "to": 68797,
+    "reason": "Issue #551: docs/status.md gains the bot-status task-queue section",
+    "issue": "#551"
+   },
+   {
+    "from": 68797,
+    "to": 69893,
+    "reason": "Issue #566: docs/status.md gains the packet's tool section in its field-by-field account",
+    "issue": "#566"
+   },
+   {
+    "from": 69893,
+    "to": 73712,
+    "reason": "Issue #615: docs/status.md gains the orientation bundle section",
+    "issue": "#615"
+   },
+   {
+    "from": 73712,
+    "to": 75610,
+    "reason": "issue #659: docs/status.md documents the direct: section and the coverage read",
+    "issue": "#659"
+   },
+   {
+    "from": 75610,
+    "to": 79272,
+    "reason": "docs/status.md grows by the bullets-gather section the new command's manual account requires",
+    "issue": "#665"
+   },
+   {
+    "from": 79272,
+    "to": 80759,
+    "reason": "issue #680: docs/status.md documents the per-repo claims mode in the claims ledger section",
+    "issue": "#680"
+   },
+   {
+    "from": 80759,
+    "to": 85403,
+    "reason": "issue #681: docs/status.md gains the release grammar and the claim act section beside the claims ledger it extends",
+    "issue": "#681"
+   },
+   {
+    "from": 85403,
+    "to": 88959,
+    "reason": "issue #675 adds the scripture-check command: docs/status.md gains the check's account",
+    "issue": "#675"
+   },
+   {
+    "from": 80759,
+    "to": 82827,
+    "reason": "docs/status.md growth is the receipts-draft section, the new status command's manual account (issue #677)",
+    "issue": "#677"
+   },
+   {
+    "from": 85403,
+    "to": 87471,
+    "reason": "The merged tree carries both landings' manual growth: the claim act's section (issue #681, landed on main) and the receipts-draft section (issue #677)",
+    "issue": "#677"
+   },
+   {
+    "from": 88959,
+    "to": 91027,
+    "reason": "the merged meeting of issues #675 and #677: docs/status.md carries both landings' accounts",
+    "issue": "#675"
+   },
+   {
+    "from": 91027,
+    "to": 95122,
+    "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+    "issue": "#639"
+   },
+   {
+    "from": 91027,
+    "to": 95181,
+    "reason": "Issue #638: docs/status.md gains the closure-sweep section \u2014 the new command's manual account, the feature's own documentation, no slack to cut",
+    "issue": "#638"
+   },
+   {
+    "from": 95181,
+    "to": 99276,
+    "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+    "issue": "#639"
+   },
+   {
+    "from": 99276,
+    "to": 102626,
+    "reason": "Issue #729: the pr-verify build's own growth \u2014 the status manual's pr-verify section and the roadmap render's new P4 line are the build itself",
+    "issue": "#729"
+   }
+  ]
+ },
  {
-    "path": "docs/watch.md",
-    "bytes": 16196,
-    "raises": [
-      {
-        "from": null,
-        "to": 14160,
-        "reason": "docs/watch.md grows with the label-stale condition's section",
-        "issue": "#669"
-      },
-      {
-        "from": 14160,
-        "to": 14529,
-        "reason": "docs/watch.md grows with the reconcile section's Actions-form note",
-        "issue": "#689"
-      },
-      {
-        "from": 14160,
-        "to": 16256,
-        "reason": "docs/watch.md grows with the Actions form's section",
-        "issue": "#689"
-      }
-    ]
-  }
+  "path": "docs/watch.md",
+  "bytes": 16196,
+  "raises": [
+   {
+    "from": null,
+    "to": 14160,
+    "reason": "docs/watch.md grows with the label-stale condition's section",
+    "issue": "#669"
+   },
+   {
+    "from": 14160,
+    "to": 14529,
+    "reason": "docs/watch.md grows with the reconcile section's Actions-form note",
+    "issue": "#689"
+   },
+   {
+    "from": 14160,
+    "to": 16256,
+    "reason": "docs/watch.md grows with the Actions form's section",
+    "issue": "#689"
+   }
+  ]
+ }
 ]
