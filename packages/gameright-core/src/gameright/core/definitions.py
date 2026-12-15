@@ -224,7 +224,7 @@ def register(registry: Registry) -> None:
                 ),
                 Arg(
                     "base-ref",
-                    help="Git ref the change set is measured against; base entries and changelog are read from it (check only).",
+                    help="Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), or `next` derives against its pending pool and changelog instead of this tree's alone (next).",
                 ),
                 Arg(
                     "date",
