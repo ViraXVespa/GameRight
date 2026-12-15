@@ -326,7 +326,7 @@
       {
         "from": 38073,
         "to": 38948,
-        "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
+        "reason": "the re-save-baseline mechanization's own growth, banked over the reconciled base (the prove registration, the MCP classification entry, the guard test, the two manuals)",
         "issue": "#725"
       }
     ]
@@ -488,7 +488,7 @@
       {
         "from": 28575,
         "to": 29106,
-        "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
+        "reason": "the re-save-baseline mechanization's own growth, banked over the reconciled base (the prove registration, the MCP classification entry, the guard test, the two manuals)",
         "issue": "#725"
       }
     ]
