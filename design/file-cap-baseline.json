@@ -1369,7 +1369,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 24492,
+    "bytes": 24930,
     "raises": [
       {
         "from": null,
@@ -1411,6 +1411,12 @@
         "from": 21310,
         "to": 24492,
         "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
+        "issue": "#738"
+      },
+      {
+        "from": 24492,
+        "to": 24930,
+        "reason": "the workflows run tests re-pinned to core-native surfaces (issue #738)",
         "issue": "#738"
       }
     ]

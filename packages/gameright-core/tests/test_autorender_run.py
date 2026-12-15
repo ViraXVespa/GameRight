@@ -578,11 +578,18 @@ class WorkflowsRenderRunTests(unittest.TestCase):
             tree.close()
 
     def workflows_tree(self):
+        # The fixture rides the registry fixture's shape —
+        # core-native surfaces only, so the run's renders
+        # (the registry's tree-code render, the workflows'
+        # tree-generator render) succeed in every install
+        # leg, the core-only one included.
         tree = GitTree(
             {
                 ".gitignore": "__pycache__/\n",
-                "README.md": README_WITH_MARKERS,
-                **FULL_TREE_FILES,
+                "CHANGELOG.md": FULL_TREE_FILES["CHANGELOG.md"],
+                "deps.toml": FULL_TREE_FILES["deps.toml"],
+                "generated/catalog.md": "stale catalog\n",
+                "generated/mcp_tools.json": "stale tools\n",
             }
         )
         self._trees.append(tree)
