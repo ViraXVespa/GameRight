@@ -10,4 +10,4 @@ Routes: local, cloud
 3. New systems need an agreed owner, a design doc, and their entry and save behaviour settled before code. Helpers inside one system are the implementer's call; a new cross-system owner, a live-module replacement or a greenfield rewrite needs approval first.
 4. Update mapped assertions for behaviour you change. Add a check or a runner only when existing coverage cannot express the requirement.
 5. Keep the record as facts land: changed files, decisions taken inside the approach, results replaced not appended. If blocked or awaiting a design decision, update the task and stop that work — do not route around the block.
-6. Produce the diff artefact and stop: proving it is the next step's work, and the finish (docs, code map, changelog) closes with the prove step's verdict in hand.
+6. Produce the diff artefact and stop: proving it is the next step's work, and the job cycle's finish (docs, code map, changelog) closes with the prove step's verdict in hand.
