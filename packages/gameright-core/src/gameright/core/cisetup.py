@@ -116,7 +116,11 @@ variant where a conflicting PR silently gets no CI runs at all.
 ``.github/workflows/gameright-autorender.yml`` is the prevention:
 on every push to the default branch it runs this module as a
 script (``python3 -m gameright.core.cisetup autorender``), which
-re-renders the surfaces and commits the result back. It is a
+re-renders the surfaces and commits the result back. Since #733
+the run renders twice and commits only when the second pass
+changes nothing further — the regeneration is verified
+idempotent on the landed tree, so a render that cannot settle
+fails the run instead of being committed. It is a
 separate file on purpose: the checks workflow stays read-only,
 and the one workflow that writes is small, carries
 ``contents: write`` alone, and can be deleted without touching
@@ -150,6 +154,7 @@ discipline, and the auto-render runner.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import sys
 import tempfile
@@ -187,7 +192,6 @@ STATUS_CONFIG_REL = "design/status.yaml"
 SURFACE_TITLES = {
     "changelog": "changelog entry check (doc changelog check)",
     "roadmap": "roadmap check (doc roadmap check)",
-    "registry": "registry surfaces (regenerated at landing, no check)",
     "code-map": "code-map check (doc code-map check)",
     "contracts": "CLI contracts check (prove contracts)",
     "load-graph": "routing check (prove load-graph)",
@@ -199,6 +203,7 @@ SURFACE_TITLES = {
     "file-cap": "file cap check (prove file-cap)",
     "script-cap": "script cap check (prove script-cap)",
     "prove": "diff-driven prove (prove prove)",
+    "registry": "registry surfaces (regenerated at landing, no check)",
 }
 
 DEPS_NOTE = (
@@ -264,19 +269,6 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         surfaces.add("changelog")
     if (root / ROADMAP_REL).is_file():
         surfaces.add("roadmap")
-    # The registry surfaces (issue #732): detected only in the
-    # registry's own source tree — the tree that carries both
-    # the committed surfaces and their generator. No adopter
-    # tree carries the pair, so the surface, its (jobless)
-    # place in the checks workflow, and its landing render
-    # exist only where the surfaces are this generator's
-    # to keep.
-    if (
-        (root / "generated" / generate.CATALOG_FILE).is_file()
-        and (root / "generated" / generate.MCP_FILE).is_file()
-        and (root / generate.SOURCE_MODULE_REL).is_file()
-    ):
-        surfaces.add("registry")
     if (root / CODE_MAP_REL).is_file():
         surfaces.add("code-map")
     if (root / TASKS_REL).is_dir():
@@ -328,6 +320,20 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         problems.append(scenario_problem)
     elif scenario_name == "shared" and (root / STATUS_CONFIG_REL).is_file():
         surfaces.update(("claims", "decisions", "gates"))
+
+    # The registry surfaces (issue #732): detected only in the
+    # registry's own source tree — the tree that carries both
+    # the committed surfaces and their generator. No adopter
+    # tree carries the pair, so the surface, its (jobless)
+    # place in the checks workflow, and its landing render
+    # exist only where the surfaces are this generator's
+    # to keep.
+    if (
+        (root / "generated" / generate.CATALOG_FILE).is_file()
+        and (root / "generated" / generate.MCP_FILE).is_file()
+        and (root / generate.SOURCE_MODULE_REL).is_file()
+    ):
+        surfaces.add("registry")
 
     return [key for key in SURFACE_ORDER if key in surfaces], problems
 
@@ -687,7 +693,9 @@ def render_autorender_workflow(version: str) -> str:
         "# generated/mcp_tools.json, regenerated from the tree's own code)",
         "# and commits any changes back; a run",
         "# that changes nothing no-ops, which is also what stops the",
-        "# workflow's own push from looping. This is the one generated",
+        "# workflow's own push from looping. Each run renders twice and",
+        "# commits only when the second pass changes nothing further — the",
+        "# regeneration is verified idempotent on the landed tree. This is the one generated",
         "# workflow that writes; the checks workflow stays read-only. To stop",
         "# the auto-render, delete this file. `gameright setup ci --check`",
         "# reports this file's drift from a fresh generation.",
@@ -747,6 +755,19 @@ def _changed_paths(root: Path) -> list[str] | None:
     return paths
 
 
+def _file_digest(root: Path, rel: str) -> str:
+    """One changed path's content digest, for the idempotence read.
+
+    An absent path digests as its absence, so a render that
+    deletes a file and a render that re-creates it read
+    differently.
+    """
+    path = root / rel
+    if not path.is_file():
+        return "<absent>"
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
     """Re-render a tree's generated surfaces; commit and push any change.
 
@@ -765,6 +786,13 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
     what makes "wholesale" mean exactly "what the renders
     produced" — committed under the tool's identity, and pushed
     to ``branch``.
+
+    Since #733 the run renders twice: the second pass must change
+    nothing the first did not already settle — the same changed
+    paths, byte for byte — or the run FAILs and commits nothing.
+    That is the landing verification the PR-time freshness tax
+    used to approximate: the regeneration is proved idempotent on
+    the landed tree itself, not taxed per change.
     """
     if not root.is_dir():
         return _missing_root(root, "a tree to auto-render")
@@ -870,19 +898,50 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
     # verification is a failed render, and nothing commits.
     from . import cli
 
-    def render_words(key: str) -> str:
-        return f"`{render_command_words(key)}`"
-
-    rendered: list[str] = []
-    for key in renderable:
-        if key in TREE_RENDER_SURFACES:
-            ok, out_lines = generate.run_tree_generate(root)
-            if not ok:
-                lines = [
-                    f"{render_words(key)} did not succeed, so "
-                    "nothing was committed. Its output ended:"
+    def run_renders() -> Found | None:
+        """One full render pass; a FAIL Found, or None on success."""
+        for key in renderable:
+            if key in TREE_RENDER_SURFACES:
+                ok, out_lines = generate.run_tree_generate(root)
+                if not ok:
+                    lines = [
+                        f"`{render_command_words(key)}` did not "
+                        "succeed, so nothing was committed. Its "
+                        "output ended:"
+                    ]
+                    lines += [f"  {line}" for line in out_lines[-5:]]
+                    return Found(
+                        lines=lines,
+                        status="FAIL",
+                        fields={
+                            "error": "render-failed",
+                            "branch": branch,
+                            "surface": key,
+                        },
+                    )
+                continue
+            argv = [*RENDER_COMMANDS[key], "--root", str(root)]
+            buffer = io.StringIO()
+            with tempfile.TemporaryDirectory(
+                prefix="gameright-autorender-"
+            ) as logs:
+                try:
+                    code = cli.main(
+                        argv, stream=buffer, log_root=Path(logs)
+                    )
+                except SystemExit:
+                    code = 2
+            if code != 0:
+                tail = [
+                    line
+                    for line in buffer.getvalue().splitlines()
+                    if line.strip()
                 ]
-                lines += [f"  {line}" for line in out_lines[-5:]]
+                lines = [
+                    f"`gameright {' '.join(RENDER_COMMANDS[key])}` did not "
+                    "succeed, so nothing was committed. Its output ended:"
+                ]
+                lines += [f"  {line}" for line in tail[-5:]]
                 return Found(
                     lines=lines,
                     status="FAIL",
@@ -892,28 +951,12 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
                         "surface": key,
                     },
                 )
-            rendered.append(key)
-            continue
-        argv = [*RENDER_COMMANDS[key], "--root", str(root)]
-        buffer = io.StringIO()
-        with tempfile.TemporaryDirectory(prefix="gameright-autorender-") as logs:
-            try:
-                code = cli.main(argv, stream=buffer, log_root=Path(logs))
-            except SystemExit:
-                code = 2
-        if code != 0:
-            tail = [line for line in buffer.getvalue().splitlines() if line.strip()]
-            lines = [
-                f"`gameright {' '.join(RENDER_COMMANDS[key])}` did not "
-                "succeed, so nothing was committed. Its output ended:"
-            ]
-            lines += [f"  {line}" for line in tail[-5:]]
-            return Found(
-                lines=lines,
-                status="FAIL",
-                fields={"error": "render-failed", "branch": branch, "surface": key},
-            )
-        rendered.append(key)
+        return None
+
+    failed = run_renders()
+    if failed is not None:
+        return failed
+    rendered = list(renderable)
 
     changed = _changed_paths(root)
     if changed is None:
@@ -926,12 +969,74 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
             status="FAIL",
             fields={"error": "git-status-failed", "branch": branch},
         )
-    render_words_joined = ", ".join(render_words(key) for key in rendered)
+
+    # The idempotence pass (#733): render again over the tree the
+    # first pass just produced. A regeneration that cannot settle
+    # — a second pass that moves a path the first did not, or
+    # moves one further — is not a landing; fail and commit
+    # nothing rather than push a surface the next run would move
+    # again.
+    first_digests = {path: _file_digest(root, path) for path in changed}
+    failed = run_renders()
+    if failed is not None:
+        return failed
+    changed_again = _changed_paths(root)
+    if changed_again is None:
+        return Found(
+            lines=[
+                "git could not report this tree's state after the "
+                "second render pass, so nothing was committed — "
+                "the rendered files are in the working tree, "
+                "uncommitted."
+            ],
+            status="FAIL",
+            fields={"error": "git-status-failed", "branch": branch},
+        )
+    second_digests = {
+        path: _file_digest(root, path) for path in changed_again
+    }
+    unsettled = sorted(
+        path
+        for path in set(first_digests) | set(second_digests)
+        if first_digests.get(path) != second_digests.get(path)
+    )
+    if unsettled:
+        lines = [
+            "The regeneration did not settle: a second render pass "
+            "over the tree the first pass produced changed files "
+            "again, so the surfaces are not idempotent and nothing "
+            "was committed:"
+        ]
+        lines += [f"  unsettled: {path}" for path in unsettled]
+        lines.append(
+            "The rendered files are in the working tree, "
+            "uncommitted. A render that moves its own output is a "
+            "defect in the render or its source — fix it, then "
+            "run the auto-render again."
+        )
+        return Found(
+            lines=lines,
+            status="FAIL",
+            fields={
+                "error": "render-not-idempotent",
+                "branch": branch,
+                "files": ",".join(unsettled),
+            },
+        )
+    idempotent_line = (
+        "Idempotence verified: a second render pass over the "
+        "landed tree changed nothing further."
+    )
+
+    render_words = ", ".join(
+        f"`{render_command_words(key)}`" for key in rendered
+    )
     if not changed:
         return Found(
             lines=[
-                f"Ran {render_words_joined}: every generated surface was "
-                "already fresh, so there is nothing to commit."
+                f"Ran {render_words}: every generated surface was "
+                "already fresh, so there is nothing to commit.",
+                idempotent_line,
             ],
             status="PASS",
             fields={"branch": branch, "renders": ",".join(rendered), "committed": 0},
@@ -976,8 +1081,9 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
             fields={"error": "push-failed", "branch": branch, "committed": 1},
         )
     lines = [
-        f"Ran {render_words_joined} and committed the regenerated "
-        f"files back to {branch} (\"{COMMIT_MESSAGE}\"):"
+        f"Ran {render_words} and committed the regenerated "
+        f"files back to {branch} (\"{COMMIT_MESSAGE}\"):",
+        idempotent_line,
     ]
     lines += [f"  regenerated: {path}" for path in changed]
     return Found(

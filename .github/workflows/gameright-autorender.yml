@@ -8,7 +8,9 @@
 # generated/mcp_tools.json, regenerated from the tree's own code)
 # and commits any changes back; a run
 # that changes nothing no-ops, which is also what stops the
-# workflow's own push from looping. This is the one generated
+# workflow's own push from looping. Each run renders twice and
+# commits only when the second pass changes nothing further — the
+# regeneration is verified idempotent on the landed tree. This is the one generated
 # workflow that writes; the checks workflow stays read-only. To stop
 # the auto-render, delete this file. `gameright setup ci --check`
 # reports this file's drift from a fresh generation.

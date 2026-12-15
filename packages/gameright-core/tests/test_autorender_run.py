@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
@@ -110,6 +111,7 @@ class AutoRenderRunTests(unittest.TestCase):
         self.assertFalse((tree.work / "ROADMAP.md").exists())
         found = auto_render_run(tree.work, branch="main")
         self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn("Idempotence verified", "\n".join(found.lines))
         self.assertEqual(found.fields["committed"], 1)
         self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
         self.assertTrue((tree.work / "ROADMAP.md").is_file())
@@ -149,6 +151,40 @@ class AutoRenderRunTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["committed"], 0)
         self.assertEqual(tree.remote_count(), count)
+
+    def test_a_render_that_never_settles_fails_and_commits_nothing(self):
+        # #733: the landing verification is idempotence on the
+        # landed tree. A render whose second pass moves its own
+        # output again is not a landing — the run FAILs and
+        # commits nothing, however fresh the first pass looked.
+        tree = self.roadmap_tree()
+        count = tree.remote_count()
+        calls = {"n": 0}
+        real_main = cli.main
+
+        def restless_main(argv, **kwargs):
+            code = real_main(argv, **kwargs)
+            if list(argv[:3]) == ["doc", "roadmap", "render"]:
+                calls["n"] += 1
+                doc = tree.work / "ROADMAP.md"
+                doc.write_text(
+                    doc.read_text(encoding="utf-8")
+                    + f"pass {calls['n']} moved this again\n",
+                    encoding="utf-8",
+                )
+            return code
+
+        with mock.patch.object(cli, "main", restless_main):
+            found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["error"], "render-not-idempotent")
+        joined = "\n".join(found.lines)
+        self.assertIn("did not settle", joined)
+        self.assertIn("unsettled: ROADMAP.md", joined)
+        # Nothing committed, nothing pushed; the moved files sit
+        # in the working tree, uncommitted.
+        self.assertEqual(tree.remote_count(), count)
+        self.assertIn("ROADMAP.md", cisetup._changed_paths(tree.work))
 
     def test_dirty_tree_is_a_refusal(self):
         tree = self.roadmap_tree()
