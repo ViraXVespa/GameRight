@@ -11,12 +11,12 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 | add-prove-case | add-prove-case | measured |
 | add-shot-flow | — | none |
 | attach-and-verify-mcp | — | none |
-| author-code-map-row | — | none |
+| author-code-map-row | author-code-map-row | measured |
 | install-and-adopt | — | none |
 | re-save-baseline | re-save-baseline | measured |
 | read-roadmap-staleness | read-roadmap-staleness | measured |
 | render-status-report | — | none |
-| resolve-dupes | — | none |
+| resolve-dupes | resolve-dupes | measured |
 | run-landing-check | run-landing-check | measured |
 | split-oversized-file | oversized-files | measured |
 | stand-up-prove-coverage | stand-up-prove-coverage | measured |
@@ -31,6 +31,11 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 - with-skill: 1 run(s); 1 of 1 runs complete.
 - without-skill: 1 run(s); 1 of 1 runs complete.
 
+### author-code-map-row
+
+- with-skill (route: local): 1 run(s); 1 of 1 runs complete.
+- without-skill (route: local): 1 run(s); 1 of 1 runs complete.
+
 ### install-and-adopt
 
 - with-skill: no runs recorded.
@@ -42,6 +47,11 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 - without-skill (route: local): 1 run(s); 1 of 1 runs complete.
 
 ### read-roadmap-staleness
+
+- with-skill (route: local): 1 run(s); 1 of 1 runs complete.
+- without-skill (route: local): 1 run(s); 1 of 1 runs complete.
+
+### resolve-dupes
 
 - with-skill (route: local): 1 run(s); 1 of 1 runs complete.
 - without-skill (route: local): 1 run(s); 1 of 1 runs complete.

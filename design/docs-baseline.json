@@ -127,7 +127,7 @@
   },
   {
     "path": "docs/flow.md",
-    "bytes": 14818,
+    "bytes": 15147,
     "raises": [
       {
         "from": null,
@@ -140,6 +140,12 @@
         "to": 14818,
         "reason": "docs/flow.md gains the corrective-edit section documenting the re-entry loop this slice builds (issue #611)",
         "issue": "#611"
+      },
+      {
+        "from": 14818,
+        "to": 15147,
+        "reason": "issue #658: docs/flow.md's prove-umbrella bullet now states the composed verdict (umbrella plus landing check at the finish)",
+        "issue": "#658"
       }
     ]
   },
@@ -295,7 +301,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 16585,
+    "bytes": 19305,
     "raises": [
       {
         "from": null,
@@ -319,6 +325,24 @@
         "from": 15015,
         "to": 16585,
         "reason": "docs/skills.md grows by the sweep-docs-budget skill's documentation section (#583), merged over the sizes banked for the sibling skills sections: deliberate, current content the skills page exists to carry",
+        "issue": "#583"
+      },
+      {
+        "from": 16585,
+        "to": 17592,
+        "reason": "docs/skills.md gains the author-code-map-row section, the skill's own documentation",
+        "issue": "#583"
+      },
+      {
+        "from": 17592,
+        "to": 18143,
+        "reason": "docs/skills.md carries the merged sections of the landed sibling skills plus add-shot-flow; re-derived on the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 18143,
+        "to": 19305,
+        "reason": "docs/skills.md carries the merged Wave 3 sections after the add-shot-flow landing (issue #583); the growth is the landed skills' own docs",
         "issue": "#583"
       }
     ]

@@ -242,7 +242,13 @@ names which registered implementation ran:
   every live case runs.
 - **prove-umbrella** — the interim binding: the
   `prove prove` umbrella over the working tree, same
-  ledger.
+  ledger, plus the landing check at the finish when
+  the tree carries a landing declaration — the step's
+  verdict composes both halves, each half's RESULT on
+  the record, a FAIL in either failing the step with
+  the failing half named. A tree with no landing
+  declaration runs the umbrella alone, and the record
+  names the absence.
 
 The product is the verdicts artefact
 (`flow-runs/<run-id>/verdicts.md`), *read back from the
