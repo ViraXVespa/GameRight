@@ -279,7 +279,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 41662,
+    "bytes": 42989,
     "raises": [
       {
         "from": 22672,
@@ -358,6 +358,12 @@
         "to": 41662,
         "reason": "the prove triage section in docs/prove.md (issue #728); docs/skills.md shrank on the retirement, re-derived on the merged tree after #769 landed",
         "issue": "#728"
+      },
+      {
+        "from": 41662,
+        "to": 42989,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
       }
     ]
   },

@@ -10,6 +10,7 @@ banked with it, the raise recorded), and the verification
 """
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -190,6 +191,10 @@ class BoundaryTests(TreeTests):
         self.assertEqual(code, 1)
         self.assertIn("error=allow-raise-incomplete", lines[-1])
 
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_landing_with_without_save_refuses_before_any_write(self):
+        code, lines = self.run_cli(
+            ["prove", "baselines", "--root", str(self.root),
+             "--landing-with", "origin/main"]
+        )
+        self.assertEqual(code, 1)
+        self.assertIn("error=landing-without-save", lines[-1])

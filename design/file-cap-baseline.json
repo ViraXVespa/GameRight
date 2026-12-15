@@ -2156,17 +2156,23 @@
     "bytes": 10835
   },
  {
-  "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-  "bytes": 31079,
-  "raises": [
-   {
-    "from": 28027,
-    "to": 31079,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   }
-  ]
- },
+    "path": "packages/gameright-godot/src/gameright/godot/prove.py",
+    "bytes": 31569,
+    "raises": [
+      {
+        "from": 28027,
+        "to": 31079,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 31079,
+        "to": 31569,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-godot/src/gameright/godot/ship.py",
     "bytes": 67592
@@ -2312,35 +2318,41 @@
   ]
  },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-  "bytes": 64189,
-  "raises": [
-   {
-    "from": 40614,
-    "to": 41794,
-    "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
-    "issue": "#561"
-   },
-   {
-    "from": 41794,
-    "to": 48938,
-    "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
-    "issue": "#562"
-   },
-   {
-    "from": 48938,
-    "to": 63402,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   },
-   {
-    "from": 63402,
-    "to": 64189,
-    "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
-    "issue": "#701"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
+    "bytes": 70401,
+    "raises": [
+      {
+        "from": 40614,
+        "to": 41794,
+        "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
+        "issue": "#561"
+      },
+      {
+        "from": 41794,
+        "to": 48938,
+        "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
+        "issue": "#562"
+      },
+      {
+        "from": 48938,
+        "to": 63402,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 63402,
+        "to": 64189,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
+      },
+      {
+        "from": 64189,
+        "to": 70401,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-prove/src/gameright/prove/botstatus.py",
   "bytes": 38279,
@@ -2443,7 +2455,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 18818,
+    "bytes": 19943,
     "raises": [
       {
         "from": 10352,
@@ -2498,6 +2510,12 @@
         "to": 18818,
         "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
         "issue": "#728"
+      },
+      {
+        "from": 18818,
+        "to": 19943,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
       }
     ]
   },
@@ -2538,35 +2556,47 @@
   ]
  },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
-  "bytes": 21374,
-  "raises": [
-   {
-    "from": 19304,
-    "to": 21374,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
+    "bytes": 21864,
+    "raises": [
+      {
+        "from": 19304,
+        "to": 21374,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 21374,
+        "to": 21864,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      }
+    ]
+  },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
-  "bytes": 18748,
-  "raises": [
-   {
-    "from": 16143,
-    "to": 16458,
-    "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
-    "issue": "#561"
-   },
-   {
-    "from": 16458,
-    "to": 18748,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
+    "bytes": 19249,
+    "raises": [
+      {
+        "from": 16143,
+        "to": 16458,
+        "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
+        "issue": "#561"
+      },
+      {
+        "from": 16458,
+        "to": 18748,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 18748,
+        "to": 19249,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-prove/src/gameright/prove/loadgraph.py",
     "bytes": 54837
@@ -2736,33 +2766,39 @@
     "bytes": 11746
   },
  {
-  "path": "packages/gameright-prove/tests/test_prove.py",
-  "bytes": 122548,
-  "raises": [
-   {
-    "from": 105595,
-    "to": 106262,
-    "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
-    "issue": "#546"
-   },
-   {
-    "from": 106262,
-    "to": 108262,
-    "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
-    "issue": "#562"
-   },
-   {
-    "from": 108262,
-    "to": 122129,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   },
-   {
-    "from": 122129,
-    "to": 122548,
-    "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
-    "issue": "#701"
-   }
-  ]
- }
+    "path": "packages/gameright-prove/tests/test_prove.py",
+    "bytes": 125438,
+    "raises": [
+      {
+        "from": 105595,
+        "to": 106262,
+        "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
+        "issue": "#546"
+      },
+      {
+        "from": 106262,
+        "to": 108262,
+        "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
+        "issue": "#562"
+      },
+      {
+        "from": 108262,
+        "to": 122129,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 122129,
+        "to": 122548,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
+      },
+      {
+        "from": 122548,
+        "to": 125438,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      }
+    ]
+  }
 ]
