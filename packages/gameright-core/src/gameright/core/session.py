@@ -14,6 +14,30 @@ dropped. The demo summary's slice/query modes (``--match``,
 brief read is the command; the full log stays on disk and is only
 ever read in slices, never dumped.
 
+session.py's sibling slice.py — the demo's Build session
+machinery (open / start / plan / adjust / expand / gather-pick /
+commit over session-plan.md) — is not ported either, and its
+disposition is recorded here, with the session machinery's own
+(issue #550): the gathered-index core is superseded by the GUIP
+flow's Gather step (``gameright flow gather``, issue #552).
+plan's seed, adjust's maintained index and expand's rendered
+packet are replaced by per-run assembly — the assembly arm
+derives its targets from the task and builds one deterministic
+packet from the tree's declared sources (an artefact of the
+tree, not of a session: the maintained-index model superseded
+deliberately, not dropped silently), the agent arm is
+gather-pick's model-refined gather grown into a step, and the
+session-plan flow itself stands as a measured arm in the flow
+benchmark matrix. The plan's kept sections live on as the
+flow's records: the Approach is the Understand step's approach
+artefact, and the run record with the task record
+(``gameright doc task``) carries the kept record. The lifecycle
+around the core — open / start (the User-opened worktree and
+week-branch model), commit (the week-branch push ritual),
+references (Build-task visual-reference grants) — is
+project-layer: the demo's Build programme, staying with the
+game repos as the week system does (``gameright.godot.ship``).
+
 This module lives in gameright-core (reorganization step 4.0): the
 run-log surface is shared by ``gameright look summary`` (the read
 side) and ``gameright doc prune`` (the write side, ``gameright.doc.prune``),
