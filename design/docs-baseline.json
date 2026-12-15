@@ -295,7 +295,11 @@
   },
   {
     "path": "docs/skills.md",
+<<<<<<< HEAD
     "bytes": 17747,
+=======
+    "bytes": 17592,
+>>>>>>> origin/main
     "raises": [
       {
         "from": null,
@@ -323,8 +327,13 @@
       },
       {
         "from": 16585,
+<<<<<<< HEAD
         "to": 17747,
         "reason": "docs/skills.md carries the resolve-dupes and sweep-docs-budget sections together after the merge (issue #583); the growth is the landed skills' own docs",
+=======
+        "to": 17592,
+        "reason": "docs/skills.md gains the author-code-map-row section, the skill's own documentation",
+>>>>>>> origin/main
         "issue": "#583"
       }
     ]
