@@ -61,7 +61,7 @@
  },
  {
     "path": "ROADMAP.md",
-    "bytes": 20840,
+    "bytes": 21963,
     "raises": [
       {
         "from": null,
@@ -128,6 +128,24 @@
         "to": 20840,
         "reason": "ROADMAP.md re-rendered on the published judge's stored-state basis for this cycle; the merged source's counts text measures above either landing's recorded claim",
         "issue": "#787"
+      },
+      {
+        "from": 20840,
+        "to": 21423,
+        "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+        "issue": "#737"
+      },
+      {
+        "from": 21423,
+        "to": 21922,
+        "reason": "the #737 build's own growth, re-derived over the merged tree after PR #791 landed mid-flight: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+        "issue": "#737"
+      },
+      {
+        "from": 21922,
+        "to": 21963,
+        "reason": "ROADMAP.md re-rendered under the published 0.3.2 judge on the stored basis for the PR-time roadmap check (the #733 cycle: the released judge's render stands for one cycle, the landing regeneration refreshes it after the release)",
+        "issue": "#737"
       }
     ]
   },
@@ -711,7 +729,7 @@
   },
  {
     "path": "docs/watch.md",
-    "bytes": 16720,
+    "bytes": 17279,
     "raises": [
       {
         "from": null,
@@ -736,6 +754,12 @@
         "to": 16720,
         "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 16720,
+        "to": 17279,
+        "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+        "issue": "#737"
       }
     ]
   }

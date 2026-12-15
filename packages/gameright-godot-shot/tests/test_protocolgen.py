@@ -1,4 +1,6 @@
-"""The shot-protocol artifact: probed from protocol.py, drift-checked, emitted."""
+"""The shot-protocol artifact: probed from protocol.py, emitted,
+and checked for authored defects — its freshness is a
+regeneration note, never a failure (issue #737)."""
 import io
 import json
 import sys
@@ -27,8 +29,12 @@ from gameright.godot_shot.protocolgen import (
     check_path,
     check_text,
     main,
+    path_verdict,
     protocol_emit,
     render,
+    text_defects,
+    text_notes,
+    write_at,
 )
 from gameright.godot_shot.record import movie_marks
 
@@ -48,9 +54,28 @@ class _Ctx:
 
 
 class ProtocolArtifactTests(unittest.TestCase):
-    def test_package_artifact_matches_a_fresh_render(self):
-        self.assertEqual(check_path(artifact_path()), [])
-        self.assertEqual(artifact_path().read_bytes(), render().encode("utf-8"))
+    def test_package_artifact_carries_no_defect(self):
+        # The landed-tree property (issue #737): the committed
+        # artifact is a genuine emission — never authored content
+        # in a generated file's place. Its freshness against this
+        # generator is the landing re-emission's office, so a
+        # stale copy earns notes here, never a failure.
+        defects, _notes = path_verdict(artifact_path())
+        self.assertEqual(defects, [])
+
+    def test_regeneration_is_clean_and_idempotent(self):
+        # A fresh emission carries no findings at all, and
+        # emitting over an emission changes no byte — the
+        # property the landing machinery verifies on the
+        # landed tree.
+        self.assertEqual(check_text(render()), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "shot_protocol.json"
+            write_at(dest)
+            first = dest.read_bytes()
+            write_at(dest)
+            self.assertEqual(dest.read_bytes(), first)
+            self.assertEqual(check_path(dest), [])
 
     def test_body_is_the_protocol_constants(self):
         doc = json.loads(render())
@@ -92,20 +117,27 @@ class ProtocolArtifactTests(unittest.TestCase):
         self.assertTrue(all(token.startswith("--gameright-shot") for token in rest))
         self.assertNotIn("--fixed-fps", rest)
 
-    def test_hand_edit_and_stale_stamp_and_byte_drift_fail(self):
+    def test_hand_edit_is_a_defect_staleness_is_a_note(self):
         text = render()
         edited = text.replace("SCRIPT ERROR:", "SCRIPT ERR:", 1)
-        self.assertTrue(any(item.startswith("hand-edited:") for item in check_text(edited)))
+        self.assertTrue(any(item.startswith("hand-edited:") for item in text_defects(edited)))
+        self.assertEqual(text_notes(edited), [])
         doc = json.loads(text)
         doc["producer"]["gameright"] = "0.0.0"
         stale = json.dumps(doc, indent=2) + "\n"
-        self.assertTrue(any(item.startswith("stale:") for item in check_text(stale)))
+        self.assertEqual(text_defects(stale), [])
+        self.assertTrue(any(item.startswith("stale:") for item in text_notes(stale)))
         drifted = text[:-1] + " \n"
-        self.assertTrue(any("bytes differ" in item for item in check_text(drifted)))
+        self.assertEqual(text_defects(drifted), [])
+        self.assertTrue(any("bytes differ" in item for item in text_notes(drifted)))
+        unstamped = json.dumps({"flags": []}) + "\n"
+        self.assertTrue(any(item.startswith("unstamped:") for item in text_defects(unstamped)))
 
-    def test_missing_artifact_is_unstamped(self):
+    def test_missing_artifact_is_a_regeneration_note(self):
         missing = Path(tempfile.gettempdir()) / "no-such-shot-protocol.json"
-        self.assertTrue(any(item.startswith("missing:") for item in check_path(missing)))
+        defects, notes = path_verdict(missing)
+        self.assertEqual(defects, [])
+        self.assertTrue(any(item.startswith("missing:") for item in notes))
 
     def test_emit_writes_a_scratch_consumer(self):
         with tempfile.TemporaryDirectory() as tmp:

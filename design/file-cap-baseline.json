@@ -1141,7 +1141,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/watchact.py",
-    "bytes": 39438,
+    "bytes": 46117,
     "raises": [
       {
         "from": null,
@@ -1160,6 +1160,12 @@
         "to": 39438,
         "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 39438,
+        "to": 46117,
+        "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+        "issue": "#737"
       }
     ]
   },
@@ -1969,7 +1975,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_watchact.py",
-    "bytes": 26084,
+    "bytes": 35864,
     "raises": [
       {
         "from": null,
@@ -1994,6 +2000,12 @@
         "to": 26084,
         "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 26084,
+        "to": 35864,
+        "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+        "issue": "#737"
       }
     ]
   },
