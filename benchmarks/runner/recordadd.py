@@ -56,6 +56,18 @@ def cmd_add(args, results) -> int:
             # the object itself so the record holds the evidence,
             # not a string quoting it (issue #480).
             row["env_mcp_evidence"] = json.loads(evidence)
+        # The contamination verdict (issue #673): a campaign row
+        # carries it as a field, the reason named beside it —
+        # a failed verdict marks the row unquotable as a
+        # property of the row, readable by anyone consuming it.
+        # Rows recorded outside the campaign derivation carry
+        # no verdict and are not rewritten.
+        isolation = getattr(args, "isolation", None)
+        if isolation:
+            row["isolation"] = isolation
+            reason = getattr(args, "isolation_reason", None)
+            if reason:
+                row["isolation_reason"] = reason
         row["drift"] = args.drift or "none"
     results.parent.mkdir(parents=True, exist_ok=True)
     with results.open("a", encoding="utf-8") as fh:
