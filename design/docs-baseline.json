@@ -295,7 +295,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 16585,
+    "bytes": 17592,
     "raises": [
       {
         "from": null,
@@ -319,6 +319,12 @@
         "from": 15015,
         "to": 16585,
         "reason": "docs/skills.md grows by the sweep-docs-budget skill's documentation section (#583), merged over the sizes banked for the sibling skills sections: deliberate, current content the skills page exists to carry",
+        "issue": "#583"
+      },
+      {
+        "from": 16585,
+        "to": 17592,
+        "reason": "docs/skills.md gains the author-code-map-row section, the skill's own documentation",
         "issue": "#583"
       }
     ]
