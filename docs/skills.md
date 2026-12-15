@@ -114,6 +114,25 @@ connector's surface does not cover — the merge itself,
 reruns, issue edits — so the boundary is written down at
 the point an agent would otherwise improvise it.
 
+## Writing a changelog entry
+
+**write-changelog-entry** carries the changelog scheme's
+entry discipline: derive the version label from the repo's
+own pool with `doc changelog next` — reading its scope line,
+and anchoring to the base ref when on a branch — then write
+the fence-less entry with an honest bump and ship, and pass
+`doc changelog check`. In a pooled repo the label is the
+pool's derived version, not the change's own step; in a
+sequential repo it is the chain end raised by the entry's
+bump. It was measured before it shipped, under the same
+acceptance discipline as the Prove setup skills: on a pooled
+fixture whose standing pool derived 0.10.0 over a base of
+0.9.2, the agent given only the skill named its entry with
+the derived label and finished in 9 steps, against the
+no-skill control's 18; a third agent, given no skill, found
+this one through `doc skills` on its own and completed from
+it. The runs stand in the corpus below.
+
 ## Where skills live
 
 One Markdown file per skill, in gameright-core's package
