@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 from gameright.core import cli
+from gameright.core.contract import format_result
 from gameright.core.found import FILE_CAP_BYTES, file_types
 from gameright.prove.prove import file_cap, prove_diff
 
@@ -1266,6 +1267,60 @@ class FileCapRaiseRatchetTests(unittest.TestCase):
         )
         self.assertEqual(self._baseline_text(), before)
 
+    def test_refusal_result_fields_name_the_remedy(self):
+        # Issue #561: the RESULT fields — the surface an agent
+        # reads at the point of failure, and what the CI summary
+        # renders — name the remedy (the two flags), not only
+        # the bare error token.
+        sized(self.root, "src/big.py", 12_006)
+        self.assertEqual(self._save().status, "PASS")
+        sized(self.root, "src/big.py", 15_006)
+        found = self._save()
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(
+            found.fields["error"], "baseline-raise-refused"
+        )
+        remedy = found.fields["remedy"]
+        self.assertIn("--allow-raise", remedy)
+        self.assertIn("--raise-issue", remedy)
+        result = format_result(found.status, **found.fields)
+        self.assertIn("--allow-raise", result)
+        self.assertIn("--raise-issue", result)
+
+    def test_new_entry_refusal_result_fields_name_the_remedy(self):
+        sized(self.root, "src/big.py", 12_006)
+        self.assertEqual(self._save().status, "PASS")
+        sized(self.root, "src/big2.py", 13_206)
+        found = self._save()
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(
+            found.fields["error"], "baseline-raise-refused"
+        )
+        self.assertIn("--allow-raise", found.fields["remedy"])
+        self.assertIn("--raise-issue", found.fields["remedy"])
+
+    def test_malformed_allowance_refusal_fields_name_the_record_shape(self):
+        # The refusal was the allowance's own shape: the RESULT
+        # fields name the record shape the allowance must take.
+        sized(self.root, "src/big.py", 12_006)
+        self.assertEqual(self._save().status, "PASS")
+        sized(self.root, "src/big.py", 15_006)
+        found = self._save(allow_raise=("grew on purpose", "472"))
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(
+            found.fields["error"], "baseline-raise-refused"
+        )
+        self.assertIn("--raise-issue #1234", found.fields["remedy"])
+
+    def test_successful_save_fields_carry_no_remedy(self):
+        # The success paths' RESULT shape does not change: no
+        # error and no remedy rides a save that lands.
+        sized(self.root, "src/big.py", 5_000)
+        found = self._save()
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertNotIn("error", found.fields)
+        self.assertNotIn("remedy", found.fields)
+
     def test_lowering_and_removal_pass_bare(self):
         sized(self.root, "src/big.py", 12_006)
         sized(self.root, "src/media.py", 13_006)
@@ -1528,6 +1583,158 @@ class FileCapRaiseRatchetTests(unittest.TestCase):
         self.assertEqual(self._save().status, "PASS")
         found = file_cap(self.root, baseline_base="HEAD")
         self.assertEqual(found.status, "PASS", found.lines)
+
+
+class FileCapBaselineFormTests(unittest.TestCase):
+    """Issue #562: a re-save preserves the existing formatting
+    of the entries it does not change. The baseline is the
+    user's committed record (issue #463 carried its content
+    forward); its form is part of the record too — an entry a
+    consumer's release check requires to stand as a single
+    line must still stand as one after a re-save that never
+    touched it, and a baseline diff is exactly the save's own
+    deltas, never formatting hunks for debt the change did
+    not make."""
+
+    BASELINE = "design/file-cap-baseline.json"
+    NOTED = (
+        '{"path": "src/media.py", "bytes": 17885, '
+        '"note": "release-check: allow"}'
+    )
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        write(self.root, "design/routes.yaml", PY_ROUTES)
+
+    def _save(self, **kwargs):
+        return file_cap(self.root, save_baseline=self.BASELINE, **kwargs)
+
+    def _text(self) -> str:
+        return (self.root / self.BASELINE).read_text(encoding="utf-8")
+
+    def _write_text(self, text: str) -> None:
+        write(self.root, self.BASELINE, text)
+
+    def test_resave_leaves_an_unchanged_single_line_entry_byte_for_byte(
+        self,
+    ):
+        sized(self.root, "src/big.py", 5_000)
+        sized(self.root, "src/media.py", 17_885)
+        self._write_text(
+            "[\n"
+            f"  {self.NOTED},\n"
+            "  {\n"
+            '    "path": "src/big.py",\n'
+            '    "bytes": 5000\n'
+            "  }\n"
+            "]\n"
+        )
+        sized(self.root, "src/big.py", 4_000)
+        found = self._save()
+        self.assertEqual(found.status, "PASS", found.lines)
+        text = self._text()
+        # The entry the save did not change stands in its own
+        # text, on its own single line, exactly as written —
+        # the form the consumer's release check reads.
+        self.assertIn(f"  {self.NOTED}", text.splitlines())
+        self.assertEqual(
+            json.loads(text),
+            [
+                {"path": "src/big.py", "bytes": 4_000},
+                {
+                    "path": "src/media.py",
+                    "bytes": 17_885,
+                    "note": "release-check: allow",
+                },
+            ],
+        )
+        # And the rewritten file judges exactly as the old one
+        # did: the ratchet acquits the standing debt.
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_unchanged_resave_rewrites_the_file_as_itself(self):
+        sized(self.root, "src/big.py", 5_000)
+        sized(self.root, "src/media.py", 17_885)
+        before = (
+            "[\n"
+            "  {\n"
+            '    "path": "src/big.py",\n'
+            '    "bytes": 5000\n'
+            "  },\n"
+            f"  {self.NOTED}\n"
+            "]\n"
+        )
+        self._write_text(before)
+        found = self._save()
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(self._text(), before)
+
+    def test_changed_single_line_entry_stays_on_one_line(self):
+        sized(self.root, "src/big.py", 5_000)
+        sized(self.root, "src/media.py", 17_000)
+        self._write_text(
+            "[\n"
+            "  {\n"
+            '    "path": "src/big.py",\n'
+            '    "bytes": 5000\n'
+            "  },\n"
+            f"  {self.NOTED}\n"
+            "]\n"
+        )
+        found = self._save()
+        self.assertEqual(found.status, "PASS", found.lines)
+        text = self._text()
+        (line,) = [
+            line for line in text.splitlines() if "src/media.py" in line
+        ]
+        self.assertIn('"bytes": 17000', line)
+        self.assertIn('"note": "release-check: allow"', line)
+        # The entry the save did not change kept its expanded
+        # form verbatim, commas and all.
+        self.assertIn(
+            '  {\n    "path": "src/big.py",\n    "bytes": 5000\n  },\n',
+            text,
+        )
+
+    def test_unchanged_dupe_entry_keeps_its_text(self):
+        write(
+            self.root,
+            "design/routes.yaml",
+            "code_roots: [src]\n"
+            "file_types:\n"
+            "  python:\n"
+            "    extensions: [.py]\n"
+            "    limit: 100\n"
+            "    dupes: roots\n",
+        )
+        sized(self.root, "src/dup.py", 50)
+        sized(self.root, "src/sub/dup.py", 50)
+        sized(self.root, "src/big.py", 5_000)
+        dupe_span = (
+            "  {\n"
+            '    "dupe": "dup.py",\n'
+            '    "paths": [\n'
+            '      "src/dup.py",\n'
+            '      "src/sub/dup.py"\n'
+            "    ]\n"
+            "  }\n"
+        )
+        self._write_text(
+            "[\n"
+            "  {\n"
+            '    "path": "src/big.py",\n'
+            '    "bytes": 5000\n'
+            "  },\n"
+            + dupe_span
+            + "]\n"
+        )
+        sized(self.root, "src/big.py", 4_000)
+        found = self._save()
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn(dupe_span, self._text())
 
 
 if __name__ == "__main__":

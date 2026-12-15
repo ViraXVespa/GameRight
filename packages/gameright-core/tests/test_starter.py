@@ -239,6 +239,31 @@ class LayDownTests(unittest.TestCase):
             for tool in tools:
                 self.assertTrue(tool.startswith("gameright "), (job_id, tool))
 
+    def test_refactor_recipe_carries_the_rule_level(self):
+        # Issue #548: the starter's split-and-move recipe
+        # stands at the rule level of the demo recipe it
+        # replaces — the no-new-code enumeration with its
+        # wiring list, the placement and naming rules, and
+        # proof by line-multiset compare — generalized for
+        # adopters, with the Godot-specific rules marked as
+        # Godot's.
+        build_starter(self.root, modules=["refactor"])
+        text = (self.root / "protocol/refactor.md").read_text(encoding="utf-8")
+        flat = " ".join(text.split())
+        for phrase in (
+            "## No new code",
+            "No features, tunables, comments, renames, reformats or drive-by cleanups",
+            "near-identical existing bodies",
+            "Wiring is not new behaviour",
+            "stays beside its folder",
+            "Basenames are unique repo-wide",
+            "Keep a qualifier",
+            "helpers never load the facade",
+            "line-multiset compare",
+            "Godot:",
+        ):
+            self.assertIn(phrase, flat, phrase)
+
     def test_prove_rules_laid_down_with_the_default_selection(self):
         # Issue #277 rides the starter (issue #274): a new
         # adoption receives design/prove_rules.yaml declaring

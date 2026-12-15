@@ -27,6 +27,7 @@ from .baselines import (
     _dupe_baseline_lines,
     _dupe_split,
     _load_cap_baseline,
+    _raise_refusal_remedy,
     _write_cap_baseline,
     baseline_base_problems,
 )
@@ -126,7 +127,11 @@ def file_cap(
     A re-save is refused when it would raise an entry or add
     one the baseline never recorded (issue #472), unless
     `allow_raise` carries the deliberate raise's (reason,
-    issue), which is then recorded on each raised entry. And
+    issue), which is then recorded on each raised entry. The
+    refusal's RESULT fields name the remedy — the two flags,
+    or the record shape a malformed allowance must take — so
+    the surface an agent reads at the point of failure is
+    self-sufficient (issue #561). And
     `baseline_base` names a git ref the standing baseline is
     also judged against — the base check of the same issue:
     upward moves since the ref must be covered by the raise
@@ -292,6 +297,7 @@ def file_cap(
                     **fields,
                     "error": "baseline-raise-refused",
                     "baseline": save_baseline,
+                    "remedy": _raise_refusal_remedy(allow_raise),
                 },
             )
         lines.append(

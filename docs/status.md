@@ -1421,12 +1421,27 @@ answer:
   and the warnscan baseline's state
   (`design/warnscan-baseline.json`: a Godot tree with none
   saved has that saving as its first punch item).
+- **The task queue.** Beside the jobs, the tree's open tasks
+  (`design/tasks/`, the `gameright doc task` surface): the
+  standing count by status and the first tasks in the
+  surface's own index order, each naming its owner, status,
+  title and what it needs. The queue is not routed to —
+  routing is the job table's — but standing tasks hold the
+  report at INFO: a worklist that called a tree quiet while
+  handed-over work stood in its queue would be hiding half
+  the punch list. A tree with no `design/tasks/` folder has
+  not adopted the surface and is told so plainly (a fact
+  about the tree, not missing work — it does not hold the
+  verdict); an adopted queue with no task files says it is
+  empty; a queue the doc toolset's absence leaves unread is
+  **not measured**, like a job's missing surface.
 
 A job whose measurement surface the tree does not carry — no
 Godot toolset, no code map, no Godot project — is reported
 **not measured**, naming what is missing, never as an empty
-list; the report only PASSes when every job was measured and
-every list is empty. `--dry-run` measures and reports without
+list; the report only PASSes when every job was measured,
+every list is empty, and the task queue stands empty (or was
+never adopted). `--dry-run` measures and reports without
 recording the wake state. Over MCP the command classifies as
 a **write** (it records the wake state), except `--dry-run`.
 The command is provided by the gameright-prove package,

@@ -150,6 +150,183 @@ def _prior_baseline_entries(
     return sizes, dupes
 
 
+# --------------------------------------------------------------------------
+# entry form — a re-save preserves the form of what it does not
+# change (issue #562)
+# --------------------------------------------------------------------------
+
+# The writers rewrite the whole file on every save, and until
+# this issue they rendered it whole too: json.dumps(indent=2)
+# over the full payload, so every entry came back in expanded
+# multi-line form — including entries the save did not change.
+# A baseline diff then carried formatting hunks for debt the
+# change never touched (desks hand-reverted them, 13+ times by
+# one desk's count), and an entry whose form is load-bearing —
+# a consumer's release check requires its allow-note entry to
+# stand as a single line — came back expanded and got the
+# baseline file itself flagged by the consumer's own scan.
+#
+# So a re-save now works from the standing file's text: each
+# entry's raw span is located in the text (the scan below),
+# and an entry whose record the save leaves unchanged is
+# written back as its own span, byte for byte. An entry the
+# save does change is re-rendered in its span's own form — a
+# single-line entry stays a single line, an expanded entry
+# stays expanded — and a new entry takes the file's standing
+# form: single-line when the file's entries stand single-line,
+# expanded otherwise. Only when the standing text does not
+# scan as a plain list of records — no file standing, a broken
+# file (the re-save is its repair), a shape the scan does not
+# recognise — does the writer fall back to rendering the
+# whole payload expanded, exactly as it did before. Content
+# is untouched by all of this: the loaders judge the parsed
+# records, never the form, so no verdict can move.
+
+_FORM_HEAD = re.compile(r"\s*\[\s*")
+_FORM_TAIL = re.compile(r"\s*\]\s*")
+_FORM_GAP = re.compile(r",\s*")
+
+
+def _entry_key(record) -> tuple[str, str] | None:
+    """The (kind, name) a baseline record is keyed by — its
+    "path" for a size record, its "dupe" for a dupe record —
+    the _prior_baseline_entries keying; None when the record
+    names neither and so stands outside the writers' payload
+    entirely."""
+    if isinstance(record, dict):
+        name = record.get("path")
+        if isinstance(name, str) and name:
+            return "path", name
+        name = record.get("dupe")
+        if isinstance(name, str) and name:
+            return "dupe", name
+    return None
+
+
+def _baseline_form(root: Path, rel: str):
+    """The standing baseline's text form, or None when the
+    text does not scan as a plain list of records (see the
+    section header): (head, gap, tail, spans, single_line) —
+    the text before the first entry, the separator standing
+    between entries, the text after the last, a map from each
+    entry's key to (its raw span, its record) with a later
+    record standing over an earlier one as in the loaders,
+    and whether the file's entries stand single-line."""
+    path = root / rel
+    if not path.is_file():
+        return None
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except OSError:
+        return None
+    decoder = json.JSONDecoder()
+    size = len(text)
+    index = 0
+    while index < size and text[index].isspace():
+        index += 1
+    if index >= size or text[index] != "[":
+        return None
+    index += 1
+    entries: list[tuple[int, int, dict]] = []
+    tail = ""
+    while True:
+        start = index
+        while start < size and text[start].isspace():
+            start += 1
+        if start >= size or text[start] == "]":
+            # An empty list, or a trailing comma: neither is a
+            # form the writers produce, so neither is preserved.
+            return None
+        try:
+            record, end = decoder.raw_decode(text, start)
+        except ValueError:
+            return None
+        if not isinstance(record, dict) or _entry_key(record) is None:
+            return None
+        entries.append((start, end, record))
+        nxt = end
+        while nxt < size and text[nxt].isspace():
+            nxt += 1
+        if nxt < size and text[nxt] == ",":
+            index = nxt + 1
+            continue
+        if nxt < size and text[nxt] == "]":
+            tail = text[end:]
+            if not _FORM_TAIL.fullmatch(tail):
+                return None
+            break
+        return None
+    head = text[: entries[0][0]]
+    if not _FORM_HEAD.fullmatch(head):
+        return None
+    if len(entries) > 1:
+        gap = text[entries[0][1] : entries[1][0]]
+        if not _FORM_GAP.fullmatch(gap):
+            return None
+        for left, right in zip(entries, entries[1:]):
+            if not _FORM_GAP.fullmatch(text[left[1] : right[0]]):
+                return None
+    elif "\n" in head:
+        gap = ",\n" + head.rsplit("\n", 1)[-1]
+    else:
+        gap = ", "
+    spans: dict[tuple[str, str], tuple[str, dict]] = {}
+    for start, end, record in entries:
+        key = _entry_key(record)
+        if key is not None:
+            spans[key] = (text[start:end], record)
+    single_line = all(
+        "\n" not in text[start:end] for start, end, _record in entries
+    )
+    return head, gap, tail, spans, single_line
+
+
+def _render_entry(record: dict, single_line: bool) -> str:
+    """A baseline record rendered as one entry of the file:
+    on a single line in the dumps default spacing (the form
+    a consumer's single-line entry stands in), or expanded
+    at the array's indent, exactly as a whole-payload
+    json.dumps(indent=2) renders it."""
+    if single_line:
+        return json.dumps(record)
+    lines = json.dumps(record, indent=2).split("\n")
+    return lines[0] + "".join("\n  " + line for line in lines[1:])
+
+
+def _baseline_text(root: Path, rel: str, payload: list) -> str:
+    """The text a re-save writes for payload: the standing
+    file's form preserved for everything the save does not
+    change (issue #562; see the section header), or the
+    whole payload rendered expanded when no standing form
+    scans — the writers' historical output."""
+    if not payload:
+        return "[]\n"
+    form = _baseline_form(root, rel)
+    if form is None:
+        return json.dumps(payload, indent=2) + "\n"
+    head, gap, tail, spans, single_line = form
+    rendered = []
+    for record in payload:
+        key = _entry_key(record)
+        span = spans.get(key) if key is not None else None
+        if span is not None and span[1] == record:
+            rendered.append(span[0])
+        elif span is not None:
+            rendered.append(_render_entry(record, "\n" not in span[0]))
+        else:
+            rendered.append(_render_entry(record, single_line))
+    return head + gap.join(rendered) + tail
+
+
+def _store_baseline(root: Path, rel: str, payload: list) -> None:
+    """Write payload as the baseline file at rel, in the
+    standing file's own form wherever the save changes
+    nothing (issue #562)."""
+    target = root / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(_baseline_text(root, rel, payload), encoding="utf-8")
+
+
 def _write_size_baseline(
     root: Path,
     rel: str,
@@ -163,6 +340,10 @@ def _write_size_baseline(
     whole — only its "bytes" is updated to the measured size —
     so keys the writer does not judge by (a "note", any extra
     annotation) survive the re-save untouched (issue #463).
+    The entry's form survives too: an entry the save does not
+    change is written back in its standing text, byte for
+    byte, so the file's diff is exactly the save's own deltas
+    (issue #562; see the entry-form section above).
 
     Returns the refusal lines when the re-save is refused under
     the never-up ratchet (issue #472; see the raise-records
@@ -190,9 +371,7 @@ def _write_size_baseline(
                 _raise_record(frm, to, allowance),
             ]
         payload.append(record)
-    target = root / rel
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    _store_baseline(root, rel, payload)
     return []
 
 
@@ -387,7 +566,8 @@ def _write_cap_baseline(
     path, or for a duplicate basename — is carried forward whole
     with only the judged value ("bytes" / "paths") updated, so
     a "note" or any other extra key survives the re-save
-    untouched (issue #463).
+    untouched (issue #463), in its standing text form as well
+    as its content (issue #562).
 
     Returns the refusal lines when the re-save is refused under
     the never-up ratchet (issue #472), for either half of the
@@ -429,9 +609,7 @@ def _write_cap_baseline(
                 _raise_record(frm, to, allowance),
             ]
         payload.append(record)
-    target = root / rel
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    _store_baseline(root, rel, payload)
     return []
 
 
@@ -774,6 +952,33 @@ def _raise_refusal_lines(
                 "--allow-raise \"<reason>\" --raise-issue #<issue>."
             )
     return lines
+
+
+def _raise_refusal_remedy(allowance: tuple[str, str] | None) -> str:
+    """The remedy a never-up refusal's RESULT fields carry
+    (issue #561): one plain-words line naming the way forward,
+    in the refusal lines' own words, so the surface an agent
+    reads at the point of failure — the RESULT line, and the
+    CI summary rendered from it — names the remedy itself
+    instead of leaving it in the body lines the machinery
+    files into the detail log.
+
+    With no allowance standing, the remedy is the refusal
+    lines' own: bring the debt down, or record the deliberate
+    raise in the same save with the two flags. With an
+    allowance standing, the refusal was the allowance's own
+    shape, and the remedy is the record shape it must take."""
+    if allowance is None:
+        return (
+            'bring the debt down, or record the deliberate '
+            'raise in this same save with --allow-raise '
+            '"<reason>" --raise-issue #<issue>'
+        )
+    return (
+        'state the allowance in the record shape: '
+        '--allow-raise "<reason>" with the reason written, '
+        'and --raise-issue #1234 naming the authorising issue'
+    )
 
 
 def _raises_of(record: dict) -> list:

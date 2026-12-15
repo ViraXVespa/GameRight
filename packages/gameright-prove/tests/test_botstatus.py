@@ -3,11 +3,11 @@ constitution, the per-job measurements, the wake-on-main-move
 state, and the next-job routing (issue #275).
 
 The sibling toolsets bot-status reads lazily (the Godot toolset
-for dupes / script-cap, the doc toolset for the code map) are
-stubbed in sys.modules, the same seam test_prove.py uses for the
-prove umbrella, so these tests run identically in this package's
-independence leg (where those toolsets are genuinely absent) and
-in the full-install job.
+for dupes / script-cap, the doc toolset for the code map and
+the task queue) are stubbed in sys.modules, the same seam the
+prove umbrella's own tests use, so these tests run identically
+in this package's independence leg (where those toolsets are
+genuinely absent) and in the full-install job.
 """
 import json
 import subprocess
@@ -134,6 +134,33 @@ def stub_relocate_quiet(testcase) -> None:
         )
 
     stub_module(testcase, "gameright.doc.codemap", build_check=build_check)
+
+
+def stub_tasks(testcase, tasks: dict) -> None:
+    """Stand the doc toolset's task loader in sys.modules with a
+    fixed task set — the same seam as the codemap stub above."""
+
+    def load_tasks(root):
+        return tasks
+
+    def split_needs(raw):
+        return [
+            part.strip()
+            for part in (raw or "").split(",")
+            if part.strip() and part.strip() != "none"
+        ]
+
+    stub_module(
+        testcase, "gameright.doc.tasks",
+        load_tasks=load_tasks, split_needs=split_needs,
+    )
+
+
+def task_row(tid: str, owner: str, status: str, title: str, needs: str = "") -> dict:
+    return {
+        "id": tid, "owner": owner, "status": status, "title": title,
+        "needs": needs, "path": f"design/tasks/{tid}.md",
+    }
 
 
 class JobTableTests(unittest.TestCase):
@@ -431,6 +458,129 @@ class MeasureTests(unittest.TestCase):
             measure = botstatus._measure_warnscan(tree)
             self.assertEqual(measure.state, "unmeasured")
             self.assertIn("project.godot", measure.headline)
+
+
+class TaskQueueTests(unittest.TestCase):
+    """Issue #551: the queue half of the punch list — the tree's
+    open tasks, surfaced beside the jobs."""
+
+    def test_queue_not_adopted_without_the_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            measure = botstatus._measure_task_queue(root)
+            self.assertEqual(measure.state, "not-adopted")
+            self.assertIn("no design/tasks/ folder", measure.headline)
+            self.assertEqual(measure.items, [])
+
+    def test_queue_empty_states_itself(self):
+        stub_tasks(self, {})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "design/tasks/README.md", "# Tasks\n")
+            measure = botstatus._measure_task_queue(root)
+            self.assertEqual(measure.state, "empty")
+            self.assertIn("empty", measure.headline)
+            self.assertEqual(measure.counts["tasks"], 0)
+
+    def test_queue_unmeasured_without_the_doc_toolset(self):
+        block_module(self, "gameright.doc.tasks")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "design/tasks/README.md", "# Tasks\n")
+            measure = botstatus._measure_task_queue(root)
+            self.assertEqual(measure.state, "unmeasured")
+            self.assertIn("gameright-doc", measure.headline)
+
+    def test_queue_lists_tasks_in_the_surfaces_index_order(self):
+        stub_tasks(self, {
+            "zeta-task": task_row("zeta-task", "web", "open", "Zeta thing"),
+            "alpha-task": task_row(
+                "alpha-task", "build", "blocked", "Alpha thing",
+                needs="zeta-task",
+            ),
+            "mid-task": task_row("mid-task", "build", "active", "Mid thing"),
+        })
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "design/tasks/README.md", "# Tasks\n")
+            measure = botstatus._measure_task_queue(root)
+            self.assertEqual(measure.state, "open")
+            self.assertEqual(measure.counts["tasks"], 3)
+            self.assertEqual(
+                measure.headline,
+                "3 task(s) standing in design/tasks/ — "
+                "1 open, 1 active, 1 blocked",
+            )
+            # No declared owners: owners alphabetical, ids within
+            # an owner — the task surface's own index order.
+            self.assertEqual(
+                measure.items,
+                [
+                    "alpha-task (build / blocked): Alpha thing "
+                    "— needs zeta-task",
+                    "mid-task (build / active): Mid thing",
+                    "zeta-task (web / open): Zeta thing",
+                ],
+            )
+
+    def _quiet_tree(self, root: Path) -> None:
+        """The measured-quiet adoption of RoutingTests, plus a
+        tasks folder (contents stubbed, the folder is the fact
+        bot-status reads adoption from)."""
+        from gameright.core.starter import _refactorer_doc
+
+        write(root, "protocol/refactorer.md", _refactorer_doc())
+        write(root, "design/routes.yaml", "code_roots: [src]\n")
+        write(root, "src/small.py", "x = 1\n")
+        write(root, "project.godot", "; a Godot project\n")
+        write(root, "design/warnscan-baseline.json", "[]\n")
+        write(root, "docs/small.md", "A small doc.\n")
+        write(root, "design/tasks/README.md", "# Tasks\n")
+
+    def test_standing_tasks_hold_the_quiet_verdict(self):
+        stub_extract_quiet(self)
+        stub_relocate_quiet(self)
+        stub_tasks(self, {
+            "one-task": task_row("one-task", "build", "open", "One thing"),
+        })
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._quiet_tree(root)
+            found = bot_status(root, dry_run=True)
+            self.assertEqual(found.status, "INFO")
+            self.assertEqual(found.fields["next_job"], "")
+            self.assertEqual(found.fields["tasks"], 1)
+            self.assertEqual(found.fields["task_queue"], "open")
+            text = "\n".join(found.lines)
+            self.assertIn("task queue: 1 task(s) standing", text)
+            self.assertIn("one-task (build / open): One thing", text)
+            self.assertIn("the task queue below stands open", text)
+
+    def test_empty_adopted_queue_still_passes(self):
+        stub_extract_quiet(self)
+        stub_relocate_quiet(self)
+        stub_tasks(self, {})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._quiet_tree(root)
+            found = bot_status(root, dry_run=True)
+            self.assertEqual(found.status, "PASS")
+            self.assertEqual(found.fields["task_queue"], "empty")
+            self.assertIn("task queue: empty", "\n".join(found.lines))
+
+    def test_unread_queue_blocks_the_quiet_verdict(self):
+        stub_extract_quiet(self)
+        stub_relocate_quiet(self)
+        block_module(self, "gameright.doc.tasks")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._quiet_tree(root)
+            found = bot_status(root, dry_run=True)
+            self.assertEqual(found.status, "INFO")
+            self.assertEqual(found.fields["task_queue"], "unmeasured")
+            text = "\n".join(found.lines)
+            self.assertIn("the task queue could not be read here", text)
+            self.assertIn("task queue: not measured", text)
 
 
 class RegistrationTests(unittest.TestCase):
