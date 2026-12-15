@@ -59,6 +59,23 @@ class AutoRenderRenderTests(unittest.TestCase):
         text = render_autorender_workflow("9.9.9")
         self.assertIn("doc code-map sync", text)
 
+    def test_autorender_header_names_the_showcase_script(self):
+        text = render_autorender_workflow("9.9.9")
+        self.assertIn("tools/showcase.py", text)
+
+    def test_showcase_earns_no_job_and_the_workflow_says_why(self):
+        # Issue #736: the showcase is detected and rendered at
+        # landing, but no PR-time job judges it — the generated
+        # workflow carries the scoping where the job would stand,
+        # and the job set is unchanged by the surface's presence.
+        with_showcase = render_workflow(ALL_SURFACES + ["showcase"], "9.9.9")
+        self.assertIn("No showcase job, deliberately (issue #736)", with_showcase)
+        from test_cisetup import job_names
+
+        self.assertEqual(
+            job_names(with_showcase), job_names(render_workflow(ALL_SURFACES, "9.9.9"))
+        )
+
 
 class AutoRenderBuildTests(unittest.TestCase):
     def test_auto_render_writes_both_files(self):
@@ -128,6 +145,56 @@ class AutoRenderBuildTests(unittest.TestCase):
             any("code-map: doc code-map sync" in line for line in found.lines),
             found.lines,
         )
+
+    def test_a_tree_with_a_showcase_names_its_render(self):
+        # Issue #736: a tree carrying the generator and its
+        # committed site earns the showcase surface — renderable
+        # at landing, named in the auto-render report by the
+        # command a person would type.
+        files = {
+            **FULL_TREE_FILES,
+            "tools/showcase.py": "# the tree's own generator\n",
+            "site/index.html": "<html></html>\n",
+        }
+        with make_tree(files) as root:
+            found = build_ci(Path(root), auto_render=True)
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("showcase", found.fields["surfaces"].split(","))
+        self.assertTrue(
+            any("showcase: python3 tools/showcase.py" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_a_showcase_only_tree_is_named_not_wired(self):
+        # The showcase alone earns no workflow: like deps, it is
+        # a detected surface with no job to wire, and the report
+        # names it and its office instead of claiming no surfaces.
+        files = {
+            "tools/showcase.py": "# the tree's own generator\n",
+            "site/index.html": "<html></html>\n",
+        }
+        with make_tree(files) as root:
+            found = build_ci(Path(root), auto_render=True)
+            self.assertFalse((Path(root) / AUTORENDER_WORKFLOW_REL).exists())
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "no-surfaces")
+        self.assertTrue(
+            any("only check surface" in line and "showcase" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_a_script_without_a_committed_site_earns_no_surface(self):
+        # Detection stands on the committed copy: a tree that
+        # carries the generator but never committed a site has
+        # no derived surface to keep fresh.
+        files = {
+            **FULL_TREE_FILES,
+            "tools/showcase.py": "# the tree's own generator\n",
+        }
+        with make_tree(files) as root:
+            found = build_ci(Path(root), auto_render=True)
+        self.assertEqual(found.status, "PASS")
+        self.assertNotIn("showcase", found.fields["surfaces"].split(","))
 
     def test_auto_render_pair_refusal_writes_neither(self):
         with make_tree(FULL_TREE_FILES) as root:

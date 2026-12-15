@@ -61,7 +61,7 @@
  },
  {
     "path": "ROADMAP.md",
-    "bytes": 21433,
+    "bytes": 21375,
     "raises": [
       {
         "from": null,
@@ -152,12 +152,30 @@
         "to": 21433,
         "reason": "merge-in union growth from the body-scan landing joined with this build's registry surfaces, re-derived at landing",
         "issue": "#732"
+      },
+      {
+        "from": 20840,
+        "to": 21423,
+        "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+        "issue": "#737"
+      },
+      {
+        "from": 21423,
+        "to": 21922,
+        "reason": "the #737 build's own growth, re-derived over the merged tree after PR #791 landed mid-flight: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+        "issue": "#737"
+      },
+      {
+        "from": 21922,
+        "to": 21963,
+        "reason": "ROADMAP.md re-rendered under the published 0.3.2 judge on the stored basis for the PR-time roadmap check (the #733 cycle: the released judge's render stands for one cycle, the landing regeneration refreshes it after the release)",
+        "issue": "#737"
       }
     ]
   },
  {
     "path": "docs/core.md",
-    "bytes": 23233,
+    "bytes": 23280,
     "raises": [
       {
         "from": 15484,
@@ -218,6 +236,12 @@
         "to": 23233,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 23233,
+        "to": 23280,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
       }
     ]
   },
@@ -429,7 +453,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 14526,
+    "bytes": 14802,
     "raises": [
       {
         "from": null,
@@ -448,6 +472,12 @@
         "to": 14526,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 14526,
+        "to": 14802,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
       }
     ]
   },
@@ -760,6 +790,12 @@
         "to": 17750,
         "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
         "issue": "#732"
+      },
+      {
+        "from": 16720,
+        "to": 17279,
+        "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+        "issue": "#737"
       }
     ]
   }
