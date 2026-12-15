@@ -150,6 +150,18 @@ registry surfaces: derived content pays no gate tax (issue
 #731), and no PR-time check taxes a change for the committed
 copies' freshness.
 
+The benchmark summaries (issue #739) are the same shape at one
+more remove: a tree carrying benchmark recorders (the scripts
+under ``benchmarks/runner``) and the summaries they render
+(under ``benchmarks/results``) earns the surface, whose render
+is the recorders themselves — the tree's own scripts, each run
+with the running interpreter under the same idempotence law —
+so a measurement batch PR carries rows only and the summaries
+are regenerated at landing from the landed rows. Detection
+needs both halves, as the showcase's does: recorders alone
+render nothing anyone committed, and summaries without their
+recorders cannot be re-derived.
+
 The workflow text itself — what a job looks like, the step
 ordering inside it (the CI direction, issue #259), and the
 literal-block-scalar discipline for run steps (issue #272) —
@@ -190,6 +202,8 @@ ROADMAP_REL = "design/roadmap.yaml"
 CODE_MAP_REL = "design/code-map.md"
 SHOWCASE_SCRIPT_REL = "tools/showcase.py"
 SHOWCASE_SITE_REL = "site"
+BENCHMARK_RUNNER_REL = "benchmarks/runner"
+BENCHMARK_RESULTS_REL = "benchmarks/results"
 ROUTES_REL = "design/routes.yaml"
 TASKS_REL = "design/tasks"
 DEPS_REL = "deps.toml"
@@ -213,6 +227,7 @@ SURFACE_TITLES = {
     "script-cap": "script cap check (prove script-cap)",
     "prove": "diff-driven prove (prove prove)",
     "registry": "registry surfaces (regenerated at landing, no check)",
+    "benchmark-summaries": "benchmark summaries (regenerated at landing, no check)",
 }
 
 DEPS_NOTE = (
@@ -232,6 +247,17 @@ SHOWCASE_NOTE = (
     "job judges the committed copy's freshness; the auto-render "
     "regenerates it at landing, and the deploy verifies the "
     "regeneration instead."
+)
+
+BENCHMARK_SUMMARIES_NOTE = (
+    "benchmark-summaries: the tree carries benchmark recorders "
+    "(benchmarks/runner/) and the summaries they render "
+    "(benchmarks/results/), and no job was wired for them "
+    "(issue #739) — the summaries are derived from the rows "
+    "files, so no PR-time job judges the committed copies' "
+    "freshness; the auto-render and the watcher's reconcile "
+    "act regenerate them at landing from the landed rows, so "
+    "a measurement batch PR carries rows only."
 )
 
 # The surfaces whose generated files an auto-render can keep fresh:
@@ -273,6 +299,66 @@ SCRIPT_RENDER_COMMANDS = {
     "showcase": SHOWCASE_SCRIPT_REL,
 }
 
+# The renderable surface whose render is a SET of the tree's
+# own scripts (issue #739): the benchmark summaries. The
+# recorders under benchmarks/runner are the tree's own tools —
+# each renders one summary from its rows file, each locates
+# its results from its own path, and none is a CLI command —
+# so the surface's render runs every recorder the tree
+# carries, in name order, with the running interpreter, the
+# same double-render idempotence law applying to the set.
+BENCHMARK_RENDER_SURFACES = ("benchmark-summaries",)
+
+
+def benchmark_render_scripts(root: Path) -> list[str]:
+    """The tree's benchmark recorder scripts, as root-relative
+    paths in render order — or [] when the tree carries no
+    benchmark-summaries surface. The surface stands only where
+    both halves stand together: the recorders (the scripts
+    under benchmarks/runner whose names end in ``record.py``)
+    and at least one committed summary under
+    benchmarks/results for them to keep fresh. Recorders
+    alone render nothing anyone committed; summaries without
+    their recorders cannot be re-derived — either half alone
+    earns nothing, the showcase's detection shape."""
+    runner = root / BENCHMARK_RUNNER_REL
+    results = root / BENCHMARK_RESULTS_REL
+    if not runner.is_dir() or not results.is_dir():
+        return []
+    if not any(
+        path.name.endswith("SUMMARY.md") for path in results.glob("*.md")
+    ):
+        return []
+    return sorted(
+        f"{BENCHMARK_RUNNER_REL}/{path.name}"
+        for path in runner.glob("*record.py")
+        if path.is_file()
+    )
+
+
+def run_benchmark_renders(root: Path) -> tuple[int, str]:
+    """One benchmark-summaries render pass over a tree: run
+    each recorder's render with the running interpreter, in
+    census order. (exit code, the recorders' combined
+    output): the first failing recorder stops the pass and
+    lends its exit code, so the failure names the recorder
+    that could not render. The recorders locate their
+    results from their own paths, so no argument carries
+    the root — the pass runs at the root all the same, the
+    working directory a hand run would use."""
+    outputs: list[str] = []
+    for rel in benchmark_render_scripts(root):
+        proc = subprocess.run(
+            [sys.executable, str(root / rel), "render"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+        )
+        outputs.append(proc.stdout + proc.stderr)
+        if proc.returncode != 0:
+            return proc.returncode, "\n".join(outputs)
+    return 0, "\n".join(outputs)
+
 
 def render_display(key: str) -> str:
     """One renderable surface's render command, for the report
@@ -284,6 +370,8 @@ def render_display(key: str) -> str:
         return "gameright.core.generate (the tree's own code)"
     if key in SCRIPT_RENDER_COMMANDS:
         return f"python3 {SCRIPT_RENDER_COMMANDS[key]}"
+    if key in BENCHMARK_RENDER_SURFACES:
+        return "the tree's benchmark recorders (benchmarks/runner/*record.py render)"
     return " ".join(RENDER_COMMANDS[key])
 
 
@@ -292,7 +380,11 @@ def render_invocation(key: str) -> str:
     the auto-render runner's lines: the full command, the
     ``gameright`` word included for a CLI render; a script or
     tree render names itself, as no CLI invocation runs it."""
-    if key in TREE_RENDER_SURFACES or key in SCRIPT_RENDER_COMMANDS:
+    if (
+        key in TREE_RENDER_SURFACES
+        or key in SCRIPT_RENDER_COMMANDS
+        or key in BENCHMARK_RENDER_SURFACES
+    ):
         return render_display(key)
     return f"gameright {render_display(key)}"
 # The auto-render commit, in plain words, and the identity it is
@@ -325,6 +417,14 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         # The script alone earns nothing — a tree that never
         # committed a site carries no derived copy to keep fresh.
         surfaces.add("showcase")
+    if benchmark_render_scripts(root):
+        # The benchmark-summaries surface (issue #739): the
+        # tree carries both the recorders and at least one
+        # committed summary for them to keep fresh — the
+        # census in benchmark_render_scripts is the detection,
+        # so detection and the render never disagree about
+        # which scripts the surface runs.
+        surfaces.add("benchmark-summaries")
     if (root / TASKS_REL).is_dir():
         surfaces.add("tasks")
     if (root / DEPS_REL).is_file():
@@ -438,6 +538,7 @@ def renderable_surfaces(surfaces: list[str]) -> list[str]:
             key in RENDER_COMMANDS
             or key in TREE_RENDER_SURFACES
             or key in SCRIPT_RENDER_COMMANDS
+            or key in BENCHMARK_RENDER_SURFACES
         )
     ]
 
@@ -526,6 +627,17 @@ def build_ci(
                 "them), then run `gameright setup ci` again. "
                 "Nothing was written.",
             ]
+        elif "benchmark-summaries" in surfaces:
+            lines = [
+                f"The only check surface found under {root} is the "
+                f"tree's benchmark summaries ({BENCHMARK_RUNNER_REL}/ "
+                f"and the summaries under {BENCHMARK_RESULTS_REL}/).",
+                BENCHMARK_SUMMARIES_NOTE,
+                "There is nothing else to wire into CI yet. Adopt "
+                "another surface (docs/adopting.md walks through "
+                "them), then run `gameright setup ci` again. "
+                "Nothing was written.",
+            ]
         else:
             lines = [
                 f"No GameRight check surfaces found under {root}: no "
@@ -597,6 +709,8 @@ def build_ci(
             lines.append(DEPS_NOTE)
         if "showcase" in surfaces:
             lines.append(SHOWCASE_NOTE)
+        if "benchmark-summaries" in surfaces:
+            lines.append(BENCHMARK_SUMMARIES_NOTE)
         return Found(lines=lines, status="PASS", fields=fields)
 
     written: list[tuple[str, bool]] = []  # (rel, overwrote an existing file)
@@ -635,6 +749,8 @@ def build_ci(
                 lines.append(DEPS_NOTE)
             if "showcase" in surfaces:
                 lines.append(SHOWCASE_NOTE)
+            if "benchmark-summaries" in surfaces:
+                lines.append(BENCHMARK_SUMMARIES_NOTE)
         else:
             lines.append(
                 f"{verb} {AUTORENDER_WORKFLOW_REL}: on every push to the "
@@ -650,9 +766,10 @@ def build_ci(
     if auto_render and not renderable:
         lines.append(
             "Auto-render: this tree carries no surface with a render "
-            "to keep fresh (the roadmap render, the code-map sync "
-            "and the showcase script are the ones today, and the "
-            "registry render in the registry's own source tree), "
+            "to keep fresh (the roadmap render, the code-map sync, "
+            "the showcase script and the benchmark recorders are "
+            "the ones today, and the registry render in the "
+            "registry's own source tree), "
             f"so no {AUTORENDER_WORKFLOW_REL} was generated."
         )
     lines.append(
@@ -742,6 +859,8 @@ def _check_ci(
         lines.append(DEPS_NOTE)
     if "showcase" in fields["surfaces"].split(","):
         lines.append(SHOWCASE_NOTE)
+    if "benchmark-summaries" in fields["surfaces"].split(","):
+        lines.append(BENCHMARK_SUMMARIES_NOTE)
     if error:
         return Found(lines=lines, status="FAIL", fields={**fields, "error": error})
     return Found(lines=lines, status="PASS", fields=fields)
@@ -766,10 +885,12 @@ def render_autorender_workflow(version: str) -> str:
         "# tree's generated surfaces (today: the roadmap's ROADMAP.md, README",
         "# block and roadmap-badge.json, the code map's tick coverage,",
         "# reconciled by `doc code-map sync`, the showcase site in site/,",
-        "# regenerated by the tree's own tools/showcase.py — and, in the",
-        "# registry's own source tree, the registry surfaces",
-        "# generated/catalog.md and generated/mcp_tools.json, regenerated",
-        "# from the tree's own code) and commits any changes back; a run",
+        "# regenerated by the tree's own tools/showcase.py, the benchmark",
+        "# summaries in benchmarks/results/, regenerated by the tree's own",
+        "# benchmarks/runner recorders — and, in the registry's own source",
+        "# tree, the registry surfaces generated/catalog.md and",
+        "# generated/mcp_tools.json, regenerated from the tree's own code)",
+        "# and commits any changes back; a run",
         "# that changes nothing no-ops, which is also what stops the",
         "# workflow's own push from looping. Each run renders twice and",
         "# commits only when the second pass changes nothing further — the",
@@ -931,11 +1052,12 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
         return Found(
             lines=[
                 "This tree carries no surface with a render to keep "
-                "fresh (the roadmap render, the code-map sync and "
-                "the showcase script are the ones today, and the "
-                "registry render in the registry's own source "
-                "tree), so the auto-render has nothing to do "
-                "here. Nothing was rendered or committed."
+                "fresh (the roadmap render, the code-map sync, the "
+                "showcase script and the benchmark recorders are "
+                "the ones today, and the registry render in the "
+                "registry's own source tree), so the auto-render "
+                "has nothing to do here. Nothing was rendered or "
+                "committed."
             ],
             status="FAIL",
             fields={"error": "nothing-to-render", "branch": branch},
@@ -971,7 +1093,7 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
     # code path `gameright doc roadmap render` takes — so what CI
     # runs is what a user runs. Imported here: the CLI is resolved
     # when the run happens, never at this module's import time.
-    # Two renders take no CLI path. A TREE_RENDER_SURFACES render's
+    # Three renders take no CLI path. A TREE_RENDER_SURFACES render's
     # input is the running code's registry itself, so it dispatches
     # through the tree's own generator instead
     # (generate.run_tree_generate), which also verifies the
@@ -980,7 +1102,9 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
     # showcase) are the tree's own tools, run with the running
     # interpreter as subprocesses: the tool is the tree's, and it
     # runs where no toolset is installed, so there is no CLI path
-    # for it to take.
+    # for it to take. The benchmark-summaries render is a set of
+    # the tree's own tools on the same terms — every recorder
+    # under benchmarks/runner, run by run_benchmark_renders.
     from . import cli
 
     def run_one_render(key: str) -> tuple[int, str]:
@@ -988,6 +1112,8 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
         if key in TREE_RENDER_SURFACES:
             ok, out_lines = generate.run_tree_generate(root)
             return (0 if ok else 1), "\n".join(out_lines)
+        if key in BENCHMARK_RENDER_SURFACES:
+            return run_benchmark_renders(root)
         if key in SCRIPT_RENDER_COMMANDS:
             proc = subprocess.run(
                 [

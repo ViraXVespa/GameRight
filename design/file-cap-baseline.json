@@ -55,7 +55,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 51562,
+    "bytes": 57516,
     "raises": [
       {
         "from": 36981,
@@ -116,12 +116,18 @@
         "to": 51562,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
+      },
+      {
+        "from": 51562,
+        "to": 57516,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 14283,
+    "bytes": 15506,
     "raises": [
       {
         "from": 10995,
@@ -158,6 +164,12 @@
         "to": 14283,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
+      },
+      {
+        "from": 14283,
+        "to": 15506,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
       }
     ]
   },
@@ -1225,7 +1237,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/watchact.py",
-    "bytes": 49211,
+    "bytes": 59333,
     "raises": [
       {
         "from": null,
@@ -1268,6 +1280,12 @@
         "to": 49211,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
+      },
+      {
+        "from": 49211,
+        "to": 59333,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
       }
     ]
   },
@@ -1303,7 +1321,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 17228,
+    "bytes": 21310,
     "raises": [
       {
         "from": null,
@@ -1334,6 +1352,12 @@
         "to": 17228,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
+      },
+      {
+        "from": 17228,
+        "to": 21310,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
       }
     ]
   },
@@ -1387,7 +1411,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 36769,
+    "bytes": 39594,
     "raises": [
       {
         "from": 34002,
@@ -1400,6 +1424,12 @@
         "to": 36769,
         "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
         "issue": "#732"
+      },
+      {
+        "from": 36769,
+        "to": 39594,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
       }
     ]
   },
@@ -2121,7 +2151,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_watchact.py",
-    "bytes": 39802,
+    "bytes": 52675,
     "raises": [
       {
         "from": null,
@@ -2170,6 +2200,12 @@
         "to": 39802,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
+      },
+      {
+        "from": 39802,
+        "to": 52675,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
       }
     ]
   },
