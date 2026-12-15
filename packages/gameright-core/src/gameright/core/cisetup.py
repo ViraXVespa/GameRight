@@ -199,11 +199,17 @@ DEPS_NOTE = (
 )
 
 # The surfaces whose generated files an auto-render can keep fresh:
-# surface key -> the render command, as CLI argv words. Only the
-# roadmap renders adopter-facing files today; a future render joins
-# by adding its surface here, and generation + the runner follow.
+# surface key -> the render command, as CLI argv words. A surface
+# joins only when its regeneration is a mechanical re-derivation
+# with no decision left in it; a future render joins by adding its
+# surface here, and generation + the runner follow. The code map
+# joins under issue #734: its sync reconciles the ticks
+# mechanically and leaves standing, named, what only a decision
+# can settle — and INFO (standing items remain) exits 0, so the
+# render never fails on the authored remainder it cannot take.
 RENDER_COMMANDS = {
     "roadmap": ("doc", "roadmap", "render"),
+    "code-map": ("doc", "code-map", "sync"),
 }
 
 # The auto-render commit, in plain words, and the identity it is
@@ -517,8 +523,9 @@ def build_ci(
     if auto_render and not renderable:
         lines.append(
             "Auto-render: this tree carries no surface with a render "
-            "to keep fresh (the roadmap render is the one today), so "
-            f"no {AUTORENDER_WORKFLOW_REL} was generated."
+            "to keep fresh (the roadmap render and the code-map sync "
+            f"are the ones today), so no {AUTORENDER_WORKFLOW_REL} "
+            "was generated."
         )
     lines.append(
         "The files are yours from here: edit them freely, and run "
@@ -627,7 +634,8 @@ def render_autorender_workflow(version: str) -> str:
         "#",
         "# On every push to the default branch this workflow re-renders the",
         "# tree's generated surfaces (today: the roadmap's ROADMAP.md, README",
-        "# block and roadmap-badge.json) and commits any changes back; a run",
+        "# block and roadmap-badge.json, and the code map's tick coverage,",
+        "# reconciled by `doc code-map sync`) and commits any changes back; a run",
         "# that changes nothing no-ops, which is also what stops the",
         "# workflow's own push from looping. This is the one generated",
         "# workflow that writes; the checks workflow stays read-only. To stop",

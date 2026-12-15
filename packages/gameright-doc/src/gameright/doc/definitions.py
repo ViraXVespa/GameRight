@@ -138,14 +138,14 @@ def register(registry: Registry) -> None:
         Command(
             name="code-map",
             group="doc",
-            help="The design/code-map.md table: check coverage, print a row, patch a row, sweep a system.",
+            help="The design/code-map.md table: check coverage, print a row, patch a row, sync the map with the tree, sweep a system.",
             handler="gameright.doc.codemap:code_map",
             args=(
                 Arg(
                     "action",
                     kind="positional",
-                    help="What to do: diff live scripts against the map (check), print one row (row), patch one row (patch), or print a coverage checklist (sweep).",
-                    choices=("check", "row", "patch", "sweep"),
+                    help="What to do: diff live scripts against the map (check; a stale map is named as the landing sync's input, not a failure — a duplicate still fails), print one row (row), patch one row (patch), reconcile the map's ticks with the live tree mechanically (sync; the landing regeneration — a missing tick is removed, an unmapped file joins its folder's owner row, duplicates and ownerless files stand named for a decision), or print a coverage checklist (sweep).",
+                    choices=("check", "row", "patch", "sync", "sweep"),
                 ),
                 root_arg,
                 Arg("path", help="Row only: a script path or a system name to print the row for."),
@@ -153,7 +153,7 @@ def register(registry: Registry) -> None:
                 Arg("add", help="Patch: comma-separated live paths to add to the row (the demo's repeatable --add, respelled)."),
                 Arg("remove", help="Patch: comma-separated listed paths to remove from the row."),
                 Arg("rename", help="Patch: comma-separated old=new path renames within the row."),
-                Arg("dry-run", kind="flag", help="Patch: print what would change; write nothing."),
+                Arg("dry-run", kind="flag", help="Patch/sync: print what would change; write nothing."),
             ),
         )
     )
