@@ -1,28 +1,34 @@
 [
  {
-  "path": "packages/gameright-core/src/gameright/core/changelog.py",
-  "bytes": 57816,
-  "raises": [
-   {
-    "from": 43454,
-    "to": 45890,
-    "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
-    "issue": "#565"
-   },
-   {
-    "from": 45890,
-    "to": 51562,
-    "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
-    "issue": "#564"
-   },
-   {
-    "from": 51562,
-    "to": 57816,
-    "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
-    "issue": "#655"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/changelog.py",
+    "bytes": 61399,
+    "raises": [
+      {
+        "from": 43454,
+        "to": 45890,
+        "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
+        "issue": "#565"
+      },
+      {
+        "from": 45890,
+        "to": 51562,
+        "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
+        "issue": "#564"
+      },
+      {
+        "from": 51562,
+        "to": 57816,
+        "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
+        "issue": "#655"
+      },
+      {
+        "from": 57816,
+        "to": 61399,
+        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
+        "issue": "#783"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/changelogland.py",
   "bytes": 10008,
@@ -49,7 +55,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 47592,
+    "bytes": 48323,
     "raises": [
       {
         "from": 36981,
@@ -86,6 +92,12 @@
         "to": 44096,
         "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 47592,
+        "to": 48323,
+        "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
+        "issue": "#732"
       }
     ]
   },
@@ -121,7 +133,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 87214,
+    "bytes": 87410,
     "raises": [
       {
         "from": 35011,
@@ -356,6 +368,12 @@
         "to": 87368,
         "reason": "issue #722: the issue-coverage read lands in statuslanding, the module that owns both coverage reads; its suite grows with it",
         "issue": "#722"
+      },
+      {
+        "from": 87214,
+        "to": 87410,
+        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
+        "issue": "#783"
       }
     ]
   },
@@ -479,7 +497,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 36887,
+    "bytes": 36895,
     "raises": [
       {
         "from": 31698,
@@ -936,29 +954,35 @@
     "bytes": 37684
   },
  {
-  "path": "packages/gameright-core/src/gameright/core/statusorient.py",
-  "bytes": 22690,
-  "raises": [
-   {
-    "from": null,
-    "to": 22482,
-    "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
-    "issue": "#615"
-   },
-   {
-    "from": 22482,
-    "to": 22491,
-    "reason": "issue #659: the landing coverage read and the direct: grammar land in statuslanding.py, with their fixtures in its test file",
-    "issue": "#659"
-   },
-   {
-    "from": 22491,
-    "to": 22690,
-    "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
-    "issue": "#655"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/statusorient.py",
+    "bytes": 24720,
+    "raises": [
+      {
+        "from": null,
+        "to": 22482,
+        "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
+        "issue": "#615"
+      },
+      {
+        "from": 22482,
+        "to": 22491,
+        "reason": "issue #659: the landing coverage read and the direct: grammar land in statuslanding.py, with their fixtures in its test file",
+        "issue": "#659"
+      },
+      {
+        "from": 22491,
+        "to": 22690,
+        "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
+        "issue": "#655"
+      },
+      {
+        "from": 22690,
+        "to": 24720,
+        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
+        "issue": "#783"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
   "bytes": 114052,
@@ -1123,7 +1147,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/watchact.py",
-    "bytes": 35115,
+    "bytes": 42514,
     "raises": [
       {
         "from": null,
@@ -1148,6 +1172,12 @@
         "to": 39438,
         "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 39438,
+        "to": 42514,
+        "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
+        "issue": "#732"
       }
     ]
   },
@@ -1183,7 +1213,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 11208,
+    "bytes": 13176,
     "raises": [
       {
         "from": null,
@@ -1196,27 +1226,39 @@
         "to": 10087,
         "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 11208,
+        "to": 13176,
+        "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
+        "issue": "#732"
       }
     ]
   },
  {
-  "path": "packages/gameright-core/tests/test_changelog.py",
-  "bytes": 74300,
-  "raises": [
-   {
-    "from": 61772,
-    "to": 68264,
-    "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
-    "issue": "#565"
-   },
-   {
-    "from": 68264,
-    "to": 74300,
-    "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
-    "issue": "#564"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_changelog.py",
+    "bytes": 80455,
+    "raises": [
+      {
+        "from": 61772,
+        "to": 68264,
+        "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
+        "issue": "#565"
+      },
+      {
+        "from": 68264,
+        "to": 74300,
+        "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
+        "issue": "#564"
+      },
+      {
+        "from": 74300,
+        "to": 80455,
+        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
+        "issue": "#783"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_changelog_landing.py",
   "bytes": 15673,
@@ -1808,17 +1850,23 @@
   ]
  },
  {
-  "path": "packages/gameright-core/tests/test_statusorient.py",
-  "bytes": 13649,
-  "raises": [
-   {
-    "from": null,
-    "to": 13649,
-    "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
-    "issue": "#615"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_statusorient.py",
+    "bytes": 17844,
+    "raises": [
+      {
+        "from": null,
+        "to": 13649,
+        "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
+        "issue": "#615"
+      },
+      {
+        "from": 13649,
+        "to": 17844,
+        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
+        "issue": "#783"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_statuspacket.py",
   "bytes": 58784,
@@ -1947,7 +1995,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_watchact.py",
-    "bytes": 21884,
+    "bytes": 30022,
     "raises": [
       {
         "from": null,
@@ -1978,12 +2026,18 @@
         "to": 26084,
         "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 26084,
+        "to": 30022,
+        "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
+        "issue": "#732"
       }
     ]
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
-    "bytes": 43565,
+    "bytes": 45788,
     "raises": [
       {
         "from": 42032,
@@ -2007,7 +2061,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-    "bytes": 16247,
+    "bytes": 16609,
     "raises": [
       {
         "from": 14614,
@@ -2105,7 +2159,7 @@
   },
  {
     "path": "packages/gameright-doc/tests/test_codemap.py",
-    "bytes": 42496,
+    "bytes": 42977,
     "raises": [
       {
         "from": 40634,
@@ -2273,7 +2327,7 @@
   },
  {
     "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-    "bytes": 31079,
+    "bytes": 31569,
     "raises": [
       {
         "from": 28027,
@@ -2435,7 +2489,7 @@
  },
  {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 64189,
+    "bytes": 70401,
     "raises": [
       {
         "from": 40614,
@@ -2571,7 +2625,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 18818,
+    "bytes": 19943,
     "raises": [
       {
         "from": 10352,
@@ -2673,7 +2727,7 @@
  },
  {
     "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
-    "bytes": 21374,
+    "bytes": 21864,
     "raises": [
       {
         "from": 19304,
@@ -2691,7 +2745,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
-    "bytes": 18748,
+    "bytes": 19249,
     "raises": [
       {
         "from": 16143,
@@ -2883,7 +2937,7 @@
   },
  {
     "path": "packages/gameright-prove/tests/test_prove.py",
-    "bytes": 123232,
+    "bytes": 126122,
     "raises": [
       {
         "from": 105595,
@@ -2914,6 +2968,12 @@
         "to": 125438,
         "reason": "the #735 build's own growth on the baselined surfaces it extends",
         "issue": "#735"
+      },
+      {
+        "from": 125438,
+        "to": 126122,
+        "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
+        "issue": "#732"
       }
     ]
   }

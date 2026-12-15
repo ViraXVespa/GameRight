@@ -865,6 +865,86 @@ class LandingBaselineTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS", found.lines)
 
 
+class LandingDerivationPayloadTests(unittest.TestCase):
+    """Issue #735: the derivation's idempotence property, at
+    the payload level the writers verify before writing — a
+    derived baseline, taken as its own claims, derives to
+    itself, records and all."""
+
+    def test_cap_payload_is_a_fixed_point_under_its_own_claims(self):
+        from gameright.prove.baselines import (
+            _claims_from_payload,
+            _landing_cap_payload,
+        )
+
+        claims = _claims_from_payload([
+            {
+                "path": "src/big.py",
+                "bytes": 150,
+                "raises": [
+                    {"from": 100, "to": 150, "reason": "earlier",
+                     "issue": "#9"}
+                ],
+            }
+        ])
+        payload, refused, defect = _landing_cap_payload(
+            "design/file-cap-baseline.json", claims,
+            {"src/big.py": 260}, {},
+            allowance=("deliberate growth", "#735"),
+        )
+        self.assertIsNotNone(payload, refused + defect)
+        self.assertEqual(refused, [])
+        self.assertEqual(defect, [])
+        again, refused, defect = _landing_cap_payload(
+            "design/file-cap-baseline.json",
+            _claims_from_payload(payload), {"src/big.py": 260}, {},
+        )
+        self.assertEqual(refused, [])
+        self.assertEqual(defect, [])
+        self.assertEqual(again, payload)
+
+    def test_size_payload_is_a_fixed_point_under_its_own_claims(self):
+        from gameright.prove.baselines import (
+            _claims_from_payload,
+            _landing_size_payload,
+        )
+
+        claims = _claims_from_payload(
+            [{"path": "docs/a.md", "bytes": 1200}]
+        )
+        payload, refused, defect = _landing_size_payload(
+            "design/docs-baseline.json", claims, {"docs/a.md": 1500},
+            allowance=("deliberate growth", "#735"),
+        )
+        self.assertIsNotNone(payload, refused + defect)
+        again, refused, defect = _landing_size_payload(
+            "design/docs-baseline.json",
+            _claims_from_payload(payload), {"docs/a.md": 1500},
+        )
+        self.assertEqual(refused, [])
+        self.assertEqual(defect, [])
+        self.assertEqual(again, payload)
+
+    def test_idempotence_defect_names_the_differing_entry(self):
+        from gameright.prove.baselines import _landing_idempotence_defect
+
+        self.assertEqual(
+            _landing_idempotence_defect(
+                "design/file-cap-baseline.json",
+                [{"path": "a.py", "bytes": 5}],
+                [{"path": "a.py", "bytes": 5}],
+            ),
+            [],
+        )
+        defect = _landing_idempotence_defect(
+            "design/file-cap-baseline.json",
+            [{"path": "a.py", "bytes": 5}],
+            [{"path": "a.py", "bytes": 6}],
+        )
+        self.assertTrue(defect)
+        self.assertIn("a.py", defect[0])
+
+
 ROUTES = (
     "version: 1\n"
     "gates:\n"

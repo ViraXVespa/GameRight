@@ -28,7 +28,9 @@ the status packet names its provenance:
   declared mode (changelog/mode), the pending pool
   standing in changelog/unreleased/, and the version
   the pool derives — the label the next entry must be
-  named against, with the derivation's scope line
+  named against, derived the way ``next`` derives it:
+  anchored to the discovered base ref's pool when a base
+  stands (#783), with the derivation's scope line
   (#564) printed so the pool's blindness is named at
   the point of use, not discovered per PR.
 - **the landing declaration's check set**, resolved
@@ -81,7 +83,15 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .changelog import _derivation_scope, base_from, chain_head, derive_version, git_tags
+from .changelog import (
+    _base_pool,
+    _derivation_scope,
+    _discover_base_ref,
+    base_from,
+    chain_head,
+    derive_version,
+    git_tags,
+)
 from .changelogpool import EntryError, load_entries, read_mode
 from .found import FILE_CAP_BYTES, _root, _subset_scan_problem, parse_routes
 from .statuslanding import LANDING_REL, parse_declaration
@@ -142,28 +152,69 @@ def _changelog_section(root: Path) -> dict:
             section["problems"].append(
                 f"CHANGELOG.md cannot be read as UTF-8 text ({exc})"
             )
+    # The derived figure denominates the label the next entry
+    # must carry, so it reads the chain the way `next` and the
+    # change check read it (#783): anchored to the discovered
+    # base ref's pool, through the same batched base read, when
+    # a base stands — never from this tree's pool alone while
+    # the chain also stands at a remote. The pending list above
+    # stays this tree's own pool, a fact about this tree; the
+    # derivation's pool is the union the scope line names. A
+    # remote with no discoverable base is an unreadable state
+    # for the figure: it is named as a problem, not served from
+    # the partial pool.
+    base_ref, standalone, anchor_problem = _discover_base_ref(root)
+    derive_entries = entries
+    derive_text = text
+    derive_problems = list(entry_problems)
+    if anchor_problem:
+        section["problems"].append(anchor_problem)
+        derive_problems.append(anchor_problem)
+    elif base_ref is not None:
+        try:
+            _names, base_entries, base_text, base_problems = _base_pool(
+                root, base_ref
+            )
+        except EntryError as exc:
+            section["problems"].append(str(exc))
+            derive_problems.append(str(exc))
+        else:
+            section["problems"].extend(base_problems)
+            derive_problems.extend(base_problems)
+            standing = {entry.name for entry in base_entries}
+            derive_entries = [
+                *base_entries,
+                *[e for e in entries if e.name not in standing],
+            ]
+            derive_text = base_text
+            section["base_ref"] = base_ref
     base = None
     try:
-        base, base_source = base_from(git_tags(root), text)
+        base, base_source = base_from(git_tags(root), derive_text)
     except EntryError as exc:
         section["problems"].append(str(exc))
     if base is not None:
         section["current"] = str(base)
-        section["current_source"] = base_source
-        section["chain_head"] = str(chain_head(base, entries))
+        section["current_source"] = (
+            f"{base_source} at {base_ref}" if base_ref is not None
+            else base_source
+        )
+        section["chain_head"] = str(chain_head(base, derive_entries))
         # The derived figure is served only over a pool and
         # a mode that both read clean: deriving from a
         # partial pool would fabricate the label the next
         # entry must carry.
-        if not entry_problems and not mode_problem:
-            derived = derive_version(base, entries, mode)
+        if not derive_problems and not mode_problem:
+            derived = derive_version(base, derive_entries, mode)
             section["derived"] = (
                 str(derived) if derived is not None else None
             )
         else:
             section["derived"] = None
-    section["scope"] = _derivation_scope(mode, None)
+    section["scope"] = _derivation_scope(mode, base_ref, standalone)
     section["sources"] = [CHANGELOG_REL, UNRELEASED_REL + "/", MODE_REL]
+    if base_ref is not None:
+        section["sources"].append(f"{base_ref}:{CHANGELOG_REL}")
     if section["problems"]:
         section["state"] = "unreadable"
     return section

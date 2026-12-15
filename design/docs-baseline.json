@@ -61,7 +61,7 @@
  },
  {
     "path": "ROADMAP.md",
-    "bytes": 20955,
+    "bytes": 21013,
     "raises": [
       {
         "from": null,
@@ -113,20 +113,26 @@
       },
       {
         "from": 19349,
-        "to": 19924,
-        "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
-        "issue": "#732"
-      },
-      {
-        "from": 19349,
         "to": 20379,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
       },
       {
+        "from": 19349,
+        "to": 19924,
+        "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
+        "issue": "#732"
+      },
+      {
         "from": 20321,
         "to": 20955,
         "reason": "the merge of origin/main (PR #784, issue #733) into this build: the docs baseline re-derived at landing on the merged tree, the two landings' claims judged together",
+        "issue": "#732"
+      },
+      {
+        "from": 20955,
+        "to": 21013,
+        "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
         "issue": "#732"
       }
     ]
@@ -291,7 +297,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 41662,
+    "bytes": 42989,
     "raises": [
       {
         "from": 22672,
@@ -370,6 +376,12 @@
         "to": 41662,
         "reason": "the prove triage section in docs/prove.md (issue #728); docs/skills.md shrank on the retirement, re-derived on the merged tree after #769 landed",
         "issue": "#728"
+      },
+      {
+        "from": 41662,
+        "to": 42989,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
       }
     ]
   },
@@ -423,7 +435,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 29004,
+    "bytes": 29457,
     "raises": [
       {
         "from": null,
@@ -550,6 +562,24 @@
         "to": 29004,
         "reason": "Issue #778: the registration paragraph in docs/skills.md's Adding-a-skill section denominates the new standing check \u2014 deliberate growth of the skills doc by the build that adds the law, re-derived at landing on the merged tree",
         "issue": "#778"
+      },
+      {
+        "from": 29004,
+        "to": 29081,
+        "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
+        "issue": "#783"
+      },
+      {
+        "from": 29004,
+        "to": 29380,
+        "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
+        "issue": "#734"
+      },
+      {
+        "from": 29380,
+        "to": 29457,
+        "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
+        "issue": "#783"
       }
     ]
   },
@@ -669,7 +699,7 @@
   },
  {
     "path": "docs/watch.md",
-    "bytes": 17212,
+    "bytes": 17750,
     "raises": [
       {
         "from": null,
@@ -693,6 +723,18 @@
         "from": 16196,
         "to": 17212,
         "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
+        "issue": "#732"
+      },
+      {
+        "from": 16196,
+        "to": 16720,
+        "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
+        "issue": "#734"
+      },
+      {
+        "from": 17212,
+        "to": 17750,
+        "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
         "issue": "#732"
       }
     ]

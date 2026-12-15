@@ -119,9 +119,15 @@ checkout of the PR's branch:
    resolved by regenerating them from the merged tree's own code,
    never by hand-merging generated text; a regeneration the
    tree's generator refuses flags the conflict as a valid issue;
-5. push, and let CI re-settle on the reconciled head;
-6. record the act on the PR — the merge-in, what was re-derived,
-   corrected or regenerated, the new head — and emit a
+5. reconcile the code map, when the merge conflicts on it — the
+   two sides' rows are unioned where their text outside the ticks
+   agrees, and `doc code-map sync` re-derives the ticks over the
+   merged tree (issue #734); what the sync leaves standing is
+   named on the record, and a union the rows' prose cannot
+   support is a content conflict, flagged like any other;
+6. push, and let CI re-settle on the reconciled head;
+7. record the act on the PR — the merge-in, what was re-derived,
+   corrected, regenerated or re-synced, the new head — and emit a
    `reconciled` event record.
 
 The registry surfaces' place in this act is the standing rule
@@ -192,10 +198,13 @@ not the state:
 ```
 
 The classes: `content-conflict` (a conflict outside the baselines,
-the changelog entries' names and the registry surfaces — prose
-and code are a human's to merge; a conflict in the registry
-surfaces joins this class only when the landing regeneration
-refuses it), `baseline-beyond-growth` (a landing re-derivation the owning
+the changelog entries' names, the registry surfaces and the
+code map's tick coverage — prose and code are a human's to
+merge; a conflict in the registry surfaces joins this class
+only when the landing regeneration refuses it, and a code-map
+conflict whose rows' prose outside the ticks differs lands
+here too, as does a landing sync that refuses),
+`baseline-beyond-growth` (a landing re-derivation the owning
 check's save refused), `red-on-reconciled` (checks settling red on a
 head the reconciler produced), and
 `repeated-reconciliation-failure` (the act has failed twice on the

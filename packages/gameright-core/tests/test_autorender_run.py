@@ -291,5 +291,61 @@ class RegistryRenderRunTests(unittest.TestCase):
         self.assertEqual(tree.remote_count(), count)
 
 
+
+CODE_MAP_STALE = (
+    "# Live code map\n\n"
+    "| System | Live files |\n"
+    "|--------|------------|\n"
+    "| Alpha | `scripts/a.gd` |\n"
+)
+
+
+class CodeMapRenderRunTests(unittest.TestCase):
+    """Issue #734: the auto-render keeps the code map's ticks
+    fresh on the default branch — a stale map is synced and
+    committed back, and the bot's own push re-running the
+    workflow no-ops."""
+
+    def setUp(self):
+        ids = {c.id for c in load_registry().commands()}
+        if "doc code-map" not in ids:
+            self.skipTest("doc toolset not installed in this environment")
+        self._trees = []
+        self.addCleanup(self._close_trees)
+
+    def _close_trees(self):
+        for tree in self._trees:
+            tree.close()
+
+    def make_git_tree(self, files):
+        tree = GitTree(files)
+        self._trees.append(tree)
+        return tree
+
+    def test_a_stale_map_is_synced_committed_and_pushed(self):
+        tree = self.make_git_tree(
+            {
+                "design/code-map.md": CODE_MAP_STALE,
+                "scripts/a.gd": "extends Node\n",
+                "scripts/a2.gd": "extends Node\n",
+            }
+        )
+        found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["committed"], 1)
+        self.assertEqual(found.fields["renders"], "code-map")
+        self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
+        text = (tree.work / "design" / "code-map.md").read_text(encoding="utf-8")
+        self.assertIn("`a2.gd`", text)
+        self.assertEqual(cisetup._changed_paths(tree.work), [])
+        # The re-run over the bot's own push no-ops.
+        count = tree.remote_count()
+        second = auto_render_run(tree.work, branch="main")
+        self.assertEqual(second.status, "PASS", second.lines)
+        self.assertEqual(second.fields["committed"], 0)
+        self.assertEqual(tree.remote_count(), count)
+
+
+
 if __name__ == "__main__":
     unittest.main()

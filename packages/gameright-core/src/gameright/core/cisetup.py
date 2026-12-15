@@ -217,11 +217,17 @@ DEPS_NOTE = (
 )
 
 # The surfaces whose generated files an auto-render can keep fresh:
-# surface key -> the render command, as CLI argv words. Only the
-# roadmap renders adopter-facing files today; a future render joins
-# by adding its surface here, and generation + the runner follow.
+# surface key -> the render command, as CLI argv words. A surface
+# joins only when its regeneration is a mechanical re-derivation
+# with no decision left in it; a future render joins by adding its
+# surface here, and generation + the runner follow. The code map
+# joins under issue #734: its sync reconciles the ticks
+# mechanically and leaves standing, named, what only a decision
+# can settle — and INFO (standing items remain) exits 0, so the
+# render never fails on the authored remainder it cannot take.
 RENDER_COMMANDS = {
     "roadmap": ("doc", "roadmap", "render"),
+    "code-map": ("doc", "code-map", "sync"),
 }
 
 # The renderable surfaces whose render runs the TREE's own code
@@ -241,11 +247,13 @@ TREE_RENDER_SURFACES = ("registry",)
 
 def render_command_words(key: str) -> str:
     """One renderable surface's render, as words for a report:
-    the CLI invocation for a CLI-dispatched render, the tree's
-    own generator for a tree-render surface."""
+    the CLI invocation's words for a CLI-dispatched render
+    (the report's standing shape — the program name is the
+    report's own context), the tree's own generator for a
+    tree-render surface."""
     if key in TREE_RENDER_SURFACES:
         return "gameright.core.generate (the tree's own code)"
-    return "gameright " + " ".join(RENDER_COMMANDS[key])
+    return " ".join(RENDER_COMMANDS[key])
 
 # The auto-render commit, in plain words, and the identity it is
 # made under: the commit is the tool's, whoever's CI runs it.
@@ -577,8 +585,9 @@ def build_ci(
     if auto_render and not renderable:
         lines.append(
             "Auto-render: this tree carries no surface with a render "
-            "to keep fresh (the roadmap render, and the registry "
-            "render in the registry's own source tree), so "
+            "to keep fresh (the roadmap render and the code-map sync "
+            "are the ones today, and the registry render in the "
+            "registry's own source tree), so "
             f"no {AUTORENDER_WORKFLOW_REL} was generated."
         )
     lines.append(
@@ -688,8 +697,9 @@ def render_autorender_workflow(version: str) -> str:
         "#",
         "# On every push to the default branch this workflow re-renders the",
         "# tree's generated surfaces (today: the roadmap's ROADMAP.md, README",
-        "# block and roadmap-badge.json — and, in the registry's own source",
-        "# tree, the registry surfaces generated/catalog.md and",
+        "# block and roadmap-badge.json, and the code map's tick coverage,",
+        "# reconciled by `doc code-map sync` — and, in the registry's own",
+        "# source tree, the registry surfaces generated/catalog.md and",
         "# generated/mcp_tools.json, regenerated from the tree's own code)",
         "# and commits any changes back; a run",
         "# that changes nothing no-ops, which is also what stops the",
@@ -852,10 +862,11 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
         return Found(
             lines=[
                 "This tree carries no surface with a render to keep "
-                "fresh (the roadmap render, and the registry render "
-                "in the registry's own source tree), so the "
-                "auto-render has nothing to do here. Nothing was "
-                "rendered or committed."
+                "fresh (the roadmap render and the code-map sync are "
+                "the ones today, and the registry render in the "
+                "registry's own source tree), so the auto-render has "
+                "nothing to do here. Nothing was rendered or "
+                "committed."
             ],
             status="FAIL",
             fields={"error": "nothing-to-render", "branch": branch},
@@ -1029,7 +1040,9 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
     )
 
     render_words = ", ".join(
-        f"`{render_command_words(key)}`" for key in rendered
+        f"`{render_command_words(key)}`" if key in TREE_RENDER_SURFACES
+        else f"`gameright {render_command_words(key)}`"
+        for key in rendered
     )
     if not changed:
         return Found(

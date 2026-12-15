@@ -31,7 +31,20 @@ The format, exactly as the demo defines it (do not invent a new one):
   roots hold no live code at all, check reports that in plain words
   as an INFO — a PASS over a universe that contains none of the
   project's scripts is a vacuous pass, and this check does not issue
-  one (issue #64). The demo's live set was .gd alone; the .py half
+  one (issue #64).
+- **A stale map is not a defect** (issue #734): the map's tick
+  coverage is derived content — a pure function of the tree — and
+  derived content carries no decisions, so its freshness is the
+  landing regeneration's office (``sync``, below, run at landing
+  by the auto-render and the watcher's reconcile act). ``check``
+  therefore names UNMAPPED and MISSING findings as **regeneration
+  notes**, never failures: they are the landing sync's input.
+  What ``check`` still fails is what regeneration cannot take:
+  a DUPLICATE (which row owns a file is an authored decision the
+  sync leaves standing), and the inputs regeneration stands on
+  (a missing or unreadable map, an unreadable code-roots
+  declaration) — a landing whose sync would refuse is a valid
+  issue in authored content, named here, before it lands. The demo's live set was .gd alone; the .py half
   is GameRight's own extension (issue #93) — the map's rows have
   always accepted .py ticks (see FILE_SUFFIXES), and a Python
   codebase's modules are the same kind of mappable unit.
@@ -41,6 +54,15 @@ The format, exactly as the demo defines it (do not invent a new one):
   the demo's tick-placement rules (a new file in a folder the row
   already lists joins that folder's run as a bare basename; a second
   same-folder file is joined with `` + ``, later ones with ``, ``).
+- ``sync`` (in ``codemapsync``, which builds on this module's
+  core) is the map's landing regeneration: it reconciles the
+  rows' ticks with the live tree mechanically — a MISSING tick
+  is removed, an UNMAPPED file joins the one row that lists its
+  folder's files — and leaves standing, named, what only a
+  decision can settle (a DUPLICATE's owner, a file no row's
+  folder claims or two rows claim). It verifies its own
+  reconciliation before it reports: a derivable finding left
+  behind is the sync's defect, reported as one.
 - ``sweep`` prints a per-system coverage checklist: every listed path
   with exists yes/NO, the cluster members beside each listed file,
   and the system's design doc when one exists. Each tick is tested
@@ -560,6 +582,23 @@ def _load_rows(root: Path) -> tuple[list[Row], str] | None:
     return parse_rows(text), text
 
 
+def _coverage(
+    rows: list[Row], scripts: list[str], root: Path
+) -> tuple[list[str], list[str], dict[str, list[str]]]:
+    """The check's diff, computed once for every reader (check
+    itself, and the landing sync in codemapsync): the live
+    scripts no row covers, the listed paths that do not exist,
+    and the scripts standing in two rows."""
+    listed = listed_file_paths(rows)
+    listed_set = set(listed)
+    folders = _folder_ticks(rows)
+    unmapped = [
+        s for s in scripts if not _is_mapped(posix(s), listed_set, folders)
+    ]
+    missing = [p for p in listed if not (root / p).is_file()]
+    return unmapped, missing, duplicate_rows(scripts, rows)
+
+
 def build_check(root: Path) -> Found:
     """Diff the tree's live code files (.gd, .py) against the map's ticks."""
     if not root.is_dir():
@@ -587,14 +626,7 @@ def build_check(root: Path) -> Found:
             fields={"action": "check", "found": 0, "error": "code-roots-unreadable"},
         )
     scripts = live_code(root, roots)
-    listed = listed_file_paths(rows)
-    listed_set = set(listed)
-    folders = _folder_ticks(rows)
-    unmapped = [
-        s for s in scripts if not _is_mapped(posix(s), listed_set, folders)
-    ]
-    missing = [p for p in listed if not (root / p).is_file()]
-    dupes = duplicate_rows(scripts, rows)
+    unmapped, missing, dupes = _coverage(rows, scripts, root)
     mapped = len(scripts) - len(unmapped)
     roots_label = ", ".join(r + "/" for r in roots)
     lines = [
@@ -608,29 +640,29 @@ def build_check(root: Path) -> Found:
     lines += [f"UNMAPPED {s}" for s in unmapped]
     lines += [f"MISSING {p}" for p in missing]
     lines += [f"DUPLICATE {s} rows={' | '.join(owners)}" for s, owners in dupes.items()]
-    failed = bool(unmapped or missing or dupes)
+    # UNMAPPED and MISSING are derived from the tree, so they are
+    # the landing regeneration's input, named here as notes —
+    # never this check's failure (issue #734). A DUPLICATE is a
+    # decision the sync cannot take, so it still fails, with its
+    # remedy.
+    failed = bool(dupes)
+    if unmapped or missing:
+        lines.append(
+            "note: the UNMAPPED and MISSING lines above are "
+            "regeneration notes, not failures — the map's tick "
+            "coverage derives from the tree, and the landing sync "
+            "(`gameright doc code-map sync`, run at landing by the "
+            "auto-render and the watcher's reconcile act) reconciles "
+            "them mechanically; `code-map patch` by hand only to "
+            "place a file in a different row than its folder's owner"
+        )
     if failed:
-        if rows:
-            unmapped_fix = (
-                "UNMAPPED -> `gameright doc code-map patch "
-                "--system <System> --add <path>`; "
-            )
-        else:
-            # No rows at all: patch maintains existing rows and
-            # cannot create the first one — the first row is
-            # hand-authored (the empty-map moment, issue #539).
-            unmapped_fix = (
-                "UNMAPPED -> author the first row by hand in the "
-                "map's table (one row per system, its paths "
-                "ticked); `code-map patch` maintains existing "
-                "rows and cannot create the first; "
-            )
-        lines += [
-            "next: " + unmapped_fix
-            + "MISSING -> `--remove <path>` (or `--rename old=new`) on its row; "
-            "DUPLICATE -> keep one row, `--remove` it from the others "
-            "(name it there without backticks)",
-        ]
+        lines.append(
+            "next: DUPLICATE -> keep one row, `--remove` it from the "
+            "others (name it there without backticks) — which row "
+            "owns the file is a decision the landing sync leaves "
+            "standing, so it is named here, before it lands"
+        )
     fields = {
         "action": "check",
         "rows": len(rows),
@@ -643,8 +675,7 @@ def build_check(root: Path) -> Found:
         "found": 1,
     }
     if not scripts and not failed:
-        # The map's own listings were verified (nothing MISSING), but
-        # the live half of the diff examined nothing: a PASS here
+        # The live half of the diff examined nothing: a PASS here
         # would be vacuous. Report it plainly instead (issue #64).
         lines += [
             f"no live code files (.gd or .py) under the code roots "
@@ -1103,6 +1134,15 @@ def code_map(ctx) -> tuple[str, dict]:
     root = _root(ctx)
     if action == "check":
         found = build_check(root)
+    elif action == "sync":
+        # codemapsync builds on this module's core, so the import
+        # is lazy — the same shape cisetup's autorender dispatch
+        # uses for the CLI.
+        from .codemapsync import build_sync
+
+        found = build_sync(
+            root, dry_run=bool(getattr(ctx.args, "dry_run", False))
+        )
     elif action == "row":
         found = build_row(root, str(getattr(ctx.args, "path", "") or ""))
     elif action == "patch":
@@ -1117,7 +1157,7 @@ def code_map(ctx) -> tuple[str, dict]:
     elif action == "sweep":
         found = build_sweep(root, str(getattr(ctx.args, "system", "") or ""))
     else:  # argparse choices make this unreachable; stay plain-words anyway
-        ctx.out.line(f"Unknown code-map action {action!r}: use check, row, patch, or sweep.")
+        ctx.out.line(f"Unknown code-map action {action!r}: use check, row, patch, sync, or sweep.")
         return "FAIL", {"action": action}
     ctx.out.extend(found.lines)
     return found.status, found.fields
