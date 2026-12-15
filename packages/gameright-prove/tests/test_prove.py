@@ -2130,12 +2130,29 @@ class CatalogsTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertGreaterEqual(found.fields["refs"], 1)
 
-    def test_stale_generated_surface_fails(self):
+    def test_stale_generated_surface_is_a_regeneration_note(self):
+        # Issue #732: the surfaces are derived content, so a
+        # stale one earns the regeneration note — the landing
+        # regeneration's office — and the check still passes;
+        # only authored defects (a dead reference) fail it.
         catalog = self.root / "generated" / "catalog.md"
         catalog.write_text(catalog.read_text(encoding="utf-8") + "tampered\n", encoding="utf-8")
         found = catalogs_check(self.root, self.registry)
-        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["stale"], 1)
+        self.assertEqual(found.fields["problems"], 0)
+        self.assertTrue(
+            any(
+                "catalog.md is stale" in line
+                and "no regeneration is owed in this change" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+        self.assertFalse(
+            any(line.startswith("FAIL") for line in found.lines),
+            found.lines,
+        )
 
     @requires_full_surface
     def test_dead_command_reference_fails(self):
@@ -2724,7 +2741,7 @@ class ProveRulesetTests(unittest.TestCase):
         self.assertEqual(found.fields["checks"], 8)
         self.assertEqual(found.fields["ruleset"], PROVE_RULES_FILE)
         # The rest of the selection is untouched by the one override.
-        self.assertIn("check catalogs: FAIL (drift, stale)", found.lines)
+        self.assertIn("check catalogs: FAIL (drift)", found.lines)
 
     def test_ruleset_reclasses_a_failure(self):
         self._rules("checks:\n  catalogs:\n    classes: [claim]\n")
@@ -2782,7 +2799,7 @@ class ProveRulesetTests(unittest.TestCase):
         self.assertIsNotNone(rules)
         self.assertEqual(set(rules), set(PROVE_CHECK_NAMES))
         self.assertEqual(rules["docs-size"]["limit"], 100)
-        self.assertEqual(rules["catalogs"]["classes"], ("drift", "stale"))
+        self.assertEqual(rules["catalogs"]["classes"], ("drift",))
         self.assertEqual(rules["load-graph"]["classes"], ("claim", "drift"))
         self.assertTrue(rules["selftests"]["enabled"])
         self.assertIsNone(rules["selftests"]["when"])
@@ -2979,7 +2996,7 @@ class ProveRulesetTests(unittest.TestCase):
         self.assertEqual(problem, "")
         self.assertIsNotNone(rules)
         self.assertEqual(set(rules), set(PROVE_CHECK_NAMES))
-        self.assertEqual(rules["catalogs"]["classes"], ("drift", "stale"))
+        self.assertEqual(rules["catalogs"]["classes"], ("drift",))
         self.assertEqual(rules["load-graph"]["classes"], ("claim", "drift"))
         self.assertEqual(rules["docs-size"]["limit"], 8000)
         # The dogfood tiers (issue #279): this repo budgets its

@@ -275,7 +275,7 @@ class LayDownTests(unittest.TestCase):
         self.assertEqual(problem, "")
         checks = data["checks"]
         self.assertEqual(checks["contracts"]["classes"], ["drift"])
-        self.assertEqual(checks["catalogs"]["classes"], ["drift", "stale"])
+        self.assertEqual(checks["catalogs"]["classes"], ["drift"])
         self.assertEqual(checks["load-graph"]["classes"], ["claim", "drift"])
         self.assertEqual(checks["docs-size"]["limit"], "8000")
         for name in ("file-cap", "script-cap", "gd-load", "selftests"):

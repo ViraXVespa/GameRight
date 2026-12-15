@@ -65,21 +65,27 @@
       },
       {
         "from": 39643,
-        "to": 43621,
-        "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
-        "issue": "#732"
-      },
-      {
-        "from": 39643,
         "to": 43617,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 39643,
+        "to": 43621,
+        "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
+        "issue": "#732"
       },
       {
         "from": 43621,
         "to": 47592,
         "reason": "the merge of origin/main (PR #784, issue #733) into this build: cisetup.py and its tests carry both landings' autorender work composed (the registry render inside the double-render run), and this build's grown files re-banked on the merged tree",
         "issue": "#732"
+      },
+      {
+        "from": 43617,
+        "to": 44096,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
       }
     ]
   },
@@ -660,6 +666,12 @@
         "to": 36887,
         "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
         "issue": "#728"
+      },
+      {
+        "from": 36887,
+        "to": 36895,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
       }
     ]
   },
@@ -766,65 +778,71 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/starter.py",
-  "bytes": 141820,
-  "raises": [
-   {
-    "from": 110355,
-    "to": 110543,
-    "reason": "Trace G code-map advice and Trace F generated changelog example add lines under the cap bank; both are issue #539's in-scope string corrections",
-    "issue": "#539"
-   },
-   {
-    "from": 110543,
-    "to": 111035,
-    "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
-    "issue": "#539"
-   },
-   {
-    "from": 111035,
-    "to": 127000,
-    "reason": "issue #557 slice S2: the starter's route generation \u2014 the --route/--agent plan inputs and their registration (definitions.py), the generation in the starter and its new routegen module (the preset protocols and example profile data as harness data), and the generation's tests (test_starter.py)",
-    "issue": "#557"
-   },
-   {
-    "from": 111035,
-    "to": 113513,
-    "reason": "Issue #567: the starter's self-created root \u2014 _starter_root and the on-its-face note in starter.py, the --root help naming the exception in definitions.py, and the three pinning tests in test_starter.py. The growth is the fix and its pins, not new debt by drift.",
-    "issue": "#567"
-   },
-   {
-    "from": 127000,
-    "to": 129478,
-    "reason": "the #557 S2 branch merged with #567's starter change (PR #575, landed on main mid-flight) and the #573 flow-S2 landing: starter.py, definitions.py and test_starter.py now carry the union of the route generation and the self-created root \u2014 each file grew past both sides' banked sizes by exactly the other change's addition, nothing else",
-    "issue": "#557"
-   },
-   {
-    "from": 129478,
-    "to": 129974,
-    "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
-    "issue": "#557"
-   },
-   {
-    "from": 129974,
-    "to": 138117,
-    "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
-    "issue": "#556"
-   },
-   {
-    "from": 138117,
-    "to": 138490,
-    "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
-    "issue": "#546"
-   },
-   {
-    "from": 138490,
-    "to": 141820,
-    "reason": "Issue #548: the starter's refactor recipe text grows to the demo recipe's rule level inside starter.py's template, plus the pinning test in test_starter.py \u2014 re-banked on the merged tree after origin/main moved (PRs #619/#621/#622/#623 landed mid-flight); the growth over the merged baseline is the recipe text, the test, and main's own starter additions carried in the same file",
-    "issue": "#548"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/starter.py",
+    "bytes": 141850,
+    "raises": [
+      {
+        "from": 110355,
+        "to": 110543,
+        "reason": "Trace G code-map advice and Trace F generated changelog example add lines under the cap bank; both are issue #539's in-scope string corrections",
+        "issue": "#539"
+      },
+      {
+        "from": 110543,
+        "to": 111035,
+        "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
+        "issue": "#539"
+      },
+      {
+        "from": 111035,
+        "to": 127000,
+        "reason": "issue #557 slice S2: the starter's route generation \u2014 the --route/--agent plan inputs and their registration (definitions.py), the generation in the starter and its new routegen module (the preset protocols and example profile data as harness data), and the generation's tests (test_starter.py)",
+        "issue": "#557"
+      },
+      {
+        "from": 111035,
+        "to": 113513,
+        "reason": "Issue #567: the starter's self-created root \u2014 _starter_root and the on-its-face note in starter.py, the --root help naming the exception in definitions.py, and the three pinning tests in test_starter.py. The growth is the fix and its pins, not new debt by drift.",
+        "issue": "#567"
+      },
+      {
+        "from": 127000,
+        "to": 129478,
+        "reason": "the #557 S2 branch merged with #567's starter change (PR #575, landed on main mid-flight) and the #573 flow-S2 landing: starter.py, definitions.py and test_starter.py now carry the union of the route generation and the self-created root \u2014 each file grew past both sides' banked sizes by exactly the other change's addition, nothing else",
+        "issue": "#557"
+      },
+      {
+        "from": 129478,
+        "to": 129974,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      },
+      {
+        "from": 129974,
+        "to": 138117,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
+      },
+      {
+        "from": 138117,
+        "to": 138490,
+        "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
+        "issue": "#546"
+      },
+      {
+        "from": 138490,
+        "to": 141820,
+        "reason": "Issue #548: the starter's refactor recipe text grows to the demo recipe's rule level inside starter.py's template, plus the pinning test in test_starter.py \u2014 re-banked on the merged tree after origin/main moved (PRs #619/#621/#622/#623 landed mid-flight); the growth over the merged baseline is the recipe text, the test, and main's own starter additions carried in the same file",
+        "issue": "#548"
+      },
+      {
+        "from": 141820,
+        "to": 141850,
+        "reason": "issue #732's catalogs denomination: starter.py's declared ruleset copy and test_prove.py's expectations updated to the drift-only classes; the shrunk entries (ruleset.py, test_starter.py) re-banked down in the same save",
+        "issue": "#732"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/statusactive.py",
   "bytes": 22120,
@@ -1124,6 +1142,12 @@
         "to": 35115,
         "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
         "issue": "#732"
+      },
+      {
+        "from": 32020,
+        "to": 39438,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
       }
     ]
   },
@@ -1166,6 +1190,12 @@
         "to": 11208,
         "reason": "the merge of origin/main (PR #784, issue #733) into this build: cisetup.py and its tests carry both landings' autorender work composed (the registry render inside the double-render run), and this build's grown files re-banked on the merged tree",
         "issue": "#732"
+      },
+      {
+        "from": null,
+        "to": 10087,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
       }
     ]
   },
@@ -1628,35 +1658,35 @@
     ]
   },
  {
-  "path": "packages/gameright-core/tests/test_starter.py",
-  "bytes": 44366,
-  "raises": [
-   {
-    "from": 28198,
-    "to": 40555,
-    "reason": "issue #557 slice S2: the starter's route generation \u2014 the --route/--agent plan inputs and their registration (definitions.py), the generation in the starter and its new routegen module (the preset protocols and example profile data as harness data), and the generation's tests (test_starter.py)",
-    "issue": "#557"
-   },
-   {
-    "from": 28198,
-    "to": 30891,
-    "reason": "Issue #567: the starter's self-created root \u2014 _starter_root and the on-its-face note in starter.py, the --root help naming the exception in definitions.py, and the three pinning tests in test_starter.py. The growth is the fix and its pins, not new debt by drift.",
-    "issue": "#567"
-   },
-   {
-    "from": 40555,
-    "to": 43248,
-    "reason": "the #557 S2 branch merged with #567's starter change (PR #575, landed on main mid-flight) and the #573 flow-S2 landing: starter.py, definitions.py and test_starter.py now carry the union of the route generation and the self-created root \u2014 each file grew past both sides' banked sizes by exactly the other change's addition, nothing else",
-    "issue": "#557"
-   },
-   {
-    "from": 43248,
-    "to": 44366,
-    "reason": "Issue #548: the starter's refactor recipe text grows to the demo recipe's rule level inside starter.py's template, plus the pinning test in test_starter.py \u2014 re-banked on the merged tree after origin/main moved (PRs #619/#621/#622/#623 landed mid-flight); the growth over the merged baseline is the recipe text, the test, and main's own starter additions carried in the same file",
-    "issue": "#548"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_starter.py",
+    "bytes": 44357,
+    "raises": [
+      {
+        "from": 28198,
+        "to": 40555,
+        "reason": "issue #557 slice S2: the starter's route generation \u2014 the --route/--agent plan inputs and their registration (definitions.py), the generation in the starter and its new routegen module (the preset protocols and example profile data as harness data), and the generation's tests (test_starter.py)",
+        "issue": "#557"
+      },
+      {
+        "from": 28198,
+        "to": 30891,
+        "reason": "Issue #567: the starter's self-created root \u2014 _starter_root and the on-its-face note in starter.py, the --root help naming the exception in definitions.py, and the three pinning tests in test_starter.py. The growth is the fix and its pins, not new debt by drift.",
+        "issue": "#567"
+      },
+      {
+        "from": 40555,
+        "to": 43248,
+        "reason": "the #557 S2 branch merged with #567's starter change (PR #575, landed on main mid-flight) and the #573 flow-S2 landing: starter.py, definitions.py and test_starter.py now carry the union of the route generation and the self-created root \u2014 each file grew past both sides' banked sizes by exactly the other change's addition, nothing else",
+        "issue": "#557"
+      },
+      {
+        "from": 43248,
+        "to": 44366,
+        "reason": "Issue #548: the starter's refactor recipe text grows to the demo recipe's rule level inside starter.py's template, plus the pinning test in test_starter.py \u2014 re-banked on the merged tree after origin/main moved (PRs #619/#621/#622/#623 landed mid-flight); the growth over the merged baseline is the recipe text, the test, and main's own starter additions carried in the same file",
+        "issue": "#548"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_statusactive.py",
   "bytes": 16870,
@@ -1942,27 +1972,39 @@
         "to": 21884,
         "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
         "issue": "#732"
+      },
+      {
+        "from": 17946,
+        "to": 26084,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
       }
     ]
   },
  {
-  "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
-  "bytes": 43565,
-  "raises": [
-   {
-    "from": 42032,
-    "to": 42641,
-    "reason": "Trace G code-map advice and Trace F generated changelog example add lines under the cap bank; both are issue #539's in-scope string corrections",
-    "issue": "#539"
-   },
-   {
-    "from": 42641,
-    "to": 43565,
-    "reason": "Issue #585: the empty-map refusal wording in codemap.py (shared _no_rows_refusal helper for patch and sweep) and its mandated wording pins in test_codemap.py; prose trimmed and the two refusal sites factored before banking the remainder.",
-    "issue": "#585"
-   }
-  ]
- },
+    "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
+    "bytes": 43565,
+    "raises": [
+      {
+        "from": 42032,
+        "to": 42641,
+        "reason": "Trace G code-map advice and Trace F generated changelog example add lines under the cap bank; both are issue #539's in-scope string corrections",
+        "issue": "#539"
+      },
+      {
+        "from": 42641,
+        "to": 43565,
+        "reason": "Issue #585: the empty-map refusal wording in codemap.py (shared _no_rows_refusal helper for patch and sweep) and its mandated wording pins in test_codemap.py; prose trimmed and the two refusal sites factored before banking the remainder.",
+        "issue": "#585"
+      },
+      {
+        "from": 43565,
+        "to": 45788,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
     "bytes": 16247,
@@ -1984,6 +2026,12 @@
         "to": 16247,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 16247,
+        "to": 16609,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
       }
     ]
   },
@@ -2056,17 +2104,23 @@
     "bytes": 21780
   },
  {
-  "path": "packages/gameright-doc/tests/test_codemap.py",
-  "bytes": 42496,
-  "raises": [
-   {
-    "from": 40634,
-    "to": 42496,
-    "reason": "Issue #585: the empty-map refusal wording in codemap.py (shared _no_rows_refusal helper for patch and sweep) and its mandated wording pins in test_codemap.py; prose trimmed and the two refusal sites factored before banking the remainder.",
-    "issue": "#585"
-   }
-  ]
- },
+    "path": "packages/gameright-doc/tests/test_codemap.py",
+    "bytes": 42496,
+    "raises": [
+      {
+        "from": 40634,
+        "to": 42496,
+        "reason": "Issue #585: the empty-map refusal wording in codemap.py (shared _no_rows_refusal helper for patch and sweep) and its mandated wording pins in test_codemap.py; prose trimmed and the two refusal sites factored before banking the remainder.",
+        "issue": "#585"
+      },
+      {
+        "from": 42496,
+        "to": 42977,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-doc/tests/test_doc.py",
     "bytes": 52476
@@ -2218,17 +2272,23 @@
     "bytes": 10835
   },
  {
-  "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-  "bytes": 31079,
-  "raises": [
-   {
-    "from": 28027,
-    "to": 31079,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   }
-  ]
- },
+    "path": "packages/gameright-godot/src/gameright/godot/prove.py",
+    "bytes": 31079,
+    "raises": [
+      {
+        "from": 28027,
+        "to": 31079,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 31079,
+        "to": 31569,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-godot/src/gameright/godot/ship.py",
     "bytes": 67592
@@ -2374,35 +2434,41 @@
   ]
  },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-  "bytes": 64189,
-  "raises": [
-   {
-    "from": 40614,
-    "to": 41794,
-    "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
-    "issue": "#561"
-   },
-   {
-    "from": 41794,
-    "to": 48938,
-    "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
-    "issue": "#562"
-   },
-   {
-    "from": 48938,
-    "to": 63402,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   },
-   {
-    "from": 63402,
-    "to": 64189,
-    "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
-    "issue": "#701"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
+    "bytes": 64189,
+    "raises": [
+      {
+        "from": 40614,
+        "to": 41794,
+        "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
+        "issue": "#561"
+      },
+      {
+        "from": 41794,
+        "to": 48938,
+        "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
+        "issue": "#562"
+      },
+      {
+        "from": 48938,
+        "to": 63402,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 63402,
+        "to": 64189,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
+      },
+      {
+        "from": 64189,
+        "to": 70401,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-prove/src/gameright/prove/botstatus.py",
   "bytes": 38279,
@@ -2560,6 +2626,12 @@
         "to": 18818,
         "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
         "issue": "#728"
+      },
+      {
+        "from": 18818,
+        "to": 19943,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
       }
     ]
   },
@@ -2600,35 +2672,47 @@
   ]
  },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
-  "bytes": 21374,
-  "raises": [
-   {
-    "from": 19304,
-    "to": 21374,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
+    "bytes": 21374,
+    "raises": [
+      {
+        "from": 19304,
+        "to": 21374,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 21374,
+        "to": 21864,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      }
+    ]
+  },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
-  "bytes": 18748,
-  "raises": [
-   {
-    "from": 16143,
-    "to": 16458,
-    "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
-    "issue": "#561"
-   },
-   {
-    "from": 16458,
-    "to": 18748,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
+    "bytes": 18748,
+    "raises": [
+      {
+        "from": 16143,
+        "to": 16458,
+        "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
+        "issue": "#561"
+      },
+      {
+        "from": 16458,
+        "to": 18748,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 18748,
+        "to": 19249,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-prove/src/gameright/prove/loadgraph.py",
     "bytes": 54837
@@ -2688,17 +2772,17 @@
     ]
   },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
-  "bytes": 16100,
-  "raises": [
-   {
-    "from": 13965,
-    "to": 16100,
-    "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
-    "issue": "#546"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
+    "bytes": 16092,
+    "raises": [
+      {
+        "from": 13965,
+        "to": 16100,
+        "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
+        "issue": "#546"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-prove/tests/test_botstatus.py",
   "bytes": 24903,
@@ -2798,33 +2882,39 @@
     "bytes": 11746
   },
  {
-  "path": "packages/gameright-prove/tests/test_prove.py",
-  "bytes": 122548,
-  "raises": [
-   {
-    "from": 105595,
-    "to": 106262,
-    "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
-    "issue": "#546"
-   },
-   {
-    "from": 106262,
-    "to": 108262,
-    "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
-    "issue": "#562"
-   },
-   {
-    "from": 108262,
-    "to": 122129,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   },
-   {
-    "from": 122129,
-    "to": 122548,
-    "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
-    "issue": "#701"
-   }
-  ]
- }
+    "path": "packages/gameright-prove/tests/test_prove.py",
+    "bytes": 123232,
+    "raises": [
+      {
+        "from": 105595,
+        "to": 106262,
+        "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
+        "issue": "#546"
+      },
+      {
+        "from": 106262,
+        "to": 108262,
+        "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
+        "issue": "#562"
+      },
+      {
+        "from": 108262,
+        "to": 122129,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 122129,
+        "to": 122548,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
+      },
+      {
+        "from": 122548,
+        "to": 125438,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      }
+    ]
+  }
 ]
