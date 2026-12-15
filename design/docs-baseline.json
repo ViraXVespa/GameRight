@@ -193,7 +193,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 31466,
+    "bytes": 31705,
     "raises": [
       {
         "from": 22672,
@@ -236,6 +236,12 @@
         "to": 31466,
         "reason": "issue #561: docs/prove.md states that the file-cap refusal's RESULT line names the remedy",
         "issue": "#561"
+      },
+      {
+        "from": 31466,
+        "to": 31705,
+        "reason": "issue #562: docs/prove.md states that a baseline re-save preserves the form of the entries it does not change",
+        "issue": "#562"
       }
     ]
   },

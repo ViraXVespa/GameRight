@@ -264,7 +264,11 @@ user's record, not the writer's schema: an entry may carry
 extra keys of the user's own (a per-entry `note`, say), and a
 re-save carries every standing entry's extra keys forward
 untouched, updating only the measured sizes and paths
-(issue #463). No baseline file, no
+(issue #463). The form is the user's too: a re-save
+preserves the existing formatting of every entry it does
+not change — an entry standing as a single line stands as
+a single line — so a baseline diff is exactly the save's
+own deltas (issue #562). No baseline file, no
 ratchet: the checks behave exactly as they did before baselines
 existed.
 

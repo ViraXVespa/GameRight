@@ -1103,13 +1103,19 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 41794,
+    "bytes": 48938,
     "raises": [
       {
         "from": 40614,
         "to": 41794,
         "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
         "issue": "#561"
+      },
+      {
+        "from": 41794,
+        "to": 48938,
+        "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
+        "issue": "#562"
       }
     ]
   },
@@ -1359,13 +1365,19 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_file_cap.py",
-    "bytes": 61713,
+    "bytes": 66873,
     "raises": [
       {
         "from": 59172,
         "to": 61713,
         "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
         "issue": "#561"
+      },
+      {
+        "from": 61713,
+        "to": 66873,
+        "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
+        "issue": "#562"
       }
     ]
   },
@@ -1375,6 +1387,14 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_prove.py",
-    "bytes": 105595
+    "bytes": 107595,
+    "raises": [
+      {
+        "from": 105595,
+        "to": 107595,
+        "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
+        "issue": "#562"
+      }
+    ]
   }
 ]
