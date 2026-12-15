@@ -59,6 +59,15 @@ combined-status method is a refused route beside it. The
 law and its enforcement live with the guard in
 ``gameright.core.skillguard``; ``load_store`` applies it
 beside the variant laws below.
+
+Skills also load in conjunction, as packs (issue #713): a
+pack file in ``data/skill-packs/`` names its members and
+may carry a configuration that modifies a member at load —
+a route selection, steps disabled, steps replaced. The
+declaration and grammar live in
+``gameright.core.skillpacks``; the assembly and the
+``--pack`` half of this command live in
+``gameright.core.skillpackload``.
 """
 from __future__ import annotations
 
@@ -309,6 +318,11 @@ def resolve_form(
 
 def skills(ctx) -> tuple[str, dict]:
     """``gameright doc skills``: list the bundled skills, or print one whole."""
+    pack = str(getattr(ctx.args, "pack", "") or "")
+    if pack:
+        from gameright.core.skillpackload import pack_skills
+
+        return pack_skills(ctx, pack)
     try:
         found, variants = load_store()
     except SkillError as exc:

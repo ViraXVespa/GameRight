@@ -114,7 +114,8 @@ def read(root: Path, experiment=None):
 # name and version — never the text), so a material text
 # change bumps it here, deliberately: flow-gather-assembly
 # stands at 2 since #723 reduced its v1 prose to the
-# assembly implementation's contract statement.
+# assembly implementation's contract statement, and
+# flow-prove stands at 2 since #724 reduced it likewise.
 EXPECTED_VERSIONS = {
     "flow-gather-assembly": 2,
     "flow-gather-agent": 1,
@@ -122,7 +123,7 @@ EXPECTED_VERSIONS = {
     "flow-understand": 1,
     "flow-understand-terse": 1,
     "flow-implement": 1,
-    "flow-prove": 1,
+    "flow-prove": 2,
 }
 
 

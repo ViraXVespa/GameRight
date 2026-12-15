@@ -91,7 +91,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 83870,
+    "bytes": 84435,
     "raises": [
       {
         "from": 35011,
@@ -296,6 +296,12 @@
         "to": 83870,
         "reason": "the doc mcp-verify landing grows definitions.py (the command's registration), mcp.py (its ACCESS classification) and test_federation.py (the expected-surface pin) \u2014 deliberate growth of this landing",
         "issue": "#717"
+      },
+      {
+        "from": 83870,
+        "to": 84435,
+        "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
+        "issue": "#713"
       }
     ]
   },
@@ -628,8 +634,20 @@
     ]
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/skillpacks.py",
+    "bytes": 14868,
+    "raises": [
+      {
+        "from": null,
+        "to": 14868,
+        "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
+        "issue": "#713"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/skills.py",
-    "bytes": 14261,
+    "bytes": 14816,
     "raises": [
       {
         "from": null,
@@ -642,6 +660,12 @@
         "to": 14261,
         "reason": "skills.py grows by the load_store wiring and the docstring pointer for the refused-route guard this issue builds; the guard itself stands in the new skillguard module under the cap",
         "issue": "#672"
+      },
+      {
+        "from": 14261,
+        "to": 14816,
+        "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
+        "issue": "#713"
       }
     ]
   },
@@ -1339,13 +1363,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowstore.py",
-    "bytes": 17413,
+    "bytes": 17514,
     "raises": [
       {
         "from": null,
         "to": 17413,
         "reason": "Issue #552 S2: flowcheck.py grows by the experiment-descriptor machinery (parser, application read, handler wiring); test_flowstore.py is the slice's new suite",
         "issue": "#552"
+      },
+      {
+        "from": 17413,
+        "to": 17514,
+        "reason": "the #724 reduction's one-line version expectation in test_flowstore.py",
+        "issue": "#724"
       }
     ]
   },
@@ -1394,6 +1424,18 @@
         "to": 13221,
         "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
         "issue": "#539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_skillpacks.py",
+    "bytes": 14745,
+    "raises": [
+      {
+        "from": null,
+        "to": 14745,
+        "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
+        "issue": "#713"
       }
     ]
   },

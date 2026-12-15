@@ -18,7 +18,8 @@
 
 Thanks to KsanaDock for publishing Microverse under MIT and thereby
 making it available as this suite's main subject — the benchmark
-needed a real, messy codebase, and this is one.
+needed a real, messy codebase, and this is one. The consolidated
+credit stands in [docs/credits.md](../../../docs/credits.md).
 
 **Why this repo, in one line:** it is the suite's one main
 comprehensive subject for this run — a real, shipped AI-companion
