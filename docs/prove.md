@@ -390,6 +390,32 @@ operation; the skill stands reduced to naming it,
 reading its report, and supplying a deliberate raise's
 authorization.
 
+With `--save --landing-with REF` the same command derives
+the baselines at landing (issue #735): every judged
+baseline — CURRENT, BANKABLE and RAISE alike, and one
+whose working copy the merge itself left unreadable,
+whose claims the derivation reads out of git — is
+recomputed from the merged tree's measurements, judged
+against the union of the two landings' recorded claims
+through its owning check's own save. The landing
+derivation (#661) thereby stands on the ordinary landing
+path, not only on the watcher's reconcile path: a PR no
+longer hand-carries the baselines its own growth moves,
+and a sibling landing is an ordinary event rather than a
+re-derivation owed by hand. The discipline is unchanged —
+growth beyond every claim refuses without the
+`--allow-raise` / `--raise-issue` pair, or is recorded on
+its entries under it — and each writer verifies its
+derivation idempotent before writing: the payload is
+derived a second time against itself standing as its
+claims, and only an identical payload is written, so
+deriving a landed baseline again changes nothing. That
+verification is the property the landing checks: derived
+content carries no decisions, so it pays no adjudication
+— in the Author's words (2026-12-15), "Feels like there
+shouldn't be a gate tax for programmatically determined
+content."
+
 ## The judging install: every verdict names its install
 
 A check verdict is only as good as the install that produced it,
