@@ -16,7 +16,7 @@ it, and install there:
 ```
 python3 -m venv .venv
 source .venv/bin/activate      # Scripts\activate on Windows
-pip install gameright
+pip install --upgrade gameright
 ```
 
 The environment is the project's own: the install serves that
@@ -46,7 +46,7 @@ only the toolsets actually installed either way.
 ## Everything
 
 ```
-pip install gameright
+pip install --upgrade gameright
 ```
 
 The metapackage pins the other eight at the exact version, so
@@ -54,11 +54,31 @@ the umbrella install is one tested combination; matched
 versions are the supported configuration for partial installs
 too.
 
+Every install command on this page carries `--upgrade`, and
+the word is load-bearing: a plain `pip install` of the
+metapackage against an environment that already carries an
+older GameRight reports the requirement already satisfied and
+changes nothing — the install silently no-ops, and every
+later version denomination is read off the old install. (The
+from-a-checkout forms below name local paths instead, and
+pip reinstalls a direct reference outright, so they carry
+no `--upgrade`.)
+
+After installing, read the install back:
+`gameright setup install-check` reads the installed
+distributions and judges them against the expected version —
+the latest published release, or the version a checkout at
+`--root` carries, or one named with `--expect` — refusing a
+stale distribution in plain words: the installed version,
+the expected version, and the upgrade command that remedies
+it. A distribution that is not installed is a stated fact,
+not a failure: partial installs are the supported shape.
+
 ## Pick and choose
 
 ```
-pip install gameright-core      # the CLI and core's own commands
-pip install gameright-look      # …plus whichever toolsets you need
+pip install --upgrade gameright-core      # the CLI and core's own commands
+pip install --upgrade gameright-look      # …plus whichever toolsets you need
 ```
 
 - Generic toolsets: `gameright-core`, `gameright-look`,
@@ -69,7 +89,7 @@ pip install gameright-look      # …plus whichever toolsets you need
   `gameright-godot` (see [godot-ship.md](godot-ship.md)).
   One feature crosses toolsets: `shot movie`'s encode runs
   through gameright-media, declared as gameright-godot-shot's
-  optional extra — `pip install "gameright-godot-shot[movie]"`
+  optional extra — `pip install --upgrade "gameright-godot-shot[movie]"`
   completes it; a plain gameright-godot-shot install works
   without it, and only a movie encode asks for more.
 
@@ -93,7 +113,7 @@ The six generic toolsets are the engine-free harness, for a
 project on any engine (or none):
 
 ```
-pip install gameright-look gameright-prove gameright-doc \
+pip install --upgrade gameright-look gameright-prove gameright-doc \
             gameright-media gameright-img
 ```
 

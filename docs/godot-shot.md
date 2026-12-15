@@ -125,7 +125,7 @@ it between its marks with ffmpeg (`gameright.media.clip`'s
 `encode_seq`). The encode is the shot group's one cross-toolset
 reach: a standalone `gameright-godot-shot` install needs
 gameright-media for it, declared as the package's optional
-`movie` extra — `pip install "gameright-godot-shot[movie]"`
+`movie` extra — `pip install --upgrade "gameright-godot-shot[movie]"`
 pulls it in. Without it the rest of the group works and only
 a movie encode refuses, in plain words naming that command.
 The cut is gated on the run's verdict and its marks, and a

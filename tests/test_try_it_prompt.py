@@ -41,7 +41,7 @@ class TryItPromptTests(unittest.TestCase):
     def test_prompt_points_at_the_adoption_guide(self):
         prompt = _marked((ROOT / "README.md").read_text(encoding="utf-8"))
         self.assertIn("docs/adopting.md", prompt)
-        self.assertIn("pip install gameright", prompt)
+        self.assertIn("pip install --upgrade gameright", prompt)
 
 
 if __name__ == "__main__":

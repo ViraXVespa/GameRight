@@ -311,7 +311,7 @@ items:
     title: "Skills coverage series: the candidate operations, each acceptance-measured"
     pillar: P4
     issue: 583
-    status: in-progress
+    status: planned
     group: skills
     want: >-
       The corpus's coverage series names fifteen candidate operations;
@@ -570,7 +570,7 @@ items:
     title: "Skill packs: skills measured in conjunction, configurations denominated"
     pillar: P4
     issue: 663
-    status: in-progress
+    status: planned
     group: skills
     want: >-
       Skills are tested not only singly but as packs — the landing pack, the
@@ -589,7 +589,7 @@ items:
     title: "Landing path: the build's issue coverage read on the landing-check verdict"
     pillar: P4
     issue: 722
-    status: in-progress
+    status: done
     want: >-
       Wire the landing-check's uncovered-set read into the landing path for
       new-issue builds: when a build names its issue (--issue), the gate reads
@@ -598,11 +598,24 @@ items:
       a build that exists. The remedy rides the warning: add the item through
       the roadmap's own machinery in the same landing, or record the
       exemption.
+  - id: install-route-upgrade
+    title: "Install route: upgrade semantics prescribed, the install read back and judged"
+    pillar: P4
+    issue: 782
+    status: planned
+    want: >-
+      The documented install route denominates an upgrade, not a no-op: every
+      prescribed name install carries pip install --upgrade, and the route's
+      own machinery reads the install back — gameright setup install-check
+      judges the installed distributions against the expected version and
+      refuses a stale one in plain words naming both versions, so the version
+      lag is caught at install time instead of surfacing as a gate that cannot
+      pass.
   - id: roadmap-regeneration-at-landing
     title: "Roadmap renders stop paying the gate tax: regeneration at landing"
     pillar: P4
     issue: 733
-    status: in-progress
+    status: done
     want: >-
       Derived content carries no decisions, so it pays no adjudication (the
       direction on #731): the roadmap check stops failing a change for a
@@ -620,7 +633,7 @@ items:
     title: "Shot protocol artifact stops paying the gate tax: regeneration at landing"
     pillar: P4
     issue: 737
-    status: in-progress
+    status: done
     want: >-
       Derived content carries no decisions, so it pays no adjudication (the
       direction on #731): the godot-shot package's generated
@@ -641,7 +654,7 @@ items:
     title: "pr-verify body scan: closing phrases in a PR's own text flagged before merge"
     pillar: P4
     issue: 787
-    status: in-progress
+    status: done
     want: >-
       gameright status pr-verify scans the PR read's own text for a closing
       keyword beside an issue reference — the phrases GitHub's auto-close

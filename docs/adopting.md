@@ -31,9 +31,9 @@ rest of this page is the guide the prompt points at.)
 ```text
 Set up GameRight in this game repo.
 
-1. Install it: `pip install gameright` (all toolsets). If this
+1. Install it: `pip install --upgrade gameright` (all toolsets). If this
    project is not a Godot project, install only the generic
-   toolsets instead: `pip install gameright-look
+   toolsets instead: `pip install --upgrade gameright-look
    gameright-prove gameright-doc gameright-media gameright-img`
    (gameright-core comes with any of them).
    Install the latest published release: GameRight is
@@ -167,10 +167,14 @@ surfaces that cycle reads.
 ## Step 1 (simple): install, and pass the deps gate
 
 Install per [install.md](install.md) — the metapackage
-(`pip install gameright`) or only the toolsets you need.
-Install the latest published release: GameRight is
-latest-always, and the default path installs the current
-release and updates automatically. Pinning is a project's
+(`pip install --upgrade gameright`) or only the toolsets you
+need. Install the latest published release: GameRight is
+latest-always, and the route's commands carry `--upgrade`
+because a plain install against an older installed
+GameRight changes nothing while reporting success; after
+installing, `gameright setup install-check` reads the
+install back and refuses a stale one in plain words.
+Pinning is a project's
 own opt-in — a project may pin the version it uses, as its
 own choice; it is never a requirement and never the default
 path. Run `gameright --version` and
