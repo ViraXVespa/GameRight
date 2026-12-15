@@ -48,6 +48,45 @@ The measurements are the checks' own, never re-derived here:
                 to measure, and a status read does not launch
                 the engine to fake one.
 
+Beside the jobs stands the queue half of the demo's punch
+list: the tree's open tasks (``design/tasks/``, read through
+the doc toolset's own loader, ``gameright.doc.tasks`` — never
+re-parsed here). The demo's opt queue was the Bot's own task
+files (owner ``bot``, ``opt-*`` ids); the task surface dropped
+its closed owner vocabulary when it was ported (issue #163),
+so the queue here is the tree's whole standing queue, in the
+surface's own index order (declared owners first, then owner,
+then id), each item naming its owner, its status, its title
+and what it needs. The queue is not routed to — routing is
+the job table's — but a report that called a tree quiet while
+handed-over work stood in its queue would hide half the punch
+list, so standing tasks hold the verdict at INFO. A tree with
+no ``design/tasks/`` has not adopted the surface (issue
+#160's à-la-carte posture) and is told so plainly: that is a
+fact about the tree, not missing work, and it does not hold
+the verdict. An adopted queue with no task files says it is
+empty; a queue the doc toolset's absence leaves unread is
+not measured, and holds the verdict the way an unmeasured
+job does.
+
+The demo punch list's remaining element, the staged reuse
+brief — the numbered ``## Brief`` section of the demo's
+``design/reuse-map.md``, worked as a job of its own — is
+deliberately not read here, and the disposition is recorded
+so the absence is not a silence (issue #551): the
+constitution's job table charters no reuse job, and no
+reuse-map surface exists in the toolset for a brief to be
+staged in. The brief's function — work staged ahead by
+another session for the woken one, which the worker must
+never invent — is carried by the task surface above: in
+this shape a staged directive is a task file, carrying an
+owner, a done-when and a resume line, and the queue is
+where it stands. The reuse map's other face — where
+extracted code already lives, so a sweep reuses an owner
+instead of growing a copy — is the extract job's ground:
+the dupes allowlist confesses the standing duplicates with
+their whys, and ``prove extract`` routes code to its owner.
+
 A job whose measurement surface does not exist in the tree (no
 Godot toolset for the dupes sweep, no code map to judge against,
 no Godot project to scan) reports that plainly as not measured,
@@ -55,8 +94,9 @@ naming what is missing — never as an empty list dressed as
 "nothing to do" (issue #64's rule: no PASS over an empty
 universe). A job the table names but this tool wires no
 measurement for is reported the same way. Only when every job
-was measured and every list is empty does the report PASS:
-a quiet tree is a result, and the report says which jobs were
+was measured, every list is empty, and the task queue stands
+empty (or was never adopted) does the report PASS: a quiet
+tree is a result, and the report says which jobs were
 actually measured to earn it.
 
 Wake-on-main-move: a run records the HEAD commit it measured at
@@ -93,6 +133,7 @@ from gameright.core.found import (
     _root,
     _walk,
     parse_routes,
+    task_owners,
 )
 
 from .prove import DOCS_SIZE_BYTES, docs_size, file_cap, prove_ruleset
@@ -100,6 +141,7 @@ from .prove import DOCS_SIZE_BYTES, docs_size, file_cap, prove_ruleset
 CONSTITUTION_REL = "protocol/refactorer.md"
 STATE_REL = "design/bot-status.json"
 WARN_BASELINE_REL = "design/warnscan-baseline.json"
+TASKS_REL = "design/tasks"
 
 # Punch items printed per job before the count of the rest. The
 # stdout budget is 30 lines; the header, the wake line and the
@@ -308,6 +350,16 @@ def _optional_builder(module_name: str, func_name: str):
     except ImportError:
         return None
     return getattr(module, func_name, None)
+
+
+def _optional_module(module_name: str):
+    """Resolve one sibling toolset's module, or None when that
+    toolset is not installed — _optional_builder for a surface
+    more than one of whose functions the caller reads."""
+    try:
+        return importlib.import_module(module_name)
+    except ImportError:
+        return None
 
 
 class _Tree:
@@ -665,6 +717,94 @@ _MEASURERS = {
 
 
 # --------------------------------------------------------------------------
+# the task queue — the punch list's other half, beside the jobs
+# --------------------------------------------------------------------------
+
+
+@dataclass
+class QueueMeasure:
+    """The tree's open task queue: its standing items, or why
+    there is no queue to show."""
+
+    state: str  # "open" | "empty" | "not-adopted" | "unmeasured"
+    headline: str
+    items: list[str] = field(default_factory=list)
+    counts: dict = field(default_factory=dict)
+
+
+def _measure_task_queue(root: Path) -> QueueMeasure:
+    """The open tasks standing in the tree's design/tasks/,
+    read through the doc toolset's own loader — the rows are
+    the surface's, reformatted for the worklist, never
+    re-parsed here (the _cap_items discipline)."""
+    if not (root / TASKS_REL).is_dir():
+        return QueueMeasure(
+            "not-adopted",
+            "not adopted — this tree has no design/tasks/ "
+            "folder, so no work is handed over through the task "
+            "queue here (`gameright doc task` is the surface; "
+            "a tree adopts it by laying the folder down)",
+            counts={"tasks": 0},
+        )
+    tasks_module = _optional_module("gameright.doc.tasks")
+    load_tasks = getattr(tasks_module, "load_tasks", None)
+    if load_tasks is None:
+        return QueueMeasure(
+            "unmeasured",
+            "not measured — the task surface lives in the doc "
+            "toolset (gameright-doc), which is not installed "
+            "for this Python — install it to read the queue",
+            counts={"tasks": 0},
+        )
+    split_needs = getattr(tasks_module, "split_needs", None)
+    tasks = load_tasks(root)
+    if not tasks:
+        return QueueMeasure(
+            "empty",
+            "empty — no tasks standing in design/tasks/ "
+            "(a finished task is deleted, so no files is no work)",
+            counts={"tasks": 0},
+        )
+    declared, problem = task_owners(root)
+    order = {name: i for i, name in enumerate(declared or ())} if not problem else {}
+
+    def sort_key(kv: tuple[str, dict]) -> tuple[int, str, str]:
+        tid, task = kv
+        owner = task.get("owner", "")
+        return (order.get(owner, len(order)), "" if owner in order else owner, tid)
+
+    items: list[str] = []
+    by_status: dict[str, int] = {}
+    for tid, task in sorted(tasks.items(), key=sort_key):
+        status = task.get("status", "")
+        if status:
+            by_status[status] = by_status.get(status, 0) + 1
+        bits = [bit for bit in (task.get("owner", ""), status) if bit]
+        line = tid + (f" ({' / '.join(bits)})" if bits else "")
+        line += f": {task.get('title', '') or tid}"
+        needs = split_needs(task.get("needs", "")) if split_needs else []
+        if needs:
+            line += f" — needs {', '.join(needs)}"
+        items.append(line)
+    parts = [
+        f"{by_status[status]} {status}"
+        for status in ("open", "active", "blocked")
+        if by_status.get(status)
+    ]
+    parts += [
+        f"{count} {status}"
+        for status, count in sorted(by_status.items())
+        if status not in ("open", "active", "blocked")
+    ]
+    headline = f"{len(items)} task(s) standing in {TASKS_REL}/"
+    if parts:
+        headline += f" — {', '.join(parts)}"
+    return QueueMeasure(
+        "open", headline, items=items, counts={"tasks": len(items), **by_status}
+    )
+
+
+# --------------------------------------------------------------------------
 # the report
 # --------------------------------------------------------------------------
 
@@ -697,6 +837,7 @@ def bot_status(root: Path, *, dry_run: bool = False) -> Found:
         else:
             measures[job_id] = measurer(tree)
 
+    queue = _measure_task_queue(root)
     next_id = next(
         (job_id for job_id, _g, _t in jobs if measures[job_id].state == "items"),
         "",
@@ -713,17 +854,39 @@ def bot_status(root: Path, *, dry_run: bool = False) -> Found:
         lines.append(f"  first item: {measures[next_id].items[0]}")
     else:
         unmeasured = sum(1 for m in measures.values() if m.state == "unmeasured")
-        if unmeasured:
+        if unmeasured or queue.state == "unmeasured":
+            reasons = []
+            if unmeasured:
+                reasons.append(
+                    f"{unmeasured} job(s) could not be measured here "
+                    "(named below)"
+                )
+            if queue.state == "unmeasured":
+                reasons.append("the task queue could not be read here (named below)")
             lines.append(
                 "next job: none — no measured job has work standing; "
-                f"{unmeasured} job(s) could not be measured here "
-                "(named below), so the tree is not certified quiet"
+                + "; ".join(reasons)
+                + ", so the tree is not certified quiet"
+            )
+        elif queue.state == "open":
+            lines.append(
+                "next job: none — every job's list is empty, but the "
+                "task queue below stands open: handed-over work is "
+                "still standing in this tree."
             )
         else:
             lines.append(
                 "next job: none — every job's list is empty. A quiet "
                 "tree is a result, not a reason to invent work."
             )
+    lines.append(f"task queue: {queue.headline}")
+    for item in queue.items[:ITEMS_SHOWN]:
+        lines.append(f"  {item}")
+    if len(queue.items) > ITEMS_SHOWN:
+        lines.append(
+            f"  ... and {len(queue.items) - ITEMS_SHOWN} more "
+            "(`gameright doc task list` names them all)"
+        )
     for job_id, _goal, _tools in jobs:
         measure = measures[job_id]
         if measure.state == "unmeasured":
@@ -746,12 +909,14 @@ def bot_status(root: Path, *, dry_run: bool = False) -> Found:
         "unmeasured": sum(1 for m in measures.values() if m.state == "unmeasured"),
         "items": sum(len(m.items) for m in measures.values()),
         "next_job": next_id,
+        "tasks": len(queue.items),
+        "task_queue": queue.state,
         "head": head[:12] if head else "",
         "state": STATE_REL,
     }
     if any(m.state == "error" for m in measures.values()):
         status = "FAIL"
-    elif next_id or fields["unmeasured"]:
+    elif next_id or fields["unmeasured"] or queue.state in ("open", "unmeasured"):
         status = "INFO"
     else:
         status = "PASS"
