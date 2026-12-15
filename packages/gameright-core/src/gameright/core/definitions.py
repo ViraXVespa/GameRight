@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch serve``, ``sweep surface``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch serve``, ``sweep surface``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -492,7 +492,7 @@ def register(registry: Registry) -> None:
         Command(
             name="mechanism-check",
             group="status",
-            help="Gate the driver checkpoint's next steps on live mechanisms (R6): every mechanism a step names — a board reference, the laptop queue, a cron, a worker — is resolved against its substrate. A mechanism-less step is a defect, a spent or absent reference is named, and an unverifiable mechanism is unverified, never standing. Reads only.",
+            help="Gate the driver checkpoint's next steps on live mechanisms (R6): every mechanism a step names is resolved against its substrate. A mechanism-less step is a defect, a spent or absent reference is named, and an unverifiable mechanism is unverified, never standing. Reads only.",
             handler="gameright.core.statusmechanism:mechanism_check",
             args=(
                 Arg(
@@ -538,7 +538,7 @@ def register(registry: Registry) -> None:
         Command(
             name="claim",
             group="status",
-            help="The §3 claims protocol's acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block and apply the board's claimed label in the same act. Another agent's live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead and remove the label when no live claim remains. Verified against the ledger's re-read; a half-act is named. Writes to the board.",
+            help="The §3 claims protocol's acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block (its Row keyed from the derivation record, never typed) and apply the board's claimed label in the same act. Another agent's live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead and remove the label when no live claim remains. Writes to the board.",
             handler="gameright.core.statusclaim:claim",
             args=(
                 Arg(
@@ -580,6 +580,25 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="closure-sweep",
+            group="status",
+            help="The close-time sweep for one issue (--repo owner/name, --issue N): open linked issues and PRs, un-ingested sets, un-presented cases, carved-out limitations. Non-empty names the close a waiver. Reads only.",
+            handler="gameright.core.statusclosure:closure_sweep",
+            args=(
+                Arg(
+                    "repo",
+                    help="The board the issue stands on (owner/name). Required: a sweep's target is never guessed from the configured pool.",
+                ),
+                Arg(
+                    "issue",
+                    type="int",
+                    help="The issue number the sweep answers for.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="decisions-check",
             group="status",
             help="Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation and an Open entry whose subject stands decided is stale. An unread register or source is unverified, never a pass. Reads only.",
@@ -609,7 +628,7 @@ def register(registry: Registry) -> None:
         Command(
             name="gauges-check",
             group="status",
-            help="Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is read in the same run and compared with the packet's recomputed figures — a divergence is named with both figures and fails the run, and an unreadable badge leaves the gauge UNMEASURED, never a stale figure as current. Reads only.",
+            help="Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is compared with the packet's recomputed figures — a divergence is named with both figures and fails the run; an unreadable badge leaves the gauge UNMEASURED, never a stale figure as current. Reads only.",
             handler="gameright.core.statusgauges:gauges_check",
             args=(
                 Arg(
@@ -674,7 +693,7 @@ def register(registry: Registry) -> None:
         Command(
             name="receipts-draft",
             group="status",
-            help="Draft the receipts batch's mechanical skeleton for the window (--window to --until) from the named board(s): one block per landing — PR number, merge sha, linked issue, branch standing or deleted, the final head's check counts — outcome lines left as slots for the desk. Reads only.",
+            help="Draft the receipts batch's skeleton for the window (--window to --until) from the named board(s): one block per landing — PR number, merge sha, linked issue, branch standing or deleted, the final head's check counts — outcome lines left as slots for the desk. Reads only.",
             handler="gameright.core.statusreceiptsdraft:receipts_draft",
             args=(
                 Arg(
@@ -826,7 +845,7 @@ def register(registry: Registry) -> None:
         Command(
             name="orient",
             group="status",
-            help="Serve the tree's orientation bundle: derived fresh from the tree's declared sources, each naming its source. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.",
+            help="Serve the tree's orientation bundle: derived fresh from the tree's declared sources, each named. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.",
             handler="gameright.core.statusorient:orient",
             args=(
                 Arg(
@@ -853,7 +872,7 @@ def register(registry: Registry) -> None:
         Command(
             name="friction-scrape",
             group="status",
-            help="The friction scrape's ledger: name the pool entries no scrape has dispositioned (--pool against the consumed set, --state), or record dispositions in the set (--record, --run); either path's consumption hides an entry from the other. The append hook fires on the --fired set. Writes only on the acts.",
+            help="The friction scrape's ledger: name the pool entries no scrape has dispositioned (--pool against the consumed set in --state), or record dispositions (--record, --run); consumption on either path hides an entry from the other. The append hook fires on the --fired set. Writes only on the acts.",
             handler="gameright.core.statusfrictionact:friction_scrape",
             args=(
                 Arg(

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 139 commands · sha256: 6aba59e8cf0045d1d1abc14a3ac78fe9f93e24fdaa2c685cdc9a4da67a98a6de -->
+<!-- producer: gameright 0.3.2 · registry: 140 commands · sha256: 7467e8153d602ade5ee5556131b38228df7fa0cf49ea71e2f3acab01c5da64e0 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -87,7 +87,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-claim" data-command="status claim">
 <h3><code>gameright status claim</code></h3>
-<p>The §3 claims protocol&#x27;s acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block and apply the board&#x27;s claimed label in the same act. Another agent&#x27;s live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead and remove the label when no live claim remains. Verified against the ledger&#x27;s re-read; a half-act is named. Writes to the board.</p>
+<p>The §3 claims protocol&#x27;s acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block (its Row keyed from the derivation record, never typed) and apply the board&#x27;s claimed label in the same act. Another agent&#x27;s live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead and remove the label when no live claim remains. Writes to the board.</p>
 <p class="label">What it produces</p>
 <p>The acting half of the §3 claims protocol, as one atomic act on one issue: the /claim grammar block posted by construction — its Row keyed from the issue&#x27;s own derivation record, never typed by hand (a row record yields the batch form, a door record the door form, and a record settling no key refuses in plain words) — with the board&#x27;s claimed label applied in the same act, and the whole verified by re-reading the issue through the claims ledger, a half-act named with its remedy. Another agent&#x27;s live claim refuses, naming the holder; a board declared off in the status config refuses, naming the mode. With --release it posts the /release block the ledger now parses, ending the named agent&#x27;s own hold, and removes the label when no live claim remains.</p>
 <p class="label">Who it is for</p>
@@ -100,6 +100,16 @@ RESULT INFO group=status</pre>
 <p>Read the claims ledger across the watched repos: every §3 claim, parsed in the §3 grammar, its liveness computed over 48 hours. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The claims ledger across the watched repos: every contributor-protocol §3 claim on every open issue, parsed in the full grammar (Agent/Row/Date) — who holds what, since when, and each claim&#x27;s liveness computed over the protocol&#x27;s 48 hours from its last activity (the claim, a later progress note, or an open PR that references the issue). Two live claims on one issue are a collision, named with both claimants, and fail the run; a lapsed claim is flagged on the ledger, and a claim comment that fails the grammar is named malformed with its defect — writing nothing, and moving no watermark.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-closure-sweep" data-command="status closure-sweep">
+<h3><code>gameright status closure-sweep</code></h3>
+<p>The close-time sweep for one issue (--repo owner/name, --issue N): open linked issues and PRs, un-ingested sets, un-presented cases, carved-out limitations. Non-empty names the close a waiver. Reads only.</p>
+<p class="label">What it produces</p>
+<p>The close-time outstanding-items enumeration for one named issue, from the same run&#x27;s board reads: the issue&#x27;s record, the items that cross-reference it, and the live state of every number its record links. Open linked issues and PRs stand outstanding; a merged PR counts as landed and a closed item as settled, neither outstanding. Un-ingested sets and un-presented cases declared in the issue&#x27;s own record, and carved-out limitations declared in a declaration form, stand as items quoting their declaring lines — the grammar names declarations, not mentions, so a line listing the categories declares nothing. The verdict gates the close the way gates-check gates the registry: clean when nothing stands outstanding and every source was read, outstanding when any item stands — a close over them is named a waiver on the run&#x27;s face — and unverified when a needed source could not be read, each a named gap. The run reads only and closes nothing.</p>
 <p class="label">Who it is for</p>
 <p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
 <p class="label">Try it</p>
@@ -147,7 +157,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-friction-scrape" data-command="status friction-scrape">
 <h3><code>gameright status friction-scrape</code></h3>
-<p>The friction scrape&#x27;s ledger: name the pool entries no scrape has dispositioned (--pool against the consumed set, --state), or record dispositions in the set (--record, --run); either path&#x27;s consumption hides an entry from the other. The append hook fires on the --fired set. Writes only on the acts.</p>
+<p>The friction scrape&#x27;s ledger: name the pool entries no scrape has dispositioned (--pool against the consumed set in --state), or record dispositions (--record, --run); consumption on either path hides an entry from the other. The append hook fires on the --fired set. Writes only on the acts.</p>
 <p class="label">What it produces</p>
 <p>The friction scrape&#x27;s shared ledger over the house pool: the entries no scrape has dispositioned (the pool&#x27;s entries against the state file&#x27;s consumed set, matched against the pool&#x27;s own headings), the append hook&#x27;s fire set beside them, and — on the consume act — dispositions recorded in the consumed set in its own form, validated before any write and never recorded twice, so the append trigger and the cadence backstop convert each entry exactly once.</p>
 <p class="label">Who it is for</p>
@@ -167,7 +177,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-gauges-check" data-command="status gauges-check">
 <h3><code>gameright status gauges-check</code></h3>
-<p>Cross-check the watched repos&#x27; roadmap gauges at read time: each repo&#x27;s committed roadmap-badge.json is read in the same run and compared with the packet&#x27;s recomputed figures — a divergence is named with both figures and fails the run, and an unreadable badge leaves the gauge UNMEASURED, never a stale figure as current. Reads only.</p>
+<p>Cross-check the watched repos&#x27; roadmap gauges at read time: each repo&#x27;s committed roadmap-badge.json is compared with the packet&#x27;s recomputed figures — a divergence is named with both figures and fails the run; an unreadable badge leaves the gauge UNMEASURED, never a stale figure as current. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The roadmap gauges cross-checked at read time: each watched repo&#x27;s committed roadmap-badge.json read through the same transport as its roadmap in the same run and compared against the packet&#x27;s recomputed figures — a divergence named with both figures and failing the run, a badge that cannot be read leaving the gauge UNMEASURED with its reason, never a stale figure carried as current — and every configured checkout named with its measured state (missing, unversioned, current, behind with the commit count, ahead, diverged, or unmeasured with its reason), whatever the read mode, writing nothing and moving no watermark.</p>
 <p class="label">Who it is for</p>
@@ -197,7 +207,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-mechanism-check" data-command="status mechanism-check">
 <h3><code>gameright status mechanism-check</code></h3>
-<p>Gate the driver checkpoint&#x27;s next steps on live mechanisms (R6): every mechanism a step names — a board reference, the laptop queue, a cron, a worker — is resolved against its substrate. A mechanism-less step is a defect, a spent or absent reference is named, and an unverifiable mechanism is unverified, never standing. Reads only.</p>
+<p>Gate the driver checkpoint&#x27;s next steps on live mechanisms (R6): every mechanism a step names is resolved against its substrate. A mechanism-less step is a defect, a spent or absent reference is named, and an unverifiable mechanism is unverified, never standing. Reads only.</p>
 <p class="label">What it produces</p>
 <p>A verdict on the driver checkpoint&#x27;s next steps (R6): every mechanism a step names — a board reference, the laptop queue, a cron, a worker, a desk&#x27;s claim loop — resolved against its substrate, the boards through gh or the substrate command the config declares for its kind. A mechanism-less step is a defect, a spent or absent reference is named, and a mechanism the check cannot verify is reported unverified, never as standing — per-step verdicts with the substrates&#x27; state and the read&#x27;s provenance, failing on any state but sound, and writing nothing.</p>
 <p class="label">Who it is for</p>
@@ -207,7 +217,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-orient" data-command="status orient">
 <h3><code>gameright status orient</code></h3>
-<p>Serve the tree&#x27;s orientation bundle: derived fresh from the tree&#x27;s declared sources, each naming its source. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.</p>
+<p>Serve the tree&#x27;s orientation bundle: derived fresh from the tree&#x27;s declared sources, each named. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The tree&#x27;s orientation bundle, derived fresh at the run that asks from the tree&#x27;s own declared sources, each fact naming its source: the current version line and the changelog state (the declared mode, the pending pool, and the label the pool derives — the label the next entry must be named against, withheld when entry or mode problems mean the pool only partially read), the landing declaration&#x27;s check set (names and declared commands in declaration order, resolved the way the landing gate itself resolves it), and the prove rules in force (the declared ruleset&#x27;s checks with their classes, the docs-size limit and tiers, the standing baselines&#x27; banked counts, the declared cases&#x27; count). A source the tree does not declare is a named absence, never an invented fact; a declared source that cannot be read fails the run with its problems named; a tree declaring none of the sources is refused rather than served an empty bundle. The bundle is written nowhere, and --json prints it as JSON for a brief to carry verbatim.</p>
 <p class="label">Who it is for</p>
@@ -243,7 +253,7 @@ RESULT PASS requester=default repos=3 read=3 failed=0 mode=rolling packet=/tmp/s
 </article>
 <article class="card" id="cmd-status-receipts-draft" data-command="status receipts-draft">
 <h3><code>gameright status receipts-draft</code></h3>
-<p>Draft the receipts batch&#x27;s mechanical skeleton for the window (--window to --until) from the named board(s): one block per landing — PR number, merge sha, linked issue, branch standing or deleted, the final head&#x27;s check counts — outcome lines left as slots for the desk. Reads only.</p>
+<p>Draft the receipts batch&#x27;s skeleton for the window (--window to --until) from the named board(s): one block per landing — PR number, merge sha, linked issue, branch standing or deleted, the final head&#x27;s check counts — outcome lines left as slots for the desk. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The receipts batch&#x27;s mechanical skeleton for the window it is handed (--window to --until, both inclusive) over the named board(s): one block per landing enumerated from the board — the PR number in the checkable form, the merge sha, the linked issue and its state, the branch standing or deleted, and the final head&#x27;s check counts from the check-runs read, denominated per check name over the runs standing at that name&#x27;s latest start — with the outcome lines left as marked slots for the desk. The skeleton passes receipts-check by construction on its mechanical fields, a per-merge read that fails stands on its block as a named gap, and an unread board drafts nothing. The tool owns enumeration, counts, shas and form, and writes no claim about the work; the gloss stays the desk&#x27;s.</p>
 <p class="label">Who it is for</p>

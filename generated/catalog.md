@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 139 commands · sha256: 6aba59e8cf0045d1d1abc14a3ac78fe9f93e24fdaa2c685cdc9a4da67a98a6de
+Producer: gameright 0.3.2 · registry: 140 commands · sha256: 7467e8153d602ade5ee5556131b38228df7fa0cf49ea71e2f3acab01c5da64e0
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1269,7 +1269,7 @@ Arguments:
 
 ### `gameright status claim`
 
-The §3 claims protocol's acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block and apply the board's claimed label in the same act. Another agent's live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead and remove the label when no live claim remains. Verified against the ledger's re-read; a half-act is named. Writes to the board.
+The §3 claims protocol's acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block (its Row keyed from the derivation record, never typed) and apply the board's claimed label in the same act. Another agent's live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead and remove the label when no live claim remains. Writes to the board.
 
 Arguments:
 
@@ -1291,6 +1291,15 @@ Arguments:
 - `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in).
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool. An unconfigured name watches the default pool.
 - `--repo` (option, str, repeatable) — Watch this repo (owner/name) instead of the configured pool; repeatable.
+
+### `gameright status closure-sweep`
+
+The close-time sweep for one issue (--repo owner/name, --issue N): open linked issues and PRs, un-ingested sets, un-presented cases, carved-out limitations. Non-empty names the close a waiver. Reads only.
+
+Arguments:
+
+- `--repo` (option, str) — The board the issue stands on (owner/name). Required: a sweep's target is never guessed from the configured pool.
+- `--issue` (option, int) — The issue number the sweep answers for.
 
 ### `gameright status cluster-report`
 
@@ -1335,7 +1344,7 @@ Arguments:
 
 ### `gameright status friction-scrape`
 
-The friction scrape's ledger: name the pool entries no scrape has dispositioned (--pool against the consumed set, --state), or record dispositions in the set (--record, --run); either path's consumption hides an entry from the other. The append hook fires on the --fired set. Writes only on the acts.
+The friction scrape's ledger: name the pool entries no scrape has dispositioned (--pool against the consumed set in --state), or record dispositions (--record, --run); consumption on either path hides an entry from the other. The append hook fires on the --fired set. Writes only on the acts.
 
 Arguments:
 
@@ -1358,7 +1367,7 @@ Arguments:
 
 ### `gameright status gauges-check`
 
-Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is read in the same run and compared with the packet's recomputed figures — a divergence is named with both figures and fails the run, and an unreadable badge leaves the gauge UNMEASURED, never a stale figure as current. Reads only.
+Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is compared with the packet's recomputed figures — a divergence is named with both figures and fails the run; an unreadable badge leaves the gauge UNMEASURED, never a stale figure as current. Reads only.
 
 Arguments:
 
@@ -1386,7 +1395,7 @@ Arguments:
 
 ### `gameright status mechanism-check`
 
-Gate the driver checkpoint's next steps on live mechanisms (R6): every mechanism a step names — a board reference, the laptop queue, a cron, a worker — is resolved against its substrate. A mechanism-less step is a defect, a spent or absent reference is named, and an unverifiable mechanism is unverified, never standing. Reads only.
+Gate the driver checkpoint's next steps on live mechanisms (R6): every mechanism a step names is resolved against its substrate. A mechanism-less step is a defect, a spent or absent reference is named, and an unverifiable mechanism is unverified, never standing. Reads only.
 
 Arguments:
 
@@ -1396,7 +1405,7 @@ Arguments:
 
 ### `gameright status orient`
 
-Serve the tree's orientation bundle: derived fresh from the tree's declared sources, each naming its source. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.
+Serve the tree's orientation bundle: derived fresh from the tree's declared sources, each named. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.
 
 Arguments:
 
@@ -1431,7 +1440,7 @@ Arguments:
 
 ### `gameright status receipts-draft`
 
-Draft the receipts batch's mechanical skeleton for the window (--window to --until) from the named board(s): one block per landing — PR number, merge sha, linked issue, branch standing or deleted, the final head's check counts — outcome lines left as slots for the desk. Reads only.
+Draft the receipts batch's skeleton for the window (--window to --until) from the named board(s): one block per landing — PR number, merge sha, linked issue, branch standing or deleted, the final head's check counts — outcome lines left as slots for the desk. Reads only.
 
 Arguments:
 

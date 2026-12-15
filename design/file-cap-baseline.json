@@ -91,7 +91,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 81820,
+    "bytes": 82542,
     "raises": [
       {
         "from": 35011,
@@ -278,6 +278,18 @@
         "to": 81820,
         "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
         "issue": "#639"
+      },
+      {
+        "from": 80008,
+        "to": 80691,
+        "reason": "Issue #638: the closure-sweep registration grows definitions.py (the new command), mcp.py (its ACCESS classification), statuspacket.py (the about-budget ledger entry for the new entry) and test_statuspacket.py (the payment comments) \u2014 the feature's own growth, no slack to cut",
+        "issue": "#638"
+      },
+      {
+        "from": 81820,
+        "to": 82542,
+        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+        "issue": "#639"
       }
     ]
   },
@@ -395,7 +407,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 36054,
+    "bytes": 36307,
     "raises": [
       {
         "from": 31698,
@@ -520,6 +532,18 @@
       {
         "from": 35689,
         "to": 36054,
+        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+        "issue": "#639"
+      },
+      {
+        "from": 35689,
+        "to": 35942,
+        "reason": "Issue #638: the closure-sweep registration grows definitions.py (the new command), mcp.py (its ACCESS classification), statuspacket.py (the about-budget ledger entry for the new entry) and test_statuspacket.py (the payment comments) \u2014 the feature's own growth, no slack to cut",
+        "issue": "#638"
+      },
+      {
+        "from": 36054,
+        "to": 36307,
         "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
         "issue": "#639"
       }
@@ -769,7 +793,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 112067,
+    "bytes": 113220,
     "raises": [
       {
         "from": 98532,
@@ -834,6 +858,18 @@
       {
         "from": 111371,
         "to": 112067,
+        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+        "issue": "#639"
+      },
+      {
+        "from": 111371,
+        "to": 111894,
+        "reason": "Issue #638: the closure-sweep registration grows definitions.py (the new command), mcp.py (its ACCESS classification), statuspacket.py (the about-budget ledger entry for the new entry) and test_statuspacket.py (the payment comments) \u2014 the feature's own growth, no slack to cut",
+        "issue": "#638"
+      },
+      {
+        "from": 112067,
+        "to": 113220,
         "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
         "issue": "#639"
       }
@@ -1039,7 +1075,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13423,
+    "bytes": 13471,
     "raises": [
       {
         "from": 12127,
@@ -1158,6 +1194,18 @@
       {
         "from": 13371,
         "to": 13423,
+        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+        "issue": "#639"
+      },
+      {
+        "from": 13371,
+        "to": 13419,
+        "reason": "the federation surface list gains the closure-sweep entry (#638)",
+        "issue": "#638"
+      },
+      {
+        "from": 13423,
+        "to": 13471,
         "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
         "issue": "#639"
       }
@@ -1459,7 +1507,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 57617,
+    "bytes": 58168,
     "raises": [
       {
         "from": 55822,
@@ -1488,6 +1536,18 @@
       {
         "from": 57175,
         "to": 57617,
+        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+        "issue": "#639"
+      },
+      {
+        "from": 57175,
+        "to": 57476,
+        "reason": "Issue #638: the closure-sweep registration grows definitions.py (the new command), mcp.py (its ACCESS classification), statuspacket.py (the about-budget ledger entry for the new entry) and test_statuspacket.py (the payment comments) \u2014 the feature's own growth, no slack to cut",
+        "issue": "#638"
+      },
+      {
+        "from": 57617,
+        "to": 58168,
         "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
         "issue": "#639"
       }

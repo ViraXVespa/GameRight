@@ -1435,7 +1435,9 @@ class ConfigExampleTests(unittest.TestCase):
         # The example declares no top-level repos either
         # (its line paid for claim's about entry, issue
         # #681); the default pool's shape is stated in
-        # words on the about output's repos line, and an
+        # words on the about output's requesters line
+        # (the repos key's own line paid for the
+        # closure-sweep entry, issue #638), and an
         # unconfigured requester below watches the empty
         # default pool the example leaves.
         self.assertEqual(config.repos, [])
@@ -1487,8 +1489,13 @@ class ConfigExampleTests(unittest.TestCase):
         # explanation rides the read line the same
         # way (its dedicated line paid for the
         # friction-scrape entry, issue #639; the
-        # manual carries the mode's shape in full).
-        for key in ("read", "repos", "requesters"):
+        # manual carries the mode's shape in full),
+        # and the repos key's explanation rides the
+        # requesters line the same way (its
+        # dedicated line paid for the closure-sweep
+        # entry, issue #638; the manual carries the
+        # pool's shape in full).
+        for key in ("read", "requesters"):
             self.assertTrue(
                 any(line.startswith(f"{key} —") for line in out.buffered),
                 f"about output explains {key}",
@@ -1499,6 +1506,13 @@ class ConfigExampleTests(unittest.TestCase):
                 for line in out.buffered
             ),
             "about output states the mode key's point in words",
+        )
+        self.assertTrue(
+            any(
+                "repos: names the default pool" in line
+                for line in out.buffered
+            ),
+            "about output states the repos key's point in words",
         )
         # The whole about output must fit the contract's stdout
         # budget: a block that overflowed would be silently
