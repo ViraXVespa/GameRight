@@ -66,6 +66,7 @@ SURFACE_ORDER = (
     "benchmark-summaries",
     "contracts", "load-graph", "routes", "claims", "decisions",
     "gates", "tasks", "file-cap", "script-cap", "deps", "prove",
+    "workflows",
 )
 
 # Surfaces detected and reported but deliberately given no job.
@@ -83,11 +84,15 @@ SURFACE_ORDER = (
 # benchmark-summaries (issue #739): the summaries are derived
 # from the benchmark rows, and a PR-time job judging their
 # freshness would tax every measurement batch for a render the
-# landing regenerates anyway — batch PRs carry rows only. Each
+# landing regenerates anyway — batch PRs carry rows only.
+# workflows (issue #738): the generated workflows are derived
+# from the checks the tree carries, and a PR-time job judging
+# their freshness would tax every check-set change for output
+# the landing regenerates from the change's inputs. Each
 # decision is named wherever it lands — in cisetup's report
 # (DEPS_NOTE, SHOWCASE_NOTE) and in the generated workflow where
 # the job would have stood (NO_JOB_COMMENTS).
-NO_JOB_SURFACES = ("deps", "registry", "showcase", "benchmark-summaries")
+NO_JOB_SURFACES = ("deps", "registry", "showcase", "benchmark-summaries", "workflows")
 
 # The comment the generated workflow carries where the deps
 # job would have stood (the scoping, named in place).
@@ -140,12 +145,31 @@ BENCHMARK_SUMMARIES_WORKFLOW_COMMENT = [
     "  # the regeneration clean on the landed tree.",
 ]
 
+# The comment the generated workflow carries where a
+# workflows job would have stood (issue #738): no job judges
+# the generated pair's freshness, because no PR-time read
+# should tax a check-set change for output the landing
+# regenerates from the change's inputs.
+WORKFLOWS_WORKFLOW_COMMENT = [
+    "  # No workflows job, deliberately (issue #738): the generated",
+    "  # workflows (.github/workflows/gameright.yml and the auto-render",
+    "  # workflow beside it) are derived from the checks this tree",
+    "  # carries, so no PR-time job taxes a change for the committed",
+    "  # copies' freshness — a check-set change carries the generator's",
+    "  # inputs, not its output. The landing machinery regenerates",
+    "  # the pair from the landed tree's own generator (the auto-render,",
+    "  # the watcher's reconcile act) and verifies the regeneration",
+    "  # clean on the landed tree; `gameright setup ci --check` is",
+    "  # the drift read there.",
+]
+
 # Where each no-job surface's comment stands in the workflow.
 NO_JOB_COMMENTS = {
     "deps": DEPS_WORKFLOW_COMMENT,
     "registry": REGISTRY_WORKFLOW_COMMENT,
     "showcase": SHOWCASE_WORKFLOW_COMMENT,
     "benchmark-summaries": BENCHMARK_SUMMARIES_WORKFLOW_COMMENT,
+    "workflows": WORKFLOWS_WORKFLOW_COMMENT,
 }
 
 

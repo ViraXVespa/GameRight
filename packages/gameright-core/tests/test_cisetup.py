@@ -25,6 +25,7 @@ from gameright.core.cisetup import (
     build_ci,
     detect_surfaces,
     job_surfaces,
+    regenerate_workflows,
     render_autorender_workflow,
     render_workflow,
     renderable_surfaces,
@@ -891,6 +892,89 @@ class HandlerTests(unittest.TestCase):
             )
         self.assertEqual(code, 0, lines)
         self.assertTrue(lines[-1].startswith("RESULT PASS"), lines)
+
+
+class WorkflowsSurfaceTests(unittest.TestCase):
+    def test_the_autorender_file_alone_detects_the_surface(self):
+        # Issue #738: the workflows surface stands on the
+        # auto-render workflow's presence alone — the tree's
+        # opt-in to the landing machinery is the detection,
+        # the reading the drift check gives the file.
+        files = {AUTORENDER_WORKFLOW_REL: "# the landing machinery\n"}
+        with make_tree(files) as root:
+            surfaces, problems = detect_surfaces(Path(root))
+        self.assertEqual(problems, [])
+        self.assertIn("workflows", surfaces)
+
+    def test_no_autorender_file_no_workflows_surface(self):
+        with make_tree(FULL_TREE_FILES) as root:
+            surfaces, _ = detect_surfaces(Path(root))
+        self.assertNotIn("workflows", surfaces)
+
+    def test_workflows_is_renderable_but_earns_no_job(self):
+        self.assertIn("workflows", renderable_surfaces(["workflows", "deps"]))
+        with_workflows = render_workflow(ALL_SURFACES + ["workflows"], "9.9.9")
+        self.assertEqual(
+            job_names(with_workflows),
+            job_names(render_workflow(ALL_SURFACES, "9.9.9")),
+        )
+
+    def test_the_scoping_comment_renders_where_the_job_would_stand(self):
+        text = render_workflow(ALL_SURFACES + ["workflows"], "9.9.9")
+        self.assertIn("No workflows job, deliberately (issue #738)", text)
+        self.assertLess(text.index("prove:"), text.index("No workflows job"))
+        self.assertTrue(text.rstrip().endswith("the drift read there."))
+
+    def test_the_pair_generation_is_self_consistent_from_birth(self):
+        # A `setup ci --auto-render` generation writes the
+        # checks workflow carrying the workflows surface the
+        # pair's own presence denominates, so the drift
+        # check passes on the pair from its first landing —
+        # the generator's own output owes no settle commit.
+        with make_tree(FULL_TREE_FILES) as root:
+            found = build_ci(Path(root), auto_render=True)
+            self.assertEqual(found.status, "PASS", found.lines)
+            self.assertIn("workflows", found.fields["surfaces"].split(","))
+            checked = build_ci(Path(root), check=True)
+        self.assertEqual(checked.status, "PASS", checked.lines)
+
+    def test_regeneration_settles_a_stale_pair(self):
+        # The landing regeneration: a check-set change's PR
+        # carries the generator's inputs; the pair left
+        # behind is regenerated from the tree's surfaces and
+        # verified clean, and a second regeneration changes
+        # nothing — the property the landed-tree check
+        # reads.
+        with make_tree(FULL_TREE_FILES) as root:
+            build_ci(Path(root), auto_render=True)
+            checks = Path(root) / WORKFLOW_REL
+            checks.write_text("name: Stale\n", encoding="utf-8")
+            found = regenerate_workflows(Path(root))
+            self.assertEqual(found.status, "PASS", found.lines)
+            self.assertEqual(found.fields["changed"], 1)
+            self.assertEqual(
+                checks.read_text(encoding="utf-8"),
+                render_workflow(
+                    detect_surfaces(Path(root))[0], __version__
+                ),
+            )
+            again = regenerate_workflows(Path(root))
+            self.assertEqual(again.status, "PASS", again.lines)
+            self.assertEqual(again.fields["changed"], 0)
+
+    def test_regeneration_creates_no_autorender_file(self):
+        # Creating the auto-render workflow is the setup
+        # command's office; the regeneration only keeps the
+        # checks workflow fresh where the machinery was
+        # never adopted.
+        with make_tree(FULL_TREE_FILES) as root:
+            build_ci(Path(root))
+            checks = Path(root) / WORKFLOW_REL
+            checks.write_text("name: Stale\n", encoding="utf-8")
+            found = regenerate_workflows(Path(root))
+            self.assertEqual(found.status, "PASS", found.lines)
+            self.assertFalse((Path(root) / AUTORENDER_WORKFLOW_REL).exists())
+
 
 if __name__ == "__main__":
     unittest.main()
