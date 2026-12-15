@@ -1432,7 +1432,13 @@ class ConfigExampleTests(unittest.TestCase):
         # resolves to the checkout default.
         self.assertEqual(config.read, "")
         self.assertEqual(config.read_repos, {})
-        self.assertEqual(config.repos, ["acme/widgets"])
+        # The example declares no top-level repos either
+        # (its line paid for claim's about entry, issue
+        # #681); the default pool's shape is stated in
+        # words on the about output's repos line, and an
+        # unconfigured requester below watches the empty
+        # default pool the example leaves.
+        self.assertEqual(config.repos, [])
         # The example carries one profile (its second,
         # gadget-watch, paid for the signal command's
         # about entry, issue #526); that a tree may carry
@@ -1454,10 +1460,11 @@ class ConfigExampleTests(unittest.TestCase):
         self.assertEqual(watch.repos, hub.repos)
         self.assertEqual(watch.read_for("acme/widgets"), "checkout")
         # An unconfigured requester name watches the
-        # default pool under the same defaults.
+        # default pool under the same defaults — the
+        # pool the example leaves empty (see above).
         watch = statuspacket.resolve_watch(config, "gadget-watch", None, "")
         self.assertEqual(watch.mode, "rolling")
-        self.assertEqual(watch.repos, ["acme/widgets"])
+        self.assertEqual(watch.repos, [])
         self.assertEqual(watch.read_for("acme/widgets"), "checkout")
 
     def test_about_prints_the_example_and_the_key_lines(self):

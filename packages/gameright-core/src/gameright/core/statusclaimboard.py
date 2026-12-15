@@ -1,0 +1,180 @@
+"""The claim command's board seam (issue #681): the
+one issue's read, the writes, and the label machinery.
+
+The act (``statusclaim``) and its two halves
+(``statusclaimact``) stand on this seam: the issue's
+body, comments, labels and state read through
+`gh issue view`; the repo's open PRs read as the
+ledger reads them; the ledger entry computed by
+``statusclaims.issue_ledger`` itself, so the act's
+guards and its verification are judged by the reader
+the claim will be judged by. The writes go through
+the family's own ``gh`` — a comment posted with
+`gh issue comment`, the board's labels read with
+`gh label list`, the claim label created with
+`gh label create` when the board lacks it and applied
+or removed with `gh issue edit`. No new network
+surface: every call here is a `gh` call the family
+already makes in kind.
+"""
+from __future__ import annotations
+
+from datetime import datetime
+
+from . import found, statusclaims
+from .statuspacket import _entries, _gh_json
+
+CLAIM_LABEL = "claimed"
+LABEL_DESCRIPTION = (
+    "Someone has claimed this; see the claim comment "
+    "(auto-released when idle)"
+)
+LABEL_COLOR = "0e8a16"
+
+
+def read_issue(repo: str, number: int) -> tuple[dict | None, str]:
+    """(issue record, problem): the issue's body,
+    comments, labels and state through `gh issue view`.
+    A failed read is a problem and no record — the act
+    names the unknown rather than acting past it."""
+    record = _gh_json(
+        "issue", "view", str(number), "--repo", repo,
+        "--json", "body,comments,labels,state",
+    )
+    if not isinstance(record, dict):
+        return None, (
+            f"could not read {repo} #{number} through "
+            "`gh` (no network, `gh` is not signed in, or "
+            "the issue does not stand on that board)"
+        )
+    return record, ""
+
+
+def read_prs(repo: str) -> tuple[list[dict] | None, str]:
+    """(open PR records, problem) for the ledger's
+    liveness computation, read as the ledger reads
+    them."""
+    records = _gh_json(
+        "pr", "list", "--repo", repo, "--state", "open",
+        "--limit", "1000", "--json",
+        "number,title,body,createdAt,updatedAt",
+    )
+    if not isinstance(records, list):
+        return None, (
+            f"could not read open PRs from {repo} through "
+            "`gh` (no network, or `gh` is not signed in)"
+        )
+    return _entries(records), ""
+
+
+def issue_entry(
+    repo: str, number: int, moment: datetime
+) -> tuple[dict | None, dict | None, str]:
+    """(issue record, ledger entry, problem): one read
+    of the issue and the repo's open PRs, judged by the
+    ledger itself."""
+    record, problem = read_issue(repo, number)
+    if record is None:
+        return None, None, problem
+    prs, problem = read_prs(repo)
+    if prs is None:
+        return None, None, problem
+    comments = record.get("comments")
+    if not isinstance(comments, list):
+        comments = []
+    entry = statusclaims.issue_ledger(number, comments, prs, moment)
+    return record, entry, ""
+
+
+def label_names(record: dict) -> list[str]:
+    """The label names standing on an issue record."""
+    names: list[str] = []
+    labels = record.get("labels")
+    if isinstance(labels, list):
+        for label in labels:
+            if isinstance(label, dict) and label.get("name"):
+                names.append(str(label["name"]))
+    return names
+
+
+def post_comment(repo: str, number: int, body: str) -> str | None:
+    """Post one comment through `gh issue comment`; its
+    URL on success, None on any failure."""
+    out = found._gh(
+        "issue", "comment", str(number), "--repo", repo,
+        "--body", body,
+    )
+    return out.strip() if out else None
+
+
+def board_labels(repo: str) -> list[str] | None:
+    """The board's label names through `gh label list`,
+    or None when the read fails."""
+    records = _gh_json(
+        "label", "list", "--repo", repo, "--limit", "1000",
+        "--json", "name",
+    )
+    if not isinstance(records, list):
+        return None
+    return [
+        str(rec["name"])
+        for rec in records
+        if isinstance(rec, dict) and rec.get("name")
+    ]
+
+
+def create_label(repo: str) -> bool:
+    """Create the claim label on the board, with the
+    protocol's standing description and colour."""
+    return found._gh(
+        "label", "create", CLAIM_LABEL, "--repo", repo,
+        "--description", LABEL_DESCRIPTION,
+        "--color", LABEL_COLOR,
+    ) is not None
+
+
+def edit_label(repo: str, number: int, *, add: bool) -> bool:
+    """Apply the claim label to the issue, or remove
+    it, through `gh issue edit`."""
+    flag = "--add-label" if add else "--remove-label"
+    return found._gh(
+        "issue", "edit", str(number), "--repo", repo,
+        flag, CLAIM_LABEL,
+    ) is not None
+
+
+def ensure_label(
+    repo: str, number: int, record: dict, lines: list[str]
+) -> str:
+    """Ensure the claim label exists on the board and
+    stands on the issue. Returns "" when the label
+    stands (the lines say how it got there), or the
+    half-act's reason when it does not."""
+    if CLAIM_LABEL in label_names(record):
+        return ""
+    board = board_labels(repo)
+    if board is None:
+        return (
+            f"the board's labels could not be read "
+            f"through `gh`, so the {CLAIM_LABEL} label "
+            "could not be applied"
+        )
+    if CLAIM_LABEL not in board:
+        if not create_label(repo):
+            return (
+                f"the board carries no {CLAIM_LABEL} "
+                "label and creating it through `gh` "
+                "failed, so the label could not be applied"
+            )
+        lines.append(
+            f"the board carried no {CLAIM_LABEL} label; "
+            "the act created it with the protocol's "
+            "standing description, as adopting the act "
+            "on a board includes its label."
+        )
+    if not edit_label(repo, number, add=True):
+        return (
+            f"applying the {CLAIM_LABEL} label through "
+            "`gh issue edit` failed"
+        )
+    return ""

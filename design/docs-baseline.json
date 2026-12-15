@@ -379,7 +379,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 80759,
+    "bytes": 85403,
     "raises": [
       {
         "from": 63392,
@@ -422,6 +422,12 @@
         "to": 80759,
         "reason": "issue #680: docs/status.md documents the per-repo claims mode in the claims ledger section",
         "issue": "#680"
+      },
+      {
+        "from": 80759,
+        "to": 85403,
+        "reason": "issue #681: docs/status.md gains the release grammar and the claim act section beside the claims ledger it extends",
+        "issue": "#681"
       }
     ]
   },

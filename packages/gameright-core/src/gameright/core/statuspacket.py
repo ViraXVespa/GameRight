@@ -966,7 +966,6 @@ def resolve_watch(
 # shapes the subset parser carries (a flow list folded over
 # two lines, as an earlier docs example had it, does NOT parse).
 CONFIG_EXAMPLE = """\
-repos: [acme/widgets]
 requesters:
   hub:
     repos: [acme/widgets, acme/gadgets]
@@ -1139,13 +1138,37 @@ def about_lines() -> list[str]:
     check's protocol name, lag-check's bound
     clause, signal's plain-words phrase, verify-
     check's figures clause).
+    The line and bytes ``claim``'s entry costs
+    (issue #681) are paid from the example's
+    top-level ``repos:`` line — the example now
+    declares the hub profile alone, the default
+    pool's shape stated in words on the ``repos``
+    line below — from the new entry's own
+    compressed help (the manual carries the
+    act's full account), and from sibling helps
+    whose detail the manual carries in full
+    (claims-check's scope phrase, active-
+    check's cadence tail, decisions-check's
+    stale clause, dispatch-check's verbatim
+    tail and zero-entries clause, gates-
+    check's state enumeration, landing-
+    check's unrunnable tail, mechanism-
+    check's substrate enumeration, orient's
+    bundle enumeration, the report's
+    rendering clause, verify-check's evidence
+    enumeration, gauges-check's reason
+    clause, receipts-check's PR-form clause,
+    lag-check's bound phrase, bullets-
+    gather's receipts-key gloss, signal's
+    read-fresh clause, dispatch's authority
+    gloss).
     The budget is spent deliberately, never silently."""
     return [
         "Configuration — design/status.yaml (block style, no YAML library; optional).",
         *CONFIG_EXAMPLE.splitlines(),
         "mode — the output mode: rolling keeps one status-packet.json; archive keeps one stamped file per run.",
         "read — where roadmaps are read from: checkout (the default) reads the checkouts: copy; github reads the repo's default branch through gh, so no stale copy freezes the numbers. Either level may declare it; --read overrides one run.",
-        "repos — the default pool the default requester watches, one `- owner/name` line each.",
+        "repos — the default pool the default requester watches, as a flow list or one `- owner/name` line each (the example declares none; the pool it shows is its hub profile's).",
         "requesters — saved profiles: a profile declares only its own mode, repos and/or read; --requester <name> selects one (an unconfigured name watches the default pool). A profile's pool may name repos outside the default pool; a tree may carry several profiles. Either level may declare the report wiring: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:/receipts:, and signal: (shadow, the default, or binding).",
         "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); the packet names the checkout's HEAD and uncommitted changes, so staleness shows.",
     ]

@@ -256,7 +256,9 @@ ACCESS: dict[str, object] = {
     # and mechanism-check runs read the checkpoint, the boards
     # and the declared substrates and write nothing; the
     # claims-check run reads the boards alone, and writes
-    # nothing either. The gauges-check run reads the boards,
+    # nothing either. The claim run is the family's acting
+    # half: it posts the §3 grammar block and the board's
+    # claim label to one issue, so it writes. The gauges-check run reads the boards,
     # the committed badges and the configured checkouts, and
     # writes nothing either. The receipts-check run reads
     # the named boards and the batch it is handed, and
@@ -296,6 +298,7 @@ ACCESS: dict[str, object] = {
     "status bullets-gather": "read",
     "status bot-status": lambda a: not _flag(a, "dry_run"),
     "status claims-check": "read",
+    "status claim": "write",
     "status decisions-check": "read",
     "status dispatch": "read",
     "status dispatch-check": "read",
