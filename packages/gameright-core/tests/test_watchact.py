@@ -1339,8 +1339,13 @@ class LedgerActFixture(unittest.TestCase):
     half standing on the entry — and neither touches the
     ledger. The baseline conflict is the union's, the
     re-derivation is injected at its settled output, and
-    the assembly seam runs the real default: the tree's
-    own CLI over the act's checkout."""
+    the assembly seam is injected at its boundary: the
+    fake performs the assembly's settled output (the two
+    records appended through core's own append, the
+    descriptions returned), because the assembly itself
+    is the prove side's, pinned in its own suite — this
+    suite stands alone with core installed, where no
+    prove CLI exists to dispatch to."""
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="watchact-ledger-act-"))
@@ -1423,6 +1428,33 @@ class LedgerActFixture(unittest.TestCase):
         ]))
         return [CAP_REL], [], None
 
+    def _assemble_ok(self, checkout):
+        # The assembly's settled output, faked at the
+        # seam's boundary: the two landings' records
+        # appended to the standing ledger through core's
+        # own textual append, their descriptions returned
+        # the way the prove side's report names them.
+        records = [
+            {"baseline": CAP_REL, "path": "src/big.py",
+             "from": 150, "to": 200,
+             "reason": "alpha growth", "issue": "#111"},
+            {"baseline": CAP_REL, "path": "src/other.py",
+             "from": None, "to": 180,
+             "reason": "beta entry", "issue": "#222"},
+        ]
+        target = Path(checkout) / LEDGER_REL
+        merged = watchact._append_ledger_records_text(
+            target.read_text(encoding="utf-8"), records
+        )
+        self.assertIsNotNone(merged)
+        target.write_text(merged, encoding="utf-8")
+        return [
+            "design/file-cap-baseline.json: src/big.py 150 -> 200 "
+            "— alpha growth (#111)",
+            "design/file-cap-baseline.json: src/other.py None -> 180 "
+            "— beta entry (#222)",
+        ], None
+
     def _remote_head(self, ref):
         return _git(self.work, "ls-remote", "origin", ref).split()[0]
 
@@ -1432,6 +1464,7 @@ class LedgerActFixture(unittest.TestCase):
             "checkout": self.work,
             "rederive": self._rederive_ok,
             "record": self._record,
+            "assemble_ledger": self._assemble_ok,
         }
         kwargs.update(overrides)
         return watchact.reconcile_act(self.state, self.entry, **kwargs)
@@ -1503,6 +1536,11 @@ class LedgerConflictActFixture(LedgerActFixture):
             {"path": "src/other.py", "bytes": 180, "raises": [OTHER_RAISE]},
         ]))
         _write(seed, LEDGER_REL, _ledger_text([LEDGER_SEED, self.MAIN_RECORD]))
+
+    def _assemble_ok(self, checkout):
+        # Both records already stand — the union carried
+        # them — so the assembly appends nothing.
+        return [], None
 
 
 class LedgerConflictActTests(LedgerConflictActFixture):
