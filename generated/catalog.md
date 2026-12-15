@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 138 commands · sha256: 76632e1e4b2433c8cf0803f1cf1c705a53aa4624814e8066d33bcbf39a2f02b7
+Producer: gameright 0.3.2 · registry: 139 commands · sha256: b7330089bce9c252a0cea6bd2ac477114e50d146cffdb0e497b3161242ae4d78
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1269,7 +1269,7 @@ Arguments:
 
 ### `gameright status claim`
 
-The §3 claims protocol's acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block — its Row keyed from the issue's derivation record, never typed — and apply the board's claimed label in the same act. Another agent's live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead and remove the label when no live claim remains. Verified against the ledger's re-read; a half-act is named. Writes to the board.
+The §3 claims protocol's acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block (its Row keyed from the derivation record, never typed) and apply the board's claimed label in the same act. Another agent's live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead and remove the label when no live claim remains. Writes to the board.
 
 Arguments:
 
@@ -1291,6 +1291,15 @@ Arguments:
 - `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in).
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool. An unconfigured name watches the default pool.
 - `--repo` (option, str, repeatable) — Watch this repo (owner/name) instead of the configured pool; repeatable.
+
+### `gameright status closure-sweep`
+
+The close-time sweep for one issue (--repo owner/name, --issue N): open linked issues and PRs, un-ingested sets, un-presented cases, carved-out limitations. Non-empty names the close a waiver. Reads only.
+
+Arguments:
+
+- `--repo` (option, str) — The board the issue stands on (owner/name). Required: a sweep's target is never guessed from the configured pool.
+- `--issue` (option, int) — The issue number the sweep answers for.
 
 ### `gameright status cluster-report`
 
@@ -1335,7 +1344,7 @@ Arguments:
 
 ### `gameright status gates-check`
 
-Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. Malformed entries, unknown states and uncited releases are defects; an unread registry is unverified, never an empty pass. Reads only.
+Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. An unread registry is unverified, never an empty pass. Reads only.
 
 Arguments:
 
@@ -1383,7 +1392,7 @@ Arguments:
 
 ### `gameright status orient`
 
-Serve the tree's orientation bundle: derived fresh from the tree's declared sources, each naming its source. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.
+Serve the tree's orientation bundle: derived fresh from the tree's declared sources, each named. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.
 
 Arguments:
 
@@ -1418,7 +1427,7 @@ Arguments:
 
 ### `gameright status receipts-draft`
 
-Draft the receipts batch's mechanical skeleton for the window (--window to --until) from the named board(s): one block per landing — PR number, merge sha, linked issue, branch standing or deleted, the final head's check counts — outcome lines left as slots for the desk. Reads only.
+Draft the receipts batch's skeleton for the window (--window to --until) from the named board(s): one block per landing — PR number, merge sha, linked issue, branch standing or deleted, the final head's check counts — outcome lines left as slots for the desk. Reads only.
 
 Arguments:
 

@@ -67,7 +67,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 11616,
+    "bytes": 12228,
     "raises": [
       {
         "from": 10995,
@@ -80,12 +80,18 @@
         "to": 11616,
         "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
         "issue": "#556"
+      },
+      {
+        "from": 11616,
+        "to": 12228,
+        "reason": "ciworkflow.py and its tests grow with the dispatch door's gate and base-fallback lines",
+        "issue": "#689"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 80008,
+    "bytes": 80691,
     "raises": [
       {
         "from": 35011,
@@ -266,6 +272,12 @@
         "to": 80008,
         "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
         "issue": "#675"
+      },
+      {
+        "from": 80008,
+        "to": 80691,
+        "reason": "Issue #638: the closure-sweep registration grows definitions.py (the new command), mcp.py (its ACCESS classification), statuspacket.py (the about-budget ledger entry for the new entry) and test_statuspacket.py (the payment comments) \u2014 the feature's own growth, no slack to cut",
+        "issue": "#638"
       }
     ]
   },
@@ -383,7 +395,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 35689,
+    "bytes": 35942,
     "raises": [
       {
         "from": 31698,
@@ -504,6 +516,12 @@
         "to": 35689,
         "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
         "issue": "#675"
+      },
+      {
+        "from": 35689,
+        "to": 35942,
+        "reason": "Issue #638: the closure-sweep registration grows definitions.py (the new command), mcp.py (its ACCESS classification), statuspacket.py (the about-budget ledger entry for the new entry) and test_statuspacket.py (the payment comments) \u2014 the feature's own growth, no slack to cut",
+        "issue": "#638"
       }
     ]
   },
@@ -751,7 +769,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 111371,
+    "bytes": 111894,
     "raises": [
       {
         "from": 98532,
@@ -812,6 +830,12 @@
         "to": 111371,
         "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
         "issue": "#675"
+      },
+      {
+        "from": 111371,
+        "to": 111894,
+        "reason": "Issue #638: the closure-sweep registration grows definitions.py (the new command), mcp.py (its ACCESS classification), statuspacket.py (the about-budget ledger entry for the new entry) and test_statuspacket.py (the payment comments) \u2014 the feature's own growth, no slack to cut",
+        "issue": "#638"
       }
     ]
   },
@@ -973,7 +997,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 34002
+    "bytes": 34527,
+    "raises": [
+      {
+        "from": 34002,
+        "to": 34527,
+        "reason": "ciworkflow.py and its tests grow with the dispatch door's gate and base-fallback lines",
+        "issue": "#689"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
@@ -1007,7 +1039,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13371,
+    "bytes": 13419,
     "raises": [
       {
         "from": 12127,
@@ -1122,6 +1154,12 @@
         "to": 13371,
         "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
         "issue": "#675"
+      },
+      {
+        "from": 13371,
+        "to": 13419,
+        "reason": "the federation surface list gains the closure-sweep entry (#638)",
+        "issue": "#638"
       }
     ]
   },
@@ -1421,7 +1459,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 57175,
+    "bytes": 57476,
     "raises": [
       {
         "from": 55822,
@@ -1446,6 +1484,12 @@
         "to": 57175,
         "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
         "issue": "#675"
+      },
+      {
+        "from": 57175,
+        "to": 57476,
+        "reason": "Issue #638: the closure-sweep registration grows definitions.py (the new command), mcp.py (its ACCESS classification), statuspacket.py (the about-budget ledger entry for the new entry) and test_statuspacket.py (the payment comments) \u2014 the feature's own growth, no slack to cut",
+        "issue": "#638"
       }
     ]
   },
