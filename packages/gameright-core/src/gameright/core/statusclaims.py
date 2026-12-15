@@ -47,10 +47,12 @@ standing claim), and the PR half step 1 named as this
 step's computation: an open PR that references the issue
 and was opened at or after the claim's first block counts
 as the claim's PR, and its creation and latest update
-stand as activity. A holder's release comment is not
-parsed (step 1's named simplification, carried): a
-released claim reads live until it lapses, and the lapse
-flag is where a release becomes visible mechanically.
+stand as activity. A holder's release comment is parsed
+since issue #681 gave the release its own grammar
+(below): a released claim ends at its release, and the
+release is where a hold's end becomes visible
+mechanically — the lapse flag is what remains for holds
+nobody released.
 
 **Supersession, pinned.** Identity lives in the grammar —
 the ``Agent:`` line is who is claiming — so supersession
@@ -68,6 +70,34 @@ A later claim by a *different* agent never displaces the
 standing one (§3); while both stand live, the issue is the
 collision the gate names.
 
+**The release grammar (issue #681).** A comment opening
+with ``/release`` and carrying ``Agent:`` / ``Date:``
+lines is the holder's release of its claim on that issue
+(no ``Row:`` — the release is of the agent's hold,
+whatever its row). A release by the same agent standing
+at or after that agent's latest claim block ends the
+hold at the release's instant: the claim's state is
+``released`` — not standing, not lapsed — and no later
+activity revives it. The agent's blocks split into holds
+at its releases, and the ledger's per-agent entry reports
+the latest hold (its *since* is that hold's first block):
+a claim posted after a release is a new hold, not a
+revival of the released one. A release by an agent
+holding no claim on the issue, or standing before its
+claim, is inert — it releases nothing and is no defect.
+A comment that opens with ``/release`` but fails the
+grammar is a malformed record of the standing class,
+named with its defect beside the claim attempts: a
+hand-posted release fails the way a hand-posted claim
+does. A released claim is flagged like a lapsed one — a
+flag, never a failure — as the pool return it is, and an
+issue whose claims all stand released reads verdict
+``released``. The acting half of the protocol — the
+command that posts these blocks and the claim blocks,
+keyed from the issue's derivation record — is
+``gameright status claim`` (``statusclaim``); this
+module remains the reader both acts are judged by.
+
 The gate judges the standing board. Two claims that
 overlapped in the past but no longer stand live together
 read as the lapse they ended in, not as a collision: the
@@ -76,12 +106,13 @@ gate's question is what holds *now*.
 Per claim the state is ``standing`` (the one live claim on
 its issue, or the earliest of a collision), ``colliding``
 (a live claim on an issue another live claim stands
-earlier on), or ``lapsed``. Per issue the verdict is
-``held``, ``collision``, ``lapsed``, or ``malformed``
+earlier on), ``released`` (its holder released it), or
+``lapsed``. Per issue the verdict is
+``held``, ``collision``, ``lapsed``, ``released``, or ``malformed``
 (claim attempts stand, none of them a claim). The
 section's state is ``collision`` when any issue collides,
 ``partial`` when nothing collided but a board could not be
-read, ``flagged`` when lapses or malformed claims stand
+read, ``flagged`` when lapses, releases or malformed claims stand
 and nothing collided, and ``clean`` otherwise. A board
 that could not be read is a named unknown — its repo's
 verdict is ``unverified``, never a zero.
@@ -117,7 +148,8 @@ simply does not read there.
 
 MCP classification (see ``gameright.core.mcp.ACCESS``):
 ``status claims-check`` is a **read** — it writes nothing
-and moves no watermark.
+and moves no watermark. ``status claim`` is a **write** —
+it posts to the board.
 """
 from __future__ import annotations
 
@@ -139,7 +171,8 @@ PROVENANCE = (
     "their comments from `gh issue list --state open "
     "--json number,comments`, parsed in the contributor "
     "protocol §3 grammar (a comment opening /claim, with "
-    "Agent:/Row:/Date: lines); open PRs from `gh pr list "
+    "Agent:/Row:/Date: lines; a comment opening /release, "
+    "with Agent:/Date: lines, ending its agent's hold); open PRs from `gh pr list "
     "--state open --json number,title,body,createdAt,"
     "updatedAt`, a PR referencing an issue by its #number "
     "in title or body; a claim live while its last activity "
@@ -228,6 +261,55 @@ def parse_claim_record(body: object) -> dict | None:
     }
 
 
+def parse_release_record(body: object) -> dict | None:
+    """One comment's release, in the §3 release grammar
+    (issue #681). None when the comment is not a release
+    comment at all (it does not open with ``/release``).
+    A release comment that fails the grammar returns
+    ``{"malformed": <the defect, in plain words>}`` — a
+    missing or empty ``Agent:`` line, a missing, misshapen
+    or unreal ``Date:``. A well-formed release returns its
+    fields: ``agent`` and ``date``. There is no ``Row:`` —
+    the release is of the agent's hold on the issue,
+    whatever its row."""
+    if not isinstance(body, str):
+        return None
+    lines = [line.strip() for line in body.splitlines()]
+    lines = [line for line in lines if line]
+    if not lines or lines[0] != "/release":
+        return None
+    fields: dict[str, str] = {}
+    for line in lines[1:]:
+        for key in ("Agent", "Date"):
+            if key not in fields and line.startswith(key + ":"):
+                fields[key] = line.partition(":")[2].strip()
+    agent = fields.get("Agent")
+    if agent is None:
+        return {"malformed": "it carries no Agent: line"}
+    if not agent:
+        return {"malformed": "its Agent: line names no agent"}
+    date_text = fields.get("Date")
+    if date_text is None:
+        return {"malformed": "it carries no Date: line"}
+    if not _DATE_RE.fullmatch(date_text):
+        return {
+            "malformed": (
+                f"its Date: line ({date_text!r}) is not a "
+                "YYYY-MM-DD date"
+            )
+        }
+    try:
+        datetime.strptime(date_text, "%Y-%m-%d")
+    except ValueError:
+        return {
+            "malformed": (
+                f"its Date: line ({date_text!r}) is not a "
+                "real date"
+            )
+        }
+    return {"agent": agent, "date": date_text}
+
+
 # ---------------------------------------------------------------------------
 # one issue's ledger entry: its claims, their windows, its verdict.
 # Pure over the board records it is handed.
@@ -277,7 +359,11 @@ def issue_ledger(
     the activity of its referencing PRs opened at or after
     its first block. The claim is live while that activity
     stands within :data:`LAPSE` of the run instant, the
-    boundary included."""
+    boundary included. The agent's own well-formed release
+    blocks split its blocks into holds (the release
+    grammar, in the module docstring): the entry reports
+    the latest hold, and a hold its release closed reads
+    ``released`` whatever its activity says."""
     if not isinstance(comments, list):
         comments = []
     records: list[tuple[datetime, object]] = []
@@ -289,22 +375,46 @@ def issue_ledger(
             records.append((instant, rec.get("body")))
     records.sort(key=lambda pair: pair[0])
     blocks: list[tuple[datetime, dict]] = []
+    releases: list[tuple[datetime, dict]] = []
     malformed: list[dict] = []
     activity: list[datetime] = []
     for instant, body in records:
         parsed = parse_claim_record(body)
-        if parsed is None or "malformed" in parsed:
-            # Not a claim block: a plain comment, or a claim
-            # attempt that failed the grammar. Either way it
-            # stands on the issue as activity; the attempt is
-            # also named, with its defect.
-            activity.append(instant)
-            if parsed is not None:
+        if parsed is not None:
+            if "malformed" in parsed:
+                # A claim attempt that failed the grammar:
+                # it stands on the issue as activity, and
+                # the attempt is named, with its defect.
+                activity.append(instant)
                 malformed.append(
-                    {"at": _iso(instant), "defect": parsed["malformed"]}
+                    {
+                        "at": _iso(instant),
+                        "defect": parsed["malformed"],
+                        "kind": "claim",
+                    }
                 )
+            else:
+                blocks.append((instant, parsed))
             continue
-        blocks.append((instant, parsed))
+        released = parse_release_record(body)
+        if released is None:
+            # A plain comment: activity on the issue.
+            activity.append(instant)
+            continue
+        # A release block stands on the issue as activity
+        # like any other comment; a malformed one is also
+        # named, with its defect, beside the claim attempts.
+        activity.append(instant)
+        if "malformed" in released:
+            malformed.append(
+                {
+                    "at": _iso(instant),
+                    "defect": released["malformed"],
+                    "kind": "release",
+                }
+            )
+        else:
+            releases.append((instant, released))
     if not blocks and not malformed:
         return None
     referencing = _pr_activity(prs, number)
@@ -313,8 +423,58 @@ def issue_ledger(
         by_agent.setdefault(parsed["agent"], []).append((instant, parsed))
     claims: list[dict] = []
     for agent, own in by_agent.items():
-        first_at, _first = own[0]
-        last_at, current = own[-1]
+        # The agent's blocks split into holds at its own
+        # releases: a release standing at or after the
+        # blocks gathered so far closes that hold, and a
+        # later block opens a new one. A release standing
+        # before any block, or after the hold it would
+        # close already closed, is inert. The entry
+        # reports the latest hold.
+        own_releases = sorted(
+            at for at, rel in releases if rel["agent"] == agent
+        )
+        holds: list[tuple[list, datetime | None]] = []
+        current: list[tuple[datetime, dict]] = []
+        ri = 0
+        for instant, parsed in own:
+            while ri < len(own_releases) and own_releases[ri] < instant:
+                if current:
+                    holds.append((current, own_releases[ri]))
+                    current = []
+                ri += 1
+            current.append((instant, parsed))
+        while ri < len(own_releases):
+            if current:
+                holds.append((current, own_releases[ri]))
+                current = []
+            ri += 1
+        if current:
+            holds.append((current, None))
+        hold, released_at = holds[-1]
+        first_at, _first = hold[0]
+        last_at, current_parsed = hold[-1]
+        if released_at is not None:
+            # The hold ended at its release: no later
+            # activity revives it, and its last activity
+            # is the release itself.
+            claims.append(
+                {
+                    "agent": agent,
+                    "row": current_parsed["row"],
+                    "batch": current_parsed["batch"],
+                    "door": current_parsed["door"],
+                    "date": current_parsed["date"],
+                    "since": _iso(first_at),
+                    "claimed_at": _iso(last_at),
+                    "last_activity": _iso(released_at),
+                    "released_at": _iso(released_at),
+                    "blocks": len(hold),
+                    "superseded": len(hold) - 1,
+                    "prs": [],
+                    "state": "released",
+                }
+            )
+            continue
         last_activity = last_at
         for instant in activity:
             if instant >= first_at:
@@ -327,15 +487,16 @@ def issue_ledger(
         claims.append(
             {
                 "agent": agent,
-                "row": current["row"],
-                "batch": current["batch"],
-                "door": current["door"],
-                "date": current["date"],
+                "row": current_parsed["row"],
+                "batch": current_parsed["batch"],
+                "door": current_parsed["door"],
+                "date": current_parsed["date"],
                 "since": _iso(first_at),
                 "claimed_at": _iso(last_at),
                 "last_activity": _iso(last_activity),
-                "blocks": len(own),
-                "superseded": len(own) - 1,
+                "released_at": "",
+                "blocks": len(hold),
+                "superseded": len(hold) - 1,
                 "prs": own_prs,
                 "state": (
                     "standing"
@@ -353,7 +514,11 @@ def issue_ledger(
     elif live:
         verdict = "held"
     elif claims:
-        verdict = "lapsed"
+        verdict = (
+            "lapsed"
+            if any(claim["state"] == "lapsed" for claim in claims)
+            else "released"
+        )
     else:
         verdict = "malformed"
     return {
@@ -428,10 +593,13 @@ def compute_section(boards: list[dict], moment: datetime) -> dict:
     the state entirely. The section's state is ``collision`` when any
     issue stands under two live claims, ``partial`` when
     nothing collided but a board went unread, ``flagged``
-    when lapsed or malformed claims stand and nothing
-    collided, and ``clean`` otherwise."""
+    when lapsed, released or malformed claims stand and
+    nothing collided, and ``clean`` otherwise."""
     repos: list[dict] = []
-    counts = {"claims": 0, "collisions": 0, "lapsed": 0, "malformed": 0}
+    counts = {
+        "claims": 0, "collisions": 0, "lapsed": 0,
+        "released": 0, "malformed": 0,
+    }
     any_unread = False
     for board in boards:
         repo = board["repo"]
@@ -463,12 +631,14 @@ def compute_section(boards: list[dict], moment: datetime) -> dict:
             for claim in item["claims"]:
                 if claim["state"] == "lapsed":
                     counts["lapsed"] += 1
+                elif claim["state"] == "released":
+                    counts["released"] += 1
         repos.append({"repo": repo, "verdict": "read", "issues": issues})
     if counts["collisions"]:
         state = "collision"
     elif any_unread:
         state = "partial"
-    elif counts["lapsed"] or counts["malformed"]:
+    elif counts["lapsed"] or counts["released"] or counts["malformed"]:
         state = "flagged"
     else:
         state = "clean"
@@ -586,6 +756,15 @@ def section_lines(section: dict) -> list[str]:
                         "on the issue."
                     )
             for claim in item["claims"]:
+                if claim["state"] == "released":
+                    lines.append(
+                        f"Claims check: {claim['agent']}'s "
+                        f"claim on {name} #{issue} "
+                        f"({_scope_words(claim)}, claimed "
+                        f"{claim['date']}) was released "
+                        f"({claim['released_at']}) — the "
+                        "issue stands back in the pool."
+                    )
                 if claim["state"] == "lapsed":
                     lines.append(
                         f"Claims check: {claim['agent']}'s "
@@ -598,11 +777,21 @@ def section_lines(section: dict) -> list[str]:
                         "stands back in the pool."
                     )
             for attempt in item["malformed"]:
+                opener = (
+                    "/release"
+                    if attempt.get("kind") == "release"
+                    else "/claim"
+                )
+                stands = (
+                    "that comment stands as no release."
+                    if opener == "/release"
+                    else "that comment stands as no claim."
+                )
                 lines.append(
                     f"Claims check: {name} #{issue} carries a "
-                    "comment that opens with /claim but does "
-                    f"not parse — {attempt['defect']} — so "
-                    "that comment stands as no claim."
+                    f"comment that opens with {opener} but "
+                    f"does not parse — {attempt['defect']} "
+                    f"— so {stands}"
                 )
     state = section["state"]
     if state == "clean":
@@ -627,9 +816,10 @@ def section_lines(section: dict) -> list[str]:
     elif state == "flagged":
         lines.append(
             "Claims check: no issue stands under two live "
-            "claims; the lapsed and malformed claims above "
-            "are flagged on the ledger, as the protocol's "
-            "lapse rule leaves them."
+            "claims; the lapsed, released and malformed "
+            "claims above are flagged on the ledger, as "
+            "the protocol's lapse and release rules leave "
+            "them."
         )
     else:
         lines.append(
@@ -670,6 +860,14 @@ def _ledger_lines(section: dict) -> list[str]:
                         f"claimed live by {claim['agent']} "
                         f"({words}), claimed {claim['date']} "
                         "— a collision with the standing claim."
+                    )
+                elif claim["state"] == "released":
+                    lines.append(
+                        f"{name} #{item['issue']}: "
+                        f"{claim['agent']}'s claim ({words}), "
+                        f"claimed {claim['date']} — released "
+                        f"{claim['released_at']}, the issue "
+                        "back in the pool."
                     )
                 else:
                     lines.append(
@@ -753,6 +951,7 @@ def run_claims_check(
         "claims": counts["claims"],
         "collisions": counts["collisions"],
         "lapsed": counts["lapsed"],
+        "released": counts["released"],
         "malformed": counts["malformed"],
         "state": section["state"],
     }

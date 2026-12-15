@@ -1,0 +1,190 @@
+"""The claim command's release act (issue #681): the
+claim's other half, carried separately so each act's
+module stands on its own.
+
+The release posts the release block in the grammar
+the ledger parses (``statusclaimtext`` composes it),
+verified by the ledger's own re-read: the hold must
+show released, and the ``claimed`` label is removed
+only when no live claim remains on the issue —
+another holder's live claim keeps it standing, and
+the lines say why it stays. The guards stand in
+:func:`run_release`: the release must name the
+standing claim's own agent, a lapsed claim is already
+back in the pool, and an already-released hold
+completes idempotently, as a standing claim does on
+the claim side.
+"""
+from __future__ import annotations
+
+from . import statusclaimboard as board
+from . import statusclaims
+from . import statusclaimtext as text
+from .found import Found
+from .statusclaimact import Act, live_claims, scope_words
+
+
+
+
+def run_release(
+    act: Act, entry: dict | None, note: str
+) -> Found:
+    repo, issue, agent = act.repo, act.issue, act.agent
+    own = None
+    if entry:
+        for claim in entry["claims"]:
+            if claim["agent"] == agent:
+                own = claim
+                break
+    if own is None:
+        holders = live_claims(entry)
+        if holders:
+            standing = holders[0]
+            return act.fail(
+                "not-the-holder",
+                f"{agent} holds no claim on "
+                f"{repo} #{issue} to release — the "
+                f"standing claim is "
+                f"{standing['agent']}'s "
+                f"({scope_words(standing)}, claimed "
+                f"{standing['date']}). A release must "
+                "name its own agent: identity lives "
+                "in the grammar, and one agent's "
+                "release does not end another's hold.",
+            )
+        return act.fail(
+            "no-claim",
+            f"no claim by {agent} stands on "
+            f"{repo} #{issue} — there is nothing for "
+            "this release to end.",
+        )
+    act._carry(own)
+    if own["state"] == "lapsed":
+        return act.fail(
+            "already-lapsed",
+            f"{agent}'s claim on {repo} #{issue} "
+            f"({scope_words(own)}, claimed "
+            f"{own['date']}) has already lapsed — "
+            f"its last activity stands at "
+            f"{own['last_activity']}, past the "
+            "protocol's 48 hours, so the issue "
+            "already stands back in the pool. There "
+            "is nothing for a release to end.",
+        )
+    if own["state"] == "released":
+        act.lines.append(
+            f"{agent}'s claim on {repo} #{issue} "
+            f"({scope_words(own)}, claimed "
+            f"{own['date']}) already stands released "
+            f"({own['released_at']}) — no second "
+            "release was posted; the act completes "
+            "around it."
+        )
+    else:
+        refusal = _post_release(act, own, note)
+        if refusal is not None:
+            return refusal
+    return _verify_release(act)
+
+def _post_release(
+    act: Act, own: dict, note: str
+) -> Found | None:
+    repo, issue, agent = act.repo, act.issue, act.agent
+    date_text = act.moment.date().isoformat()
+    body = text.release_block(agent, date_text, note)
+    parsed = statusclaims.parse_release_record(body)
+    if parsed is None or "malformed" in parsed:
+        return act.fail(
+            "misshapen-block",
+            "the composed release block does not "
+            "parse in the ledger's grammar — it was "
+            "not posted. The defect is the tool's, "
+            "and it is named rather than posted past.",
+        )
+    url = board.post_comment(repo, issue, body) or ""
+    if not url:
+        return act.fail(
+            "post-failed",
+            f"the release comment could not be "
+            f"posted to {repo} #{issue} through "
+            "`gh` — nothing was applied: the claim "
+            "still stands, and the label was not "
+            "attempted.",
+        )
+    act.lines.append(
+        f"release posted to {repo} #{issue} ({url}): "
+        f"{agent}'s hold ({scope_words(own)}, "
+        f"claimed {own['date']}) ends at the "
+        f"release, Date: {date_text}."
+    )
+    return None
+
+def _verify_release(act: Act) -> Found:
+    repo, issue, agent = act.repo, act.issue, act.agent
+    record2, entry2, problem = act.reread()
+    if record2 is None:
+        return act.fail(
+            "unverified",
+            "the act's verification re-read failed: "
+            + problem,
+        )
+    own2 = None
+    if entry2:
+        for claim in entry2["claims"]:
+            if claim["agent"] == agent:
+                own2 = claim
+                break
+    if own2 is None or own2["state"] != "released":
+        return act.fail(
+            "unverified",
+            "the verification re-read does not show "
+            f"{agent}'s claim on {repo} #{issue} as "
+            "released — the act does not claim a "
+            "success its own reader cannot see.",
+        )
+    remaining = live_claims(entry2)
+    if remaining:
+        holder = remaining[0]
+        act.lines.append(
+            f"verified by the ledger's re-read: the "
+            f"release stands, and the "
+            f"{board.CLAIM_LABEL} label stays on "
+            f"{repo} #{issue} — {holder['agent']}'s "
+            f"live claim ({scope_words(holder)}, "
+            f"claimed {holder['date']}) still holds "
+            "the issue, and the label is the "
+            "issue's, not one holder's."
+        )
+    elif board.CLAIM_LABEL in board.label_names(record2):
+        if not board.edit_label(repo, issue, add=False):
+            return act.fail(
+                "half-act-label",
+                f"the release stands in the ledger, "
+                f"but removing the "
+                f"{board.CLAIM_LABEL} label through "
+                "`gh issue edit` failed — the act is "
+                "a half-act: the hold is ended and "
+                "the board's label cache still shows "
+                "it claimed. Re-running the release "
+                "completes the act.",
+            )
+        act.lines.append(
+            f"verified by the ledger's re-read: the "
+            f"release stands, no live claim remains "
+            f"on {repo} #{issue}, and the "
+            f"{board.CLAIM_LABEL} label is removed — "
+            "the issue stands back in the pool."
+        )
+    else:
+        act.lines.append(
+            f"verified by the ledger's re-read: the "
+            f"release stands, no live claim remains "
+            f"on {repo} #{issue}, and the "
+            f"{board.CLAIM_LABEL} label does not "
+            "stand — the issue stands back in the "
+            "pool."
+        )
+    act.lines.append(act.provenance_line())
+    return Found(
+        lines=act.lines, status="PASS", fields=act.fields
+    )

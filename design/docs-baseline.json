@@ -379,7 +379,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 82827,
+    "bytes": 87471,
     "raises": [
       {
         "from": 63392,
@@ -427,6 +427,18 @@
         "from": 80759,
         "to": 82827,
         "reason": "docs/status.md growth is the receipts-draft section, the new status command's manual account (issue #677)",
+        "issue": "#677"
+      },
+      {
+        "from": 80759,
+        "to": 85403,
+        "reason": "issue #681: docs/status.md gains the release grammar and the claim act section beside the claims ledger it extends",
+        "issue": "#681"
+      },
+      {
+        "from": 85403,
+        "to": 87471,
+        "reason": "The merged tree carries both landings' manual growth: the claim act's section (issue #681, landed on main) and the receipts-draft section (issue #677)",
         "issue": "#677"
       }
     ]

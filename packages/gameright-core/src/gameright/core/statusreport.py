@@ -511,10 +511,11 @@ def build_report(
         # The same carriage for the claims ledger (issue
         # #508): the render stands, the verdicts print on
         # it, and the fields carry its state and its
-        # collision and lapse counts.
+        # collision, lapse and release counts.
         fields["claims_check"] = claims["state"]
         fields["claims_collisions"] = claims["counts"]["collisions"]
         fields["claims_lapsed"] = claims["counts"]["lapsed"]
+        fields["claims_released"] = claims["counts"]["released"]
     gauges = packet.get("gauges")
     if gauges:
         # The same carriage for the gauges (issue #511):
