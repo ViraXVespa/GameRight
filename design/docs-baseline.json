@@ -61,7 +61,7 @@
  },
  {
     "path": "ROADMAP.md",
-    "bytes": 21922,
+    "bytes": 21963,
     "raises": [
       {
         "from": null,
@@ -139,6 +139,12 @@
         "from": 21423,
         "to": 21922,
         "reason": "the #737 build's own growth, re-derived over the merged tree after PR #791 landed mid-flight: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+        "issue": "#737"
+      },
+      {
+        "from": 21922,
+        "to": 21963,
+        "reason": "ROADMAP.md re-rendered under the published 0.3.2 judge on the stored basis for the PR-time roadmap check (the #733 cycle: the released judge's render stands for one cycle, the landing regeneration refreshes it after the release)",
         "issue": "#737"
       }
     ]
@@ -571,15 +577,15 @@
       },
       {
         "from": 29004,
-        "to": 29081,
-        "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
-        "issue": "#783"
-      },
-      {
-        "from": 29004,
         "to": 29380,
         "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 29004,
+        "to": 29081,
+        "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
+        "issue": "#783"
       },
       {
         "from": 29380,

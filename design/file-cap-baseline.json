@@ -347,15 +347,15 @@
       },
       {
         "from": 87214,
-        "to": 87410,
-        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
-        "issue": "#783"
-      },
-      {
-        "from": 87214,
         "to": 87306,
         "reason": "the pr-verify help names the body scan this build adds",
         "issue": "#787"
+      },
+      {
+        "from": 87214,
+        "to": 87410,
+        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
+        "issue": "#783"
       }
     ]
   },
