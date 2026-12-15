@@ -339,7 +339,7 @@
  },
  {
     "path": "docs/skills.md",
-    "bytes": 26340,
+    "bytes": 26875,
     "raises": [
       {
         "from": null,
@@ -418,6 +418,12 @@
         "to": 26340,
         "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
         "issue": "#713"
+      },
+      {
+        "from": 26340,
+        "to": 26875,
+        "reason": "docs/skills.md growth is the two stacked contract paragraphs: #724's flow-prove paragraph (claimed on main) and #723's flow-gather-assembly paragraph \u2014 the merged file is larger than either side's claim by construction",
+        "issue": "#723"
       }
     ]
   },

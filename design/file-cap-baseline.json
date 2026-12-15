@@ -1363,7 +1363,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowstore.py",
-    "bytes": 17514,
+    "bytes": 18112,
     "raises": [
       {
         "from": null,
@@ -1376,6 +1376,12 @@
         "to": 17514,
         "reason": "the #724 reduction's one-line version expectation in test_flowstore.py",
         "issue": "#724"
+      },
+      {
+        "from": 17514,
+        "to": 18112,
+        "reason": "test_flowstore.py growth is the two stacked version pins: #724's flow-prove v2 assertion (claimed on main) and #723's EXPECTED_VERSIONS table pinning flow-gather-assembly v2 \u2014 the merged file is larger than either side's claim by construction",
+        "issue": "#723"
       }
     ]
   },
