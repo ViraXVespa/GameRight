@@ -131,8 +131,10 @@ ACCESS: dict[str, object] = {
     # prove — a read-only verification surface (CONVENTIONS.md); the
     # only writers are the baseline savers — warnscan, docs-size,
     # file-cap and script-cap each write only when --save-baseline
-    # is given (issue #442).
+    # is given (issue #442), and baselines only when --save is
+    # given (issue #725).
     "prove about": "read",
+    "prove baselines": lambda a: bool(_value(a, "save")),
     "prove build": "read",
     "prove caption-correspondence": "read",
     "prove cases": "read",

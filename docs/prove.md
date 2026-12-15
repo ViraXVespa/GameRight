@@ -372,6 +372,24 @@ its oversize scripts and duplicate basenames — its strays are
 never baselined, because a stray is a placement error, not
 standing debt.
 
+The whole re-save operation also stands as one command
+(issue #725): `gameright prove baselines` judges every
+baseline that stands in a tree in one read — file-cap
+bare, docs-size under the ruleset's tiers, script-cap
+through the Godot toolset — and classifies each as
+CURRENT, BANKABLE, RAISE, DEFECT or UNJUDGED from the
+owning check's own fields, printing the check's own
+baseline rows under each verdict. With `--save` it
+performs the protocol through the checks' own saves —
+a raise saved only under the `--allow-raise` /
+`--raise-issue` pair, without which the owning save runs
+so its own refusal is the report — and re-judges every
+saved baseline before calling it banked. It is the
+mechanized form of the bundled re-save-baseline skill's
+operation; the skill stands reduced to naming it,
+reading its report, and supplying a deliberate raise's
+authorization.
+
 ## The judging install: every verdict names its install
 
 A check verdict is only as good as the install that produced it,

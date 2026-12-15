@@ -103,6 +103,20 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="baselines",
+            group="prove",
+            help="Judge a tree's standing prove size baselines in one read (issue #725): for each baseline that stands — file-cap's design/file-cap-baseline.json, docs-size's design/docs-baseline.json (judged under the tree's prove-ruleset tiers, the way its own command runs), script-cap's design/script-cap-baseline.json — run the owning check's own judgement and classify every entry: CURRENT (stands as recorded), BANKABLE (shrunk or vanished, none grew; a plain re-save banks them), RAISE (grew or unrecorded; a re-save refuses them without the raise pair), DEFECT (the check could not judge), UNJUDGED (the check examined nothing, or its toolset is not installed — named, never acquitted). With --save, perform the protocol: bankable baselines are re-saved through each owning check's own --save-baseline path, raise baselines are saved only under --allow-raise/--raise-issue (without the pair the owning save runs so its own refusal is the report), and every saved baseline is re-judged before it is called banked. A tree with no standing baselines is an INFO, never a vacuous PASS.",
+            handler="gameright.prove.baselinereport:baselines_cmd",
+            args=(
+                prove_root,
+                Arg("save", kind="flag", help="Also perform the re-saves: bank what is bankable through each owning check's own save, and re-judge every saved baseline before calling it banked."),
+                Arg("allow-raise", help="With --save: authorise a raise baseline's upward moves as deliberate; the reason is recorded on each raised entry beside its --raise-issue."),
+                Arg("raise-issue", help="With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="selftests",
             group="prove",
             help="Run a target repo's own selftests: its unittest suite and its --selftest scripts.",
