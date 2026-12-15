@@ -309,7 +309,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/session.py",
-    "bytes": 13696
+    "bytes": 15090,
+    "raises": [
+      {
+        "from": 13696,
+        "to": 15090,
+        "reason": "Issue #550: session.py grows by the slice.py disposition recorded in its module docstring \u2014 the record is the change's deliverable",
+        "issue": "#550"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/setupproof.py",
