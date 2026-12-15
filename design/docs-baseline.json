@@ -326,7 +326,7 @@
       {
         "from": 38073,
         "to": 38948,
-        "reason": "the re-save-baseline mechanization's own growth, stacked at this merge-in with the run-landing-check reduction's (the two guard tests side by side, the two manuals' reduction records)",
+        "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
         "issue": "#725"
       }
     ]
@@ -369,7 +369,7 @@
  },
  {
     "path": "docs/skills.md",
-    "bytes": 29126,
+    "bytes": 29106,
     "raises": [
       {
         "from": null,
@@ -486,9 +486,9 @@
         "issue": "#727"
       },
       {
-        "from": 28595,
-        "to": 29126,
-        "reason": "the re-save-baseline mechanization's own growth, stacked at this merge-in with the run-landing-check reduction's (the two guard tests side by side, the two manuals' reduction records)",
+        "from": 28575,
+        "to": 29106,
+        "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
         "issue": "#725"
       }
     ]
