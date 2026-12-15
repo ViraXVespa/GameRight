@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 130 commands · sha256: 8a4a2b89742bd4c157a40967dbc1a46ff2720fc775ef7ca1b0608aa3db4e6e33 -->
+<!-- producer: gameright 0.3.2 · registry: 130 commands · sha256: 68b49c9bae776276783b0327c0fb60a9a3e5733cbc8b159a186293af9272dd56 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -36,7 +36,7 @@
 </article>
 <article class="card" id="cmd-watch-reconcile" data-command="watch reconcile">
 <h3><code>gameright watch reconcile</code></h3>
-<p>The watcher&#x27;s fallback: judge one saved check-runs read (--check-runs FILE, the canonical get_check_runs output) for one registered PR (--repo, --pr) through the same verdict core the webhook path uses, and append any settled event to the sink (--sink). For a missed delivery or a down endpoint, on the desk&#x27;s own slow cadence — no part of the watcher polls. A read that settles nothing new (unsettled, or its verdict already fired) fires nothing and says so. Writes the watch state (--state) and the sink.</p>
+<p>The watcher&#x27;s fallback: judge one saved check-runs read (--check-runs FILE, the canonical get_check_runs output) for one registered PR (--repo, --pr) through the same verdict core the webhook path uses, and append any settled event to the sink (--sink). For a missed delivery or a down endpoint, on the desk&#x27;s own slow cadence — no part of the watcher polls. With --pr-read FILE (a saved pull-request read for the same PR), the read&#x27;s mergeable state rides the event record beside the verdict, and a settled-green PR standing conflicting fires its own named transition — &#x27;green, unmergeable: main moved&#x27; — with the remedy on the event; the watcher surfaces, the owning desk repairs. A read that settles nothing new (unsettled, or its verdict already fired) fires nothing and says so. Writes the watch state (--state) and the sink.</p>
 <p class="label">What it produces</p>
 <p>The fallback verdict over one saved check-runs read for one registered PR, through the same core the webhook path uses: the settled event appended to the sink, or the plain statement that the read settles nothing new. It exists for a missed delivery or a down endpoint and runs on the desk&#x27;s own slow cadence — no part of the watcher polls.</p>
 <p class="label">Who it is for</p>
@@ -56,7 +56,7 @@
 </article>
 <article class="card" id="cmd-watch-serve" data-command="watch serve">
 <h3><code>gameright watch serve</code></h3>
-<p>Run the PR watcher&#x27;s webhook endpoint until stopped: a stdlib HTTP service (--host, --port) that verifies each delivery&#x27;s signature against the watch secret ($GAMERIGHT_WATCH_SECRET, or --secret-file outside the repo — never the state file, never printed, and the service refuses to start without one), folds check_run/check_suite payloads into the watch state (--state), and appends each settled transition&#x27;s event record to the sink (--sink, default watch-events.jsonl beside the state). Expose it through a public HTTPS front door (Tailscale Funnel in the documented setup, docs/watch.md) and point the repo&#x27;s GitHub webhook at it. Local only: it executes a server and writes state and sink, and MCP refuses it.</p>
+<p>Run the PR watcher&#x27;s webhook endpoint until stopped: a stdlib HTTP service (--host, --port) that verifies each delivery&#x27;s signature against the watch secret ($GAMERIGHT_WATCH_SECRET, or --secret-file outside the repo — never the state file, never printed, and the service refuses to start without one), folds check_run/check_suite payloads into the watch state (--state) — pull_request payloads fold their mergeable fact beside the verdict, and a settled-green PR standing conflicting fires its own named transition — and appends each settled transition&#x27;s event record to the sink (--sink, default watch-events.jsonl beside the state). Expose it through a public HTTPS front door (Tailscale Funnel in the documented setup, docs/watch.md) and point the repo&#x27;s GitHub webhook at it. Local only: it executes a server and writes state and sink, and MCP refuses it.</p>
 <p class="label">What it produces</p>
 <p>The running endpoint: a stdlib HTTP service that verifies each delivery&#x27;s signature against the watch secret — held outside the repo, never printed, and the service refuses to start without one — folds check_run and check_suite payloads into the watch state, and appends one event record per settled transition to the sink. It is the adopter&#x27;s outside setup: the endpoint and the webhook secret are theirs to stand up (docs/watch.md carries the checklist), and the feature is fixture-tested rather than tested against live GitHub, as its docs say plainly.</p>
 <p class="label">Who it is for</p>
