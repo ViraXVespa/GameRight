@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 131 commands · sha256: d68303766fad692646298d1a101e85322f8204032862a72a96b11b20ad996566
+Producer: gameright 0.3.2 · registry: 132 commands · sha256: dee34b8b4f6df5953e8bd93677b2dcb8b3f408568fd105bc916203bcec121656
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1528,6 +1528,19 @@ Describe the watch phase group and list its commands.
 
 Arguments: none.
 
+### `gameright watch label-check`
+
+Read one registered PR's claimed changelog labels against the live chain, from a checkout of its branch (--checkout DIR standing on that branch), and fire the named transition — 'entry label stale: the chain moved' — into the sink (--sink) when a landing ahead of the PR has taken a label its entry claims. The staleness read derives through the landing step's own plan (doc changelog land's machinery, anchored at --base-ref, default origin/main): the name reported stale is the name the landing step assigns. Claimed names only: an entry under the versionless working name (next-<slug>.md) claims no number, so the chain can take nothing from it and the condition has nothing to fire on — it retires with the claimed form. Surface and trigger only: the correction is the landing step's and the reconcile act's, never the watcher's; this command renames, merges and pushes nothing. The transition dedups per (repo, PR, head, condition): a re-read at the same head fires nothing, a new head fires again. Writes the watch state (--state) and the sink.
+
+Arguments:
+
+- `--repo` (option, str) — The repo, as OWNER/REPO.
+- `--pr` (option, int) — The registered PR whose claimed labels to read.
+- `--checkout` (option, str) — A checkout of the PR's branch, standing on that branch.
+- `--base-ref` (option, str) — The ref the live chain is read from (default: origin/main) — the base the landing step judges against.
+- `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
+- `--sink` (option, str) — The event sink file to append the fired transition to (JSON lines).
+
 ### `gameright watch list`
 
 List the PR watcher's standing registrations and how many settled transitions stand fired on record, read from the watch state (--state). Reads only.
@@ -1551,7 +1564,7 @@ Arguments:
 
 ### `gameright watch reconcile-act`
 
-The watcher's hands: perform the reconciliation the green-unmergeable transition triggers, for one registered PR (--repo, --pr) from a saved pull-request read (--pr-read FILE) over a checkout of its branch (--checkout DIR). On a settled-green PR standing conflicting because the base moved: merge the base branch in, re-derive the baselines at landing through the checks' own saves over the merged tree, correct a claimed changelog label the chain has taken, push, and record the act on the PR with its evidence — the routine case never reaches a human. A flag fires only for a valid issue: a content conflict the merge cannot take cleanly, a baseline recomputation beyond measured growth, or repeated reconciliation failure on the same PR; checks red on the reconciled tree flag where they settle. Writes the watch state (--state) and the sink (--sink); pushes the PR's branch.
+The watcher's hands: perform the reconciliation the green-unmergeable transition triggers, for one registered PR (--repo, --pr) from a saved pull-request read (--pr-read FILE) over a checkout of its branch (--checkout DIR). On a settled-green PR standing conflicting because the base moved: merge the base branch in, re-derive the baselines at landing through the checks' own saves with --landing-with naming the incoming side, correct a claimed changelog label the chain has taken (the corrections read from the landing step's own plan), push, and record the act on the PR with its evidence — the routine case never reaches a human. A flag fires only for a valid issue: a content conflict the merge cannot take cleanly, a baseline recomputation beyond measured growth, or repeated reconciliation failure on the same PR; checks red on the reconciled tree flag where they settle. Writes the watch state (--state) and the sink (--sink); pushes the PR's branch.
 
 Arguments:
 

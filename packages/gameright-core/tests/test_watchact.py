@@ -109,6 +109,7 @@ class ActFixture(unittest.TestCase):
         fired = watchverdict.apply_check_runs(self.state, REPO, PR, _runs(self.feature_sha, "success"))
         self.assertEqual([e["verdict"] for e in fired], ["green"])
         self.records: list[str] = []
+        self.rederive_refs: list = []
         self.pr_read = {
             "number": PR,
             "mergeable": False,
@@ -125,7 +126,8 @@ class ActFixture(unittest.TestCase):
         self.records.append(text)
         return True
 
-    def _rederive_ok(self, checkout):
+    def _rederive_ok(self, checkout, landing_with=None):
+        self.rederive_refs.append(landing_with)
         _write(checkout, "design/docs-baseline.json", BASELINE % 20)
         return ["design/docs-baseline.json"], [], None
 
@@ -302,9 +304,70 @@ class ReconcileActCliTests(ActFixture):
         self.assertEqual(result, "PASS")
         self.assertTrue(fields["acted"])
         self.assertEqual(fields["head"], self._remote_head("feature"))
+        # The act's default re-derivation is #661's landing
+        # derivation, judged against the incoming side it
+        # merged in — the base ref rides the seam.
+        self.assertEqual(self.rederive_refs, ["origin/main"])
         lines = [json.loads(line) for line in sink.read_text(encoding="utf-8").splitlines()]
         self.assertIn("reconciled", [row.get("transition") for row in lines])
         self.assertIn("reconciled:", "\n".join(out.buffered))
+
+
+class DefaultRederiveTests(unittest.TestCase):
+    """The baseline seam's re-point at #661's landing
+    derivation: the default re-derivation runs each
+    baseline's owning check's save with --landing-with
+    naming the incoming side, and a refusing save comes
+    back as the refusal text. The derivation itself is
+    #661's, judged in its own suites; here the seam's
+    composition is what stands under test."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="watchact-rederive-"))
+        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
+        _write(self.tmp, "design/docs-baseline.json", "[]\n")
+        _write(self.tmp, "design/file-cap-baseline.json", "[]\n")
+        self.commands: list[list[str]] = []
+
+    def _run(self, stdout="RESULT PASS\n", rc=0):
+        def fake_run(command, **kwargs):
+            self.commands.append(list(command))
+            return SimpleNamespace(returncode=rc, stdout=stdout, stderr="")
+
+        with mock.patch.object(watchact.subprocess, "run", fake_run):
+            return watchact.default_rederive(self.tmp, "origin/main")
+
+    def test_the_saves_carry_the_landing_ref(self):
+        derived, skipped, refusal = self._run()
+        self.assertIsNone(refusal)
+        self.assertEqual(
+            derived,
+            ["design/docs-baseline.json", "design/file-cap-baseline.json"],
+        )
+        self.assertEqual(skipped, [])
+        self.assertEqual(len(self.commands), 2)
+        for command in self.commands:
+            self.assertIn("--save-baseline", command)
+            landing = command.index("--landing-with")
+            self.assertEqual(command[landing + 1], "origin/main")
+
+    def test_without_a_ref_the_saves_run_plain(self):
+        def fake_run(command, **kwargs):
+            self.commands.append(list(command))
+            return SimpleNamespace(returncode=0, stdout="RESULT PASS\n", stderr="")
+
+        with mock.patch.object(watchact.subprocess, "run", fake_run):
+            watchact.default_rederive(self.tmp)
+        for command in self.commands:
+            self.assertNotIn("--landing-with", command)
+
+    def test_a_refusing_save_comes_back_as_the_refusal(self):
+        _derived, _skipped, refusal = self._run(
+            stdout="docs-size grew beyond every recorded claim\nRESULT FAIL\n"
+        )
+        self.assertIsNotNone(refusal)
+        self.assertIn("docs-size", refusal)
+        self.assertIn("RESULT FAIL", refusal)
 
 
 class BaselineUnionTests(unittest.TestCase):
