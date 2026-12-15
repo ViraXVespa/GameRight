@@ -930,7 +930,7 @@ def register(registry: Registry) -> None:
         Command(
             name="orient",
             group="status",
-            help="Serve the tree's orientation bundle: derived fresh from the tree's declared sources, each named — the version line, the landing set, the prove rules, and the rulings governing the point of work. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.",
+            help="Serve the tree's orientation bundle: version, landing checks, prove rules, rulings, derived from declared sources, each named. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints it. Reads only.",
             handler="gameright.core.statusorient:orient",
             args=(
                 Arg(
@@ -948,12 +948,12 @@ def register(registry: Registry) -> None:
                 Arg(
                     "path",
                     many=True,
-                    help="A file the work in front of the agent touches, tree-relative: the rulings section serves the standing rulings governing the named paths and surfaces, ranked most specific first. Repeatable. With no --path and no --surface, the rulings section serves the whole tree's governing set.",
+                    help="A file the work touches, tree-relative: the rulings section serves the standing rulings governing the named paths and surfaces, ranked most specific first. Repeatable. With neither --path nor --surface, it serves the whole tree's governing set.",
                 ),
                 Arg(
                     "surface",
                     many=True,
-                    help="A surface the work touches, denominated as the rulings record denominates it: issue:<n>, command:<words> or skill:<name>. Repeatable; joins --path in scoping the rulings section.",
+                    help="A surface the work touches, as the rulings record denominates it: issue:<n>, command:<words> or skill:<name>. Repeatable; joins --path in scoping the rulings section.",
                 ),
                 Arg(
                     "json",
