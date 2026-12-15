@@ -335,6 +335,9 @@
     "setup ci": {
       "produces": "Writes .github/workflows/gameright.yml tailored to the tree's surfaces — plus the auto-render workflow with --auto-render; --check reports drift instead of writing."
     },
+    "setup install-check": {
+      "produces": "The install's read-back: the installed GameRight distributions judged against the expected version — a stale one refused in plain words naming both versions and the upgrade command, an absent one stated as a fact, the distance stated as unknown when no source can denominate it."
+    },
     "setup proof": {
       "produces": "Reads or keeps the proof record in SETUP_NOTES.md: --check renders each closing check PROVED, STALE (naming the changed input), FAILED, UNRECORDED, EXCLUDED or ABSENT without running any of them; --record runs only the owed steps and rewrites the record, so a returning session never re-runs a proved step."
     },

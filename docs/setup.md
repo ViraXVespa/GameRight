@@ -201,7 +201,7 @@ against the check's RESULT line; [game-setup.md](game-setup.md)'s
 route (step 7) states the reading. Other CI systems get no generator — the
 workflow is a thin shell over these raw commands, run from the
 repo root on each pull request, and any CI can run them as-is
-(install the latest `gameright` first — `pip install gameright`;
+(install the latest `gameright` first — `pip install --upgrade gameright`;
 a project that has chosen to pin pins its CI the same way):
 
 ```

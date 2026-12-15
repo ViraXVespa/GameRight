@@ -14,7 +14,7 @@ two Godot toolsets and the ship group, covered by
 ## Install
 
 ```
-pip install gameright-look gameright-prove gameright-doc \
+pip install --upgrade gameright-look gameright-prove gameright-doc \
             gameright-media gameright-img
 ```
 

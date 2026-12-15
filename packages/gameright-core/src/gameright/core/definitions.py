@@ -212,6 +212,24 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="install-check",
+            group="setup",
+            help="Read the installed GameRight distributions back and judge them against the expected version (issue #782): the install route's read-back, so a stale install is refused in plain words at install time instead of surfacing later as a gate that cannot pass. The expected version is --expect when named, else the version a GameRight checkout at --root carries, else the latest published release; when no source answers, the verdict is INFO naming the installed versions with the distance stated as unknown, never a fabricated pass. A distribution that is not installed is a stated fact (partial installs are the supported shape), and one ahead of the expected version is stated as ahead; what fails is an installed distribution behind the expected version — each refusal naming the installed version, the expected version, and the upgrade command (pip install --upgrade) that remedies it, because a plain pip install reports the installed version already satisfied and changes nothing. Writes nothing.",
+            handler="gameright.core.setupinstall:install_check",
+            args=(
+                Arg(
+                    "root",
+                    help="Tree the expected version may be read from when it is a GameRight checkout (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "expect",
+                    help="The version the route denominates as expected; wins over the checkout's version and the published line.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="changelog",
             group="doc",
             help="Changelog mechanics: check entries, derive the next version, land a change (assign its entry's sequential number at landing), assemble a release.",

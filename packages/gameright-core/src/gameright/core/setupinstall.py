@@ -1,0 +1,215 @@
+"""``gameright setup install-check``: the install route's read-back.
+
+The documented install route denominated ``pip install
+gameright`` — and a plain name install against an already
+installed older GameRight reports the requirement already
+satisfied and changes nothing (issue #782; the witness was a
+worker session that sat on 0.2.1 believing it had upgraded,
+and read every later denomination off the old version). The
+route's commands now carry the upgrade semantics
+(``pip install --upgrade ...``); this command is the route's
+other half, the read-back the machinery owns: after an
+install, read the installed distributions back and judge them
+against the expected version, so a stale install is refused in
+plain words at install time — naming the installed and the
+expected version and the upgrade command that remedies it —
+instead of surfacing later as a gate that cannot pass.
+
+The expected version, in the order the route denominates it:
+an explicit ``--expect`` (the route's own denomination);
+else the version a GameRight checkout at ``--root`` carries in
+its core ``__init__`` (the from-a-checkout route's tree,
+read as text, never imported); else the latest published
+``gameright-core`` on PyPI, read through
+:mod:`gameright.core.statustool`'s seam — the suite publishes
+in lockstep on one unified line, so one figure denominates
+every distribution. When no source answers, the verdict is
+INFO: the installed versions are named and the distance is
+stated as unknown, never a fabricated pass (the status
+packet's tool section keeps the same discipline).
+
+Partial installs are the supported shape, so a distribution
+that is not installed is a stated fact, never a failure. A
+distribution ahead of the expected version is stated as
+ahead — a tree build's honest state — and is not a failure
+either. What fails is exactly the defect's shape: an
+installed distribution behind the expected version, or no
+GameRight distribution installed at all (no vacuous pass
+over an empty universe). The command writes nothing; its MCP
+classification is read.
+"""
+from __future__ import annotations
+
+import re
+from importlib import metadata
+from pathlib import Path
+
+from . import statustool
+from .found import Found, _root
+from .registry import GROUP_PROVIDERS
+
+METAPACKAGE = "gameright"
+_CHECKOUT_INIT = Path("packages/gameright-core/src/gameright/core/__init__.py")
+_INIT_VERSION_RE = re.compile(r'__version__\s*=\s*"([^"]+)"')
+
+
+def suite_dists() -> list[str]:
+    """The suite's distributions: the metapackage, then every
+    distribution the registry's group providers name — the
+    nine the unified version line publishes."""
+    dists = {dist for providers in GROUP_PROVIDERS.values() for dist in providers}
+    return [METAPACKAGE, *sorted(dists - {METAPACKAGE})]
+
+
+def _installed_versions() -> dict[str, str | None]:
+    """Each suite distribution's installed version, or None
+    where it is not installed. The seam the tests plant."""
+    versions: dict[str, str | None] = {}
+    for dist in suite_dists():
+        try:
+            versions[dist] = metadata.version(dist)
+        except metadata.PackageNotFoundError:
+            versions[dist] = None
+    return versions
+
+
+def _checkout_version(root: Path) -> str | None:
+    """The version a GameRight checkout at ``root`` carries,
+    read from its core ``__init__`` as text — or None where
+    the tree is not this suite's checkout."""
+    init = root / _CHECKOUT_INIT
+    if not init.is_file():
+        return None
+    match = _INIT_VERSION_RE.search(init.read_text(encoding="utf-8"))
+    return match.group(1) if match else None
+
+
+def _published_latest() -> str | None:
+    """PyPI's latest published gameright-core, through
+    statustool's read seam — None on any failure."""
+    read = statustool._pypi_read(statustool.DIST)
+    return read["latest"] if read else None
+
+
+def expected_version(
+    root: Path, expect: str | None
+) -> tuple[str | None, str]:
+    """(expected version, its source's denomination): the
+    route's own --expect first, then the checkout's, then
+    the published line's; (None, ...) when none answers."""
+    if expect:
+        return expect, "named by --expect"
+    checkout = _checkout_version(root)
+    if checkout is not None:
+        return checkout, "the checkout at --root"
+    latest = _published_latest()
+    if latest is not None:
+        return latest, "the latest published release"
+    return None, "no source"
+
+
+def judge(installed: dict[str, str | None], expected: str | None) -> Found:
+    """Judge the installed distributions against the expected
+    version. Pure over the two reads, so the fixtures plant
+    both."""
+    lines: list[str] = []
+    present = {d: v for d, v in installed.items() if v is not None}
+    absent = [d for d, v in installed.items() if v is None]
+    if not present:
+        return Found(
+            lines=[
+                "No GameRight distribution is installed in this "
+                "environment — there is no install to read back."
+            ],
+            status="FAIL",
+            fields={"installed": 0, "behind": 0},
+        )
+    if expected is None:
+        for dist in suite_dists():
+            version = installed.get(dist)
+            lines.append(
+                f"{dist}: not installed."
+                if version is None
+                else f"{dist}: installed {version}."
+            )
+        lines.append(
+            "The expected version could not be read from any "
+            "source, so no distance is claimed: the versions "
+            "above are the install as it stands, unjudged."
+        )
+        return Found(
+            lines=lines,
+            status="INFO",
+            fields={"installed": len(present), "expected": "unknown"},
+        )
+    expected_key = statustool._version_key(expected)
+    behind: list[str] = []
+    current = 0
+    ahead = 0
+    for dist in suite_dists():
+        version = installed.get(dist)
+        if version is None:
+            lines.append(f"{dist}: not installed.")
+            continue
+        key = statustool._version_key(version)
+        if key is None or expected_key is None:
+            lines.append(
+                f"{dist}: installed {version}, which this check "
+                f"cannot order against the expected {expected} — "
+                "the install does not denominate a version the "
+                "route can judge."
+            )
+            behind.append(dist)
+        elif key < expected_key:
+            lines.append(
+                f"{dist}: installed {version} — behind the "
+                f"expected {expected}."
+            )
+            behind.append(dist)
+        elif key > expected_key:
+            lines.append(
+                f"{dist}: installed {version} — ahead of the "
+                f"expected {expected} (a build newer than the "
+                "expected line; stated, not a failure)."
+            )
+            ahead += 1
+        else:
+            lines.append(f"{dist}: installed {version} — current.")
+            current += 1
+    for dist in behind:
+        lines.append(
+            f"Upgrade {dist}: pip install --upgrade {dist} — a "
+            "plain pip install reports the installed version "
+            "already satisfied and changes nothing."
+        )
+    fields = {
+        "expected": expected,
+        "installed": len(present),
+        "current": current,
+        "ahead": ahead,
+        "absent": len(absent),
+        "behind": len(behind),
+    }
+    if behind:
+        return Found(lines=lines, status="FAIL", fields=fields)
+    return Found(lines=lines, status="PASS", fields=fields)
+
+
+def build_install_check(root: Path, expect: str | None = None) -> Found:
+    """The read-back over this environment: resolve the
+    expected version, read the installed distributions back,
+    and judge the two against each other."""
+    expected, source = expected_version(root, expect)
+    found = judge(_installed_versions(), expected)
+    if expected is not None:
+        found.fields["expected_source"] = source
+    return found
+
+
+def install_check(ctx) -> tuple[str, dict]:
+    """Handler for ``gameright setup install-check``."""
+    found = build_install_check(
+        _root(ctx), getattr(ctx.args, "expect", None)
+    )
+    ctx.out.extend(found.lines)
+    return found.status, dict(found.fields)

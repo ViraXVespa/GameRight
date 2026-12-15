@@ -20,8 +20,8 @@ The banned class is named by a pattern corpus file — one
 literal pattern per line, each line carrying a class tag:
 
 ```
-grant	You have my standing authorization for that repo.
-record	standing authorization for that repo and the GameRight repo, too
+grant	You have my blanket approval for the Lantern archive.
+record	blanket approval for the Lantern archive and the Beacon archive, as well
 ```
 
 - `grant` — an invocation of the class: text that *uses*
