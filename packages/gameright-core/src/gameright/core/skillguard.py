@@ -16,7 +16,12 @@ the skills store, enforced wherever the store loads
 (``gameright.core.skills.load_store`` applies it beside
 the variant laws), so nothing mechanical is left to a
 reviewer's memory: a bundled skill may name
-``get_status`` only on a line that refuses it.
+``get_status`` only on a line that refuses it. The same
+per-text law (``check_text_refused_routes``) guards the
+pack configuration's assembled texts (issue #713): a
+configuration's replacement text is a store-served
+surface, and it may name the method only to refuse it,
+exactly as a bundled skill may.
 
 Issue #729 mechanized the skill's payload: the verdict
 derivation moved into ``gameright status pr-verify``,
@@ -89,6 +94,30 @@ def _command_surface_text() -> str:
     return statusprverify.SURFACE_TEXT
 
 
+def check_text_refused_routes(text: str, name: str) -> None:
+    """The refused-route law for one text, or SkillError.
+
+    Any line of ``text`` naming ``get_status`` must refuse
+    it; a mention standing as a read, an option, or a step
+    fails. ``name`` is the text's denomination in the refusal
+    (a skill's file name, or an assembled text's load).
+    """
+    for line in text.splitlines():
+        if REFUSED_METHOD in line and not any(
+            marker in line for marker in _REFUSAL_MARKERS
+        ):
+            raise SkillError(
+                f"{name}: this line names "
+                f"{REFUSED_METHOD} without refusing it: "
+                f"{line.strip()!r} — the legacy combined-status "
+                "read is a refused route for check state (it "
+                "answers total_count 0 / \"pending\" forever "
+                "where CI reports as check-runs); name it only "
+                "to refuse it, as the refusal stands on the "
+                "status pr-verify command's surface"
+            )
+
+
 def check_command_surface(text: str) -> None:
     """The command-surface half of the law, or
     SkillError: the surface must name the canonical
@@ -127,7 +156,9 @@ def check_refused_routes(
     Three halves. Every bundled skill, base or variant,
     may name ``get_status`` only on a line that refuses
     it — a mention standing as a read, an option, or a
-    step fails the store. Verify-and-merge, the reduced
+    step fails the store (the same per-text law guards
+    the pack configurations' assembled texts, through
+    ``check_text_refused_routes``). Verify-and-merge, the reduced
     skill that is the mechanized verdict's prose door,
     must still be bundled, and must name the command
     (``status pr-verify``) and the canonical read it
@@ -139,20 +170,7 @@ def check_refused_routes(
     """
     forms = list(skills) + [variants[key] for key in sorted(variants)]
     for skill in forms:
-        for line in skill.text.splitlines():
-            if REFUSED_METHOD in line and not any(
-                marker in line for marker in _REFUSAL_MARKERS
-            ):
-                raise SkillError(
-                    f"{_form_name(skill)}: this line names "
-                    f"{REFUSED_METHOD} without refusing it: "
-                    f"{line.strip()!r} — the legacy combined-status "
-                    "read is a refused route for check state (it "
-                    "answers total_count 0 / \"pending\" forever "
-                    "where CI reports as check-runs); name it only "
-                    "to refuse it, as the refusal stands on the "
-                    "status pr-verify command's surface"
-                )
+        check_text_refused_routes(skill.text, _form_name(skill))
     carrier = next(
         (skill for skill in skills if skill.name == "verify-and-merge"),
         None,

@@ -91,7 +91,7 @@
  },
  {
   "path": "packages/gameright-core/src/gameright/core/definitions.py",
-  "bytes": 85582,
+  "bytes": 86147,
   "raises": [
    {
     "from": 35011,
@@ -293,15 +293,21 @@
    },
    {
     "from": 82542,
+    "to": 83870,
+    "reason": "the doc mcp-verify landing grows definitions.py (the command's registration), mcp.py (its ACCESS classification) and test_federation.py (the expected-surface pin) \u2014 deliberate growth of this landing",
+    "issue": "#717"
+   },
+   {
+    "from": 82542,
     "to": 84254,
     "reason": "Issue #729: the pr-verify registration in definitions.py, its MCP access line in mcp.py, the amended guard law in skills.py's docstring, and the federation surface pins are the build itself",
     "issue": "#729"
    },
    {
-    "from": 82542,
-    "to": 83870,
-    "reason": "the doc mcp-verify landing grows definitions.py (the command's registration), mcp.py (its ACCESS classification) and test_federation.py (the expected-surface pin) \u2014 deliberate growth of this landing",
-    "issue": "#717"
+    "from": 83870,
+    "to": 84435,
+    "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
+    "issue": "#713"
    }
   ]
  },
@@ -573,15 +579,15 @@
    },
    {
     "from": 36490,
-    "to": 36570,
-    "reason": "Issue #729: the pr-verify registration in definitions.py, its MCP access line in mcp.py, the amended guard law in skills.py's docstring, and the federation surface pins are the build itself",
-    "issue": "#729"
-   },
-   {
-    "from": 36490,
     "to": 36585,
     "reason": "the doc mcp-verify landing grows definitions.py (the command's registration), mcp.py (its ACCESS classification) and test_federation.py (the expected-surface pin) \u2014 deliberate growth of this landing",
     "issue": "#717"
+   },
+   {
+    "from": 36490,
+    "to": 36570,
+    "reason": "Issue #729: the pr-verify registration in definitions.py, its MCP access line in mcp.py, the amended guard law in skills.py's docstring, and the federation surface pins are the build itself",
+    "issue": "#729"
    }
   ]
  },
@@ -640,8 +646,20 @@
   ]
  },
  {
+  "path": "packages/gameright-core/src/gameright/core/skillpacks.py",
+  "bytes": 14868,
+  "raises": [
+   {
+    "from": null,
+    "to": 14868,
+    "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
+    "issue": "#713"
+   }
+  ]
+ },
+ {
   "path": "packages/gameright-core/src/gameright/core/skills.py",
-  "bytes": 14570,
+  "bytes": 15125,
   "raises": [
    {
     "from": null,
@@ -660,6 +678,12 @@
     "to": 14570,
     "reason": "Issue #729: the pr-verify registration in definitions.py, its MCP access line in mcp.py, the amended guard law in skills.py's docstring, and the federation surface pins are the build itself",
     "issue": "#729"
+   },
+   {
+    "from": 14261,
+    "to": 14816,
+    "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
+    "issue": "#713"
    }
   ]
  },
@@ -1259,15 +1283,15 @@
    },
    {
     "from": 13471,
-    "to": 13543,
-    "reason": "Issue #729: the pr-verify registration in definitions.py, its MCP access line in mcp.py, the amended guard law in skills.py's docstring, and the federation surface pins are the build itself",
-    "issue": "#729"
-   },
-   {
-    "from": 13471,
     "to": 13507,
     "reason": "the doc mcp-verify landing grows definitions.py (the command's registration), mcp.py (its ACCESS classification) and test_federation.py (the expected-surface pin) \u2014 deliberate growth of this landing",
     "issue": "#717"
+   },
+   {
+    "from": 13471,
+    "to": 13543,
+    "reason": "Issue #729: the pr-verify registration in definitions.py, its MCP access line in mcp.py, the amended guard law in skills.py's docstring, and the federation surface pins are the build itself",
+    "issue": "#729"
    }
   ]
  },
@@ -1424,6 +1448,18 @@
     "to": 13221,
     "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
     "issue": "#539"
+   }
+  ]
+ },
+ {
+  "path": "packages/gameright-core/tests/test_skillpacks.py",
+  "bytes": 14745,
+  "raises": [
+   {
+    "from": null,
+    "to": 14745,
+    "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
+    "issue": "#713"
    }
   ]
  },

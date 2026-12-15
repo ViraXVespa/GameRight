@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 144 commands · sha256: 635cbc95eef13715ca534b0c99bf37b1494591040e7ae7131147fab4d42e2a78
+Producer: gameright 0.3.2 · registry: 144 commands · sha256: c0f1a552277b668fb8afb3abc6b2d2c8f413485fdc377517aa2cb420149fc4fa
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1175,6 +1175,7 @@ Arguments:
 
 - `name` (positional, str) — The skill to print whole; omit to list the bundled skills.
 - `--route` (option, str) — Serve the skills for one agent route — local, cloud or web: the list shows only the skills serving it (each line names the routes its skill serves), and a named skill prints in that route's form where a variant file stands, the result saying which form it served.
+- `--pack` (option, str) — Load through a bundled skill pack: with no skill name, list the pack's members in load order with the configuration each loads under; with a name, print that member's assembled text — its form as the pack's configuration modifies it (route selection, steps disabled or replaced), the result carrying the load record (pack, base version, form, modifications). A pack's configuration is the route authority for its members, so --pack and --route do not stand together.
 
 ### `gameright doc task`
 
