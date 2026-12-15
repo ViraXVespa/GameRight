@@ -1,163 +1,124 @@
-"""The roadmap staleness diagnosis, composed (issue #726).
+"""The roadmap regeneration diagnosis, composed (issue #726,
+re-grounded by #733).
 
-`gameright doc roadmap diagnose` performs the protocol the
+`gameright doc roadmap diagnose` performs the reading the
 retired read-roadmap-staleness skill carried as prose: the
 check under both judges (the board-reading one and the
-board-blind one, CI's), each stale surface's cause named,
-the remedy that cause prescribes, and both judges' verdicts
-stated as the pair a fix must satisfy. The shape audit
-denominated the skill mechanical — a cause→remedy table over
-causes the check itself names — so the protocol stands here
-as machinery. This module classifies the check's own problem
-lines and composes the report; `roadmap.py` runs the checks
-and applies the remedies. Nothing here reads a tree or a
-board, and a cause is never invented — an unnamed cause is
-reported indeterminate, in the check's own terms.
+board-blind one, CI's), each rendered surface's freshness
+named on its judge's own basis with the cause that separates
+the two reads, the stored-vs-derived divergence with its
+sync remedy, and the landing regeneration named as the
+freshness remedy no change owes. The shape audit denominated
+the skill mechanical, so the reading stands here as
+machinery. This module composes the report from the check's
+own outputs — its problem lines, lifted verbatim, and the
+freshness reads `_freshness` computed under each judge; a
+cause is never invented here — it arrives with the freshness
+read, keyed to the comparisons the check itself made.
 """
 
 from __future__ import annotations
 
-# The cause vocabulary, keyed to the shapes `_stale_problem`
-# in roadmap.py prints (#563): classification is a read of the
-# check's own words, never a second derivation.
+# The cause vocabulary (#563), carried on the freshness
+# reads `roadmap._freshness` computes: "board" when a surface
+# still agrees with the source as stored and only board
+# state has moved since the render; "source" when it
+# disagrees with the source itself.
 BOARD = "board"
 SOURCE = "source"
-INDETERMINATE = "indeterminate"
-MISSING = "missing"
-OTHER = "other"
 
-_BOARD_SHAPE = " is stale — the board moved under your branch"
-_SOURCE_SHAPE = " is stale — your change staled the render"
-_PLAIN_SHAPE = " is stale: run `gameright doc roadmap render`"
-_MISSING_SHAPE = " is missing: run `gameright doc roadmap render`"
-
-_CAUSE_PHRASES = {
-    BOARD: (
-        "stale — the board moved under your branch: the surfaces "
-        "agree with the source as stored, but board state has "
-        "moved since the render"
+_FRESHNESS_PHRASES = {
+    (SOURCE, "behind"): (
+        "behind the source as stored — this change's own "
+        "source edits left it behind"
     ),
-    SOURCE: (
-        "stale — your change staled the render: the surfaces "
-        "disagree with the source itself"
+    (BOARD, "behind"): (
+        "behind the board's derived state only — it agrees "
+        "with the source as stored; the lag is the stored "
+        "statuses'"
     ),
-    INDETERMINATE: (
-        "stale — no cause can be named: the derivation did not "
-        "run, so the board and source causes cannot be told apart"
-    ),
-    MISSING: "missing — no rendered surface stands",
+    (None, "behind"): "behind the source as stored",
 }
-
-
-def classify_problem(line: str) -> tuple[str, str | None]:
-    """One check problem line → (cause, subject). Any other
-    problem is OTHER with no subject — carried verbatim, with
-    no remedy named for it."""
-    if _BOARD_SHAPE in line:
-        return BOARD, line.split(" is stale — ", 1)[0]
-    if _SOURCE_SHAPE in line:
-        return SOURCE, line.split(" is stale — ", 1)[0]
-    if _PLAIN_SHAPE in line:
-        return INDETERMINATE, line.split(" is stale:", 1)[0]
-    if _MISSING_SHAPE in line:
-        return MISSING, line.split(" is missing:", 1)[0]
-    return OTHER, None
 
 
 def problems_of(found) -> list[str]:
     """The raw problem lines a check Found carries, lifted
     from its printed form (the `- ` bullets `_problems_found`
-    writes); a degraded check's appended derivation note is
-    not a bullet and never lifts."""
+    writes); a degraded check's appended derivation note and
+    its regeneration notes are not bullets and never lift."""
     if not found.fields.get("problems"):
         return []
     return [ln[2:] for ln in found.lines if ln.startswith("- ")]
 
 
-def classify(problems: list[str]) -> dict[str, list]:
-    """The problems grouped by cause: surface subjects for
-    the staleness causes, the verbatim lines for OTHER."""
-    out: dict[str, list] = {
-        BOARD: [], SOURCE: [], INDETERMINATE: [], MISSING: [],
-        OTHER: [],
-    }
-    for line in problems:
-        cause, subject = classify_problem(line)
-        out[cause].append(subject if subject is not None else line)
-    return out
+def _pending(freshness: list) -> list:
+    """The freshness entries awaiting regeneration: every
+    surface not current."""
+    return [entry for entry in freshness if entry[1] != "current"]
 
 
 def fixable(
-    causes: dict[str, list],
-    live: bool,
-    divergence: list[tuple[str, str, str]],
+    divergence: list,
+    derived_freshness: list,
+    blind_freshness: list,
+    problems: list[str],
 ) -> bool:
     """Whether `--fix` has a remedy it performs: a divergence
-    (render --sync-stored), a staled or missing surface (the
-    render), or — only offline, since a live plain line
-    separates into the named causes — an indeterminate stale
-    line (the render, the offline line's own remedy).
-    Board-movement staleness is never fixable here: its
-    remedy starts with a merge this command does not perform."""
-    if causes[BOARD]:
+    (render --sync-stored) or a surface behind or missing on
+    either judge's basis (the render). Authored-source
+    problems alone are not fixable here: the render does not
+    cure a format or citation defect, and the report names
+    them as standing instead."""
+    if problems:
         return False
-    if divergence or causes[SOURCE] or causes[MISSING]:
-        return True
-    return bool(causes[INDETERMINATE]) and not live
+    return bool(
+        divergence
+        or _pending(derived_freshness)
+        or _pending(blind_freshness)
+    )
 
 
 def _summary(
-    causes: dict[str, list],
-    divergence: list[tuple[str, str, str]],
-    derived_problems: list[str],
-    blind_problem_count: int,
+    problems: list[str],
+    divergence: list,
+    blind_pending: list,
+    derived_only: list,
     live: bool,
 ) -> str:
-    if not derived_problems and not blind_problem_count and not divergence:
+    if not problems and not divergence and not blind_pending and not derived_only:
         if live:
             return (
-                "no staleness — the surfaces agree with the state "
-                "each judge reads, and no stored status diverges"
+                "no problems and no divergence — the surfaces "
+                "stand current on both judges' bases"
             )
         return (
-            "no staleness under the board-blind judge — the only "
-            "judge that could sit; the board itself was not read, "
-            "so the state is UNMEASURED against it"
+            "no problems and no divergence under the "
+            "board-blind judge — the only judge that could "
+            "sit; the board itself was not read, so the "
+            "state is UNMEASURED against it"
         )
     parts: list[str] = []
-    if divergence and not derived_problems:
+    if problems:
         parts.append(
-            "stored-vs-derived divergence — the board-reading "
-            "judge passes this tree and the board-blind judge "
-            "fails it: the CI shape on a locally green tree"
+            f"the source carries {len(problems)} problem(s) "
+            "in authored content — the check names them below"
         )
-    if causes[BOARD]:
+    if divergence:
         parts.append(
-            f"the board moved under this branch — "
-            f"{len(causes[BOARD])} surface(s) stale against board "
-            f"state, and this change did not stale them"
+            f"stored-vs-derived divergence — "
+            f"{len(divergence)} item(s) store a status the "
+            "board has moved past"
         )
-    if causes[SOURCE] or causes[MISSING]:
-        n = len(causes[SOURCE]) + len(causes[MISSING])
+    if blind_pending:
         parts.append(
-            f"this change staled the render — {n} surface(s) "
-            f"disagree with the source itself or stand missing"
+            f"{len(blind_pending)} surface(s) await the "
+            "landing regeneration on the stored basis"
         )
-    if causes[INDETERMINATE]:
+    if derived_only:
         parts.append(
-            f"{len(causes[INDETERMINATE])} surface(s) stale "
-            f"against the stored state, cause unnamed — the "
-            f"derivation did not run"
-        )
-    if divergence and derived_problems:
-        parts.append(
-            f"and {len(divergence)} stored status(es) diverge "
-            f"from the board"
-        )
-    if causes[OTHER]:
-        parts.append(
-            f"the check also reports {len(causes[OTHER])} "
-            f"problem(s) that are not staleness"
+            f"{len(derived_only)} surface(s) stand behind "
+            "the board's derived state only — the stored "
+            "statuses lag, not the surfaces"
         )
     return "; ".join(parts)
 
@@ -171,29 +132,45 @@ def compose(
     derived_problems: list[str],
     blind_status: str,
     blind_problem_count: int,
-    divergence: list[tuple[str, str, str]],
-) -> tuple[list[str], str, dict, dict[str, list]]:
-    """The diagnosis: (lines, status, fields, causes).
+    divergence: list,
+    derived_freshness: list,
+    blind_freshness: list,
+) -> tuple[list[str], str, dict]:
+    """The diagnosis: (lines, status, fields).
 
-    The verdict mirrors `check`'s discipline: PASS when both
-    judges stand green and nothing diverges; INFO when the
-    board could not be read and the one judge that sat found
-    nothing (never a silent PASS over unread reality); FAIL
-    otherwise. The board-blind judge stands green at PASS, or
-    at INFO with zero problems — its degraded clean verdict."""
-    causes = classify(derived_problems)
-    green = (
-        not derived_problems and not blind_problem_count
-        and not divergence
-    )
-    if green:
-        status = "PASS" if (live or not cited) else "INFO"
-    else:
+    The verdict: FAIL when either judge reports a problem in
+    the authored source, or a stored-vs-derived divergence
+    stands (authored source data the board has moved past —
+    its remedy is the sync bridge, and the diagnosis names
+    it); INFO when the board could not be read and nothing
+    stands against the tree (never a silent PASS over unread
+    reality); PASS otherwise. A surface behind or missing is
+    NOT a verdict input (#733): its freshness is the landing
+    regeneration's office — the diagnosis reports it per
+    judge, on each judge's own basis, so the pair of reads
+    shows exactly what the landing will refresh and what
+    only the stored statuses lag on."""
+    problems = derived_problems
+    blind_pending = _pending(blind_freshness)
+    # A surface behind on the stored basis is listed once,
+    # on the landing basis; a surface behind only on the
+    # derived basis is the divergence's face, listed apart.
+    listed_on_stored = {
+        subject for subject, _state, _cause in blind_pending
+    }
+    derived_only = [
+        entry for entry in _pending(derived_freshness)
+        if entry[0] not in listed_on_stored
+    ]
+    if problems or divergence:
         status = "FAIL"
+    elif not live and cited:
+        status = "INFO"
+    else:
+        status = "PASS"
     lines = [
         "diagnosis: " + _summary(
-            causes, divergence, derived_problems,
-            blind_problem_count, live,
+            problems, divergence, blind_pending, derived_only, live
         )
     ]
     if live:
@@ -212,56 +189,75 @@ def compose(
             f"- item {iid}: stored '{old}' -> derived '{new}'"
             for iid, old, new in divergence
         ]
-    for cause in (BOARD, SOURCE, MISSING, INDETERMINATE):
-        for subject in causes[cause]:
-            lines.append(f"- {subject}: {_CAUSE_PHRASES[cause]}")
-    for line in causes[OTHER]:
-        lines.append(f"- not staleness: {line}")
-    if causes[BOARD]:
+    # The cause a behind surface carries is the derived
+    # judge's read of it (the blind read separates no causes);
+    # a surface listed on the stored basis still names the
+    # cause the board-reading judge found for it.
+    cause_by_subject = {
+        subject: cause
+        for subject, state, cause in derived_freshness
+        if state == "behind"
+    }
+    for subject, state, _cause in blind_pending:
+        if state == "missing":
+            lines.append(
+                f"- {subject}: not rendered — the landing "
+                "regeneration writes it"
+            )
+        else:
+            cause = cause_by_subject.get(subject) if live else None
+            lines.append(
+                f"- {subject}: "
+                + _FRESHNESS_PHRASES[(cause, "behind")]
+            )
+    for subject, _state, _cause in derived_only:
         lines.append(
-            "remedy (board movement): merge the base branch in "
-            "and run `gameright doc roadmap render` — the merge "
-            "is a git act this command does not perform"
+            f"- {subject}: "
+            + _FRESHNESS_PHRASES[(BOARD, "behind")]
         )
-    if causes[SOURCE] or causes[MISSING]:
-        lines.append(
-            "remedy (staled render): run `gameright doc roadmap "
-            "render` and review the refreshed surfaces as part "
-            "of this change"
-        )
+    for line in problems:
+        lines.append(f"- source problem: {line}")
     if divergence:
         lines.append(
             "remedy (divergence): run `gameright doc roadmap "
             "render --sync-stored` to bring the stored statuses "
             "along with the render"
         )
-    if causes[INDETERMINATE]:
+    if blind_pending:
         lines.append(
-            "remedy: none can be named until the board can be "
-            "read — re-run where `gh` can read the board, and "
-            "the causes separate"
+            "remedy (regeneration): none owed in this change — "
+            "the auto-render regenerates the surfaces at "
+            "landing, verified idempotent on the landed tree; "
+            "run `gameright doc roadmap render` here only to "
+            "refresh them inside this change"
         )
-    if causes[OTHER]:
+    if problems:
         lines.append(
-            "the non-staleness problem(s) stand as the check "
-            "states them; diagnose names no remedy for them"
+            "the source problem(s) stand as the check states "
+            "them; diagnose names no remedy for them"
         )
+    derived_pending = _pending(derived_freshness)
     if live:
         lines.append(
             f"judges: the board-reading judge stands "
-            f"{derived_status} ({len(derived_problems)} "
-            f"problem(s)); the board-blind judge stands "
-            f"{blind_status} ({blind_problem_count} problem(s)) "
-            "— the pair a fix must satisfy together"
+            f"{derived_status} ({len(problems)} problem(s), "
+            f"{len(derived_pending)} surface(s) awaiting "
+            f"regeneration); the board-blind judge stands "
+            f"{blind_status} ({blind_problem_count} problem(s), "
+            f"{len(blind_pending)} surface(s) awaiting "
+            "regeneration) — the pair a fix must satisfy together"
         )
     else:
         lines.append(
             f"judges: only the board-blind judge could sit; it "
             f"stands {derived_status} "
-            f"({len(derived_problems)} problem(s))"
+            f"({len(problems)} problem(s), "
+            f"{len(blind_pending)} surface(s) awaiting "
+            "regeneration)"
         )
     fields = {
-        "problems": len(derived_problems),
+        "problems": len(problems),
         "divergence": len(divergence),
+        "regen": len(blind_pending),
     }
-    return lines, status, fields, causes
+    return lines, status, fields

@@ -238,17 +238,19 @@ it is the setup gate this page opened with.
 
 ### Keeping generated surfaces fresh: the auto-render
 
-The checks catch a stale generated surface on a pull request —
-but detection alone leaves a window: merge a change to
-`design/roadmap.yaml` without rendering, and the default branch
-sits stale (ROADMAP.md, the README block and
-roadmap-badge.json out of step with their source) until someone
-renders by hand. Stale generated files are also merge-conflict
-bait: two branches carrying different renders of the same source
-collide on files neither author really edited.
+Generated surfaces are derived content, and derived content
+pays no adjudication: the PR checks never fail a change for a
+render that is behind its source — `doc roadmap check` names
+each behind surface as a regeneration note and passes (it
+still fails the source's own defects). Freshness is instead
+the landing's office. Merge a change to `design/roadmap.yaml`
+without rendering, and the default branch's surfaces
+(ROADMAP.md, the README block and roadmap-badge.json) sit
+behind their source until the auto-render regenerates them —
+mechanically, on the push itself.
 
-`gameright setup ci --auto-render` closes the window. Beside the
-checks workflow it generates a second workflow,
+`gameright setup ci --auto-render` is that regeneration.
+Beside the checks workflow it generates a second workflow,
 `.github/workflows/gameright-autorender.yml` — separate so the
 checks workflow stays read-only and the one workflow that writes
 is small, carries `contents: write` alone, and can be deleted
@@ -260,25 +262,30 @@ python3 -m gameright.core.cisetup autorender --root . --branch <branch>
 ```
 
 The runner re-renders the tree's generated surfaces (today: the
-roadmap render), and if rendering changed anything it commits
-the regenerated files back — `Regenerate surfaces (gameright
-setup ci)` — and pushes. If the tree was already fresh it no-ops,
-which is the loop guard: the workflow's own push re-triggers it,
-the re-run finds nothing to commit, and the chain stops. It
-refuses, in plain words, over a tree with uncommitted changes of
-its own: its commit holds regenerated files and nothing else.
+roadmap render) **twice**: the second pass must change nothing
+the first did not already settle — the same changed paths, byte
+for byte — or the run fails and commits nothing. That is the
+verification the old per-PR freshness tax approximated, moved
+to where it belongs: the regeneration is proved idempotent on
+the landed tree itself. If the passes settle and rendering
+changed anything, it commits the regenerated files back —
+`Regenerate surfaces (gameright setup ci)` — and pushes. If the
+tree was already fresh it no-ops, which is the loop guard: the
+workflow's own push re-triggers it, the re-run finds nothing to
+commit, and the chain stops. It refuses, in plain words, over a
+tree with uncommitted changes of its own: its commit holds
+regenerated files and nothing else.
 
-So the pair divides the work: **the PR checks catch staleness
-before it merges; the auto-render means the default branch is
-never stale after it merges**, and generated files stop being
-merge-conflict bait. One case remains, and it is a
-thirty-second fix: two live branches that both change the source
-and render can still conflict on the generated files when they
-merge. Resolve it the way the stale check tells you —
-after merging the source, run the render once
-(`gameright doc roadmap render`) and commit the result; the
-conflict was never in the generated files, only in which render
-of the merged source is current.
+So the pair divides the work: **the PR checks judge the
+authored content; the auto-render owns the derived content's
+freshness**, and the default branch is never behind for longer
+than the push that landed the change. One case remains, and it
+is a thirty-second fix: two live branches that both change the
+source and render can still conflict on the generated files
+when they merge. Resolve it by re-rendering the merged source
+once (`gameright doc roadmap render`) and committing the
+result; the conflict was never in the generated files, only in
+which render of the merged source is current.
 
 Other CI systems: the runner is one command (above). Run it from
 a job that fires on pushes to the default branch, in a checkout

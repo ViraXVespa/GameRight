@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
@@ -104,6 +105,7 @@ class AutoRenderRunTests(unittest.TestCase):
         self.assertFalse((tree.work / "ROADMAP.md").exists())
         found = auto_render_run(tree.work, branch="main")
         self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn("Idempotence verified", "\n".join(found.lines))
         self.assertEqual(found.fields["committed"], 1)
         self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
         self.assertTrue((tree.work / "ROADMAP.md").is_file())
@@ -144,6 +146,40 @@ class AutoRenderRunTests(unittest.TestCase):
         self.assertEqual(found.fields["committed"], 0)
         self.assertEqual(tree.remote_count(), count)
 
+    def test_a_render_that_never_settles_fails_and_commits_nothing(self):
+        # #733: the landing verification is idempotence on the
+        # landed tree. A render whose second pass moves its own
+        # output again is not a landing — the run FAILs and
+        # commits nothing, however fresh the first pass looked.
+        tree = self.roadmap_tree()
+        count = tree.remote_count()
+        calls = {"n": 0}
+        real_main = cli.main
+
+        def restless_main(argv, **kwargs):
+            code = real_main(argv, **kwargs)
+            if list(argv[:3]) == ["doc", "roadmap", "render"]:
+                calls["n"] += 1
+                doc = tree.work / "ROADMAP.md"
+                doc.write_text(
+                    doc.read_text(encoding="utf-8")
+                    + f"pass {calls['n']} moved this again\n",
+                    encoding="utf-8",
+                )
+            return code
+
+        with mock.patch.object(cli, "main", restless_main):
+            found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["error"], "render-not-idempotent")
+        joined = "\n".join(found.lines)
+        self.assertIn("did not settle", joined)
+        self.assertIn("unsettled: ROADMAP.md", joined)
+        # Nothing committed, nothing pushed; the moved files sit
+        # in the working tree, uncommitted.
+        self.assertEqual(tree.remote_count(), count)
+        self.assertIn("ROADMAP.md", cisetup._changed_paths(tree.work))
+
     def test_dirty_tree_is_a_refusal(self):
         tree = self.roadmap_tree()
         head_before = git(tree.work, "rev-parse", "HEAD")
@@ -173,6 +209,61 @@ class AutoRenderRunTests(unittest.TestCase):
         self.assertEqual(code, 0, stream.getvalue())
         self.assertIn("RESULT PASS", stream.getvalue())
         self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
+
+
+CODE_MAP_STALE = (
+    "# Live code map\n\n"
+    "| System | Live files |\n"
+    "|--------|------------|\n"
+    "| Alpha | `scripts/a.gd` |\n"
+)
+
+
+class CodeMapRenderRunTests(unittest.TestCase):
+    """Issue #734: the auto-render keeps the code map's ticks
+    fresh on the default branch — a stale map is synced and
+    committed back, and the bot's own push re-running the
+    workflow no-ops."""
+
+    def setUp(self):
+        ids = {c.id for c in load_registry().commands()}
+        if "doc code-map" not in ids:
+            self.skipTest("doc toolset not installed in this environment")
+        self._trees = []
+        self.addCleanup(self._close_trees)
+
+    def _close_trees(self):
+        for tree in self._trees:
+            tree.close()
+
+    def make_git_tree(self, files):
+        tree = GitTree(files)
+        self._trees.append(tree)
+        return tree
+
+    def test_a_stale_map_is_synced_committed_and_pushed(self):
+        tree = self.make_git_tree(
+            {
+                "design/code-map.md": CODE_MAP_STALE,
+                "scripts/a.gd": "extends Node\n",
+                "scripts/a2.gd": "extends Node\n",
+            }
+        )
+        found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["committed"], 1)
+        self.assertEqual(found.fields["renders"], "code-map")
+        self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
+        text = (tree.work / "design" / "code-map.md").read_text(encoding="utf-8")
+        self.assertIn("`a2.gd`", text)
+        self.assertEqual(cisetup._changed_paths(tree.work), [])
+        # The re-run over the bot's own push no-ops.
+        count = tree.remote_count()
+        second = auto_render_run(tree.work, branch="main")
+        self.assertEqual(second.status, "PASS", second.lines)
+        self.assertEqual(second.fields["committed"], 0)
+        self.assertEqual(tree.remote_count(), count)
+
 
 if __name__ == "__main__":
     unittest.main()

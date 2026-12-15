@@ -19,6 +19,14 @@ system to reconcile the PR itself:
   from the landing step's own plan (``changelogland``),
   anchored at the base ref (#564) — the plan the
   landing loop itself will judge by;
+- reconcile the code map at landing, when the merge
+  conflicts on it (issue #734): the two sides' rows are
+  unioned where their text outside the ticks agrees,
+  and the map's own sync re-derives the ticks over the
+  merged tree — what the sync leaves standing is named
+  on the record, and a union the rows' prose cannot
+  support is a content conflict, flagged like any
+  other;
 - push, and let CI re-settle on the reconciled head;
 - record the act on the PR, with its evidence.
 
@@ -63,16 +71,25 @@ BASELINE_CHECKS = {
     "script-cap-baseline.json": "script-cap",
 }
 ENTRY_PREFIX = changelog.UNRELEASED_REL + "/"
+CODE_MAP_REL = "design/code-map.md"
 RECONCILED = "reconciled"
 RECONCILED_TITLE = "reconciled: base merged in"
 CORRECTION_COMMIT = (
     "watch: reconciliation corrections — baselines "
     "re-derived at landing, changelog label corrected"
 )
+MAP_COMMIT = (
+    "watch: reconciliation corrections — code map "
+    "re-synced at landing"
+)
 
 
 def _is_baseline(path: str) -> bool:
     return path.startswith("design/") and path.rsplit("/", 1)[-1] in BASELINE_CHECKS
+
+
+def _is_code_map(path: str) -> bool:
+    return path == CODE_MAP_REL
 
 
 def _is_entry(path: str) -> bool:
@@ -217,6 +234,65 @@ def _union_baseline(ours: str, theirs: str) -> str | None:
                     seen.add(key)
     rows = [merged[path] for path in sorted(merged)]
     return json.dumps(rows, indent=1) + "\n"
+
+
+def _map_row(line: str) -> tuple[str, str] | None:
+    """One code-map row line, read minimally (the map's
+    own parser lives in gameright-doc, which core cannot
+    import): (system, the row's text outside its ticks) —
+    the authored prose the union judges by — or None for
+    any other line (prose, the header, the separator)."""
+    stripped = line.strip()
+    if not stripped.startswith("|"):
+        return None
+    cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+    if len(cells) < 2 or not cells[0] or cells[0].lower() == "system":
+        return None
+    if all(set(cell) <= set("-: ") for cell in cells):
+        return None
+    prose = "".join(
+        part for i, part in enumerate(cells[1].split("`")) if i % 2 == 0
+    )
+    return cells[0], " ".join(prose.split())
+
+
+def _union_map_text(ours: str, theirs: str) -> str | None:
+    """The union of two conflicting code-map versions
+    (issue #734): ours' text, with the rows only theirs
+    carries appended after ours' last row — sound only
+    when everything outside the ticks agrees: the
+    non-row lines identical, and every shared row's
+    prose outside its ticks the same on both sides. The
+    ticks themselves are not judged here at all — the
+    landing sync re-derives them over the merged tree,
+    which is what makes the union safe. None when the
+    authored text differs: the merge then judges it a
+    content conflict, like any other prose collision."""
+    def split(text: str):
+        lines = text.split("\n")
+        rows: dict[str, tuple[int, str]] = {}
+        for i, line in enumerate(lines):
+            row = _map_row(line)
+            if row is not None:
+                rows[row[0]] = (i, row[1])
+        return lines, rows
+
+    o_lines, o_rows = split(ours)
+    t_lines, t_rows = split(theirs)
+    o_rest = [line for i, line in enumerate(o_lines) if i not in {i for i, _ in o_rows.values()}]
+    t_rest = [line for i, line in enumerate(t_lines) if i not in {i for i, _ in t_rows.values()}]
+    if o_rest != t_rest:
+        return None
+    for system, (_i, prose) in t_rows.items():
+        if system in o_rows and o_rows[system][1] != prose:
+            return None
+    extra = [t_lines[t_rows[system][0]] for system in t_rows if system not in o_rows]
+    if not extra:
+        return ours
+    if not o_rows:
+        return None
+    last = max(i for i, _ in o_rows.values())
+    return "\n".join(o_lines[: last + 1] + extra + o_lines[last + 1:])
 
 
 def _landing_plan(git: Git, base_ref: str, branch_entries: list[str]):
@@ -369,6 +445,41 @@ def default_rederive(checkout, landing_with: str | None = None) -> tuple[list[st
     return derived, skipped, None
 
 
+def default_sync_map(checkout) -> tuple[int, str | None]:
+    """#734's seam: run the code map's own landing sync
+    (``gameright doc code-map sync``) over the merged
+    tree, the same dispatch default_rederive uses for
+    the baseline saves. Returns (standing, refusal):
+    the count of items the sync left standing for a
+    decision (named on the act's record), and a refusal
+    when the sync itself fails — the act flags it
+    rather than pushing past it. A tree with no map
+    reconciles trivially: (0, None), no dispatch."""
+    root = Path(checkout).expanduser()
+    if not (root / CODE_MAP_REL).is_file():
+        return 0, None
+    cli = Path(sys.executable).with_name("gameright")
+    program = [str(cli)] if cli.exists() else ["gameright"]
+    proc = subprocess.run(
+        [*program, "doc", "code-map", "sync", "--root", str(root)],
+        cwd=root, capture_output=True, text=True,
+    )
+    if proc.returncode != 0 or "RESULT FAIL" in proc.stdout:
+        lines = [line for line in proc.stdout.splitlines() if line.strip()]
+        tail = lines[-1] if lines else "no output"
+        return 0, f"the code-map sync at landing refused: {tail}"
+    standing = 0
+    for line in proc.stdout.splitlines():
+        if line.startswith("RESULT"):
+            for token in line.split():
+                if token.startswith("standing="):
+                    try:
+                        standing = int(token.split("=", 1)[1])
+                    except ValueError:
+                        standing = 0
+    return standing, None
+
+
 def default_record(repo: str, pr: int, text: str) -> bool:
     """The act's record on the PR: one comment carrying
     the act and its evidence, the way a desk's acts
@@ -392,7 +503,8 @@ def _flag_failure(state, entry, sha, flag, issue, events, now) -> dict:
 
 
 def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
-                  correct_label=None, record=None, now=None) -> tuple[list[dict], dict]:
+                  correct_label=None, record=None, now=None,
+                  sync_map=None) -> tuple[list[dict], dict]:
     """Perform the reconciliation for one registered
     PR whose settled-green head stands conflicting.
     Returns (events, outcome): the events the act fires
@@ -447,9 +559,13 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
     if pre != sha:
         return events, {"acted": False, "reason": "head-moved", "head": pre}
 
+    if sync_map is None:
+        sync_map = default_sync_map
     branch_entries = [p for p in git.diff_names(base_ref, "HEAD") if _is_entry(p)]
     corrections = correct_label(git, base_ref, branch_entries)
     applied: set[str] = set()
+    map_unioned = False
+    map_standing = 0
     merged, conflicts = git.merge(base_ref)
     if not merged:
         stages = git.conflicted()
@@ -457,6 +573,12 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             path for path in conflicts
             if not _is_baseline(path)
             and not (_is_entry(path) and stages.get(path) == {2, 3})
+            # The map is taken by union whenever both sides'
+            # versions stand (stages 2 and 3 — a modify/modify
+            # carries stage 1 beside them, an add/add does not);
+            # a delete against a modify leaves one side absent,
+            # and that is a content conflict like any other.
+            and not (_is_code_map(path) and stages.get(path, set()) >= {2, 3})
         ]
         if content:
             git.abort_merge()
@@ -482,6 +604,29 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                     return events, outcome
                 git.write(path, union)
                 git.add(path)
+            elif _is_code_map(path):
+                # Both stage texts are read before the write
+                # clears the stages, as with the entries below.
+                ours_text = git.stage_text(path, 2)
+                theirs_text = git.stage_text(path, 3)
+                union = (
+                    _union_map_text(ours_text, theirs_text)
+                    if ours_text is not None and theirs_text is not None
+                    else None
+                )
+                if union is None:
+                    git.abort_merge()
+                    outcome = _flag_failure(
+                        state, entry, sha, watchverdict.FLAG_CONTENT_CONFLICT,
+                        f"the code map at {path} conflicted in a shape the "
+                        "landing sync cannot reconcile (the rows' text "
+                        "outside the ticks differs between the two sides)",
+                        events, now,
+                    )
+                    return events, outcome
+                git.write(path, union)
+                git.add(path)
+                map_unioned = True
             else:  # an entry add/add: the landed entry keeps the name;
                 # the branch's entry takes its corrected label. Both
                 # stage texts are read before the add clears the stages.
@@ -497,6 +642,23 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         if not git.commit_no_edit():
             watchverdict.note_reconcile_failure(state, repo, pr, "act-failed", now)
             return events, {"acted": False, "reason": "commit-failed"}
+        if map_unioned:
+            # The union settled the rows' authored text; the
+            # sync now re-derives the ticks over the merged
+            # tree, and its changes commit as the act's own
+            # correction, before the push.
+            map_standing, refusal = sync_map(git.root)
+            if refusal is not None:
+                outcome = _flag_failure(
+                    state, entry, sha, watchverdict.FLAG_CONTENT_CONFLICT,
+                    refusal, events, now,
+                )
+                return events, outcome
+            if git.dirty():
+                git.add_all()
+                if not git.commit(MAP_COMMIT):
+                    watchverdict.note_reconcile_failure(state, repo, pr, "act-failed", now)
+                    return events, {"acted": False, "reason": "commit-failed"}
     elif git.rev_parse("HEAD") == pre:
         return events, {"acted": False, "reason": "already-up-to-date"}
 
@@ -540,6 +702,12 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             "- baselines re-derived at landing (the checks' own saves over "
             "the merged tree): " + ", ".join(derived)
         )
+    if map_unioned:
+        lines.append(
+            "- code map reconciled at landing: the conflicting map's "
+            "rows were unioned and its ticks re-synced over the merged "
+            f"tree ({map_standing} item(s) left standing for a decision)"
+        )
     for old, new in renames + [(o, corrections[o]) for o in sorted(applied)]:
         lines.append(f"- changelog label corrected: {old} → {new} (the chain moved)")
     lines.append(f"- new head: {new_head} — CI re-settles on the reconciled head.")
@@ -564,6 +732,8 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         "source": "reconcile-act",
         "fired_at": watchverdict._iso(now),
     })
+    if map_unioned:
+        events[-1]["codemap_standing"] = map_standing
     outcome = {"acted": True, "head": new_head, "recorded": recorded}
     return events, outcome
 

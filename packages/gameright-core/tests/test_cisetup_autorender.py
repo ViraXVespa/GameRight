@@ -55,6 +55,10 @@ class AutoRenderRenderTests(unittest.TestCase):
             "python3 -m gameright.core.cisetup autorender --root .", text
         )
 
+    def test_autorender_header_names_the_code_map_sync(self):
+        text = render_autorender_workflow("9.9.9")
+        self.assertIn("doc code-map sync", text)
+
 
 class AutoRenderBuildTests(unittest.TestCase):
     def test_auto_render_writes_both_files(self):
@@ -83,6 +87,28 @@ class AutoRenderBuildTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["changed"], 1)
         self.assertTrue(any("no surface with a render" in line for line in found.lines))
+
+    def test_a_code_map_only_tree_earns_the_auto_render(self):
+        # Issue #734: the code map is a renderable surface — a
+        # tree carrying nothing renderable but the map still
+        # gets the pair, and the report names the sync.
+        files = {
+            "design/code-map.md": (
+                "# Live code map\n\n"
+                "| System | Live files |\n"
+                "|--------|------------|\n"
+                "| Alpha | `scripts/a.gd` |\n"
+            )
+        }
+        with make_tree(files) as root:
+            found = build_ci(Path(root), auto_render=True)
+            self.assertTrue((Path(root) / AUTORENDER_WORKFLOW_REL).exists())
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["changed"], 2)
+        self.assertTrue(
+            any("code-map: doc code-map sync" in line for line in found.lines),
+            found.lines,
+        )
 
     def test_auto_render_pair_refusal_writes_neither(self):
         with make_tree(FULL_TREE_FILES) as root:

@@ -400,7 +400,7 @@ is written, a write that fails mid-transaction reports exactly
 which legs landed, and the run finishes by running
 `gameright prove load-graph` over its own work.
 
-## `gameright doc code-map <check|row|patch|sweep>`
+## `gameright doc code-map <check|row|patch|sync|sweep>`
 
 The demo's `docs.py code-map`, ported on Vira's ruling that code-map
 and its load-graph tooling belong in the tools system. The target
@@ -420,6 +420,7 @@ finding enforces.
 gameright doc code-map check --root ~/path/to/game-repo
 gameright doc code-map row --path scripts/foo/bar.gd --root ~/path/to/game-repo
 gameright doc code-map patch --system Debug --add scripts/x.gd --root ~/path/to/game-repo
+gameright doc code-map sync --root ~/path/to/game-repo
 gameright doc code-map sweep --system Dungeon --root ~/path/to/game-repo
 ```
 
@@ -428,7 +429,13 @@ tree's code roots — `scripts/`, `tools/data/` by default, or the
 top-level `code_roots` list the tree declares in
 `design/routes.yaml`) against the rows — a script counting as
 covered only by its exact listed path or a folder tick above it —
-UNMAPPED / MISSING / DUPLICATE, with the fix named for each; when the
+UNMAPPED / MISSING / DUPLICATE. The rows are authored, but the
+tick coverage is derived from the tree, so since issue #734 the
+UNMAPPED and MISSING findings are regeneration notes, not
+failures: they are the landing sync's input, named so the drift
+stays visible, and the check fails only on what regeneration
+cannot take — a DUPLICATE (which row owns a file is a decision),
+a missing or unreadable map, unreadable code roots. When the
 roots hold no live code at all, `check` reports INFO saying so rather
 than passing over an empty universe; `row` prints the one row for a script path or system name
 instead of reading the whole ~21 KB map; `patch` mutates one row
@@ -438,7 +445,18 @@ nothing) with the demo's tick-placement rules and its
 BOM/EOL-preserving write discipline — it cannot create a row: a
 system with no row yet, the first system or any new one, gets its
 row written into the table by hand, and `patch` maintains it from
-there; `sweep` prints a per-system coverage checklist. Validated against the
+there; `sync` is the landing regeneration: it removes MISSING
+ticks and joins each UNMAPPED file to the one row that lists
+files in its folder (a rename lands as the remove and the add),
+verifies its own reconciliation by re-diffing the rewritten
+map, and leaves standing, named, what only a decision can
+settle — a DUPLICATE's owner, a file whose folder no row claims
+or two rows claim, a file whose name another row already lists
+under a different path. It runs at landing — the auto-render on
+push to the default branch and the watcher's reconcile act when
+a merge conflicts on the map — so a PR no longer hand-carries
+the map's derived diff; the authored remainder is the
+`author-code-map-row` skill's province. `sweep` prints a per-system coverage checklist. Validated against the
 frozen demo: check reproduces the demo tool's verdict exactly
 (593 scripts, all mapped), a patch applied by both tools to scratch
 copies of the demo's map is byte-identical, and sweep reproduces the
@@ -630,9 +648,9 @@ until the stretch phase, then stretch work. It is a **fussy
 estimation** by design — it counts pieces, not difficulty; an
 item's weight flows through one function (default 1) so
 difficulty ratings can land later without a rewrite. The pace
-section of `ROADMAP.md` is a dated snapshot: it is exempt from
-the staleness check (everything else in the file is checked as
-before), and re-rendering refreshes it.
+section of `ROADMAP.md` is a dated snapshot: it never counts
+as the document being behind (everything else in the file is
+read as before), and the landing regeneration refreshes it.
 
 **Conditional subgroups.** Within a group, the open work in
 `ROADMAP.md`'s what-remains list and in `list` output renders
@@ -788,7 +806,7 @@ the surfaces against the source's **stored** statuses. A
 render that publishes a derived state over a disagreeing
 stored status therefore used to pass locally and fail in CI
 as "stale", with the cause nowhere on the render's own
-output. Now the render lists every such item with both
+output. The render lists every such item with both
 states — stored and derived — and names the consequence and
 the remedy, at the moment the divergence is created.
 `render --sync-stored` is the remedy in the same command:
@@ -796,9 +814,14 @@ the derived statuses are written into
 `design/roadmap.yaml` through the same in-place edit
 machinery as `set`/`sync`, each change named on the output,
 so the source both judges read stores the states the
-surfaces carry and the check passes under either judge.
-Without the flag, a render never writes a stored status —
-the naming is the whole intervention, and the divergence
-stays a decision for the operator. A `--sync-stored` render
-whose board cannot be read brings nothing along and says
-so; the source stands as stored.
+surfaces carry. Since the regeneration-at-landing rework
+(#733) the check itself no longer fails a surface for being
+behind on either basis — freshness is a regeneration note,
+denominated on the sitting judge's own basis — and the
+divergence is the one disagreement that still fails, under
+`diagnose`: it is authored source data, and no regeneration
+settles it. Without the flag, a render never writes a stored
+status — the naming is the whole intervention, and the
+divergence stays a decision for the operator. A
+`--sync-stored` render whose board cannot be read brings
+nothing along and says so; the source stands as stored.

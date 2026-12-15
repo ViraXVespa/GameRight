@@ -598,20 +598,26 @@ it):
 `gameright doc code-map check --root .` diffs the map against
 the live code files — `.gd` and `.py` — under the code roots
 (`scripts/` and `tools/data/` unless the tree declares its
-own, above): UNMAPPED, MISSING, DUPLICATE, with the fix named
-for each. A Python codebase maps its modules the same way —
+own, above): UNMAPPED, MISSING, DUPLICATE. The tick coverage
+is derived from the tree, so UNMAPPED and MISSING are named
+as regeneration notes — the landing sync's input — and the
+check fails only on a DUPLICATE, whose owner is a decision.
+A Python codebase maps its modules the same way —
 the rows name `.py` files and the diff covers them. If the
 roots hold no live code at all, the result is INFO
 saying so — never a PASS over an empty universe.
 Remember rule 3: with no map at all, this command **fails**
 (`error=missing-code-map`) rather than degrading — that
 failure is the signal to author the first table, which for
-most projects is a few rows. Upkeep is one command per change
-(`gameright doc code-map patch --system Player --add
-scripts/ui.gd --root .`) — patch maintains rows that exist;
-it cannot create the first one, which is authored by hand
-like the table above — and `look context` reads the map
-once it exists.
+most projects is a few rows. Upkeep is the landing sync's
+(`gameright doc code-map sync --root .` reconciles the
+ticks mechanically, and the auto-render runs it on push to
+the default branch); `gameright doc code-map patch --system
+Player --add scripts/ui.gd --root .` is for placing a file
+in a row other than its folder's owner — patch maintains
+rows that exist; it cannot create the first one, which is
+authored by hand like the table above — and `look context`
+reads the map once it exists.
 
 A *system* is one part of the project with a job of its
 own — the files that work together on one capability. A
@@ -1095,7 +1101,8 @@ repo:
   `design/roadmap.yaml` holds the plan — laid down by
   `doc roadmap init`, rendered to `ROADMAP.md`, the README
   block, and the badge — and `doc roadmap check` holds the
-  renders true. A project adopting fully plans in it; the
+  source true while the auto-render keeps the renders fresh
+  at landing. A project adopting fully plans in it; the
   surface is engine-free and is adopted exactly as a game
   adopts it.
 - **The remaining doc surfaces are adopted wholesale**:

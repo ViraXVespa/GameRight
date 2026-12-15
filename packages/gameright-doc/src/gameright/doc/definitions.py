@@ -138,14 +138,14 @@ def register(registry: Registry) -> None:
         Command(
             name="code-map",
             group="doc",
-            help="The design/code-map.md table: check coverage, print a row, patch a row, sweep a system.",
+            help="The design/code-map.md table: check coverage, print a row, patch a row, sync the map with the tree, sweep a system.",
             handler="gameright.doc.codemap:code_map",
             args=(
                 Arg(
                     "action",
                     kind="positional",
-                    help="What to do: diff live scripts against the map (check), print one row (row), patch one row (patch), or print a coverage checklist (sweep).",
-                    choices=("check", "row", "patch", "sweep"),
+                    help="What to do: diff live scripts against the map (check; a stale map is named as the landing sync's input, not a failure — a duplicate still fails), print one row (row), patch one row (patch), reconcile the map's ticks with the live tree mechanically (sync; the landing regeneration — a missing tick is removed, an unmapped file joins its folder's owner row, duplicates and ownerless files stand named for a decision), or print a coverage checklist (sweep).",
+                    choices=("check", "row", "patch", "sync", "sweep"),
                 ),
                 root_arg,
                 Arg("path", help="Row only: a script path or a system name to print the row for."),
@@ -153,7 +153,7 @@ def register(registry: Registry) -> None:
                 Arg("add", help="Patch: comma-separated live paths to add to the row (the demo's repeatable --add, respelled)."),
                 Arg("remove", help="Patch: comma-separated listed paths to remove from the row."),
                 Arg("rename", help="Patch: comma-separated old=new path renames within the row."),
-                Arg("dry-run", kind="flag", help="Patch: print what would change; write nothing."),
+                Arg("dry-run", kind="flag", help="Patch/sync: print what would change; write nothing."),
             ),
         )
     )
@@ -168,7 +168,7 @@ def register(registry: Registry) -> None:
                 Arg(
                     "action",
                     kind="positional",
-                    help="What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render; a render that publishes derived states diverging from the stored statuses names each one, and --sync-stored brings the stored statuses along in the same render), validate source and freshness (check), diagnose a staleness failure (diagnose; the check run under both judges — the board-reading one and the board-blind one — with each stale surface's cause and its prescribed remedy named, and the stored-vs-derived divergence listed; --fix applies the remedies the command performs and re-runs both judges), reconcile the roadmap with the repo's GitHub issues, read-only (issues), pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing), or assemble one code-map row's door-batch packet (batch; --row names the row).",
+                    help="What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render; a render that publishes derived states diverging from the stored statuses names each one, and --sync-stored brings the stored statuses along in the same render), validate the source (check; a rendered surface behind the source is named as a regeneration note denominated on the sitting judge's own basis, never a failure — the landing regeneration refreshes it), diagnose the surfaces' state (diagnose; the check run under both judges — the board-reading one and the board-blind one — with each surface's freshness and cause named on each judge's basis, and the stored-vs-derived divergence listed as the one failure a render cannot settle; --fix applies the remedies the command performs and re-runs both judges), reconcile the roadmap with the repo's GitHub issues, read-only (issues), pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing), or assemble one code-map row's door-batch packet (batch; --row names the row).",
                     choices=("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "diagnose", "issues", "sync", "batch"),
                 ),
                 root_arg,
