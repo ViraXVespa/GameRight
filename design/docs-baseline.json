@@ -295,7 +295,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 14758,
+    "bytes": 16021,
     "raises": [
       {
         "from": null,
@@ -305,13 +305,19 @@
       },
       {
         "from": 12364,
-        "to": 13753,
-        "reason": "docs/skills.md grows by the triage-prove-failures skill section (#583)",
+        "to": 13627,
+        "reason": "docs/skills.md gains the install-and-adopt section",
         "issue": "#583"
       },
       {
-        "from": 13753,
-        "to": 14758,
+        "from": 13627,
+        "to": 15015,
+        "reason": "merged tree: docs/skills.md carries both the install-and-adopt and triage-prove-failures sections",
+        "issue": "#583"
+      },
+      {
+        "from": 15015,
+        "to": 16021,
         "reason": "docs/skills.md gains the author-code-map-row section, the skill's own documentation",
         "issue": "#583"
       }
