@@ -133,6 +133,48 @@ no-skill control's 18; a third agent, given no skill, found
 this one through `doc skills` on its own and completed from
 it. The runs stand in the corpus below.
 
+## Re-saving a prove baseline
+
+**re-save-baseline** covers the size checks' standing
+debt: when a baselined file shrinks or vanishes, or growth
+must be banked deliberately, the baseline under `design/`
+is re-saved — through the owning check's own
+`--save-baseline`, never by editing the JSON. The skill
+names which check owns which baseline (file-cap,
+docs-size, script-cap), reads the failing verdict for
+which way each entry moved, and carries the raise
+discipline: a re-save that would raise an entry is
+refused, the refusal's RESULT line names the remedy, and
+the deliberate raise lands only with `--allow-raise` and
+`--raise-issue` together, its record written onto the
+entry it authorises. Unchanged entries keep their form
+byte-for-byte, so the committed diff is exactly the
+save's own deltas. It was measured before it shipped,
+under the same acceptance discipline as the Prove setup
+skills: fresh agents with and without the skill banked
+the same fixture tree — a shrink, a grown entry, and a
+new over-cap file — and the runs stand in the corpus.
+
+## Running a tree's landing check
+
+**run-landing-check** carries the landing gate's
+operation: find the tree's declaration
+(`design/landing.yaml`, or the path its status config
+names), run `gameright status landing-check` with the
+requester profile the tree declares for the work, and
+report the verdict the gate renders — its RESULT state
+and counts, each miss's named defect and the fix its
+declaration prints verbatim, and the run's provenance.
+A tree with no declaration stands not adopted: the gate
+answers `error=no-declaration` and renders no verdict,
+and the skill says to report exactly that, never a pass.
+It was measured before it shipped, under the skills
+programme's acceptance discipline: fresh agents given
+only the skill text ran the gate on a fixture tree
+carrying a real declaration and a planted registry
+defect, and the runs stand in the corpus below beside
+their no-skill controls.
+
 ## Where skills live
 
 One Markdown file per skill, in gameright-core's package
