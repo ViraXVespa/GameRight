@@ -165,11 +165,12 @@ _CONFIG_KEYS = (
     "mode", "read", "repos", "requesters", "checkouts",
     "deadlines", "checkpoint", "bullets", "mechanisms", "gates",
     "dispatch", "signal", "claims", "decisions", "landing",
+    "receipts",
 )
 _PROFILE_KEYS = (
     "mode", "repos", "read", "deadlines", "checkpoint", "bullets",
     "mechanisms", "gates", "dispatch", "signal", "claims", "decisions",
-    "landing",
+    "landing", "receipts",
 )
 
 
@@ -271,6 +272,7 @@ class Profile:
     claims: list[str] = field(default_factory=list)
     decisions: str = ""
     landing: str = ""
+    receipts: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -291,6 +293,7 @@ class Config:
     claims: list[str] = field(default_factory=list)
     decisions: str = ""
     landing: str = ""
+    receipts: list[str] = field(default_factory=list)
 
 
 def _repo_list(raw: object, where: str, problems: list[str]) -> list[str]:
@@ -513,7 +516,8 @@ def _signal_setting(raw: object, where: str, problems: list[str]) -> str:
 def _path_list(raw: object, where: str, problems: list[str]) -> list[str]:
     """A list of paths from the parsed config: a list of
     non-empty strings (the ``claims:`` sources the
-    verify check reads). Any other shape is a problem
+    verify check reads; the ``receipts:`` sources the
+    bullets gather reads). Any other shape is a problem
     in plain words."""
     if raw is None:
         return []
@@ -527,8 +531,8 @@ def _path_list(raw: object, where: str, problems: list[str]) -> list[str]:
     for entry in raw:
         if not isinstance(entry, str) or not entry.strip():
             problems.append(
-                f"{where} names {entry!r}; a claims source is "
-                "a path to a file that carries claims"
+                f"{where} names {entry!r}; a source is a path "
+                "to a file that carries its records"
             )
             continue
         if entry.strip() not in paths:
@@ -538,14 +542,14 @@ def _path_list(raw: object, where: str, problems: list[str]) -> list[str]:
 
 def _report_settings(
     raw: dict, where: str, problems: list[str]
-) -> tuple[dict[str, str], str, str, dict[str, str], str, str, str, list[str], str, str]:
+) -> tuple[dict[str, str], str, str, dict[str, str], str, str, str, list[str], str, str, list[str]]:
     """The report wiring one config level declares: its
     (deadlines, checkpoint, bullets, mechanisms, gates,
     dispatch, signal mode, claims sources, decisions,
-    landing declaration path), each parsed by the same
-    helpers at the top level and inside a profile, so
-    the two levels can never drift into different
-    shapes."""
+    landing declaration path, receipts batch sources),
+    each parsed by the same helpers at the top level and
+    inside a profile, so the two levels can never drift
+    into different shapes."""
     return (
         _deadline_map(raw.get("deadlines"), f"{where} deadlines", problems),
         _path_setting(raw.get("checkpoint"), f"{where} checkpoint", problems),
@@ -557,6 +561,7 @@ def _report_settings(
         _path_list(raw.get("claims"), f"{where} claims", problems),
         _path_setting(raw.get("decisions"), f"{where} decisions", problems),
         _path_setting(raw.get("landing"), f"{where} landing", problems),
+        _path_list(raw.get("receipts"), f"{where} receipts", problems),
     )
 
 
@@ -601,6 +606,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
         config.claims,
         config.decisions,
         config.landing,
+        config.receipts,
     ) = _report_settings(data, CONFIG_REL, problems)
     raw_profiles = data.get("requesters")
     if raw_profiles is not None:
@@ -661,6 +667,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                         profile.claims,
                         profile.decisions,
                         profile.landing,
+                        profile.receipts,
                     ) = _report_settings(
                         raw_profile,
                         f"{CONFIG_REL} requester {name!r}",
@@ -704,8 +711,9 @@ class Watch:
     store path the dispatch check reads, the signal
     gate's declared mode, the claims source paths
     the verify check reads, the decisions register
-    path the decisions check reads, and the landing
-    declaration path the landing check reads)."""
+    path the decisions check reads, the landing
+    declaration path the landing check reads, and the
+    receipts batch sources the bullets gather reads)."""
 
     requester: str
     mode: str
@@ -722,6 +730,7 @@ class Watch:
     claims: list[str] = field(default_factory=list)
     decisions: str = ""
     landing: str = ""
+    receipts: list[str] = field(default_factory=list)
 
     def read_for(self, repo: str) -> str:
         """The read source for one repo: its per-repo entry when
@@ -807,6 +816,15 @@ def resolve_watch(
     decisions = (profile.decisions if profile else "") or config.decisions
     # The landing declaration path layers the same way.
     landing = (profile.landing if profile else "") or config.landing
+    # The receipts batch sources layer like the claims
+    # sources: a profile that declares any replaces the
+    # top-level list whole (a profile's receipts channels
+    # are its own).
+    receipts = (
+        profile.receipts
+        if profile is not None and profile.receipts
+        else config.receipts
+    )
     deduped: list[str] = []
     for repo in repos:
         if repo not in deduped:
@@ -821,6 +839,7 @@ def resolve_watch(
         claims=list(claims),
         decisions=decisions,
         landing=landing,
+        receipts=list(receipts),
     )
 
 
@@ -828,13 +847,12 @@ def resolve_watch(
 # about` prints it (see about_lines), docs/status.md carries the
 # same block, and the tests run it through load_config and pin all
 # three to each other — it is written in block style, with
-# one flow list on a single line where the about budget
+# its flow lists on single lines where the about budget
 # needed the lines (see the ledger in about_lines): the
 # shapes the subset parser carries (a flow list folded over
 # two lines, as an earlier docs example had it, does NOT parse).
 CONFIG_EXAMPLE = """\
-repos:
-  - acme/widgets
+repos: [acme/widgets]
 requesters:
   hub:
     repos: [acme/widgets, acme/gadgets]
@@ -982,6 +1000,31 @@ def about_lines() -> list[str]:
     check's verdict enumeration, decisions-
     check's citation expansion, signal's mode
     gloss, claims-check's collision sentence).
+    The line and bytes ``bullets-gather``'s entry
+    costs (issue #665) are paid from the example's
+    top-level ``repos:`` block, which now stands as
+    a one-line flow list — the parser carries the
+    shape, and the example's point (a one-repo
+    default pool) is unchanged — from the
+    ``requesters`` line's wiring list, which states
+    the ``receipts:`` path beside ``landing:`` at
+    the cost of its ``by name`` phrase, from the
+    ``checkouts`` line's checkout-mode clause (the
+    manual carries which repos get a roadmap
+    section), from the new entry's own compressed
+    help (the manual carries the gather's full
+    account), and from sibling helps whose detail
+    the manual carries in full (gates-check's
+    signal-time and vocabulary phrases, orient's
+    derived-label expansion, landing-check's
+    tests-exclusion sentence, mechanism-check's
+    reported-unverified phrase, dispatch-check's
+    and dispatch's resolution clauses,
+    receipts-check's derivation verb, gauges-
+    check's carried-as-current phrase, claims-
+    check's protocol name, lag-check's bound
+    clause, signal's plain-words phrase, verify-
+    check's figures clause).
     The budget is spent deliberately, never silently."""
     return [
         "Configuration — design/status.yaml (block style, no YAML library; optional).",
@@ -989,8 +1032,8 @@ def about_lines() -> list[str]:
         "mode — the output mode: rolling keeps one status-packet.json; archive keeps one stamped file per run.",
         "read — where roadmaps are read from: checkout (the default) reads the checkouts: copy; github reads the repo's default branch through gh, so no stale copy freezes the numbers. Either level may declare it; --read overrides one run.",
         "repos — the default pool the default requester watches, one `- owner/name` line each.",
-        "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read; --requester <name> selects one (an unconfigured name watches the default pool). A profile's pool may name repos outside the default pool; a tree may carry several profiles. Either level may declare the report wiring: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:, and signal: (shadow, the default, or binding).",
-        "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); in checkout mode a repo with no checkout configured gets no roadmap section; the packet names the checkout's HEAD and uncommitted changes, so staleness shows.",
+        "requesters — saved profiles: a profile declares only its own mode, repos and/or read; --requester <name> selects one (an unconfigured name watches the default pool). A profile's pool may name repos outside the default pool; a tree may carry several profiles. Either level may declare the report wiring: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:/receipts:, and signal: (shadow, the default, or binding).",
+        "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); the packet names the checkout's HEAD and uncommitted changes, so staleness shows.",
     ]
 
 

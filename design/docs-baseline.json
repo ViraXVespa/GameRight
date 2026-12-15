@@ -355,7 +355,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 75610,
+    "bytes": 79272,
     "raises": [
       {
         "from": 63392,
@@ -386,6 +386,12 @@
         "to": 75610,
         "reason": "issue #659: docs/status.md documents the direct: section and the coverage read",
         "issue": "#659"
+      },
+      {
+        "from": 75610,
+        "to": 79272,
+        "reason": "docs/status.md grows by the bullets-gather section the new command's manual account requires",
+        "issue": "#665"
       }
     ]
   }
