@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 145 commands · sha256: 7ff859f3dba069131b37d6a3e2d2cf3fba96332e8650f18dc25ad45029b2b2c4
+Producer: gameright 0.3.2 · registry: 145 commands · sha256: 202c6ca6face2edd5240078a0fde819d20a579b174dce2f354661ea4cb86d13e
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1434,13 +1434,14 @@ Arguments:
 
 ### `gameright status landing-check`
 
-Run the tree's declared preventable checks before a PR opens: PASS, or MISS with each miss's declared fix printed verbatim. The set is the tree's own declaration (--config, the landing: path, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped.
+Run the tree's checks before a PR opens: PASS, or MISS with each miss's fix verbatim. The set is the tree's declaration (--config, the landing: path, or design/landing.yaml); what cannot run is named unrunnable, never skipped. --issue adds the roadmap-coverage warning.
 
 Arguments:
 
 - `--root` (option, str) — The tree the declared checks run in: holds design/status.yaml (default: the project tree the working directory is in).
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its landing: path wins over the top-level one. Unused when --config names the declaration directly.
 - `--config` (option, str) — The landing declaration to run, named directly: overrides the configured landing: path and the design/landing.yaml default, and the status config is not loaded at all.
+- `--issue` (option, int) — The issue this build lands: the gate also reads the tree's roadmap (design/roadmap.yaml) for the issue's coverage and prints a warning — never a miss — when no roadmap item cites it, or when the citing item's stored status is planned over a build that exists. Without it, no issue read runs and the verdict is unchanged.
 
 ### `gameright status mechanism-check`
 
