@@ -83,11 +83,11 @@ class FixtureBuild(unittest.TestCase):
         by_member = {}
         for item in items:
             by_member.setdefault(item["member"], []).append(item["id"])
-        for member in ("write-changelog-entry", "read-roadmap-staleness",
+        for member in ("write-changelog-entry",
                        "run-landing-check", "verify-and-merge"):
             self.assertEqual(len(by_member[member]), 3, member)
         self.assertEqual(len(by_member["re-save-baseline"]), 4)
-        self.assertEqual(len(by_member[None]), 2)
+        self.assertEqual(len(by_member[None]), 5)
 
     def test_derived_version_is_the_pools(self):
         # The pool: base 0.4.2 in CHANGELOG.md, a standing minor
@@ -125,7 +125,7 @@ class ConfigurationAssembly(unittest.TestCase):
                 self.assertTrue(assembled.configured, member)
                 self.assertNotEqual(assembled.text, assembled.form.text)
                 self.assertIn(
-                    f"Configuration: pack landing v2", assembled.text)
+                    f"Configuration: pack landing v3", assembled.text)
             else:
                 self.assertFalse(assembled.configured, member)
                 self.assertEqual(assembled.text, assembled.form.text)

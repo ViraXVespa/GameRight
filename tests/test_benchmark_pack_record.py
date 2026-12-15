@@ -35,8 +35,7 @@ def _load_module():
 
 PR = _load_module()
 MEMBERS = ["write-changelog-entry", "re-save-baseline",
-           "read-roadmap-staleness", "run-landing-check",
-           "verify-and-merge"]
+           "run-landing-check", "verify-and-merge"]
 MODS = {"write-changelog-entry": ["step 4 replaced"],
         "re-save-baseline": ["step 6 disabled"]}
 
@@ -182,7 +181,7 @@ class DrainContract(unittest.TestCase):
 
 
 class CompareDenomination(unittest.TestCase):
-    def _rows(self, pack_total=500, singles_total=100):
+    def _rows(self, pack_total=400, singles_total=100):
         rows = []
         for _ in range(3):
             rows.append(_run_row(arm="with-pack", total=pack_total,
@@ -200,7 +199,7 @@ class CompareDenomination(unittest.TestCase):
         text = PR.compare_rows(self._rows(), "landing",
                                "landing-composite", "unmodified",
                                MEMBERS)
-        # pack 500 against a sum of 5 x 100: additivity on tokens.
+        # pack 400 against a sum of 4 x 100: additivity on tokens.
         self.assertIn("additivity", text)
         self.assertIn("sum of singles", text)
 

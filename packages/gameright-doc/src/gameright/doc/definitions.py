@@ -162,14 +162,14 @@ def register(registry: Registry) -> None:
         Command(
             name="roadmap",
             group="doc",
-            help="The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync, batch.",
+            help="The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, diagnose, issues, sync, batch.",
             handler="gameright.doc.roadmap:roadmap",
             args=(
                 Arg(
                     "action",
                     kind="positional",
-                    help="What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render; a render that publishes derived states diverging from the stored statuses names each one, and --sync-stored brings the stored statuses along in the same render), validate source and freshness (check), reconcile the roadmap with the repo's GitHub issues, read-only (issues), pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing), or assemble one code-map row's door-batch packet (batch; --row names the row).",
-                    choices=("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "issues", "sync", "batch"),
+                    help="What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render; a render that publishes derived states diverging from the stored statuses names each one, and --sync-stored brings the stored statuses along in the same render), validate source and freshness (check), diagnose a staleness failure (diagnose; the check run under both judges — the board-reading one and the board-blind one — with each stale surface's cause and its prescribed remedy named, and the stored-vs-derived divergence listed; --fix applies the remedies the command performs and re-runs both judges), reconcile the roadmap with the repo's GitHub issues, read-only (issues), pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing), or assemble one code-map row's door-batch packet (batch; --row names the row).",
+                    choices=("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "diagnose", "issues", "sync", "batch"),
                 ),
                 root_arg,
                 Arg("mode", help="Init only: the roadmap's shape — milestones (sequential groups) or pillars (parallel groups).", choices=("milestones", "pillars")),
@@ -185,6 +185,7 @@ def register(registry: Registry) -> None:
                 Arg("row", help="Batch only: the code-map system row (its name or slug) whose door-batch packet to assemble — the row, the door card of the door(s) the declared join in design/routes.yaml gives it, and the row's queue from the derivation. A row with no join decision refuses in plain words: a batch is never silently doorless."),
                 Arg("dry-run", kind="flag", help="Sync only: print what would change; write nothing."),
                 Arg("sync-stored", kind="flag", help="Render only: write the board's derived statuses into the source (design/roadmap.yaml) in the same render, each change named on the output — the source both judges read (a live derivation, and the offline/CI judge that compares against stored statuses) then stores the states the surfaces carry. Without it a divergent render names the items it leaves behind and writes no stored status."),
+                Arg("fix", kind="flag", help="Diagnose only: apply the remedies the diagnosis names that this command performs — the render for a staled or missing surface, render --sync-stored for a stored-vs-derived divergence — then re-run both judges over the fixed tree and report their verdicts. The board-movement remedy is never applied: it starts with merging the base branch in, a git act the command does not perform, and the report names it as outstanding instead."),
                 Arg("needs", help="The item's needs note (add/set; empty clears it on set)."),
                 Arg("subgroup", help="The item's subgroup label, stored as its `group:` field (add/set; empty clears it on set). `--group` itself is the CLI's phase-group selector, so the flag is spelled --subgroup."),
                 Arg("stretch", help="Mark the group (pillar/milestone, no --title) or item (add/set) as stretch work beyond the plan: true sets it, false or empty clears it."),

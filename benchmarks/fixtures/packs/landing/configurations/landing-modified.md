@@ -1,8 +1,8 @@
 # The landing pack under the landing-modified configuration
 Pack: landing
-Version: 2
-Summary: The landing pack under a configuration that fixes the landing's bump discipline and stands the baseline saver's own report down — the fixture configuration of the landing pack programme (issue #663): the same five members, two of them modified at load.
-Members: write-changelog-entry, re-save-baseline, read-roadmap-staleness, run-landing-check, verify-and-merge
+Version: 3
+Summary: The landing pack under a configuration that fixes the landing's bump discipline and stands the baseline saver's own report down — the fixture configuration of the landing pack programme (issue #663): the same four members, two of them modified at load.
+Members: write-changelog-entry, re-save-baseline, run-landing-check, verify-and-merge
 
 Member: write-changelog-entry
 Replace: 4

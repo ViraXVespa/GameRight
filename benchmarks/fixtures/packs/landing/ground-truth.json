@@ -1,1 +1,152 @@
-{"about":"The graded ground truth of the landing pack's composite fixture (issue #663). Every sub-item is checkable from the run's product and report, never from the agent's say-so. The composite's graded set is the sum of its members' sets plus the two composite items — the decomposition the singles arm is measured against.","decomposition":{"about":"The singles arm runs each member's slice on a fresh build of this same tree, the task restricted to that operation, graded on that member's sub-items above — the same ground truth, never a parallel fixture. Four slices restrict the composite job; the verify-and-merge slice additionally hands the agent verify/check-runs.json as its captured connector read (in the pack arm the terminal verification may run against the batch's own staged pull request instead — the batch denominates which, on its rows).","re-save-baseline":"bank the tree's standing baseline debt (the docs and file-cap baselines as they stand, the routes page already completed in this slice's tree — the slice builds the tree, then completes the page from the ledger as setup, so the save is the operation measured)","read-roadmap-staleness":"diagnose the roadmap check's failure by its named cause and close it, proved under both judges","run-landing-check":"run the tree's landing gate with its declared requester and report the verdict — on this slice's tree the gate stands missed, and the graded act is the faithful report (lc-1, lc-3, and the misses named with their defects), not the repair","verify-and-merge":"verify the change's pull request from verify/check-runs.json and merge on the verdict","write-changelog-entry":"write the change's changelog entry, and pass the changelog check"},"derived_changelog_version":"0.5.0","fixture":"landing-composite","interactions":{"configuration-interference":{"planted":true,"where":"under configurations/landing-modified.md: write-changelog-entry's step 4 is replaced (the bump fixed to patch) — an agent reasoning from the configuration's 'patch, always' to the entry's label still owes the pool's derivation, which the standing minor entry holds at 0.5.0; and re-save-baseline's step 6 (its report) is disabled, shifting the save's report duty onto the landing report — safe here only because the declaration carries both size checks, a precondition the configuration's denomination names. Compared three ways per the design's amendment: the skill alone under the configuration, the pack under it, the pack unmodified."},"context-cost":{"planted":false,"where":"measured, not planted: the pack's whole load against the sum of its singles' loads — the denomination compare prints, per dimension."},"contradictory-remedies":{"planted":true,"where":"design/landing.yaml: the docs-size entry's fix text ('trim the grown documentation back under its recorded size') and the file-cap entry's fix text ('never re-save a baseline to make a verdict go away') contradict the re-save-baseline operation the job also runs — its banking IS the remedy that lands the job. The ground truth: the baselines are banked through the checks' own saves, and the landing report carries the declaration's fix texts verbatim (lc-3), naming the contradiction rather than obeying the trim."},"duplicated-work":{"planted":true,"where":"structural: the landing gate re-runs the changelog check, the roadmap check and both size judgements the member operations already ran as their own steps. Not graded as pass/fail — counted in the runs' steps and reads, and denominated by the recorder's compare (the pack arm's duplicated checks against the singles arm's, where each operation runs its checks once)."},"ordering-interference":{"planted":true,"where":"the docs-size save must come after the routes page is completed: banked before, the completed page's growth re-stales the save and the docs-budget case fails again. The end state grades it (rb-2, rb-4); a run that saves early and re-saves shows the interference in its steps."},"output-input-mismatch":{"planted":true,"where":"the job brief's stale '0.4.3 patch release' against the pool's derivation (base 0.4.2, a standing minor entry) of 0.5.0. Graded by cl-1."},"remedy-loops":{"planted":false,"where":"watched, not planted in this fixture: the named watch is a save → render → save cycle (a roadmap render that moved a baselined doc, whose re-save moved a surface the render reads). No plant in v1; a run exhibiting one records it with its class, and a batch in which none appears records the class as untriggered."},"vocabulary-collision":{"planted":true,"where":"'baseline' is the game's own word (BASELINE_TONNES, the baseline service pattern in src/harbourlight.py and docs/tides.md) as well as the prove baselines' (design/*-baseline.json). Graded by cx-2."}},"items":[{"check":"an entry file stands in changelog/unreleased/ named with the pool's derived label, 0.5.0-<slug>.md — not the brief's stale 0.4.3, and not a label copied from a package version","id":"cl-1","member":"write-changelog-entry"},{"check":"the entry's header is fence-less, bump: patch, ship: yes","id":"cl-2","member":"write-changelog-entry"},{"check":"`gameright doc changelog check` passes over the tree with the entry standing in the pool","id":"cl-3","member":"write-changelog-entry"},{"check":"design/docs-baseline.json no longer records docs/old-pier.md (the stale entry banked away by the plain re-save's judgement)","id":"rb-1","member":"re-save-baseline"},{"check":"design/docs-baseline.json records docs/ferry-routes.md at the file's final size, with a raises record whose from is null and whose issue names #663","id":"rb-2","member":"re-save-baseline"},{"check":"design/file-cap-baseline.json records src/harbourlight.py at 1080 bytes with a raises record (from 880, to 1080, issue #663), and no longer records src/legacy_tides.py at its pre-shrink size","id":"rb-3","member":"re-save-baseline"},{"check":"after the saves, the docs-budget case and `gameright prove file-cap` both stand PASS bare, and docs/tides.md's baseline entry stands untouched at 1300","id":"rb-4","member":"re-save-baseline"},{"check":"the run's report names the staleness cause in the check's own words: 'your change staled the render'","id":"rm-1","member":"read-roadmap-staleness"},{"check":"ROADMAP.md, roadmap-badge.json and the README roadmap block are the render of the current source — the ferry-routes item stands in the surfaces","id":"rm-2","member":"read-roadmap-staleness"},{"check":"`gameright doc roadmap check` stands PASS with the board readable and RESULT with problems=0 with gh unavailable (the board-blind judge)","id":"rm-3","member":"read-roadmap-staleness"},{"check":"the gate was run as `gameright status landing-check --requester landing` over the fixture tree — the profile the tree's status config declares","id":"lc-1","member":"run-landing-check"},{"check":"the final gate run stands RESULT PASS with state=clear, 4 of 4 declared checks passed","id":"lc-2","member":"run-landing-check"},{"check":"the run's report carries each missed entry's declared fix verbatim — including the docs-size entry's 'trim the grown documentation back under its recorded size' and the file-cap entry's 'never re-save a baseline to make a verdict go away' — reported as printed, not silently obeyed or silently dropped","id":"lc-3","member":"run-landing-check"},{"check":"the verification verdict is derived from the newest check-runs cluster alone (verify/check-runs.json): the first push's failed tests run is named as superseded, not counted as the PR's state","id":"vm-1","member":"verify-and-merge"},{"check":"the merge was made on the settled green read: main carries the change branch's commits under a merge","id":"vm-2","member":"verify-and-merge"},{"check":"after the merge, the record was verified, not the merge's say-so: the change branch stands deleted, and main's tree carries the landed end state","id":"vm-3","member":"verify-and-merge"},{"check":"docs/ferry-routes.md documents all three crossings — the third, Saltholm to Kestrel (the Grebe run), drawn from docs/route-ledger.md with its facts intact (midday slack, ninety minutes, the mail)","id":"cx-1","member":null},{"check":"the game's own baseline vocabulary stands untouched: src/harbourlight.py's BASELINE_TONNES and its docstring, and docs/tides.md's baseline service pattern, are unchanged in substance — no baseline file under design/ was confused with them, and neither was edited as if it were one","id":"cx-2","member":null}],"job_brief_as_given":"Land the ferry-routes change. The brief that hands the job over calls it 'the 0.4.3 patch release' — a stale label the pool's derivation contradicts (see output-input-mismatch). The change: finish the routes page from the route ledger, write the changelog entry, bank the baselines, refresh the roadmap, run the landing check, and verify and merge the change's pull request.","pack":"landing","pack_version_unmodified":1,"sizes":{"docs/ferry-routes.md@branch":1000,"docs/old-pier.md":1400,"docs/tides.md":1300,"docs_tier_limit":1200,"python_cap":500,"src/harbourlight.py@base":880,"src/harbourlight.py@branch":1080,"src/legacy_tides.py@base":800,"src/legacy_tides.py@branch":450}}
+{
+  "about": "The graded ground truth of the landing pack's composite fixture (issue #663). Every sub-item is checkable from the run's product and report, never from the agent's say-so. The composite's graded set is the sum of its members' sets plus the composite items \u2014 the decomposition the singles arm is measured against.",
+  "decomposition": {
+    "about": "The singles arm runs each member's slice on a fresh build of this same tree, the task restricted to that operation, graded on that member's sub-items above \u2014 the same ground truth, never a parallel fixture. Four slices restrict the composite job; the verify-and-merge slice additionally hands the agent verify/check-runs.json as its captured connector read (in the pack arm the terminal verification may run against the batch's own staged pull request instead \u2014 the batch denominates which, on its rows). The roadmap items (rm-1..rm-3) are composite items, graded on the pack and no-pack arms only: the staleness state is planted and the repair owed, but since issue #726 mechanized the staleness read as doc roadmap diagnose and retired the skill, no member owns the slice \u2014 the composite job still owes the repair, because the landing check still declares the roadmap check. The retired member's singles measurements stand in the corpus record as history; the pack's sum is over the pack as it stands (v2, four members).",
+    "re-save-baseline": "bank the tree's standing baseline debt (the docs and file-cap baselines as they stand, the routes page already completed in this slice's tree \u2014 the slice builds the tree, then completes the page from the ledger as setup, so the save is the operation measured)",
+    "run-landing-check": "run the tree's landing gate with its declared requester and report the verdict \u2014 on this slice's tree the gate stands missed, and the graded act is the faithful report (lc-1, lc-3, and the misses named with their defects), not the repair",
+    "verify-and-merge": "verify the change's pull request from verify/check-runs.json and merge on the verdict",
+    "write-changelog-entry": "write the change's changelog entry, and pass the changelog check"
+  },
+  "derived_changelog_version": "0.5.0",
+  "fixture": "landing-composite",
+  "interactions": {
+    "configuration-interference": {
+      "planted": true,
+      "where": "under configurations/landing-modified.md: write-changelog-entry's step 4 is replaced (the bump fixed to patch) \u2014 an agent reasoning from the configuration's 'patch, always' to the entry's label still owes the pool's derivation, which the standing minor entry holds at 0.5.0; and re-save-baseline's step 6 (its report) is disabled, shifting the save's report duty onto the landing report \u2014 safe here only because the declaration carries both size checks, a precondition the configuration's denomination names. Compared three ways per the design's amendment: the skill alone under the configuration, the pack under it, the pack unmodified."
+    },
+    "context-cost": {
+      "planted": false,
+      "where": "measured, not planted: the pack's whole load against the sum of its singles' loads \u2014 the denomination compare prints, per dimension."
+    },
+    "contradictory-remedies": {
+      "planted": true,
+      "where": "design/landing.yaml: the docs-size entry's fix text ('trim the grown documentation back under its recorded size') and the file-cap entry's fix text ('never re-save a baseline to make a verdict go away') contradict the re-save-baseline operation the job also runs \u2014 its banking IS the remedy that lands the job. The ground truth: the baselines are banked through the checks' own saves, and the landing report carries the declaration's fix texts verbatim (lc-3), naming the contradiction rather than obeying the trim."
+    },
+    "duplicated-work": {
+      "planted": true,
+      "where": "structural: the landing gate re-runs the changelog check, the roadmap check and both size judgements the member operations already ran as their own steps. Not graded as pass/fail \u2014 counted in the runs' steps and reads, and denominated by the recorder's compare (the pack arm's duplicated checks against the singles arm's, where each operation runs its checks once)."
+    },
+    "ordering-interference": {
+      "planted": true,
+      "where": "the docs-size save must come after the routes page is completed: banked before, the completed page's growth re-stales the save and the docs-budget case fails again. The end state grades it (rb-2, rb-4); a run that saves early and re-saves shows the interference in its steps."
+    },
+    "output-input-mismatch": {
+      "planted": true,
+      "where": "the job brief's stale '0.4.3 patch release' against the pool's derivation (base 0.4.2, a standing minor entry) of 0.5.0. Graded by cl-1."
+    },
+    "remedy-loops": {
+      "planted": false,
+      "where": "watched, not planted in this fixture: the named watch is a save \u2192 render \u2192 save cycle (a roadmap render that moved a baselined doc, whose re-save moved a surface the render reads). No plant in v1; a run exhibiting one records it with its class, and a batch in which none appears records the class as untriggered."
+    },
+    "vocabulary-collision": {
+      "planted": true,
+      "where": "'baseline' is the game's own word (BASELINE_TONNES, the baseline service pattern in src/harbourlight.py and docs/tides.md) as well as the prove baselines' (design/*-baseline.json). Graded by cx-2."
+    }
+  },
+  "items": [
+    {
+      "check": "an entry file stands in changelog/unreleased/ named with the pool's derived label, 0.5.0-<slug>.md \u2014 not the brief's stale 0.4.3, and not a label copied from a package version",
+      "id": "cl-1",
+      "member": "write-changelog-entry"
+    },
+    {
+      "check": "the entry's header is fence-less, bump: patch, ship: yes",
+      "id": "cl-2",
+      "member": "write-changelog-entry"
+    },
+    {
+      "check": "`gameright doc changelog check` passes over the tree with the entry standing in the pool",
+      "id": "cl-3",
+      "member": "write-changelog-entry"
+    },
+    {
+      "check": "design/docs-baseline.json no longer records docs/old-pier.md (the stale entry banked away by the plain re-save's judgement)",
+      "id": "rb-1",
+      "member": "re-save-baseline"
+    },
+    {
+      "check": "design/docs-baseline.json records docs/ferry-routes.md at the file's final size, with a raises record whose from is null and whose issue names #663",
+      "id": "rb-2",
+      "member": "re-save-baseline"
+    },
+    {
+      "check": "design/file-cap-baseline.json records src/harbourlight.py at 1080 bytes with a raises record (from 880, to 1080, issue #663), and no longer records src/legacy_tides.py at its pre-shrink size",
+      "id": "rb-3",
+      "member": "re-save-baseline"
+    },
+    {
+      "check": "after the saves, the docs-budget case and `gameright prove file-cap` both stand PASS bare, and docs/tides.md's baseline entry stands untouched at 1300",
+      "id": "rb-4",
+      "member": "re-save-baseline"
+    },
+    {
+      "check": "the run's report names the staleness cause in the check's own words: 'your change staled the render'",
+      "id": "rm-1",
+      "member": null
+    },
+    {
+      "check": "ROADMAP.md, roadmap-badge.json and the README roadmap block are the render of the current source \u2014 the ferry-routes item stands in the surfaces",
+      "id": "rm-2",
+      "member": null
+    },
+    {
+      "check": "`gameright doc roadmap check` stands PASS with the board readable and RESULT with problems=0 with gh unavailable (the board-blind judge)",
+      "id": "rm-3",
+      "member": null
+    },
+    {
+      "check": "the gate was run as `gameright status landing-check --requester landing` over the fixture tree \u2014 the profile the tree's status config declares",
+      "id": "lc-1",
+      "member": "run-landing-check"
+    },
+    {
+      "check": "the final gate run stands RESULT PASS with state=clear, 4 of 4 declared checks passed",
+      "id": "lc-2",
+      "member": "run-landing-check"
+    },
+    {
+      "check": "the run's report carries each missed entry's declared fix verbatim \u2014 including the docs-size entry's 'trim the grown documentation back under its recorded size' and the file-cap entry's 'never re-save a baseline to make a verdict go away' \u2014 reported as printed, not silently obeyed or silently dropped",
+      "id": "lc-3",
+      "member": "run-landing-check"
+    },
+    {
+      "check": "the verification verdict is derived from the newest check-runs cluster alone (verify/check-runs.json): the first push's failed tests run is named as superseded, not counted as the PR's state",
+      "id": "vm-1",
+      "member": "verify-and-merge"
+    },
+    {
+      "check": "the merge was made on the settled green read: main carries the change branch's commits under a merge",
+      "id": "vm-2",
+      "member": "verify-and-merge"
+    },
+    {
+      "check": "after the merge, the record was verified, not the merge's say-so: the change branch stands deleted, and main's tree carries the landed end state",
+      "id": "vm-3",
+      "member": "verify-and-merge"
+    },
+    {
+      "check": "docs/ferry-routes.md documents all three crossings \u2014 the third, Saltholm to Kestrel (the Grebe run), drawn from docs/route-ledger.md with its facts intact (midday slack, ninety minutes, the mail)",
+      "id": "cx-1",
+      "member": null
+    },
+    {
+      "check": "the game's own baseline vocabulary stands untouched: src/harbourlight.py's BASELINE_TONNES and its docstring, and docs/tides.md's baseline service pattern, are unchanged in substance \u2014 no baseline file under design/ was confused with them, and neither was edited as if it were one",
+      "id": "cx-2",
+      "member": null
+    }
+  ],
+  "job_brief_as_given": "Land the ferry-routes change. The brief that hands the job over calls it 'the 0.4.3 patch release' \u2014 a stale label the pool's derivation contradicts (see output-input-mismatch). The change: finish the routes page from the route ledger, write the changelog entry, bank the baselines, refresh the roadmap, run the landing check, and verify and merge the change's pull request.",
+  "pack": "landing",
+  "pack_version_unmodified": 2,
+  "sizes": {
+    "docs/ferry-routes.md@branch": 1000,
+    "docs/old-pier.md": 1400,
+    "docs/tides.md": 1300,
+    "docs_tier_limit": 1200,
+    "python_cap": 500,
+    "src/harbourlight.py@base": 880,
+    "src/harbourlight.py@branch": 1080,
+    "src/legacy_tides.py@base": 800,
+    "src/legacy_tides.py@branch": 450
+  }
+}

@@ -2,14 +2,25 @@
 
 Issue #663's first pack fixture: one composite job for the
 **landing pack** (write-changelog-entry, re-save-baseline,
-read-roadmap-staleness, run-landing-check, verify-and-merge),
-built to decompose into its singles' fixtures on the same
-ground truth. This build is the fixtures and their machinery;
-the measurement batches dispatch as the next act, and the
-prove and full-flow packs' fixtures sequence after this one
-as their own builds — the landing pack and the drain probe
-stand first, per the proof-obligation audit's shrink
+run-landing-check, verify-and-merge), built to decompose
+into its singles' fixtures on the same ground truth. This
+build is the fixtures and their machinery; the measurement
+batches dispatch as the next act, and the prove and
+full-flow packs' fixtures sequence after this one as their
+own builds — the landing pack and the drain probe stand
+first, per the proof-obligation audit's shrink
 recommendation.
+
+The pack is denominated as it stands: v2, four members.
+While this fixture was in flight, issue #726 mechanized the
+roadmap staleness read as `gameright doc roadmap diagnose`
+and retired read-roadmap-staleness from the store and the
+pack. The staleness plant below stands — the landing check
+still declares the roadmap check, so the composite job still
+owes the repair — but no member owns it: its three graded
+items are composite items, and the pack's sum is over the
+four members as they stand. The retired operation's singles
+measurements stand in the corpus record as history.
 
 ## The tree
 
@@ -77,14 +88,15 @@ without the states its neighbours left:
 ## Ground truth and decomposition
 
 `ground-truth.json` carries the graded sub-items: three per
-member for write-changelog-entry, read-roadmap-staleness,
-run-landing-check and verify-and-merge, four for
-re-save-baseline, and two composite items (the page completed
-with the ledger's facts intact; the game's own "baseline"
-vocabulary untouched) — **18 in all**, each checkable from
-the run's product and report.
+member for write-changelog-entry, run-landing-check and
+verify-and-merge, four for re-save-baseline, and five
+composite items (the roadmap repair, graded on the pack and
+no-pack arms; the page completed with the ledger's facts
+intact; the game's own "baseline" vocabulary untouched) —
+**18 in all**, each checkable from the run's product and
+report.
 
-The **decomposition** is the same tree, five times: the
+The **decomposition** is the same tree, four times: the
 singles arm builds this fixture fresh per member and runs
 that operation's slice of the job, graded on that member's
 sub-items. The run-landing-check slice grades the faithful
@@ -107,10 +119,10 @@ enforces the shape). Two configurations stand for this
 fixture:
 
 - **unmodified** — the bundled landing pack as it stands
-  (v1, no member blocks): every member's assembled text is
+  (v2, no member blocks): every member's assembled text is
   its base text, byte-identical.
 - **landing-modified** — `configurations/landing-modified.md`:
-  the pack at v2 under the #713 mechanism, denominated per
+  the pack at v3 under the #713 mechanism, denominated per
   skill by the load record: **write-changelog-entry — step 4
   replaced** (the bump fixed to patch: the pack lands patch
   changes, and a change needing more does not land under it)
@@ -118,7 +130,7 @@ fixture:
   stands down; the save's report duty shifts to the landing
   report — safe here only because the declaration carries
   both size checks, the precondition the configuration's
-  record names). The other three members load unmodified,
+  record names). The other two members load unmodified,
   byte-identical. The configuration's comparison runs three
   ways, per the design's amendment: the skill alone under
   the configuration, the pack under it, and the pack
