@@ -1,28 +1,34 @@
 [
  {
-  "path": "packages/gameright-core/src/gameright/core/changelog.py",
-  "bytes": 57816,
-  "raises": [
-   {
-    "from": 43454,
-    "to": 45890,
-    "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
-    "issue": "#565"
-   },
-   {
-    "from": 45890,
-    "to": 51562,
-    "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
-    "issue": "#564"
-   },
-   {
-    "from": 51562,
-    "to": 57816,
-    "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
-    "issue": "#655"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/changelog.py",
+    "bytes": 57816,
+    "raises": [
+      {
+        "from": 43454,
+        "to": 45890,
+        "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
+        "issue": "#565"
+      },
+      {
+        "from": 45890,
+        "to": 51562,
+        "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
+        "issue": "#564"
+      },
+      {
+        "from": 51562,
+        "to": 57816,
+        "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
+        "issue": "#655"
+      },
+      {
+        "from": 57816,
+        "to": 61399,
+        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
+        "issue": "#783"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/changelogland.py",
   "bytes": 10008,
@@ -344,6 +350,12 @@
         "to": 87306,
         "reason": "the pr-verify help names the body scan this build adds",
         "issue": "#787"
+      },
+      {
+        "from": 87214,
+        "to": 87410,
+        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
+        "issue": "#783"
       }
     ]
   },
@@ -912,29 +924,35 @@
     "bytes": 37684
   },
  {
-  "path": "packages/gameright-core/src/gameright/core/statusorient.py",
-  "bytes": 22690,
-  "raises": [
-   {
-    "from": null,
-    "to": 22482,
-    "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
-    "issue": "#615"
-   },
-   {
-    "from": 22482,
-    "to": 22491,
-    "reason": "issue #659: the landing coverage read and the direct: grammar land in statuslanding.py, with their fixtures in its test file",
-    "issue": "#659"
-   },
-   {
-    "from": 22491,
-    "to": 22690,
-    "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
-    "issue": "#655"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/statusorient.py",
+    "bytes": 22690,
+    "raises": [
+      {
+        "from": null,
+        "to": 22482,
+        "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
+        "issue": "#615"
+      },
+      {
+        "from": 22482,
+        "to": 22491,
+        "reason": "issue #659: the landing coverage read and the direct: grammar land in statuslanding.py, with their fixtures in its test file",
+        "issue": "#659"
+      },
+      {
+        "from": 22491,
+        "to": 22690,
+        "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
+        "issue": "#655"
+      },
+      {
+        "from": 22690,
+        "to": 24720,
+        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
+        "issue": "#783"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
   "bytes": 114052,
@@ -1164,23 +1182,29 @@
     ]
   },
  {
-  "path": "packages/gameright-core/tests/test_changelog.py",
-  "bytes": 74300,
-  "raises": [
-   {
-    "from": 61772,
-    "to": 68264,
-    "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
-    "issue": "#565"
-   },
-   {
-    "from": 68264,
-    "to": 74300,
-    "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
-    "issue": "#564"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_changelog.py",
+    "bytes": 74300,
+    "raises": [
+      {
+        "from": 61772,
+        "to": 68264,
+        "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
+        "issue": "#565"
+      },
+      {
+        "from": 68264,
+        "to": 74300,
+        "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
+        "issue": "#564"
+      },
+      {
+        "from": 74300,
+        "to": 80455,
+        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
+        "issue": "#783"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_changelog_landing.py",
   "bytes": 15673,
@@ -1758,17 +1782,23 @@
   ]
  },
  {
-  "path": "packages/gameright-core/tests/test_statusorient.py",
-  "bytes": 13649,
-  "raises": [
-   {
-    "from": null,
-    "to": 13649,
-    "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
-    "issue": "#615"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_statusorient.py",
+    "bytes": 13649,
+    "raises": [
+      {
+        "from": null,
+        "to": 13649,
+        "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
+        "issue": "#615"
+      },
+      {
+        "from": 13649,
+        "to": 17844,
+        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
+        "issue": "#783"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_statuspacket.py",
   "bytes": 58784,

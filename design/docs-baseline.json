@@ -61,7 +61,7 @@
  },
  {
     "path": "ROADMAP.md",
-    "bytes": 20819,
+    "bytes": 20840,
     "raises": [
       {
         "from": null,
@@ -121,6 +121,12 @@
         "from": 20321,
         "to": 20819,
         "reason": "docs/status.md gains the body-scan section; ROADMAP.md gains this build's roadmap item render",
+        "issue": "#787"
+      },
+      {
+        "from": 20819,
+        "to": 20840,
+        "reason": "ROADMAP.md re-rendered on the published judge's stored-state basis for this cycle; the merged source's counts text measures above either landing's recorded claim",
         "issue": "#787"
       }
     ]
