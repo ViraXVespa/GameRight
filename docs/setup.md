@@ -266,7 +266,12 @@ roadmap render, the code-map sync, and — for a tree carrying
 `tools/showcase.py` and its committed `site/` — the showcase
 site, whose render is the tree's own script run with the
 runner's interpreter: the generator runs where no toolset is
-installed, so it was never a gameright command) **twice**: the
+installed, so it was never a gameright command; and — for a
+tree carrying benchmark recorders under `benchmarks/runner`
+and the summaries they render under `benchmarks/results/` —
+the benchmark summaries, whose render is the recorders
+themselves on the same terms, so a measurement batch PR
+carries rows only) **twice**: the
 second pass must change nothing the first did not already
 settle — the same changed paths, byte for byte — or the run
 fails and commits nothing. That is the

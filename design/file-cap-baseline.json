@@ -55,7 +55,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 51562,
+    "bytes": 57516,
     "raises": [
       {
         "from": 36981,
@@ -116,12 +116,18 @@
         "to": 51562,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
+      },
+      {
+        "from": 51562,
+        "to": 57516,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 14283,
+    "bytes": 15506,
     "raises": [
       {
         "from": 10995,
@@ -158,6 +164,12 @@
         "to": 14283,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
+      },
+      {
+        "from": 14283,
+        "to": 15506,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
       }
     ]
   },
@@ -1225,7 +1237,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/watchact.py",
-    "bytes": 49211,
+    "bytes": 59333,
     "raises": [
       {
         "from": null,
@@ -1268,6 +1280,12 @@
         "to": 49211,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
+      },
+      {
+        "from": 49211,
+        "to": 59333,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
       }
     ]
   },
@@ -1303,7 +1321,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 17228,
+    "bytes": 21310,
     "raises": [
       {
         "from": null,
@@ -1334,6 +1352,12 @@
         "to": 17228,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
+      },
+      {
+        "from": 17228,
+        "to": 21310,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
       }
     ]
   },
@@ -1387,7 +1411,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 36769,
+    "bytes": 39594,
     "raises": [
       {
         "from": 34002,
@@ -1400,6 +1424,12 @@
         "to": 36769,
         "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
         "issue": "#732"
+      },
+      {
+        "from": 36769,
+        "to": 39594,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
       }
     ]
   },
@@ -2121,7 +2151,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_watchact.py",
-    "bytes": 39802,
+    "bytes": 52675,
     "raises": [
       {
         "from": null,
@@ -2170,6 +2200,12 @@
         "to": 39802,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
+      },
+      {
+        "from": 39802,
+        "to": 52675,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
       }
     ]
   },
@@ -2199,7 +2235,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-    "bytes": 16609,
+    "bytes": 17052,
     "raises": [
       {
         "from": 14614,
@@ -2224,6 +2260,12 @@
         "to": 16609,
         "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 16609,
+        "to": 17052,
+        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "issue": "#757"
       }
     ]
   },
@@ -2237,7 +2279,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 194688,
+    "bytes": 203612,
     "raises": [
       {
         "from": 177294,
@@ -2268,6 +2310,24 @@
         "to": 194688,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 194688,
+        "to": 203612,
+        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "issue": "#757"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_diagnose.py",
+    "bytes": 10902,
+    "raises": [
+      {
+        "from": null,
+        "to": 10902,
+        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "issue": "#757"
       }
     ]
   },
@@ -2323,7 +2383,7 @@
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 120834,
+    "bytes": 131821,
     "raises": [
       {
         "from": 107507,
@@ -2348,18 +2408,30 @@
         "to": 120834,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 120834,
+        "to": 131821,
+        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "issue": "#757"
       }
     ]
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap_diagnose.py",
-    "bytes": 11436,
+    "bytes": 15926,
     "raises": [
       {
         "from": null,
         "to": 11436,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 11436,
+        "to": 15926,
+        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "issue": "#757"
       }
     ]
   },

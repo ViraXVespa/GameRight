@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 147 commands · sha256: 7f27eb98f06abbfb4a64fbf2fb6ff693ca005ba74903b75d56705ff3a9d98689
+Producer: gameright 0.3.2 · registry: 147 commands · sha256: 92add9f85dfb1f1c76ff670d502f94ba31910532dfe44ef3b637b1185ba6ebc9
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1167,6 +1167,7 @@ Arguments:
 - `--status` (option, str) — New item status (set).
 - `--issue` (option, str) — The GitHub issue(s) the item tracks — one number or a comma-separated list (add/set; empty clears it on set). A cited item's state derives from its issues at generation time.
 - `--manual` (option, str) — Mark the item as kept by hand, with the reason (add/set; empty clears it on set). An item citing no issue must carry this mark — check fails an item with neither, since its state would have no source of truth.
+- `--ahead` (option, str) — Denominate a cited item's stored status as standing ahead of the state its issues derive, with the evidence it rests on (add/set; empty clears it on set). While the stored status stands ahead (and is not done — done is the board's word alone), derivation honors it as the item's state and names the denomination on its output; check fails an ahead mark with no text, and one on an item citing no issue.
 - `--repo` (option, str) — The GitHub repo as owner/name for board reads — derivation in list/show/render/check, plus issues and sync (default: inferred from the tree's git origin).
 - `--triage` (option, str) — List only: group every item by one triage axis instead of by milestone/pillar — a label family read off its cited issues (the label layer's declared families, roadmap_labels.FAMILIES), row, the derived system row from the tree's code-map, or door, the derived door from the tree's routes file (a doc-shaped item's own door, or the door the declared row→door join gives its row). Gated items name their gate (the item's `needs:` field); lines name each item's row and door kinds (measured or predicted), its join doors, and its resource markers (the cited issues' `needs:` labels — a different object from the item's `needs:` field); disputed families list separately.
 - `--row` (option, str) — Batch only: the code-map system row (its name or slug) whose door-batch packet to assemble — the row, the door card of the door(s) the declared join in design/routes.yaml gives it, and the row's queue from the derivation. A row with no join decision refuses in plain words: a batch is never silently doorless.

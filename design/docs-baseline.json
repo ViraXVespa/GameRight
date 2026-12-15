@@ -199,7 +199,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 24683,
+    "bytes": 24722,
     "raises": [
       {
         "from": 15484,
@@ -278,6 +278,12 @@
         "to": 24683,
         "reason": "merge-in union growth joined at landing",
         "issue": "#782"
+      },
+      {
+        "from": 24683,
+        "to": 24722,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
       }
     ]
   },
@@ -473,7 +479,7 @@
   },
  {
     "path": "docs/roadmaps.md",
-    "bytes": 26195,
+    "bytes": 26895,
     "raises": [
       {
         "from": 23840,
@@ -492,12 +498,18 @@
         "to": 26195,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 26195,
+        "to": 26895,
+        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "issue": "#757"
       }
     ]
   },
  {
     "path": "docs/setup.md",
-    "bytes": 14812,
+    "bytes": 15078,
     "raises": [
       {
         "from": null,
@@ -534,6 +546,12 @@
         "to": 14812,
         "reason": "merge-in union growth joined at landing",
         "issue": "#782"
+      },
+      {
+        "from": 14812,
+        "to": 15078,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
       }
     ]
   },

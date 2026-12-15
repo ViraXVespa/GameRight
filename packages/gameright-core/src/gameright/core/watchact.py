@@ -47,6 +47,27 @@ system to reconcile the PR itself:
   the tree's own check. A refusal — the merged tree's
   generator cannot emit, or the emission cannot settle
   — is flagged like any other valid issue;
+- union a conflict on the benchmark rows files
+  (``benchmarks/results/*.jsonl``) mechanically (issue
+  #739): the rows files are append-only — every recorder
+  add appends rows after the standing ones — so a
+  conflict where both sides only appended over the base
+  unions without a judgement: the base's rows, then ours'
+  appended rows, then theirs' appended rows not already
+  standing (a row both batches recorded stands once).
+  A side that rewrote a standing row is not an append,
+  and the conflict is a content conflict like any other;
+- re-render the benchmark summaries at landing (issue
+  #739): the summaries under ``benchmarks/results/`` are
+  derived from the rows by the tree's own recorders, so
+  a merge conflict on one is taken by neither side, and
+  the recorders re-render every summary over the merged
+  tree on every act — each render run twice, the second
+  pass changing no byte — so a measurement batch carries
+  rows only and no landing ever adjudicates a summary.
+  A refusal — the merged tree's recorders cannot render,
+  or the render cannot settle — is flagged like any
+  other valid issue;
 - push, and let CI re-settle on the reconciled head;
 - record the act on the PR, with its evidence.
 
@@ -115,6 +136,10 @@ CODE_MAP_REL = "design/code-map.md"
 # A checkout that does not carry it re-emits nothing —
 # the seam denominates its absence as no work, the same
 # shape as a tree with no code map.
+# The benchmark results (issue #739): the rows files and
+# the summaries the tree's recorders render from them,
+# under the one directory every recorder reads and writes.
+BENCHMARK_RESULTS_REL = "benchmarks/results"
 SHOT_ARTIFACT_REL = (
     "packages/gameright-godot-shot/generated/shot_protocol.json"
 )
@@ -148,6 +173,22 @@ def _is_code_map(path: str) -> bool:
 
 def _is_shot_artifact(path: str) -> bool:
     return path == SHOT_ARTIFACT_REL
+
+
+def _is_benchmark_rows(path: str) -> bool:
+    """A benchmark rows file (issue #739): one of the
+    append-only .jsonl files the recorders add rows to."""
+    return path.startswith(BENCHMARK_RESULTS_REL + "/") and path.endswith(".jsonl")
+
+
+def _is_benchmark_summary(path: str) -> bool:
+    """A benchmark summary (issue #739): a rendered
+    *-SUMMARY.md under benchmarks/results — derived from
+    the rows files by the tree's own recorders."""
+    return (
+        path.startswith(BENCHMARK_RESULTS_REL + "/")
+        and path.rsplit("/", 1)[-1].endswith("SUMMARY.md")
+    )
 
 
 def _is_entry(path: str) -> bool:
@@ -351,6 +392,35 @@ def _union_map_text(ours: str, theirs: str) -> str | None:
         return None
     last = max(i for i, _ in o_rows.values())
     return "\n".join(o_lines[: last + 1] + extra + o_lines[last + 1:])
+
+
+def _union_rows_text(base: str | None, ours: str, theirs: str) -> str | None:
+    """The append-only union of two conflicting versions
+    of a benchmark rows file (issue #739): ours' lines,
+    with theirs' appended lines standing after them —
+    sound only when both sides are the base's lines plus
+    lines appended after them, the shape every recorder's
+    add produces. A row both sides appended (the same run
+    recorded by two batches) stands once, at ours'
+    position. None when either side rewrote a standing
+    row — the file is then authored content in dispute,
+    not an append-only union, and the merge judges it a
+    content conflict. An add/add conflict has no base:
+    the empty base, and the same rule."""
+    base_lines = base.splitlines() if base else []
+    ours_lines = ours.splitlines()
+    theirs_lines = theirs.splitlines()
+    if ours_lines[: len(base_lines)] != base_lines:
+        return None
+    if theirs_lines[: len(base_lines)] != base_lines:
+        return None
+    merged = list(ours_lines)
+    seen = set(ours_lines)
+    for line in theirs_lines[len(base_lines):]:
+        if line not in seen:
+            merged.append(line)
+            seen.add(line)
+    return "\n".join(merged) + "\n"
 
 
 def _landing_plan(git: Git, base_ref: str, branch_entries: list[str]):
@@ -634,6 +704,64 @@ def default_reemit_shot(checkout) -> tuple[bool, str | None]:
     return True, None
 
 
+def default_render_summaries(checkout) -> tuple[bool, str | None]:
+    """#739's seam: re-render the benchmark summaries over
+    the merged tree, through the tree's OWN recorders —
+    the scripts under benchmarks/runner, run with the
+    running interpreter, the census and dispatch the
+    auto-render's benchmark render uses (cisetup's). The
+    installed gameright never renders a summary itself:
+    the summaries are the landed tree's recorders'
+    output, or they are nothing. The render runs twice
+    and the second pass must change no summary byte (the
+    regeneration verified idempotent on the landed tree).
+    Returns (rendered, refusal): a tree carrying no
+    benchmark surface renders nothing, trivially
+    (False, None); a refusal names why the merged tree's
+    recorders could not settle the summaries, and the
+    act flags it rather than pushing past it."""
+    from . import cisetup
+
+    root = Path(checkout).expanduser()
+    if not cisetup.benchmark_render_scripts(root):
+        return False, None
+    results = root / cisetup.BENCHMARK_RESULTS_REL
+
+    def snapshot() -> dict[str, bytes]:
+        return {
+            path.name: path.read_bytes()
+            for path in sorted(results.glob("*SUMMARY.md"))
+            if path.is_file()
+        }
+
+    def tail(output: str) -> str:
+        lines = [line for line in output.splitlines() if line.strip()]
+        return lines[-1] if lines else "no output"
+
+    code, output = cisetup.run_benchmark_renders(root)
+    if code != 0:
+        return False, (
+            "the benchmark summary re-render at landing refused: "
+            "the merged tree's recorders failed to render "
+            f"({tail(output)})"
+        )
+    first = snapshot()
+    code, output = cisetup.run_benchmark_renders(root)
+    if code != 0:
+        return False, (
+            "the benchmark summary re-render at landing refused: "
+            "the merged tree's recorders failed to re-render "
+            f"({tail(output)})"
+        )
+    if snapshot() != first:
+        return False, (
+            "the benchmark summary re-render at landing refused: "
+            "the render is not idempotent over the merged tree — "
+            "a second pass changed bytes the first had settled"
+        )
+    return True, None
+
+
 def default_record(repo: str, pr: int, text: str) -> bool:
     """The act's record on the PR: one comment carrying
     the act and its evidence, the way a desk's acts
@@ -659,7 +787,7 @@ def _flag_failure(state, entry, sha, flag, issue, events, now) -> dict:
 def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                   regenerate=None, correct_label=None, record=None,
                   now=None, sync_map=None,
-                  reemit_shot=None) -> tuple[list[dict], dict]:
+                  reemit_shot=None, render_summaries=None) -> tuple[list[dict], dict]:
     """Perform the reconciliation for one registered
     PR whose settled-green head stands conflicting.
     Returns (events, outcome): the events the act fires
@@ -719,6 +847,8 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         sync_map = default_sync_map
     if reemit_shot is None:
         reemit_shot = default_reemit_shot
+    if render_summaries is None:
+        render_summaries = default_render_summaries
     branch_entries = [p for p in git.diff_names(base_ref, "HEAD") if _is_entry(p)]
     corrections = correct_label(git, base_ref, branch_entries)
     applied: set[str] = set()
@@ -726,6 +856,8 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
     map_unioned = False
     map_standing = 0
     shot_conflicted = False
+    rows_unioned: list[str] = []
+    summaries_conflicted = False
     merged, conflicts = git.merge(base_ref)
     if not merged:
         stages = git.conflicted()
@@ -747,6 +879,16 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             # fresh render. A delete against a modify is a
             # content conflict like any other.
             and not (_is_shot_artifact(path) and stages.get(path, set()) >= {2, 3})
+            # The benchmark rows and summaries (issue #739)
+            # are taken mechanically when both sides stand:
+            # the rows by the append-only union, the summaries
+            # by neither side — the re-render after the merge
+            # overwrites whichever side clears the conflict.
+            # A delete against a modify leaves one side
+            # absent, and that is a content conflict like
+            # any other.
+            and not (_is_benchmark_rows(path) and stages.get(path, set()) >= {2, 3})
+            and not (_is_benchmark_summary(path) and stages.get(path, set()) >= {2, 3})
         ]
         if content:
             git.abort_merge()
@@ -822,6 +964,54 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                 git.write(path, ours_text)
                 git.add(path)
                 shot_conflicted = True
+            elif _is_benchmark_rows(path):
+                # The append-only union (issue #739): every
+                # stage text is read before the write clears
+                # the stages. A side that rewrote a standing
+                # row is not an append, and the union refuses
+                # it — the conflict then flags as content,
+                # like any other authored dispute.
+                base_text = git.stage_text(path, 1)
+                ours_text = git.stage_text(path, 2)
+                theirs_text = git.stage_text(path, 3)
+                union = (
+                    _union_rows_text(base_text, ours_text, theirs_text)
+                    if ours_text is not None and theirs_text is not None
+                    else None
+                )
+                if union is None:
+                    git.abort_merge()
+                    outcome = _flag_failure(
+                        state, entry, sha, watchverdict.FLAG_CONTENT_CONFLICT,
+                        f"the benchmark rows at {path} conflicted in a shape "
+                        "the append-only union cannot take (a standing row "
+                        "was rewritten on one side)",
+                        events, now,
+                    )
+                    return events, outcome
+                git.write(path, union)
+                git.add(path)
+                rows_unioned.append(path)
+            elif _is_benchmark_summary(path):
+                # Either side clears the conflict — the
+                # re-render after the merge replaces the
+                # bytes with the merged tree's fresh render
+                # from the unioned rows, so the side taken
+                # is never the summary that lands.
+                ours_text = git.stage_text(path, 2)
+                if ours_text is None:
+                    git.abort_merge()
+                    outcome = _flag_failure(
+                        state, entry, sha, watchverdict.FLAG_CONTENT_CONFLICT,
+                        f"the benchmark summary at {path} conflicted "
+                        "in a shape the landing re-render cannot take "
+                        "(one side of the conflict is absent)",
+                        events, now,
+                    )
+                    return events, outcome
+                git.write(path, ours_text)
+                git.add(path)
+                summaries_conflicted = True
             else:  # an entry add/add: the landed entry keeps the name;
                 # the branch's entry takes its corrected label. Both
                 # stage texts are read before the add clears the stages.
@@ -890,6 +1080,20 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         )
         return events, outcome
 
+    # The benchmark summary re-render runs on every act,
+    # on the same terms as the shot re-emission: a branch
+    # may carry a summary behind the merged tree's rows
+    # without ever conflicting on it, and its freshness is
+    # the landing's office either way. Its writes ride the
+    # corrections commit below, like the re-emission's.
+    summaries_rendered, refusal = render_summaries(git.root)
+    if refusal is not None:
+        outcome = _flag_failure(
+            state, entry, sha, watchverdict.FLAG_CONTENT_CONFLICT,
+            refusal, events, now,
+        )
+        return events, outcome
+
     renames: list[tuple[str, str]] = []
     for old, new in sorted(corrections.items()):
         if old in applied or old == new:
@@ -942,6 +1146,22 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             + (" (the merge conflicted on it; neither side was taken)"
                if shot_conflicted else "")
         )
+    if rows_unioned:
+        lines.append(
+            "- benchmark rows unioned at landing (the append-only "
+            "union: the base's rows, then each side's appended "
+            "rows, a row both sides recorded standing once): "
+            + ", ".join(rows_unioned)
+        )
+    if summaries_rendered:
+        lines.append(
+            "- benchmark summaries re-rendered at landing: the "
+            "summaries under benchmarks/results/ were regenerated "
+            "by the merged tree's own recorders from the landed "
+            "rows and verified idempotent"
+            + (" (the merge conflicted on a summary; neither side was taken)"
+               if summaries_conflicted else "")
+        )
     for old, new in renames + [(o, corrections[o]) for o in sorted(applied)]:
         lines.append(f"- changelog label corrected: {old} → {new} (the chain moved)")
     lines.append(f"- new head: {new_head} — CI re-settles on the reconciled head.")
@@ -971,6 +1191,10 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         events[-1]["codemap_standing"] = map_standing
     if shot_reemitted:
         events[-1]["shot_reemitted"] = True
+    if rows_unioned:
+        events[-1]["rows_unioned"] = rows_unioned
+    if summaries_rendered:
+        events[-1]["summaries_rendered"] = True
     outcome = {"acted": True, "head": new_head, "recorded": recorded}
     return events, outcome
 

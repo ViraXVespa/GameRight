@@ -2,7 +2,7 @@
   "producer": {
     "gameright": "0.3.2",
     "commands": 147,
-    "registry_sha256": "7f27eb98f06abbfb4a64fbf2fb6ff693ca005ba74903b75d56705ff3a9d98689"
+    "registry_sha256": "92add9f85dfb1f1c76ff670d502f94ba31910532dfe44ef3b637b1185ba6ebc9"
   },
   "tools": [
     {
