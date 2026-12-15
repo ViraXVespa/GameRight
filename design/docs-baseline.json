@@ -294,6 +294,18 @@
     ]
   },
   {
+    "path": "docs/skills.md",
+    "bytes": 12364,
+    "raises": [
+      {
+        "from": null,
+        "to": 12364,
+        "reason": "docs/skills.md grew by the Wave 3 sibling skill sections merged in mid-flight (PRs #636, #637, #642); the growth is their landed docs, banked at the merge that must carry it",
+        "issue": "#583"
+      }
+    ]
+  },
+  {
     "path": "docs/status.md",
     "bytes": 73712,
     "raises": [
