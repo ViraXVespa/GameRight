@@ -321,7 +321,7 @@
  },
  {
     "path": "docs/skills.md",
-    "bytes": 22103,
+    "bytes": 22799,
     "raises": [
       {
         "from": null,
@@ -388,6 +388,12 @@
         "to": 22107,
         "reason": "docs/skills.md grows by the paragraph naming the refused-route guard's mechanical half, this issue's deliverable",
         "issue": "#672"
+      },
+      {
+        "from": 22103,
+        "to": 22799,
+        "reason": "the #724 reduction's contract paragraph in docs/skills.md",
+        "issue": "#724"
       }
     ]
   },
