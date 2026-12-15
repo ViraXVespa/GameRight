@@ -114,6 +114,25 @@ connector's surface does not cover — the merge itself,
 reruns, issue edits — so the boundary is written down at
 the point an agent would otherwise improvise it.
 
+## Reading a roadmap staleness failure
+
+**read-roadmap-staleness** carries the roadmap check's
+diagnostic whole: a stale line names its own cause — the
+board moved under the branch, or the branch's own change
+staled the render — and each cause names its remedy. The
+skill teaches the two-judges fact behind the confusing
+cases: a cited item's state derives live from the board,
+while the board-blind judge (CI, with no signed-in `gh`)
+compares the surfaces against the source's stored
+statuses, so a tree can pass on a signed-in machine and
+fail in CI on the stored-vs-derived divergence alone. The
+remedy is `render --sync-stored`, and the proof is the
+check run under both judges. It was measured before it
+shipped, under the same acceptance discipline as the
+Prove setup skills: fresh agents with and without the
+skill faced a fixture tree carrying the real divergence,
+and the runs stand in the corpus.
+
 ## Where skills live
 
 One Markdown file per skill, in gameright-core's package
