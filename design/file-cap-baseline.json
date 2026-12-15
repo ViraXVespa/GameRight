@@ -2193,7 +2193,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_watchact.py",
-    "bytes": 65123,
+    "bytes": 66771,
     "raises": [
       {
         "from": null,
@@ -2252,6 +2252,12 @@
       {
         "from": 52675,
         "to": 65123,
+        "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
+        "issue": "#760"
+      },
+      {
+        "from": 65123,
+        "to": 66771,
         "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
         "issue": "#760"
       }
@@ -2901,7 +2907,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 21724,
+    "bytes": 21058,
     "raises": [
       {
         "from": 10352,
