@@ -833,7 +833,6 @@ def resolve_watch(
 # shapes the subset parser carries (a flow list folded over
 # two lines, as an earlier docs example had it, does NOT parse).
 CONFIG_EXAMPLE = """\
-read: github
 repos:
   - acme/widgets
 requesters:
@@ -970,12 +969,25 @@ def about_lines() -> list[str]:
     check's card-clause order) — and the
     ``requesters`` line's wiring list states the
     ``landing:`` path beside ``decisions:``.
+    The line and bytes ``orient``'s entry costs
+    (issue #615) are paid from the example's
+    top-level ``read: github`` line (either level
+    may declare the read source, stated in words
+    on the ``read`` line below), from the orient
+    entry's own compressed help (the manual
+    carries the bundle's full account), and from
+    sibling helps whose detail the manual carries
+    in full (verify-check's weakness sentence,
+    dispatch's brief-shape clause, receipts-
+    check's verdict enumeration, decisions-
+    check's citation expansion, signal's mode
+    gloss, claims-check's collision sentence).
     The budget is spent deliberately, never silently."""
     return [
         "Configuration — design/status.yaml (block style, no YAML library; optional).",
         *CONFIG_EXAMPLE.splitlines(),
         "mode — the output mode: rolling keeps one status-packet.json; archive keeps one stamped file per run.",
-        "read — where roadmaps are read from: checkout (the default) reads the checkouts: copy; github reads the repo's default branch through gh, so no stale copy freezes the numbers. A profile may name its own; --read overrides one run.",
+        "read — where roadmaps are read from: checkout (the default) reads the checkouts: copy; github reads the repo's default branch through gh, so no stale copy freezes the numbers. Either level may declare it; --read overrides one run.",
         "repos — the default pool the default requester watches, one `- owner/name` line each.",
         "requesters — saved profiles, by name: a profile declares only its own mode, repos and/or read; --requester <name> selects one (an unconfigured name watches the default pool). A profile's pool may name repos outside the default pool; a tree may carry several profiles. Either level may declare the report wiring: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:, and signal: (shadow, the default, or binding).",
         "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); in checkout mode a repo with no checkout configured gets no roadmap section; the packet names the checkout's HEAD and uncommitted changes, so staleness shows.",
