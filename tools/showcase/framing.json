@@ -472,6 +472,27 @@
     },
     "flow prove": {
       "produces": "One run of the declared pipeline's prove step, standing in the run record (flow-runs/<run-id>/record.json) beside the verdicts artefact. The step is a harness step binding directly to the prove-cases machinery: selection is by the change read out of the run's diff artefact, the selected cases run through the shipped runner into the tree's verdict ledger, and the verdicts artefact is read back from that ledger — each case's standing verdict with its failure classes and the judging install's stamp — beside the coverage read's four zeros and the outcome word (PASS, FAIL, or UNPROVED). The interim prove-umbrella binding runs the prove umbrella over the working tree instead. Verdicts the runner cannot record record a failed step, never a fabricated artefact; a disabled prove is recorded as skipped and the run ends unproved."
+    },
+    "watch about": {
+      "produces": "The watch department's own card: what the group is for and its commands, listed from the same registry the catalog and the MCP surface are generated from."
+    },
+    "watch register": {
+      "produces": "The registration standing in the watch state: the repo, the PR and the destination the settled event will go to, with the head branch as the fallback a delivery is resolved by when its payload names no PR. Registering is part of opening or taking up a PR — the watch is what lets the owning desk stop polling the PR's CI and act on the event instead."
+    },
+    "watch unregister": {
+      "produces": "The registration removed from the watch state: no further events fire for that PR, and a PR that was never registered refuses in plain words instead of passing silently."
+    },
+    "watch list": {
+      "produces": "The standing registrations read from the watch state — repo, PR, destination — and how many settled transitions stand fired on record. Reads only."
+    },
+    "watch verdict": {
+      "produces": "The verdict on one recorded webhook payload, judged by the same pure core the service runs: held, with the reason on its face, or the event record the delivery fires. A single delivery rarely carries a whole settled state; the command is the debugging door for replaying a recorded sequence delivery by delivery, and with --signature the payload's raw bytes are verified against the watch secret before they are judged."
+    },
+    "watch reconcile": {
+      "produces": "The fallback verdict over one saved check-runs read for one registered PR, through the same core the webhook path uses: the settled event appended to the sink, or the plain statement that the read settles nothing new. It exists for a missed delivery or a down endpoint and runs on the desk's own slow cadence — no part of the watcher polls."
+    },
+    "watch serve": {
+      "produces": "The running endpoint: a stdlib HTTP service that verifies each delivery's signature against the watch secret — held outside the repo, never printed, and the service refuses to start without one — folds check_run and check_suite payloads into the watch state, and appends one event record per settled transition to the sink. It is the adopter's outside setup: the endpoint and the webhook secret are theirs to stand up (docs/watch.md carries the checklist), and the feature is fixture-tested rather than tested against live GitHub, as its docs say plainly."
     }
   },
   "departments": {
@@ -540,6 +561,12 @@
       "package": "gameright-core",
       "situation": 2,
       "who": "For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching."
+    },
+    "watch": {
+      "docs": "docs/watch.md",
+      "package": "gameright-core",
+      "situation": 2,
+      "who": "For desks whose agents wait on pull requests: register a PR once and its CI state arrives as an event — green, or red naming the failing runs — the moment it settles, judged from check runs (never the combined status) and fired exactly once per settled transition, instead of an agent sleep-polling the PR and burning its turns on reads that change nothing."
     }
   },
   "headline": "The design-doc system, with a harness around it",
@@ -564,7 +591,8 @@
         "shot",
         "img",
         "media",
-        "status"
+        "status",
+        "watch"
       ],
       "n": 2,
       "proof": "Proved in daily use on two repos: every change to this repo and to the game repo it serves lands behind these gates.",

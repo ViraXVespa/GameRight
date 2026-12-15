@@ -58,6 +58,8 @@ assert ids == [
     "shot protocol-emit", "shot review", "shot show", "shot textsize",
     "shot timeline",
     "shot tutorial", "shot zoom", "status about", "status active-check", "status claims-check", "status decisions-check", "status dispatch", "status dispatch-check", "status gates-check", "status gauges-check", "status lag-check", "status landing-check", "status mechanism-check", "status orient", "status packet", "status receipts-check", "status report", "status rows-check", "status signal", "status verify-check",
+    "watch about", "watch list", "watch reconcile", "watch register",
+    "watch serve", "watch unregister", "watch verdict",
 ], ids
 
 # The contract check passes over the partial registry: every handler

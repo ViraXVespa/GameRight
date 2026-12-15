@@ -328,6 +328,20 @@ ACCESS: dict[str, object] = {
     "flow understand": "write",
     "flow implement": "write",
     "flow prove": "write",
+    # watch — the PR watcher: list and verdict read (verdict
+    # judges a recorded payload over a throwaway state and
+    # writes nothing); register and unregister write the
+    # watch state; reconcile writes state and sink; serve
+    # executes a server and writes both — a write, refused
+    # by a read-only server like the other executing
+    # surfaces.
+    "watch about": "read",
+    "watch list": "read",
+    "watch verdict": "read",
+    "watch register": "write",
+    "watch unregister": "write",
+    "watch reconcile": "write",
+    "watch serve": "write",
 }
 
 

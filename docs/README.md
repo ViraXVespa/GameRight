@@ -41,6 +41,9 @@ why, and worked examples.
   the `design/flow.yaml` pipeline (steps, kinds, owners,
   toggles, step language) and the `flow check` coherence read
   that judges it before anything runs.
+- [watch.md](watch.md) — the PR watcher: register a PR and
+  receive one event when its CI settles green or red,
+  instead of polling.
 - [job-cycle.md](job-cycle.md) — the job cycle: Gather,
   Understand, Implement, Prove — the flow a piece of work
   follows in a GameRight tree, from one gather to an honest
