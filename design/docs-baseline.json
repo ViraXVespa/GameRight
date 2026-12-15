@@ -425,15 +425,15 @@
       },
       {
         "from": 80759,
-        "to": 82827,
-        "reason": "docs/status.md growth is the receipts-draft section, the new status command's manual account (issue #677)",
-        "issue": "#677"
-      },
-      {
-        "from": 80759,
         "to": 85403,
         "reason": "issue #681: docs/status.md gains the release grammar and the claim act section beside the claims ledger it extends",
         "issue": "#681"
+      },
+      {
+        "from": 80759,
+        "to": 82827,
+        "reason": "docs/status.md growth is the receipts-draft section, the new status command's manual account (issue #677)",
+        "issue": "#677"
       },
       {
         "from": 85403,
