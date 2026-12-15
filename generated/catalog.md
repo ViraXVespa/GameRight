@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 146 commands · sha256: e1b7fd4d18a716e31f4e122de3ce7bc0bb89f0ea12c34751ae825701b06b297f
+Producer: gameright 0.3.2 · registry: 146 commands · sha256: 2b648aa4177cd085439b990d3aa1e7718c5ec5d79022bc3e8d6c7b61641cad39
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1070,18 +1070,18 @@ Arguments:
 
 ### `gameright doc code-map`
 
-The design/code-map.md table: check coverage, print a row, patch a row, sweep a system.
+The design/code-map.md table: check coverage, print a row, patch a row, sync the map with the tree, sweep a system.
 
 Arguments:
 
-- `action` (positional, str) — What to do: diff live scripts against the map (check), print one row (row), patch one row (patch), or print a coverage checklist (sweep).
+- `action` (positional, str) — What to do: diff live scripts against the map (check; a stale map is named as the landing sync's input, not a failure — a duplicate still fails), print one row (row), patch one row (patch), reconcile the map's ticks with the live tree mechanically (sync; the landing regeneration — a missing tick is removed, an unmapped file joins its folder's owner row, duplicates and ownerless files stand named for a decision), or print a coverage checklist (sweep).
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--path` (option, str) — Row only: a script path or a system name to print the row for.
 - `--system` (option, str) — Patch/sweep: the system row name (exact, else unique prefix or substring).
 - `--add` (option, str) — Patch: comma-separated live paths to add to the row (the demo's repeatable --add, respelled).
 - `--remove` (option, str) — Patch: comma-separated listed paths to remove from the row.
 - `--rename` (option, str) — Patch: comma-separated old=new path renames within the row.
-- `--dry-run` (flag) — Patch: print what would change; write nothing.
+- `--dry-run` (flag) — Patch/sync: print what would change; write nothing.
 
 ### `gameright doc mcp`
 

@@ -113,8 +113,14 @@ checkout of the PR's branch:
 3. correct a claimed changelog label the chain has taken — the
    corrections are read from the landing step's own plan
    (`doc changelog land`'s machinery) against the live chain;
-4. push, and let CI re-settle on the reconciled head;
-5. record the act on the PR — the merge-in, what was re-derived or
+4. reconcile the code map, when the merge conflicts on it — the
+   two sides' rows are unioned where their text outside the ticks
+   agrees, and `doc code-map sync` re-derives the ticks over the
+   merged tree (issue #734); what the sync leaves standing is
+   named on the record, and a union the rows' prose cannot
+   support is a content conflict, flagged like any other;
+5. push, and let CI re-settle on the reconciled head;
+6. record the act on the PR — the merge-in, what was re-derived or
    corrected, the new head — and emit a `reconciled` event record.
 
 The routine main-moved case never reaches a human. The endpoint
@@ -175,9 +181,11 @@ not the state:
  "fired_at": "2026-12-14T…Z"}
 ```
 
-The classes: `content-conflict` (a conflict outside the baselines
-and the changelog entries' names — prose and code are a human's to
-merge), `baseline-beyond-growth` (a landing re-derivation the owning
+The classes: `content-conflict` (a conflict outside the baselines,
+the changelog entries' names, and the code map's tick coverage —
+prose and code are a human's to merge; a code-map conflict whose
+rows' prose outside the ticks differs lands here too, as does a
+landing sync that refuses), `baseline-beyond-growth` (a landing re-derivation the owning
 check's save refused), `red-on-reconciled` (checks settling red on a
 head the reconciler produced), and
 `repeated-reconciliation-failure` (the act has failed twice on the
