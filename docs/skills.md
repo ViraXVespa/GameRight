@@ -390,26 +390,22 @@ standing within noise of each other on the
 self-naming species the fixture exercised, and the
 runs stand in the corpus below.
 
-## Attaching and verifying the MCP server
+## Attaching and verifying the MCP server — retired
 
-**attach-and-verify-mcp** carries the MCP attachment's
-verification: launch `gameright doc mcp`, read the
-`gameright_server` root's `server_info` answer for what
-it actually says — name, version, surface, roots —
-compare its version against the tree's own, check the
-served catalogue (`tools/list` and `orient`'s per-root
-op counts) against the tree's generated
-`generated/mcp_tools.json`, and prove dispatch with one
-read-class call, never a write-class probe. The surface
-must read `roots-actions`; a version or catalogue
-mismatch is named as the version lag it is, never
-reconciled by trusting one side silently, and the
-server's read-only-by-default posture is part of what
-the report states. It ships unmeasured: under the
-prompt-sweep programme's sequencing a skill is swept
-for coherence before it is acceptance-measured, so its
-measurement batch follows the sweeps rather than riding
-this landing.
+**attach-and-verify-mcp** is no longer a bundled skill.
+Its whole payload was deterministic comparison — the
+attached server's version against the tree's, the
+surface word, the served catalogue against the tree's
+generated one, one read-class dispatch probe — carried
+as agent prose, at token prices, every time: a pinning
+dependent skill, in the Author's denomination, and her
+verdict retired it ("a skill that costs more than its
+existence justifies"). The verification survives as
+machinery: **`gameright doc mcp-verify`** performs the
+comparisons itself and prints the lag verdict (see
+[core.md](core.md)). Its measurement in the skills
+corpus stands as history, denominated as measuring a
+mechanical check performed by prose.
 
 ## Where skills live
 
