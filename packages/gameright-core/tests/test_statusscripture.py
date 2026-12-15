@@ -89,7 +89,7 @@ DECISIONS_CLEAN = """\
 1. **Studio rebuild (DD #139):** "Switch to a hard
    delete — old UI removed wholesale, rebuild as
    one cutover" (recorded in
-   file:~/memory/2026-12-08.md).
+   file:memory/2026-12-08.md).
 """
 
 GATES_MIXED = """\

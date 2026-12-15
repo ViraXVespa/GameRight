@@ -1479,7 +1479,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12057,
+    "bytes": 12055,
     "raises": [
       {
         "from": null,
