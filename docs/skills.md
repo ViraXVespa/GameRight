@@ -273,8 +273,10 @@ prose.
 
 **write-changelog-entry** carries the changelog scheme's
 entry discipline: read the repo's mode and its pool with
-`doc changelog next` — reading its scope line, and anchoring
-to the base ref when on a branch — then write the fence-less
+`doc changelog next` — reading its scope line: the
+derivation anchors to the base the check judges (the
+remote's default branch, discovered; a `--base-ref`
+names another) — then write the fence-less
 entry with an honest bump and ship, and pass
 `doc changelog check`. In a pooled repo the entry's name is
 the pool's derived version, not the change's own step; in a
@@ -409,24 +411,32 @@ with-skill arm judging both clusters through
 `prove extract` first; the runs stand in the corpus.
 ## Authoring a code-map row
 
-**author-code-map-row** carries the code map's upkeep
-whole: read `doc code-map check`'s findings first
-(UNMAPPED, MISSING, DUPLICATE), derive each row from the
-module's own content — what it declares, reads, writes,
-and who calls it — never from its filename, and write the
-row in the map's own form. A file joining an existing
-system goes through `code-map patch`; a new system earns
-a hand-authored row, because patch maintains rows that
-exist and cannot create one; a MISSING path beside an
-UNMAPPED successor of the same role is repaired as the
-rename it is. The proof is the check standing PASS with
-mapped equal to scripts. It was measured before it
-shipped, under the same acceptance discipline as the
-Prove setup skills: on a fixture tree carrying a stale
-row and an unmapped module whose name misleads, the
-agent given only the skill finished in 5 steps against
-the no-skill control's 14, both maps correct against
-the tree; the runs stand in the corpus below.
+**author-code-map-row** carries what the code map's
+landing sync leaves standing. The tick upkeep is
+machine-carried now (issue #734): `doc code-map sync`
+reconciles the map at landing — a MISSING tick removed,
+an UNMAPPED file joined to its folder's owner row — and
+`doc code-map check` names that staleness as the sync's
+input, failing only on a DUPLICATE. The skill's
+province is the authored remainder: derive a new
+system's row from the module's own content — what it
+declares, reads, writes, and who calls it — never from
+its filename, and write the row in the map's own form,
+by hand, because patch and sync maintain rows that
+exist and cannot create one; decide a duplicate's
+owner from the same evidence; and place a file the
+sync left standing through `code-map patch`. The proof
+is the sync and the check both standing PASS with
+mapped equal to scripts. Version 1, which carried the
+upkeep whole, was measured before it shipped, under
+the same acceptance discipline as the Prove setup
+skills: on a fixture tree carrying a stale row and an
+unmapped module whose name misleads, the agent given
+only the skill finished in 5 steps against the
+no-skill control's 14, both maps correct against the
+tree; the runs stand in the corpus below, and the
+coverage record names version 2 unmeasured until the
+corpus re-measures the reduced text.
 
 ## Sweeping a docs budget
 

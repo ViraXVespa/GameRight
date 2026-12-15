@@ -11,7 +11,7 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 | add-prove-case | add-prove-case | measured |
 | add-shot-flow | add-shot-flow | measured |
 | attach-and-verify-mcp | attach-and-verify-mcp | measured |
-| author-code-map-row | author-code-map-row | measured |
+| author-code-map-row | author-code-map-row | unmeasured |
 | install-and-adopt | install-and-adopt | measured |
 | re-save-baseline | re-save-baseline | measured |
 | read-roadmap-staleness | read-roadmap-staleness | measured |

@@ -112,16 +112,21 @@ class LiveRegistrationTests(unittest.TestCase):
             counts[r.kind] += 1
         self.assertEqual(len(report.registrations), len(load_skills()))
         # Today's accounting, denominated: the three packs
-        # carry thirteen, the corpus measures five more,
-        # and the terse pair stands doc-named. A deliberate
+        # carry thirteen, the corpus measures four more,
+        # and three stand doc-named. A deliberate
         # change to any surface updates this denomination
         # with it — as #728's retirement of
         # triage-prove-failures did mid-flight on this
         # build (fourteen pack members when the build
-        # opened; the store stands at twenty skills).
+        # opened; the store stands at twenty skills), and
+        # as #734's reduction of author-code-map-row to
+        # version 2 lapses its corpus measurement to
+        # unmeasured until the corpus re-measures the
+        # reduced text (five measured when this build
+        # opened).
         self.assertEqual(counts[PACK_MEMBER], 13)
-        self.assertEqual(counts[CORPUS_MEASURED], 5)
-        self.assertEqual(counts[DOC_STANDALONE], 2)
+        self.assertEqual(counts[CORPUS_MEASURED], 4)
+        self.assertEqual(counts[DOC_STANDALONE], 3)
         self.assertNotIn(None, counts)
 
 
