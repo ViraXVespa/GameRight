@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 129 commands · sha256: e1b55bcf6519f73df012cb6f2b1c7548aeaa60b166a309bbd7a70ae2e4e40991
+Producer: gameright 0.3.2 · registry: 122 commands · sha256: c2c0e837fb3104d60103432298fc08995780cc6a74dbad16cff676a3538fe02f
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1456,7 +1456,7 @@ Arguments:
 
 ### `gameright flow implement`
 
-Run the declared pipeline's implement step once and write the run record (flow-runs/<run-id>/): the step is an agent step — the first invocation records the assignment (the task, the step's language text, its resolved inputs: the understand's approach standing in the record, or — with understand off — the recorded absence, with the task and the packet as the whole brief) with the step awaiting; the completing invocation deposits the session's diff (--diff FILE) at the contracted path, validated against the contract (present, non-empty) and sealed into the record. An input that does not stand refuses in plain words; a disabled implement is recorded as skipped. Local only: it executes a step and writes the record, and MCP refuses it.
+Run the declared pipeline's implement step once and write the run record (flow-runs/<run-id>/): the step is an agent step — the first invocation records the assignment (the task, the step's language text, its resolved inputs: the understand's approach standing in the record, or — with understand off — the recorded absence, with the task and the packet as the whole brief) with the step awaiting; the completing invocation deposits the session's diff (--diff FILE) at the contracted path, validated against the contract (present, non-empty) and sealed into the record. An input that does not stand refuses in plain words; a disabled implement is recorded as skipped. One exception to the terminal-state rule: when the run's prove step stands done with a FAIL verdict over a diff that stood, this command opens the run's one corrective edit — the implement step's re-entry as attempt 2 under the same run, the failed verdicts among its inputs, the correction its own act in the record; a second failure is terminal. Local only: it executes a step and writes the record, and MCP refuses it.
 
 Arguments:
 
@@ -1470,7 +1470,7 @@ Arguments:
 
 ### `gameright flow prove`
 
-Run the declared pipeline's prove step once and write the run record (flow-runs/<run-id>/): the step is a harness step binding directly to the prove-cases machinery — selection by the change read out of the run's diff artefact (a baseline capture over every live case when the diff stands as a recorded absence), the selected cases run through the shipped runner, and the verdicts artefact (verdicts.md) is read back from the tree's verdict ledger with the coverage read's four zeros, sealed into the record with the outcome (PASS, FAIL with its failure classes, or UNPROVED). The interim prove-umbrella binding runs the prove umbrella over the working tree. Verdicts the runner cannot record record a failed step instead; a disabled prove is recorded as skipped and the run ends unproved. Local only: it executes a step and writes the record, and MCP refuses it.
+Run the declared pipeline's prove step once and write the run record (flow-runs/<run-id>/): the step is a harness step binding directly to the prove-cases machinery — selection by the change read out of the run's diff artefact (a baseline capture over every live case when the diff stands as a recorded absence), the selected cases run through the shipped runner, and the verdicts artefact (verdicts.md) is read back from the tree's verdict ledger with the coverage read's four zeros, sealed into the record with the outcome (PASS, FAIL with its failure classes, or UNPROVED). The interim prove-umbrella binding runs the prove umbrella over the working tree. Verdicts the runner cannot record record a failed step instead; a disabled prove is recorded as skipped and the run ends unproved. After a corrective re-entry (the implement step's attempt 2, opened by a FAIL verdict), this command runs the rerun as prove attempt 2 over the corrected diff, its verdicts at verdicts.2.md; a second FAIL is terminal for the run. Local only: it executes a step and writes the record, and MCP refuses it.
 
 Arguments:
 
@@ -1505,78 +1505,3 @@ Arguments:
 - `--task-file` (option, str) — A file holding the task text, read instead of --task.
 - `--run` (option, str) — The run's id: the run stands under flow-runs/<id>/ — continue that run (an awaiting understand is completed by naming its run with --approach), or start a new run under the id. Default: a fresh id from the instant.
 - `--approach` (option, str) — The approach file the agent session produced, deposited as the run's approach artefact and validated against the step's contract (present at the contracted path, non-empty).
-
-## watch — The PR watcher: register a PR and receive one event when its CI settles green or red, instead of polling.
-
-### `gameright watch about`
-
-Describe the watch phase group and list its commands.
-
-Arguments: none.
-
-### `gameright watch list`
-
-List the PR watcher's standing registrations and how many settled transitions stand fired on record, read from the watch state (--state). Reads only.
-
-Arguments:
-
-- `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
-
-### `gameright watch reconcile`
-
-The watcher's fallback: judge one saved check-runs read (--check-runs FILE, the canonical get_check_runs output) for one registered PR (--repo, --pr) through the same verdict core the webhook path uses, and append any settled event to the sink (--sink). For a missed delivery or a down endpoint, on the desk's own slow cadence — no part of the watcher polls. A read that settles nothing new (unsettled, or its verdict already fired) fires nothing and says so. Writes the watch state (--state) and the sink.
-
-Arguments:
-
-- `--repo` (option, str) — The repo, as OWNER/REPO.
-- `--pr` (option, int) — The registered PR the read belongs to.
-- `--check-runs` (option, str) — A file holding the check-runs read (JSON, the get_check_runs shape: a check_runs list).
-- `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
-- `--sink` (option, str) — The event sink file to append settled events to (JSON lines).
-
-### `gameright watch register`
-
-Register a PR with the PR watcher: repo (--repo OWNER/REPO), PR number (--pr) and the event's destination (--destination — the desk, chat or queue that will act on the settled event); --branch records the PR's head branch, the fallback the watcher resolves a delivery by when its payload names no PR. Registration is part of the flow: an agent that opens or takes up a PR registers its watch, and the settled event — green, or red naming the failing runs — goes to the destination exactly once per settled transition. Writes the watch state (--state, or $GAMERIGHT_WATCH_STATE, or the default under the user's state directory).
-
-Arguments:
-
-- `--repo` (option, str) — The repo, as OWNER/REPO.
-- `--pr` (option, int) — The PR number to watch.
-- `--destination` (option, str) — Where the settled event goes: the owning desk, chat or queue, named as the destination's consumer names it.
-- `--branch` (option, str) — The PR's head branch: the fallback resolution when a delivery's payload names no PR.
-- `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
-
-### `gameright watch serve`
-
-Run the PR watcher's webhook endpoint until stopped: a stdlib HTTP service (--host, --port) that verifies each delivery's signature against the watch secret ($GAMERIGHT_WATCH_SECRET, or --secret-file outside the repo — never the state file, never printed, and the service refuses to start without one), folds check_run/check_suite payloads into the watch state (--state), and appends each settled transition's event record to the sink (--sink, default watch-events.jsonl beside the state). Expose it through a public HTTPS front door (Tailscale Funnel in the documented setup, docs/watch.md) and point the repo's GitHub webhook at it. Local only: it executes a server and writes state and sink, and MCP refuses it.
-
-Arguments:
-
-- `--host` (option, str) — Interface to bind (default: 127.0.0.1 — the front door is the public face).
-- `--port` (option, int, default 8765) — Port to listen on (default: 8765).
-- `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
-- `--sink` (option, str) — The event sink file (default: watch-events.jsonl beside the state file).
-- `--secret-file` (option, str) — A file holding the webhook secret, read when $GAMERIGHT_WATCH_SECRET is unset. Keep it outside the repo.
-
-### `gameright watch unregister`
-
-Remove a PR's registration from the PR watcher (--repo, --pr): no further events fire for it. A PR that was never registered refuses in plain words. Writes the watch state (--state).
-
-Arguments:
-
-- `--repo` (option, str) — The repo, as OWNER/REPO.
-- `--pr` (option, int) — The PR number to stop watching.
-- `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
-
-### `gameright watch verdict`
-
-Replay one recorded webhook payload (--payload FILE, --event check_run|check_suite) at the watcher's verdict core over a throwaway state seeded from --repo/--pr, and print what it settles: held, or the event record it fires. The debugging door the fixture tests use; a single delivery rarely carries a whole settled state, so replay a sequence to see the fire. With --signature (the delivery's X-Hub-Signature-256 value), the payload's raw bytes are verified against $GAMERIGHT_WATCH_SECRET first. Writes nothing.
-
-Arguments:
-
-- `--payload` (option, str) — A file holding one recorded webhook payload (JSON).
-- `--event` (option, str) — The delivery's event type: check_run or check_suite.
-- `--repo` (option, str) — The repo to seed the throwaway registration with, as OWNER/REPO.
-- `--pr` (option, int) — The PR number to seed the throwaway registration with.
-- `--destination` (option, str) — The seeded registration's destination (default: 'verdict').
-- `--signature` (option, str) — The delivery's X-Hub-Signature-256 header value; when given, the payload is verified against $GAMERIGHT_WATCH_SECRET before it is judged.
