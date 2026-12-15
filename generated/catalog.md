@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 144 commands · sha256: b96918e3e7cef10b6a6ce87da017781b9cc053663f3fee0110a75dc39dfd0f00
+Producer: gameright 0.3.2 · registry: 145 commands · sha256: 7ff859f3dba069131b37d6a3e2d2cf3fba96332e8650f18dc25ad45029b2b2c4
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1246,13 +1246,16 @@ Arguments:
 
 ### `gameright setup proof`
 
-The setup proof record in SETUP_NOTES.md (issue #539): the closing checks' verdicts stand while their inputs stand, so a returning session does not re-run what is already proved. --check recomputes each closing check's input fingerprint without running any check and renders per step PROVED (skip), STALE (naming the changed input group), FAILED (a recorded failure is never skipped), UNRECORDED, EXCLUDED (prove deps and the step-2 lookups, named in docs/adopting.md) or ABSENT (not in this install); --record runs only the STALE, FAILED and UNRECORDED steps and rewrites the machine-kept block between the gameright-proof markers. The installed gameright version is an input to every step: a version change invalidates the whole record. The closing set follows the scenario recorded in SETUP_NOTES.md (issue #556): a tree serving the shared profile adds the coordination verification steps (status claims-check, status decisions-check, status gates-check) as EXCLUDED steps — always re-run, never skipped — and a solo tree's set never carries them. With neither flag, the read (--check) runs.
+The setup proof record in SETUP_NOTES.md (issue #539): the closing checks' verdicts stand while their inputs stand, so a returning session does not re-run what is already proved. --check recomputes each closing check's input fingerprint without running any check and renders per step PROVED (skip), STALE (naming the changed input group), FAILED (a recorded failure is never skipped), UNRECORDED, EXCLUDED (prove deps and the step-2 lookups, named in docs/adopting.md) or ABSENT (not in this install); --record runs only the STALE, FAILED and UNRECORDED steps and rewrites the machine-kept block between the gameright-proof markers. --run runs the closing set whole (issue #730): the owed recorded steps run and are recorded as --record runs them, PROVED steps stand on their recorded verdicts, and the EXCLUDED steps run with the set — prove deps, the two lookups on the session's --name/--keyword choices, and a shared tree's coordination steps — every verdict printed as rendered, closing PASS when every step that took part rendered healthy and FAIL naming the steps that did not. The installed gameright version is an input to every step: a version change invalidates the whole record. The closing set follows the scenario recorded in SETUP_NOTES.md (issue #556): a tree serving the shared profile adds the coordination verification steps (status claims-check, status decisions-check, status gates-check) as EXCLUDED steps — always re-run, never skipped — and a solo tree's set never carries them. The three modes do not combine. With no flag, the read (--check) runs.
 
 Arguments:
 
 - `--root` (option, str) — Repo tree whose SETUP_NOTES.md carries the record (default: the project tree the working directory is in).
 - `--check` (flag) — Read only: recompute the fingerprints, render each step's state, run nothing (the default).
 - `--record` (flag) — Run the steps that are STALE, FAILED or UNRECORDED — never a PROVED one — and rewrite the proof block with their fresh verdicts and fingerprints.
+- `--run` (flag) — Run the closing set whole: the owed recorded steps (recorded as they run; PROVED steps stand) plus every never-skipped step this install carries, each verdict printed as rendered, closing with the set's verdict.
+- `--name` (option, str) — The fresh name the closing run's look xref step looks up — a name from the tree's own code, the session's choice (--run only).
+- `--keyword` (option, str) — The keyword the closing run's look context step assembles context for — the session's choice (--run only).
 
 ### `gameright setup starter`
 
@@ -1315,7 +1318,7 @@ Arguments:
 
 ### `gameright status claim`
 
-The §3 claims protocol's acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block (its Row keyed from the derivation record, never typed) and apply the board's claimed label in the same act. Another agent's live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead and remove the label when no live claim remains. Writes to the board.
+The §3 claims protocol's acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block (its Row keyed from the derivation record, never typed) and apply the board's claimed label in the same act. Another agent's live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead. Writes to the board.
 
 Arguments:
 
@@ -1359,7 +1362,7 @@ Arguments:
 
 ### `gameright status decisions-check`
 
-Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation and an Open entry whose subject stands decided is stale. An unread register or source is unverified, never a pass. Reads only.
+Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation; an Open entry whose subject stands decided is stale. An unread register is unverified, never a pass. Reads only.
 
 Arguments:
 
@@ -1379,7 +1382,7 @@ Arguments:
 
 ### `gameright status dispatch-check`
 
-Verify the dispatch store (--store, the dispatch: path, or dispatch.d at the root): every entry's authority quote resolves verbatim. The gates half compares each entry's named gates with the registry (--registry): a claimed RELEASED it reads otherwise is a named defect. An unread store or source is unverified, never a pass. Reads only.
+Verify the dispatch store (--store, the dispatch: path, or dispatch.d at the root): every entry's authority quote resolves verbatim; the gates half compares each entry's named gates with the registry (--registry). An unread store or source is unverified, never a pass. Reads only.
 
 Arguments:
 
@@ -1403,7 +1406,7 @@ Arguments:
 
 ### `gameright status gates-check`
 
-Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. An unread registry is unverified, never an empty pass. Reads only.
+Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. An unread registry is unverified. Reads only.
 
 Arguments:
 
@@ -1413,7 +1416,7 @@ Arguments:
 
 ### `gameright status gauges-check`
 
-Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is compared with the packet's recomputed figures — a divergence is named with both figures and fails the run; an unreadable badge leaves the gauge UNMEASURED, never a stale figure as current. Reads only.
+Cross-check the watched repos' roadmap gauges: each repo's committed roadmap-badge.json is compared with the packet's recomputed figures — a divergence is named with both figures and fails the run; an unreadable badge leaves the gauge UNMEASURED. Reads only.
 
 Arguments:
 
@@ -1423,7 +1426,7 @@ Arguments:
 
 ### `gameright status lag-check`
 
-Read the lag stamps on the surfaces named with --surface PATH (repeatable): each carries one stamp line naming when it was last reconciled, against what, and its bound; the run names each surface fresh, stale, unstamped or malformed, and an unreadable surface is unverified, never fresh. Reads only.
+Read the lag stamps on the surfaces named with --surface PATH (repeatable): each carries one stamp line naming when it was last reconciled, against what, and its bound; the run names each surface fresh, stale, unstamped or malformed. Reads only.
 
 Arguments:
 
@@ -1473,9 +1476,19 @@ Arguments:
 - `--read` (option, str) — Roadmap read source for this run, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub, so a stale or missing local checkout cannot freeze the numbers.
 - `--dry-run` (flag) — Build the packet and print the summary, but write nothing: no packet file, no watermark movement.
 
+### `gameright status pr-verify`
+
+Derive a PR's merge verdict from the connector's canonical reads saved as files: the check-runs read (--check-runs) judged by fixed rules — newest cluster per name, settled runs only, an empty read is not a state — and the PR read (--pr-read) for mergeability; a merged PR read makes the landing verdict. Reads only.
+
+Arguments:
+
+- `--check-runs` (option, str) — A file holding the check-runs read (JSON, the get_check_runs shape: a check_runs list; the connector's envelope is unwrapped one level).
+- `--pr-read` (option, str) — A file holding the pull-request read (JSON, the pull_request_read shape) whose state, merge instant and mergeable_state the verdict judges from; without it mergeability stands unread and nothing certifies.
+- `--issue-read` (option, str) — A file holding the closing issue's read (JSON), judged only when the PR read stands merged: the landing's issue half. Without it that half stands unread, named on the verdict.
+
 ### `gameright status receipts-check`
 
-Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive) derive through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form. An unread board leaves the run unverified, never complete. Reads only.
+Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until) derive through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form. An unread board leaves the run unverified, never complete. Reads only.
 
 Arguments:
 
@@ -1542,7 +1555,7 @@ Arguments:
 
 ### `gameright status verify-check`
 
-Verify the evidence records behind map-moving claims in the named sources: each claim must carry its evidence block. No block: unrecorded; partial: malformed. A re-readable substrate is re-read and compared (mismatch: disagrees); an unreadable one leaves the claim unresolved. No claims: unverified, never a vacuous pass. Reads only.
+Verify the evidence records behind map-moving claims in the named sources: each claim must carry its evidence block; a re-readable substrate is re-read and compared, an unreadable one leaves the claim unresolved. No claims: unverified, never a vacuous pass. Reads only.
 
 Arguments:
 
