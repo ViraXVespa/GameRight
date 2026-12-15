@@ -295,7 +295,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 17539,
+    "bytes": 18546,
     "raises": [
       {
         "from": null,
@@ -323,8 +323,14 @@
       },
       {
         "from": 16585,
-        "to": 17539,
-        "reason": "docs/skills.md re-derived on the merged tree after #648 landed",
+        "to": 17592,
+        "reason": "docs/skills.md gains the author-code-map-row section, the skill's own documentation",
+        "issue": "#583"
+      },
+      {
+        "from": 17592,
+        "to": 18546,
+        "reason": "docs/skills.md re-derived on the merged tree after #649 landed",
         "issue": "#583"
       }
     ]
