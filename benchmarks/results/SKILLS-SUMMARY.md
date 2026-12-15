@@ -17,7 +17,7 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 | read-roadmap-staleness | — | none |
 | render-status-report | — | none |
 | resolve-dupes | — | none |
-| run-landing-check | — | none |
+| run-landing-check | run-landing-check | measured |
 | split-oversized-file | oversized-files | measured |
 | stand-up-prove-coverage | stand-up-prove-coverage | measured |
 | sweep-docs-budget | — | none |
@@ -35,6 +35,11 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 - with-skill: no runs recorded.
 - without-skill: 4 run(s); 1 of 4 runs complete.
+
+### run-landing-check
+
+- with-skill (route: local): 1 run(s); 1 of 1 runs complete.
+- without-skill (route: local): 1 run(s); 1 of 1 runs complete.
 
 ### split-oversized-file
 
