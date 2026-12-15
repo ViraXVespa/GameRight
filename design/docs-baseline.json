@@ -295,7 +295,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 15969,
+    "bytes": 17539,
     "raises": [
       {
         "from": null,
@@ -317,8 +317,14 @@
       },
       {
         "from": 15015,
-        "to": 15969,
-        "reason": "docs/skills.md grows by the attach-and-verify-mcp section, re-derived on the merged tree after #647/#650/#652 landed",
+        "to": 16585,
+        "reason": "docs/skills.md grows by the sweep-docs-budget skill's documentation section (#583), merged over the sizes banked for the sibling skills sections: deliberate, current content the skills page exists to carry",
+        "issue": "#583"
+      },
+      {
+        "from": 16585,
+        "to": 17539,
+        "reason": "docs/skills.md re-derived on the merged tree after #648 landed",
         "issue": "#583"
       }
     ]
