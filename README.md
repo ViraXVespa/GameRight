@@ -94,8 +94,8 @@ stands](#token-efficiency--the-evidence-as-it-stands) below.
 ## Install
 
 ```
-pip install gameright          # everything, incl. the Godot toolsets
-pip install gameright-look gameright-prove gameright-doc \
+pip install --upgrade gameright          # everything, incl. the Godot toolsets
+pip install --upgrade gameright-look gameright-prove gameright-doc \
             gameright-media gameright-img
                                # generic toolsets only — the portable
                                # path, for any engine (core comes with them)
@@ -159,7 +159,7 @@ points, by where the project stands:
 
 [examples/sample-project/](https://github.com/ViraXVespa/GameRight/tree/main/examples/sample-project/) is a tiny
 fictional game project whose paperwork is kept the GameRight
-way. Clone this repo, `pip install gameright`, and run these
+way. Clone this repo, `pip install --upgrade gameright`, and run these
 three commands in that folder:
 
 ```
