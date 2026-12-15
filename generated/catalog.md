@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 143 commands · sha256: a58662459478c4d18e92e8e25087e6790f1a6778b0b8f1b353b72397d4d1a4da
+Producer: gameright 0.3.2 · registry: 144 commands · sha256: 635cbc95eef13715ca534b0c99bf37b1494591040e7ae7131147fab4d42e2a78
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1067,6 +1067,16 @@ Serve the command registry as an MCP server over stdio: every command as a tool,
 Arguments:
 
 - `--write` (flag) — Allow write commands; without it the server is read-only and write commands refuse plainly.
+
+### `gameright doc mcp-verify`
+
+Verify an MCP attachment mechanically: launch the server (this install's own `gameright doc mcp` unless --server names another command), read its server_info, compare its served catalogue against the tree's generated one, prove dispatch with one read-class call, and print the lag verdict.
+
+Arguments:
+
+- `--root` (option, str) — Tree to verify against: its generated/mcp_tools.json is the tree's side of the comparison (default: the project tree the working directory is in).
+- `--server` (option, str) — The server command line to launch and verify (default: this install's own `gameright doc mcp`). Name another build's server here to prove it serves this tree's surface.
+- `--write` (flag) — Launch the server in its write posture (--write is appended to the server command) and report that posture; without it the server is launched read-only.
 
 ### `gameright doc new`
 
