@@ -73,7 +73,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 22408,
+    "bytes": 22365,
     "raises": [
       {
         "from": null,
@@ -160,6 +160,18 @@
         "issue": "#737"
       },
       {
+        "from": 20321,
+        "to": 20864,
+        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+        "issue": "#782"
+      },
+      {
+        "from": 21963,
+        "to": 22408,
+        "reason": "merge-in union growth joined at landing",
+        "issue": "#782"
+      },
+      {
         "from": 19349,
         "to": 19924,
         "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
@@ -182,18 +194,6 @@
         "to": 21433,
         "reason": "merge-in union growth from the body-scan landing joined with this build's registry surfaces, re-derived at landing",
         "issue": "#732"
-      },
-      {
-        "from": 20321,
-        "to": 20864,
-        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
-        "issue": "#782"
-      },
-      {
-        "from": 21963,
-        "to": 22408,
-        "reason": "merge-in union growth joined at landing",
-        "issue": "#782"
       }
     ]
   },
