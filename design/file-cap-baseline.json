@@ -55,7 +55,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 58535,
+    "bytes": 65509,
     "raises": [
       {
         "from": 35011,
@@ -152,6 +152,12 @@
         "to": 58535,
         "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
         "issue": "#564"
+      },
+      {
+        "from": 58535,
+        "to": 65509,
+        "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py",
+        "issue": "#616"
       }
     ]
   },
@@ -245,7 +251,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 33836,
+    "bytes": 34409,
     "raises": [
       {
         "from": 31698,
@@ -300,6 +306,12 @@
         "to": 33836,
         "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
         "issue": "#552"
+      },
+      {
+        "from": 33836,
+        "to": 34409,
+        "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py",
+        "issue": "#616"
       }
     ]
   },
@@ -565,13 +577,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 13641,
+    "bytes": 13650,
     "raises": [
       {
         "from": 13633,
         "to": 13641,
         "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
         "issue": "#552"
+      },
+      {
+        "from": 13641,
+        "to": 13650,
+        "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py",
+        "issue": "#616"
       }
     ]
   },
@@ -589,7 +607,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12573,
+    "bytes": 12873,
     "raises": [
       {
         "from": 12127,
@@ -638,6 +656,12 @@
         "to": 12573,
         "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
         "issue": "#552"
+      },
+      {
+        "from": 12573,
+        "to": 12873,
+        "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py",
+        "issue": "#616"
       }
     ]
   },
