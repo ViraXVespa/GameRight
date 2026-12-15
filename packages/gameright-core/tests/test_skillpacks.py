@@ -326,6 +326,10 @@ class BundledPackTests(unittest.TestCase):
         # landing: read-roadmap-staleness left the bundled set
         # there (mechanized as `doc roadmap diagnose`), and a
         # pack names only skills the store carries.
+        # Reconciled again at #728's landing:
+        # triage-prove-failures left the bundled set there
+        # (mechanized as `prove triage`), so the prove pack
+        # names the four skills that remain.
         packs = {pack.name: pack for pack in load_packs()}
         self.assertEqual(
             packs["landing"].members,
@@ -339,7 +343,6 @@ class BundledPackTests(unittest.TestCase):
         self.assertEqual(
             packs["prove"].members,
             (
-                "triage-prove-failures",
                 "add-prove-case",
                 "stand-up-prove-coverage",
                 "sweep-docs-budget",

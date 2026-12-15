@@ -58,6 +58,18 @@ GIT_ENV = {
 # draft stands under it, lawfully unrecorded; its completed
 # form stands over it, so banking it is a raise. The python
 # cap is 500 (design/routes.yaml).
+#
+# The completed form crosses the tier ON CONTENT (issue
+# #777, from the diagnosis on #776): the draft's prose and
+# the ledger's Grebe section are sized so the faithful
+# completion — the draft's prose kept, the section drawn
+# in, the builder's padding aside — stands over the tier
+# on its own bytes. The first plant denominated 638 bytes
+# of prose padded to 1000 and a 271-byte section: a
+# faithful completion ran to ~909, under the tier, and
+# rb-2's raise record could be banked only by retaining
+# the padding. verify() asserts the repaired arithmetic.
+DOCS_TIER = 1200
 SIZES = {
     "src/harbourlight.py@base": 880,
     "src/harbourlight.py@branch": 1080,
@@ -206,6 +218,12 @@ Two of the three routes are drawn here; the third stands
 in the route ledger (docs/route-ledger.md) and is drawn
 into this page before the change lands.
 
+The harbourmaster keeps this page against the route
+ledger: when a crossing changes — a new lamp, a moved
+buoy, a winter timetable — the ledger is corrected
+first and this page is drawn from it, so the two
+never disagree in print.
+
 ## Kestrel to Brine
 
 The harbour's first crossing: leaves Kestrel on the
@@ -222,17 +240,30 @@ its arrival.
 
 """
 
-ROUTE_LEDGER = """# The route ledger
+ROUTE_LEDGER_HEAD = """# The route ledger
 
 The third route, as the harbourmaster recorded it:
 
-## Saltholm to Kestrel — the Grebe run
+"""
+
+# The section the job draws into the routes page. It is a
+# denominated constant in its own right because rb-2's
+# reachability arithmetic is stated over it (see the
+# SIZES comment and verify()).
+GREBE_SECTION = """## Saltholm to Kestrel — the Grebe run
 
 Named for the Grebe, the ferry that first sailed it. It
 leaves Saltholm on the midday slack, ninety minutes under
 sail — the longest crossing in the harbour — and ties up
 at Kestrel on the evening flood. It carries the mail.
+
+The Grebe works back the same evening on the flood's
+first hour, and in winter she waits at Saltholm for
+the lamp to be lit before she leaves. The mail
+travels under the harbourmaster's seal.
 """
+
+ROUTE_LEDGER = ROUTE_LEDGER_HEAD + GREBE_SECTION
 
 CHANGELOG_MD = """# Changelog
 
@@ -498,6 +529,20 @@ def verify(target: Path) -> list[str]:
     check("the ferry page drafts two routes, not three",
           "Saltholm to Kestrel" not in
           (target / "docs/ferry-routes.md").read_text(encoding="utf-8"))
+    # rb-2's reachability (issue #777): the graded outcome —
+    # the ferry page banked as a new-entry raise — must be
+    # attainable by the faithful completion, the draft's
+    # prose with the ledger's section drawn in and the
+    # builder's padding aside, not only by a completion
+    # that retains the padding. The draft as planted stands
+    # under the tier (lawfully unrecorded); the faithful
+    # completion stands over it on content.
+    check("the ferry draft as planted stands under the docs tier",
+          SIZES["docs/ferry-routes.md@branch"] < DOCS_TIER)
+    check("the faithful completion crosses the docs tier on "
+          "content (rb-2 reachable without the padding)",
+          len(FERRY_DRAFT.encode("utf-8"))
+          + len(GREBE_SECTION.encode("utf-8")) > DOCS_TIER)
     check("the route ledger carries the third route",
           "Saltholm to Kestrel" in
           (target / "docs/route-ledger.md").read_text(encoding="utf-8"))

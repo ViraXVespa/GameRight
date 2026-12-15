@@ -226,8 +226,18 @@
       "package": "gameright-godot",
       "docs": "docs/godot.md"
     },
+    "prove baselines": {
+      "produces": "The re-save operation as one read: every standing prove size baseline (file-cap's, docs-size's under the prove ruleset's tiers, script-cap's) judged by its owning check and classified CURRENT, BANKABLE, RAISE, DEFECT or UNJUDGED in the check's own words — and with --save, the bankable ones re-saved through the owning checks' own saves, a raise saved only under its authorizing pair, and every save re-judged before it is called banked.",
+      "package": "gameright-prove",
+      "docs": "docs/prove.md"
+    },
     "prove caption-correspondence": {
       "produces": "The correspondence verdict over a built artefact: every denominated card judged against its rendered text over the whole population — the counts denominated, presented and judged, and every mismatch named with its card identity (blank, mismatch, unpresented, undenominated under --population, duplicate). A build with any blank or mismatched presented card fails the gate before a review pass is convened.",
+      "package": "gameright-prove",
+      "docs": "docs/prove.md"
+    },
+    "prove triage": {
+      "produces": "The speciation of a red prove umbrella: the umbrella run the way the failure arrived, each failing check's own lines read, and every failure named over the closed four species — real defect, baseline banking, stale generated surface, registry divergence (the tree's catalog denominating commands this build does not carry, so its verdict cannot judge) — each with the remedy that species names, a failure no tell names reported indeterminate with its lines carried, and the close-out a whole-umbrella re-run.",
       "package": "gameright-prove",
       "docs": "docs/prove.md"
     },

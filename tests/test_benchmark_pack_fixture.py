@@ -103,6 +103,29 @@ class FixtureBuild(unittest.TestCase):
                          "0.5.0")
 
 
+class Rb2Reachability(unittest.TestCase):
+    def test_faithful_completion_crosses_the_tier_on_content(self):
+        # Issue #777 (from the diagnosis on #776): rb-2 grades
+        # the ferry page banked as a new-entry raise, and the
+        # raise exists only when the completed page stands
+        # over the docs tier. The first plant's arithmetic
+        # (638 bytes of prose, a 271-byte section) put the
+        # faithful completion under the tier, so the raise
+        # could be banked only by retaining the builder's
+        # padding. The repaired plant denominates the prose
+        # and the section so the faithful completion — the
+        # prose kept, the section drawn in, the padding
+        # aside — crosses on content. The builder's --verify
+        # asserts the same arithmetic over a built tree.
+        prose = len(BF.FERRY_DRAFT.encode("utf-8"))
+        section = len(BF.GREBE_SECTION.encode("utf-8"))
+        self.assertEqual(
+            BF.ROUTE_LEDGER, BF.ROUTE_LEDGER_HEAD + BF.GREBE_SECTION)
+        self.assertLess(
+            BF.SIZES["docs/ferry-routes.md@branch"], BF.DOCS_TIER)
+        self.assertGreater(prose + section, BF.DOCS_TIER)
+
+
 class ConfigurationAssembly(unittest.TestCase):
     def test_landing_modified_assembles_through_the_product(self):
         from gameright.core.skillpackload import assemble
