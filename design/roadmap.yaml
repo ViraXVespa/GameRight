@@ -327,6 +327,22 @@ items:
       under their n=1 schema, named as such. Quotable only at the benchmark
       publication bar (released version, medians at n≥3, tokens split
       input/output, instrument named).
+  - id: pr-verify-mechanization
+    title: "Mechanize verify-and-merge: the merge verdict as a command"
+    pillar: P4
+    issue: 729
+    status: done
+    group: skills
+    want: >-
+      The shape audit denominated verify-and-merge mechanical — one named
+      probe and a verdict derived by fixed rules, carried as agent prose.
+      Mechanize it in the type case's disposition shape (#717): gameright
+      status pr-verify derives the merge verdict (and, over a merged PR
+      read, the landing verdict) from the connector's saved canonical
+      reads; the skill stands reduced to the invocation and the judgement
+      residue; the refused-route guard (#672) is amended to judge the new
+      shape, the refusal and its symptom standing on the command's own
+      surface.
   - id: docs-relaunch-proof
     title: "Benchmark docs: the with-arm install topology, proved by cold walks"
     pillar: P4

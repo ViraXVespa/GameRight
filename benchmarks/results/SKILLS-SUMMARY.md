@@ -12,7 +12,7 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 | add-shot-flow | add-shot-flow | measured |
 | attach-and-verify-mcp | attach-and-verify-mcp | measured |
 | author-code-map-row | author-code-map-row | measured |
-| install-and-adopt | — | none |
+| install-and-adopt | install-and-adopt | measured |
 | re-save-baseline | re-save-baseline | measured |
 | read-roadmap-staleness | read-roadmap-staleness | measured |
 | render-status-report | render-status-report | measured |
@@ -48,8 +48,9 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 ### install-and-adopt
 
-- with-skill: no runs recorded.
+- with-skill (route: local): 3 run(s); median total tokens 1.45987e+06 over 3 completed runs.
 - without-skill: 4 run(s); 1 of 4 runs complete.
+- without-skill (route: local): 3 run(s); 2 of 3 runs complete.
 
 ### re-save-baseline
 

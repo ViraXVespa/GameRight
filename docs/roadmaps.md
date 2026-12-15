@@ -321,6 +321,30 @@ render, so the tree passes under both judges. Watch for the
 are the difference between a green local check and a green
 CI one.
 
+When a check does fail stale, `diagnose` performs the
+reading the failure asks for:
+
+```bash
+gameright doc roadmap diagnose        # name the cause and the remedy
+gameright doc roadmap diagnose --fix  # apply the remedies it performs
+```
+
+It runs the check under both judges, names each stale
+surface's cause — the board moved under the branch, or
+your own change staled the render — with the remedy that
+cause prescribes, and lists any stored-vs-derived
+divergence item by item with both states. `--fix` applies
+the remedies the command performs (the render, and
+`render --sync-stored` for a divergence) and re-runs both
+judges over the fixed tree, so the report closes on the
+pair of verdicts a fix must satisfy together. The
+board-movement remedy is never applied: it starts with
+merging the base branch in, a git act, and the report
+names it as outstanding instead. When the board cannot be
+read, the diagnosis names no cause — the two cannot be
+told apart offline — and reports the state UNMEASURED,
+exactly as `check` degrades.
+
 Two more item fields worth knowing: `needs:` records what an
 item waits on (the CPU/GPU split is the motivating case), and
 `group:` names a finer subgroup. In the what-remains lists,
