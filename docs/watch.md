@@ -134,10 +134,24 @@ checkout of the PR's branch:
    own protocol), emitted twice and verified idempotent, then
    read clean by the tree's own check; a generator that cannot
    emit or settle is flagged like any other valid issue;
-7. push, and let CI re-settle on the reconciled head;
-8. record the act on the PR — the merge-in, what was re-derived,
-   corrected, regenerated, re-synced or re-emitted, the new
-   head — and emit a `reconciled` event record.
+7. assemble the growth ledger's records, where the repo
+   declares one (issue #760) — a conflict on
+   `design/baseline-growth.json` with both sides standing is
+   taken by the union of its records, the ledger being
+   append-only; then, after the re-derivation, the act runs
+   `prove baselines --assemble-ledger` against the merge
+   base the landing was taken at, appending the record for
+   every upward move no standing record names — the derived
+   half read off the base and the landed tree, the authored
+   half off the raise records standing on the landed
+   entries. A move with no authored half to assemble from
+   flags `baseline-beyond-growth` and pushes nothing; a
+   repo carrying no ledger owes nothing;
+8. push, and let CI re-settle on the reconciled head;
+9. record the act on the PR — the merge-in, what was re-derived,
+   corrected, regenerated, re-synced, re-emitted or
+   assembled, the new head — and emit a `reconciled` event
+   record.
 
 The registry surfaces' place in this act is the standing rule
 for derived content (issue #731): programmatically determined

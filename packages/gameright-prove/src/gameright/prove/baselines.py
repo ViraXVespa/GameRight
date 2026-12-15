@@ -1729,3 +1729,526 @@ def _write_cap_baseline_at_landing(
         return refusal, defect
     _store_baseline(root, rel, payload)
     return [], []
+
+
+# --------------------------------------------------------------------------
+# growth ledger — the ledger's derived half, derived at landing (issue #760)
+# --------------------------------------------------------------------------
+
+# A consumer may keep its upward baseline moves in a separate
+# append-only ledger — design/baseline-growth.json, a list of
+# records {baseline, path, from, to, reason, issue} — instead
+# of on the entries themselves. DepthDriver's is the standing
+# instance (its issue #2096, carried here): its pawl script
+# judged the ledger by hand on every change, so every landing
+# hand-appended its record to the one shared tail, and
+# append-against-append collisions at that tail were the
+# ordinary case. This section is the pawl, in the tool, in
+# #731's doctrine — a record's fields split by who can author
+# them:
+#
+# - The derived half — {baseline, path, from, to} — is a
+#   byte-exact function of the baseline move itself, so no
+#   one authors it: the machinery assembles it at landing
+#   (assemble_ledger) from the move it verifies, read off
+#   the merge base and the landed tree, and appends it as
+#   the reconciler's act (the watcher's seam in watchact).
+#   A branch never touches the ledger file; two landings
+#   cannot collide on a tail neither carries.
+#
+# - The authored half — {reason, issue} — rides the move it
+#   authorises, the way every deliberate raise already
+#   carries it: the raise record the save path writes onto
+#   the baseline entry under --allow-raise / --raise-issue.
+#   Assembly reads the authored half off the landed entry,
+#   following the entry's records as they chain across the
+#   verified move; a move no record on its entry covers is
+#   a rise without its authority, and the assembly refuses
+#   it in the pawl's words.
+#
+# The pawl's adjudications survive as properties of the
+# assembled record, judged on the landed tree against a
+# ref (ledger_base_problems): a rose entry without its
+# record fails; a record without its move fails; the
+# records standing at the ref are append-only. Judged:
+# the size entries of the baselines this module owns (the
+# pawl judged file-cap and docs; script-cap's records are
+# the same shape and are judged with them). A repo that
+# carries no ledger owes nothing — the file's standing is
+# the declaration, and GameRight's own baselines keep
+# their records on their entries (issue #472), so no
+# ledger stands here.
+#
+# The writer appends textually: the standing records'
+# bytes are history (a consumer's ledger carries the
+# serialisations of every era that wrote it), so assembly
+# inserts the new records before the closing bracket in
+# the canonical record shape and rewrites nothing that
+# already stands. An assembly that appends nothing writes
+# nothing.
+
+GROWTH_LEDGER = "design/baseline-growth.json"
+LEDGER_BASELINES = (FILE_CAP_BASELINE, DOCS_BASELINE, SCRIPT_CAP_BASELINE)
+
+
+def _parse_ledger_text(
+    text: str | None,
+) -> tuple[list[dict] | None, str]:
+    """(records | None, problem) for ledger text read from a
+    tree or a git ref: None records means the ledger does
+    not stand there — no records yet, a state, not a
+    failure. A file that stands but cannot be read as a
+    JSON list of record objects is a problem in plain
+    words: a broken ledger must never silently read as no
+    ledger."""
+    if text is None:
+        return None, ""
+    try:
+        data = json.loads(text)
+    except ValueError as exc:
+        return None, f"{GROWTH_LEDGER} cannot be read as JSON: {exc}"
+    if not isinstance(data, list) or any(
+        not isinstance(record, dict) for record in data
+    ):
+        return None, (
+            f"{GROWTH_LEDGER} must be a JSON list of record objects"
+        )
+    return data, ""
+
+
+def _ledger_record_problem(record) -> str:
+    """Why a ledger record cannot stand, or "" — the pawl's
+    record validation, with the move half judged by the
+    raise record's own grammar (_size_raise_record_problem):
+    the baseline is one of the size baselines this module
+    owns, the path is named, from/to are the move, the
+    reason is stated, the issue is named in the form
+    #1234."""
+    if not isinstance(record, dict):
+        return "it is not a record object"
+    if record.get("baseline") not in LEDGER_BASELINES:
+        return (
+            "its baseline is not one of "
+            + ", ".join(LEDGER_BASELINES)
+        )
+    if not isinstance(record.get("path"), str) or not record.get("path"):
+        return "it names no path"
+    return _size_raise_record_problem(record)
+
+
+def _describe_ledger_record(record: dict) -> str:
+    return (
+        f"{record.get('baseline')}: {record.get('path')} "
+        f"{record.get('from')} -> {record.get('to')}"
+    )
+
+
+def _ledger_key(record: dict) -> tuple:
+    """A ledger record's derived half — the move it names,
+    the key coverage is judged by: two records naming the
+    same move are the one record, whoever wrote them."""
+    return (
+        record.get("baseline"),
+        record.get("path"),
+        record.get("from"),
+        record.get("to"),
+    )
+
+
+def _ledger_moves(
+    base_maps: dict[str, dict[str, int] | None],
+    head_maps: dict[str, dict[str, int] | None],
+) -> dict[tuple[str, str], tuple[int | None, int]]:
+    """{(baseline, path): (from, to)} — the upward moves
+    between two states of the size baselines: every entry
+    that rose, and every entry one side never recorded
+    (from is None — a new entry is an upward move). Falls
+    and vanishings are the ratchet paying debt down and
+    are not moves."""
+    moves: dict[tuple[str, str], tuple[int | None, int]] = {}
+    for rel in LEDGER_BASELINES:
+        before, after = base_maps.get(rel), head_maps.get(rel)
+        for path, to in (after or {}).items():
+            frm = (before or {}).get(path)
+            if frm is None or to > frm:
+                moves[(rel, path)] = (frm, to)
+    return moves
+
+
+def _ledger_problems(
+    base_maps: dict[str, dict[str, int] | None],
+    head_maps: dict[str, dict[str, int] | None],
+    base_records: list[dict],
+    head_records: list[dict],
+    ref_desc: str,
+) -> list[str]:
+    """The pawl's verdict on one change, as problem lines
+    (empty is a pass): the ledger's records against the
+    baselines' upward moves between the two states. The
+    properties are the pawl's — a rose entry without its
+    record fails, a record without its move fails, the
+    history is append-only — with the coverage rule in
+    the form the base check gave it (issue #472): the
+    records added for one entry chain byte-exact from
+    the value at the base to the standing value, so a
+    move banked in stages is covered by its stages."""
+    problems: list[str] = []
+    by_canon: dict[str, dict] = {}
+    for record in base_records + head_records:
+        by_canon.setdefault(_canon(record), record)
+    base_count = Counter(_canon(r) for r in base_records)
+    head_count = Counter(_canon(r) for r in head_records)
+    for canon in (base_count - head_count).elements():
+        problems.append(
+            f"{GROWTH_LEDGER}: the record "
+            f"({_describe_ledger_record(by_canon[canon])}) stood "
+            f"at {ref_desc} and was edited or removed — the "
+            "ledger is append-only; land a correction as a "
+            "new record"
+        )
+    remaining = Counter(base_count)
+    added: list[dict] = []
+    for record in head_records:
+        canon = _canon(record)
+        if remaining[canon] > 0:
+            remaining[canon] -= 1
+        else:
+            added.append(record)
+    moves = _ledger_moves(base_maps, head_maps)
+    wellformed: dict[tuple, list[dict]] = {}
+    for record in added:
+        why = _ledger_record_problem(record)
+        if why:
+            problems.append(
+                f"{GROWTH_LEDGER}: a record added by this "
+                f"change cannot stand: {why}"
+            )
+            continue
+        key = (record["baseline"], record["path"])
+        wellformed.setdefault(key, []).append(record)
+    covered: set[tuple[str, str]] = set()
+    for key, records in wellformed.items():
+        if key not in moves:
+            for record in records:
+                problems.append(
+                    f"{GROWTH_LEDGER}: the record "
+                    f"({_describe_ledger_record(record)}) names "
+                    "no upward move in this change — records "
+                    "land with their move, never ahead of it"
+                )
+            continue
+        frm, to = moves[key]
+        expected = frm
+        chains = True
+        for record in records:
+            if record.get("from") != expected:
+                chains = False
+                break
+            expected = record.get("to")
+        if chains and expected == to:
+            covered.add(key)
+    for (rel, path), (frm, to) in sorted(moves.items()):
+        if (rel, path) in covered:
+            continue
+        frm_desc = "no entry" if frm is None else f"{frm} bytes"
+        problems.append(
+            f"{rel}: {path} rose from {frm_desc} to {to} "
+            f"bytes since {ref_desc} with no record in "
+            f"{GROWTH_LEDGER} covering the move — its "
+            "record is assembled at landing from the raise "
+            "record standing on the entry (re-save with "
+            "--allow-raise \"<reason>\" --raise-issue "
+            "#<issue>), or bring the file down instead"
+        )
+    return problems
+
+
+def _ledger_ref_problem(root: Path, ref: str) -> str:
+    """Why the ledger's base ref cannot be read, or "" —
+    the base check's wording for the same condition: an
+    unresolvable ref judges nothing, in plain words."""
+    code, _ = _git_lines(
+        root, ["rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"]
+    )
+    if code == -1:
+        return (
+            f"{GROWTH_LEDGER}: the ledger base {ref!r} could "
+            "not be read — git itself could not be run on "
+            "this machine, so the standing ledger cannot be "
+            "judged against it."
+        )
+    if code != 0:
+        return (
+            f"{GROWTH_LEDGER}: the ledger base {ref!r} could "
+            "not be read — no commit by that name in this "
+            "tree's git history, so the standing ledger "
+            "cannot be judged against it. Pass a ref that "
+            "resolves (a merge base, a branch, a commit)."
+        )
+    return ""
+
+
+def _ledger_inputs(
+    root: Path, ref: str
+) -> tuple[dict[str, dict[str, int] | None], list[dict], list[str]]:
+    """(base size maps, the ledger's records at the ref,
+    problems) — the reads at the ref a ledger judgement
+    or assembly is made of: each size baseline's entries
+    at the ref (None where the file does not stand
+    there), and the ledger as it stood at the ref (no
+    records where it did not stand — its introduction
+    is judged whole, the pawl's rule). A read that
+    cannot be made is a problem in plain words, never a
+    silent pass."""
+    problems: list[str] = []
+    base_maps: dict[str, dict[str, int] | None] = {}
+    for rel in LEDGER_BASELINES:
+        code, text = _git_lines(root, ["show", f"{ref}:{rel}"])
+        if code != 0:
+            base_maps[rel] = None
+            continue
+        entries, _records, problem = _parse_size_records_text(text, rel)
+        if problem:
+            problems.append(f"at the ledger base {ref}: {problem}")
+            base_maps[rel] = None
+        else:
+            base_maps[rel] = entries
+    base_ledger: list[dict] = []
+    code, text = _git_lines(root, ["show", f"{ref}:{GROWTH_LEDGER}"])
+    records, problem = _parse_ledger_text(text if code == 0 else None)
+    if problem:
+        problems.append(f"at the ledger base {ref}: {problem}")
+    elif records is not None:
+        base_ledger = records
+    return base_maps, base_ledger, problems
+
+
+def _standing_ledger_state(
+    root: Path,
+) -> tuple[
+    dict[str, dict[str, int] | None],
+    dict[str, dict[str, dict]],
+    list[dict] | None,
+    str,
+]:
+    """(standing size maps, standing entry records, the
+    standing ledger's records, problem) — the landed
+    tree's half of a ledger judgement or assembly. The
+    ledger records are None when no ledger stands."""
+    maps: dict[str, dict[str, int] | None] = {}
+    records_by_rel: dict[str, dict[str, dict]] = {}
+    problem = ""
+    for rel in LEDGER_BASELINES:
+        path = root / rel
+        if not path.is_file():
+            maps[rel] = None
+            records_by_rel[rel] = {}
+            continue
+        try:
+            text = path.read_text(encoding="utf-8-sig")
+        except OSError as exc:
+            return maps, records_by_rel, None, (
+                f"the size baseline at {rel} could not be read: {exc}"
+            )
+        entries, records, parse_problem = _parse_size_records_text(text, rel)
+        if parse_problem:
+            return maps, records_by_rel, None, parse_problem
+        maps[rel] = entries
+        records_by_rel[rel] = records or {}
+    target = root / GROWTH_LEDGER
+    if not target.is_file():
+        return maps, records_by_rel, None, problem
+    try:
+        text = target.read_text(encoding="utf-8-sig")
+    except OSError as exc:
+        return maps, records_by_rel, None, (
+            f"{GROWTH_LEDGER} could not be read: {exc}"
+        )
+    records, parse_problem = _parse_ledger_text(text)
+    if parse_problem:
+        return maps, records_by_rel, None, parse_problem
+    return maps, records_by_rel, records, problem
+
+
+def ledger_base_problems(root: Path, ref: str) -> list[str]:
+    """The growth ledger judged on the standing tree
+    against a git ref (issue #760): the pawl's
+    adjudications as properties of the assembled record —
+    the problem lines, empty for a pass. A tree carrying
+    no ledger is judged nothing and owes nothing: the
+    empty list, on the declaration rule. A base that
+    cannot be read is a failure in plain words, never a
+    silent pass."""
+    if not (root / GROWTH_LEDGER).is_file():
+        return []
+    problem = _ledger_ref_problem(root, ref)
+    if problem:
+        return [problem]
+    base_maps, base_records, problems = _ledger_inputs(root, ref)
+    if problems:
+        return problems
+    head_maps, _records, head_records, problem = _standing_ledger_state(root)
+    if problem:
+        return [problem]
+    if head_records is None:
+        return []
+    return _ledger_problems(
+        base_maps, head_maps, base_records, head_records, ref
+    )
+
+
+def _ledger_chain(
+    entry: dict, frm: int | None, to: int
+) -> list[dict] | None:
+    """The raise records standing on one baseline entry
+    that chain across a verified move — each taken in
+    standing order, each starting where the last ended,
+    the walk ending exactly at the move's end — or None
+    when the entry's records do not cover the move: the
+    move then rose without its authored half standing on
+    the entry, and there is nothing to assemble its
+    ledger record from."""
+    chain: list[dict] = []
+    current = frm
+    for record in _raises_of(entry):
+        if current == to:
+            break
+        if (
+            isinstance(record, dict)
+            and record.get("from") == current
+            and isinstance(record.get("to"), int)
+            and not isinstance(record.get("to"), bool)
+        ):
+            chain.append(record)
+            current = record["to"]
+    return chain if current == to else None
+
+
+def _append_ledger_records(root: Path, appended: list[dict]) -> None:
+    """Append records to the standing ledger textually:
+    the new records are inserted before the closing
+    bracket in the canonical record shape, and every
+    byte that already stands stands untouched — the
+    ledger's history carries the serialisations of every
+    era that wrote it, and a re-serialisation of the
+    whole file is exactly the incident the ledger's
+    keepers recorded. An empty ledger (a bare list) is
+    written whole, in the same shape."""
+    target = root / GROWTH_LEDGER
+    text = target.read_text(encoding="utf-8-sig")
+    rendered = []
+    for record in appended:
+        body = json.dumps(record, indent=2, ensure_ascii=False)
+        rendered.append(
+            "\n".join("  " + line for line in body.splitlines())
+        )
+    joined = ",\n".join(rendered)
+    stripped = text.rstrip()
+    if json.loads(text) == []:
+        # A declared ledger standing empty, in whatever
+        # spacing its declaration chose: written whole.
+        target.write_text(
+            "[\n" + joined + "\n]\n", encoding="utf-8"
+        )
+        return
+    if not stripped.endswith("]"):
+        # _parse_ledger_text already read this file as a
+        # list, so its last byte is the closing bracket;
+        # anything else is a shape this writer does not
+        # touch.
+        raise ValueError(f"{GROWTH_LEDGER} does not end with its bracket")
+    head = stripped[:-1].rstrip()
+    target.write_text(
+        head + ",\n" + joined + "\n]\n", encoding="utf-8"
+    )
+
+
+def assemble_ledger(
+    root: Path, ref: str
+) -> tuple[list[dict], list[str]]:
+    """Assemble the growth ledger's records at landing
+    (issue #760): (appended records, problems) — for
+    every upward baseline move between the ref and the
+    standing tree that no standing ledger record names,
+    the record is assembled from the move the machinery
+    verifies and the authored half standing on the
+    landed entry, and appended to the ledger. Nothing
+    is written when a problem stands: a move whose entry
+    carries no covering record, an authored record that
+    cannot stand as a ledger record, or a standing
+    record the adjudication refuses (a record without
+    its move, an edited history) each refuse the whole
+    assembly in the pawl's words, and the caller flags
+    it rather than pushing past it. A tree carrying no
+    ledger assembles nothing and owes nothing."""
+    if not (root / GROWTH_LEDGER).is_file():
+        return [], []
+    problem = _ledger_ref_problem(root, ref)
+    if problem:
+        return [], [problem]
+    base_maps, base_records, problems = _ledger_inputs(root, ref)
+    if problems:
+        return [], problems
+    head_maps, entry_records, head_records, problem = (
+        _standing_ledger_state(root)
+    )
+    if problem:
+        return [], [problem]
+    if head_records is None:
+        return [], []
+    moves = _ledger_moves(base_maps, head_maps)
+    covered = {_ledger_key(record) for record in head_records}
+    appended: list[dict] = []
+    for (rel, path), (frm, to) in sorted(moves.items()):
+        if (rel, path, frm, to) in covered:
+            continue
+        entry = entry_records.get(rel, {}).get(path) or {}
+        chain = _ledger_chain(entry, frm, to)
+        if chain is None:
+            frm_desc = "no entry" if frm is None else f"{frm} bytes"
+            problems.append(
+                f"{rel}: {path} rose from {frm_desc} to {to} "
+                "bytes, and no raise record standing on "
+                "the entry covers the move — a deliberate "
+                "raise lands with its record on the entry "
+                "(re-save with --allow-raise \"<reason>\" "
+                "--raise-issue #<issue>); the ledger's "
+                "half is derived at landing, never "
+                "authored, so there is nothing to "
+                "assemble its record from"
+            )
+            continue
+        for record in chain:
+            assembled = {
+                "baseline": rel,
+                "path": path,
+                "from": record.get("from"),
+                "to": record.get("to"),
+                "reason": record.get("reason"),
+                "issue": record.get("issue"),
+            }
+            why = _ledger_record_problem(assembled)
+            if why:
+                problems.append(
+                    f"{GROWTH_LEDGER}: the raise record "
+                    f"standing on {path} in {rel} "
+                    f"({record.get('from')} -> "
+                    f"{record.get('to')}) cannot stand as "
+                    f"a ledger record: {why}"
+                )
+                break
+            key = _ledger_key(assembled)
+            if key in covered:
+                continue
+            appended.append(assembled)
+            covered.add(key)
+    if problems:
+        return [], problems
+    problems = _ledger_problems(
+        base_maps, head_maps, base_records, head_records + appended, ref
+    )
+    if problems:
+        return [], problems
+    if appended:
+        _append_ledger_records(root, appended)
+    return appended, []
