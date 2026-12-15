@@ -301,7 +301,11 @@ The re-save itself enforces the ratchet's "never up" half
 file's new size above its recorded size, a recorded dupe at
 more paths than recorded — or add an entry the baseline never
 recorded is refused in plain words naming the baseline, the
-entry, and the old and new values, and writes nothing. A
+entry, and the old and new values, and writes nothing. The
+refusal's RESULT line names the remedy too — a `remedy` field
+carrying the two flags, or the record shape a malformed
+allowance must take — so the surface an agent reads at the
+point of failure is self-sufficient (issue #561). A
 deliberate raise lands only when the save carries
 `--allow-raise "<reason>"` with `--raise-issue #<issue>`; the
 authorised move is then written onto the entry it authorises

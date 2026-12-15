@@ -776,6 +776,33 @@ def _raise_refusal_lines(
     return lines
 
 
+def _raise_refusal_remedy(allowance: tuple[str, str] | None) -> str:
+    """The remedy a never-up refusal's RESULT fields carry
+    (issue #561): one plain-words line naming the way forward,
+    in the refusal lines' own words, so the surface an agent
+    reads at the point of failure — the RESULT line, and the
+    CI summary rendered from it — names the remedy itself
+    instead of leaving it in the body lines the machinery
+    files into the detail log.
+
+    With no allowance standing, the remedy is the refusal
+    lines' own: bring the debt down, or record the deliberate
+    raise in the same save with the two flags. With an
+    allowance standing, the refusal was the allowance's own
+    shape, and the remedy is the record shape it must take."""
+    if allowance is None:
+        return (
+            'bring the debt down, or record the deliberate '
+            'raise in this same save with --allow-raise '
+            '"<reason>" --raise-issue #<issue>'
+        )
+    return (
+        'state the allowance in the record shape: '
+        '--allow-raise "<reason>" with the reason written, '
+        'and --raise-issue #1234 naming the authorising issue'
+    )
+
+
 def _raises_of(record: dict) -> list:
     """The raise records standing on a baseline entry (its
     "raises" list), as a list — anything else reads as no

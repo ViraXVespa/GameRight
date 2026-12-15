@@ -193,7 +193,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 33542,
+    "bytes": 33777,
     "raises": [
       {
         "from": 22672,
@@ -233,8 +233,14 @@
       },
       {
         "from": 31231,
-        "to": 33542,
-        "reason": "Issue #546: the prove manual gains the diff-semantic detectors' section",
+        "to": 31466,
+        "reason": "issue #561: docs/prove.md states that the file-cap refusal's RESULT line names the remedy",
+        "issue": "#561"
+      },
+      {
+        "from": 31466,
+        "to": 33777,
+        "reason": "Issue #546: the prove manual gains the diff-semantic detectors' section (re-saved over the merged tree after origin/main moved)",
         "issue": "#546"
       }
     ]
