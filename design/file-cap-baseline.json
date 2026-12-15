@@ -193,7 +193,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 89104,
+    "bytes": 89922,
     "raises": [
       {
         "from": 35011,
@@ -470,6 +470,12 @@
         "to": 89115,
         "reason": "merge-in union growth joined at landing",
         "issue": "#782"
+      },
+      {
+        "from": 89104,
+        "to": 89922,
+        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+        "issue": "#743"
       }
     ]
   },
@@ -826,6 +832,18 @@
   ]
  },
  {
+    "path": "packages/gameright-core/src/gameright/core/rulings.py",
+    "bytes": 15883,
+    "raises": [
+      {
+        "from": null,
+        "to": 15883,
+        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+        "issue": "#743"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-core/src/gameright/core/session.py",
   "bytes": 15090,
   "raises": [
@@ -1063,7 +1081,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusorient.py",
-    "bytes": 24720,
+    "bytes": 29116,
     "raises": [
       {
         "from": null,
@@ -1088,6 +1106,12 @@
         "to": 24720,
         "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
         "issue": "#783"
+      },
+      {
+        "from": 24720,
+        "to": 29116,
+        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+        "issue": "#743"
       }
     ]
   },
@@ -1826,6 +1850,18 @@
   ]
  },
  {
+    "path": "packages/gameright-core/tests/test_rulings.py",
+    "bytes": 12464,
+    "raises": [
+      {
+        "from": null,
+        "to": 12464,
+        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+        "issue": "#743"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-core/tests/test_scenarioprofile.py",
   "bytes": 16438,
   "raises": [
@@ -2049,7 +2085,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_statusorient.py",
-    "bytes": 17844,
+    "bytes": 20101,
     "raises": [
       {
         "from": null,
@@ -2062,6 +2098,12 @@
         "to": 17844,
         "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
         "issue": "#783"
+      },
+      {
+        "from": 17844,
+        "to": 20101,
+        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+        "issue": "#743"
       }
     ]
   },

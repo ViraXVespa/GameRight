@@ -425,6 +425,62 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(fields["landing_checks"], 2)
 
 
+RULINGS = (
+    '{"id": "music-is-bitter", "text": "The dungeon music '
+    'is Bitter.", "author": "Vira", "recorded": "2026-12-01", '
+    '"source": "issue #743", "status": "standing", '
+    '"paths": ["music/*"]}\n'
+    '{"id": "not-yet", "text": "A proposed rule.", '
+    '"author": "Vira", "recorded": "2026-12-02", '
+    '"source": "issue #743", "status": "proposed", '
+    '"paths": ["music/*"]}\n'
+)
+
+
+class RulingsBundleTests(unittest.TestCase):
+    def test_a_rulings_only_tree_serves(self):
+        tmp, root = make_tree({"design/rulings.jsonl": RULINGS})
+        self.addCleanup(tmp.cleanup)
+        bundle = build_bundle(root, moment=NOW)
+        self.assertEqual(bundle["state"], "served")
+        rulings = bundle["rulings"]
+        self.assertEqual(rulings["state"], "read")
+        self.assertEqual(
+            [r["id"] for r in rulings["governing"]],
+            ["music-is-bitter"],
+        )
+        text = "\n".join(bundle_lines(bundle))
+        self.assertIn("The dungeon music is Bitter.", text)
+        self.assertIn("1 proposed ruling(s) govern nothing", text)
+
+    def test_the_point_of_work_scopes_the_section(self):
+        tmp, root = make_tree({"design/rulings.jsonl": RULINGS})
+        self.addCleanup(tmp.cleanup)
+        bundle = build_bundle(
+            root, moment=NOW, paths=("src/main.py",)
+        )
+        self.assertEqual(bundle["rulings"]["governing"], [])
+        text = "\n".join(bundle_lines(bundle))
+        self.assertIn("govern src/main.py", text)
+
+    def test_an_unreadable_record_makes_the_bundle_defective(self):
+        tmp, root = make_tree(
+            {"design/rulings.jsonl": '{"id": "x"}\n'}
+        )
+        self.addCleanup(tmp.cleanup)
+        bundle = build_bundle(root, moment=NOW)
+        self.assertEqual(bundle["state"], "defective")
+        self.assertEqual(bundle["rulings"]["state"], "unreadable")
+
+    def test_an_undeclared_record_is_a_named_absence(self):
+        tmp, root = make_tree(full_files())
+        self.addCleanup(tmp.cleanup)
+        bundle = build_bundle(root, moment=NOW)
+        self.assertEqual(bundle["rulings"]["state"], "undeclared")
+        text = "\n".join(bundle_lines(bundle))
+        self.assertIn("no design/rulings.jsonl stands", text)
+
+
 class RegistryTests(unittest.TestCase):
     def test_the_command_is_registered_with_its_args(self):
         registry = Registry()
@@ -432,7 +488,7 @@ class RegistryTests(unittest.TestCase):
         command = registry.get("status", "orient")
         self.assertEqual(
             [arg.name for arg in command.args],
-            ["root", "requester", "config", "json"],
+            ["root", "requester", "config", "path", "surface", "json"],
         )
         self.assertEqual(command.handler, "gameright.core.statusorient:orient")
 
