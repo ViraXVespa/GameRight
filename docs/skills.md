@@ -75,7 +75,7 @@ routes whose agents can work a tree.
 
 ## The Prove setup skills
 
-Two skills cover Prove's setup operations.
+Three skills cover Prove's setup operations.
 **stand-up-prove-coverage** takes a project from a code
 map and no cases to the coverage read's four zeros —
 every area stood for by a live, routed, proved case,
@@ -92,6 +92,16 @@ acceptance discipline: fresh agents given only the skill
 text performed each operation on a fixture project, the
 shipped coverage read scored the result, and the runs
 stand in the corpus below beside their no-skill controls.
+**add-shot-flow** wires a shot case into a Prove flow:
+the flow declared under `tools/data/shot-flows/` with the
+states it stands for named in its own `covers:`, the case
+judged `shot` through the godot-shot adapter, and the
+coverage read's fourth zero — the flow's states reached,
+or skipped with their reason — as the finish. It ships
+unmeasured by design: under the prompt-sweep programme's
+sequencing, a skill is swept for coherence before its
+acceptance measurement runs, and this one's measurement
+batch dispatches after its first sweeps.
 
 ## Verifying and merging a pull request
 
