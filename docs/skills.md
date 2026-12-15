@@ -192,21 +192,33 @@ it. The runs stand in the corpus below.
 debt: when a baselined file shrinks or vanishes, or growth
 must be banked deliberately, the baseline under `design/`
 is re-saved — through the owning check's own
-`--save-baseline`, never by editing the JSON. The skill
-names which check owns which baseline (file-cap,
-docs-size, script-cap), reads the failing verdict for
-which way each entry moved, and carries the raise
-discipline: a re-save that would raise an entry is
-refused, the refusal's RESULT line names the remedy, and
-the deliberate raise lands only with `--allow-raise` and
-`--raise-issue` together, its record written onto the
-entry it authorises. Unchanged entries keep their form
-byte-for-byte, so the committed diff is exactly the
-save's own deltas. It was measured before it shipped,
-under the same acceptance discipline as the Prove setup
-skills: fresh agents with and without the skill banked
-the same fixture tree — a shrink, a grown entry, and a
-new over-cap file — and the runs stand in the corpus.
+`--save-baseline`, never by editing the JSON.
+
+The operation is a command's now: `gameright prove
+baselines` runs each standing baseline's owning check
+(file-cap, docs-size under the prove ruleset's tiers,
+script-cap) and prints one verdict per baseline —
+CURRENT, BANKABLE, RAISE, DEFECT, UNJUDGED — and with
+`--save` it performs the protocol: bankable baselines
+re-saved through the owning checks' own saves, raise
+baselines saved only under the `--allow-raise` /
+`--raise-issue` pair (without it the owning save runs so
+its own refusal is the report), and every saved baseline
+re-judged before it is called banked. The skill was
+reduced to that contract under the shape audit's
+mechanization programme (issue #725): the mapping, the
+classification and the save protocol were always
+deterministic, and the language now names the command,
+the reading of its report, and the one decision the
+machinery refuses to make itself — whether a raise is
+authorized, and under which issue. It was measured
+before it shipped, under the same acceptance discipline
+as the Prove setup skills: fresh agents with and
+without the skill banked the same fixture tree — a
+shrink, a grown entry, and a new over-cap file — and
+the runs stand in the corpus; the corpus record carries
+the mechanization as an amendment, the measurement
+standing as history.
 
 ## Running a tree's landing check
 
