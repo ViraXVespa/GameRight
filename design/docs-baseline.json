@@ -102,59 +102,65 @@
   ]
  },
  {
-  "path": "docs/core.md",
-  "bytes": 22497,
-  "raises": [
-   {
-    "from": 15484,
-    "to": 16047,
-    "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
-    "issue": "#543"
-   },
-   {
-    "from": 16047,
-    "to": 16851,
-    "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
-    "issue": "#543"
-   },
-   {
-    "from": 16851,
-    "to": 18369,
-    "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
-    "issue": "#539"
-   },
-   {
-    "from": 18369,
-    "to": 19626,
-    "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
-    "issue": "#569"
-   },
-   {
-    "from": 19626,
-    "to": 19646,
-    "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
-    "issue": "#579"
-   },
-   {
-    "from": 19646,
-    "to": 20123,
-    "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
-    "issue": "#586"
-   },
-   {
-    "from": 20123,
-    "to": 22035,
-    "reason": "docs/core.md gains the doc mcp-verify section; docs/skills.md's attach-and-verify section is rewritten as the skill's retirement record \u2014 this landing's own docs",
-    "issue": "#717"
-   },
-   {
-    "from": 22035,
-    "to": 22497,
-    "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
-    "issue": "#713"
-   }
-  ]
- },
+    "path": "docs/core.md",
+    "bytes": 23017,
+    "raises": [
+      {
+        "from": 15484,
+        "to": 16047,
+        "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
+        "issue": "#543"
+      },
+      {
+        "from": 16047,
+        "to": 16851,
+        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+        "issue": "#543"
+      },
+      {
+        "from": 16851,
+        "to": 18369,
+        "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
+        "issue": "#539"
+      },
+      {
+        "from": 18369,
+        "to": 19626,
+        "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
+        "issue": "#569"
+      },
+      {
+        "from": 19626,
+        "to": 19646,
+        "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
+        "issue": "#579"
+      },
+      {
+        "from": 19646,
+        "to": 20123,
+        "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
+        "issue": "#586"
+      },
+      {
+        "from": 20123,
+        "to": 22035,
+        "reason": "docs/core.md gains the doc mcp-verify section; docs/skills.md's attach-and-verify section is rewritten as the skill's retirement record \u2014 this landing's own docs",
+        "issue": "#717"
+      },
+      {
+        "from": 22035,
+        "to": 22497,
+        "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
+        "issue": "#713"
+      },
+      {
+        "from": 22497,
+        "to": 23017,
+        "reason": "issue #730: the setup proof --run closing run documented in docs/core.md and docs/closing-checks.md, and the install-and-adopt reduction recorded in docs/skills.md",
+        "issue": "#730"
+      }
+    ]
+  },
  {
   "path": "docs/flow.md",
   "bytes": 15147,
@@ -248,83 +254,77 @@
   ]
  },
  {
-    "path": "docs/prove.md",
-    "bytes": 40787,
-    "raises": [
-      {
-        "from": 22672,
-        "to": 22913,
-        "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
-        "issue": "#543"
-      },
-      {
-        "from": 22913,
-        "to": 25875,
-        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree: docs/prove.md gains the prove-cases declaration and coverage section the two new commands document.",
-        "issue": "#545"
-      },
-      {
-        "from": 25875,
-        "to": 28603,
-        "reason": "Prove programme S2 (issue #545): docs/prove.md gains the case runner and verdict ledger section the slice documents",
-        "issue": "#545"
-      },
-      {
-        "from": 28603,
-        "to": 29461,
-        "reason": "Prove programme S3 (issue #545): docs/prove.md gains the shot-case run and fourth-zero counting the slice lands",
-        "issue": "#545"
-      },
-      {
-        "from": 29461,
-        "to": 30983,
-        "reason": "Prove programme S4 (issue #545): docs/prove.md gains the derivation and failure-classes documentation the slice lands",
-        "issue": "#545"
-      },
-      {
-        "from": 30983,
-        "to": 31231,
-        "reason": "issue #588: docs/prove.md gains the case-name grammar paragraph where case ids are taught; trimmed before banking",
-        "issue": "#588"
-      },
-      {
-        "from": 31231,
-        "to": 31466,
-        "reason": "issue #561: docs/prove.md states that the file-cap refusal's RESULT line names the remedy",
-        "issue": "#561"
-      },
-      {
-        "from": 31466,
-        "to": 33777,
-        "reason": "Issue #546: the prove manual gains the diff-semantic detectors' section (re-saved over the merged tree after origin/main moved)",
-        "issue": "#546"
-      },
-      {
-        "from": 33777,
-        "to": 34016,
-        "reason": "issue #562: docs/prove.md states that a baseline re-save preserves the form of the entries it does not change",
-        "issue": "#562"
-      },
-      {
-        "from": 34016,
-        "to": 35605,
-        "reason": "issue #661: docs/prove.md states the landing derivation the slice lands",
-        "issue": "#661"
-      },
-      {
-        "from": 35605,
-        "to": 38073,
-        "reason": "Issue #640: the caption-correspondence section in docs/prove.md \u2014 the new check's manual entry",
-        "issue": "#640"
-      },
-      {
-        "from": 38073,
-        "to": 40787,
-        "reason": "the prove triage section in docs/prove.md (issue #728); docs/skills.md shrank on the retirement",
-        "issue": "#728"
-      }
-    ]
-  },
+  "path": "docs/prove.md",
+  "bytes": 38073,
+  "raises": [
+   {
+    "from": 22672,
+    "to": 22913,
+    "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
+    "issue": "#543"
+   },
+   {
+    "from": 22913,
+    "to": 25875,
+    "reason": "Prove programme S1 (issue #545), re-banked on the merged tree: docs/prove.md gains the prove-cases declaration and coverage section the two new commands document.",
+    "issue": "#545"
+   },
+   {
+    "from": 25875,
+    "to": 28603,
+    "reason": "Prove programme S2 (issue #545): docs/prove.md gains the case runner and verdict ledger section the slice documents",
+    "issue": "#545"
+   },
+   {
+    "from": 28603,
+    "to": 29461,
+    "reason": "Prove programme S3 (issue #545): docs/prove.md gains the shot-case run and fourth-zero counting the slice lands",
+    "issue": "#545"
+   },
+   {
+    "from": 29461,
+    "to": 30983,
+    "reason": "Prove programme S4 (issue #545): docs/prove.md gains the derivation and failure-classes documentation the slice lands",
+    "issue": "#545"
+   },
+   {
+    "from": 30983,
+    "to": 31231,
+    "reason": "issue #588: docs/prove.md gains the case-name grammar paragraph where case ids are taught; trimmed before banking",
+    "issue": "#588"
+   },
+   {
+    "from": 31231,
+    "to": 31466,
+    "reason": "issue #561: docs/prove.md states that the file-cap refusal's RESULT line names the remedy",
+    "issue": "#561"
+   },
+   {
+    "from": 31466,
+    "to": 33777,
+    "reason": "Issue #546: the prove manual gains the diff-semantic detectors' section (re-saved over the merged tree after origin/main moved)",
+    "issue": "#546"
+   },
+   {
+    "from": 33777,
+    "to": 34016,
+    "reason": "issue #562: docs/prove.md states that a baseline re-save preserves the form of the entries it does not change",
+    "issue": "#562"
+   },
+   {
+    "from": 34016,
+    "to": 35605,
+    "reason": "issue #661: docs/prove.md states the landing derivation the slice lands",
+    "issue": "#661"
+   },
+   {
+    "from": 35605,
+    "to": 38073,
+    "reason": "Issue #640: the caption-correspondence section in docs/prove.md \u2014 the new check's manual entry",
+    "issue": "#640"
+   }
+  ]
+ },
  {
   "path": "docs/roadmaps.md",
   "bytes": 25463,
@@ -363,7 +363,7 @@
  },
  {
     "path": "docs/skills.md",
-    "bytes": 26934,
+    "bytes": 28098,
     "raises": [
       {
         "from": null,
@@ -454,6 +454,18 @@
         "to": 27551,
         "reason": "docs/skills.md stacked growth at this merge: main's recorded claim (27,016, after #726/#729's docs work) plus #723's flow-gather-assembly contract paragraph (+535) \u2014 the merged file exceeds either side's claim by construction",
         "issue": "#723"
+      },
+      {
+        "from": 26340,
+        "to": 26887,
+        "reason": "issue #730: the setup proof --run closing run documented in docs/core.md and docs/closing-checks.md, and the install-and-adopt reduction recorded in docs/skills.md",
+        "issue": "#730"
+      },
+      {
+        "from": 27551,
+        "to": 28098,
+        "reason": "issue #730 merge-in: docs/skills.md grew on both sides of the merge (the install-and-adopt paragraph here; the flow-gather-assembly reduction on main) \u2014 the merged file measures above either side's recorded claim",
+        "issue": "#730"
       }
     ]
   },

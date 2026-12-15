@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 145 commands · sha256: e8624296483e73e623c5bc0d2320f65265c7a9b4adf880bdd71ff1779c9fa370
+Producer: gameright 0.3.2 · registry: 144 commands · sha256: 434c2f74f2a6b83f556cbfa33b770a6765cfa662730fe570e83ffba2fbcb65c7
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -342,17 +342,6 @@ Arguments:
 - `--mode` (option, str, default headless) — headless: no display (bot/CI). display: real renderer (PC; xvfb-run when no display is live).
 - `--timeout` (option, int, default 120) — Seconds allowed per phase (default 120).
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
-
-### `gameright prove triage`
-
-Speciate a red prove umbrella (issue #728): run the umbrella the way the failure arrived, read each failing check's own lines, and name every failure's species over the closed four — real defect (the check names something the change set itself broke; a failed case likewise), baseline banking (a size check's ratchet moved: stale entries bank on a plain re-save through the owning check's --save-baseline, new and grown debt is unbaselined and banks only as a deliberate raise with --allow-raise/--raise-issue recorded), a stale generated surface (regenerate with the owning command, never hand-edit), or registry divergence (the tree's generated catalog denominates commands this build's registry does not carry, so this build lags the tree's registry and its verdict cannot judge the change set — the tree build's verdict judges). A failure no tell names is reported indeterminate with its lines carried and no remedy invented. Triage performs no remedy: it names the species and the remedy each prescribes, and the close-out is a whole-umbrella re-run.
-
-Arguments:
-
-- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
-- `--range` (option, str) — Git range to prove (e.g. origin/main...HEAD); default: the working tree.
-- `--timeout` (option, int, default 120) — Seconds allowed per selftest when selftests are selected (default 120).
-- `--gates` (flag) — Also run the Godot-runtime gate gd-load over the changed scripts.
 
 ### `gameright prove unused`
 
@@ -1246,13 +1235,16 @@ Arguments:
 
 ### `gameright setup proof`
 
-The setup proof record in SETUP_NOTES.md (issue #539): the closing checks' verdicts stand while their inputs stand, so a returning session does not re-run what is already proved. --check recomputes each closing check's input fingerprint without running any check and renders per step PROVED (skip), STALE (naming the changed input group), FAILED (a recorded failure is never skipped), UNRECORDED, EXCLUDED (prove deps and the step-2 lookups, named in docs/adopting.md) or ABSENT (not in this install); --record runs only the STALE, FAILED and UNRECORDED steps and rewrites the machine-kept block between the gameright-proof markers. The installed gameright version is an input to every step: a version change invalidates the whole record. The closing set follows the scenario recorded in SETUP_NOTES.md (issue #556): a tree serving the shared profile adds the coordination verification steps (status claims-check, status decisions-check, status gates-check) as EXCLUDED steps — always re-run, never skipped — and a solo tree's set never carries them. With neither flag, the read (--check) runs.
+The setup proof record in SETUP_NOTES.md (issue #539): the closing checks' verdicts stand while their inputs stand, so a returning session does not re-run what is already proved. --check recomputes each closing check's input fingerprint without running any check and renders per step PROVED (skip), STALE (naming the changed input group), FAILED (a recorded failure is never skipped), UNRECORDED, EXCLUDED (prove deps and the step-2 lookups, named in docs/adopting.md) or ABSENT (not in this install); --record runs only the STALE, FAILED and UNRECORDED steps and rewrites the machine-kept block between the gameright-proof markers. --run runs the closing set whole (issue #730): the owed recorded steps run and are recorded as --record runs them, PROVED steps stand on their recorded verdicts, and the EXCLUDED steps run with the set — prove deps, the two lookups on the session's --name/--keyword choices, and a shared tree's coordination steps — every verdict printed as rendered, closing PASS when every step that took part rendered healthy and FAIL naming the steps that did not. The installed gameright version is an input to every step: a version change invalidates the whole record. The closing set follows the scenario recorded in SETUP_NOTES.md (issue #556): a tree serving the shared profile adds the coordination verification steps (status claims-check, status decisions-check, status gates-check) as EXCLUDED steps — always re-run, never skipped — and a solo tree's set never carries them. The three modes do not combine. With no flag, the read (--check) runs.
 
 Arguments:
 
 - `--root` (option, str) — Repo tree whose SETUP_NOTES.md carries the record (default: the project tree the working directory is in).
 - `--check` (flag) — Read only: recompute the fingerprints, render each step's state, run nothing (the default).
 - `--record` (flag) — Run the steps that are STALE, FAILED or UNRECORDED — never a PROVED one — and rewrite the proof block with their fresh verdicts and fingerprints.
+- `--run` (flag) — Run the closing set whole: the owed recorded steps (recorded as they run; PROVED steps stand) plus every never-skipped step this install carries, each verdict printed as rendered, closing with the set's verdict.
+- `--name` (option, str) — The fresh name the closing run's look xref step looks up — a name from the tree's own code, the session's choice (--run only).
+- `--keyword` (option, str) — The keyword the closing run's look context step assembles context for — the session's choice (--run only).
 
 ### `gameright setup starter`
 
