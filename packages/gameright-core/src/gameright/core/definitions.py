@@ -532,7 +532,7 @@ def register(registry: Registry) -> None:
         Command(
             name="pr-verify",
             group="status",
-            help="Derive a PR's merge verdict from the connector's canonical reads saved as files: the check-runs read (--check-runs) judged by fixed rules — newest cluster per name, settled runs only, an empty read is not a state — and the PR read (--pr-read) for mergeability; a merged PR read makes the landing verdict. Reads only.",
+            help="Derive a PR's merge verdict from the connector's canonical reads saved as files: the check-runs read (--check-runs) judged by fixed rules — newest cluster per name, settled runs only, an empty read is not a state — and the PR read (--pr-read) for mergeability; the PR read's own text is body-scanned for closing phrases, any hit flagged on the verdict; a merged PR read makes the landing verdict. Reads only.",
             handler="gameright.core.statusprverify:pr_verify",
             args=(
                 Arg(

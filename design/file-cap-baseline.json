@@ -97,7 +97,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 87214,
+    "bytes": 87306,
     "raises": [
       {
         "from": 35011,
@@ -332,6 +332,12 @@
         "to": 87368,
         "reason": "issue #722: the issue-coverage read lands in statuslanding, the module that owns both coverage reads; its suite grows with it",
         "issue": "#722"
+      },
+      {
+        "from": 87214,
+        "to": 87306,
+        "reason": "the pr-verify help names the body scan this build adds",
+        "issue": "#787"
       }
     ]
   },

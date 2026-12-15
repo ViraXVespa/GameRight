@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 146 commands · sha256: 289bab3ced58debbe444ee5712d85e81ded44f77d59edaffaff8f2a36decd4d9
+Producer: gameright 0.3.2 · registry: 146 commands · sha256: e1b7fd4d18a716e31f4e122de3ce7bc0bb89f0ea12c34751ae825701b06b297f
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1491,7 +1491,7 @@ Arguments:
 
 ### `gameright status pr-verify`
 
-Derive a PR's merge verdict from the connector's canonical reads saved as files: the check-runs read (--check-runs) judged by fixed rules — newest cluster per name, settled runs only, an empty read is not a state — and the PR read (--pr-read) for mergeability; a merged PR read makes the landing verdict. Reads only.
+Derive a PR's merge verdict from the connector's canonical reads saved as files: the check-runs read (--check-runs) judged by fixed rules — newest cluster per name, settled runs only, an empty read is not a state — and the PR read (--pr-read) for mergeability; the PR read's own text is body-scanned for closing phrases, any hit flagged on the verdict; a merged PR read makes the landing verdict. Reads only.
 
 Arguments:
 

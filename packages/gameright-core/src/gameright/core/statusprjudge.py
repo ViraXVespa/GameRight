@@ -11,6 +11,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from .found import Found
+from .statusprscan import scan_payload, scan_section
 from .statusprverdict import landing_verdict, merge_verdict
 
 
@@ -124,7 +125,12 @@ def judge(checks_payload: object, pr_payload: object | None,
                 status="FAIL",
                 fields={"state": "refused", "error": "bad-pr-read"},
             )
+    # The body scan (issue #787) reads the PR read's
+    # own text — the same payload, no second route —
+    # and composes with either verdict as its named
+    # section.
+    scan_lines, scan_fields = scan_section(scan_payload(pr_payload))
     if pr is not None and pr["state"] == "closed" and pr["merged_at"]:
-        return landing_verdict(pr, issue_payload)
-    return merge_verdict(kept, pr)
+        return landing_verdict(pr, issue_payload, scan_lines, scan_fields)
+    return merge_verdict(kept, pr, scan_lines, scan_fields)
 
