@@ -1478,7 +1478,13 @@ class ConfigExampleTests(unittest.TestCase):
         self.assertEqual(status, "INFO")
         text = "\n".join(out.buffered)
         self.assertIn(statuspacket.CONFIG_EXAMPLE.strip(), text)
-        for key in ("mode", "read", "repos", "requesters", "checkouts"):
+        # The checkouts key's explanation rides the
+        # requesters line as a clause (its dedicated
+        # line paid for the merged meeting of the
+        # receipts-draft and scripture-check entries,
+        # issues #677 and #675; the manual carries the
+        # checkouts shape in full).
+        for key in ("mode", "read", "repos", "requesters"):
             self.assertTrue(
                 any(line.startswith(f"{key} —") for line in out.buffered),
                 f"about output explains {key}",

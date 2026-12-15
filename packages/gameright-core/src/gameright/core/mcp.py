@@ -283,7 +283,10 @@ ACCESS: dict[str, object] = {
     # nothing either. The decisions-check run reads
     # the decisions register, the sources its entries
     # cite and the boards its cards name, and writes
-    # nothing either. The lag-check run reads the
+    # nothing either. The scripture-check run reads
+    # the ruling records and the sources their quoted
+    # spans cite, and writes nothing either. The
+    # lag-check run reads the
     # surfaces it is named and writes nothing either.
     # The orient run reads the tree's declared sources
     # (its changelog, its landing declaration, its prove
@@ -304,6 +307,7 @@ ACCESS: dict[str, object] = {
     "status claims-check": "read",
     "status claim": "write",
     "status decisions-check": "read",
+    "status scripture-check": "read",
     "status dispatch": "read",
     "status dispatch-check": "read",
     "status gates-check": "read",

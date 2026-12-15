@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch serve``, ``sweep surface``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch serve``, ``sweep surface``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -379,7 +379,7 @@ def register(registry: Registry) -> None:
         Command(
             name="bullets-gather",
             group="status",
-            help="Assemble the draft brief for the report's Notable Work bullets from the window's own sources: the last packet's lists, the receipts batches the config names, and the checkpoint's Completed Work block — each item sourced, an unreadable source a named gap. Reads only.",
+            help="Assemble the draft brief for the report's Notable Work bullets from the last packet's lists, the config's receipts batches, and the checkpoint's Completed Work block — each item sourced, an unreadable source a named gap. Reads only.",
             handler="gameright.core.statusbullets:bullets_gather",
             args=(
                 Arg(
@@ -402,7 +402,7 @@ def register(registry: Registry) -> None:
         Command(
             name="active-check",
             group="status",
-            help="Cross-check the driver checkpoint's Active Work block against the watched repos' live boards: every stream the block names must have live work, and every stream with live work must be named. Reads only, and the run fails on a mismatch.",
+            help="Cross-check the driver checkpoint's Active Work block against the watched repos' live boards: every stream the block names must have live work, and every stream with live work must be named. Reads only; the run fails on a mismatch.",
             handler="gameright.core.statusactive:active_check",
             args=(
                 Arg(
@@ -469,7 +469,7 @@ def register(registry: Registry) -> None:
         Command(
             name="verify-check",
             group="status",
-            help="Verify the evidence records behind map-moving claims in the named sources: each claim must carry its evidence block. No block: unrecorded; partial: malformed. A re-readable substrate is re-read and compared (mismatch: disagrees); an unreadable one leaves the claim unresolved, an unreachable one unreached. No claims: unverified, never a vacuous pass. Reads only.",
+            help="Verify the evidence records behind map-moving claims in the named sources: each claim must carry its evidence block. No block: unrecorded; partial: malformed. A re-readable substrate is re-read and compared (mismatch: disagrees); an unreadable one leaves the claim unresolved. No claims: unverified, never a vacuous pass. Reads only.",
             handler="gameright.core.statusverify:verify_check",
             args=(
                 Arg(
@@ -492,7 +492,7 @@ def register(registry: Registry) -> None:
         Command(
             name="mechanism-check",
             group="status",
-            help="Gate the driver checkpoint's next steps on live mechanisms (R6): every mechanism a step names — a board reference, the laptop queue, a cron, a worker — is resolved against its substrate. A mechanism-less step is a defect, a spent or absent reference is named, and an unverifiable mechanism is unverified, never standing. Reads only; the run fails on any state but sound.",
+            help="Gate the driver checkpoint's next steps on live mechanisms (R6): every mechanism a step names — a board reference, the laptop queue, a cron, a worker — is resolved against its substrate. A mechanism-less step is a defect, a spent or absent reference is named, and an unverifiable mechanism is unverified, never standing. Reads only.",
             handler="gameright.core.statusmechanism:mechanism_check",
             args=(
                 Arg(
@@ -582,7 +582,7 @@ def register(registry: Registry) -> None:
         Command(
             name="decisions-check",
             group="status",
-            help="Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation and an Open entry whose subject stands decided is stale. --issue owner/repo#N answers whether a ruling stands for one card. An unread register or source is unverified, never a pass. Reads only.",
+            help="Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation and an Open entry whose subject stands decided is stale. --issue owner/repo#N answers for one card. An unread register or source is unverified, never a pass. Reads only.",
             handler="gameright.core.statusdecisions:decisions_check",
             args=(
                 Arg(
@@ -647,7 +647,7 @@ def register(registry: Registry) -> None:
         Command(
             name="receipts-check",
             group="status",
-            help="Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive) derive from the board through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form. An unread board leaves the run unverified, never complete. Reads only.",
+            help="Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive) derive through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form. An unread board leaves the run unverified, never complete. Reads only.",
             handler="gameright.core.statusreceipts:receipts_check",
             args=(
                 Arg(
@@ -697,7 +697,7 @@ def register(registry: Registry) -> None:
         Command(
             name="gates-check",
             group="status",
-            help="Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. Malformed entries, unknown states and uncited releases are defects; an unread registry is unverified, never an empty pass, and the run fails on any state but sound. Reads only.",
+            help="Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. Malformed entries, unknown states and uncited releases are defects; an unread registry is unverified, never an empty pass. Reads only.",
             handler="gameright.core.statusgates:gates_check",
             args=(
                 Arg(
@@ -717,9 +717,37 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="scripture-check",
+            group="status",
+            help="Verify the ruling records' quoted spans against their cited sources (--surface PATH, repeatable; defaults: the gates and decisions registers, MEMORY.md): a span the source does not carry, a span standing in a longer sentence, and a record with no cited span are candidates. An unread surface is unverified, never a pass. Reads only.",
+            handler="gameright.core.statusscripture:scripture_check",
+            args=(
+                Arg(
+                    "root",
+                    help="The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused when --surface names the surfaces directly.",
+                ),
+                Arg(
+                    "requester",
+                    help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its gates: and decisions: paths win over the top-level ones. Unused when --surface names the surfaces directly.",
+                ),
+                Arg(
+                    "surface",
+                    many=True,
+                    help="A ruling-record surface to verify, named directly: repeatable, and the config is not loaded at all. Without it, the surfaces are the gates registry, the decisions register, and MEMORY.md at the home directory.",
+                ),
+                Arg(
+                    "sources",
+                    many=True,
+                    help="A directory cited sources resolve against, after the citing surface's own directory and before the home directory; repeatable.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="signal",
             group="status",
-            help="Print the go-signal for gated work, or refuse it: every gate naming the work (--work) must stand RELEASED with its releasing event cited, or carry the Author's cited Override — a WAITING or PARKED gate refuses, as does a defective registry. Reads only.",
+            help="Print the go-signal for gated work, or refuse it: every gate naming the work (--work) must stand RELEASED with its releasing event cited, or carry a cited Override — a WAITING or PARKED gate refuses, as does a defective registry. Reads only.",
             handler="gameright.core.statussignal:signal",
             args=(
                 Arg(
@@ -798,7 +826,7 @@ def register(registry: Registry) -> None:
         Command(
             name="orient",
             group="status",
-            help="Serve the tree's orientation bundle: the facts a worker grounding itself needs, derived fresh from the tree's declared sources, each naming its source. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.",
+            help="Serve the tree's orientation bundle: derived fresh from the tree's declared sources, each naming its source. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.",
             handler="gameright.core.statusorient:orient",
             args=(
                 Arg(

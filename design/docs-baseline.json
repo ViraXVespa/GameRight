@@ -379,7 +379,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 87471,
+    "bytes": 91027,
     "raises": [
       {
         "from": 63392,
@@ -430,6 +430,12 @@
         "issue": "#681"
       },
       {
+        "from": 85403,
+        "to": 88959,
+        "reason": "issue #675 adds the scripture-check command: docs/status.md gains the check's account",
+        "issue": "#675"
+      },
+      {
         "from": 80759,
         "to": 82827,
         "reason": "docs/status.md growth is the receipts-draft section, the new status command's manual account (issue #677)",
@@ -440,6 +446,12 @@
         "to": 87471,
         "reason": "The merged tree carries both landings' manual growth: the claim act's section (issue #681, landed on main) and the receipts-draft section (issue #677)",
         "issue": "#677"
+      },
+      {
+        "from": 88959,
+        "to": 91027,
+        "reason": "the merged meeting of issues #675 and #677: docs/status.md carries both landings' accounts",
+        "issue": "#675"
       }
     ]
   },
