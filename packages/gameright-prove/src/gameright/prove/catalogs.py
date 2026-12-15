@@ -2,6 +2,17 @@
 
 Split out of ``prove.py`` along the check boundaries (issue
 #307); semantics unchanged.
+
+Since issue #732 the generated surfaces' freshness is
+denominated, not failed: the surfaces are derived content,
+so their freshness is the landing regeneration's office
+(the auto-render, the reconcile act — regeneration at
+landing, from the landed tree's own code), and a stale
+surface earns a regeneration note on this check's output,
+never a problem. What still fails is authored: a doc whose
+``gameright`` reference names no registered command. The
+shape follows the roadmap check's regeneration note
+(issue #733).
 """
 from __future__ import annotations
 
@@ -45,9 +56,28 @@ def _changelog_current(text: str) -> str:
     return text
 
 
+def _regen_note(name: str) -> str:
+    """The regeneration note a stale generated surface earns
+    (#732): the surface is derived content, so its freshness
+    is the landing regeneration's office — the note names the
+    surface and states plainly that no regeneration is owed
+    in the change being judged. The staleness is read against
+    the registry this check runs on; the landing regeneration
+    renders from the landed tree's own code, which is the
+    read that settles it."""
+    return (
+        f"generated/{name} is stale against the registry this "
+        "check runs on — derived content: the landing "
+        "regeneration (the auto-render, the reconcile act) "
+        "regenerates it from the landed tree's own code, so "
+        "no regeneration is owed in this change"
+    )
+
+
 def catalogs_check(root: Path, registry: Registry | None = None) -> Found:
-    """A tree's generated surfaces match the registry; its docs' ``gameright``
-    command references name real commands. A CHANGELOG.md is scanned
+    """Its docs' ``gameright`` command references name real commands;
+    the generated surfaces' freshness is denominated as a
+    regeneration note, never a failure (#732). A CHANGELOG.md is scanned
     only down to its first release heading — the assembled history
     below it legitimately names retired commands."""
     if not root.is_dir():
@@ -60,9 +90,7 @@ def catalogs_check(root: Path, registry: Registry | None = None) -> Found:
     if (root / "generated").is_dir():
         stale = _generate.stale_files(root, registry)
         for name in stale:
-            problems.append(
-                f"generated/{name} is stale against the registry (regenerate it)"
-            )
+            notes.append(_regen_note(name))
     else:
         notes.append(
             "no generated/ folder in this tree — the generated-surface "
@@ -104,8 +132,13 @@ def catalogs_check(root: Path, registry: Registry | None = None) -> Found:
     lines += [f"FAIL\t{problem}" for problem in problems]
     if not problems:
         lines.append(
-            "generated surfaces are current and every gameright reference "
-            "names a real command"
+            "every gameright reference names a real command"
+            + (
+                " (the generated surfaces stand current)"
+                if not stale
+                else " (the stale surfaces carry their regeneration "
+                "note above, not a failure)"
+            )
         )
     return Found(
         lines=lines,

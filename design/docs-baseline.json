@@ -170,6 +170,30 @@
         "to": 22408,
         "reason": "merge-in union growth joined at landing",
         "issue": "#782"
+      },
+      {
+        "from": 19349,
+        "to": 19924,
+        "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
+        "issue": "#732"
+      },
+      {
+        "from": 20321,
+        "to": 20955,
+        "reason": "the merge of origin/main (PR #784, issue #733) into this build: the docs baseline re-derived at landing on the merged tree, the two landings' claims judged together",
+        "issue": "#732"
+      },
+      {
+        "from": 20955,
+        "to": 21013,
+        "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
+        "issue": "#732"
+      },
+      {
+        "from": 21013,
+        "to": 21433,
+        "reason": "merge-in union growth from the body-scan landing joined with this build's registry surfaces, re-derived at landing",
+        "issue": "#732"
       }
     ]
   },
@@ -791,7 +815,7 @@
   },
  {
     "path": "docs/watch.md",
-    "bytes": 17279,
+    "bytes": 18321,
     "raises": [
       {
         "from": null,
@@ -822,6 +846,24 @@
         "to": 17279,
         "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
         "issue": "#737"
+      },
+      {
+        "from": 16196,
+        "to": 17212,
+        "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
+        "issue": "#732"
+      },
+      {
+        "from": 17212,
+        "to": 17750,
+        "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
+        "issue": "#732"
+      },
+      {
+        "from": 17750,
+        "to": 18321,
+        "reason": "merge-in union growth joined at landing",
+        "issue": "#732"
       }
     ]
   }

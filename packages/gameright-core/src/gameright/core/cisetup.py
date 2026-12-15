@@ -138,6 +138,18 @@ structural twice over: pushes made with the workflow's own
 token do not re-trigger workflows, and even with a token that
 does, the second run renders a fresh tree and no-ops.
 
+One render is unlike the others (issue #732): the registry
+surfaces (the generated catalog and the generated MCP tool list),
+carried only by the registry's own source tree, derive from the
+running code's registry — so the runner regenerates them from
+the tree's own code (``generate.run_tree_generate``) and
+verifies the regeneration clean before anything commits,
+instead of dispatching through the installed CLI the way the
+roadmap render does. That is regeneration at landing for the
+registry surfaces: derived content pays no gate tax (issue
+#731), and no PR-time check taxes a change for the committed
+copies' freshness.
+
 The workflow text itself — what a job looks like, the step
 ordering inside it (the CI direction, issue #259), and the
 literal-block-scalar discipline for run steps (issue #272) —
@@ -164,7 +176,7 @@ from .ciworkflow import (
     _run_lines,
     render_workflow,
 )
-from . import scenarioprofile
+from . import generate, scenarioprofile
 from .agentroutes import RouteError
 from .found import Found, _git, _missing_root, _root, _walk, code_roots, file_types, read_routes
 from .routedecl import declared_routes
@@ -200,6 +212,7 @@ SURFACE_TITLES = {
     "file-cap": "file cap check (prove file-cap)",
     "script-cap": "script cap check (prove script-cap)",
     "prove": "diff-driven prove (prove prove)",
+    "registry": "registry surfaces (regenerated at landing, no check)",
 }
 
 DEPS_NOTE = (
@@ -235,6 +248,20 @@ RENDER_COMMANDS = {
     "code-map": ("doc", "code-map", "sync"),
 }
 
+# The renderable surfaces whose render runs the TREE's own code
+# rather than the installed CLI's (issue #732): today the registry
+# surfaces. Their input is the running code's registry itself, so
+# an installed gameright — the auto-render workflow's
+# latest-published install — rendering them would render its own
+# registry, not the landed tree's, and stamp its own fingerprint.
+# The runner dispatches these through generate.run_tree_generate,
+# which regenerates from the tree's own code and verifies the
+# regeneration clean before anything commits. Detection is the
+# registry's own source marker (see the surface detection): only the
+# registry's source tree carries the surfaces and their generator
+# together, so no adopter tree ever renders them.
+TREE_RENDER_SURFACES = ("registry",)
+
 # The renderable surfaces whose render is the tree's own script,
 # not a gameright command: surface key -> the script's path in
 # the tree. The showcase joins under issue #736: its generator
@@ -251,7 +278,10 @@ def render_display(key: str) -> str:
     """One renderable surface's render command, for the report
     lines that name the renders: a CLI render by its argv words
     (the report's context already names the tool), a script
-    render by the command a person would type."""
+    render by the command a person would type, a tree render by
+    the tree's own generator that runs it."""
+    if key in TREE_RENDER_SURFACES:
+        return "gameright.core.generate (the tree's own code)"
     if key in SCRIPT_RENDER_COMMANDS:
         return f"python3 {SCRIPT_RENDER_COMMANDS[key]}"
     return " ".join(RENDER_COMMANDS[key])
@@ -260,11 +290,11 @@ def render_display(key: str) -> str:
 def render_invocation(key: str) -> str:
     """One renderable surface's render command as invoked, for
     the auto-render runner's lines: the full command, the
-    ``gameright`` word included for a CLI render."""
-    if key in SCRIPT_RENDER_COMMANDS:
+    ``gameright`` word included for a CLI render; a script or
+    tree render names itself, as no CLI invocation runs it."""
+    if key in TREE_RENDER_SURFACES or key in SCRIPT_RENDER_COMMANDS:
         return render_display(key)
     return f"gameright {render_display(key)}"
-
 # The auto-render commit, in plain words, and the identity it is
 # made under: the commit is the tool's, whoever's CI runs it.
 COMMIT_MESSAGE = "Regenerate surfaces (gameright setup ci)"
@@ -345,6 +375,20 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
     elif scenario_name == "shared" and (root / STATUS_CONFIG_REL).is_file():
         surfaces.update(("claims", "decisions", "gates"))
 
+    # The registry surfaces (issue #732): detected only in the
+    # registry's own source tree — the tree that carries both
+    # the committed surfaces and their generator. No adopter
+    # tree carries the pair, so the surface, its (jobless)
+    # place in the checks workflow, and its landing render
+    # exist only where the surfaces are this generator's
+    # to keep.
+    if (
+        (root / "generated" / generate.CATALOG_FILE).is_file()
+        and (root / "generated" / generate.MCP_FILE).is_file()
+        and (root / generate.SOURCE_MODULE_REL).is_file()
+    ):
+        surfaces.add("registry")
+
     return [key for key in SURFACE_ORDER if key in surfaces], problems
 
 
@@ -389,7 +433,12 @@ def renderable_surfaces(surfaces: list[str]) -> list[str]:
     return [
         key
         for key in SURFACE_ORDER
-        if key in surfaces and (key in RENDER_COMMANDS or key in SCRIPT_RENDER_COMMANDS)
+        if key in surfaces
+        and (
+            key in RENDER_COMMANDS
+            or key in TREE_RENDER_SURFACES
+            or key in SCRIPT_RENDER_COMMANDS
+        )
     ]
 
 
@@ -602,8 +651,9 @@ def build_ci(
         lines.append(
             "Auto-render: this tree carries no surface with a render "
             "to keep fresh (the roadmap render, the code-map sync "
-            f"and the showcase script are the ones today), so no "
-            f"{AUTORENDER_WORKFLOW_REL} was generated."
+            "and the showcase script are the ones today, and the "
+            "registry render in the registry's own source tree), "
+            f"so no {AUTORENDER_WORKFLOW_REL} was generated."
         )
     lines.append(
         "The files are yours from here: edit them freely, and run "
@@ -715,13 +765,16 @@ def render_autorender_workflow(version: str) -> str:
         "# On every push to the default branch this workflow re-renders the",
         "# tree's generated surfaces (today: the roadmap's ROADMAP.md, README",
         "# block and roadmap-badge.json, the code map's tick coverage,",
-        "# reconciled by `doc code-map sync`, and the showcase site in site/,",
-        "# regenerated by the tree's own tools/showcase.py) and commits any",
-        "# changes back; a run that changes nothing no-ops, which is also",
-        "# what stops the workflow's own push from looping. Each run renders",
-        "# twice and commits only when the second pass changes nothing",
-        "# further — the regeneration is verified idempotent on the landed",
-        "# tree. This is the one generated",
+        "# reconciled by `doc code-map sync`, the showcase site in site/,",
+        "# regenerated by the tree's own tools/showcase.py — and, in the",
+        "# registry's own source tree, the registry surfaces",
+        "# generated/catalog.md and generated/mcp_tools.json, regenerated",
+        "# from the tree's own code) and commits any changes back; a run",
+        "# that changes nothing no-ops, which is also what stops the",
+        "# workflow's own push from looping. Each run renders twice and",
+        "# commits only when the second pass changes nothing further — the",
+        "# regeneration is verified idempotent on the landed tree. This",
+        "# is the one generated",
         "# workflow that writes; the checks workflow stays read-only. To stop",
         "# the auto-render, delete this file. `gameright setup ci --check`",
         "# reports this file's drift from a fresh generation.",
@@ -879,9 +932,10 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
             lines=[
                 "This tree carries no surface with a render to keep "
                 "fresh (the roadmap render, the code-map sync and "
-                "the showcase script are the ones today), so the "
-                "auto-render has nothing to do here. Nothing was "
-                "rendered or committed."
+                "the showcase script are the ones today, and the "
+                "registry render in the registry's own source "
+                "tree), so the auto-render has nothing to do "
+                "here. Nothing was rendered or committed."
             ],
             status="FAIL",
             fields={"error": "nothing-to-render", "branch": branch},
@@ -917,14 +971,23 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
     # code path `gameright doc roadmap render` takes — so what CI
     # runs is what a user runs. Imported here: the CLI is resolved
     # when the run happens, never at this module's import time.
-    # The script renders (the showcase) are the tree's own tools,
-    # run with the running interpreter as subprocesses: the tool
-    # is the tree's, and it runs where no toolset is installed,
-    # so there is no CLI path for it to take.
+    # Two renders take no CLI path. A TREE_RENDER_SURFACES render's
+    # input is the running code's registry itself, so it dispatches
+    # through the tree's own generator instead
+    # (generate.run_tree_generate), which also verifies the
+    # regeneration clean — a failed verification is a failed
+    # render, and nothing commits. The script renders (the
+    # showcase) are the tree's own tools, run with the running
+    # interpreter as subprocesses: the tool is the tree's, and it
+    # runs where no toolset is installed, so there is no CLI path
+    # for it to take.
     from . import cli
 
     def run_one_render(key: str) -> tuple[int, str]:
         """One surface's render: (exit code, its output)."""
+        if key in TREE_RENDER_SURFACES:
+            ok, out_lines = generate.run_tree_generate(root)
+            return (0 if ok else 1), "\n".join(out_lines)
         if key in SCRIPT_RENDER_COMMANDS:
             proc = subprocess.run(
                 [

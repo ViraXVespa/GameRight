@@ -62,24 +62,27 @@ from .cisteps import _job_setup_steps, _run_lines
 
 # Surface keys in job order, in the workflow and the report.
 SURFACE_ORDER = (
-    "changelog", "roadmap", "code-map", "showcase", "contracts",
-    "load-graph", "routes", "claims", "decisions", "gates", "tasks",
-    "file-cap", "script-cap", "deps", "prove",
+    "changelog", "roadmap", "registry", "code-map", "showcase",
+    "contracts", "load-graph", "routes", "claims", "decisions",
+    "gates", "tasks", "file-cap", "script-cap", "deps", "prove",
 )
 
-# Surfaces detected and reported but deliberately given no job:
-# wiring one would ship a job that cannot tell the truth on a
-# stock runner. deps is the one (issue #361): `prove deps` proves
-# a machine is set up for the tools, and a stock runner never is
-# that machine. showcase is the other (issue #736): the site is
-# derived content, and a PR-time job judging the committed
-# copy's freshness would tax every change for a render the
-# landing regenerates anyway — freshness is the auto-render's
-# office, not a check's. The decision is named wherever it
-# lands — in cisetup's report (DEPS_NOTE, SHOWCASE_NOTE) and in
-# the generated workflow where the job would have stood
-# (NO_JOB_COMMENTS).
-NO_JOB_SURFACES = ("deps", "showcase")
+# Surfaces detected and reported but deliberately given no job.
+# deps (issue #361): `prove deps` proves a machine is set up for
+# the tools, and a stock runner never is that machine, so a job
+# would be red from its first run without saying anything about
+# the tree. registry (issue #732): the registry surfaces are
+# derived content, regenerated at landing by the landing
+# machinery — a PR-time job taxing a change for the committed
+# copies' freshness is the gate tax the landing regeneration
+# abolishes. showcase (issue #736): the site is derived content,
+# and a PR-time job judging the committed copy's freshness would
+# tax every change for a render the landing regenerates anyway —
+# freshness is the auto-render's office, not a check's. Each
+# decision is named wherever it lands — in cisetup's report
+# (DEPS_NOTE, SHOWCASE_NOTE) and in the generated workflow where
+# the job would have stood (NO_JOB_COMMENTS).
+NO_JOB_SURFACES = ("deps", "registry", "showcase")
 
 # The comment the generated workflow carries where the deps
 # job would have stood (the scoping, named in place).
@@ -89,6 +92,18 @@ DEPS_WORKFLOW_COMMENT = [
     "  # programs actually installed — and a stock CI runner is never that",
     "  # machine, so the job would be red from its first run without saying",
     "  # anything about this tree. Run it on a set-up machine instead.",
+]
+
+# The comment the generated workflow carries where a registry
+# job would have stood (the scoping, named in place).
+REGISTRY_WORKFLOW_COMMENT = [
+    "  # No registry job, deliberately (issue #732): the registry",
+    "  # surfaces (generated/catalog.md, generated/mcp_tools.json) are",
+    "  # derived from the command registry, so no PR-time job taxes a",
+    "  # change for the committed copies' freshness. The landing",
+    "  # machinery regenerates them from the landed tree's own code",
+    "  # (the auto-render, the watcher's reconcile act) and verifies",
+    "  # the regeneration clean on the landed tree.",
 ]
 
 # The comment the generated workflow carries where a showcase
@@ -104,9 +119,10 @@ SHOWCASE_WORKFLOW_COMMENT = [
     "  # change for the committed copy's freshness.",
 ]
 
-# Each no-job surface's workflow comment, keyed by surface.
+# Where each no-job surface's comment stands in the workflow.
 NO_JOB_COMMENTS = {
     "deps": DEPS_WORKFLOW_COMMENT,
+    "registry": REGISTRY_WORKFLOW_COMMENT,
     "showcase": SHOWCASE_WORKFLOW_COMMENT,
 }
 

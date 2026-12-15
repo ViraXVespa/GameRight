@@ -1410,16 +1410,17 @@ def _prove_rules_text() -> str:
 # This file declares the default selection: every check on
 # its built-in trigger, the docs-size limit the caps have
 # always used, and the default failure-class mapping —
-# catalogs' stale generated surfaces and retired command
-# references are drift (and stale), load-graph's
-# status-truthfulness failures are claim, contracts'
-# parser/registry mismatches are drift. The caps carry no
-# class: a size failure is a plain failure.
+# catalogs' retired command references are drift (its
+# generated surfaces' freshness is a regeneration note,
+# never a failure), load-graph's status-truthfulness
+# failures are claim, contracts' parser/registry
+# mismatches are drift. The caps carry no class: a size
+# failure is a plain failure.
 checks:
   contracts:
     classes: [drift]
   catalogs:
-    classes: [drift, stale]
+    classes: [drift]
   load-graph:
     classes: [claim, drift]
   docs-size:

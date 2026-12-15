@@ -83,7 +83,7 @@ DEFAULT_PROVE_RULES: dict[str, dict] = {
     "load-graph": {"classes": ("claim", "drift")},
     "docs-size": {"classes": (), "limit": DOCS_SIZE_BYTES, "tiers": ()},
     "contracts": {"classes": ("drift",)},
-    "catalogs": {"classes": ("drift", "stale")},
+    "catalogs": {"classes": ("drift",)},
     "diff-drift": {"classes": ("drift",)},
     "diff-claim": {"classes": ("claim",)},
     "diff-stale": {"classes": ("stale",)},

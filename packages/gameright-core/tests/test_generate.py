@@ -1,6 +1,7 @@
 """Generation tests: both derived surfaces match the registry, always."""
 import io
 import json
+import shutil
 import sys
 import tempfile
 import tomllib
@@ -23,9 +24,9 @@ def _full_surface() -> bool:
 
     A single-package install is a supported configuration with a
     smaller registry (the step-7 independence legs run each
-    package's suite alone); tests that compare the registry against
-    the committed full-surface generated files skip there and run
-    in the full-install job.
+    package's suite alone); tests that read the registry against
+    the full surface's groups skip there and run in the
+    full-install job.
     """
     groups = {c.group for c in load_registry().commands()}
     return set(GROUP_NAMES) <= groups
@@ -122,9 +123,14 @@ class CatalogGenerationTests(unittest.TestCase):
 
 
 class CurrencyTests(unittest.TestCase):
-    @requires_full_surface
-    def test_committed_generated_files_are_current(self):
-        self.assertEqual(generate.stale_files(REPO_ROOT, load_registry()), [])
+    # The committed files' currency is no longer asserted here
+    # (issue #732): the surfaces are regenerated at landing and
+    # verified on the landed tree — generate.run_tree_generate's
+    # write + --check, driven by the auto-render and the watcher's
+    # reconcile act — so a change is never taxed for its committed
+    # copies' freshness. What stays asserted in this class is the
+    # machinery that verification stands on: stale detection, the
+    # stamp report, and the generator's determinism.
 
     def test_check_detects_a_missing_or_stale_file(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -158,6 +164,77 @@ class CurrencyTests(unittest.TestCase):
             registry.register(
                 Command("about", "look", "again", "gameright.core.definitions:about")
             )
+
+
+class TreeGenerateTests(unittest.TestCase):
+    """run_tree_generate (issue #732): the landing regeneration
+    renders the tree's registry with the tree's own code — a
+    subprocess over a fixture source tree (this repo's real core
+    sources, copied) whose committed surfaces start stale."""
+
+    def _source_tree(self, root: Path) -> Path:
+        shutil.copytree(
+            REPO_ROOT / "packages" / "gameright-core" / "src",
+            root / "packages" / "gameright-core" / "src",
+        )
+        (root / "deps.toml").write_text("", encoding="utf-8")
+        (root / "generated").mkdir(parents=True)
+        (root / "generated" / generate.CATALOG_FILE).write_text(
+            "stale\n", encoding="utf-8"
+        )
+        (root / "generated" / generate.MCP_FILE).write_text(
+            "stale\n", encoding="utf-8"
+        )
+        return root
+
+    def test_regenerates_stale_surfaces_and_verifies_them_clean(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._source_tree(Path(tmp))
+            ok, lines = generate.run_tree_generate(root)
+            self.assertTrue(ok, lines)
+            # The surfaces now equal a fresh render of this
+            # environment's registry — the same registry the
+            # tree's code builds here — and carry its stamp.
+            self.assertEqual(generate.stale_files(root, load_registry()), [])
+            stamp = generate.file_stamp(
+                generate.CATALOG_FILE,
+                (root / "generated" / generate.CATALOG_FILE).read_text(
+                    encoding="utf-8"
+                ),
+            )
+            self.assertIsNotNone(stamp)
+            self.assertEqual(
+                stamp["registry_sha256"],
+                generate.registry_fingerprint(load_registry()),
+            )
+
+    def test_a_second_run_is_a_no_op_idempotent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._source_tree(Path(tmp))
+            ok, lines = generate.run_tree_generate(root)
+            self.assertTrue(ok, lines)
+            before = {
+                name: (root / "generated" / name).read_bytes()
+                for name in (generate.CATALOG_FILE, generate.MCP_FILE)
+            }
+            ok, lines = generate.run_tree_generate(root)
+            self.assertTrue(ok, lines)
+            after = {
+                name: (root / "generated" / name).read_bytes()
+                for name in (generate.CATALOG_FILE, generate.MCP_FILE)
+            }
+            self.assertEqual(before, after)
+
+    def test_refuses_a_tree_without_the_registry_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "generated").mkdir()
+            ok, lines = generate.run_tree_generate(root)
+            self.assertFalse(ok)
+            self.assertIn(
+                "does not carry the registry's source", "\n".join(lines)
+            )
+            self.assertEqual(list((root / "generated").iterdir()), [])
 
 
 class NoCheckoutTests(unittest.TestCase):
