@@ -73,6 +73,17 @@ variant changes wording only. The agent steps' languages
 declare the routes they serve (`Routes: local, cloud`): the
 routes whose agents can work a tree.
 
+`flow-gather-assembly` stands reduced (version 2, #723):
+its version-1 text stated the assembly arm's discipline
+as prose for a step no model runs, and the text now states
+the registered implementation's contract instead — targets
+derived from the task's own naming, one look-context
+packet per target, missing sources named on the packet's
+face. The flow corpus's rows stand as history: they
+measured pipelines carrying the version-1 text, and the
+version is the denomination that keeps the two texts from
+pooling.
+
 ## The Prove setup skills
 
 Three skills cover Prove's setup operations.

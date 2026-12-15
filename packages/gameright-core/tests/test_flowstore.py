@@ -108,12 +108,30 @@ def read(root: Path, experiment=None):
     return read_flow(root / "design" / "flow.yaml", root, NOW, experiment)
 
 
+# The version each bundled step language stands at. A
+# language's version is its text's only denomination in the
+# flow corpus (the rows' arm_hash covers the descriptor —
+# name and version — never the text), so a material text
+# change bumps it here, deliberately: flow-gather-assembly
+# stands at 2 since #723 reduced its v1 prose to the
+# assembly implementation's contract statement.
+EXPECTED_VERSIONS = {
+    "flow-gather-assembly": 2,
+    "flow-gather-agent": 1,
+    "flow-gather-agent-terse": 1,
+    "flow-understand": 1,
+    "flow-understand-terse": 1,
+    "flow-implement": 1,
+    "flow-prove": 1,
+}
+
+
 class BundledLanguageTests(unittest.TestCase):
     def test_the_store_carries_every_step_language(self):
         by_name = {skill.name: skill for skill in load_skills()}
         for name in STEP_LANGUAGES + VARIANT_LANGUAGES:
             self.assertIn(name, by_name, f"{name} must be a bundled skill")
-            self.assertEqual(by_name[name].version, 1)
+            self.assertEqual(by_name[name].version, EXPECTED_VERSIONS[name])
             self.assertTrue(by_name[name].applies_when)
             self.assertTrue(by_name[name].summary)
 
