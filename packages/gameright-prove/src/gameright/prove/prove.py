@@ -323,6 +323,31 @@ def _raise_allowance(
     return (reason, issue), None
 
 
+def _landing_ref(
+    ctx, save_baseline: str | None
+) -> tuple[str | None, Found | None]:
+    """(ref, refusal) — the #661 landing flag, validated at the
+    command boundary: --landing-with names the incoming side
+    of the merge a baseline save lands with, and it only means
+    anything with --save-baseline (the derivation it selects
+    is a save)."""
+    ref = getattr(ctx.args, "landing_with", None) or None
+    if ref is None:
+        return None, None
+    if not save_baseline:
+        return None, Found(
+            lines=[
+                "--landing-with names the incoming ref a "
+                "baseline save is derived at landing with; "
+                "without --save-baseline there is no save for "
+                "it to derive. Nothing was written."
+            ],
+            status="FAIL",
+            fields={"error": "landing-without-save"},
+        )
+    return ref, None
+
+
 # --------------------------------------------------------------------------
 # handlers — thin registry adapters
 # --------------------------------------------------------------------------
@@ -343,6 +368,9 @@ def load_graph_cmd(ctx) -> tuple[str, dict]:
 def docs_size_cmd(ctx) -> tuple[str, dict]:
     save_baseline = getattr(ctx.args, "save_baseline", None) or None
     allowance, refused = _raise_allowance(ctx, save_baseline)
+    if refused is not None:
+        return _emit(ctx, refused)
+    landing_with, refused = _landing_ref(ctx, save_baseline)
     if refused is not None:
         return _emit(ctx, refused)
     if bool(getattr(ctx.args, "dupes", False)):
@@ -415,6 +443,7 @@ def docs_size_cmd(ctx) -> tuple[str, dict]:
                 tiers=entry["tiers"],
                 save_baseline=save_baseline,
                 allow_raise=allowance,
+                landing_with=landing_with,
             ),
         )
     return _emit(
@@ -435,6 +464,9 @@ def file_cap_cmd(ctx) -> tuple[str, dict]:
     limit = int(raw_limit) if raw_limit is not None else None
     save_baseline = getattr(ctx.args, "save_baseline", None) or None
     allowance, refused = _raise_allowance(ctx, save_baseline)
+    if refused is not None:
+        return _emit(ctx, refused)
+    landing_with, refused = _landing_ref(ctx, save_baseline)
     if refused is not None:
         return _emit(ctx, refused)
     if save_baseline and (type_name is not None or limit is not None):
@@ -462,6 +494,7 @@ def file_cap_cmd(ctx) -> tuple[str, dict]:
             save_baseline=save_baseline,
             allow_raise=allowance,
             baseline_base=getattr(ctx.args, "baseline_base", None) or None,
+            landing_with=landing_with,
         ),
     )
 

@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 131 commands · sha256: ab9d649486a71601599bf5b47c74c571927138f6e2980c0cad609c7c6b191d2b
+Producer: gameright 0.3.2 · registry: 131 commands · sha256: 0b458733648f3445bcfbbf02f7bebf11955f917fdfb0dc99cafd5cab969bf7e8
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -192,6 +192,7 @@ Arguments:
 - `--all` (flag) — List every doc, not only those at or over the limit.
 - `--baseline` (option, str) — Size baseline the tier judgement ratchets against (default design/docs-baseline.json when it stands; an empty value disables the ratchet).
 - `--save-baseline` (option, str) — Write the current over-budget docs, judged under the tree's prove-ruleset tiers, as a size baseline JSON here.
+- `--landing-with` (option, str) — With --save-baseline: derive the baseline at landing — the named ref is the incoming side of the merge (a branch, origin/main, MERGE_HEAD while a merge stands uncommitted); the baseline is recomputed from this tree's measurements judged against the union of the two landings' recorded claims, so a sibling landing that moved the same baseline is an ordinary event, not a conflict.
 - `--allow-raise` (option, str) — With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry) as deliberate; the reason is recorded on each raised entry beside its --raise-issue.
 - `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
 - `--baseline-base` (option, str) — Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run.
@@ -244,6 +245,7 @@ Arguments:
 - `--limit` (option, int) — Override the cap in bytes for the --type type (requires --type).
 - `--baseline` (option, str) — Size baseline the verdict ratchets against (default design/file-cap-baseline.json when it stands; an empty value disables the ratchet).
 - `--save-baseline` (option, str) — Write the current over-cap files as a size baseline JSON here (the whole standing debt; takes no --type/--limit slice).
+- `--landing-with` (option, str) — With --save-baseline: derive the baseline at landing — the named ref is the incoming side of the merge (a branch, origin/main, MERGE_HEAD while a merge stands uncommitted); the baseline is recomputed from this tree's measurements judged against the union of the two landings' recorded claims, so a sibling landing that moved the same baseline is an ordinary event, not a conflict.
 - `--allow-raise` (option, str) — With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry, a dupe at more paths) as deliberate; the reason is recorded on each raised entry beside its --raise-issue.
 - `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
 - `--baseline-base` (option, str) — Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run.
@@ -302,6 +304,7 @@ Arguments:
 - `--limit` (option, int, default 10000) — Size cap in bytes; a script at or over it fails (default 10000).
 - `--baseline` (option, str) — Cap baseline the verdict ratchets against (default design/script-cap-baseline.json when it stands; an empty value disables the ratchet).
 - `--save-baseline` (option, str) — Write the current oversize scripts and duplicate basenames as a cap baseline JSON here (the whole standing debt; takes no --limit override).
+- `--landing-with` (option, str) — With --save-baseline: derive the baseline at landing — the named ref is the incoming side of the merge (a branch, origin/main, MERGE_HEAD while a merge stands uncommitted); the baseline is recomputed from this tree's measurements judged against the union of the two landings' recorded claims, so a sibling landing that moved the same baseline is an ordinary event, not a conflict.
 - `--allow-raise` (option, str) — With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry, a dupe at more paths) as deliberate; the reason is recorded on each raised entry beside its --raise-issue.
 - `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
 - `--baseline-base` (option, str) — Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run.
@@ -1007,17 +1010,17 @@ Arguments: none.
 
 ### `gameright doc changelog`
 
-Changelog mechanics: check entries, derive the next version, land a change (assign its entry's sequential number at landing), assemble a release.
+Changelog mechanics: check entries, derive the next version, assemble a release.
 
 Arguments:
 
-- `action` (positional, str) — What to do: check a change set, derive the next version, land a change set, or assemble a release.
+- `action` (positional, str) — What to do: check a change set, derive the next version, or assemble a release.
 - `--root` (option, str) — Repo tree to work on (default: the project tree the working directory is in).
 - `--diff` (option, str) — File holding `git diff --name-status` output for the change set (check only).
 - `--range` (option, str) — Git range to diff for the change set, e.g. origin/main...HEAD (check only).
-- `--base-ref` (option, str) — Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), `next` derives against its pending pool and changelog instead of this tree's alone (next), or `land` assigns and corrects entry names against its live chain (land; required there).
+- `--base-ref` (option, str) — Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), or `next` derives against its pending pool and changelog instead of this tree's alone (next).
 - `--date` (option, str) — Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today).
-- `--dry-run` (flag) — Preview without writing anything: the assembled release (assemble) or the landing step's assignments and corrections (land).
+- `--dry-run` (flag) — Preview the assembled release without writing anything (assemble only).
 
 ### `gameright doc code-map`
 
