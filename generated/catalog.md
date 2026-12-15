@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 139 commands · sha256: b7330089bce9c252a0cea6bd2ac477114e50d146cffdb0e497b3161242ae4d78
+Producer: gameright 0.3.2 · registry: 140 commands · sha256: 7467e8153d602ade5ee5556131b38228df7fa0cf49ea71e2f3acab01c5da64e0
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1313,7 +1313,7 @@ Arguments:
 
 ### `gameright status decisions-check`
 
-Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation and an Open entry whose subject stands decided is stale. --issue owner/repo#N answers for one card. An unread register or source is unverified, never a pass. Reads only.
+Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation and an Open entry whose subject stands decided is stale. An unread register or source is unverified, never a pass. Reads only.
 
 Arguments:
 
@@ -1342,6 +1342,19 @@ Arguments:
 - `--store` (option, str) — The dispatch store directory to verify, named directly: overrides the configured dispatch: path and the dispatch.d default.
 - `--registry` (option, str) — The approval-gates registry the gates half compares against, named directly: overrides the configured gates: path and the gates.md default.
 
+### `gameright status friction-scrape`
+
+The friction scrape's ledger: name the pool entries no scrape has dispositioned (--pool against the consumed set in --state), or record dispositions (--record, --run); consumption on either path hides an entry from the other. The append hook fires on the --fired set. Writes only on the acts.
+
+Arguments:
+
+- `--pool` (option, str, required) — The friction pool: the house file the desks append entries to, read fresh.
+- `--state` (option, str, required) — The consumed-set state file: the headings of entries a scrape has dispositioned, in its run sections. Absent means nothing consumed yet; the consume act creates it.
+- `--fired` (option, str) — The append hook's fired-set file (a JSON list of headings): the read names the fire set — pending entries not yet in it — beside the pending set.
+- `--record-fired` (flag) — Record this run's fire set into the fired-set file. The hook's real runs pass it; a dry run never does, so a dry run consumes no detection.
+- `--record` (option, str, repeatable) — A disposition to record in the consumed set: HEADING — NOTE, the heading verbatim from the pool. Repeatable. With --run, the run is the consume act and no pending read prints.
+- `--run` (option, str) — The consume act's run label: the state file's new section heading (e.g. "2026-12-15 scrape (append trigger)"). Required with --record.
+
 ### `gameright status gates-check`
 
 Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. An unread registry is unverified, never an empty pass. Reads only.
@@ -1354,7 +1367,7 @@ Arguments:
 
 ### `gameright status gauges-check`
 
-Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is read in the same run and compared with the packet's recomputed figures — a divergence is named with both figures and fails the run, and an unreadable badge leaves the gauge UNMEASURED, never a stale figure as current. Reads only.
+Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is compared with the packet's recomputed figures — a divergence is named with both figures and fails the run; an unreadable badge leaves the gauge UNMEASURED, never a stale figure as current. Reads only.
 
 Arguments:
 
@@ -1372,7 +1385,7 @@ Arguments:
 
 ### `gameright status landing-check`
 
-Run the tree's declared preventable checks before a PR opens: PASS, or MISS with each miss's declared fix printed verbatim. The set is the tree's own declaration (--config, the landing: path, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped. Local only: it executes declared commands, and MCP refuses it.
+Run the tree's declared preventable checks before a PR opens: PASS, or MISS with each miss's declared fix printed verbatim. The set is the tree's own declaration (--config, the landing: path, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped.
 
 Arguments:
 
@@ -1382,7 +1395,7 @@ Arguments:
 
 ### `gameright status mechanism-check`
 
-Gate the driver checkpoint's next steps on live mechanisms (R6): every mechanism a step names — a board reference, the laptop queue, a cron, a worker — is resolved against its substrate. A mechanism-less step is a defect, a spent or absent reference is named, and an unverifiable mechanism is unverified, never standing. Reads only.
+Gate the driver checkpoint's next steps on live mechanisms (R6): every mechanism a step names is resolved against its substrate. A mechanism-less step is a defect, a spent or absent reference is named, and an unverifiable mechanism is unverified, never standing. Reads only.
 
 Arguments:
 
@@ -1459,7 +1472,7 @@ Arguments:
 
 ### `gameright status scripture-check`
 
-Verify the ruling records' quoted spans against their cited sources (--surface PATH, repeatable; defaults: the gates and decisions registers, MEMORY.md): a span the source does not carry, a span standing in a longer sentence, and a record with no cited span are candidates. An unread surface is unverified, never a pass. Reads only.
+Verify the ruling records' quoted spans against their cited sources: a span the source does not carry, a span standing in a longer sentence, and a record with no cited span are candidates. An unread surface is unverified, never a pass. Reads only.
 
 Arguments:
 

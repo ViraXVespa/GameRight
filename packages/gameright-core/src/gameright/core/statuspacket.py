@@ -1214,6 +1214,22 @@ def about_lines() -> list[str]:
     ``requesters`` line (the manual carries
     the checkouts shape in full), and the
     ``mode`` line's article is spent with it.
+    The line and bytes ``friction-scrape``'s
+    entry costs (issue #639) are paid from the
+    ``mode`` line itself, folded into the
+    ``read`` line below as a clause (mode's
+    point — rolling keeps one packet file,
+    archive one stamped file per run — stands
+    in words there, and the manual carries
+    the mode's shape in full), from the new
+    entry's own compressed help (the manual
+    carries the scrape's full account), and
+    from sibling helps whose detail the
+    manual carries in full (gates-check's
+    defect enumeration, landing-check's
+    local-only tail, scripture-check's
+    surface parenthetical, decisions-check's
+    one-card clause).
     The line and bytes ``closure-sweep``'s
     entry costs (issue #638) are paid from the
     ``repos`` line below, whose explanation now
@@ -1225,15 +1241,29 @@ def about_lines() -> list[str]:
     account), from short trims of the ``mode``
     and ``read`` lines below, and from sibling
     helps whose detail the manual carries in
-    full (claim's re-read clause and Row
-    parenthetical, gates-check's defect
-    enumeration, receipts-draft's mechanical,
-    orient's source participle).
+    full (claim's re-read clause, gates-check's
+    defect enumeration, receipts-draft's
+    mechanical, orient's source participle).
+    The two entries meeting on the merged tree
+    (issues #638 and #639) keep both payments'
+    trims where they overlap — the shorter form
+    stands, named once — and the meeting's own
+    line is spent from the two folds standing
+    together: ``mode`` into ``read`` and
+    ``repos`` into ``requesters`` — and the
+    meeting's own bytes, the overshoot the
+    two payments together leave, from
+    sibling helps whose detail the manual
+    carries in full (mechanism-check's
+    mechanism enumeration, gauges-check's
+    same-run clause) and the friction
+    entry's own further compression — so
+    the merged tree carries both new
+    entries inside the budget.
     The budget is spent deliberately, never silently."""
     return [
         *CONFIG_EXAMPLE.splitlines(),
-        "mode — rolling keeps one packet file; archive one stamped file per run.",
-        "read — checkout (the default) reads the checkouts: copy; github reads the default branch through gh. Either level may declare it; --read overrides one run.",
+        "read — checkout (the default) reads the checkouts: copy; github reads the default branch through gh. Either level may declare it; --read overrides one run. mode: rolling keeps one status-packet.json, archive keeps one stamped file per run.",
         "requesters — saved profiles: a profile declares only its own mode, repos and/or read; --requester <name> selects one. A profile's pool may name repos outside the default pool; a tree may carry several profiles. repos: names the default pool (a flow list or one `- owner/name` line each; block style, no YAML library, optional) — the example declares none; its pool is the hub profile's. Either level may declare: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:/receipts:, and signal: (shadow or binding); checkouts: owner/name → a checkout's path.",
     ]
 
