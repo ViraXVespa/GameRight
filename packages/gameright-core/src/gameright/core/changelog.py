@@ -47,6 +47,14 @@ Three actions:
   ``--range`` and ``--base-ref``, as CI runs it) one change set: exactly
   one well-formed new entry, or a well-formed release.
 - ``next`` — print the derived next version and whether it ships.
+  With ``--base-ref``, the derivation is anchored: the pending
+  pool and the base are read from that ref — the same base the
+  change check judges a change set against — instead of this
+  tree's pool alone. Every derivation names its scope at the
+  point of use: the pool it read, and that entries standing on
+  other in-flight branches are in no pool it can read, so under
+  the sequential mode they renumber the chain when they land
+  (issue #564).
 - ``assemble`` — build a release in the tree (``--dry-run`` previews).
 
 The pure functions (entry parsing, version arithmetic, change-set
@@ -279,6 +287,34 @@ def expected_label(base: Version, pending: list[Entry], entry: Entry) -> Version
     return apply_bump(chain_head(base, pending), entry.bump)
 
 
+def _derivation_scope(mode: str, base_ref: str | None) -> str:
+    """The scope line a derivation prints at its point of use
+    (#564): the pool the derivation read, and the blindness no
+    single derivation escapes — entries standing on other
+    in-flight branches are in no pool this command can read, and
+    under the sequential mode they renumber the chain when they
+    land. The line names the remedy for the part anchoring cures:
+    derive against the base ref the change check judges."""
+    consequence = (
+        "renumber the chain — and a label derived here with it"
+        if mode == "sequential"
+        else "move the derived version"
+    )
+    if base_ref:
+        return (
+            f"scope: derived from the pool at {base_ref} plus this "
+            f"tree's own entries — entries on other unmerged "
+            f"branches are still not visible and {consequence} "
+            "when they land"
+        )
+    return (
+        "scope: derived from this tree's pool only — entries on "
+        f"other in-flight branches are not visible here and "
+        f"{consequence} when they land; --base-ref <ref> derives "
+        "against that ref's pool, the base the change check judges"
+    )
+
+
 def parse_diff(text: str) -> list[tuple[str, str]]:
     """Parse ``git diff --name-status`` output into (status, path) pairs.
 
@@ -319,6 +355,7 @@ class ChangeSet:
     problems: list[str] = field(default_factory=list)  # parse problems, pre-gathered
     derivation: str = "sequential"  # the repo's declared derivation mode
     base_pending: list[Entry] = field(default_factory=list)  # entries pending at the base
+    base_ref: str | None = None  # the ref base_pending was read from, if any
 
 
 @dataclass
@@ -475,12 +512,33 @@ def check_changeset(cs: ChangeSet) -> Verdict:
                 continue  # a correction keeps its standing chain step
             expected = expected_label(cs.base, cs.base_pending, entry)
             if entry.label != expected:
+                # The refusal names the pool the chain was read from
+                # (#564): a chain read from this tree cannot see
+                # entries on other branches, and one read from a ref
+                # cannot see entries on other unmerged branches —
+                # either way the reader learns the derivation's
+                # scope from the refusal itself, not per PR.
+                if cs.base_ref:
+                    scope = (
+                        f" The chain was read from {cs.base_ref}, the "
+                        "base this change is measured against; entries "
+                        "on other unmerged branches are not in it and "
+                        "renumber the chain when they land."
+                    )
+                else:
+                    scope = (
+                        " The chain was read from this tree's pool; "
+                        "entries on other branches are not visible to "
+                        "it — run the check with --base-ref <ref> to "
+                        "judge against that ref's pool instead."
+                    )
                 problems.append(
                     f"{entry.name}: this changelog derives sequentially — "
                     f"each entry names the chain's next step. The pending "
                     f"chain stands at {chain_head(cs.base, cs.base_pending)}; "
                     f"this entry's {entry.bump} bump makes {expected}, so "
-                    f"the entry must be named {expected}-{entry.slug}.md"
+                    f"the entry must be named {expected}-{entry.slug}.md."
+                    + scope
                 )
     version = derive_version(cs.base, cs.pending, cs.derivation)
     ships = any(entry.ship for entry in cs.pending) if cs.pending else None
@@ -616,6 +674,48 @@ def _require_base_ref(root: Path, base_ref: str) -> None:
         )
 
 
+def _base_pool(
+    root: Path, base_ref: str
+) -> tuple[set[str], list[Entry], str, list[str]]:
+    """The base side of a derivation, read from one git ref: the
+    pending entries standing at the ref (their names, and the ones
+    that parse), the ref's CHANGELOG.md text, and the parse
+    problems its entries carry — named as the gather names them.
+    The batched read (#565) keeps the ref's whole pool at one git
+    call. An unreadable ref raises EntryError: an empty base
+    silently adopted would change every verdict derived from it.
+    This is the anchored pool — the base the change check judges
+    a change set against, and the pool ``next --base-ref`` derives
+    from (#564)."""
+    _require_base_ref(root, base_ref)
+    problems: list[str] = []
+    names: set[str] = set()
+    listing = _git_text(
+        root, "ls-tree", "--name-only", base_ref, UNRELEASED_REL + "/"
+    )
+    if listing:
+        names = {
+            line.strip().rsplit("/", 1)[-1]
+            for line in listing.splitlines()
+            if line.strip().endswith(".md") and "README" not in line
+        }
+    texts = _git_show_batch(
+        root,
+        base_ref,
+        [f"{UNRELEASED_REL}/{name}" for name in sorted(names)] + [CHANGELOG_REL],
+    )
+    entries: list[Entry] = []
+    for name in sorted(names):
+        text = texts[f"{UNRELEASED_REL}/{name}"]
+        if text is None:
+            continue
+        try:
+            entries.append(parse_entry(name, text))
+        except EntryError as exc:
+            problems.append(f"(at base) {exc}")
+    return names, entries, texts[CHANGELOG_REL] or "", problems
+
+
 def _package_version(root: Path) -> Version | None:
     pyproject = root / PYPROJECT_REL
     if not pyproject.is_file():
@@ -657,29 +757,10 @@ def gather_changeset(
         # side (no base entries, no base changelog) and change the
         # verdict's inputs; refuse instead, like an unreadable
         # --range.
-        _require_base_ref(root, base_ref)
-        listing = _git_text(root, "ls-tree", "--name-only", base_ref, UNRELEASED_REL + "/")
-        if listing:
-            base_names = {
-                line.strip().rsplit("/", 1)[-1]
-                for line in listing.splitlines()
-                if line.strip().endswith(".md") and "README" not in line
-            }
-        base_texts = _git_show_batch(
-            root,
-            base_ref,
-            [f"{UNRELEASED_REL}/{name}" for name in sorted(base_names)]
-            + [CHANGELOG_REL],
+        base_names, base_entries, base_changelog, base_problems = _base_pool(
+            root, base_ref
         )
-        for name in sorted(base_names):
-            text = base_texts[f"{UNRELEASED_REL}/{name}"]
-            if text is None:
-                continue
-            try:
-                base_entries.append(parse_entry(name, text))
-            except EntryError as exc:
-                problems.append(f"(at base) {exc}")
-        base_changelog = base_texts[CHANGELOG_REL] or ""
+        problems.extend(base_problems)
     else:
         # No base ref: the tree stands in for the base, minus what the
         # diff itself adds (those names cannot "collide" with themselves).
@@ -744,6 +825,7 @@ def gather_changeset(
         problems=problems,
         derivation=derivation,
         base_pending=base_entries,
+        base_ref=base_ref,
     )
 
 
@@ -972,22 +1054,57 @@ def changelog(ctx) -> tuple[str, dict]:
         derivation, mode_problem = read_mode(unreleased.parent)
         if mode_problem:
             problems = [*problems, mode_problem]
+        base_ref_arg = getattr(ctx.args, "base_ref", None)
+        base_ref = str(base_ref_arg) if base_ref_arg else None
         changelog_path = root / CHANGELOG_REL
+        base_entries: list[Entry] = []
+        own_entries: list[Entry] = []
         try:
-            text = _read_changelog(changelog_path) if changelog_path.is_file() else ""
-            base, source = base_from(git_tags(root), text)
+            if base_ref:
+                # Anchored derivation (#564): the pool and the base
+                # are read from the ref — the same base the change
+                # check judges a change set against — so a label
+                # derived here is derived from the pool that will
+                # judge it, not this tree's possibly stale copy.
+                # This tree's own entries (an author's new one)
+                # join the ref's pool by name.
+                _names, base_entries, base_text, base_problems = _base_pool(
+                    root, base_ref
+                )
+                problems = [*problems, *base_problems]
+                base, source = base_from(git_tags(root), base_text)
+                standing = {entry.name for entry in base_entries}
+                own_entries = [e for e in entries if e.name not in standing]
+                entries = [*base_entries, *own_entries]
+            else:
+                text = _read_changelog(changelog_path) if changelog_path.is_file() else ""
+                base, source = base_from(git_tags(root), text)
         except EntryError as exc:
             ctx.out.line(str(exc))
             return "FAIL", {"action": "next"}
         # The base's origin rides in the RESULT fields, not only in
         # the body line above: a base taken from the git tags (the
         # fresh-repo fallback) must be visible to a caller reading
-        # only the verdict.
+        # only the verdict. The derivation's anchor — or its
+        # absence — rides the same way (base_ref, #564): whether
+        # the answer was derived against a ref's pool is a fact a
+        # caller reading only the verdict must see.
         base_from_field = "tag" if source.startswith("tag ") else "changelog"
         version = derive_version(base, entries, derivation)
-        ctx.out.line(f"base: {base} (from {source})")
+        if base_ref:
+            ctx.out.line(f"base: {base} (from {source} at {base_ref})")
+        else:
+            ctx.out.line(f"base: {base} (from {source})")
         ctx.out.line(f"derivation: {derivation}")
-        ctx.out.line(f"pending entries: {len(entries)}")
+        if base_ref:
+            ctx.out.line(
+                f"pending entries: {len(entries)} "
+                f"({len(base_entries)} at {base_ref}, "
+                f"{len(own_entries)} in this tree only)"
+            )
+        else:
+            ctx.out.line(f"pending entries: {len(entries)}")
+        ctx.out.line(_derivation_scope(derivation, base_ref))
         for problem in problems:
             ctx.out.line(f"problem: {problem}")
         if version is None:
@@ -996,6 +1113,7 @@ def changelog(ctx) -> tuple[str, dict]:
                 "action": "next",
                 "base": str(base),
                 "base_from": base_from_field,
+                "base_ref": base_ref if base_ref else "none",
                 "derivation": derivation,
                 "version": "none",
             }
@@ -1006,6 +1124,7 @@ def changelog(ctx) -> tuple[str, dict]:
             "action": "next",
             "base": str(base),
             "base_from": base_from_field,
+            "base_ref": base_ref if base_ref else "none",
             "derivation": derivation,
             "version": str(version),
             "ships": "yes" if ships else "no",
