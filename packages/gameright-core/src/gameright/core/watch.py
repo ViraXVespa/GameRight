@@ -53,7 +53,10 @@ def load_state(path: Path) -> tuple[dict, str]:
         return watchverdict.new_state(), f"the watch state at {path} cannot be read ({exc})"
     if not isinstance(data, dict) or not isinstance(data.get("registrations"), list):
         return watchverdict.new_state(), f"the watch state at {path} is not a watch state (no registrations list)"
-    for key, kind in (("runs", dict), ("suites", dict), ("fired", list), ("mergeable", dict)):
+    for key, kind in (
+        ("runs", dict), ("suites", dict), ("fired", list), ("mergeable", dict),
+        ("reconciled", list), ("reconcile_failures", dict),
+    ):
         if not isinstance(data.get(key), kind):
             data[key] = kind()
     return data, ""
@@ -202,7 +205,12 @@ def reconcile(ctx) -> tuple[str, dict]:
     if events and sink:
         append_events(Path(sink).expanduser(), events)
     for event in events:
-        if event.get("transition"):
+        if event.get("transition") == watchverdict.FLAG_TRANSITION:
+            ctx.out.line(
+                f"flags: {event['flag']} for {repo} #{pr} at {event['head_sha']} "
+                f"(source: reconcile) — issue: {event['issue']}"
+            )
+        elif event.get("transition"):
             ctx.out.line(
                 f"fires: {event['title']} for {repo} #{pr} at {event['head_sha']} "
                 f"(source: reconcile) — remedy: {event['remedy']}."
@@ -215,8 +223,12 @@ def reconcile(ctx) -> tuple[str, dict]:
             "unsettled, or its verdict already fired."
         )
     fields = {"repo": repo, "pr": pr, "events": len(events)}
-    if events:
-        fields["verdict"] = events[-1]["verdict"]
-    if any(event.get("transition") for event in events):
+    verdicts = [event for event in events if event["verdict"]]
+    if verdicts:
+        fields["verdict"] = verdicts[-1]["verdict"]
+    if any(event.get("transition") == watchverdict.UNMERGEABLE for event in events):
         fields["transition"] = watchverdict.UNMERGEABLE
+    flags = [event["flag"] for event in events if event.get("transition") == watchverdict.FLAG_TRANSITION]
+    if flags:
+        fields["flag"] = flags[-1]
     return "PASS", fields
