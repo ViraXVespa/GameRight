@@ -91,7 +91,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 82542,
+    "bytes": 83870,
     "raises": [
       {
         "from": 35011,
@@ -290,6 +290,12 @@
         "to": 82542,
         "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
         "issue": "#639"
+      },
+      {
+        "from": 82542,
+        "to": 83870,
+        "reason": "the doc mcp-verify landing grows definitions.py (the command's registration), mcp.py (its ACCESS classification) and test_federation.py (the expected-surface pin) \u2014 deliberate growth of this landing",
+        "issue": "#717"
       }
     ]
   },
@@ -407,7 +413,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 36490,
+    "bytes": 36585,
     "raises": [
       {
         "from": 31698,
@@ -558,6 +564,12 @@
         "to": 36490,
         "reason": "media capture-review-media registration, re-saved on the merged tree after main moved (PRs #705/#706/#707 landed mid-flight): the MCP access entry grows core/mcp.py and the media registry pin grows tests/test_media.py",
         "issue": "#641"
+      },
+      {
+        "from": 36490,
+        "to": 36585,
+        "reason": "the doc mcp-verify landing grows definitions.py (the command's registration), mcp.py (its ACCESS classification) and test_federation.py (the expected-surface pin) \u2014 deliberate growth of this landing",
+        "issue": "#717"
       }
     ]
   },
@@ -1093,7 +1105,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13471,
+    "bytes": 13507,
     "raises": [
       {
         "from": 12127,
@@ -1226,6 +1238,12 @@
         "to": 13471,
         "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
         "issue": "#639"
+      },
+      {
+        "from": 13471,
+        "to": 13507,
+        "reason": "the doc mcp-verify landing grows definitions.py (the command's registration), mcp.py (its ACCESS classification) and test_federation.py (the expected-surface pin) \u2014 deliberate growth of this landing",
+        "issue": "#717"
       }
     ]
   },
