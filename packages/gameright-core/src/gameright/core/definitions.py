@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch serve``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch serve``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -1006,7 +1006,7 @@ def register(registry: Registry) -> None:
         Command(
             name="reconcile-act",
             group="watch",
-            help="The watcher's hands: perform the reconciliation the green-unmergeable transition triggers, for one registered PR (--repo, --pr) from a saved pull-request read (--pr-read FILE) over a checkout of its branch (--checkout DIR). On a settled-green PR standing conflicting because the base moved: merge the base branch in, re-derive the baselines at landing through the checks' own saves over the merged tree, correct a claimed changelog label the chain has taken, push, and record the act on the PR with its evidence — the routine case never reaches a human. A flag fires only for a valid issue: a content conflict the merge cannot take cleanly, a baseline recomputation beyond measured growth, or repeated reconciliation failure on the same PR; checks red on the reconciled tree flag where they settle. Writes the watch state (--state) and the sink (--sink); pushes the PR's branch.",
+            help="The watcher's hands: perform the reconciliation the green-unmergeable transition triggers, for one registered PR (--repo, --pr) from a saved pull-request read (--pr-read FILE) over a checkout of its branch (--checkout DIR). On a settled-green PR standing conflicting because the base moved: merge the base branch in, re-derive the baselines at landing through the checks' own saves with --landing-with naming the incoming side, correct a claimed changelog label the chain has taken (the corrections read from the landing step's own plan), push, and record the act on the PR with its evidence — the routine case never reaches a human. A flag fires only for a valid issue: a content conflict the merge cannot take cleanly, a baseline recomputation beyond measured growth, or repeated reconciliation failure on the same PR; checks red on the reconciled tree flag where they settle. Writes the watch state (--state) and the sink (--sink); pushes the PR's branch.",
             handler="gameright.core.watchact:reconcile_act_command",
             args=(
                 Arg("repo", help="The repo, as OWNER/REPO."),
@@ -1015,6 +1015,22 @@ def register(registry: Registry) -> None:
                 Arg("pr-read", help="A file holding the pull-request read (JSON, the pull_request_read shape) whose mergeable_state and head/base refs the act judges from."),
                 Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
                 Arg("sink", help="The event sink file to append the act's events to (JSON lines)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="label-check",
+            group="watch",
+            help="Read one registered PR's claimed changelog labels against the live chain, from a checkout of its branch (--checkout DIR standing on that branch), and fire the named transition — 'entry label stale: the chain moved' — into the sink (--sink) when a landing ahead of the PR has taken a label its entry claims. The staleness read derives through the landing step's own plan (doc changelog land's machinery, anchored at --base-ref, default origin/main): the name reported stale is the name the landing step assigns. Claimed names only: an entry under the versionless working name (next-<slug>.md) claims no number, so the chain can take nothing from it and the condition has nothing to fire on — it retires with the claimed form. Surface and trigger only: the correction is the landing step's and the reconcile act's, never the watcher's; this command renames, merges and pushes nothing. The transition dedups per (repo, PR, head, condition): a re-read at the same head fires nothing, a new head fires again. Writes the watch state (--state) and the sink.",
+            handler="gameright.core.watchact:label_check_command",
+            args=(
+                Arg("repo", help="The repo, as OWNER/REPO."),
+                Arg("pr", type="int", help="The registered PR whose claimed labels to read."),
+                Arg("checkout", help="A checkout of the PR's branch, standing on that branch."),
+                Arg("base-ref", help="The ref the live chain is read from (default: origin/main) — the base the landing step judges against."),
+                Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
+                Arg("sink", help="The event sink file to append the fired transition to (JSON lines)."),
             ),
         )
     )

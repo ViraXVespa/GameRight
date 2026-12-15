@@ -85,7 +85,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 70042,
+    "bytes": 72087,
     "raises": [
       {
         "from": 35011,
@@ -218,6 +218,12 @@
         "to": 70042,
         "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
         "issue": "#655"
+      },
+      {
+        "from": 70042,
+        "to": 72087,
+        "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
+        "issue": "#669"
       }
     ]
   },
@@ -335,7 +341,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 34671,
+    "bytes": 34705,
     "raises": [
       {
         "from": 31698,
@@ -408,6 +414,12 @@
         "to": 34671,
         "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
         "issue": "#654"
+      },
+      {
+        "from": 34671,
+        "to": 34705,
+        "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
+        "issue": "#669"
       }
     ]
   },
@@ -675,31 +687,43 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/watch.py",
-    "bytes": 10177,
+    "bytes": 10200,
     "raises": [
       {
         "from": null,
         "to": 10177,
         "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
         "issue": "#654"
+      },
+      {
+        "from": 10177,
+        "to": 10200,
+        "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
+        "issue": "#669"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/watchact.py",
-    "bytes": 22722,
+    "bytes": 32020,
     "raises": [
       {
         "from": null,
         "to": 22722,
         "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
         "issue": "#654"
+      },
+      {
+        "from": 22722,
+        "to": 32020,
+        "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
+        "issue": "#669"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/watchverdict.py",
-    "bytes": 21111,
+    "bytes": 25129,
     "raises": [
       {
         "from": null,
@@ -712,6 +736,12 @@
         "to": 21111,
         "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
         "issue": "#654"
+      },
+      {
+        "from": 21111,
+        "to": 25129,
+        "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
+        "issue": "#669"
       }
     ]
   },
@@ -793,7 +823,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12985,
+    "bytes": 13027,
     "raises": [
       {
         "from": 12127,
@@ -860,6 +890,12 @@
         "to": 12985,
         "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
         "issue": "#654"
+      },
+      {
+        "from": 12985,
+        "to": 13027,
+        "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
+        "issue": "#669"
       }
     ]
   },
@@ -1213,13 +1249,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_watchact.py",
-    "bytes": 14565,
+    "bytes": 17361,
     "raises": [
       {
         "from": null,
         "to": 14565,
         "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
         "issue": "#654"
+      },
+      {
+        "from": 14565,
+        "to": 17361,
+        "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
+        "issue": "#669"
       }
     ]
   },

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 131 commands · sha256: d68303766fad692646298d1a101e85322f8204032862a72a96b11b20ad996566 -->
+<!-- producer: gameright 0.3.2 · registry: 132 commands · sha256: dee34b8b4f6df5953e8bd93677b2dcb8b3f408568fd105bc916203bcec121656 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -19,6 +19,16 @@
 <p>Describe the watch phase group and list its commands.</p>
 <p class="label">What it produces</p>
 <p>The watch department&#x27;s own card: what the group is for and its commands, listed from the same registry the catalog and the MCP surface are generated from.</p>
+<p class="label">Who it is for</p>
+<p class="who">For desks whose agents wait on pull requests: register a PR once and its CI state arrives as an event — green, or red naming the failing runs — the moment it settles, judged from check runs (never the combined status) and fired exactly once per settled transition, instead of an agent sleep-polling the PR and burning its turns on reads that change nothing.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/watch.md">the watch docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-watch-label-check" data-command="watch label-check">
+<h3><code>gameright watch label-check</code></h3>
+<p>Read one registered PR&#x27;s claimed changelog labels against the live chain, from a checkout of its branch (--checkout DIR standing on that branch), and fire the named transition — &#x27;entry label stale: the chain moved&#x27; — into the sink (--sink) when a landing ahead of the PR has taken a label its entry claims. The staleness read derives through the landing step&#x27;s own plan (doc changelog land&#x27;s machinery, anchored at --base-ref, default origin/main): the name reported stale is the name the landing step assigns. Claimed names only: an entry under the versionless working name (next-&lt;slug&gt;.md) claims no number, so the chain can take nothing from it and the condition has nothing to fire on — it retires with the claimed form. Surface and trigger only: the correction is the landing step&#x27;s and the reconcile act&#x27;s, never the watcher&#x27;s; this command renames, merges and pushes nothing. The transition dedups per (repo, PR, head, condition): a re-read at the same head fires nothing, a new head fires again. Writes the watch state (--state) and the sink.</p>
+<p class="label">What it produces</p>
+<p>The named &#x27;entry label stale: the chain moved&#x27; transition, fired into the watcher&#x27;s sink when a landing ahead of a waiting PR has taken the changelog label its entry claims — read through the landing step&#x27;s own plan, so the name reported stale is the name the landing step assigns. Claimed names only: a versionless entry claims nothing and fires nothing.</p>
 <p class="label">Who it is for</p>
 <p class="who">For desks whose agents wait on pull requests: register a PR once and its CI state arrives as an event — green, or red naming the failing runs — the moment it settles, judged from check runs (never the combined status) and fired exactly once per settled transition, instead of an agent sleep-polling the PR and burning its turns on reads that change nothing.</p>
 <p class="label">Try it</p>
@@ -46,7 +56,7 @@
 </article>
 <article class="card" id="cmd-watch-reconcile-act" data-command="watch reconcile-act">
 <h3><code>gameright watch reconcile-act</code></h3>
-<p>The watcher&#x27;s hands: perform the reconciliation the green-unmergeable transition triggers, for one registered PR (--repo, --pr) from a saved pull-request read (--pr-read FILE) over a checkout of its branch (--checkout DIR). On a settled-green PR standing conflicting because the base moved: merge the base branch in, re-derive the baselines at landing through the checks&#x27; own saves over the merged tree, correct a claimed changelog label the chain has taken, push, and record the act on the PR with its evidence — the routine case never reaches a human. A flag fires only for a valid issue: a content conflict the merge cannot take cleanly, a baseline recomputation beyond measured growth, or repeated reconciliation failure on the same PR; checks red on the reconciled tree flag where they settle. Writes the watch state (--state) and the sink (--sink); pushes the PR&#x27;s branch.</p>
+<p>The watcher&#x27;s hands: perform the reconciliation the green-unmergeable transition triggers, for one registered PR (--repo, --pr) from a saved pull-request read (--pr-read FILE) over a checkout of its branch (--checkout DIR). On a settled-green PR standing conflicting because the base moved: merge the base branch in, re-derive the baselines at landing through the checks&#x27; own saves with --landing-with naming the incoming side, correct a claimed changelog label the chain has taken (the corrections read from the landing step&#x27;s own plan), push, and record the act on the PR with its evidence — the routine case never reaches a human. A flag fires only for a valid issue: a content conflict the merge cannot take cleanly, a baseline recomputation beyond measured growth, or repeated reconciliation failure on the same PR; checks red on the reconciled tree flag where they settle. Writes the watch state (--state) and the sink (--sink); pushes the PR&#x27;s branch.</p>
 <p class="label">What it produces</p>
 <p>The reconciliation itself, performed over a checkout of the PR&#x27;s branch when the green-unmergeable transition has fired: the base merged in, the baselines re-derived at landing, a taken changelog label corrected, the branch pushed, and the act recorded on the PR with its evidence — or, when the reconciliation meets a valid issue, the flag that names it. The routine main-moved case never reaches a human.</p>
 <p class="label">Who it is for</p>
