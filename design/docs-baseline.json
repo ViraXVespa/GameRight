@@ -515,7 +515,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 15078,
+    "bytes": 15516,
     "raises": [
       {
         "from": null,
@@ -558,6 +558,12 @@
         "to": 15078,
         "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
         "issue": "#739"
+      },
+      {
+        "from": 15078,
+        "to": 15516,
+        "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
+        "issue": "#738"
       }
     ]
   },

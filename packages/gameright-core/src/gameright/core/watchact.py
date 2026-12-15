@@ -68,6 +68,19 @@ system to reconcile the PR itself:
   A refusal — the merged tree's recorders cannot render,
   or the render cannot settle — is flagged like any
   other valid issue;
+- regenerate the generated CI workflows at landing
+  (issue #738): the workflows (the checks workflow and
+  the auto-render workflow beside it) are derived from
+  the checks the tree carries by the setup ci
+  generator, so a merge conflict on one is taken by
+  neither side, and the pair is regenerated over the
+  merged tree on every act by the tree's own generator
+  — a check-set change carries the generator's inputs,
+  never its output, and no landing ever adjudicates a
+  workflow. A refusal — the merged tree's generator
+  cannot regenerate the pair, or the regeneration does
+  not verify clean — is flagged like any other valid
+  issue;
 - assemble the growth ledger's records at landing
   (issue #760), where the repo declares a ledger
   (``design/baseline-growth.json``): the ledger is
@@ -168,6 +181,16 @@ BENCHMARK_RESULTS_REL = "benchmarks/results"
 # it owes nothing — the mechanism serves repos that
 # declare one.
 LEDGER_REL = "design/baseline-growth.json"
+# The generated CI workflows (issue #738): the pair the
+# setup ci generator writes, at their workflow-carried
+# paths (cisetup's WORKFLOW_REL and
+# AUTORENDER_WORKFLOW_REL). A checkout that carries
+# neither regenerates nothing — the seam denominates
+# their absence as no work.
+CI_WORKFLOW_RELS = {
+    ".github/workflows/gameright.yml",
+    ".github/workflows/gameright-autorender.yml",
+}
 SHOT_ARTIFACT_REL = (
     "packages/gameright-godot-shot/generated/shot_protocol.json"
 )
@@ -211,6 +234,10 @@ def _is_benchmark_rows(path: str) -> bool:
 
 def _is_growth_ledger(path: str) -> bool:
     return path == LEDGER_REL
+
+
+def _is_ci_workflow(path: str) -> bool:
+    return path in CI_WORKFLOW_RELS
 
 
 def _is_benchmark_summary(path: str) -> bool:
@@ -863,6 +890,37 @@ def default_render_summaries(checkout) -> tuple[bool, str | None]:
     return True, None
 
 
+def default_regenerate_workflows(checkout) -> tuple[bool, str | None]:
+    """#738's seam: regenerate the generated CI workflows
+    over the merged tree, through the tree's OWN setup ci
+    generator — the tree-code regeneration the
+    auto-render runs on the landed tree, verification
+    included (the standing pair read back against a fresh
+    generation). The installed gameright that drives the
+    act never generates a tree's workflows from the
+    landed tree's declarations with its own generator
+    where the tree carries the generator's source: the
+    workflows are the landed tree's generator's output,
+    or they are nothing. Returns (regenerated, refusal):
+    a tree carrying no generated workflows regenerates
+    nothing, trivially (False, None); a refusal names why
+    the merged tree's generator could not settle the
+    pair, and the act flags it rather than pushing past
+    it."""
+    from . import cisetup
+
+    root = Path(checkout).expanduser()
+    if not any((root / rel).is_file() for rel in sorted(CI_WORKFLOW_RELS)):
+        return False, None
+    ok, lines = cisetup.run_tree_workflows(root)
+    if not ok:
+        tail = lines[-1] if lines else "no output"
+        return False, (
+            "the CI workflow regeneration at landing refused: " + tail
+        )
+    return True, None
+
+
 def default_assemble_ledger(checkout, landing_base: str) -> tuple[list[str], str | None]:
     """#760's seam: assemble the growth ledger's records
     over the merged tree, through the prove side's own
@@ -937,6 +995,7 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                   regenerate=None, correct_label=None, record=None,
                   now=None, sync_map=None,
                   reemit_shot=None, render_summaries=None,
+                  regenerate_workflows=None,
                   assemble_ledger=None) -> tuple[list[dict], dict]:
     """Perform the reconciliation for one registered
     PR whose settled-green head stands conflicting.
@@ -1004,6 +1063,8 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         reemit_shot = default_reemit_shot
     if render_summaries is None:
         render_summaries = default_render_summaries
+    if regenerate_workflows is None:
+        regenerate_workflows = default_regenerate_workflows
     if assemble_ledger is None:
         assemble_ledger = lambda root: default_assemble_ledger(root, landing_base)  # noqa: E731
     branch_entries = [p for p in git.diff_names(base_ref, "HEAD") if _is_entry(p)]
@@ -1015,6 +1076,7 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
     shot_conflicted = False
     rows_unioned: list[str] = []
     summaries_conflicted = False
+    workflows_conflicted = False
     ledger_unioned = False
     merged, conflicts = git.merge(base_ref)
     if not merged:
@@ -1047,6 +1109,15 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             # any other.
             and not (_is_benchmark_rows(path) and stages.get(path, set()) >= {2, 3})
             and not (_is_benchmark_summary(path) and stages.get(path, set()) >= {2, 3})
+            # The generated CI workflows (issue #738) are
+            # taken by neither side when both stand: they
+            # are derived content, and the regeneration
+            # after the merge overwrites whichever side
+            # clears the conflict with the merged tree's
+            # fresh generation. A delete against a modify
+            # leaves one side absent, and that is a
+            # content conflict like any other.
+            and not (_is_ci_workflow(path) and stages.get(path, set()) >= {2, 3})
             # The growth ledger (issue #760) is taken by the
             # union of its records when both sides stand: it
             # is append-only, so the two landings' records
@@ -1177,6 +1248,27 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                 git.write(path, ours_text)
                 git.add(path)
                 summaries_conflicted = True
+            elif _is_ci_workflow(path):
+                # Either side clears the conflict — the
+                # regeneration after the merge replaces
+                # the bytes with the merged tree's fresh
+                # generation from its check surfaces, so
+                # the side taken is never the workflow
+                # that lands.
+                ours_text = git.stage_text(path, 2)
+                if ours_text is None:
+                    git.abort_merge()
+                    outcome = _flag_failure(
+                        state, entry, sha, watchverdict.FLAG_CONTENT_CONFLICT,
+                        f"the generated CI workflow at {path} conflicted "
+                        "in a shape the landing regeneration cannot take "
+                        "(one side of the conflict is absent)",
+                        events, now,
+                    )
+                    return events, outcome
+                git.write(path, ours_text)
+                git.add(path)
+                workflows_conflicted = True
             elif _is_growth_ledger(path):
                 # The append-only union (issue #760): both
                 # stage texts are read before the write
@@ -1304,6 +1396,21 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         )
         return events, outcome
 
+    # The CI workflows regeneration runs on every act, on
+    # the same terms as the summaries re-render: a branch
+    # may carry workflows behind the merged tree's check
+    # surfaces without ever conflicting on them, and their
+    # freshness is the landing's office either way. Its
+    # writes ride the corrections commit below, like the
+    # re-render's.
+    workflows_regenerated, refusal = regenerate_workflows(git.root)
+    if refusal is not None:
+        outcome = _flag_failure(
+            state, entry, sha, watchverdict.FLAG_CONTENT_CONFLICT,
+            refusal, events, now,
+        )
+        return events, outcome
+
     renames: list[tuple[str, str]] = []
     for old, new in sorted(corrections.items()):
         if old in applied or old == new:
@@ -1372,6 +1479,16 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             + (" (the merge conflicted on a summary; neither side was taken)"
                if summaries_conflicted else "")
         )
+    if workflows_regenerated:
+        lines.append(
+            "- CI workflows regenerated at landing: the "
+            "generated workflows (.github/workflows/gameright.yml "
+            "and .github/workflows/gameright-autorender.yml) were "
+            "regenerated by the merged tree's own setup ci "
+            "generator from its check surfaces and verified clean"
+            + (" (the merge conflicted on a workflow; neither side was taken)"
+               if workflows_conflicted else "")
+        )
     if ledger_unioned:
         lines.append(
             "- growth ledger reconciled at landing: the "
@@ -1419,6 +1536,8 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         events[-1]["rows_unioned"] = rows_unioned
     if summaries_rendered:
         events[-1]["summaries_rendered"] = True
+    if workflows_regenerated:
+        events[-1]["workflows_regenerated"] = True
     if ledger_appended:
         events[-1]["ledger_appended"] = ledger_appended
     outcome = {"acted": True, "head": new_head, "recorded": recorded}

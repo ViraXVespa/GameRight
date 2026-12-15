@@ -271,7 +271,15 @@ tree carrying benchmark recorders under `benchmarks/runner`
 and the summaries they render under `benchmarks/results/` —
 the benchmark summaries, whose render is the recorders
 themselves on the same terms, so a measurement batch PR
-carries rows only) **twice**: the
+carries rows only; and the generated CI workflows
+themselves — `.github/workflows/gameright.yml` and the
+auto-render workflow beside it — whose render is the
+tree's own `setup ci` generator, so a check-set change
+carries the generator's inputs, never its output, and no
+PR-time job taxes the committed copies' freshness: the
+pair is regenerated at landing and verified clean on the
+landed tree, and `gameright setup ci --check` is the
+drift read there) **twice**: the
 second pass must change nothing the first did not already
 settle — the same changed paths, byte for byte — or the run
 fails and commits nothing. That is the
