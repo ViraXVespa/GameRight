@@ -445,13 +445,19 @@
   },
   {
     "path": "docs/watch.md",
-    "bytes": 14160,
+    "bytes": 16256,
     "raises": [
       {
         "from": null,
         "to": 14160,
         "reason": "docs/watch.md grows with the label-stale condition's section",
         "issue": "#669"
+      },
+      {
+        "from": 14160,
+        "to": 16256,
+        "reason": "docs/watch.md grows with the Actions form's section",
+        "issue": "#689"
       }
     ]
   }
