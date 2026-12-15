@@ -266,77 +266,83 @@
   ]
  },
  {
-  "path": "docs/prove.md",
-  "bytes": 38073,
-  "raises": [
-   {
-    "from": 22672,
-    "to": 22913,
-    "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
-    "issue": "#543"
-   },
-   {
-    "from": 22913,
-    "to": 25875,
-    "reason": "Prove programme S1 (issue #545), re-banked on the merged tree: docs/prove.md gains the prove-cases declaration and coverage section the two new commands document.",
-    "issue": "#545"
-   },
-   {
-    "from": 25875,
-    "to": 28603,
-    "reason": "Prove programme S2 (issue #545): docs/prove.md gains the case runner and verdict ledger section the slice documents",
-    "issue": "#545"
-   },
-   {
-    "from": 28603,
-    "to": 29461,
-    "reason": "Prove programme S3 (issue #545): docs/prove.md gains the shot-case run and fourth-zero counting the slice lands",
-    "issue": "#545"
-   },
-   {
-    "from": 29461,
-    "to": 30983,
-    "reason": "Prove programme S4 (issue #545): docs/prove.md gains the derivation and failure-classes documentation the slice lands",
-    "issue": "#545"
-   },
-   {
-    "from": 30983,
-    "to": 31231,
-    "reason": "issue #588: docs/prove.md gains the case-name grammar paragraph where case ids are taught; trimmed before banking",
-    "issue": "#588"
-   },
-   {
-    "from": 31231,
-    "to": 31466,
-    "reason": "issue #561: docs/prove.md states that the file-cap refusal's RESULT line names the remedy",
-    "issue": "#561"
-   },
-   {
-    "from": 31466,
-    "to": 33777,
-    "reason": "Issue #546: the prove manual gains the diff-semantic detectors' section (re-saved over the merged tree after origin/main moved)",
-    "issue": "#546"
-   },
-   {
-    "from": 33777,
-    "to": 34016,
-    "reason": "issue #562: docs/prove.md states that a baseline re-save preserves the form of the entries it does not change",
-    "issue": "#562"
-   },
-   {
-    "from": 34016,
-    "to": 35605,
-    "reason": "issue #661: docs/prove.md states the landing derivation the slice lands",
-    "issue": "#661"
-   },
-   {
-    "from": 35605,
-    "to": 38073,
-    "reason": "Issue #640: the caption-correspondence section in docs/prove.md \u2014 the new check's manual entry",
-    "issue": "#640"
-   }
-  ]
- },
+    "path": "docs/prove.md",
+    "bytes": 38073,
+    "raises": [
+      {
+        "from": 22672,
+        "to": 22913,
+        "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
+        "issue": "#543"
+      },
+      {
+        "from": 22913,
+        "to": 25875,
+        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree: docs/prove.md gains the prove-cases declaration and coverage section the two new commands document.",
+        "issue": "#545"
+      },
+      {
+        "from": 25875,
+        "to": 28603,
+        "reason": "Prove programme S2 (issue #545): docs/prove.md gains the case runner and verdict ledger section the slice documents",
+        "issue": "#545"
+      },
+      {
+        "from": 28603,
+        "to": 29461,
+        "reason": "Prove programme S3 (issue #545): docs/prove.md gains the shot-case run and fourth-zero counting the slice lands",
+        "issue": "#545"
+      },
+      {
+        "from": 29461,
+        "to": 30983,
+        "reason": "Prove programme S4 (issue #545): docs/prove.md gains the derivation and failure-classes documentation the slice lands",
+        "issue": "#545"
+      },
+      {
+        "from": 30983,
+        "to": 31231,
+        "reason": "issue #588: docs/prove.md gains the case-name grammar paragraph where case ids are taught; trimmed before banking",
+        "issue": "#588"
+      },
+      {
+        "from": 31231,
+        "to": 31466,
+        "reason": "issue #561: docs/prove.md states that the file-cap refusal's RESULT line names the remedy",
+        "issue": "#561"
+      },
+      {
+        "from": 31466,
+        "to": 33777,
+        "reason": "Issue #546: the prove manual gains the diff-semantic detectors' section (re-saved over the merged tree after origin/main moved)",
+        "issue": "#546"
+      },
+      {
+        "from": 33777,
+        "to": 34016,
+        "reason": "issue #562: docs/prove.md states that a baseline re-save preserves the form of the entries it does not change",
+        "issue": "#562"
+      },
+      {
+        "from": 34016,
+        "to": 35605,
+        "reason": "issue #661: docs/prove.md states the landing derivation the slice lands",
+        "issue": "#661"
+      },
+      {
+        "from": 35605,
+        "to": 38073,
+        "reason": "Issue #640: the caption-correspondence section in docs/prove.md \u2014 the new check's manual entry",
+        "issue": "#640"
+      },
+      {
+        "from": 38073,
+        "to": 38948,
+        "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
+        "issue": "#725"
+      }
+    ]
+  },
  {
   "path": "docs/roadmaps.md",
   "bytes": 25463,
@@ -490,12 +496,18 @@
         "to": 28595,
         "reason": "docs/skills.md stacked growth at this merge-in: main's recorded claim plus the run-landing-check reduction paragraph \u2014 the merged file exceeds either side's claim by construction",
         "issue": "#727"
+      },
+      {
+        "from": 28575,
+        "to": 29106,
+        "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
+        "issue": "#725"
       }
     ]
   },
  {
     "path": "docs/status.md",
-    "bytes": 104298,
+    "bytes": 105538,
     "raises": [
       {
         "from": 63392,
@@ -598,6 +610,12 @@
         "to": 104298,
         "reason": "issue #722: the landing-check section of docs/status.md gains the issue-coverage read",
         "issue": "#722"
+      },
+      {
+        "from": 104298,
+        "to": 105538,
+        "reason": "docs/status.md grows by the friction section's #775 denominations: the fire-line contract and the both-routes receipt-silence rule the build adds",
+        "issue": "#775"
       }
     ]
   },
