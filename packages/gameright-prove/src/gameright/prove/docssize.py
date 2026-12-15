@@ -21,7 +21,9 @@ from .baselines import (
     _baseline_split,
     _load_size_baseline,
     _write_size_baseline,
+    _write_size_baseline_at_landing,
     baseline_base_problems,
+    landing_claims,
 )
 
 
@@ -73,6 +75,7 @@ def docs_size(
     save_baseline: str | None = None,
     allow_raise: tuple[str, str] | None = None,
     baseline_base: str | None = None,
+    landing_with: str | None = None,
 ) -> Found:
     """List docs at or over the size limit, largest first (a sweep).
 
@@ -102,7 +105,17 @@ def docs_size(
     `baseline_base` names a git ref the standing baseline is
     also judged against — the base check of the same issue:
     upward moves since the ref must be covered by the raise
-    records standing on the entries."""
+    records standing on the entries.
+
+    With `landing_with` naming the incoming ref of a merge,
+    the save is a landing derivation instead (issue #661):
+    the baseline is recomputed from this tree's measurements
+    judged against the union of the two landings' recorded
+    claims — the baseline's versions at the merge base, at
+    HEAD, and at the incoming ref — so a sibling landing that
+    moved the same baseline is an ordinary event, not a
+    conflict to resolve by hand. Growth beyond every claim
+    is refused under the same never-up discipline."""
     if limit < 0:
         return Found(
             lines=[
@@ -191,9 +204,29 @@ def docs_size(
     }
     over_map = {rel: size for size, rel, _tier_name, _budget in over_rows}
     if save_baseline:
-        refused = _write_size_baseline(
-            root, save_baseline, over_map, allowance=allow_raise
-        )
+        if landing_with is not None:
+            claims, problem = landing_claims(
+                root, save_baseline, landing_with
+            )
+            if problem:
+                return Found(
+                    lines=lines + [problem],
+                    status="FAIL",
+                    fields={
+                        **fields,
+                        "error": "landing-claims-unreadable",
+                        "baseline": save_baseline,
+                        "landing_with": landing_with,
+                    },
+                )
+            refused = _write_size_baseline_at_landing(
+                root, save_baseline, over_map, claims,
+                allowance=allow_raise,
+            )
+        else:
+            refused = _write_size_baseline(
+                root, save_baseline, over_map, allowance=allow_raise
+            )
         if refused:
             return Found(
                 lines=lines + refused + ["Nothing was written."],
@@ -202,6 +235,24 @@ def docs_size(
                     **fields,
                     "error": "baseline-raise-refused",
                     "baseline": save_baseline,
+                },
+            )
+        if landing_with is not None:
+            lines.append(
+                f"baseline: re-derived at landing with "
+                f"{landing_with} — wrote {len(over_map)} standing "
+                f"over-budget doc(s) to {save_baseline} from the "
+                "merged tree's measurements, judged against the "
+                "two landings' recorded claims"
+            )
+            return Found(
+                lines=lines,
+                status="PASS",
+                fields={
+                    **fields,
+                    "baseline": save_baseline,
+                    "baselined": len(over_map),
+                    "landing_with": landing_with,
                 },
             )
         lines.append(

@@ -205,7 +205,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 34016,
+    "bytes": 35605,
     "raises": [
       {
         "from": 22672,
@@ -260,6 +260,12 @@
         "to": 34016,
         "reason": "issue #562: docs/prove.md states that a baseline re-save preserves the form of the entries it does not change",
         "issue": "#562"
+      },
+      {
+        "from": 34016,
+        "to": 35605,
+        "reason": "issue #661: docs/prove.md states the landing derivation the slice lands",
+        "issue": "#661"
       }
     ]
   },
