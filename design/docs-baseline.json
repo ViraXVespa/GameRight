@@ -61,7 +61,7 @@
  },
  {
     "path": "ROADMAP.md",
-    "bytes": 19349,
+    "bytes": 19924,
     "raises": [
       {
         "from": null,
@@ -110,6 +110,12 @@
         "to": 19349,
         "reason": "issue #722: the landing-check section of docs/status.md gains the issue-coverage read; ROADMAP.md re-rendered on the source-state basis with this build's item",
         "issue": "#722"
+      },
+      {
+        "from": 19349,
+        "to": 19924,
+        "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
+        "issue": "#732"
       }
     ]
   },
@@ -602,27 +608,33 @@
     ]
   },
  {
-  "path": "docs/watch.md",
-  "bytes": 16196,
-  "raises": [
-   {
-    "from": null,
-    "to": 14160,
-    "reason": "docs/watch.md grows with the label-stale condition's section",
-    "issue": "#669"
-   },
-   {
-    "from": 14160,
-    "to": 14529,
-    "reason": "docs/watch.md grows with the reconcile section's Actions-form note",
-    "issue": "#689"
-   },
-   {
-    "from": 14160,
-    "to": 16256,
-    "reason": "docs/watch.md grows with the Actions form's section",
-    "issue": "#689"
-   }
-  ]
- }
+    "path": "docs/watch.md",
+    "bytes": 17212,
+    "raises": [
+      {
+        "from": null,
+        "to": 14160,
+        "reason": "docs/watch.md grows with the label-stale condition's section",
+        "issue": "#669"
+      },
+      {
+        "from": 14160,
+        "to": 14529,
+        "reason": "docs/watch.md grows with the reconcile section's Actions-form note",
+        "issue": "#689"
+      },
+      {
+        "from": 14160,
+        "to": 16256,
+        "reason": "docs/watch.md grows with the Actions form's section",
+        "issue": "#689"
+      },
+      {
+        "from": 16196,
+        "to": 17212,
+        "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
+        "issue": "#732"
+      }
+    ]
+  }
 ]

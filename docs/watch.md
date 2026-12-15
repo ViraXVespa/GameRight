@@ -113,9 +113,25 @@ checkout of the PR's branch:
 3. correct a claimed changelog label the chain has taken — the
    corrections are read from the landing step's own plan
    (`doc changelog land`'s machinery) against the live chain;
-4. push, and let CI re-settle on the reconciled head;
-5. record the act on the PR — the merge-in, what was re-derived or
-   corrected, the new head — and emit a `reconciled` event record.
+4. regenerate the registry surfaces when the merge conflicts on
+   them — `generated/catalog.md` and `generated/mcp_tools.json`
+   are derived from the registry, so a conflict in them is
+   resolved by regenerating them from the merged tree's own code,
+   never by hand-merging generated text; a regeneration the
+   tree's generator refuses flags the conflict as a valid issue;
+5. push, and let CI re-settle on the reconciled head;
+6. record the act on the PR — the merge-in, what was re-derived,
+   corrected or regenerated, the new head — and emit a
+   `reconciled` event record.
+
+The registry surfaces' place in this act is the standing rule
+for derived content (issue #731): programmatically determined
+content carries no decisions, so it pays no adjudication — no
+gate taxes a PR for its committed copies' freshness, and no
+landing hand-merges them. The auto-render regenerates them on
+the landed tree after every landing, and this act regenerates
+them when a merge conflicts on them; the checks verify the
+regeneration is clean and idempotent on the landed tree instead.
 
 The routine main-moved case never reaches a human. The endpoint
 (`watch serve`) still never grows hands: it detects and records;
@@ -175,9 +191,11 @@ not the state:
  "fired_at": "2026-12-14T…Z"}
 ```
 
-The classes: `content-conflict` (a conflict outside the baselines
-and the changelog entries' names — prose and code are a human's to
-merge), `baseline-beyond-growth` (a landing re-derivation the owning
+The classes: `content-conflict` (a conflict outside the baselines,
+the changelog entries' names and the registry surfaces — prose
+and code are a human's to merge; a conflict in the registry
+surfaces joins this class only when the landing regeneration
+refuses it), `baseline-beyond-growth` (a landing re-derivation the owning
 check's save refused), `red-on-reconciled` (checks settling red on a
 head the reconciler produced), and
 `repeated-reconciliation-failure` (the act has failed twice on the

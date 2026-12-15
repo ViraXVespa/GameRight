@@ -48,47 +48,59 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-  "bytes": 39643,
-  "raises": [
-   {
-    "from": 36981,
-    "to": 37979,
-    "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
-    "issue": "#557"
-   },
-   {
-    "from": 37979,
-    "to": 39643,
-    "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
-    "issue": "#556"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/cisetup.py",
+    "bytes": 43621,
+    "raises": [
+      {
+        "from": 36981,
+        "to": 37979,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      },
+      {
+        "from": 37979,
+        "to": 39643,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
+      },
+      {
+        "from": 39643,
+        "to": 43621,
+        "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
+        "issue": "#732"
+      }
+    ]
+  },
  {
-  "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-  "bytes": 12228,
-  "raises": [
-   {
-    "from": 10995,
-    "to": 11167,
-    "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
-    "issue": "#557"
-   },
-   {
-    "from": 11167,
-    "to": 11616,
-    "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
-    "issue": "#556"
-   },
-   {
-    "from": 11616,
-    "to": 12228,
-    "reason": "ciworkflow.py and its tests grow with the dispatch door's gate and base-fallback lines",
-    "issue": "#689"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
+    "bytes": 13260,
+    "raises": [
+      {
+        "from": 10995,
+        "to": 11167,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      },
+      {
+        "from": 11167,
+        "to": 11616,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
+      },
+      {
+        "from": 11616,
+        "to": 12228,
+        "reason": "ciworkflow.py and its tests grow with the dispatch door's gate and base-fallback lines",
+        "issue": "#689"
+      },
+      {
+        "from": 12228,
+        "to": 13260,
+        "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
+        "issue": "#732"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
     "bytes": 87214,
@@ -430,17 +442,23 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/generate.py",
-  "bytes": 21500,
-  "raises": [
-   {
-    "from": 21455,
-    "to": 21500,
-    "reason": "the doc skills command's own bytes (#543): definitions.py gains the command definition, mcp.py its access entry, cli.py and generate.py the optional-positional handling \u2014 the feature itself, no slack to cut",
-    "issue": "#543"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/generate.py",
+    "bytes": 25497,
+    "raises": [
+      {
+        "from": 21455,
+        "to": 21500,
+        "reason": "the doc skills command's own bytes (#543): definitions.py gains the command definition, mcp.py its access entry, cli.py and generate.py the optional-positional handling \u2014 the feature itself, no slack to cut",
+        "issue": "#543"
+      },
+      {
+        "from": 21500,
+        "to": 25497,
+        "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
+        "issue": "#732"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
     "bytes": 36741,
@@ -1062,23 +1080,29 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/watchact.py",
-  "bytes": 32020,
-  "raises": [
-   {
-    "from": null,
-    "to": 22722,
-    "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
-    "issue": "#654"
-   },
-   {
-    "from": 22722,
-    "to": 32020,
-    "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
-    "issue": "#669"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/watchact.py",
+    "bytes": 35115,
+    "raises": [
+      {
+        "from": null,
+        "to": 22722,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 22722,
+        "to": 32020,
+        "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
+        "issue": "#669"
+      },
+      {
+        "from": 32020,
+        "to": 35115,
+        "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
+        "issue": "#732"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/watchverdict.py",
   "bytes": 25945,
@@ -1152,17 +1176,23 @@
   ]
  },
  {
-  "path": "packages/gameright-core/tests/test_cisetup.py",
-  "bytes": 34527,
-  "raises": [
-   {
-    "from": 34002,
-    "to": 34527,
-    "reason": "ciworkflow.py and its tests grow with the dispatch door's gate and base-fallback lines",
-    "issue": "#689"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_cisetup.py",
+    "bytes": 36769,
+    "raises": [
+      {
+        "from": 34002,
+        "to": 34527,
+        "reason": "ciworkflow.py and its tests grow with the dispatch door's gate and base-fallback lines",
+        "issue": "#689"
+      },
+      {
+        "from": 34527,
+        "to": 36769,
+        "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
+        "issue": "#732"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_cli.py",
   "bytes": 13650,
@@ -1463,7 +1493,15 @@
   },
  {
     "path": "packages/gameright-core/tests/test_generate.py",
-    "bytes": 15593
+    "bytes": 18935,
+    "raises": [
+      {
+        "from": 15593,
+        "to": 18935,
+        "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
+        "issue": "#732"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/tests/test_mcp.py",
@@ -1830,29 +1868,35 @@
   ]
  },
  {
-  "path": "packages/gameright-core/tests/test_watchact.py",
-  "bytes": 17946,
-  "raises": [
-   {
-    "from": null,
-    "to": 14565,
-    "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
-    "issue": "#654"
-   },
-   {
-    "from": 14565,
-    "to": 17361,
-    "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
-    "issue": "#669"
-   },
-   {
-    "from": 17361,
-    "to": 17946,
-    "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
-    "issue": "#701"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_watchact.py",
+    "bytes": 21884,
+    "raises": [
+      {
+        "from": null,
+        "to": 14565,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 14565,
+        "to": 17361,
+        "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
+        "issue": "#669"
+      },
+      {
+        "from": 17361,
+        "to": 17946,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
+      },
+      {
+        "from": 17946,
+        "to": 21884,
+        "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
+        "issue": "#732"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
   "bytes": 43565,

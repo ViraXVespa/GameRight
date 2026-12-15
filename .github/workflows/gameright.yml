@@ -112,6 +112,14 @@ jobs:
         run: |
           gameright doc roadmap check --root .
 
+  # No registry job, deliberately (issue #732): the registry
+  # surfaces (generated/catalog.md, generated/mcp_tools.json) are
+  # derived from the command registry, so no PR-time job taxes a
+  # change for the committed copies' freshness. The landing
+  # machinery regenerates them from the landed tree's own code
+  # (the auto-render, the watcher's reconcile act) and verifies
+  # the regeneration clean on the landed tree.
+
   code-map:
     if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest

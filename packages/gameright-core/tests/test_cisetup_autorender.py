@@ -65,6 +65,25 @@ class AutoRenderBuildTests(unittest.TestCase):
         self.assertEqual(found.fields["changed"], 2)
         self.assertEqual(auto, render_autorender_workflow(__version__))
 
+    def test_auto_render_pair_reports_the_registry_render(self):
+        # Issue #732: a tree carrying the registry surfaces and
+        # their source generates the pair as one, and the report
+        # names the registry render among the auto-render's.
+        files = dict(FULL_TREE_FILES)
+        files["generated/catalog.md"] = "# Command catalog\n"
+        files["generated/mcp_tools.json"] = "{}\n"
+        files[
+            "packages/gameright-core/src/gameright/core/generate.py"
+        ] = "# gen\n"
+        with make_tree(files) as root:
+            found = build_ci(Path(root), auto_render=True)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["changed"], 2)
+        self.assertIn(
+            "registry: gameright.core.generate (the tree's own code)",
+            "\n".join(found.lines),
+        )
+
     def test_auto_render_needs_a_renderable_surface(self):
         # Doors earn the routing surfaces (issue #339), neither
         # of which has a render — the auto-render file stays

@@ -10,8 +10,16 @@ surfaces into ``generated/``:
 
 Both are committed. ``python -m gameright.core.generate`` rewrites them;
 ``python -m gameright.core.generate --check`` exits 1 (RESULT FAIL) if either is
-stale, so a definition change can never land without its surfaces. Output
-is deterministic: no timestamps, stable ordering from the registry.
+stale. Since issue #732 the surfaces are regenerated at landing: a
+definition change lands on its own, and the landing machinery (the
+auto-render on the default branch, the watcher's reconcile act)
+regenerates the surfaces from the landed tree's own code —
+:func:`run_tree_generate` — with ``--check`` as the verification that
+the regeneration is clean and idempotent on the landed tree. No
+PR-time gate taxes a change for its committed copies' freshness:
+derived content carries no decisions, so it pays no adjudication
+(issue #731). Output is deterministic: no timestamps, stable
+ordering from the registry.
 
 Every surface carries its *producer stamp* (waste-audit R4): the
 gameright version that produced it, the command count, and a sha256
@@ -32,7 +40,9 @@ import argparse
 import dataclasses
 import hashlib
 import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -495,6 +505,91 @@ def write_all(root: Path, registry: Registry) -> list[str]:
         (target / name).write_text(content, encoding="utf-8")
         written.append(name)
     return written
+
+
+# ---------------------------------------------------------------------------
+# regeneration from the tree's own code (the landing machinery, #732)
+# ---------------------------------------------------------------------------
+
+#: The file whose presence in a tree says the tree is the
+#: registry's own source tree. Only that tree's generated/
+#: surfaces are this generator's to regenerate at landing: an
+#: adopter tree carries the surfaces' consumers, never their
+#: source, and no landing machinery renders there.
+SOURCE_MODULE_REL = "packages/gameright-core/src/gameright/core/generate.py"
+
+
+def tree_source_paths(root: Path) -> list[Path]:
+    """The checkout's package source dirs, in the order the
+    repo's own CI puts them on PYTHONPATH: the root ``src``
+    when a tree carries one, then each ``packages/*/src``."""
+    paths = []
+    if (root / "src").is_dir():
+        paths.append(root / "src")
+    packages = root / "packages"
+    if packages.is_dir():
+        paths += sorted(p for p in packages.glob("*/src") if p.is_dir())
+    return paths
+
+
+def run_tree_generate(root: Path) -> tuple[bool, list[str]]:
+    """Regenerate the surfaces from the tree's OWN code, then
+    verify them with the tree's own ``--check``.
+
+    The landing machinery's regeneration (issue #732): the
+    surfaces derive from the running code's registry, so the
+    installed gameright that drives a landing — the auto-render
+    workflow's latest-published install, the watcher's pinned
+    machinery — must not render them: it would render its own
+    registry and stamp its own fingerprint, the stale-producer
+    failure the producer stamp exists to catch. This runs the
+    tree's generator as a subprocess with the tree's source
+    dirs on PYTHONPATH — the invocation the repo's CI uses —
+    so the registry rendered is the tree's; the installed
+    distributions supply only their entry-point metadata and
+    third-party deps.
+
+    The verification is the property the landing checks:
+    ``--check`` passing on the regenerated tree says the
+    regeneration is clean (the committed surfaces equal a
+    fresh render) and idempotent (rendering again changes
+    nothing — the generator is deterministic, a suite-pinned
+    property).
+
+    Returns (True, the runs' output lines) on success;
+    (False, plain-words problem lines) when the tree does not
+    carry the registry's source — nothing is written then —
+    or when either run fails.
+    """
+    if not (root / SOURCE_MODULE_REL).is_file():
+        return False, [
+            f"{root} does not carry the registry's source "
+            f"({SOURCE_MODULE_REL}), so its generated surfaces "
+            "cannot be regenerated from its own code. Nothing "
+            "was written."
+        ]
+    env = dict(os.environ)
+    paths = [str(p) for p in tree_source_paths(root)]
+    if env.get("PYTHONPATH"):
+        paths.append(env["PYTHONPATH"])
+    env["PYTHONPATH"] = os.pathsep.join(paths)
+    lines: list[str] = []
+    for extra in ([], ["--check"]):
+        proc = subprocess.run(
+            [
+                sys.executable, "-m", "gameright.core.generate",
+                "--root", str(root), *extra,
+            ],
+            capture_output=True, text=True, env=env, cwd=root,
+        )
+        lines += [
+            line
+            for line in (proc.stdout + proc.stderr).splitlines()
+            if line.strip()
+        ]
+        if proc.returncode != 0:
+            return False, lines
+    return True, lines
 
 
 def repo_root() -> Path | None:

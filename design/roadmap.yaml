@@ -598,3 +598,17 @@ items:
       a build that exists. The remedy rides the warning: add the item through
       the roadmap's own machinery in the same landing, or record the
       exemption.
+  - id: registry-regeneration-at-landing
+    title: "Registry surfaces: regeneration at landing (no gate tax)"
+    pillar: P4
+    issue: 732
+    status: in-progress
+    want: >-
+      The registry surfaces (generated/catalog.md, generated/mcp_tools.json)
+      stop paying the gate tax: no PR-time freshness gate judges them, PRs
+      stop hand-carrying their diffs as authored content, the landing
+      machinery regenerates them from the landed tree's own code (the
+      auto-render after every landing; the reconcile act when a merge
+      conflicts on them), and the checks verify the regeneration is clean and
+      idempotent on the landed tree. Under #731: derived content carries no
+      decisions, so it pays no adjudication.

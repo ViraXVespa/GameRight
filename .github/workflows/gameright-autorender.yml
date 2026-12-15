@@ -3,7 +3,10 @@
 #
 # On every push to the default branch this workflow re-renders the
 # tree's generated surfaces (today: the roadmap's ROADMAP.md, README
-# block and roadmap-badge.json) and commits any changes back; a run
+# block and roadmap-badge.json — and, in the registry's own source
+# tree, the registry surfaces generated/catalog.md and
+# generated/mcp_tools.json, regenerated from the tree's own code)
+# and commits any changes back; a run
 # that changes nothing no-ops, which is also what stops the
 # workflow's own push from looping. This is the one generated
 # workflow that writes; the checks workflow stays read-only. To stop

@@ -24,8 +24,10 @@ from gameright.core.cisetup import (
     auto_render_run,
     build_ci,
     detect_surfaces,
+    job_surfaces,
     render_autorender_workflow,
     render_workflow,
+    renderable_surfaces,
 )
 from gameright.core.ciprove import _FALLBACK_SCRIPT
 from gameright.core.registry import load_registry
@@ -187,6 +189,32 @@ class SurfaceDetectionTests(unittest.TestCase):
             surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(surfaces, ["roadmap"])
 
+    def test_registry_surface_needs_the_surfaces_and_their_source(self):
+        # Issue #732: the registry surface stands only where the
+        # committed surfaces and their generator stand together —
+        # the registry's own source tree. Any piece missing (an
+        # adopter's tree, a stray generated/ folder) earns nothing.
+        markers = {
+            "generated/catalog.md": "# Command catalog\n",
+            "generated/mcp_tools.json": "{}\n",
+            "packages/gameright-core/src/gameright/core/generate.py": "# gen\n",
+        }
+        with make_tree(markers) as root:
+            surfaces, problems = detect_surfaces(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(surfaces, ["registry"])
+        for missing in markers:
+            partial = {k: v for k, v in markers.items() if k != missing}
+            with make_tree(partial) as root:
+                surfaces, _ = detect_surfaces(Path(root))
+            self.assertNotIn("registry", surfaces)
+
+    def test_registry_is_renderable_but_gets_no_job(self):
+        # Issue #732: the auto-render keeps the registry surfaces
+        # fresh at landing; no job judges them on a PR.
+        self.assertEqual(renderable_surfaces(["registry"]), ["registry"])
+        self.assertEqual(job_surfaces(["registry"]), [])
+
     def test_code_map_surface_is_the_map_file(self):
         # doc code-map check INFO-skips over a missing map, so
         # routes alone do not earn the job — the map file is the
@@ -324,8 +352,9 @@ class SurfaceDetectionTests(unittest.TestCase):
 
 class RenderTests(unittest.TestCase):
     def test_jobs_match_the_surface_set_exactly(self):
-        # deps is the one surface with no job (issue #361): the
-        # job set is the surface set minus it.
+        # deps is a surface with no job (issue #361; the registry
+        # surface, issue #732, is the other, and stands outside
+        # this fixture set): the job set is the surface set minus it.
         text = render_workflow(ALL_SURFACES, "9.9.9")
         self.assertEqual(
             job_names(text), [s for s in ALL_SURFACES if s != "deps"]
@@ -343,6 +372,20 @@ class RenderTests(unittest.TestCase):
         self.assertFalse(
             any("prove deps" in value for value in run_values(text))
         )
+
+    def test_registry_renders_the_scoping_comment_not_a_job(self):
+        # Issue #732: where a registry job would have stood, the
+        # workflow carries the scoping comment; the surfaces are
+        # regenerated at landing, never judged on a PR — and the
+        # deps comment stays deps' own.
+        text = render_workflow(["registry"], "9.9.9")
+        self.assertEqual(job_names(text), [])
+        self.assertIn("# No registry job, deliberately (issue #732)", text)
+        self.assertIn("no PR-time job taxes a", text)
+        self.assertNotIn("No deps job", text)
+        text = render_workflow(["deps", "registry"], "9.9.9")
+        self.assertIn("# No deps job, deliberately (issue #361)", text)
+        self.assertIn("# No registry job, deliberately (issue #732)", text)
 
     def test_load_graph_and_tasks_jobs_run_their_checks(self):
         # The starter's CI promise (#139/#141): the routing and

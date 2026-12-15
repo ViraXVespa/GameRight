@@ -14,6 +14,14 @@ system to reconcile the PR itself:
   ``--landing-with`` naming the incoming side, so the
   recomputation is judged against the union of the two
   landings' recorded claims;
+- resolve a conflict on the registry surfaces
+  (``generated/catalog.md``, ``generated/mcp_tools.json``)
+  by regenerating them from the merged tree's own code,
+  through the same tree-code regeneration the auto-render
+  runs on the landed tree (issue #732): a derived conflict
+  contains no disagreement to adjudicate — the
+  regeneration is the resolution, and the surfaces are
+  never a content-conflict flag;
 - correct the changelog label at landing, through
   #655's landed landing step: the corrections are read
   from the landing step's own plan (``changelogland``),
@@ -52,7 +60,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import changelog, changelogland, changelogpool, watch, watchverdict
+from . import (
+    changelog,
+    changelogland,
+    changelogpool,
+    generate,
+    watch,
+    watchverdict,
+)
 
 # The baselines the landing re-derivation recomputes,
 # by the check that owns each one's save (#661's set:
@@ -61,6 +76,16 @@ BASELINE_CHECKS = {
     "docs-baseline.json": "docs-size",
     "file-cap-baseline.json": "file-cap",
     "script-cap-baseline.json": "script-cap",
+}
+
+# The registry surfaces (issue #732): derived from the
+# command registry by gameright.core.generate. A conflict
+# on one is resolved by regeneration from the merged
+# tree, never adjudicated and never flagged — derived
+# content carries no decisions (issue #731).
+REGISTRY_SURFACES = {
+    "generated/" + generate.MCP_FILE,
+    "generated/" + generate.CATALOG_FILE,
 }
 ENTRY_PREFIX = changelog.UNRELEASED_REL + "/"
 RECONCILED = "reconciled"
@@ -73,6 +98,10 @@ CORRECTION_COMMIT = (
 
 def _is_baseline(path: str) -> bool:
     return path.startswith("design/") and path.rsplit("/", 1)[-1] in BASELINE_CHECKS
+
+
+def _is_registry_surface(path: str) -> bool:
+    return path in REGISTRY_SURFACES
 
 
 def _is_entry(path: str) -> bool:
@@ -369,6 +398,26 @@ def default_rederive(checkout, landing_with: str | None = None) -> tuple[list[st
     return derived, skipped, None
 
 
+def default_regenerate(checkout) -> tuple[list[str], str | None]:
+    """#732's seam: regenerate the registry surfaces over
+    the merged tree from the tree's own code, through
+    generate.run_tree_generate — the same tree-code
+    regeneration the auto-render runs on the landed tree,
+    verification included. Returns (regenerated, refusal):
+    a regeneration the tree's generator refuses or whose
+    verification fails comes back as the refusal text, and
+    the act flags the conflict rather than pushing past
+    it — a derived conflict the regeneration cannot take
+    is a valid issue, named in the flag."""
+    ok, lines = generate.run_tree_generate(Path(checkout).expanduser())
+    if not ok:
+        tail = lines[-1] if lines else "no output"
+        return [], (
+            "the registry regeneration at landing refused: " + tail
+        )
+    return sorted(REGISTRY_SURFACES), None
+
+
 def default_record(repo: str, pr: int, text: str) -> bool:
     """The act's record on the PR: one comment carrying
     the act and its evidence, the way a desk's acts
@@ -392,7 +441,8 @@ def _flag_failure(state, entry, sha, flag, issue, events, now) -> dict:
 
 
 def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
-                  correct_label=None, record=None, now=None) -> tuple[list[dict], dict]:
+                  regenerate=None, correct_label=None, record=None,
+                  now=None) -> tuple[list[dict], dict]:
     """Perform the reconciliation for one registered
     PR whose settled-green head stands conflicting.
     Returns (events, outcome): the events the act fires
@@ -430,6 +480,7 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         return events, {"acted": False, "reason": "flagged", "flag": watchverdict.FLAG_REPEATED_FAILURE}
 
     git = git if git is not None else Git(checkout)
+    regenerate = regenerate if regenerate is not None else default_regenerate
     correct_label = correct_label if correct_label is not None else plan_label_corrections
     record = record if record is not None else default_record
     head_ref = head.get("ref") or entry.get("branch") or ""
@@ -450,12 +501,14 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
     branch_entries = [p for p in git.diff_names(base_ref, "HEAD") if _is_entry(p)]
     corrections = correct_label(git, base_ref, branch_entries)
     applied: set[str] = set()
+    regenerated_surfaces: list[str] = []
     merged, conflicts = git.merge(base_ref)
     if not merged:
         stages = git.conflicted()
         content = [
             path for path in conflicts
             if not _is_baseline(path)
+            and not _is_registry_surface(path)
             and not (_is_entry(path) and stages.get(path) == {2, 3})
         ]
         if content:
@@ -466,7 +519,13 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                 events, now,
             )
             return events, outcome
+        registry_conflicts = [p for p in conflicts if _is_registry_surface(p)]
         for path in conflicts:
+            if _is_registry_surface(path):
+                # Resolved by the regeneration below, once the
+                # rest of the merge stands: the regenerated
+                # content replaces both sides wholesale.
+                continue
             if _is_baseline(path):
                 union = _union_baseline(
                     git.stage_text(path, 2) or "", git.stage_text(path, 3) or ""
@@ -494,6 +553,17 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                     git.write(target, ours_text)
                     git.add(target)
                     applied.add(path)
+        if registry_conflicts:
+            regenerated_surfaces, refusal = regenerate(git.root)
+            if refusal is not None:
+                git.abort_merge()
+                outcome = _flag_failure(
+                    state, entry, sha, watchverdict.FLAG_CONTENT_CONFLICT,
+                    refusal,
+                    events, now,
+                )
+                return events, outcome
+            git.add(*sorted(REGISTRY_SURFACES))
         if not git.commit_no_edit():
             watchverdict.note_reconcile_failure(state, repo, pr, "act-failed", now)
             return events, {"acted": False, "reason": "commit-failed"}
@@ -540,6 +610,12 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             "- baselines re-derived at landing (the checks' own saves over "
             "the merged tree): " + ", ".join(derived)
         )
+    if regenerated_surfaces:
+        lines.append(
+            "- registry surfaces regenerated at landing (the merged "
+            "tree's own generator, the conflict resolved by "
+            "regeneration): " + ", ".join(regenerated_surfaces)
+        )
     for old, new in renames + [(o, corrections[o]) for o in sorted(applied)]:
         lines.append(f"- changelog label corrected: {old} → {new} (the chain moved)")
     lines.append(f"- new head: {new_head} — CI re-settles on the reconciled head.")
@@ -558,6 +634,7 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         "from_head": sha,
         "merged_base": base_ref,
         "rederived": derived,
+        "regenerated": regenerated_surfaces,
         "renames": [{"from": o, "to": n} for o, n in renames] +
                    [{"from": o, "to": corrections[o]} for o in sorted(applied)],
         "destination": entry["destination"],

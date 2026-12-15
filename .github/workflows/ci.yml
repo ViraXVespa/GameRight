@@ -247,12 +247,14 @@ jobs:
       # 2026-12-09), sorted by the duration each suite declares in
       # its own pyproject ([tool.gameright] suite_seconds — medians
       # measured over recent PR runs, the PR #258 measurement; the
-      # derivation is the suites step below, issue #378). The
-      # generated-surfaces check needs the installs above, not the
-      # suites, so it leads: a stale surface fails in seconds
-      # instead of after every suite.
-      - name: Generated surfaces are current
-        run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright.core.generate --check
+      # derivation is the suites step below, issue #378).
+      #
+      # No generated-surfaces gate stands here (issue #732): the
+      # registry surfaces (generated/catalog.md, mcp_tools.json)
+      # are derived content, regenerated at landing by the landing
+      # machinery (the auto-render, the watcher's reconcile act)
+      # and verified clean on the landed tree — a PR is never
+      # taxed for its committed copies' freshness.
       # The suites run as ONE aggregating step (issue #331, CI
       # audit S4). As separate sequential steps, the first red suite
       # ended the job and the remaining suites never ran — a red run
@@ -265,8 +267,8 @@ jobs:
       # its single "tests" entry, and per-suite isolation already
       # exists in this file — the package-independence matrix runs
       # each package's suite alone in a clean venv. `if: always()`
-      # so the suites still report when the generated-surfaces gate
-      # above them fails. Each suite's invocation is unchanged:
+      # so the suites still report when a step above them fails.
+      # Each suite's invocation is unchanged:
       # the same unittest discover over the same directory.
       #
       # Membership and order are DERIVED, not listed (issue #378 —
