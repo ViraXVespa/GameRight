@@ -265,5 +265,111 @@ class CodeMapRenderRunTests(unittest.TestCase):
         self.assertEqual(tree.remote_count(), count)
 
 
+FAKE_SHOWCASE = (
+    "import sys\n"
+    "from pathlib import Path\n"
+    "\n"
+    "args = sys.argv[1:]\n"
+    "root = Path(args[args.index('--root') + 1])\n"
+    "text = (root / 'source.txt').read_text(encoding='utf-8')\n"
+    "site = root / 'site'\n"
+    "site.mkdir(exist_ok=True)\n"
+    "(site / 'index.html').write_text(text, encoding='utf-8')\n"
+)
+
+RESTLESS_SHOWCASE = (
+    "import sys\n"
+    "from pathlib import Path\n"
+    "\n"
+    "args = sys.argv[1:]\n"
+    "root = Path(args[args.index('--root') + 1])\n"
+    "counter = root / '.render-count'\n"
+    "n = int(counter.read_text(encoding='utf-8')) if counter.is_file() else 0\n"
+    "counter.write_text(str(n + 1), encoding='utf-8')\n"
+    "site = root / 'site'\n"
+    "site.mkdir(exist_ok=True)\n"
+    "(site / 'index.html').write_text(f'pass {n}\\n', encoding='utf-8')\n"
+)
+
+FAILING_SHOWCASE = (
+    "import sys\n"
+    "\n"
+    "print('the framing names a command the catalog does not have')\n"
+    "sys.exit(3)\n"
+)
+
+
+class ShowcaseRenderRunTests(unittest.TestCase):
+    """Issue #736: the auto-render keeps the showcase site fresh
+    on the default branch — the tree's own tools/showcase.py is
+    the render, run under the same double-render idempotence law
+    as the CLI renders. The fixture scripts stand in for the
+    generator: deterministic ones settle, a restless one does
+    not, a failing one names itself."""
+
+    def setUp(self):
+        self._trees = []
+        self.addCleanup(self._close_trees)
+
+    def _close_trees(self):
+        for tree in self._trees:
+            tree.close()
+
+    def make_git_tree(self, files):
+        tree = GitTree(files)
+        self._trees.append(tree)
+        return tree
+
+    def showcase_tree(self, script=FAKE_SHOWCASE):
+        return self.make_git_tree(
+            {
+                "tools/showcase.py": script,
+                "site/index.html": "stale\n",
+                "source.txt": "fresh\n",
+            }
+        )
+
+    def test_a_stale_site_is_regenerated_committed_and_pushed(self):
+        tree = self.showcase_tree()
+        found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn("Idempotence verified", "\n".join(found.lines))
+        self.assertEqual(found.fields["renders"], "showcase")
+        self.assertEqual(found.fields["committed"], 1)
+        self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
+        self.assertEqual(
+            (tree.work / "site" / "index.html").read_text(encoding="utf-8"),
+            "fresh\n",
+        )
+        self.assertEqual(cisetup._changed_paths(tree.work), [])
+        # The re-run over the bot's own push no-ops.
+        count = tree.remote_count()
+        second = auto_render_run(tree.work, branch="main")
+        self.assertEqual(second.status, "PASS", second.lines)
+        self.assertEqual(second.fields["committed"], 0)
+        self.assertEqual(tree.remote_count(), count)
+
+    def test_a_script_that_never_settles_fails_and_commits_nothing(self):
+        tree = self.showcase_tree(script=RESTLESS_SHOWCASE)
+        count = tree.remote_count()
+        found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["error"], "render-not-idempotent")
+        self.assertIn("site/index.html", found.fields["files"])
+        self.assertEqual(tree.remote_count(), count)
+
+    def test_a_failing_script_is_named_with_its_output(self):
+        tree = self.showcase_tree(script=FAILING_SHOWCASE)
+        count = tree.remote_count()
+        found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["error"], "render-failed")
+        self.assertEqual(found.fields["surface"], "showcase")
+        joined = "\n".join(found.lines)
+        self.assertIn("`python3 tools/showcase.py` did not succeed", joined)
+        self.assertIn("the framing names a command", joined)
+        self.assertEqual(tree.remote_count(), count)
+
+
 if __name__ == "__main__":
     unittest.main()

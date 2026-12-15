@@ -14,6 +14,19 @@ python3 tools/showcase.py            # rewrite site/
 python3 tools/showcase.py --check    # RESULT FAIL if site/ is stale
 ```
 
+The committed site is derived content, and derived content pays
+no gate tax (issue #736): no PR hand-carries a regeneration, and
+no check fails a change for the committed copy's freshness.
+Freshness is the landing's office — the auto-render workflow
+(`gameright setup ci --auto-render`) re-renders the site on every
+push to the default branch under its double-render idempotence
+law, and the Pages deploy below regenerates from the landed tree
+and verifies the regeneration before uploading. What the tests
+pin is the property that regeneration stands on: a fresh
+generation is clean, deterministic, and settled. `--check`
+remains the honest read of the committed copy — a stale read is
+information, not a verdict on a change.
+
 The generator (`tools/showcase.py`, stdlib-only) builds the site
 from three inputs:
 
@@ -32,8 +45,8 @@ from three inputs:
   own `package` — and, where its department's docs page defers to
   another page, its own `docs`. The mapping is declared here
   because the generator also runs where no toolset is installed
-  (the Pages workflow proves the committed site fresh with a bare
-  python3, so it cannot discover entry points); like core's
+  (the Pages workflow regenerates the site with a bare python3,
+  so it cannot discover entry points); like core's
   GROUP_PROVIDERS, it is pinned against entry-point discovery in
   `tests/test_showcase.py`, so a command that changes distribution
   fails a test rather than quietly misdirecting the card.
@@ -44,15 +57,15 @@ Generation validates as it goes: a catalog command with no framing
 entry, a framing entry naming a command or department the catalog
 does not have, or an example with no RESULT line all fail the build
 in plain words. A registry change therefore cannot land without its
-showroom card, and `tests/test_showcase.py` pins the completeness,
-the freshness (committed site == fresh generation) and the claims
-discipline: no unqualified token-efficiency claim anywhere on the
-floor, the support matrix exactly as published (Python 3.11+
-declared / CI-tested on 3.12, Godot 4), and portability framed as
-by-structure — issue #97's reference-project adoption is named as
-the one-project evidence it is, never as a broader verdict. The
-tests also pin every card's install line against entry-point
-discovery (issue #198).
+showroom card, and `tests/test_showcase.py` pins the completeness
+(read over a fresh generation), the generation's settledness, and
+the claims discipline: no unqualified token-efficiency claim
+anywhere on the floor, the support matrix exactly as published
+(Python 3.11+ declared / CI-tested on 3.12, Godot 4), and
+portability framed as by-structure — issue #97's reference-project
+adoption is named as the one-project evidence it is, never as a
+broader verdict. The tests also pin every card's install line
+against entry-point discovery (issue #198).
 
 ## Captures are real runs
 
@@ -103,9 +116,12 @@ site is to go live, a human:
 1. Repo **Settings → Pages → Build and deployment → Source**:
    choose **GitHub Actions**.
 2. **Actions → “Pages (showcase)” → Run workflow.** The workflow
-   first proves the committed site is fresh
-   (`tools/showcase.py --check`), then uploads `site/` as the
-   Pages artifact and deploys it.
+   regenerates the site from the checked-out tree
+   (`tools/showcase.py`), verifies the regeneration is clean and
+   settled (`tools/showcase.py --check` over the regenerated
+   files), then uploads `site/` as the Pages artifact and
+   deploys it. What deploys is always a fresh generation of the
+   landed tree — the committed copy's freshness is not the gate.
 
 To make pushes to main redeploy automatically afterwards, add a
 `push` trigger for the `site/**` and `tools/showcase/**` paths to

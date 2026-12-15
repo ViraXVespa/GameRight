@@ -49,7 +49,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 44096,
+    "bytes": 48253,
     "raises": [
       {
         "from": 36981,
@@ -74,36 +74,48 @@
         "to": 44096,
         "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 44096,
+        "to": 48253,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
       }
     ]
   },
  {
-  "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-  "bytes": 12228,
-  "raises": [
-   {
-    "from": 10995,
-    "to": 11167,
-    "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
-    "issue": "#557"
-   },
-   {
-    "from": 11167,
-    "to": 11616,
-    "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
-    "issue": "#556"
-   },
-   {
-    "from": 11616,
-    "to": 12228,
-    "reason": "ciworkflow.py and its tests grow with the dispatch door's gate and base-fallback lines",
-    "issue": "#689"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
+    "bytes": 13364,
+    "raises": [
+      {
+        "from": 10995,
+        "to": 11167,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      },
+      {
+        "from": 11167,
+        "to": 11616,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
+      },
+      {
+        "from": 11616,
+        "to": 12228,
+        "reason": "ciworkflow.py and its tests grow with the dispatch door's gate and base-fallback lines",
+        "issue": "#689"
+      },
+      {
+        "from": 12228,
+        "to": 13364,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 87214,
+    "bytes": 87255,
     "raises": [
       {
         "from": 35011,
@@ -338,6 +350,12 @@
         "to": 87368,
         "reason": "issue #722: the issue-coverage read lands in statuslanding, the module that owns both coverage reads; its suite grows with it",
         "issue": "#722"
+      },
+      {
+        "from": 87214,
+        "to": 87255,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
       }
     ]
   },
@@ -1147,13 +1165,19 @@
  },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 10087,
+    "bytes": 14140,
     "raises": [
       {
         "from": null,
         "to": 10087,
         "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 10087,
+        "to": 14140,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
       }
     ]
   },
@@ -1211,6 +1235,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-core/tests/test_cisetup_autorender.py",
+    "bytes": 11018,
+    "raises": [
+      {
+        "from": null,
+        "to": 11018,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_cli.py",
   "bytes": 13650,

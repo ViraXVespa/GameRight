@@ -121,7 +121,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 23233,
+    "bytes": 23280,
     "raises": [
       {
         "from": 15484,
@@ -182,6 +182,12 @@
         "to": 23233,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 23233,
+        "to": 23280,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
       }
     ]
   },
@@ -393,7 +399,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 14526,
+    "bytes": 14802,
     "raises": [
       {
         "from": null,
@@ -412,6 +418,12 @@
         "to": 14526,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 14526,
+        "to": 14802,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
       }
     ]
   },
