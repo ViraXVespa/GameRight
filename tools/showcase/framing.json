@@ -238,6 +238,11 @@
       "package": "gameright-prove",
       "docs": "docs/prove.md"
     },
+    "prove depgraph": {
+      "produces": "The dependency-policy verdict: every file edge that crosses a forbidden group pair in the policy the tree declares in design/deps.yaml, each naming the policy line that forbids it; allowlisted edges pass with their written reasons on the record, and an allow entry without a reason is refused.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
+    },
     "prove deps": {
       "examples": [
         "prove-deps"

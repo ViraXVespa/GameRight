@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 122 commands · sha256: b51b4493fb6f0db48d72909a251215cf5b1eeca8c0bd2a836e4cd34869135e6a -->
+<!-- producer: gameright 0.3.2 · registry: 123 commands · sha256: 23ee2b218dfcaefcbd483cc3e3b665e2a22ab7fc36d68ba7dab0e463db2b3fa2 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -98,6 +98,16 @@ RESULT PASS commands=80 problems=0</pre>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-prove-depgraph" data-command="prove depgraph">
+<h3><code>gameright prove depgraph</code></h3>
+<p>Dependency-policy judgement (godot-qa kit): the tree&#x27;s file dependency graph judged against the policy it declares in design/deps.yaml — dependency groups, forbidden cross-group dependencies, and a per-edge allowlist whose entries carry written reasons (an entry without a reason is refused). Not core&#x27;s `prove deps`, which checks this machine against the toolsets&#x27; external-dependency manifests.</p>
+<p class="label">What it produces</p>
+<p>The dependency-policy verdict: every file edge that crosses a forbidden group pair in the policy the tree declares in design/deps.yaml, each naming the policy line that forbids it; allowlisted edges pass with their written reasons on the record, and an allow entry without a reason is refused.</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the godot docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-prove-deps" data-command="prove deps">
 <h3><code>gameright prove deps</code></h3>
