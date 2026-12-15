@@ -55,7 +55,7 @@ def load_state(path: Path) -> tuple[dict, str]:
         return watchverdict.new_state(), f"the watch state at {path} is not a watch state (no registrations list)"
     for key, kind in (
         ("runs", dict), ("suites", dict), ("fired", list), ("mergeable", dict),
-        ("reconciled", list), ("reconcile_failures", dict),
+        ("label_stale", dict), ("reconciled", list), ("reconcile_failures", dict),
     ):
         if not isinstance(data.get(key), kind):
             data[key] = kind()

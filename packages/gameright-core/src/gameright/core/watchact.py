@@ -8,19 +8,17 @@ not a flag for a human — it is the trigger for the
 system to reconcile the PR itself:
 
 - merge the base branch in;
-- re-derive the baselines at landing — the seam to
-  #661's landing derivation: until that surface lands,
-  the default here composes the checks' own saves over
-  the merged tree, seeded with the union of both sides'
-  banked entries so every entry's raise record
-  survives, exactly as #661's acceptance names;
-- correct the changelog label at landing — the seam
-  to #655's landing step: until that surface lands,
-  the default here performs its transitional
-  verify-and-correct, re-deriving a claimed label
-  against the live chain through the changelog
-  machinery's own expected-label derivation, anchored
-  at the base ref (#564);
+- re-derive the baselines at landing, through #661's
+  landed derivation: each baseline's owning check
+  re-saves it over the merged tree with
+  ``--landing-with`` naming the incoming side, so the
+  recomputation is judged against the union of the two
+  landings' recorded claims;
+- correct the changelog label at landing, through
+  #655's landed landing step: the corrections are read
+  from the landing step's own plan (``changelogland``),
+  anchored at the base ref (#564) — the plan the
+  landing loop itself will judge by;
 - push, and let CI re-settle on the reconciled head;
 - record the act on the PR, with its evidence.
 
@@ -36,6 +34,15 @@ correction, the PR record) is a parameter, so the act
 is fixture-testable end to end over local git trees
 with no live GitHub — #616's testing shape, extended
 to the act the amendment adds.
+
+This module also carries the label-staleness read
+(issue #669): ``watch label-check`` reads a waiting
+PR's claimed changelog labels against the live chain
+— through the same landing plan the act corrects by —
+and fires the named "entry label stale" transition
+into the sink. The read is the trigger and the whole
+of the watcher's part: the correction stays the
+landing step's and the act's.
 """
 
 from __future__ import annotations
@@ -45,7 +52,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import changelog, changelogpool, watch, watchverdict
+from . import changelog, changelogland, changelogpool, watch, watchverdict
 
 # The baselines the landing re-derivation recomputes,
 # by the check that owns each one's save (#661's set:
@@ -99,6 +106,10 @@ class Git:
     def checkout(self, ref: str) -> bool:
         rc, _, _ = self._run("checkout", ref)
         return rc == 0
+
+    def current_branch(self) -> str:
+        rc, out, _ = self._run("rev-parse", "--abbrev-ref", "HEAD")
+        return out.strip() if rc == 0 else ""
 
     def dirty(self) -> bool:
         _, out, _ = self._run("status", "--porcelain")
@@ -208,50 +219,125 @@ def _union_baseline(ours: str, theirs: str) -> str | None:
     return json.dumps(rows, indent=1) + "\n"
 
 
-def plan_label_corrections(git: Git, base_ref: str, branch_entries: list[str]) -> dict[str, str]:
-    """#655's seam — the transitional verify-and-correct:
-    for each changelog entry the branch carries, the
-    label the live chain assigns it, derived through
-    the changelog machinery's own expected label
-    anchored at the base ref (#564). Returns
-    {old path: corrected path} for the entries whose
-    claimed label the chain has taken. Sequential repos
-    only: pooled mode derives one version for the whole
-    pool, so no label can go stale (#655's boundary).
-    When #655's landing step lands, this seam re-points
-    at it; the act's shape does not change."""
+def _landing_plan(git: Git, base_ref: str, branch_entries: list[str]):
+    """The landing step's own plan for the branch's
+    entries, read against the live chain at ``base_ref``
+    — #655's landed machinery (``changelogland``),
+    anchored at the base ref through the changelog
+    family's own base-pool read (#564). Returns
+    (plan, entries by name), or None when no plan
+    stands: a pooled pool (its names cannot collide —
+    #655's boundary) or an unreadable base or pool.
+    Both the act's
+    label corrections and the label-staleness read
+    judge from this one plan, so the name the watcher
+    reports stale is the name the landing step assigns,
+    derived once, by the machinery that owns it."""
     if not branch_entries:
-        return {}
+        return None
     mode, problem = changelogpool.read_mode(git.root / "changelog")
     if problem or mode != "sequential":
+        return None
+    _names, base_entries, base_text, problems = changelog._base_pool(
+        git.root, base_ref
+    )
+    if problems:
+        return None
+    added_names = changelogland._added_entry_names(git.root, base_ref)
+    if added_names is None:
+        return None
+    entries, problems = changelogpool.load_entries(
+        git.root / changelog.UNRELEASED_REL, mode
+    )
+    if problems:
+        return None
+    carried = {rel.rsplit("/", 1)[-1] for rel in branch_entries}
+    by_name = {entry.name: entry for entry in entries}
+    added = [
+        by_name[name]
+        for name in sorted(added_names)
+        if name in by_name and name in carried
+    ]
+    base, _source = changelog.base_from(changelog.git_tags(git.root), base_text)
+    plan = changelogland.plan_landing(base, base_entries, added)
+    if plan.problems:
+        return None
+    return plan, by_name
+
+
+def plan_label_corrections(git: Git, base_ref: str, branch_entries: list[str]) -> dict[str, str]:
+    """#655's seam, re-pointed at the landed landing
+    step: the corrections are the landing plan's own
+    steps — for each changelog entry the branch
+    carries, the name the plan gives it when it lands
+    (an assignment for a versionless entry, a
+    correction for a claimed label the chain has
+    taken), read from ``changelogland.plan_landing``
+    against the live chain anchored at the base ref
+    (#564). Returns {old path: landing path}.
+    Sequential repos only: pooled mode derives one
+    version for the whole pool, so no label can go
+    stale (#655's boundary). The act's shape is
+    unchanged; only the seam's composition moved, from
+    a transitional per-entry re-derivation to the
+    landing step's plan itself."""
+    landed = _landing_plan(git, base_ref, branch_entries)
+    if landed is None:
         return {}
-    try:
-        cs = changelog.gather_changeset(
-            git.root, git.diff_name_status(base_ref, "HEAD"), base_ref
+    plan, _by_name = landed
+    return {
+        f"{changelog.UNRELEASED_REL}/{step.old_name}": (
+            f"{changelog.UNRELEASED_REL}/{step.new_name}"
         )
-    except changelogpool.EntryError:
-        return {}
-    pending = {entry.name: entry for entry in cs.pending}
-    corrections: dict[str, str] = {}
-    for rel in branch_entries:
-        entry = pending.get(rel.rsplit("/", 1)[-1])
-        if entry is None:
+        for step in plan.steps
+    }
+
+
+def label_staleness(git: Git, base_ref: str, branch_entries: list[str]) -> list[dict] | None:
+    """The label-staleness read (issue #669): the
+    branch's claimed labels the live chain has taken,
+    judged from the same landing plan the act corrects
+    by — a plan step of kind "correct" is a stale
+    claim, stated as {name, claimed, assigned}.
+    Versionless entries plan as assignments, never
+    corrections: they claim nothing, so the chain can
+    take nothing from them, and they never appear here.
+    None when no plan stands (a pooled pool, an
+    unreadable chain) — the condition has nothing to
+    fire on; an empty list when the plan stands and
+    every claimed label still stands free."""
+    landed = _landing_plan(git, base_ref, branch_entries)
+    if landed is None:
+        return None
+    plan, by_name = landed
+    stale = []
+    for step in plan.steps:
+        if step.kind != "correct":
             continue
-        expected = changelog.expected_label(cs.base, cs.base_pending, entry)
-        if str(expected) != str(entry.label):
-            corrections[rel] = f"{changelog.UNRELEASED_REL}/{expected}-{entry.slug}.md"
-    return corrections
+        stale.append({
+            "name": step.old_name,
+            "claimed": str(by_name[step.old_name].label),
+            "assigned": str(step.label),
+        })
+    return stale
 
 
-def default_rederive(checkout) -> tuple[list[str], list[str], str | None]:
-    """#661's seam — the landing re-derivation: run
-    each baseline's owning check's own save over the
-    merged tree. Returns (re-derived, skipped,
-    refusal): a save that refuses — a recomputation
-    beyond measured growth — comes back as the refusal
-    text, and the act flags it rather than pushing
-    past it. When #661's derivation surface lands,
-    this seam re-points at it."""
+def default_rederive(checkout, landing_with: str | None = None) -> tuple[list[str], list[str], str | None]:
+    """#661's seam, re-pointed at the landed landing
+    derivation: run each baseline's owning check's own
+    save over the merged tree, with ``--landing-with``
+    naming the incoming side of the merge (the base
+    ref the act merged in), so the recomputation is
+    judged against the union of the two landings'
+    recorded claims — a sibling landing that moved the
+    same baseline is an ordinary event, not a refusal.
+    Returns (re-derived, skipped, refusal): a save
+    that refuses — a recomputation beyond every
+    recorded claim — comes back as the refusal text,
+    and the act flags it rather than pushing past it.
+    Without an incoming ref the saves run plain, the
+    shape the seam carried before the derivation
+    landed."""
     root = Path(checkout).expanduser()
     derived: list[str] = []
     skipped: list[str] = []
@@ -266,8 +352,11 @@ def default_rederive(checkout) -> tuple[list[str], list[str], str | None]:
         if check is None:
             skipped.append(rel)
             continue
+        command = [*program, "prove", check, "--save-baseline", rel]
+        if landing_with:
+            command += ["--landing-with", landing_with]
         proc = subprocess.run(
-            [*program, "prove", check, "--save-baseline", rel],
+            command,
             cwd=root, capture_output=True, text=True,
         )
         if proc.returncode != 0 or "RESULT FAIL" in proc.stdout:
@@ -341,12 +430,16 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         return events, {"acted": False, "reason": "flagged", "flag": watchverdict.FLAG_REPEATED_FAILURE}
 
     git = git if git is not None else Git(checkout)
-    rederive = rederive if rederive is not None else default_rederive
     correct_label = correct_label if correct_label is not None else plan_label_corrections
     record = record if record is not None else default_record
     head_ref = head.get("ref") or entry.get("branch") or ""
     base_name = (pr_obj.get("base") or {}).get("ref") or "main"
     base_ref = f"origin/{base_name}"
+    if rederive is None:
+        # The default re-derivation is #661's landing
+        # derivation, judged against the incoming side
+        # the act is merging in — this base ref.
+        rederive = lambda root: default_rederive(root, base_ref)  # noqa: E731
     if not head_ref or not git.fetch() or not git.checkout(head_ref):
         watchverdict.note_reconcile_failure(state, repo, pr, "act-failed", now)
         return events, {"acted": False, "reason": "checkout-failed"}
@@ -530,3 +623,121 @@ def reconcile_act_command(ctx) -> tuple[str, dict]:
     ctx.out.line(f"watch reconcile-act: nothing to reconcile for {repo} #{pr} ({reason}).")
     fields["reason"] = reason
     return "INFO", fields
+
+
+def label_check(state, entry, *, checkout, git=None, base_ref="origin/main",
+                now=None) -> tuple[list[dict], dict]:
+    """The label-staleness read for one registered PR
+    (issue #669): judge the claimed changelog labels on
+    the branch standing in ``checkout`` against the
+    live chain at ``base_ref``, through the landing
+    step's own plan — the same plan the reconcile act
+    corrects by. Returns (events, outcome): the named
+    "entry label stale" transition when the read finds
+    a claim taken and it has not fired for this head.
+    The read is the trigger and the whole of the
+    watcher's part — nothing here renames, merges, or
+    pushes; the correction is the landing step's and
+    the act's. A checkout standing on another branch
+    than the registration's, an unreadable base, or a
+    chain no plan stands over (a pooled pool) checks
+    nothing and says which."""
+    repo, pr = entry["repo"], int(entry["pr"])
+    git = git if git is not None else Git(checkout)
+    if not git.fetch():
+        return [], {"checked": False, "reason": "fetch-failed"}
+    watched = entry.get("branch") or ""
+    standing = git.current_branch()
+    if watched and standing != watched:
+        return [], {"checked": False, "reason": "wrong-branch", "branch": standing}
+    if not git.rev_parse(base_ref):
+        return [], {"checked": False, "reason": "base-unreadable"}
+    sha = git.rev_parse("HEAD")
+    if not sha:
+        return [], {"checked": False, "reason": "no-head"}
+    branch_entries = [p for p in git.diff_names(base_ref, "HEAD") if _is_entry(p)]
+    stale = label_staleness(git, base_ref, branch_entries) if branch_entries else []
+    if stale is None:
+        return [], {"checked": False, "reason": "no-plan", "head": sha}
+    watchverdict.note_label_stale(state, repo, pr, sha, stale)
+    events = watchverdict._label_stale_transition(state, entry, sha, "label-check", now)
+    return events, {"checked": True, "head": sha, "stale": stale}
+
+
+def label_check_command(ctx) -> tuple[str, dict]:
+    """Handler for ``gameright watch label-check``:
+    read one registered PR's claimed changelog labels
+    against the live chain from a checkout of its
+    branch, and fire the named label-stale transition
+    into the sink when a landing ahead has taken one."""
+    repo, pr, problem = watch._repo_pr(ctx)
+    if problem:
+        return watch._refusal(ctx, [f"watch label-check: {problem} Nothing was written."], "bad-registration")
+    checkout = str(getattr(ctx.args, "checkout", "") or "")
+    if not checkout:
+        return watch._refusal(ctx, ["watch label-check names the checkout of the PR's branch (--checkout). Nothing was written."], "bad-registration")
+    path = watch.state_path(ctx)
+    state, problem = watch.load_state(path)
+    if problem:
+        return watch._refusal(ctx, [f"watch label-check: {problem} Nothing was written."], "bad-state")
+    entry = watchverdict.find_registration(state, repo, pr)
+    if entry is None:
+        return watch._refusal(
+            ctx,
+            [f"watch label-check: {repo} #{pr} is not registered; register it first. Nothing was written."],
+            "not-registered",
+        )
+    base_ref = str(getattr(ctx.args, "base_ref", "") or "") or "origin/main"
+    events, outcome = label_check(state, entry, checkout=checkout, base_ref=base_ref)
+    watch.save_state(path, state)
+    sink = str(getattr(ctx.args, "sink", "") or "")
+    if events and sink:
+        watch.append_events(Path(sink).expanduser(), events)
+    fields = {"repo": repo, "pr": pr, "events": len(events), "checked": outcome["checked"]}
+    if outcome["checked"]:
+        fields["head"] = outcome["head"]
+        fields["stale"] = len(outcome["stale"])
+        if events:
+            event = events[0]
+            ctx.out.line(
+                f"fires: {event['title']} for {repo} #{pr} at {event['head_sha']} "
+                f"(source: label-check) — remedy: {event['remedy']}."
+            )
+            for row in outcome["stale"]:
+                ctx.out.line(
+                    f"stale: {changelog.UNRELEASED_REL}/{row['name']} claims "
+                    f"{row['claimed']}, taken — the chain assigns {row['assigned']}."
+                )
+            fields["transition"] = watchverdict.LABEL_STALE
+        elif outcome["stale"]:
+            ctx.out.line(
+                f"watch label-check: {repo} #{pr} at {outcome['head']} stands "
+                "stale, and the transition already fired for this head."
+            )
+        else:
+            ctx.out.line(
+                f"watch label-check: no claimed label stands stale for "
+                f"{repo} #{pr} at {outcome['head']}."
+            )
+        return "PASS", fields
+    reason = outcome["reason"]
+    fields["reason"] = reason
+    if reason == "no-plan":
+        ctx.out.line(
+            f"watch label-check: no landing plan stands over {repo} #{pr}'s "
+            "chain (a pooled pool's names cannot collide, or the chain "
+            "cannot be read) — the label-stale condition has nothing to "
+            "fire on."
+        )
+        return "INFO", fields
+    if reason == "wrong-branch":
+        ctx.out.line(
+            f"watch label-check: the checkout stands on "
+            f"{outcome['branch'] or 'no branch'}, and the registration "
+            f"watches {entry.get('branch') or 'another branch'}; nothing "
+            "was read."
+        )
+        return "FAIL", fields
+    ctx.out.line(f"watch label-check: the read failed for {repo} #{pr} ({reason}); nothing was judged.")
+    fields["error"] = reason
+    return "FAIL", fields
