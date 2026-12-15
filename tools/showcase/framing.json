@@ -494,6 +494,9 @@
     "watch reconcile": {
       "produces": "The fallback verdict over one saved check-runs read for one registered PR, through the same core the webhook path uses: the settled event appended to the sink, or the plain statement that the read settles nothing new. It exists for a missed delivery or a down endpoint and runs on the desk's own slow cadence — no part of the watcher polls."
     },
+    "watch reconcile-act": {
+      "produces": "The reconciliation itself, performed over a checkout of the PR's branch when the green-unmergeable transition has fired: the base merged in, the baselines re-derived at landing, a taken changelog label corrected, the branch pushed, and the act recorded on the PR with its evidence — or, when the reconciliation meets a valid issue, the flag that names it. The routine main-moved case never reaches a human."
+    },
     "watch serve": {
       "produces": "The running endpoint: a stdlib HTTP service that verifies each delivery's signature against the watch secret — held outside the repo, never printed, and the service refuses to start without one — folds check_run and check_suite payloads into the watch state, and appends one event record per settled transition to the sink. It is the adopter's outside setup: the endpoint and the webhook secret are theirs to stand up (docs/watch.md carries the checklist), and the feature is fixture-tested rather than tested against live GitHub, as its docs say plainly."
     }

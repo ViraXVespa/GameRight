@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 131 commands · sha256: 8417c3c77f6d2c41d23f31614b35c8d7345e54d425f11ba5b222146221e10a4c
+Producer: gameright 0.3.2 · registry: 131 commands · sha256: 0b458733648f3445bcfbbf02f7bebf11955f917fdfb0dc99cafd5cab969bf7e8
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -192,6 +192,7 @@ Arguments:
 - `--all` (flag) — List every doc, not only those at or over the limit.
 - `--baseline` (option, str) — Size baseline the tier judgement ratchets against (default design/docs-baseline.json when it stands; an empty value disables the ratchet).
 - `--save-baseline` (option, str) — Write the current over-budget docs, judged under the tree's prove-ruleset tiers, as a size baseline JSON here.
+- `--landing-with` (option, str) — With --save-baseline: derive the baseline at landing — the named ref is the incoming side of the merge (a branch, origin/main, MERGE_HEAD while a merge stands uncommitted); the baseline is recomputed from this tree's measurements judged against the union of the two landings' recorded claims, so a sibling landing that moved the same baseline is an ordinary event, not a conflict.
 - `--allow-raise` (option, str) — With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry) as deliberate; the reason is recorded on each raised entry beside its --raise-issue.
 - `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
 - `--baseline-base` (option, str) — Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run.
@@ -244,6 +245,7 @@ Arguments:
 - `--limit` (option, int) — Override the cap in bytes for the --type type (requires --type).
 - `--baseline` (option, str) — Size baseline the verdict ratchets against (default design/file-cap-baseline.json when it stands; an empty value disables the ratchet).
 - `--save-baseline` (option, str) — Write the current over-cap files as a size baseline JSON here (the whole standing debt; takes no --type/--limit slice).
+- `--landing-with` (option, str) — With --save-baseline: derive the baseline at landing — the named ref is the incoming side of the merge (a branch, origin/main, MERGE_HEAD while a merge stands uncommitted); the baseline is recomputed from this tree's measurements judged against the union of the two landings' recorded claims, so a sibling landing that moved the same baseline is an ordinary event, not a conflict.
 - `--allow-raise` (option, str) — With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry, a dupe at more paths) as deliberate; the reason is recorded on each raised entry beside its --raise-issue.
 - `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
 - `--baseline-base` (option, str) — Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run.
@@ -302,6 +304,7 @@ Arguments:
 - `--limit` (option, int, default 10000) — Size cap in bytes; a script at or over it fails (default 10000).
 - `--baseline` (option, str) — Cap baseline the verdict ratchets against (default design/script-cap-baseline.json when it stands; an empty value disables the ratchet).
 - `--save-baseline` (option, str) — Write the current oversize scripts and duplicate basenames as a cap baseline JSON here (the whole standing debt; takes no --limit override).
+- `--landing-with` (option, str) — With --save-baseline: derive the baseline at landing — the named ref is the incoming side of the merge (a branch, origin/main, MERGE_HEAD while a merge stands uncommitted); the baseline is recomputed from this tree's measurements judged against the union of the two landings' recorded claims, so a sibling landing that moved the same baseline is an ordinary event, not a conflict.
 - `--allow-raise` (option, str) — With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry, a dupe at more paths) as deliberate; the reason is recorded on each raised entry beside its --raise-issue.
 - `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
 - `--baseline-base` (option, str) — Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run.
@@ -1254,19 +1257,9 @@ Arguments:
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--dry-run` (flag) — Measure and report, but record nothing: the wake state in design/bot-status.json does not move.
 
-### `gameright status bullets-gather`
-
-Assemble the draft brief for the report's Notable Work bullets from the window's own sources: the last packet's lists, the receipts batches the config names (receipts:), and the checkpoint's Completed Work block — each item sourced, an unreadable source a named gap. Reads only.
-
-Arguments:
-
-- `--root` (option, str) — The watching tree: holds design/status.yaml, the watermark state, and the packet output the gather reads (default: the project tree the working directory is in).
-- `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool, its checkpoint path and its receipts: batch sources — and its own last packet. An unconfigured name watches the default pool.
-- `--repo` (option, str, repeatable) — Gather for this repo (owner/name) instead of the configured pool; repeatable.
-
 ### `gameright status claims-check`
 
-Read the claims ledger across the watched repos: every §3 claim on every open issue, parsed in the §3 grammar, its liveness computed over 48 hours. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.
+Read the claims ledger across the watched repos: every contributor-protocol §3 claim on every open issue, parsed in the §3 grammar, its liveness computed over 48 hours. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.
 
 Arguments:
 
@@ -1297,7 +1290,7 @@ Arguments:
 
 ### `gameright status dispatch`
 
-Render the brief for one dispatch record (--entry PATH): its authority quote resolves verbatim against its cited source, and only then does the brief print. An own-direction entry (authority: none) renders labelled as such; an unresolved quote refuses, and no brief exists. Reads only.
+Render the brief for one dispatch record (--entry PATH): its authority quote resolves verbatim against its cited source in this run, and only then does the brief print. An own-direction entry (authority: none) renders labelled as such; an unresolved quote refuses, and no brief exists. Reads only.
 
 Arguments:
 
@@ -1306,7 +1299,7 @@ Arguments:
 
 ### `gameright status dispatch-check`
 
-Verify the dispatch store (--store PATH, or the configured dispatch: path, or dispatch.d at the root): every entry's authority quote resolves verbatim against its cited source. The gates half compares each entry's named gates with the registry (--registry PATH): a claimed RELEASED it reads otherwise is a named defect. An unread store or source is unverified, never a pass; a declared store with no entries is sound at zero. Reads only.
+Verify the dispatch store (--store PATH, or the configured dispatch: path, or dispatch.d at the root): every entry's authority quote is resolved verbatim against its cited source. The gates half compares each entry's named gates with the registry (--registry PATH): a claimed RELEASED it reads otherwise is a named defect. An unread store or source is unverified, never a pass; a declared store with no entries is sound at zero. Reads only.
 
 Arguments:
 
@@ -1317,7 +1310,7 @@ Arguments:
 
 ### `gameright status gates-check`
 
-Verify the Author's approval-gates registry: the registry (--registry PATH, or the gates: path in design/status.yaml, or gates.md at the root) is read fresh. Every entry must carry its held work, its gate and a state (WAITING, RELEASED, PARKED); a gate marked RELEASED must cite its releasing event. Malformed entries, unknown states and uncited releases are defects; an unread registry is unverified, never an empty pass, and the run fails on any state but sound. Reads only.
+Verify the Author's approval-gates registry at signal time: the registry (--registry PATH, or the gates: path in design/status.yaml, or gates.md at the root) is read fresh. Every entry must carry its held work, its gate and a state in the registry's vocabulary (WAITING, RELEASED, PARKED); a gate marked RELEASED must cite its releasing event. Malformed entries, unknown states and uncited releases are named defects; an unread registry is unverified, never an empty pass, and the run fails on any state but sound. Reads only.
 
 Arguments:
 
@@ -1327,7 +1320,7 @@ Arguments:
 
 ### `gameright status gauges-check`
 
-Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is read in the same run and compared with the packet's recomputed figures — a divergence is named with both figures and fails the run, and an unreadable badge leaves the gauge UNMEASURED with its reason, never a stale figure as current. Reads only.
+Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is read in the same run and compared with the packet's recomputed figures — a divergence is named with both figures and fails the run, and an unreadable badge leaves the gauge UNMEASURED with its reason, never a stale figure carried as current. Reads only.
 
 Arguments:
 
@@ -1337,7 +1330,7 @@ Arguments:
 
 ### `gameright status lag-check`
 
-Read the lag stamps on the surfaces named with --surface PATH (repeatable): each carries one stamp line naming when it was last reconciled, against what, and its bound; the run names each surface fresh, or stale (past its bound), unstamped or malformed, and a surface that cannot be read is unverified, never fresh. Reads only.
+Read the lag stamps on the surfaces named with --surface PATH (repeatable): each carries one stamp line naming when it was last reconciled, against what, and the bound it declares; the run names each surface fresh, or stale (past its bound), unstamped or malformed, and a surface that cannot be read is unverified, never fresh. Reads only.
 
 Arguments:
 
@@ -1345,7 +1338,7 @@ Arguments:
 
 ### `gameright status landing-check`
 
-Run the tree's declared preventable checks before a PR opens: PASS, or MISS with each miss's declared fix printed verbatim. The set is the tree's own declaration (--config PATH, or the landing: path in design/status.yaml, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped, and no declaration is unverified, never a pass. Local only: it executes declared commands, and MCP refuses it.
+Run the tree's declared preventable checks before a PR opens: PASS, or MISS with each miss's declared fix printed verbatim. The set is the tree's own declaration (--config PATH, or the landing: path in design/status.yaml, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped, and no declaration is unverified, never a pass. Tests are not landing checks — excluded by design. Local only: it executes declared commands, and MCP refuses it.
 
 Arguments:
 
@@ -1355,7 +1348,7 @@ Arguments:
 
 ### `gameright status mechanism-check`
 
-Gate the driver checkpoint's next steps on live mechanisms (R6): every mechanism a step names — a board reference (#NNN), the laptop queue, a cron, a worker, a desk's claim loop — is resolved against its substrate. A mechanism-less step is a defect, a spent or absent reference is named, and an unverifiable mechanism is unverified, never standing. Reads only; the run fails on any state but sound.
+Gate the driver checkpoint's next steps on live mechanisms (R6): every mechanism a step names — a board reference (#NNN), the laptop queue, a cron, a worker, a desk's claim loop — is resolved against its substrate. A mechanism-less step is a defect, a spent or absent reference is named, and an unverifiable mechanism is reported unverified, never as standing. Reads only; the run fails on any state but sound.
 
 Arguments:
 
@@ -1365,7 +1358,7 @@ Arguments:
 
 ### `gameright status orient`
 
-Serve the tree's orientation bundle: the facts a worker grounding itself needs, derived fresh from the tree's declared sources, each naming its source — the version line and changelog state (mode, pending pool, derived label), the landing declaration's check set, and the prove rules in force (ruleset, baselines, cases' count). An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.
+Serve the tree's orientation bundle: the facts a worker grounding itself needs, derived fresh from the tree's declared sources, each naming its source — the version line and changelog state (mode, pending pool, the derived label the next entry must carry), the landing declaration's check set, and the prove rules in force (ruleset, baselines, cases' count). An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.
 
 Arguments:
 
@@ -1389,7 +1382,7 @@ Arguments:
 
 ### `gameright status receipts-check`
 
-Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive) derive from the board through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form — its PR number named as a PR. An unread board leaves the run unverified, never complete. Reads only.
+Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive) are derived from the board through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form — its PR number named as a PR. An unread board leaves the run unverified, never complete. Reads only.
 
 Arguments:
 
@@ -1422,7 +1415,7 @@ Arguments:
 
 ### `gameright status signal`
 
-Print the go-signal for gated work, or refuse it: the registry is read fresh, and every gate naming the work (--work) must stand RELEASED with its releasing event cited, or carry the Author's cited Override — a WAITING or PARKED gate refuses, as does a defective registry. Reads only.
+Print the go-signal for gated work, or refuse it in plain words: the registry is read fresh, and every gate naming the work (--work) must stand RELEASED with its releasing event cited, or carry the Author's cited Override — a WAITING or PARKED gate refuses, as does a defective registry. Reads only.
 
 Arguments:
 
@@ -1435,7 +1428,7 @@ Arguments:
 
 ### `gameright status verify-check`
 
-Verify the evidence records behind map-moving claims in the named sources (--claims, the claims: list, or the checkpoint): each claim must carry its evidence block (substrate, kind, provenance, instant). No block: unrecorded; partial: malformed. A re-readable substrate is re-read and compared (mismatch: disagrees); an unreadable one leaves the claim unresolved, an unreachable one unreached. No claims: unverified, never a vacuous pass. Reads only.
+Verify the evidence records behind map-moving claims in the named sources (--claims, the claims: list, or the checkpoint): each claim must carry its evidence block (substrate, kind, provenance, instant). No block: unrecorded; partial: malformed. A re-readable substrate is re-read and its figures compared (mismatch: disagrees); an unreadable one leaves the claim unresolved, an unreachable one unreached. No claims: unverified, never a vacuous pass. Reads only.
 
 Arguments:
 
@@ -1545,15 +1538,29 @@ Arguments:
 
 ### `gameright watch reconcile`
 
-The watcher's fallback: judge one saved check-runs read (--check-runs FILE, the canonical get_check_runs output) for one registered PR (--repo, --pr) through the same verdict core the webhook path uses, and append any settled event to the sink (--sink). For a missed delivery or a down endpoint, on the desk's own slow cadence — no part of the watcher polls. A read that settles nothing new (unsettled, or its verdict already fired) fires nothing and says so. Writes the watch state (--state) and the sink.
+The watcher's fallback: judge one saved check-runs read (--check-runs FILE, the canonical get_check_runs output) for one registered PR (--repo, --pr) through the same verdict core the webhook path uses, and append any settled event to the sink (--sink). For a missed delivery or a down endpoint, on the desk's own slow cadence — no part of the watcher polls. With --pr-read FILE (a saved pull-request read for the same PR), the read's mergeable state rides the event record beside the verdict, and a settled-green PR standing conflicting fires its own named transition — 'green, unmergeable: main moved' — the reconciler's trigger (watch reconcile-act), with the remedy on the event. A read that settles nothing new (unsettled, or its verdict already fired) fires nothing and says so. Writes the watch state (--state) and the sink.
 
 Arguments:
 
 - `--repo` (option, str) — The repo, as OWNER/REPO.
 - `--pr` (option, int) — The registered PR the read belongs to.
 - `--check-runs` (option, str) — A file holding the check-runs read (JSON, the get_check_runs shape: a check_runs list).
+- `--pr-read` (option, str) — A file holding the pull-request read (JSON, the pull_request_read shape) whose mergeable_state judges the event's mergeable field; without it the field stands unknown.
 - `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
 - `--sink` (option, str) — The event sink file to append settled events to (JSON lines).
+
+### `gameright watch reconcile-act`
+
+The watcher's hands: perform the reconciliation the green-unmergeable transition triggers, for one registered PR (--repo, --pr) from a saved pull-request read (--pr-read FILE) over a checkout of its branch (--checkout DIR). On a settled-green PR standing conflicting because the base moved: merge the base branch in, re-derive the baselines at landing through the checks' own saves over the merged tree, correct a claimed changelog label the chain has taken, push, and record the act on the PR with its evidence — the routine case never reaches a human. A flag fires only for a valid issue: a content conflict the merge cannot take cleanly, a baseline recomputation beyond measured growth, or repeated reconciliation failure on the same PR; checks red on the reconciled tree flag where they settle. Writes the watch state (--state) and the sink (--sink); pushes the PR's branch.
+
+Arguments:
+
+- `--repo` (option, str) — The repo, as OWNER/REPO.
+- `--pr` (option, int) — The registered PR to reconcile.
+- `--checkout` (option, str) — A checkout of the PR's branch, carrying the git identity its commits stand under.
+- `--pr-read` (option, str) — A file holding the pull-request read (JSON, the pull_request_read shape) whose mergeable_state and head/base refs the act judges from.
+- `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
+- `--sink` (option, str) — The event sink file to append the act's events to (JSON lines).
 
 ### `gameright watch register`
 
@@ -1569,7 +1576,7 @@ Arguments:
 
 ### `gameright watch serve`
 
-Run the PR watcher's webhook endpoint until stopped: a stdlib HTTP service (--host, --port) that verifies each delivery's signature against the watch secret ($GAMERIGHT_WATCH_SECRET, or --secret-file outside the repo — never the state file, never printed, and the service refuses to start without one), folds check_run/check_suite payloads into the watch state (--state), and appends each settled transition's event record to the sink (--sink, default watch-events.jsonl beside the state). Expose it through a public HTTPS front door (Tailscale Funnel in the documented setup, docs/watch.md) and point the repo's GitHub webhook at it. Local only: it executes a server and writes state and sink, and MCP refuses it.
+Run the PR watcher's webhook endpoint until stopped: a stdlib HTTP service (--host, --port) that verifies each delivery's signature against the watch secret ($GAMERIGHT_WATCH_SECRET, or --secret-file outside the repo — never the state file, never printed, and the service refuses to start without one), folds check_run/check_suite payloads into the watch state (--state) — pull_request payloads fold their mergeable fact beside the verdict, and a settled-green PR standing conflicting fires its own named transition — and appends each settled transition's event record to the sink (--sink, default watch-events.jsonl beside the state). Expose it through a public HTTPS front door (Tailscale Funnel in the documented setup, docs/watch.md) and point the repo's GitHub webhook at it. Local only: it executes a server and writes state and sink, and MCP refuses it.
 
 Arguments:
 

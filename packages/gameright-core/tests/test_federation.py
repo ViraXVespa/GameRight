@@ -62,7 +62,8 @@ class CoreOnlySurface(unittest.TestCase):
                 "status orient", "status packet", "status receipts-check",
                 "status report", "status rows-check", "status signal",
                 "status verify-check",
-                "watch about", "watch list", "watch reconcile", "watch register",
+                "watch about", "watch list", "watch reconcile", "watch reconcile-act",
+                "watch register",
                 "watch serve", "watch unregister", "watch verdict",
             ],
         )
@@ -89,7 +90,8 @@ class CoreOnlySurface(unittest.TestCase):
                 "status orient", "status packet", "status receipts-check",
                 "status report", "status rows-check", "status signal",
                 "status verify-check",
-                "watch about", "watch list", "watch reconcile", "watch register",
+                "watch about", "watch list", "watch reconcile", "watch reconcile-act",
+                "watch register",
                 "watch serve", "watch unregister", "watch verdict",
             ],
         )

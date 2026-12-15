@@ -211,7 +211,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 34016,
+    "bytes": 35605,
     "raises": [
       {
         "from": 22672,
@@ -266,6 +266,12 @@
         "to": 34016,
         "reason": "issue #562: docs/prove.md states that a baseline re-save preserves the form of the entries it does not change",
         "issue": "#562"
+      },
+      {
+        "from": 34016,
+        "to": 35605,
+        "reason": "issue #661: docs/prove.md states the landing derivation the slice lands",
+        "issue": "#661"
       }
     ]
   },
@@ -301,7 +307,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 20554,
+    "bytes": 21508,
     "raises": [
       {
         "from": null,
@@ -349,6 +355,12 @@
         "from": 19391,
         "to": 20554,
         "reason": "sixth merge of origin/main unioned the last sibling skills section in docs/skills.md; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 20554,
+        "to": 21508,
+        "reason": "docs/skills.md re-derived on the merged tree after #651 and #662 landed",
         "issue": "#583"
       }
     ]
