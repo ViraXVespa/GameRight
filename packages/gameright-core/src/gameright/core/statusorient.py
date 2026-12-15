@@ -205,7 +205,7 @@ def _landing_section(
             "config": shown,
             "problems": ["the file cannot be read as UTF-8 text"],
         }
-    entries, problems = parse_declaration(text)
+    entries, _direct, problems = parse_declaration(text)
     if problems:
         return {"state": "unreadable", "config": shown, "problems": problems}
     return {
