@@ -94,6 +94,18 @@ class DiffDriftTests(DiffRepoTests):
         write(self.root, "lib_b.py", "def helper_token():\n    return 1\n")
         self.assertEqual(diff_drift(self.root).status, "PASS")
 
+    def test_range_form_judges_the_committed_diff(self):
+        self._lib_and_user()
+        write(self.root, "lib_mod.py", "def keep_me():\n    return 2\n")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "remove helper_token")
+        found = diff_drift(self.root, range_spec="HEAD~1...HEAD")
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("helper_token" in line for line in found.lines),
+            found.lines,
+        )
+
     def test_allow_pair_stands_the_hit_down(self):
         self._lib_and_user()
         write(self.root, "lib_mod.py", "def keep_me():\n    return 2\n")
