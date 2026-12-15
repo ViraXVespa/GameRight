@@ -295,7 +295,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 13627,
+    "bytes": 15015,
     "raises": [
       {
         "from": null,
@@ -307,6 +307,12 @@
         "from": 12364,
         "to": 13627,
         "reason": "docs/skills.md gains the install-and-adopt section",
+        "issue": "#583"
+      },
+      {
+        "from": 13627,
+        "to": 15015,
+        "reason": "merged tree: docs/skills.md carries both the install-and-adopt and triage-prove-failures sections",
         "issue": "#583"
       }
     ]
