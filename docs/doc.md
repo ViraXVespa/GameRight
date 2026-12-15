@@ -400,7 +400,7 @@ is written, a write that fails mid-transaction reports exactly
 which legs landed, and the run finishes by running
 `gameright prove load-graph` over its own work.
 
-## `gameright doc code-map <check|row|patch|sweep>`
+## `gameright doc code-map <check|row|patch|sync|sweep>`
 
 The demo's `docs.py code-map`, ported on Vira's ruling that code-map
 and its load-graph tooling belong in the tools system. The target
@@ -420,6 +420,7 @@ finding enforces.
 gameright doc code-map check --root ~/path/to/game-repo
 gameright doc code-map row --path scripts/foo/bar.gd --root ~/path/to/game-repo
 gameright doc code-map patch --system Debug --add scripts/x.gd --root ~/path/to/game-repo
+gameright doc code-map sync --root ~/path/to/game-repo
 gameright doc code-map sweep --system Dungeon --root ~/path/to/game-repo
 ```
 
@@ -428,7 +429,13 @@ tree's code roots — `scripts/`, `tools/data/` by default, or the
 top-level `code_roots` list the tree declares in
 `design/routes.yaml`) against the rows — a script counting as
 covered only by its exact listed path or a folder tick above it —
-UNMAPPED / MISSING / DUPLICATE, with the fix named for each; when the
+UNMAPPED / MISSING / DUPLICATE. The rows are authored, but the
+tick coverage is derived from the tree, so since issue #734 the
+UNMAPPED and MISSING findings are regeneration notes, not
+failures: they are the landing sync's input, named so the drift
+stays visible, and the check fails only on what regeneration
+cannot take — a DUPLICATE (which row owns a file is a decision),
+a missing or unreadable map, unreadable code roots. When the
 roots hold no live code at all, `check` reports INFO saying so rather
 than passing over an empty universe; `row` prints the one row for a script path or system name
 instead of reading the whole ~21 KB map; `patch` mutates one row
@@ -438,7 +445,18 @@ nothing) with the demo's tick-placement rules and its
 BOM/EOL-preserving write discipline — it cannot create a row: a
 system with no row yet, the first system or any new one, gets its
 row written into the table by hand, and `patch` maintains it from
-there; `sweep` prints a per-system coverage checklist. Validated against the
+there; `sync` is the landing regeneration: it removes MISSING
+ticks and joins each UNMAPPED file to the one row that lists
+files in its folder (a rename lands as the remove and the add),
+verifies its own reconciliation by re-diffing the rewritten
+map, and leaves standing, named, what only a decision can
+settle — a DUPLICATE's owner, a file whose folder no row claims
+or two rows claim, a file whose name another row already lists
+under a different path. It runs at landing — the auto-render on
+push to the default branch and the watcher's reconcile act when
+a merge conflicts on the map — so a PR no longer hand-carries
+the map's derived diff; the authored remainder is the
+`author-code-map-row` skill's province. `sweep` prints a per-system coverage checklist. Validated against the
 frozen demo: check reproduces the demo tool's verdict exactly
 (593 scripts, all mapped), a patch applied by both tools to scratch
 copies of the demo's map is byte-identical, and sweep reproduces the

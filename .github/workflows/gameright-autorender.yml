@@ -3,7 +3,8 @@
 #
 # On every push to the default branch this workflow re-renders the
 # tree's generated surfaces (today: the roadmap's ROADMAP.md, README
-# block and roadmap-badge.json) and commits any changes back; a run
+# block and roadmap-badge.json, and the code map's tick coverage,
+# reconciled by `doc code-map sync`) and commits any changes back; a run
 # that changes nothing no-ops, which is also what stops the
 # workflow's own push from looping. Each run renders twice and
 # commits only when the second pass changes nothing further — the

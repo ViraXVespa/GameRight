@@ -49,7 +49,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 43617,
+    "bytes": 44096,
     "raises": [
       {
         "from": 36981,
@@ -68,6 +68,12 @@
         "to": 43617,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 43617,
+        "to": 44096,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
       }
     ]
   },
@@ -449,7 +455,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 36887,
+    "bytes": 36895,
     "raises": [
       {
         "from": 31698,
@@ -636,6 +642,12 @@
         "to": 36887,
         "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
         "issue": "#728"
+      },
+      {
+        "from": 36887,
+        "to": 36895,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
       }
     ]
   },
@@ -1080,23 +1092,29 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/watchact.py",
-  "bytes": 32020,
-  "raises": [
-   {
-    "from": null,
-    "to": 22722,
-    "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
-    "issue": "#654"
-   },
-   {
-    "from": 22722,
-    "to": 32020,
-    "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
-    "issue": "#669"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/watchact.py",
+    "bytes": 39438,
+    "raises": [
+      {
+        "from": null,
+        "to": 22722,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 22722,
+        "to": 32020,
+        "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
+        "issue": "#669"
+      },
+      {
+        "from": 32020,
+        "to": 39438,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/watchverdict.py",
   "bytes": 25945,
@@ -1127,6 +1145,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-core/tests/test_autorender_run.py",
+    "bytes": 10087,
+    "raises": [
+      {
+        "from": null,
+        "to": 10087,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_changelog.py",
   "bytes": 74300,
@@ -1860,50 +1890,62 @@
   ]
  },
  {
-  "path": "packages/gameright-core/tests/test_watchact.py",
-  "bytes": 17946,
-  "raises": [
-   {
-    "from": null,
-    "to": 14565,
-    "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
-    "issue": "#654"
-   },
-   {
-    "from": 14565,
-    "to": 17361,
-    "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
-    "issue": "#669"
-   },
-   {
-    "from": 17361,
-    "to": 17946,
-    "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
-    "issue": "#701"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_watchact.py",
+    "bytes": 26084,
+    "raises": [
+      {
+        "from": null,
+        "to": 14565,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 14565,
+        "to": 17361,
+        "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
+        "issue": "#669"
+      },
+      {
+        "from": 17361,
+        "to": 17946,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
+      },
+      {
+        "from": 17946,
+        "to": 26084,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
+      }
+    ]
+  },
  {
-  "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
-  "bytes": 43565,
-  "raises": [
-   {
-    "from": 42032,
-    "to": 42641,
-    "reason": "Trace G code-map advice and Trace F generated changelog example add lines under the cap bank; both are issue #539's in-scope string corrections",
-    "issue": "#539"
-   },
-   {
-    "from": 42641,
-    "to": 43565,
-    "reason": "Issue #585: the empty-map refusal wording in codemap.py (shared _no_rows_refusal helper for patch and sweep) and its mandated wording pins in test_codemap.py; prose trimmed and the two refusal sites factored before banking the remainder.",
-    "issue": "#585"
-   }
-  ]
- },
+    "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
+    "bytes": 45788,
+    "raises": [
+      {
+        "from": 42032,
+        "to": 42641,
+        "reason": "Trace G code-map advice and Trace F generated changelog example add lines under the cap bank; both are issue #539's in-scope string corrections",
+        "issue": "#539"
+      },
+      {
+        "from": 42641,
+        "to": 43565,
+        "reason": "Issue #585: the empty-map refusal wording in codemap.py (shared _no_rows_refusal helper for patch and sweep) and its mandated wording pins in test_codemap.py; prose trimmed and the two refusal sites factored before banking the remainder.",
+        "issue": "#585"
+      },
+      {
+        "from": 43565,
+        "to": 45788,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-    "bytes": 16247,
+    "bytes": 16609,
     "raises": [
       {
         "from": 14614,
@@ -1922,6 +1964,12 @@
         "to": 16247,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 16247,
+        "to": 16609,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
       }
     ]
   },
@@ -1994,17 +2042,23 @@
     "bytes": 21780
   },
  {
-  "path": "packages/gameright-doc/tests/test_codemap.py",
-  "bytes": 42496,
-  "raises": [
-   {
-    "from": 40634,
-    "to": 42496,
-    "reason": "Issue #585: the empty-map refusal wording in codemap.py (shared _no_rows_refusal helper for patch and sweep) and its mandated wording pins in test_codemap.py; prose trimmed and the two refusal sites factored before banking the remainder.",
-    "issue": "#585"
-   }
-  ]
- },
+    "path": "packages/gameright-doc/tests/test_codemap.py",
+    "bytes": 42977,
+    "raises": [
+      {
+        "from": 40634,
+        "to": 42496,
+        "reason": "Issue #585: the empty-map refusal wording in codemap.py (shared _no_rows_refusal helper for patch and sweep) and its mandated wording pins in test_codemap.py; prose trimmed and the two refusal sites factored before banking the remainder.",
+        "issue": "#585"
+      },
+      {
+        "from": 42496,
+        "to": 42977,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-doc/tests/test_doc.py",
     "bytes": 52476
