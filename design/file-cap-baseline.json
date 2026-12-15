@@ -959,17 +959,31 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/definitions/prove.py",
-    "bytes": 10216
+    "bytes": 11204,
+    "raises": [
+      {
+        "from": 10216,
+        "to": 11204,
+        "reason": "Issue #549: warnscan's run-selection surface (areas/list/repeat/out-md, scoped-save merge) lands in gates.py with its pins in test_gates.py and the new args in definitions/prove.py \u2014 the growth is the feature itself, in the files that already carry warnscan",
+        "issue": "#549"
+      }
+    ]
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/gates.py",
-    "bytes": 46284,
+    "bytes": 58209,
     "raises": [
       {
         "from": 46156,
         "to": 46284,
         "reason": "#580: the not-a-project token fix (2-line comment + longer field key in gates.py; the distinctness test pins in test_gates.py)",
         "issue": "#580"
+      },
+      {
+        "from": 46284,
+        "to": 58209,
+        "reason": "Issue #549: warnscan's run-selection surface (areas/list/repeat/out-md, scoped-save merge) lands in gates.py with its pins in test_gates.py and the new args in definitions/prove.py \u2014 the growth is the feature itself, in the files that already carry warnscan",
+        "issue": "#549"
       }
     ]
   },
@@ -1011,13 +1025,19 @@
   },
   {
     "path": "packages/gameright-godot/tests/test_gates.py",
-    "bytes": 33000,
+    "bytes": 46204,
     "raises": [
       {
         "from": 32377,
         "to": 33000,
         "reason": "#580: the not-a-project token fix (2-line comment + longer field key in gates.py; the distinctness test pins in test_gates.py)",
         "issue": "#580"
+      },
+      {
+        "from": 33000,
+        "to": 46204,
+        "reason": "Issue #549: warnscan's run-selection surface (areas/list/repeat/out-md, scoped-save merge) lands in gates.py with its pins in test_gates.py and the new args in definitions/prove.py \u2014 the growth is the feature itself, in the files that already carry warnscan",
+        "issue": "#549"
       }
     ]
   },
