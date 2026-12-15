@@ -23,7 +23,28 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 - singles: verify-and-merge: 3 run(s); median total tokens 372533 over 3 completed runs.
 - singles: write-changelog-entry: 3 run(s); median total tokens 492305 over 3 completed runs.
 
+## Pack: prove
+
+### prove-composite — configuration: prove-modified
+
+- with-pack: 3 run(s); 0 of 3 runs complete.
+- singles: add-prove-case: 3 run(s); 0 of 3 runs complete.
+- singles: resolve-dupes: 3 run(s); median total tokens 983742 over 3 completed runs.
+- singles: stand-up-prove-coverage: 3 run(s); 1 of 3 runs complete.
+- singles: sweep-docs-budget: 3 run(s); 2 of 3 runs complete.
+
+### prove-composite — configuration: unmodified
+
+- with-pack: 3 run(s); 0 of 3 runs complete.
+- without-pack: 3 run(s); 0 of 3 runs complete.
+- singles: add-prove-case: 3 run(s); 0 of 3 runs complete.
+- singles: resolve-dupes: 3 run(s); median total tokens 687925 over 3 completed runs.
+- singles: stand-up-prove-coverage: 3 run(s); 0 of 3 runs complete.
+- singles: sweep-docs-budget: 3 run(s); median total tokens 871500 over 3 completed runs.
+
 ## Drain (fixed probe set v1)
 
 - landing (resident): median total tokens 262980 over 6 runs; bleed incidents 0.
 - landing (absent): median total tokens 199521 over 3 runs; bleed incidents 0.
+- prove (resident): median total tokens 195361 over 6 runs; bleed incidents 0.
+- prove (absent): median total tokens 136586 over 3 runs; bleed incidents 0.
