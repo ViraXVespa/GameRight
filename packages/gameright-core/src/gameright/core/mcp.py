@@ -293,6 +293,7 @@ ACCESS: dict[str, object] = {
     # a call a server caller may make by naming a tree.
     "status about": "read",
     "status active-check": "read",
+    "status bullets-gather": "read",
     "status bot-status": lambda a: not _flag(a, "dry_run"),
     "status claims-check": "read",
     "status decisions-check": "read",

@@ -55,7 +55,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 67293,
+    "bytes": 68416,
     "raises": [
       {
         "from": 35011,
@@ -170,6 +170,12 @@
         "to": 67293,
         "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py; re-banked after the #635 merge took main's re-derived baseline",
         "issue": "#616"
+      },
+      {
+        "from": 67293,
+        "to": 68416,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
       }
     ]
   },
@@ -287,7 +293,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 34635,
+    "bytes": 34672,
     "raises": [
       {
         "from": 31698,
@@ -354,6 +360,12 @@
         "to": 34635,
         "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py; re-banked after the #635 merge took main's re-derived baseline",
         "issue": "#616"
+      },
+      {
+        "from": 34635,
+        "to": 34672,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
       }
     ]
   },
@@ -488,6 +500,18 @@
     "bytes": 21896
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/statusbullets.py",
+    "bytes": 23116,
+    "raises": [
+      {
+        "from": null,
+        "to": 23116,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
     "bytes": 28601
   },
@@ -555,7 +579,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 101269,
+    "bytes": 103199,
     "raises": [
       {
         "from": 98532,
@@ -574,6 +598,12 @@
         "to": 101269,
         "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
         "issue": "#615"
+      },
+      {
+        "from": 101269,
+        "to": 103199,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
       }
     ]
   },
@@ -679,7 +709,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12907,
+    "bytes": 12989,
     "raises": [
       {
         "from": 12127,
@@ -740,6 +770,12 @@
         "to": 12907,
         "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py; re-banked after the #635 merge took main's re-derived baseline",
         "issue": "#616"
+      },
+      {
+        "from": 12907,
+        "to": 12989,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
       }
     ]
   },
@@ -932,6 +968,18 @@
         "to": 16870,
         "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
         "issue": "#566"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusbullets.py",
+    "bytes": 17534,
+    "raises": [
+      {
+        "from": null,
+        "to": 17534,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
       }
     ]
   },
