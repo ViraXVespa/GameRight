@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 140 commands · sha256: 7467e8153d602ade5ee5556131b38228df7fa0cf49ea71e2f3acab01c5da64e0
+Producer: gameright 0.3.2 · registry: 141 commands · sha256: 85df954bba5151b00c173abc46b58ecb6f906c2b9ec6f840a7f1e7b7f2068f9d
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -751,6 +751,18 @@ Arguments:
 - `--gutter` (option, int, default 18) — Gap between stacked panels in px.
 - `--font` (option, str, default ) — Bold Font file (default: the first Liberation/DejaVu/Noto font found).
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
+
+### `gameright media capture-review-media`
+
+Capture a build's pages for visual review: every HTML page under the build tree, photographed full-page at both widths (wide 1440x900, narrow 390x844) in a headless browser over a local serving, filed as one stamped set per build head — the standing capture a review step invokes instead of staffing screenshots by hand.
+
+Arguments:
+
+- `--build` (option, str, required) — The build head (or state name) the captures are of: it names the set's folder under --out and is stamped on every capture and the set's manifest. When the build tree is a git checkout, a head given as a sha must match the tree's HEAD — captures never carry a stamp the tree does not bear.
+- `--widths` (option, str, default both) — The widths to capture at: both (1440x900 and 390x844, the house's witness widths), wide only, or narrow only (default: both).
+- `--out` (option, str) — The review folder the per-head sets land in (default: <root>/_logs/capture-review-media).
+- `--wait` (option, int, default 1000) — Milliseconds to let each page settle after its load before its capture (default: 1000).
+- `--root` (option, str) — Tree to look in (default: the working directory's project tree).
 
 ### `gameright media clip`
 

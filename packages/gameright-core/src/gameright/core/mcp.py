@@ -191,11 +191,14 @@ ACCESS: dict[str, object] = {
     # seqextract writes the stills it extracts; joincheck and
     # freezescan only read (verifiers, like audiocheck); the
     # panel-book letterer and composer always write (lettered
-    # panels and their manifest; pages, the PDF and the data model).
+    # panels and their manifest; pages, the PDF and the data model);
+    # capture-review-media writes its capture set (the page PNGs
+    # and the set's manifest).
     "media about": "read",
     "media animatic": "write",
     "media audiocheck": "read",
     "media book": "write",
+    "media capture-review-media": "write",
     "media clip": lambda a: _value(a, "op") != "info",
     "media composite": lambda a: not _value(a, "verify"),
     "media frames": "write",

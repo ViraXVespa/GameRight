@@ -407,7 +407,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 36307,
+    "bytes": 36446,
     "raises": [
       {
         "from": 31698,
@@ -546,6 +546,12 @@
         "to": 36307,
         "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
         "issue": "#639"
+      },
+      {
+        "from": 36307,
+        "to": 36446,
+        "reason": "media capture-review-media registration: the MCP access entry grows core/mcp.py and the media registry pin grows tests/test_media.py",
+        "issue": "#641"
       }
     ]
   },
@@ -2013,13 +2019,19 @@
   },
   {
     "path": "packages/gameright-media/tests/test_media.py",
-    "bytes": 119177,
+    "bytes": 119214,
     "raises": [
       {
         "from": 119166,
         "to": 119177,
         "reason": "issue #698: the seqframes stderr close and the get_flattened_data migration lengthen these files; growth is the fix itself, banked at landing",
         "issue": "#698"
+      },
+      {
+        "from": 119177,
+        "to": 119214,
+        "reason": "media capture-review-media registration: the MCP access entry grows core/mcp.py and the media registry pin grows tests/test_media.py",
+        "issue": "#641"
       }
     ]
   },

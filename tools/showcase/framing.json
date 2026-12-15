@@ -180,6 +180,9 @@
     "media book": {
       "produces": "The composed book: one page image per page — panels stacked at the page width between margins and gutters, black borders, the page number in the footer — a PDF of the pages, and the shared data model written beside them (the manifest naming every panel image, the pages map, the dwell map when given): a complete input set for media animatic."
     },
+    "media capture-review-media": {
+      "produces": "The build's review set: one folder per build head holding a full-page PNG of every HTML page in the build tree at both witness widths (1440x900 and 390x844), each capture stamped with the head it was taken from, plus the set's manifest — the fresh, complete evidence a visual-review step reads instead of screenshots staffed by hand."
+    },
     "media clip": {
       "examples": [
         "media-clip-info"
