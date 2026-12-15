@@ -42,7 +42,22 @@ point):
   the declaration still admits it: the ``prove prove``
   umbrella over the tree's ruleset and cases, selected
   over the working tree the way the umbrella itself
-  selects, its case verdicts landing in the same ledger.
+  selects, its case verdicts landing in the same ledger
+  — plus the landing check at the finish, the interim
+  binding's second half (#552 §3; the half S5 carried as
+  a named remainder, bound by issue #658): when the tree
+  carries a landing declaration — resolved exactly as
+  ``status landing-check`` resolves its own — the step
+  runs that gate over the tree after the umbrella, and
+  the step's verdict composes both halves: each half's
+  RESULT stands on the record, and a FAIL in either
+  fails the step with the failing half named. A tree
+  with no landing declaration runs the umbrella alone,
+  and the record names the absence plainly — no landing
+  verdict is fabricated over a tree that declares
+  nothing, and a declaration that cannot be read or
+  cannot run stands as the landing half's FAIL, never
+  its pass.
 
 **The verdicts artefact is read back from the ledger.**
 The step's product (``flow-runs/<run-id>/verdicts.md``)
@@ -122,7 +137,14 @@ from .flowrun import (
 )
 from .flowsteps import _input_lines, _inputs_summary, _resolve_input
 from .found import _clip, _git, _rel
-from .statuspacket import _iso
+from .statuslanding import LANDING_REL, run_landing_check
+from .statuspacket import (
+    DEFAULT_REQUESTER,
+    _iso,
+    load_config,
+    resolve_watch,
+)
+from .statusreport import _resolve
 
 VERDICTS_NAME = "verdicts.md"
 PROVE_IMPLS = ("prove-cases", "prove-umbrella")
@@ -577,6 +599,8 @@ def _finish(
     failed_classes: list[str],
     extra_lines: list[str] | None = None,
     attempt: int = 1,
+    detail_suffix: str = "",
+    extra_fields: dict | None = None,
 ) -> tuple[str, list[str], dict, dict]:
     """Seal the verdicts artefact and the record entry:
     the step ran its binding, and the outcome word is the
@@ -584,7 +608,12 @@ def _finish(
     or UNPROVED. A rerun (attempt 2, the corrective
     edit's) seals its own artefact beside attempt 1's and
     carries the reentry denomination: the attempt-1
-    verdicts artefact it answers."""
+    verdicts artefact it answers. ``detail_suffix`` and
+    ``extra_fields`` are the composition seams: a binding
+    whose verdict composes halves (the interim binding's
+    landing finish) appends its halves' standing to the
+    entry's detail and record beside the outcome, in its
+    own words."""
     run_id = record["run"]
     text = _verdicts_text(
         record, binding, change_line, case_lines, coverage_line,
@@ -618,6 +647,8 @@ def _finish(
         f"{counts['skipped']} recorded skipped — outcome "
         f"{outcome}"
     )
+    if detail_suffix:
+        detail += detail_suffix
     if failed_classes:
         detail += f" (failed classes: {', '.join(failed_classes)})"
     if attempt >= 2 and outcome == "FAIL":
@@ -631,6 +662,8 @@ def _finish(
         "outcome": outcome,
         "cases": counts,
     }
+    if extra_fields:
+        extra.update(extra_fields)
     if zeros:
         extra["coverage"] = zeros
     if failed_classes:
@@ -888,6 +921,97 @@ def _run_cases(
     )
 
 
+def _landing_declaration(root: Path) -> tuple[Path | None, list[str]]:
+    """(declaration, problems): the tree's landing
+    declaration, resolved exactly as ``status
+    landing-check`` resolves its own — the status
+    config's ``landing:`` path (the default requester's
+    profile layered over the top level), else
+    design/landing.yaml standing in the tree. A status
+    config that cannot be read gives its problems back:
+    the declaration such a config might name cannot be
+    ruled out, so the half stands unreadable on the
+    caller's record, never absent by default."""
+    config, problems = load_config(root)
+    if problems:
+        return None, problems
+    watch = resolve_watch(config, DEFAULT_REQUESTER, None, "", "")
+    if watch.landing:
+        return _resolve(root, watch.landing), []
+    if (root / LANDING_REL).is_file():
+        return root / LANDING_REL, []
+    return None, []
+
+
+def _landing_half(root: Path, moment: datetime) -> dict:
+    """The interim binding's landing half over this tree:
+    {state, result, lines, record} — the gate's own run,
+    whole, when a declaration stands; the named absence
+    when none does. ``result`` is the gate's RESULT word
+    (PASS / FAIL) or None when no gate ran; ``record`` is
+    what stands in the step's record entry under
+    ``landing``. The halves compose in _run_umbrella,
+    never in here. A declaration the gate cannot read or
+    run (a malformed declaration, an unrunnable entry, a
+    configured path that does not stand) comes back in
+    the gate's own states with its FAIL: the half that
+    did not pass is never dressed as one."""
+    declared, problems = _landing_declaration(root)
+    if problems:
+        return {
+            "state": "unreadable",
+            "result": "FAIL",
+            "lines": [
+                "the landing check at the finish: NOT "
+                "RUN — design/status.yaml could not be "
+                "read, so no landing declaration could "
+                "be resolved:",
+                *(f"  {problem}" for problem in problems),
+                "the landing half stands unreadable — "
+                "not passed, and not absent: the config "
+                "a declaration's path may live in did "
+                "not read.",
+            ],
+            "record": {"state": "unreadable", "result": "FAIL"},
+        }
+    if declared is None:
+        return {
+            "state": "absent",
+            "result": None,
+            "lines": [
+                "the landing check at the finish: none — "
+                "the tree declares no landing checks (no "
+                "landing: path in design/status.yaml, and "
+                f"{LANDING_REL} does not stand in the "
+                "tree), so the interim binding's finish "
+                "is the umbrella alone; no landing "
+                "verdict stands, and none is dressed as "
+                "a pass"
+            ],
+            "record": {"state": "absent"},
+        }
+    found, _detail = run_landing_check(declared, root, now=moment)
+    fields = found.fields
+    return {
+        "state": fields["state"],
+        "result": found.status,
+        "lines": [
+            "the landing check at the finish (the gate's "
+            "own face, over the tree's declared checks):",
+            *found.lines,
+        ],
+        "record": {
+            "state": fields["state"],
+            "result": found.status,
+            "checks": fields["checks"],
+            "passed": fields["passed"],
+            "missed": fields["missed"],
+            "unrunnable": fields["unrunnable"],
+            "config": fields["config"],
+        },
+    }
+
+
 def _run_umbrella(
     root: Path,
     record: dict,
@@ -925,14 +1049,52 @@ def _run_umbrella(
         else "FAIL" if found.status == "FAIL"
         else "UNPROVED"
     )
+    umbrella_outcome = outcome
+    landing = _landing_half(root, moment)
+    if landing["result"] == "FAIL":
+        outcome = "FAIL"
     case_lines = [
         "the umbrella's own face (its checks and its "
         "cases, over the working tree):",
         *found.lines,
+        "",
+        *landing["lines"],
     ]
     coverage_line, zeros = _coverage_state(tools, root)
     failed_classes = list(fields.get("failed_classes") or [])
-    return _finish(
+    extra_lines = [
+        "  binding note: prove-umbrella is the interim "
+        "binding — #545's runner has landed, and a "
+        "declaration naming prove-cases binds to it "
+        "directly"
+    ]
+    if landing["state"] == "absent":
+        detail_suffix = (
+            "; the landing check at the finish: none "
+            "declared — the finish ran the umbrella alone"
+        )
+    else:
+        detail_suffix = (
+            f"; the landing check at the finish: "
+            f"{landing['result']} (state {landing['state']})"
+        )
+        if landing["result"] == "FAIL":
+            if umbrella_outcome == "FAIL":
+                named = (
+                    "both halves failed the step: the "
+                    "umbrella's verdict and the landing "
+                    "check's verdict each stand FAIL above"
+                )
+            else:
+                named = (
+                    "the landing half failed the step: "
+                    f"the umbrella stands {umbrella_outcome}, "
+                    "and the step's verdict composes both "
+                    "halves"
+                )
+            extra_lines.append(f"  {named}")
+            detail_suffix += f" — {named.split(':')[0]}"
+    status, lines, out_fields, record = _finish(
         root, record, step, moment, inputs,
         binding="prove-umbrella",
         change_line=(
@@ -949,14 +1111,15 @@ def _run_umbrella(
             "cases": int(fields.get("cases", 0)),
         },
         failed_classes=failed_classes,
-        extra_lines=[
-            "  binding note: prove-umbrella is the interim "
-            "binding — #545's runner has landed, and a "
-            "declaration naming prove-cases binds to it "
-            "directly"
-        ],
+        extra_lines=extra_lines,
+        extra_fields={"landing": landing["record"]},
+        detail_suffix=detail_suffix,
         attempt=attempt,
     )
+    out_fields["landing_state"] = landing["state"]
+    if landing["result"]:
+        out_fields["landing_result"] = landing["result"]
+    return status, lines, out_fields, record
 
 
 # ---------------------------------------------------------------------------
