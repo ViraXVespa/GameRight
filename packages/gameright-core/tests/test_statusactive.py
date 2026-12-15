@@ -20,7 +20,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from gameright.core import definitions, found, mcp, statusactive, statuspacket
+from gameright.core import definitions, found, mcp, statusactive, statuspacket, statustool
 from gameright.core.registry import Context, Registry
 from gameright.core.contract import Reporter
 from gameright.core.statusactive import (
@@ -86,9 +86,21 @@ class FakeGh:
         return json.dumps(data)
 
 
+def _current_published(dist):
+    """The PyPI seam's fixture (issue #566): the running build
+    is the current published release, so packet builds in this
+    suite never touch the network and the tool section's state
+    is deterministic."""
+    return {
+        "latest": statustool.__version__,
+        "versions": [statustool.__version__],
+    }
+
 def patched(gh):
-    return mock.patch.object(found, "_gh", gh), mock.patch.object(
-        statuspacket, "_gh_on_path", lambda: True
+    return (
+        mock.patch.object(found, "_gh", gh),
+        mock.patch.object(statuspacket, "_gh_on_path", lambda: True),
+        mock.patch.object(statustool, "_pypi_read", _current_published),
     )
 
 
@@ -137,8 +149,8 @@ def check_tree(config=CONFIG, checkpoint=CHECKPOINT):
 def run_check(root, gh, **kwargs):
     kwargs.setdefault("now", NOW)
     kwargs.setdefault("requester", "hub")
-    gh_patch, path_patch = patched(gh)
-    with gh_patch, path_patch:
+    gh_patch, path_patch, pypi_patch = patched(gh)
+    with gh_patch, path_patch, pypi_patch:
         return run_active_check(root, **kwargs)
 
 
@@ -405,8 +417,8 @@ class StandaloneTests(unittest.TestCase):
         args = SimpleNamespace(root=str(root), requester="hub", repo=None)
         stream = io.StringIO()
         ctx = Context(command, args, Reporter(stream), registry)
-        gh_patch, path_patch = patched(FakeGh(prs={"acme/widgets": [pr(10)]}))
-        with gh_patch, path_patch:
+        gh_patch, path_patch, pypi_patch = patched(FakeGh(prs={"acme/widgets": [pr(10)]}))
+        with gh_patch, path_patch, pypi_patch:
             status, fields = statusactive.active_check(ctx)
         self.assertEqual(status, "PASS")
         self.assertEqual(fields["state"], "match")
@@ -416,8 +428,8 @@ class PacketSectionTests(unittest.TestCase):
     def test_plain_packet_carries_no_section(self):
         tmp, root = make_tree({"design/status.yaml": CONFIG})
         self.addCleanup(tmp.cleanup)
-        gh_patch, path_patch = patched(FakeGh())
-        with gh_patch, path_patch:
+        gh_patch, path_patch, pypi_patch = patched(FakeGh())
+        with gh_patch, path_patch, pypi_patch:
             _found, packet = build_packet(root, requester="hub", now=NOW)
         self.assertNotIn("active_work", packet)
 
@@ -425,8 +437,8 @@ class PacketSectionTests(unittest.TestCase):
         tmp, root = make_tree({"design/status.yaml": CONFIG})
         self.addCleanup(tmp.cleanup)
         gh = FakeGh(prs={"acme/widgets": [pr(10)]})
-        gh_patch, path_patch = patched(gh)
-        with gh_patch, path_patch:
+        gh_patch, path_patch, pypi_patch = patched(gh)
+        with gh_patch, path_patch, pypi_patch:
             _found, packet = build_packet(
                 root, requester="hub", now=NOW,
                 active_work=[("widgets", "Wiring the status report")],

@@ -23,7 +23,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from gameright.core import definitions, found, mcp, statusclaims, statuspacket
+from gameright.core import definitions, found, mcp, statusclaims, statuspacket, statustool
 from gameright.core.registry import Context, Registry
 from gameright.core.contract import Reporter
 from gameright.core.statusclaims import (
@@ -89,9 +89,21 @@ class FakeGh:
         return json.dumps(data)
 
 
+def _current_published(dist):
+    """The PyPI seam's fixture (issue #566): the running build
+    is the current published release, so packet builds in this
+    suite never touch the network and the tool section's state
+    is deterministic."""
+    return {
+        "latest": statustool.__version__,
+        "versions": [statustool.__version__],
+    }
+
 def patched(gh):
-    return mock.patch.object(found, "_gh", gh), mock.patch.object(
-        statuspacket, "_gh_on_path", lambda: True
+    return (
+        mock.patch.object(found, "_gh", gh),
+        mock.patch.object(statuspacket, "_gh_on_path", lambda: True),
+        mock.patch.object(statustool, "_pypi_read", _current_published),
     )
 
 
@@ -452,8 +464,8 @@ def check_tree(config=CONFIG):
 def run_check(root, gh, **kwargs):
     kwargs.setdefault("now", NOW)
     kwargs.setdefault("requester", "hub")
-    gh_patch, path_patch = patched(gh)
-    with gh_patch, path_patch:
+    gh_patch, path_patch, pypi_patch = patched(gh)
+    with gh_patch, path_patch, pypi_patch:
         return run_claims_check(root, **kwargs)
 
 
@@ -574,8 +586,8 @@ class StandaloneTests(unittest.TestCase):
         args = SimpleNamespace(root=str(root), requester="hub", repo=None)
         stream = io.StringIO()
         ctx = Context(command, args, Reporter(stream), registry)
-        gh_patch, path_patch = patched(FakeGh())
-        with gh_patch, path_patch:
+        gh_patch, path_patch, pypi_patch = patched(FakeGh())
+        with gh_patch, path_patch, pypi_patch:
             status, fields = statusclaims.claims_check(ctx)
         self.assertEqual(status, "PASS")
         self.assertEqual(fields["state"], "clean")
@@ -647,8 +659,8 @@ class PacketSectionTests(unittest.TestCase):
     def test_plain_packet_carries_no_claims_section(self):
         tmp, root = make_tree({"design/status.yaml": CONFIG})
         self.addCleanup(tmp.cleanup)
-        gh_patch, path_patch = patched(FakeGh())
-        with gh_patch, path_patch:
+        gh_patch, path_patch, pypi_patch = patched(FakeGh())
+        with gh_patch, path_patch, pypi_patch:
             _found, packet = build_packet(root, requester="hub", now=NOW)
         self.assertNotIn("claims", packet)
 
@@ -669,8 +681,8 @@ class PacketSectionTests(unittest.TestCase):
                 ]
             },
         )
-        gh_patch, path_patch = patched(gh)
-        with gh_patch, path_patch:
+        gh_patch, path_patch, pypi_patch = patched(gh)
+        with gh_patch, path_patch, pypi_patch:
             found, text = build_report(root, requester="hub", now=NOW)
         self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["claims_check"], "clean")
@@ -697,8 +709,8 @@ class PacketSectionTests(unittest.TestCase):
                 ]
             },
         )
-        gh_patch, path_patch = patched(gh)
-        with gh_patch, path_patch:
+        gh_patch, path_patch, pypi_patch = patched(gh)
+        with gh_patch, path_patch, pypi_patch:
             found, text = build_report(root, requester="hub", now=NOW)
         self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["claims_check"], "collision")

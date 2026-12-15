@@ -58,7 +58,14 @@ Beside the watermarks, the state remembers each repo's last-read
 roadmap figures (``roadmaps`` in the same file, written from
 state version 2; a version-1 state reads as an empty memory) —
 the baseline the report renderer's Roadmap Progress delta
-measures from. ``gameright status report``
+measures from. The packet also carries its **tool section**
+(issue #566, ``gameright.core.statustool``): the running
+package's own provenance, the per-repo discipline extended to
+the tool itself — the version that produced the packet and,
+where PyPI's current published figure could be read, its
+distance from current as a named lag (a stated zero when
+current), degrading to a named unknown when the figure could
+not be read, never a fabricated zero. ``gameright status report``
 (``gameright.core.statusreport``) renders the report itself from
 one generated packet, the driver checkpoint's machine-lifted
 Active Work block, and a bullets file. The report's run also
@@ -2184,6 +2191,14 @@ def build_packet(
 
     per_requester = marks.get(watch.requester, {})
     clocks = _clocks(watch, per_requester, moment)
+
+    # The tool section (issue #566): the running package's own
+    # provenance, computed once and carried in the packet and
+    # the summary alike, so the lag is named wherever this
+    # run's output is read.
+    from . import statustool
+
+    tool = statustool.section_for_packet()
     sections: list[dict] = []
     states_by_repo: dict[str, dict] = {}
     read_ok: list[str] = []
@@ -2193,6 +2208,7 @@ def build_packet(
         f"status packet for requester {watch.requester!r} "
         f"({watch.mode} mode, {len(watch.repos)} repo(s))",
         _clock_line(clocks),
+        statustool.section_line(tool),
     ]
     for repo in watch.repos:
         since = _parse_ts(per_requester.get(repo, ""))
@@ -2266,6 +2282,7 @@ def build_packet(
         "mode": watch.mode,
         "generated_at": _iso(moment),
         "clocks": clocks,
+        "tool": tool,
         "repos": sections,
     }
     if active_work is not None:

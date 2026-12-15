@@ -257,13 +257,19 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 67926,
+    "bytes": 69022,
     "raises": [
       {
         "from": 63392,
         "to": 67926,
         "reason": "Issue #538: docs/status.md gains the landing-check section",
         "issue": "#538"
+      },
+      {
+        "from": 67926,
+        "to": 69022,
+        "reason": "Issue #566: docs/status.md gains the packet's tool section in its field-by-field account",
+        "issue": "#566"
       }
     ]
   }

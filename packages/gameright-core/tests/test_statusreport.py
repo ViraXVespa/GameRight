@@ -20,7 +20,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from gameright.core import definitions, found, mcp, statuspacket, statusreport
+from gameright.core import definitions, found, mcp, statuspacket, statusreport, statustool
 from gameright.core.registry import Context, Registry
 from gameright.core.contract import Reporter
 from gameright.core.statuspacket import build_packet
@@ -149,24 +149,36 @@ def read_state(root):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _current_published(dist):
+    """The PyPI seam's fixture (issue #566): the running build
+    is the current published release, so packet builds in this
+    suite never touch the network and the tool section's state
+    is deterministic."""
+    return {
+        "latest": statustool.__version__,
+        "versions": [statustool.__version__],
+    }
+
 def patched(gh):
-    return mock.patch.object(found, "_gh", gh), mock.patch.object(
-        statuspacket, "_gh_on_path", lambda: True
+    return (
+        mock.patch.object(found, "_gh", gh),
+        mock.patch.object(statuspacket, "_gh_on_path", lambda: True),
+        mock.patch.object(statustool, "_pypi_read", _current_published),
     )
 
 
 def run_packet(root, gh, **kwargs):
     kwargs.setdefault("now", NOW)
-    gh_patch, path_patch = patched(gh)
-    with gh_patch, path_patch:
+    gh_patch, path_patch, pypi_patch = patched(gh)
+    with gh_patch, path_patch, pypi_patch:
         return build_packet(root, **kwargs)
 
 
 def run_report(root, gh, **kwargs):
     kwargs.setdefault("now", NOW)
     kwargs.setdefault("requester", "hub")
-    gh_patch, path_patch = patched(gh)
-    with gh_patch, path_patch:
+    gh_patch, path_patch, pypi_patch = patched(gh)
+    with gh_patch, path_patch, pypi_patch:
         return build_report(root, **kwargs)
 
 
@@ -352,6 +364,7 @@ NOW_ISO = "2026-01-16T12:00:00Z"
 GOLDEN = """\
 Time Remaining Until Deadline: 84:00:00
 Time Since Last Report: 156:00:00
+gameright 0.3.2 — the current published release; no lag.
 
 Active Work:
 1 - widgets - Wiring the status report
@@ -447,8 +460,8 @@ class RenderTests(unittest.TestCase):
         stream = io.StringIO()
         out = Reporter(stream)
         ctx = Context(command, args, out, registry)
-        gh_patch, path_patch = patched(clean_gh())
-        with gh_patch, path_patch:
+        gh_patch, path_patch, pypi_patch = patched(clean_gh())
+        with gh_patch, path_patch, pypi_patch:
             status, fields = statusreport.report(ctx)
         self.assertEqual(status, "PASS")
         self.assertEqual(fields["active"], 2)

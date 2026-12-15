@@ -27,7 +27,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from gameright.core import definitions, found, mcp, statusgauges, statuspacket
+from gameright.core import definitions, found, mcp, statusgauges, statuspacket, statustool
 from gameright.core.contract import DEFAULT_MAX_LINES, Reporter
 from gameright.core.registry import Context, Registry
 from gameright.core.statusgauges import (
@@ -150,11 +150,22 @@ def github_api(badge=BADGE_AGREE, repo="acme/widgets", remote=REMOTE_SHA):
     return api
 
 
+def _current_published(dist):
+    """The PyPI seam's fixture (issue #566): the running build
+    is the current published release, so packet builds in this
+    suite never touch the network and the tool section's state
+    is deterministic."""
+    return {
+        "latest": statustool.__version__,
+        "versions": [statustool.__version__],
+    }
+
 def patched(gh):
     return (
         mock.patch.object(found, "_gh", gh),
         mock.patch.object(statuspacket, "_gh_on_path", lambda: True),
         mock.patch.object(statusgauges, "_gh_on_path", lambda: True),
+        mock.patch.object(statustool, "_pypi_read", _current_published),
     )
 
 
@@ -403,8 +414,8 @@ GITHUB_CONFIG = "read: github\nrepos:\n  - acme/widgets\n"
 class StandaloneTests(unittest.TestCase):
     def _run(self, root, gh, **kwargs):
         kwargs.setdefault("now", NOW)
-        gh_patch, packet_path_patch, gauges_path_patch = patched(gh)
-        with gh_patch, packet_path_patch, gauges_path_patch:
+        gh_patch, packet_path_patch, gauges_path_patch, pypi_patch = patched(gh)
+        with gh_patch, packet_path_patch, gauges_path_patch, pypi_patch:
             return run_gauges_check(root, **kwargs)
 
     def test_a_diverged_badge_fails_and_names_both_figures(self):
@@ -537,8 +548,8 @@ class PacketPathTests(unittest.TestCase):
     def _packet(self, gh, **kwargs):
         kwargs.setdefault("now", NOW)
         kwargs.setdefault("repos_override", ["acme/widgets"])
-        gh_patch, packet_path_patch, gauges_path_patch = patched(gh)
-        with gh_patch, packet_path_patch, gauges_path_patch:
+        gh_patch, packet_path_patch, gauges_path_patch, pypi_patch = patched(gh)
+        with gh_patch, packet_path_patch, gauges_path_patch, pypi_patch:
             return build_packet(self.root, **kwargs)
 
     def test_a_plain_packet_carries_no_gauges_section(self):
@@ -622,8 +633,8 @@ class ReportPathTests(unittest.TestCase):
         return tmp, root
 
     def _report(self, root, gh):
-        gh_patch, packet_path_patch, gauges_path_patch = patched(gh)
-        with gh_patch, packet_path_patch, gauges_path_patch:
+        gh_patch, packet_path_patch, gauges_path_patch, pypi_patch = patched(gh)
+        with gh_patch, packet_path_patch, gauges_path_patch, pypi_patch:
             return build_report(root, requester="hub", now=NOW)
 
     def test_the_report_renders_the_gauges_and_carries_fields(self):

@@ -23,7 +23,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from gameright.core import definitions, found, mcp, statuspacket
+from gameright.core import definitions, found, mcp, statuspacket, statustool
 from gameright.core.contract import DEFAULT_MAX_BYTES, DEFAULT_MAX_LINES, Reporter
 from gameright.core.registry import Context, Registry
 from gameright.core.statuspacket import build_packet, roadmap_summary
@@ -119,11 +119,21 @@ def read_state(root):
     return json.loads(path.read_text(encoding="utf-8"))["watermarks"]
 
 
+def _current_published(dist):
+    """The PyPI seam's fixture (issue #566): the running build
+    is the current published release, so packet builds in this
+    suite never touch the network and the tool section's state
+    is deterministic."""
+    return {
+        "latest": statustool.__version__,
+        "versions": [statustool.__version__],
+    }
+
 def run_packet(root, gh, **kwargs):
     kwargs.setdefault("now", NOW)
     with mock.patch.object(found, "_gh", gh), mock.patch.object(
         statuspacket, "_gh_on_path", lambda: True
-    ):
+    ), mock.patch.object(statustool, "_pypi_read", _current_published):
         return build_packet(root, **kwargs)
 
 
