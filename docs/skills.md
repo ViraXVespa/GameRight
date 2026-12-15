@@ -203,6 +203,58 @@ carrying a real declaration and a planted registry
 defect, and the runs stand in the corpus below beside
 their no-skill controls.
 
+## Rendering a status report from the packet
+
+**render-status-report** carries the status report's
+operation: stand in the watching tree, run
+`gameright status packet` once under the requester
+profile the tree's config declares for the report, and
+write the report from that run's packet alone. One run,
+one report — a packet run advances the requester's
+watermarks, so the window a report covers exists exactly
+once, and the skill forbids both the speculative run and
+the second run for the same report. Every line carries
+the packet's provenance (the repo's window, the
+roadmap's named source and derivation state, the
+packet's own clocks); a failed read or an unmeasured
+figure is reported as a named gap rather than smoothed
+into zero movement; and the packet's tool sentence —
+the running version against the published one — rides
+the report as printed. Where the tree wires the report,
+`gameright status report` runs the packet and renders
+the fixed template in one run, and the bullets file is
+the only hand-written input. It ships unmeasured: under
+the prompt-sweep programme's sequencing a skill is swept
+for coherence before it is acceptance-measured, so its
+measurement batch follows the sweeps rather than riding
+this landing.
+
+
+
+
+## Resolving duplicate definitions
+
+**resolve-dupes** carries the duplicate-resolution
+operation: a cluster the dupes sweep (or a duplicate id
+the contracts check) names is a claim to speciate, not an
+instruction to merge. The skill decides which side is
+live from evidence — importers and callers, the
+registry's derivation, history; never size or newness —
+and runs the fork test before touching anything: sides
+that serve different callers, or stand on the tree's
+do-not-merge list, are a fork, left standing and named,
+and confessed to the dupes gate's allow file with the
+reason where the gate demands it. A true dupe is judged
+before it is moved, through `prove extract` where the
+machinery offers it, then resolved at zero behaviour
+loss and proved — the sweep and gate green, the fork's
+row standing as decided. It was measured before it
+shipped, under the skills programme's acceptance
+discipline: on a fixture carrying one exact copy with a
+dead side and one do-not-merge fork, both arms —
+with the skill and without — completed correctly, the
+with-skill arm judging both clusters through
+`prove extract` first; the runs stand in the corpus.
 ## Authoring a code-map row
 
 **author-code-map-row** carries the code map's upkeep
@@ -311,6 +363,27 @@ remedied both failures and closed green, the arms
 standing within noise of each other on the
 self-naming species the fixture exercised, and the
 runs stand in the corpus below.
+
+## Attaching and verifying the MCP server
+
+**attach-and-verify-mcp** carries the MCP attachment's
+verification: launch `gameright doc mcp`, read the
+`gameright_server` root's `server_info` answer for what
+it actually says — name, version, surface, roots —
+compare its version against the tree's own, check the
+served catalogue (`tools/list` and `orient`'s per-root
+op counts) against the tree's generated
+`generated/mcp_tools.json`, and prove dispatch with one
+read-class call, never a write-class probe. The surface
+must read `roots-actions`; a version or catalogue
+mismatch is named as the version lag it is, never
+reconciled by trusting one side silently, and the
+server's read-only-by-default posture is part of what
+the report states. It ships unmeasured: under the
+prompt-sweep programme's sequencing a skill is swept
+for coherence before it is acceptance-measured, so its
+measurement batch follows the sweeps rather than riding
+this landing.
 
 ## Where skills live
 
