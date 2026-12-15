@@ -73,7 +73,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 57516,
+    "bytes": 68295,
     "raises": [
       {
         "from": 36981,
@@ -140,12 +140,18 @@
         "to": 57516,
         "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
         "issue": "#739"
+      },
+      {
+        "from": 57516,
+        "to": 68295,
+        "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
+        "issue": "#738"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 15506,
+    "bytes": 16796,
     "raises": [
       {
         "from": 10995,
@@ -188,6 +194,12 @@
         "to": 15506,
         "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
         "issue": "#739"
+      },
+      {
+        "from": 15506,
+        "to": 16796,
+        "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
+        "issue": "#738"
       }
     ]
   },
@@ -1279,7 +1291,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/watchact.py",
-    "bytes": 69370,
+    "bytes": 74783,
     "raises": [
       {
         "from": null,
@@ -1340,6 +1352,12 @@
         "to": 69370,
         "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
         "issue": "#760"
+      },
+      {
+        "from": 69370,
+        "to": 74783,
+        "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
+        "issue": "#738"
       }
     ]
   },
@@ -1375,7 +1393,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 21310,
+    "bytes": 24930,
     "raises": [
       {
         "from": null,
@@ -1412,6 +1430,18 @@
         "to": 21310,
         "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
         "issue": "#739"
+      },
+      {
+        "from": 21310,
+        "to": 24492,
+        "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
+        "issue": "#738"
+      },
+      {
+        "from": 24492,
+        "to": 24930,
+        "reason": "the workflows run tests re-pinned to core-native surfaces (issue #738)",
+        "issue": "#738"
       }
     ]
   },
@@ -1477,7 +1507,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 39594,
+    "bytes": 43691,
     "raises": [
       {
         "from": 34002,
@@ -1496,6 +1526,12 @@
         "to": 39594,
         "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
         "issue": "#739"
+      },
+      {
+        "from": 39594,
+        "to": 43691,
+        "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
+        "issue": "#738"
       }
     ]
   },
@@ -2235,7 +2271,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_watchact.py",
-    "bytes": 66771,
+    "bytes": 72566,
     "raises": [
       {
         "from": null,
@@ -2302,6 +2338,12 @@
         "to": 66771,
         "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
         "issue": "#760"
+      },
+      {
+        "from": 66771,
+        "to": 72566,
+        "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
+        "issue": "#738"
       }
     ]
   },

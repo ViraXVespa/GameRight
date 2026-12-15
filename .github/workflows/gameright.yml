@@ -458,3 +458,14 @@ jobs:
             echo "The prove verdict rests on the tree's build, for the registry reason named above (issue #502)."
           } >> "$GITHUB_STEP_SUMMARY"
           exit 0
+
+  # No workflows job, deliberately (issue #738): the generated
+  # workflows (.github/workflows/gameright.yml and the auto-render
+  # workflow beside it) are derived from the checks this tree
+  # carries, so no PR-time job taxes a change for the committed
+  # copies' freshness — a check-set change carries the generator's
+  # inputs, not its output. The landing machinery regenerates
+  # the pair from the landed tree's own generator (the auto-render,
+  # the watcher's reconcile act) and verifies the regeneration
+  # clean on the landed tree; `gameright setup ci --check` is
+  # the drift read there.
