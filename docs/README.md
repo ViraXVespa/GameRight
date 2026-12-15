@@ -44,6 +44,10 @@ why, and worked examples.
 - [watch.md](watch.md) — the PR watcher: register a PR and
   receive one event when its CI settles green or red,
   instead of polling.
+- [sweep.md](sweep.md) — the public-surface sweep: enumerate
+  a banned text class across a repo's issues, PRs, comments
+  and history, excise the blocks that stand alone, and queue
+  the rest for judgement.
 - [job-cycle.md](job-cycle.md) — the job cycle: Gather,
   Understand, Implement, Prove — the flow a piece of work
   follows in a GameRight tree, from one gather to an honest

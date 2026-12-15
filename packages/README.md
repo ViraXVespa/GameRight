@@ -41,10 +41,11 @@ importable without the `gameright` CLI or the rest of this repo.
   command registry, the tool contract kit, CLI/MCP/catalog
   generation, the CLI framework (this package ships the `gameright`
   / `gr` commands), the external-deps machinery, and the changelog
-  mechanics. Core also serves six groups directly: the whole
+  mechanics. Core also serves seven groups directly: the whole
   setup group (`setup about` / `ci` / `starter`), the whole
   flow group (`flow about` / `check` / `steps`), the whole
-  watch group (`watch register` / `serve`), the status
+  watch group (`watch register` / `serve`), the whole
+  sweep group (`sweep surface`), the status
   group's coordinator half (`status about` / `packet`), and its
   own entries in the prove group (`prove deps`) and the doc group
   (`doc changelog` / `doc mcp`). The foundation every toolset

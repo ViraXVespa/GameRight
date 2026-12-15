@@ -345,6 +345,13 @@ ACCESS: dict[str, object] = {
     "watch reconcile-act": "write",
     "watch label-check": "write",
     "watch serve": "write",
+    # sweep — the public-surface sweep: about reads; surface
+    # edits public surfaces when it applies an excision, so
+    # it is a write even though its queue classes are never
+    # touched and a --dry-run writes nothing — the safe
+    # direction for a read-only default.
+    "sweep about": "read",
+    "sweep surface": "write",
 }
 
 

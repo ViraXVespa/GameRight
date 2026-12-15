@@ -85,7 +85,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 73210,
+    "bytes": 75510,
     "raises": [
       {
         "from": 35011,
@@ -230,6 +230,12 @@
         "to": 73210,
         "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
         "issue": "#665"
+      },
+      {
+        "from": 73210,
+        "to": 75510,
+        "reason": "Issue #676 adds the sweep group: its command definition (definitions.py), its MCP classification (mcp.py), and the federation surface pins (test_federation.py) grow by the new surface they carry.",
+        "issue": "#676"
       }
     ]
   },
@@ -347,7 +353,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 34742,
+    "bytes": 35081,
     "raises": [
       {
         "from": 31698,
@@ -432,6 +438,12 @@
         "to": 34742,
         "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
         "issue": "#665"
+      },
+      {
+        "from": 34742,
+        "to": 35081,
+        "reason": "Issue #676 adds the sweep group: its command definition (definitions.py), its MCP classification (mcp.py), and the federation surface pins (test_federation.py) grow by the new surface they carry.",
+        "issue": "#676"
       }
     ]
   },
@@ -859,7 +871,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13109,
+    "bytes": 13205,
     "raises": [
       {
         "from": 12127,
@@ -938,6 +950,12 @@
         "to": 13109,
         "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
         "issue": "#665"
+      },
+      {
+        "from": 13109,
+        "to": 13205,
+        "reason": "Issue #676 adds the sweep group: its command definition (definitions.py), its MCP classification (mcp.py), and the federation surface pins (test_federation.py) grow by the new surface they carry.",
+        "issue": "#676"
       }
     ]
   },
