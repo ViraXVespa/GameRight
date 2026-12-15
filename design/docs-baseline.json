@@ -193,7 +193,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 31231,
+    "bytes": 33777,
     "raises": [
       {
         "from": 22672,
@@ -230,6 +230,18 @@
         "to": 31231,
         "reason": "issue #588: docs/prove.md gains the case-name grammar paragraph where case ids are taught; trimmed before banking",
         "issue": "#588"
+      },
+      {
+        "from": 31231,
+        "to": 31466,
+        "reason": "issue #561: docs/prove.md states that the file-cap refusal's RESULT line names the remedy",
+        "issue": "#561"
+      },
+      {
+        "from": 31466,
+        "to": 33777,
+        "reason": "Issue #546: the prove manual gains the diff-semantic detectors' section (re-saved over the merged tree after origin/main moved)",
+        "issue": "#546"
       }
     ]
   },

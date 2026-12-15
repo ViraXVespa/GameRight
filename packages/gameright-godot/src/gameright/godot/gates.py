@@ -696,6 +696,121 @@ def _baseline_diff(
     return new_rows, fixed_rows, notes
 
 
+# The scan's areas: the runs a sweep performs, named as the
+# baselines name them. --areas selects among them (the demo's
+# run-selection surface, in this scan's own terms); --list prints
+# the table.
+_WARNSCAN_AREAS: tuple[tuple[str, str], ...] = (
+    ("import", "the headless editor import — the project loaded as "
+               "the editor loads it"),
+    ("boot", "the main scene run headless for 30 frames — the game's "
+             "own startup path; runs only when project.godot "
+             "declares a main scene"),
+)
+
+
+def _warnscan_area_selection(
+    spec: str | None,
+) -> tuple[list[str], Found | None]:
+    """The areas a --areas spec selects, or the refusal for a bad one.
+
+    No spec selects every area. An unknown name — or a spec naming
+    nothing — refuses before anything runs: a sweep scoped to an
+    area that does not exist would scan nothing and call it clean.
+    """
+    names = [name for name, _ in _WARNSCAN_AREAS]
+    if spec is None:
+        return names, None
+    picked = [p for p in re.split(r"[,\s]+", spec.strip()) if p]
+    bad = [p for p in picked if p not in names]
+    if bad or not picked:
+        what = (
+            f"unknown warnscan area(s): {', '.join(bad)}"
+            if bad
+            else "--areas named no areas"
+        )
+        return [], Found(
+            lines=[
+                f"{what} — the scan's areas are {', '.join(names)} "
+                "(see --list). Nothing was run."
+            ],
+            status="FAIL",
+            fields={"error": "unknown-area", "areas": ",".join(bad)},
+        )
+    return [n for n in names if n in picked], None
+
+
+def _bad_repeat(repeat: int) -> Found | None:
+    """The refusal for a --repeat under 1, or None when it is sane."""
+    if repeat >= 1:
+        return None
+    return Found(
+        lines=[
+            f"--repeat must be 1 or more, got {repeat}: a sweep that "
+            "runs zero times scans nothing and would call the silence "
+            "clean. Nothing was run."
+        ],
+        status="FAIL",
+        fields={"error": "bad-repeat", "repeat": repeat},
+    )
+
+
+def _warnscan_document(
+    root: Path,
+    *,
+    status: str,
+    sweeps: list[dict[str, GodotRun]],
+    findings: list[WarnFinding],
+    presence: dict[tuple[str, str, str], int],
+    repeat: int,
+    new_rows: list[dict],
+    fixed_rows: list[dict],
+    notes: list[str],
+    baseline: str | None,
+) -> str:
+    """The findings as a Markdown document (the demo's --out-md):
+    the same facts the report prints, in the form a reader keeps."""
+    out = [
+        f"# warnscan findings — {root}",
+        "",
+        f"- verdict: {status}",
+        f"- sweeps: {repeat}",
+        "- runs: " + "; ".join(
+            ", ".join(f"{name} {run.status}" for name, run in sweep.items())
+            for sweep in sweeps
+        ),
+        f"- findings: {len(findings)} distinct "
+        f"({sum(f.count for f in findings)} lines)",
+        "",
+        "## Findings",
+        "",
+    ]
+    if findings:
+        out += ["| kind | finding | site | lines |"
+                + (" sweeps |" if repeat > 1 else ""),
+                "| --- | --- | --- | --- |" + (" --- |" if repeat > 1 else "")]
+        for f in findings:
+            row = (
+                f"| {f.kind} | {f.msg[:140].replace('|', '/')} "
+                f"| {f.site} | {f.count} |"
+            )
+            if repeat > 1:
+                row += f" {presence.get(f.key, 0)} of {repeat} |"
+            out.append(row)
+    else:
+        out.append("No findings.")
+    if baseline:
+        out += ["", f"## Baseline diff (vs {baseline})", ""]
+        out += [f"NEW\t{r['area']}\t{r['kind']}\t{r['norm'][:140]}"
+                for r in new_rows]
+        out += [f"FIXED\t{r['area']}\t{r['kind']}\t{r['norm'][:140]}"
+                for r in fixed_rows]
+        if not new_rows and not fixed_rows:
+            out.append("No differences.")
+        out += [f"- {note}" for note in notes]
+    return "\n".join(out) + "\n"
+
+
 def warnscan(
     root: Path,
     *,
@@ -703,41 +818,85 @@ def warnscan(
     save_baseline: str | None = None,
     timeout: int = DEFAULT_SMOKE_TIMEOUT,
     godot: str | None = None,
+    areas: str | None = None,
+    list_areas: bool = False,
+    repeat: int = 1,
+    out_md: str | None = None,
 ) -> Found:
     """Run the project headless, parse its output, diff vs a baseline."""
     if (bad := _negative_timeout(timeout)) is not None:
+        return bad
+    if (bad := _bad_repeat(repeat)) is not None:
         return bad
     root = _resolved(root)
     if not root.is_dir():
         return _missing_root(root, "a project to scan")
     if not (root / "project.godot").is_file():
         return _not_a_project(root, "warnscan")
+    selected, refusal = _warnscan_area_selection(areas)
+    if refusal is not None:
+        return refusal
+    project_text = (root / "project.godot").read_text(encoding="utf-8", errors="replace")
+    has_main = bool(re.search(r"run/main_scene\s*=", project_text))
+    if list_areas:
+        lines = [
+            "warnscan areas — the runs a sweep performs "
+            "(--areas selects among them):",
+        ]
+        lines += [f"{name} — {desc}" for name, desc in _WARNSCAN_AREAS]
+        if not has_main:
+            lines.append(
+                "boot will not run on this tree: project.godot "
+                "declares no main scene."
+            )
+        return Found(
+            lines=lines,
+            fields={"areas": ",".join(name for name, _ in _WARNSCAN_AREAS)},
+        )
     exe = godot_bin(godot)
     if exe is None:
         return _no_godot("warnscan")
 
-    runs: list[tuple[str, GodotRun]] = []
-    imp = _run_godot(
-        exe, root,
-        ["--headless", "--editor", "--import", "--path", str(root), "--quit"],
-        timeout,
-    )
-    runs.append(("import", imp))
-    project_text = (root / "project.godot").read_text(encoding="utf-8", errors="replace")
-    if re.search(r"run/main_scene\s*=", project_text):
-        boot = _run_godot(
-            exe, root,
-            ["--headless", "--audio-driver", "Dummy", "--path", str(root),
-             "--quit-after", "30"],
-            timeout,
-        )
-        runs.append(("boot", boot))
+    # The sweep runs once per repeat (the flakiness pass): each area
+    # runs in every sweep, and the scan reads the union — a finding
+    # seen in any sweep stands in the scan, and its presence count
+    # (in how many sweeps it appeared) names it intermittent when
+    # it did not appear in all of them.
+    sweeps: list[dict[str, GodotRun]] = []
+    for _ in range(repeat):
+        runs: dict[str, GodotRun] = {}
+        if "import" in selected:
+            runs["import"] = _run_godot(
+                exe, root,
+                ["--headless", "--editor", "--import", "--path", str(root),
+                 "--quit"],
+                timeout,
+            )
+        if "boot" in selected and has_main:
+            runs["boot"] = _run_godot(
+                exe, root,
+                ["--headless", "--audio-driver", "Dummy", "--path", str(root),
+                 "--quit-after", "30"],
+                timeout,
+            )
+        sweeps.append(runs)
 
     # Each run is parsed on its own so every finding keeps the area
     # (the run — import, boot) that produced it; baselines are scoped
     # per area, as the demo's were. The report and the no-baseline
     # verdict read the merged list, exactly as the joined parse read.
-    findings_by_area = {name: parse_warn_log(run.text) for name, run in runs}
+    findings_by_area: dict[str, list[WarnFinding]] = {}
+    presence: dict[tuple[str, str, str], int] = {}
+    for runs in sweeps:
+        seen: set[tuple[str, str, str]] = set()
+        for name, run in runs.items():
+            parsed = parse_warn_log(run.text)
+            findings_by_area[name] = _merge_area_findings(
+                {name: findings_by_area.get(name, []), "sweep": parsed}
+            )
+            seen |= {f.key for f in parsed}
+        for key in seen:
+            presence[key] = presence.get(key, 0) + 1
     findings = _merge_area_findings(findings_by_area)
     rows_by_area = {
         name: _baseline_rows(area_findings, name)
@@ -748,17 +907,59 @@ def warnscan(
     for finding in findings:
         by_kind[finding.kind] = by_kind.get(finding.kind, 0) + 1
 
-    lines = [
-        "warnscan: " + ", ".join(f"{name} {run.status}" for name, run in runs),
+    lines: list[str] = []
+    if repeat > 1:
+        for i, runs in enumerate(sweeps, 1):
+            lines.append(
+                f"warnscan sweep {i} of {repeat}: "
+                + ", ".join(f"{name} {run.status}" for name, run in runs.items())
+            )
+    else:
+        lines.append(
+            "warnscan: "
+            + ", ".join(
+                f"{name} {run.status}"
+                for name, run in sweeps[0].items()
+            )
+        )
+    if areas is not None:
+        skipped = [n for n, _ in _WARNSCAN_AREAS if n not in selected]
+        lines.append(
+            "areas: " + ", ".join(selected)
+            + (
+                f" (not scanned: {', '.join(skipped)} — their "
+                "baseline rows are not judged)"
+                if skipped else ""
+            )
+        )
+    if "boot" in selected and not has_main:
+        lines.append(
+            "area boot did not run: project.godot declares no main "
+            "scene (its baseline rows, if any, are not judged)."
+        )
+    lines.append(
         f"findings: {len(findings)} distinct "
         f"({sum(f.count for f in findings)} lines) — "
-        + (", ".join(f"{k}={v}" for k, v in sorted(by_kind.items())) or "none"),
-    ]
+        + (", ".join(f"{k}={v}" for k, v in sorted(by_kind.items())) or "none")
+    )
+    if repeat > 1:
+        intermittent = [f for f in findings if presence.get(f.key, 0) < repeat]
+        lines.append(
+            f"repeat: {repeat} sweeps — "
+            f"{len(findings) - len(intermittent)} finding(s) in every "
+            f"sweep, {len(intermittent)} intermittent"
+        )
     for finding in findings[:15]:
         lines.append(
             f"{finding.kind}\t{finding.msg[:140]}"
             + (f"\t({finding.site})" if finding.site else "")
             + (f"\tx{finding.count}" if finding.count > 1 else "")
+            + (
+                f"\tintermittent: in {presence.get(finding.key, 0)} "
+                f"of {repeat} sweeps"
+                if repeat > 1 and presence.get(finding.key, 0) < repeat
+                else ""
+            )
         )
 
     # A run that died (nonzero exit, or killed on timeout) produced no
@@ -767,7 +968,10 @@ def warnscan(
     # it never actually ran. A dead run fails the scan outright,
     # whatever the findings — or the baseline — say.
     dead = [
-        f"{name} {run.status}" for name, run in runs
+        f"{name} {run.status}"
+        + (f" (sweep {i})" if repeat > 1 else "")
+        for i, sweep in enumerate(sweeps, 1)
+        for name, run in sweep.items()
         if run.timed_out or run.exit_code != 0
     ]
     if dead:
@@ -779,11 +983,48 @@ def warnscan(
 
     new_rows: list[dict] = []
     fixed_rows: list[dict] = []
+    notes: list[str] = []
     if save_baseline:
         target = Path(save_baseline).expanduser()
+        # A save writes the areas this scan ran. When some area did
+        # not run (scoped by --areas, or boot with no main scene to
+        # run), an existing baseline's rows for the uncovered areas
+        # are kept: a partial scan may refresh what it saw, it may
+        # not erase what it did not.
+        uncovered = [
+            name for name, _ in _WARNSCAN_AREAS
+            if name not in findings_by_area
+        ]
+        kept: list[dict] = []
+        if uncovered and target.is_file():
+            try:
+                existing = json.loads(target.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                existing = None
+            if not isinstance(existing, list) or not all(
+                isinstance(r, dict) for r in existing
+            ):
+                return Found(
+                    lines=lines + [
+                        f"baseline at {target} exists but is not "
+                        "readable JSON; this scan did not cover "
+                        f"area(s) {', '.join(uncovered)}, so saving "
+                        "over it would lose their rows. Fix or remove "
+                        "the file, or save to a new path. Nothing "
+                        "was written."
+                    ],
+                    status="FAIL",
+                    fields={"findings": len(findings), "new": 0, "fixed": 0},
+                )
+            kept = [
+                r for r in existing
+                if str(r.get("area") or "") not in findings_by_area
+            ]
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+            target.write_text(
+                json.dumps(kept + rows, indent=1) + "\n", encoding="utf-8"
+            )
         except OSError as exc:
             return Found(
                 lines=lines + [
@@ -793,7 +1034,38 @@ def warnscan(
                 status="FAIL",
                 fields={"findings": len(findings), "new": 0, "fixed": 0},
             )
-        lines.append(f"baseline saved: {target} ({len(rows)} findings)")
+        lines.append(f"baseline saved: {target} ({len(kept) + len(rows)} findings)")
+        if uncovered and kept:
+            lines.append(
+                "scoped save: this scan covered "
+                f"{', '.join(sorted(findings_by_area))}; {len(kept)} "
+                f"row(s) for the area(s) it did not cover "
+                f"({', '.join(uncovered)}) were kept from the "
+                "existing baseline — a partial scan does not erase "
+                "the areas it did not run."
+            )
+        elif uncovered:
+            lines.append(
+                "scoped save: this baseline holds rows for "
+                f"{', '.join(sorted(findings_by_area))} only — "
+                f"{', '.join(uncovered)} "
+                f"{'has' if len(uncovered) == 1 else 'have'} no rows "
+                "in it, so their findings will count as new against "
+                "this baseline."
+            )
+        if repeat > 1:
+            shaky = [
+                r for r in rows
+                if presence.get((r["kind"], r["norm"], r["site"]), 0) < repeat
+            ]
+            if shaky:
+                lines.append(
+                    f"the saved rows are the union over {repeat} "
+                    f"sweeps; {len(shaky)} of them are intermittent "
+                    f"(seen in fewer than {repeat} sweeps) and stand "
+                    "in the baseline — a later scan reports them "
+                    "fixed only when no sweep sees them."
+                )
     if baseline:
         base_path = Path(baseline).expanduser()
         if not base_path.is_file():
@@ -816,13 +1088,19 @@ def warnscan(
                 status="FAIL",
                 fields={"findings": len(findings), "new": 0, "fixed": 0},
             )
-        # FIXED is judged only for areas whose run finished cleanly:
-        # an area that did not run (or died trying) cannot report
-        # fixes — its baseline rows stand unjudged, and the diff
-        # notes say so (demo: rows from areas not run are not FIXED).
+        # FIXED is judged only for areas whose runs finished
+        # cleanly — in every sweep, when the scan repeats: an area
+        # that did not run (or died trying) cannot report fixes —
+        # its baseline rows stand unjudged, and the diff notes say
+        # so (demo: rows from areas not run are not FIXED).
         clean_areas = {
-            name for name, run in runs
-            if not run.timed_out and run.exit_code == 0
+            name
+            for name in findings_by_area
+            if all(
+                not sweep[name].timed_out and sweep[name].exit_code == 0
+                for sweep in sweeps
+                if name in sweep
+            )
         }
         new_rows, fixed_rows, notes = _baseline_diff(
             base_data, rows_by_area, clean_areas
@@ -848,16 +1126,46 @@ def warnscan(
         failed = bool(hard) or bool(dead)
         if hard:
             lines.append(f"{len(hard)} hard finding(s) fail the scan (no baseline given)")
-    return Found(
-        lines=lines,
-        status="FAIL" if failed else "PASS",
-        fields={
-            "findings": len(findings),
-            "new": len(new_rows),
-            "fixed": len(fixed_rows),
-            "godot": str(exe),
-        },
-    )
+    status = "FAIL" if failed else "PASS"
+    fields: dict = {
+        "findings": len(findings),
+        "new": len(new_rows),
+        "fixed": len(fixed_rows),
+        "godot": str(exe),
+    }
+    if areas is not None:
+        fields["areas"] = ",".join(selected)
+    if repeat > 1:
+        fields["repeat"] = repeat
+    if out_md:
+        doc_target = Path(out_md).expanduser()
+        document = _warnscan_document(
+            root,
+            status=status,
+            sweeps=sweeps,
+            findings=findings,
+            presence=presence,
+            repeat=repeat,
+            new_rows=new_rows,
+            fixed_rows=fixed_rows,
+            notes=notes,
+            baseline=baseline,
+        )
+        try:
+            doc_target.parent.mkdir(parents=True, exist_ok=True)
+            doc_target.write_text(document, encoding="utf-8")
+        except OSError as exc:
+            return Found(
+                lines=lines + [
+                    f"findings document could not be written to "
+                    f"{doc_target}: {exc.strerror or exc}"
+                ],
+                status="FAIL",
+                fields=fields,
+            )
+        lines.append(f"findings document: {doc_target}")
+        fields["document"] = str(doc_target)
+    return Found(lines=lines, status=status, fields=fields)
 
 
 # --------------------------------------------------------------------------
@@ -1204,6 +1512,10 @@ def warnscan_cmd(ctx) -> tuple[str, dict]:
             save_baseline=getattr(ctx.args, "save_baseline", None),
             timeout=int(getattr(ctx.args, "timeout", DEFAULT_SMOKE_TIMEOUT) or DEFAULT_SMOKE_TIMEOUT),
             godot=getattr(ctx.args, "godot", None),
+            areas=getattr(ctx.args, "areas", None),
+            list_areas=bool(getattr(ctx.args, "list", False)),
+            repeat=int(getattr(ctx.args, "repeat", 1) or 1),
+            out_md=getattr(ctx.args, "out_md", None),
         ),
     )
 

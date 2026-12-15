@@ -134,7 +134,14 @@ statuses and SAY so — the output names itself source-state,
 UNMEASURED against the board — and ``check`` degrades to INFO
 for the derivation pass rather than failing an offline run or
 silently passing it. A partial read is no read: one unreadable
-cited issue degrades the whole derivation.
+cited issue degrades the whole derivation. When the derivation
+did run, a stale surface's problem line names its cause
+(#563): agreeing with the source as stored, it is stale only
+against board state (the board moved under the branch);
+disagreeing with the source itself, it was staled by the
+branch's own source changes. When the derivation did not run
+the two cannot be told apart, and the line stays plain
+beside the source-state note.
 
 **The label layer** (#465) rides on the same read: the
 taxonomy labels a cited item's issues carry — ``desk:`` and
@@ -3129,6 +3136,32 @@ def _do_render(root: Path, rm: Roadmap) -> Found:
     return _pass(lines, changed=changed)
 
 
+def _stale_problem(subject: str, cause: str | None) -> str:
+    """The stale-render problem line, naming its cause (#563):
+    "board" when the surface still agrees with the source as
+    stored and only board state has moved since the render
+    (rebase + re-render is the whole remedy); "source" when
+    the surface disagrees with the source itself (the render
+    is the author's own to refresh and review); None when the
+    derivation did not run and the two cannot be told apart."""
+    if cause == "board":
+        return (
+            f"{subject} is stale — the board moved under your "
+            "branch: the surfaces agree with the source as "
+            "stored, but board state has moved since the "
+            "render; rebase and run `gameright doc roadmap "
+            "render` — this change did not stale it"
+        )
+    if cause == "source":
+        return (
+            f"{subject} is stale — your change staled the "
+            "render: the source no longer matches the rendered "
+            "surfaces; run `gameright doc roadmap render` and "
+            "review the refreshed surfaces as part of this change"
+        )
+    return f"{subject} is stale: run `gameright doc roadmap render`"
+
+
 def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     """`check`: the format is valid, every item's state has a
     source (citation or manual mark), and the rendered surfaces
@@ -3137,7 +3170,9 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     not. The file↔source comparison stays as the floor; the
     derivation pass is the ceiling, and when it cannot run the
     check degrades to INFO (never a silent PASS over unread
-    reality, never a FAIL for being offline)."""
+    reality, never a FAIL for being offline). A stale surface
+    names its cause when the derivation ran (#563), per
+    `_stale_problem`."""
     problems = roadmap_problems(rm)
     problems += citation_problems(rm)
     # The declared row→door join, checked like the code-map
@@ -3171,7 +3206,14 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
                 current = None
                 problems.append(f"{DOC_REL} is not readable UTF-8 text")
             if current is not None and not _doc_current(current, roadmap_doc(eff)):
-                problems.append(f"{DOC_REL} is stale: run `gameright doc roadmap render`")
+                cause = None
+                if d.live:
+                    cause = (
+                        "board"
+                        if _doc_current(current, roadmap_doc(rm))
+                        else "source"
+                    )
+                problems.append(_stale_problem(DOC_REL, cause))
         if not badge_exists:
             problems.append(f"{BADGE_REL} is missing: run `gameright doc roadmap render`")
         else:
@@ -3181,9 +3223,14 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
                 current_badge = None
                 problems.append(f"{BADGE_REL} is not readable UTF-8 text")
             if current_badge is not None and current_badge != badge_text(eff):
-                problems.append(
-                    f"{BADGE_REL} is stale: run `gameright doc roadmap render`"
-                )
+                cause = None
+                if d.live:
+                    cause = (
+                        "board"
+                        if current_badge == badge_text(rm)
+                        else "source"
+                    )
+                problems.append(_stale_problem(BADGE_REL, cause))
         if span is None:
             problems.append(
                 f"{README_REL} has no {BEGIN} ... {END} block: add the markers "
@@ -3193,8 +3240,16 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
             assert readme_text is not None
             want = "\n".join([BEGIN, readme_block(eff), END])
             if readme_text[span[0]:span[1]] != want:
+                cause = None
+                if d.live:
+                    stored_want = "\n".join([BEGIN, readme_block(rm), END])
+                    cause = (
+                        "board"
+                        if readme_text[span[0]:span[1]] == stored_want
+                        else "source"
+                    )
                 problems.append(
-                    f"{README_REL} roadmap block is stale: run `gameright doc roadmap render`"
+                    _stale_problem(f"{README_REL} roadmap block", cause)
                 )
     if problems:
         found = _problems_found(problems, rm)

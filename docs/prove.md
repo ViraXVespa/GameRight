@@ -235,6 +235,34 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   report one verdict. `--gates`
   adds the runtime gate below (gd-load) when scripts change.
 
+  Among the selected checks are the diff-semantic detectors
+  (issue #546) — the demo's prove judged the diff itself, and
+  these are those judgements as checks, each reading its
+  evidence from the diff and the tree, never from the change's
+  prose about itself. They are umbrella-only (no standalone
+  command), selected on the change set's own shape: any change
+  selects `diff-drift`, a code change selects `diff-claim`, a
+  `.py` change selects `diff-stale`.
+
+  - `diff-drift` — what the diff removed that a surviving file
+    still names: a deleted or renamed-away path, a function
+    defined nowhere in the new tree, an argparse flag, a JSON
+    data key — each finding cites the naming site and its line.
+    Files under a `changelog` or `archives` directory are not
+    scanned for surviving names (the historical record naming
+    a removed thing is the record doing its job), and a naming
+    the tree knows is deliberate is confessed in the ruleset
+    (the diff-drift entry's `allow` list, below).
+  - `diff-claim` — a comment or docstring line the change adds,
+    in a code file, naming a module (a snake_case stem of a
+    `.py` file in the tree) the diff did not touch: the comment
+    claims a relationship the change does not have.
+  - `diff-stale` — a module whose docstring or help text
+    changed, and an untouched dependent that describes it
+    repeating a distinctive token of the new prose in a
+    paragraph naming the module: the dependent's description
+    may now be stale, and the diff did not update it.
+
 ### Size baselines: the ratchet for standing debt
 
 file-cap and the tiered docs-size budget FAIL on standing debt
@@ -273,7 +301,11 @@ The re-save itself enforces the ratchet's "never up" half
 file's new size above its recorded size, a recorded dupe at
 more paths than recorded — or add an entry the baseline never
 recorded is refused in plain words naming the baseline, the
-entry, and the old and new values, and writes nothing. A
+entry, and the old and new values, and writes nothing. The
+refusal's RESULT line names the remedy too — a `remedy` field
+carrying the two flags, or the record shape a malformed
+allowance must take — so the surface an agent reads at the
+point of failure is self-sufficient (issue #561). A
 deliberate raise lands only when the save carries
 `--allow-raise "<reason>"` with `--raise-issue #<issue>`; the
 authorised move is then written onto the entry it authorises
@@ -355,6 +387,11 @@ check, or an empty entry, keeps its default. Each entry takes:
 - `limit: N` — docs-size only: its byte limit for this tree. (The
   caps' limits are not the ruleset's to tune — they already live
   in `design/routes.yaml`'s `file_types`.)
+- `allow: [...]` — diff-drift only: `file|symbol` pairs the
+  check does not report — a surviving naming the tree knows is
+  deliberate, as a test fixture naming the old form to reject
+  it (the demo carried the same confession as `drift_allow` in
+  its rules file).
 - `tiers:` — docs-size only: named budgets by kind of doc, the
   demo's door / sibling / hard-stop discipline as data. Each tier
   is a mapping with a `limit` and a `when:` list of path patterns
@@ -399,12 +436,21 @@ the kind.
   superseded or retired: docs invoking a `gameright` command that
   no longer exists.
 
+The diff-semantic checks (issue #546) carry the classes in the
+demo's original diff sense, one each: diff-drift → drift (a
+removed name still named in the tree), diff-claim → claim (a new
+comment naming a module the diff did not touch), diff-stale →
+stale (an untouched dependent repeating a changed docstring's
+words). The two senses share the words because they share the
+shape — a surface disagreeing with its record — judged over
+different surfaces.
+
 The default mapping gives the classes to the checks whose failures
 are those disagreements — contracts → drift; catalogs → drift,
-stale; load-graph → claim, drift — and none to the size caps, the
-selftests, or the runtime gate: a size failure is a plain failure,
-and dressing it in a class would claim a semantics it does not
-have. A tree's ruleset can reclass any check's failures (the
+stale; load-graph → claim, drift; the diff checks as above — and
+none to the size caps, the selftests, or the runtime gate: a size
+failure is a plain failure, and dressing it in a class would claim
+a semantics it does not have. A tree's ruleset can reclass any check's failures (the
 classes are the tree's vocabulary to assign), but the class
 *names* are closed: an entry naming an unknown check, an unknown
 class, an unknown setting, a `limit` on a check that has none, or
