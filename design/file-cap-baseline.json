@@ -61,7 +61,7 @@
   },
  {
     "path": "packages/gameright-core/build/lib/gameright/core/definitions.py",
-    "bytes": 87368,
+    "bytes": 87214,
     "raises": [
       {
         "from": null,
@@ -583,7 +583,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 87368,
+    "bytes": 87214,
     "raises": [
       {
         "from": 35011,
@@ -2022,6 +2022,18 @@
   ]
  },
  {
+    "path": "packages/gameright-core/tests/test_skills.py",
+    "bytes": 10296,
+    "raises": [
+      {
+        "from": null,
+        "to": 10296,
+        "reason": "test_statuslanding.py carries the requester deciding-step fixtures; test_skills.py crosses the cap with the reduced-contract guard test",
+        "issue": "#727"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-core/tests/test_starter.py",
   "bytes": 44366,
   "raises": [
@@ -2119,7 +2131,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_statuslanding.py",
-    "bytes": 34620,
+    "bytes": 38606,
     "raises": [
       {
         "from": null,
@@ -2142,6 +2154,18 @@
       {
         "from": 25809,
         "to": 34620,
+        "reason": "issue #722: the issue-coverage read lands in statuslanding, the module that owns both coverage reads; its suite grows with it",
+        "issue": "#722"
+      },
+      {
+        "from": 25809,
+        "to": 29795,
+        "reason": "test_statuslanding.py carries the requester deciding-step fixtures; test_skills.py crosses the cap with the reduced-contract guard test",
+        "issue": "#727"
+      },
+      {
+        "from": 34620,
+        "to": 38606,
         "reason": "issue #722: the issue-coverage read lands in statuslanding, the module that owns both coverage reads; its suite grows with it",
         "issue": "#722"
       }
