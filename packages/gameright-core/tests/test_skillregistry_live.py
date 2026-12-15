@@ -1,0 +1,126 @@
+"""The skill registration check over the live tree
+(issue #778): the standing run.
+
+The fixture half stands in ``test_skillregistry``; this
+suite gathers the real inputs — the store and packs
+through the load machinery, the coverage corpus from
+``benchmarks/results/skills-coverage.jsonl``, the doc
+from ``docs/skills.md``, and the standing version pins
+from their sites (the flowstore table by import, the
+denominated forms in the sibling suites by extraction)
+— prints the census, and fails on any failure line.
+Run it directly (``python -m unittest
+test_skillregistry_live``) to read the registration
+verdict in one run before a measurement batch
+dispatches: a pack run in which a skill failed to
+register measures nothing, and the drain and bleed
+numbers are only as good as the registration underneath
+them.
+"""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from gameright.core.skillpacks import check_packs, load_packs
+from gameright.core.skillpins import Pin, extract_pins
+from gameright.core.skillregistry import (
+    CORPUS_MEASURED,
+    DOC_STANDALONE,
+    PACK_MEMBER,
+    check_registration,
+)
+from gameright.core.skills import load_skills, load_store
+
+ROOT = Path(__file__).resolve().parents[3]
+SUITES = (
+    "test_skills",
+    "test_skills_guard",
+    "test_skillpacks",
+    "test_skills_routes",
+    "test_flowstore",
+)
+
+
+def _live_inputs():
+    from test_flowstore import EXPECTED_VERSIONS
+
+    skills, variants = load_store()
+    packs = load_packs()
+    check_packs(packs, skills, variants)
+    pins = [
+        Pin(name, version, "test_flowstore.EXPECTED_VERSIONS")
+        for name, version in EXPECTED_VERSIONS.items()
+    ]
+    here = Path(__file__).resolve().parent
+    for suite in SUITES:
+        pins.extend(
+            extract_pins(
+                (here / f"{suite}.py").read_text(encoding="utf-8"), suite
+            )
+        )
+    corpus = (
+        ROOT / "benchmarks" / "results" / "skills-coverage.jsonl"
+    ).read_text(encoding="utf-8")
+    doc = (ROOT / "docs" / "skills.md").read_text(encoding="utf-8")
+    return skills, variants, packs, corpus, doc, pins
+
+
+# The pin inventory the extractor must find on today's
+# tree, denominated so an under-extraction fails loudly
+# instead of silently narrowing the check: the flowstore
+# table's seven, the lookup asserts (oversized-files,
+# flow-prove, re-save-baseline, run-landing-check), the
+# guard's carrier (verify-and-merge), and the listing
+# and echo denominations of oversized-files,
+# flow-understand and verify-and-merge.
+EXPECTED_PIN_INVENTORY = {
+    "flow-gather-agent": {1},
+    "flow-gather-agent-terse": {1},
+    "flow-gather-assembly": {2},
+    "flow-implement": {1},
+    "flow-prove": {2},
+    "flow-understand": {1},
+    "flow-understand-terse": {1},
+    "oversized-files": {2},
+    "re-save-baseline": {2},
+    "run-landing-check": {2},
+    "verify-and-merge": {3},
+}
+
+
+class LiveRegistrationTests(unittest.TestCase):
+    def test_the_extractor_finds_the_standing_pin_inventory(self):
+        _, _, _, _, _, pins = _live_inputs()
+        found: dict[str, set[int]] = {}
+        for pin in pins:
+            found.setdefault(pin.skill, set()).add(pin.version)
+        self.assertEqual(found, EXPECTED_PIN_INVENTORY)
+
+    def test_the_store_stands_registered(self):
+        skills, variants, packs, corpus, doc, pins = _live_inputs()
+        report = check_registration(skills, variants, packs, corpus, doc, pins)
+        print("\n" + "\n".join(report.lines))
+        self.assertEqual(report.failures, [])
+
+    def test_the_census_denominates_the_whole_store(self):
+        skills, variants, packs, corpus, doc, pins = _live_inputs()
+        report = check_registration(skills, variants, packs, corpus, doc, pins)
+        counts = {r.kind: 0 for r in report.registrations}
+        for r in report.registrations:
+            counts[r.kind] += 1
+        self.assertEqual(len(report.registrations), len(load_skills()))
+        # Today's accounting, denominated: the three packs
+        # carry fourteen, the corpus measures five more,
+        # and the terse pair stands doc-named. A deliberate
+        # change to any surface updates this denomination
+        # with it.
+        self.assertEqual(counts[PACK_MEMBER], 14)
+        self.assertEqual(counts[CORPUS_MEASURED], 5)
+        self.assertEqual(counts[DOC_STANDALONE], 2)
+        self.assertNotIn(None, counts)
+
+
+if __name__ == "__main__":
+    unittest.main()
