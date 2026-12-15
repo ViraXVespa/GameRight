@@ -26,6 +26,14 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # Issue #689: the watcher's re-trigger. A head the watcher
+  # reconciles is pushed with a workflow token, and token
+  # pushes do not retrigger workflows — so this surface can
+  # be dispatched explicitly against the reconciled branch,
+  # and the dispatched run's checks are the reconciled
+  # head's own. Every job below is event-agnostic, so a
+  # dispatch run is the same surface with a different door.
+  workflow_dispatch:
 
 permissions:
   contents: read

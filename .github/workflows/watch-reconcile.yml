@@ -1,0 +1,473 @@
+name: Watch reconcile
+
+# The PR watcher's Actions form (issue #689): the landing-
+# reconciliation system's trigger, migrated in-repo. The
+# polling carrier (#686) was the watcher's first live form;
+# this workflow supersedes it — detection rides GitHub's own
+# state changes (a check suite or run completing on a PR
+# head; a push landing on the base branch), and the act runs
+# here, in the repo, on the same pure verdict core
+# (gameright.core.watchverdict) every form drives.
+#
+# What a run does: resolve the PRs the triggering event
+# concerns (a push to main concerns every open PR), read
+# each one's check runs and mergeable state fresh through
+# gh's API — never the combined status — judge the read
+# through `gameright watch reconcile`, and on the named
+# transition (settled green, standing conflicting: "green,
+# unmergeable: main moved") perform the act through
+# `gameright watch reconcile-act` over a checkout of the
+# PR's branch: base merged in, baselines re-derived at
+# landing, a taken changelog label corrected, push, and the
+# act recorded on the PR by the act itself. Settled events
+# land in the run's watch-events artefact; flag-class
+# events (valid issues only) are named in the run summary
+# as well — the artefact and the summary are where a desk
+# reads them.
+#
+# THE PIN. The watch family is unreleased (it stands in
+# the pooled 0.3.3 line), so the machinery this workflow
+# runs is installed from this repo's own tree at the ref
+# pinned below — the last main verified to carry the watch
+# family when this form was authored. Update path: bump
+# the pinned ref to a later main carrying the family; when
+# 0.3.3 publishes, the pin is superseded by
+# `pip install gameright==0.3.3` and the source checkout
+# step goes away.
+#
+# LOOP ANALYSIS (why this cannot chase its own tail):
+# - The act pushes the reconciled head with this run's
+#   GITHUB_TOKEN. Pushes made with GITHUB_TOKEN do not
+#   trigger workflow runs — the reconciled head would
+#   stand with no checks at all, the silent state the
+#   house has been bitten by. The remedy is the explicit
+#   re-trigger: GITHUB_TOKEN may create workflow_dispatch
+#   runs, so after a successful act the run dispatches the
+#   repo's CI workflows against the PR branch (the set is
+#   enumerated at runtime — see the driver — never a
+#   hand-kept list). Their check runs carry the reconciled
+#   head's sha and surface on the PR.
+# - This workflow carries no pull_request trigger, so it
+#   is never in its own dispatch set; the driver also
+#   excludes it by id, by construction.
+# - Check completions caused by token-dispatched runs do
+#   not retrigger this workflow (the same platform rule),
+#   and if any stray trigger did fire, the machinery is
+#   idempotent at every layer: a verdict fires once per
+#   head in the persisted state, and the act re-reads the
+#   mergeable fact live — a reconciled PR is no longer
+#   conflicting, so a second act is a plain no-op.
+# - All runs serialize on one concurrency group, so two
+#   acts can never race on one branch, and the persisted
+#   watch state is read and written by one run at a time.
+
+on:
+  check_suite:
+    types: [completed]
+  check_run:
+    types: [completed]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "PR number to evaluate (blank: every open PR)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  actions: write
+
+concurrency:
+  group: watch-reconcile
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      WATCH_PIN: 045d09c40934e06ced344c640f14f727adadf4dd
+      WATCH_DESTINATION: "GitHub Actions (in-repo watcher)"
+    steps:
+      - name: Check out the pinned watcher machinery
+        uses: actions/checkout@v4
+        with:
+          repository: ViraXVespa/GameRight
+          ref: 045d09c40934e06ced344c640f14f727adadf4dd
+          path: gameright-src
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the watcher machinery from the pinned tree
+        run: |
+          python -m pip install --quiet \
+            gameright-src/packages/gameright-core \
+            gameright-src/packages/gameright-doc \
+            gameright-src/packages/gameright-prove \
+            gameright-src/packages/gameright-look \
+            gameright-src/packages/gameright-media \
+            gameright-src/packages/gameright-img \
+            gameright-src/packages/gameright-godot \
+            gameright-src/packages/gameright-godot-shot
+          gameright watch list --state "$RUNNER_TEMP/watch-actions/state.json" || true
+
+      - name: Restore the watch state
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/watch-actions/state.json
+          key: watch-state-${{ github.run_id }}
+          restore-keys: |
+            watch-state-
+
+      - name: Write the watch driver
+        run: |
+          mkdir -p "$RUNNER_TEMP/watch-actions"
+          cat > "$RUNNER_TEMP/watch-actions/driver.py" <<'DRIVER_EOF'
+          import json
+          import os
+          import subprocess
+          import sys
+          import time
+          from pathlib import Path
+
+          REPO = os.environ["REPO"]
+          EVENT_NAME = os.environ["EVENT_NAME"]
+          DISPATCH_PR = (os.environ.get("DISPATCH_PR") or "").strip()
+          DESTINATION = os.environ["WATCH_DESTINATION"]
+          WORK = Path(os.environ["RUNNER_TEMP"]) / "watch-actions"
+          STATE = WORK / "state.json"
+          SINK = WORK / "events.jsonl"
+          SUMMARY = os.environ.get("GITHUB_STEP_SUMMARY") or ""
+          GIT_NAME = "Marty (Muse for Vira)"
+          GIT_EMAIL = "muse@viraxvespa.local"
+          LINES = []
+
+
+          def note(line):
+              print(line, flush=True)
+              LINES.append(line)
+
+
+          def run(cmd, timeout=300):
+              proc = subprocess.run(cmd, capture_output=True, text=True,
+                                    timeout=timeout)
+              return proc.returncode, proc.stdout.strip(), proc.stderr.strip()
+
+
+          def gh_api(path):
+              code, out, err = run(["gh", "api", path], timeout=180)
+              if code != 0:
+                  raise RuntimeError(f"gh api {path} failed: {err or out}")
+              return json.loads(out)
+
+
+          def summary(text):
+              if SUMMARY:
+                  with open(SUMMARY, "a", encoding="utf-8") as fh:
+                      fh.write(text + "\n")
+
+
+          def sink_lines():
+              if not SINK.exists():
+                  return []
+              return [ln for ln in SINK.read_text(encoding="utf-8").splitlines()
+                      if ln.strip()]
+
+
+          def load_state():
+              if not STATE.exists():
+                  return {}
+              try:
+                  return json.loads(STATE.read_text(encoding="utf-8"))
+              except (OSError, json.JSONDecodeError):
+                  return {}
+
+
+          def open_prs():
+              code, out, err = run(["gh", "pr", "list", "--repo", REPO,
+                                    "--state", "open", "--json", "number"])
+              if code != 0:
+                  raise RuntimeError(f"open PR enumeration failed: {err or out}")
+              return [row["number"] for row in json.loads(out or "[]")]
+
+
+          def target_prs():
+              if EVENT_NAME == "workflow_dispatch":
+                  if DISPATCH_PR:
+                      return [int(DISPATCH_PR)]
+                  return open_prs()
+              if EVENT_NAME == "push":
+                  return open_prs()
+              event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"])
+                                 .read_text(encoding="utf-8"))
+              obj = event.get("check_suite") or event.get("check_run") or {}
+              prs = [p["number"] for p in obj.get("pull_requests") or []]
+              if prs:
+                  return prs
+              sha = obj.get("head_sha") or ""
+              if sha:
+                  rows = gh_api(f"repos/{REPO}/commits/{sha}/pulls")
+                  return [row["number"] for row in rows
+                          if row.get("state") == "open"]
+              return []
+
+
+          def pr_read(pr):
+              """The PR read, waited on until GitHub's mergeable
+              computation lands (it is asynchronous: a read taken
+              the moment the base moves can carry null)."""
+              read = {}
+              for _ in range(7):
+                  read = gh_api(f"repos/{REPO}/pulls/{pr}")
+                  if read.get("mergeable") is not None:
+                      break
+                  time.sleep(10)
+              return read
+
+
+          def check_runs_read(sha):
+              """The canonical check-runs shape for one head: gh's
+              payload (whose runs carry head_sha), deduped by name
+              keeping the latest started_at cluster — the house's
+              standing dedupe for this read, the same restoration
+              the polling carrier performed."""
+              kept, page, total = [], 1, None
+              while total is None or len(kept) < total:
+                  payload = gh_api(
+                      f"repos/{REPO}/commits/{sha}/check-runs"
+                      f"?per_page=100&page={page}")
+                  total = payload.get("total_count") or 0
+                  kept.extend(payload.get("check_runs") or [])
+                  if not payload.get("check_runs"):
+                      break
+                  page += 1
+              by_name = {}
+              for item in kept:
+                  by_name.setdefault(item.get("name") or "", []).append(item)
+              runs = []
+              for group in by_name.values():
+                  newest = max((r.get("started_at") or "") for r in group)
+                  runs.extend(r for r in group
+                              if (r.get("started_at") or "") == newest)
+              return {"total_count": len(runs), "check_runs": runs}
+
+
+          def triggers_of(path):
+              """The trigger keys one workflow file declares, read
+              from its own on: block (block and inline forms)."""
+              try:
+                  lines = Path(path).read_text(encoding="utf-8").splitlines()
+              except OSError:
+                  return set()
+              found, in_on, base_indent = set(), False, None
+              for line in lines:
+                  stripped = line.strip()
+                  indent = len(line) - len(line.lstrip())
+                  if not in_on:
+                      if stripped.startswith("on:"):
+                          rest = stripped[3:].strip()
+                          if rest:
+                              for key in ("pull_request", "workflow_dispatch",
+                                          "push", "check_run", "check_suite"):
+                                  if key in rest:
+                                      found.add(key)
+                              return found
+                          in_on, base_indent = True, indent
+                      continue
+                  if stripped and indent <= base_indent:
+                      break
+                  for key in ("pull_request", "workflow_dispatch"):
+                      if stripped.startswith(key + ":") or \
+                              stripped == "- " + key:
+                          found.add(key)
+              return found
+
+
+          def dispatch_ci(pr, branch, old_sha, tree):
+              """The explicit re-trigger: dispatch the repo's CI
+              workflows against the PR branch, so the reconciled
+              head earns real check runs. The set is enumerated
+              at runtime — the workflows that ran on the old head
+              under the pull_request event, intersected with the
+              workflow files in the tree declaring both the
+              pull_request and workflow_dispatch triggers. This
+              workflow is excluded by id and, by construction,
+              by its own trigger set."""
+              workflows = gh_api(f"repos/{REPO}/actions/workflows"
+                                 f"?per_page=100")
+              by_id = {w["id"]: w for w in workflows.get("workflows") or []}
+              own = [w["id"] for w in by_id.values()
+                     if w.get("path") == ".github/workflows/watch-reconcile.yml"]
+              runs = gh_api(f"repos/{REPO}/actions/runs"
+                            f"?head_sha={old_sha}&per_page=100")
+              ran = {r.get("workflow_id") for r in runs.get("workflow_runs") or []
+                     if r.get("event") == "pull_request"}
+              dispatched, problems = [], []
+              for wid in sorted(ran):
+                  if wid in own or wid not in by_id:
+                      continue
+                  path = by_id[wid].get("path") or ""
+                  keys = triggers_of(Path(tree) / path)
+                  if "pull_request" not in keys:
+                      continue
+                  if "workflow_dispatch" not in keys:
+                      problems.append(
+                          f"{by_id[wid].get('name')}: carries the "
+                          "pull_request trigger but no workflow_dispatch "
+                          "trigger — it cannot be re-dispatched")
+                      continue
+                  code, out, err = run(
+                      ["gh", "api", "-X", "POST",
+                       f"repos/{REPO}/actions/workflows/{wid}/dispatches",
+                       "-f", f"ref={branch}"], timeout=120)
+                  if code == 0:
+                      dispatched.append(by_id[wid].get("name") or str(wid))
+                  else:
+                      problems.append(
+                          f"{by_id[wid].get('name')}: dispatch failed: "
+                          f"{err or out}")
+              return dispatched, problems
+
+
+          def evaluate(pr):
+              tag = f"{REPO}#{pr}"
+              read = pr_read(pr)
+              head = read.get("head") or {}
+              sha, branch = head.get("sha") or "", head.get("ref") or ""
+              if (read.get("head", {}).get("repo") or {}).get("full_name") != REPO:
+                  note(f"{tag}: head stands on a fork; judged not at all.")
+                  return
+              cr_file = WORK / f"pr-{pr}-check-runs.json"
+              pr_file = WORK / f"pr-{pr}-read.json"
+              cr_file.write_text(json.dumps(check_runs_read(sha)),
+                                 encoding="utf-8")
+              pr_file.write_text(json.dumps(read), encoding="utf-8")
+              run(["gameright", "watch", "register", "--repo", REPO,
+                   "--pr", str(pr), "--destination", DESTINATION,
+                   "--branch", branch, "--state", str(STATE)])
+              before = sink_lines()
+              code, out, err = run(
+                  ["gameright", "watch", "reconcile", "--repo", REPO,
+                   "--pr", str(pr), "--check-runs", str(cr_file),
+                   "--pr-read", str(pr_file), "--state", str(STATE),
+                   "--sink", str(SINK)], timeout=180)
+              if code != 0:
+                  note(f"{tag}: reconcile refused: {err or out}")
+                  return
+              new = [json.loads(ln) for ln in sink_lines()[len(before):]
+                     if ln.strip().startswith("{")]
+              for event in new:
+                  label = event.get("transition") or event.get("verdict")
+                  note(f"{tag}: {label} (source: {event.get('source')})")
+                  if event.get("transition") == "watch-flag":
+                      summary(f"- **FLAG {event.get('flag')}** — {tag}: "
+                              f"{event.get('issue')}")
+              state = load_state()
+              fired = state.get("fired") or []
+              reconciled = {row.get("sha") for row in
+                            state.get("reconciled") or []
+                            if row.get("repo") == REPO
+                            and row.get("pr") == pr}
+              green = f"{REPO}|{pr}|{sha}|green" in fired
+              conflicting = read.get("mergeable_state") == "dirty" or \
+                  read.get("mergeable") is False
+              if not (green and conflicting) or sha in reconciled:
+                  return
+              note(f"{tag}: green, unmergeable — the act fires.")
+              run(["gh", "auth", "setup-git"], timeout=60)
+              clone = WORK / f"act-{pr}"
+              code, out, err = run(
+                  ["git", "clone", "--quiet",
+                   f"https://github.com/{REPO}.git", str(clone)],
+                  timeout=600)
+              if code != 0:
+                  note(f"{tag}: act clone failed: {err}")
+                  return
+              run(["git", "-C", str(clone), "config", "user.name", GIT_NAME])
+              run(["git", "-C", str(clone), "config", "user.email", GIT_EMAIL])
+              run(["git", "-C", str(clone), "checkout", "--quiet", branch],
+                  timeout=120)
+              pre_act = sink_lines()
+              code, out, err = run(
+                  ["gameright", "watch", "reconcile-act", "--repo", REPO,
+                   "--pr", str(pr), "--checkout", str(clone),
+                   "--pr-read", str(pr_file), "--state", str(STATE),
+                   "--sink", str(SINK)], timeout=900)
+              act_lines = [json.loads(ln) for ln in sink_lines()[len(pre_act):]
+                           if ln.strip().startswith("{")]
+              for event in act_lines:
+                  if event.get("transition") == "watch-flag":
+                      summary(f"- **FLAG {event.get('flag')}** — {tag}: "
+                              f"{event.get('issue')}")
+              done = [e for e in act_lines
+                      if e.get("transition") == "reconciled"]
+              if not done:
+                  note(f"{tag}: the act stood down "
+                       f"({(out or err).splitlines()[-1] if (out or err) else 'no record'}).")
+                  return
+              new_head = done[-1].get("head_sha") or ""
+              note(f"{tag}: reconciled — new head {new_head}; "
+                   "re-dispatching CI against the branch.")
+              summary(f"- reconciled {tag}: new head `{new_head}`")
+              dispatched, problems = dispatch_ci(pr, branch, sha, clone)
+              for name in dispatched:
+                  note(f"{tag}: dispatched {name} against {branch}.")
+                  summary(f"- re-dispatched CI for {tag}: {name}")
+              for problem in problems:
+                  note(f"{tag}: re-trigger gap — {problem}")
+                  summary(f"- re-trigger gap for {tag}: {problem}")
+
+
+          def main():
+              WORK.mkdir(parents=True, exist_ok=True)
+              summary("## Watch reconcile (Actions form)\n")
+              targets = target_prs()
+              note(f"event {EVENT_NAME}: evaluating "
+                   f"{len(targets)} PR(s): {targets}")
+              for pr in targets:
+                  try:
+                      evaluate(pr)
+                  except Exception as exc:  # one PR never ends the run
+                      note(f"{REPO}#{pr}: {exc}")
+              summary("\n".join(f"- {ln}" for ln in LINES))
+              (WORK / "driver.log").write_text("\n".join(LINES) + "\n",
+                                               encoding="utf-8")
+              return 0
+
+
+          if __name__ == "__main__":
+              sys.exit(main())
+          DRIVER_EOF
+
+      - name: Run the watch driver
+        env:
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_PR: ${{ inputs.pr }}
+        run: python3 "$RUNNER_TEMP/watch-actions/driver.py"
+
+      - name: Upload the watch events
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: watch-events-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/watch-actions/events.jsonl
+            ${{ runner.temp }}/watch-actions/driver.log
+            ${{ runner.temp }}/watch-actions/state.json
+          if-no-files-found: ignore
+
+      - name: Save the watch state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/watch-actions/state.json
+          key: watch-state-${{ github.run_id }}
