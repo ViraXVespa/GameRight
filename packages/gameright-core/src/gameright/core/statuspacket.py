@@ -1186,15 +1186,41 @@ def about_lines() -> list[str]:
     parenthetical and receipts-draft's
     repeatable gloss, whose detail the manual
     carries; the merged ledger names every
-    payment once.
+    payment once. The line and bytes
+    ``scripture-check``'s entry costs (issue
+    #675, meeting the same two slices on the
+    merged tree) are paid from the same header
+    line — already gone on the merged tree, its
+    facts standing on the ``repos`` line below —
+    from the entry's own compressed help (the
+    manual carries the check's full account),
+    from the ``read`` line's stale-copy clause,
+    and from sibling helps whose detail the
+    manual carries in full (verify-check's
+    unreached clause, orient's grounding
+    clause, receipts-check's board phrase,
+    bullets-gather's window phrase, decisions-
+    check's card clause, gates-check's state-
+    but-sound tail, signal's Author phrase,
+    mechanism-check's state-but-sound tail,
+    active-check's mismatch conjunction — the
+    trims this landing shares with the meeting
+    above stand in their shorter form, named
+    once). The meeting's own line — the header
+    line spent once on the merged tree against
+    two new entries — is paid from the
+    ``checkouts`` line below: its explanation
+    stands in words as a clause on the
+    ``requesters`` line (the manual carries
+    the checkouts shape in full), and the
+    ``mode`` line's article is spent with it.
     The budget is spent deliberately, never silently."""
     return [
         *CONFIG_EXAMPLE.splitlines(),
-        "mode — the output mode: rolling keeps one status-packet.json; archive keeps one stamped file per run.",
+        "mode — rolling keeps one status-packet.json; archive keeps one stamped file per run.",
         "read — where roadmaps are read from: checkout (the default) reads the checkouts: copy; github reads the repo's default branch through gh. Either level may declare it; --read overrides one run.",
         "repos — the default pool the default requester watches, as a flow list or one `- owner/name` line each (design/status.yaml: block style, no YAML library, optional). The example declares none; the pool it shows is its hub profile's.",
-        "requesters — saved profiles: a profile declares only its own mode, repos and/or read; --requester <name> selects one. A profile's pool may name repos outside the default pool; a tree may carry several profiles. Either level may declare the report wiring: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:/receipts:, and signal: (shadow or binding).",
-        "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); the packet names its HEAD and changes.",
+        "requesters — saved profiles: a profile declares only its own mode, repos and/or read; --requester <name> selects one. A profile's pool may name repos outside the default pool; a tree may carry several profiles. Either level may declare the report wiring: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:/receipts:, and signal: (shadow or binding); checkouts: owner/name → a checkout's path.",
     ]
 
 
