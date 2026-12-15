@@ -420,6 +420,127 @@ class UmbrellaTests(unittest.TestCase):
         self.assertIn("not a git working tree", out)
 
 
+LANDING_PASSING = f"""\
+checks:
+  boot-clean:
+    run: {PY} tools/exit_ok.py
+    fix: The boot check must pass before this change lands.
+"""
+
+LANDING_MISSED = f"""\
+checks:
+  boot-clean:
+    run: {PY} tools/exit_ok.py
+    fix: The boot check must pass before this change lands.
+  patrol-standing:
+    run: {PY} tools/exit_fail.py
+    fix: Restore the patrol before this change lands.
+"""
+
+LANDING_MALFORMED = f"""\
+checks:
+  boot-clean:
+    run: {PY} tools/exit_ok.py
+"""
+
+
+@unittest.skipUnless(
+    "prove prove" in {c.id for c in load_registry().commands()},
+    "the prove toolset is not installed — the umbrella names its "
+    "judging install from the installed distributions, so a "
+    "core-only install honestly refuses it",
+)
+class UmbrellaLandingTests(unittest.TestCase):
+    """The interim binding's landing half (issue #658,
+    #552 §3's remainder): the gate at the finish of the
+    umbrella, the verdict composing both halves, and the
+    absence named when no declaration stands."""
+
+    def git_tree(self, landing: str | None = None) -> Path:
+        root = make_tree(declaration=IMPLEMENT_OFF.replace(
+            "impl: prove-cases", "impl: prove-umbrella"))
+        write(root, "design/routes.yaml", "stray_ok: [src]\n")
+        write(root, "tools/exit_fail.py", "import sys\nsys.exit(1)\n")
+        if landing is not None:
+            write(root, "design/landing.yaml", landing)
+        git(root, "init", "-q", ".")
+        git(root, "add", "-A")
+        git(root, "commit", "-qm", "baseline")
+        write(root, "src/combat/guard.gd", "extends Node  # changed\n")
+        return root
+
+    def test_a_missed_landing_check_fails_the_step_naming_the_half(self):
+        root = self.git_tree(landing=LANDING_MISSED)
+        status, lines, fields, _r = run_prove(root)
+        out = "\n".join(lines)
+        self.assertEqual(status, "FAIL", out)
+        self.assertEqual(fields["outcome"], "FAIL")
+        self.assertEqual(fields["cases_run"], 1)
+        self.assertEqual(fields["landing_result"], "FAIL")
+        self.assertEqual(fields["landing_state"], "missed")
+        self.assertIn("the landing half failed the step", out)
+        self.assertIn("the umbrella stands PASS", out)
+        entry = entry_of(root, "prove")
+        self.assertEqual(entry["outcome"], "FAIL")
+        self.assertEqual(entry["landing"]["state"], "missed")
+        self.assertEqual(entry["landing"]["result"], "FAIL")
+        self.assertEqual(entry["landing"]["checks"], 2)
+        self.assertEqual(entry["landing"]["passed"], 1)
+        self.assertEqual(entry["landing"]["missed"], 1)
+        self.assertIn("the landing half failed the step", entry["detail"])
+        text = verdicts_of(root)
+        self.assertIn("landing check: MISS", text)
+        self.assertIn("MISS patrol-standing", text)
+        self.assertIn("outcome: FAIL", text)
+
+    def test_a_passing_declaration_stands_both_halves_on_the_record(self):
+        root = self.git_tree(landing=LANDING_PASSING)
+        status, lines, fields, _r = run_prove(root)
+        out = "\n".join(lines)
+        self.assertEqual(status, "PASS", out)
+        self.assertEqual(fields["outcome"], "PASS")
+        self.assertEqual(fields["landing_result"], "PASS")
+        self.assertEqual(fields["landing_state"], "clear")
+        entry = entry_of(root, "prove")
+        self.assertEqual(entry["outcome"], "PASS")
+        self.assertEqual(entry["landing"]["state"], "clear")
+        self.assertEqual(entry["landing"]["result"], "PASS")
+        self.assertEqual(entry["landing"]["checks"], 1)
+        self.assertEqual(entry["landing"]["passed"], 1)
+        text = verdicts_of(root)
+        self.assertIn("landing check: PASS", text)
+        self.assertIn("ok boot-clean", text)
+        self.assertIn("outcome: PASS", text)
+
+    def test_no_declaration_runs_the_umbrella_alone_naming_the_absence(self):
+        root = self.git_tree()
+        status, lines, fields, _r = run_prove(root)
+        out = "\n".join(lines)
+        self.assertEqual(status, "PASS", out)
+        self.assertEqual(fields["outcome"], "PASS")
+        self.assertEqual(fields["landing_state"], "absent")
+        self.assertNotIn("landing_result", fields)
+        entry = entry_of(root, "prove")
+        self.assertEqual(entry["landing"], {"state": "absent"})
+        self.assertIn("none declared", entry["detail"])
+        text = verdicts_of(root)
+        self.assertIn("declares no landing checks", text)
+        self.assertNotIn("landing check: PASS", text)
+        self.assertIn("outcome: PASS", text)
+
+    def test_a_malformed_declaration_is_the_landing_half_failing(self):
+        root = self.git_tree(landing=LANDING_MALFORMED)
+        status, lines, fields, _r = run_prove(root)
+        out = "\n".join(lines)
+        self.assertEqual(status, "FAIL", out)
+        self.assertEqual(fields["outcome"], "FAIL")
+        self.assertEqual(fields["landing_result"], "FAIL")
+        self.assertEqual(fields["landing_state"], "defective")
+        entry = entry_of(root, "prove")
+        self.assertEqual(entry["landing"]["state"], "defective")
+        self.assertIn("malformed", verdicts_of(root))
+
+
 class RefusalTests(unittest.TestCase):
     def test_no_prove_step_refuses(self):
         root = make_tree(declaration=NO_PROVE)

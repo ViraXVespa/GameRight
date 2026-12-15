@@ -1,7 +1,7 @@
 [
   {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 57816,
+    "bytes": 51562,
     "raises": [
       {
         "from": 43454,
@@ -14,36 +14,6 @@
         "to": 51562,
         "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
         "issue": "#564"
-      },
-      {
-        "from": 51562,
-        "to": 57816,
-        "reason": "Issue #655: the landing step \u2014 the land handler branch, the position-to-be check, and the release guards in changelog.py; the working-name grammar in changelogpool.py; the land action in definitions.py; the working-entry label in statusorient.py; the new changelogland module and its test suite are the fix itself",
-        "issue": "#655"
-      }
-    ]
-  },
-  {
-    "path": "packages/gameright-core/src/gameright/core/changelogland.py",
-    "bytes": 10008,
-    "raises": [
-      {
-        "from": null,
-        "to": 10008,
-        "reason": "Issue #655: the landing step \u2014 the land handler branch, the position-to-be check, and the release guards in changelog.py; the working-name grammar in changelogpool.py; the land action in definitions.py; the working-entry label in statusorient.py; the new changelogland module and its test suite are the fix itself",
-        "issue": "#655"
-      }
-    ]
-  },
-  {
-    "path": "packages/gameright-core/src/gameright/core/changelogpool.py",
-    "bytes": 12733,
-    "raises": [
-      {
-        "from": null,
-        "to": 12733,
-        "reason": "Issue #655: the landing step \u2014 the land handler branch, the position-to-be check, and the release guards in changelog.py; the working-name grammar in changelogpool.py; the land action in definitions.py; the working-entry label in statusorient.py; the new changelogland module and its test suite are the fix itself",
-        "issue": "#655"
       }
     ]
   },
@@ -85,7 +55,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 67525,
+    "bytes": 67293,
     "raises": [
       {
         "from": 35011,
@@ -200,12 +170,6 @@
         "to": 67293,
         "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py; re-banked after the #635 merge took main's re-derived baseline",
         "issue": "#616"
-      },
-      {
-        "from": 67293,
-        "to": 67525,
-        "reason": "Issue #655: the landing step \u2014 the land handler branch, the position-to-be check, and the release guards in changelog.py; the working-name grammar in changelogpool.py; the land action in definitions.py; the working-entry label in statusorient.py; the new changelogland module and its test suite are the fix itself",
-        "issue": "#655"
       }
     ]
   },
@@ -239,7 +203,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowprove.py",
-    "bytes": 37092,
+    "bytes": 43628,
     "raises": [
       {
         "from": null,
@@ -252,6 +216,12 @@
         "to": 37092,
         "reason": "Merge of origin/main (PR #632, issue #611) into #615: the two branches banked disjoint file-cap growth; the merged baseline is re-derived by the check's own save over the merged tree",
         "issue": "#615"
+      },
+      {
+        "from": 37092,
+        "to": 43628,
+        "reason": "issue #658 binds the landing-check half into flow prove: flowprove.py and its test rig grow by the binding and its four acceptance fixtures",
+        "issue": "#658"
       }
     ]
   },
@@ -539,7 +509,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuslanding.py",
-    "bytes": 19585,
+    "bytes": 31361,
     "raises": [
       {
         "from": null,
@@ -552,6 +522,12 @@
         "to": 19585,
         "reason": "issue #597: the subset scan's per-reader remedy parameter and its docstring, the landing docstring correction, and the two regression tests",
         "issue": "#597"
+      },
+      {
+        "from": 19585,
+        "to": 31361,
+        "reason": "issue #659: the landing coverage read and the direct: grammar land in statuslanding.py, with their fixtures in its test file",
+        "issue": "#659"
       }
     ]
   },
@@ -561,7 +537,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusorient.py",
-    "bytes": 22681,
+    "bytes": 22491,
     "raises": [
       {
         "from": null,
@@ -571,9 +547,9 @@
       },
       {
         "from": 22482,
-        "to": 22681,
-        "reason": "Issue #655: the landing step \u2014 the land handler branch, the position-to-be check, and the release guards in changelog.py; the working-name grammar in changelogpool.py; the land action in definitions.py; the working-entry label in statusorient.py; the new changelogland module and its test suite are the fix itself",
-        "issue": "#655"
+        "to": 22491,
+        "reason": "issue #659: the landing coverage read and the direct: grammar land in statuslanding.py, with their fixtures in its test file",
+        "issue": "#659"
       }
     ]
   },
@@ -652,18 +628,6 @@
         "to": 74300,
         "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
         "issue": "#564"
-      }
-    ]
-  },
-  {
-    "path": "packages/gameright-core/tests/test_changelog_landing.py",
-    "bytes": 15673,
-    "raises": [
-      {
-        "from": null,
-        "to": 15673,
-        "reason": "Issue #655: the landing step \u2014 the land handler branch, the position-to-be check, and the release guards in changelog.py; the working-name grammar in changelogpool.py; the land action in definitions.py; the working-entry label in statusorient.py; the new changelogland module and its test suite are the fix itself",
-        "issue": "#655"
       }
     ]
   },
@@ -811,7 +775,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowprove.py",
-    "bytes": 18877,
+    "bytes": 23995,
     "raises": [
       {
         "from": null,
@@ -824,6 +788,12 @@
         "to": 18877,
         "reason": "GUIP S5 (issue #552): the flowprove rig gains the core-only skip gate the package-independence leg requires \u2014 the umbrella names its judging install from installed distributions, so the test stands down where the prove toolset is not installed",
         "issue": "#552"
+      },
+      {
+        "from": 18877,
+        "to": 23995,
+        "reason": "issue #658 binds the landing-check half into flow prove: flowprove.py and its test rig grow by the binding and its four acceptance fixtures",
+        "issue": "#658"
       }
     ]
   },
@@ -1003,7 +973,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statuslanding.py",
-    "bytes": 16637,
+    "bytes": 25809,
     "raises": [
       {
         "from": null,
@@ -1016,6 +986,12 @@
         "to": 16637,
         "reason": "issue #597: the subset scan's per-reader remedy parameter and its docstring, the landing docstring correction, and the two regression tests",
         "issue": "#597"
+      },
+      {
+        "from": 16637,
+        "to": 25809,
+        "reason": "issue #659: the landing coverage read and the direct: grammar land in statuslanding.py, with their fixtures in its test file",
+        "issue": "#659"
       }
     ]
   },
@@ -1137,7 +1113,7 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 185153,
+    "bytes": 185208,
     "raises": [
       {
         "from": 177294,
@@ -1150,6 +1126,12 @@
         "to": 185153,
         "reason": "issue #613: the render's stored-status divergence naming and the --sync-stored write, with both modes pinned by tests",
         "issue": "#613"
+      },
+      {
+        "from": 185153,
+        "to": 185208,
+        "reason": "the #644 stale-line correction lengthens roadmap.py's remedy text and its pinning test",
+        "issue": "#644"
       }
     ]
   },
@@ -1199,7 +1181,7 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 116778,
+    "bytes": 117070,
     "raises": [
       {
         "from": 107507,
@@ -1212,6 +1194,12 @@
         "to": 116778,
         "reason": "issue #613: the render's stored-status divergence naming and the --sync-stored write, with both modes pinned by tests",
         "issue": "#613"
+      },
+      {
+        "from": 116778,
+        "to": 117070,
+        "reason": "the #644 stale-line correction lengthens roadmap.py's remedy text and its pinning test",
+        "issue": "#644"
       }
     ]
   },

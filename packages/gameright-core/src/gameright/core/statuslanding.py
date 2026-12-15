@@ -67,6 +67,54 @@ config problems in plain words, and a malformed
 declaration runs nothing: refusals come before any
 run, as everywhere in this family.
 
+A declaration may also carry a second top-level
+section, ``direct:`` — the steps the repo runs
+*outside* the gate, named in the declaration itself:
+
+    direct:
+      code-map: runs as its own CI job; the gate does not repeat it
+
+Each entry is a step name with a single-line note
+saying why it runs direct (or no note at all). The
+section is optional: absent means empty, never an
+error, so declarations written before it existed
+keep working unchanged. A name may stand in only
+one of the two sections — a step both declared and
+named direct is a contradiction the parse refuses
+in plain words.
+
+The section exists because of the coverage read
+(issue #659). The harness generates a tree's CI
+workflows (``setup ci``), so it knows the check set
+CI carries for the tree — yet a declaration could
+name a partial preventable set and nothing, anywhere,
+said what it did *not* cover: DepthDriver's CI ran
+the code-map check as its own job while its landing
+declaration named neither the check nor the direct
+steps (those lived in a programme record elsewhere),
+and the gap stayed silent until a PR passed the gate
+and failed CI on an unmapped module. So every run
+that renders a verdict over a declaration it read
+also reads the tree's workflow files under
+``.github/workflows/``, collects the harness check
+jobs they carry (the ``setup ci`` surface names),
+and prints the **uncovered set**: the CI checks
+named neither under ``checks:`` nor under
+``direct:``. The line is a warning class, not a
+failure — a repo may run a check outside its gate
+deliberately — but the check is named *somewhere*:
+declared, listed direct, or printed uncovered.
+Silence is the only state the machinery refuses.
+A workflow file whose shape has drifted past the
+read (no ``jobs:`` section, a line under it that is
+not a job entry, bytes that are not UTF-8) is named
+as unread with its problem, never guessed at; a
+tree with no workflow files names that absence the
+same way, and the verdict over the declared set is
+unchanged either way — the coverage read examines
+a universe the verdict does not stand on, and says
+so when it could not examine it.
+
 Execution follows the statusmechanism substrate
 discipline: each ``run:`` is split with ``shlex`` and
 run **without a shell**, in the tree root as the
@@ -136,7 +184,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import statuspacket
-from .found import Found, _clip, _root, _subset_scan_problem, parse_routes
+from .ciworkflow import NO_JOB_SURFACES, SURFACE_ORDER
+from .found import (
+    Found,
+    _clip,
+    _content_line,
+    _root,
+    _subset_scan_problem,
+    _yaml_scalar,
+    parse_routes,
+)
 from .statuspacket import _iso
 from .statusreport import _resolve
 
@@ -144,6 +201,16 @@ LANDING_REL = "design/landing.yaml"
 ENTRY_KEYS = ("run", "fix", "timeout")
 DEFAULT_TIMEOUT = 600
 TAIL_LINES = 10
+
+WORKFLOWS_REL = ".github/workflows"
+# The check surfaces that carry a CI job — the vocabulary
+# the coverage read compares a declaration against. deps
+# is detected by setup ci but deliberately given no job
+# (ciworkflow.NO_JOB_SURFACES), so it can never stand in
+# a workflow's jobs: and never in the uncovered set.
+JOB_SURFACES = tuple(
+    key for key in SURFACE_ORDER if key not in NO_JOB_SURFACES
+)
 
 DOCTRINE = (
     "This gate runs the preventable checks the "
@@ -165,12 +232,15 @@ PROVENANCE = (
 # ---------------------------------------------------------------------------
 
 
-def parse_declaration(text: str) -> tuple[list[dict], list[str]]:
-    """(entries, problems) for one declaration's text:
-    each entry {name, run, fix, timeout} in declaration
-    order, and every shape problem in plain words. A
-    declaration with problems runs nothing — the caller
-    renders them as the refusal."""
+def parse_declaration(
+    text: str,
+) -> tuple[list[dict], list[dict], list[str]]:
+    """(entries, direct, problems) for one declaration's
+    text: each check entry {name, run, fix, timeout} in
+    declaration order, each direct step {name, note} in
+    declaration order, and every shape problem in plain
+    words. A declaration with problems runs nothing —
+    the caller renders them as the refusal."""
     problems: list[str] = []
     scan = _subset_scan_problem(
         text, "landing", lambda line: _clip(line, 80),
@@ -179,13 +249,14 @@ def parse_declaration(text: str) -> tuple[list[dict], list[str]]:
         "belongs on its key's line",
     )
     if scan:
-        return [], [f"the declaration is not readable: {scan}"]
+        return [], [], [f"the declaration is not readable: {scan}"]
     data = parse_routes(text)
     for key in data:
-        if key != "checks":
+        if key not in ("checks", "direct"):
             problems.append(
                 f"the declaration names unknown key {key!r} — "
-                "a landing declaration declares only checks"
+                "a landing declaration declares only checks "
+                "and direct"
             )
     raw_checks = data.get("checks")
     if raw_checks is None:
@@ -193,20 +264,20 @@ def parse_declaration(text: str) -> tuple[list[dict], list[str]]:
             "the declaration declares no checks — a landing "
             "declaration names at least one check under checks:"
         )
-        return [], problems
+        return [], [], problems
     if not isinstance(raw_checks, dict):
         problems.append(
             f"checks must be a mapping of check name to its "
             f"entry (run:, fix:, an optional timeout:), "
             f"not {raw_checks!r}"
         )
-        return [], problems
+        return [], [], problems
     if not raw_checks:
         problems.append(
             "the declaration declares no checks — a landing "
             "declaration names at least one check under checks:"
         )
-        return [], problems
+        return [], [], problems
     entries: list[dict] = []
     for name, raw in raw_checks.items():
         where = f"check {name!r}"
@@ -260,9 +331,231 @@ def parse_declaration(text: str) -> tuple[list[dict], list[str]]:
                 "timeout": timeout,
             }
         )
+    direct = _parse_direct(data.get("direct"), problems)
+    declared = {entry["name"] for entry in entries}
+    for step in direct:
+        if step["name"] in declared:
+            problems.append(
+                f"step {step['name']!r} is named both as a "
+                "declared check and as a direct step — it is "
+                "one or the other: a declared check runs in "
+                "the gate, a direct step is named as running "
+                "outside it"
+            )
     if problems:
-        return [], problems
-    return entries, []
+        return [], [], problems
+    return entries, direct, []
+
+
+def _parse_direct(raw_direct, problems: list[str]) -> list[dict]:
+    """The declaration's direct steps: [{name, note}] in
+    declaration order. An absent section is an empty
+    list, never a problem — declarations written before
+    the section existed keep working. A present section
+    is a mapping of step name to a single-line note (or
+    to nothing, for a name that needs no note); any
+    other shape is a problem in plain words, appended
+    to ``problems``."""
+    if raw_direct is None:
+        return []
+    if not isinstance(raw_direct, dict):
+        problems.append(
+            f"direct must be a mapping of step name to the "
+            f"note saying why it runs outside the gate, "
+            f"not {raw_direct!r}"
+        )
+        return []
+    direct: list[dict] = []
+    for name, raw in raw_direct.items():
+        if isinstance(raw, str):
+            note = raw.strip()
+        elif isinstance(raw, dict) and not raw:
+            note = ""
+        else:
+            problems.append(
+                f"direct step {name!r} must name a "
+                f"single-line note or nothing, not {raw!r}"
+            )
+            note = ""
+        direct.append({"name": str(name), "note": note})
+    return direct
+
+
+# ---------------------------------------------------------------------------
+# the coverage read — the checks the tree's CI runs, read
+# from its workflow files, against the declaration.
+# ---------------------------------------------------------------------------
+
+
+def _workflow_jobs(text: str) -> tuple[list[str], str]:
+    """(job names, problem) for one workflow file's text:
+    the keys under the top-level ``jobs:`` section, in
+    file order. The read is a line scan in the subset
+    spirit — a workflow is the repo's own file, in its
+    own idiom, and the scan takes only what the shape
+    plainly gives: the first indent level under ``jobs:``
+    is the job level, deeper lines are job bodies, and
+    the section ends at the next top-level key. A line
+    at the job level that is not a job entry, or a file
+    with no ``jobs:`` section at all, is a problem in
+    plain words and no job names are taken from the
+    file — a drifted shape is named, never guessed at."""
+    jobs: list[str] = []
+    in_jobs = False
+    job_indent: int | None = None
+    for raw in text.splitlines():
+        content = _content_line(raw)
+        if content is None:
+            continue
+        stripped, indent = content
+        if not in_jobs:
+            if indent != 0:
+                continue
+            key, sep, value = stripped.partition(":")
+            if not sep or _yaml_scalar(key) != "jobs":
+                continue
+            if value.strip() == "{}":
+                return [], ""
+            if value.strip():
+                return [], (
+                    "its jobs: section does not stand as a "
+                    "mapping of job name to job"
+                )
+            in_jobs = True
+            continue
+        if indent == 0:
+            break
+        if job_indent is None:
+            job_indent = indent
+        if indent < job_indent:
+            break
+        if indent > job_indent:
+            continue
+        key, sep, _value = stripped.partition(":")
+        if not sep or stripped.startswith("- "):
+            return [], (
+                f"the line {stripped!r} stands under jobs: "
+                "but is not a job entry"
+            )
+        jobs.append(str(_yaml_scalar(key)))
+    if not in_jobs:
+        return [], "the file declares no jobs: section"
+    return jobs, ""
+
+
+def read_ci_checks(root: Path) -> dict:
+    """The coverage read's CI half for one tree:
+    {state, checks, unread, files}. ``checks`` is the
+    harness check jobs the tree's workflow files carry
+    — job names among JOB_SURFACES, in surface order,
+    however the repo wired them (the generated checks
+    workflow or its own). ``unread`` names each workflow
+    file the read could not take, with its problem;
+    state is ``read`` (every workflow file read),
+    ``partial`` (some read, some named unread — the
+    checks are a floor, not the whole set), ``unread``
+    (workflow files stand but none could be read) or
+    ``absent`` (no workflow files stand). The read
+    never guesses: a file it cannot take contributes
+    its name and problem, not an invented job set."""
+    folder = root / WORKFLOWS_REL
+    files: list[Path] = []
+    if folder.is_dir():
+        files = sorted(
+            path
+            for path in folder.iterdir()
+            if path.is_file() and path.suffix in (".yml", ".yaml")
+        )
+    if not files:
+        return {"state": "absent", "checks": [], "unread": [], "files": 0}
+    found: set[str] = set()
+    unread: list[dict] = []
+    for path in files:
+        rel = f"{WORKFLOWS_REL}/{path.name}"
+        try:
+            text = path.read_bytes().decode("utf-8")
+        except (OSError, UnicodeDecodeError):
+            unread.append(
+                {"file": rel, "problem": "the file cannot be read as UTF-8 text"}
+            )
+            continue
+        jobs, problem = _workflow_jobs(text)
+        if problem:
+            unread.append({"file": rel, "problem": problem})
+            continue
+        found.update(job for job in jobs if job in JOB_SURFACES)
+    checks = [key for key in JOB_SURFACES if key in found]
+    if not unread:
+        state = "read"
+    elif len(unread) < len(files):
+        state = "partial"
+    else:
+        state = "unread"
+    return {
+        "state": state,
+        "checks": checks,
+        "unread": unread,
+        "files": len(files),
+    }
+
+
+def _coverage_lines(coverage: dict, uncovered: list[str]) -> list[str]:
+    """The verdict's coverage lines: the uncovered set
+    by name, or the empty set said so, or the read's
+    own failure named — never silence over a universe
+    the read did not examine."""
+    state = coverage["state"]
+    if state == "absent":
+        return [
+            f"coverage: no CI workflow stands under "
+            f"{WORKFLOWS_REL}/, so the checks CI runs could "
+            "not be read — the declaration's coverage of "
+            "CI is unexamined on this run, and the verdict "
+            "above covers the declared set alone"
+        ]
+    lines: list[str] = []
+    for item in coverage["unread"]:
+        lines.append(
+            f"coverage: {item['file']} could not be read "
+            f"({item['problem']}), so the checks it carries "
+            "are unknown — nothing is guessed from it"
+        )
+    if state == "unread":
+        lines.append(
+            "coverage: no workflow file could be read, so "
+            "the set of checks CI runs is unknown and the "
+            "declaration's coverage of CI is unexamined on "
+            "this run"
+        )
+        return lines
+    read_word = (
+        f"read from {coverage['files']} workflow file(s) "
+        f"under {WORKFLOWS_REL}/"
+    )
+    if state == "partial":
+        read_word += (
+            f" ({len(coverage['unread'])} named unread above, "
+            "so the set read is a floor, not the whole)"
+        )
+    if uncovered:
+        names = ", ".join(uncovered)
+        pronoun = "it" if len(uncovered) == 1 else "them"
+        lines.append(
+            f"coverage: uncovered — CI runs {names}, and "
+            f"the declaration neither declares {pronoun} "
+            f"nor names {pronoun} direct. A check may run "
+            "outside the gate deliberately, but it is named "
+            "somewhere: declared under checks:, listed "
+            "under direct:, or printed here"
+        )
+    else:
+        lines.append(
+            f"coverage: every check CI runs is declared "
+            f"or named direct — {len(coverage['checks'])} "
+            f"CI check(s) {read_word}, and the uncovered "
+            "set is empty"
+        )
+    return lines
 
 
 # ---------------------------------------------------------------------------
@@ -388,7 +681,7 @@ def run_landing_check(
         return _unverified(
             config, "the file cannot be read as UTF-8 text", moment
         )
-    entries, problems = parse_declaration(text)
+    entries, direct, problems = parse_declaration(text)
     if problems:
         lines = [
             "landing check refused — the declaration at "
@@ -407,8 +700,10 @@ def run_landing_check(
         }
         return Found(lines=lines, status="FAIL", fields=fields), {
             "entries": [],
+            "direct": [],
             "outcomes": [],
             "problems": problems,
+            "coverage": None,
         }
     outcomes = [_run_entry(entry, root) for entry in entries]
     passed = sum(1 for o in outcomes if o["outcome"] == "passed")
@@ -434,6 +729,14 @@ def run_landing_check(
     ]
     for outcome in outcomes:
         lines.extend(_entry_lines(outcome))
+    coverage = read_ci_checks(root)
+    named = {entry["name"] for entry in entries} | {
+        step["name"] for step in direct
+    }
+    uncovered = [
+        name for name in coverage["checks"] if name not in named
+    ]
+    lines.extend(_coverage_lines(coverage, uncovered))
     lines.append(
         "provenance: "
         + PROVENANCE.format(path=config, at=_iso(moment), root=root)
@@ -446,12 +749,17 @@ def run_landing_check(
         "missed": missed,
         "unrunnable": unrunnable,
         "config": config,
+        "ci_checks": len(coverage["checks"]),
+        "uncovered": len(uncovered),
+        "coverage": coverage["state"],
     }
     status = "PASS" if state == "clear" else "FAIL"
     return Found(lines=lines, status=status, fields=fields), {
         "entries": entries,
+        "direct": direct,
         "outcomes": outcomes,
         "problems": [],
+        "coverage": {**coverage, "uncovered": uncovered},
     }
 
 
@@ -474,8 +782,10 @@ def _unverified(
     }
     return Found(lines=lines, status="FAIL", fields=fields), {
         "entries": [],
+        "direct": [],
         "outcomes": [],
         "problems": [problem],
+        "coverage": None,
     }
 
 
