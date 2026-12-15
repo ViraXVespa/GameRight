@@ -192,7 +192,6 @@ not the prove step's. The prose was reduced to that
 contract under the shape audit's mechanization programme
 (issue #724): the step's operations were always the
 command's, and the language now says so.
->>>>>>> origin/main
 
 ## The Prove setup skills
 
