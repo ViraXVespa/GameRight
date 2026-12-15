@@ -39,6 +39,16 @@ PROVE_RULES_FILE = "design/prove_rules.yaml"
 # tree's own selftests, the runtime gate — carries no class: its
 # failures are plain failures, and dressing them in a class would
 # claim a semantics they do not have.
+#
+# The diff-semantic checks (issue #546) carry the classes in the
+# demo's original diff sense, one class each: diff-drift's
+# removed name still named in the tree is drift, diff-claim's
+# new comment naming an untouched module is claim, diff-stale's
+# untouched dependent repeating changed prose is stale. The two
+# senses share the words because they share the shape — a
+# surface disagreeing with its record — judged over different
+# surfaces: the tree's derived surfaces above, the diff itself
+# there.
 FAILURE_CLASSES = ("drift", "claim", "stale")
 
 # The checks the umbrella can select, in its long-standing run order.
@@ -52,6 +62,9 @@ PROVE_CHECK_NAMES = (
     "docs-size",
     "contracts",
     "catalogs",
+    "diff-drift",
+    "diff-claim",
+    "diff-stale",
     "selftests",
 )
 
@@ -71,10 +84,21 @@ DEFAULT_PROVE_RULES: dict[str, dict] = {
     "docs-size": {"classes": (), "limit": DOCS_SIZE_BYTES, "tiers": ()},
     "contracts": {"classes": ("drift",)},
     "catalogs": {"classes": ("drift", "stale")},
+    "diff-drift": {"classes": ("drift",)},
+    "diff-claim": {"classes": ("claim",)},
+    "diff-stale": {"classes": ("stale",)},
     "selftests": {"classes": ()},
 }
 
-_RULE_ENTRY_KEYS = ("enabled", "when", "classes", "limit", "tiers")
+_RULE_ENTRY_KEYS = ("enabled", "when", "classes", "limit", "tiers", "allow")
+
+# The checks whose ruleset entry may carry an `allow` list
+# (issue #546): diff-drift's confessed file|symbol pairs — a
+# surviving naming the tree knows is deliberate (a test fixture
+# naming the old form to reject it) and does not report. The
+# demo carried the same confession as drift_allow in its rules
+# file.
+_ALLOW_CHECKS = ("diff-drift",)
 
 
 def _prove_rules_problem(text: str) -> str:
@@ -101,20 +125,22 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
         "classes": tuple(DEFAULT_PROVE_RULES[name].get("classes", ())),
         "limit": DEFAULT_PROVE_RULES[name].get("limit"),
         "tiers": tuple(DEFAULT_PROVE_RULES[name].get("tiers", ())),
+        "allow": (),
     }
     if not isinstance(spec, dict):
         return None, (
             f"{PROVE_RULES_FILE}: the entry for check {name!r} is "
             f"{spec!r}, not a mapping of settings — write it as a "
-            "mapping (enabled / when / classes / limit / tiers), "
-            "or as an empty entry to keep the defaults"
+            "mapping (enabled / when / classes / limit / tiers / "
+            "allow), or as an empty entry to keep the defaults"
         )
     for key in spec:
         if key not in _RULE_ENTRY_KEYS:
             return None, (
                 f"{PROVE_RULES_FILE}: check {name!r} declares "
                 f"{key!r}, which is not a prove-rules setting (the "
-                "settings are enabled, when, classes, limit, tiers)"
+                "settings are enabled, when, classes, limit, tiers, "
+                "allow)"
             )
     if "enabled" in spec:
         raw = str(spec["enabled"]).strip().lower()
@@ -169,6 +195,26 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
                 f"to {spec['limit']!r} — write a whole number of bytes"
             )
         entry["limit"] = int(raw)
+    if "allow" in spec:
+        if name not in _ALLOW_CHECKS:
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} declares an "
+                "allow list, but diff-drift is the only check with "
+                "surviving namings to confess — its allow list "
+                "carries the file|symbol pairs it does not report"
+            )
+        allow = spec["allow"]
+        if not isinstance(allow, list) or not all(
+            isinstance(item, str) and "|" in item for item in allow
+        ):
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} sets allow "
+                f"to {allow!r} — write a list of file|symbol "
+                'pairs (e.g. allow: ["tests/test_x.py|old_name"]), '
+                "each naming the file whose naming of the symbol "
+                "is deliberate"
+            )
+        entry["allow"] = tuple(item.strip() for item in allow)
     if "tiers" in spec:
         if "tiers" not in DEFAULT_PROVE_RULES[name]:
             return None, (
@@ -266,9 +312,11 @@ def prove_ruleset(root: Path) -> tuple[dict | None, str]:
 
     The ruleset is the default ruleset with the file's per-check
     overrides merged over it, keyed by check name; each entry is
-    {enabled, when, classes, limit, tiers} (when/limit None when
-    the check or the file does not set them; tiers is docs-size's
-    declared tier tuple, empty when undeclared). ruleset is None
+    {enabled, when, classes, limit, tiers, allow} (when/limit
+    None when the check or the file does not set them; tiers is
+    docs-size's declared tier tuple, empty when undeclared;
+    allow is diff-drift's confessed file|symbol pairs, empty
+    when undeclared). ruleset is None
     when the tree
     carries no ruleset file — the umbrella then runs the defaults
     with exactly its long-standing behaviour and output. A present
