@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 133 commands · sha256: dba7e4ab652033856c5fb66d1ce3b1214fae4f2af08fcca548f95a36933852ca
+Producer: gameright 0.3.2 · registry: 135 commands · sha256: 0558d47850e5b72b7e553599c9dbc413790f3f1d0de37f99fa10ba4ce6804f88
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1631,3 +1631,24 @@ Arguments:
 - `--pr` (option, int) — The PR number to seed the throwaway registration with.
 - `--destination` (option, str) — The seeded registration's destination (default: 'verdict').
 - `--signature` (option, str) — The delivery's X-Hub-Signature-256 header value; when given, the payload is verified against $GAMERIGHT_WATCH_SECRET before it is judged.
+
+## sweep — Sweep a repo's public surfaces for a banned text class: enumerate the hits, excise the blocks that stand alone, queue the rest for judgement.
+
+### `gameright sweep about`
+
+Describe the sweep phase group and list its commands.
+
+Arguments: none.
+
+### `gameright sweep surface`
+
+Sweep one repo's public surfaces for a banned text class named by a pattern corpus (--patterns FILE: one literal pattern per line, each tagged by class — `grant` for an invocation of the class, `record` for a ruling record or provenance recital). Enumerates every hit across issue and PR bodies and issue comments through the GitHub API, classifies each hit by shape, and excises the one mechanical shape — a grant hit standing alone, its whole paragraph or heading section the banned material and nothing else — verifying the plan byte-for-byte outside the excised spans before it writes and the written body byte-for-byte by read-back after; any verification failure is a hard stop and nothing further is applied. Woven clauses and every record hit are edited not at all: they stand in the printed judgement queue for a hand to judge. Edits are silent — the tool posts nothing about a removal. With --history, committed files are enumerated too, at the tip and through history, by grepping a local clone (--clone DIR) — never code search, which is blind to committed files; history hits are reported, never excised (rewriting history is its own act). --dry-run plans and verifies every excision and writes nothing; --log FILE appends the per-item log (item, class, action, verified) as JSON lines.
+
+Arguments:
+
+- `--repo` (option, str) — The repo to sweep, as OWNER/REPO.
+- `--patterns` (option, str) — The pattern corpus file: one `TAG<TAB>pattern` line per pattern, TAG grant or record.
+- `--history` (flag) — Also enumerate committed files at the tip and through history, from the local clone --clone names.
+- `--clone` (option, str) — A local clone of the repo, read for the --history enumeration (clone+grep, never code search).
+- `--dry-run` (flag) — Plan and verify every excision, write nothing.
+- `--log` (option, str) — A file the per-item log is appended to, one JSON record per hit (item, class, action, verified).

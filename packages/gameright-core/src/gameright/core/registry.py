@@ -34,6 +34,7 @@ GROUPS: tuple[tuple[str, str], ...] = (
     ("status", "Report progress: watched-repo packets a coordinator turns into a status report, and the Refactorer's worklist."),
     ("flow", "The declared job cycle: GUIP steps as data — declare, toggle, and check the pipeline before it runs."),
     ("watch", "The PR watcher: register a PR and receive one event when its CI settles green or red, instead of polling."),
+    ("sweep", "Sweep a repo's public surfaces for a banned text class: enumerate the hits, excise the blocks that stand alone, queue the rest for judgement."),
 )
 
 GROUP_NAMES: tuple[str, ...] = tuple(name for name, _ in GROUPS)
@@ -69,6 +70,7 @@ GROUP_PROVIDERS: dict[str, tuple[str, ...]] = {
     "status": ("gameright-core", "gameright-prove"),
     "flow": ("gameright-core",),
     "watch": ("gameright-core",),
+    "sweep": ("gameright-core",),
 }
 
 

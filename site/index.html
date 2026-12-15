@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 133 commands · sha256: dba7e4ab652033856c5fb66d1ce3b1214fae4f2af08fcca548f95a36933852ca -->
+<!-- producer: gameright 0.3.2 · registry: 135 commands · sha256: 0558d47850e5b72b7e553599c9dbc413790f3f1d0de37f99fa10ba4ce6804f88 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -12,7 +12,7 @@
 <div class="wrap">
 <h1>GameRight</h1>
 <p class="tagline">The design-doc system, with a harness around it</p>
-<p class="meta">Version 0.3.2 · 133 commands in 12 departments · every card on this floor is generated from the command registry's own catalog, so nothing here can promise a command the tool does not have.</p>
+<p class="meta">Version 0.3.2 · 135 commands in 13 departments · every card on this floor is generated from the command registry's own catalog, so nothing here can promise a command the tool does not have.</p>
 </div>
 </header>
 <main>
@@ -35,7 +35,8 @@
 <a href="img.html">img — 6 commands</a>
 <a href="media.html">media — 12 commands</a>
 <a href="status.html">status — 21 commands</a>
-<a href="watch.html">watch — 9 commands</a></div>
+<a href="watch.html">watch — 9 commands</a>
+<a href="sweep.html">sweep — 2 commands</a></div>
 </section>
 <section class="situation">
 <p class="visitor">Everything my project knows lives in old chat sessions.</p>
@@ -65,6 +66,7 @@
 <div class="dept"><h3><a href="status.html">gameright status</a></h3><p>Report progress: watched-repo packets a coordinator turns into a status report, and the Refactorer&#x27;s worklist.</p><p>21 commands · answers situation 2 · <code>pip install gameright-core</code> · <code>pip install gameright-prove</code></p></div>
 <div class="dept"><h3><a href="flow.html">gameright flow</a></h3><p>The declared job cycle: GUIP steps as data — declare, toggle, and check the pipeline before it runs.</p><p>7 commands · answers situation 1 · <code>pip install gameright-core</code></p></div>
 <div class="dept"><h3><a href="watch.html">gameright watch</a></h3><p>The PR watcher: register a PR and receive one event when its CI settles green or red, instead of polling.</p><p>9 commands · answers situation 2 · <code>pip install gameright-core</code></p></div>
+<div class="dept"><h3><a href="sweep.html">gameright sweep</a></h3><p>Sweep a repo&#x27;s public surfaces for a banned text class: enumerate the hits, excise the blocks that stand alone, queue the rest for judgement.</p><p>2 commands · answers situation 2 · <code>pip install gameright-core</code></p></div>
 </div>
 <div class="strip"><h2>What it runs on</h2>
 <ul><li>Python 3.11+ (declared; CI-tested on 3.12)</li>
