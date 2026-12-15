@@ -108,7 +108,20 @@ gameright prove build --root ~/path/to/game-repo
   vary run to run, so leaks are never diffed). A baseline saved
   before per-area scoping carries rows with no area: they match
   findings in any area, are never reported fixed, and the diff says
-  so — re-save the baseline to scope it.
+  so — re-save the baseline to scope it. The run-selection surface
+  is the demo's, in this scan's own terms: `--areas import,boot`
+  runs only the named areas (an area not run is not judged, and the
+  report says so), `--list` prints the areas and what each runs
+  without running anything, `--repeat N` runs the sweep N times and
+  merges the findings — one seen in some sweeps only is reported
+  intermittent, and the merged set is what a baseline diff judges —
+  and `--out-md <path>` writes the findings as a Markdown document.
+  A `--save-baseline` from a scan that did not run every area
+  refreshes the areas it ran and keeps an existing baseline's rows
+  for the areas it did not cover (a partial scan never erases what
+  it did not run; over an unreadable baseline it refuses instead),
+  and a baseline saved fresh from a partial scan names the areas
+  that have no rows in it.
 - `build` — the one batch gate (the demo's `gate.py build --batch`,
   its generic core): import + script-cap + load-graph + gd-load, one
   verdict; `--baseline` adds warnscan.
