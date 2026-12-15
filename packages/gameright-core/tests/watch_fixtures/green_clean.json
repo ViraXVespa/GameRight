@@ -1,0 +1,135 @@
+{
+ "events": [
+  {
+   "type": "pull_request",
+   "payload": {
+    "action": "synchronize",
+    "repository": {
+     "full_name": "example/repo"
+    },
+    "pull_request": {
+     "number": 7,
+     "mergeable": true,
+     "mergeable_state": "clean",
+     "head": {
+      "ref": "feature",
+      "sha": "aaa111"
+     },
+     "base": {
+      "ref": "main",
+      "sha": "bbb222"
+     }
+    }
+   }
+  },
+  {
+   "type": "check_run",
+   "payload": {
+    "action": "completed",
+    "repository": {
+     "full_name": "example/repo"
+    },
+    "check_run": {
+     "id": 1,
+     "name": "build",
+     "status": "completed",
+     "conclusion": "success",
+     "head_sha": "aaa111",
+     "check_suite": {
+      "id": 9
+     },
+     "pull_requests": [
+      {
+       "number": 7,
+       "head": {
+        "ref": "feature",
+        "sha": "aaa111"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "type": "check_run",
+   "payload": {
+    "action": "completed",
+    "repository": {
+     "full_name": "example/repo"
+    },
+    "check_run": {
+     "id": 2,
+     "name": "tests",
+     "status": "completed",
+     "conclusion": "success",
+     "head_sha": "aaa111",
+     "check_suite": {
+      "id": 9
+     },
+     "pull_requests": [
+      {
+       "number": 7,
+       "head": {
+        "ref": "feature",
+        "sha": "aaa111"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "type": "check_run",
+   "payload": {
+    "action": "completed",
+    "repository": {
+     "full_name": "example/repo"
+    },
+    "check_run": {
+     "id": 3,
+     "name": "docs",
+     "status": "completed",
+     "conclusion": "skipped",
+     "head_sha": "aaa111",
+     "check_suite": {
+      "id": 9
+     },
+     "pull_requests": [
+      {
+       "number": 7,
+       "head": {
+        "ref": "feature",
+        "sha": "aaa111"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "type": "check_suite",
+   "payload": {
+    "action": "completed",
+    "repository": {
+     "full_name": "example/repo"
+    },
+    "check_suite": {
+     "id": 9,
+     "status": "completed",
+     "conclusion": "success",
+     "head_sha": "aaa111",
+     "latest_check_runs_count": 3,
+     "pull_requests": [
+      {
+       "number": 7,
+       "head": {
+        "ref": "feature",
+        "sha": "aaa111"
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

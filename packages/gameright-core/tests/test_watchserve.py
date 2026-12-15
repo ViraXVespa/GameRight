@@ -105,6 +105,41 @@ class CliTests(unittest.TestCase):
         self.assertEqual(len(lines), 1)
         self.assertEqual(json.loads(lines[0])["source"], "reconcile")
 
+    def test_reconcile_command_with_a_pr_read_fires_the_transition(self):
+        ctx, _ = ctx_for("watch", "register", repo="example/repo", pr=7,
+                         destination="test-desk", branch="feature",
+                         state=self.state)
+        watch.register(ctx)
+        sink = str(Path(self.tmp.name) / "events.jsonl")
+        ctx, out = ctx_for("watch", "reconcile", repo="example/repo", pr=7,
+                           check_runs=str(FIXTURES / "reconcile_green.json"),
+                           pr_read=str(FIXTURES / "reconcile_pr_dirty.json"),
+                           state=self.state, sink=sink)
+        status, fields = watch.reconcile(ctx)
+        self.assertEqual(status, "PASS")
+        self.assertEqual(fields["events"], 2)
+        self.assertEqual(fields["transition"], "green-unmergeable")
+        self.assertIn("green, unmergeable: main moved", text(out))
+        lines = Path(sink).read_text().strip().splitlines()
+        self.assertEqual(len(lines), 2)
+        transition = json.loads(lines[1])
+        self.assertEqual(transition["transition"], "green-unmergeable")
+        self.assertEqual(transition["mergeable"], "conflicting")
+
+    def test_reconcile_command_refuses_an_unreadable_pr_read(self):
+        ctx, _ = ctx_for("watch", "register", repo="example/repo", pr=7,
+                         destination="test-desk", branch="feature",
+                         state=self.state)
+        watch.register(ctx)
+        ctx, out = ctx_for("watch", "reconcile", repo="example/repo", pr=7,
+                           check_runs=str(FIXTURES / "reconcile_green.json"),
+                           pr_read=str(Path(self.tmp.name) / "missing.json"),
+                           state=self.state, sink="")
+        status, fields = watch.reconcile(ctx)
+        self.assertEqual(status, "FAIL")
+        self.assertEqual(fields["error"], "bad-read")
+        self.assertIn("PR read", text(out))
+
     def test_verdict_command_holds_a_single_delivery(self):
         payload = Path(self.tmp.name) / "one.json"
         delivery = json.loads((FIXTURES / "green.json").read_text())["events"][0]
