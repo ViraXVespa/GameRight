@@ -255,7 +255,7 @@ items:
     title: "doc roadmap render: live-derived states written over stored statuses, silently"
     pillar: P4
     issue: 613
-    status: planned
+    status: done
     group: doc
     want: >-
       The render derives item states live and writes the surfaces from
@@ -311,18 +311,22 @@ items:
     title: "Skills coverage series: the candidate operations, each acceptance-measured"
     pillar: P4
     issue: 583
-    status: planned
+    status: in-progress
     group: skills
     want: >-
-      The corpus's coverage series names 13 candidate operations; one
-      (split-oversized-file) stands measured, twelve at coverage none. In
-      batches under the landed acceptance discipline: the skill authored
-      into the store, a fresh agent running its operation from the skill
-      alone, completion-without-extra-reads / total tokens / steps measured
-      against the no-skill path, rows appended to the corpus with the
-      harness version named — quotable only at the benchmark publication
-      bar (released version, medians at n≥3, tokens split input/output,
-      instrument named).
+      The corpus's coverage series names fifteen candidate operations;
+      fourteen stand acceptance-measured, and the fifteenth
+      (install-and-adopt) measures when its fixed text passes a clean
+      coherence sweep. In batches under the landed acceptance discipline: the
+      skill authored into the store, a fresh agent running its operation from
+      the skill alone, completion / graded quality / total tokens / steps
+      measured against the no-skill path, rows appended to the corpus with the
+      harness version named. The final four operations measure under the
+      widened schema — n=3 per arm, graded outcomes, per-skill drain
+      denominated on the fixed probe set; the eleven measured earlier stand
+      under their n=1 schema, named as such. Quotable only at the benchmark
+      publication bar (released version, medians at n≥3, tokens split
+      input/output, instrument named).
   - id: docs-relaunch-proof
     title: "Benchmark docs: the with-arm install topology, proved by cold walks"
     pillar: P4
@@ -466,7 +470,7 @@ items:
     title: "changelog: sequential derivation names its blindness to concurrent entries"
     pillar: P4
     issue: 564
-    status: planned
+    status: done
     group: findings
     want: >-
       changelog: sequential derivation is blind to concurrent in-flight
@@ -484,7 +488,7 @@ items:
     title: "Consumer version lag is invisible: name the running version and its distance"
     pillar: P4
     issue: 566
-    status: planned
+    status: done
     group: findings
     want: >-
       Consumer version lag is invisible: no surface names the running
@@ -501,7 +505,7 @@ items:
   - id: shot-protocol-spellings
     title: "Shot protocol: consumer-side spellings as a machine-readable artifact"
     issue: 477
-    status: planned
+    status: done
     want: >-
       Generate the consumer-side spellings of the shot protocol as a
       machine-readable artifact from protocol.py, the single source of
@@ -511,7 +515,7 @@ items:
   - id: benchmark-host-path
     title: "Benchmarks: job prompts pin a host path, so byte-identical runs are host-locked"
     issue: 486
-    status: planned
+    status: done
     want: >-
       Job prompts pin a host path, so byte-identical runs are host-locked.
       The campaign runs were settled by the desk's comparability call on
@@ -529,3 +533,39 @@ items:
       fallback); whether this issue still states live work beyond that fix
       is the desk's call — it is tracked here meanwhile so the roadmap's
       coverage of the open board is complete.
+  - id: pack-configuration
+    title: "Pack configuration mechanism: a pack's configuration modifies a member skill at load"
+    pillar: P4
+    issue: 713
+    status: done
+    group: skills
+    want: >-
+      A pack names its members in the store's data shape and may carry a
+      per-member configuration — route selection, step disable, step replace —
+      that the load applies: the assembled text differs from the member's
+      resolved form exactly where the configuration says, the load's record
+      denominates pack and version, base version, form and modifications per
+      skill, and an inapplicable modification refuses in plain words with
+      nothing applied. Threshold and parameter binding are refused as forms in
+      v1: a skill declares no named parameters for a configuration to bind.
+      The mechanism is the product surface the skill-packs item's
+      configuration rows denominate against.
+  - id: skill-packs
+    title: "Skill packs: skills measured in conjunction, configurations denominated"
+    pillar: P4
+    issue: 663
+    status: in-progress
+    group: skills
+    want: >-
+      Skills are tested not only singly but as packs — the landing pack, the
+      prove pack, the full-flow pack — on composite fixtures that decompose
+      into the singles' fixtures, against no-pack and against the sum of the
+      pack's singles, per dimension, under the coverage series' widened
+      schema. Seven interaction failure classes are recorded with class
+      whether or not they changed the outcome, plus an eighth, configuration
+      interference. Drain is denominated on the fixed probe set per dimension:
+      extra context carried, graded quality delta, bleed incidents by class.
+      Pack rows denominate their configuration, including every member-skill
+      modification it applies; the configuration rows run against the
+      pack-configuration mechanism. Fixtures build after the singles corpus
+      completes.
