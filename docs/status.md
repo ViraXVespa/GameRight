@@ -107,8 +107,8 @@ only persistence.
 
 ## The packet, field by field
 
-Top level: `requester`, `mode`, `generated_at`, `clocks`, and
-`repos` — one section per watched repo:
+Top level: `requester`, `mode`, `generated_at`, `clocks`,
+`tool`, and `repos` — one section per watched repo:
 
 - `clocks`: the report format's opening pair, computed by the
   packet itself. `clocks.deadline` is the countdown to the
@@ -125,6 +125,25 @@ Top level: `requester`, `mode`, `generated_at`, `clocks`, and
   previous_run_at, source}`, the `source` naming the state file
   it read; a requester's first run carries `{"state":
   "first-run", "source": ...}` instead.
+- `tool`: the running package's own provenance — the per-repo
+  discipline extended to the tool itself (issue #566).
+  `{package, version, published, releases_behind, state}`:
+  `version` is the `gameright` that produced the packet;
+  `published` is the current published version of the
+  `gameright-core` dist, read from PyPI in the same run, or
+  `null` when the read failed. `state` is `current` (the
+  running version is the published one; `releases_behind` is
+  a stated 0, never an omission), `behind` (`releases_behind`
+  counts the published releases between the running version
+  and current), `ahead` (a build newer than the published
+  line — the lag is 0 and the build is named as not a
+  published release), or `unknown` (the published figure was
+  not read; `releases_behind` is `null` — the distance is
+  named as unknown, never a fabricated zero). The packet
+  run's summary and the report render both print the section
+  as one sentence — `gameright 0.2.0 — 4 published releases
+  behind current (0.3.2).` — so the lag is named wherever the
+  output is read.
 
 - `issues.new` / `issues.closed`: `{number, title}` lists for
   the window, with `new_count` / `closed_count` beside them, and
