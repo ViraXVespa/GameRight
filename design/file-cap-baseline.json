@@ -1039,12 +1039,18 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusbullets.py",
-    "bytes": 17534,
+    "bytes": 17555,
     "raises": [
       {
         "from": null,
         "to": 17534,
         "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
+      },
+      {
+        "from": 17534,
+        "to": 17555,
+        "reason": "the bullets-gather test suite's docstring reworded under the diff-claim check; the suite stands over the python file cap with its module",
         "issue": "#665"
       }
     ]
