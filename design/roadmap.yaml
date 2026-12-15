@@ -629,3 +629,36 @@ items:
       that moves anything fails the run and commits nothing. The DepthDriver
       symptom carried here (DD #2099) is consumer evidence for the harness
       fix; its consumer-side clearing is the consumer desk's landing act.
+  - id: shot-protocol-regeneration-at-landing
+    title: "Shot protocol artifact stops paying the gate tax: regeneration at landing"
+    pillar: P4
+    issue: 737
+    status: in-progress
+    want: >-
+      Derived content carries no decisions, so it pays no adjudication (the
+      direction on #731): the godot-shot package's generated
+      shot_protocol.json stops being hand-carried through protocol changes.
+      The protocolgen check fails only authored defects — a file that is not
+      the generator's JSON, carries no producer stamp, or was hand-edited
+      apart from its stamp — while a genuine emission behind the generator,
+      byte drift under a matching stamp, and a missing file are regeneration
+      notes. The watcher's reconcile act re-emits the artifact at landing from
+      the merged tree's own generator (the tree's source dirs on PYTHONPATH —
+      the installed gameright renders only its own protocol), emitted twice
+      and verified idempotent, then read clean by the tree's own check; a
+      merge conflict on the artifact is taken by neither side. The DepthDriver
+      symptom that instances this mechanism is consumer evidence for the
+      harness fix; its consumer-side clearing is the consumer desk's landing
+      act.
+  - id: pr-verify-body-scan
+    title: "pr-verify body scan: closing phrases in a PR's own text flagged before merge"
+    pillar: P4
+    issue: 787
+    status: in-progress
+    want: >-
+      gameright status pr-verify scans the PR read's own text for a closing
+      keyword beside an issue reference — the phrases GitHub's auto-close
+      parser acts on, negated or not — and flags any hit on the verdict as a
+      named section before merge, naming the matched text and the issue it
+      would close; the scan flags and never blocks, and denominates itself
+      unrun over a read that carries no body.

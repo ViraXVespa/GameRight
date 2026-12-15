@@ -262,9 +262,14 @@ python3 -m gameright.core.cisetup autorender --root . --branch <branch>
 ```
 
 The runner re-renders the tree's generated surfaces (today: the
-roadmap render) **twice**: the second pass must change nothing
-the first did not already settle — the same changed paths, byte
-for byte — or the run fails and commits nothing. That is the
+roadmap render, the code-map sync, and — for a tree carrying
+`tools/showcase.py` and its committed `site/` — the showcase
+site, whose render is the tree's own script run with the
+runner's interpreter: the generator runs where no toolset is
+installed, so it was never a gameright command) **twice**: the
+second pass must change nothing the first did not already
+settle — the same changed paths, byte for byte — or the run
+fails and commits nothing. That is the
 verification the old per-PR freshness tax approximated, moved
 to where it belongs: the regeneration is proved idempotent on
 the landed tree itself. If the passes settle and rendering

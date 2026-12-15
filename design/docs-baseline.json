@@ -19,7 +19,7 @@
  },
  {
     "path": "README.md",
-    "bytes": 15983,
+    "bytes": 15953,
     "raises": [
       {
         "from": 13434,
@@ -67,7 +67,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 20864,
+    "bytes": 22408,
     "raises": [
       {
         "from": null,
@@ -128,12 +128,48 @@
         "to": 20864,
         "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
         "issue": "#782"
+      },
+      {
+        "from": 20321,
+        "to": 20819,
+        "reason": "docs/status.md gains the body-scan section; ROADMAP.md gains this build's roadmap item render",
+        "issue": "#787"
+      },
+      {
+        "from": 20819,
+        "to": 20840,
+        "reason": "ROADMAP.md re-rendered on the published judge's stored-state basis for this cycle; the merged source's counts text measures above either landing's recorded claim",
+        "issue": "#787"
+      },
+      {
+        "from": 20840,
+        "to": 21423,
+        "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+        "issue": "#737"
+      },
+      {
+        "from": 21423,
+        "to": 21922,
+        "reason": "the #737 build's own growth, re-derived over the merged tree after PR #791 landed mid-flight: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+        "issue": "#737"
+      },
+      {
+        "from": 21922,
+        "to": 21963,
+        "reason": "ROADMAP.md re-rendered under the published 0.3.2 judge on the stored basis for the PR-time roadmap check (the #733 cycle: the released judge's render stands for one cycle, the landing regeneration refreshes it after the release)",
+        "issue": "#737"
+      },
+      {
+        "from": 21963,
+        "to": 22408,
+        "reason": "merge-in union growth joined at landing",
+        "issue": "#782"
       }
     ]
   },
  {
     "path": "docs/core.md",
-    "bytes": 24636,
+    "bytes": 24683,
     "raises": [
       {
         "from": 15484,
@@ -199,6 +235,18 @@
         "from": 23233,
         "to": 24636,
         "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+        "issue": "#782"
+      },
+      {
+        "from": 23233,
+        "to": 23280,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
+      },
+      {
+        "from": 24636,
+        "to": 24683,
+        "reason": "merge-in union growth joined at landing",
         "issue": "#782"
       }
     ]
@@ -419,7 +467,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 14536,
+    "bytes": 14812,
     "raises": [
       {
         "from": null,
@@ -443,6 +491,18 @@
         "from": 14526,
         "to": 14536,
         "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+        "issue": "#782"
+      },
+      {
+        "from": 14526,
+        "to": 14802,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
+      },
+      {
+        "from": 14802,
+        "to": 14812,
+        "reason": "merge-in union growth joined at landing",
         "issue": "#782"
       }
     ]
@@ -579,15 +639,15 @@
       },
       {
         "from": 29004,
-        "to": 29380,
-        "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
-        "issue": "#734"
-      },
-      {
-        "from": 29004,
         "to": 29081,
         "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
         "issue": "#783"
+      },
+      {
+        "from": 29004,
+        "to": 29380,
+        "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
+        "issue": "#734"
       },
       {
         "from": 29380,
@@ -605,7 +665,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 105538,
+    "bytes": 106682,
     "raises": [
       {
         "from": 63392,
@@ -714,12 +774,18 @@
         "to": 105538,
         "reason": "docs/status.md grows by the friction section's #775 denominations: the fire-line contract and the both-routes receipt-silence rule the build adds",
         "issue": "#775"
+      },
+      {
+        "from": 105538,
+        "to": 106682,
+        "reason": "docs/status.md gains the body-scan section; ROADMAP.md gains this build's roadmap item render",
+        "issue": "#787"
       }
     ]
   },
  {
     "path": "docs/watch.md",
-    "bytes": 16720,
+    "bytes": 17279,
     "raises": [
       {
         "from": null,
@@ -744,6 +810,12 @@
         "to": 16720,
         "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 16720,
+        "to": 17279,
+        "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+        "issue": "#737"
       }
     ]
   }

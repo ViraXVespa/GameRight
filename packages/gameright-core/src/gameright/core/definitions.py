@@ -86,7 +86,7 @@ def register(registry: Registry) -> None:
                 Arg(
                     "auto-render",
                     kind="flag",
-                    help="Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render today) and commits any changes back, so they never sit stale on the default branch.",
+                    help="Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render, the code-map sync and the showcase site today) and commits any changes back, so they never sit stale on the default branch.",
                 ),
             ),
         )

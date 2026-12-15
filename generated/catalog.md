@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 147 commands · sha256: a7c1b60eae7646038e01f6b6a3faef76d613921168cf0a7b8d935652ca591d24
+Producer: gameright 0.3.2 · registry: 147 commands · sha256: 7f27eb98f06abbfb4a64fbf2fb6ff693ca005ba74903b75d56705ff3a9d98689
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1254,7 +1254,7 @@ Arguments:
 - `--root` (option, str) — Repo tree to set up (default: the project tree the working directory is in).
 - `--check` (flag) — Drift read only: PASS while the installed workflow is what this tree and version would generate; write nothing.
 - `--force` (flag) — Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).
-- `--auto-render` (flag) — Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render today) and commits any changes back, so they never sit stale on the default branch.
+- `--auto-render` (flag) — Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render, the code-map sync and the showcase site today) and commits any changes back, so they never sit stale on the default branch.
 
 ### `gameright setup install-check`
 
