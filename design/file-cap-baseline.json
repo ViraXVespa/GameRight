@@ -967,7 +967,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/watchverdict.py",
-    "bytes": 25129,
+    "bytes": 25945,
     "raises": [
       {
         "from": null,
@@ -986,6 +986,12 @@
         "to": 25129,
         "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
         "issue": "#669"
+      },
+      {
+        "from": 25129,
+        "to": 25945,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
       }
     ]
   },
@@ -1627,7 +1633,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_watchact.py",
-    "bytes": 17361,
+    "bytes": 17946,
     "raises": [
       {
         "from": null,
@@ -1640,6 +1646,12 @@
         "to": 17361,
         "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
         "issue": "#669"
+      },
+      {
+        "from": 17361,
+        "to": 17946,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
       }
     ]
   },
@@ -2025,7 +2037,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 63402,
+    "bytes": 64189,
     "raises": [
       {
         "from": 40614,
@@ -2044,6 +2056,12 @@
         "to": 63402,
         "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
         "issue": "#661"
+      },
+      {
+        "from": 63402,
+        "to": 64189,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
       }
     ]
   },
@@ -2385,7 +2403,7 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_file_cap.py",
-    "bytes": 66873,
+    "bytes": 67503,
     "raises": [
       {
         "from": 59172,
@@ -2398,6 +2416,12 @@
         "to": 66873,
         "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
         "issue": "#562"
+      },
+      {
+        "from": 66873,
+        "to": 67503,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
       }
     ]
   },
@@ -2407,7 +2431,7 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_prove.py",
-    "bytes": 122129,
+    "bytes": 122548,
     "raises": [
       {
         "from": 105595,
@@ -2426,6 +2450,12 @@
         "to": 122129,
         "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
         "issue": "#661"
+      },
+      {
+        "from": 122129,
+        "to": 122548,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
       }
     ]
   }

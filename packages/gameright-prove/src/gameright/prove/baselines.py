@@ -923,25 +923,34 @@ def _raise_refusal_lines(
 ) -> list[str]:
     """The never-up refusal, one plain-words line per upward
     move the re-save would have made, each naming the baseline,
-    the entry, and the old and new values, and the two ways
-    forward: bring the debt down, or record the raise."""
+    the entry, and the old and new values, and the way
+    forward: the expected remedy first (trim or split the
+    file to within its recorded claim; resolve the
+    duplicate), and the raise standing beside it as the
+    named exception, its mechanics unchanged. The landing
+    derivation's beyond-claim refusal returns these same
+    lines, so both surfaces that fire name the remedy."""
     lines: list[str] = []
     for path, frm, to in size_moves:
         if frm is None:
             lines.append(
                 f"{rel}: {path} is a new baseline entry at {to} "
                 "bytes — a new entry is an upward move, and "
-                "baselines only ever move down. Bring the file "
-                "under the limit, or record the new entry in "
-                "this same save with --allow-raise \"<reason>\" "
+                "baselines only ever move down. The remedy is "
+                "to trim or split the file so it measures "
+                "under the limit; the exception is a "
+                "deliberate raise, recorded in this same save "
+                "with --allow-raise \"<reason>\" "
                 "--raise-issue #<issue>."
             )
         else:
             lines.append(
                 f"{rel}: {path} would rise {frm} -> {to} bytes "
                 "in this re-save — baselines only ever move "
-                "down. Bring the file down, or record the "
-                "deliberate raise in this same save with "
+                "down. The remedy is to trim or split the "
+                "file so it measures within its recorded "
+                "claim; the exception is a deliberate raise, "
+                "recorded in this same save with "
                 "--allow-raise \"<reason>\" --raise-issue #<issue>."
             )
     for base, frm, to in dupe_moves:
@@ -950,8 +959,10 @@ def _raise_refusal_lines(
                 f"{rel}: {base} is a new duplicate-basename "
                 f"entry ({' | '.join(to)}) — a new entry is an "
                 "upward move, and baselines only ever move "
-                "down. Resolve the duplicate, or record the new "
-                "entry in this same save with --allow-raise "
+                "down. The remedy is to resolve the "
+                "duplicate; the exception is a deliberate "
+                "raise, recorded in this same save with "
+                "--allow-raise "
                 "\"<reason>\" --raise-issue #<issue>."
             )
         else:
@@ -960,8 +971,9 @@ def _raise_refusal_lines(
                 f"stand at more paths than recorded "
                 f"({' | '.join(frm)} -> {' | '.join(to)}) in "
                 "this re-save — baselines only ever move down. "
-                "Resolve the added paths, or record the "
-                "deliberate raise in this same save with "
+                "The remedy is to resolve the added paths; "
+                "the exception is a deliberate raise, "
+                "recorded in this same save with "
                 "--allow-raise \"<reason>\" --raise-issue #<issue>."
             )
     return lines
@@ -977,15 +989,19 @@ def _raise_refusal_remedy(allowance: tuple[str, str] | None) -> str:
     files into the detail log.
 
     With no allowance standing, the remedy is the refusal
-    lines' own: bring the debt down, or record the deliberate
-    raise in the same save with the two flags. With an
-    allowance standing, the refusal was the allowance's own
-    shape, and the remedy is the record shape it must take."""
+    lines' own: trim or split the file so it measures
+    within its recorded claim, or record the deliberate
+    raise — the exception — in the same save with the two
+    flags. With an allowance standing, the refusal was the
+    allowance's own shape, and the remedy is the record
+    shape it must take."""
     if allowance is None:
         return (
-            'bring the debt down, or record the deliberate '
-            'raise in this same save with --allow-raise '
-            '"<reason>" --raise-issue #<issue>'
+            'trim or split the file so it measures within '
+            'its recorded claim, or record the deliberate '
+            'raise — the exception — in this same save '
+            'with --allow-raise "<reason>" --raise-issue '
+            '#<issue>'
         )
     return (
         'state the allowance in the record shape: '

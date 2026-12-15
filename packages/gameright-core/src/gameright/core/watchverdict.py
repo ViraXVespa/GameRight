@@ -91,6 +91,17 @@ FLAG_CONTENT_CONFLICT = "content-conflict"
 FLAG_RED_ON_RECONCILED = "red-on-reconciled"
 FLAG_BASELINE_BEYOND_GROWTH = "baseline-beyond-growth"
 FLAG_REPEATED_FAILURE = "repeated-reconciliation-failure"
+# What clears a beyond-growth flag, standing on the
+# flag record itself (issue #701): the check's expected
+# remedy, named where the refusal fires — the raise is
+# the exception, not the way forward.
+BEYOND_GROWTH_REMEDY = (
+    "the page trimmed or split so the merged tree "
+    "measures within the union of the claims; or a "
+    "raise recorded under the standing override "
+    "(--allow-raise with its reason and --raise-issue), "
+    "the named exception"
+)
 # A PR whose reconciliation has failed this many times
 # stops being retried: the next trigger flags the
 # repetition itself.
@@ -437,15 +448,17 @@ def flag_event(state, entry, sha, flag, issue, source, now) -> dict | None:
     """A flag record — the watcher's one escalation
     shape, fired only for a valid issue. The record
     names the issue in plain words, never the state
-    alone. Dedup is per (repo, pr, head, flag class):
-    the same issue on the same head flags once; a new
-    head carrying the same issue flags again."""
+    alone; a beyond-growth record also carries its
+    clearing act as its remedy. Dedup is per (repo,
+    pr, head, flag class): the same issue on the same
+    head flags once; a new head carrying the same
+    issue flags again."""
     repo, pr = entry["repo"], int(entry["pr"])
     key = f"{repo}|{pr}|{sha}|flag:{flag}"
     if key in state["fired"]:
         return None
     state["fired"].append(key)
-    return {
+    record = {
         "kind": EVENT_KIND,
         "version": EVENT_VERSION,
         "repo": repo,
@@ -460,6 +473,12 @@ def flag_event(state, entry, sha, flag, issue, source, now) -> dict | None:
         "source": source,
         "fired_at": _iso(now),
     }
+    if flag == FLAG_BASELINE_BEYOND_GROWTH:
+        # The record names its own clearing act: what a
+        # desk does to clear this flag stands on the
+        # record, not in the doctrine docs alone.
+        record["remedy"] = BEYOND_GROWTH_REMEDY
+    return record
 
 
 def _red_on_reconciled(state, entry, sha, verdict, source, now) -> list[dict]:

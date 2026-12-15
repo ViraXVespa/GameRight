@@ -223,6 +223,10 @@ class FlagTests(ActFixture):
         flags = [e for e in events if e.get("transition") == watchverdict.FLAG_TRANSITION]
         self.assertEqual(len(flags), 1)
         self.assertIn("src.txt", flags[0]["issue"])
+        # The clearing-act remedy rides the beyond-growth
+        # record only (issue #701); other flag classes
+        # carry none.
+        self.assertNotIn("remedy", flags[0])
         self.assertEqual(self._remote_head("feature"), self.feature_sha)
         self.assertEqual(watchverdict.reconcile_failure_count(self.state, REPO, PR), 1)
         self.assertEqual(self.records, [])
@@ -242,6 +246,13 @@ class FlagTests(ActFixture):
         flags = [e for e in events if e.get("transition") == watchverdict.FLAG_TRANSITION]
         self.assertEqual(len(flags), 1)
         self.assertEqual(flags[0]["issue"], refusal)
+        # Issue #701: the flag record names its clearing
+        # act — the page trimmed or split to within the
+        # union of the claims, a raise under the standing
+        # override the named exception.
+        self.assertIn("trimmed or split", flags[0]["remedy"])
+        self.assertIn("union of the claims", flags[0]["remedy"])
+        self.assertIn("the named exception", flags[0]["remedy"])
         self.assertEqual(self._remote_head("feature"), self.feature_sha)
         self.assertEqual(self.records, [])
 
