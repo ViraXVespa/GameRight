@@ -231,6 +231,11 @@
       "package": "gameright-prove",
       "docs": "docs/prove.md"
     },
+    "prove triage": {
+      "produces": "The speciation of a red prove umbrella: the umbrella run the way the failure arrived, each failing check's own lines read, and every failure named over the closed four species — real defect, baseline banking, stale generated surface, registry divergence (the tree's catalog denominating commands this build does not carry, so its verdict cannot judge) — each with the remedy that species names, a failure no tell names reported indeterminate with its lines carried, and the close-out a whole-umbrella re-run.",
+      "package": "gameright-prove",
+      "docs": "docs/prove.md"
+    },
     "prove cases": {
       "produces": "The routing table of a tree's own declared prove cases (design/prove_cases.yaml): every case with the code-map areas it covers, its route — when patterns and status triggers — its judge kind (exit, result, expect or shot) and what runs, in declaration order. A malformed declaration is refused in plain words before anything is read from it.",
       "package": "gameright-prove",

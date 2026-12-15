@@ -151,6 +151,7 @@ ACCESS: dict[str, object] = {
     "prove script-cap": lambda a: bool(_value(a, "save_baseline")),
     "prove selftests": "read",
     "prove smoke": "read",
+    "prove triage": "read",
     "prove unused": "read",
     "prove warnscan": lambda a: bool(_value(a, "save_baseline")),
     # lint — the GDScript hygiene writers; each has a read-only mode.

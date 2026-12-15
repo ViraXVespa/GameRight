@@ -97,7 +97,10 @@ artefact and its rendered-text extraction half, issue #640),
 and staleness), ``casederive`` (case derivation and the
 universe the declared and derived cases compose) and
 ``caserunner`` / ``caseexec`` (case
-selection, execution and judging). This module is
+selection, execution and judging), and ``triage`` /
+``triagereport`` (the prove failures' speciation — the
+retired triage-prove-failures skill's protocol performed as
+machinery, issue #728). This module is
 the thin composition: it re-exports every check and helper the
 families define, so the import paths this module has always
 offered keep working, and it holds the registry handlers at the
@@ -283,6 +286,8 @@ from .diffsemantics import (
     diff_stale,
 )
 from .captioncorr import caption_correspondence
+from .triage import surface_commands
+from .triagereport import triage_report
 
 
 def _emit(ctx, found: Found) -> tuple[str, dict]:
@@ -521,6 +526,19 @@ def prove(ctx) -> tuple[str, dict]:
             case_id=getattr(ctx.args, "case", None) or None,
         ),
     )
+
+
+def triage_cmd(ctx) -> tuple[str, dict]:
+    root = _root(ctx)
+    umbrella = prove_diff(
+        root,
+        range_spec=getattr(ctx.args, "range", None),
+        timeout=int(getattr(ctx.args, "timeout", 120) or 120),
+        registry=ctx.registry,
+        gates=bool(getattr(ctx.args, "gates", False)),
+    )
+    running = {(c.group, c.name) for c in ctx.registry.commands()}
+    return _emit(ctx, triage_report(umbrella, surface_commands(root), running))
 
 
 def cases_cmd(ctx) -> tuple[str, dict]:

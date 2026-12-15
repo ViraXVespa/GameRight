@@ -108,13 +108,6 @@ NAMED_REASONS: dict[str, str] = {
         "(test_build_relative_root_passes). build_cmd adapts argv to "
         "build_gate."
     ),
-    "prove catalogs": (
-        "gameright-prove's test_prove.py calls the catalogs check "
-        "directly over fixture trees, and the repo's generated CI "
-        "workflow runs `gameright prove prove` — which composes "
-        "catalogs — over this tree on every PR. The handler adapts argv "
-        "to the check."
-    ),
     "prove extract": (
         "gameright-godot's test_extract.py drives the extract engine "
         "(extract.run) and its gate (extract_check) over fixture trees, "
