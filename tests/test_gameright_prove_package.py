@@ -31,6 +31,7 @@ MODULES = (
     # module per check family, prove.py the thin composition.
     "baselines", "docssize", "filecap", "loadgraph", "contracts",
     "catalogs", "selftests", "ruleset", "diffprove",
+    "captioncorr", "captionparse",
 )
 
 STANDALONE_SCRIPT = r"""
@@ -51,7 +52,7 @@ ids = sorted(c.id for c in registry.commands())
 assert ids == [
     "doc changelog", "doc mcp", "doc routes", "doc skills", "flow about", "flow check",
     "flow gather", "flow implement", "flow prove", "flow steps",
-    "flow understand", "prove about", "prove cases", "prove catalogs",
+    "flow understand", "prove about", "prove caption-correspondence", "prove cases", "prove catalogs",
     "prove contracts", "prove coverage", "prove deps", "prove docs-size",
     "prove file-cap", "prove load-graph",
     "prove prove", "prove selftests", "setup about", "setup ci", "setup proof", "setup starter", "status about", "status active-check", "status bot-status", "status bullets-gather", "status claim", "status claims-check", "status closure-sweep", "status cluster-report", "status decisions-check", "status dispatch", "status dispatch-check", "status friction-scrape", "status gates-check", "status gauges-check", "status lag-check", "status landing-check", "status mechanism-check", "status orient", "status packet", "status receipts-check", "status receipts-draft", "status report", "status rows-check", "status scripture-check", "status signal", "status verify-check", "sweep about", "sweep surface",

@@ -218,6 +218,11 @@
       "package": "gameright-godot",
       "docs": "docs/godot.md"
     },
+    "prove caption-correspondence": {
+      "produces": "The correspondence verdict over a built artefact: every denominated card judged against its rendered text over the whole population — the counts denominated, presented and judged, and every mismatch named with its card identity (blank, mismatch, unpresented, undenominated under --population, duplicate). A build with any blank or mismatched presented card fails the gate before a review pass is convened.",
+      "package": "gameright-prove",
+      "docs": "docs/prove.md"
+    },
     "prove cases": {
       "produces": "The routing table of a tree's own declared prove cases (design/prove_cases.yaml): every case with the code-map areas it covers, its route — when patterns and status triggers — its judge kind (exit, result, expect or shot) and what runs, in declaration order. A malformed declaration is refused in plain words before anything is read from it.",
       "package": "gameright-prove",
