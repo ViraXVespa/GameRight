@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 142 commands · sha256: d847ecd004974f4da1407d46820cd4183c703bc9b70b513f474f9122fee7ceef
+Producer: gameright 0.3.2 · registry: 143 commands · sha256: a58662459478c4d18e92e8e25087e6790f1a6778b0b8f1b353b72397d4d1a4da
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1449,6 +1449,16 @@ Arguments:
 - `--mode` (option, str) — Output mode for this run, overriding the profile's: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.
 - `--read` (option, str) — Roadmap read source for this run, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub, so a stale or missing local checkout cannot freeze the numbers.
 - `--dry-run` (flag) — Build the packet and print the summary, but write nothing: no packet file, no watermark movement.
+
+### `gameright status pr-verify`
+
+Derive a pull request's merge verdict mechanically from the connector's canonical reads, saved as files: the check-runs read (--check-runs, the get_check_runs payload) judged by the fixed rules — dedupe by name keeping the newest cluster, settled runs only, an empty read is not a state — and the PR read (--pr-read) for mergeability, the two halves stated separately and the merge verdict their conjunction. A PR read standing merged turns the run into the landing verdict (with --issue-read, the closing issue's state judged beside it). An unreadable or misshapen read refuses in plain words; no verdict is fabricated. Reads only.
+
+Arguments:
+
+- `--check-runs` (option, str) — A file holding the check-runs read (JSON, the get_check_runs shape: a check_runs list; the connector's envelope is unwrapped one level).
+- `--pr-read` (option, str) — A file holding the pull-request read (JSON, the pull_request_read shape) whose state, merge instant and mergeable_state the verdict judges from; without it mergeability stands unread and nothing certifies.
+- `--issue-read` (option, str) — A file holding the closing issue's read (JSON), judged only when the PR read stands merged: the landing's issue half. Without it that half stands unread, named on the verdict.
 
 ### `gameright status receipts-check`
 

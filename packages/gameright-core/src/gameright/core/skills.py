@@ -58,7 +58,13 @@ one canonical read, and the connector's legacy
 combined-status method is a refused route beside it. The
 law and its enforcement live with the guard in
 ``gameright.core.skillguard``; ``load_store`` applies it
-beside the variant laws below.
+beside the variant laws below. Since issue #729 the
+verify-and-merge payload stands mechanized in
+``gameright status pr-verify`` and the skill is its
+reduced prose door: the guard's carrier half judges the
+new shape — the skill must name the command and the
+read, and the refusal with its symptom must stand on
+the command's own surface.
 """
 from __future__ import annotations
 

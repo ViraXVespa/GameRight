@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 142 commands · sha256: d847ecd004974f4da1407d46820cd4183c703bc9b70b513f474f9122fee7ceef -->
+<!-- producer: gameright 0.3.2 · registry: 143 commands · sha256: a58662459478c4d18e92e8e25087e6790f1a6778b0b8f1b353b72397d4d1a4da -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -236,6 +236,16 @@ ViraXVespa/WhatDwellsBelow: 0 new issue(s), 0 closed, 22 open; 0 PR(s) merged, 0
 packet written to /tmp/status-capture/status-packet.json; watermarks advanced for 3 of 3 repo(s).
 RESULT PASS requester=default repos=3 read=3 failed=0 mode=rolling packet=/tmp/status-capture/status-packet.json advanced=3</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-pr-verify" data-command="status pr-verify">
+<h3><code>gameright status pr-verify</code></h3>
+<p>Derive a pull request&#x27;s merge verdict mechanically from the connector&#x27;s canonical reads, saved as files: the check-runs read (--check-runs, the get_check_runs payload) judged by the fixed rules — dedupe by name keeping the newest cluster, settled runs only, an empty read is not a state — and the PR read (--pr-read) for mergeability, the two halves stated separately and the merge verdict their conjunction. A PR read standing merged turns the run into the landing verdict (with --issue-read, the closing issue&#x27;s state judged beside it). An unreadable or misshapen read refuses in plain words; no verdict is fabricated. Reads only.</p>
+<p class="label">What it produces</p>
+<p>A pull request&#x27;s merge verdict, derived mechanically from the connector&#x27;s canonical reads handed over as saved files: the check-runs read judged by fixed rules — per check name the newest cluster kept, a run counting only once settled, an empty read never read as a state — and the PR read&#x27;s mergeability stated as its own half, the verdict their conjunction, MERGEABLE only on settled green over a mergeable PR. Red names the failing runs, unsettled is a wait rather than a colour, a conflicting PR is named with zero runs beside it read as the conflict&#x27;s own shape, and the combined-status payload is refused on its face as the wrong instrument&#x27;s artifact. A PR read standing merged turns the same run into the landing verdict, the closing issue&#x27;s state judged beside it when its read is handed over. An unreadable or misshapen read refuses in plain words; no verdict is fabricated, and the run writes nothing.</p>
 <p class="label">Who it is for</p>
 <p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
 <p class="label">Try it</p>
