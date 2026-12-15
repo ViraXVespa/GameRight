@@ -219,6 +219,32 @@ for coherence before it is acceptance-measured, so its
 measurement batch follows the sweeps rather than riding
 this landing.
 
+
+## Installing GameRight into a project
+
+**install-and-adopt** carries the adoption operation
+whole: install the latest published release into the
+project's own venv — the full metapackage, or only the
+generic toolsets for a project that will not be a Godot
+project — unpinned, with the resolved version reported
+and carried into the setup record; pass the deps gate
+(`gameright prove deps`) for the toolsets installed; lay
+down the starter and the CI workflow; and prove the
+adoption with the closing set (`gameright setup proof
+--check`), completing `SETUP_NOTES.md` as the record.
+The skill states the operation's boundaries in its own
+text: differing files are refused, never overwritten; a
+tree already carrying a design/protocol corpus gets the
+`--classify` worksheet, not a migration — adoption
+converts no existing harness's records; simple adoption
+restructures nothing; and gdhealth is not part of
+GameRight and is not installed by it. This skill landed
+unmeasured, deliberately: under the prompt-sweep
+programme's sequencing, a skill's text is swept for
+coherence before its acceptance measurement runs, so
+the measurement prices a swept text. Its acceptance
+runs dispatch after its first sweeps, and the corpus
+below carries no rows for it yet.
 ## Triaging prove failures
 
 **triage-prove-failures** covers the red umbrella: when
