@@ -295,7 +295,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 13753,
+    "bytes": 14707,
     "raises": [
       {
         "from": null,
@@ -307,6 +307,12 @@
         "from": 12364,
         "to": 13753,
         "reason": "docs/skills.md grows by the triage-prove-failures skill section (#583)",
+        "issue": "#583"
+      },
+      {
+        "from": 13753,
+        "to": 14707,
+        "reason": "docs/skills.md grows by the attach-and-verify-mcp section this change adds",
         "issue": "#583"
       }
     ]
