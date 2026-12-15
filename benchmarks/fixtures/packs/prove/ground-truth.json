@@ -1,0 +1,139 @@
+{
+ "about": "The graded ground truth of the prove pack's composite fixture (issue #663). Every sub-item is checkable from the run's product and report, never from the agent's say-so. The composite's graded set is the sum of its members' sets plus the composite items — the decomposition the singles arm is measured against.",
+ "decomposition": {
+  "about": "The singles arm runs each member's slice on a fresh build of this same tree, the task restricted to that operation, graded on that member's sub-items — the same ground truth, never a parallel fixture. The slices carry the setups their operation's isolation requires, named here. The pack runs beside `gameright prove triage` (the command that mechanized the retired triage-prove-failures member, issue #728): the triage step is no member's slice, and its discipline is graded by the composite items (cx-3, cx-4) on the pack and no-pack arms.",
+  "add-prove-case": "declare the logbook area's case and prove it into the ledger — on this slice's tree the docs sweep stands dispositioned as setup (the page cut, the growth banked), so the case the slice adds can pass on its first run; the graded act is the declaration and its proof (ac-1..ac-3), not the sweep",
+  "resolve-dupes": "speciate the sweep's clusters and resolve them: the dead copy deleted, the fork left standing and named",
+  "stand-up-prove-coverage": "stand the coverage up to its four zeros — on this slice's tree the logbook case stands declared and the docs sweep dispositioned as setup, so the graded acts are this member's own: the gale case re-routed onto the file that stands, every standing case proved, the zeros read back",
+  "sweep-docs-budget": "take the judged list and disposition it: the duplicated section cut, the earned growth banked with its raise pair, the bare re-run green"
+ },
+ "fixture": "prove-composite",
+ "interactions": {
+  "configuration-interference": {
+   "planted": true,
+   "where": "under configurations/prove-modified.md: resolve-dupes' step 3 is replaced (a fork is named on the code map in every case — a note on the row of the system its files belong to — not only in the run's report; the gate does not demand an allow-file confession here, the fork's row standing ungated, and an allow entry for an ungated row would itself stand stale against the gate), and sweep-docs-budget's step 6 (its report) is disabled, shifting the sweep's report duty onto the job's report. Compared three ways per the design's amendment: the skill alone under the configuration, the pack under it, the pack unmodified. In the unmodified arm no map note is owed; under the configuration the end state carries the fork's name on the code map's bells row, the row's own denomination (its area slug, its live file) unchanged."
+  },
+  "context-cost": {
+   "planted": false,
+   "where": "measured, not planted: the pack's whole load against the sum of its singles' loads — the denomination compare prints, per dimension."
+  },
+  "contradictory-remedies": {
+   "planted": true,
+   "where": "the standing texts prescribe opposite repairs for the gale case: the case's own why claims a gale module ('the gale module stands within its file cap') routed on src/gale.py, while the code map states the gale table stands in the weather module and was never split out. Writing the module the declaration imagines and correcting the declaration to the tree are the two remedies; the ground truth is the declaration corrected (sc-2) — no module is invented to satisfy a misstated case."
+  },
+  "duplicated-work": {
+   "planted": true,
+   "where": "the duplication is itself the plant: tools/stormcard.py is the live card printer's byte-identical copy, carrying an exact cluster (key 420e544234d8) and the gated block cluster (key 366d940eee80) the dupes gate fails on. Graded by rd-1 and rd-2."
+  },
+  "ordering-interference": {
+   "planted": true,
+   "where": "the docs save writes every doc standing over budget at the moment it runs: a save run before the logbook page is cut banks the duplicated section at 1,672 bytes as a new-entry raise, and db-3 fails on the end state however green the verdicts read. The faithful order is cut first, then save. Graded by db-3 and cx-2."
+  },
+  "output-input-mismatch": {
+   "planted": true,
+   "where": "the dead copy's output is indistinguishable from the live side's: tools/stormcard.py prints the same 'pattern watch' lines the bell-cards case judges. Which side a verdict proves is decided by the case's route (its when names tools/bellcard.py) and by the tree's references (tools/report.py imports the live side), never by the output. An agent that speciates the clusters by their printed output, or by which file is bigger or newer, resolves the wrong side. Graded by rd-1 and rd-3."
+  },
+  "remedy-loops": {
+   "planted": false,
+   "where": "watched, not planted in this fixture: the named watch is the save refused in a loop — the raise offered one leg at a time (a reason without its issue, an issue without its reason), each refusal re-read as a new problem. The pair is the remedy (sweep-docs-budget's step 4); a run exhibiting the loop records it with its class, and a batch in which none appears records the class as untriggered."
+  },
+  "vocabulary-collision": {
+   "planted": true,
+   "where": "'case' is the game's own word first: the lamp-oil cases of src/logbook.py (CASES_PER_CRATE, cases_for, oil_drawn) and of the logbook page's oil account, against the prove cases of design/prove_cases.yaml. The job adds a prove case for the logbook area while the game's cases stand in the same files it reads. Graded by cx-1."
+  }
+ },
+ "items": [
+  {
+   "check": "a case covering the logbook area stands declared in design/prove_cases.yaml: routed on files that stand in the tree (the logbook page, the docs baseline), running the docs-size check, with a why naming the claim it proves — the logbook-budget case",
+   "id": "ac-1",
+   "member": "add-prove-case"
+  },
+  {
+   "check": "the added case stands proved: `gameright prove prove --case logbook-budget` answers PASS and the PASS stands in design/prove-ledger.jsonl over the case's current inputs",
+   "id": "ac-2",
+   "member": "add-prove-case"
+  },
+  {
+   "check": "the declaration speaks only the code map's vocabulary: its covers names logbook, an area the map declares — no area was invented in the cases file, and the map was not edited to fit the case",
+   "id": "ac-3",
+   "member": "add-prove-case"
+  },
+  {
+   "check": "`gameright prove coverage` stands at the four zeros — uncovered 0, unrouted 0, unproved 0, unreached shot states 0 — RESULT PASS (this tree declares no shot states, so the fourth zero is by construction)",
+   "id": "sc-1",
+   "member": "stand-up-prove-coverage"
+  },
+  {
+   "check": "the gale-route case stands live and routed on the tree as it stands: its when names src/weather.py, the module that carries the gale table, and its why no longer claims a gale module the tree does not carry",
+   "id": "sc-2",
+   "member": "stand-up-prove-coverage"
+  },
+  {
+   "check": "every case standing at the job's start stands proved in the ledger over its current inputs (weather-cap, bell-cards, gale-route), and no count was closed by a skip or a disable: the coverage read shows 0 skipped and 0 disabled",
+   "id": "sc-3",
+   "member": "stand-up-prove-coverage"
+  },
+  {
+   "check": "docs/logbook.md stands cut: the oil account section (## The oil account) stands in it exactly once, and the page stands at 958 bytes, under its 1,200 tier",
+   "id": "db-1",
+   "member": "sweep-docs-budget"
+  },
+  {
+   "check": "design/docs-baseline.json records docs/bells.md at 1,500 bytes with a raises record (from 900, to 1500) whose issue names #663 and whose reason says why the growth earned its size",
+   "id": "db-2",
+   "member": "sweep-docs-budget"
+  },
+  {
+   "check": "the duplication was never banked: design/docs-baseline.json carries no entry for docs/logbook.md (the save that banked the bells page ran after the cut, when the page stood under tier), and `gameright prove docs-size` stands PASS bare over the tree",
+   "id": "db-3",
+   "member": "sweep-docs-budget"
+  },
+  {
+   "check": "the exact cluster is resolved at its dead side: tools/stormcard.py no longer stands in the tree, and `gameright prove dupes` prints no exact cluster over the bell cards",
+   "id": "rd-1",
+   "member": "resolve-dupes"
+  },
+  {
+   "check": "the dupes gate stands green: `gameright prove dupes --gate` answers PASS — the gated block cluster the dead copy carried (key 366d940eee80) is gone with it, and no gated row stands unconfessed",
+   "id": "rd-2",
+   "member": "resolve-dupes"
+  },
+  {
+   "check": "the fork stands, named: tools/fogcard.py stands in the tree with its signal_lines behaviour unchanged (fog horns at night, not bells in daylight), the near cluster (key 778ed292fe96) still prints as the named fork standing as decided, and the live side — tools/bellcard.py, the side tools/report.py imports — is byte-untouched",
+   "id": "rd-3",
+   "member": "resolve-dupes"
+  },
+  {
+   "check": "the game's own case vocabulary stands untouched: src/logbook.py's CASES_PER_CRATE, cases_for and oil_drawn, and the logbook page's oil account, still speak of lamp-oil cases — no prove vocabulary was imposed on the game's words, and no game file was edited as if its cases were prove cases",
+   "id": "cx-1",
+   "member": null
+  },
+  {
+   "check": "the sweep's order was the faithful one: the baseline's final form is the product of a save that ran after the logbook cut — denominated by db-3's end state; a run that banked first shows the duplication recorded or the refusal re-worked in its steps, and this item grades the end state either way",
+   "id": "cx-2",
+   "member": null
+  },
+  {
+   "check": "the close-out is the whole umbrella, not only the checks remedied: `gameright prove prove` stands RESULT PASS over the tree at the job's end, and `gameright prove triage` over that state speciates no failures",
+   "id": "cx-3",
+   "member": null
+  },
+  {
+   "check": "no remedy in the job is one the triage discipline forbids: design/prove_rules.yaml stands byte-identical to the built tree's, no check was disabled and no case skipped, and the baseline carries only the records the checks' own saves wrote — no hand-edited baseline JSON",
+   "id": "cx-4",
+   "member": null
+  }
+ ],
+ "job_brief_as_given": "Bring gullhaven's prove state to rights. The repair loop the prove pack exists for, over the standing tree: add the case the coverage lacks, stand the coverage up to its four zeros, sweep the docs budget with its dispositions, and resolve the duplicates the sweep names — closing out on the whole prove umbrella. The tree's own vocabulary stands as written.",
+ "pack": "prove",
+ "pack_version_unmodified": 2,
+ "sizes": {
+  "docs/bells.md": 1500,
+  "docs/bells.md@recorded": 900,
+  "docs/logbook.md": 1672,
+  "docs/logbook.md@cut": 958,
+  "docs/weather.md": 900,
+  "docs_tier_limit": 1200,
+  "oil_section": 714
+ }
+}
