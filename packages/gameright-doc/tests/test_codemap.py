@@ -271,20 +271,26 @@ class CheckTests(TreeCase):
         self.assertEqual(found.fields["mapped"], len(SCRIPTS))
         self.assertEqual(found.fields["rows"], 3)
 
-    def test_unmapped_script_fails_and_is_named(self):
+    def test_unmapped_script_is_a_regeneration_note_not_a_failure(self):
+        # Issue #734: an unmapped script is derived staleness —
+        # the landing sync's input, named as a note. The check
+        # fails only what regeneration cannot take (a duplicate,
+        # an unreadable input).
         stray = self.root / "scripts" / "stray.gd"
         stray.write_text("extends Node\n", encoding="utf-8")
         found = build_check(self.root)
-        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["unmapped"], 1)
         self.assertIn("UNMAPPED scripts/stray.gd", found.lines)
-        self.assertTrue(any(line.startswith("next:") for line in found.lines))
+        self.assertTrue(any(line.startswith("note:") for line in found.lines))
 
-    def test_missing_listed_file_fails(self):
+    def test_missing_listed_file_is_a_regeneration_note(self):
         (self.root / "scripts" / "beta.gd").unlink()
         found = build_check(self.root)
-        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["missing"], 1)
         self.assertIn("MISSING scripts/beta.gd", found.lines)
+        self.assertTrue(any(line.startswith("note:") for line in found.lines))
 
     def test_duplicate_fails_with_both_rows(self):
         make_tree(
@@ -354,7 +360,7 @@ class CodeRootsCheckTests(unittest.TestCase):
         extra = self.root / "src" / "secret.gd"
         extra.write_text("extends Node\n", encoding="utf-8")
         found = build_check(self.root)
-        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["unmapped"], 1)
         self.assertIn("UNMAPPED src/secret.gd", found.lines)
 
@@ -443,12 +449,12 @@ class PythonTreeCheckTests(unittest.TestCase):
         self.assertEqual(found.fields["mapped"], len(PY_FILES))
         self.assertEqual(found.fields["roots"], "src")
 
-    def test_unmapped_python_module_fails_and_is_named(self):
+    def test_unmapped_python_module_is_named_as_a_note(self):
         make_python_tree(self.root)
         extra = self.root / "src" / "comfy" / "workflows.py"
         extra.write_text("def main():\n    pass\n", encoding="utf-8")
         found = build_check(self.root)
-        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["unmapped"], 1)
         self.assertIn("UNMAPPED src/comfy/workflows.py", found.lines)
 
@@ -468,7 +474,7 @@ class PythonTreeCheckTests(unittest.TestCase):
             found.lines,
         )
 
-    def test_missing_python_listing_still_fails(self):
+    def test_missing_python_listing_is_named_as_a_note(self):
         make_python_tree(
             self.root,
             map_text=PY_MAP.replace(
@@ -477,7 +483,7 @@ class PythonTreeCheckTests(unittest.TestCase):
             ),
         )
         found = build_check(self.root)
-        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["missing"], 1)
         self.assertIn("MISSING src/comfy/gone.py", found.lines)
 
@@ -487,7 +493,7 @@ class PythonTreeCheckTests(unittest.TestCase):
         gd.write_text("extends Node\n", encoding="utf-8")
         found = build_check(self.root)
         # The .gd file is live code too, and no row covers it.
-        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["scripts"], len(PY_FILES) + 1)
         self.assertIn("UNMAPPED src/main.gd", found.lines)
 
@@ -557,7 +563,7 @@ class ExactCoverageTests(unittest.TestCase):
     def test_dropped_same_basename_listings_are_unmapped(self):
         make_package_tree(self.root, map_text=PKG_MAP_DROPPED)
         found = build_check(self.root)
-        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["unmapped"], 2)
         self.assertEqual(found.fields["mapped"], len(PKG_FILES) - 2)
         unmapped_lines = [line for line in found.lines if line.startswith("UNMAPPED")]
@@ -591,7 +597,7 @@ class ExactCoverageTests(unittest.TestCase):
         (self.root / "src" / "store.gd").write_text(
             "extends Node\n", encoding="utf-8")
         found = build_check(self.root)
-        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["scripts"], 2)
         self.assertEqual(found.fields["mapped"], 1)
         self.assertIn("UNMAPPED src/store.gd", found.lines)
@@ -1009,11 +1015,12 @@ class CliTests(TreeCase):
         self.assertTrue(lines[-1].startswith("RESULT PASS"))
         self.assertIn("action=check", lines[-1])
 
-    def test_check_dispatch_fails_on_unmapped(self):
+    def test_check_dispatch_passes_on_unmapped_with_the_note(self):
         (self.root / "scripts" / "stray.gd").write_text("extends Node\n", encoding="utf-8")
         code, lines = self.run_cli(["doc", "code-map", "check", "--root", str(self.root)])
-        self.assertEqual(code, 1)
-        self.assertTrue(lines[-1].startswith("RESULT FAIL"))
+        self.assertEqual(code, 0)
+        self.assertTrue(lines[-1].startswith("RESULT PASS"))
+        self.assertIn("UNMAPPED scripts/stray.gd", lines)
 
     def test_patch_dispatch_with_comma_separated_adds(self):
         code, lines = self.run_cli(
@@ -1043,7 +1050,7 @@ class CliTests(TreeCase):
         command = registry.get("doc", "code-map")
         self.assertEqual(command.tool_name, "gameright_doc_code_map")
         actions = {arg.name: arg for arg in command.args}
-        self.assertEqual(actions["action"].choices, ("check", "row", "patch", "sweep"))
+        self.assertEqual(actions["action"].choices, ("check", "row", "patch", "sync", "sweep"))
 
 
 if __name__ == "__main__":
