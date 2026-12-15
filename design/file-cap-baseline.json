@@ -359,7 +359,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 138490,
+    "bytes": 141820,
     "raises": [
       {
         "from": 110355,
@@ -408,6 +408,12 @@
         "to": 138490,
         "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
         "issue": "#546"
+      },
+      {
+        "from": 138490,
+        "to": 141820,
+        "reason": "Issue #548: the starter's refactor recipe text grows to the demo recipe's rule level inside starter.py's template, plus the pinning test in test_starter.py \u2014 re-banked on the merged tree after origin/main moved (PRs #619/#621/#622/#623 landed mid-flight); the growth over the merged baseline is the recipe text, the test, and main's own starter additions carried in the same file",
+        "issue": "#548"
       }
     ]
   },
@@ -725,7 +731,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_starter.py",
-    "bytes": 43248,
+    "bytes": 44366,
     "raises": [
       {
         "from": 28198,
@@ -744,6 +750,12 @@
         "to": 43248,
         "reason": "the #557 S2 branch merged with #567's starter change (PR #575, landed on main mid-flight) and the #573 flow-S2 landing: starter.py, definitions.py and test_starter.py now carry the union of the route generation and the self-created root \u2014 each file grew past both sides' banked sizes by exactly the other change's addition, nothing else",
         "issue": "#557"
+      },
+      {
+        "from": 43248,
+        "to": 44366,
+        "reason": "Issue #548: the starter's refactor recipe text grows to the demo recipe's rule level inside starter.py's template, plus the pinning test in test_starter.py \u2014 re-banked on the merged tree after origin/main moved (PRs #619/#621/#622/#623 landed mid-flight); the growth over the merged baseline is the recipe text, the test, and main's own starter additions carried in the same file",
+        "issue": "#548"
       }
     ]
   },
