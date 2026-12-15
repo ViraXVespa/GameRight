@@ -5,7 +5,7 @@ This package registers through the ``gameright.commands`` entry point
 definitions with every other installed provider; nothing here is
 imported by core. The look group is split across two providers:
 this package carries the generic half (context, xref, func, route,
-stat, changed, summary, and the group's ``about``), while the Godot
+stat, changed, summary, output, and the group's ``about``), while the Godot
 toolset's ``gameright.godot.definitions.look`` carries the Godot
 third (scenes, facade, scripts) since step 5."""
 
@@ -127,6 +127,21 @@ def register(registry: Registry) -> None:
                 root_arg,
                 Arg("run", type="int", default=1, help="Which run to summarize: 1 = newest (default), 2 = the one before."),
                 Arg("index", kind="flag", help="Print only the job's run index, not a run summary."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="output",
+            group="look",
+            help="Page or search a stored command body by its output handle (q17): the whole body an over-budget command stored under _logs/output-store. No handle lists the store's entries.",
+            handler="gameright.core.outputstore:output",
+            args=(
+                Arg("handle", kind="positional", optional=True, help="The output handle to read (e.g. q17), as the omitting command's note named it. Omit to list the store's entries."),
+                root_arg,
+                Arg("start", type="int", default=1, help="First line of the page (default 1)."),
+                Arg("count", type="int", default=50, help="Lines in the page (default 50)."),
+                Arg("match", help="Serve only the lines containing this text, with their line numbers, instead of a page."),
             ),
         )
     )

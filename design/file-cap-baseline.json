@@ -611,7 +611,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 36972,
+    "bytes": 37301,
     "raises": [
       {
         "from": 31698,
@@ -816,6 +816,24 @@
         "to": 36972,
         "reason": "the install-check command definition (definitions.py), its MCP read classification (mcp.py), and the federation surface pin (test_federation.py) \u2014 the #782 build's own growth, re-banked on the merged tree",
         "issue": "#782"
+      },
+      {
+        "from": 36972,
+        "to": 37301,
+        "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
+        "issue": "#744"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/outputstore.py",
+    "bytes": 11044,
+    "raises": [
+      {
+        "from": null,
+        "to": 11044,
+        "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
+        "issue": "#744"
       }
     ]
   },
@@ -1872,6 +1890,18 @@
  {
     "path": "packages/gameright-core/tests/test_mcp.py",
     "bytes": 19157
+  },
+ {
+    "path": "packages/gameright-core/tests/test_outputstore.py",
+    "bytes": 10893,
+    "raises": [
+      {
+        "from": null,
+        "to": 10893,
+        "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
+        "issue": "#744"
+      }
+    ]
   },
  {
   "path": "packages/gameright-core/tests/test_routedrift.py",

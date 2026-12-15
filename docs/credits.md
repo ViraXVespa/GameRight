@@ -42,4 +42,10 @@ surfaces carry pointers to this page.
   whose overflow is named instead of a fixed count cut,
   and review triggered by movement in the governed files
   rather than a fixed calendar — are argued on the
-  issue, from ADE's own scars.
+  issue, from ADE's own scars. Its q store — long output
+  kept whole behind a short surface, paged back by a
+  handle — is the prior art for GameRight's output store,
+  which selects its served lines on the producing
+  command's own verdict vocabulary instead of an
+  error-word regex, and prunes by count and size instead
+  of age.
