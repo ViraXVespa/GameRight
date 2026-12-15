@@ -55,7 +55,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 60319,
+    "bytes": 67293,
     "raises": [
       {
         "from": 35011,
@@ -164,6 +164,12 @@
         "to": 60319,
         "reason": "Merge of origin/main (PR #632, issue #611) into #615: the two branches banked disjoint file-cap growth; the merged baseline is re-derived by the check's own save over the merged tree",
         "issue": "#615"
+      },
+      {
+        "from": 60319,
+        "to": 67293,
+        "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py; re-banked after the #635 merge took main's re-derived baseline",
+        "issue": "#616"
       }
     ]
   },
@@ -275,7 +281,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 34062,
+    "bytes": 34635,
     "raises": [
       {
         "from": 31698,
@@ -336,6 +342,12 @@
         "to": 34062,
         "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
         "issue": "#615"
+      },
+      {
+        "from": 34062,
+        "to": 34635,
+        "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py; re-banked after the #635 merge took main's re-derived baseline",
+        "issue": "#616"
       }
     ]
   },
@@ -619,13 +631,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 13641,
+    "bytes": 13650,
     "raises": [
       {
         "from": 13633,
         "to": 13641,
         "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
         "issue": "#552"
+      },
+      {
+        "from": 13641,
+        "to": 13650,
+        "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py; re-banked after the #635 merge took main's re-derived baseline",
+        "issue": "#616"
       }
     ]
   },
@@ -643,7 +661,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12607,
+    "bytes": 12907,
     "raises": [
       {
         "from": 12127,
@@ -698,6 +716,12 @@
         "to": 12607,
         "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
         "issue": "#615"
+      },
+      {
+        "from": 12607,
+        "to": 12907,
+        "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py; re-banked after the #635 merge took main's re-derived baseline",
+        "issue": "#616"
       }
     ]
   },
