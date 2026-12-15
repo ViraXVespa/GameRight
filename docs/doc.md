@@ -501,7 +501,7 @@ gameright doc roadmap add --id new-idea --title "New idea" [--root <tree>]   # n
 gameright doc roadmap set --id first-piece --issue 123,124 [--root <tree>]   # cite one issue or a comma-separated list
 gameright doc roadmap set --id hand-kept --manual "kept by hand — no GitHub board" [--root <tree>]
 gameright doc roadmap set --id hand-kept --status done [--root <tree>]   # a manual item's stored status is its state
-gameright doc roadmap render [--root <tree>]
+gameright doc roadmap render [--sync-stored] [--root <tree>]
 gameright doc roadmap check [--root <tree>]
 gameright doc roadmap issues [--repo owner/name] [--root <tree>]   # read-only drift read
 gameright doc roadmap sync [--dry-run] [--repo owner/name] [--root <tree>]   # pull GitHub state into the source
@@ -749,7 +749,8 @@ uninferable repo degrades to a plain-words INFO rather than a
 crash.
 
 `gameright doc roadmap sync` is the deliberate bridge back:
-the one roadmap action that writes based on GitHub state. It
+the one roadmap action that writes based on GitHub state on
+its own initiative. It
 reads the same universe as the drift read (same `gh`
 discipline, same INFO degradations — a degraded sync writes
 nothing) and writes only the local source, through the same
@@ -778,3 +779,26 @@ state derives from the board as the surfaces refresh. `sync`
 remains for the two jobs derivation does not do: importing
 labelled issues into the holding pen, and pulling stored
 statuses forward so offline reads start from a fresh fallback.
+
+**The render names the divergence it creates.** The two
+judges of a rendered tree read different states: a live
+`check` derives from the board, while a judge that cannot
+read the board — CI, where `gh` is not signed in — compares
+the surfaces against the source's **stored** statuses. A
+render that publishes a derived state over a disagreeing
+stored status therefore used to pass locally and fail in CI
+as "stale", with the cause nowhere on the render's own
+output. Now the render lists every such item with both
+states — stored and derived — and names the consequence and
+the remedy, at the moment the divergence is created.
+`render --sync-stored` is the remedy in the same command:
+the derived statuses are written into
+`design/roadmap.yaml` through the same in-place edit
+machinery as `set`/`sync`, each change named on the output,
+so the source both judges read stores the states the
+surfaces carry and the check passes under either judge.
+Without the flag, a render never writes a stored status —
+the naming is the whole intervention, and the divergence
+stays a decision for the operator. A `--sync-stored` render
+whose board cannot be read brings nothing along and says
+so; the source stands as stored.
