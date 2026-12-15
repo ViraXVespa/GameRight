@@ -356,89 +356,95 @@
   ]
  },
  {
-  "path": "docs/skills.md",
-  "bytes": 26163,
-  "raises": [
-   {
-    "from": null,
-    "to": 12364,
-    "reason": "docs/skills.md grew by the Wave 3 sibling skill sections merged in mid-flight (PRs #636, #637, #642); the growth is their landed docs, banked at the merge that must carry it",
-    "issue": "#583"
-   },
-   {
-    "from": 12364,
-    "to": 13610,
-    "reason": "docs/skills.md gains the render-status-report section, the skill's own manual account",
-    "issue": "#583"
-   },
-   {
-    "from": 13610,
-    "to": 14999,
-    "reason": "merge of origin/main unioned two skills sections in docs/skills.md; the baseline re-derives over the merged tree",
-    "issue": "#583"
-   },
-   {
-    "from": 14999,
-    "to": 16262,
-    "reason": "second merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
-    "issue": "#583"
-   },
-   {
-    "from": 16262,
-    "to": 17833,
-    "reason": "third merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
-    "issue": "#583"
-   },
-   {
-    "from": 17833,
-    "to": 18840,
-    "reason": "fourth merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
-    "issue": "#583"
-   },
-   {
-    "from": 18840,
-    "to": 19391,
-    "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
-    "issue": "#583"
-   },
-   {
-    "from": 19391,
-    "to": 20554,
-    "reason": "sixth merge of origin/main unioned the last sibling skills section in docs/skills.md; the baseline re-derives over the merged tree",
-    "issue": "#583"
-   },
-   {
-    "from": 20554,
-    "to": 21508,
-    "reason": "docs/skills.md re-derived on the merged tree after #651 and #662 landed",
-    "issue": "#583"
-   },
-   {
-    "from": 21508,
-    "to": 21698,
-    "reason": "Issue #655 (merged-tree re-derivation, second landing wave)",
-    "issue": "#655"
-   },
-   {
-    "from": 21698,
-    "to": 22107,
-    "reason": "docs/skills.md grows by the paragraph naming the refused-route guard's mechanical half, this issue's deliverable",
-    "issue": "#672"
-   },
-   {
-    "from": 22103,
-    "to": 22799,
-    "reason": "the #724 reduction's contract paragraph in docs/skills.md",
-    "issue": "#724"
-   },
-   {
-    "from": 22636,
-    "to": 26340,
-    "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
-    "issue": "#713"
-   }
-  ]
- },
+    "path": "docs/skills.md",
+    "bytes": 27016,
+    "raises": [
+      {
+        "from": null,
+        "to": 12364,
+        "reason": "docs/skills.md grew by the Wave 3 sibling skill sections merged in mid-flight (PRs #636, #637, #642); the growth is their landed docs, banked at the merge that must carry it",
+        "issue": "#583"
+      },
+      {
+        "from": 12364,
+        "to": 13610,
+        "reason": "docs/skills.md gains the render-status-report section, the skill's own manual account",
+        "issue": "#583"
+      },
+      {
+        "from": 13610,
+        "to": 14999,
+        "reason": "merge of origin/main unioned two skills sections in docs/skills.md; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 14999,
+        "to": 16262,
+        "reason": "second merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 16262,
+        "to": 17833,
+        "reason": "third merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 17833,
+        "to": 18840,
+        "reason": "fourth merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 18840,
+        "to": 19391,
+        "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 19391,
+        "to": 20554,
+        "reason": "sixth merge of origin/main unioned the last sibling skills section in docs/skills.md; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 20554,
+        "to": 21508,
+        "reason": "docs/skills.md re-derived on the merged tree after #651 and #662 landed",
+        "issue": "#583"
+      },
+      {
+        "from": 21508,
+        "to": 21698,
+        "reason": "Issue #655 (merged-tree re-derivation, second landing wave)",
+        "issue": "#655"
+      },
+      {
+        "from": 21698,
+        "to": 22107,
+        "reason": "docs/skills.md grows by the paragraph naming the refused-route guard's mechanical half, this issue's deliverable",
+        "issue": "#672"
+      },
+      {
+        "from": 22103,
+        "to": 22799,
+        "reason": "the #724 reduction's contract paragraph in docs/skills.md",
+        "issue": "#724"
+      },
+      {
+        "from": 22636,
+        "to": 26340,
+        "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
+        "issue": "#713"
+      },
+      {
+        "from": 26340,
+        "to": 27193,
+        "reason": "docs/skills.md grows by the pack programme's measuring section \u2014 the #663 fixtures build's own documentation",
+        "issue": "#663"
+      }
+    ]
+  },
  {
   "path": "docs/status.md",
   "bytes": 102626,
