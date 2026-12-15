@@ -1,7 +1,15 @@
 [
   {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 43454
+    "bytes": 45890,
+    "raises": [
+      {
+        "from": 43454,
+        "to": 45890,
+        "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
+        "issue": "#565"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
@@ -485,7 +493,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_changelog.py",
-    "bytes": 61772
+    "bytes": 68264,
+    "raises": [
+      {
+        "from": 61772,
+        "to": 68264,
+        "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
+        "issue": "#565"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_cisetup.py",
