@@ -311,7 +311,7 @@ items:
     title: "Skills coverage series: the candidate operations, each acceptance-measured"
     pillar: P4
     issue: 583
-    status: in-progress
+    status: planned
     group: skills
     want: >-
       The corpus's coverage series names fifteen candidate operations;
@@ -570,7 +570,7 @@ items:
     title: "Skill packs: skills measured in conjunction, configurations denominated"
     pillar: P4
     issue: 663
-    status: in-progress
+    status: planned
     group: skills
     want: >-
       Skills are tested not only singly but as packs — the landing pack, the
@@ -589,7 +589,7 @@ items:
     title: "Landing path: the build's issue coverage read on the landing-check verdict"
     pillar: P4
     issue: 722
-    status: in-progress
+    status: done
     want: >-
       Wire the landing-check's uncovered-set read into the landing path for
       new-issue builds: when a build names its issue (--issue), the gate reads
@@ -602,7 +602,7 @@ items:
     title: "Registry surfaces: regeneration at landing (no gate tax)"
     pillar: P4
     issue: 732
-    status: in-progress
+    status: planned
     want: >-
       The registry surfaces (generated/catalog.md, generated/mcp_tools.json)
       stop paying the gate tax: no PR-time freshness gate judges them, PRs
@@ -616,7 +616,7 @@ items:
     title: "Roadmap renders stop paying the gate tax: regeneration at landing"
     pillar: P4
     issue: 733
-    status: in-progress
+    status: done
     want: >-
       Derived content carries no decisions, so it pays no adjudication (the
       direction on #731): the roadmap check stops failing a change for a
@@ -630,3 +630,15 @@ items:
       that moves anything fails the run and commits nothing. The DepthDriver
       symptom carried here (DD #2099) is consumer evidence for the harness
       fix; its consumer-side clearing is the consumer desk's landing act.
+  - id: pr-verify-body-scan
+    title: "pr-verify body scan: closing phrases in a PR's own text flagged before merge"
+    pillar: P4
+    issue: 787
+    status: done
+    want: >-
+      gameright status pr-verify scans the PR read's own text for a closing
+      keyword beside an issue reference — the phrases GitHub's auto-close
+      parser acts on, negated or not — and flags any hit on the verdict as a
+      named section before merge, naming the matched text and the issue it
+      would close; the scan flags and never blocks, and denominates itself
+      unrun over a read that carries no body.

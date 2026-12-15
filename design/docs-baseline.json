@@ -61,7 +61,7 @@
  },
  {
     "path": "ROADMAP.md",
-    "bytes": 21013,
+    "bytes": 21433,
     "raises": [
       {
         "from": null,
@@ -133,6 +133,24 @@
         "from": 20955,
         "to": 21013,
         "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
+        "issue": "#732"
+      },
+      {
+        "from": 20321,
+        "to": 20819,
+        "reason": "docs/status.md gains the body-scan section; ROADMAP.md gains this build's roadmap item render",
+        "issue": "#787"
+      },
+      {
+        "from": 20819,
+        "to": 20840,
+        "reason": "ROADMAP.md re-rendered on the published judge's stored-state basis for this cycle; the merged source's counts text measures above either landing's recorded claim",
+        "issue": "#787"
+      },
+      {
+        "from": 21013,
+        "to": 21433,
+        "reason": "merge-in union growth from the body-scan landing joined with this build's registry surfaces, re-derived at landing",
         "issue": "#732"
       }
     ]
@@ -585,7 +603,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 105538,
+    "bytes": 106682,
     "raises": [
       {
         "from": 63392,
@@ -694,6 +712,12 @@
         "to": 105538,
         "reason": "docs/status.md grows by the friction section's #775 denominations: the fire-line contract and the both-routes receipt-silence rule the build adds",
         "issue": "#775"
+      },
+      {
+        "from": 105538,
+        "to": 106682,
+        "reason": "docs/status.md gains the body-scan section; ROADMAP.md gains this build's roadmap item render",
+        "issue": "#787"
       }
     ]
   },
@@ -721,15 +745,15 @@
       },
       {
         "from": 16196,
-        "to": 17212,
-        "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
-        "issue": "#732"
-      },
-      {
-        "from": 16196,
         "to": 16720,
         "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 16196,
+        "to": 17212,
+        "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
+        "issue": "#732"
       },
       {
         "from": 17212,
