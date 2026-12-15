@@ -407,7 +407,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 36446,
+    "bytes": 36490,
     "raises": [
       {
         "from": 31698,
@@ -549,8 +549,14 @@
       },
       {
         "from": 36307,
-        "to": 36446,
-        "reason": "media capture-review-media registration: the MCP access entry grows core/mcp.py and the media registry pin grows tests/test_media.py",
+        "to": 36351,
+        "reason": "Issue #640: the caption-correspondence registration (prove definitions), its handler and layout entry (prove.py), and its MCP read classification line (core mcp.py) \u2014 additive growth on the three composition files this command must touch",
+        "issue": "#640"
+      },
+      {
+        "from": 36351,
+        "to": 36490,
+        "reason": "media capture-review-media registration, re-saved on the merged tree after main moved (PRs #705/#706/#707 landed mid-flight): the MCP access entry grows core/mcp.py and the media registry pin grows tests/test_media.py",
         "issue": "#641"
       }
     ]
@@ -973,7 +979,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/watchverdict.py",
-    "bytes": 25129,
+    "bytes": 25945,
     "raises": [
       {
         "from": null,
@@ -992,6 +998,12 @@
         "to": 25129,
         "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
         "issue": "#669"
+      },
+      {
+        "from": 25129,
+        "to": 25945,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
       }
     ]
   },
@@ -1633,7 +1645,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_watchact.py",
-    "bytes": 17361,
+    "bytes": 17946,
     "raises": [
       {
         "from": null,
@@ -1646,6 +1658,12 @@
         "to": 17361,
         "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
         "issue": "#669"
+      },
+      {
+        "from": 17361,
+        "to": 17946,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
       }
     ]
   },
@@ -2030,14 +2048,14 @@
       {
         "from": 119177,
         "to": 119214,
-        "reason": "media capture-review-media registration: the MCP access entry grows core/mcp.py and the media registry pin grows tests/test_media.py",
+        "reason": "media capture-review-media registration, re-saved on the merged tree after main moved (PRs #705/#706/#707 landed mid-flight): the MCP access entry grows core/mcp.py and the media registry pin grows tests/test_media.py",
         "issue": "#641"
       }
     ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 63402,
+    "bytes": 64189,
     "raises": [
       {
         "from": 40614,
@@ -2056,6 +2074,12 @@
         "to": 63402,
         "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
         "issue": "#661"
+      },
+      {
+        "from": 63402,
+        "to": 64189,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
       }
     ]
   },
@@ -2161,7 +2185,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 13601,
+    "bytes": 15264,
     "raises": [
       {
         "from": 10352,
@@ -2198,6 +2222,12 @@
         "to": 13601,
         "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
         "issue": "#661"
+      },
+      {
+        "from": 13601,
+        "to": 15264,
+        "reason": "Issue #640: the caption-correspondence registration (prove definitions), its handler and layout entry (prove.py), and its MCP read classification line (core mcp.py) \u2014 additive growth on the three composition files this command must touch",
+        "issue": "#640"
       }
     ]
   },
@@ -2273,7 +2303,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 18144,
+    "bytes": 18761,
     "raises": [
       {
         "from": 13871,
@@ -2310,6 +2340,12 @@
         "to": 18144,
         "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
         "issue": "#661"
+      },
+      {
+        "from": 18144,
+        "to": 18761,
+        "reason": "Issue #640: the caption-correspondence registration (prove definitions), its handler and layout entry (prove.py), and its MCP read classification line (core mcp.py) \u2014 additive growth on the three composition files this command must touch",
+        "issue": "#640"
       }
     ]
   },
@@ -2397,7 +2433,7 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_file_cap.py",
-    "bytes": 66873,
+    "bytes": 67503,
     "raises": [
       {
         "from": 59172,
@@ -2410,6 +2446,12 @@
         "to": 66873,
         "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
         "issue": "#562"
+      },
+      {
+        "from": 66873,
+        "to": 67503,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
       }
     ]
   },
@@ -2419,7 +2461,7 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_prove.py",
-    "bytes": 122129,
+    "bytes": 122548,
     "raises": [
       {
         "from": 105595,
@@ -2438,6 +2480,12 @@
         "to": 122129,
         "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
         "issue": "#661"
+      },
+      {
+        "from": 122129,
+        "to": 122548,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
       }
     ]
   }

@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 141 commands · sha256: 85df954bba5151b00c173abc46b58ecb6f906c2b9ec6f840a7f1e7b7f2068f9d
+Producer: gameright 0.3.2 · registry: 142 commands · sha256: d847ecd004974f4da1407d46820cd4183c703bc9b70b513f474f9122fee7ceef
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -144,6 +144,17 @@ Arguments:
 - `--timeout` (option, int, default 180) — Seconds allowed per Godot run (default 180).
 - `--baseline` (option, str) — Also run warnscan against this baseline JSON.
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
+### `gameright prove caption-correspondence`
+
+Exhaustive rendered-vs-denominated text equality over a built artefact (issue #640): every card the denominations file names must be presented exactly once in the artefact (an HTML file, or a directory whose .html files are all read) with equal text — a card is an element carrying the card attribute (--card-attr, default data-card), its rendered text its subtree's text — and every mismatch is reported with its card identity (blank, mismatch, unpresented, duplicate). With --population the artefact's presented cards join the population, so a presented card with no denomination is a mismatch too: the shipping-gate mode a build pipeline runs before a review pass. Equality is judged on the whitespace-collapsed form of both sides; a run examining no cards is INFO, never a vacuous pass.
+
+Arguments:
+
+- `--artefact` (option, str, required) — The built artefact: one HTML file, or a directory whose .html files are all read.
+- `--denominations` (option, str, required) — JSON file: a list of {"card": <id>, "text": <text>} entries — the artefact's own record of what each card is denominated to say.
+- `--card-attr` (option, str, default data-card) — The attribute carrying a card's identity in the artefact (default data-card).
+- `--population` (flag) — Judge the whole population: presented cards with no denomination are mismatches too.
 
 ### `gameright prove cases`
 

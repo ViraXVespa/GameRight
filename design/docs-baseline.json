@@ -218,71 +218,77 @@
     ]
   },
  {
-  "path": "docs/prove.md",
-  "bytes": 35605,
-  "raises": [
-   {
-    "from": 22672,
-    "to": 22913,
-    "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
-    "issue": "#543"
-   },
-   {
-    "from": 22913,
-    "to": 25875,
-    "reason": "Prove programme S1 (issue #545), re-banked on the merged tree: docs/prove.md gains the prove-cases declaration and coverage section the two new commands document.",
-    "issue": "#545"
-   },
-   {
-    "from": 25875,
-    "to": 28603,
-    "reason": "Prove programme S2 (issue #545): docs/prove.md gains the case runner and verdict ledger section the slice documents",
-    "issue": "#545"
-   },
-   {
-    "from": 28603,
-    "to": 29461,
-    "reason": "Prove programme S3 (issue #545): docs/prove.md gains the shot-case run and fourth-zero counting the slice lands",
-    "issue": "#545"
-   },
-   {
-    "from": 29461,
-    "to": 30983,
-    "reason": "Prove programme S4 (issue #545): docs/prove.md gains the derivation and failure-classes documentation the slice lands",
-    "issue": "#545"
-   },
-   {
-    "from": 30983,
-    "to": 31231,
-    "reason": "issue #588: docs/prove.md gains the case-name grammar paragraph where case ids are taught; trimmed before banking",
-    "issue": "#588"
-   },
-   {
-    "from": 31231,
-    "to": 31466,
-    "reason": "issue #561: docs/prove.md states that the file-cap refusal's RESULT line names the remedy",
-    "issue": "#561"
-   },
-   {
-    "from": 31466,
-    "to": 33777,
-    "reason": "Issue #546: the prove manual gains the diff-semantic detectors' section (re-saved over the merged tree after origin/main moved)",
-    "issue": "#546"
-   },
-   {
-    "from": 33777,
-    "to": 34016,
-    "reason": "issue #562: docs/prove.md states that a baseline re-save preserves the form of the entries it does not change",
-    "issue": "#562"
-   },
-   {
-    "from": 34016,
-    "to": 35605,
-    "reason": "issue #661: docs/prove.md states the landing derivation the slice lands",
-    "issue": "#661"
-   }
-  ]
- },
+    "path": "docs/prove.md",
+    "bytes": 38073,
+    "raises": [
+      {
+        "from": 22672,
+        "to": 22913,
+        "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
+        "issue": "#543"
+      },
+      {
+        "from": 22913,
+        "to": 25875,
+        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree: docs/prove.md gains the prove-cases declaration and coverage section the two new commands document.",
+        "issue": "#545"
+      },
+      {
+        "from": 25875,
+        "to": 28603,
+        "reason": "Prove programme S2 (issue #545): docs/prove.md gains the case runner and verdict ledger section the slice documents",
+        "issue": "#545"
+      },
+      {
+        "from": 28603,
+        "to": 29461,
+        "reason": "Prove programme S3 (issue #545): docs/prove.md gains the shot-case run and fourth-zero counting the slice lands",
+        "issue": "#545"
+      },
+      {
+        "from": 29461,
+        "to": 30983,
+        "reason": "Prove programme S4 (issue #545): docs/prove.md gains the derivation and failure-classes documentation the slice lands",
+        "issue": "#545"
+      },
+      {
+        "from": 30983,
+        "to": 31231,
+        "reason": "issue #588: docs/prove.md gains the case-name grammar paragraph where case ids are taught; trimmed before banking",
+        "issue": "#588"
+      },
+      {
+        "from": 31231,
+        "to": 31466,
+        "reason": "issue #561: docs/prove.md states that the file-cap refusal's RESULT line names the remedy",
+        "issue": "#561"
+      },
+      {
+        "from": 31466,
+        "to": 33777,
+        "reason": "Issue #546: the prove manual gains the diff-semantic detectors' section (re-saved over the merged tree after origin/main moved)",
+        "issue": "#546"
+      },
+      {
+        "from": 33777,
+        "to": 34016,
+        "reason": "issue #562: docs/prove.md states that a baseline re-save preserves the form of the entries it does not change",
+        "issue": "#562"
+      },
+      {
+        "from": 34016,
+        "to": 35605,
+        "reason": "issue #661: docs/prove.md states the landing derivation the slice lands",
+        "issue": "#661"
+      },
+      {
+        "from": 35605,
+        "to": 38073,
+        "reason": "Issue #640: the caption-correspondence section in docs/prove.md \u2014 the new check's manual entry",
+        "issue": "#640"
+      }
+    ]
+  },
  {
   "path": "docs/roadmaps.md",
   "bytes": 24420,
@@ -314,77 +320,77 @@
   ]
  },
  {
-  "path": "docs/skills.md",
-  "bytes": 22107,
-  "raises": [
-   {
-    "from": null,
-    "to": 12364,
-    "reason": "docs/skills.md grew by the Wave 3 sibling skill sections merged in mid-flight (PRs #636, #637, #642); the growth is their landed docs, banked at the merge that must carry it",
-    "issue": "#583"
-   },
-   {
-    "from": 12364,
-    "to": 13610,
-    "reason": "docs/skills.md gains the render-status-report section, the skill's own manual account",
-    "issue": "#583"
-   },
-   {
-    "from": 13610,
-    "to": 14999,
-    "reason": "merge of origin/main unioned two skills sections in docs/skills.md; the baseline re-derives over the merged tree",
-    "issue": "#583"
-   },
-   {
-    "from": 14999,
-    "to": 16262,
-    "reason": "second merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
-    "issue": "#583"
-   },
-   {
-    "from": 16262,
-    "to": 17833,
-    "reason": "third merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
-    "issue": "#583"
-   },
-   {
-    "from": 17833,
-    "to": 18840,
-    "reason": "fourth merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
-    "issue": "#583"
-   },
-   {
-    "from": 18840,
-    "to": 19391,
-    "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
-    "issue": "#583"
-   },
-   {
-    "from": 19391,
-    "to": 20554,
-    "reason": "sixth merge of origin/main unioned the last sibling skills section in docs/skills.md; the baseline re-derives over the merged tree",
-    "issue": "#583"
-   },
-   {
-    "from": 20554,
-    "to": 21508,
-    "reason": "docs/skills.md re-derived on the merged tree after #651 and #662 landed",
-    "issue": "#583"
-   },
-   {
-    "from": 21508,
-    "to": 21698,
-    "reason": "Issue #655 (merged-tree re-derivation, second landing wave)",
-    "issue": "#655"
-   },
-   {
-    "from": 21698,
-    "to": 22107,
-    "reason": "docs/skills.md grows by the paragraph naming the refused-route guard's mechanical half, this issue's deliverable",
-    "issue": "#672"
-   }
-  ]
- },
+    "path": "docs/skills.md",
+    "bytes": 22103,
+    "raises": [
+      {
+        "from": null,
+        "to": 12364,
+        "reason": "docs/skills.md grew by the Wave 3 sibling skill sections merged in mid-flight (PRs #636, #637, #642); the growth is their landed docs, banked at the merge that must carry it",
+        "issue": "#583"
+      },
+      {
+        "from": 12364,
+        "to": 13610,
+        "reason": "docs/skills.md gains the render-status-report section, the skill's own manual account",
+        "issue": "#583"
+      },
+      {
+        "from": 13610,
+        "to": 14999,
+        "reason": "merge of origin/main unioned two skills sections in docs/skills.md; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 14999,
+        "to": 16262,
+        "reason": "second merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 16262,
+        "to": 17833,
+        "reason": "third merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 17833,
+        "to": 18840,
+        "reason": "fourth merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 18840,
+        "to": 19391,
+        "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 19391,
+        "to": 20554,
+        "reason": "sixth merge of origin/main unioned the last sibling skills section in docs/skills.md; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 20554,
+        "to": 21508,
+        "reason": "docs/skills.md re-derived on the merged tree after #651 and #662 landed",
+        "issue": "#583"
+      },
+      {
+        "from": 21508,
+        "to": 21698,
+        "reason": "Issue #655 (merged-tree re-derivation, second landing wave)",
+        "issue": "#655"
+      },
+      {
+        "from": 21698,
+        "to": 22107,
+        "reason": "docs/skills.md grows by the paragraph naming the refused-route guard's mechanical half, this issue's deliverable",
+        "issue": "#672"
+      }
+    ]
+  },
  {
     "path": "docs/status.md",
     "bytes": 99276,

@@ -715,6 +715,17 @@ class LandingBaselineTests(unittest.TestCase):
             any("--allow-raise" in line for line in found.lines),
             found.lines,
         )
+        # Issue #701: the landing derivation's beyond-claim
+        # refusal names the remedy in its own text — trim
+        # or split the page to within its recorded claim,
+        # the raise the named exception.
+        self.assertTrue(
+            any(
+                "trim or split" in line and "the exception" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
         self.assertEqual(
             (self.root / self.DOCS_BASELINE).read_bytes(), before
         )

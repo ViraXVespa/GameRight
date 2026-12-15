@@ -133,6 +133,20 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="caption-correspondence",
+            group="prove",
+            help="Exhaustive rendered-vs-denominated text equality over a built artefact (issue #640): every card the denominations file names must be presented exactly once in the artefact (an HTML file, or a directory whose .html files are all read) with equal text — a card is an element carrying the card attribute (--card-attr, default data-card), its rendered text its subtree's text — and every mismatch is reported with its card identity (blank, mismatch, unpresented, duplicate). With --population the artefact's presented cards join the population, so a presented card with no denomination is a mismatch too: the shipping-gate mode a build pipeline runs before a review pass. Equality is judged on the whitespace-collapsed form of both sides; a run examining no cards is INFO, never a vacuous pass.",
+            handler="gameright.prove.prove:caption_correspondence_cmd",
+            args=(
+                Arg("artefact", required=True, help="The built artefact: one HTML file, or a directory whose .html files are all read."),
+                Arg("denominations", required=True, help="JSON file: a list of {\"card\": <id>, \"text\": <text>} entries — the artefact's own record of what each card is denominated to say."),
+                Arg("card-attr", default="data-card", help="The attribute carrying a card's identity in the artefact (default data-card)."),
+                Arg("population", kind="flag", help="Judge the whole population: presented cards with no denomination are mismatches too."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="prove",
             group="prove",
             help="Diff-driven verification: pick the checks a change set needs, run them, one verdict. Selection, the docs-size limit and the failure classes (drift / claim / stale) come from the tree's design/prove_rules.yaml when it carries one; without one, the built-in default ruleset selects as it always has. The tree's prove cases — declared in design/prove_cases.yaml and derived from the shot flows on disk — whose routes fire over the change set run after the checks, judged by their judge kinds and recorded in the verdict ledger (design/prove-ledger.jsonl), a failed case's failure classes joining the run's failed_classes; --case runs one named case alone.",

@@ -134,6 +134,7 @@ ACCESS: dict[str, object] = {
     # is given (issue #442).
     "prove about": "read",
     "prove build": "read",
+    "prove caption-correspondence": "read",
     "prove cases": "read",
     "prove catalogs": "read",
     "prove contracts": "read",

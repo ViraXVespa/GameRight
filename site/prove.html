@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 141 commands · sha256: 85df954bba5151b00c173abc46b58ecb6f906c2b9ec6f840a7f1e7b7f2068f9d -->
+<!-- producer: gameright 0.3.2 · registry: 142 commands · sha256: d847ecd004974f4da1407d46820cd4183c703bc9b70b513f474f9122fee7ceef -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -52,6 +52,16 @@ RESULT INFO group=prove</pre>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the godot docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-prove-caption-correspondence" data-command="prove caption-correspondence">
+<h3><code>gameright prove caption-correspondence</code></h3>
+<p>Exhaustive rendered-vs-denominated text equality over a built artefact (issue #640): every card the denominations file names must be presented exactly once in the artefact (an HTML file, or a directory whose .html files are all read) with equal text — a card is an element carrying the card attribute (--card-attr, default data-card), its rendered text its subtree&#x27;s text — and every mismatch is reported with its card identity (blank, mismatch, unpresented, duplicate). With --population the artefact&#x27;s presented cards join the population, so a presented card with no denomination is a mismatch too: the shipping-gate mode a build pipeline runs before a review pass. Equality is judged on the whitespace-collapsed form of both sides; a run examining no cards is INFO, never a vacuous pass.</p>
+<p class="label">What it produces</p>
+<p>The correspondence verdict over a built artefact: every denominated card judged against its rendered text over the whole population — the counts denominated, presented and judged, and every mismatch named with its card identity (blank, mismatch, unpresented, undenominated under --population, duplicate). A build with any blank or mismatched presented card fails the gate before a review pass is convened.</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-prove-cases" data-command="prove cases">
 <h3><code>gameright prove cases</code></h3>
