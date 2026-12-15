@@ -327,7 +327,12 @@ class RenderCheckTests(TreeCase):
         self.assertEqual(again.status, "PASS")
         self.assertEqual(again.fields["changed"], 0)
 
-    def test_check_names_stale_outputs(self):
+    def test_check_reports_stale_outputs_as_regeneration_notes(self):
+        # #733: a surface behind the source is derived
+        # content, and its freshness is the landing
+        # regeneration's office — the check names it as a
+        # regeneration note and passes; it never fails a
+        # change for a stale render again.
         self.write("README.md", README)
         self.roadmap("render")
         doc_path = self.root / "ROADMAP.md"
@@ -335,8 +340,17 @@ class RenderCheckTests(TreeCase):
             doc_path.read_text(encoding="utf-8") + "hand edit\n", encoding="utf-8"
         )
         found = self.roadmap("check")
-        self.assertEqual(found.status, "FAIL")
-        self.assertTrue(any("ROADMAP.md is stale" in ln for ln in found.lines))
+        self.assertEqual(found.status, "PASS")
+        self.assertTrue(
+            any(
+                "ROADMAP.md is behind the source as stored" in ln
+                for ln in found.lines
+            )
+        )
+        self.assertTrue(
+            any("no hand-render is owed" in ln for ln in found.lines)
+        )
+        self.assertEqual(found.fields["regen"], 1)
         self.roadmap("render")
         readme_path = self.root / "README.md"
         readme_path.write_text(
@@ -344,8 +358,63 @@ class RenderCheckTests(TreeCase):
             encoding="utf-8",
         )
         found = self.roadmap("check")
+        self.assertEqual(found.status, "PASS")
+        self.assertTrue(
+            any(
+                "README.md roadmap block is behind the source" in ln
+                for ln in found.lines
+            )
+        )
+
+    def test_check_reports_a_missing_render_as_a_regeneration_note(self):
+        self.write("README.md", README)
+        self.roadmap("render")
+        (self.root / "ROADMAP.md").unlink()
+        found = self.roadmap("check")
+        self.assertEqual(found.status, "PASS")
+        self.assertTrue(
+            any("ROADMAP.md is not rendered" in ln for ln in found.lines)
+        )
+        self.assertTrue(
+            any("the landing regeneration" in ln for ln in found.lines)
+        )
+
+    def test_check_still_fails_when_the_markers_vanish_beside_surfaces(self):
+        # The markers are authored content the regeneration
+        # stands on: without them the render refuses, so the
+        # landing regeneration would fail — a valid issue,
+        # still the check's to fail.
+        self.write("README.md", README)
+        self.roadmap("render")
+        readme_path = self.root / "README.md"
+        readme_path.write_text("# Demo\n\nmarkers gone\n", encoding="utf-8")
+        found = self.roadmap("check")
         self.assertEqual(found.status, "FAIL")
-        self.assertTrue(any("README.md roadmap block is stale" in ln for ln in found.lines))
+        joined = "\n".join(found.lines)
+        self.assertIn("has no <!-- roadmap:begin -->", joined)
+        self.assertIn("the landing regeneration refuses", joined)
+
+    def test_check_problems_and_regeneration_notes_stand_together(self):
+        self.write("README.md", README)
+        self.roadmap("render")
+        doc_path = self.root / "ROADMAP.md"
+        doc_path.write_text(
+            doc_path.read_text(encoding="utf-8") + "hand edit\n",
+            encoding="utf-8",
+        )
+        self.write(
+            "design/roadmap.yaml",
+            SOURCE + "\n  - id: first-piece\n    title: Dup\n"
+            "    milestone: M9\n    status: bogus\n",
+        )
+        found = self.roadmap("check")
+        self.assertEqual(found.status, "FAIL")
+        joined = "\n".join(found.lines)
+        self.assertIn("declared twice", joined)
+        self.assertIn(
+            "ROADMAP.md is behind the source as stored", joined
+        )
+        self.assertGreaterEqual(found.fields["regen"], 1)
 
     def test_check_unrendered_tree_passes_with_note(self):
         found = self.roadmap("check")
@@ -744,7 +813,7 @@ class V3RenderTests(TreeCase):
             badge_for(["done"] * 4 + ["planned"])["message"], "4 of 5 done · 80%"
         )
 
-    def test_check_names_stale_badge(self):
+    def test_check_names_stale_badge_as_a_regeneration_note(self):
         self.roadmap("render")
         badge_path = self.root / "roadmap-badge.json"
         badge_path.write_text(
@@ -752,9 +821,12 @@ class V3RenderTests(TreeCase):
             encoding="utf-8",
         )
         found = self.roadmap("check")
-        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.status, "PASS")
         self.assertTrue(
-            any("roadmap-badge.json is stale" in ln for ln in found.lines)
+            any(
+                "roadmap-badge.json is behind the source" in ln
+                for ln in found.lines
+            )
         )
 
     def test_single_key_milestone_renders_flat(self):
@@ -1781,21 +1853,32 @@ class PaceSurfaceTests(TreeCase):
         stale_pace = roadmap_doc(rm, today=date(2026, 1, 16))
         (self.root / "ROADMAP.md").write_text(stale_pace, encoding="utf-8")
         self.assertEqual(self.roadmap("check").status, "PASS")
-        # But a change outside the pace section is still staleness.
+        # But a change outside the pace section is behind the
+        # source — a regeneration note since #733, not a failure.
         tampered = stale_pace.replace("Piece 0", "Tampered 0")
         (self.root / "ROADMAP.md").write_text(tampered, encoding="utf-8")
         found = self.roadmap("check")
-        self.assertEqual(found.status, "FAIL")
-        self.assertTrue(any("ROADMAP.md is stale" in ln for ln in found.lines))
+        self.assertEqual(found.status, "PASS")
+        self.assertTrue(
+            any(
+                "ROADMAP.md is behind the source" in ln
+                for ln in found.lines
+            )
+        )
 
-    def test_adding_dates_to_a_rendered_roadmap_is_staleness(self):
+    def test_adding_dates_to_a_rendered_roadmap_is_a_regeneration_note(self):
         self.write("design/roadmap.yaml", pace_source(8, head=""))
         self.roadmap("render")
         self.assertEqual(self.roadmap("check").status, "PASS")
         self.write("design/roadmap.yaml", pace_source(8))
         found = self.roadmap("check")
-        self.assertEqual(found.status, "FAIL")
-        self.assertTrue(any("ROADMAP.md is stale" in ln for ln in found.lines))
+        self.assertEqual(found.status, "PASS")
+        self.assertTrue(
+            any(
+                "ROADMAP.md is behind the source" in ln
+                for ln in found.lines
+            )
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -2418,7 +2501,7 @@ class DerivationSurfaceTests(TreeCase):
         self.assertEqual(found.fields["done"], 1)
         self.assertEqual(found.fields["items"], 4)
 
-    def test_check_fails_on_stored_state_artefacts(self):
+    def test_check_passes_on_stored_state_artefacts_with_notes(self):
         # Render with the board unreachable: the artefacts carry
         # the stored fallback (open-piece done, landed-piece open).
         with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
@@ -2429,48 +2512,59 @@ class DerivationSurfaceTests(TreeCase):
             rendered.lines,
         )
         # Check with the board live: the artefacts disagree with
-        # the DERIVED state — that is drift now, and it fails.
+        # the DERIVED state. Since #733 that is a regeneration
+        # note on the live judge's basis, not a failure — the
+        # surfaces agree with the source as stored, so even the
+        # landing regeneration leaves them standing; the lag is
+        # the stored statuses'.
         found = self.run_action("check", derive_gh())
-        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.status, "PASS")
         self.assertTrue(
-            any("ROADMAP.md is stale" in ln for ln in found.lines),
+            any(
+                "ROADMAP.md is behind the board's derived state" in ln
+                for ln in found.lines
+            ),
+            found.lines,
+        )
+        self.assertTrue(
+            any("no hand-render is owed" in ln for ln in found.lines),
             found.lines,
         )
 
-    def test_check_names_board_movement_as_the_stale_cause(self):
-        # #563: artefacts rendered from the source as stored,
-        # then the board moves (here it simply becomes
-        # readable, with states the stored fallback disagrees
-        # with). The surfaces still agree with the source as
-        # stored, so the stale line names the board as the
-        # cause — the branch did nothing wrong, and merging
-        # the base branch in + re-render is the whole remedy
-        # (#644: the line prescribes the house's merge, never
-        # a rebase).
+    def test_check_names_board_movement_as_the_note_cause(self):
+        # #563, re-grounded by #733: artefacts rendered from
+        # the source as stored, then the board moves (here it
+        # simply becomes readable, with states the stored
+        # fallback disagrees with). The surfaces still agree
+        # with the source as stored, so the regeneration note
+        # names the board as the cause — the branch did
+        # nothing wrong, and no merge or re-render is
+        # prescribed: the note names the stored statuses as
+        # the lag and the sync bridge as its remedy.
         with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
             self.roadmap("render", repo="Owner/Repo")
         found = self.run_action("check", derive_gh())
-        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.status, "PASS")
         joined = "\n".join(found.lines)
         self.assertIn(
-            "ROADMAP.md is stale — the board moved under your branch",
+            "ROADMAP.md is behind the board's derived state",
             joined,
         )
-        self.assertIn("this change did not stale it", joined)
-        self.assertIn(
-            "merge the base branch in and run "
-            "`gameright doc roadmap render`",
-            joined,
-        )
+        self.assertIn("the board moved since the render", joined)
+        self.assertIn("the lag is the stored statuses'", joined)
+        self.assertIn("render --sync-stored", joined)
+        self.assertNotIn("merge the base branch in", joined)
         self.assertNotIn("rebase", joined)
-        self.assertNotIn("your change staled the render", joined)
+        self.assertNotIn("this change's own source edits", joined)
 
-    def test_check_names_own_source_change_as_the_stale_cause(self):
-        # #563: render live, then the branch's own source moves
-        # (an item's title — carried by the source under both
-        # the stored and the derived render). The surfaces now
-        # disagree with the source itself, so the stale line
-        # names the change as the cause.
+    def test_check_names_own_source_change_as_the_note_cause(self):
+        # #563, re-grounded by #733: render live, then the
+        # branch's own source moves (an item's title — carried
+        # by the source under both the stored and the derived
+        # render). The surfaces now disagree with the source
+        # itself, so the regeneration note names the change
+        # as the cause — and the landing regeneration, not
+        # this change, refreshes them.
         self.run_action("render", derive_gh())
         self.write(
             "design/roadmap.yaml",
@@ -2479,20 +2573,21 @@ class DerivationSurfaceTests(TreeCase):
             ),
         )
         found = self.run_action("check", derive_gh())
-        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.status, "PASS")
         joined = "\n".join(found.lines)
         self.assertIn(
-            "ROADMAP.md is stale — your change staled the render",
+            "ROADMAP.md is behind the source as stored — "
+            "this change's own source edits left it behind",
             joined,
         )
-        self.assertIn("review the refreshed surfaces", joined)
-        self.assertNotIn("the board moved under your branch", joined)
+        self.assertIn("the landing regeneration", joined)
+        self.assertNotIn("behind the board's derived state", joined)
 
-    def test_check_offline_stale_line_names_no_cause(self):
-        # #563: with the board unreadable the two causes cannot
-        # be told apart, so the stale line stays plain and the
-        # source-state note names the state the surfaces were
-        # judged against.
+    def test_check_offline_note_names_no_cause(self):
+        # #563, re-grounded by #733: with the board unreadable
+        # the two causes cannot be told apart, so the
+        # regeneration note stays plain and denominates its
+        # basis — source-state, UNMEASURED against the board.
         with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
             self.roadmap("render", repo="Owner/Repo")
             doc_path = self.root / "ROADMAP.md"
@@ -2501,15 +2596,16 @@ class DerivationSurfaceTests(TreeCase):
                 encoding="utf-8",
             )
             found = self.roadmap("check", repo="Owner/Repo")
-        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.status, "INFO")
         joined = "\n".join(found.lines)
         self.assertIn(
-            "ROADMAP.md is stale: run `gameright doc roadmap render`",
+            "ROADMAP.md is behind the source as stored "
+            "(source-state, UNMEASURED against the board)",
             joined,
         )
-        self.assertNotIn("the board moved under your branch", joined)
-        self.assertNotIn("your change staled the render", joined)
-        self.assertIn("the derivation pass did not run", joined)
+        self.assertNotIn("the board moved since the render", joined)
+        self.assertNotIn("this change's own source edits", joined)
+        self.assertIn("state NOT derived", joined)
         self.assertIn("UNMEASURED against the board", joined)
 
     def test_gh_unavailable_degrades_check_to_info(self):
@@ -2543,7 +2639,8 @@ class RenderStoredSyncTests(TreeCase):
     `render --sync-stored` brings the stored statuses along,
     after which the check passes under BOTH judges: the live
     derivation and the board-blind source-state judge (CI)
-    that used to discover the divergence as staleness."""
+    that used to discover the divergence as a stale failure
+    (since #733 it reads as a regeneration note at most)."""
 
     def setUp(self):
         super().setUp()
