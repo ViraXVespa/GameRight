@@ -161,6 +161,20 @@ class BundledSkillsTests(unittest.TestCase):
         self.assertIn("gameright prove baselines", skill.text)
         self.assertIn("--allow-raise", skill.text)
 
+    def test_run_landing_check_is_the_reduced_contract(self):
+        # Issue #727: the landing gate's operations are the
+        # command's, and the bundled skill stands reduced
+        # to that contract — it names the command that runs
+        # the gate and the one input the command cannot
+        # derive (the requester profile the work runs
+        # under), and carries no procedure of its own.
+        skill = next(
+            s for s in load_skills() if s.name == "run-landing-check"
+        )
+        self.assertEqual(skill.version, 2)
+        self.assertIn("gameright status landing-check", skill.text)
+        self.assertIn("requester", skill.text)
+
     def test_the_store_loads_with_its_variant_laws_holding(self):
         skills, variants = load_store()
         self.assertIn(("oversized-files", "web"), variants)

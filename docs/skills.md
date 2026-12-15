@@ -328,23 +328,33 @@ standing as history.
 
 ## Running a tree's landing check
 
-**run-landing-check** carries the landing gate's
-operation: find the tree's declaration
-(`design/landing.yaml`, or the path its status config
-names), run `gameright status landing-check` with the
-requester profile the tree declares for the work, and
-report the verdict the gate renders — its RESULT state
+**run-landing-check** is the landing gate's contract,
+stated: `gameright status landing-check` finds the
+tree's declaration (`design/landing.yaml`, or the path
+its status config names), runs every check it
+declares, and renders the verdict — its RESULT state
 and counts, each miss's named defect and the fix its
-declaration prints verbatim, and the run's provenance.
-A tree with no declaration stands not adopted: the gate
-answers `error=no-declaration` and renders no verdict,
-and the skill says to report exactly that, never a pass.
-It was measured before it shipped, under the skills
+declaration prints verbatim, the coverage read, and
+the run's provenance. A tree with no declaration
+stands not adopted: the gate answers
+`error=no-declaration` and renders no verdict, and the
+report says exactly that, never a pass. The prose was
+reduced to that contract under the shape audit's
+mechanization programme (issue #727): the gate's
+operations were always the command's, and the language
+now says so, keeping the one input the command cannot
+derive — the requester profile the work runs under,
+which a tree's config may make the carrier of its
+`landing:` path, so the default requester can judge a
+different declaration than the work's own. It was
+measured before it shipped, under the skills
 programme's acceptance discipline: fresh agents given
 only the skill text ran the gate on a fixture tree
 carrying a real declaration and a planted registry
 defect, and the runs stand in the corpus below beside
-their no-skill controls.
+their no-skill controls — measured against the
+version-1 text; the version is the denomination that
+keeps the two texts from pooling.
 
 ## Rendering a status report from the packet
 
