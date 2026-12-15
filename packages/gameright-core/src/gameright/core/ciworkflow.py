@@ -143,7 +143,7 @@ def _fetch_base_step(with_tags: bool) -> list[str]:
     return [
         "      - name: Fetch the base ref for the diff",
         "        env:",
-        "          BASE_BRANCH: ${{ github.base_ref }}",
+        "          BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}",
         "          HEAD_REF: ${{ github.ref }}",
         *_run_lines("\n".join(script)),
     ]
@@ -151,16 +151,23 @@ def _fetch_base_step(with_tags: bool) -> list[str]:
 
 def _changelog_job() -> list[str]:
     # The changelog-pr pattern, generalized: the check reads
-    # the change set's diff against the fetched base ref;
-    # pull_request events only.
+    # the change set's diff against the fetched base ref.
+    # The gate admits workflow_dispatch beside pull_request:
+    # the watcher's re-trigger (issue #689) dispatches this
+    # workflow against a reconciled head, and a job that
+    # skips under dispatch leaves its required context
+    # without a success the head can merge on. Under a
+    # dispatch there is no base_ref; the base falls back to
+    # the default branch, the base a reconciled head is
+    # reconciled against.
     return [
         "  changelog:",
-        "    if: github.event_name == 'pull_request'",
+        "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
         *_job_setup_steps(),
         *_fetch_base_step(with_tags=True),
         "      - name: Check the change set's changelog entry",
         "        env:",
-        "          BASE_REF: origin/${{ github.base_ref }}",
+        "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
         *_run_lines(
             'git diff --name-status "$BASE_REF...HEAD" > "$RUNNER_TEMP/change.diff"\n'
             'gameright doc changelog check --root . --diff "$RUNNER_TEMP/change.diff" '
@@ -179,14 +186,14 @@ def _prove_job() -> list[str]:
     # failure itself stands on the run either way.
     return [
         "  prove:",
-        "    if: github.event_name == 'pull_request'",
+        "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
         *_job_setup_steps(),
         *_fetch_base_step(with_tags=False),
         "      - name: Prove the change set under the tree's ruleset",
         "        id: published_prove",
         "        continue-on-error: true",
         "        env:",
-        "          BASE_REF: origin/${{ github.base_ref }}",
+        "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
         *_run_lines(
             'gameright prove prove --root . --range "$BASE_REF...HEAD"'
         ),
