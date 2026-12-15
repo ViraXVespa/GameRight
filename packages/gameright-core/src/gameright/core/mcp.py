@@ -279,6 +279,10 @@ ACCESS: dict[str, object] = {
     # cite and the boards its cards name, and writes
     # nothing either. The lag-check run reads the
     # surfaces it is named and writes nothing either.
+    # The orient run reads the tree's declared sources
+    # (its changelog, its landing declaration, its prove
+    # records) and writes nothing either — the bundle is
+    # served, not stored.
     # The landing-check run is the family's one
     # execution surface: it runs the commands the
     # tree's own declaration names, and a declared
@@ -303,6 +307,7 @@ ACCESS: dict[str, object] = {
     "status mechanism-check": "read",
     "status receipts-check": "read",
     "status rows-check": "read",
+    "status orient": "read",
     "status verify-check": "read",
     "status packet": lambda a: not _flag(a, "dry_run"),
     "status report": "write",
