@@ -132,6 +132,24 @@ not stand together: the pack's configuration is the route
 authority for its members, and two authorities over one
 load would apply a configuration in part.
 
+### Measuring a pack
+
+A pack is measured the way it is loaded: in conjunction.
+The pack programme's fixtures (benchmarks/fixtures/packs/)
+are composite jobs — one tree, planted states crossing
+operation boundaries — that decompose into the singles'
+fixtures on the same ground truth, so a pack's figures
+stand against the sum of its singles' figures per dimension
+(tokens, steps, graded quality, stops), never as one
+blended score. Every pack row denominates its
+configuration from the load record above — the pack, its
+version, and per member the modifications applied or
+"unmodified" — so a configured run and an unmodified run
+are never silently the same cell, and a configuration's
+effect is measured apart from the conjunction's. The
+recorder is `benchmarks/runner/packrecord.py`; the drain
+measure runs on the fixed probe set it carries.
+
 ## The flow's step languages
 
 The store also carries the GUIP flow's step languages
@@ -150,7 +168,18 @@ variant changes wording only. The agent steps' languages
 declare the routes they serve (`Routes: local, cloud`): the
 routes whose agents can work a tree.
 
-One of them states a contract rather than a procedure:
+`flow-gather-assembly` stands reduced (version 2, #723):
+its version-1 text stated the assembly arm's discipline
+as prose for a step no model runs, and the text now states
+the registered implementation's contract instead — targets
+derived from the task's own naming, one look-context
+packet per target, missing sources named on the packet's
+face. The flow corpus's rows stand as history: they
+measured pipelines carrying the version-1 text, and the
+version is the denomination that keeps the two texts from
+pooling.
+
+Another states a contract rather than a procedure:
 `flow-prove`. The prove step is a harness step — its
 verdicts come from the judging harness — so its language
 names the contract of the command that runs it,
@@ -163,6 +192,7 @@ not the prove step's. The prose was reduced to that
 contract under the shape audit's mechanization programme
 (issue #724): the step's operations were always the
 command's, and the language now says so.
+>>>>>>> origin/main
 
 ## The Prove setup skills
 
@@ -196,32 +226,32 @@ batch dispatches after its first sweeps.
 
 ## Verifying and merging a pull request
 
-**verify-and-merge** carries the canonical PR-verification
-reads, so an agent handed a verify-and-merge task finds
-them in the surface it already loads instead of improvising
-them. Check state is one read — the GitHub connector's
-`pull_request_read` method `get_check_runs` — and any
-rollup is derived from the returned runs; there is no
-separate status call in the route. The skill names the two
-instrument artifacts a reader must not mistake for states:
-`get_status`'s permanent "pending" (it reads the legacy
-combined commit status, which check-run CI never feeds) and
-an empty `get_check_runs` read (transient — re-read, and
-treat only settled runs as verdicts). Mergeability is read
-through the same connector first, with the standing caveat
-that zero CI runs usually means merge conflicts. Raw `gh`
-stands in the skill as the named fallback for what the
-connector's surface does not cover — the merge itself,
-reruns, issue edits — so the boundary is written down at
-the point an agent would otherwise improvise it. The
-refusal is mechanical as well as written (issue #672):
-the skills store will not load a bundled skill that
-names `get_status` except on a line that refuses it, and
-it will not load verify-and-merge itself without the
-canonical read's name, the refusal, and the refusal's
-symptom — so a future skill revision cannot quietly
-route check state through the legacy read or retire the
-refusal by deleting it.
+**verify-and-merge** stood as the canonical PR-verification
+procedure until the shape audit denominated it mechanical
+and issue #729 mechanized its payload: the verdict
+derivation now stands in `gameright status pr-verify`,
+which judges the connector's two saved reads — the
+`get_check_runs` payload and the PR read — by the fixed
+rules the prose carried (dedupe to the newest cluster,
+settled runs only, an empty read is not a state,
+mergeability as its own half) and prints the merge
+verdict, or, over a merged PR read, the landing verdict.
+The skill stands reduced to the invocation and the
+judgement residue: making the two reads, the conflict
+resolution no verdict derives (merge the base in,
+regenerate, re-verify), the named `gh` boundary for what
+the connector's surface does not cover — the merge
+itself, reruns, issue edits, the branch-deletion read —
+and the landing's hand-close when auto-close misses. The
+refusal is mechanical as well as written (issue #672,
+amended by #729): the skills store will not load a
+bundled skill that names `get_status` except on a line
+that refuses it, and it will not load verify-and-merge
+itself without the command's name and the canonical
+read's name — nor the command's surface without the
+refusal and its symptom — so no revision of either
+surface can quietly route check state through the legacy
+read or retire the refusal by deleting it.
 
 ## Reading a roadmap staleness failure
 
@@ -424,30 +454,41 @@ the runs stand in the corpus below.
 
 ## Installing GameRight into a project
 
-**install-and-adopt** carries the adoption operation
-whole: install the latest release into the project's
-own venv — the full metapackage, or only the generic
-toolsets for a project that will not be a Godot
-project — unpinned, with the resolved version carried
+**install-and-adopt** carries the adoption operation:
+classify the project — a Godot project, or an undecided
+one, takes the full metapackage; a project that will
+not be a Godot project takes the generic toolsets
+only — install the latest release into the project's
+own venv, unpinned, with the resolved version carried
 into the setup record; pass the deps gate
-(`gameright prove deps`) for the toolsets installed; lay
-down the starter and the CI workflow; and prove the
-adoption by running the closing set, recorded with
-`setup proof --record` (`--check` only re-reads it),
-completing `SETUP_NOTES.md` as the record.
-The skill states the operation's boundaries: differing
-files are refused, never overwritten; a
-tree already carrying a design/protocol corpus gets the
-`--classify` worksheet, not a migration — adoption
-converts no existing harness's records; simple adoption
-restructures nothing; and gdhealth is not part of
-GameRight and is not installed by it. This skill landed
-unmeasured, deliberately: under the prompt-sweep
-programme's sequencing, a skill's text is swept for
-coherence before its acceptance measurement runs, so
-the measurement prices a swept text. Its acceptance
-runs dispatch after its first sweeps; the corpus
-below carries no rows for it yet.
+(`gameright prove deps`) for the toolsets installed;
+lay down the starter and the CI workflow; and prove
+the adoption by running the closing set whole,
+completing `SETUP_NOTES.md` as the record. The closing
+run is the command's: `gameright setup proof --run`
+runs the recorded steps under the proof record's
+discipline and the never-skipped steps with it,
+printing every verdict as rendered and closing with
+the set's verdict — the execution and transcription
+the prose used to carry by hand. What the skill keeps
+is the operation's judgement residue, named in its
+text: the install classification, the deliberate-skip
+reasons, and the layout-seam notes in the record's
+authored half. The skill states the operation's
+boundaries: differing files are refused, never
+overwritten; a tree already carrying a design/protocol
+corpus gets the `--classify` worksheet, not a
+migration — adoption converts no existing harness's
+records; simple adoption restructures nothing; and
+gdhealth is not part of GameRight and is not installed
+by it. It was measured under the acceptance discipline
+on its Version 5 text, after its sweeps priced the
+swept text; the corpus below carries its rows. The
+reduction to Version 6 followed under the shape
+audit's mechanization programme (issue #730): the
+measurement stands as history, denominated as
+measuring the prose procedure whose closing run is
+now the command's.
 
 ## Triaging prove failures
 

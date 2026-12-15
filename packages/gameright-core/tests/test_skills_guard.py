@@ -1,13 +1,16 @@
-"""The refused-route guard (issue #672): the store law
-that a bundled skill may name the legacy combined-status
-read only on a line that refuses it, and that
-verify-and-merge — the skill carrying the canonical
-check-state read — must keep the read's name, the refusal,
-and the refusal's symptom, so the guard cannot pass
-vacuously over the skill it exists for. The law lives in
-gameright.core.skillguard and is applied by load_store;
-these pins exercise it directly over synthetic forms and
-over the bundled store.
+"""The refused-route guard (issue #672; the carrier
+half moved by issue #729): the store law that a bundled
+skill may name the legacy combined-status read only on
+a line that refuses it, and that the canonical read's
+carrier — now the reduced verify-and-merge skill and
+the ``status pr-verify`` command surface it invokes —
+must keep the read's name, the command's name, the
+refusal, and the refusal's symptom between them, so
+the guard cannot pass vacuously over the surfaces it
+exists for. The law lives in gameright.core.skillguard
+and is applied by load_store; these pins exercise it
+directly over synthetic forms, over synthetic command
+surfaces, and over the bundled store.
 """
 import sys
 import unittest
@@ -15,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.core.skillguard import check_refused_routes
+from gameright.core.skillguard import check_command_surface, check_refused_routes
 from gameright.core.skills import Skill, SkillError, load_skills, load_store
 
 
@@ -34,21 +37,32 @@ def _carrier():
     return next(s for s in load_skills() if s.name == "verify-and-merge")
 
 
+def _surface():
+    from gameright.core import statusprverify
+
+    return statusprverify.SURFACE_TEXT
+
+
 class RefusedRouteTests(unittest.TestCase):
     def test_the_bundled_store_holds_the_refused_route_law(self):
         skills, variants = load_store()
         self.assertIsNone(check_refused_routes(skills, variants))
 
-    def test_verify_and_merge_is_v2_carrying_read_refusal_and_symptom(self):
+    def test_verify_and_merge_is_v3_carrying_the_command_and_the_read(self):
         carrier = _carrier()
-        self.assertEqual(carrier.version, 2)
+        self.assertEqual(carrier.version, 3)
+        self.assertIn("status pr-verify", carrier.text)
         self.assertIn("get_check_runs", carrier.text)
+
+    def test_the_command_surface_carries_the_refusal_and_its_symptom(self):
+        surface = _surface()
+        self.assertIn("get_check_runs", surface)
         refusals = [
             line
-            for line in carrier.text.splitlines()
+            for line in surface.splitlines()
             if "get_status" in line and "refused" in line
         ]
-        self.assertTrue(refusals, "the refusal must stand in the text")
+        self.assertTrue(refusals, "the refusal must stand on the surface")
         self.assertTrue(
             any(
                 "total_count 0" in line and "pending" in line
@@ -56,6 +70,23 @@ class RefusedRouteTests(unittest.TestCase):
             ),
             "the refusal must state the symptom on its face",
         )
+        self.assertIsNone(check_command_surface(surface))
+
+    def test_a_command_surface_without_the_canonical_read_is_refused(self):
+        gutted = _surface().replace("get_check_runs", "the runs read")
+        with self.assertRaises(SkillError):
+            check_command_surface(gutted)
+
+    def test_a_command_surface_without_the_symptom_is_refused(self):
+        gutted = _surface().replace("total_count 0", "nothing")
+        with self.assertRaises(SkillError):
+            check_command_surface(gutted)
+
+    def test_the_store_judges_a_handed_command_surface(self):
+        with self.assertRaises(SkillError):
+            check_refused_routes(
+                [_carrier()], {}, command_text="a surface with no read"
+            )
 
     def test_a_skill_routing_check_state_through_the_legacy_read_is_refused(
         self,
@@ -108,11 +139,11 @@ class RefusedRouteTests(unittest.TestCase):
         with self.assertRaises(SkillError):
             check_refused_routes([gutted], {})
 
-    def test_verify_and_merge_without_the_symptom_is_refused(self):
+    def test_verify_and_merge_without_the_command_is_refused(self):
         carrier = _carrier()
         gutted = _form(
             "verify-and-merge",
-            carrier.text.replace("total_count 0", "nothing"),
+            carrier.text.replace("status pr-verify", "a verdict command"),
         )
         with self.assertRaises(SkillError):
             check_refused_routes([gutted], {})

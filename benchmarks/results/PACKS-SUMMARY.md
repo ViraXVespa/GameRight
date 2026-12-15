@@ -1,0 +1,29 @@
+# Skill-pack benchmark summary
+
+Rendered by `runner/packrecord.py render` from `packs.jsonl`. Do not edit by hand.
+
+Rows from tree builds are programme evidence only; public claims wait for released-version measurements (the #110/#188 bar). Medians are over completed runs at n>=3; below that the runs are listed, not summarised. The conjunction denomination (pack against the sum of its singles, per dimension) is `packrecord.py compare` over these rows.
+
+## Pack: landing
+
+### landing-composite — configuration: landing-modified
+
+- with-pack: 3 run(s); 0 of 3 runs complete.
+- singles: re-save-baseline: 3 run(s); median total tokens 861945 over 3 completed runs.
+- singles: run-landing-check: 3 run(s); median total tokens 315113 over 3 completed runs.
+- singles: verify-and-merge: 3 run(s); median total tokens 314475 over 3 completed runs.
+- singles: write-changelog-entry: 3 run(s); median total tokens 420027 over 3 completed runs.
+
+### landing-composite — configuration: unmodified
+
+- with-pack: 3 run(s); 2 of 3 runs complete.
+- without-pack: 3 run(s); 0 of 3 runs complete.
+- singles: re-save-baseline: 3 run(s); median total tokens 804663 over 3 completed runs.
+- singles: run-landing-check: 3 run(s); median total tokens 316440 over 3 completed runs.
+- singles: verify-and-merge: 3 run(s); median total tokens 372533 over 3 completed runs.
+- singles: write-changelog-entry: 3 run(s); median total tokens 492305 over 3 completed runs.
+
+## Drain (fixed probe set v1)
+
+- landing (resident): median total tokens 262980 over 6 runs; bleed incidents 0.
+- landing (absent): median total tokens 199521 over 3 runs; bleed incidents 0.

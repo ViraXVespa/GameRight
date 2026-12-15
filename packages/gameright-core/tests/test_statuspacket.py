@@ -1428,8 +1428,10 @@ class ConfigExampleTests(unittest.TestCase):
         # The example declares no top-level read either (its
         # line paid for orient's about entry, issue #615);
         # either level may declare it, stated in words on
-        # the about output's read line, and the watch below
-        # resolves to the checkout default.
+        # the about output's requesters line (the read key's
+        # own line paid for the pr-verify entry, issue
+        # #729), and the watch below resolves to the
+        # checkout default.
         self.assertEqual(config.read, "")
         self.assertEqual(config.read_repos, {})
         # The example declares no top-level repos either
@@ -1494,12 +1496,25 @@ class ConfigExampleTests(unittest.TestCase):
         # requesters line the same way (its
         # dedicated line paid for the closure-sweep
         # entry, issue #638; the manual carries the
-        # pool's shape in full).
-        for key in ("read", "requesters"):
+        # pool's shape in full). The read key's
+        # explanation now rides the requesters line
+        # too (its dedicated line paid for the
+        # pr-verify entry, issue #729; the manual
+        # carries the read shape in full), so the
+        # requesters line is the one key line the
+        # about output still carries.
+        for key in ("requesters",):
             self.assertTrue(
                 any(line.startswith(f"{key} —") for line in out.buffered),
                 f"about output explains {key}",
             )
+        self.assertTrue(
+            any(
+                "read: checkout (the default)" in line
+                for line in out.buffered
+            ),
+            "about output states the read key's point in words",
+        )
         self.assertTrue(
             any(
                 "rolling keeps one status-packet.json" in line
