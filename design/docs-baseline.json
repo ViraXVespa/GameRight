@@ -199,7 +199,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 24683,
+    "bytes": 24722,
     "raises": [
       {
         "from": 15484,
@@ -278,6 +278,12 @@
         "to": 24683,
         "reason": "merge-in union growth joined at landing",
         "issue": "#782"
+      },
+      {
+        "from": 24683,
+        "to": 24722,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
       }
     ]
   },
@@ -497,7 +503,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 14812,
+    "bytes": 15078,
     "raises": [
       {
         "from": null,
@@ -534,6 +540,12 @@
         "to": 14812,
         "reason": "merge-in union growth joined at landing",
         "issue": "#782"
+      },
+      {
+        "from": 14812,
+        "to": 15078,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
       }
     ]
   },
