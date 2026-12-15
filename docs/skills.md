@@ -132,6 +132,25 @@ shipped, under the same acceptance discipline as the
 Prove setup skills: fresh agents with and without the
 skill faced a fixture tree carrying the real divergence,
 and the runs stand in the corpus.
+## Running a tree's landing check
+
+**run-landing-check** carries the landing gate's
+operation: find the tree's declaration
+(`design/landing.yaml`, or the path its status config
+names), run `gameright status landing-check` with the
+requester profile the tree declares for the work, and
+report the verdict the gate renders — its RESULT state
+and counts, each miss's named defect and the fix its
+declaration prints verbatim, and the run's provenance.
+A tree with no declaration stands not adopted: the gate
+answers `error=no-declaration` and renders no verdict,
+and the skill says to report exactly that, never a pass.
+It was measured before it shipped, under the skills
+programme's acceptance discipline: fresh agents given
+only the skill text ran the gate on a fixture tree
+carrying a real declaration and a planted registry
+defect, and the runs stand in the corpus below beside
+their no-skill controls.
 
 ## Where skills live
 
