@@ -91,7 +91,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 22497,
+    "bytes": 23017,
     "raises": [
       {
         "from": 15484,
@@ -140,6 +140,12 @@
         "to": 22497,
         "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
         "issue": "#713"
+      },
+      {
+        "from": 22497,
+        "to": 23017,
+        "reason": "issue #730: the setup proof --run closing run documented in docs/core.md and docs/closing-checks.md, and the install-and-adopt reduction recorded in docs/skills.md",
+        "issue": "#730"
       }
     ]
   },
@@ -339,7 +345,7 @@
  },
  {
     "path": "docs/skills.md",
-    "bytes": 26340,
+    "bytes": 26887,
     "raises": [
       {
         "from": null,
@@ -418,6 +424,12 @@
         "to": 26340,
         "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
         "issue": "#713"
+      },
+      {
+        "from": 26340,
+        "to": 26887,
+        "reason": "issue #730: the setup proof --run closing run documented in docs/core.md and docs/closing-checks.md, and the install-and-adopt reduction recorded in docs/skills.md",
+        "issue": "#730"
       }
     ]
   },

@@ -91,7 +91,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 84435,
+    "bytes": 85691,
     "raises": [
       {
         "from": 35011,
@@ -302,6 +302,12 @@
         "to": 84435,
         "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
         "issue": "#713"
+      },
+      {
+        "from": 84435,
+        "to": 85691,
+        "reason": "issue #730: the setup proof --run closing run (setupproof.py), its command definition and args (definitions.py), the MCP classification line (mcp.py), and the run's deciding-step fixtures (test_setuproof.py)",
+        "issue": "#730"
       }
     ]
   },
@@ -419,7 +425,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 36585,
+    "bytes": 36661,
     "raises": [
       {
         "from": 31698,
@@ -576,6 +582,12 @@
         "to": 36585,
         "reason": "the doc mcp-verify landing grows definitions.py (the command's registration), mcp.py (its ACCESS classification) and test_federation.py (the expected-surface pin) \u2014 deliberate growth of this landing",
         "issue": "#717"
+      },
+      {
+        "from": 36585,
+        "to": 36661,
+        "reason": "issue #730: the setup proof --run closing run (setupproof.py), its command definition and args (definitions.py), the MCP classification line (mcp.py), and the run's deciding-step fixtures (test_setuproof.py)",
+        "issue": "#730"
       }
     ]
   },
@@ -617,7 +629,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/setupproof.py",
-    "bytes": 23475,
+    "bytes": 31222,
     "raises": [
       {
         "from": null,
@@ -630,6 +642,12 @@
         "to": 23475,
         "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
         "issue": "#556"
+      },
+      {
+        "from": 23475,
+        "to": 31222,
+        "reason": "issue #730: the setup proof --run closing run (setupproof.py), its command definition and args (definitions.py), the MCP classification line (mcp.py), and the run's deciding-step fixtures (test_setuproof.py)",
+        "issue": "#730"
       }
     ]
   },
@@ -1417,13 +1435,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_setuproof.py",
-    "bytes": 13221,
+    "bytes": 22763,
     "raises": [
       {
         "from": null,
         "to": 13221,
         "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
         "issue": "#539"
+      },
+      {
+        "from": 13221,
+        "to": 22763,
+        "reason": "issue #730: the setup proof --run closing run (setupproof.py), its command definition and args (definitions.py), the MCP classification line (mcp.py), and the run's deciding-step fixtures (test_setuproof.py)",
+        "issue": "#730"
       }
     ]
   },
