@@ -55,7 +55,9 @@ without git; the thin git/file gathering lives in the handler helpers.
 """
 from __future__ import annotations
 
+import locale
 import re
+import subprocess
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -537,6 +539,69 @@ def _git_show(root: Path, ref: str, rel: str) -> str | None:
     return _git_text(root, "show", f"{ref}:{rel}")
 
 
+def _decode_git_bytes(raw: bytes) -> str:
+    """Decode one git read's raw bytes the way the shared runner's
+    text mode presents them: the locale encoding, with stored
+    CRLF/CR line endings read as LF (universal newlines)."""
+    text = raw.decode(locale.getpreferredencoding(False))
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _git_show_batch(
+    root: Path, ref: str, rels: list[str]
+) -> dict[str, str | None]:
+    """Read many files at one git ref in a single subprocess.
+
+    ``git cat-file --batch`` answers every ``<ref>:<path>`` query in
+    one process; the per-file ``git show`` loop this replaces priced
+    the check's base read at ~3.5 minutes of CPU on a few hundred
+    entries (issue #565). The contract mirrors ``_git_show`` per
+    file — the text, or None when git cannot produce it — under the
+    same 30-second fuse. A non-blob path (a tree) falls back to the
+    per-file read: its output for a tree is git's own rendering.
+    """
+    texts: dict[str, str | None] = dict.fromkeys(rels)
+    if not rels:
+        return texts
+    query = "".join(f"{ref}:{rel}\n" for rel in rels)
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), "cat-file", "--batch"],
+            input=query.encode(),
+            capture_output=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return texts
+    if proc.returncode != 0:
+        return texts
+    data, pos = proc.stdout, 0
+    for rel in rels:
+        end = data.find(b"\n", pos)
+        if end < 0:
+            break
+        line = data[pos:end]
+        pos = end + 1
+        if line.endswith((b" missing", b" ambiguous")):
+            continue  # git cannot produce this path: None stands.
+        header = line.split(b" ")
+        if len(header) != 3:
+            break  # an answer shape this reader does not know.
+        try:
+            size = int(header[2])
+        except ValueError:
+            break
+        raw, pos = data[pos:pos + size], pos + size + 1
+        if len(raw) < size:
+            break
+        texts[rel] = (
+            _decode_git_bytes(raw)
+            if header[1] == b"blob"
+            else _git_show(root, ref, rel)
+        )
+    return texts
+
+
 def _require_base_ref(root: Path, base_ref: str) -> None:
     """Refuse an explicitly given base ref git cannot resolve.
 
@@ -600,15 +665,21 @@ def gather_changeset(
                 for line in listing.splitlines()
                 if line.strip().endswith(".md") and "README" not in line
             }
+        base_texts = _git_show_batch(
+            root,
+            base_ref,
+            [f"{UNRELEASED_REL}/{name}" for name in sorted(base_names)]
+            + [CHANGELOG_REL],
+        )
         for name in sorted(base_names):
-            text = _git_show(root, base_ref, f"{UNRELEASED_REL}/{name}")
+            text = base_texts[f"{UNRELEASED_REL}/{name}"]
             if text is None:
                 continue
             try:
                 base_entries.append(parse_entry(name, text))
             except EntryError as exc:
                 problems.append(f"(at base) {exc}")
-        base_changelog = _git_show(root, base_ref, CHANGELOG_REL) or ""
+        base_changelog = base_texts[CHANGELOG_REL] or ""
     else:
         # No base ref: the tree stands in for the base, minus what the
         # diff itself adds (those names cannot "collide" with themselves).
