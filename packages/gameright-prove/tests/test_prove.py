@@ -382,6 +382,56 @@ class DocsSizeTests(unittest.TestCase):
             ],
         )
 
+    def test_resave_preserves_an_unchanged_entrys_form(self):
+        # Issue #562: the size writer shares the cap writer's
+        # form preservation — an entry the re-save does not
+        # change keeps its standing text byte for byte, here a
+        # single-line entry standing in an expanded file,
+        # while the entry the save does change is re-rendered.
+        write(self.root, "docs/guide.md", "x" * 13_000)
+        write(self.root, "docs/other.md", "x" * 13_500)
+        noted = (
+            '{"path": "docs/other.md", "bytes": 13500, '
+            '"note": "release-check: allow"}'
+        )
+        write(
+            self.root,
+            "design/docs-baseline.json",
+            "[\n"
+            "  {\n"
+            '    "path": "docs/guide.md",\n'
+            '    "bytes": 14000\n'
+            "  },\n"
+            f"  {noted}\n"
+            "]\n",
+        )
+        self._save_docs_baseline()
+        text = (self.root / "design/docs-baseline.json").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(f"  {noted}\n", text)
+        records = {r["path"]: r for r in json.loads(text)}
+        self.assertEqual(records["docs/guide.md"]["bytes"], 13_000)
+        self.assertEqual(records["docs/other.md"]["bytes"], 13_500)
+        self.assertEqual(
+            records["docs/other.md"]["note"], "release-check: allow"
+        )
+
+    def test_unchanged_docs_resave_rewrites_the_file_as_itself(self):
+        # Issue #562: with nothing to change, the re-save is
+        # the identity — the file comes back byte for byte,
+        # single-line entries and all.
+        write(self.root, "docs/guide.md", "x" * 13_000)
+        before = '[\n  {"path": "docs/guide.md", "bytes": 13000}\n]\n'
+        write(self.root, "design/docs-baseline.json", before)
+        self._save_docs_baseline()
+        self.assertEqual(
+            (self.root / "design/docs-baseline.json").read_text(
+                encoding="utf-8"
+            ),
+            before,
+        )
+
     def test_resave_refuses_a_raise_bare(self):
         # Issue #472: the docs-size writer shares the never-up
         # enforcement — a bare re-save that would raise the
