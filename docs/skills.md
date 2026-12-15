@@ -596,6 +596,15 @@ the changelog entry every change owes. No registry, code or
 index edit is needed — the command derives its list from the
 package contents, and the format tests fail a file whose
 header is malformed or whose size breaks the budgets.
+The skill must also *register*: the registration check
+(`test_skillregistry`, issue #778) enumerates the store and
+denominates every skill into exactly one accounting class —
+a pack member, a corpus-measured skill, or a deliberate
+standalone named in this doc — and resolves every standing
+version pin in the suites against the store. A skill in no
+class fails the suite, named, so a skill cannot ship
+loadable and unaccounted for; the check prints its census
+(skills by class, pinned and unpinned) in one run.
 Whether a new skill *earns* its place is measured, not
 assumed: the skills programme keeps a benchmark corpus
 (`benchmarks/results/skills.jsonl`, with its rendered

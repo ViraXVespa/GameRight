@@ -48,23 +48,29 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-  "bytes": 39643,
-  "raises": [
-   {
-    "from": 36981,
-    "to": 37979,
-    "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
-    "issue": "#557"
-   },
-   {
-    "from": 37979,
-    "to": 39643,
-    "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
-    "issue": "#556"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/cisetup.py",
+    "bytes": 43617,
+    "raises": [
+      {
+        "from": 36981,
+        "to": 37979,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      },
+      {
+        "from": 37979,
+        "to": 39643,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
+      },
+      {
+        "from": 39643,
+        "to": 43617,
+        "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
+        "issue": "#733"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
   "bytes": 12228,
@@ -1896,23 +1902,29 @@
   ]
  },
  {
-  "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-  "bytes": 16037,
-  "raises": [
-   {
-    "from": 14614,
-    "to": 15221,
-    "reason": "issue #613: the render's stored-status divergence naming and the --sync-stored write, with both modes pinned by tests",
-    "issue": "#613"
-   },
-   {
-    "from": 15221,
-    "to": 16037,
-    "reason": "issue #726: the roadmap diagnose action's implementation grows roadmap.py (the diagnose orchestration) and definitions.py (the action's registration) deliberately",
-    "issue": "#726"
-   }
-  ]
- },
+    "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
+    "bytes": 16247,
+    "raises": [
+      {
+        "from": 14614,
+        "to": 15221,
+        "reason": "issue #613: the render's stored-status divergence naming and the --sync-stored write, with both modes pinned by tests",
+        "issue": "#613"
+      },
+      {
+        "from": 15221,
+        "to": 16037,
+        "reason": "issue #726: the roadmap diagnose action's implementation grows roadmap.py (the diagnose orchestration) and definitions.py (the action's registration) deliberately",
+        "issue": "#726"
+      },
+      {
+        "from": 16037,
+        "to": 16247,
+        "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
+        "issue": "#733"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-doc/src/gameright/doc/patch.py",
     "bytes": 19910
@@ -1922,35 +1934,41 @@
     "bytes": 12294
   },
  {
-  "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-  "bytes": 189410,
-  "raises": [
-   {
-    "from": 177294,
-    "to": 179702,
-    "reason": "Issue #563: the roadmap check's stale-cause discrimination \u2014 the _stale_problem helper, the per-surface stored-state comparisons in _do_check, and the three pinning tests are the fix itself; docstring duplication was cut first (roadmap.py trimmed back ~500 bytes before banking)",
-    "issue": "#563"
-   },
-   {
-    "from": 179702,
-    "to": 185153,
-    "reason": "issue #613: the render's stored-status divergence naming and the --sync-stored write, with both modes pinned by tests",
-    "issue": "#613"
-   },
-   {
-    "from": 185153,
-    "to": 185208,
-    "reason": "the #644 stale-line correction lengthens roadmap.py's remedy text and its pinning test",
-    "issue": "#644"
-   },
-   {
-    "from": 185208,
-    "to": 189410,
-    "reason": "issue #726: the roadmap diagnose action's implementation grows roadmap.py (the diagnose orchestration) and definitions.py (the action's registration) deliberately",
-    "issue": "#726"
-   }
-  ]
- },
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
+    "bytes": 194688,
+    "raises": [
+      {
+        "from": 177294,
+        "to": 179702,
+        "reason": "Issue #563: the roadmap check's stale-cause discrimination \u2014 the _stale_problem helper, the per-surface stored-state comparisons in _do_check, and the three pinning tests are the fix itself; docstring duplication was cut first (roadmap.py trimmed back ~500 bytes before banking)",
+        "issue": "#563"
+      },
+      {
+        "from": 179702,
+        "to": 185153,
+        "reason": "issue #613: the render's stored-status divergence naming and the --sync-stored write, with both modes pinned by tests",
+        "issue": "#613"
+      },
+      {
+        "from": 185153,
+        "to": 185208,
+        "reason": "the #644 stale-line correction lengthens roadmap.py's remedy text and its pinning test",
+        "issue": "#644"
+      },
+      {
+        "from": 185208,
+        "to": 189410,
+        "reason": "issue #726: the roadmap diagnose action's implementation grows roadmap.py (the diagnose orchestration) and definitions.py (the action's registration) deliberately",
+        "issue": "#726"
+      },
+      {
+        "from": 189410,
+        "to": 194688,
+        "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
+        "issue": "#733"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap_doors.py",
     "bytes": 13563
@@ -1996,29 +2014,47 @@
     "bytes": 10075
   },
  {
-  "path": "packages/gameright-doc/tests/test_roadmap.py",
-  "bytes": 117070,
-  "raises": [
-   {
-    "from": 107507,
-    "to": 110626,
-    "reason": "Issue #563: the roadmap check's stale-cause discrimination \u2014 the _stale_problem helper, the per-surface stored-state comparisons in _do_check, and the three pinning tests are the fix itself; docstring duplication was cut first (roadmap.py trimmed back ~500 bytes before banking)",
-    "issue": "#563"
-   },
-   {
-    "from": 110626,
-    "to": 116778,
-    "reason": "issue #613: the render's stored-status divergence naming and the --sync-stored write, with both modes pinned by tests",
-    "issue": "#613"
-   },
-   {
-    "from": 116778,
-    "to": 117070,
-    "reason": "the #644 stale-line correction lengthens roadmap.py's remedy text and its pinning test",
-    "issue": "#644"
-   }
-  ]
- },
+    "path": "packages/gameright-doc/tests/test_roadmap.py",
+    "bytes": 120834,
+    "raises": [
+      {
+        "from": 107507,
+        "to": 110626,
+        "reason": "Issue #563: the roadmap check's stale-cause discrimination \u2014 the _stale_problem helper, the per-surface stored-state comparisons in _do_check, and the three pinning tests are the fix itself; docstring duplication was cut first (roadmap.py trimmed back ~500 bytes before banking)",
+        "issue": "#563"
+      },
+      {
+        "from": 110626,
+        "to": 116778,
+        "reason": "issue #613: the render's stored-status divergence naming and the --sync-stored write, with both modes pinned by tests",
+        "issue": "#613"
+      },
+      {
+        "from": 116778,
+        "to": 117070,
+        "reason": "the #644 stale-line correction lengthens roadmap.py's remedy text and its pinning test",
+        "issue": "#644"
+      },
+      {
+        "from": 117070,
+        "to": 120834,
+        "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
+        "issue": "#733"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/tests/test_roadmap_diagnose.py",
+    "bytes": 11436,
+    "raises": [
+      {
+        "from": null,
+        "to": 11436,
+        "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
+        "issue": "#733"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-doc/tests/test_roadmap_doors.py",
     "bytes": 16499

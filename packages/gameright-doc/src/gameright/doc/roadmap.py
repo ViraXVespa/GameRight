@@ -61,7 +61,7 @@ fussy estimation by design: it counts pieces, not difficulty (the
 weight of an item flows through ``item_weight``, default 1, so
 difficulty ratings can land later without a rewrite). The pace
 section of ROADMAP.md is a dated snapshot and is exempt from the
-staleness check; everything else in the file is checked as before.
+freshness comparison; everything else in the file is compared as before.
 
 Statuses are planned / in-progress / done / pending-verification; an
 absent ``status:`` means planned. A group's state is DERIVED from
@@ -134,22 +134,37 @@ statuses and SAY so — the output names itself source-state,
 UNMEASURED against the board — and ``check`` degrades to INFO
 for the derivation pass rather than failing an offline run or
 silently passing it. A partial read is no read: one unreadable
-cited issue degrades the whole derivation. When the derivation
-did run, a stale surface's problem line names its cause
-(#563): agreeing with the source as stored, it is stale only
-against board state (the board moved under the branch);
-disagreeing with the source itself, it was staled by the
-branch's own source changes. When the derivation did not run
-the two cannot be told apart, and the line stays plain
-beside the source-state note. The render names its own side
-of that divergence at the point of creation (#613): when it
-publishes a derived state over a disagreeing stored status,
-its output lists the item with both states — the divergence
-is a decision at render time, never a stale failure a
-board-blind judge discovers later — and ``render
---sync-stored`` brings the stored statuses along in the same
-render, each change named, so the source the board-blind
-judge reads stores the states the surfaces carry.
+cited issue degrades the whole derivation.
+
+**A rendered surface behind the source is not a defect**
+(#733): the surfaces are derived content — a pure function of
+the source — and derived content carries no decisions, so its
+freshness is the landing regeneration's office (the
+auto-render, which renders on the stored basis — the
+board-blind judge's — and verifies its regeneration
+idempotent on the landed tree before committing). ``check``
+therefore names a behind-or-missing surface as a
+**regeneration note**, never a problem: on the sitting
+judge's own basis, with its cause when the derivation ran
+(#563) — agreeing with the source as stored, it is behind
+only against board state (the board moved; the lag is the
+stored statuses'), disagreeing with the source itself, the
+branch's own source changes left it behind. When the
+derivation did not run the two cannot be told apart, and the
+note stays plain beside the source-state note. What
+``check`` still fails is the authored source itself — the
+format, the citations, and the inputs regeneration stands
+on (the README's markers, readable surface files): a landing
+whose regeneration would refuse is a valid issue in authored
+content, and it is named here, before it lands. The render
+names its own side of that divergence at the point of
+creation (#613): when it publishes a derived state over a
+disagreeing stored status, its output lists the item with
+both states — the divergence is a decision at render time,
+named where it is made — and ``render --sync-stored`` brings
+the stored statuses along in the same render, each change
+named, so the source the board-blind judge reads stores the
+states the surfaces carry.
 
 **The label layer** (#465) rides on the same read: the
 taxonomy labels a cited item's issues carry — ``desk:`` and
@@ -226,7 +241,10 @@ badge. Every surface — the README block, ROADMAP.md, the badge,
 ``list`` / ``show``, and the MCP tool, which dispatches to the same
 handler — renders through the one model and derivation in this
 module, so the surfaces cannot disagree. ``check`` validates the
-source and fails when any rendered output has drifted from it.
+source and the inputs regeneration stands on, and reports each
+rendered output's freshness as a regeneration note on the
+sitting judge's basis — drift is the landing regeneration's
+input, never the check's failure.
 
 Edits are in place, the codemap discipline: ``pillar`` and
 ``milestone`` append their group (a scalar line, or the nested
@@ -306,8 +324,10 @@ _SCAFFOLD_HEAD = """\
 #
 # Edit through `gameright doc roadmap` (pillar / milestone / add /
 # set), or by hand in this exact block style; refresh the README
-# progress block and ROADMAP.md with `gameright doc roadmap render`,
-# and let `gameright doc roadmap check` catch a stale render.
+# progress block and ROADMAP.md with `gameright doc roadmap render`
+# (the auto-render refreshes them at landing), and let
+# `gameright doc roadmap check` validate the source and name any
+# surface the landing regeneration will refresh.
 #
 # The first choice is the mode (the `mode:` line below):
 #   milestones — the groups are worked primarily in sequence,
@@ -1533,7 +1553,8 @@ def _doc_front(rm: Roadmap, today: date) -> list[str]:
         "# Roadmap",
         "",
         f"Generated by `gameright doc roadmap render` from `{ROADMAP_REL}`. "
-        "Do not edit by hand; `gameright doc roadmap check` fails when it is stale.",
+        "Do not edit by hand; the landing regeneration refreshes it, and "
+        "`gameright doc roadmap check` names it when it is behind the source.",
         "",
         "## Progress",
         "",
@@ -3125,10 +3146,12 @@ def _do_render(
     its own output (#613): when the board was read and an
     item's derived state differs from the status the source
     stores, the render lists the item with both states —
-    because a judge that cannot read the board (CI) compares
-    the surfaces against the STORED statuses, and a silently
-    divergent render is a stale failure discovered there.
-    `--sync-stored` closes the divergence at the same render:
+    because the landing regeneration renders on the STORED
+    basis, and a silently divergent render would leave it to
+    re-render these surfaces from the stored statuses with
+    no word spoken; the divergence is named here, at the
+    decision point, instead. `--sync-stored` closes the
+    divergence at the same render:
     the derived statuses are written into the source through
     the in-place edit machinery, each change named, so the
     source both judges read stores the states the surfaces
@@ -3239,9 +3262,10 @@ def _do_render(
             f"this render leaves {len(divergence)} stored "
             "status(es) behind: the surfaces carry the board's "
             "derived states, but the source still stores the "
-            "old ones — a judge that cannot read the board (CI) "
-            "compares the surfaces against the stored statuses "
-            "and will fail this tree as stale:"
+            "old ones — the landing regeneration renders on "
+            "the stored basis, so the surfaces it lands will "
+            "be re-rendered from the stored statuses until "
+            "the stored statuses are brought along:"
         )
         lines += [
             f"- item {iid}: stored '{old}' -> derived '{new}'"
@@ -3250,50 +3274,160 @@ def _do_render(
         lines.append(
             "bring the stored statuses along with `gameright "
             "doc roadmap render --sync-stored`, or set them by "
-            "hand with `gameright doc roadmap set`"
+            "hand with `gameright doc roadmap set` — or leave "
+            "them: the check names the divergence, it does "
+            "not fail it"
         )
     return _pass(lines, changed=changed)
 
 
-def _stale_problem(subject: str, cause: str | None) -> str:
-    """The stale-render problem line, naming its cause (#563):
-    "board" when the surface still agrees with the source as
-    stored and only board state has moved since the render
-    (merge the base branch in + re-render is the whole
-    remedy); "source" when the surface disagrees with the
-    source itself (the render is the author's own to refresh
-    and review); None when the derivation did not run and
-    the two cannot be told apart."""
-    if cause == "board":
+def _freshness(
+    root: Path, rm: Roadmap, eff: Roadmap, live: bool
+) -> list[tuple[str, str, str | None]]:
+    """The rendered surfaces' freshness under one judge: a
+    list of (subject, state, cause) for every surface that
+    stands or is owed — state "current", "behind" or
+    "missing"; cause the #563 vocabulary
+    (``roadmap_diagnose.BOARD`` / ``roadmap_diagnose.SOURCE``)
+    when the derivation ran and the surface is behind, else
+    None. Computed against ``eff`` — the state the sitting
+    judge reads (the board's derived state live, the stored
+    fallback when the board could not be read) — with the
+    stored render as the second comparison that separates
+    the causes: a surface that still agrees with the source
+    as stored is behind only against board state; one that
+    disagrees with the source itself was left behind by the
+    branch's own source changes. A surface file that cannot
+    be read earns no entry here — the check names it as a
+    problem instead: a file that cannot be read cannot be
+    pronounced behind. Empty when no surface stands and no
+    README span stands (the not-rendered-yet tree)."""
+    out: list[tuple[str, str, str | None]] = []
+    readme_path = root / README_REL
+    readme_text: str | None = None
+    if readme_path.is_file():
+        try:
+            readme_text = docio.read_text(readme_path).text
+        except (OSError, UnicodeDecodeError):
+            readme_text = None
+    span = _readme_span(readme_text) if readme_text is not None else None
+    doc_path = root / DOC_REL
+    badge_path = root / BADGE_REL
+    if span is None and not doc_path.is_file() and not badge_path.is_file():
+        return out
+
+    def cause_of(agrees_stored: bool) -> str | None:
+        if not live:
+            return None
+        return roadmap_diagnose.BOARD if agrees_stored else roadmap_diagnose.SOURCE
+
+    if not doc_path.is_file():
+        out.append((DOC_REL, "missing", None))
+    else:
+        try:
+            current = docio.read_text(doc_path).text
+        except (OSError, UnicodeDecodeError):
+            current = None
+        if current is not None:
+            if _doc_current(current, roadmap_doc(eff)):
+                out.append((DOC_REL, "current", None))
+            else:
+                out.append((
+                    DOC_REL, "behind",
+                    cause_of(_doc_current(current, roadmap_doc(rm))),
+                ))
+    if not badge_path.is_file():
+        out.append((BADGE_REL, "missing", None))
+    else:
+        try:
+            current_badge = docio.read_text(badge_path).text
+        except (OSError, UnicodeDecodeError):
+            current_badge = None
+        if current_badge is not None:
+            if current_badge == badge_text(eff):
+                out.append((BADGE_REL, "current", None))
+            else:
+                out.append((
+                    BADGE_REL, "behind",
+                    cause_of(current_badge == badge_text(rm)),
+                ))
+    if span is not None:
+        assert readme_text is not None
+        want = "\n".join([BEGIN, readme_block(eff), END])
+        if readme_text[span[0]:span[1]] == want:
+            out.append((f"{README_REL} roadmap block", "current", None))
+        else:
+            stored_want = "\n".join([BEGIN, readme_block(rm), END])
+            out.append((
+                f"{README_REL} roadmap block", "behind",
+                cause_of(readme_text[span[0]:span[1]] == stored_want),
+            ))
+    return out
+
+
+def _regen_note(subject: str, state: str, cause: str | None) -> str:
+    """The regeneration note a behind-or-missing surface earns
+    on the check's output (#733): the surface is derived
+    content, so its freshness is the landing regeneration's
+    office — the note names the surface, the basis this judge
+    read it on, and its cause when the derivation ran, and
+    states plainly that no hand-render is owed in the change.
+    A surface behind only against board state is not even the
+    regeneration's to refresh: the landing regeneration
+    renders on the stored basis and leaves it standing — the
+    lag is the stored statuses', and the sync bridge is its
+    remedy."""
+    if state == "missing":
         return (
-            f"{subject} is stale — the board moved under your "
-            "branch: the surfaces agree with the source as "
-            "stored, but board state has moved since the "
-            "render; merge the base branch in and run "
-            "`gameright doc roadmap render` — this change "
-            "did not stale it"
+            f"{subject} is not rendered: the landing "
+            "regeneration (the auto-render) writes it — a "
+            "missing derived surface is the regeneration's "
+            "input, not this change's defect"
         )
-    if cause == "source":
+    if cause == roadmap_diagnose.BOARD:
         return (
-            f"{subject} is stale — your change staled the "
-            "render: the source no longer matches the rendered "
-            "surfaces; run `gameright doc roadmap render` and "
-            "review the refreshed surfaces as part of this change"
+            f"{subject} is behind the board's derived state "
+            "— it still agrees with the source as stored (the "
+            "board moved since the render), so the landing "
+            "regeneration, which renders on the stored basis, "
+            "leaves it standing: the lag is the stored "
+            "statuses', and `gameright doc roadmap render "
+            "--sync-stored` (or `sync`) is the bridge — no "
+            "hand-render is owed in this change"
         )
-    return f"{subject} is stale: run `gameright doc roadmap render`"
+    if cause == roadmap_diagnose.SOURCE:
+        return (
+            f"{subject} is behind the source as stored — "
+            "this change's own source edits left it behind: "
+            "the landing regeneration (the auto-render) "
+            "refreshes it on the stored basis — no "
+            "hand-render is owed in this change"
+        )
+    return (
+        f"{subject} is behind the source as stored "
+        "(source-state, UNMEASURED against the board): the "
+        "landing regeneration (the auto-render) refreshes "
+        "it — no hand-render is owed in this change"
+    )
 
 
 def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     """`check`: the format is valid, every item's state has a
-    source (citation or manual mark), and the rendered surfaces
-    agree with the state they should carry — the DERIVED state
-    when the board was read, the stored fallback when it was
-    not. The file↔source comparison stays as the floor; the
-    derivation pass is the ceiling, and when it cannot run the
-    check degrades to INFO (never a silent PASS over unread
-    reality, never a FAIL for being offline). A stale surface
-    names its cause when the derivation ran (#563), per
-    `_stale_problem`."""
+    source (citation or manual mark), and the inputs the
+    landing regeneration stands on stand — the README's
+    markers (the render refuses without them) and readable
+    surface files. The rendered surfaces' freshness is
+    REPORTED, never judged (#733): each behind-or-missing
+    surface earns a regeneration note on this judge's own
+    basis (the DERIVED state when the board was read, the
+    stored fallback when it was not), with its cause when
+    the derivation ran (#563), per `_regen_note` — the
+    surfaces are derived content, and their freshness is the
+    landing regeneration's office, not this change's defect.
+    The derivation pass's degradation discipline is
+    unchanged: when it cannot run the check degrades to INFO
+    (never a silent PASS over unread reality, never a FAIL
+    for being offline)."""
     problems = roadmap_problems(rm)
     problems += citation_problems(rm)
     # The declared row→door join, checked like the code-map
@@ -3317,63 +3451,37 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     doc_exists = doc_path.is_file()
     badge_path = root / BADGE_REL
     badge_exists = badge_path.is_file()
-    if span is not None or doc_exists or badge_exists:
-        if not doc_exists:
-            problems.append(f"{DOC_REL} is missing: run `gameright doc roadmap render`")
-        else:
-            try:
-                current = docio.read_text(doc_path).text
-            except (OSError, UnicodeDecodeError):
-                current = None
-                problems.append(f"{DOC_REL} is not readable UTF-8 text")
-            if current is not None and not _doc_current(current, roadmap_doc(eff)):
-                cause = None
-                if d.live:
-                    cause = (
-                        "board"
-                        if _doc_current(current, roadmap_doc(rm))
-                        else "source"
-                    )
-                problems.append(_stale_problem(DOC_REL, cause))
-        if not badge_exists:
-            problems.append(f"{BADGE_REL} is missing: run `gameright doc roadmap render`")
-        else:
-            try:
-                current_badge = docio.read_text(badge_path).text
-            except (OSError, UnicodeDecodeError):
-                current_badge = None
-                problems.append(f"{BADGE_REL} is not readable UTF-8 text")
-            if current_badge is not None and current_badge != badge_text(eff):
-                cause = None
-                if d.live:
-                    cause = (
-                        "board"
-                        if current_badge == badge_text(rm)
-                        else "source"
-                    )
-                problems.append(_stale_problem(BADGE_REL, cause))
-        if span is None:
-            problems.append(
-                f"{README_REL} has no {BEGIN} ... {END} block: add the markers "
-                "and run `gameright doc roadmap render`"
-            )
-        else:
-            assert readme_text is not None
-            want = "\n".join([BEGIN, readme_block(eff), END])
-            if readme_text[span[0]:span[1]] != want:
-                cause = None
-                if d.live:
-                    stored_want = "\n".join([BEGIN, readme_block(rm), END])
-                    cause = (
-                        "board"
-                        if readme_text[span[0]:span[1]] == stored_want
-                        else "source"
-                    )
-                problems.append(
-                    _stale_problem(f"{README_REL} roadmap block", cause)
-                )
+    if doc_exists:
+        try:
+            docio.read_text(doc_path)
+        except (OSError, UnicodeDecodeError):
+            problems.append(f"{DOC_REL} is not readable UTF-8 text")
+    if badge_exists:
+        try:
+            docio.read_text(badge_path)
+        except (OSError, UnicodeDecodeError):
+            problems.append(f"{BADGE_REL} is not readable UTF-8 text")
+    if span is None and (doc_exists or badge_exists):
+        # The markers are authored content the regeneration
+        # stands on: without them the render refuses, so the
+        # landing regeneration would fail on this tree — a
+        # valid issue, named here, before it lands.
+        problems.append(
+            f"{README_REL} has no {BEGIN} ... {END} block: add the markers "
+            "and run `gameright doc roadmap render` — without them the "
+            "landing regeneration refuses, so the surfaces it would "
+            "refresh stand unrefreshable"
+        )
+    freshness = _freshness(root, rm, eff, d.live)
+    notes = [
+        _regen_note(subject, state, cause)
+        for subject, state, cause in freshness
+        if state != "current"
+    ]
     if problems:
         found = _problems_found(problems, rm)
+        found.fields["regen"] = len(notes)
+        found.lines += notes
         if not d.live and cited:
             found.lines.append(
                 "the derivation pass did not run: " + d.note
@@ -3393,6 +3501,7 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     stretch = eff.stretch_items()
     if stretch and not eff.stretch_phase():
         lines[0] += f", {len(stretch)} stretch beyond the plan"
+    lines += notes
     note = _derivation_line(d, cited)
     if note:
         lines.append(note)
@@ -3406,7 +3515,7 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
         lines.append("not rendered yet (no README markers, no ROADMAP.md)")
     fields = dict(
         milestones=len(rm.milestones), items=total, done=done, pen=pen,
-        pen_done=pen_done, problems=0,
+        pen_done=pen_done, problems=0, regen=len(notes),
     )
     if not d.live and cited:
         return Found(lines=lines, status="INFO", fields=fields)
@@ -3429,24 +3538,37 @@ def _diagnose_pass(
     root: Path, rm: Roadmap, d: Derivation,
 ) -> tuple[list[str], str, dict, dict]:
     """One diagnosis over the tree as it stands: the check
-    under both judges, the divergence read, and the composed
-    report (`roadmap_diagnose.compose`). When the board could
-    not be read the two judges are the same judge, and the
-    composed report says so."""
+    under both judges, each judge's freshness read (the
+    surfaces behind or missing on that judge's own basis,
+    causes named), the divergence read, and the composed
+    report (`roadmap_diagnose.compose`). When the board
+    could not be read the two judges are the same judge, and
+    the composed report says so. The returned dict carries
+    the composition's working parts (the problems, the
+    divergence, each judge's freshness) for the fix flow."""
     derived_found = _do_check(root, rm, d)
     blind_found = (
         _blind_check(root, rm) if d.live else derived_found
     )
-    return roadmap_diagnose.compose(
+    parts = {
+        "problems": roadmap_diagnose.problems_of(derived_found),
+        "divergence": _stored_divergence(d, rm),
+        "derived_freshness": _freshness(root, rm, d.rm, d.live),
+        "blind_freshness": _freshness(root, rm, rm, False),
+    }
+    lines, status, fields = roadmap_diagnose.compose(
         live=d.live,
         note=d.note,
         cited=any(it.cited_issues for it in rm.items),
         derived_status=derived_found.status,
-        derived_problems=roadmap_diagnose.problems_of(derived_found),
+        derived_problems=parts["problems"],
         blind_status=blind_found.status,
         blind_problem_count=int(blind_found.fields.get("problems", 0)),
-        divergence=_stored_divergence(d, rm),
+        divergence=parts["divergence"],
+        derived_freshness=parts["derived_freshness"],
+        blind_freshness=parts["blind_freshness"],
     )
+    return lines, status, fields, parts
 
 
 def _do_diagnose(
@@ -3456,43 +3578,42 @@ def _do_diagnose(
     stored: tuple[Path, docio.TextFile, Roadmap],
     opts: dict,
 ) -> Found:
-    """`diagnose` (#726): the staleness protocol the retired
-    read-roadmap-staleness skill carried as prose, performed
-    as machinery — the check under both judges, each stale
-    surface's cause named from the check's own lines, the
-    remedy that cause prescribes, and the divergence listed
-    with its sync remedy. Read-only without `--fix`; with it,
-    the remedies this command performs (the render, and
-    `render --sync-stored` for a divergence) are applied and
-    both judges re-run over the fixed tree, their after
-    verdicts composing the second half of the report. The
-    board-movement remedy is never applied: it starts with
-    merging the base branch in, a git act this command does
-    not perform, and the render that follows the merge is not
-    run ahead of it."""
-    lines, status, fields, causes = _diagnose_pass(root, rm, d)
+    """`diagnose` (#726, re-grounded by #733): the reading
+    the retired read-roadmap-staleness skill carried as
+    prose, performed as machinery — the check under both
+    judges, each surface's freshness named on its judge's
+    own basis with its cause, the divergence listed with
+    its sync remedy, and the landing regeneration named as
+    the freshness remedy no change owes. Read-only without
+    `--fix`; with it, the remedies this command performs
+    (the render, and `render --sync-stored` for a
+    divergence) are applied and both judges re-run over the
+    fixed tree, their after verdicts composing the second
+    half of the report. Freshness alone never blocks the
+    fix: a surface behind on either judge's basis is the
+    render's to refresh here, or the landing regeneration's
+    if it is left standing."""
+    lines, status, fields, parts = _diagnose_pass(root, rm, d)
     if not bool(opts.get("fix")):
         return Found(lines=lines, status=status, fields=fields)
-    if status in ("PASS", "INFO"):
-        lines.append(
-            "fix: nothing to apply — no remedy this command "
-            "performs is owed"
-        )
-        return Found(lines=lines, status=status, fields=fields)
-    if causes[roadmap_diagnose.BOARD]:
-        lines.append(
-            "fix: nothing applied — the board-movement remedy "
-            "starts with merging the base branch in, a git act "
-            "this command does not perform; the render that "
-            "follows it is not run ahead of it"
-        )
-        return Found(lines=lines, status="FAIL", fields=fields)
-    divergence = _stored_divergence(d, rm)
-    if not roadmap_diagnose.fixable(causes, d.live, divergence):
-        lines.append(
-            "fix: nothing applied — the problem(s) standing are "
-            "not staleness this command remedies"
-        )
+    divergence = parts["divergence"]
+    if not roadmap_diagnose.fixable(
+        divergence,
+        parts["derived_freshness"],
+        parts["blind_freshness"],
+        parts["problems"],
+    ):
+        if parts["problems"]:
+            lines.append(
+                "fix: nothing applied — the problem(s) standing "
+                "are authored-source defects, not freshness this "
+                "command remedies"
+            )
+        else:
+            lines.append(
+                "fix: nothing to apply — no remedy this command "
+                "performs is owed"
+            )
         return Found(lines=lines, status=status, fields=fields)
     rendered = _do_render(
         root, d.rm, d, stored, sync_stored=bool(divergence)
