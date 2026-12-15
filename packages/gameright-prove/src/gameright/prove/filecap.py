@@ -300,6 +300,7 @@ def file_cap(
         dupe_map[base] = sorted(set(dupe_map.get(base, [])) | set(paths))
     sliced = type_name is not None or limit is not None
     if save_baseline:
+        defect: list[str] = []
         if landing_with is not None:
             claims, problem = landing_claims(
                 root, save_baseline, landing_with
@@ -315,7 +316,7 @@ def file_cap(
                         "landing_with": landing_with,
                     },
                 )
-            refused = _write_cap_baseline_at_landing(
+            refused, defect = _write_cap_baseline_at_landing(
                 root, save_baseline, over_map, dupe_map, claims,
                 allowance=allow_raise,
             )
@@ -323,6 +324,17 @@ def file_cap(
             refused = _write_cap_baseline(
                 root, save_baseline, over_map, dupe_map,
                 allowance=allow_raise,
+            )
+        if defect:
+            return Found(
+                lines=[header] + lines + defect + ["Nothing was written."],
+                status="FAIL",
+                fields={
+                    **fields,
+                    "error": "landing-derivation-not-idempotent",
+                    "baseline": save_baseline,
+                    "landing_with": landing_with,
+                },
             )
         if refused:
             return Found(
@@ -342,7 +354,8 @@ def file_cap(
                 f"over-cap file(s) and {len(dupe_map)} duplicate "
                 f"basename(s) to {save_baseline} from the merged "
                 "tree's measurements, judged against the two "
-                "landings' recorded claims"
+                "landings' recorded claims, and verified "
+                "idempotent before writing"
             )
             return Found(
                 lines=[header] + lines,
