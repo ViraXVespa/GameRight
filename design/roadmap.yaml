@@ -255,7 +255,7 @@ items:
     title: "doc roadmap render: live-derived states written over stored statuses, silently"
     pillar: P4
     issue: 613
-    status: planned
+    status: done
     group: doc
     want: >-
       The render derives item states live and writes the surfaces from
@@ -466,7 +466,7 @@ items:
     title: "changelog: sequential derivation names its blindness to concurrent entries"
     pillar: P4
     issue: 564
-    status: planned
+    status: done
     group: findings
     want: >-
       changelog: sequential derivation is blind to concurrent in-flight
@@ -484,7 +484,7 @@ items:
     title: "Consumer version lag is invisible: name the running version and its distance"
     pillar: P4
     issue: 566
-    status: planned
+    status: done
     group: findings
     want: >-
       Consumer version lag is invisible: no surface names the running
@@ -501,7 +501,7 @@ items:
   - id: shot-protocol-spellings
     title: "Shot protocol: consumer-side spellings as a machine-readable artifact"
     issue: 477
-    status: planned
+    status: done
     want: >-
       Generate the consumer-side spellings of the shot protocol as a
       machine-readable artifact from protocol.py, the single source of
@@ -511,7 +511,7 @@ items:
   - id: benchmark-host-path
     title: "Benchmarks: job prompts pin a host path, so byte-identical runs are host-locked"
     issue: 486
-    status: planned
+    status: done
     want: >-
       Job prompts pin a host path, so byte-identical runs are host-locked.
       The campaign runs were settled by the desk's comparability call on
