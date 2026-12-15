@@ -6,7 +6,10 @@ the raise pair validated in the #472 shape (a pair, and
 only with --save; a half-pair refuses before any write),
 and --landing-with validated in the #661 shape (it selects
 the save's derivation form, so without --save there is no
-derivation for it to select).
+derivation for it to select). The growth-ledger modes
+(issue #760) are validated in the same spirit: each is
+its own act — a judgement read or the landing assembly —
+and combines with nothing else on the command.
 """
 from __future__ import annotations
 
@@ -71,6 +74,44 @@ def baselines_cmd(ctx) -> tuple[str, dict]:
                 fields={"error": "landing-without-save"},
             ),
         )
+    assemble_ref = getattr(ctx.args, "assemble_ledger", None) or None
+    ledger_ref = getattr(ctx.args, "ledger_base", None) or None
+    if assemble_ref is not None or ledger_ref is not None:
+        if assemble_ref is not None and ledger_ref is not None:
+            return _emit(
+                ctx,
+                Found(
+                    lines=[
+                        "--assemble-ledger performs the "
+                        "growth ledger's landing assembly "
+                        "and --ledger-base judges the "
+                        "standing ledger; each is its own "
+                        "act, and the two do not combine. "
+                        "Nothing was written."
+                    ],
+                    status="FAIL",
+                    fields={"error": "ledger-modes-combined"},
+                ),
+            )
+        if save_flag or landing_with is not None or allowance is not None:
+            return _emit(
+                ctx,
+                Found(
+                    lines=[
+                        "The growth-ledger modes "
+                        "(--assemble-ledger, --ledger-base) "
+                        "are their own acts and do not "
+                        "combine with --save, --landing-with "
+                        "or the raise pair: the re-save "
+                        "protocol banks the baselines, and "
+                        "the ledger's records are assembled "
+                        "from the banked moves afterwards, "
+                        "at landing. Nothing was written."
+                    ],
+                    status="FAIL",
+                    fields={"error": "ledger-mode-with-save"},
+                ),
+            )
     return _emit(
         ctx,
         baselines_report(
@@ -78,5 +119,7 @@ def baselines_cmd(ctx) -> tuple[str, dict]:
             save=save_flag,
             allowance=allowance,
             landing_with=landing_with,
+            assemble_ledger=assemble_ref,
+            ledger_base=ledger_ref,
         ),
     )

@@ -1215,5 +1215,309 @@ class DefaultRenderSummariesTests(unittest.TestCase):
             self.assertIn("not idempotent", refusal)
 
 
+CAP_REL = "design/file-cap-baseline.json"
+LEDGER_REL = "design/baseline-growth.json"
+LEDGER_SEED = {
+    "baseline": CAP_REL,
+    "path": "src/old.py",
+    "from": 120,
+    "to": 150,
+    "reason": "the seed landing's growth",
+    "issue": "#100",
+}
+BIG_RAISE = {"from": 150, "to": 200, "reason": "alpha growth", "issue": "#111"}
+OTHER_RAISE = {"from": None, "to": 180, "reason": "beta entry", "issue": "#222"}
+
+
+def _baseline_text(entries):
+    return json.dumps(entries) + "\n"
+
+
+def _ledger_text(records):
+    return json.dumps(records, indent=2) + "\n"
+
+
+class LedgerUnionTests(unittest.TestCase):
+    """The ledger union (issue #760): ours stands
+    verbatim, theirs' new records append after it; a
+    record both sides carry stands once; a side that is
+    not a list of records is refused."""
+
+    def test_two_appends_union_in_order(self):
+        ours = _ledger_text([LEDGER_SEED, {**LEDGER_SEED, "path": "src/a.py"}])
+        theirs = _ledger_text([LEDGER_SEED, {**LEDGER_SEED, "path": "src/b.py"}])
+        merged = watchact._union_ledger_text(ours, theirs)
+        records = json.loads(merged)
+        self.assertEqual(
+            [r["path"] for r in records],
+            ["src/old.py", "src/a.py", "src/b.py"],
+        )
+        # Ours' standing bytes are history: the union is
+        # ours' text through its last standing record,
+        # with the new record appended after it.
+        self.assertTrue(merged.startswith(ours[: ours.rfind("}") + 1]))
+
+    def test_a_record_both_sides_carry_stands_once(self):
+        text = _ledger_text([LEDGER_SEED])
+        self.assertEqual(watchact._union_ledger_text(text, text), text)
+
+    def test_a_side_that_is_not_a_ledger_is_refused(self):
+        good = _ledger_text([LEDGER_SEED])
+        self.assertIsNone(watchact._union_ledger_text(good, '{"not": "a list"}\n'))
+        self.assertIsNone(watchact._union_ledger_text(good, "not json\n"))
+        self.assertIsNone(watchact._union_ledger_text(good, '["a string"]\n'))
+
+
+class DefaultAssembleLedgerTests(unittest.TestCase):
+    """The assembly seam's composition (issue #760): the
+    dispatch is the prove side's own assembly against
+    the landing's merge base; a tree with no ledger
+    dispatches nothing."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="watchact-ledger-"))
+        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
+        self.commands: list[list[str]] = []
+
+    def _run(self, stdout="", rc=0):
+        def fake_run(command, **kwargs):
+            self.commands.append(list(command))
+            return SimpleNamespace(returncode=rc, stdout=stdout, stderr="")
+
+        with mock.patch.object(watchact.subprocess, "run", fake_run):
+            return watchact.default_assemble_ledger(self.tmp, "base-sha")
+
+    def test_no_ledger_dispatches_nothing(self):
+        def forbidden(command, **kwargs):
+            raise AssertionError("no dispatch without a ledger")
+
+        with mock.patch.object(watchact.subprocess, "run", forbidden):
+            self.assertEqual(
+                watchact.default_assemble_ledger(self.tmp, "base-sha"),
+                ([], None),
+            )
+
+    def test_the_dispatch_carries_the_merge_base(self):
+        _write(self.tmp, LEDGER_REL, "[]\n")
+        stdout = (
+            "growth ledger: appended design/file-cap-baseline.json: "
+            "src/big.py 150 -> 200 — alpha growth (#111)\n"
+            "growth ledger: 1 record(s) assembled at landing\n"
+            "RESULT PASS\n"
+        )
+        appended, refusal = self._run(stdout=stdout)
+        self.assertIsNone(refusal)
+        self.assertEqual(
+            appended,
+            ["design/file-cap-baseline.json: src/big.py 150 -> 200 "
+             "— alpha growth (#111)"],
+        )
+        self.assertEqual(len(self.commands), 1)
+        command = self.commands[0]
+        self.assertIn("--assemble-ledger", command)
+        self.assertEqual(command[command.index("--assemble-ledger") + 1], "base-sha")
+
+    def test_a_refusing_assembly_comes_back_as_the_refusal(self):
+        _write(self.tmp, LEDGER_REL, "[]\n")
+        stdout = (
+            "growth ledger: the assembly at landing refused, and "
+            "nothing was written:\n"
+            "design/file-cap-baseline.json: src/big.py rose from "
+            "150 bytes to 200 bytes, and no raise record standing "
+            "on the entry covers the move\n"
+            "RESULT FAIL\n"
+        )
+        _appended, refusal = self._run(stdout=stdout, rc=1)
+        self.assertIsNotNone(refusal)
+        self.assertIn("the growth ledger assembly at landing refused", refusal)
+        self.assertIn("no raise record standing on the entry", refusal)
+
+
+class LedgerActFixture(unittest.TestCase):
+    """A repo declaring a growth ledger, whose two
+    landings each bank baseline growth with the authored
+    half standing on the entry — and neither touches the
+    ledger. The baseline conflict is the union's, the
+    re-derivation is injected at its settled output, and
+    the assembly seam runs the real default: the tree's
+    own CLI over the act's checkout."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="watchact-ledger-act-"))
+        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
+        self.remote = self.tmp / "remote.git"
+        subprocess.run(
+            ["git", "init", "--bare", "-b", "main", str(self.remote)],
+            check=True, capture_output=True,
+        )
+        seed = self.tmp / "seed"
+        subprocess.run(["git", "init", "-b", "main", str(seed)], check=True, capture_output=True)
+        self._ident(seed)
+        _git(seed, "remote", "add", "origin", str(self.remote))
+        _write(seed, CAP_REL, _baseline_text([
+            {"path": "src/big.py", "bytes": 150, "raises": []},
+        ]))
+        _write(seed, LEDGER_REL, _ledger_text([LEDGER_SEED]))
+        _write(seed, "src.txt", "one\n")
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "seed")
+        _git(seed, "push", "origin", "main")
+        self.base_sha = _git(seed, "rev-parse", "HEAD")
+        _git(seed, "checkout", "-b", "feature")
+        self._feature_edit(seed)
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "the feature landing")
+        _git(seed, "push", "origin", "feature")
+        self.feature_sha = _git(seed, "rev-parse", "HEAD")
+        _git(seed, "checkout", "main")
+        self._main_edit(seed)
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "the sibling landing")
+        _git(seed, "push", "origin", "main")
+        self.main_sha = _git(seed, "rev-parse", "HEAD")
+        self.work = self.tmp / "work"
+        subprocess.run(
+            ["git", "clone", str(self.remote), str(self.work)],
+            check=True, capture_output=True,
+        )
+        self._ident(self.work)
+        self.state = watchverdict.new_state()
+        self.entry = watchverdict.register(self.state, REPO, PR, "desk", "feature")
+        fired = watchverdict.apply_check_runs(self.state, REPO, PR, _runs(self.feature_sha, "success"))
+        self.assertEqual([e["verdict"] for e in fired], ["green"])
+        self.records: list[str] = []
+        self.pr_read = {
+            "number": PR,
+            "mergeable": False,
+            "mergeable_state": "dirty",
+            "head": {"ref": "feature", "sha": self.feature_sha},
+            "base": {"ref": "main", "sha": self.main_sha},
+        }
+
+    def _feature_edit(self, seed):
+        _write(seed, CAP_REL, _baseline_text([
+            {"path": "src/big.py", "bytes": 200, "raises": [BIG_RAISE]},
+        ]))
+
+    def _main_edit(self, seed):
+        _write(seed, CAP_REL, _baseline_text([
+            {"path": "src/big.py", "bytes": 150, "raises": []},
+            {"path": "src/other.py", "bytes": 180, "raises": [OTHER_RAISE]},
+        ]))
+
+    def _ident(self, repo):
+        _git(repo, "config", "user.email", "watch-test@example.com")
+        _git(repo, "config", "user.name", "Watch Test")
+
+    def _record(self, repo, pr, text):
+        self.records.append(text)
+        return True
+
+    def _rederive_ok(self, checkout, landing_with=None):
+        # The derivation's settled output over the merged
+        # tree: both landings' entries, each carrying its
+        # authored half.
+        _write(checkout, CAP_REL, _baseline_text([
+            {"path": "src/big.py", "bytes": 200, "raises": [BIG_RAISE]},
+            {"path": "src/other.py", "bytes": 180, "raises": [OTHER_RAISE]},
+        ]))
+        return [CAP_REL], [], None
+
+    def _remote_head(self, ref):
+        return _git(self.work, "ls-remote", "origin", ref).split()[0]
+
+    def act(self, **overrides):
+        kwargs = {
+            "pr_read": self.pr_read,
+            "checkout": self.work,
+            "rederive": self._rederive_ok,
+            "record": self._record,
+        }
+        kwargs.update(overrides)
+        return watchact.reconcile_act(self.state, self.entry, **kwargs)
+
+
+class LedgerActTests(LedgerActFixture):
+    def test_the_act_assembles_both_landings_records(self):
+        events, outcome = self.act()
+        self.assertTrue(outcome["acted"], outcome)
+        records = json.loads((self.work / LEDGER_REL).read_text(encoding="utf-8"))
+        self.assertEqual(
+            [(r["path"], r["from"], r["to"]) for r in records],
+            [
+                ("src/old.py", 120, 150),
+                ("src/big.py", 150, 200),
+                ("src/other.py", None, 180),
+            ],
+        )
+        self.assertEqual(records[1]["reason"], "alpha growth")
+        self.assertEqual(records[2]["issue"], "#222")
+        self.assertEqual(self._remote_head("feature"), outcome["head"])
+        self.assertEqual(len(self.records), 1)
+        self.assertIn("growth ledger assembled at landing", self.records[0])
+        reconciled = [e for e in events if e.get("transition") == "reconciled"]
+        self.assertEqual(len(reconciled), 1)
+        self.assertEqual(len(reconciled[0]["ledger_appended"]), 2)
+
+    def test_a_refusing_assembly_flags_and_pushes_nothing(self):
+        def refusing(checkout):
+            return [], (
+                "the growth ledger assembly at landing refused: "
+                "a move with no record the machinery can assemble"
+            )
+
+        events, outcome = self.act(assemble_ledger=refusing)
+        self.assertFalse(outcome["acted"], outcome)
+        self.assertEqual(outcome["reason"], "flagged")
+        self.assertEqual(outcome["flag"], watchverdict.FLAG_BASELINE_BEYOND_GROWTH)
+        self.assertEqual(self._remote_head("feature"), self.feature_sha)
+
+
+class LedgerConflictActFixture(LedgerActFixture):
+    """The old world's shape: both landings hand-appended
+    their records to the ledger's tail, so the ledger
+    itself conflicts on the merge. The union takes both;
+    the assembly then finds every record already
+    standing and appends nothing."""
+
+    FEATURE_RECORD = {
+        "baseline": CAP_REL, "path": "src/big.py",
+        "from": 150, "to": 200,
+        "reason": "alpha growth", "issue": "#111",
+    }
+    MAIN_RECORD = {
+        "baseline": CAP_REL, "path": "src/other.py",
+        "from": None, "to": 180,
+        "reason": "beta entry", "issue": "#222",
+    }
+
+    def _feature_edit(self, seed):
+        _write(seed, CAP_REL, _baseline_text([
+            {"path": "src/big.py", "bytes": 200, "raises": [BIG_RAISE]},
+        ]))
+        _write(seed, LEDGER_REL, _ledger_text([LEDGER_SEED, self.FEATURE_RECORD]))
+
+    def _main_edit(self, seed):
+        _write(seed, CAP_REL, _baseline_text([
+            {"path": "src/big.py", "bytes": 150, "raises": []},
+            {"path": "src/other.py", "bytes": 180, "raises": [OTHER_RAISE]},
+        ]))
+        _write(seed, LEDGER_REL, _ledger_text([LEDGER_SEED, self.MAIN_RECORD]))
+
+
+class LedgerConflictActTests(LedgerConflictActFixture):
+    def test_a_hand_carried_ledger_conflict_unions_without_a_flag(self):
+        events, outcome = self.act()
+        self.assertTrue(outcome["acted"], outcome)
+        records = json.loads((self.work / LEDGER_REL).read_text(encoding="utf-8"))
+        self.assertEqual(
+            [r["path"] for r in records],
+            ["src/old.py", "src/big.py", "src/other.py"],
+        )
+        transitions = [e.get("transition") for e in events]
+        self.assertNotIn(watchverdict.FLAG_TRANSITION, transitions)
+        self.assertIn("growth ledger reconciled at landing", self.records[0])
+
+
 if __name__ == "__main__":
     unittest.main()

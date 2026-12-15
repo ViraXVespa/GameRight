@@ -23,6 +23,14 @@ With --save --landing-with REF the saves are #661's
 landing derivations, for every judged baseline (issue
 #735): the re-derivation stands on the ordinary landing
 path, not only on the watcher's reconcile path.
+
+Two further modes serve a tree that declares a growth
+ledger (issue #760): --ledger-base REF judges the
+standing ledger against the ref (the pawl's
+adjudications, as a read), and --assemble-ledger REF
+performs the landing assembly against the ref (the
+records appended, or the refusal). A tree carrying no
+ledger is told nothing was owed, in an INFO.
 """
 from __future__ import annotations
 
@@ -31,7 +39,14 @@ from pathlib import Path
 from gameright.core.found import Found, _missing_root
 
 from . import baselinejudge as _judge_mod
-from .baselines import DOCS_BASELINE, FILE_CAP_BASELINE, SCRIPT_CAP_BASELINE
+from .baselines import (
+    DOCS_BASELINE,
+    FILE_CAP_BASELINE,
+    GROWTH_LEDGER,
+    SCRIPT_CAP_BASELINE,
+    assemble_ledger as _assemble_ledger,
+    ledger_base_problems,
+)
 
 _HEADS = {
     "current": (
@@ -84,12 +99,89 @@ def _recorded_count(root: Path, rel: str) -> int | None:
     return len(records) if isinstance(records, list) else None
 
 
+def _ledger_report(
+    root: Path,
+    *,
+    assemble_ref: str | None = None,
+    base_ref: str | None = None,
+) -> Found:
+    """The growth-ledger modes of the baselines command
+    (issue #760): the judgement of the standing ledger
+    against a ref, or the landing assembly against it.
+    A tree carrying no ledger is an INFO: the mechanism
+    serves repos that declare one, and nothing was owed."""
+    if not (root / GROWTH_LEDGER).is_file():
+        return Found(
+            lines=[
+                f"growth ledger: no ledger stands in this tree "
+                f"({GROWTH_LEDGER}) — the mechanism serves "
+                "repos that declare one, so nothing was owed, "
+                "and nothing was judged or written."
+            ],
+            fields={"ledger": 0},
+        )
+    if assemble_ref is not None:
+        appended, problems = _assemble_ledger(root, assemble_ref)
+        fields = {
+            "ledger": 1,
+            "ledger_base": assemble_ref,
+            "ledger_appended": len(appended),
+        }
+        if problems:
+            return Found(
+                lines=[
+                    "growth ledger: the assembly at landing "
+                    "refused, and nothing was written:"
+                ] + problems,
+                status="FAIL",
+                fields={**fields, "ledger_problems": len(problems)},
+            )
+        lines = [
+            f"growth ledger: appended {record['baseline']}: "
+            f"{record['path']} {record['from']} -> {record['to']} "
+            f"— {record['reason']} ({record['issue']})"
+            for record in appended
+        ]
+        lines.append(
+            f"growth ledger: {len(appended)} record(s) "
+            f"assembled at landing against {assemble_ref} and "
+            f"appended to {GROWTH_LEDGER}; every upward move "
+            "between the base and this tree now carries its "
+            "record, and every record its move."
+            if appended
+            else f"growth ledger: the ledger stands current "
+            f"against {assemble_ref} — every upward move "
+            "already carries its record; nothing was appended."
+        )
+        return Found(lines=lines, status="PASS", fields=fields)
+    problems = ledger_base_problems(root, base_ref)
+    fields = {
+        "ledger": 1,
+        "ledger_base": base_ref,
+        "ledger_problems": len(problems),
+    }
+    if problems:
+        return Found(lines=problems, status="FAIL", fields=fields)
+    return Found(
+        lines=[
+            f"growth ledger: judged against {base_ref} — "
+            "every upward move carries its record, every "
+            "record its move, and the history stands "
+            "append-only."
+        ],
+        status="PASS",
+        fields=fields,
+    )
+
+
 def baselines_report(
     root: Path,
     *,
     save: bool = False,
     allowance: tuple[str, str] | None = None,
     landing_with: str | None = None,
+    assemble_ledger: str | None = None,
+    ledger_base: str | None = None,
 ) -> Found:
     """The re-save operation over a tree's standing baselines:
     classify every one, and under --save bank what is bankable,
@@ -103,6 +195,10 @@ def baselines_report(
     baseline (the check examined nothing) is not derived."""
     if not root.is_dir():
         return _missing_root(root, "baselines to judge")
+    if assemble_ledger is not None or ledger_base is not None:
+        return _ledger_report(
+            root, assemble_ref=assemble_ledger, base_ref=ledger_base
+        )
     standing = _judge_mod.standing_members(root)
     if not standing:
         return Found(

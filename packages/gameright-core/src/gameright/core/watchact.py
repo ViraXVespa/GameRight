@@ -68,6 +68,27 @@ system to reconcile the PR itself:
   A refusal — the merged tree's recorders cannot render,
   or the render cannot settle — is flagged like any
   other valid issue;
+- assemble the growth ledger's records at landing
+  (issue #760), where the repo declares a ledger
+  (``design/baseline-growth.json``): the ledger is
+  append-only, so a conflict on it with both sides
+  standing is taken by the union of the two sides'
+  records, standing history untouched; and after the
+  re-derivation, on every act, the machinery assembles
+  the record for every upward baseline move the landing
+  carries that no standing record names — the derived
+  half (baseline, path, from, to) read off the merge
+  base the landing was taken at and the landed tree,
+  the authored half (reason, issue) off the raise
+  records standing on the landed entries — so no
+  landing ever hand-appends to the shared tail, and
+  two landings never collide on it. A move whose entry
+  carries no covering record, or a standing record the
+  adjudication refuses, flags baseline-beyond-growth
+  and pushes nothing: the pawl's verdicts, kept as
+  properties of the assembled record. A repo carrying
+  no ledger owes nothing — the seam denominates its
+  absence as no work;
 - push, and let CI re-settle on the reconciled head;
 - record the act on the PR, with its evidence.
 
@@ -100,6 +121,7 @@ import json
 import os
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 from . import (
@@ -140,6 +162,12 @@ CODE_MAP_REL = "design/code-map.md"
 # the summaries the tree's recorders render from them,
 # under the one directory every recorder reads and writes.
 BENCHMARK_RESULTS_REL = "benchmarks/results"
+# The growth ledger (issue #760): the append-only
+# record of every upward baseline move, at its
+# design-carried path. A checkout that does not carry
+# it owes nothing — the mechanism serves repos that
+# declare one.
+LEDGER_REL = "design/baseline-growth.json"
 SHOT_ARTIFACT_REL = (
     "packages/gameright-godot-shot/generated/shot_protocol.json"
 )
@@ -179,6 +207,10 @@ def _is_benchmark_rows(path: str) -> bool:
     """A benchmark rows file (issue #739): one of the
     append-only .jsonl files the recorders add rows to."""
     return path.startswith(BENCHMARK_RESULTS_REL + "/") and path.endswith(".jsonl")
+
+
+def _is_growth_ledger(path: str) -> bool:
+    return path == LEDGER_REL
 
 
 def _is_benchmark_summary(path: str) -> bool:
@@ -244,6 +276,10 @@ class Git:
         if rc == 0:
             return True, []
         return False, sorted(self.conflicted())
+
+    def merge_base(self, a: str, b: str) -> str:
+        rc, out, _ = self._run("merge-base", a, b)
+        return out.strip() if rc == 0 else ""
 
     def conflicted(self) -> dict[str, set[int]]:
         """Conflicted paths with the stages standing for
@@ -421,6 +457,71 @@ def _union_rows_text(base: str | None, ours: str, theirs: str) -> str | None:
             merged.append(line)
             seen.add(line)
     return "\n".join(merged) + "\n"
+
+
+def _ledger_canon(record: dict) -> str:
+    return json.dumps(record, sort_keys=True)
+
+
+def _append_ledger_records_text(text: str, records: list[dict]) -> str | None:
+    """Append records to a standing ledger's text (issue
+    #760), in core's own hand — the append the prove
+    side's assembly performs, which core cannot import:
+    each new record is serialized on its own and
+    inserted before the closing bracket, so the
+    standing records' bytes are history and stand
+    untouched. None when the text's tail is not the
+    shape the append expects."""
+    stripped = text.rstrip()
+    try:
+        if json.loads(text) == []:
+            body = json.dumps(records, indent=2, ensure_ascii=False)
+            return body + "\n"
+    except json.JSONDecodeError:
+        return None
+    if not stripped.endswith("]"):
+        return None
+    head = stripped[: stripped.rfind("]")].rstrip()
+    if not head.endswith("}"):
+        return None
+    chunks = []
+    for record in records:
+        rendered = json.dumps(record, indent=2, ensure_ascii=False)
+        chunks.append(
+            ",\n" + "\n".join("  " + line for line in rendered.splitlines())
+        )
+    return head + "".join(chunks) + "\n]\n"
+
+
+def _union_ledger_text(ours: str, theirs: str) -> str | None:
+    """The union of two conflicting growth-ledger
+    versions (issue #760): ours' text standing verbatim,
+    with the records only theirs carries appended after
+    them — the ledger is append-only, so two landings'
+    records never disagree, they accumulate. A record
+    both sides carry stands once, at ours' position.
+    None when either side is not a JSON list of records:
+    the merge then judges it a content conflict, like
+    any other authored shape in dispute."""
+    try:
+        left, right = json.loads(ours), json.loads(theirs)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(left, list) or not isinstance(right, list):
+        return None
+    if not all(isinstance(r, dict) for r in left + right):
+        return None
+    remaining = Counter(_ledger_canon(r) for r in left)
+    extra: list[dict] = []
+    for record in right:
+        canon = _ledger_canon(record)
+        if remaining[canon] > 0:
+            remaining[canon] -= 1
+        else:
+            extra.append(record)
+    if not extra:
+        return ours
+    return _append_ledger_records_text(ours, extra)
 
 
 def _landing_plan(git: Git, base_ref: str, branch_entries: list[str]):
@@ -754,6 +855,54 @@ def default_render_summaries(checkout) -> tuple[bool, str | None]:
     return True, None
 
 
+def default_assemble_ledger(checkout, landing_base: str) -> tuple[list[str], str | None]:
+    """#760's seam: assemble the growth ledger's records
+    over the merged tree, through the prove side's own
+    assembly — ``gameright prove baselines
+    --assemble-ledger`` naming the merge base the
+    landing was taken at, the same CLI dispatch
+    default_rederive uses for the baseline saves (core
+    never imports prove). Returns (appended, refusal):
+    the descriptions of the records the assembly
+    appended, and a refusal when the assembly refuses —
+    a move whose entry carries no covering record, or
+    a standing record the adjudication refuses — which
+    the act flags rather than pushing past. A tree
+    carrying no ledger assembles nothing, trivially
+    ([], None), no dispatch: the mechanism serves
+    repos that declare one."""
+    root = Path(checkout).expanduser()
+    if not (root / LEDGER_REL).is_file():
+        return [], None
+    cli = Path(sys.executable).with_name("gameright")
+    program = [str(cli)] if cli.exists() else ["gameright"]
+    proc = subprocess.run(
+        [
+            *program, "prove", "baselines",
+            "--root", str(root),
+            "--assemble-ledger", landing_base,
+        ],
+        cwd=root, capture_output=True, text=True,
+    )
+    appended = [
+        line.removeprefix("growth ledger: appended ")
+        for line in proc.stdout.splitlines()
+        if line.startswith("growth ledger: appended ")
+    ]
+    if proc.returncode != 0 or "RESULT FAIL" in proc.stdout:
+        problems = [
+            line for line in proc.stdout.splitlines()
+            if line.strip()
+            and not line.startswith("growth ledger: the assembly")
+            and not line.startswith("RESULT")
+        ]
+        tail = "; ".join(problems) if problems else "no output"
+        return appended, (
+            f"the growth ledger assembly at landing refused: {tail}"
+        )
+    return appended, None
+
+
 def default_record(repo: str, pr: int, text: str) -> bool:
     """The act's record on the PR: one comment carrying
     the act and its evidence, the way a desk's acts
@@ -779,7 +928,8 @@ def _flag_failure(state, entry, sha, flag, issue, events, now) -> dict:
 def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                   regenerate=None, correct_label=None, record=None,
                   now=None, sync_map=None,
-                  reemit_shot=None, render_summaries=None) -> tuple[list[dict], dict]:
+                  reemit_shot=None, render_summaries=None,
+                  assemble_ledger=None) -> tuple[list[dict], dict]:
     """Perform the reconciliation for one registered
     PR whose settled-green head stands conflicting.
     Returns (events, outcome): the events the act fires
@@ -834,6 +984,11 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
     pre = git.rev_parse("HEAD")
     if pre != sha:
         return events, {"acted": False, "reason": "head-moved", "head": pre}
+    # The merge base the landing is taken at, read before
+    # the merge moves anything: the growth ledger's
+    # assembly reads its moves off this base and the
+    # landed tree (issue #760).
+    landing_base = git.merge_base(pre, base_ref) or pre
 
     if sync_map is None:
         sync_map = default_sync_map
@@ -841,6 +996,8 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         reemit_shot = default_reemit_shot
     if render_summaries is None:
         render_summaries = default_render_summaries
+    if assemble_ledger is None:
+        assemble_ledger = lambda root: default_assemble_ledger(root, landing_base)  # noqa: E731
     branch_entries = [p for p in git.diff_names(base_ref, "HEAD") if _is_entry(p)]
     corrections = correct_label(git, base_ref, branch_entries)
     applied: set[str] = set()
@@ -850,6 +1007,7 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
     shot_conflicted = False
     rows_unioned: list[str] = []
     summaries_conflicted = False
+    ledger_unioned = False
     merged, conflicts = git.merge(base_ref)
     if not merged:
         stages = git.conflicted()
@@ -881,6 +1039,13 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             # any other.
             and not (_is_benchmark_rows(path) and stages.get(path, set()) >= {2, 3})
             and not (_is_benchmark_summary(path) and stages.get(path, set()) >= {2, 3})
+            # The growth ledger (issue #760) is taken by the
+            # union of its records when both sides stand: it
+            # is append-only, so the two landings' records
+            # accumulate rather than disagree. A delete
+            # against a modify leaves one side absent, and
+            # that is a content conflict like any other.
+            and not (_is_growth_ledger(path) and stages.get(path, set()) >= {2, 3})
         ]
         if content:
             git.abort_merge()
@@ -1004,6 +1169,34 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                 git.write(path, ours_text)
                 git.add(path)
                 summaries_conflicted = True
+            elif _is_growth_ledger(path):
+                # The append-only union (issue #760): both
+                # stage texts are read before the write
+                # clears the stages. A side that is not a
+                # list of records is not a ledger shape the
+                # union can take, and the conflict then
+                # flags as content, like any other authored
+                # dispute.
+                ours_text = git.stage_text(path, 2)
+                theirs_text = git.stage_text(path, 3)
+                union = (
+                    _union_ledger_text(ours_text, theirs_text)
+                    if ours_text is not None and theirs_text is not None
+                    else None
+                )
+                if union is None:
+                    git.abort_merge()
+                    outcome = _flag_failure(
+                        state, entry, sha, watchverdict.FLAG_CONTENT_CONFLICT,
+                        f"the growth ledger at {path} conflicted in a shape "
+                        "the append-only union cannot take (a side is not "
+                        "a list of records)",
+                        events, now,
+                    )
+                    return events, outcome
+                git.write(path, union)
+                git.add(path)
+                ledger_unioned = True
             else:  # an entry add/add: the landed entry keeps the name;
                 # the branch's entry takes its corrected label. Both
                 # stage texts are read before the add clears the stages.
@@ -1051,6 +1244,23 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         return events, {"acted": False, "reason": "already-up-to-date"}
 
     derived, skipped, refusal = rederive(git.root)
+    if refusal is not None:
+        outcome = _flag_failure(
+            state, entry, sha, watchverdict.FLAG_BASELINE_BEYOND_GROWTH,
+            refusal, events, now,
+        )
+        return events, outcome
+
+    # The growth ledger's assembly runs on every act,
+    # after the re-derivation: the moves it reads are the
+    # re-derived baselines' moves, judged against the
+    # merge base the landing was taken at, and the
+    # records it appends ride the corrections commit
+    # below, like the re-derivation's writes. A refusal
+    # is the pawl's verdict — a move with no record the
+    # machinery can assemble, or a record it refuses —
+    # and flags baseline-beyond-growth, pushing nothing.
+    ledger_appended, refusal = assemble_ledger(git.root)
     if refusal is not None:
         outcome = _flag_failure(
             state, entry, sha, watchverdict.FLAG_BASELINE_BEYOND_GROWTH,
@@ -1154,6 +1364,20 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             + (" (the merge conflicted on a summary; neither side was taken)"
                if summaries_conflicted else "")
         )
+    if ledger_unioned:
+        lines.append(
+            "- growth ledger reconciled at landing: the "
+            "conflicting ledger's records were unioned — both "
+            "landings' records stand, the history untouched "
+            "(the append-only union)"
+        )
+    if ledger_appended:
+        lines.append(
+            "- growth ledger assembled at landing: the records "
+            "appended to design/baseline-growth.json, each "
+            "derived from the move it verifies — "
+            + "; ".join(ledger_appended)
+        )
     for old, new in renames + [(o, corrections[o]) for o in sorted(applied)]:
         lines.append(f"- changelog label corrected: {old} → {new} (the chain moved)")
     lines.append(f"- new head: {new_head} — CI re-settles on the reconciled head.")
@@ -1187,6 +1411,8 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         events[-1]["rows_unioned"] = rows_unioned
     if summaries_rendered:
         events[-1]["summaries_rendered"] = True
+    if ledger_appended:
+        events[-1]["ledger_appended"] = ledger_appended
     outcome = {"acted": True, "head": new_head, "recorded": recorded}
     return events, outcome
 

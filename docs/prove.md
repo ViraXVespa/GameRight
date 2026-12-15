@@ -416,6 +416,35 @@ content carries no decisions, so it pays no adjudication
 shouldn't be a gate tax for programmatically determined
 content."
 
+A tree may also declare a growth ledger (issue #760):
+`design/baseline-growth.json`, an append-only record of
+every upward baseline move, one record per move carrying
+the baseline, the entry's path, the size it moved from
+and to, and the authored half — the reason and the issue
+the raise records on the entry already state. The
+derived half is a byte-exact function of the move
+itself, so no landing authors it: `gameright prove
+baselines` gains two modes, each its own act.
+`--ledger-base REF` judges the standing ledger against
+a ref — every upward move since the ref covered by the
+records added since it, chaining byte-exact from the
+value at the ref to the standing value; a record added
+with no move under it fails; the records standing at
+the ref are append-only. `--assemble-ledger REF`
+performs the landing assembly against the ref: for
+every upward move no standing record names, the record
+is assembled from the verified move and the authored
+half standing on the landed entry, and appended to the
+ledger — textually, before its closing bracket, so the
+standing records' bytes are history and stand untouched.
+A move whose entry carries no covering raise record
+refuses the assembly, as does a standing record the
+judgement refuses, and nothing is written on a refusal.
+A tree carrying no ledger is told nothing was owed: the
+mechanism serves repos that declare one, and the
+watcher's reconcile act runs the assembly at every
+landing where one stands.
+
 ## The judging install: every verdict names its install
 
 A check verdict is only as good as the install that produced it,
