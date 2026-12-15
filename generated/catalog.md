@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 143 commands · sha256: 6270ded2ce71e843dbd641d258b4af9f4e21b7332de03c6cd1ebdc8776250ad3
+Producer: gameright 0.3.2 · registry: 143 commands · sha256: 21d12d13ee66a61048585d18d06047c659deaadbb4023eea936d909470b807a9
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1130,11 +1130,11 @@ Arguments:
 
 ### `gameright doc roadmap`
 
-The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, diagnose, issues, sync, batch.
+The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, issues, sync, batch.
 
 Arguments:
 
-- `action` (positional, str) — What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render; a render that publishes derived states diverging from the stored statuses names each one, and --sync-stored brings the stored statuses along in the same render), validate source and freshness (check), diagnose a staleness failure (diagnose; the check run under both judges — the board-reading one and the board-blind one — with each stale surface's cause and its prescribed remedy named, and the stored-vs-derived divergence listed; --fix applies the remedies the command performs and re-runs both judges), reconcile the roadmap with the repo's GitHub issues, read-only (issues), pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing), or assemble one code-map row's door-batch packet (batch; --row names the row).
+- `action` (positional, str) — What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render; a render that publishes derived states diverging from the stored statuses names each one, and --sync-stored brings the stored statuses along in the same render), validate source and freshness (check), reconcile the roadmap with the repo's GitHub issues, read-only (issues), pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing), or assemble one code-map row's door-batch packet (batch; --row names the row).
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--mode` (option, str) — Init only: the roadmap's shape — milestones (sequential groups) or pillars (parallel groups).
 - `--id` (option, str) — Group id (pillar/milestone), new item id (add), or the item/group id to show or set (show/set).
@@ -1149,7 +1149,6 @@ Arguments:
 - `--row` (option, str) — Batch only: the code-map system row (its name or slug) whose door-batch packet to assemble — the row, the door card of the door(s) the declared join in design/routes.yaml gives it, and the row's queue from the derivation. A row with no join decision refuses in plain words: a batch is never silently doorless.
 - `--dry-run` (flag) — Sync only: print what would change; write nothing.
 - `--sync-stored` (flag) — Render only: write the board's derived statuses into the source (design/roadmap.yaml) in the same render, each change named on the output — the source both judges read (a live derivation, and the offline/CI judge that compares against stored statuses) then stores the states the surfaces carry. Without it a divergent render names the items it leaves behind and writes no stored status.
-- `--fix` (flag) — Diagnose only: apply the remedies the diagnosis names that this command performs — the render for a staled or missing surface, render --sync-stored for a stored-vs-derived divergence — then re-run both judges over the fixed tree and report their verdicts. The board-movement remedy is never applied: it starts with merging the base branch in, a git act the command does not perform, and the report names it as outstanding instead.
 - `--needs` (option, str) — The item's needs note (add/set; empty clears it on set).
 - `--subgroup` (option, str) — The item's subgroup label, stored as its `group:` field (add/set; empty clears it on set). `--group` itself is the CLI's phase-group selector, so the flag is spelled --subgroup.
 - `--stretch` (option, str) — Mark the group (pillar/milestone, no --title) or item (add/set) as stretch work beyond the plan: true sets it, false or empty clears it.
@@ -1176,6 +1175,7 @@ Arguments:
 
 - `name` (positional, str) — The skill to print whole; omit to list the bundled skills.
 - `--route` (option, str) — Serve the skills for one agent route — local, cloud or web: the list shows only the skills serving it (each line names the routes its skill serves), and a named skill prints in that route's form where a variant file stands, the result saying which form it served.
+- `--pack` (option, str) — Load through a bundled skill pack: with no skill name, list the pack's members in load order with the configuration each loads under; with a name, print that member's assembled text — its form as the pack's configuration modifies it (route selection, steps disabled or replaced), the result carrying the load record (pack, base version, form, modifications). A pack's configuration is the route authority for its members, so --pack and --route do not stand together.
 
 ### `gameright doc task`
 
