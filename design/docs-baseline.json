@@ -193,7 +193,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 31705,
+    "bytes": 34016,
     "raises": [
       {
         "from": 22672,
@@ -239,7 +239,13 @@
       },
       {
         "from": 31466,
-        "to": 31705,
+        "to": 33777,
+        "reason": "Issue #546: the prove manual gains the diff-semantic detectors' section (re-saved over the merged tree after origin/main moved)",
+        "issue": "#546"
+      },
+      {
+        "from": 33777,
+        "to": 34016,
         "reason": "issue #562: docs/prove.md states that a baseline re-save preserves the form of the entries it does not change",
         "issue": "#562"
       }
