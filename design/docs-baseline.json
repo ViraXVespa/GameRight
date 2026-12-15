@@ -144,8 +144,8 @@
       {
         "from": 14818,
         "to": 15147,
-        "reason": "issue #658: docs/flow.md's prove-umbrella bullet now states the composed verdict (umbrella plus landing check at the finish)",
-        "issue": "#658"
+        "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
+        "issue": "#583"
       }
     ]
   },
@@ -301,7 +301,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 20259,
+    "bytes": 21508,
     "raises": [
       {
         "from": null,
@@ -311,51 +311,57 @@
       },
       {
         "from": 12364,
-        "to": 13627,
-        "reason": "docs/skills.md gains the install-and-adopt section",
+        "to": 13610,
+        "reason": "docs/skills.md gains the render-status-report section, the skill's own manual account",
         "issue": "#583"
       },
       {
-        "from": 13627,
-        "to": 15015,
-        "reason": "merged tree: docs/skills.md carries both the install-and-adopt and triage-prove-failures sections",
+        "from": 13610,
+        "to": 14999,
+        "reason": "merge of origin/main unioned two skills sections in docs/skills.md; the baseline re-derives over the merged tree",
         "issue": "#583"
       },
       {
-        "from": 15015,
-        "to": 16585,
-        "reason": "docs/skills.md grows by the sweep-docs-budget skill's documentation section (#583), merged over the sizes banked for the sibling skills sections: deliberate, current content the skills page exists to carry",
+        "from": 14999,
+        "to": 16262,
+        "reason": "second merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
         "issue": "#583"
       },
       {
-        "from": 16585,
-        "to": 17592,
-        "reason": "docs/skills.md gains the author-code-map-row section, the skill's own documentation",
+        "from": 16262,
+        "to": 17833,
+        "reason": "third merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
         "issue": "#583"
       },
       {
-        "from": 17592,
-        "to": 18143,
-        "reason": "docs/skills.md carries the merged sections of the landed sibling skills plus add-shot-flow; re-derived on the merged tree",
+        "from": 17833,
+        "to": 18840,
+        "reason": "fourth merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
         "issue": "#583"
       },
       {
-        "from": 18143,
-        "to": 19305,
-        "reason": "docs/skills.md carries the merged Wave 3 sections after the add-shot-flow landing (issue #583); the growth is the landed skills' own docs",
+        "from": 18840,
+        "to": 19391,
+        "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
         "issue": "#583"
       },
       {
-        "from": 19305,
-        "to": 20259,
-        "reason": "docs/skills.md re-derived on the merged tree after #653 landed",
+        "from": 19391,
+        "to": 20554,
+        "reason": "sixth merge of origin/main unioned the last sibling skills section in docs/skills.md; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 20554,
+        "to": 21508,
+        "reason": "docs/skills.md re-derived on the merged tree after #651 and #662 landed",
         "issue": "#583"
       }
     ]
   },
   {
     "path": "docs/status.md",
-    "bytes": 73712,
+    "bytes": 75610,
     "raises": [
       {
         "from": 63392,
@@ -380,6 +386,12 @@
         "to": 73712,
         "reason": "Issue #615: docs/status.md gains the orientation bundle section",
         "issue": "#615"
+      },
+      {
+        "from": 73712,
+        "to": 75610,
+        "reason": "issue #659: docs/status.md documents the direct: section and the coverage read",
+        "issue": "#659"
       }
     ]
   }

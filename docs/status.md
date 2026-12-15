@@ -1283,6 +1283,51 @@ keys at either level, a missing `run:`/`fix:`, or a
 config problems in plain words, and a malformed
 declaration runs nothing.
 
+A declaration may also carry a `direct:` section —
+the steps the repo runs **outside** the gate, named
+in the declaration itself:
+
+```yaml
+direct:
+  code-map: runs as its own CI job; the gate does not repeat it
+```
+
+Each entry is a step name with a single-line note
+saying why it runs direct (or no note at all). The
+section is optional — absent means empty, never an
+error, so declarations written before it existed
+keep working — and a name may stand in only one of
+the two sections: a step both declared and named
+direct is a contradiction the parse refuses.
+
+The section exists because every run also performs
+a **coverage read** (issue #659). The harness
+generates a tree's CI workflows (`setup ci`), so it
+knows the check set CI carries for the tree — yet a
+declaration could name a partial preventable set
+with no surface naming what it did not cover, and
+the gap stayed silent until a PR passed the gate
+and failed CI on a check nobody had named anywhere
+(the DepthDriver testbed hit exactly this: its CI
+ran the code-map check as its own job while its
+declaration named neither the check nor the direct
+steps, which lived in a programme record elsewhere).
+So the gate reads the tree's workflow files under
+`.github/workflows/`, collects the harness check
+jobs they carry, and prints the **uncovered set**:
+the CI checks named neither under `checks:` nor
+under `direct:`. The line rides every verdict as a
+warning class, never a failure — a check may run
+outside the gate deliberately, but it is named
+somewhere: declared, listed direct, or printed
+uncovered. A workflow file whose shape has drifted
+past the read (no `jobs:` section, a line under it
+that is not a job entry, bytes that are not UTF-8)
+is named as unread with its problem, never guessed
+at; a tree with no workflow files names that
+absence the same way. The verdict over the declared
+set is unchanged either way.
+
 Entries run in declaration order — **all of them**,
 even past a miss, because stopping at the first would
 rebuild the open → red → fix loop inside the gate.
