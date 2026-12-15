@@ -1339,13 +1339,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowstore.py",
-    "bytes": 17413,
+    "bytes": 17514,
     "raises": [
       {
         "from": null,
         "to": 17413,
         "reason": "Issue #552 S2: flowcheck.py grows by the experiment-descriptor machinery (parser, application read, handler wiring); test_flowstore.py is the slice's new suite",
         "issue": "#552"
+      },
+      {
+        "from": 17413,
+        "to": 17514,
+        "reason": "the #724 reduction's one-line version expectation in test_flowstore.py",
+        "issue": "#724"
       }
     ]
   },

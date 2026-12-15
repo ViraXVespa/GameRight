@@ -1,13 +1,12 @@
-# Prove — the harness step's discipline
+# Prove — the harness step, run by its command
 Skill: flow-prove
-Version: 1
+Version: 2
 Applies when: a flow declaration's prove step names this language — the harness step that judges the diff (impl: prove-cases, or the interim prove-umbrella)
-Summary: What the prove step owes the run: selection by the change, the cheapest check that would fail, one corrective edit and one rerun, then stop and report.
+Summary: The prove step is machinery: `gameright flow prove` selects, runs, judges and records. The agent's part is to invoke it, read its verdicts whole, and supply the one judgement in its loop — the corrective edit, which is the implement step's.
 
-The prove step is a harness step: its verdicts come from the judging harness, so they stay comparable and stamped. This language states the discipline the registered implementations are held to; it does not replace them.
+The prove step is a harness step: its verdicts come from the judging harness, so they stay comparable and stamped. The step's discipline is the command's contract, stated here so the declaration's language names what runs; the prose carries no procedure the command performs.
 
-1. Select by the change: the cases the diff touches (prove-cases, over the tree's declared cases and their routing), or — under the interim binding — the prove umbrella over the tree's ruleset plus the landing check at the finish. The record names which binding ran.
-2. Run the cheapest check that would fail if the outcome were wrong. Read each run's result once, in full; do not call unread errors harmless.
-3. A failed or stale baseline is not evidence: fix the cause and capture again.
-4. One corrective edit — an implement re-entry the record names as prove-driven — and one rerun. Still red: stop and report where the log lives. No silent loops.
-5. Produce the verdicts artefact: every case's verdict with its judge stamp, the failures preserved in the step's own words. A gate that never ran is recorded as skipped, with why; a gate that ran red is recorded as red. Neither is ever dressed as a pass.
+1. Run the step: `gameright flow prove` over the run. Selection is the command's — the cases the run's diff routes to, over the tree's declared and derived case universe; with no diff standing, the run is a baseline capture over every live case. Under the interim prove-umbrella binding the command composes the umbrella's verdict with the landing check at the finish, each half standing on the record. The record names which binding ran.
+2. Read the verdicts artefact whole: every case's verdict with its judge stamp, read back from the verdict ledger, the coverage read's four zeros, and the outcome word — PASS, FAIL with its failure classes, or UNPROVED when nothing was judged. A gate that never ran stands as skipped with its why; a gate that ran red stands red. Neither is ever dressed as a pass, and unread errors are not called harmless.
+3. The one judgement in the loop is not the prove step's: on a FAIL verdict the run admits one corrective edit — an implement re-entry the record names as prove-driven — and the command reruns over the re-entered diff. What the edit changes is the implement step's judgement, taken from the failed verdicts; the prove step borrows it and supplies none of its own.
+4. The bound is the command's, not a resolve: one re-entry, one rerun. Still red, the run is terminal — stop and report where the record lives. No silent loops, and no second edit under the same run.
