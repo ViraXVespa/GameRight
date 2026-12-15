@@ -61,7 +61,7 @@
  },
  {
     "path": "ROADMAP.md",
-    "bytes": 21375,
+    "bytes": 21963,
     "raises": [
       {
         "from": null,
@@ -753,7 +753,7 @@
   },
  {
     "path": "docs/watch.md",
-    "bytes": 17750,
+    "bytes": 18321,
     "raises": [
       {
         "from": null,
@@ -796,6 +796,12 @@
         "to": 17279,
         "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
         "issue": "#737"
+      },
+      {
+        "from": 17750,
+        "to": 18321,
+        "reason": "merge-in union growth joined at landing",
+        "issue": "#732"
       }
     ]
   }

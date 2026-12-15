@@ -35,6 +35,18 @@ system to reconcile the PR itself:
   on the record, and a union the rows' prose cannot
   support is a content conflict, flagged like any
   other;
+- re-emit the shot protocol artifact at landing (issue
+  #737): the godot-shot package's generated artifact is
+  derived content, so a merge conflict on it is taken
+  by neither side — the artifact is re-emitted over
+  the merged tree by the tree's own generator (a
+  subprocess with the tree's source dirs on PYTHONPATH,
+  the invocation CI itself uses: the installed gameright
+  renders its own protocol, never the tree's), emitted
+  twice and verified idempotent, then checked clean by
+  the tree's own check. A refusal — the merged tree's
+  generator cannot emit, or the emission cannot settle
+  — is flagged like any other valid issue;
 - push, and let CI re-settle on the reconciled head;
 - record the act on the PR, with its evidence.
 
@@ -64,6 +76,7 @@ landing step's and the act's.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -97,6 +110,18 @@ REGISTRY_SURFACES = {
 }
 ENTRY_PREFIX = changelog.UNRELEASED_REL + "/"
 CODE_MAP_REL = "design/code-map.md"
+# The shot protocol artifact (issue #737): the godot-shot
+# package's generated file, at its package-carried path.
+# A checkout that does not carry it re-emits nothing —
+# the seam denominates its absence as no work, the same
+# shape as a tree with no code map.
+SHOT_ARTIFACT_REL = (
+    "packages/gameright-godot-shot/generated/shot_protocol.json"
+)
+SHOT_SRC_RELS = (
+    "packages/gameright-godot-shot/src",
+    "packages/gameright-core/src",
+)
 RECONCILED = "reconciled"
 RECONCILED_TITLE = "reconciled: base merged in"
 CORRECTION_COMMIT = (
@@ -119,6 +144,10 @@ def _is_registry_surface(path: str) -> bool:
 
 def _is_code_map(path: str) -> bool:
     return path == CODE_MAP_REL
+
+
+def _is_shot_artifact(path: str) -> bool:
+    return path == SHOT_ARTIFACT_REL
 
 
 def _is_entry(path: str) -> bool:
@@ -528,6 +557,75 @@ def default_sync_map(checkout) -> tuple[int, str | None]:
                         standing = 0
     return standing, None
 
+def default_reemit_shot(checkout) -> tuple[bool, str | None]:
+    """#737's seam: re-emit the shot protocol artifact
+    over the merged tree, through the tree's OWN
+    generator — a subprocess running the checkout's
+    protocolgen with the tree's source dirs on
+    PYTHONPATH, the invocation CI itself uses. The
+    installed gameright that drives the act renders
+    only its own protocol, so it must never emit this
+    artifact into a tree. The emission runs twice and
+    the second must change no byte (the regeneration
+    verified idempotent on the landed tree), and the
+    tree's own ``--check`` must then read the artifact
+    clean — no defects, no notes. Returns (reemitted,
+    refusal): a tree carrying no artifact re-emits
+    nothing, trivially (False, None); a refusal names
+    why the merged tree's generator could not settle
+    the artifact, and the act flags it rather than
+    pushing past it."""
+    root = Path(checkout).expanduser()
+    artifact = root / SHOT_ARTIFACT_REL
+    if not artifact.is_file():
+        return False, None
+    env = dict(os.environ)
+    pythonpath = [str(root / rel) for rel in SHOT_SRC_RELS]
+    if env.get("PYTHONPATH"):
+        pythonpath.append(env["PYTHONPATH"])
+    env["PYTHONPATH"] = os.pathsep.join(pythonpath)
+    module = [sys.executable, "-m", "gameright.godot_shot.protocolgen"]
+
+    def run(*args: str) -> tuple[int, str]:
+        proc = subprocess.run(
+            [*module, *args],
+            cwd=root, env=env, capture_output=True, text=True,
+        )
+        return proc.returncode, proc.stdout
+
+    def tail(out: str) -> str:
+        lines = [line for line in out.splitlines() if line.strip()]
+        return lines[-1] if lines else "no output"
+
+    code, out = run("--emit", str(artifact))
+    if code != 0:
+        return False, (
+            "the shot protocol re-emission at landing refused: "
+            f"the merged tree's generator failed to emit ({tail(out)})"
+        )
+    first = artifact.read_bytes()
+    code, out = run("--emit", str(artifact))
+    if code != 0:
+        return False, (
+            "the shot protocol re-emission at landing refused: "
+            f"the merged tree's generator failed to re-emit ({tail(out)})"
+        )
+    if artifact.read_bytes() != first:
+        return False, (
+            "the shot protocol re-emission at landing refused: "
+            "the emission is not idempotent over the merged tree — "
+            "a second emission changed bytes the first had settled"
+        )
+    code, out = run("--check")
+    if code != 0 or "RESULT PASS" not in out or "regeneration note" in out:
+        return False, (
+            "the shot protocol re-emission at landing refused: "
+            "the tree's own check does not read the re-emitted "
+            f"artifact clean ({tail(out)})"
+        )
+    return True, None
+
+
 def default_record(repo: str, pr: int, text: str) -> bool:
     """The act's record on the PR: one comment carrying
     the act and its evidence, the way a desk's acts
@@ -552,7 +650,8 @@ def _flag_failure(state, entry, sha, flag, issue, events, now) -> dict:
 
 def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                   regenerate=None, correct_label=None, record=None,
-                  now=None, sync_map=None) -> tuple[list[dict], dict]:
+                  now=None, sync_map=None,
+                  reemit_shot=None) -> tuple[list[dict], dict]:
     """Perform the reconciliation for one registered
     PR whose settled-green head stands conflicting.
     Returns (events, outcome): the events the act fires
@@ -610,12 +709,15 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
 
     if sync_map is None:
         sync_map = default_sync_map
+    if reemit_shot is None:
+        reemit_shot = default_reemit_shot
     branch_entries = [p for p in git.diff_names(base_ref, "HEAD") if _is_entry(p)]
     corrections = correct_label(git, base_ref, branch_entries)
     applied: set[str] = set()
     regenerated_surfaces: list[str] = []
     map_unioned = False
     map_standing = 0
+    shot_conflicted = False
     merged, conflicts = git.merge(base_ref)
     if not merged:
         stages = git.conflicted()
@@ -630,6 +732,13 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             # a delete against a modify leaves one side absent,
             # and that is a content conflict like any other.
             and not (_is_code_map(path) and stages.get(path, set()) >= {2, 3})
+            # The shot artifact is taken by neither side when
+            # both stand: it is derived content, and the
+            # re-emission after the merge overwrites whichever
+            # side clears the conflict with the merged tree's
+            # fresh render. A delete against a modify is a
+            # content conflict like any other.
+            and not (_is_shot_artifact(path) and stages.get(path, set()) >= {2, 3})
         ]
         if content:
             git.abort_merge()
@@ -684,6 +793,27 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                 git.write(path, union)
                 git.add(path)
                 map_unioned = True
+            elif _is_shot_artifact(path):
+                # Either side clears the conflict — the
+                # re-emission after the merge replaces the
+                # bytes with the merged tree's fresh render,
+                # so the side taken is never the artifact
+                # that lands. Both stage texts are read
+                # before the write clears the stages.
+                ours_text = git.stage_text(path, 2)
+                if ours_text is None:
+                    git.abort_merge()
+                    outcome = _flag_failure(
+                        state, entry, sha, watchverdict.FLAG_CONTENT_CONFLICT,
+                        f"the shot protocol artifact at {path} conflicted "
+                        "in a shape the landing re-emission cannot take "
+                        "(one side of the conflict is absent)",
+                        events, now,
+                    )
+                    return events, outcome
+                git.write(path, ours_text)
+                git.add(path)
+                shot_conflicted = True
             else:  # an entry add/add: the landed entry keeps the name;
                 # the branch's entry takes its corrected label. Both
                 # stage texts are read before the add clears the stages.
@@ -738,6 +868,20 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         )
         return events, outcome
 
+    # The shot artifact re-emission runs on every act, not
+    # only when the artifact conflicted: the branch's carried
+    # copy may stand behind the merged tree's generator
+    # without ever conflicting, and its freshness is the
+    # landing's office either way. Its write rides the
+    # corrections commit below, like the re-derivation's.
+    shot_reemitted, refusal = reemit_shot(git.root)
+    if refusal is not None:
+        outcome = _flag_failure(
+            state, entry, sha, watchverdict.FLAG_CONTENT_CONFLICT,
+            refusal, events, now,
+        )
+        return events, outcome
+
     renames: list[tuple[str, str]] = []
     for old, new in sorted(corrections.items()):
         if old in applied or old == new:
@@ -782,6 +926,14 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             "rows were unioned and its ticks re-synced over the merged "
             f"tree ({map_standing} item(s) left standing for a decision)"
         )
+    if shot_reemitted:
+        lines.append(
+            "- shot protocol artifact re-emitted at landing: "
+            f"{SHOT_ARTIFACT_REL} was re-rendered by the merged "
+            "tree's own generator and verified idempotent"
+            + (" (the merge conflicted on it; neither side was taken)"
+               if shot_conflicted else "")
+        )
     for old, new in renames + [(o, corrections[o]) for o in sorted(applied)]:
         lines.append(f"- changelog label corrected: {old} → {new} (the chain moved)")
     lines.append(f"- new head: {new_head} — CI re-settles on the reconciled head.")
@@ -809,6 +961,8 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
     })
     if map_unioned:
         events[-1]["codemap_standing"] = map_standing
+    if shot_reemitted:
+        events[-1]["shot_reemitted"] = True
     outcome = {"acted": True, "head": new_head, "recorded": recorded}
     return events, outcome
 

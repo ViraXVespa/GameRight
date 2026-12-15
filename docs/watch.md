@@ -125,10 +125,19 @@ checkout of the PR's branch:
    merged tree (issue #734); what the sync leaves standing is
    named on the record, and a union the rows' prose cannot
    support is a content conflict, flagged like any other;
-6. push, and let CI re-settle on the reconciled head;
-7. record the act on the PR — the merge-in, what was re-derived,
-   corrected, regenerated or re-synced, the new head — and emit a
-   `reconciled` event record.
+6. re-emit the shot protocol artifact (issue #737) — the
+   godot-shot package's generated artifact is derived content,
+   so a merge conflict on it is taken by neither side, and on
+   every act the artifact is re-emitted over the merged tree by
+   the tree's own generator (a subprocess with the tree's source
+   dirs on PYTHONPATH: the installed gameright renders only its
+   own protocol), emitted twice and verified idempotent, then
+   read clean by the tree's own check; a generator that cannot
+   emit or settle is flagged like any other valid issue;
+7. push, and let CI re-settle on the reconciled head;
+8. record the act on the PR — the merge-in, what was re-derived,
+   corrected, regenerated, re-synced or re-emitted, the new
+   head — and emit a `reconciled` event record.
 
 The registry surfaces' place in this act is the standing rule
 for derived content (issue #731): programmatically determined

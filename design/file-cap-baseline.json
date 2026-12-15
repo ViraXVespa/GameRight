@@ -82,6 +82,12 @@
         "issue": "#734"
       },
       {
+        "from": 44096,
+        "to": 48253,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
+      },
+      {
         "from": 39643,
         "to": 43621,
         "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
@@ -98,12 +104,6 @@
         "to": 48323,
         "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
         "issue": "#732"
-      },
-      {
-        "from": 44096,
-        "to": 48253,
-        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
-        "issue": "#736"
       },
       {
         "from": 48323,
@@ -137,15 +137,15 @@
       },
       {
         "from": 12228,
-        "to": 13260,
-        "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
-        "issue": "#732"
-      },
-      {
-        "from": 12228,
         "to": 13364,
         "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
         "issue": "#736"
+      },
+      {
+        "from": 12228,
+        "to": 13260,
+        "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
+        "issue": "#732"
       },
       {
         "from": 13364,
@@ -395,6 +395,12 @@
       },
       {
         "from": 87214,
+        "to": 87255,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
+      },
+      {
+        "from": 87214,
         "to": 87306,
         "reason": "the pr-verify help names the body scan this build adds",
         "issue": "#787"
@@ -404,12 +410,6 @@
         "to": 87410,
         "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
         "issue": "#783"
-      },
-      {
-        "from": 87214,
-        "to": 87255,
-        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
-        "issue": "#736"
       },
       {
         "from": 87410,
@@ -1189,7 +1189,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/watchact.py",
-    "bytes": 42514,
+    "bytes": 49211,
     "raises": [
       {
         "from": null,
@@ -1226,6 +1226,12 @@
         "to": 46117,
         "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
         "issue": "#737"
+      },
+      {
+        "from": 46117,
+        "to": 49211,
+        "reason": "merge-in union growth joined at landing",
+        "issue": "#732"
       }
     ]
   },
@@ -1270,6 +1276,12 @@
         "issue": "#734"
       },
       {
+        "from": 10087,
+        "to": 14140,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
+      },
+      {
         "from": null,
         "to": 11208,
         "reason": "the merge of origin/main (PR #784, issue #733) into this build: cisetup.py and its tests carry both landings' autorender work composed (the registry render inside the double-render run), and this build's grown files re-banked on the merged tree",
@@ -1280,12 +1292,6 @@
         "to": 13176,
         "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
         "issue": "#732"
-      },
-      {
-        "from": 10087,
-        "to": 14140,
-        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
-        "issue": "#736"
       },
       {
         "from": 14140,
@@ -2073,7 +2079,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_watchact.py",
-    "bytes": 30022,
+    "bytes": 39802,
     "raises": [
       {
         "from": null,
@@ -2116,6 +2122,12 @@
         "to": 35864,
         "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
         "issue": "#737"
+      },
+      {
+        "from": 35864,
+        "to": 39802,
+        "reason": "merge-in union growth joined at landing",
+        "issue": "#732"
       }
     ]
   },
