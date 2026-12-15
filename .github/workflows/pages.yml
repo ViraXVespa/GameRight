@@ -4,6 +4,12 @@
 # site live, a human first sets Settings -> Pages -> Build and
 # deployment -> Source to "GitHub Actions", then runs this workflow
 # from the Actions tab. See tools/showcase/README.md.
+#
+# The deploy regenerates the site from the checked-out tree and
+# verifies the regeneration (issue #736): the committed copy's
+# freshness is not the gate — the landing auto-render keeps it
+# fresh, and what is deployed here is always a fresh generation
+# of the landed tree, proved clean and settled before upload.
 name: Pages (showcase)
 
 on:
@@ -29,7 +35,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Prove the committed site is fresh
+      - name: Regenerate the site from the landed tree
+        run: python3 tools/showcase.py
+      - name: Verify the regeneration is clean and settled
         run: python3 tools/showcase.py --check
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

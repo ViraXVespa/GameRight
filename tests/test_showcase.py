@@ -7,8 +7,15 @@ These tests pin the three promises the floor makes:
 - completeness: every command in the catalog gets exactly one
   feature card on the site, and no card names a command the
   catalog does not have;
-- freshness: the committed site is byte-identical to a fresh
-  generation (the generate --check discipline, applied to the site);
+- settled generation (issue #736): the committed site is derived
+  content — no test taxes a change for its freshness, which is
+  the landing regeneration's office (the auto-render re-renders
+  it; the Pages deploy regenerates and verifies). What the suite
+  pins instead is the property the landing stands on: a fresh
+  generation is clean, deterministic, and settled — written out
+  and regenerated, it changes nothing further. The content
+  promises below are read over a fresh generation, the floor
+  the deploy actually serves;
 - currency: the header and footers name the version and command
   count the generator derives from pyproject.toml and the
   catalog, pinned against the catalog's producer stamp, so the
@@ -49,9 +56,18 @@ def _load_generator():
 
 
 def _site_text() -> str:
+    """The floor's text, read over a fresh generation (issue
+    #736): the deploy serves a fresh generation of the landed
+    tree, so the content promises are pinned against what the
+    generator produces, not against the committed copy — whose
+    freshness is the landing regeneration's office, not a
+    PR-time test's."""
+    showcase = _load_generator()
+    files, problems = showcase.build(ROOT)
+    if problems:
+        raise AssertionError(f"the generation is not clean: {problems}")
     return "\n".join(
-        path.read_text(encoding="utf-8")
-        for path in sorted(SITE.glob("*.html"))
+        content for rel, content in sorted(files.items()) if rel.endswith(".html")
     )
 
 
@@ -89,8 +105,8 @@ class ShowcaseInstallLineTests(unittest.TestCase):
     the command (issue #198). The generator's mapping is declared in
     framing.json (a department default plus per-command overrides)
     because the generator also runs where no toolset is installed —
-    the Pages workflow proves the committed site fresh with a bare
-    python3 — so, exactly like core's GROUP_PROVIDERS, the declared
+    the Pages workflow regenerates the site with a bare python3 —
+    so, exactly like core's GROUP_PROVIDERS, the declared
     mapping is pinned here against entry-point discovery: core's own
     definitions plus each provider loaded alone into its own
     registry, attributed by its entry point's distribution."""
@@ -169,19 +185,67 @@ class ShowcaseInstallLineTests(unittest.TestCase):
 
 
 class ShowcaseFreshnessTests(unittest.TestCase):
-    def test_committed_site_matches_a_fresh_generation(self):
+    """Issue #736: the committed site's freshness is no longer
+    adjudicated here — derived content pays no gate tax, and the
+    landing regeneration (the auto-render on push, the Pages
+    deploy's regenerate-and-verify) owns it. These tests pin the
+    property that regeneration stands on: a generation is clean,
+    deterministic, and settled on disk."""
+
+    def test_generation_is_clean_and_deterministic(self):
         showcase = _load_generator()
         files, problems = showcase.build(ROOT)
         self.assertEqual(problems, [])
         self.assertTrue(files, "the generator produced no files")
-        for rel, content in files.items():
-            committed = SITE / rel
-            self.assertTrue(committed.is_file(), f"site/{rel} is missing")
-            self.assertEqual(
-                committed.read_text(encoding="utf-8"),
-                content,
-                f"site/{rel} is stale — run `python3 tools/showcase.py` and commit",
+        again, again_problems = showcase.build(ROOT)
+        self.assertEqual(again_problems, [])
+        self.assertEqual(
+            files,
+            again,
+            "two generations from the same inputs differ — the "
+            "landing regeneration could never settle",
+        )
+
+    def test_generation_settles_on_disk(self):
+        # The landing verification, in miniature: generate into a
+        # scratch tree, generate again over what the first pass
+        # wrote, and the second pass must change nothing — then
+        # the generator's own --check reads the settled tree as
+        # current. The scratch tree carries copies of the real
+        # inputs, so the generation under test is the real one.
+        import shutil
+        import tempfile
+
+        showcase = _load_generator()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "generated").mkdir()
+            shutil.copy(ROOT / "pyproject.toml", root / "pyproject.toml")
+            shutil.copy(
+                ROOT / "generated" / "catalog.md", root / "generated" / "catalog.md"
             )
+            shutil.copytree(ROOT / "tools" / "showcase", root / "tools" / "showcase")
+            # The framing links docs pages, and the generator
+            # validates the links against the tree — the scratch
+            # tree carries the docs so the validation stands.
+            shutil.copytree(ROOT / "docs", root / "docs")
+            self.assertEqual(showcase.main(["--root", str(root)]), 0)
+            first = {
+                rel: (root / "site" / rel).read_bytes()
+                for rel in showcase.build(root)[0]
+            }
+            self.assertTrue(first, "the generator produced no files")
+            self.assertEqual(showcase.main(["--root", str(root)]), 0)
+            second = {
+                rel: (root / "site" / rel).read_bytes() for rel in first
+            }
+            self.assertEqual(
+                first,
+                second,
+                "a second generation over the first pass's output "
+                "moved files — the regeneration is not idempotent",
+            )
+            self.assertEqual(showcase.main(["--root", str(root), "--check"]), 0)
 
 
 class ShowcaseClaimsTests(unittest.TestCase):
@@ -209,7 +273,10 @@ class ShowcaseClaimsTests(unittest.TestCase):
         self.assertIn("by structure", text)
 
     def test_support_matrix_as_published(self):
-        index = (SITE / "index.html").read_text(encoding="utf-8")
+        showcase = _load_generator()
+        files, problems = showcase.build(ROOT)
+        self.assertEqual(problems, [])
+        index = files["index.html"]
         self.assertIn("Python 3.11+", index)
         self.assertIn("CI-tested on 3.12", index)
         self.assertIn("Godot 4", index)
@@ -233,16 +300,23 @@ class ShowcaseStampTests(unittest.TestCase):
         self.assertIsNotNone(stamp, "generated/catalog.md carries no producer stamp")
         return stamp
 
-    def test_committed_pages_carry_the_catalog_stamp(self):
+    def test_committed_pages_carry_a_producer_stamp(self):
+        # Every committed page is a generator product, stamped
+        # with the catalog it was generated from — that is what
+        # makes a stale or foreign floor detectable. Whether the
+        # stamp is the *current* catalog's is the freshness
+        # question, and freshness is the landing regeneration's
+        # office (issue #736), not this suite's; the fresh
+        # generation's stamp is pinned to the current catalog by
+        # the next test.
         showcase = _load_generator()
-        stamp = self._catalog_stamp(showcase)
         pages = sorted(SITE.glob("*.html"))
         self.assertTrue(pages, "no pages found")
         for path in pages:
-            self.assertEqual(
+            self.assertIsNotNone(
                 showcase.catalog_stamp(path.read_text(encoding="utf-8")),
-                stamp,
-                f"site/{path.name} does not carry the catalog's producer stamp",
+                f"site/{path.name} carries no producer stamp — it "
+                "was not written by this generator",
             )
 
     def test_fresh_generation_pages_carry_the_stamp(self):

@@ -310,8 +310,8 @@ def command_package(dept: dict, framing_cmd: dict) -> str:
     entry. The declared mapping is pinned against entry-point
     discovery in tests/test_showcase.py — the same discipline core's
     GROUP_PROVIDERS lives under — because this generator also runs
-    where no toolset is installed (the Pages workflow proves the
-    committed site fresh with a bare python3).
+    where no toolset is installed (the Pages workflow regenerates
+    the site with a bare python3).
     """
     return framing_cmd.get("package", dept["package"])
 
