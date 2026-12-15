@@ -392,26 +392,17 @@ items:
     title: The demo's diff-semantic prove detectors did not migrate
     pillar: P4
     issue: 546
-    status: planned
+    status: done
     group: migration
     want: >-
       The demo's diff-semantic prove detectors have no GameRight
       counterpart; migrate them into the prove family or record the
       disposition on the issue.
-  - id: sweep-gdhealth-policy
-    title: gdhealth dependency policy as per-repo config did not migrate
-    pillar: P4
-    issue: 547
-    status: planned
-    group: migration
-    want: >-
-      The demo's gdhealth dependency policy was per-repo configuration;
-      GameRight's counterpart does not carry it as per-repo config.
   - id: sweep-refactor-recipe
     title: The starter's refactor recipe is thinner than the demo's recipe it replaces
     pillar: P4
     issue: 548
-    status: planned
+    status: done
     group: migration
     want: >-
       Bring the starter's refactor recipe to parity with the demo's recipe
@@ -420,7 +411,7 @@ items:
     title: warnscan lost its run-selection surface
     pillar: P4
     issue: 549
-    status: planned
+    status: done
     group: migration
     want: >-
       warnscan lost its run-selection surface in the migration; restore the
@@ -429,7 +420,7 @@ items:
     title: The demo's slice/session machinery has no counterpart and no recorded disposition
     pillar: P4
     issue: 550
-    status: planned
+    status: done
     group: migration
     want: >-
       The demo's slice/session machinery (slice.py) has no GameRight
@@ -439,7 +430,7 @@ items:
     title: bot-status does not surface the tree's open task queue
     pillar: P4
     issue: 551
-    status: planned
+    status: done
     group: migration
     want: >-
       bot-status does not surface the tree's open task queue; surface it.
@@ -447,7 +438,7 @@ items:
     title: "prove file-cap: the baseline-raise refusal's remedy reaches the RESULT line"
     pillar: P4
     issue: 561
-    status: planned
+    status: done
     group: findings
     want: >-
       prove file-cap: the baseline-raise refusal's remedy never reaches the
@@ -456,7 +447,7 @@ items:
     title: "prove baselines: a re-save touches only the entries it changed"
     pillar: P4
     issue: 562
-    status: planned
+    status: done
     group: findings
     want: >-
       prove baselines: a re-save reformats every entry it did not change (a
@@ -465,7 +456,7 @@ items:
     title: "doc roadmap check: a stale render names what staled it"
     pillar: P4
     issue: 563
-    status: planned
+    status: done
     group: findings
     want: >-
       doc roadmap check: a stale render does not say whether your change
@@ -484,7 +475,7 @@ items:
     title: "changelog check: a scoped form for the base-tree read"
     pillar: P4
     issue: 565
-    status: planned
+    status: done
     group: findings
     want: >-
       changelog check: the base-tree read is one git show per file — too
