@@ -203,7 +203,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowprove.py",
-    "bytes": 37092,
+    "bytes": 43628,
     "raises": [
       {
         "from": null,
@@ -216,6 +216,12 @@
         "to": 37092,
         "reason": "Merge of origin/main (PR #632, issue #611) into #615: the two branches banked disjoint file-cap growth; the merged baseline is re-derived by the check's own save over the merged tree",
         "issue": "#615"
+      },
+      {
+        "from": 37092,
+        "to": 43628,
+        "reason": "issue #658 binds the landing-check half into flow prove: flowprove.py and its test rig grow by the binding and its four acceptance fixtures",
+        "issue": "#658"
       }
     ]
   },
@@ -757,7 +763,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowprove.py",
-    "bytes": 18877,
+    "bytes": 23995,
     "raises": [
       {
         "from": null,
@@ -770,6 +776,12 @@
         "to": 18877,
         "reason": "GUIP S5 (issue #552): the flowprove rig gains the core-only skip gate the package-independence leg requires \u2014 the umbrella names its judging install from installed distributions, so the test stands down where the prove toolset is not installed",
         "issue": "#552"
+      },
+      {
+        "from": 18877,
+        "to": 23995,
+        "reason": "issue #658 binds the landing-check half into flow prove: flowprove.py and its test rig grow by the binding and its four acceptance fixtures",
+        "issue": "#658"
       }
     ]
   },
