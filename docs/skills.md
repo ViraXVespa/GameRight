@@ -114,6 +114,28 @@ connector's surface does not cover — the merge itself,
 reruns, issue edits — so the boundary is written down at
 the point an agent would otherwise improvise it.
 
+## Re-saving a prove baseline
+
+**re-save-baseline** covers the size checks' standing
+debt: when a baselined file shrinks or vanishes, or growth
+must be banked deliberately, the baseline under `design/`
+is re-saved — through the owning check's own
+`--save-baseline`, never by editing the JSON. The skill
+names which check owns which baseline (file-cap,
+docs-size, script-cap), reads the failing verdict for
+which way each entry moved, and carries the raise
+discipline: a re-save that would raise an entry is
+refused, the refusal's RESULT line names the remedy, and
+the deliberate raise lands only with `--allow-raise` and
+`--raise-issue` together, its record written onto the
+entry it authorises. Unchanged entries keep their form
+byte-for-byte, so the committed diff is exactly the
+save's own deltas. It was measured before it shipped,
+under the same acceptance discipline as the Prove setup
+skills: fresh agents with and without the skill banked
+the same fixture tree — a shrink, a grown entry, and a
+new over-cap file — and the runs stand in the corpus.
+
 ## Where skills live
 
 One Markdown file per skill, in gameright-core's package
