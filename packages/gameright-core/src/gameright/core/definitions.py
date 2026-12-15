@@ -201,14 +201,14 @@ def register(registry: Registry) -> None:
         Command(
             name="changelog",
             group="doc",
-            help="Changelog mechanics: check entries, derive the next version, assemble a release.",
+            help="Changelog mechanics: check entries, derive the next version, land a change (assign its entry's sequential number at landing), assemble a release.",
             handler="gameright.core.changelog:changelog",
             args=(
                 Arg(
                     "action",
                     kind="positional",
-                    help="What to do: check a change set, derive the next version, or assemble a release.",
-                    choices=("check", "next", "assemble"),
+                    help="What to do: check a change set, derive the next version, land a change set, or assemble a release.",
+                    choices=("check", "next", "assemble", "land"),
                 ),
                 Arg(
                     "root",
@@ -224,7 +224,7 @@ def register(registry: Registry) -> None:
                 ),
                 Arg(
                     "base-ref",
-                    help="Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), or `next` derives against its pending pool and changelog instead of this tree's alone (next).",
+                    help="Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), `next` derives against its pending pool and changelog instead of this tree's alone (next), or `land` assigns and corrects entry names against its live chain (land; required there).",
                 ),
                 Arg(
                     "date",
@@ -233,7 +233,7 @@ def register(registry: Registry) -> None:
                 Arg(
                     "dry-run",
                     kind="flag",
-                    help="Preview the assembled release without writing anything (assemble only).",
+                    help="Preview without writing anything: the assembled release (assemble) or the landing step's assignments and corrections (land).",
                 ),
             ),
         )

@@ -295,7 +295,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 13753,
+    "bytes": 13943,
     "raises": [
       {
         "from": null,
@@ -308,6 +308,12 @@
         "to": 13753,
         "reason": "docs/skills.md grows by the triage-prove-failures skill section (#583)",
         "issue": "#583"
+      },
+      {
+        "from": 13753,
+        "to": 13943,
+        "reason": "Issue #655: docs/skills.md states the write-changelog-entry skill's new sequential form (versionless working name, assignment at landing)",
+        "issue": "#655"
       }
     ]
   },

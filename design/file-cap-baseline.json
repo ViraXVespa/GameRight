@@ -1,7 +1,7 @@
 [
   {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 51562,
+    "bytes": 57816,
     "raises": [
       {
         "from": 43454,
@@ -14,6 +14,36 @@
         "to": 51562,
         "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
         "issue": "#564"
+      },
+      {
+        "from": 51562,
+        "to": 57816,
+        "reason": "Issue #655: the landing step \u2014 the land handler branch, the position-to-be check, and the release guards in changelog.py; the working-name grammar in changelogpool.py; the land action in definitions.py; the working-entry label in statusorient.py; the new changelogland module and its test suite are the fix itself",
+        "issue": "#655"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/changelogland.py",
+    "bytes": 10008,
+    "raises": [
+      {
+        "from": null,
+        "to": 10008,
+        "reason": "Issue #655: the landing step \u2014 the land handler branch, the position-to-be check, and the release guards in changelog.py; the working-name grammar in changelogpool.py; the land action in definitions.py; the working-entry label in statusorient.py; the new changelogland module and its test suite are the fix itself",
+        "issue": "#655"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/changelogpool.py",
+    "bytes": 12733,
+    "raises": [
+      {
+        "from": null,
+        "to": 12733,
+        "reason": "Issue #655: the landing step \u2014 the land handler branch, the position-to-be check, and the release guards in changelog.py; the working-name grammar in changelogpool.py; the land action in definitions.py; the working-entry label in statusorient.py; the new changelogland module and its test suite are the fix itself",
+        "issue": "#655"
       }
     ]
   },
@@ -55,7 +85,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 67293,
+    "bytes": 67525,
     "raises": [
       {
         "from": 35011,
@@ -170,6 +200,12 @@
         "to": 67293,
         "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py; re-banked after the #635 merge took main's re-derived baseline",
         "issue": "#616"
+      },
+      {
+        "from": 67293,
+        "to": 67525,
+        "reason": "Issue #655: the landing step \u2014 the land handler branch, the position-to-be check, and the release guards in changelog.py; the working-name grammar in changelogpool.py; the land action in definitions.py; the working-entry label in statusorient.py; the new changelogland module and its test suite are the fix itself",
+        "issue": "#655"
       }
     ]
   },
@@ -525,13 +561,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusorient.py",
-    "bytes": 22482,
+    "bytes": 22681,
     "raises": [
       {
         "from": null,
         "to": 22482,
         "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
         "issue": "#615"
+      },
+      {
+        "from": 22482,
+        "to": 22681,
+        "reason": "Issue #655: the landing step \u2014 the land handler branch, the position-to-be check, and the release guards in changelog.py; the working-name grammar in changelogpool.py; the land action in definitions.py; the working-entry label in statusorient.py; the new changelogland module and its test suite are the fix itself",
+        "issue": "#655"
       }
     ]
   },
@@ -610,6 +652,18 @@
         "to": 74300,
         "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
         "issue": "#564"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_changelog_landing.py",
+    "bytes": 15673,
+    "raises": [
+      {
+        "from": null,
+        "to": 15673,
+        "reason": "Issue #655: the landing step \u2014 the land handler branch, the position-to-be check, and the release guards in changelog.py; the working-name grammar in changelogpool.py; the land action in definitions.py; the working-entry label in statusorient.py; the new changelogland module and its test suite are the fix itself",
+        "issue": "#655"
       }
     ]
   },
