@@ -295,7 +295,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 13935,
+    "bytes": 15323,
     "raises": [
       {
         "from": null,
@@ -305,8 +305,14 @@
       },
       {
         "from": 12364,
-        "to": 13935,
-        "reason": "docs/skills.md grows by the sweep-docs-budget skill's documentation section (#583), merged over the size banked for read-roadmap-staleness: deliberate, current content the skills page exists to carry",
+        "to": 13753,
+        "reason": "docs/skills.md grows by the triage-prove-failures skill section (#583)",
+        "issue": "#583"
+      },
+      {
+        "from": 13753,
+        "to": 15323,
+        "reason": "docs/skills.md grows by the sweep-docs-budget skill's documentation section (#583), merged over the size banked for triage-prove-failures: deliberate, current content the skills page exists to carry",
         "issue": "#583"
       }
     ]

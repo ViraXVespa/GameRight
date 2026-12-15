@@ -21,7 +21,7 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 | split-oversized-file | oversized-files | measured |
 | stand-up-prove-coverage | stand-up-prove-coverage | measured |
 | sweep-docs-budget | sweep-docs-budget | measured |
-| triage-prove-failures | — | none |
+| triage-prove-failures | triage-prove-failures | measured |
 | write-changelog-entry | write-changelog-entry | measured |
 
 ## Runs
@@ -63,6 +63,11 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 - without-skill: 1 run(s); 1 of 1 runs complete.
 
 ### sweep-docs-budget
+
+- with-skill (route: local): 1 run(s); 1 of 1 runs complete.
+- without-skill (route: local): 1 run(s); 1 of 1 runs complete.
+
+### triage-prove-failures
 
 - with-skill (route: local): 1 run(s); 1 of 1 runs complete.
 - without-skill (route: local): 1 run(s); 1 of 1 runs complete.
