@@ -51,6 +51,14 @@ deterministically — that route's variant where one stands,
 else the base form — and says which form it served; asking
 with no route named returns the base form, exactly as a
 route-blind caller has always been served.
+
+One law of the store is not about shape but about a route
+no skill may take (issue #672): check state has exactly
+one canonical read, and the connector's legacy
+combined-status method is a refused route beside it. The
+law and its enforcement live with the guard in
+``gameright.core.skillguard``; ``load_store`` applies it
+beside the variant laws below.
 """
 from __future__ import annotations
 
@@ -271,9 +279,12 @@ def check_variants(
 
 def load_store() -> tuple[list[Skill], dict[tuple[str, str], Skill]]:
     """The whole store: base skills and their route variants, checked."""
+    from gameright.core.skillguard import check_refused_routes
+
     skills = load_skills()
     variants = load_variants()
     check_variants(skills, variants)
+    check_refused_routes(skills, variants)
     return skills, variants
 
 

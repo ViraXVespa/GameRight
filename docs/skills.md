@@ -122,7 +122,15 @@ that zero CI runs usually means merge conflicts. Raw `gh`
 stands in the skill as the named fallback for what the
 connector's surface does not cover — the merge itself,
 reruns, issue edits — so the boundary is written down at
-the point an agent would otherwise improvise it.
+the point an agent would otherwise improvise it. The
+refusal is mechanical as well as written (issue #672):
+the skills store will not load a bundled skill that
+names `get_status` except on a line that refuses it, and
+it will not load verify-and-merge itself without the
+canonical read's name, the refusal, and the refusal's
+symptom — so a future skill revision cannot quietly
+route check state through the legacy read or retire the
+refusal by deleting it.
 
 ## Reading a roadmap staleness failure
 

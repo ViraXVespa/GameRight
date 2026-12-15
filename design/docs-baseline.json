@@ -307,7 +307,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 21698,
+    "bytes": 22107,
     "raises": [
       {
         "from": null,
@@ -368,6 +368,12 @@
         "to": 21698,
         "reason": "Issue #655 (merged-tree re-derivation, second landing wave)",
         "issue": "#655"
+      },
+      {
+        "from": 21698,
+        "to": 22107,
+        "reason": "docs/skills.md grows by the paragraph naming the refused-route guard's mechanical half, this issue's deliverable",
+        "issue": "#672"
       }
     ]
   },

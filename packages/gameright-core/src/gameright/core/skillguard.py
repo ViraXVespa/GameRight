@@ -1,0 +1,119 @@
+"""The bundled skills' refused-route guard (issue #672).
+
+Check state has exactly one canonical read — the GitHub
+connector's ``pull_request_read`` method ``get_check_runs``
+— and it stands in the verify-and-merge skill, the single
+load-bearing read in the verify-and-merge loop. The same
+connector's ``get_status`` method reads the legacy combined
+commit status, which check-run CI never feeds: on the
+house's repos it answers total_count 0 / "pending" forever,
+for merged fully green PRs included — a plausible-looking
+non-answer that stalls a landing on an instrument artifact.
+
+The refusal of that route began as prose in the skill.
+This module is its mechanical half: a law of the skills
+store, enforced wherever the store loads
+(``gameright.core.skills.load_store`` applies it beside
+the variant laws), so nothing mechanical is left to a
+reviewer's memory. A bundled skill may name ``get_status``
+only on a line that refuses it, and verify-and-merge must
+keep carrying the canonical read, the refusal, and the
+refusal's symptom — the guard cannot pass vacuously over
+the one skill it exists for, and a future skill revision
+cannot switch the read or retire the refusal by deleting
+it.
+"""
+from __future__ import annotations
+
+from gameright.core.skills import Skill, SkillError
+
+# The refused route: the connector method a bundled skill
+# may name only to refuse it, and the canonical read it is
+# refused in favour of. A line refuses the method when it
+# carries one of the refusal markers beside the name; a
+# refusal states the symptom when it names what the legacy
+# read answers — its total_count 0 and its permanent
+# "pending" — so a reader can recognise the artifact on
+# sight.
+REFUSED_METHOD = "get_status"
+CANONICAL_METHOD = "get_check_runs"
+_REFUSAL_MARKERS = ("not part of the route", "refused", "never evidence")
+_SYMPTOM_MARKERS = ("total_count 0", "pending")
+
+
+def _form_name(skill: Skill) -> str:
+    """A loaded form's name as its file names it, variants included."""
+    if skill.form_route:
+        return f"{skill.name}.{skill.form_route}"
+    return skill.name
+
+
+def _refusal_lines(text: str) -> list[str]:
+    """The lines of ``text`` that name the refused method in refusal."""
+    return [
+        line
+        for line in text.splitlines()
+        if REFUSED_METHOD in line
+        and any(marker in line for marker in _REFUSAL_MARKERS)
+    ]
+
+
+def check_refused_routes(
+    skills: list[Skill], variants: dict[tuple[str, str], Skill]
+) -> None:
+    """The refused-route law of the store, or SkillError.
+
+    Two halves. Every bundled skill, base or variant, may
+    name ``get_status`` only on a line that refuses it — a
+    mention standing as a read, an option, or a step fails
+    the store. And verify-and-merge, the skill that carries
+    the canonical check-state read, must still carry it:
+    its text names ``get_check_runs``, and refuses
+    ``get_status`` on a line that also states the symptom,
+    so a revision cannot retire the guard by deleting the
+    refusal or by switching the read.
+    """
+    forms = list(skills) + [variants[key] for key in sorted(variants)]
+    for skill in forms:
+        for line in skill.text.splitlines():
+            if REFUSED_METHOD in line and not any(
+                marker in line for marker in _REFUSAL_MARKERS
+            ):
+                raise SkillError(
+                    f"{_form_name(skill)}: this line names "
+                    f"{REFUSED_METHOD} without refusing it: "
+                    f"{line.strip()!r} — the legacy combined-status "
+                    "read is a refused route for check state (it "
+                    "answers total_count 0 / \"pending\" forever "
+                    "where CI reports as check-runs); name it only "
+                    "to refuse it, as verify-and-merge does"
+                )
+    carrier = next(
+        (skill for skill in skills if skill.name == "verify-and-merge"),
+        None,
+    )
+    if carrier is None:
+        raise SkillError(
+            "verify-and-merge: the skill that carries the canonical "
+            "check-state read is not bundled — the store carries no "
+            f"{CANONICAL_METHOD} route; restore "
+            "data/skills/verify-and-merge.md"
+        )
+    if CANONICAL_METHOD not in carrier.text:
+        raise SkillError(
+            "verify-and-merge: its text no longer names "
+            f"{CANONICAL_METHOD} — the canonical check-state read is "
+            "the one route the skill exists to carry; restore the "
+            "read's name"
+        )
+    if not any(
+        all(marker in line for marker in _SYMPTOM_MARKERS)
+        for line in _refusal_lines(carrier.text)
+    ):
+        raise SkillError(
+            "verify-and-merge: no line refuses "
+            f"{REFUSED_METHOD} with its symptom — the refusal must "
+            "state what the legacy read answers (total_count 0, "
+            "\"pending\" forever) so a reader can recognise the "
+            "artifact on sight; restore the refusal's symptom"
+        )
