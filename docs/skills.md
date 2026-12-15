@@ -93,6 +93,27 @@ text performed each operation on a fixture project, the
 shipped coverage read scored the result, and the runs
 stand in the corpus below beside their no-skill controls.
 
+## Verifying and merging a pull request
+
+**verify-and-merge** carries the canonical PR-verification
+reads, so an agent handed a verify-and-merge task finds
+them in the surface it already loads instead of improvising
+them. Check state is one read — the GitHub connector's
+`pull_request_read` method `get_check_runs` — and any
+rollup is derived from the returned runs; there is no
+separate status call in the route. The skill names the two
+instrument artifacts a reader must not mistake for states:
+`get_status`'s permanent "pending" (it reads the legacy
+combined commit status, which check-run CI never feeds) and
+an empty `get_check_runs` read (transient — re-read, and
+treat only settled runs as verdicts). Mergeability is read
+through the same connector first, with the standing caveat
+that zero CI runs usually means merge conflicts. Raw `gh`
+stands in the skill as the named fallback for what the
+connector's surface does not cover — the merge itself,
+reruns, issue edits — so the boundary is written down at
+the point an agent would otherwise improvise it.
+
 ## Where skills live
 
 One Markdown file per skill, in gameright-core's package
