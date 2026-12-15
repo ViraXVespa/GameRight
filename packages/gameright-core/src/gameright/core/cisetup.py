@@ -139,7 +139,7 @@ token do not re-trigger workflows, and even with a token that
 does, the second run renders a fresh tree and no-ops.
 
 One render is unlike the others (issue #732): the registry
-surfaces (``generated/catalog.md``, ``generated/mcp_tools.json``),
+surfaces (the generated catalog and the generated MCP tool list),
 carried only by the registry's own source tree, derive from the
 running code's registry — so the runner regenerates them from
 the tree's own code (``generate.run_tree_generate``) and
