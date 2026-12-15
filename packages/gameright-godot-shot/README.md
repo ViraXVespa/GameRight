@@ -13,8 +13,16 @@ this group.
 - `gameright.godot_shot.protocolgen` — renders that protocol's
   consumer surface (flags and value shapes, flow keys, `SHOT:`
   mark formats, error needles) into `generated/shot_protocol.json`.
-  The file is drift-checked; `gameright shot protocol-emit` writes
-  the same artifact at a path the consumer declares.
+  The artifact is derived content, so no change hand-carries its
+  re-emission: the watcher's reconcile act re-emits it at landing
+  from the merged tree's own generator, verified idempotent. The
+  module's `--check` fails only authored defects — a file that is
+  not the generator's JSON, carries no producer stamp, or was
+  hand-edited apart from its stamp — while a genuine emission
+  standing behind the generator, byte drift under a matching
+  stamp, and a missing file are regeneration notes, never
+  failures. `gameright shot protocol-emit` writes the same
+  artifact at a path the consumer declares.
 - `gameright.godot_shot.protocol` — the shot protocol itself:
   `ShotConfig`, `capture_argv` (the `--gameright-shot-*` user args
   a capture launches Godot with — the scene name among them goes
