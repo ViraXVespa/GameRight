@@ -136,6 +136,29 @@ for the derivation pass rather than failing an offline run or
 silently passing it. A partial read is no read: one unreadable
 cited issue degrades the whole derivation.
 
+**A denominated state stands ahead of the board** (#757): a
+cited item whose work runs ahead of its issues' derived state
+— a programme mid-flight whose single issue closes only at
+the end — carries ``ahead:``, the denomination: the evidence
+its stored status rests on, named on the item. When a
+denominated item's stored status stands ahead of the state
+its issues derive (further along planned → in-progress →
+pending-verification → done), derivation honors the stored
+status as the item's state: the surfaces publish it, the
+render and the check name the item with its denomination,
+and the disagreement report carries it as its own class —
+standing, named, not a defect — apart from the board-moved
+divergence the sync bridge remedies. ``done`` is the board's
+word alone: a denomination never makes an item done over an
+open cited issue (an open issue under a done item stays the
+conflict the sync action names for a human), and a stored
+status the board has caught up with or passed is derived as
+usual — the mark denominates a standing lead, nothing more.
+``check`` fails an ``ahead:`` mark with no denomination
+text, and one on an item citing no issue: the mark
+denominates a state ahead of a derivation, and an item with
+no citation has no derivation to stand ahead of.
+
 **A rendered surface behind the source is not a defect**
 (#733): the surfaces are derived content — a pure function of
 the source — and derived content carries no decisions, so its
@@ -297,8 +320,8 @@ BADGE_REL = "roadmap-badge.json"
 BEGIN, END = "<!-- roadmap:begin -->", "<!-- roadmap:end -->"
 STATUSES = ("planned", "in-progress", "done", "pending-verification")
 ITEM_KEYS = (
-    "id", "title", "milestone", "pillar", "issue", "manual", "status",
-    "needs", "group", "stretch", "want",
+    "id", "title", "milestone", "pillar", "issue", "manual", "ahead",
+    "status", "needs", "group", "stretch", "want",
 )
 MILESTONE_KEYS = ("title", "pillar", "stretch", "by")
 PILLAR_KEYS = ("title", "stretch", "by")
@@ -364,7 +387,13 @@ _SCAFFOLD_HEAD = """\
 # the prose shape for the issues the field does not name. An
 # item that cites no issue must carry
 # `manual:` — the reason its state is kept by hand — and `check`
-# fails an item with neither.
+# fails an item with neither. A cited item whose stored status
+# stands ahead of the state its issues derive may carry
+# `ahead:` — the denomination, the evidence the ahead state
+# rests on; derivation then honors the stored status as the
+# item's state and names the denomination on its output.
+# `done` is the board's word alone: no denomination makes an
+# item done over an open cited issue.
 #
 # A group's state is DERIVED from its items, never written here:
 # planned = no items yet, audited = items exist and none has
@@ -593,6 +622,10 @@ class Item:
     @property
     def manual(self) -> str:
         return self.fields.get("manual", "")
+
+    @property
+    def ahead(self) -> str:
+        return self.fields.get("ahead", "")
 
     @property
     def status(self) -> str:
@@ -1138,11 +1171,31 @@ def citation_problems(rm: Roadmap) -> list[str]:
     Citations count by every shape the collector reads — the
     `issue:` field and "also cites" prose clauses (#268) — and a
     citation-shaped clause it cannot consume is itself a problem:
-    derivation must never read part of a citation as the whole."""
+    derivation must never read part of a citation as the whole.
+    The `ahead:` denomination (#757) is judged here too: a mark
+    with no denomination text, and a mark on an item citing no
+    issue, both leave the item's state without the source the
+    mark claims to be."""
     out: list[str] = []
     for it in rm.items:
         where = f"item {it.id or '(no id)'}"
         out += prose_citation_problems(it)
+        if "ahead" in it.fields and not it.ahead.strip():
+            out.append(
+                f"{where} is marked `ahead:` with no denomination "
+                "— the marker must state the evidence the item's "
+                "ahead state rests on"
+            )
+        elif it.ahead and not it.cited_issues:
+            out.append(
+                f"{where} is marked `ahead:` but cites no issue "
+                "— the mark denominates a state ahead of the "
+                "board's derivation over the item's cited "
+                "issues, and an item citing none has no "
+                "derivation to stand ahead of: cite the "
+                "issue(s) it tracks (`issue:`), or mark it "
+                "`manual:` if its state is kept by hand"
+            )
         if "manual" in it.fields and not it.manual.strip():
             out.append(
                 f"{where} is marked `manual:` with no reason — the "
@@ -1900,7 +1953,7 @@ def _field_lines(key: str, value: str, *, dash: bool) -> list[str]:
         # Only `true` is ever stored (absence is false); it is
         # written literally, not through the quoting scalar writer.
         return [first + "stretch: true"]
-    if key in ("want", "manual"):
+    if key in ("want", "manual", "ahead"):
         wrapped = textwrap.wrap(
             " ".join(value.split()), width=72,
             break_long_words=False, break_on_hyphens=False,
@@ -2124,6 +2177,7 @@ def _append_section(lines: list[str], header: str, block: list[str]) -> None:
 def _item_block(
     iid: str, title: str, mid: str, pid: str, issue: str, needs: str,
     group: str, stretch: str, want: str, manual: str = "",
+    ahead: str = "",
 ) -> list[str]:
     block = [
         f"  - id: {_scalar_text(iid)}",
@@ -2137,6 +2191,8 @@ def _item_block(
         block.append(f"    issue: {_scalar_text(issue)}")
     if manual:
         block += _field_lines("manual", manual, dash=False)
+    if ahead:
+        block += _field_lines("ahead", ahead, dash=False)
     block.append("    status: planned")
     if needs:
         block.append(f"    needs: {_scalar_text(needs)}")
@@ -2307,6 +2363,7 @@ def _do_add(root: Path, opts: dict) -> Found:
     pid = str(opts.get("pillar") or "")
     issue = str(opts.get("issue") or "")
     manual = str(opts.get("manual") or "")
+    ahead = str(opts.get("ahead") or "")
     needs = str(opts.get("needs") or "")
     group = str(opts.get("group") or "")
     want = str(opts.get("want") or "")
@@ -2353,7 +2410,7 @@ def _do_add(root: Path, opts: dict) -> Found:
     block = _item_block(
         iid, title, mid if rm.mode == "milestones" else "",
         pid if rm.mode == "pillars" else "", issue, needs, group,
-        stretch, want, manual=manual,
+        stretch, want, manual=manual, ahead=ahead,
     )
     at = _insert_at(rm, rm.items, "items")
     if at is None:
@@ -2383,8 +2440,8 @@ def _do_set(root: Path, opts: dict) -> Found:
         raise _Refused(f"no item {iid or '(none named)'}; items: {known}.")
     changes: list[tuple[str, str | None]] = []
     for key in (
-        "status", "milestone", "pillar", "issue", "manual", "title",
-        "needs", "group", "stretch", "want",
+        "status", "milestone", "pillar", "issue", "manual", "ahead",
+        "title", "needs", "group", "stretch", "want",
     ):
         val = opts.get(key)
         if val is None:
@@ -2439,14 +2496,15 @@ def _do_set(root: Path, opts: dict) -> Found:
             continue
         if key == "title" and not val.strip():
             raise _Refused("--title cannot be empty.")
-        if key in ("needs", "group", "want", "manual") and val == "":
+        if key in ("needs", "group", "want", "manual", "ahead") and val == "":
             changes.append((key, None))
         else:
             changes.append((key, val))
     if not changes:
         raise _Refused(
             "set needs --status, --milestone, --pillar, --issue, "
-            "--manual, --title, --needs, --group, --stretch, or --want."
+            "--manual, --ahead, --title, --needs, --group, "
+            "--stretch, or --want."
         )
     lines = before.text.split("\n")
     changed: list[str] = []
@@ -2873,6 +2931,8 @@ def _do_show(d: Derivation, target: str, today: date) -> Found:
             lines.append(f"area: none — {door.exception}")
         if item.manual:
             lines.append(f"manual: {item.manual}")
+        if item.ahead:
+            lines.append(f"ahead: {item.ahead}")
         if item.needs:
             lines.append(f"needs: {item.needs}")
         if item.group:
@@ -3134,6 +3194,42 @@ def _stored_divergence(
     return out
 
 
+def _denominated_divergence(
+    d: Derivation | None, stored_rm: Roadmap | None
+) -> list[tuple[str, str, str, str]]:
+    """The denominated ledger (#757): (item id, stored status,
+    the board's derived status, the denomination's text) for
+    every item standing ahead of the board on its `ahead:`
+    mark. The companion to `_stored_divergence`, and kept
+    apart from it everywhere the two are reported: that
+    ledger's divergence is a lag the sync bridge remedies,
+    this one's is standing and named — the item's stored
+    status IS its published state, resting on the evidence
+    the mark names. Empty under the same conditions as the
+    divergence ledger (no derivation, no read, none ahead)."""
+    if d is None or stored_rm is None or not d.live:
+        return []
+    out: list[tuple[str, str, str, str]] = []
+    for iid, board in d.denominated:
+        stored_it = stored_rm.item_by_id(iid)
+        if stored_it is not None:
+            out.append((iid, stored_it.status, board, stored_it.ahead))
+    return out
+
+
+def _denominated_lines(
+    entries: list[tuple[str, str, str, str]],
+) -> list[str]:
+    """One report line per denominated item: both states and
+    the denomination's own text, so the evidence the state
+    rests on is printed wherever the class is named."""
+    return [
+        f"- item {iid}: stored '{old}' stands ahead of the "
+        f"board's derived '{new}' on its denomination: {text}"
+        for iid, old, new, text in entries
+    ]
+
+
 def _do_render(
     root: Path,
     rm: Roadmap,
@@ -3157,7 +3253,10 @@ def _do_render(
     source both judges read stores the states the surfaces
     carry. Without the flag the source is never written —
     derivation stays computed at generation, and the warning
-    is the whole intervention."""
+    is the whole intervention. A denominated state (#757) is
+    named apart, with its denomination's text: the render
+    publishes the item's stored status by design, and no
+    sync — flagged or not — moves a stored status for it."""
     readme_path, readme = _readme(root)
     span = _readme_span(readme.text)
     if span is None:
@@ -3184,6 +3283,9 @@ def _do_render(
             raise _Refused(f"{BADGE_REL} is not readable UTF-8 text; refusing to overwrite it.") from None
     badge = badge_text(rm)
     divergence = _stored_divergence(d, stored[2] if stored else None)
+    denominated = _denominated_divergence(
+        d, stored[2] if stored else None
+    )
     stored_lines: list[str] = []
     if sync_stored and divergence and stored is not None:
         # The source write is computed in memory first, through
@@ -3251,6 +3353,16 @@ def _do_render(
                 "could not be read, so no derived states exist "
                 "to store — the source stands as stored"
             )
+        elif denominated:
+            lines.append(
+                "--sync-stored had nothing to bring along: "
+                "every cited item's stored status already "
+                "agrees with the board, or stands ahead of "
+                "it on its `ahead:` denomination — a "
+                "denominated state is not synced, it stands "
+                "on its mark (the denominated item(s) are "
+                "listed below)"
+            )
         else:
             lines.append(
                 "--sync-stored had nothing to bring along: "
@@ -3278,6 +3390,17 @@ def _do_render(
             "them: the check names the divergence, it does "
             "not fail it"
         )
+    if denominated:
+        lines.append(
+            f"this render carries {len(denominated)} "
+            "denominated state(s) standing ahead of the "
+            "board: the surfaces publish each item's stored "
+            "status, which stands on the evidence its "
+            "`ahead:` mark names — a denominated state is "
+            "not a divergence to sync, and no stored status "
+            "moves for it:"
+        )
+        lines += _denominated_lines(denominated)
     return _pass(lines, changed=changed)
 
 
@@ -3424,7 +3547,11 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     the derivation ran (#563), per `_regen_note` — the
     surfaces are derived content, and their freshness is the
     landing regeneration's office, not this change's defect.
-    The derivation pass's degradation discipline is
+    A denominated state (#757) is named with its
+    denomination, never judged: it is standing by design on
+    both judges' bases, since the board-blind judge reads
+    the same stored status the derivation honors. The
+    derivation pass's degradation discipline is
     unchanged: when it cannot run the check degrades to INFO
     (never a silent PASS over unread reality, never a FAIL
     for being offline)."""
@@ -3505,6 +3632,14 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     note = _derivation_line(d, cited)
     if note:
         lines.append(note)
+    denominated = _denominated_divergence(d, rm)
+    if denominated:
+        lines.append(
+            f"{len(denominated)} denominated state(s) stand "
+            "ahead of the board on their denomination "
+            "(standing, named, not a defect):"
+        )
+        lines += _denominated_lines(denominated)
     row_line = _row_axis_line(d, cited)
     if row_line:
         lines.append(row_line)
@@ -3516,6 +3651,7 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     fields = dict(
         milestones=len(rm.milestones), items=total, done=done, pen=pen,
         pen_done=pen_done, problems=0, regen=len(notes),
+        denominated=len(denominated),
     )
     if not d.live and cited:
         return Found(lines=lines, status="INFO", fields=fields)
@@ -3553,6 +3689,7 @@ def _diagnose_pass(
     parts = {
         "problems": roadmap_diagnose.problems_of(derived_found),
         "divergence": _stored_divergence(d, rm),
+        "denominated": _denominated_divergence(d, rm),
         "derived_freshness": _freshness(root, rm, d.rm, d.live),
         "blind_freshness": _freshness(root, rm, rm, False),
     }
@@ -3565,6 +3702,7 @@ def _diagnose_pass(
         blind_status=blind_found.status,
         blind_problem_count=int(blind_found.fields.get("problems", 0)),
         divergence=parts["divergence"],
+        denominated=parts["denominated"],
         derived_freshness=parts["derived_freshness"],
         blind_freshness=parts["blind_freshness"],
     )
@@ -3835,6 +3973,32 @@ def _derived_status(states: list[str]) -> str:
     return "planned"
 
 
+# The lifecycle's order, for the ahead comparison (#757): a
+# stored status stands ahead of a derived one when it sits
+# further along this order.
+_STATUS_RANK = {
+    "planned": 0,
+    "in-progress": 1,
+    "pending-verification": 2,
+    "done": 3,
+}
+
+
+def _denominated(it: Item, board: str) -> bool:
+    """Whether a cited item's stored status stands ahead of
+    the board's derivation on its `ahead:` denomination
+    (#757): the item carries the mark with its evidence, the
+    stored status sits further along the lifecycle than the
+    state its issues derive, and the stored status is not
+    `done` — done is the board's word alone, so a stored
+    done over an open cited issue is never a denomination's
+    to settle (it stays the divergence, and the conflict
+    the sync action names)."""
+    if not it.ahead.strip() or it.status == "done":
+        return False
+    return _STATUS_RANK[it.status] > _STATUS_RANK[board]
+
+
 def _read_board(
     root: Path, rm: Roadmap, opts: dict,
 ) -> tuple[dict[int, dict] | None, str, str]:
@@ -4033,6 +4197,13 @@ class Derivation:
     (derived when live, the source itself when not), whether the
     board was read, the degradation reason when it was not, and
     the items whose derived state differs from the stored one.
+    `denominated` is the #757 class: (item id, the board's
+    derived status) for every item whose stored status stands
+    ahead of that derivation on its `ahead:` denomination —
+    those items render at their stored status, and they are
+    named apart from `changed` wherever the two classes are
+    reported, because their divergence is standing and named,
+    not a lag the sync bridge remedies.
     `labels` is the label layer (#465): per cited item, the
     taxonomy labels its issues agree on, its triage state and
     its gate — empty when the board was not read, so a surface
@@ -4057,6 +4228,9 @@ class Derivation:
     live: bool
     note: str = ""
     changed: list[str] = dc_field(default_factory=list)
+    denominated: list[tuple[str, str]] = dc_field(
+        default_factory=list
+    )
     labels: dict[str, roadmap_labels.ItemLabels] = dc_field(
         default_factory=dict
     )
@@ -4206,6 +4380,7 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
     states = {num: rec["state"] for num, rec in records.items()}
     items: list[Item] = []
     changed: list[str] = []
+    denominated: list[tuple[str, str]] = []
     labels: dict[str, roadmap_labels.ItemLabels] = {}
     disputed: list[str] = []
     for it in rm.items:
@@ -4215,12 +4390,23 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
         board = _derived_status(
             [states[num] for num in it.cited_issues]
         )
+        # A denominated item (#757) renders at its stored
+        # status, so the label layer reads the state the
+        # surfaces will carry, not the derivation it stands
+        # ahead of; the board's done still outranks every
+        # label, and a denomination never presents done.
+        honored = _denominated(it, board)
         labels[it.id] = roadmap_labels.item_labels(
             [records[num]["labels"] for num in it.cited_issues],
-            it.cited_issues, board, it.needs,
+            it.cited_issues, it.status if honored else board,
+            it.needs,
         )
         if labels[it.id].disputed:
             disputed.append(it.id)
+        if honored:
+            denominated.append((it.id, board))
+            items.append(it)
+            continue
         derived = board
         if derived == it.status:
             items.append(it)
@@ -4236,7 +4422,8 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
             section_lines=rm.section_lines, mode_value=rm.mode_value,
             start=rm.start, deadline=rm.deadline, top_lines=rm.top_lines,
         ),
-        live=True, changed=changed, labels=labels, disputed=disputed,
+        live=True, changed=changed, denominated=denominated,
+        labels=labels, disputed=disputed,
         rows=rows, row_note=row_note,
         doors=doors, door_note=door_note, join=join,
     )
@@ -4252,11 +4439,24 @@ def _derivation_line(d: Derivation, cited: int) -> str | None:
     if not cited:
         return None
     if d.live:
+        parts: list[str] = []
         if d.changed:
-            line = (
-                "state derived live from GitHub issues: "
+            parts.append(
                 f"{len(d.changed)} item(s) differ from the source's "
                 f"stored status ({', '.join(d.changed)})"
+            )
+        if d.denominated:
+            ids = ", ".join(iid for iid, _board in d.denominated)
+            parts.append(
+                f"{len(d.denominated)} item(s) stand ahead of the "
+                f"board's derivation on their `ahead:` "
+                f"denomination ({ids}) — their stored status is "
+                "the state the surfaces carry"
+            )
+        if parts:
+            line = (
+                "state derived live from GitHub issues: "
+                + "; ".join(parts)
             )
         else:
             line = (
@@ -4886,7 +5086,8 @@ def roadmap(ctx) -> tuple[str, dict]:
         build_roadmap,
         (
             "id", "title", "milestone", "pillar", "status", "needs", "want",
-            "issue", "manual", "repo", "mode", "stretch", "by", "dry_run",
+            "issue", "manual", "ahead", "repo", "mode", "stretch", "by",
+            "dry_run",
             "sync_stored", "triage", "row", "fix",
         ),
         aliases={"group": "subgroup"},

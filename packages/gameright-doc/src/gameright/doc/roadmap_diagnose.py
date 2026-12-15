@@ -15,6 +15,14 @@ own outputs — its problem lines, lifted verbatim, and the
 freshness reads `_freshness` computed under each judge; a
 cause is never invented here — it arrives with the freshness
 read, keyed to the comparisons the check itself made.
+
+Since #757 the report carries a second disagreement class
+beside the divergence: the denominated states — items whose
+stored status stands ahead of the board's derivation on
+their `ahead:` denomination. They are composed as their own
+section, named distinctly from the board-moved divergence,
+and they are never a verdict input: a denominated state is
+standing by design, and no remedy in this report moves it.
 """
 
 from __future__ import annotations
@@ -81,11 +89,15 @@ def fixable(
 def _summary(
     problems: list[str],
     divergence: list,
+    denominated: list,
     blind_pending: list,
     derived_only: list,
     live: bool,
 ) -> str:
-    if not problems and not divergence and not blind_pending and not derived_only:
+    if (
+        not problems and not divergence and not denominated
+        and not blind_pending and not derived_only
+    ):
         if live:
             return (
                 "no problems and no divergence — the surfaces "
@@ -108,6 +120,13 @@ def _summary(
             f"stored-vs-derived divergence — "
             f"{len(divergence)} item(s) store a status the "
             "board has moved past"
+        )
+    if denominated:
+        parts.append(
+            f"denominated divergence — "
+            f"{len(denominated)} item(s) stand ahead of the "
+            "board on their denomination (standing, named, "
+            "not a defect)"
         )
     if blind_pending:
         parts.append(
@@ -133,6 +152,7 @@ def compose(
     blind_status: str,
     blind_problem_count: int,
     divergence: list,
+    denominated: list,
     derived_freshness: list,
     blind_freshness: list,
 ) -> tuple[list[str], str, dict]:
@@ -149,7 +169,11 @@ def compose(
     regeneration's office — the diagnosis reports it per
     judge, on each judge's own basis, so the pair of reads
     shows exactly what the landing will refresh and what
-    only the stored statuses lag on."""
+    only the stored statuses lag on. A denominated state
+    (#757) is not a verdict input either: it stands in its
+    own section below, named distinctly from the divergence
+    — the divergence is a lag with a remedy, the denominated
+    state is a standing lead resting on named evidence."""
     problems = derived_problems
     blind_pending = _pending(blind_freshness)
     # A surface behind on the stored basis is listed once,
@@ -170,7 +194,8 @@ def compose(
         status = "PASS"
     lines = [
         "diagnosis: " + _summary(
-            problems, divergence, blind_pending, derived_only, live
+            problems, divergence, denominated, blind_pending,
+            derived_only, live,
         )
     ]
     if live:
@@ -188,6 +213,18 @@ def compose(
         lines += [
             f"- item {iid}: stored '{old}' -> derived '{new}'"
             for iid, old, new in divergence
+        ]
+    if denominated:
+        lines.append(
+            f"denominated divergence — {len(denominated)} "
+            "item(s) stand ahead of the board on their "
+            "denomination (standing, named, not a defect):"
+        )
+        lines += [
+            f"- item {iid}: stored '{old}' stands ahead of "
+            f"the board's derived '{new}' on its "
+            f"denomination: {text}"
+            for iid, old, new, text in denominated
         ]
     # The cause a behind surface carries is the derived
     # judge's read of it (the blind read separates no causes);
@@ -258,6 +295,7 @@ def compose(
     fields = {
         "problems": len(problems),
         "divergence": len(divergence),
+        "denominated": len(denominated),
         "regen": len(blind_pending),
     }
     return lines, status, fields

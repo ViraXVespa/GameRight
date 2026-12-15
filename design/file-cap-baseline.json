@@ -2199,7 +2199,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-    "bytes": 16609,
+    "bytes": 17052,
     "raises": [
       {
         "from": 14614,
@@ -2224,6 +2224,12 @@
         "to": 16609,
         "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 16609,
+        "to": 17052,
+        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "issue": "#757"
       }
     ]
   },
@@ -2237,7 +2243,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 194688,
+    "bytes": 203612,
     "raises": [
       {
         "from": 177294,
@@ -2268,6 +2274,24 @@
         "to": 194688,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 194688,
+        "to": 203612,
+        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "issue": "#757"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_diagnose.py",
+    "bytes": 10902,
+    "raises": [
+      {
+        "from": null,
+        "to": 10902,
+        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "issue": "#757"
       }
     ]
   },
@@ -2323,7 +2347,7 @@
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 120834,
+    "bytes": 131821,
     "raises": [
       {
         "from": 107507,
@@ -2348,18 +2372,30 @@
         "to": 120834,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 120834,
+        "to": 131821,
+        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "issue": "#757"
       }
     ]
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap_diagnose.py",
-    "bytes": 11436,
+    "bytes": 15926,
     "raises": [
       {
         "from": null,
         "to": 11436,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 11436,
+        "to": 15926,
+        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "issue": "#757"
       }
     ]
   },
