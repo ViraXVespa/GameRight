@@ -11,12 +11,17 @@ Every change — code, docs, CI, anything; there are no exempt changes —
 adds exactly **one entry file** to `changelog/unreleased/`, in the same
 PR as the change:
 
-- **Filename:** `M.m.p-<slug>.md`, where `M.m.p` is the version the
-  entry will release as, derived when the PR is written under the
-  repo's derivation mode (see "Derivation modes" below), and
-  `<slug>` is a short distinguishing phrase. The name is a label,
-  not a promise: if a larger bump lands first, the release takes the
-  larger version anyway.
+- **Filename:** under the pooled mode, `M.m.p-<slug>.md`, where
+  `M.m.p` is the version the entry will release as, derived when
+  the PR is written (see "Derivation modes" below), and `<slug>`
+  is a short distinguishing phrase. The name is a label, not a
+  promise: if a larger bump lands first, the release takes the
+  larger version anyway. Under the sequential mode the entry
+  carries the **versionless working name** `next-<slug>.md`: a
+  sequential number is an auto-increment assignment only, given
+  by the landing step when the change lands (see "Landing a
+  change" below), never claimed when the entry is written — so
+  two entries in flight have no number to collide over.
 - **Format:** two header lines, a blank line, then a plain-words
   summary of the change:
 
@@ -73,11 +78,16 @@ a default that needs no configuring:
 - **Sequential (the default).** Each entry names the chain's next
   step: the pending chain's end, raised by that entry's own bump.
   A pool reads as a sequence — `0.3.0`, `0.3.1`, `0.3.2` — and the
-  release takes the last step. The increment rides in the PR with
-  the entry, so nothing is written after a merge and the version
-  comes out right however the PR was merged. The change check
-  enforces the chain: a new entry whose name is not the next step
-  is refused, with the expected name stated.
+  release takes the last step. The number is assigned at landing,
+  not claimed at authoring: an entry in flight carries the
+  versionless working name `next-<slug>.md`, and the landing step
+  (see "Landing a change") gives it the chain's next number from
+  the live chain at the moment it lands. The change check judges
+  a working entry by its position-to-be — the step it will be
+  assigned if the chain stands as read — and judges a claimed
+  name (the transition's form, for entries written before the
+  working name) against the chain outright: a claimed name that
+  is not the next step is refused, with the expected name stated.
 - **Pooled (opt-in).** Every entry names the one derived version —
   the base raised by the largest pending bump — and the release
   takes it. For repos that would rather the pool read as a single
@@ -138,11 +148,12 @@ ref's pool — the same base the change check below judges a PR
 against — instead of this tree's pool alone; the answer names
 the pool it read either way, in its lines and its result. No
 derivation can see entries standing on other unmerged branches:
-in a sequential repo they renumber the chain when they land, so
-a label derived before a concurrent entry lands can still be
-renumbered by it. That rename is a planned step of the workflow,
-named here and on the derivation's own output, so it is never
-discovered per PR.
+in a sequential repo they move the chain a number is assigned
+from when they land — which is why the number is assigned at
+landing, from the live chain, and not claimed when the entry is
+written. A claimed label derived before a concurrent entry lands
+can still be renumbered by it; the landing step corrects that
+mechanically, so the renumber is never discovered per PR.
 
 ## Checking a change
 
@@ -157,14 +168,43 @@ PYTHONPATH=src:packages/gameright-core/src python3 -m gameright doc changelog ch
 A change set fails if it adds no entry, adds more than one, or adds a
 malformed one (missing bump, missing `ship`, empty summary, or a
 filename that collides with an entry already pending) — and, in a
-sequential repo, if the new entry's filename is not the chain's next
-step; the failure states the expected filename. The same check
+sequential repo, if a new entry's claimed filename is not the chain's
+next step; the failure states the expected filename. A sequential
+entry under its versionless working name claims no step, so the
+check judges it by its position-to-be and prints that position
+instead. The same check
 runs as an **audit on pushes to main that did not arrive through a
 PR**: a push whose changes arrive without their entry fails CI on main
 and opens a tracking issue naming the push; a follow-up PR adding the
 entry is the remedy. A push whose head commit is a PR merge commit
 skips the audit — the PR check above already ran the same check over
 that change set as the merge gate.
+
+## Landing a change
+
+In a sequential repo, the number is assigned when a change lands.
+The landing step runs on the branch's clean checkout, just before
+the merge:
+
+```
+gameright doc changelog land --base-ref origin/main
+```
+
+It reads the live chain from the base ref — the same base the
+change check judges against — and, for each of the branch's own
+entries, assigns a versionless working entry the chain's next
+number, or corrects a claimed name the chain's movement has
+taken. The renames are committed as one mechanical commit (an
+entry filename is a unique-claim token with no content, so a
+correction touches nothing but the name; the entry's prose and
+bump are byte-identical after it), the step first re-judging its
+own plan with the change check's naming verdict — then the merge
+proceeds. `--dry-run` previews the assignments and writes
+nothing. Landing is sequential's machinery: a pooled repo's
+names cannot collide, so the step refuses there, naming why.
+An entry that reaches the merged pool still versionless was
+merged without its landing step; the release machinery names it
+rather than releasing it under no number.
 
 ## Releases
 

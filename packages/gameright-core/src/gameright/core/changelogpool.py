@@ -29,6 +29,22 @@ name the pool they read: ``next`` and the change check anchor
 to a base ref's pool with ``--base-ref`` — the base the check
 judges a change set against — and every derivation states its
 scope where it prints its answer.
+
+The sequential label is an auto-increment assignment only
+(the Author's ruling, 2026-12-14 — issue #655): the number is
+the machinery's to give at landing, not a claim an authoring
+desk makes. A sequential entry in flight therefore carries a
+**versionless working name**, ``next-<slug>.md`` — its bump and
+prose under no number at all — and the landing step
+(``gameright.core.changelogland``) assigns the chain's next
+number from the live chain at the moment the entry lands.
+Authoring never claims a number, so there is never anything
+to collide. Names already claimed are the transition's: the
+landing step verifies them against the live chain and corrects
+a taken one mechanically. The working name is sequential's
+form; a pooled pool's entries name the derived version, so a
+working name standing in a pooled pool is a problem to name,
+never an entry to derive from.
 """
 from __future__ import annotations
 
@@ -40,7 +56,15 @@ BUMPS = ("patch", "minor", "major")  # in rising order of weight
 _BUMP_WEIGHT = {name: i for i, name in enumerate(BUMPS)}
 
 ENTRY_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$")
+WORKING_RE = re.compile(r"^next-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$")
 _VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
+
+
+def is_working_name(name: str) -> bool:
+    """True when a filename is a versionless working name
+    (``next-<slug>.md``): an entry in flight whose chain number
+    the landing step has not yet assigned (#655)."""
+    return WORKING_RE.match(name) is not None
 
 class EntryError(ValueError):
     """An entry file (or the pending pool) is malformed."""
@@ -61,12 +85,21 @@ class Entry:
     """One parsed entry file."""
 
     name: str  # filename, e.g. "0.2.0-context-command.md"
-    label: Version  # the version in the filename — a label, not a promise
+    label: Version | None  # the version in the filename — a label, not a
+    # promise; None under a versionless working name, whose number the
+    # landing step assigns (#655)
     slug: str
     bump: str  # major | minor | patch
     ship: bool
     summary: str
     reset: Version | None = None  # declared version-line restart target
+
+    @property
+    def unlabelled(self) -> bool:
+        """True when the entry carries no chain number: it stands
+        under a versionless working name, awaiting the landing
+        step's assignment."""
+        return self.label is None
 
 
 def parse_version(text: str) -> Version:
@@ -99,12 +132,20 @@ def parse_entry(name: str, text: str) -> Entry:
     ``reset`` optional), a blank line, then the plain-words summary.
     """
     match = ENTRY_RE.match(name)
-    if not match:
-        raise EntryError(
-            f"{name}: filename must be M.m.p-<slug>.md (e.g. 0.2.0-my-change.md)"
-        )
-    label = Version(*(int(part) for part in match.groups()[:3]))
-    slug = match.group(4)
+    if match:
+        label: Version | None = Version(*(int(part) for part in match.groups()[:3]))
+        slug = match.group(4)
+    else:
+        working = WORKING_RE.match(name)
+        if not working:
+            raise EntryError(
+                f"{name}: filename must be M.m.p-<slug>.md "
+                "(e.g. 0.2.0-my-change.md), or the versionless working "
+                "name next-<slug>.md an entry in flight carries until "
+                "the landing step assigns its number"
+            )
+        label = None
+        slug = working.group(1)
     lines = text.splitlines()
     header: dict[str, str] = {}
     index = 0
@@ -146,12 +187,18 @@ def parse_entry(name: str, text: str) -> Entry:
     )
 
 
-def load_entries(unreleased: Path) -> tuple[list[Entry], list[str]]:
+def load_entries(
+    unreleased: Path, mode: str = "sequential"
+) -> tuple[list[Entry], list[str]]:
     """Parse every entry file in the unreleased folder.
 
     Returns (entries, problems): files that are not entries (README,
     .gitkeep) are skipped; files that look like entries but do not parse
-    come back as problem strings, never an exception.
+    come back as problem strings, never an exception. A versionless
+    working name is an entry only under the sequential mode — the
+    default, declared above the mode section because this signature
+    is evaluated before it; in a pooled pool, whose entries name the
+    derived version, a working name comes back as a problem instead.
     """
     entries: list[Entry] = []
     problems: list[str] = []
@@ -161,20 +208,34 @@ def load_entries(unreleased: Path) -> tuple[list[Entry], list[str]]:
         if path.suffix != ".md" or path.name == "README.md":
             continue
         try:
-            entries.append(parse_entry(path.name, path.read_text(encoding="utf-8")))
+            entry = parse_entry(path.name, path.read_text(encoding="utf-8"))
         except EntryError as exc:
             problems.append(str(exc))
+            continue
         except UnicodeDecodeError as exc:
             problems.append(f"{path.name}: not readable as UTF-8 ({exc})")
+            continue
         except OSError as exc:
             problems.append(f"{path.name}: unreadable ({exc})")
+            continue
+        if entry.unlabelled and mode == "pooled":
+            problems.append(
+                f"{entry.name}: a versionless working name in a pooled "
+                "pool — pooled entries name the derived version; the "
+                "working name is the sequential mode's form, whose "
+                "number the landing step assigns"
+            )
+            continue
+        entries.append(entry)
     return entries, problems
-def declared_version(entry: Entry) -> Version:
+def declared_version(entry: Entry) -> Version | None:
     """The version one entry declares for itself: its ``reset:``
     target when it carries one — a declaration wins outright, as
     it does in derivation — else the version its filename labels
-    it for. The release check scopes a release's leftover entries
-    by this declaration (issue #152)."""
+    it for. A versionless working entry declares none (None): its
+    number is the landing step's to assign, so no release's scope
+    can be read off it. The release check scopes a release's
+    leftover entries by this declaration (issue #152)."""
     return entry.reset if entry.reset is not None else entry.label
 
 
