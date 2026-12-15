@@ -1,7 +1,7 @@
 [
   {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 57816,
+    "bytes": 51562,
     "raises": [
       {
         "from": 43454,
@@ -14,36 +14,6 @@
         "to": 51562,
         "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
         "issue": "#564"
-      },
-      {
-        "from": 51562,
-        "to": 57816,
-        "reason": "Issue #655 (merged-tree re-derivation): the landing step's growth in the changelog family, re-derived over the merged tree after the Wave-3 landing wave",
-        "issue": "#655"
-      }
-    ]
-  },
-  {
-    "path": "packages/gameright-core/src/gameright/core/changelogland.py",
-    "bytes": 10008,
-    "raises": [
-      {
-        "from": null,
-        "to": 10008,
-        "reason": "Issue #655 (merged-tree re-derivation): the landing step's growth in the changelog family, re-derived over the merged tree after the Wave-3 landing wave",
-        "issue": "#655"
-      }
-    ]
-  },
-  {
-    "path": "packages/gameright-core/src/gameright/core/changelogpool.py",
-    "bytes": 12733,
-    "raises": [
-      {
-        "from": null,
-        "to": 12733,
-        "reason": "Issue #655 (merged-tree re-derivation): the landing step's growth in the changelog family, re-derived over the merged tree after the Wave-3 landing wave",
-        "issue": "#655"
       }
     ]
   },
@@ -85,7 +55,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 67525,
+    "bytes": 69810,
     "raises": [
       {
         "from": 35011,
@@ -203,9 +173,15 @@
       },
       {
         "from": 67293,
-        "to": 67525,
-        "reason": "Issue #655 (merged-tree re-derivation): the landing step's growth in the changelog family, re-derived over the merged tree after the Wave-3 landing wave",
-        "issue": "#655"
+        "to": 67979,
+        "reason": "Issue #654: the watcher's mergeable condition \u2014 the mergeable mapping, fact store and named green-unmergeable transition in watchverdict.py, the reconcile --pr-read arg in definitions.py, and their fixture tests are the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 67979,
+        "to": 69810,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
       }
     ]
   },
@@ -323,7 +299,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 34635,
+    "bytes": 34671,
     "raises": [
       {
         "from": 31698,
@@ -390,6 +366,12 @@
         "to": 34635,
         "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py; re-banked after the #635 merge took main's re-derived baseline",
         "issue": "#616"
+      },
+      {
+        "from": 34635,
+        "to": 34671,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
       }
     ]
   },
@@ -573,7 +555,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusorient.py",
-    "bytes": 22690,
+    "bytes": 22491,
     "raises": [
       {
         "from": null,
@@ -586,12 +568,6 @@
         "to": 22491,
         "reason": "issue #659: the landing coverage read and the direct: grammar land in statuslanding.py, with their fixtures in its test file",
         "issue": "#659"
-      },
-      {
-        "from": 22491,
-        "to": 22690,
-        "reason": "Issue #655 (merged-tree re-derivation): the landing step's growth in the changelog family, re-derived over the merged tree after the Wave-3 landing wave",
-        "issue": "#655"
       }
     ]
   },
@@ -656,6 +632,48 @@
     "bytes": 26214
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/watch.py",
+    "bytes": 10177,
+    "raises": [
+      {
+        "from": null,
+        "to": 10177,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/watchact.py",
+    "bytes": 22722,
+    "raises": [
+      {
+        "from": null,
+        "to": 22722,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/watchverdict.py",
+    "bytes": 21111,
+    "raises": [
+      {
+        "from": null,
+        "to": 16890,
+        "reason": "Issue #654: the watcher's mergeable condition \u2014 the mergeable mapping, fact store and named green-unmergeable transition in watchverdict.py, the reconcile --pr-read arg in definitions.py, and their fixture tests are the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 16890,
+        "to": 21111,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/tests/test_changelog.py",
     "bytes": 74300,
     "raises": [
@@ -670,18 +688,6 @@
         "to": 74300,
         "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
         "issue": "#564"
-      }
-    ]
-  },
-  {
-    "path": "packages/gameright-core/tests/test_changelog_landing.py",
-    "bytes": 15673,
-    "raises": [
-      {
-        "from": null,
-        "to": 15673,
-        "reason": "Issue #655 (merged-tree re-derivation): the landing step's growth in the changelog family, re-derived over the merged tree after the Wave-3 landing wave",
-        "issue": "#655"
       }
     ]
   },
@@ -733,7 +739,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12907,
+    "bytes": 12985,
     "raises": [
       {
         "from": 12127,
@@ -794,6 +800,12 @@
         "to": 12907,
         "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py; re-banked after the #635 merge took main's re-derived baseline",
         "issue": "#616"
+      },
+      {
+        "from": 12907,
+        "to": 12985,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
       }
     ]
   },
@@ -1126,6 +1138,36 @@
   {
     "path": "packages/gameright-core/tests/test_statusverify.py",
     "bytes": 14553
+  },
+  {
+    "path": "packages/gameright-core/tests/test_watch.py",
+    "bytes": 14948,
+    "raises": [
+      {
+        "from": null,
+        "to": 14921,
+        "reason": "Issue #654: the watcher's mergeable condition \u2014 the mergeable mapping, fact store and named green-unmergeable transition in watchverdict.py, the reconcile --pr-read arg in definitions.py, and their fixture tests are the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 14921,
+        "to": 14948,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_watchact.py",
+    "bytes": 14565,
+    "raises": [
+      {
+        "from": null,
+        "to": 14565,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/codemap.py",

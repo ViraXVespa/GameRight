@@ -1,0 +1,329 @@
+"""Tests for the reconciliation act (watchact): the
+green-unmergeable transition's trigger, performed over
+real local git trees — a local bare remote stands in
+for the host, the PR record is a captured seam, and
+the baseline re-derivation is injected except where a
+test judges the label correction, which runs the real
+#655 seam (plan_label_corrections) against the tree's
+own changelog machinery. No live GitHub anywhere."""
+
+from __future__ import annotations
+
+import io
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+from gameright.core import definitions, watch, watchact, watchverdict
+from gameright.core.contract import Reporter
+from gameright.core.registry import Context, Registry
+
+REPO = "example/repo"
+PR = 7
+BASELINE = '[{"path": "docs/a.md", "bytes": %d, "raises": []}]\n'
+
+
+def _git(cwd, *args):
+    proc = subprocess.run(
+        ["git", "-C", str(cwd), *args], capture_output=True, text=True
+    )
+    if proc.returncode != 0:
+        raise AssertionError(f"git {' '.join(args)} failed: {proc.stderr}")
+    return proc.stdout.strip()
+
+
+def _write(root, rel, text):
+    target = Path(root) / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+
+
+def _entry(slug, prose):
+    return f"bump: patch\nship: yes\n\n{prose}\n"
+
+
+def _runs(sha, conclusion):
+    return {
+        "check_runs": [
+            {"name": "ci", "status": "completed", "conclusion": conclusion, "head_sha": sha},
+            {"name": "lint", "status": "completed", "conclusion": "success", "head_sha": sha},
+        ]
+    }
+
+
+class ActFixture(unittest.TestCase):
+    """A repo whose main moves under a green PR branch:
+    the sibling landing takes the entry label the branch
+    claimed and banks its own baseline growth."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="watchact-"))
+        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
+        self.remote = self.tmp / "remote.git"
+        subprocess.run(
+            ["git", "init", "--bare", "-b", "main", str(self.remote)],
+            check=True, capture_output=True,
+        )
+        seed = self.tmp / "seed"
+        subprocess.run(["git", "init", "-b", "main", str(seed)], check=True, capture_output=True)
+        self._ident(seed)
+        _git(seed, "remote", "add", "origin", str(self.remote))
+        _write(seed, "CHANGELOG.md", "# Changelog\n\n## 0.1.0\n\n- the first release.\n")
+        _write(seed, "changelog/unreleased/.gitkeep", "")
+        _write(seed, "design/docs-baseline.json", BASELINE % 10)
+        _write(seed, "docs/a.md", "a\n")
+        _write(seed, "src.txt", "one\ntwo\nthree\n")
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "seed")
+        _git(seed, "push", "origin", "main")
+        # The PR branch: baseline growth banked, label 0.1.1 claimed.
+        _git(seed, "checkout", "-b", "feature")
+        _write(seed, "design/docs-baseline.json", BASELINE % 20)
+        _write(seed, "changelog/unreleased/0.1.1-feature.md", _entry("feature", "The feature entry."))
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "the feature")
+        _git(seed, "push", "origin", "feature")
+        self.feature_sha = _git(seed, "rev-parse", "HEAD")
+        # Main moves: a sibling takes 0.1.1 and banks its own growth.
+        _git(seed, "checkout", "main")
+        _write(seed, "design/docs-baseline.json", BASELINE % 15)
+        _write(seed, "changelog/unreleased/0.1.1-sibling.md", _entry("sibling", "The sibling entry."))
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "the sibling landing")
+        _git(seed, "push", "origin", "main")
+        self.main_sha = _git(seed, "rev-parse", "HEAD")
+        # The act's checkout.
+        self.work = self.tmp / "work"
+        subprocess.run(
+            ["git", "clone", str(self.remote), str(self.work)],
+            check=True, capture_output=True,
+        )
+        self._ident(self.work)
+        # The watch state: registered, settled green at the branch head.
+        self.state = watchverdict.new_state()
+        self.entry = watchverdict.register(self.state, REPO, PR, "desk", "feature")
+        fired = watchverdict.apply_check_runs(self.state, REPO, PR, _runs(self.feature_sha, "success"))
+        self.assertEqual([e["verdict"] for e in fired], ["green"])
+        self.records: list[str] = []
+        self.pr_read = {
+            "number": PR,
+            "mergeable": False,
+            "mergeable_state": "dirty",
+            "head": {"ref": "feature", "sha": self.feature_sha},
+            "base": {"ref": "main", "sha": self.main_sha},
+        }
+
+    def _ident(self, repo):
+        _git(repo, "config", "user.email", "watch-test@example.com")
+        _git(repo, "config", "user.name", "Watch Test")
+
+    def _record(self, repo, pr, text):
+        self.records.append(text)
+        return True
+
+    def _rederive_ok(self, checkout):
+        _write(checkout, "design/docs-baseline.json", BASELINE % 20)
+        return ["design/docs-baseline.json"], [], None
+
+    def _remote_head(self, ref):
+        return _git(self.work, "ls-remote", "origin", ref).split()[0]
+
+    def act(self, **overrides):
+        kwargs = {
+            "pr_read": self.pr_read,
+            "checkout": self.work,
+            "rederive": self._rederive_ok,
+            "record": self._record,
+        }
+        kwargs.update(overrides)
+        return watchact.reconcile_act(self.state, self.entry, **kwargs)
+
+
+class RoutineActTests(ActFixture):
+    def test_the_routine_case_reconciles_without_a_flag(self):
+        events, outcome = self.act()
+        self.assertTrue(outcome["acted"], outcome)
+        new_head = outcome["head"]
+        self.assertNotEqual(new_head, self.feature_sha)
+        self.assertEqual(self._remote_head("feature"), new_head)
+        transitions = [e.get("transition") for e in events]
+        self.assertIn("green-unmergeable", transitions)
+        self.assertIn("reconciled", transitions)
+        self.assertNotIn(watchverdict.FLAG_TRANSITION, transitions)
+        # The merged tree: the sibling's entry stands, the branch's
+        # entry carries the corrected label, the baseline is the
+        # re-derived one.
+        names = sorted(p.name for p in (self.work / "changelog" / "unreleased").glob("*.md"))
+        self.assertEqual(names, ["0.1.1-sibling.md", "0.1.2-feature.md"])
+        self.assertEqual(
+            (self.work / "design" / "docs-baseline.json").read_text(encoding="utf-8"),
+            BASELINE % 20,
+        )
+        # The act stands on the PR's record, with its evidence.
+        self.assertEqual(len(self.records), 1)
+        text = self.records[0]
+        self.assertIn("merged origin/main", text)
+        self.assertIn(
+            "changelog/unreleased/0.1.1-feature.md → changelog/unreleased/0.1.2-feature.md",
+            text,
+        )
+        self.assertIn("baselines re-derived at landing", text)
+        self.assertIn(new_head, text)
+        # And the reconciled head is remembered for the red judgement.
+        self.assertIn(new_head, watchverdict.reconciled_shas(self.state, REPO, PR))
+
+    def test_red_on_the_reconciled_head_flags_the_valid_issue(self):
+        _, outcome = self.act()
+        fired = watchverdict.apply_check_runs(
+            self.state, REPO, PR, _runs(outcome["head"], "failure")
+        )
+        self.assertEqual([e["verdict"] for e in fired if e["verdict"]], ["red"])
+        flags = [e for e in fired if e.get("transition") == watchverdict.FLAG_TRANSITION]
+        self.assertEqual(len(flags), 1)
+        self.assertEqual(flags[0]["flag"], watchverdict.FLAG_RED_ON_RECONCILED)
+        self.assertIn("checks red on the reconciled tree", flags[0]["issue"])
+
+    def test_red_on_an_ordinary_head_flags_nothing(self):
+        fired = watchverdict.apply_check_runs(
+            self.state, REPO, PR, _runs(self.feature_sha, "failure")
+        )
+        self.assertEqual([e["verdict"] for e in fired], ["red"])
+        self.assertFalse(any(e.get("transition") == watchverdict.FLAG_TRANSITION for e in fired))
+
+
+class FlagTests(ActFixture):
+    def test_a_content_conflict_flags_and_pushes_nothing(self):
+        seed = self.tmp / "seed"
+        _git(seed, "checkout", "feature")
+        _write(seed, "src.txt", "ONE-feature\ntwo\nthree\n")
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "feature edits the line")
+        _git(seed, "push", "origin", "feature")
+        self.feature_sha = _git(seed, "rev-parse", "HEAD")
+        _git(seed, "checkout", "main")
+        _write(seed, "src.txt", "ONE-main\ntwo\nthree\n")
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "main edits the line")
+        _git(seed, "push", "origin", "main")
+        # Re-fire the green at the new head and re-read the PR.
+        self.state = watchverdict.new_state()
+        self.entry = watchverdict.register(self.state, REPO, PR, "desk", "feature")
+        watchverdict.apply_check_runs(self.state, REPO, PR, _runs(self.feature_sha, "success"))
+        self.pr_read = dict(self.pr_read)
+        self.pr_read["head"] = {"ref": "feature", "sha": self.feature_sha}
+        events, outcome = self.act()
+        self.assertFalse(outcome["acted"])
+        self.assertEqual(outcome["flag"], watchverdict.FLAG_CONTENT_CONFLICT)
+        flags = [e for e in events if e.get("transition") == watchverdict.FLAG_TRANSITION]
+        self.assertEqual(len(flags), 1)
+        self.assertIn("src.txt", flags[0]["issue"])
+        self.assertEqual(self._remote_head("feature"), self.feature_sha)
+        self.assertEqual(watchverdict.reconcile_failure_count(self.state, REPO, PR), 1)
+        self.assertEqual(self.records, [])
+
+    def test_a_baseline_refusal_flags_beyond_growth(self):
+        refusal = (
+            "the docs-size baseline re-derivation at landing refused: "
+            "RESULT FAIL docs-size grew beyond the measured growth"
+        )
+
+        def rederive_refusing(checkout):
+            return [], [], refusal
+
+        events, outcome = self.act(rederive=rederive_refusing)
+        self.assertFalse(outcome["acted"])
+        self.assertEqual(outcome["flag"], watchverdict.FLAG_BASELINE_BEYOND_GROWTH)
+        flags = [e for e in events if e.get("transition") == watchverdict.FLAG_TRANSITION]
+        self.assertEqual(len(flags), 1)
+        self.assertEqual(flags[0]["issue"], refusal)
+        self.assertEqual(self._remote_head("feature"), self.feature_sha)
+        self.assertEqual(self.records, [])
+
+    def test_repeated_failure_stops_the_act(self):
+        watchverdict.note_reconcile_failure(self.state, REPO, PR, "content-conflict")
+        watchverdict.note_reconcile_failure(self.state, REPO, PR, "content-conflict")
+        events, outcome = self.act()
+        self.assertFalse(outcome["acted"])
+        self.assertEqual(outcome["flag"], watchverdict.FLAG_REPEATED_FAILURE)
+        flags = [e for e in events if e.get("transition") == watchverdict.FLAG_TRANSITION]
+        self.assertEqual(len(flags), 1)
+        self.assertIn("failed 2 times", flags[0]["issue"])
+        self.assertEqual(self._remote_head("feature"), self.feature_sha)
+        self.assertEqual(self.records, [])
+
+    def test_no_trigger_no_act(self):
+        state = watchverdict.new_state()
+        entry = watchverdict.register(state, REPO, PR, "desk", "feature")
+        events, outcome = watchact.reconcile_act(
+            state, entry, pr_read=self.pr_read, checkout=self.work,
+            rederive=self._rederive_ok, record=self._record,
+        )
+        self.assertFalse(outcome["acted"])
+        self.assertEqual(outcome["reason"], "not-triggered")
+        self.assertEqual(self._remote_head("feature"), self.feature_sha)
+
+    def test_a_clean_pr_read_stands_down(self):
+        read = dict(self.pr_read)
+        read["mergeable"] = True
+        read["mergeable_state"] = "clean"
+        events, outcome = self.act(pr_read=read)
+        self.assertFalse(outcome["acted"])
+        self.assertEqual(outcome["reason"], "not-conflicting")
+        self.assertEqual(events, [])
+
+
+class ReconcileActCliTests(ActFixture):
+    def test_the_command_reconciles_and_writes_the_sink(self):
+        state_path = self.tmp / "watch.json"
+        watch.save_state(state_path, self.state)
+        read_path = self.tmp / "pr-read.json"
+        read_path.write_text(json.dumps(self.pr_read), encoding="utf-8")
+        sink = self.tmp / "sink.jsonl"
+        registry = Registry()
+        definitions.register(registry)
+        command = registry.get("watch", "reconcile-act")
+        out = Reporter(io.StringIO())
+        ctx = Context(
+            command,
+            SimpleNamespace(
+                repo=REPO, pr=PR, checkout=str(self.work),
+                pr_read=str(read_path), state=str(state_path), sink=str(sink),
+            ),
+            out, registry,
+        )
+        self.assertEqual(command.handler, "gameright.core.watchact:reconcile_act_command")
+        with mock.patch.object(watchact, "default_rederive", self._rederive_ok), \
+                mock.patch.object(watchact, "default_record", self._record):
+            result, fields = watchact.reconcile_act_command(ctx)
+        self.assertEqual(result, "PASS")
+        self.assertTrue(fields["acted"])
+        self.assertEqual(fields["head"], self._remote_head("feature"))
+        lines = [json.loads(line) for line in sink.read_text(encoding="utf-8").splitlines()]
+        self.assertIn("reconciled", [row.get("transition") for row in lines])
+        self.assertIn("reconciled:", "\n".join(out.buffered))
+
+
+class BaselineUnionTests(unittest.TestCase):
+    def test_the_union_keeps_every_entry_and_its_records(self):
+        ours = json.dumps([{"path": "a", "bytes": 20, "raises": [{"from": 10, "to": 20, "reason": "r1", "issue": "#1"}]}])
+        theirs = json.dumps([
+            {"path": "a", "bytes": 15, "raises": [{"from": 10, "to": 15, "reason": "r2", "issue": "#2"}]},
+            {"path": "b", "bytes": 5, "raises": []},
+        ])
+        merged = json.loads(watchact._union_baseline(ours, theirs))
+        by_path = {row["path"]: row for row in merged}
+        self.assertEqual(by_path["a"]["bytes"], 20)
+        self.assertEqual(len(by_path["a"]["raises"]), 2)
+        self.assertEqual(by_path["b"]["bytes"], 5)
+
+    def test_a_non_baseline_shape_is_refused(self):
+        self.assertIsNone(watchact._union_baseline('{"x": 1}', "[]"))
+        self.assertIsNone(watchact._union_baseline("not json", "[]"))
+
+
+if __name__ == "__main__":
+    unittest.main()

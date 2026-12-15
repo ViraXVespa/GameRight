@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 130 commands · sha256: 0ccbb5aa177a3b5d7e8941e7832974933fb2e11ef299005cd7a8bdc384078570
+Producer: gameright 0.3.2 · registry: 131 commands · sha256: bc8cd8e7b225057f90a76895762fb6317680843d3e3d641fc591b66a24bd372d
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1007,17 +1007,17 @@ Arguments: none.
 
 ### `gameright doc changelog`
 
-Changelog mechanics: check entries, derive the next version, land a change (assign its entry's sequential number at landing), assemble a release.
+Changelog mechanics: check entries, derive the next version, assemble a release.
 
 Arguments:
 
-- `action` (positional, str) — What to do: check a change set, derive the next version, land a change set, or assemble a release.
+- `action` (positional, str) — What to do: check a change set, derive the next version, or assemble a release.
 - `--root` (option, str) — Repo tree to work on (default: the project tree the working directory is in).
 - `--diff` (option, str) — File holding `git diff --name-status` output for the change set (check only).
 - `--range` (option, str) — Git range to diff for the change set, e.g. origin/main...HEAD (check only).
-- `--base-ref` (option, str) — Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), `next` derives against its pending pool and changelog instead of this tree's alone (next), or `land` assigns and corrects entry names against its live chain (land; required there).
+- `--base-ref` (option, str) — Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), or `next` derives against its pending pool and changelog instead of this tree's alone (next).
 - `--date` (option, str) — Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today).
-- `--dry-run` (flag) — Preview without writing anything: the assembled release (assemble) or the landing step's assignments and corrections (land).
+- `--dry-run` (flag) — Preview the assembled release without writing anything (assemble only).
 
 ### `gameright doc code-map`
 
@@ -1535,15 +1535,29 @@ Arguments:
 
 ### `gameright watch reconcile`
 
-The watcher's fallback: judge one saved check-runs read (--check-runs FILE, the canonical get_check_runs output) for one registered PR (--repo, --pr) through the same verdict core the webhook path uses, and append any settled event to the sink (--sink). For a missed delivery or a down endpoint, on the desk's own slow cadence — no part of the watcher polls. A read that settles nothing new (unsettled, or its verdict already fired) fires nothing and says so. Writes the watch state (--state) and the sink.
+The watcher's fallback: judge one saved check-runs read (--check-runs FILE, the canonical get_check_runs output) for one registered PR (--repo, --pr) through the same verdict core the webhook path uses, and append any settled event to the sink (--sink). For a missed delivery or a down endpoint, on the desk's own slow cadence — no part of the watcher polls. With --pr-read FILE (a saved pull-request read for the same PR), the read's mergeable state rides the event record beside the verdict, and a settled-green PR standing conflicting fires its own named transition — 'green, unmergeable: main moved' — the reconciler's trigger (watch reconcile-act), with the remedy on the event. A read that settles nothing new (unsettled, or its verdict already fired) fires nothing and says so. Writes the watch state (--state) and the sink.
 
 Arguments:
 
 - `--repo` (option, str) — The repo, as OWNER/REPO.
 - `--pr` (option, int) — The registered PR the read belongs to.
 - `--check-runs` (option, str) — A file holding the check-runs read (JSON, the get_check_runs shape: a check_runs list).
+- `--pr-read` (option, str) — A file holding the pull-request read (JSON, the pull_request_read shape) whose mergeable_state judges the event's mergeable field; without it the field stands unknown.
 - `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
 - `--sink` (option, str) — The event sink file to append settled events to (JSON lines).
+
+### `gameright watch reconcile-act`
+
+The watcher's hands: perform the reconciliation the green-unmergeable transition triggers, for one registered PR (--repo, --pr) from a saved pull-request read (--pr-read FILE) over a checkout of its branch (--checkout DIR). On a settled-green PR standing conflicting because the base moved: merge the base branch in, re-derive the baselines at landing through the checks' own saves over the merged tree, correct a claimed changelog label the chain has taken, push, and record the act on the PR with its evidence — the routine case never reaches a human. A flag fires only for a valid issue: a content conflict the merge cannot take cleanly, a baseline recomputation beyond measured growth, or repeated reconciliation failure on the same PR; checks red on the reconciled tree flag where they settle. Writes the watch state (--state) and the sink (--sink); pushes the PR's branch.
+
+Arguments:
+
+- `--repo` (option, str) — The repo, as OWNER/REPO.
+- `--pr` (option, int) — The registered PR to reconcile.
+- `--checkout` (option, str) — A checkout of the PR's branch, carrying the git identity its commits stand under.
+- `--pr-read` (option, str) — A file holding the pull-request read (JSON, the pull_request_read shape) whose mergeable_state and head/base refs the act judges from.
+- `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
+- `--sink` (option, str) — The event sink file to append the act's events to (JSON lines).
 
 ### `gameright watch register`
 
@@ -1559,7 +1573,7 @@ Arguments:
 
 ### `gameright watch serve`
 
-Run the PR watcher's webhook endpoint until stopped: a stdlib HTTP service (--host, --port) that verifies each delivery's signature against the watch secret ($GAMERIGHT_WATCH_SECRET, or --secret-file outside the repo — never the state file, never printed, and the service refuses to start without one), folds check_run/check_suite payloads into the watch state (--state), and appends each settled transition's event record to the sink (--sink, default watch-events.jsonl beside the state). Expose it through a public HTTPS front door (Tailscale Funnel in the documented setup, docs/watch.md) and point the repo's GitHub webhook at it. Local only: it executes a server and writes state and sink, and MCP refuses it.
+Run the PR watcher's webhook endpoint until stopped: a stdlib HTTP service (--host, --port) that verifies each delivery's signature against the watch secret ($GAMERIGHT_WATCH_SECRET, or --secret-file outside the repo — never the state file, never printed, and the service refuses to start without one), folds check_run/check_suite payloads into the watch state (--state) — pull_request payloads fold their mergeable fact beside the verdict, and a settled-green PR standing conflicting fires its own named transition — and appends each settled transition's event record to the sink (--sink, default watch-events.jsonl beside the state). Expose it through a public HTTPS front door (Tailscale Funnel in the documented setup, docs/watch.md) and point the repo's GitHub webhook at it. Local only: it executes a server and writes state and sink, and MCP refuses it.
 
 Arguments:
 

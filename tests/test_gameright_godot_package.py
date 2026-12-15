@@ -73,7 +73,7 @@ assert ids == [
     "prove warnscan", "setup about", "setup ci", "setup proof", "setup starter",
     "ship about", "ship check", "ship export", "ship mips",
     "ship notes", "ship postexport", "status about", "status active-check", "status claims-check", "status decisions-check", "status dispatch", "status dispatch-check", "status gates-check", "status gauges-check", "status lag-check", "status landing-check", "status mechanism-check", "status orient", "status packet", "status receipts-check", "status report", "status rows-check", "status signal", "status verify-check",
-    "watch about", "watch list", "watch reconcile", "watch register",
+    "watch about", "watch list", "watch reconcile", "watch reconcile-act", "watch register",
     "watch serve", "watch unregister", "watch verdict",
 ], ids
 
