@@ -61,7 +61,7 @@
  },
  {
     "path": "ROADMAP.md",
-    "bytes": 19310,
+    "bytes": 19349,
     "raises": [
       {
         "from": null,
@@ -103,6 +103,12 @@
         "from": 18750,
         "to": 19310,
         "reason": "issue #722: the landing-check section of docs/status.md gains the issue-coverage read",
+        "issue": "#722"
+      },
+      {
+        "from": 19310,
+        "to": 19349,
+        "reason": "issue #722: the landing-check section of docs/status.md gains the issue-coverage read; ROADMAP.md re-rendered on the source-state basis with this build's item",
         "issue": "#722"
       }
     ]
