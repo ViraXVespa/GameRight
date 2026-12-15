@@ -20,3 +20,15 @@ branch = "main"
 # This face of the coupling is advancement only — a pull here
 # fast-forwards the coupled DepthDriver checkout to its main, and
 # DepthDriver's face returns the same act (DepthDriver #2112).
+
+[[partner]]
+name = "whatdwellsbelow"
+url = "https://github.com/ViraXVespa/WhatDwellsBelow.git"
+# Default sibling directory (beside this checkout). A clone whose
+# partner lives elsewhere records the path in git config
+# (coupling.whatdwellsbelow.path) via tools/coupling.py setup.
+dir = "WhatDwellsBelow"
+branch = "main"
+# No packages, no venv: GameRight consumes no game code.
+# This face of the coupling is advancement only — a pull here
+# fast-forwards the coupled WhatDwellsBelow checkout to its main.
