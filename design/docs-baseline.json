@@ -267,7 +267,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 41662,
+    "bytes": 42989,
     "raises": [
       {
         "from": 22672,
@@ -346,6 +346,12 @@
         "to": 41662,
         "reason": "the prove triage section in docs/prove.md (issue #728); docs/skills.md shrank on the retirement, re-derived on the merged tree after #769 landed",
         "issue": "#728"
+      },
+      {
+        "from": 41662,
+        "to": 42989,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
       }
     ]
   },
@@ -508,6 +514,12 @@
         "to": 29106,
         "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
         "issue": "#725"
+      },
+      {
+        "from": 28489,
+        "to": 29004,
+        "reason": "Issue #778: the registration paragraph in docs/skills.md's Adding-a-skill section denominates the new standing check \u2014 deliberate growth of the skills doc by the build that adds the law, re-derived at landing on the merged tree",
+        "issue": "#778"
       }
     ]
   },
