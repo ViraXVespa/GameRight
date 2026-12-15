@@ -4,10 +4,10 @@ state, and the next-job routing (issue #275).
 
 The sibling toolsets bot-status reads lazily (the Godot toolset
 for dupes / script-cap, the doc toolset for the code map and
-the task queue) are stubbed in sys.modules, the same seam
-test_prove.py uses for the prove umbrella, so these tests run
-identically in this package's independence leg (where those
-toolsets are genuinely absent) and in the full-install job.
+the task queue) are stubbed in sys.modules, the same seam the
+prove umbrella's own tests use, so these tests run identically
+in this package's independence leg (where those toolsets are
+genuinely absent) and in the full-install job.
 """
 import json
 import subprocess
