@@ -1103,7 +1103,15 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 40614
+    "bytes": 41794,
+    "raises": [
+      {
+        "from": 40614,
+        "to": 41794,
+        "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
+        "issue": "#561"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/botstatus.py",
@@ -1251,7 +1259,15 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
-    "bytes": 16143
+    "bytes": 16458,
+    "raises": [
+      {
+        "from": 16143,
+        "to": 16458,
+        "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
+        "issue": "#561"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/loadgraph.py",
@@ -1343,7 +1359,15 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_file_cap.py",
-    "bytes": 59172
+    "bytes": 61713,
+    "raises": [
+      {
+        "from": 59172,
+        "to": 61713,
+        "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
+        "issue": "#561"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/tests/test_parser_equivalence.py",
