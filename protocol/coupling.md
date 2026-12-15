@@ -35,3 +35,13 @@ setup` — and `python3 tools/coupling.py status` reads the
 coupling's state. The pattern's guards, the CI form, and the
 instantiation roster live in the pattern's home and are not
 restated here.
+
+## Environment note
+
+On hosts whose git is wrapped (the hub VM's agent shells force
+`core.hooksPath=/dev/null` for plain invocations and quarantine
+repo-local config keys), the hooks fire through the caller's
+lever — `git -c core.hooksPath=.githooks pull` — and partner
+resolution rides the declared sibling default. The pattern's
+home denominates this in full; on an ordinary clone the one-time
+config suffices as written.
