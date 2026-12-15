@@ -103,7 +103,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 87306,
+    "bytes": 87214,
     "raises": [
       {
         "from": 35011,
