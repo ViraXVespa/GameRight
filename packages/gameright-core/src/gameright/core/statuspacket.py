@@ -1214,13 +1214,27 @@ def about_lines() -> list[str]:
     ``requesters`` line (the manual carries
     the checkouts shape in full), and the
     ``mode`` line's article is spent with it.
+    The line and bytes ``closure-sweep``'s
+    entry costs (issue #638) are paid from the
+    ``repos`` line below, whose explanation now
+    rides the ``requesters`` line as a clause
+    (the checkouts fold's own species; the
+    manual carries the pool's shape in full),
+    from the new entry's own compressed help
+    (the manual carries the sweep's full
+    account), from short trims of the ``mode``
+    and ``read`` lines below, and from sibling
+    helps whose detail the manual carries in
+    full (claim's re-read clause and Row
+    parenthetical, gates-check's defect
+    enumeration, receipts-draft's mechanical,
+    orient's source participle).
     The budget is spent deliberately, never silently."""
     return [
         *CONFIG_EXAMPLE.splitlines(),
-        "mode — rolling keeps one status-packet.json; archive keeps one stamped file per run.",
-        "read — where roadmaps are read from: checkout (the default) reads the checkouts: copy; github reads the repo's default branch through gh. Either level may declare it; --read overrides one run.",
-        "repos — the default pool the default requester watches, as a flow list or one `- owner/name` line each (design/status.yaml: block style, no YAML library, optional). The example declares none; the pool it shows is its hub profile's.",
-        "requesters — saved profiles: a profile declares only its own mode, repos and/or read; --requester <name> selects one. A profile's pool may name repos outside the default pool; a tree may carry several profiles. Either level may declare the report wiring: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:/receipts:, and signal: (shadow or binding); checkouts: owner/name → a checkout's path.",
+        "mode — rolling keeps one packet file; archive one stamped file per run.",
+        "read — checkout (the default) reads the checkouts: copy; github reads the default branch through gh. Either level may declare it; --read overrides one run.",
+        "requesters — saved profiles: a profile declares only its own mode, repos and/or read; --requester <name> selects one. A profile's pool may name repos outside the default pool; a tree may carry several profiles. repos: names the default pool (a flow list or one `- owner/name` line each; block style, no YAML library, optional) — the example declares none; its pool is the hub profile's. Either level may declare: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:/receipts:, and signal: (shadow or binding); checkouts: owner/name → a checkout's path.",
     ]
 
 

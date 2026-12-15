@@ -1435,7 +1435,9 @@ class ConfigExampleTests(unittest.TestCase):
         # The example declares no top-level repos either
         # (its line paid for claim's about entry, issue
         # #681); the default pool's shape is stated in
-        # words on the about output's repos line, and an
+        # words on the about output's requesters line
+        # (the repos key's own line paid for the
+        # closure-sweep entry, issue #638), and an
         # unconfigured requester below watches the empty
         # default pool the example leaves.
         self.assertEqual(config.repos, [])
@@ -1483,8 +1485,12 @@ class ConfigExampleTests(unittest.TestCase):
         # line paid for the merged meeting of the
         # receipts-draft and scripture-check entries,
         # issues #677 and #675; the manual carries the
-        # checkouts shape in full).
-        for key in ("mode", "read", "repos", "requesters"):
+        # checkouts shape in full). The repos key's
+        # explanation rides the same line the same way
+        # (its dedicated line paid for the closure-sweep
+        # entry, issue #638; the manual carries the
+        # pool's shape in full).
+        for key in ("mode", "read", "requesters"):
             self.assertTrue(
                 any(line.startswith(f"{key} —") for line in out.buffered),
                 f"about output explains {key}",

@@ -286,7 +286,11 @@ ACCESS: dict[str, object] = {
     # nothing either. The scripture-check run reads
     # the ruling records and the sources their quoted
     # spans cite, and writes nothing either. The
-    # lag-check run reads the
+    # closure-sweep run reads the named issue's board
+    # record, its cross-references and every linked
+    # item's state, and writes nothing either — the
+    # gate is consulted, the close is not performed.
+    # The lag-check run reads the
     # surfaces it is named and writes nothing either.
     # The orient run reads the tree's declared sources
     # (its changelog, its landing declaration, its prove
@@ -306,6 +310,7 @@ ACCESS: dict[str, object] = {
     "status bot-status": lambda a: not _flag(a, "dry_run"),
     "status claims-check": "read",
     "status claim": "write",
+    "status closure-sweep": "read",
     "status decisions-check": "read",
     "status scripture-check": "read",
     "status dispatch": "read",
