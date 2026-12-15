@@ -51,6 +51,7 @@ def decode_frames(path: Path, width: int, height: int):
          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     index = 0
+    err = b""
     try:
         while True:
             buf = proc.stdout.read(fsz)
@@ -62,9 +63,17 @@ def decode_frames(path: Path, width: int, height: int):
         if proc.stdout is not None:
             proc.stdout.close()
         proc.wait()
+        if proc.stderr is not None:
+            # stderr is drained and closed here, at the source, on
+            # every path — success, failure, and a consumer
+            # abandoning the generator alike. Left open it surfaced
+            # downstream as an unclosed-file ResourceWarning naming
+            # the consumer's line, not this one (issue #698).
+            err = proc.stderr.read() or b""
+            proc.stderr.close()
     if proc.returncode != 0:
-        err = (proc.stderr.read() or b"").decode(errors="replace")
-        last = (err.strip().splitlines() or ["?"])[-1]
+        last = (err.decode(errors="replace").strip().splitlines()
+                or ["?"])[-1]
         raise ClipError(f"ffmpeg could not decode {path}: {last}")
 
 

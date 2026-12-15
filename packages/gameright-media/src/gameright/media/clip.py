@@ -652,7 +652,7 @@ def change_box(before: Path, after: Path, samples: int = 6, floor: float = 3.0):
             t = dur * (k + 0.5) / samples
             x = _frame(before, t, Path(td) / ("a%d.png" % k))
             y = _frame(after, t, Path(td) / ("b%d.png" % k)).resize(x.size)
-            g = list(ImageChops.difference(x, y).convert("L").resize((gw, gh), Image.BOX).getdata())
+            g = list(ImageChops.difference(x, y).convert("L").resize((gw, gh), Image.BOX).get_flattened_data())
             cut = max(floor, 3.0 * min(sorted(g)[len(g) // 2], 2.5 * floor / 3.0))
             for n, v in enumerate(g):
                 hits[n] += 1 if v > cut else 0

@@ -156,7 +156,7 @@ class TestLetter(PanelBookFixture):
                            load_lettering(fit)["1"], fonts, panel="1")
         # No white box pixel reaches past the fit box's right edge.
         region = img.crop((40 + 220, 30, 640, 100))
-        self.assertNotIn((255, 255, 255), list(region.getdata()))
+        self.assertNotIn((255, 255, 255), list(region.get_flattened_data()))
         nofit = self._json("nofit.json", {
             "1": [{"text": "Far too much text for a stamp-sized box.",
                    "kind": "caption", "pos": [40, 30], "fit": [40, 24]}]})

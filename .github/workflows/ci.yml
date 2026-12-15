@@ -363,11 +363,142 @@ jobs:
             echo "::error::Suite derivation failed; no suites ran."
             exit 1
           fi
+          # The warnings dedupe (issue #698): each suite's output
+          # streams through a filter that lifts warning blocks out
+          # of the stream and counts them; the step's end prints
+          # every distinct warning once, with its count. The filter
+          # and the summary live below as heredocs, beside the
+          # derivation script above.
+          cat > "$RUNNER_TEMP/dedupe-warnings.py" <<'PYEOF'
+          import json
+          import re
+          import sys
+
+          # A suite's warnings are printed by the default warning
+          # machinery once per emission: the same deprecated call in
+          # a hot path prints once per test that reaches it, and a
+          # real signal drowns in its own repetitions. This filter
+          # sits in the aggregation only — the suites' own code and
+          # test output are untouched, and no warning is suppressed
+          # at its source: a warning still fires; it is counted here
+          # and denominated once in the step's summary instead of
+          # repeated. A warning block is the warning line (which the
+          # test progress dots may be glued to), the source excerpt
+          # line under it, and — for a ResourceWarning printed
+          # without tracemalloc — its standing companion line. The
+          # excerpt is verified against the source file it names
+          # before it is lifted, so a line of genuine output that
+          # merely follows a warning is never eaten.
+
+          WARNING_LINE = re.compile(
+              r"^(?P<prefix>.*?)"
+              r"(?P<where>/\S+\.py:\d+): "
+              r"(?P<category>(?:\w+\.)*\w*Warning): "
+              r"(?P<message>.*)$"
+          )
+          TRACEMALLOC_LINE = (
+              "ResourceWarning: Enable tracemalloc to get the object "
+              "allocation traceback"
+          )
+
+          _source_cache = {}
+
+
+          def is_excerpt(candidate, where):
+              path, _, lineno = where.rpartition(":")
+              if path not in _source_cache:
+                  try:
+                      with open(path, encoding="utf-8") as fh:
+                          _source_cache[path] = fh.readlines()
+                  except OSError:
+                      _source_cache[path] = []
+              lines = _source_cache[path]
+              try:
+                  return lines[int(lineno) - 1].strip() == candidate.strip()
+              except (IndexError, ValueError):
+                  return False
+
+
+          def main():
+              counts = open(sys.argv[1], "a", encoding="utf-8")
+              stream = iter(sys.stdin)
+              pending = []
+
+              def next_line():
+                  if pending:
+                      return pending.pop()
+                  return next(stream, "")
+
+              line = next_line()
+              while line:
+                  match = WARNING_LINE.match(line.rstrip("\n"))
+                  if match is None:
+                      sys.stdout.write(line)
+                      sys.stdout.flush()
+                      line = next_line()
+                      continue
+                  if match.group("prefix"):
+                      sys.stdout.write(match.group("prefix"))
+                      sys.stdout.flush()
+                  counts.write(json.dumps({
+                      "where": match.group("where"),
+                      "category": match.group("category"),
+                      "message": match.group("message"),
+                  }, sort_keys=True) + "\n")
+                  counts.flush()
+                  following = next_line()
+                  if (following.startswith("  ")
+                          and is_excerpt(following, match.group("where"))):
+                      following = next_line()
+                  # The line after a block is reprocessed through
+                  # the loop, never written blind: it may itself be
+                  # a warning (two warnings can stand back to back),
+                  # and only the tracemalloc companion is swallowed.
+                  if following and \
+                          following.rstrip("\n") != TRACEMALLOC_LINE:
+                      pending.append(following)
+                  line = next_line()
+              counts.close()
+
+
+          main()
+          PYEOF
+          cat > "$RUNNER_TEMP/warnings-summary.py" <<'PYEOF'
+          import json
+          import sys
+          from pathlib import Path
+
+          # The denominated end of the warnings dedupe (issue #698):
+          # every distinct warning the suites emitted, printed once,
+          # with the count of its emissions across all suites.
+          counts = {}
+          order = []
+          path = Path(sys.argv[1])
+          if path.is_file():
+              for line in path.read_text(encoding="utf-8").splitlines():
+                  if not line.strip():
+                      continue
+                  item = json.loads(line)
+                  key = (item["where"], item["category"], item["message"])
+                  if key not in counts:
+                      order.append(key)
+                      counts[key] = 0
+                  counts[key] += 1
+          print("---- warnings summary ----")
+          if not order:
+              print("Warnings: none.")
+          for where, category, message in order:
+              print(f"{where}: {category}: {message} "
+                    f"(x{counts[(where, category, message)]})")
+          PYEOF
+          : > "$RUNNER_TEMP/warning-counts.jsonl"
           failed=""
           run_suite() {
             echo "::group::Suite: $1 ($2)"
-            python3 -m unittest discover -s "$2"
-            rc=$?
+            python3 -m unittest discover -s "$2" 2>&1 | \
+              python3 "$RUNNER_TEMP/dedupe-warnings.py" \
+                "$RUNNER_TEMP/warning-counts.jsonl"
+            rc=${PIPESTATUS[0]}
             echo "::endgroup::"
             if [ $rc -ne 0 ]; then
               echo "SUITE FAIL: $1"
@@ -383,6 +514,8 @@ jobs:
           while IFS=$'\t' read -r suite_name suite_dir; do
             run_suite "$suite_name" "$suite_dir" < /dev/null
           done < "$RUNNER_TEMP/suite-order.txt"
+          python3 "$RUNNER_TEMP/warnings-summary.py" \
+            "$RUNNER_TEMP/warning-counts.jsonl"
           echo "---- suite summary ----"
           if [ -n "$failed" ]; then
             echo "::error::Failing suites: $failed"
