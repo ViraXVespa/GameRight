@@ -1025,7 +1025,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13371,
+    "bytes": 13419,
     "raises": [
       {
         "from": 12127,
@@ -1140,6 +1140,12 @@
         "to": 13371,
         "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
         "issue": "#675"
+      },
+      {
+        "from": 13371,
+        "to": 13419,
+        "reason": "the federation surface list gains the closure-sweep entry (#638)",
+        "issue": "#638"
       }
     ]
   },
