@@ -203,7 +203,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowprove.py",
-    "bytes": 37092,
+    "bytes": 43628,
     "raises": [
       {
         "from": null,
@@ -216,6 +216,12 @@
         "to": 37092,
         "reason": "Merge of origin/main (PR #632, issue #611) into #615: the two branches banked disjoint file-cap growth; the merged baseline is re-derived by the check's own save over the merged tree",
         "issue": "#615"
+      },
+      {
+        "from": 37092,
+        "to": 43628,
+        "reason": "issue #658 binds the landing-check half into flow prove: flowprove.py and its test rig grow by the binding and its four acceptance fixtures",
+        "issue": "#658"
       }
     ]
   },
@@ -503,7 +509,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuslanding.py",
-    "bytes": 19585,
+    "bytes": 31361,
     "raises": [
       {
         "from": null,
@@ -516,6 +522,12 @@
         "to": 19585,
         "reason": "issue #597: the subset scan's per-reader remedy parameter and its docstring, the landing docstring correction, and the two regression tests",
         "issue": "#597"
+      },
+      {
+        "from": 19585,
+        "to": 31361,
+        "reason": "issue #659: the landing coverage read and the direct: grammar land in statuslanding.py, with their fixtures in its test file",
+        "issue": "#659"
       }
     ]
   },
@@ -525,13 +537,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusorient.py",
-    "bytes": 22482,
+    "bytes": 22491,
     "raises": [
       {
         "from": null,
         "to": 22482,
         "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
         "issue": "#615"
+      },
+      {
+        "from": 22482,
+        "to": 22491,
+        "reason": "issue #659: the landing coverage read and the direct: grammar land in statuslanding.py, with their fixtures in its test file",
+        "issue": "#659"
       }
     ]
   },
@@ -757,7 +775,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowprove.py",
-    "bytes": 18877,
+    "bytes": 23995,
     "raises": [
       {
         "from": null,
@@ -770,6 +788,12 @@
         "to": 18877,
         "reason": "GUIP S5 (issue #552): the flowprove rig gains the core-only skip gate the package-independence leg requires \u2014 the umbrella names its judging install from installed distributions, so the test stands down where the prove toolset is not installed",
         "issue": "#552"
+      },
+      {
+        "from": 18877,
+        "to": 23995,
+        "reason": "issue #658 binds the landing-check half into flow prove: flowprove.py and its test rig grow by the binding and its four acceptance fixtures",
+        "issue": "#658"
       }
     ]
   },
@@ -949,7 +973,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statuslanding.py",
-    "bytes": 16637,
+    "bytes": 25809,
     "raises": [
       {
         "from": null,
@@ -962,6 +986,12 @@
         "to": 16637,
         "reason": "issue #597: the subset scan's per-reader remedy parameter and its docstring, the landing docstring correction, and the two regression tests",
         "issue": "#597"
+      },
+      {
+        "from": 16637,
+        "to": 25809,
+        "reason": "issue #659: the landing coverage read and the direct: grammar land in statuslanding.py, with their fixtures in its test file",
+        "issue": "#659"
       }
     ]
   },
