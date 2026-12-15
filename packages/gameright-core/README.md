@@ -21,6 +21,13 @@ ships the `gameright` command (and its `gr` alias).
 - `gameright.core.contract` — the tool contract kit: bounded stdout,
   the machine-readable `RESULT` line, and the exit-code convention
   every GameRight command talks to its caller with.
+- `gameright.core.outputstore` — the output store behind the
+  contract's short-output surface: a body that exceeds the budget
+  is stored whole under `_logs/output-store`, the caller is served
+  the head, the denominated verdict lines and the tail, and
+  `gameright look output` pages or searches the whole by its
+  handle. A cache — deletable, never the source of a fact — with
+  retention by count and total size.
 - `gameright.core.generate` — renders the MCP tool list and the
   catalog from the registry (`python -m gameright.core.generate`,
   `--check` fails if a committed surface is stale).

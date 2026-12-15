@@ -17,11 +17,10 @@ from __future__ import annotations
 import argparse
 import importlib
 import sys
-from datetime import datetime
 from pathlib import Path
 from typing import TextIO
 
-from . import __version__, contract, judge
+from . import __version__, contract, judge, outputstore
 from .registry import (
     GROUP_NAMES,
     Arg,
@@ -167,8 +166,11 @@ def main(
     command = registry.get(args.group, args.command)
     handler = _resolve_handler(command)
     root = log_root if log_root is not None else Path.cwd() / "_logs"
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    overflow = root / f"{command.group}-{command.name}" / f"{stamp}.txt"
+    # An over-budget body is stored whole in the output store under
+    # the log root (issue #744): the caller is served the head, the
+    # verdict lines and the tail, and pages the whole by the note's
+    # handle (`gameright look output`).
+    store = outputstore.OutputStore(root / outputstore.STORE_DIRNAME)
 
     # The handler runs through the judging-installs gate
     # (judge.dispatch, issue #515): a prove-group verdict names the
@@ -180,4 +182,4 @@ def main(
         ctx = Context(command, args, out, registry)
         return judge.dispatch(command, handler, ctx)
 
-    return contract.run(body, stream=stream, overflow_path=overflow)
+    return contract.run(body, stream=stream, store=store, label=command.id)

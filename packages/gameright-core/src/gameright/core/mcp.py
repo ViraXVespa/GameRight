@@ -60,9 +60,10 @@ import json
 import sys
 import traceback
 import weakref
+from pathlib import Path
 from typing import TextIO
 
-from . import __version__, contract, generate, judge
+from . import __version__, contract, generate, judge, outputstore
 from .registry import Command, Context, Registry
 
 PROTOCOL_VERSION = "2024-11-05"
@@ -122,6 +123,7 @@ ACCESS: dict[str, object] = {
     "look context": "read",
     "look facade": "read",
     "look func": "read",
+    "look output": "read",
     "look route": "read",
     "look scenes": "read",
     "look scripts": "read",
@@ -538,9 +540,12 @@ def _dispatch(registry: Registry, command: Command, arguments: dict) -> dict:
         return judge.dispatch(command, handler, ctx)
 
     # The reporter writes to the buffer; stray prints land there too,
-    # never on the protocol stream.
+    # never on the protocol stream. An over-budget body is stored
+    # whole in the output store (issue #744), as on the CLI door —
+    # before the store, this door truncated the overflow away.
+    store = outputstore.OutputStore(outputstore.store_dir(Path.cwd()))
     with contextlib.redirect_stdout(buffer):
-        code = contract.run(body, stream=buffer)
+        code = contract.run(body, stream=buffer, store=store, label=command.id)
     text = buffer.getvalue()
     result: dict = {"content": [{"type": "text", "text": text}]}
     if code != 0:

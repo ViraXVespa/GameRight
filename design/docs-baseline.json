@@ -199,7 +199,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 24722,
+    "bytes": 25020,
     "raises": [
       {
         "from": 15484,
@@ -284,6 +284,12 @@
         "to": 24722,
         "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
         "issue": "#739"
+      },
+      {
+        "from": 24722,
+        "to": 25020,
+        "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
+        "issue": "#744"
       }
     ]
   },
@@ -569,7 +575,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 29980,
+    "bytes": 31030,
     "raises": [
       {
         "from": null,
@@ -720,12 +726,18 @@
         "to": 29980,
         "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
         "issue": "#782"
+      },
+      {
+        "from": 29980,
+        "to": 31030,
+        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+        "issue": "#743"
       }
     ]
   },
  {
     "path": "docs/status.md",
-    "bytes": 106682,
+    "bytes": 108053,
     "raises": [
       {
         "from": 63392,
@@ -840,6 +852,12 @@
         "to": 106682,
         "reason": "docs/status.md gains the body-scan section; ROADMAP.md gains this build's roadmap item render",
         "issue": "#787"
+      },
+      {
+        "from": 106682,
+        "to": 108053,
+        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+        "issue": "#743"
       }
     ]
   },

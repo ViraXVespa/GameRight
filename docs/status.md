@@ -1863,7 +1863,7 @@ itself. The bundle is a read, never a file: it is
 derived at the run that asks, so it cannot freeze the
 way a hand-maintained copy does.
 
-The bundle carries three sections, each in one of
+The bundle carries four sections, each in one of
 three states. A section is **read** when its declared
 source stands and parses; **undeclared** when the
 tree declares no such source — a named absence, never
@@ -1873,7 +1873,7 @@ cannot be read or parsed, its problems named. The
 run's own state follows: **served** (at least one
 section read, none unreadable) passes; **defective**
 (any declared source unreadable) fails; and a tree
-declaring none of the three sources is **refused**
+declaring none of the four sources is **refused**
 outright — there is no orientation to serve, and an
 empty bundle never passes vacuously.
 
@@ -1916,6 +1916,34 @@ empty bundle never passes vacuously.
   rules in force are the prove package's own, cited
   to their module, never copied into the bundle —
   a copy would drift from the rules it cites.
+- **The rulings governing the point of work**, from
+  the tree's decision record at
+  `design/rulings.jsonl` (issue #743): one JSON
+  record per ruling, each denominated with its text,
+  its author, the date it was recorded and the
+  source it was recorded at, standing in a lifecycle
+  — standing, proposed, retired (with its why kept),
+  or superseded (by the chain the records name).
+  Records scope by path glob and by surface
+  (`issue:<n>`, `command:<words>`, `skill:<name>`).
+  The section serves the standing rulings governing
+  the paths and surfaces the caller names with
+  `--path` / `--surface` — the whole tree's governing
+  set when it names none — ranked most specific
+  scope first, newest first within a tie (the one
+  straight borrow from Atlas ADE, whose hook briefing
+  proved the order). There is no count cap: a
+  briefing budget in bytes holds what the ranking
+  puts first, and the overflow is named by id, never
+  silently cut. Proposed, retired and superseded
+  rulings govern nothing and are counted, not served
+  as rules. A ruling due for review is named beside
+  the set: due when its governed files have moved
+  since its last review (read from the tree's git
+  history at the run) or when a review date it
+  carries has passed — and where git cannot be read,
+  the movement read is named unavailable rather than
+  read as stillness.
 
 `--json` prints the bundle itself as JSON instead of
 the prose rendering, for a brief or a packet to carry
