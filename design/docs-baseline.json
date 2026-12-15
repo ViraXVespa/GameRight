@@ -118,6 +118,18 @@
         "issue": "#733"
       },
       {
+        "from": 20321,
+        "to": 20819,
+        "reason": "docs/status.md gains the body-scan section; ROADMAP.md gains this build's roadmap item render",
+        "issue": "#787"
+      },
+      {
+        "from": 20819,
+        "to": 20840,
+        "reason": "ROADMAP.md re-rendered on the published judge's stored-state basis for this cycle; the merged source's counts text measures above either landing's recorded claim",
+        "issue": "#787"
+      },
+      {
         "from": 19349,
         "to": 19924,
         "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
@@ -134,18 +146,6 @@
         "to": 21013,
         "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
         "issue": "#732"
-      },
-      {
-        "from": 20321,
-        "to": 20819,
-        "reason": "docs/status.md gains the body-scan section; ROADMAP.md gains this build's roadmap item render",
-        "issue": "#787"
-      },
-      {
-        "from": 20819,
-        "to": 20840,
-        "reason": "ROADMAP.md re-rendered on the published judge's stored-state basis for this cycle; the merged source's counts text measures above either landing's recorded claim",
-        "issue": "#787"
       },
       {
         "from": 21013,
@@ -583,15 +583,15 @@
       },
       {
         "from": 29004,
-        "to": 29081,
-        "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
-        "issue": "#783"
-      },
-      {
-        "from": 29004,
         "to": 29380,
         "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 29004,
+        "to": 29081,
+        "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
+        "issue": "#783"
       },
       {
         "from": 29380,
