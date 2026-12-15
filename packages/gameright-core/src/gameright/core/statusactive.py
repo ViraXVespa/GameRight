@@ -29,8 +29,12 @@ The PR half is the named simplification: a claim kept alive
 only by a PR, with no comment activity inside 48 hours,
 reads as lapsed here — PR linkage is the claims ledger's
 computation (incorporation step 3), not this check's. A
-holder's release comment is likewise not parsed; the claim
-reads live until it lapses.
+holder's release is likewise not parsed here: the
+release grammar stands in the claims ledger since issue
+#681, and this check — which asks only whether a stream
+has shown live work — still reads the released claim
+live until it lapses. The exact reader is the ledger;
+this reader stays loose, and says so.
 
 The check runs inside ``status report``'s code path — the
 report passes the block's entries to the packet build, which

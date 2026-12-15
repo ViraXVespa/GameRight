@@ -85,7 +85,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 75510,
+    "bytes": 77488,
     "raises": [
       {
         "from": 35011,
@@ -236,6 +236,12 @@
         "to": 75510,
         "reason": "Issue #676 adds the sweep group: its command definition (definitions.py), its MCP classification (mcp.py), and the federation surface pins (test_federation.py) grow by the new surface they carry.",
         "issue": "#676"
+      },
+      {
+        "from": 75510,
+        "to": 77488,
+        "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
+        "issue": "#681"
       }
     ]
   },
@@ -353,7 +359,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 35081,
+    "bytes": 35252,
     "raises": [
       {
         "from": 31698,
@@ -444,6 +450,12 @@
         "to": 35081,
         "reason": "Issue #676 adds the sweep group: its command definition (definitions.py), its MCP classification (mcp.py), and the federation surface pins (test_federation.py) grow by the new surface they carry.",
         "issue": "#676"
+      },
+      {
+        "from": 35081,
+        "to": 35252,
+        "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
+        "issue": "#681"
       }
     ]
   },
@@ -581,7 +593,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusactive.py",
-    "bytes": 21896
+    "bytes": 22120,
+    "raises": [
+      {
+        "from": 21896,
+        "to": 22120,
+        "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
+        "issue": "#681"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusbullets.py",
@@ -597,13 +617,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
-    "bytes": 31051,
+    "bytes": 39398,
     "raises": [
       {
         "from": 28601,
         "to": 31051,
         "reason": "issue #680: the per-repo claims mode \u2014 config parsing in statuspacket.py, the ledger's off handling in statusclaims.py, and its tests",
         "issue": "#680"
+      },
+      {
+        "from": 31051,
+        "to": 39398,
+        "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
+        "issue": "#681"
       }
     ]
   },
@@ -677,7 +703,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 108209,
+    "bytes": 109292,
     "raises": [
       {
         "from": 98532,
@@ -708,6 +734,12 @@
         "to": 108209,
         "reason": "issue #680: the per-repo claims mode \u2014 config parsing in statuspacket.py, the ledger's off handling in statusclaims.py, and its tests",
         "issue": "#680"
+      },
+      {
+        "from": 108209,
+        "to": 109292,
+        "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
+        "issue": "#681"
       }
     ]
   },
@@ -725,13 +757,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusreport.py",
-    "bytes": 22496,
+    "bytes": 22570,
     "raises": [
       {
         "from": 22064,
         "to": 22496,
         "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
         "issue": "#566"
+      },
+      {
+        "from": 22496,
+        "to": 22570,
+        "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
+        "issue": "#681"
       }
     ]
   },
@@ -885,7 +923,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13205,
+    "bytes": 13237,
     "raises": [
       {
         "from": 12127,
@@ -970,6 +1008,12 @@
         "to": 13205,
         "reason": "Issue #676 adds the sweep group: its command definition (definitions.py), its MCP classification (mcp.py), and the federation surface pins (test_federation.py) grow by the new surface they carry.",
         "issue": "#676"
+      },
+      {
+        "from": 13205,
+        "to": 13237,
+        "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
+        "issue": "#681"
       }
     ]
   },
@@ -1269,7 +1313,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 56531,
+    "bytes": 56888,
     "raises": [
       {
         "from": 55822,
@@ -1282,6 +1326,12 @@
         "to": 56531,
         "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
         "issue": "#615"
+      },
+      {
+        "from": 56531,
+        "to": 56888,
+        "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
+        "issue": "#681"
       }
     ]
   },
