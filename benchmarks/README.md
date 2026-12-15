@@ -590,15 +590,6 @@ canonical prompt and adoption guide (0.1.1). Until it is published, the
 suite is complete but unrun — which is why the results record starts
 empty.
 
-**Authorization for subject-tree work (owner's ruling, 2026-12-09).**
-The project owner's standing local-work authorization extends to this
-suite's prescribed subject trees generally — the pinned subject clones
-the protocol itself prescribes, in the benchmark work area. Work inside
-those trees (setup sessions, job runs, checks) does not need a fresh
-ruling per tree or per cell, and an execution-risk flag on a subject
-tree does not stop benchmark work there. Recorded here so the next
-worker doesn't re-ask it; the ruling is also recorded on #190.
-
 **The full tier's definition tightened after the first trials
 (2026-12-08).** The recorded full-tier setup of the open-rpg-guard
 subject authored the design surfaces (routes, code map) but

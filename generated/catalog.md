@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 122 commands · sha256: 8890f3c60b2412a78a6aa9ec38c84d22854d82d59ce95c6ed1197981e5f8080e
+Producer: gameright 0.3.2 · registry: 122 commands · sha256: 56525df0778dafad1bedd87924505743a286c6ebfc311d70d3edcb92bed09fe0
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1015,7 +1015,7 @@ Arguments:
 - `--root` (option, str) — Repo tree to work on (default: the project tree the working directory is in).
 - `--diff` (option, str) — File holding `git diff --name-status` output for the change set (check only).
 - `--range` (option, str) — Git range to diff for the change set, e.g. origin/main...HEAD (check only).
-- `--base-ref` (option, str) — Git ref the change set is measured against; base entries and changelog are read from it (check only).
+- `--base-ref` (option, str) — Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), or `next` derives against its pending pool and changelog instead of this tree's alone (next).
 - `--date` (option, str) — Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today).
 - `--dry-run` (flag) — Preview the assembled release without writing anything (assemble only).
 

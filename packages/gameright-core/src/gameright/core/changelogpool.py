@@ -19,6 +19,16 @@ The mode is declared in ``changelog/mode`` beside the changelog
 unreadable declaration is a problem to name, never a silent fall
 back. Migration keeps existing pools' names (the chain starts
 from a pooled pool's derived version — see ``chain_head``).
+
+A derivation reads one pool, and a pool read from one tree
+cannot see entries standing on other in-flight branches: under
+the sequential mode those entries renumber the chain when they
+land, so a label derived from a stale pool is wrong by
+construction (issue #564). The surfaces that derive therefore
+name the pool they read: ``next`` and the change check anchor
+to a base ref's pool with ``--base-ref`` — the base the check
+judges a change set against — and every derivation states its
+scope where it prints its answer.
 """
 from __future__ import annotations
 

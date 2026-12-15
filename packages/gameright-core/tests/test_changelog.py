@@ -1402,6 +1402,134 @@ class GitRefusalTests(unittest.TestCase):
             self.assertEqual(cs.base, cl.Version(0, 1, 0))
 
 
+class AnchoredNextTests(unittest.TestCase):
+    """Issue #564: ``next --base-ref`` derives against the ref's
+    pool — the same base the change check judges against — instead
+    of this tree's pool alone, and every ``next`` names the pool
+    it read, in its lines and its RESULT fields."""
+
+    def _git(self, root: Path, *args: str) -> None:
+        subprocess.run(
+            ["git", "-C", str(root), *args], check=True, capture_output=True
+        )
+
+    def _commit(self, root: Path, message: str) -> None:
+        self._git(root, "add", "-A")
+        self._git(
+            root, "-c", "user.email=test@example.com", "-c", "user.name=Test",
+            "commit", "-qm", message,
+        )
+
+    def _next(self, root: Path, *extra: str):
+        stream = io.StringIO()
+        code = cli.main(
+            ["doc", "changelog", "next", "--root", str(root), *extra],
+            stream=stream,
+        )
+        return code, stream.getvalue()
+
+    def _repo_with_invisible_base_entry(self, tmp: str) -> Path:
+        """A sequential repo whose base ref carries a pending entry
+        the working tree cannot see: the entry landed in a commit
+        after the working tree's checkout point, so its file stands
+        in the ref's tree only."""
+        root = make_repo(Path(tmp), {"0.1.1-first.md": ENTRY_PATCH_QUIET})
+        self._git(root, "init", "-q")
+        self._commit(root, "the author's checkout point")
+        (root / "changelog" / "unreleased" / "0.1.2-second.md").write_text(
+            ENTRY_PATCH_QUIET, encoding="utf-8"
+        )
+        self._commit(root, "an entry lands on the base")
+        self._git(root, "branch", "base")
+        self._git(root, "checkout", "-q", "HEAD~1")
+        return root
+
+    def test_next_unanchored_names_its_blindness(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.1.1-first.md": ENTRY_PATCH_QUIET})
+            code, out = self._next(root)
+            self.assertEqual(code, 0, out)
+            self.assertIn("next version: 0.1.1", out)
+            self.assertIn("scope: derived from this tree's pool only", out)
+            self.assertIn("renumber the chain", out)
+            self.assertIn("--base-ref <ref>", out)
+            self.assertIn("base_ref=none", out)
+
+    def test_next_anchored_reads_the_base_refs_pool(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._repo_with_invisible_base_entry(tmp)
+            # The premise: the base's second entry is not in this tree.
+            self.assertFalse(
+                (root / "changelog" / "unreleased" / "0.1.2-second.md").exists()
+            )
+            code, out = self._next(root)
+            self.assertEqual(code, 0, out)
+            self.assertIn("next version: 0.1.1", out)  # the tree alone
+            code, out = self._next(root, "--base-ref", "base")
+            self.assertEqual(code, 0, out)
+            self.assertIn("base: 0.1.0 (from CHANGELOG.md at base)", out)
+            self.assertIn("pending entries: 2 (2 at base, 0 in this tree only)", out)
+            self.assertIn("next version: 0.1.2", out)
+            self.assertIn("scope: derived from the pool at base", out)
+            self.assertIn("base_ref=base", out)
+
+    def test_next_anchored_joins_the_trees_own_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._repo_with_invisible_base_entry(tmp)
+            (root / "changelog" / "unreleased" / "0.1.3-third.md").write_text(
+                ENTRY_PATCH_QUIET, encoding="utf-8"
+            )
+            code, out = self._next(root, "--base-ref", "base")
+            self.assertEqual(code, 0, out)
+            self.assertIn("pending entries: 3 (2 at base, 1 in this tree only)", out)
+            self.assertIn("next version: 0.1.3", out)
+
+    def test_next_anchored_pooled_derives_from_the_base_pool(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.1.1-local.md": ENTRY_PATCH_QUIET})
+            (root / "changelog" / "mode").write_text(
+                "mode: pooled\n", encoding="utf-8"
+            )
+            self._git(root, "init", "-q")
+            self._commit(root, "the author's checkout point")
+            (root / "changelog" / "unreleased" / "0.2.0-landed.md").write_text(
+                ENTRY_MINOR_SHIP, encoding="utf-8"
+            )
+            self._commit(root, "a minor entry lands on the base")
+            self._git(root, "branch", "base")
+            self._git(root, "checkout", "-q", "HEAD~1")
+            code, out = self._next(root)
+            self.assertEqual(code, 0, out)
+            self.assertIn("next version: 0.1.1", out)  # this tree's patch only
+            code, out = self._next(root, "--base-ref", "base")
+            self.assertEqual(code, 0, out)
+            self.assertIn("next version: 0.2.0", out)  # the base's minor governs
+
+    def test_next_base_ref_unreadable_refused_plainly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.1.1-first.md": ENTRY_PATCH_QUIET})
+            self._git(root, "init", "-q")
+            self._commit(root, "fixture")
+            code, out = self._next(root, "--base-ref", "deadbeef")
+            self.assertEqual(code, 1)
+            self.assertNotIn("Traceback", out)
+            self.assertIn("git could not read the base ref 'deadbeef'", out)
+            self.assertIn("RESULT FAIL", out)
+
+    def test_gather_records_the_ref_and_its_invisible_entries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._repo_with_invisible_base_entry(tmp)
+            cs = cl.gather_changeset(root, "", "base")
+            self.assertEqual(cs.base_ref, "base")
+            self.assertEqual(
+                [e.name for e in cs.base_pending],
+                ["0.1.1-first.md", "0.1.2-second.md"],
+            )
+            # Control: no ref, no anchor recorded.
+            cs = cl.gather_changeset(root, "", None)
+            self.assertIsNone(cs.base_ref)
+
+
 class GitBaseTests(unittest.TestCase):
     def test_changelog_record_governs_base_over_tags(self):
         # A tag larger than the changelog's newest heading does not pull

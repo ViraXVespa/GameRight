@@ -1,13 +1,19 @@
 [
   {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 45890,
+    "bytes": 51562,
     "raises": [
       {
         "from": 43454,
         "to": 45890,
         "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
         "issue": "#565"
+      },
+      {
+        "from": 45890,
+        "to": 51562,
+        "reason": "merge resolution on #611's landing branch: origin/main (#630) landed #564's changelog growth (changelog.py, test_changelog.py, test_changelog_modes.py, definitions.py) without these sizes banked; the baseline is re-derived on the merged tree through the check's own save",
+        "issue": "#564"
       }
     ]
   },
@@ -49,7 +55,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 58992,
+    "bytes": 59115,
     "raises": [
       {
         "from": 35011,
@@ -146,6 +152,12 @@
         "to": 58992,
         "reason": "the corrective re-entry loop (issue #611) adds its machinery to the three flow modules and one new loop test suite; the growth is the slice's own code",
         "issue": "#611"
+      },
+      {
+        "from": 58992,
+        "to": 59115,
+        "reason": "merge resolution on #611's landing branch: origin/main (#630) landed #564's changelog growth (changelog.py, test_changelog.py, test_changelog_modes.py, definitions.py) without these sizes banked; the baseline is re-derived on the merged tree through the check's own save",
+        "issue": "#564"
       }
     ]
   },
@@ -543,13 +555,31 @@
   },
   {
     "path": "packages/gameright-core/tests/test_changelog.py",
-    "bytes": 68264,
+    "bytes": 74300,
     "raises": [
       {
         "from": 61772,
         "to": 68264,
         "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
         "issue": "#565"
+      },
+      {
+        "from": 68264,
+        "to": 74300,
+        "reason": "merge resolution on #611's landing branch: origin/main (#630) landed #564's changelog growth (changelog.py, test_changelog.py, test_changelog_modes.py, definitions.py) without these sizes banked; the baseline is re-derived on the merged tree through the check's own save",
+        "issue": "#564"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_changelog_modes.py",
+    "bytes": 10679,
+    "raises": [
+      {
+        "from": null,
+        "to": 10679,
+        "reason": "merge resolution on #611's landing branch: origin/main (#630) landed #564's changelog growth (changelog.py, test_changelog.py, test_changelog_modes.py, definitions.py) without these sizes banked; the baseline is re-derived on the merged tree through the check's own save",
+        "issue": "#564"
       }
     ]
   },
