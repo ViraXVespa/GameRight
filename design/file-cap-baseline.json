@@ -616,7 +616,7 @@
       {
         "from": 36741,
         "to": 36859,
-        "reason": "the re-save-baseline mechanization's own growth: the prove baselines registration, its MCP classification entry, its guard test, and its two manuals",
+        "reason": "the re-save-baseline mechanization's own growth, stacked at this merge-in with the run-landing-check reduction's (the two guard tests side by side, the two manuals' reduction records)",
         "issue": "#725"
       }
     ]
@@ -1525,12 +1525,18 @@
  },
  {
     "path": "packages/gameright-core/tests/test_skills.py",
-    "bytes": 10266,
+    "bytes": 10934,
     "raises": [
       {
         "from": null,
-        "to": 10266,
-        "reason": "the re-save-baseline mechanization's own growth: the prove baselines registration, its MCP classification entry, its guard test, and its two manuals",
+        "to": 10296,
+        "reason": "test_statuslanding.py carries the requester deciding-step fixtures; test_skills.py crosses the cap with the reduced-contract guard test",
+        "issue": "#727"
+      },
+      {
+        "from": 10296,
+        "to": 10934,
+        "reason": "the re-save-baseline mechanization's own growth, stacked at this merge-in with the run-landing-check reduction's (the two guard tests side by side, the two manuals' reduction records)",
         "issue": "#725"
       }
     ]
@@ -1632,29 +1638,35 @@
   ]
  },
  {
-  "path": "packages/gameright-core/tests/test_statuslanding.py",
-  "bytes": 25809,
-  "raises": [
-   {
-    "from": null,
-    "to": 14844,
-    "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
-    "issue": "#538"
-   },
-   {
-    "from": 14844,
-    "to": 16637,
-    "reason": "issue #597: the subset scan's per-reader remedy parameter and its docstring, the landing docstring correction, and the two regression tests",
-    "issue": "#597"
-   },
-   {
-    "from": 16637,
-    "to": 25809,
-    "reason": "issue #659: the landing coverage read and the direct: grammar land in statuslanding.py, with their fixtures in its test file",
-    "issue": "#659"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_statuslanding.py",
+    "bytes": 29795,
+    "raises": [
+      {
+        "from": null,
+        "to": 14844,
+        "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
+        "issue": "#538"
+      },
+      {
+        "from": 14844,
+        "to": 16637,
+        "reason": "issue #597: the subset scan's per-reader remedy parameter and its docstring, the landing docstring correction, and the two regression tests",
+        "issue": "#597"
+      },
+      {
+        "from": 16637,
+        "to": 25809,
+        "reason": "issue #659: the landing coverage read and the direct: grammar land in statuslanding.py, with their fixtures in its test file",
+        "issue": "#659"
+      },
+      {
+        "from": 25809,
+        "to": 29795,
+        "reason": "test_statuslanding.py carries the requester deciding-step fixtures; test_skills.py crosses the cap with the reduced-contract guard test",
+        "issue": "#727"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_statusmechanism.py",
   "bytes": 25901,
@@ -2406,7 +2418,7 @@
       {
         "from": 15264,
         "to": 17144,
-        "reason": "the re-save-baseline mechanization's own growth: the prove baselines registration, its MCP classification entry, its guard test, and its two manuals",
+        "reason": "the re-save-baseline mechanization's own growth, stacked at this merge-in with the run-landing-check reduction's (the two guard tests side by side, the two manuals' reduction records)",
         "issue": "#725"
       }
     ]

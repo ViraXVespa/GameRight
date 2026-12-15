@@ -326,7 +326,7 @@
       {
         "from": 38073,
         "to": 38948,
-        "reason": "the re-save-baseline mechanization's own growth: the prove baselines registration, its MCP classification entry, its guard test, and its two manuals",
+        "reason": "the re-save-baseline mechanization's own growth, stacked at this merge-in with the run-landing-check reduction's (the two guard tests side by side, the two manuals' reduction records)",
         "issue": "#725"
       }
     ]
@@ -369,7 +369,7 @@
  },
  {
     "path": "docs/skills.md",
-    "bytes": 28629,
+    "bytes": 29126,
     "raises": [
       {
         "from": null,
@@ -474,9 +474,21 @@
         "issue": "#730"
       },
       {
+        "from": 27551,
+        "to": 28048,
+        "reason": "docs/skills.md records the run-landing-check reduction in the skill's place",
+        "issue": "#727"
+      },
+      {
         "from": 28098,
-        "to": 28629,
-        "reason": "the re-save-baseline mechanization's own growth: the prove baselines registration, its MCP classification entry, its guard test, and its two manuals",
+        "to": 28595,
+        "reason": "docs/skills.md stacked growth at this merge-in: main's recorded claim plus the run-landing-check reduction paragraph \u2014 the merged file exceeds either side's claim by construction",
+        "issue": "#727"
+      },
+      {
+        "from": 28595,
+        "to": 29126,
+        "reason": "the re-save-baseline mechanization's own growth, stacked at this merge-in with the run-landing-check reduction's (the two guard tests side by side, the two manuals' reduction records)",
         "issue": "#725"
       }
     ]
