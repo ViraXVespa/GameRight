@@ -245,7 +245,7 @@ class MergeableDeliveryTests(unittest.TestCase):
         self.assertEqual(transition["title"], "green, unmergeable: main moved")
         self.assertEqual(transition["mergeable"], "conflicting")
         self.assertEqual(transition["verdict"], "green")
-        self.assertIn("merge the base branch in", transition["remedy"])
+        self.assertIn("the reconciler merges the base branch in", transition["remedy"])
         self.assertEqual(transition["destination"], "test-desk")
         self.assertEqual(transition["source"], "webhook")
 
@@ -318,7 +318,7 @@ class ReconcileTests(unittest.TestCase):
         self.assertEqual(events[0]["mergeable"], "conflicting")
         self.assertEqual(events[1]["transition"], "green-unmergeable")
         self.assertEqual(events[1]["source"], "reconcile")
-        self.assertIn("regenerate what conflicts", events[1]["remedy"])
+        self.assertIn("re-derives what conflicts at landing", events[1]["remedy"])
 
     def test_reconcile_pr_read_clean_rides_the_field_only(self):
         events = watchverdict.apply_check_runs(

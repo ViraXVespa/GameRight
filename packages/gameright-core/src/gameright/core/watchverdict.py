@@ -52,9 +52,24 @@ EVENT_VERSION = 1
 UNMERGEABLE = "green-unmergeable"
 UNMERGEABLE_TITLE = "green, unmergeable: main moved"
 UNMERGEABLE_REMEDY = (
-    "merge the base branch in, regenerate what conflicts, "
-    "re-push, and let a fresh CI round settle"
+    "the reconciler merges the base branch in, re-derives "
+    "what conflicts at landing, pushes, and lets a fresh "
+    "CI round settle on the reconciled head"
 )
+# The flag — reserved for valid issues (the Author's
+# amendment, 2026-12-14): the routine main-moved case is
+# reconciled by the system and never flagged; a flag
+# names the issue the reconciliation met, not the state
+# it met it in. Classes:
+FLAG_TRANSITION = "watch-flag"
+FLAG_CONTENT_CONFLICT = "content-conflict"
+FLAG_RED_ON_RECONCILED = "red-on-reconciled"
+FLAG_BASELINE_BEYOND_GROWTH = "baseline-beyond-growth"
+FLAG_REPEATED_FAILURE = "repeated-reconciliation-failure"
+# A PR whose reconciliation has failed this many times
+# stops being retried: the next trigger flags the
+# repetition itself.
+MAX_RECONCILE_FAILURES = 2
 # GitHub's mergeable_state words that carry no conflict:
 # the PR merges (unstable/behind/blocked are mergeable
 # states whose obstacle is not a conflict; draft is the
@@ -168,6 +183,8 @@ def new_state() -> dict:
         "suites": {},
         "fired": [],
         "mergeable": {},
+        "reconciled": [],
+        "reconcile_failures": {},
     }
 
 
@@ -243,8 +260,10 @@ def _unmergeable_transition(state, entry, sha, source, now) -> list[dict]:
     fires at most once for a head, so a conflicting fact
     re-read or re-delivered for the same head fires
     nothing; a new head is a new condition and may fire
-    again. The remedy rides the event; the repair itself
-    is the owning desk's, never the watcher's."""
+    again. The transition is the reconciler's trigger
+    (``watch reconcile-act``): the routine case is
+    repaired by the system and never reaches a human;
+    the remedy on the event names the act it triggers."""
     repo, pr = entry["repo"], int(entry["pr"])
     if not sha:
         return []
@@ -273,6 +292,97 @@ def _unmergeable_transition(state, entry, sha, source, now) -> list[dict]:
             "fired_at": _iso(now),
         }
     ]
+
+
+def note_reconciled(state: dict, repo: str, pr: int, sha: str) -> None:
+    """Record a head the reconciler produced for a PR,
+    so a red settle on that head is judged as what it
+    is — checks red on the reconciled tree, a valid
+    issue — and not as an ordinary red."""
+    if not sha:
+        return
+    rows = state.setdefault("reconciled", [])
+    row = {"repo": repo, "pr": int(pr), "sha": sha}
+    if row not in rows:
+        rows.append(row)
+
+
+def reconciled_shas(state: dict, repo: str, pr: int) -> set[str]:
+    return {
+        row["sha"]
+        for row in state.get("reconciled", [])
+        if row["repo"] == repo and int(row["pr"]) == int(pr)
+    }
+
+
+def note_reconcile_failure(state: dict, repo: str, pr: int, flag: str, now=None) -> int:
+    """Count one failed reconciliation for a PR and
+    return the standing count. The count is what the
+    repeated-failure flag reads."""
+    key = f"{repo}|{pr}"
+    rows = state.setdefault("reconcile_failures", {})
+    row = rows.get(key) or {"count": 0, "last_flag": "", "last_at": ""}
+    row["count"] += 1
+    row["last_flag"] = flag
+    row["last_at"] = _iso(now)
+    rows[key] = row
+    return row["count"]
+
+
+def reconcile_failure_count(state: dict, repo: str, pr: int) -> int:
+    row = (state.get("reconcile_failures") or {}).get(f"{repo}|{pr}")
+    return int(row["count"]) if row else 0
+
+
+def flag_event(state, entry, sha, flag, issue, source, now) -> dict | None:
+    """A flag record — the watcher's one escalation
+    shape, fired only for a valid issue. The record
+    names the issue in plain words, never the state
+    alone. Dedup is per (repo, pr, head, flag class):
+    the same issue on the same head flags once; a new
+    head carrying the same issue flags again."""
+    repo, pr = entry["repo"], int(entry["pr"])
+    key = f"{repo}|{pr}|{sha}|flag:{flag}"
+    if key in state["fired"]:
+        return None
+    state["fired"].append(key)
+    return {
+        "kind": EVENT_KIND,
+        "version": EVENT_VERSION,
+        "repo": repo,
+        "pr": pr,
+        "head_sha": sha,
+        "verdict": "",
+        "mergeable": mergeable_for(state, repo, pr, sha),
+        "transition": FLAG_TRANSITION,
+        "flag": flag,
+        "issue": issue,
+        "destination": entry["destination"],
+        "source": source,
+        "fired_at": _iso(now),
+    }
+
+
+def _red_on_reconciled(state, entry, sha, verdict, source, now) -> list[dict]:
+    """Checks settling red on a head the reconciler
+    produced flag as a valid issue beside the red
+    event: the reconciliation's own tree failed, which
+    no further automatic merge-in answers."""
+    if verdict["verdict"] != "red":
+        return []
+    if sha not in reconciled_shas(state, entry["repo"], int(entry["pr"])):
+        return []
+    names = [
+        fact.get("name", "") if isinstance(fact, dict) else str(fact)
+        for fact in verdict["failing"]
+    ]
+    failing = ", ".join(name for name in names if name) or "unnamed checks"
+    flag = flag_event(
+        state, entry, sha, FLAG_RED_ON_RECONCILED,
+        f"checks red on the reconciled tree: {failing}",
+        source, now,
+    )
+    return [flag] if flag is not None else []
 
 
 def _resolve(state, repo, prs, branch) -> list[dict]:
@@ -314,6 +424,7 @@ def _evaluate(state, repo, sha, source, now) -> list[dict]:
         event = _event(state, entry, sha, verdict, len(runs), source, now, mergeable)
         if event is not None:
             events.append(event)
+            events.extend(_red_on_reconciled(state, entry, sha, verdict, source, now))
         events.extend(_unmergeable_transition(state, entry, sha, source, now))
     return events
 
@@ -426,5 +537,6 @@ def apply_check_runs(
         )
         if event is not None:
             events.append(event)
+            events.extend(_red_on_reconciled(state, entry, sha, verdict, "reconcile", now))
         events.extend(_unmergeable_transition(state, entry, sha, "reconcile", now))
     return events

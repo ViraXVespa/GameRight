@@ -47,6 +47,11 @@ $ gameright watch reconcile --repo OWNER/REPO --pr 42 --check-runs read.json --s
   run failed. The service, the replay command and the reconciler are
   three thin doors into that one core, so what the tests judge is what
   the endpoint runs.
+- **Detection and act are separate doors.** The endpoint detects and
+  records; it never merges or pushes. The reconciliation act
+  (`watch reconcile-act`, below) is the one door with hands, and it
+  is run by the desk the transition names — the watcher system
+  autocorrects the routine case and flags only valid issues.
 
 ## What it emits
 
@@ -62,7 +67,8 @@ desk consumes:
  "fired_at": "2026-12-14T…Z"}
 ```
 
-`failing` is empty on green. `source` is `webhook` or `reconcile`.
+`failing` is empty on green. `source` is `webhook`, `reconcile` or
+`reconcile-act`.
 
 ## Green, unmergeable: main moved
 
@@ -74,7 +80,7 @@ transition, as a second event record:
  "head_sha": "…", "verdict": "green", "mergeable": "conflicting",
  "transition": "green-unmergeable",
  "title": "green, unmergeable: main moved",
- "remedy": "merge the base branch in, regenerate what conflicts, re-push, and let a fresh CI round settle",
+ "remedy": "the reconciler merges the base branch in, re-derives what conflicts at landing, pushes, and lets a fresh CI round settle on the reconciled head",
  "destination": "main-desk", "source": "webhook",
  "fired_at": "2026-12-14T…Z"}
 ```
@@ -86,13 +92,50 @@ head is a new condition. It is distinct from the red event and from
 the zero-CI-runs conflict heuristic (which cannot see this case at
 all: CI ran, and passed).
 
-**The boundary: the watcher surfaces, the desk repairs.** The
-transition names the remedy and stops there. The watcher never
-merges, pushes, or resolves — the repair (merge the base in,
-regenerate what conflicts, re-push) is the owning desk's work under
-its own authority, because conflicts in baselines and generated
-surfaces are resolved by regeneration under the desk's hand, not
-blind.
+**The transition is a trigger, not a flag.** The system reconciles
+the PR itself — `gameright watch reconcile-act --repo OWNER/REPO
+--pr 42 --checkout DIR --pr-read FILE` performs the act over a
+checkout of the PR's branch:
+
+1. merge the base branch in;
+2. re-derive the baselines at landing — the merge takes baseline
+   conflicts by unioning both sides' banked entries (every entry's
+   raise record survives), then each baseline's owning check re-saves
+   it over the merged tree;
+3. correct a claimed changelog label the chain has taken, re-derived
+   against the live chain;
+4. push, and let CI re-settle on the reconciled head;
+5. record the act on the PR — the merge-in, what was re-derived or
+   corrected, the new head — and emit a `reconciled` event record.
+
+The routine main-moved case never reaches a human. The endpoint
+(`watch serve`) still never grows hands: it detects and records;
+the act is the desk-run command the transition triggers, the same
+shape as the `reconcile` fallback.
+
+## Flags: valid issues only
+
+A flag is the watcher's one escalation shape, and it fires only when
+the reconciliation meets something real. The record names the issue,
+not the state:
+
+```json
+{"kind": "watch-event", "version": 1, "repo": "OWNER/REPO", "pr": 42,
+ "head_sha": "…", "verdict": "", "mergeable": "conflicting",
+ "transition": "watch-flag", "flag": "content-conflict",
+ "issue": "a content conflict the merge cannot take cleanly: src/app.py",
+ "destination": "main-desk", "source": "reconcile-act",
+ "fired_at": "2026-12-14T…Z"}
+```
+
+The classes: `content-conflict` (a conflict outside the baselines
+and the changelog entries' names — prose and code are a human's to
+merge), `baseline-beyond-growth` (a landing re-derivation the owning
+check's save refused), `red-on-reconciled` (checks settling red on a
+head the reconciler produced — fired beside the red event, where the
+settle is judged), and `repeated-reconciliation-failure` (the act
+has failed twice on the same PR; it is not retried automatically).
+Flags dedup per (repo, PR, head, class).
 
 ## Setup (the adopter's, once)
 
@@ -172,7 +215,13 @@ completes), and the mergeable sequences (green with a clean fact,
 green with a conflicting fact before and after the settle, red with a
 conflicting fact, reconcile with and without a PR read) — signed with
 a test secret, so signature verification is covered by the same
-tests, plus one loopback HTTP round-trip of the real service. **The feature is not tested against
+tests, plus one loopback HTTP round-trip of the real service. The
+reconciliation act is tested the same way one level down: over real
+local git trees (a local bare remote stands in for the host), with
+the PR record captured at its seam and the baseline re-derivation
+injected — the routine reconciliation, each flag class, and the
+label correction running the tree's own changelog machinery.
+**The feature is not tested against
 live GitHub, by design**: it ships as an optional setup feature whose
 endpoint and secret are the adopter's, and the one live touch is the
 adopter's one-time setup smoke above.
