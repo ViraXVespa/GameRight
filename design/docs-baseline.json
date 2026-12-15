@@ -301,7 +301,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 18143,
+    "bytes": 19305,
     "raises": [
       {
         "from": null,
@@ -337,6 +337,12 @@
         "from": 17592,
         "to": 18143,
         "reason": "docs/skills.md carries the merged sections of the landed sibling skills plus add-shot-flow; re-derived on the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 18143,
+        "to": 19305,
+        "reason": "docs/skills.md carries the merged Wave 3 sections after the add-shot-flow landing (issue #583); the growth is the landed skills' own docs",
         "issue": "#583"
       }
     ]
