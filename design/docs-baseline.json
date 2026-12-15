@@ -60,47 +60,47 @@
   ]
  },
  {
-    "path": "ROADMAP.md",
-    "bytes": 18750,
-    "raises": [
-      {
-        "from": null,
-        "to": 15474,
-        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
-        "issue": "#582"
-      },
-      {
-        "from": 15474,
-        "to": 16554,
-        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
-        "issue": "#611"
-      },
-      {
-        "from": 16187,
-        "to": 16215,
-        "reason": "the roadmap surfaces re-rendered on their documented stored-state basis for #611's landing (the CI roadmap gate measures source-state); ROADMAP.md's recorded size follows the corrected render",
-        "issue": "#611"
-      },
-      {
-        "from": 16215,
-        "to": 16855,
-        "reason": "Issue #729: the pr-verify build's own growth \u2014 the status manual's pr-verify section and the roadmap render's new P4 line are the build itself",
-        "issue": "#729"
-      },
-      {
-        "from": 16215,
-        "to": 18110,
-        "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
-        "issue": "#713"
-      },
-      {
-        "from": 18110,
-        "to": 18750,
-        "reason": "Merge-in regeneration for #729's landing: the roadmap renders re-derived on the merged tree carry the union of the in-flight landings' lines (#713/#663's and #729's); the render's size follows the tracked programme's size",
-        "issue": "#729"
-      }
-    ]
-  },
+  "path": "ROADMAP.md",
+  "bytes": 18750,
+  "raises": [
+   {
+    "from": null,
+    "to": 15474,
+    "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
+    "issue": "#582"
+   },
+   {
+    "from": 15474,
+    "to": 16554,
+    "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
+    "issue": "#611"
+   },
+   {
+    "from": 16187,
+    "to": 16215,
+    "reason": "the roadmap surfaces re-rendered on their documented stored-state basis for #611's landing (the CI roadmap gate measures source-state); ROADMAP.md's recorded size follows the corrected render",
+    "issue": "#611"
+   },
+   {
+    "from": 16215,
+    "to": 18110,
+    "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
+    "issue": "#713"
+   },
+   {
+    "from": 16215,
+    "to": 16855,
+    "reason": "Issue #729: the pr-verify build's own growth \u2014 the status manual's pr-verify section and the roadmap render's new P4 line are the build itself",
+    "issue": "#729"
+   },
+   {
+    "from": 18110,
+    "to": 18750,
+    "reason": "Merge-in regeneration for #729's landing: the roadmap renders re-derived on the merged tree carry the union of the in-flight landings' lines (#713/#663's and #729's); the render's size follows the tracked programme's size",
+    "issue": "#729"
+   }
+  ]
+ },
  {
   "path": "docs/core.md",
   "bytes": 22497,
@@ -321,13 +321,19 @@
  },
  {
   "path": "docs/roadmaps.md",
-  "bytes": 24420,
+  "bytes": 25463,
   "raises": [
    {
     "from": 23840,
     "to": 24420,
     "reason": "issue #613: the worker guide's CI stored-status note for the render change",
     "issue": "#613"
+   },
+   {
+    "from": 24420,
+    "to": 25463,
+    "reason": "issue #726: docs/roadmaps.md gains the roadmap diagnose command's documentation",
+    "issue": "#726"
    }
   ]
  },
@@ -351,7 +357,7 @@
  },
  {
   "path": "docs/skills.md",
-  "bytes": 26301,
+  "bytes": 26163,
   "raises": [
    {
     "from": null,

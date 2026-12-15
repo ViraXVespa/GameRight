@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 144 commands · sha256: 02e7b8806d616b9eb2d1482473e2b4a2223c041b0adc92ac40862eb15d240b8f -->
+<!-- producer: gameright 0.3.2 · registry: 143 commands · sha256: 71a116e20b027360ce8b3ece04a41642c45a1f37bf087386836fc8aa4ab4186b -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -87,7 +87,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-claim" data-command="status claim">
 <h3><code>gameright status claim</code></h3>
-<p>The §3 claims protocol&#x27;s acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block (its Row keyed from the derivation record, never typed) and apply the board&#x27;s claimed label in the same act. Another agent&#x27;s live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead. Writes to the board.</p>
+<p>The §3 claims protocol&#x27;s acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block (its Row keyed from the derivation record, never typed) and apply the board&#x27;s claimed label in the same act. Another agent&#x27;s live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead and remove the label when no live claim remains. Writes to the board.</p>
 <p class="label">What it produces</p>
 <p>The acting half of the §3 claims protocol, as one atomic act on one issue: the /claim grammar block posted by construction — its Row keyed from the issue&#x27;s own derivation record, never typed by hand (a row record yields the batch form, a door record the door form, and a record settling no key refuses in plain words) — with the board&#x27;s claimed label applied in the same act, and the whole verified by re-reading the issue through the claims ledger, a half-act named with its remedy. Another agent&#x27;s live claim refuses, naming the holder; a board declared off in the status config refuses, naming the mode. With --release it posts the /release block the ledger now parses, ending the named agent&#x27;s own hold, and removes the label when no live claim remains.</p>
 <p class="label">Who it is for</p>
@@ -127,7 +127,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-decisions-check" data-command="status decisions-check">
 <h3><code>gameright status decisions-check</code></h3>
-<p>Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation; an Open entry whose subject stands decided is stale. An unread register is unverified, never a pass. Reads only.</p>
+<p>Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation and an Open entry whose subject stands decided is stale. An unread register or source is unverified, never a pass. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The open-decisions register verified against the record: every Decided entry must carry its citation — a date, and the ruling&#x27;s verbatim or a pointer that resolves (a GitHub issue, pull or comment URL, a file: citation, or a comment id whose repo the entry names) — and every Open entry is checked against the register and the boards it cites. The named classes: uncited-decision, unresolvable-citation (a bare #N names a subject on no board the check will guess at), unresolved-quote, already-decided, and stale-decided; a source that cannot be read leaves its entry unverified, never a pass, and a register the grammar reads no entries from is defective. With --issue owner/repo#N it answers for one proposed decision card whether a ruling already stands — already-decided, registered-open, undecided, or unverified — the gate a deck passes before it presents an item as open. The check writes nothing and moves no watermark.</p>
 <p class="label">Who it is for</p>
@@ -147,7 +147,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-dispatch-check" data-command="status dispatch-check">
 <h3><code>gameright status dispatch-check</code></h3>
-<p>Verify the dispatch store (--store, the dispatch: path, or dispatch.d at the root): every entry&#x27;s authority quote resolves verbatim; the gates half compares each entry&#x27;s named gates with the registry (--registry). An unread store or source is unverified, never a pass. Reads only.</p>
+<p>Verify the dispatch store (--store, the dispatch: path, or dispatch.d at the root): every entry&#x27;s authority quote resolves verbatim. The gates half compares each entry&#x27;s named gates with the registry (--registry): a claimed RELEASED it reads otherwise is a named defect. An unread store or source is unverified, never a pass. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The dispatch store verified whole: every entry in the store (named by --store, by design/status.yaml&#x27;s dispatch: path, or dispatch.d at the watching tree&#x27;s root) is read in its shape — authority, target, date, gates, and the scope gloss under its own heading — and every authority quote is resolved verbatim against its cited source in the run. The named classes: malformed, missing-quote, uncited-quote, unresolvable-citation, unresolved-quote, gate-unknown, and gate-state-conflict — an entry claiming a gate stood RELEASED that the approval-gates registry reads otherwise. A store or source that cannot be read is unverified, never a pass; a store carrying its declaration and no entries yet is sound at zero, and the run says so. The check writes nothing and moves no watermark.</p>
 <p class="label">Who it is for</p>
@@ -167,7 +167,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-gates-check" data-command="status gates-check">
 <h3><code>gameright status gates-check</code></h3>
-<p>Verify the Author&#x27;s approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. An unread registry is unverified. Reads only.</p>
+<p>Verify the Author&#x27;s approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. An unread registry is unverified, never an empty pass. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The approval-gates registry verified fresh at signal time: the registry (named by --registry, by design/status.yaml&#x27;s gates: path, or gates.md at the watching tree&#x27;s root) is read and never edited, and every entry must carry its held work, its gate and a state in the registry&#x27;s own vocabulary (WAITING, RELEASED, PARKED) — a gate marked RELEASED must cite its releasing event, a date and a source, on its State line. A malformed entry, an unknown state and an uncited release are named defects; a registry that cannot be read is unverified, never an empty pass — so the verdict names every gate&#x27;s state in one result, and a go-signal can gate on the exit. The check writes nothing and moves no watermark.</p>
 <p class="label">Who it is for</p>
@@ -177,7 +177,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-gauges-check" data-command="status gauges-check">
 <h3><code>gameright status gauges-check</code></h3>
-<p>Cross-check the watched repos&#x27; roadmap gauges: each repo&#x27;s committed roadmap-badge.json is compared with the packet&#x27;s recomputed figures — a divergence is named with both figures and fails the run; an unreadable badge leaves the gauge UNMEASURED. Reads only.</p>
+<p>Cross-check the watched repos&#x27; roadmap gauges at read time: each repo&#x27;s committed roadmap-badge.json is compared with the packet&#x27;s recomputed figures — a divergence is named with both figures and fails the run; an unreadable badge leaves the gauge UNMEASURED, never a stale figure as current. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The roadmap gauges cross-checked at read time: each watched repo&#x27;s committed roadmap-badge.json read through the same transport as its roadmap in the same run and compared against the packet&#x27;s recomputed figures — a divergence named with both figures and failing the run, a badge that cannot be read leaving the gauge UNMEASURED with its reason, never a stale figure carried as current — and every configured checkout named with its measured state (missing, unversioned, current, behind with the commit count, ahead, diverged, or unmeasured with its reason), whatever the read mode, writing nothing and moving no watermark.</p>
 <p class="label">Who it is for</p>
@@ -187,7 +187,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-lag-check" data-command="status lag-check">
 <h3><code>gameright status lag-check</code></h3>
-<p>Read the lag stamps on the surfaces named with --surface PATH (repeatable): each carries one stamp line naming when it was last reconciled, against what, and its bound; the run names each surface fresh, stale, unstamped or malformed. Reads only.</p>
+<p>Read the lag stamps on the surfaces named with --surface PATH (repeatable): each carries one stamp line naming when it was last reconciled, against what, and its bound; the run names each surface fresh, stale, unstamped or malformed, and an unreadable surface is unverified, never fresh. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The lag stamps of the hand-kept surfaces it is named (--surface PATH, repeatable): each surface carries one stamp line naming when it was last reconciled, against what source, and the freshness bound it declares for itself, and the run reports the stamp&#x27;s age against that bound — fresh, or the defects stale (past the bound), unstamped (no stamp line stands) and malformed-stamp (an unparseable line, two stamp lines, or an instant in the future). A surface that cannot be read is unverified, never fresh, and a run naming no surface refuses in plain words rather than passing over an empty universe. The check writes nothing.</p>
 <p class="label">Who it is for</p>
@@ -241,19 +241,9 @@ RESULT PASS requester=default repos=3 read=3 failed=0 mode=rolling packet=/tmp/s
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
 </article>
-<article class="card" id="cmd-status-pr-verify" data-command="status pr-verify">
-<h3><code>gameright status pr-verify</code></h3>
-<p>Derive a PR&#x27;s merge verdict from the connector&#x27;s canonical reads saved as files: the check-runs read (--check-runs) judged by fixed rules — newest cluster per name, settled runs only, an empty read is not a state — and the PR read (--pr-read) for mergeability; a merged PR read makes the landing verdict. Reads only.</p>
-<p class="label">What it produces</p>
-<p>A pull request&#x27;s merge verdict, derived mechanically from the connector&#x27;s canonical reads handed over as saved files: the check-runs read judged by fixed rules — per check name the newest cluster kept, a run counting only once settled, an empty read never read as a state — and the PR read&#x27;s mergeability stated as its own half, the verdict their conjunction, MERGEABLE only on settled green over a mergeable PR. Red names the failing runs, unsettled is a wait rather than a colour, a conflicting PR is named with zero runs beside it read as the conflict&#x27;s own shape, and the combined-status payload is refused on its face as the wrong instrument&#x27;s artifact. A PR read standing merged turns the same run into the landing verdict, the closing issue&#x27;s state judged beside it when its read is handed over. An unreadable or misshapen read refuses in plain words; no verdict is fabricated, and the run writes nothing.</p>
-<p class="label">Who it is for</p>
-<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
-<p class="label">Try it</p>
-<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
-</article>
 <article class="card" id="cmd-status-receipts-check" data-command="status receipts-check">
 <h3><code>gameright status receipts-check</code></h3>
-<p>Check a receipts batch&#x27;s coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until) derive through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form. An unread board leaves the run unverified, never complete. Reads only.</p>
+<p>Check a receipts batch&#x27;s coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive) derive through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form. An unread board leaves the run unverified, never complete. Reads only.</p>
 <p class="label">What it produces</p>
 <p>A completeness verdict on a receipts batch: the merges on the named board in the batch&#x27;s window (--since to --until, both inclusive and named on the verdict) derived from the board through gh, each required to appear in the batch in the checkable form — its PR number named as a PR. A merge the batch never names is missing; one it names only bare is ambiguous, counted neither way; one it names that the board does not confirm (no such PR, an issue, a PR open or closed-unmerged) is unconfirmed with its reason; an unread board leaves the run unverified, never complete — so a desk&#x27;s hourly receipts cron can hold its send until the board agrees the batch is complete. Coverage only: the gloss stays hand-written, and the check writes nothing.</p>
 <p class="label">Who it is for</p>
@@ -313,7 +303,7 @@ RESULT PASS requester=default repos=3 read=3 failed=0 mode=rolling packet=/tmp/s
 </article>
 <article class="card" id="cmd-status-verify-check" data-command="status verify-check">
 <h3><code>gameright status verify-check</code></h3>
-<p>Verify the evidence records behind map-moving claims in the named sources: each claim must carry its evidence block; a re-readable substrate is re-read and compared, an unreadable one leaves the claim unresolved. No claims: unverified, never a vacuous pass. Reads only.</p>
+<p>Verify the evidence records behind map-moving claims in the named sources: each claim must carry its evidence block. No block: unrecorded; partial: malformed. A re-readable substrate is re-read and compared (mismatch: disagrees); an unreadable one leaves the claim unresolved. No claims: unverified, never a vacuous pass. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The verification verdict over a set of claims: every map-moving claim in the named sources is read with its evidence block — substrate, evidence kind, provenance — and a substrate this machine can re-read (a GitHub issue, pull or comment, a file in the tree) is re-read in the run, an asserted figure compared where the substrate yields it. A claim with no block is unrecorded, a partial block malformed, a disagreement named; a provenance carrying no instant, or a substrate that cannot be read, leaves the claim unresolved, and one in no re-readable form unreached — never passed over. A claim resting on a flag read where a rendered read exists stands weak: accepted, and labelled the weaker kind on the record, permanently. No claims in the sources is unverified, never a vacuous pass.</p>
 <p class="label">Who it is for</p>
