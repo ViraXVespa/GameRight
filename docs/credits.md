@@ -30,4 +30,9 @@ surfaces carry pointers to this page.
   govern — and for publishing it whole, source and story,
   so the mechanisms could be studied and improved on
   rather than guessed at. The study stands on the record
-  with the work it feeds.
+  with the work it feeds. Its q store — long output kept
+  whole behind a short surface, paged back by a handle —
+  is the prior art for GameRight's output store, which
+  selects its served lines on the producing command's own
+  verdict vocabulary instead of an error-word regex, and
+  prunes by count and size instead of age.

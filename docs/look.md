@@ -120,3 +120,33 @@ the brief read is the command.
 Validated against the frozen demo: the newest prove run's summary is
 ~2.3 KB against its 27.7 KB log, and the 240 KB prove log from the
 day before summarizes to ~3 KB.
+
+## `gameright look output [handle]`: a stored command body, paged
+
+Every command's stdout is bounded by the contract; what does not
+fit is no longer lost. A body that exceeds the budget is stored
+whole in the output store (`_logs/output-store`), and the caller
+is served the body's head, its denominated verdict lines — the
+lines carrying the producing command's own verdict vocabulary,
+the contract's PASS / FAIL / INFO statuses, never an error-word
+regex — and its tail. The omission note names the handle:
+`output=q17`. This command is the handle's reader:
+
+```
+gameright look output                 # the store's entries, newest first
+gameright look output q17             # the first 50 lines
+gameright look output q17 --start 51  # the next page
+gameright look output q17 --match FAIL
+```
+
+`--start` / `--count` page the body; `--match` serves only the
+lines containing the text, with their line numbers. The store is
+a cache, explicitly: it lives under `_logs/`, retention prunes it
+by count and by total size (oldest first), it may be deleted whole
+at any time, and it is never the source of a fact — a handle whose
+entry is gone degrades to a plain-words INFO, and the remedy is
+re-running the command. The shape is Atlas ADE's q store, improved
+on (see [credits.md](credits.md)): ADE's error-line selection is a
+regex over English error words and its pruning is by wall-clock
+age; this store selects on the command's own verdict vocabulary
+and prunes by count and size.
