@@ -60,71 +60,89 @@
   ]
  },
  {
-  "path": "ROADMAP.md",
-  "bytes": 16215,
-  "raises": [
-   {
-    "from": null,
-    "to": 15474,
-    "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
-    "issue": "#582"
-   },
-   {
-    "from": 15474,
-    "to": 16554,
-    "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
-    "issue": "#611"
-   },
-   {
-    "from": 16187,
-    "to": 16215,
-    "reason": "the roadmap surfaces re-rendered on their documented stored-state basis for #611's landing (the CI roadmap gate measures source-state); ROADMAP.md's recorded size follows the corrected render",
-    "issue": "#611"
-   }
-  ]
- },
+    "path": "ROADMAP.md",
+    "bytes": 18110,
+    "raises": [
+      {
+        "from": null,
+        "to": 15474,
+        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
+        "issue": "#582"
+      },
+      {
+        "from": 15474,
+        "to": 16554,
+        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
+        "issue": "#611"
+      },
+      {
+        "from": 16187,
+        "to": 16215,
+        "reason": "the roadmap surfaces re-rendered on their documented stored-state basis for #611's landing (the CI roadmap gate measures source-state); ROADMAP.md's recorded size follows the corrected render",
+        "issue": "#611"
+      },
+      {
+        "from": 16215,
+        "to": 18110,
+        "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
+        "issue": "#713"
+      }
+    ]
+  },
  {
-  "path": "docs/core.md",
-  "bytes": 20123,
-  "raises": [
-   {
-    "from": 15484,
-    "to": 16047,
-    "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
-    "issue": "#543"
-   },
-   {
-    "from": 16047,
-    "to": 16851,
-    "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
-    "issue": "#543"
-   },
-   {
-    "from": 16851,
-    "to": 18369,
-    "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
-    "issue": "#539"
-   },
-   {
-    "from": 18369,
-    "to": 19626,
-    "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
-    "issue": "#569"
-   },
-   {
-    "from": 19626,
-    "to": 19646,
-    "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
-    "issue": "#579"
-   },
-   {
-    "from": 19646,
-    "to": 20123,
-    "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
-    "issue": "#586"
-   }
-  ]
- },
+    "path": "docs/core.md",
+    "bytes": 22497,
+    "raises": [
+      {
+        "from": 15484,
+        "to": 16047,
+        "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
+        "issue": "#543"
+      },
+      {
+        "from": 16047,
+        "to": 16851,
+        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+        "issue": "#543"
+      },
+      {
+        "from": 16851,
+        "to": 18369,
+        "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
+        "issue": "#539"
+      },
+      {
+        "from": 18369,
+        "to": 19626,
+        "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
+        "issue": "#569"
+      },
+      {
+        "from": 19626,
+        "to": 19646,
+        "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
+        "issue": "#579"
+      },
+      {
+        "from": 19646,
+        "to": 20123,
+        "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
+        "issue": "#586"
+      },
+      {
+        "from": 20123,
+        "to": 22035,
+        "reason": "docs/core.md gains the doc mcp-verify section; docs/skills.md's attach-and-verify section is rewritten as the skill's retirement record \u2014 this landing's own docs",
+        "issue": "#717"
+      },
+      {
+        "from": 22035,
+        "to": 22497,
+        "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
+        "issue": "#713"
+      }
+    ]
+  },
  {
   "path": "docs/flow.md",
   "bytes": 15147,
@@ -321,7 +339,7 @@
  },
  {
     "path": "docs/skills.md",
-    "bytes": 22103,
+    "bytes": 26340,
     "raises": [
       {
         "from": null,
@@ -388,6 +406,18 @@
         "to": 22107,
         "reason": "docs/skills.md grows by the paragraph naming the refused-route guard's mechanical half, this issue's deliverable",
         "issue": "#672"
+      },
+      {
+        "from": 22103,
+        "to": 22799,
+        "reason": "the #724 reduction's contract paragraph in docs/skills.md",
+        "issue": "#724"
+      },
+      {
+        "from": 22636,
+        "to": 26340,
+        "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
+        "issue": "#713"
       }
     ]
   },

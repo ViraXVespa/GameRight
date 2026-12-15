@@ -1,0 +1,22 @@
+# GameRight's coupled partners — the house coupling pattern
+# (DepthDriver's protocol/coupling.md is the pattern's home; this
+# repo's protocol/coupling.md records this instantiation).
+#
+# Per-clone state (where the checkout lives on this machine, the
+# hooks path) is git config, set by `tools/coupling.py setup` —
+# never committed. This file declares only what is true everywhere:
+# who the partners are and where a fresh clone puts them by
+# default.
+
+[[partner]]
+name = "depthdriver"
+url = "https://github.com/ViraXVespa/DepthDriver.git"
+# Default sibling directory (beside this checkout). A clone whose
+# partner lives elsewhere records the path in git config
+# (coupling.depthdriver.path) via tools/coupling.py setup.
+dir = "DepthDriver"
+branch = "main"
+# No packages, no venv: GameRight consumes no DepthDriver code.
+# This face of the coupling is advancement only — a pull here
+# fast-forwards the coupled DepthDriver checkout to its main, and
+# DepthDriver's face returns the same act (DepthDriver #2112).
