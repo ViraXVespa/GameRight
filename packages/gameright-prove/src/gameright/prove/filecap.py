@@ -29,7 +29,9 @@ from .baselines import (
     _load_cap_baseline,
     _raise_refusal_remedy,
     _write_cap_baseline,
+    _write_cap_baseline_at_landing,
     baseline_base_problems,
+    landing_claims,
 )
 
 
@@ -61,6 +63,7 @@ def file_cap(
     save_baseline: str | None = None,
     allow_raise: tuple[str, str] | None = None,
     baseline_base: str | None = None,
+    landing_with: str | None = None,
 ) -> Found:
     """Size cap and duplicate basenames, per configured file type.
 
@@ -135,7 +138,18 @@ def file_cap(
     `baseline_base` names a git ref the standing baseline is
     also judged against — the base check of the same issue:
     upward moves since the ref must be covered by the raise
-    records standing on the entries."""
+    records standing on the entries.
+
+    With `landing_with` naming the incoming ref of a merge,
+    the save is a landing derivation instead (issue #661):
+    the baseline is recomputed from this tree's measurements
+    judged against the union of the two landings' recorded
+    claims — the baseline's versions at the merge base, at
+    HEAD, and at the incoming ref, the dupe half against the
+    union of the recorded paths — so a sibling landing that
+    moved the same baseline is an ordinary event, not a
+    conflict to resolve by hand. Growth beyond every claim
+    is refused under the same never-up discipline."""
     if limit is not None and limit < 0:
         return Found(
             lines=[
@@ -286,9 +300,30 @@ def file_cap(
         dupe_map[base] = sorted(set(dupe_map.get(base, [])) | set(paths))
     sliced = type_name is not None or limit is not None
     if save_baseline:
-        refused = _write_cap_baseline(
-            root, save_baseline, over_map, dupe_map, allowance=allow_raise
-        )
+        if landing_with is not None:
+            claims, problem = landing_claims(
+                root, save_baseline, landing_with
+            )
+            if problem:
+                return Found(
+                    lines=[header] + lines + [problem],
+                    status="FAIL",
+                    fields={
+                        **fields,
+                        "error": "landing-claims-unreadable",
+                        "baseline": save_baseline,
+                        "landing_with": landing_with,
+                    },
+                )
+            refused = _write_cap_baseline_at_landing(
+                root, save_baseline, over_map, dupe_map, claims,
+                allowance=allow_raise,
+            )
+        else:
+            refused = _write_cap_baseline(
+                root, save_baseline, over_map, dupe_map,
+                allowance=allow_raise,
+            )
         if refused:
             return Found(
                 lines=[header] + lines + refused + ["Nothing was written."],
@@ -298,6 +333,26 @@ def file_cap(
                     "error": "baseline-raise-refused",
                     "baseline": save_baseline,
                     "remedy": _raise_refusal_remedy(allow_raise),
+                },
+            )
+        if landing_with is not None:
+            lines.append(
+                f"baseline: re-derived at landing with "
+                f"{landing_with} — wrote {len(over_map)} standing "
+                f"over-cap file(s) and {len(dupe_map)} duplicate "
+                f"basename(s) to {save_baseline} from the merged "
+                "tree's measurements, judged against the two "
+                "landings' recorded claims"
+            )
+            return Found(
+                lines=[header] + lines,
+                status="PASS",
+                fields={
+                    **fields,
+                    "baseline": save_baseline,
+                    "baselined": len(over_map),
+                    "dupes_baselined": len(dupe_map),
+                    "landing_with": landing_with,
                 },
             )
         lines.append(

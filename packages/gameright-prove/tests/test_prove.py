@@ -29,6 +29,7 @@ from gameright.prove.prove import (
     contracts_check,
     discover_selftests,
     docs_size,
+    file_cap,
     load_graph,
     prove_diff,
     prove_ruleset,
@@ -488,6 +489,369 @@ class DocsSizeTests(unittest.TestCase):
         found = docs_size(self.root, tiers=self.TIERS)
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["error"], "size-baseline-unreadable")
+
+
+class LandingBaselineTests(unittest.TestCase):
+    """Issue #661: a baseline re-derived at landing, not carried
+    as branch content. Two branches bank growth on the same
+    baseline from the same base; the second landing recomputes
+    the baseline on the merged tree through the check's own
+    save, judged against the union of the two landings' claims,
+    so the sibling landing is an ordinary event — and growth
+    beyond every claim is refused in the standing words."""
+
+    TIERS = (("guide", 12_000, ("docs/*.md",)),)
+    DOCS_BASELINE = "design/docs-baseline.json"
+    CAP_BASELINE = "design/file-cap-baseline.json"
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name) / "tree"
+        self.root.mkdir()
+        self._git("init", "-b", "main")
+        self._git("config", "user.name", "Landing Test")
+        self._git("config", "user.email", "landing@example.invalid")
+
+    def _git(self, *args, check=True):
+        result = subprocess.run(
+            ["git", "-C", str(self.root), *args],
+            capture_output=True,
+            text=True,
+        )
+        if check:
+            self.assertEqual(result.returncode, 0, result.stderr)
+        return result
+
+    def _commit_all(self, message):
+        self._git("add", "-A")
+        self._git("commit", "-m", message)
+
+    def _records(self, rel):
+        data = json.loads((self.root / rel).read_text(encoding="utf-8"))
+        return {
+            record.get("path") or record.get("dupe"): record
+            for record in data
+        }
+
+    # -- the docs-size fixture: two branches, one baseline ----
+
+    def _docs_save(self, **kwargs):
+        return docs_size(
+            self.root,
+            tiers=self.TIERS,
+            save_baseline=self.DOCS_BASELINE,
+            **kwargs,
+        )
+
+    def _two_branch_docs_tree(self):
+        write(self.root, "docs/shared.md", "x" * 12_500)
+        write(self.root, "docs/alpha.md", "x" * 5_000)
+        write(self.root, "docs/beta.md", "x" * 5_000)
+        write(
+            self.root,
+            self.DOCS_BASELINE,
+            json.dumps(
+                [
+                    {
+                        "path": "docs/shared.md",
+                        "bytes": 12_500,
+                        "note": "standing debt",
+                    }
+                ],
+                indent=2,
+            )
+            + "\n",
+        )
+        self._commit_all("base")
+        self._git("checkout", "-b", "branch-a")
+        write(self.root, "docs/alpha.md", "x" * 13_000)
+        found = self._docs_save(
+            allow_raise=("alpha grew for branch A", "#111")
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+        self._commit_all("branch A: alpha grows")
+        self._git("checkout", "main")
+        self._git("checkout", "-b", "branch-b")
+        write(self.root, "docs/beta.md", "x" * 14_000)
+        found = self._docs_save(
+            allow_raise=("beta grew for branch B", "#222")
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+        self._commit_all("branch B: beta grows")
+        self._git("checkout", "main")
+
+    def _land_docs_branch(self, first, second):
+        self._git("merge", "--no-ff", "-m", f"land {first}", first)
+        self._git("checkout", second)
+        self._git("merge", "--no-commit", "--no-ff", "main", check=False)
+        found = self._docs_save(landing_with="MERGE_HEAD")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["landing_with"], "MERGE_HEAD")
+        self.assertTrue(
+            any("re-derived at landing" in line for line in found.lines),
+            found.lines,
+        )
+        self._commit_all(f"land {second}")
+        self._git("checkout", "main")
+        self._git("merge", "--no-ff", "-m", f"take {second}", second)
+
+    def _expected_docs_records(self):
+        return {
+            "docs/shared.md": {
+                "path": "docs/shared.md",
+                "bytes": 12_500,
+                "note": "standing debt",
+            },
+            "docs/alpha.md": {
+                "path": "docs/alpha.md",
+                "bytes": 13_000,
+                "raises": [
+                    {
+                        "from": None,
+                        "to": 13_000,
+                        "reason": "alpha grew for branch A",
+                        "issue": "#111",
+                    }
+                ],
+            },
+            "docs/beta.md": {
+                "path": "docs/beta.md",
+                "bytes": 14_000,
+                "raises": [
+                    {
+                        "from": None,
+                        "to": 14_000,
+                        "reason": "beta grew for branch B",
+                        "issue": "#222",
+                    }
+                ],
+            },
+        }
+
+    def test_two_docs_landings_in_either_order_derive_one_baseline(self):
+        outcomes = []
+        for first, second in (
+            ("branch-a", "branch-b"),
+            ("branch-b", "branch-a"),
+        ):
+            self._two_branch_docs_tree()
+            self._land_docs_branch(first, second)
+            records = self._records(self.DOCS_BASELINE)
+            self.assertEqual(records, self._expected_docs_records())
+            # The landed baseline is the recomputation over the
+            # merged tree: a plain save of the same tree writes
+            # the same measured sizes.
+            found = docs_size(
+                self.root,
+                tiers=self.TIERS,
+                save_baseline="design/recomputed.json",
+            )
+            self.assertEqual(found.status, "PASS", found.lines)
+            recomputed = self._records("design/recomputed.json")
+            self.assertEqual(
+                {p: r["bytes"] for p, r in recomputed.items()},
+                {p: r["bytes"] for p, r in records.items()},
+            )
+            # And the landed tree judges clean against it.
+            found = docs_size(self.root, tiers=self.TIERS)
+            self.assertEqual(found.status, "PASS", found.lines)
+            outcomes.append(records)
+            if first == "branch-a":
+                # Rebuild the fixture from scratch for the
+                # opposite landing order.
+                self._tmp = tempfile.TemporaryDirectory()
+                self.addCleanup(self._tmp.cleanup)
+                self.root = Path(self._tmp.name) / "tree"
+                self.root.mkdir()
+                self._git("init", "-b", "main")
+                self._git("config", "user.name", "Landing Test")
+                self._git(
+                    "config", "user.email", "landing@example.invalid"
+                )
+        self.assertEqual(outcomes[0], outcomes[1])
+
+    def test_landing_refuses_growth_beyond_every_claim(self):
+        write(self.root, "docs/shared.md", "x" * 12_500)
+        write(
+            self.root,
+            self.DOCS_BASELINE,
+            json.dumps(
+                [{"path": "docs/shared.md", "bytes": 12_500}], indent=2
+            )
+            + "\n",
+        )
+        self._commit_all("base")
+        self._git("checkout", "-b", "branch-a")
+        write(self.root, "docs/shared.md", "x" * 13_000)
+        found = self._docs_save(allow_raise=("branch A growth", "#111"))
+        self.assertEqual(found.status, "PASS", found.lines)
+        self._commit_all("branch A: shared grows")
+        self._git("checkout", "main")
+        self._git("checkout", "-b", "branch-b")
+        write(self.root, "docs/shared.md", "x" * 12_800)
+        found = self._docs_save(allow_raise=("branch B growth", "#222"))
+        self.assertEqual(found.status, "PASS", found.lines)
+        self._commit_all("branch B: shared grows")
+        self._git("checkout", "main")
+        self._git("merge", "--no-ff", "-m", "land branch-b", "branch-b")
+        self._git("checkout", "branch-a")
+        self._git("merge", "--no-commit", "--no-ff", "main", check=False)
+        # The merge's combined content stands at more than either
+        # landing measured — growth no claim covers.
+        write(self.root, "docs/shared.md", "x" * 13_500)
+        before = (self.root / self.DOCS_BASELINE).read_bytes()
+        found = self._docs_save(landing_with="MERGE_HEAD")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["error"], "baseline-raise-refused")
+        self.assertTrue(
+            any(
+                "docs/shared.md" in line and "13000 -> 13500" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+        self.assertTrue(
+            any("--allow-raise" in line for line in found.lines),
+            found.lines,
+        )
+        self.assertEqual(
+            (self.root / self.DOCS_BASELINE).read_bytes(), before
+        )
+        # Under an allowance the move lands, recorded on the
+        # entry beside both landings' own records.
+        found = self._docs_save(
+            landing_with="MERGE_HEAD",
+            allow_raise=("the merge combined both growths", "#661"),
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+        record = self._records(self.DOCS_BASELINE)["docs/shared.md"]
+        self.assertEqual(record["bytes"], 13_500)
+        self.assertEqual(
+            record["raises"],
+            [
+                {
+                    "from": 12_500,
+                    "to": 13_000,
+                    "reason": "branch A growth",
+                    "issue": "#111",
+                },
+                {
+                    "from": 12_500,
+                    "to": 12_800,
+                    "reason": "branch B growth",
+                    "issue": "#222",
+                },
+                {
+                    "from": 13_000,
+                    "to": 13_500,
+                    "reason": "the merge combined both growths",
+                    "issue": "#661",
+                },
+            ],
+        )
+
+    def test_landing_with_an_unresolvable_ref_refuses_plainly(self):
+        self._two_branch_docs_tree()
+        before = (self.root / self.DOCS_BASELINE).read_bytes()
+        found = self._docs_save(landing_with="no-such-ref")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(
+            found.fields["error"], "landing-claims-unreadable"
+        )
+        self.assertTrue(
+            any("no-such-ref" in line for line in found.lines),
+            found.lines,
+        )
+        self.assertEqual(
+            (self.root / self.DOCS_BASELINE).read_bytes(), before
+        )
+
+    # -- the file-cap fixture: sizes and dupes in one file ----
+
+    def test_file_cap_landing_unions_size_and_dupe_claims(self):
+        write(self.root, "scripts/big.py", "x" * 11_000)
+        write(self.root, "scripts/x/tool.gd", "x" * 100)
+        write(self.root, "scripts/y/tool.gd", "x" * 100)
+        found = file_cap(
+            self.root, save_baseline=self.CAP_BASELINE
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+        self._commit_all("base")
+        self._git("checkout", "-b", "branch-a")
+        write(self.root, "scripts/z/tool.gd", "x" * 100)
+        found = file_cap(
+            self.root,
+            save_baseline=self.CAP_BASELINE,
+            allow_raise=("tool.gd gains its third home", "#111"),
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+        self._commit_all("branch A: a third tool.gd")
+        self._git("checkout", "main")
+        self._git("checkout", "-b", "branch-b")
+        write(self.root, "scripts/big.py", "x" * 12_000)
+        found = file_cap(
+            self.root,
+            save_baseline=self.CAP_BASELINE,
+            allow_raise=("big.py grew", "#222"),
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+        self._commit_all("branch B: big.py grows")
+        self._git("checkout", "main")
+        self._git("merge", "--no-ff", "-m", "land branch-b", "branch-b")
+        self._git("checkout", "branch-a")
+        self._git("merge", "--no-commit", "--no-ff", "main", check=False)
+        found = file_cap(
+            self.root,
+            save_baseline=self.CAP_BASELINE,
+            landing_with="MERGE_HEAD",
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["landing_with"], "MERGE_HEAD")
+        records = self._records(self.CAP_BASELINE)
+        self.assertEqual(
+            records["scripts/big.py"],
+            {
+                "path": "scripts/big.py",
+                "bytes": 12_000,
+                "raises": [
+                    {
+                        "from": 11_000,
+                        "to": 12_000,
+                        "reason": "big.py grew",
+                        "issue": "#222",
+                    }
+                ],
+            },
+        )
+        self.assertEqual(
+            records["tool.gd"],
+            {
+                "dupe": "tool.gd",
+                "paths": [
+                    "scripts/x/tool.gd",
+                    "scripts/y/tool.gd",
+                    "scripts/z/tool.gd",
+                ],
+                "raises": [
+                    {
+                        "from": [
+                            "scripts/x/tool.gd",
+                            "scripts/y/tool.gd",
+                        ],
+                        "to": [
+                            "scripts/x/tool.gd",
+                            "scripts/y/tool.gd",
+                            "scripts/z/tool.gd",
+                        ],
+                        "reason": "tool.gd gains its third home",
+                        "issue": "#111",
+                    }
+                ],
+            },
+        )
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
 
 
 ROUTES = (

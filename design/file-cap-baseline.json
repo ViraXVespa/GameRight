@@ -1357,13 +1357,19 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/definitions/prove.py",
-    "bytes": 11204,
+    "bytes": 11632,
     "raises": [
       {
         "from": 10216,
         "to": 11204,
         "reason": "Issue #549: warnscan's run-selection surface (areas/list/repeat/out-md, scoped-save merge) lands in gates.py with its pins in test_gates.py and the new args in definitions/prove.py \u2014 the growth is the feature itself, in the files that already carry warnscan",
         "issue": "#549"
+      },
+      {
+        "from": 11204,
+        "to": 11632,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
       }
     ]
   },
@@ -1395,7 +1401,15 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-    "bytes": 28027
+    "bytes": 31079,
+    "raises": [
+      {
+        "from": 28027,
+        "to": 31079,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      }
+    ]
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/ship.py",
@@ -1521,7 +1535,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 48938,
+    "bytes": 63402,
     "raises": [
       {
         "from": 40614,
@@ -1534,6 +1548,12 @@
         "to": 48938,
         "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
         "issue": "#562"
+      },
+      {
+        "from": 48938,
+        "to": 63402,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
       }
     ]
   },
@@ -1639,7 +1659,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 12745,
+    "bytes": 13601,
     "raises": [
       {
         "from": 10352,
@@ -1670,6 +1690,12 @@
         "to": 12745,
         "reason": "Issue #551: bot-status gains the task-queue section (the queue measure, its docstring record and the staged-brief disposition) and its tests",
         "issue": "#551"
+      },
+      {
+        "from": 12745,
+        "to": 13601,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
       }
     ]
   },
@@ -1711,17 +1737,31 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
-    "bytes": 19304
+    "bytes": 21374,
+    "raises": [
+      {
+        "from": 19304,
+        "to": 21374,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
-    "bytes": 16458,
+    "bytes": 18748,
     "raises": [
       {
         "from": 16143,
         "to": 16458,
         "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
         "issue": "#561"
+      },
+      {
+        "from": 16458,
+        "to": 18748,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
       }
     ]
   },
@@ -1731,7 +1771,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 16909,
+    "bytes": 18144,
     "raises": [
       {
         "from": 13871,
@@ -1762,6 +1802,12 @@
         "to": 16909,
         "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
         "issue": "#546"
+      },
+      {
+        "from": 16909,
+        "to": 18144,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
       }
     ]
   },
@@ -1871,7 +1917,7 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_prove.py",
-    "bytes": 108262,
+    "bytes": 122129,
     "raises": [
       {
         "from": 105595,
@@ -1884,6 +1930,12 @@
         "to": 108262,
         "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
         "issue": "#562"
+      },
+      {
+        "from": 108262,
+        "to": 122129,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
       }
     ]
   }
