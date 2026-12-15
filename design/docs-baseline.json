@@ -193,7 +193,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 31231,
+    "bytes": 34016,
     "raises": [
       {
         "from": 22672,
@@ -230,6 +230,24 @@
         "to": 31231,
         "reason": "issue #588: docs/prove.md gains the case-name grammar paragraph where case ids are taught; trimmed before banking",
         "issue": "#588"
+      },
+      {
+        "from": 31231,
+        "to": 31466,
+        "reason": "issue #561: docs/prove.md states that the file-cap refusal's RESULT line names the remedy",
+        "issue": "#561"
+      },
+      {
+        "from": 31466,
+        "to": 33777,
+        "reason": "Issue #546: the prove manual gains the diff-semantic detectors' section (re-saved over the merged tree after origin/main moved)",
+        "issue": "#546"
+      },
+      {
+        "from": 33777,
+        "to": 34016,
+        "reason": "issue #562: docs/prove.md states that a baseline re-save preserves the form of the entries it does not change",
+        "issue": "#562"
       }
     ]
   },
@@ -257,7 +275,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 69022,
+    "bytes": 69893,
     "raises": [
       {
         "from": 63392,
@@ -267,7 +285,13 @@
       },
       {
         "from": 67926,
-        "to": 69022,
+        "to": 68797,
+        "reason": "Issue #551: docs/status.md gains the bot-status task-queue section",
+        "issue": "#551"
+      },
+      {
+        "from": 68797,
+        "to": 69893,
         "reason": "Issue #566: docs/status.md gains the packet's tool section in its field-by-field account",
         "issue": "#566"
       }

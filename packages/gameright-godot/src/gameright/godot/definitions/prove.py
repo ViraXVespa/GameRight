@@ -92,12 +92,16 @@ def register(registry: Registry) -> None:
         Command(
             name="warnscan",
             group="prove",
-            help="Warning sweep: run a Godot project headless, parse warnings/errors into findings, diff against a baseline.",
+            help="Warning sweep: run a Godot project headless, parse warnings/errors into findings, diff against a baseline. The sweep's areas (import, boot) are selectable with --areas, listable with --list, repeatable with --repeat, and the findings write out as a document with --out-md.",
             handler="gameright.godot.gates:warnscan_cmd",
             args=(
                 prove_root,
                 Arg("baseline", help="Baseline JSON to diff against, per area: any NEW finding fails; FIXED findings are reported, never fail."),
-                Arg("save-baseline", help="Write the current findings as a baseline JSON here."),
+                Arg("save-baseline", help="Write the current findings as a baseline JSON here. A scan that did not run every area keeps an existing baseline's rows for the areas it did not cover; it never erases them."),
+                Arg("areas", help="Run only these areas, comma/space list (the scan's areas are import and boot; default: every area). Areas not run are not judged against a baseline."),
+                Arg("list", kind="flag", help="List the scan's areas and what each one runs, then stop — nothing is run and no Godot binary is needed."),
+                Arg("repeat", type="int", default=1, help="Run the sweep this many times and merge the findings (the flakiness pass; default 1). A finding seen in some sweeps only is reported intermittent; the merged set is what a baseline diff judges."),
+                Arg("out-md", help="Also write the findings as a Markdown document at this path."),
                 Arg("timeout", type="int", default=120, help="Seconds allowed per Godot run (default 120)."),
                 godot_arg,
             ),

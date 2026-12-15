@@ -31,6 +31,7 @@ from .caserunner import (
 )
 from .catalogs import catalogs_check
 from .contracts import contracts_check
+from .diffsemantics import diff_claim, diff_drift, diff_stale
 from .docssize import docs_size
 from .filecap import file_cap
 from .loadgraph import load_graph
@@ -106,10 +107,19 @@ def prove_diff(
     declares its own in design/prove_rules.yaml (issue #277): a
     declared ruleset can disable a check, replace its trigger with
     `when` path patterns, retune the docs-size limit, declare
-    docs-size tiers (issue #279), and reclass its failures — and
+    docs-size tiers (issue #279), confess diff-drift's allow
+    pairs (issue #546), and reclass its failures — and
     a failing check's line then carries its failure classes. A
     tree with no ruleset file gets exactly the long-standing
     selection and output.
+
+    The diff-semantic checks (issue #546) judge the change set
+    itself — the demo's DRIFT / CLAIM / STALE detectors,
+    generalized: what the diff removed that a file still names,
+    a new comment naming a module the diff did not touch, an
+    untouched dependent repeating a changed docstring's words.
+    They run under the same selection, each carrying its own
+    class by default.
 
     The tree's prove cases (design/prove_cases.yaml,
     issue #545) are the second selection source: the cases
@@ -293,6 +303,26 @@ def prove_diff(
         run("contracts", contracts_check(registry))
     if _selected("catalogs", tools_trigger):
         run("catalogs", catalogs_check(root, registry))
+    # The diff-semantic checks (issue #546): the detectors judge
+    # the change set itself, so their triggers are the change
+    # set's own shape — drift any change at all (a removal can
+    # ride any of them), claim a code change (the prose it reads
+    # lives in code files), stale a .py change (the docstrings
+    # and help text it reads are Python's). Each reads the same
+    # range the selection was made over.
+    if _selected("diff-drift", bool(changed)):
+        run(
+            "diff-drift",
+            diff_drift(
+                root,
+                range_spec=range_spec,
+                allow=rules["diff-drift"]["allow"] if rules is not None else (),
+            ),
+        )
+    if _selected("diff-claim", has_py or has_gd):
+        run("diff-claim", diff_claim(root, range_spec=range_spec))
+    if _selected("diff-stale", has_py):
+        run("diff-stale", diff_stale(root, range_spec=range_spec))
     if _selected("selftests", has_py):
         run("selftests", selftests_run(root, timeout=timeout))
 
@@ -358,7 +388,9 @@ def prove_diff(
                     "(+ gd-load with --gates), a configured file type's "
                     "extensions -> file-cap, design/docs -> load-graph + "
                     "docs-size, .py -> selftests (+ contracts/catalogs in a "
-                    "tools-shaped tree).",
+                    "tools-shaped tree); the diff-semantic checks judge "
+                    "any change (diff-drift), a code change (diff-claim) "
+                    "or a .py change (diff-stale).",
                 ],
                 fields={"changed": len(changed), "checks": 0},
             )
