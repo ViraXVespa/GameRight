@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 144 commands · sha256: 434c2f74f2a6b83f556cbfa33b770a6765cfa662730fe570e83ffba2fbcb65c7
+Producer: gameright 0.3.2 · registry: 145 commands · sha256: 03fc4047cdf8db3504580cb63cf9f2c107fcd0b60aa32a44fb9a420657b98b3e
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -342,6 +342,17 @@ Arguments:
 - `--mode` (option, str, default headless) — headless: no display (bot/CI). display: real renderer (PC; xvfb-run when no display is live).
 - `--timeout` (option, int, default 120) — Seconds allowed per phase (default 120).
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
+### `gameright prove triage`
+
+Speciate a red prove umbrella (issue #728): run the umbrella the way the failure arrived, read each failing check's own lines, and name every failure's species over the closed four — real defect (the check names something the change set itself broke; a failed case likewise), baseline banking (a size check's ratchet moved: stale entries bank on a plain re-save through the owning check's --save-baseline, new and grown debt is unbaselined and banks only as a deliberate raise with --allow-raise/--raise-issue recorded), a stale generated surface (regenerate with the owning command, never hand-edit), or registry divergence (the tree's generated catalog denominates commands this build's registry does not carry, so this build lags the tree's registry and its verdict cannot judge the change set — the tree build's verdict judges). A failure no tell names is reported indeterminate with its lines carried and no remedy invented. Triage performs no remedy: it names the species and the remedy each prescribes, and the close-out is a whole-umbrella re-run.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--range` (option, str) — Git range to prove (e.g. origin/main...HEAD); default: the working tree.
+- `--timeout` (option, int, default 120) — Seconds allowed per selftest when selftests are selected (default 120).
+- `--gates` (flag) — Also run the Godot-runtime gate gd-load over the changed scripts.
 
 ### `gameright prove unused`
 
