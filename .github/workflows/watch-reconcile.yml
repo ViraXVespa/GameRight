@@ -60,8 +60,38 @@ name: Watch reconcile
 # - All runs serialize on one concurrency group, so two
 #   acts can never race on one branch, and the persisted
 #   watch state is read and written by one run at a time.
+#
+# THE CHECK TRIGGERS' LIMIT, AND THE FLOOR UNDER THEM.
+# The token rule cuts both ways: events caused by
+# GITHUB_TOKEN do not create workflow runs, and every
+# check suite in this repo is created by Actions itself —
+# so a check completion here, however real, cannot wake
+# this workflow. (Named from live evidence at the form's
+# debut: suites completed on an open PR and no run fired;
+# the push-triggered run did.) Check suites arriving from
+# outside Actions — an external CI app, a user-created
+# check — are not token-caused and do fire the check
+# triggers below, which is why they stand. In this repo
+# the wake for a settled head rides the two triggers the
+# token rule cannot suppress: base movement (a user's
+# merge, not a token's — and the very event that creates
+# the green-unmergeable transition) and the schedule
+# floor, which re-evaluates every open PR on its cadence
+# so no settled head waits forever for a wake. After an
+# act, the run does not leave the reconciled head's
+# verdict to a later wake either: it waits in-run for the
+# dispatched checks to settle and reconciles that settled
+# read itself, so the act and the verdict over its
+# product land in one run's record.
 
 on:
+  schedule:
+    # The floor under the check triggers (see the header):
+    # token-caused check completions cannot wake this
+    # workflow, so settled heads are re-evaluated on this
+    # cadence regardless. GitHub may delay a scheduled run
+    # under load — a floor, not a metronome.
+    - cron: "*/15 * * * *"
   check_suite:
     types: [completed]
   check_run:
@@ -88,7 +118,7 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       WATCH_PIN: 045d09c40934e06ced344c640f14f727adadf4dd
@@ -204,7 +234,7 @@ jobs:
                   if DISPATCH_PR:
                       return [int(DISPATCH_PR)]
                   return open_prs()
-              if EVENT_NAME == "push":
+              if EVENT_NAME in ("push", "schedule"):
                   return open_prs()
               event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"])
                                  .read_text(encoding="utf-8"))
@@ -337,6 +367,61 @@ jobs:
               return dispatched, problems
 
 
+          def settle_and_judge(pr, tag, new_head):
+              """After an act: wait in-run for the reconciled
+              head's dispatched checks to settle, then judge
+              the settled read through the same reconcile, so
+              the act and the verdict over its product land in
+              one run's record. The wait is bounded; a head
+              still unsettled at the bound is named, and its
+              verdict fires at the next evaluation instead."""
+              deadline = time.time() + 20 * 60
+              read = {"total_count": 0, "check_runs": []}
+              while True:
+                  read = check_runs_read(new_head)
+                  runs = read.get("check_runs") or []
+                  if runs and all(r.get("status") == "completed"
+                                  for r in runs):
+                      break
+                  if time.time() >= deadline:
+                      note(f"{tag}: reconciled head {new_head} not "
+                           "settled within the in-run window; its "
+                           "verdict fires at the next evaluation.")
+                      summary(f"- {tag}: reconciled head not settled "
+                              "within the in-run window")
+                      return
+                  time.sleep(30)
+              fresh = pr_read(pr)
+              cr_file = WORK / f"pr-{pr}-reconciled-check-runs.json"
+              pr_file = WORK / f"pr-{pr}-reconciled-read.json"
+              cr_file.write_text(json.dumps(read), encoding="utf-8")
+              pr_file.write_text(json.dumps(fresh), encoding="utf-8")
+              before = sink_lines()
+              code, out, err = run(
+                  ["gameright", "watch", "reconcile", "--repo", REPO,
+                   "--pr", str(pr), "--check-runs", str(cr_file),
+                   "--pr-read", str(pr_file), "--state", str(STATE),
+                   "--sink", str(SINK)], timeout=180)
+              if code != 0:
+                  note(f"{tag}: reconciled-head reconcile refused: "
+                       f"{err or out}")
+                  return
+              new = [json.loads(ln) for ln in sink_lines()[len(before):]
+                     if ln.strip().startswith("{")]
+              for event in new:
+                  label = event.get("transition") or event.get("verdict")
+                  note(f"{tag}: reconciled head {label} "
+                       f"(source: {event.get('source')})")
+                  if event.get("transition") == "watch-flag":
+                      summary(f"- **FLAG {event.get('flag')}** — {tag}: "
+                              f"{event.get('issue')}")
+              verdict = next((e.get("verdict") for e in new
+                              if e.get("verdict")), None)
+              if verdict:
+                  summary(f"- reconciled head of {tag} settled: "
+                          f"**{verdict}**")
+
+
           def evaluate(pr):
               tag = f"{REPO}#{pr}"
               read = pr_read(pr)
@@ -424,6 +509,8 @@ jobs:
               for problem in problems:
                   note(f"{tag}: re-trigger gap — {problem}")
                   summary(f"- re-trigger gap for {tag}: {problem}")
+              if dispatched:
+                  settle_and_judge(pr, tag, new_head)
 
 
           def main():
