@@ -85,7 +85,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 72087,
+    "bytes": 73210,
     "raises": [
       {
         "from": 35011,
@@ -224,6 +224,12 @@
         "to": 72087,
         "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
         "issue": "#669"
+      },
+      {
+        "from": 72087,
+        "to": 73210,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
       }
     ]
   },
@@ -341,7 +347,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 34705,
+    "bytes": 34742,
     "raises": [
       {
         "from": 31698,
@@ -420,6 +426,12 @@
         "to": 34705,
         "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
         "issue": "#669"
+      },
+      {
+        "from": 34705,
+        "to": 34742,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
       }
     ]
   },
@@ -554,6 +566,18 @@
     "bytes": 21896
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/statusbullets.py",
+    "bytes": 23116,
+    "raises": [
+      {
+        "from": null,
+        "to": 23116,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
     "bytes": 28601
   },
@@ -627,7 +651,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 101269,
+    "bytes": 103199,
     "raises": [
       {
         "from": 98532,
@@ -646,6 +670,12 @@
         "to": 101269,
         "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
         "issue": "#615"
+      },
+      {
+        "from": 101269,
+        "to": 103199,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
       }
     ]
   },
@@ -823,7 +853,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13027,
+    "bytes": 13109,
     "raises": [
       {
         "from": 12127,
@@ -896,6 +926,12 @@
         "to": 13027,
         "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
         "issue": "#669"
+      },
+      {
+        "from": 13027,
+        "to": 13109,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
       }
     ]
   },
@@ -1088,6 +1124,18 @@
         "to": 16870,
         "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
         "issue": "#566"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusbullets.py",
+    "bytes": 17555,
+    "raises": [
+      {
+        "from": null,
+        "to": 17555,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
       }
     ]
   },
