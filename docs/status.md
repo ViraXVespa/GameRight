@@ -2235,6 +2235,30 @@ reason named — red (the failing runs named),
 unsettled, conflicting, draft, or an unread half,
 which certifies nothing.
 
+The verdict also carries a body scan (issue #787)
+over the PR read's own text — the body, and the
+comments where the read carries them. Twice on the
+pack programme a body denominating an issue's
+non-closure in prose closed that issue on merge:
+GitHub's auto-close parser reads a closing keyword
+beside an issue reference and cannot read the
+negation around it. The scan applies the parser's
+own grammar — a closing keyword (close, closes,
+closed, fix, fixes, fixed, resolve, resolves,
+resolved) beside a `#N` reference, in either order,
+with nothing but whitespace between — and flags any
+hit on the verdict as a named section, naming the
+matched text and the issue it would close. The scan
+flags; it does not block: a deliberate close is
+legitimate, and the flag is its record. Where the
+close is not intended, the convention's form is the
+remedy — the standalone Refs line carries the
+reference, and the prose states that the programme
+continues with no closing keyword beside any issue
+number. Where the read carries no body, the scan
+denominates itself unrun rather than passing
+silently. The scan never moves the verdict's state.
+
 After the merge — which stays a `gh` act, the
 connector's surface not covering it — the same
 command judges the landing from fresh reads: a PR

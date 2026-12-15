@@ -61,7 +61,7 @@
  },
  {
     "path": "ROADMAP.md",
-    "bytes": 20321,
+    "bytes": 20840,
     "raises": [
       {
         "from": null,
@@ -116,6 +116,18 @@
         "to": 20379,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 20321,
+        "to": 20819,
+        "reason": "docs/status.md gains the body-scan section; ROADMAP.md gains this build's roadmap item render",
+        "issue": "#787"
+      },
+      {
+        "from": 20819,
+        "to": 20840,
+        "reason": "ROADMAP.md re-rendered on the published judge's stored-state basis for this cycle; the merged source's counts text measures above either landing's recorded claim",
+        "issue": "#787"
       }
     ]
   },
@@ -429,7 +441,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 29380,
+    "bytes": 29457,
     "raises": [
       {
         "from": null,
@@ -562,12 +574,24 @@
         "to": 29380,
         "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 29004,
+        "to": 29081,
+        "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
+        "issue": "#783"
+      },
+      {
+        "from": 29380,
+        "to": 29457,
+        "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
+        "issue": "#783"
       }
     ]
   },
  {
     "path": "docs/status.md",
-    "bytes": 105538,
+    "bytes": 106682,
     "raises": [
       {
         "from": 63392,
@@ -676,6 +700,12 @@
         "to": 105538,
         "reason": "docs/status.md grows by the friction section's #775 denominations: the fire-line contract and the both-routes receipt-silence rule the build adds",
         "issue": "#775"
+      },
+      {
+        "from": 105538,
+        "to": 106682,
+        "reason": "docs/status.md gains the body-scan section; ROADMAP.md gains this build's roadmap item render",
+        "issue": "#787"
       }
     ]
   },
