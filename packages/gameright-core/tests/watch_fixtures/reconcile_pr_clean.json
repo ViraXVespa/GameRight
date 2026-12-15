@@ -1,0 +1,13 @@
+{
+ "number": 7,
+ "mergeable": true,
+ "mergeable_state": "clean",
+ "head": {
+  "ref": "feature",
+  "sha": "aaa111"
+ },
+ "base": {
+  "ref": "main",
+  "sha": "bbb222"
+ }
+}

@@ -1,6 +1,9 @@
 """The PR watcher's verdict core (issue #616): the pure
 payload judge and the delivery sequences replayed
 through the service seam, signed with a test secret.
+The mergeable condition (issue #654) stands here too:
+its mapping, its named green-unmergeable transition on
+both doors, and its per-head dedup.
 
 No test touches live GitHub — by the feature's ruling,
 the handler's brain is a pure function of the payload,
@@ -190,6 +193,102 @@ class DeliverySequenceTests(unittest.TestCase):
         self.assertEqual(json.dumps(state, sort_keys=True), before)
 
 
+class MergeableMappingTests(unittest.TestCase):
+    """The mergeable field's judge (issue #654): the PR
+    read's own words, mapped — never guessed."""
+
+    def test_dirty_is_conflicting(self):
+        self.assertEqual(
+            watchverdict.mergeable_from_pr(
+                {"mergeable": False, "mergeable_state": "dirty"}),
+            "conflicting")
+
+    def test_clean_words_are_clean(self):
+        for word in ("clean", "unstable", "behind", "blocked", "has_hooks", "draft"):
+            self.assertEqual(
+                watchverdict.mergeable_from_pr(
+                    {"mergeable": True, "mergeable_state": word}),
+                "clean", word)
+
+    def test_flag_decides_when_no_word_stands(self):
+        self.assertEqual(watchverdict.mergeable_from_pr({"mergeable": True}), "clean")
+        self.assertEqual(watchverdict.mergeable_from_pr({"mergeable": False}), "conflicting")
+
+    def test_unreadable_stands_unknown(self):
+        self.assertEqual(watchverdict.mergeable_from_pr({"mergeable": None}), "unknown")
+        self.assertEqual(
+            watchverdict.mergeable_from_pr({"mergeable_state": "unknown"}), "unknown")
+        self.assertEqual(watchverdict.mergeable_from_pr({}), "unknown")
+        self.assertEqual(watchverdict.mergeable_from_pr(None), "unknown")
+        self.assertEqual(watchverdict.mergeable_from_pr("dirty"), "unknown")
+
+
+class MergeableDeliveryTests(unittest.TestCase):
+    """The green-unmergeable condition on the webhook
+    path (issue #654): the mergeable field rides every
+    event beside the verdict, and a settled-green PR
+    standing conflicting fires its own named transition."""
+
+    def test_green_without_a_fact_stands_unknown(self):
+        events = replay(seeded(), "green.json")
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["mergeable"], "unknown")
+        self.assertNotIn("transition", events[0])
+
+    def test_green_conflicting_fires_the_named_transition(self):
+        events = replay(seeded(), "green_conflicting.json")
+        self.assertEqual(len(events), 2)
+        verdict, transition = events
+        self.assertEqual(verdict["verdict"], "green")
+        self.assertEqual(verdict["mergeable"], "conflicting")
+        self.assertEqual(transition["transition"], "green-unmergeable")
+        self.assertEqual(transition["title"], "green, unmergeable: main moved")
+        self.assertEqual(transition["mergeable"], "conflicting")
+        self.assertEqual(transition["verdict"], "green")
+        self.assertIn("merge the base branch in", transition["remedy"])
+        self.assertEqual(transition["destination"], "test-desk")
+        self.assertEqual(transition["source"], "webhook")
+
+    def test_fact_arriving_after_the_green_fires_then(self):
+        state = seeded()
+        self.assertEqual(len(replay(state, "green.json")), 1)
+        events = replay(state, "pull_request_dirty.json")
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["transition"], "green-unmergeable")
+
+    def test_green_clean_fires_no_transition(self):
+        events = replay(seeded(), "green_clean.json")
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["mergeable"], "clean")
+        self.assertNotIn("transition", events[0])
+
+    def test_red_conflicting_rides_the_field_without_a_second_firing(self):
+        events = replay(seeded(), "red_conflicting.json")
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["verdict"], "red")
+        self.assertEqual(events[0]["mergeable"], "conflicting")
+        self.assertNotIn("transition", events[0])
+
+    def test_transition_dedups_per_head(self):
+        state = seeded()
+        self.assertEqual(len(replay(state, "green_conflicting.json")), 2)
+        # The whole sequence re-delivered: nothing refires.
+        self.assertEqual(replay(state, "green_conflicting.json"), [])
+        # The conflicting fact alone re-read: still nothing.
+        self.assertEqual(replay(state, "pull_request_dirty.json"), [])
+
+    def test_fact_for_another_head_does_not_fire(self):
+        state = seeded()
+        self.assertEqual(len(replay(state, "green.json")), 1)
+        delivery = fixture("pull_request_dirty.json")[0]
+        delivery["payload"]["pull_request"]["head"]["sha"] = "ccc333"
+        body = json.dumps(delivery["payload"]).encode()
+        status, events, _ = watchserve.handle_delivery(
+            state, SECRET, "pull_request", body, sign(body))
+        self.assertEqual(status, 200)
+        self.assertEqual(events, [])
+
+
 class ReconcileTests(unittest.TestCase):
     def read(self, name):
         return json.loads((FIXTURES / name).read_text())
@@ -210,6 +309,40 @@ class ReconcileTests(unittest.TestCase):
         self.assertEqual(len(replay(state, "green.json")), 1)
         self.assertEqual(watchverdict.apply_check_runs(
             state, REPO, PR, self.read("reconcile_green.json")), [])
+
+    def test_reconcile_pr_read_dirty_fires_the_transition(self):
+        events = watchverdict.apply_check_runs(
+            seeded(), REPO, PR, self.read("reconcile_green.json"),
+            pr_read=self.read("reconcile_pr_dirty.json"))
+        self.assertEqual(len(events), 2)
+        self.assertEqual(events[0]["mergeable"], "conflicting")
+        self.assertEqual(events[1]["transition"], "green-unmergeable")
+        self.assertEqual(events[1]["source"], "reconcile")
+        self.assertIn("regenerate what conflicts", events[1]["remedy"])
+
+    def test_reconcile_pr_read_clean_rides_the_field_only(self):
+        events = watchverdict.apply_check_runs(
+            seeded(), REPO, PR, self.read("reconcile_green.json"),
+            pr_read=self.read("reconcile_pr_clean.json"))
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["mergeable"], "clean")
+
+    def test_reconcile_without_a_pr_read_stands_unknown(self):
+        events = watchverdict.apply_check_runs(
+            seeded(), REPO, PR, self.read("reconcile_green.json"))
+        self.assertEqual(events[0]["mergeable"], "unknown")
+
+    def test_reconcile_fact_fires_for_a_webhook_fired_green(self):
+        # The webhook fired the green while no mergeable
+        # fact stood; the reconciler's PR read completes
+        # the pair and fires the transition alone.
+        state = seeded()
+        self.assertEqual(len(replay(state, "green.json")), 1)
+        events = watchverdict.apply_check_runs(
+            state, REPO, PR, self.read("reconcile_green.json"),
+            pr_read=self.read("reconcile_pr_dirty.json"))
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["transition"], "green-unmergeable")
 
 
 if __name__ == "__main__":

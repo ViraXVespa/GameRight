@@ -33,6 +33,15 @@ $ gameright watch reconcile --repo OWNER/REPO --pr 42 --check-runs read.json --s
   otherwise, naming each failing run and its conclusion. A re-run that
   flips the verdict on the same head is a new transition and fires
   again; a duplicate delivery fires nothing.
+- **The mergeable condition rides beside the verdict.** Green earned
+  against a stale base is green a desk cannot merge — a PR can stand
+  conflicting while every check passes, and nothing in its check state
+  says so. So every event record carries a `mergeable` field —
+  `clean`, `conflicting` or `unknown` — read from the pull request's
+  own mergeable state (the `pull_request` deliveries on the webhook
+  path; a saved PR read on the reconcile path), never folded into the
+  verdict: the verdict judges the checks alone. An unreadable state
+  stands `unknown`, never guessed clean.
 - **The verdict core is pure.** `gameright.core.watchverdict` judges a
   payload with no I/O: signature, settled or not, fire or hold, which
   run failed. The service, the replay command and the reconciler are
@@ -47,13 +56,43 @@ desk consumes:
 
 ```json
 {"kind": "watch-event", "version": 1, "repo": "OWNER/REPO", "pr": 42,
- "head_sha": "…", "verdict": "red",
+ "head_sha": "…", "verdict": "red", "mergeable": "clean",
  "failing": [{"name": "tests", "conclusion": "failure"}],
  "runs": 3, "destination": "main-desk", "source": "webhook",
  "fired_at": "2026-12-14T…Z"}
 ```
 
 `failing` is empty on green. `source` is `webhook` or `reconcile`.
+
+## Green, unmergeable: main moved
+
+A settled-green PR standing `conflicting` fires its own named
+transition, as a second event record:
+
+```json
+{"kind": "watch-event", "version": 1, "repo": "OWNER/REPO", "pr": 42,
+ "head_sha": "…", "verdict": "green", "mergeable": "conflicting",
+ "transition": "green-unmergeable",
+ "title": "green, unmergeable: main moved",
+ "remedy": "merge the base branch in, regenerate what conflicts, re-push, and let a fresh CI round settle",
+ "destination": "main-desk", "source": "webhook",
+ "fired_at": "2026-12-14T…Z"}
+```
+
+It fires when the pair completes — the green verdict and the
+conflicting fact, whichever lands second — and at most once per head:
+a conflicting fact re-read for the same head fires nothing, and a new
+head is a new condition. It is distinct from the red event and from
+the zero-CI-runs conflict heuristic (which cannot see this case at
+all: CI ran, and passed).
+
+**The boundary: the watcher surfaces, the desk repairs.** The
+transition names the remedy and stops there. The watcher never
+merges, pushes, or resolves — the repair (merge the base in,
+regenerate what conflicts, re-push) is the owning desk's work under
+its own authority, because conflicts in baselines and generated
+surfaces are resolved by regeneration under the desk's hand, not
+blind.
 
 ## Setup (the adopter's, once)
 
@@ -79,9 +118,11 @@ secret are outside setup no install can do for you.
    signatures and judges payloads.
 4. **Add the webhook** in the repo's GitHub settings: payload URL =
    the front door's URL, content type `application/json`, secret = the
-   watch secret, events = **check runs** and **check suites** (the
-   watcher needs both: runs carry the per-run facts, suite completion
-   says the set is whole).
+   watch secret, events = **check runs**, **check suites** and **pull
+   requests** (the watcher needs all three: runs carry the per-run
+   facts, suite completion says the set is whole, and pull-request
+   deliveries carry the mergeable fact the green-unmergeable
+   condition reads).
 5. **Register the PRs** to watch: `gameright watch register --repo
    OWNER/REPO --pr N --destination <the desk that acts on the event>`.
 
@@ -105,6 +146,13 @@ The read goes through the same verdict core and the same dedup, so a
 verdict the webhook already fired does not fire twice. An unsettled or
 self-contradictory read fires nothing and says so.
 
+With `--pr-read pr.json` (the saved pull-request read for the same
+PR), the read's mergeable state judges the event record's `mergeable`
+field on this path too — and if the PR stands settled-green and
+conflicting, the green-unmergeable transition fires here as well,
+including for a green the webhook fired earlier while no mergeable
+fact stood. Without a PR read, the field stands `unknown`.
+
 ## Debugging a delivery
 
 `gameright watch verdict --payload FILE --event check_suite` replays
@@ -119,10 +167,12 @@ one. With `--signature`, the payload's raw bytes are verified against
 The handler's brain is a pure function of the payload, and it is
 tested exactly that way: the suite replays recorded payload fixtures —
 green sequences, red sequences, out-of-order deliveries, duplicates,
-and the glitch sequence (a run carrying a conclusion before its
-status completes) — signed with a test secret, so signature
-verification is covered by the same tests, plus one loopback HTTP
-round-trip of the real service. **The feature is not tested against
+the glitch sequence (a run carrying a conclusion before its status
+completes), and the mergeable sequences (green with a clean fact,
+green with a conflicting fact before and after the settle, red with a
+conflicting fact, reconcile with and without a PR read) — signed with
+a test secret, so signature verification is covered by the same
+tests, plus one loopback HTTP round-trip of the real service. **The feature is not tested against
 live GitHub, by design**: it ships as an optional setup feature whose
 endpoint and secret are the adopter's, and the one live touch is the
 adopter's one-time setup smoke above.
