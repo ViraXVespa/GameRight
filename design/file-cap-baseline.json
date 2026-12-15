@@ -491,13 +491,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/skills.py",
-    "bytes": 13800,
+    "bytes": 14261,
     "raises": [
       {
         "from": null,
         "to": 13800,
         "reason": "issue #557 slice S4: skills.py gains the route dimension (Routes header, variant files, deterministic resolution) and definitions.py gains the doc skills --route argument; the test growth was cut instead (the skills tests split under the floor)",
         "issue": "#557"
+      },
+      {
+        "from": 13800,
+        "to": 14261,
+        "reason": "skills.py grows by the load_store wiring and the docstring pointer for the refused-route guard this issue builds; the guard itself stands in the new skillguard module under the cap",
+        "issue": "#672"
       }
     ]
   },
