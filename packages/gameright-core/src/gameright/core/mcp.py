@@ -260,6 +260,10 @@ ACCESS: dict[str, object] = {
     # the committed badges and the configured checkouts, and
     # writes nothing either. The receipts-check run reads
     # the named boards and the batch it is handed, and
+    # writes nothing either. The receipts-draft run reads
+    # the named boards — their merged PRs, their linked
+    # issues and their heads' check-runs — and prints the
+    # batch's skeleton to the caller's output, and
     # writes nothing either. The gates-check run reads
     # the approval-gates registry it is pointed at, and
     # writes nothing either. The rows-check run reads
@@ -307,6 +311,7 @@ ACCESS: dict[str, object] = {
     "status gauges-check": "read",
     "status mechanism-check": "read",
     "status receipts-check": "read",
+    "status receipts-draft": "read",
     "status rows-check": "read",
     "status orient": "read",
     "status verify-check": "read",

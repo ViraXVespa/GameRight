@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch serve``, ``sweep surface``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch serve``, ``sweep surface``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -443,7 +443,7 @@ def register(registry: Registry) -> None:
         Command(
             name="dispatch-check",
             group="status",
-            help="Verify the dispatch store (--store PATH, or the configured dispatch: path, or dispatch.d at the root): every entry's authority quote resolves verbatim against its cited source. The gates half compares each entry's named gates with the registry (--registry PATH): a claimed RELEASED it reads otherwise is a named defect. An unread store or source is unverified, never a pass; a declared store with no entries is sound at zero. Reads only.",
+            help="Verify the dispatch store (--store, the dispatch: path, or dispatch.d at the root): every entry's authority quote resolves verbatim against its cited source. The gates half compares each entry's named gates with the registry (--registry): a claimed RELEASED it reads otherwise is a named defect. An unread store or source is unverified, never a pass; a declared store with no entries is sound at zero. Reads only.",
             handler="gameright.core.statusdispatch:dispatch_check",
             args=(
                 Arg(
@@ -469,7 +469,7 @@ def register(registry: Registry) -> None:
         Command(
             name="verify-check",
             group="status",
-            help="Verify the evidence records behind map-moving claims in the named sources (--claims, the claims: list, or the checkpoint): each claim must carry its evidence block (substrate, kind, provenance, instant). No block: unrecorded; partial: malformed. A re-readable substrate is re-read and compared (mismatch: disagrees); an unreadable one leaves the claim unresolved, an unreachable one unreached. No claims: unverified, never a vacuous pass. Reads only.",
+            help="Verify the evidence records behind map-moving claims in the named sources (--claims, the claims: list, or the checkpoint): each claim must carry its evidence block (substrate, kind, provenance). No block: unrecorded; partial: malformed. A re-readable substrate is re-read and compared (mismatch: disagrees); an unreadable one leaves the claim unresolved, an unreachable one unreached. No claims: unverified, never a vacuous pass. Reads only.",
             handler="gameright.core.statusverify:verify_check",
             args=(
                 Arg(
@@ -628,9 +628,32 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="receipts-draft",
+            group="status",
+            help="Draft the receipts batch's mechanical skeleton for the window (--window to --until) from the named board(s) (--repo, repeatable): one block per landing — PR number, merge sha, linked issue, branch standing or deleted, the final head's check counts — outcome lines left as slots for the desk. Reads only.",
+            handler="gameright.core.statusreceiptsdraft:receipts_draft",
+            args=(
+                Arg(
+                    "repo",
+                    many=True,
+                    help="The board whose window the draft answers for (owner/name); repeatable.",
+                ),
+                Arg(
+                    "window",
+                    help="The window's opening instant (ISO; a landing at exactly this instant is in the window). A desk's receipts cron passes its last successful send.",
+                ),
+                Arg(
+                    "until",
+                    help="The window's closing instant (ISO, inclusive; default: the run's instant).",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="gates-check",
             group="status",
-            help="Verify the Author's approval-gates registry: the registry (--registry PATH, or the gates: path in design/status.yaml, or gates.md at the root) is read fresh. Every entry must carry its held work, its gate and a state (WAITING, RELEASED, PARKED); a gate marked RELEASED must cite its releasing event. Malformed entries, unknown states and uncited releases are defects; an unread registry is unverified, never an empty pass, and the run fails on any state but sound. Reads only.",
+            help="Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state (WAITING, RELEASED, PARKED); a RELEASED gate must cite its releasing event. Malformed entries, unknown states and uncited releases are defects; an unread registry is unverified, never an empty pass, and the run fails on any state but sound. Reads only.",
             handler="gameright.core.statusgates:gates_check",
             args=(
                 Arg(
@@ -709,7 +732,7 @@ def register(registry: Registry) -> None:
         Command(
             name="landing-check",
             group="status",
-            help="Run the tree's declared preventable checks before a PR opens: PASS, or MISS with each miss's declared fix printed verbatim. The set is the tree's own declaration (--config PATH, or the landing: path in design/status.yaml, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped, and no declaration is unverified, never a pass. Local only: it executes declared commands, and MCP refuses it.",
+            help="Run the tree's declared preventable checks before a PR opens: PASS, or MISS with each miss's declared fix printed verbatim. The set is the tree's own declaration (--config, the landing: path, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped, and no declaration is unverified, never a pass. Local only: it executes declared commands, and MCP refuses it.",
             handler="gameright.core.statuslanding:landing_check",
             args=(
                 Arg(
@@ -731,7 +754,7 @@ def register(registry: Registry) -> None:
         Command(
             name="orient",
             group="status",
-            help="Serve the tree's orientation bundle: the facts a worker grounding itself needs, derived fresh from the tree's declared sources, each naming its source — the version line and changelog state (mode, pending pool, derived label), the landing declaration's check set, and the prove rules in force (ruleset, baselines, cases' count). An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.",
+            help="Serve the tree's orientation bundle: the grounding facts, derived fresh from the tree's declared sources, each naming its source — the version line and changelog state, the landing declaration's check set, and the prove rules in force. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.",
             handler="gameright.core.statusorient:orient",
             args=(
                 Arg(

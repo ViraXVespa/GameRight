@@ -85,7 +85,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 75510,
+    "bytes": 76507,
     "raises": [
       {
         "from": 35011,
@@ -236,6 +236,12 @@
         "to": 75510,
         "reason": "Issue #676 adds the sweep group: its command definition (definitions.py), its MCP classification (mcp.py), and the federation surface pins (test_federation.py) grow by the new surface they carry.",
         "issue": "#676"
+      },
+      {
+        "from": 75510,
+        "to": 76507,
+        "reason": "Growth is this landing's own: the receipts-draft command registration and helps (definitions.py, mcp.py), the about-budget payment ledger and folded header (statuspacket.py), and the federation surface pins (test_federation.py) \u2014 issue #677",
+        "issue": "#677"
       }
     ]
   },
@@ -353,7 +359,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 35081,
+    "bytes": 35345,
     "raises": [
       {
         "from": 31698,
@@ -444,6 +450,12 @@
         "to": 35081,
         "reason": "Issue #676 adds the sweep group: its command definition (definitions.py), its MCP classification (mcp.py), and the federation surface pins (test_federation.py) grow by the new surface they carry.",
         "issue": "#676"
+      },
+      {
+        "from": 35081,
+        "to": 35345,
+        "reason": "Growth is this landing's own: the receipts-draft command registration and helps (definitions.py, mcp.py), the about-budget payment ledger and folded header (statuspacket.py), and the federation surface pins (test_federation.py) \u2014 issue #677",
+        "issue": "#677"
       }
     ]
   },
@@ -677,7 +689,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 108209,
+    "bytes": 108823,
     "raises": [
       {
         "from": 98532,
@@ -708,6 +720,12 @@
         "to": 108209,
         "reason": "issue #680: the per-repo claims mode \u2014 config parsing in statuspacket.py, the ledger's off handling in statusclaims.py, and its tests",
         "issue": "#680"
+      },
+      {
+        "from": 108209,
+        "to": 108823,
+        "reason": "Growth is this landing's own: the receipts-draft command registration and helps (definitions.py, mcp.py), the about-budget payment ledger and folded header (statuspacket.py), and the federation surface pins (test_federation.py) \u2014 issue #677",
+        "issue": "#677"
       }
     ]
   },
@@ -885,7 +903,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13205,
+    "bytes": 13255,
     "raises": [
       {
         "from": 12127,
@@ -970,6 +988,12 @@
         "to": 13205,
         "reason": "Issue #676 adds the sweep group: its command definition (definitions.py), its MCP classification (mcp.py), and the federation surface pins (test_federation.py) grow by the new surface they carry.",
         "issue": "#676"
+      },
+      {
+        "from": 13205,
+        "to": 13255,
+        "reason": "Growth is this landing's own: the receipts-draft command registration and helps (definitions.py, mcp.py), the about-budget payment ledger and folded header (statuspacket.py), and the federation surface pins (test_federation.py) \u2014 issue #677",
+        "issue": "#677"
       }
     ]
   },
