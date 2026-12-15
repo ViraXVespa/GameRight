@@ -3258,17 +3258,19 @@ def _stale_problem(subject: str, cause: str | None) -> str:
     """The stale-render problem line, naming its cause (#563):
     "board" when the surface still agrees with the source as
     stored and only board state has moved since the render
-    (rebase + re-render is the whole remedy); "source" when
-    the surface disagrees with the source itself (the render
-    is the author's own to refresh and review); None when the
-    derivation did not run and the two cannot be told apart."""
+    (merge the base branch in + re-render is the whole
+    remedy); "source" when the surface disagrees with the
+    source itself (the render is the author's own to refresh
+    and review); None when the derivation did not run and
+    the two cannot be told apart."""
     if cause == "board":
         return (
             f"{subject} is stale — the board moved under your "
             "branch: the surfaces agree with the source as "
             "stored, but board state has moved since the "
-            "render; rebase and run `gameright doc roadmap "
-            "render` — this change did not stale it"
+            "render; merge the base branch in and run "
+            "`gameright doc roadmap render` — this change "
+            "did not stale it"
         )
     if cause == "source":
         return (
