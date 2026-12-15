@@ -85,7 +85,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 77488,
+    "bytes": 78485,
     "raises": [
       {
         "from": 35011,
@@ -242,6 +242,18 @@
         "to": 77488,
         "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
         "issue": "#681"
+      },
+      {
+        "from": 75510,
+        "to": 76507,
+        "reason": "Growth is this landing's own: the receipts-draft command registration and helps (definitions.py, mcp.py), the about-budget payment ledger and folded header (statuspacket.py), and the federation surface pins (test_federation.py) \u2014 issue #677",
+        "issue": "#677"
+      },
+      {
+        "from": 77488,
+        "to": 78485,
+        "reason": "The merged tree carries both landings' growth on the shared registry files: status claim (issue #681, landed on main) and status receipts-draft (issue #677) both grew definitions.py, statuspacket.py, mcp.py and the surface-pin tests past either side's recorded claim",
+        "issue": "#677"
       }
     ]
   },
@@ -359,7 +371,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 35252,
+    "bytes": 35516,
     "raises": [
       {
         "from": 31698,
@@ -456,6 +468,18 @@
         "to": 35252,
         "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
         "issue": "#681"
+      },
+      {
+        "from": 35081,
+        "to": 35345,
+        "reason": "Growth is this landing's own: the receipts-draft command registration and helps (definitions.py, mcp.py), the about-budget payment ledger and folded header (statuspacket.py), and the federation surface pins (test_federation.py) \u2014 issue #677",
+        "issue": "#677"
+      },
+      {
+        "from": 35345,
+        "to": 35516,
+        "reason": "The merged tree carries both landings' growth on the shared registry files: status claim (issue #681, landed on main) and status receipts-draft (issue #677) both grew definitions.py, statuspacket.py, mcp.py and the surface-pin tests past either side's recorded claim",
+        "issue": "#677"
       }
     ]
   },
@@ -703,7 +727,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 109292,
+    "bytes": 110264,
     "raises": [
       {
         "from": 98532,
@@ -740,6 +764,18 @@
         "to": 109292,
         "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
         "issue": "#681"
+      },
+      {
+        "from": 108209,
+        "to": 108823,
+        "reason": "Growth is this landing's own: the receipts-draft command registration and helps (definitions.py, mcp.py), the about-budget payment ledger and folded header (statuspacket.py), and the federation surface pins (test_federation.py) \u2014 issue #677",
+        "issue": "#677"
+      },
+      {
+        "from": 109292,
+        "to": 110264,
+        "reason": "The merged tree carries both landings' growth on the shared registry files: status claim (issue #681, landed on main) and status receipts-draft (issue #677) both grew definitions.py, statuspacket.py, mcp.py and the surface-pin tests past either side's recorded claim",
+        "issue": "#677"
       }
     ]
   },
@@ -923,7 +959,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13237,
+    "bytes": 13287,
     "raises": [
       {
         "from": 12127,
@@ -1014,6 +1050,18 @@
         "to": 13237,
         "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
         "issue": "#681"
+      },
+      {
+        "from": 13205,
+        "to": 13255,
+        "reason": "Growth is this landing's own: the receipts-draft command registration and helps (definitions.py, mcp.py), the about-budget payment ledger and folded header (statuspacket.py), and the federation surface pins (test_federation.py) \u2014 issue #677",
+        "issue": "#677"
+      },
+      {
+        "from": 13255,
+        "to": 13287,
+        "reason": "The merged tree carries both landings' growth on the shared registry files: status claim (issue #681, landed on main) and status receipts-draft (issue #677) both grew definitions.py, statuspacket.py, mcp.py and the surface-pin tests past either side's recorded claim",
+        "issue": "#677"
       }
     ]
   },
