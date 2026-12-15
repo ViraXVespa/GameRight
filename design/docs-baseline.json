@@ -295,7 +295,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 13610,
+    "bytes": 14999,
     "raises": [
       {
         "from": null,
@@ -307,6 +307,12 @@
         "from": 12364,
         "to": 13610,
         "reason": "docs/skills.md gains the render-status-report section, the skill's own manual account",
+        "issue": "#583"
+      },
+      {
+        "from": 13610,
+        "to": 14999,
+        "reason": "merge of origin/main unioned two skills sections in docs/skills.md; the baseline re-derives over the merged tree",
         "issue": "#583"
       }
     ]
