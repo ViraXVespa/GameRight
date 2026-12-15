@@ -1,7 +1,7 @@
 [
  {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 61399,
+    "bytes": 68908,
     "raises": [
       {
         "from": 43454,
@@ -26,33 +26,51 @@
         "to": 61399,
         "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
         "issue": "#783"
+      },
+      {
+        "from": 61399,
+        "to": 68908,
+        "reason": "the labelled changelog mode grows the changelog family and its tests",
+        "issue": "#761"
       }
     ]
   },
  {
-  "path": "packages/gameright-core/src/gameright/core/changelogland.py",
-  "bytes": 10008,
-  "raises": [
-   {
-    "from": null,
-    "to": 10008,
-    "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
-    "issue": "#655"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/changelogland.py",
+    "bytes": 11392,
+    "raises": [
+      {
+        "from": null,
+        "to": 10008,
+        "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
+        "issue": "#655"
+      },
+      {
+        "from": 10008,
+        "to": 11392,
+        "reason": "the labelled changelog mode grows the changelog family and its tests",
+        "issue": "#761"
+      }
+    ]
+  },
  {
-  "path": "packages/gameright-core/src/gameright/core/changelogpool.py",
-  "bytes": 12733,
-  "raises": [
-   {
-    "from": null,
-    "to": 12733,
-    "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
-    "issue": "#655"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/changelogpool.py",
+    "bytes": 13556,
+    "raises": [
+      {
+        "from": null,
+        "to": 12733,
+        "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
+        "issue": "#655"
+      },
+      {
+        "from": 12733,
+        "to": 13556,
+        "reason": "the labelled changelog mode grows the changelog family and its tests",
+        "issue": "#761"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
     "bytes": 57516,
@@ -175,7 +193,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 89115,
+    "bytes": 89104,
     "raises": [
       {
         "from": 35011,
@@ -1237,7 +1255,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/watchact.py",
-    "bytes": 59333,
+    "bytes": 59790,
     "raises": [
       {
         "from": null,
@@ -1286,6 +1304,12 @@
         "to": 59333,
         "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
         "issue": "#739"
+      },
+      {
+        "from": 59333,
+        "to": 59790,
+        "reason": "the labelled changelog mode grows the changelog family and its tests",
+        "issue": "#761"
       }
     ]
   },
@@ -1382,6 +1406,18 @@
         "to": 80455,
         "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
         "issue": "#783"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_changelog_labelled.py",
+    "bytes": 18929,
+    "raises": [
+      {
+        "from": null,
+        "to": 18929,
+        "reason": "the labelled changelog mode grows the changelog family and its tests",
+        "issue": "#761"
       }
     ]
   },
