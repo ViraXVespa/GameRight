@@ -1255,7 +1255,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/watchact.py",
-    "bytes": 59790,
+    "bytes": 69370,
     "raises": [
       {
         "from": null,
@@ -1310,6 +1310,12 @@
         "to": 59790,
         "reason": "the labelled changelog mode grows the changelog family and its tests",
         "issue": "#761"
+      },
+      {
+        "from": 59790,
+        "to": 69370,
+        "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
+        "issue": "#760"
       }
     ]
   },
@@ -2187,7 +2193,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_watchact.py",
-    "bytes": 52675,
+    "bytes": 65123,
     "raises": [
       {
         "from": null,
@@ -2242,6 +2248,12 @@
         "to": 52675,
         "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
         "issue": "#739"
+      },
+      {
+        "from": 52675,
+        "to": 65123,
+        "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
+        "issue": "#760"
       }
     ]
   },
@@ -2734,8 +2746,20 @@
   ]
  },
  {
+    "path": "packages/gameright-prove/src/gameright/prove/baselinereport.py",
+    "bytes": 11700,
+    "raises": [
+      {
+        "from": null,
+        "to": 11700,
+        "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
+        "issue": "#760"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 70401,
+    "bytes": 90983,
     "raises": [
       {
         "from": 40614,
@@ -2766,6 +2790,12 @@
         "to": 70401,
         "reason": "the #735 build's own growth on the baselined surfaces it extends",
         "issue": "#735"
+      },
+      {
+        "from": 70401,
+        "to": 90983,
+        "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
+        "issue": "#760"
       }
     ]
   },
@@ -2871,7 +2901,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 19943,
+    "bytes": 21724,
     "raises": [
       {
         "from": 10352,
@@ -2932,6 +2962,12 @@
         "to": 19943,
         "reason": "the #735 build's own growth on the baselined surfaces it extends",
         "issue": "#735"
+      },
+      {
+        "from": 19943,
+        "to": 21724,
+        "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
+        "issue": "#760"
       }
     ]
   },
@@ -3080,6 +3116,18 @@
         "to": 16100,
         "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
         "issue": "#546"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/tests/test_baseline_ledger.py",
+    "bytes": 18668,
+    "raises": [
+      {
+        "from": null,
+        "to": 18668,
+        "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
+        "issue": "#760"
       }
     ]
   },

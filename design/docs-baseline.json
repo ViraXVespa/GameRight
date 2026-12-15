@@ -389,7 +389,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 42989,
+    "bytes": 44460,
     "raises": [
       {
         "from": 22672,
@@ -474,6 +474,12 @@
         "to": 42989,
         "reason": "the #735 build's own growth on the baselined surfaces it extends",
         "issue": "#735"
+      },
+      {
+        "from": 42989,
+        "to": 44460,
+        "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
+        "issue": "#760"
       }
     ]
   },
@@ -833,7 +839,7 @@
   },
  {
     "path": "docs/watch.md",
-    "bytes": 18321,
+    "bytes": 19060,
     "raises": [
       {
         "from": null,
@@ -882,6 +888,12 @@
         "to": 18321,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
+      },
+      {
+        "from": 18321,
+        "to": 19060,
+        "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
+        "issue": "#760"
       }
     ]
   }
