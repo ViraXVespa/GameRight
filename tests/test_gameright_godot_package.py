@@ -33,7 +33,7 @@ DOC = ROOT / "packages" / "gameright-doc"
 PROVE = ROOT / "packages" / "gameright-prove"
 MODULES = ("__init__", "gates", "prove", "look", "lint", "ship")
 GODOT_QA_MODULES = (
-    "__init__", "__main__", "checkers", "cli", "dupes", "dupes_clone",
+    "__init__", "__main__", "checkers", "cli", "depgraph", "dupes", "dupes_clone",
     "dupes_gate", "graph", "model", "unused",
 )
 
@@ -68,7 +68,7 @@ assert ids == [
     "flow understand",
     "lint about", "lint blanks", "lint move", "lint requal", "lint split",
     "look facade", "look scenes", "look scripts",
-    "prove build", "prove deps", "prove dupes", "prove extract", "prove gd-load",
+    "prove build", "prove depgraph", "prove deps", "prove dupes", "prove extract", "prove gd-load",
     "prove import", "prove script-cap", "prove smoke", "prove unused",
     "prove warnscan", "setup about", "setup ci", "setup proof", "setup starter",
     "ship about", "ship check", "ship export", "ship mips",
@@ -92,7 +92,7 @@ from godot_qa import checkers
 assert "wdbtools" not in sys.modules, "wdbtools leaked into the kit"
 assert "gameright.godot" not in sys.modules, "the toolset leaked into the kit"
 assert "gameright.core" not in sys.modules, "the registry leaked into the kit"
-assert checkers.names() == ["dupes", "unused"], checkers.names()
+assert checkers.names() == ["depgraph", "dupes", "unused"], checkers.names()
 
 print("KIT OK")
 """
@@ -225,10 +225,10 @@ class KitLayout(unittest.TestCase):
 
 
 class KitRegistry(unittest.TestCase):
-    def test_two_checkers(self):
+    def test_three_checkers(self):
         from godot_qa import checkers
 
-        self.assertEqual(checkers.names(), ["dupes", "unused"])
+        self.assertEqual(checkers.names(), ["depgraph", "dupes", "unused"])
         with self.assertRaises(KeyError):
             checkers.get("nope")
 
