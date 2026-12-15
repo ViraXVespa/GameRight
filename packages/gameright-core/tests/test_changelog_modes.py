@@ -226,5 +226,39 @@ class HandlerTests(unittest.TestCase):
             self.assertIn("next version: 0.1.1", out)
 
 
+class ScopeNamingTests(unittest.TestCase):
+    """Issue #564: a sequential refusal names the pool its chain
+    was read from — this tree's, or the base ref's — so the
+    derivation's scope is stated at the point of use, never
+    discovered per PR."""
+
+    def _refusal(self, **overrides) -> str:
+        standing = entry("0.2.0-a.md", MINOR)
+        new = entry("0.2.0-b.md", MINOR)
+        verdict = cl.check_changeset(
+            changeset(
+                touched=[new],
+                added_names={new.name},
+                pending=[standing, new],
+                base_pending=[standing],
+                **overrides,
+            )
+        )
+        self.assertFalse(verdict.ok)
+        return "\n".join(verdict.problems)
+
+    def test_refusal_without_a_base_ref_names_the_tree_pool(self):
+        problems = self._refusal()
+        self.assertIn("must be named 0.3.0-b.md", problems)
+        self.assertIn("read from this tree's pool", problems)
+        self.assertIn("--base-ref <ref>", problems)
+
+    def test_refusal_with_a_base_ref_names_the_ref(self):
+        problems = self._refusal(base_ref="origin/main")
+        self.assertIn("must be named 0.3.0-b.md", problems)
+        self.assertIn("read from origin/main", problems)
+        self.assertIn("other unmerged branches", problems)
+
+
 if __name__ == "__main__":
     unittest.main()
