@@ -55,7 +55,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 69810,
+    "bytes": 70933,
     "raises": [
       {
         "from": 35011,
@@ -182,6 +182,12 @@
         "to": 69810,
         "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
         "issue": "#654"
+      },
+      {
+        "from": 69810,
+        "to": 70933,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
       }
     ]
   },
@@ -299,7 +305,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 34671,
+    "bytes": 34708,
     "raises": [
       {
         "from": 31698,
@@ -372,6 +378,12 @@
         "to": 34671,
         "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
         "issue": "#654"
+      },
+      {
+        "from": 34671,
+        "to": 34708,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
       }
     ]
   },
@@ -506,6 +518,18 @@
     "bytes": 21896
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/statusbullets.py",
+    "bytes": 23116,
+    "raises": [
+      {
+        "from": null,
+        "to": 23116,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
     "bytes": 28601
   },
@@ -573,7 +597,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 101269,
+    "bytes": 103199,
     "raises": [
       {
         "from": 98532,
@@ -592,6 +616,12 @@
         "to": 101269,
         "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
         "issue": "#615"
+      },
+      {
+        "from": 101269,
+        "to": 103199,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
       }
     ]
   },
@@ -739,7 +769,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 12985,
+    "bytes": 13067,
     "raises": [
       {
         "from": 12127,
@@ -806,6 +836,12 @@
         "to": 12985,
         "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
         "issue": "#654"
+      },
+      {
+        "from": 12985,
+        "to": 13067,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
       }
     ]
   },
@@ -998,6 +1034,18 @@
         "to": 16870,
         "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
         "issue": "#566"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusbullets.py",
+    "bytes": 17534,
+    "raises": [
+      {
+        "from": null,
+        "to": 17534,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
       }
     ]
   },
