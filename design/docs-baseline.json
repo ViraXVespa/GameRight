@@ -295,7 +295,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 16177,
+    "bytes": 17747,
     "raises": [
       {
         "from": null,
@@ -317,8 +317,14 @@
       },
       {
         "from": 15015,
-        "to": 16177,
-        "reason": "docs/skills.md carries the resolve-dupes and install-and-adopt sections together after the merge (issue #583); the growth is the landed skills' own docs",
+        "to": 16585,
+        "reason": "docs/skills.md grows by the sweep-docs-budget skill's documentation section (#583), merged over the sizes banked for the sibling skills sections: deliberate, current content the skills page exists to carry",
+        "issue": "#583"
+      },
+      {
+        "from": 16585,
+        "to": 17747,
+        "reason": "docs/skills.md carries the resolve-dupes and sweep-docs-budget sections together after the merge (issue #583); the growth is the landed skills' own docs",
         "issue": "#583"
       }
     ]
