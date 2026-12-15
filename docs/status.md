@@ -1983,6 +1983,18 @@ now share (issue #639), in three parts:
   consumes no detection. An entry whose wake was
   lost stands fired-but-unconsumed and is not
   re-fired: the cadence backstop is its guarantee.
+  The line shapes are a contract the hook reads by:
+  a `Friction fire:` line names exactly one fired
+  entry's heading, and the fired-set record the
+  `--record-fired` write leaves rides its own
+  `Friction fired set:` line at every fire count,
+  zero included — a summary under the entry prefix
+  would read to the hook as an entry (issue #775,
+  where the record line did exactly that and the
+  hook woke on the sentence while the check read
+  fire=0). The hook's wake condition is the check's
+  own RESULT denomination (fire>0); the entry lines
+  are the wake's payload, never its trigger.
 
 The hook itself ships in the tree at
 `tools/friction-append-hook.sh` — a thin shell over
@@ -1994,6 +2006,21 @@ it beside the house's other hooks; the 4-hourly
 scrape cadence remains as backstop, its role changed
 from the only route to the guarantee behind the
 trigger.
+
+The scrape's reporting carries the same discipline
+on both routes: a run that consumed entries appends
+exactly one note to the desk's receipts pool,
+denominating what it consumed and filed; a run that
+consumed nothing and filed nothing appends nothing
+— silence is a lawful scrape output, and a
+paragraph whose whole content is that nothing
+happened is a defect (issue #775: the woken runs'
+unconditional self-receipt taxed three consecutive
+receipts batches with copies of the zero-entry
+paragraph). The rule stands in both routes'
+instructions — the hook definition's prompt and
+the backstop cadence's body — beside this
+denomination.
 
 The run's states: `sound` (both files read, the pool
 in its shape), `defective` (the pool carries no

@@ -513,7 +513,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 104298,
+    "bytes": 105538,
     "raises": [
       {
         "from": 63392,
@@ -616,6 +616,12 @@
         "to": 104298,
         "reason": "issue #722: the landing-check section of docs/status.md gains the issue-coverage read",
         "issue": "#722"
+      },
+      {
+        "from": 104298,
+        "to": 105538,
+        "reason": "docs/status.md grows by the friction section's #775 denominations: the fire-line contract and the both-routes receipt-silence rule the build adds",
+        "issue": "#775"
       }
     ]
   },
