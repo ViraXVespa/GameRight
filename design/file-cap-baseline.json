@@ -1429,13 +1429,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_skillpacks.py",
-    "bytes": 14745,
+    "bytes": 14938,
     "raises": [
       {
         "from": null,
         "to": 14745,
         "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
         "issue": "#713"
+      },
+      {
+        "from": 14745,
+        "to": 14938,
+        "reason": "issue #726: test_skillpacks.py grows by the comment recording why the #663-fixed membership changed at this landing (the retired member's reconciliation)",
+        "issue": "#726"
       }
     ]
   },
