@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 144 commands · sha256: 434c2f74f2a6b83f556cbfa33b770a6765cfa662730fe570e83ffba2fbcb65c7 -->
+<!-- producer: gameright 0.3.2 · registry: 144 commands · sha256: aba4753d2ab8e4dc11224aa594124b24755de603af4f9e35d27fbed2e8f836d0 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -197,7 +197,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-landing-check" data-command="status landing-check">
 <h3><code>gameright status landing-check</code></h3>
-<p>Run the tree&#x27;s declared preventable checks before a PR opens: PASS, or MISS with each miss&#x27;s declared fix printed verbatim. The set is the tree&#x27;s own declaration (--config, the landing: path, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped.</p>
+<p>Run the tree&#x27;s checks before a PR opens: PASS, or MISS with each miss&#x27;s fix verbatim. The set is the tree&#x27;s declaration (--config, the landing: path, or design/landing.yaml); what cannot run is named unrunnable, never skipped. --issue adds the roadmap-coverage warning.</p>
 <p class="label">What it produces</p>
 <p>The done-before-open verdict over the tree&#x27;s own declared landing checks: the declaration (--config, the landing: path in design/status.yaml, or design/landing.yaml) names each preventable check&#x27;s command and the fix its miss prints, every entry runs in declaration order, and the verdict is PASS, or MISS with each miss&#x27;s fix printed verbatim beside the bounded tail of its output. An entry that cannot run is named unrunnable, never skipped; a malformed declaration runs nothing; no declaration anywhere is unverified, never a pass. Test suites are excluded by design and the verdict says so on its face. The gate writes nothing itself, and it is a local CLI surface — MCP dispatch refuses it outright, because it executes config-declared commands.</p>
 <p class="label">Who it is for</p>
