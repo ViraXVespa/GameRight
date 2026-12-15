@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 130 commands · sha256: 68b49c9bae776276783b0327c0fb60a9a3e5733cbc8b159a186293af9272dd56 -->
+<!-- producer: gameright 0.3.2 · registry: 131 commands · sha256: bc8cd8e7b225057f90a76895762fb6317680843d3e3d641fc591b66a24bd372d -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -36,9 +36,19 @@
 </article>
 <article class="card" id="cmd-watch-reconcile" data-command="watch reconcile">
 <h3><code>gameright watch reconcile</code></h3>
-<p>The watcher&#x27;s fallback: judge one saved check-runs read (--check-runs FILE, the canonical get_check_runs output) for one registered PR (--repo, --pr) through the same verdict core the webhook path uses, and append any settled event to the sink (--sink). For a missed delivery or a down endpoint, on the desk&#x27;s own slow cadence — no part of the watcher polls. With --pr-read FILE (a saved pull-request read for the same PR), the read&#x27;s mergeable state rides the event record beside the verdict, and a settled-green PR standing conflicting fires its own named transition — &#x27;green, unmergeable: main moved&#x27; — with the remedy on the event; the watcher surfaces, the owning desk repairs. A read that settles nothing new (unsettled, or its verdict already fired) fires nothing and says so. Writes the watch state (--state) and the sink.</p>
+<p>The watcher&#x27;s fallback: judge one saved check-runs read (--check-runs FILE, the canonical get_check_runs output) for one registered PR (--repo, --pr) through the same verdict core the webhook path uses, and append any settled event to the sink (--sink). For a missed delivery or a down endpoint, on the desk&#x27;s own slow cadence — no part of the watcher polls. With --pr-read FILE (a saved pull-request read for the same PR), the read&#x27;s mergeable state rides the event record beside the verdict, and a settled-green PR standing conflicting fires its own named transition — &#x27;green, unmergeable: main moved&#x27; — the reconciler&#x27;s trigger (watch reconcile-act), with the remedy on the event. A read that settles nothing new (unsettled, or its verdict already fired) fires nothing and says so. Writes the watch state (--state) and the sink.</p>
 <p class="label">What it produces</p>
 <p>The fallback verdict over one saved check-runs read for one registered PR, through the same core the webhook path uses: the settled event appended to the sink, or the plain statement that the read settles nothing new. It exists for a missed delivery or a down endpoint and runs on the desk&#x27;s own slow cadence — no part of the watcher polls.</p>
+<p class="label">Who it is for</p>
+<p class="who">For desks whose agents wait on pull requests: register a PR once and its CI state arrives as an event — green, or red naming the failing runs — the moment it settles, judged from check runs (never the combined status) and fired exactly once per settled transition, instead of an agent sleep-polling the PR and burning its turns on reads that change nothing.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/watch.md">the watch docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-watch-reconcile-act" data-command="watch reconcile-act">
+<h3><code>gameright watch reconcile-act</code></h3>
+<p>The watcher&#x27;s hands: perform the reconciliation the green-unmergeable transition triggers, for one registered PR (--repo, --pr) from a saved pull-request read (--pr-read FILE) over a checkout of its branch (--checkout DIR). On a settled-green PR standing conflicting because the base moved: merge the base branch in, re-derive the baselines at landing through the checks&#x27; own saves over the merged tree, correct a claimed changelog label the chain has taken, push, and record the act on the PR with its evidence — the routine case never reaches a human. A flag fires only for a valid issue: a content conflict the merge cannot take cleanly, a baseline recomputation beyond measured growth, or repeated reconciliation failure on the same PR; checks red on the reconciled tree flag where they settle. Writes the watch state (--state) and the sink (--sink); pushes the PR&#x27;s branch.</p>
+<p class="label">What it produces</p>
+<p>The reconciliation itself, performed over a checkout of the PR&#x27;s branch when the green-unmergeable transition has fired: the base merged in, the baselines re-derived at landing, a taken changelog label corrected, the branch pushed, and the act recorded on the PR with its evidence — or, when the reconciliation meets a valid issue, the flag that names it. The routine main-moved case never reaches a human.</p>
 <p class="label">Who it is for</p>
 <p class="who">For desks whose agents wait on pull requests: register a PR once and its CI state arrives as an event — green, or red naming the failing runs — the moment it settles, judged from check runs (never the combined status) and fired exactly once per settled transition, instead of an agent sleep-polling the PR and burning its turns on reads that change nothing.</p>
 <p class="label">Try it</p>
