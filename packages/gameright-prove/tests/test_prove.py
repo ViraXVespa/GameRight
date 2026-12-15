@@ -2117,7 +2117,12 @@ class ProveDiffTests(unittest.TestCase):
         block_godot_toolset(self)
         write(self.root, "scripts/deep/A.gd", "extends Node\n")
         found = prove_diff(self.root, timeout=60)
-        self.assertEqual(found.status, "INFO", found.lines)
+        # The verdict is PASS, not the INFO of the pre-#546
+        # selection: the change also selects diff-drift and
+        # diff-claim, which run and pass on it. The degrade
+        # itself is unchanged — script-cap reports INFO in
+        # plain words, as the lines below pin.
+        self.assertEqual(found.status, "PASS", found.lines)
         self.assertTrue(any("check script-cap: INFO" in line for line in found.lines))
         self.assertTrue(
             any("needs the Godot toolset (gameright-godot)" in line for line in found.lines)
@@ -2141,7 +2146,11 @@ class ProveDiffTests(unittest.TestCase):
         block_godot_toolset(self)
         write(self.root, "scripts/deep/A.gd", "extends Node\n")
         found = prove_diff(self.root, timeout=60, gates=True)
-        self.assertEqual(found.status, "INFO", found.lines)
+        # PASS for the same reason as the script-cap degrade
+        # above: diff-drift and diff-claim also run on the
+        # change and pass; gd-load's own degrade is the INFO
+        # line pinned below.
+        self.assertEqual(found.status, "PASS", found.lines)
         self.assertTrue(any("check gd-load: INFO" in line for line in found.lines))
         self.assertTrue(
             any("needs the Godot toolset (gameright-godot)" in line for line in found.lines)
@@ -2284,7 +2293,10 @@ class ProveRulesetTests(unittest.TestCase):
             any(line.startswith("check selftests:") for line in found.lines),
             found.lines,
         )
-        self.assertEqual(found.fields["checks"], 5)
+        # 8, not the 5 of the pre-#546 selection: the change set
+        # also selects the three diff-semantic checks, which the
+        # one override does not touch.
+        self.assertEqual(found.fields["checks"], 8)
         self.assertEqual(found.fields["ruleset"], PROVE_RULES_FILE)
         # The rest of the selection is untouched by the one override.
         self.assertIn("check catalogs: FAIL (drift, stale)", found.lines)
