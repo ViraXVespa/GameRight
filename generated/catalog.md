@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 122 commands · sha256: d79bb0a1b910f79b051c3490cb70abf0c3d76b59c6b3c1a65d64d96805842d7a
+Producer: gameright 0.3.2 · registry: 122 commands · sha256: c2c0e837fb3104d60103432298fc08995780cc6a74dbad16cff676a3538fe02f
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1456,7 +1456,7 @@ Arguments:
 
 ### `gameright flow implement`
 
-Run the declared pipeline's implement step once and write the run record (flow-runs/<run-id>/): the step is an agent step — the first invocation records the assignment (the task, the step's language text, its resolved inputs: the understand's approach standing in the record, or — with understand off — the recorded absence, with the task and the packet as the whole brief) with the step awaiting; the completing invocation deposits the session's diff (--diff FILE) at the contracted path, validated against the contract (present, non-empty) and sealed into the record. An input that does not stand refuses in plain words; a disabled implement is recorded as skipped. Local only: it executes a step and writes the record, and MCP refuses it.
+Run the declared pipeline's implement step once and write the run record (flow-runs/<run-id>/): the step is an agent step — the first invocation records the assignment (the task, the step's language text, its resolved inputs: the understand's approach standing in the record, or — with understand off — the recorded absence, with the task and the packet as the whole brief) with the step awaiting; the completing invocation deposits the session's diff (--diff FILE) at the contracted path, validated against the contract (present, non-empty) and sealed into the record. An input that does not stand refuses in plain words; a disabled implement is recorded as skipped. One exception to the terminal-state rule: when the run's prove step stands done with a FAIL verdict over a diff that stood, this command opens the run's one corrective edit — the implement step's re-entry as attempt 2 under the same run, the failed verdicts among its inputs, the correction its own act in the record; a second failure is terminal. Local only: it executes a step and writes the record, and MCP refuses it.
 
 Arguments:
 
@@ -1470,7 +1470,7 @@ Arguments:
 
 ### `gameright flow prove`
 
-Run the declared pipeline's prove step once and write the run record (flow-runs/<run-id>/): the step is a harness step binding directly to the prove-cases machinery — selection by the change read out of the run's diff artefact (a baseline capture over every live case when the diff stands as a recorded absence), the selected cases run through the shipped runner, and the verdicts artefact (verdicts.md) is read back from the tree's verdict ledger with the coverage read's four zeros, sealed into the record with the outcome (PASS, FAIL with its failure classes, or UNPROVED). The interim prove-umbrella binding runs the prove umbrella over the working tree. Verdicts the runner cannot record record a failed step instead; a disabled prove is recorded as skipped and the run ends unproved. Local only: it executes a step and writes the record, and MCP refuses it.
+Run the declared pipeline's prove step once and write the run record (flow-runs/<run-id>/): the step is a harness step binding directly to the prove-cases machinery — selection by the change read out of the run's diff artefact (a baseline capture over every live case when the diff stands as a recorded absence), the selected cases run through the shipped runner, and the verdicts artefact (verdicts.md) is read back from the tree's verdict ledger with the coverage read's four zeros, sealed into the record with the outcome (PASS, FAIL with its failure classes, or UNPROVED). The interim prove-umbrella binding runs the prove umbrella over the working tree. Verdicts the runner cannot record record a failed step instead; a disabled prove is recorded as skipped and the run ends unproved. After a corrective re-entry (the implement step's attempt 2, opened by a FAIL verdict), this command runs the rerun as prove attempt 2 over the corrected diff, its verdicts at verdicts.2.md; a second FAIL is terminal for the run. Local only: it executes a step and writes the record, and MCP refuses it.
 
 Arguments:
 

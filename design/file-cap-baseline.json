@@ -12,7 +12,7 @@
       {
         "from": 45890,
         "to": 51562,
-        "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
+        "reason": "merge resolution on #611's landing branch: origin/main (#630) landed #564's changelog growth (changelog.py, test_changelog.py, test_changelog_modes.py, definitions.py) without these sizes banked; the baseline is re-derived on the merged tree through the check's own save",
         "issue": "#564"
       }
     ]
@@ -55,7 +55,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 58535,
+    "bytes": 59115,
     "raises": [
       {
         "from": 35011,
@@ -149,8 +149,14 @@
       },
       {
         "from": 58412,
-        "to": 58535,
-        "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
+        "to": 58992,
+        "reason": "the corrective re-entry loop (issue #611) adds its machinery to the three flow modules and one new loop test suite; the growth is the slice's own code",
+        "issue": "#611"
+      },
+      {
+        "from": 58992,
+        "to": 59115,
+        "reason": "merge resolution on #611's landing branch: origin/main (#630) landed #564's changelog growth (changelog.py, test_changelog.py, test_changelog_modes.py, definitions.py) without these sizes banked; the baseline is re-derived on the merged tree through the check's own save",
         "issue": "#564"
       }
     ]
@@ -185,37 +191,55 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowprove.py",
-    "bytes": 33180,
+    "bytes": 37092,
     "raises": [
       {
         "from": null,
         "to": 33180,
         "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
         "issue": "#552"
+      },
+      {
+        "from": 33180,
+        "to": 37092,
+        "reason": "the corrective re-entry loop (issue #611) adds its machinery to the three flow modules and one new loop test suite; the growth is the slice's own code",
+        "issue": "#611"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowrun.py",
-    "bytes": 35437,
+    "bytes": 41791,
     "raises": [
       {
         "from": null,
         "to": 35437,
         "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
         "issue": "#552"
+      },
+      {
+        "from": 35437,
+        "to": 41791,
+        "reason": "the corrective re-entry loop (issue #611) adds its machinery to the three flow modules and one new loop test suite; the growth is the slice's own code",
+        "issue": "#611"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowsteps.py",
-    "bytes": 31921,
+    "bytes": 44022,
     "raises": [
       {
         "from": null,
         "to": 31921,
         "reason": "Issue #552 S4: the Understand/Implement runners \u2014 flowsteps.py and its section-8 rig suite (test_flowsteps.py) land at family size, as flowrun.py and its suite did at S3; definitions.py and mcp.py grow by the flow understand / flow implement registrations and their write classifications; the surface pins in test_flowcheck.py, test_federation.py, test_cli.py and the standalone package suites move to the six-command flow group and the 120-command registry. Re-banked on the merged tree after origin/main moved (#598 landed)",
         "issue": "#552"
+      },
+      {
+        "from": 31921,
+        "to": 44022,
+        "reason": "the corrective re-entry loop (issue #611) adds its machinery to the three flow modules and one new loop test suite; the growth is the slice's own code",
+        "issue": "#611"
       }
     ]
   },
@@ -542,7 +566,7 @@
       {
         "from": 68264,
         "to": 74300,
-        "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
+        "reason": "merge resolution on #611's landing branch: origin/main (#630) landed #564's changelog growth (changelog.py, test_changelog.py, test_changelog_modes.py, definitions.py) without these sizes banked; the baseline is re-derived on the merged tree through the check's own save",
         "issue": "#564"
       }
     ]
@@ -554,7 +578,7 @@
       {
         "from": null,
         "to": 10679,
-        "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
+        "reason": "merge resolution on #611's landing branch: origin/main (#630) landed #564's changelog growth (changelog.py, test_changelog.py, test_changelog_modes.py, definitions.py) without these sizes banked; the baseline is re-derived on the merged tree through the check's own save",
         "issue": "#564"
       }
     ]
@@ -686,6 +710,18 @@
         "to": 18877,
         "reason": "GUIP S5 (issue #552): the flowprove rig gains the core-only skip gate the package-independence leg requires \u2014 the umbrella names its judging install from installed distributions, so the test stands down where the prove toolset is not installed",
         "issue": "#552"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_flowreentry.py",
+    "bytes": 17786,
+    "raises": [
+      {
+        "from": null,
+        "to": 17786,
+        "reason": "the corrective re-entry loop (issue #611) adds its machinery to the three flow modules and one new loop test suite; the growth is the slice's own code",
+        "issue": "#611"
       }
     ]
   },

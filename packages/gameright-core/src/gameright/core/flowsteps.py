@@ -61,6 +61,17 @@ refusal names the form, as the gather's does for its
 unarmed forms. The Prove binding is S5; the benchmark
 matrix is S6.
 
+The one exception to the terminal-state rule is the
+corrective re-entry (issue #611): when the run's prove
+step stands done with a FAIL verdict over a diff that
+stood, ``flow implement`` admits exactly one re-entry
+— the implement step's attempt 2, under the same run —
+with the correction its own act in the record, the
+failed verdicts among the re-entered step's inputs,
+and the bound structural (the record's corrections
+list holds at most one entry). The first attempt's
+entry is never rewritten; a second failure is terminal.
+
 MCP classification: ``flow understand`` and
 ``flow implement`` are **write** — each executes a step
 and writes the record; MCP refuses both.
@@ -80,9 +91,13 @@ from .flowcheck import (
 )
 from .flowrun import (
     _RUN_ID_RE,
+    _attempt_artefact_name,
+    _attempt_of,
+    _diff_change_set,
     _language_text,
     _record_path,
     _set_entry,
+    _standing_entry,
     _step_entry,
     _task,
     _write_record,
@@ -119,10 +134,10 @@ STEP_SHAPES: dict[str, dict[str, str]] = {
 
 
 def _step_entry_in(record: dict, name: str) -> dict | None:
-    for item in record["steps"]:
-        if item.get("step") == name:
-            return item
-    return None
+    """A step's standing entry in the record — its
+    highest-attempt entry (flowrun's selection, shared
+    with the prove binding)."""
+    return _standing_entry(record, name)
 
 
 def _producer_name(steps: list[dict], artefact: str) -> str | None:
@@ -320,6 +335,191 @@ def _input_lines(inputs: dict) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# the corrective edit — the run's one re-entry (issue #611).
+# ---------------------------------------------------------------------------
+
+
+def _correction_of(record: dict) -> dict | None:
+    """The run's correction entry, if one stands: the
+    record's corrections list holds at most one — the
+    bound is structural."""
+    corrections = record.get("corrections") or []
+    return corrections[0] if corrections else None
+
+
+def _open_correction(record: dict, prove_entry: dict, moment: datetime) -> dict:
+    """Open the run's corrective edit: its own act in the
+    record, written when the re-entry opens — what it
+    answers named from the sealed prove attempt-1 entry
+    (the verdict, its classes, its verdicts artefact)."""
+    verdicts = (prove_entry.get("artefacts") or {}).get("verdicts") or {}
+    entry = {
+        "act": "corrective-edit",
+        "at": _iso(moment),
+        "implement_attempt": 2,
+        "state": "open",
+        "answers": {
+            "step": "prove",
+            "prove_attempt": _attempt_of(prove_entry),
+            "outcome": prove_entry.get("outcome"),
+            "failed_classes": list(
+                prove_entry.get("failed_classes") or []
+            ),
+            "verdicts": {
+                "path": verdicts.get("path"),
+                "sha256": verdicts.get("sha256"),
+                "bytes": verdicts.get("bytes"),
+            },
+        },
+    }
+    record.setdefault("corrections", []).append(entry)
+    return entry
+
+
+def _seal_correction(root: Path, record: dict, new_diff_text: str) -> None:
+    """Complete the open correction when the re-entered
+    implement seals: what was edited, read out of the two
+    diffs by the change-set reader — the paths the
+    corrected diff adds, drops, and keeps against the
+    failed attempt's diff."""
+    entry = _correction_of(record)
+    if entry is None or entry.get("state") != "open":
+        return
+    first = next(
+        (
+            item for item in record["steps"]
+            if item.get("step") == "implement" and _attempt_of(item) == 1
+        ),
+        None,
+    )
+    old_text: str | None = None
+    if first is not None:
+        sealed = (first.get("artefacts") or {}).get("diff") or {}
+        path = sealed.get("path")
+        if path and (root / path).is_file():
+            old_text = (root / path).read_text(
+                encoding="utf-8", errors="replace"
+            )
+    new_paths, _statuses = _diff_change_set(new_diff_text)
+    if old_text is None:
+        entry["edited"] = {
+            "added": new_paths, "dropped": [], "kept": [],
+        }
+        entry["edited_note"] = (
+            "the first attempt's diff could not be read "
+            "back, so the footprint names the corrected "
+            "diff's paths as added"
+        )
+    else:
+        old_paths, _statuses = _diff_change_set(old_text)
+        entry["edited"] = {
+            "added": [p for p in new_paths if p not in old_paths],
+            "dropped": [p for p in old_paths if p not in new_paths],
+            "kept": [p for p in new_paths if p in old_paths],
+        }
+    entry["state"] = "sealed"
+
+
+def _unseal_correction(record: dict, problem: str) -> None:
+    """Complete the open correction as unsealed: the
+    re-entered implement recorded failed, so no edit
+    stands — the record says so, and the bound is spent
+    either way."""
+    entry = _correction_of(record)
+    if entry is not None and entry.get("state") == "open":
+        entry["state"] = "unsealed"
+        entry["detail"] = problem
+
+
+def _admit_reentry(
+    record: dict, existing: dict, step_name: str, run_id: str | None
+) -> tuple[bool, tuple | None]:
+    """(admitted, refusal): whether a terminal implement
+    entry opens the run's one corrective re-entry. The
+    trigger is a verdict — the standing prove entry done
+    with outcome FAIL over a diff that stood — and the
+    bound is one. Every other state refuses, its words
+    naming why no re-entry stands open."""
+    def refuse(text: str) -> tuple[bool, tuple]:
+        return False, _refusal(
+            [f"flow {step_name} refused — {text}"],
+            {"state": "unverified", "error": "already-recorded",
+             "step": step_name, "run": run_id},
+        )
+
+    correction = _correction_of(record)
+    if correction is not None:
+        return refuse(
+            f"run {run_id}'s one corrective edit already "
+            f"stands in the record (state: "
+            f"{correction.get('state')}): the bound is "
+            "one — a run gets one corrective edit, and no "
+            "second re-entry opens. Start a new run to "
+            "implement again."
+        )
+    if existing["state"] != "done" or _attempt_of(existing) != 1:
+        return refuse(
+            f"run {run_id} already records its "
+            f"{step_name} as {existing['state']}: a step "
+            "in a terminal state is not re-run under the "
+            "same run, and the corrective edit answers a "
+            "prove verdict on a completed implement — this "
+            "run's implement never completed. Start a new "
+            "run to run it again."
+        )
+    prove = _step_entry_in(record, "prove")
+    if prove is None:
+        return refuse(
+            f"run {run_id} already records its implement "
+            "as done, and no re-entry stands open: the "
+            "run's prove step has not run, and the "
+            "corrective edit answers a failed prove "
+            f"verdict — run prove first (gameright flow "
+            f"prove --run {run_id}); if its verdict is "
+            "FAIL, this command opens the re-entry."
+        )
+    if prove["state"] != "done":
+        return refuse(
+            f"run {run_id} already records its implement "
+            f"as done, and the prove step stands "
+            f"{prove['state']} in the record: a step's "
+            "harness state is not a verdict, and the "
+            "corrective edit answers a verdict. Start a "
+            "new run to run the pipeline again."
+        )
+    outcome = prove.get("outcome")
+    if outcome == "PASS":
+        return refuse(
+            f"run {run_id} already records its implement "
+            "as done, and the prove verdict stands PASS: "
+            "there is no failed verdict to answer, and no "
+            "re-entry opens. Start a new run to implement "
+            "again."
+        )
+    if outcome != "FAIL":
+        return refuse(
+            f"run {run_id} already records its implement "
+            f"as done, and the prove verdict stands "
+            f"{outcome}: nothing was judged, so there is "
+            "no failed verdict to answer, and no re-entry "
+            "opens. Start a new run to implement again."
+        )
+    diff_input = (prove.get("inputs") or {}).get("diff") or {}
+    if diff_input.get("state") != "stands":
+        return refuse(
+            f"run {run_id} already records its implement "
+            "as done, and the failed prove verdict judged "
+            "no implement diff (its diff input stood as "
+            f"{diff_input.get('state', 'not owed')} — a "
+            "baseline capture over the unchanged tree): "
+            "it answers to no implement attempt, so there "
+            "is nothing to re-enter. Start a new run to "
+            "implement again."
+        )
+    return True, None
+
+
+# ---------------------------------------------------------------------------
 # the run — one agent step, under its language.
 # ---------------------------------------------------------------------------
 
@@ -335,16 +535,24 @@ def _fail_step(
     moment: datetime,
     problem: str,
     inputs: dict | None = None,
+    attempt: int = 1,
 ) -> tuple[str, list[str], dict, dict]:
     """Record a failed step and render it: a step that
     cannot complete is a failed step in the record — never
-    a fabricated artefact, never a silent pass."""
+    a fabricated artefact, never a silent pass. A failed
+    re-entered implement completes the run's correction
+    as unsealed: no edit stands."""
     name = step["name"]
     extra = {"inputs": _inputs_summary(inputs)} if inputs else None
     _set_entry(
         record,
-        _step_entry(step, "agent", "failed", moment, problem, None, extra),
+        _step_entry(
+            step, "agent", "failed", moment, problem, None, extra,
+            attempt=attempt,
+        ),
     )
+    if name == "implement" and attempt >= 2:
+        _unseal_correction(record, problem)
     write_problem = _write_record(root, record)
     lines = [
         f"flow {name}: FAIL — the {name} step could not "
@@ -363,7 +571,8 @@ def _fail_step(
 
 
 def _assignment_lines(
-    root: Path, record: dict, step: dict, inputs: dict, artefact_rel: str
+    root: Path, record: dict, step: dict, inputs: dict,
+    artefact_rel: str, answers: dict | None = None,
 ) -> list[str]:
     """The awaiting step rendered: the assignment a driver
     agent acts on — its language's reference, the task, its
@@ -374,7 +583,7 @@ def _assignment_lines(
     name = step["name"]
     shape = STEP_SHAPES[name]
     produced = shape["produces"]
-    return [
+    lines = [
         f"flow {name}: the {name} step is assigned — run "
         f"{record['run']} stands awaiting its {produced} "
         f"(tree {root})",
@@ -383,6 +592,22 @@ def _assignment_lines(
         "language describes over the task and its inputs, "
         f"and deposit the {produced} at the contracted path.",
         f"  task: {_clip(record['task'], 240)}",
+    ]
+    if answers is not None:
+        classes = ", ".join(answers.get("failed_classes") or [])
+        lines.append(
+            "  CORRECTIVE RE-ENTRY (attempt 2): this "
+            "assignment is the run's one corrective edit, "
+            "answering prove attempt 1's FAIL verdict"
+            + (f" (failed classes: {classes})" if classes else "")
+            + " — the failed verdicts stand among the "
+            "inputs. Make the one correction inside the "
+            "approach's scope; the task, the approach and "
+            "the packet may not be rewritten. There is no "
+            "second re-entry: if prove fails again, the "
+            "run is done."
+        )
+    lines.extend([
         *_input_lines(inputs),
         f"  {produced} artefact: {artefact_rel} — the step "
         f"completes when a non-empty {produced} stands there.",
@@ -392,7 +617,8 @@ def _assignment_lines(
         f"record: {_rel(root, _record_path(root, record['run']))} "
         "— the assignment and the language text stand in "
         "the record.",
-    ]
+    ])
+    return lines
 
 
 def execute_step(
@@ -459,6 +685,7 @@ def execute_step(
         )
     record: dict | None = None
     existing: dict | None = None
+    attempt = 1
     if run_id is not None:
         record, problem = read_record(root, run_id)
         if problem:
@@ -481,7 +708,37 @@ def execute_step(
                  "step": step_name, "run": run_id},
             )
         existing = _step_entry_in(record, step_name)
-        if existing is not None and existing["state"] != "awaiting":
+        if existing is not None and existing["state"] == "awaiting":
+            attempt = _attempt_of(existing)
+            if existing.get("language") != language_ref(step):
+                return _refusal(
+                    [
+                        f"flow {step_name} refused — run "
+                        f"{run_id} stands awaiting its "
+                        f"{step_name} under language "
+                        f"{existing.get('language')!r}, and "
+                        "the declaration now resolves "
+                        f"{language_ref(step)!r}: the run was "
+                        "assigned under the language it "
+                        "names. Complete it under that "
+                        "language, or start a new run."
+                    ],
+                    {"state": "unverified",
+                     "error": "language-changed",
+                     "step": step_name, "run": run_id},
+                )
+        elif (
+            existing is not None
+            and step_name == "implement"
+            and not plan_entry["skipped"]
+        ):
+            admitted, refusal = _admit_reentry(
+                record, existing, step_name, run_id
+            )
+            if refusal is not None:
+                return refusal
+            attempt = 2
+        elif existing is not None:
             return _refusal(
                 [
                     f"flow {step_name} refused — run {run_id} "
@@ -491,23 +748,6 @@ def execute_step(
                     "same run. Start a new run to run it again."
                 ],
                 {"state": "unverified", "error": "already-recorded",
-                 "step": step_name, "run": run_id},
-            )
-        if existing is not None and (
-            existing.get("language") != language_ref(step)
-        ):
-            return _refusal(
-                [
-                    f"flow {step_name} refused — run {run_id} "
-                    f"stands awaiting its {step_name} under "
-                    f"language {existing.get('language')!r}, "
-                    "and the declaration now resolves "
-                    f"{language_ref(step)!r}: the run was "
-                    "assigned under the language it names. "
-                    "Complete it under that language, or "
-                    "start a new run."
-                ],
-                {"state": "unverified", "error": "language-changed",
                  "step": step_name, "run": run_id},
             )
     if not plan_entry["skipped"] and step["kind"] != "agent":
@@ -553,6 +793,27 @@ def execute_step(
             "started": _iso(moment),
             "steps": [],
         }
+    if attempt >= 2:
+        # The corrective re-entry (issue #611): the edit
+        # opens as its own act in the record, and the
+        # failed verdicts join the step's declared inputs
+        # as a named additional input — the session sees
+        # exactly what failed.
+        prove_entry = _step_entry_in(record, "prove")
+        if _correction_of(record) is None and prove_entry is not None:
+            _open_correction(record, prove_entry, moment)
+        v_state, v_info, v_block = _resolve_input(
+            root, record, "verdicts", "prove"
+        )
+        if v_block:
+            return _refusal(
+                [f"flow {step_name} refused — {v_block}"],
+                {"state": "unverified", "error": "input-not-standing",
+                 "step": step_name, "run": run_id},
+            )
+        if v_state == "missing":
+            missing = "verdicts"
+        inputs["verdicts"] = (v_state, v_info)
     if missing:
         return _fail_step(
             root, record, step, moment,
@@ -560,7 +821,7 @@ def execute_step(
             f"this step's input does not stand in the tree "
             "any more — the record and the tree disagree, "
             "and the step does not run on a vanished input",
-            inputs,
+            inputs, attempt=attempt,
         )
     if plan_entry["skipped"]:
         detail_text = f"the declaration disables the {step_name} step"
@@ -597,7 +858,8 @@ def execute_step(
             "declaration": shown,
         }, record
     return _run_agent_step(
-        root, record, step, task, moment, existing, inputs, agent_executor
+        root, record, step, task, moment, existing, inputs,
+        agent_executor, attempt=attempt,
     )
 
 
@@ -610,23 +872,45 @@ def _run_agent_step(
     existing: dict | None,
     inputs: dict,
     agent_executor,
+    attempt: int = 1,
 ) -> tuple[str, list[str], dict, dict]:
     name = step["name"]
     shape = STEP_SHAPES[name]
     produced = shape["produces"]
     run_id = record["run"]
-    artefact_path = run_dir(root, run_id) / shape["file"]
+    artefact_path = run_dir(root, run_id) / _attempt_artefact_name(
+        shape["file"], attempt
+    )
     artefact_rel = _rel(root, artefact_path)
-    if existing is not None and agent_executor is None:
+    correction = _correction_of(record) if attempt >= 2 else None
+    answers = correction.get("answers") if correction else None
+    reentry_marker = None
+    if answers is not None:
+        answered = answers.get("verdicts") or {}
+        reentry_marker = {
+            "answers": {
+                "path": answered.get("path"),
+                "sha256": answered.get("sha256"),
+            }
+        }
+    if (
+        existing is not None
+        and existing["state"] == "awaiting"
+        and _attempt_of(existing) == attempt
+        and agent_executor is None
+    ):
         return "INFO", _assignment_lines(
-            root, record, step, inputs, artefact_rel
+            root, record, step, inputs, artefact_rel, answers
         ), {
             "state": "awaiting", "run": run_id, "step": name,
             "language": language_ref(step),
         }, record
     language_text, problem = _language_text(root, step)
     if problem:
-        return _fail_step(root, record, step, moment, problem, inputs)
+        return _fail_step(
+            root, record, step, moment, problem, inputs,
+            attempt=attempt,
+        )
     assignment = {
         "task": task,
         "step": name,
@@ -644,8 +928,22 @@ def _run_agent_step(
         "artefact_path": artefact_path,
         "run": run_id,
         "root": root,
+        "attempt": attempt,
     }
+    if answers is not None:
+        assignment["reentry"] = {"answers": answers}
     if agent_executor is None:
+        extra = {
+            "assignment": {
+                "language": language_ref(step),
+                "language_text": language_text,
+                "artefact": artefact_rel,
+                "inputs": _inputs_summary(inputs),
+            },
+            "inputs": _inputs_summary(inputs),
+        }
+        if reentry_marker is not None:
+            extra["reentry"] = reentry_marker
         _set_entry(
             record,
             _step_entry(
@@ -656,15 +954,8 @@ def _run_agent_step(
                 f"{produced} artefact is owed at "
                 f"{artefact_rel}",
                 {},
-                {
-                    "assignment": {
-                        "language": language_ref(step),
-                        "language_text": language_text,
-                        "artefact": artefact_rel,
-                        "inputs": _inputs_summary(inputs),
-                    },
-                    "inputs": _inputs_summary(inputs),
-                },
+                extra,
+                attempt=attempt,
             ),
         )
         write_problem = _write_record(root, record)
@@ -675,7 +966,7 @@ def _run_agent_step(
                  "step": name, "run": run_id},
             )
         return "INFO", _assignment_lines(
-            root, record, step, inputs, artefact_rel
+            root, record, step, inputs, artefact_rel, answers
         ), {
             "state": "awaiting", "run": run_id, "step": name,
             "language": language_ref(step),
@@ -713,7 +1004,10 @@ def _run_agent_step(
                     "contract for nothing"
                 )
     if failure:
-        return _fail_step(root, record, step, moment, failure, inputs)
+        return _fail_step(
+            root, record, step, moment, failure, inputs,
+            attempt=attempt,
+        )
     digest = hashlib.sha256(data).hexdigest()
     artefacts = {
         produced: {
@@ -722,6 +1016,9 @@ def _run_agent_step(
             "bytes": len(data),
         }
     }
+    done_extra: dict = {"inputs": _inputs_summary(inputs)}
+    if reentry_marker is not None:
+        done_extra["reentry"] = reentry_marker
     _set_entry(
         record,
         _step_entry(
@@ -730,9 +1027,14 @@ def _run_agent_step(
             "the contracted path and satisfies the step's "
             "contract (present, non-empty)",
             artefacts,
-            {"inputs": _inputs_summary(inputs)},
+            done_extra,
+            attempt=attempt,
         ),
     )
+    if attempt >= 2 and name == "implement":
+        _seal_correction(
+            root, record, data.decode("utf-8", errors="replace")
+        )
     write_problem = _write_record(root, record)
     if write_problem:
         return _refusal(
@@ -740,9 +1042,18 @@ def _run_agent_step(
             {"state": "failed", "error": "record-unwritable",
              "step": name, "run": run_id},
         )
-    lines = [
+    headline = (
         f"flow {name}: PASS — the {name} step ran its "
-        f"agent form (run {run_id}, tree {root})",
+        f"agent form (run {run_id}, tree {root})"
+    )
+    if attempt >= 2:
+        headline += (
+            " on its second attempt — the corrective "
+            "re-entry answering prove attempt 1's FAIL "
+            "verdict"
+        )
+    lines = [
+        headline,
         f"  language: {language_ref(step)}",
         *_input_lines(inputs),
         f"  {produced}: {artefact_rel} ({len(data)} bytes, "
@@ -751,11 +1062,14 @@ def _run_agent_step(
         f"— the {produced} stands as the run's {produced} "
         "artefact for the steps that need it.",
     ]
-    return "PASS", lines, {
+    fields: dict = {
         "state": "done", "run": run_id, "step": name,
         "language": language_ref(step), produced: artefact_rel,
         "sha256": digest, "bytes": len(data),
-    }, record
+    }
+    if attempt >= 2:
+        fields["attempt"] = attempt
+    return "PASS", lines, fields, record
 
 
 # ---------------------------------------------------------------------------
