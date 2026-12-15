@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   changelog:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,7 +45,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Fetch the base ref for the diff
         env:
-          BASE_BRANCH: ${{ github.base_ref }}
+          BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
           HEAD_REF: ${{ github.ref }}
         run: |
           base="origin/$BASE_BRANCH"
@@ -73,7 +73,7 @@ jobs:
           echo "merge-base $base...HEAD = $prev"
       - name: Check the change set's changelog entry
         env:
-          BASE_REF: origin/${{ github.base_ref }}
+          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}
         run: |
           git diff --name-status "$BASE_REF...HEAD" > "$RUNNER_TEMP/change.diff"
           gameright doc changelog check --root . --diff "$RUNNER_TEMP/change.diff" --base-ref "$BASE_REF"
@@ -289,7 +289,7 @@ jobs:
   # anything about this tree. Run it on a set-up machine instead.
 
   prove:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -320,7 +320,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Fetch the base ref for the diff
         env:
-          BASE_BRANCH: ${{ github.base_ref }}
+          BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
           HEAD_REF: ${{ github.ref }}
         run: |
           base="origin/$BASE_BRANCH"
@@ -349,13 +349,13 @@ jobs:
         id: published_prove
         continue-on-error: true
         env:
-          BASE_REF: origin/${{ github.base_ref }}
+          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}
         run: |
           gameright prove prove --root . --range "$BASE_REF...HEAD"
       - name: Prove with the tree's build (the registry-divergence fallback)
         if: steps.published_prove.outcome == 'failure'
         env:
-          BASE_REF: origin/${{ github.base_ref }}
+          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}
         run: |
           set +e
           # The published build failed this change set (its step above
