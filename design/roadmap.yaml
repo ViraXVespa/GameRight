@@ -241,7 +241,7 @@ items:
     title: "Flow: the one-corrective-edit / implement re-entry loop"
     pillar: P4
     issue: 611
-    status: planned
+    status: done
     group: guip
     want: >-
       The GUIP discipline's bounded loop, named as #552 S5's remainder and
