@@ -872,7 +872,7 @@ def register(registry: Registry) -> None:
         Command(
             name="landing-check",
             group="status",
-            help="Run the tree's declared preventable checks before a PR opens: PASS, or MISS with each miss's declared fix printed verbatim. The set is the tree's own declaration (--config, the landing: path, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped.",
+            help="Run the tree's declared preventable checks before a PR opens: PASS, or MISS with each miss's declared fix printed verbatim. The set is the tree's own declaration (--config, the landing: path, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped. With --issue, the verdict also names the build's roadmap coverage: an issue no roadmap item cites prints as an uncovered warning with its remedy.",
             handler="gameright.core.statuslanding:landing_check",
             args=(
                 Arg(
@@ -886,6 +886,11 @@ def register(registry: Registry) -> None:
                 Arg(
                     "config",
                     help="The landing declaration to run, named directly: overrides the configured landing: path and the design/landing.yaml default, and the status config is not loaded at all.",
+                ),
+                Arg(
+                    "issue",
+                    type="int",
+                    help="The issue this build lands: the gate also reads the tree's roadmap (design/roadmap.yaml) for the issue's coverage and prints a warning — never a miss — when no roadmap item cites it, or when the citing item's stored status is planned over a build that exists. Without it, no issue read runs and the verdict is unchanged.",
                 ),
             ),
         )

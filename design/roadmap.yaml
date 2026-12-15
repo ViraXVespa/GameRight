@@ -585,3 +585,16 @@ items:
       modification it applies; the configuration rows run against the
       pack-configuration mechanism. Fixtures build after the singles corpus
       completes.
+  - id: landing-issue-coverage
+    title: "Landing path: the build's issue coverage read on the landing-check verdict"
+    pillar: P4
+    issue: 722
+    status: in-progress
+    want: >-
+      Wire the landing-check's uncovered-set read into the landing path for
+      new-issue builds: when a build names its issue (--issue), the gate reads
+      the tree's roadmap and warns — never silently passes — when no item
+      cites the issue, or when the citing item's stored status is planned over
+      a build that exists. The remedy rides the warning: add the item through
+      the roadmap's own machinery in the same landing, or record the
+      exemption.
