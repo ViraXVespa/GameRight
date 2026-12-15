@@ -5508,10 +5508,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
   0.1.1 single-session figures (simple 5,893,236; full 10,927,167)
   stand as measured with their era labelled instead of blending
   into the current figure. A test pins the no-blending rule.
-  benchmarks/README.md also records the project owner's
-  2026-12-09 ruling that the standing local-work authorization
-  extends to the suite's prescribed subject trees generally, and
-  the run's frictions are on the record rather than smoothed over:
+  The run's frictions are on the record rather than smoothed over:
   one full-tier row's usage record captured only its closing
   segment (named in its notes as a floor, and not the median), one
   tree took three dispatches (a runtime restart, then an
