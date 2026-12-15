@@ -379,7 +379,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 85403,
+    "bytes": 88959,
     "raises": [
       {
         "from": 63392,
@@ -428,6 +428,12 @@
         "to": 85403,
         "reason": "issue #681: docs/status.md gains the release grammar and the claim act section beside the claims ledger it extends",
         "issue": "#681"
+      },
+      {
+        "from": 85403,
+        "to": 88959,
+        "reason": "issue #675 adds the scripture-check command: docs/status.md gains the check's account",
+        "issue": "#675"
       }
     ]
   },
