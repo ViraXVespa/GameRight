@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 142 commands · sha256: fe3823d861db08ac58cdc7c7f2dc0882708d73d5a36c7c1fe930a484226f9d85
+Producer: gameright 0.3.2 · registry: 143 commands · sha256: 851a3b5d3b238d19236219d9ab308c6d4a3ef6c596e85c68face8d3e736d12ac
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1068,6 +1068,16 @@ Arguments:
 
 - `--write` (flag) — Allow write commands; without it the server is read-only and write commands refuse plainly.
 
+### `gameright doc mcp-verify`
+
+Verify an MCP attachment mechanically: launch the server (this install's own `gameright doc mcp` unless --server names another command), read its server_info, compare its served catalogue against the tree's generated one, prove dispatch with one read-class call, and print the lag verdict.
+
+Arguments:
+
+- `--root` (option, str) — Tree to verify against: its generated/mcp_tools.json is the tree's side of the comparison (default: the project tree the working directory is in).
+- `--server` (option, str) — The server command line to launch and verify (default: this install's own `gameright doc mcp`). Name another build's server here to prove it serves this tree's surface.
+- `--write` (flag) — Launch the server in its write posture (--write is appended to the server command) and report that posture; without it the server is launched read-only.
+
 ### `gameright doc new`
 
 Scaffold one design or protocol doc in one command: the doc file with its prescribed header, its door (design) or gate (protocol) entry in design/routes.yaml, and its row in the folder index — refusing in plain words before writing anything when the name is taken or the kind/lifecycle is outside the vocabulary the tree's own index declares, and finishing by running prove load-graph over the result.
@@ -1165,7 +1175,6 @@ Arguments:
 
 - `name` (positional, str) — The skill to print whole; omit to list the bundled skills.
 - `--route` (option, str) — Serve the skills for one agent route — local, cloud or web: the list shows only the skills serving it (each line names the routes its skill serves), and a named skill prints in that route's form where a variant file stands, the result saying which form it served.
-- `--pack` (option, str) — Load through a bundled skill pack: with no skill name, list the pack's members in load order with the configuration each loads under; with a name, print that member's assembled text — its form as the pack's configuration modifies it (route selection, steps disabled or replaced), the result carrying the load record (pack, base version, form, modifications). A pack's configuration is the route authority for its members, so --pack and --route do not stand together.
 
 ### `gameright doc task`
 

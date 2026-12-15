@@ -60,38 +60,32 @@
   ]
  },
  {
-    "path": "ROADMAP.md",
-    "bytes": 18110,
-    "raises": [
-      {
-        "from": null,
-        "to": 15474,
-        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
-        "issue": "#582"
-      },
-      {
-        "from": 15474,
-        "to": 16554,
-        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
-        "issue": "#611"
-      },
-      {
-        "from": 16187,
-        "to": 16215,
-        "reason": "the roadmap surfaces re-rendered on their documented stored-state basis for #611's landing (the CI roadmap gate measures source-state); ROADMAP.md's recorded size follows the corrected render",
-        "issue": "#611"
-      },
-      {
-        "from": 16215,
-        "to": 18110,
-        "reason": "ROADMAP.md grows by the two P4 programme lines this change adds (pack-configuration, skill-packs) and the corrected skills-coverage-series text, rendered from the stored statuses",
-        "issue": "#713"
-      }
-    ]
-  },
+  "path": "ROADMAP.md",
+  "bytes": 16215,
+  "raises": [
+   {
+    "from": null,
+    "to": 15474,
+    "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
+    "issue": "#582"
+   },
+   {
+    "from": 15474,
+    "to": 16554,
+    "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
+    "issue": "#611"
+   },
+   {
+    "from": 16187,
+    "to": 16215,
+    "reason": "the roadmap surfaces re-rendered on their documented stored-state basis for #611's landing (the CI roadmap gate measures source-state); ROADMAP.md's recorded size follows the corrected render",
+    "issue": "#611"
+   }
+  ]
+ },
  {
     "path": "docs/core.md",
-    "bytes": 20585,
+    "bytes": 22035,
     "raises": [
       {
         "from": 15484,
@@ -131,9 +125,9 @@
       },
       {
         "from": 20123,
-        "to": 20585,
-        "reason": "Issue #713: the pack-configuration mechanism's documentation \u2014 the packs section of docs/skills.md and the pack paragraph in docs/core.md are the feature's own docs",
-        "issue": "#713"
+        "to": 22035,
+        "reason": "docs/core.md gains the doc mcp-verify section; docs/skills.md's attach-and-verify section is rewritten as the skill's retirement record \u2014 this landing's own docs",
+        "issue": "#717"
       }
     ]
   },
@@ -333,7 +327,7 @@
  },
  {
     "path": "docs/skills.md",
-    "bytes": 25807,
+    "bytes": 21940,
     "raises": [
       {
         "from": null,
@@ -400,12 +394,6 @@
         "to": 22107,
         "reason": "docs/skills.md grows by the paragraph naming the refused-route guard's mechanical half, this issue's deliverable",
         "issue": "#672"
-      },
-      {
-        "from": 22103,
-        "to": 25807,
-        "reason": "Issue #713: the pack-configuration mechanism's documentation \u2014 the packs section of docs/skills.md and the pack paragraph in docs/core.md are the feature's own docs",
-        "issue": "#713"
       }
     ]
   },
