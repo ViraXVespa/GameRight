@@ -328,6 +328,36 @@ edited by hand. The base check judges size entries only, and
 a baseline that does not stand at the ref is not judged: its
 introduction lands whole in one reviewed change.
 
+A baseline carried as branch content collides at the merge
+whenever a sibling landing moved the same file — both
+branches banked their growth honestly against the same
+base, and the two files meet as a conflict. So a save may
+instead be derived at landing (issue #661): with
+`--save-baseline` and `--landing-with REF` naming the
+incoming side of the merge (a branch, `origin/main`,
+`MERGE_HEAD` while a merge stands uncommitted), the check
+recomputes the baseline from the merged tree's own
+measurements, judged against the union of the two
+landings' recorded claims — the baseline's versions at
+the merge base, at HEAD, and at the incoming ref, read out
+of git, never from the working file the merge may have
+left conflicted. An entry's ceiling is the greatest size
+any version recorded for it (a dupe's, the union of the
+paths any version recorded); its carried keys and raise
+records are the union of what the versions carried, so no
+landing's record is lost because the other landing
+touched the same file. Growth the merged tree measures
+beyond every claim — the merge itself combined two
+changes into more than either landing measured — is an
+upward move under the same discipline as any re-save:
+refused in the standing words, or recorded on the entry
+under `--allow-raise` with `--raise-issue`. A sibling
+landing that moved a baseline is then an ordinary event,
+not a conflict resolved by hand; the manual re-derivation
+it replaces stands as the transition for trees that have
+not adopted the flag. The committed form is unchanged —
+only the derivation's inputs differ.
+
 The cap checks' baselines also record duplicate basenames
 (issue #338): a `{"dupe", "paths"}` record beside the size
 records names a duplicate basename and the paths it stands at,

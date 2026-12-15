@@ -114,24 +114,15 @@ def _load_size_baseline(root: Path, rel: str) -> tuple[dict[str, int] | None, st
     return entries, ""
 
 
-def _prior_baseline_entries(
-    root: Path, rel: str
-) -> tuple[dict[str, dict], dict[str, dict]]:
-    """({path: record}, {dupe: record}) — the raw records standing
-    at rel, for a re-save to carry forward (issue #463).
+def _prior_records_from_text(text: str) -> tuple[dict[str, dict], dict[str, dict]]:
+    """({path: record}, {dupe: record}) — the raw records in one
+    baseline text, keyed as _prior_baseline_entries keys them.
 
-    Lenient where the loaders are strict: a file that stands but
-    cannot be read as a list of records carries nothing forward,
-    because a re-save is also the remedy for a broken baseline
-    and must never refuse to write. Records are keyed by their
-    "path" / "dupe" when it names one; a later record for the
-    same name stands over an earlier one, as in the loaders."""
-    path = root / rel
-    if not path.is_file():
-        return {}, {}
+    The lenient parse both readers share: a text that cannot be
+    read as a list of records carries nothing forward."""
     try:
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError):
+        data = json.loads(text)
+    except ValueError:
         return {}, {}
     if not isinstance(data, list):
         return {}, {}
@@ -148,6 +139,28 @@ def _prior_baseline_entries(
         if isinstance(name, str) and name:
             dupes[name] = entry
     return sizes, dupes
+
+
+def _prior_baseline_entries(
+    root: Path, rel: str
+) -> tuple[dict[str, dict], dict[str, dict]]:
+    """({path: record}, {dupe: record}) — the raw records standing
+    at rel, for a re-save to carry forward (issue #463).
+
+    Lenient where the loaders are strict: a file that stands but
+    cannot be read as a list of records carries nothing forward,
+    because a re-save is also the remedy for a broken baseline
+    and must never refuse to write. Records are keyed by their
+    "path" / "dupe" when it names one; a later record for the
+    same name stands over an earlier one, as in the loaders."""
+    path = root / rel
+    if not path.is_file():
+        return {}, {}
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except OSError:
+        return {}, {}
+    return _prior_records_from_text(text)
 
 
 # --------------------------------------------------------------------------
@@ -1207,3 +1220,342 @@ def baseline_base_problems(root: Path, rel: str, ref: str) -> list[str]:
             (cur_records or {}).get(path) or {},
         )
     return problems
+
+
+# --------------------------------------------------------------------------
+# landing derivation — baselines re-derived at landing (issue #661)
+# --------------------------------------------------------------------------
+
+# A baseline carried as branch content collides at the merge
+# whenever a sibling landing moved the same file: both branches
+# banked their growth honestly against the same base, and the
+# two files meet as a conflict whose remedy is always the same
+# — take the merged tree and re-derive the baseline through the
+# check's own save on it. This section is that remedy
+# mechanised, on the pattern issue #655 set for the changelog
+# label: a branch's baseline diff is a claim of measured growth,
+# not the baseline itself, and the baseline is assigned at
+# landing from the tree that actually lands.
+#
+# The derivation reads its claims from the three versions a
+# merge is made of, all read out of git, never from the working
+# file (mid-merge the working file is the conflict itself):
+# the baseline at the merge base of HEAD and the incoming ref,
+# at HEAD (this branch's claim), and at the incoming ref (the
+# landed side's claim). The payload is the merged tree's own
+# measured over map, exactly what a plain save on that tree
+# would write. Each entry is judged against the union of the
+# claims: the greatest size any version recorded for it, the
+# union of the paths any version recorded for a dupe. Growth
+# the merged tree measures beyond every claim — the merge
+# itself combined two changes into more than either landing
+# measured — is an upward move under the same discipline as
+# any re-save: refused in the standing words without an
+# allowance, recorded on the entry under one. Everything else
+# the entry carries is the union of what the versions carried:
+# extra keys (the fullest claim's record wins a conflict, a
+# key standing on only one side is kept) and every version's
+# raise records, so no landing's record is lost because the
+# other landing touched the same file.
+#
+# The placement is the writers' own: the checks own their
+# saves, so the landing derivation is a save variant in this
+# module, composed from the same carry and refusal machinery,
+# and each check exposes it through its --save-baseline path
+# with --landing-with REF naming the incoming side (a branch,
+# origin/main, MERGE_HEAD while a merge stands uncommitted).
+# The committed form is unchanged — _store_baseline writes
+# what it always writes; only the derivation's inputs differ.
+
+
+def _git_lines(root: Path, args: list[str]) -> tuple[int, str]:
+    """(returncode, stdout) for one git read in root; (-1, "")
+    when git itself cannot be run."""
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(root), *args],
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return -1, ""
+    return result.returncode, result.stdout
+
+
+def _baseline_records_at(
+    root: Path, ref: str, rel: str
+) -> tuple[dict[str, dict], dict[str, dict]]:
+    """The raw baseline records standing at one git ref — no
+    records when the file does not stand at the ref."""
+    code, text = _git_lines(root, ["show", f"{ref}:{rel}"])
+    if code != 0:
+        return {}, {}
+    return _prior_records_from_text(text)
+
+
+def landing_claims(
+    root: Path, rel: str, ref: str
+) -> tuple[list[tuple[dict[str, dict], dict[str, dict]]] | None, str]:
+    """(claims, problem) for a landing derivation of the
+    baseline at rel against the incoming ref: claims is the
+    three (size records, dupe records) pairs a merge is made
+    of, in base / ours / theirs order — the baseline at the
+    merge base of HEAD and ref, at HEAD, and at ref. A
+    version where the baseline does not stand contributes no
+    records. A problem means the derivation cannot read its
+    claims and must refuse rather than guess: git unrunnable,
+    the ref or HEAD unresolvable, or no merge base standing
+    between them (two histories that share no ancestor have
+    no claims in common to derive from)."""
+    code, _ = _git_lines(
+        root, ["rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"]
+    )
+    if code == -1:
+        return None, (
+            f"{rel}: the landing derivation could not read its "
+            "claims — git itself could not be run on this "
+            "machine, so neither side's recorded baseline can "
+            "be read. Nothing was written."
+        )
+    if code != 0:
+        return None, (
+            f"{rel}: the landing derivation could not read its "
+            f"claims — the incoming ref {ref!r} does not "
+            "resolve to a commit in this tree's git history, "
+            "so the landed side's recorded baseline cannot be "
+            "read. Name the ref the merge lands with (a "
+            "branch, origin/main, MERGE_HEAD while a merge "
+            "stands uncommitted). Nothing was written."
+        )
+    code, _ = _git_lines(
+        root, ["rev-parse", "--verify", "--quiet", "HEAD^{commit}"]
+    )
+    if code != 0:
+        return None, (
+            f"{rel}: the landing derivation could not read its "
+            "claims — HEAD does not resolve to a commit, so "
+            "this branch's recorded baseline cannot be read. "
+            "Nothing was written."
+        )
+    code, base = _git_lines(root, ["merge-base", "HEAD", ref])
+    base = base.strip()
+    if code != 0 or not base:
+        return None, (
+            f"{rel}: the landing derivation could not read its "
+            f"claims — HEAD and {ref!r} share no merge base, "
+            "so the two sides' baselines have no common "
+            "ancestor to derive from. Nothing was written."
+        )
+    claims = [
+        _baseline_records_at(root, base, rel),
+        _baseline_records_at(root, "HEAD", rel),
+        _baseline_records_at(root, ref, rel),
+    ]
+    return claims, ""
+
+
+def _landing_size_moves(
+    claims: list[tuple[dict[str, dict], dict[str, dict]]],
+    over: dict[str, int],
+) -> list[tuple[str, int | None, int]]:
+    """[(path, from, to)] — the upward moves a landing
+    derivation would make against the union of the claims:
+    every measured entry no version recorded (from is None)
+    and every entry measured above the greatest size any
+    version recorded for it (from is that size). An entry a
+    version recorded with an unreadable size is not judged a
+    move, as in _size_raise_moves: the derivation repairs
+    the record, and repairing is not pardoning."""
+    moves: list[tuple[str, int | None, int]] = []
+    for path in sorted(over):
+        records = [
+            sizes[path] for sizes, _dupes in claims if path in sizes
+        ]
+        if not records:
+            moves.append((path, None, over[path]))
+            continue
+        recorded = [_recorded_size(record) for record in records]
+        if any(size is None for size in recorded):
+            continue
+        claimed = max(size for size in recorded if size is not None)
+        if over[path] > claimed:
+            moves.append((path, claimed, over[path]))
+    return moves
+
+
+def _landing_dupe_moves(
+    claims: list[tuple[dict[str, dict], dict[str, dict]]],
+    dupes: dict[str, list[str]],
+) -> list[tuple[str, list[str] | None, list[str]]]:
+    """[(basename, from, to)] — the dupe half of the landing
+    moves: every measured dupe no version recorded, and every
+    dupe standing at paths beyond the union of the paths any
+    version recorded for it (from is that union)."""
+    moves: list[tuple[str, list[str] | None, list[str]]] = []
+    for base in sorted(dupes):
+        records = [
+            dupe_records[base]
+            for _sizes, dupe_records in claims
+            if base in dupe_records
+        ]
+        if not records:
+            moves.append((base, None, sorted(dupes[base])))
+            continue
+        recorded = [_recorded_paths(record) for record in records]
+        if any(paths is None for paths in recorded):
+            continue
+        claimed: set[str] = set()
+        for paths in recorded:
+            if paths is not None:
+                claimed |= set(paths)
+        if set(dupes[base]) - claimed:
+            moves.append((base, sorted(claimed), sorted(dupes[base])))
+    return moves
+
+
+def _landing_carry(
+    claims: list[tuple[dict[str, dict], dict[str, dict]]],
+    kind: str,
+    name: str,
+) -> tuple[dict, list]:
+    """(extras, raises) one entry carries into a landing
+    derivation: the extra keys the versions' records for it
+    carry (the judged keys and the raises list excluded),
+    and every version's raise records for it.
+
+    The fullest claim's record is the operative one — the
+    record standing at the greatest judged value (a size
+    entry's recorded bytes, a dupe's recorded path count;
+    ties break toward ours, the branch being landed, over
+    theirs, over the base) — so its value wins where two
+    records set the same key; a key standing on only one
+    side's record is kept regardless. Raise records ride in
+    base / ours / theirs order, deduped by their canonical
+    form: every landing's record survives, once."""
+    indexed: list[tuple[int, int, dict]] = []
+    for order, (sizes, dupe_records) in enumerate(claims):
+        source = sizes if kind == "path" else dupe_records
+        record = source.get(name)
+        if record is None:
+            continue
+        if kind == "path":
+            judged = _recorded_size(record)
+            weight = judged if judged is not None else -1
+        else:
+            paths = _recorded_paths(record)
+            weight = len(paths) if paths is not None else -1
+        preference = (0, 2, 1)[order]
+        indexed.append((weight, preference, record))
+    if not indexed:
+        return {}, []
+    judged_keys = (
+        {"path", "bytes"} if kind == "path" else {"dupe", "paths"}
+    )
+    primary = max(indexed, key=lambda item: (item[0], item[1]))[2]
+    extras: dict = {}
+    for _weight, _preference, record in indexed:
+        for key, value in record.items():
+            if key not in judged_keys and key != RAISES_KEY:
+                extras.setdefault(key, value)
+    for key, value in primary.items():
+        if key not in judged_keys and key != RAISES_KEY:
+            extras[key] = value
+    raises: list = []
+    seen: set[str] = set()
+    for sizes, dupe_records in claims:
+        source = sizes if kind == "path" else dupe_records
+        record = source.get(name)
+        if record is None:
+            continue
+        for raise_record in _raises_of(record):
+            canon = _canon(raise_record)
+            if canon not in seen:
+                seen.add(canon)
+                raises.append(raise_record)
+    return extras, raises
+
+
+def _write_size_baseline_at_landing(
+    root: Path,
+    rel: str,
+    over: dict[str, int],
+    claims: list[tuple[dict[str, dict], dict[str, dict]]],
+    allowance: tuple[str, str] | None = None,
+) -> list[str]:
+    """Write the merged tree's measured over map as the
+    baseline at rel, derived at landing: each entry judged
+    against the union of the claims (see the section header),
+    its carried keys and raise records the union of what the
+    versions carried. Returns the refusal lines when the
+    derivation is refused — an upward move beyond every
+    claim, without (or with a malformed) allowance: an empty
+    list means the file was written."""
+    moves = _landing_size_moves(claims, over)
+    if moves:
+        if allowance is None:
+            return _raise_refusal_lines(rel, moves, [])
+        problem = _allowance_problem(allowance)
+        if problem:
+            return [problem]
+    moved = {path: (frm, to) for path, frm, to in moves}
+    payload = []
+    for path in sorted(over):
+        extras, raises = _landing_carry(claims, "path", path)
+        record: dict = {"path": path, "bytes": over[path]}
+        record.update(extras)
+        if path in moved:
+            frm, to = moved[path]
+            raises = [*raises, _raise_record(frm, to, allowance)]
+        if raises:
+            record[RAISES_KEY] = raises
+        payload.append(record)
+    _store_baseline(root, rel, payload)
+    return []
+
+
+def _write_cap_baseline_at_landing(
+    root: Path,
+    rel: str,
+    over: dict[str, int],
+    dupes: dict[str, list[str]],
+    claims: list[tuple[dict[str, dict], dict[str, dict]]],
+    allowance: tuple[str, str] | None = None,
+) -> list[str]:
+    """The cap writer's landing derivation: the size half as
+    in _write_size_baseline_at_landing, the dupe half judged
+    against the union of the paths any version recorded.
+    Returns the refusal lines; an empty list means the file
+    was written."""
+    size_moves = _landing_size_moves(claims, over)
+    dupe_moves = _landing_dupe_moves(claims, dupes)
+    if size_moves or dupe_moves:
+        if allowance is None:
+            return _raise_refusal_lines(rel, size_moves, dupe_moves)
+        problem = _allowance_problem(allowance)
+        if problem:
+            return [problem]
+    moved_sizes = {path: (frm, to) for path, frm, to in size_moves}
+    moved_dupes = {base: (frm, to) for base, frm, to in dupe_moves}
+    payload = []
+    for path in sorted(over):
+        extras, raises = _landing_carry(claims, "path", path)
+        record: dict = {"path": path, "bytes": over[path]}
+        record.update(extras)
+        if path in moved_sizes:
+            frm, to = moved_sizes[path]
+            raises = [*raises, _raise_record(frm, to, allowance)]
+        if raises:
+            record[RAISES_KEY] = raises
+        payload.append(record)
+    for base in sorted(dupes):
+        extras, raises = _landing_carry(claims, "dupe", base)
+        record = {"dupe": base, "paths": sorted(dupes[base])}
+        record.update(extras)
+        if base in moved_dupes:
+            frm, to = moved_dupes[base]
+            raises = [*raises, _raise_record(frm, to, allowance)]
+        if raises:
+            record[RAISES_KEY] = raises
+        payload.append(record)
+    _store_baseline(root, rel, payload)
+    return []
