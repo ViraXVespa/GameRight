@@ -1429,13 +1429,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_skillpacks.py",
-    "bytes": 14745,
+    "bytes": 14938,
     "raises": [
       {
         "from": null,
         "to": 14745,
         "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
         "issue": "#713"
+      },
+      {
+        "from": 14745,
+        "to": 14938,
+        "reason": "issue #726: test_skillpacks.py grows by the comment recording why the #663-fixed membership changed at this landing (the retired member's reconciliation)",
+        "issue": "#726"
       }
     ]
   },
@@ -1747,13 +1753,19 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-    "bytes": 15221,
+    "bytes": 16037,
     "raises": [
       {
         "from": 14614,
         "to": 15221,
         "reason": "issue #613: the render's stored-status divergence naming and the --sync-stored write, with both modes pinned by tests",
         "issue": "#613"
+      },
+      {
+        "from": 15221,
+        "to": 16037,
+        "reason": "issue #726: the roadmap diagnose action's implementation grows roadmap.py (the diagnose orchestration) and definitions.py (the action's registration) deliberately",
+        "issue": "#726"
       }
     ]
   },
@@ -1767,7 +1779,7 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 185208,
+    "bytes": 189410,
     "raises": [
       {
         "from": 177294,
@@ -1786,6 +1798,12 @@
         "to": 185208,
         "reason": "the #644 stale-line correction lengthens roadmap.py's remedy text and its pinning test",
         "issue": "#644"
+      },
+      {
+        "from": 185208,
+        "to": 189410,
+        "reason": "issue #726: the roadmap diagnose action's implementation grows roadmap.py (the diagnose orchestration) and definitions.py (the action's registration) deliberately",
+        "issue": "#726"
       }
     ]
   },
