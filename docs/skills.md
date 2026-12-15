@@ -297,21 +297,33 @@ it. The runs stand in the corpus below.
 debt: when a baselined file shrinks or vanishes, or growth
 must be banked deliberately, the baseline under `design/`
 is re-saved — through the owning check's own
-`--save-baseline`, never by editing the JSON. The skill
-names which check owns which baseline (file-cap,
-docs-size, script-cap), reads the failing verdict for
-which way each entry moved, and carries the raise
-discipline: a re-save that would raise an entry is
-refused, the refusal's RESULT line names the remedy, and
-the deliberate raise lands only with `--allow-raise` and
-`--raise-issue` together, its record written onto the
-entry it authorises. Unchanged entries keep their form
-byte-for-byte, so the committed diff is exactly the
-save's own deltas. It was measured before it shipped,
-under the same acceptance discipline as the Prove setup
-skills: fresh agents with and without the skill banked
-the same fixture tree — a shrink, a grown entry, and a
-new over-cap file — and the runs stand in the corpus.
+`--save-baseline`, never by editing the JSON.
+
+The operation is a command's now: `gameright prove
+baselines` runs each standing baseline's owning check
+(file-cap, docs-size under the prove ruleset's tiers,
+script-cap) and prints one verdict per baseline —
+CURRENT, BANKABLE, RAISE, DEFECT, UNJUDGED — and with
+`--save` it performs the protocol: bankable baselines
+re-saved through the owning checks' own saves, raise
+baselines saved only under the `--allow-raise` /
+`--raise-issue` pair (without it the owning save runs so
+its own refusal is the report), and every saved baseline
+re-judged before it is called banked. The skill was
+reduced to that contract under the shape audit's
+mechanization programme (issue #725): the mapping, the
+classification and the save protocol were always
+deterministic, and the language now names the command,
+the reading of its report, and the one decision the
+machinery refuses to make itself — whether a raise is
+authorized, and under which issue. It was measured
+before it shipped, under the same acceptance discipline
+as the Prove setup skills: fresh agents with and
+without the skill banked the same fixture tree — a
+shrink, a grown entry, and a new over-cap file — and
+the runs stand in the corpus; the corpus record carries
+the mechanization as an amendment, the measurement
+standing as history.
 
 ## Running a tree's landing check
 
@@ -489,32 +501,20 @@ now the command's.
 
 ## Triaging prove failures
 
-**triage-prove-failures** covers the red umbrella: when
-`gameright prove prove` — or the CI prove job — comes
-back red, the failures are sorted by species before
-anything is fixed. The skill has the agent read the
-RESULT line (which checks failed, and `failed_classes`
-where the tree's ruleset classes them) and each failing
-check's own lines, then name every failure a real
-defect in the change set, baseline banking through the
-owning check's own `--save-baseline`, a stale generated
-surface answered by regeneration and never a hand edit,
-or the registry-divergence shape the prove job's
-fallback exists for — and take only the remedy that
-species names, closing out on a whole-umbrella re-run.
-A red prove is never answered by disabling a check,
-widening a ruleset trigger, weakening a cap, or banking
-a raise without its `--allow-raise`/`--raise-issue`
-record. It was measured before it shipped, under the
-same acceptance discipline as the other skills: fresh
-agents with and without the skill triaged a fixture
-tree whose change set planted two of the four species
-(a file-cap baseline gone stale on a shrunk file, and
-a hand-edited generated catalog); both speciated and
-remedied both failures and closed green, the arms
-standing within noise of each other on the
-self-naming species the fixture exercised, and the
-runs stand in the corpus below.
+This operation has left the bundled set: the handling is
+a command now, not a skill. `gameright prove triage` runs
+the umbrella the way the failure arrived, reads each
+failing check's own lines, and names every failure's
+species over the closed four — a real defect, baseline
+banking, a stale generated surface, or registry
+divergence — with the remedy that species names, closing
+on the whole-umbrella re-run the skill prescribed. The
+skill's text was a speciation protocol over tells the
+checks themselves print — tool-shaped work carried as
+prose — so it was mechanized and the prose retired
+(issue #728). Its benchmark measurement stands in the
+corpus as history, denominated as measuring a mechanical
+protocol performed by prose.
 
 ## Attaching and verifying the MCP server — retired
 

@@ -149,6 +149,18 @@ class BundledSkillsTests(unittest.TestCase):
         self.assertIn("gameright flow prove", skill.text)
         self.assertIn("corrective edit", skill.text)
 
+    def test_re_save_baseline_is_the_reduced_contract(self):
+        # Issue #725: the re-save's operations are the
+        # command's, and the bundled language stands
+        # reduced to that contract — it names the command
+        # that classifies and banks, and the one input the
+        # sizes cannot give (a deliberate raise's
+        # authorization), and carries no procedure of its own.
+        skill = next(s for s in load_skills() if s.name == "re-save-baseline")
+        self.assertEqual(skill.version, 2)
+        self.assertIn("gameright prove baselines", skill.text)
+        self.assertIn("--allow-raise", skill.text)
+
     def test_run_landing_check_is_the_reduced_contract(self):
         # Issue #727: the landing gate's operations are the
         # command's, and the bundled skill stands reduced
