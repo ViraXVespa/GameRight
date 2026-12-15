@@ -398,15 +398,6 @@ items:
       The demo's diff-semantic prove detectors have no GameRight
       counterpart; migrate them into the prove family or record the
       disposition on the issue.
-  - id: sweep-gdhealth-policy
-    title: gdhealth dependency policy as per-repo config did not migrate
-    pillar: P4
-    issue: 547
-    status: planned
-    group: migration
-    want: >-
-      The demo's gdhealth dependency policy was per-repo configuration;
-      GameRight's counterpart does not carry it as per-repo config.
   - id: sweep-refactor-recipe
     title: The starter's refactor recipe is thinner than the demo's recipe it replaces
     pillar: P4
