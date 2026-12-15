@@ -6,7 +6,8 @@ the declared receipts batches, the checkpoint — so most
 fixtures are plain trees with a hand-written packet. The
 one test that runs a packet (to prove the gather left the
 watermarks where they stood) injects its GitHub reads by
-patching the module's gh seams, as in test_statusreport.
+patching the modules' gh seams, the status family's
+established test pattern.
 """
 import io
 import json
