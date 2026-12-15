@@ -52,6 +52,9 @@ why, and worked examples.
   Understand, Implement, Prove — the flow a piece of work
   follows in a GameRight tree, from one gather to an honest
   finish.
+- [credits.md](credits.md) — credits and thanks: the one
+  place the tree thanks the published work it uses as
+  benchmark subjects and studies as prior art.
 - [skills.md](skills.md) — the agent skills bundled with
   GameRight: procedures an agent loads whole (`gameright doc
   skills`), starting with oversized-files.
