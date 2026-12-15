@@ -162,6 +162,6 @@ def _prove_fallback_step() -> list[str]:
         f"      - name: {FALLBACK_STEP_NAME}",
         "        if: steps.published_prove.outcome == 'failure'",
         "        env:",
-        "          BASE_REF: origin/${{ github.base_ref }}",
+        "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
         *_run_lines(_FALLBACK_SCRIPT),
     ]

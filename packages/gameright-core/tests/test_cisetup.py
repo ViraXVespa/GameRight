@@ -396,7 +396,8 @@ class RenderTests(unittest.TestCase):
         self.assertIn(f"  tasks:\n    {guard}", tasks_text)
         for job in ("changelog", "prove"):
             self.assertIn(
-                f"  {job}:\n    if: github.event_name == 'pull_request'",
+                f"  {job}:\n    if: github.event_name == 'pull_request'"
+                " || github.event_name == 'workflow_dispatch'",
                 text,
             )
         self.assertNotIn(f"  changelog:\n    {guard}", text)
@@ -411,22 +412,37 @@ class RenderTests(unittest.TestCase):
         self.assertIn("Fetch the base ref for the diff", text)
         self.assertIn('git merge-base "$base" HEAD', text)
         self.assertIn('"+refs/tags/v*:refs/tags/v*"', text)
-        self.assertIn("if: github.event_name == 'pull_request'", text)
+        self.assertIn(
+            "if: github.event_name == 'pull_request'"
+            " || github.event_name == 'workflow_dispatch'",
+            text,
+        )
         self.assertIn('git diff --name-status "$BASE_REF...HEAD"', text)
         self.assertIn("gameright doc changelog check --root . --diff", text)
         self.assertIn('--base-ref "$BASE_REF"', text)
 
     def test_prove_job_carries_the_pr_range_plumbing(self):
         # Issue #283: the umbrella is diff-driven, so its job
-        # is the changelog job's shape — pull-request only.
+        # is the changelog job's shape — pull-request first.
         # Issue #337: same base-ref fetch, minus the tags.
+        # Issue #689: the gate also admits workflow_dispatch
+        # (the watcher's re-trigger), and the base falls back
+        # to the default branch where no base_ref stands.
         text = render_workflow(["prove"], "9.9.9")
         self.assertNotIn("fetch-depth: 0", text)
         self.assertIn("Fetch the base ref for the diff", text)
         self.assertIn('git merge-base "$base" HEAD', text)
         self.assertNotIn("+refs/tags/", text)
-        self.assertIn("if: github.event_name == 'pull_request'", text)
-        self.assertIn("BASE_REF: origin/${{ github.base_ref }}", text)
+        self.assertIn(
+            "if: github.event_name == 'pull_request'"
+            " || github.event_name == 'workflow_dispatch'",
+            text,
+        )
+        self.assertIn(
+            "BASE_REF: origin/${{ github.base_ref || "
+            "github.event.repository.default_branch }}",
+            text,
+        )
         self.assertIn(
             'run: |\n          gameright prove prove --root . '
             '--range "$BASE_REF...HEAD"',
