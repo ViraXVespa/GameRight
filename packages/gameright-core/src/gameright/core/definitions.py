@@ -232,7 +232,7 @@ def register(registry: Registry) -> None:
         Command(
             name="changelog",
             group="doc",
-            help="Changelog mechanics: check entries, derive the next version, land a change (assign its entry's sequential number at landing), assemble a release.",
+            help="Changelog mechanics: check entries, derive the next version, land a change (assign its entry's number at landing), assemble a release.",
             handler="gameright.core.changelog:changelog",
             args=(
                 Arg(

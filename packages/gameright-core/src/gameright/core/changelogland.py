@@ -34,6 +34,22 @@ The step is sequential's machinery. A pooled pool derives one
 version for every entry, so its names cannot collide and there
 is nothing to assign: landing in a pooled repo is refused
 plainly, naming why.
+
+The step also serves the version-labelled shape (issue #761):
+a repo whose standing convention names every entry for a
+version label — the entry's own landing position in the
+version line — but whose labels are this step's assignments,
+never authoring claims. An entry in flight there carries the
+working name or a provisional label the machinery treats as
+unassigned; this step assigns the next label in the repo's own
+line, derived from the standing entries at the base ref,
+auto-increment only, and renames the entry as the landing's
+act. The rename of a provisional label is an assignment, not
+a correction: the label was never the author's to get wrong.
+That is the same doctrine on the second changelog shape — a
+landing-order fact is derived at landing, never hand-carried —
+and it ends the renumbering chain a version-labelled repo
+otherwise pays, one rename per landing that moves ahead of it.
 """
 from __future__ import annotations
 
@@ -59,8 +75,10 @@ from .found import _git
 class LandingStep:
     """One entry's landing outcome: its name before and after,
     and which of the step's two acts it is — an assignment (the
-    entry carried no number) or a correction (its claimed number
-    was taken). An entry whose name already stands is no step."""
+    entry carried no number, or, in a labelled repo, a
+    provisional label the machinery treats as unassigned) or a
+    correction (its claimed number was taken). An entry whose
+    name already stands is no step."""
 
     old_name: str
     new_name: str
@@ -76,7 +94,10 @@ class LandingPlan:
 
 
 def plan_landing(
-    base: Version, base_pending: list[Entry], added: list[Entry]
+    base: Version,
+    base_pending: list[Entry],
+    added: list[Entry],
+    mode: str = "sequential",
 ) -> LandingPlan:
     """Plan one landing against a chain read from a base ref.
 
@@ -85,6 +106,12 @@ def plan_landing(
     folded into the standing chain as its step is computed, so
     two entries landing together chain off each other exactly as
     they will stand. Pure: names and labels only, no tree.
+
+    The mode denominates what a rename is: under the sequential
+    mode a labelled entry's name is a claim, so a taken one is
+    corrected; under the labelled mode (issue #761) the carried
+    label is provisional — treated as unassigned — so the same
+    rename is the assignment itself.
     """
     steps: list[LandingStep] = []
     standing = 0
@@ -97,7 +124,7 @@ def plan_landing(
         if entry.unlabelled:
             kind = "assign"
         elif entry.label != want:
-            kind = "correct"
+            kind = "assign" if mode == "labelled" else "correct"
         else:
             standing += 1
             chain.append(entry)
@@ -159,7 +186,7 @@ def land(
     derivation, mode_problem = read_mode(unreleased.parent)
     if mode_problem:
         raise EntryError(mode_problem)
-    if derivation != "sequential":
+    if derivation == "pooled":
         raise EntryError(
             "landing assigns sequential chain numbers; this repo "
             "derives pooled — every entry names the one derived "
@@ -184,7 +211,7 @@ def land(
     added = [
         by_name[name] for name in sorted(added_names) if name in by_name
     ]
-    plan = plan_landing(base, base_entries, added)
+    plan = plan_landing(base, base_entries, added, mode=derivation)
     if plan.problems:
         raise EntryError("; ".join(plan.problems))
     if not plan.steps:
