@@ -85,7 +85,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 78916,
+    "bytes": 80008,
     "raises": [
       {
         "from": 35011,
@@ -248,6 +248,24 @@
         "to": 78916,
         "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
         "issue": "#675"
+      },
+      {
+        "from": 75510,
+        "to": 76507,
+        "reason": "Growth is this landing's own: the receipts-draft command registration and helps (definitions.py, mcp.py), the about-budget payment ledger and folded header (statuspacket.py), and the federation surface pins (test_federation.py) \u2014 issue #677",
+        "issue": "#677"
+      },
+      {
+        "from": 77488,
+        "to": 78485,
+        "reason": "The merged tree carries both landings' growth on the shared registry files: status claim (issue #681, landed on main) and status receipts-draft (issue #677) both grew definitions.py, statuspacket.py, mcp.py and the surface-pin tests past either side's recorded claim",
+        "issue": "#677"
+      },
+      {
+        "from": 78916,
+        "to": 80008,
+        "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
+        "issue": "#675"
       }
     ]
   },
@@ -365,7 +383,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 35425,
+    "bytes": 35689,
     "raises": [
       {
         "from": 31698,
@@ -467,6 +485,24 @@
         "from": 35252,
         "to": 35425,
         "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
+        "issue": "#675"
+      },
+      {
+        "from": 35081,
+        "to": 35345,
+        "reason": "Growth is this landing's own: the receipts-draft command registration and helps (definitions.py, mcp.py), the about-budget payment ledger and folded header (statuspacket.py), and the federation surface pins (test_federation.py) \u2014 issue #677",
+        "issue": "#677"
+      },
+      {
+        "from": 35345,
+        "to": 35516,
+        "reason": "The merged tree carries both landings' growth on the shared registry files: status claim (issue #681, landed on main) and status receipts-draft (issue #677) both grew definitions.py, statuspacket.py, mcp.py and the surface-pin tests past either side's recorded claim",
+        "issue": "#677"
+      },
+      {
+        "from": 35516,
+        "to": 35689,
+        "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
         "issue": "#675"
       }
     ]
@@ -715,7 +751,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 110298,
+    "bytes": 111371,
     "raises": [
       {
         "from": 98532,
@@ -757,6 +793,24 @@
         "from": 109292,
         "to": 110298,
         "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
+        "issue": "#675"
+      },
+      {
+        "from": 108209,
+        "to": 108823,
+        "reason": "Growth is this landing's own: the receipts-draft command registration and helps (definitions.py, mcp.py), the about-budget payment ledger and folded header (statuspacket.py), and the federation surface pins (test_federation.py) \u2014 issue #677",
+        "issue": "#677"
+      },
+      {
+        "from": 109292,
+        "to": 110264,
+        "reason": "The merged tree carries both landings' growth on the shared registry files: status claim (issue #681, landed on main) and status receipts-draft (issue #677) both grew definitions.py, statuspacket.py, mcp.py and the surface-pin tests past either side's recorded claim",
+        "issue": "#677"
+      },
+      {
+        "from": 110298,
+        "to": 111371,
+        "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
         "issue": "#675"
       }
     ]
@@ -953,7 +1007,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13321,
+    "bytes": 13371,
     "raises": [
       {
         "from": 12127,
@@ -1049,6 +1103,24 @@
         "from": 13237,
         "to": 13321,
         "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
+        "issue": "#675"
+      },
+      {
+        "from": 13205,
+        "to": 13255,
+        "reason": "Growth is this landing's own: the receipts-draft command registration and helps (definitions.py, mcp.py), the about-budget payment ledger and folded header (statuspacket.py), and the federation surface pins (test_federation.py) \u2014 issue #677",
+        "issue": "#677"
+      },
+      {
+        "from": 13255,
+        "to": 13287,
+        "reason": "The merged tree carries both landings' growth on the shared registry files: status claim (issue #681, landed on main) and status receipts-draft (issue #677) both grew definitions.py, statuspacket.py, mcp.py and the surface-pin tests past either side's recorded claim",
+        "issue": "#677"
+      },
+      {
+        "from": 13321,
+        "to": 13371,
+        "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
         "issue": "#675"
       }
     ]
@@ -1349,7 +1421,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 56888,
+    "bytes": 57175,
     "raises": [
       {
         "from": 55822,
@@ -1368,6 +1440,12 @@
         "to": 56888,
         "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
         "issue": "#681"
+      },
+      {
+        "from": 56888,
+        "to": 57175,
+        "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
+        "issue": "#675"
       }
     ]
   },

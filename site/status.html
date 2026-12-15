@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 137 commands · sha256: edd037dcfccab5ca47c97ca4aa234ede7ba66488897e5f9c353be8de8ff67236 -->
+<!-- producer: gameright 0.3.2 · registry: 138 commands · sha256: 76632e1e4b2433c8cf0803f1cf1c705a53aa4624814e8066d33bcbf39a2f02b7 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -137,7 +137,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-dispatch-check" data-command="status dispatch-check">
 <h3><code>gameright status dispatch-check</code></h3>
-<p>Verify the dispatch store (--store PATH, or the configured dispatch: path, or dispatch.d at the root): every entry&#x27;s authority quote resolves verbatim. The gates half compares each entry&#x27;s named gates with the registry (--registry PATH): a claimed RELEASED it reads otherwise is a named defect. An unread store or source is unverified, never a pass. Reads only.</p>
+<p>Verify the dispatch store (--store, the dispatch: path, or dispatch.d at the root): every entry&#x27;s authority quote resolves verbatim. The gates half compares each entry&#x27;s named gates with the registry (--registry): a claimed RELEASED it reads otherwise is a named defect. An unread store or source is unverified, never a pass. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The dispatch store verified whole: every entry in the store (named by --store, by design/status.yaml&#x27;s dispatch: path, or dispatch.d at the watching tree&#x27;s root) is read in its shape — authority, target, date, gates, and the scope gloss under its own heading — and every authority quote is resolved verbatim against its cited source in the run. The named classes: malformed, missing-quote, uncited-quote, unresolvable-citation, unresolved-quote, gate-unknown, and gate-state-conflict — an entry claiming a gate stood RELEASED that the approval-gates registry reads otherwise. A store or source that cannot be read is unverified, never a pass; a store carrying its declaration and no entries yet is sound at zero, and the run says so. The check writes nothing and moves no watermark.</p>
 <p class="label">Who it is for</p>
@@ -147,7 +147,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-gates-check" data-command="status gates-check">
 <h3><code>gameright status gates-check</code></h3>
-<p>Verify the Author&#x27;s approval-gates registry: the registry (--registry PATH, or the gates: path in design/status.yaml, or gates.md at the root). Every entry must carry its held work, its gate and a state; a gate marked RELEASED must cite its releasing event. Malformed entries, unknown states and uncited releases are defects; an unread registry is unverified, never an empty pass. Reads only.</p>
+<p>Verify the Author&#x27;s approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. Malformed entries, unknown states and uncited releases are defects; an unread registry is unverified, never an empty pass. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The approval-gates registry verified fresh at signal time: the registry (named by --registry, by design/status.yaml&#x27;s gates: path, or gates.md at the watching tree&#x27;s root) is read and never edited, and every entry must carry its held work, its gate and a state in the registry&#x27;s own vocabulary (WAITING, RELEASED, PARKED) — a gate marked RELEASED must cite its releasing event, a date and a source, on its State line. A malformed entry, an unknown state and an uncited release are named defects; a registry that cannot be read is unverified, never an empty pass — so the verdict names every gate&#x27;s state in one result, and a go-signal can gate on the exit. The check writes nothing and moves no watermark.</p>
 <p class="label">Who it is for</p>
@@ -177,7 +177,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-landing-check" data-command="status landing-check">
 <h3><code>gameright status landing-check</code></h3>
-<p>Run the tree&#x27;s declared preventable checks before a PR opens: PASS, or MISS with each miss&#x27;s declared fix printed verbatim. The set is the tree&#x27;s own declaration (--config PATH, or the landing: path in design/status.yaml, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped. Local only: it executes declared commands, and MCP refuses it.</p>
+<p>Run the tree&#x27;s declared preventable checks before a PR opens: PASS, or MISS with each miss&#x27;s declared fix printed verbatim. The set is the tree&#x27;s own declaration (--config, the landing: path, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped. Local only: it executes declared commands, and MCP refuses it.</p>
 <p class="label">What it produces</p>
 <p>The done-before-open verdict over the tree&#x27;s own declared landing checks: the declaration (--config, the landing: path in design/status.yaml, or design/landing.yaml) names each preventable check&#x27;s command and the fix its miss prints, every entry runs in declaration order, and the verdict is PASS, or MISS with each miss&#x27;s fix printed verbatim beside the bounded tail of its output. An entry that cannot run is named unrunnable, never skipped; a malformed declaration runs nothing; no declaration anywhere is unverified, never a pass. Test suites are excluded by design and the verdict says so on its face. The gate writes nothing itself, and it is a local CLI surface — MCP dispatch refuses it outright, because it executes config-declared commands.</p>
 <p class="label">Who it is for</p>
@@ -226,6 +226,16 @@ RESULT PASS requester=default repos=3 read=3 failed=0 mode=rolling packet=/tmp/s
 <p>Check a receipts batch&#x27;s coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive) derive through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form. An unread board leaves the run unverified, never complete. Reads only.</p>
 <p class="label">What it produces</p>
 <p>A completeness verdict on a receipts batch: the merges on the named board in the batch&#x27;s window (--since to --until, both inclusive and named on the verdict) derived from the board through gh, each required to appear in the batch in the checkable form — its PR number named as a PR. A merge the batch never names is missing; one it names only bare is ambiguous, counted neither way; one it names that the board does not confirm (no such PR, an issue, a PR open or closed-unmerged) is unconfirmed with its reason; an unread board leaves the run unverified, never complete — so a desk&#x27;s hourly receipts cron can hold its send until the board agrees the batch is complete. Coverage only: the gloss stays hand-written, and the check writes nothing.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-receipts-draft" data-command="status receipts-draft">
+<h3><code>gameright status receipts-draft</code></h3>
+<p>Draft the receipts batch&#x27;s mechanical skeleton for the window (--window to --until) from the named board(s): one block per landing — PR number, merge sha, linked issue, branch standing or deleted, the final head&#x27;s check counts — outcome lines left as slots for the desk. Reads only.</p>
+<p class="label">What it produces</p>
+<p>The receipts batch&#x27;s mechanical skeleton for the window it is handed (--window to --until, both inclusive) over the named board(s): one block per landing enumerated from the board — the PR number in the checkable form, the merge sha, the linked issue and its state, the branch standing or deleted, and the final head&#x27;s check counts from the check-runs read, denominated per check name over the runs standing at that name&#x27;s latest start — with the outcome lines left as marked slots for the desk. The skeleton passes receipts-check by construction on its mechanical fields, a per-merge read that fails stands on its block as a named gap, and an unread board drafts nothing. The tool owns enumeration, counts, shas and form, and writes no claim about the work; the gloss stays the desk&#x27;s.</p>
 <p class="label">Who it is for</p>
 <p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
 <p class="label">Try it</p>

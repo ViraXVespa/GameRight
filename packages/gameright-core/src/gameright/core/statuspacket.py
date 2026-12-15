@@ -1138,6 +1138,23 @@ def about_lines() -> list[str]:
     check's protocol name, lag-check's bound
     clause, signal's plain-words phrase, verify-
     check's figures clause).
+    The line and bytes ``receipts-draft``'s entry
+    costs (issue #677) are paid from this block's
+    header line, folded into the ``repos`` line
+    below — the header's points (the file's name,
+    its block style, its optionality) ride that
+    line in words, and the manual carries the same
+    facts — from the new entry's own compressed
+    help (the manual carries the draft's full
+    account), from short trims of the ``read``,
+    ``requesters`` and ``checkouts`` lines below
+    (the manual carries both shapes in full), and
+    from sibling helps whose detail the manual
+    carries in full (orient's bundle enumeration,
+    gates-check's registry-shape clause,
+    verify-check's substrate clause,
+    dispatch-check's and landing-check's
+    path-argument glosses).
     The line and bytes ``claim``'s entry costs
     (issue #681) are paid from the example's
     top-level ``repos:`` line — the example now
@@ -1161,39 +1178,49 @@ def about_lines() -> list[str]:
     lag-check's bound phrase, bullets-
     gather's receipts-key gloss, signal's
     read-fresh clause, dispatch's authority
-    gloss).
-    The line and bytes ``scripture-check``'s
-    entry costs (issue #675) are paid from this
-    block's header line (``Configuration —
-    design/status.yaml …``): the line is gone,
-    and the facts it carried — the file's name,
-    its block style, its optionality — stand at
-    the head of the ``mode`` line below, the
-    manual carrying the configuration's full
-    account. The entry's remaining bytes are
-    paid from its own compressed help (the
-    manual carries the check's full account)
+    gloss). The two slices meeting on the
+    merged tree (issues #677 and #681) keep
+    both payments' trims where they overlap —
+    the shorter form stands — and pay the
+    meeting's own bytes from claim's row-yield
+    parenthetical and receipts-draft's
+    repeatable gloss, whose detail the manual
+    carries; the merged ledger names every
+    payment once. The line and bytes
+    ``scripture-check``'s entry costs (issue
+    #675, meeting the same two slices on the
+    merged tree) are paid from the same header
+    line — already gone on the merged tree, its
+    facts standing on the ``repos`` line below —
+    from the entry's own compressed help (the
+    manual carries the check's full account),
+    from the ``read`` line's stale-copy clause,
     and from sibling helps whose detail the
-    manual carries in full (claim's Row-keying
-    parenthetical, verify-check's unreached
-    clause, orient's grounding clause,
-    receipts-check's board phrase, bullets-
-    gather's window phrase, decisions-check's
-    card clause, gates-check's state-but-sound
-    tail, signal's Author phrase, mechanism-
-    check's state-but-sound tail, active-
-    check's mismatch conjunction), and from
-    the ``read`` line's stale-copy clause (the
-    manual carries the read source's full
-    account).
+    manual carries in full (verify-check's
+    unreached clause, orient's grounding
+    clause, receipts-check's board phrase,
+    bullets-gather's window phrase, decisions-
+    check's card clause, gates-check's state-
+    but-sound tail, signal's Author phrase,
+    mechanism-check's state-but-sound tail,
+    active-check's mismatch conjunction — the
+    trims this landing shares with the meeting
+    above stand in their shorter form, named
+    once). The meeting's own line — the header
+    line spent once on the merged tree against
+    two new entries — is paid from the
+    ``checkouts`` line below: its explanation
+    stands in words as a clause on the
+    ``requesters`` line (the manual carries
+    the checkouts shape in full), and the
+    ``mode`` line's article is spent with it.
     The budget is spent deliberately, never silently."""
     return [
         *CONFIG_EXAMPLE.splitlines(),
-        "mode — the output mode (design/status.yaml is block style, no YAML library, and the file is optional): rolling keeps one status-packet.json; archive keeps one stamped file per run.",
+        "mode — rolling keeps one status-packet.json; archive keeps one stamped file per run.",
         "read — where roadmaps are read from: checkout (the default) reads the checkouts: copy; github reads the repo's default branch through gh. Either level may declare it; --read overrides one run.",
-        "repos — the default pool the default requester watches, as a flow list or one `- owner/name` line each (the example declares none; the pool it shows is its hub profile's).",
-        "requesters — saved profiles: a profile declares only its own mode, repos and/or read; --requester <name> selects one (an unconfigured name watches the default pool). A profile's pool may name repos outside the default pool; a tree may carry several profiles. Either level may declare the report wiring: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:/receipts:, and signal: (shadow, the default, or binding).",
-        "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); the packet names the checkout's HEAD and uncommitted changes, so staleness shows.",
+        "repos — the default pool the default requester watches, as a flow list or one `- owner/name` line each (design/status.yaml: block style, no YAML library, optional). The example declares none; the pool it shows is its hub profile's.",
+        "requesters — saved profiles: a profile declares only its own mode, repos and/or read; --requester <name> selects one. A profile's pool may name repos outside the default pool; a tree may carry several profiles. Either level may declare the report wiring: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:/receipts:, and signal: (shadow or binding); checkouts: owner/name → a checkout's path.",
     ]
 
 

@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 137 commands · sha256: edd037dcfccab5ca47c97ca4aa234ede7ba66488897e5f9c353be8de8ff67236
+Producer: gameright 0.3.2 · registry: 138 commands · sha256: 76632e1e4b2433c8cf0803f1cf1c705a53aa4624814e8066d33bcbf39a2f02b7
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1324,7 +1324,7 @@ Arguments:
 
 ### `gameright status dispatch-check`
 
-Verify the dispatch store (--store PATH, or the configured dispatch: path, or dispatch.d at the root): every entry's authority quote resolves verbatim. The gates half compares each entry's named gates with the registry (--registry PATH): a claimed RELEASED it reads otherwise is a named defect. An unread store or source is unverified, never a pass. Reads only.
+Verify the dispatch store (--store, the dispatch: path, or dispatch.d at the root): every entry's authority quote resolves verbatim. The gates half compares each entry's named gates with the registry (--registry): a claimed RELEASED it reads otherwise is a named defect. An unread store or source is unverified, never a pass. Reads only.
 
 Arguments:
 
@@ -1335,7 +1335,7 @@ Arguments:
 
 ### `gameright status gates-check`
 
-Verify the Author's approval-gates registry: the registry (--registry PATH, or the gates: path in design/status.yaml, or gates.md at the root). Every entry must carry its held work, its gate and a state; a gate marked RELEASED must cite its releasing event. Malformed entries, unknown states and uncited releases are defects; an unread registry is unverified, never an empty pass. Reads only.
+Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. Malformed entries, unknown states and uncited releases are defects; an unread registry is unverified, never an empty pass. Reads only.
 
 Arguments:
 
@@ -1363,7 +1363,7 @@ Arguments:
 
 ### `gameright status landing-check`
 
-Run the tree's declared preventable checks before a PR opens: PASS, or MISS with each miss's declared fix printed verbatim. The set is the tree's own declaration (--config PATH, or the landing: path in design/status.yaml, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped. Local only: it executes declared commands, and MCP refuses it.
+Run the tree's declared preventable checks before a PR opens: PASS, or MISS with each miss's declared fix printed verbatim. The set is the tree's own declaration (--config, the landing: path, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped. Local only: it executes declared commands, and MCP refuses it.
 
 Arguments:
 
@@ -1414,6 +1414,16 @@ Arguments:
 - `--repo` (option, str, repeatable) — The board whose merges the batch must cover (owner/name); repeatable.
 - `--batch` (option, str) — The receipts batch to check: a file path, or - to read the batch from stdin.
 - `--since` (option, str) — The window's opening instant (ISO; a merge at exactly this instant is in the window). A desk's receipts cron passes its last successful send.
+- `--until` (option, str) — The window's closing instant (ISO, inclusive; default: the run's instant).
+
+### `gameright status receipts-draft`
+
+Draft the receipts batch's mechanical skeleton for the window (--window to --until) from the named board(s): one block per landing — PR number, merge sha, linked issue, branch standing or deleted, the final head's check counts — outcome lines left as slots for the desk. Reads only.
+
+Arguments:
+
+- `--repo` (option, str, repeatable) — The board whose window the draft answers for (owner/name); repeatable.
+- `--window` (option, str) — The window's opening instant (ISO; a landing at exactly this instant is in the window). A desk's receipts cron passes its last successful send.
 - `--until` (option, str) — The window's closing instant (ISO, inclusive; default: the run's instant).
 
 ### `gameright status report`
