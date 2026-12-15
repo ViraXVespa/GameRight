@@ -63,6 +63,7 @@ from .cisteps import _job_setup_steps, _run_lines
 # Surface keys in job order, in the workflow and the report.
 SURFACE_ORDER = (
     "changelog", "roadmap", "registry", "code-map", "showcase",
+    "benchmark-summaries",
     "contracts", "load-graph", "routes", "claims", "decisions",
     "gates", "tasks", "file-cap", "script-cap", "deps", "prove",
 )
@@ -78,11 +79,15 @@ SURFACE_ORDER = (
 # abolishes. showcase (issue #736): the site is derived content,
 # and a PR-time job judging the committed copy's freshness would
 # tax every change for a render the landing regenerates anyway —
-# freshness is the auto-render's office, not a check's. Each
+# freshness is the auto-render's office, not a check's.
+# benchmark-summaries (issue #739): the summaries are derived
+# from the benchmark rows, and a PR-time job judging their
+# freshness would tax every measurement batch for a render the
+# landing regenerates anyway — batch PRs carry rows only. Each
 # decision is named wherever it lands — in cisetup's report
 # (DEPS_NOTE, SHOWCASE_NOTE) and in the generated workflow where
 # the job would have stood (NO_JOB_COMMENTS).
-NO_JOB_SURFACES = ("deps", "registry", "showcase")
+NO_JOB_SURFACES = ("deps", "registry", "showcase", "benchmark-summaries")
 
 # The comment the generated workflow carries where the deps
 # job would have stood (the scoping, named in place).
@@ -119,11 +124,28 @@ SHOWCASE_WORKFLOW_COMMENT = [
     "  # change for the committed copy's freshness.",
 ]
 
+# The comment the generated workflow carries where a
+# benchmark-summaries job would have stood (issue #739): no
+# job judges the summaries, because no PR-time read should
+# tax a measurement batch for the freshness of a copy the
+# landing regenerates from the landed rows.
+BENCHMARK_SUMMARIES_WORKFLOW_COMMENT = [
+    "  # No benchmark-summaries job, deliberately (issue #739): the",
+    "  # summaries in benchmarks/results/ are derived from the rows",
+    "  # files beside them by the tree's own benchmark recorders, so",
+    "  # no PR-time job taxes a measurement batch for the committed",
+    "  # copies' freshness — batch PRs carry rows only. The landing",
+    "  # machinery regenerates the summaries from the landed rows",
+    "  # (the auto-render, the watcher's reconcile act) and verifies",
+    "  # the regeneration clean on the landed tree.",
+]
+
 # Where each no-job surface's comment stands in the workflow.
 NO_JOB_COMMENTS = {
     "deps": DEPS_WORKFLOW_COMMENT,
     "registry": REGISTRY_WORKFLOW_COMMENT,
     "showcase": SHOWCASE_WORKFLOW_COMMENT,
+    "benchmark-summaries": BENCHMARK_SUMMARIES_WORKFLOW_COMMENT,
 }
 
 
