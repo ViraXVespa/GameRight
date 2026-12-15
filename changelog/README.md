@@ -132,6 +132,18 @@ headings it cannot read.
 PYTHONPATH=src:packages/gameright-core/src python3 -m gameright doc changelog next
 ```
 
+A derivation reads one pool, and says which. Run `next` with
+`--base-ref origin/main` (after fetching) to derive against that
+ref's pool — the same base the change check below judges a PR
+against — instead of this tree's pool alone; the answer names
+the pool it read either way, in its lines and its result. No
+derivation can see entries standing on other unmerged branches:
+in a sequential repo they renumber the chain when they land, so
+a label derived before a concurrent entry lands can still be
+renumbered by it. That rename is a planned step of the workflow,
+named here and on the derivation's own output, so it is never
+discovered per PR.
+
 ## Checking a change
 
 CI runs the check on every PR; run it locally the same way:
