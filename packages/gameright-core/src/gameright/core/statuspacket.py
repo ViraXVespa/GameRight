@@ -1162,12 +1162,35 @@ def about_lines() -> list[str]:
     gather's receipts-key gloss, signal's
     read-fresh clause, dispatch's authority
     gloss).
+    The line and bytes ``scripture-check``'s
+    entry costs (issue #675) are paid from this
+    block's header line (``Configuration —
+    design/status.yaml …``): the line is gone,
+    and the facts it carried — the file's name,
+    its block style, its optionality — stand at
+    the head of the ``mode`` line below, the
+    manual carrying the configuration's full
+    account. The entry's remaining bytes are
+    paid from its own compressed help (the
+    manual carries the check's full account)
+    and from sibling helps whose detail the
+    manual carries in full (claim's Row-keying
+    parenthetical, verify-check's unreached
+    clause, orient's grounding clause,
+    receipts-check's board phrase, bullets-
+    gather's window phrase, decisions-check's
+    card clause, gates-check's state-but-sound
+    tail, signal's Author phrase, mechanism-
+    check's state-but-sound tail, active-
+    check's mismatch conjunction), and from
+    the ``read`` line's stale-copy clause (the
+    manual carries the read source's full
+    account).
     The budget is spent deliberately, never silently."""
     return [
-        "Configuration — design/status.yaml (block style, no YAML library; optional).",
         *CONFIG_EXAMPLE.splitlines(),
-        "mode — the output mode: rolling keeps one status-packet.json; archive keeps one stamped file per run.",
-        "read — where roadmaps are read from: checkout (the default) reads the checkouts: copy; github reads the repo's default branch through gh, so no stale copy freezes the numbers. Either level may declare it; --read overrides one run.",
+        "mode — the output mode (design/status.yaml is block style, no YAML library, and the file is optional): rolling keeps one status-packet.json; archive keeps one stamped file per run.",
+        "read — where roadmaps are read from: checkout (the default) reads the checkouts: copy; github reads the repo's default branch through gh. Either level may declare it; --read overrides one run.",
         "repos — the default pool the default requester watches, as a flow list or one `- owner/name` line each (the example declares none; the pool it shows is its hub profile's).",
         "requesters — saved profiles: a profile declares only its own mode, repos and/or read; --requester <name> selects one (an unconfigured name watches the default pool). A profile's pool may name repos outside the default pool; a tree may carry several profiles. Either level may declare the report wiring: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:/receipts:, and signal: (shadow, the default, or binding).",
         "checkouts — owner/name → the path of that repo's local checkout (an entry may name any repo, watched or not); the packet names the checkout's HEAD and uncommitted changes, so staleness shows.",

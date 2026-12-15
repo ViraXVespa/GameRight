@@ -85,7 +85,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 77488,
+    "bytes": 78916,
     "raises": [
       {
         "from": 35011,
@@ -242,6 +242,12 @@
         "to": 77488,
         "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
         "issue": "#681"
+      },
+      {
+        "from": 77488,
+        "to": 78916,
+        "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
+        "issue": "#675"
       }
     ]
   },
@@ -359,7 +365,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 35252,
+    "bytes": 35425,
     "raises": [
       {
         "from": 31698,
@@ -456,6 +462,12 @@
         "to": 35252,
         "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
         "issue": "#681"
+      },
+      {
+        "from": 35252,
+        "to": 35425,
+        "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
+        "issue": "#675"
       }
     ]
   },
@@ -703,7 +715,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 109292,
+    "bytes": 110298,
     "raises": [
       {
         "from": 98532,
@@ -740,6 +752,12 @@
         "to": 109292,
         "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
         "issue": "#681"
+      },
+      {
+        "from": 109292,
+        "to": 110298,
+        "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
+        "issue": "#675"
       }
     ]
   },
@@ -776,6 +794,18 @@
   {
     "path": "packages/gameright-core/src/gameright/core/statusrows.py",
     "bytes": 25732
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusscripture.py",
+    "bytes": 31693,
+    "raises": [
+      {
+        "from": null,
+        "to": 31693,
+        "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
+        "issue": "#675"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statussignal.py",
@@ -923,7 +953,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13237,
+    "bytes": 13321,
     "raises": [
       {
         "from": 12127,
@@ -1014,6 +1044,12 @@
         "to": 13237,
         "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
         "issue": "#681"
+      },
+      {
+        "from": 13237,
+        "to": 13321,
+        "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
+        "issue": "#675"
       }
     ]
   },
@@ -1362,6 +1398,24 @@
   {
     "path": "packages/gameright-core/tests/test_statusrows.py",
     "bytes": 17430
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusscripture.py",
+    "bytes": 12057,
+    "raises": [
+      {
+        "from": null,
+        "to": 11262,
+        "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
+        "issue": "#675"
+      },
+      {
+        "from": 11262,
+        "to": 12057,
+        "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
+        "issue": "#675"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_statussignal.py",
