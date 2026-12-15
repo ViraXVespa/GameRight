@@ -233,6 +233,7 @@ ACCESS: dict[str, object] = {
     "doc code-map": lambda a: _value(a, "action") in ("patch", "sweep")
     and not _flag(a, "dry_run"),
     "doc mcp": "write",  # the server itself; dispatch refuses it outright
+    "doc mcp-verify": "write",  # launches a server and probes it; its own probe is read-class
     "doc new": lambda a: not _flag(a, "dry_run"),
     "doc patch": lambda a: not _flag(a, "dry_run"),
     "doc prune": lambda a: _flag(a, "apply"),
