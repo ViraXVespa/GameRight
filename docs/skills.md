@@ -175,6 +175,35 @@ carrying a real declaration and a planted registry
 defect, and the runs stand in the corpus below beside
 their no-skill controls.
 
+## Triaging prove failures
+
+**triage-prove-failures** covers the red umbrella: when
+`gameright prove prove` — or the CI prove job — comes
+back red, the failures are sorted by species before
+anything is fixed. The skill has the agent read the
+RESULT line (which checks failed, and `failed_classes`
+where the tree's ruleset classes them) and each failing
+check's own lines, then name every failure a real
+defect in the change set, baseline banking through the
+owning check's own `--save-baseline`, a stale generated
+surface answered by regeneration and never a hand edit,
+or the registry-divergence shape the prove job's
+fallback exists for — and take only the remedy that
+species names, closing out on a whole-umbrella re-run.
+A red prove is never answered by disabling a check,
+widening a ruleset trigger, weakening a cap, or banking
+a raise without its `--allow-raise`/`--raise-issue`
+record. It was measured before it shipped, under the
+same acceptance discipline as the other skills: fresh
+agents with and without the skill triaged a fixture
+tree whose change set planted two of the four species
+(a file-cap baseline gone stale on a shrunk file, and
+a hand-edited generated catalog); both speciated and
+remedied both failures and closed green, the arms
+standing within noise of each other on the
+self-naming species the fixture exercised, and the
+runs stand in the corpus below.
+
 ## Where skills live
 
 One Markdown file per skill, in gameright-core's package
