@@ -54,7 +54,7 @@ assert ids == [
     "flow understand", "prove about", "prove cases", "prove catalogs",
     "prove contracts", "prove coverage", "prove deps", "prove docs-size",
     "prove file-cap", "prove load-graph",
-    "prove prove", "prove selftests", "setup about", "setup ci", "setup proof", "setup starter", "status about", "status active-check", "status bot-status", "status claims-check", "status cluster-report", "status decisions-check", "status dispatch", "status dispatch-check", "status gates-check", "status gauges-check", "status lag-check", "status landing-check", "status mechanism-check", "status orient", "status packet", "status receipts-check", "status report", "status rows-check", "status signal", "status verify-check",
+    "prove prove", "prove selftests", "setup about", "setup ci", "setup proof", "setup starter", "status about", "status active-check", "status bot-status", "status bullets-gather", "status claims-check", "status cluster-report", "status decisions-check", "status dispatch", "status dispatch-check", "status gates-check", "status gauges-check", "status lag-check", "status landing-check", "status mechanism-check", "status orient", "status packet", "status receipts-check", "status report", "status rows-check", "status signal", "status verify-check",
     "watch about", "watch label-check", "watch list", "watch reconcile", "watch reconcile-act", "watch register",
     "watch serve", "watch unregister", "watch verdict",
 ], ids

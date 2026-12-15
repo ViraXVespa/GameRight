@@ -420,6 +420,9 @@
     "status active-check": {
       "produces": "A verdict on the driver checkpoint's Active Work block against the watched repos' live boards: every stream the block names has live work (an open PR, or an open issue carrying a live contributor-protocol claim), and every stream with live work is named — per-stream verdicts with the counts and the read's provenance, failing on a mismatch, and writing nothing."
     },
+    "status bullets-gather": {
+      "produces": "A per-repo draft brief for the status report's Notable Work bullets, assembled from the window's own sources: the last packet run's new/closed/merged lists per repo (read from that run's packet output, so the bullets and the counts share one read), the receipts batches the watch declares under receipts: in design/status.yaml, and the driver checkpoint's machine-lifted Completed Work block. Every item carries its source; a source that cannot be read stands as a named gap, never an empty section presented as complete. The gather is read-only over the watermarks — it generates no packet and moves no state, so two runs over one window return the same brief."
+    },
     "status mechanism-check": {
       "produces": "A verdict on the driver checkpoint's next steps (R6): every mechanism a step names — a board reference, the laptop queue, a cron, a worker, a desk's claim loop — resolved against its substrate, the boards through gh or the substrate command the config declares for its kind. A mechanism-less step is a defect, a spent or absent reference is named, and a mechanism the check cannot verify is reported unverified, never as standing — per-step verdicts with the substrates' state and the read's provenance, failing on any state but sound, and writing nothing."
     },
