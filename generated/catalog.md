@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 130 commands · sha256: b56a2efb59bf814b4f2276a8f8f29f6a337adab8cb81898a5b5319d036094672
+Producer: gameright 0.3.2 · registry: 130 commands · sha256: 0ccbb5aa177a3b5d7e8941e7832974933fb2e11ef299005cd7a8bdc384078570
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -340,13 +340,17 @@ Arguments:
 
 ### `gameright prove warnscan`
 
-Warning sweep: run a Godot project headless, parse warnings/errors into findings, diff against a baseline.
+Warning sweep: run a Godot project headless, parse warnings/errors into findings, diff against a baseline. The sweep's areas (import, boot) are selectable with --areas, listable with --list, repeatable with --repeat, and the findings write out as a document with --out-md.
 
 Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--baseline` (option, str) — Baseline JSON to diff against, per area: any NEW finding fails; FIXED findings are reported, never fail.
-- `--save-baseline` (option, str) — Write the current findings as a baseline JSON here.
+- `--save-baseline` (option, str) — Write the current findings as a baseline JSON here. A scan that did not run every area keeps an existing baseline's rows for the areas it did not cover; it never erases them.
+- `--areas` (option, str) — Run only these areas, comma/space list (the scan's areas are import and boot; default: every area). Areas not run are not judged against a baseline.
+- `--list` (flag) — List the scan's areas and what each one runs, then stop — nothing is run and no Godot binary is needed.
+- `--repeat` (option, int, default 1) — Run the sweep this many times and merge the findings (the flakiness pass; default 1). A finding seen in some sweeps only is reported intermittent; the merged set is what a baseline diff judges.
+- `--out-md` (option, str) — Also write the findings as a Markdown document at this path.
 - `--timeout` (option, int, default 120) — Seconds allowed per Godot run (default 120).
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
 
