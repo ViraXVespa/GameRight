@@ -257,7 +257,7 @@ RENDER_COMMANDS = {
 # The runner dispatches these through generate.run_tree_generate,
 # which regenerates from the tree's own code and verifies the
 # regeneration clean before anything commits. Detection is the
-# registry's own source marker (see detect_surfaces): only the
+# registry's own source marker (see the surface detection): only the
 # registry's source tree carries the surfaces and their generator
 # together, so no adopter tree ever renders them.
 TREE_RENDER_SURFACES = ("registry",)
