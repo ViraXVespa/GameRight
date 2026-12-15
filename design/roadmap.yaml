@@ -633,7 +633,7 @@ items:
     title: "Shot protocol artifact stops paying the gate tax: regeneration at landing"
     pillar: P4
     issue: 737
-    status: in-progress
+    status: done
     want: >-
       Derived content carries no decisions, so it pays no adjudication (the
       direction on #731): the godot-shot package's generated
@@ -654,7 +654,7 @@ items:
     title: "pr-verify body scan: closing phrases in a PR's own text flagged before merge"
     pillar: P4
     issue: 787
-    status: in-progress
+    status: done
     want: >-
       gameright status pr-verify scans the PR read's own text for a closing
       keyword beside an issue reference — the phrases GitHub's auto-close
