@@ -228,13 +228,13 @@
   ]
  },
  {
-    "path": "docs/godot-ship.md",
-    "bytes": 13323
-  },
+  "path": "docs/godot-ship.md",
+  "bytes": 13323
+ },
  {
-    "path": "docs/godot-shot.md",
-    "bytes": 14504
-  },
+  "path": "docs/godot-shot.md",
+  "bytes": 14504
+ },
  {
   "path": "docs/media.md",
   "bytes": 25448,
@@ -357,7 +357,7 @@
  },
  {
     "path": "docs/skills.md",
-    "bytes": 26698,
+    "bytes": 27016,
     "raises": [
       {
         "from": null,
@@ -439,9 +439,9 @@
       },
       {
         "from": 26340,
-        "to": 26875,
-        "reason": "docs/skills.md growth is the two stacked contract paragraphs: #724's flow-prove paragraph (claimed on main) and #723's flow-gather-assembly paragraph \u2014 the merged file is larger than either side's claim by construction",
-        "issue": "#723"
+        "to": 27193,
+        "reason": "docs/skills.md grows by the pack programme's measuring section \u2014 the #663 fixtures build's own documentation",
+        "issue": "#663"
       }
     ]
   },
