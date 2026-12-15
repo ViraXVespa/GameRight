@@ -61,7 +61,7 @@
   },
   {
     "path": "ROADMAP.md",
-    "bytes": 16226,
+    "bytes": 16204,
     "raises": [
       {
         "from": null,
@@ -259,7 +259,15 @@
   },
   {
     "path": "docs/roadmaps.md",
-    "bytes": 23840
+    "bytes": 24420,
+    "raises": [
+      {
+        "from": 23840,
+        "to": 24420,
+        "reason": "issue #613: the worker guide's CI stored-status note for the render change",
+        "issue": "#613"
+      }
+    ]
   },
   {
     "path": "docs/setup.md",

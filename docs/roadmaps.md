@@ -309,6 +309,18 @@ disagrees with the derived state, which is how a hand-edited
 README block — or a roadmap frozen while its issues closed —
 gets caught.
 
+One CI subtlety the render now names for you: CI's `check`
+cannot read the board (no signed-in `gh` there), so it
+judges the surfaces against the source's **stored**
+statuses. When a render publishes a derived state over a
+disagreeing stored status, its output lists the item with
+both states and says exactly that — and `render
+--sync-stored` brings the stored statuses along in the same
+render, so the tree passes under both judges. Watch for the
+"leaves stored status(es) behind" lines after a render; they
+are the difference between a green local check and a green
+CI one.
+
 Two more item fields worth knowing: `needs:` records what an
 item waits on (the CPU/GPU split is the motivating case), and
 `group:` names a finer subgroup. In the what-remains lists,
