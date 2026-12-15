@@ -295,7 +295,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 13369,
+    "bytes": 14758,
     "raises": [
       {
         "from": null,
@@ -305,7 +305,13 @@
       },
       {
         "from": 12364,
-        "to": 13369,
+        "to": 13753,
+        "reason": "docs/skills.md grows by the triage-prove-failures skill section (#583)",
+        "issue": "#583"
+      },
+      {
+        "from": 13753,
+        "to": 14758,
         "reason": "docs/skills.md gains the author-code-map-row section, the skill's own documentation",
         "issue": "#583"
       }
