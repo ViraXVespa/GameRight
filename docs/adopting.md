@@ -1097,7 +1097,8 @@ repo:
   `design/roadmap.yaml` holds the plan — laid down by
   `doc roadmap init`, rendered to `ROADMAP.md`, the README
   block, and the badge — and `doc roadmap check` holds the
-  renders true. A project adopting fully plans in it; the
+  source true while the auto-render keeps the renders fresh
+  at landing. A project adopting fully plans in it; the
   surface is engine-free and is adopted exactly as a game
   adopts it.
 - **The remaining doc surfaces are adopted wholesale**:

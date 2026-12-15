@@ -648,9 +648,9 @@ until the stretch phase, then stretch work. It is a **fussy
 estimation** by design — it counts pieces, not difficulty; an
 item's weight flows through one function (default 1) so
 difficulty ratings can land later without a rewrite. The pace
-section of `ROADMAP.md` is a dated snapshot: it is exempt from
-the staleness check (everything else in the file is checked as
-before), and re-rendering refreshes it.
+section of `ROADMAP.md` is a dated snapshot: it never counts
+as the document being behind (everything else in the file is
+read as before), and the landing regeneration refreshes it.
 
 **Conditional subgroups.** Within a group, the open work in
 `ROADMAP.md`'s what-remains list and in `list` output renders
@@ -806,7 +806,7 @@ the surfaces against the source's **stored** statuses. A
 render that publishes a derived state over a disagreeing
 stored status therefore used to pass locally and fail in CI
 as "stale", with the cause nowhere on the render's own
-output. Now the render lists every such item with both
+output. The render lists every such item with both
 states — stored and derived — and names the consequence and
 the remedy, at the moment the divergence is created.
 `render --sync-stored` is the remedy in the same command:
@@ -814,9 +814,14 @@ the derived statuses are written into
 `design/roadmap.yaml` through the same in-place edit
 machinery as `set`/`sync`, each change named on the output,
 so the source both judges read stores the states the
-surfaces carry and the check passes under either judge.
-Without the flag, a render never writes a stored status —
-the naming is the whole intervention, and the divergence
-stays a decision for the operator. A `--sync-stored` render
-whose board cannot be read brings nothing along and says
-so; the source stands as stored.
+surfaces carry. Since the regeneration-at-landing rework
+(#733) the check itself no longer fails a surface for being
+behind on either basis — freshness is a regeneration note,
+denominated on the sitting judge's own basis — and the
+divergence is the one disagreement that still fails, under
+`diagnose`: it is authored source data, and no regeneration
+settles it. Without the flag, a render never writes a stored
+status — the naming is the whole intervention, and the
+divergence stays a decision for the operator. A
+`--sync-stored` render whose board cannot be read brings
+nothing along and says so; the source stands as stored.
