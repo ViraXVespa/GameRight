@@ -150,6 +150,20 @@ variant changes wording only. The agent steps' languages
 declare the routes they serve (`Routes: local, cloud`): the
 routes whose agents can work a tree.
 
+One of them states a contract rather than a procedure:
+`flow-prove`. The prove step is a harness step — its
+verdicts come from the judging harness — so its language
+names the contract of the command that runs it,
+`gameright flow prove` (selection by the change, the
+verdicts artefact read back from the ledger, the interim
+binding's composition with the landing check), and the
+one judgement in its loop: the corrective edit a FAIL
+verdict admits, which is the implement step's judgement,
+not the prove step's. The prose was reduced to that
+contract under the shape audit's mechanization programme
+(issue #724): the step's operations were always the
+command's, and the language now says so.
+
 ## The Prove setup skills
 
 Three skills cover Prove's setup operations.

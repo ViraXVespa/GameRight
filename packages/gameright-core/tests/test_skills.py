@@ -138,6 +138,17 @@ class BundledSkillsTests(unittest.TestCase):
         self.assertEqual(skill.version, 2)
         self.assertEqual(skill.routes, ROUTES)
 
+    def test_flow_prove_is_the_reduced_contract(self):
+        # Issue #724: the prove step's operations are the
+        # command's, and the bundled language stands
+        # reduced to that contract — it names the command
+        # that runs the step and the one judgement in its
+        # loop, and carries no procedure of its own.
+        skill = next(s for s in load_skills() if s.name == "flow-prove")
+        self.assertEqual(skill.version, 2)
+        self.assertIn("gameright flow prove", skill.text)
+        self.assertIn("corrective edit", skill.text)
+
     def test_the_store_loads_with_its_variant_laws_holding(self):
         skills, variants = load_store()
         self.assertIn(("oversized-files", "web"), variants)
