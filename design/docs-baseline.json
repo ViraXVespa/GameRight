@@ -127,7 +127,7 @@
   },
   {
     "path": "docs/flow.md",
-    "bytes": 14818,
+    "bytes": 15147,
     "raises": [
       {
         "from": null,
@@ -140,6 +140,12 @@
         "to": 14818,
         "reason": "docs/flow.md gains the corrective-edit section documenting the re-entry loop this slice builds (issue #611)",
         "issue": "#611"
+      },
+      {
+        "from": 14818,
+        "to": 15147,
+        "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
+        "issue": "#583"
       }
     ]
   },
@@ -295,7 +301,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 13753,
+    "bytes": 20554,
     "raises": [
       {
         "from": null,
@@ -305,15 +311,51 @@
       },
       {
         "from": 12364,
-        "to": 13753,
-        "reason": "docs/skills.md grows by the triage-prove-failures skill section (#583)",
+        "to": 13610,
+        "reason": "docs/skills.md gains the render-status-report section, the skill's own manual account",
+        "issue": "#583"
+      },
+      {
+        "from": 13610,
+        "to": 14999,
+        "reason": "merge of origin/main unioned two skills sections in docs/skills.md; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 14999,
+        "to": 16262,
+        "reason": "second merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 16262,
+        "to": 17833,
+        "reason": "third merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 17833,
+        "to": 18840,
+        "reason": "fourth merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 18840,
+        "to": 19391,
+        "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 19391,
+        "to": 20554,
+        "reason": "sixth merge of origin/main unioned the last sibling skills section in docs/skills.md; the baseline re-derives over the merged tree",
         "issue": "#583"
       }
     ]
   },
   {
     "path": "docs/status.md",
-    "bytes": 73712,
+    "bytes": 75610,
     "raises": [
       {
         "from": 63392,
@@ -338,6 +380,12 @@
         "to": 73712,
         "reason": "Issue #615: docs/status.md gains the orientation bundle section",
         "issue": "#615"
+      },
+      {
+        "from": 73712,
+        "to": 75610,
+        "reason": "issue #659: docs/status.md documents the direct: section and the coverage read",
+        "issue": "#659"
       }
     ]
   }
