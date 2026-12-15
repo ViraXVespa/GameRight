@@ -379,6 +379,7 @@ ACCESS: dict[str, object] = {
     "watch reconcile": "write",
     "watch reconcile-act": "write",
     "watch label-check": "write",
+    "watch queue": "write",
     "watch serve": "write",
     # sweep — the public-surface sweep: about reads; surface
     # edits public surfaces when it applies an excision, so
