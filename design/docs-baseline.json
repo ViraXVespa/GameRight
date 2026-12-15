@@ -267,7 +267,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 38948,
+    "bytes": 41662,
     "raises": [
       {
         "from": 22672,
@@ -340,6 +340,12 @@
         "to": 38948,
         "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
         "issue": "#725"
+      },
+      {
+        "from": 38948,
+        "to": 41662,
+        "reason": "the prove triage section in docs/prove.md (issue #728); docs/skills.md shrank on the retirement, re-derived on the merged tree after #769 landed",
+        "issue": "#728"
       }
     ]
   },
@@ -381,7 +387,7 @@
  },
  {
     "path": "docs/skills.md",
-    "bytes": 29106,
+    "bytes": 28489,
     "raises": [
       {
         "from": null,
