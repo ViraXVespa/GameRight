@@ -295,7 +295,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 14915,
+    "bytes": 16177,
     "raises": [
       {
         "from": null,
@@ -305,14 +305,20 @@
       },
       {
         "from": 12364,
-        "to": 13753,
-        "reason": "docs/skills.md grows by the triage-prove-failures skill section (#583)",
+        "to": 13627,
+        "reason": "docs/skills.md gains the install-and-adopt section",
         "issue": "#583"
       },
       {
-        "from": 13753,
-        "to": 14915,
-        "reason": "docs/skills.md carries both Wave 3 sections after the merge of the resolve-dupes and triage-prove-failures branches (issue #583); the growth is the two landed skills' own docs",
+        "from": 13627,
+        "to": 15015,
+        "reason": "merged tree: docs/skills.md carries both the install-and-adopt and triage-prove-failures sections",
+        "issue": "#583"
+      },
+      {
+        "from": 15015,
+        "to": 16177,
+        "reason": "docs/skills.md carries the resolve-dupes and install-and-adopt sections together after the merge (issue #583); the growth is the landed skills' own docs",
         "issue": "#583"
       }
     ]
