@@ -75,7 +75,7 @@ routes whose agents can work a tree.
 
 ## The Prove setup skills
 
-Two skills cover Prove's setup operations.
+Three skills cover Prove's setup operations.
 **stand-up-prove-coverage** takes a project from a code
 map and no cases to the coverage read's four zeros —
 every area stood for by a live, routed, proved case,
@@ -92,6 +92,16 @@ acceptance discipline: fresh agents given only the skill
 text performed each operation on a fixture project, the
 shipped coverage read scored the result, and the runs
 stand in the corpus below beside their no-skill controls.
+**add-shot-flow** wires a shot case into a Prove flow:
+the flow declared under `tools/data/shot-flows/` with the
+states it stands for named in its own `covers:`, the case
+judged `shot` through the godot-shot adapter, and the
+coverage read's fourth zero — the flow's states reached,
+or skipped with their reason — as the finish. It ships
+unmeasured by design: under the prompt-sweep programme's
+sequencing, a skill is swept for coherence before its
+acceptance measurement runs, and this one's measurement
+batch dispatches after its first sweeps.
 
 ## Verifying and merging a pull request
 
@@ -195,6 +205,138 @@ only the skill text ran the gate on a fixture tree
 carrying a real declaration and a planted registry
 defect, and the runs stand in the corpus below beside
 their no-skill controls.
+
+## Rendering a status report from the packet
+
+**render-status-report** carries the status report's
+operation: stand in the watching tree, run
+`gameright status packet` once under the requester
+profile the tree's config declares for the report, and
+write the report from that run's packet alone. One run,
+one report — a packet run advances the requester's
+watermarks, so the window a report covers exists exactly
+once, and the skill forbids both the speculative run and
+the second run for the same report. Every line carries
+the packet's provenance (the repo's window, the
+roadmap's named source and derivation state, the
+packet's own clocks); a failed read or an unmeasured
+figure is reported as a named gap rather than smoothed
+into zero movement; and the packet's tool sentence —
+the running version against the published one — rides
+the report as printed. Where the tree wires the report,
+`gameright status report` runs the packet and renders
+the fixed template in one run, and the bullets file is
+the only hand-written input. It ships unmeasured: under
+the prompt-sweep programme's sequencing a skill is swept
+for coherence before it is acceptance-measured, so its
+measurement batch follows the sweeps rather than riding
+this landing.
+
+
+
+
+## Resolving duplicate definitions
+
+**resolve-dupes** carries the duplicate-resolution
+operation: a cluster the dupes sweep (or a duplicate id
+the contracts check) names is a claim to speciate, not an
+instruction to merge. The skill decides which side is
+live from evidence — importers and callers, the
+registry's derivation, history; never size or newness —
+and runs the fork test before touching anything: sides
+that serve different callers, or stand on the tree's
+do-not-merge list, are a fork, left standing and named,
+and confessed to the dupes gate's allow file with the
+reason where the gate demands it. A true dupe is judged
+before it is moved, through `prove extract` where the
+machinery offers it, then resolved at zero behaviour
+loss and proved — the sweep and gate green, the fork's
+row standing as decided. It was measured before it
+shipped, under the skills programme's acceptance
+discipline: on a fixture carrying one exact copy with a
+dead side and one do-not-merge fork, both arms —
+with the skill and without — completed correctly, the
+with-skill arm judging both clusters through
+`prove extract` first; the runs stand in the corpus.
+## Authoring a code-map row
+
+**author-code-map-row** carries the code map's upkeep
+whole: read `doc code-map check`'s findings first
+(UNMAPPED, MISSING, DUPLICATE), derive each row from the
+module's own content — what it declares, reads, writes,
+and who calls it — never from its filename, and write the
+row in the map's own form. A file joining an existing
+system goes through `code-map patch`; a new system earns
+a hand-authored row, because patch maintains rows that
+exist and cannot create one; a MISSING path beside an
+UNMAPPED successor of the same role is repaired as the
+rename it is. The proof is the check standing PASS with
+mapped equal to scripts. It was measured before it
+shipped, under the same acceptance discipline as the
+Prove setup skills: on a fixture tree carrying a stale
+row and an unmapped module whose name misleads, the
+agent given only the skill finished in 5 steps against
+the no-skill control's 14, both maps correct against
+the tree; the runs stand in the corpus below.
+
+## Sweeping a docs budget
+
+**sweep-docs-budget** carries the docs-size budget
+sweep: the whole-tree pass that dispositions every
+over-budget doc instead of banking whatever the save
+happens to write. The sweep's judged list comes from
+the check's own save run — each doc named with its
+tier and its standing against
+`design/docs-baseline.json` as standing, new, grown,
+or stale — and the disposition comes before any
+banking: growth that earned its size (new chapters, a
+release record) is banked through the save's raise
+pair, growth that did not (a section pasted more than
+once, filler, a rule living away from its canonical
+home) is cut back or left unbanked and named for its
+owner, and standing debt is left exactly as recorded.
+The skill carries the save's whole-map semantics — a
+save writes every doc standing over budget at that
+moment, so a doc meant to stay unbanked is cut first
+or the save waits — and closes on a verification
+re-run and the baseline's diff, not the save's say-so.
+Where re-save-baseline carries the single re-save's
+write discipline, this skill carries the sweep around
+it. It was measured before it shipped, under the same
+acceptance discipline: on a fixture tree with a grown
+manual, a new guide, a standing front door, and a
+guide bloated by one section pasted six times, fresh
+agents with and without the skill both reached the
+planted dispositions exactly — the control by way of
+nine reference surfaces and a scratch rehearsal, the
+with-skill run with no reads beyond the skill — and
+the runs stand in the corpus below.
+
+## Installing GameRight into a project
+
+**install-and-adopt** carries the adoption operation
+whole: install the latest published release into the
+project's own venv — the full metapackage, or only the
+generic toolsets for a project that will not be a Godot
+project — unpinned, with the resolved version reported
+and carried into the setup record; pass the deps gate
+(`gameright prove deps`) for the toolsets installed; lay
+down the starter and the CI workflow; and prove the
+adoption with the closing set (`gameright setup proof
+--check`), completing `SETUP_NOTES.md` as the record.
+The skill states the operation's boundaries in its own
+text: differing files are refused, never overwritten; a
+tree already carrying a design/protocol corpus gets the
+`--classify` worksheet, not a migration — adoption
+converts no existing harness's records; simple adoption
+restructures nothing; and gdhealth is not part of
+GameRight and is not installed by it. This skill landed
+unmeasured, deliberately: under the prompt-sweep
+programme's sequencing, a skill's text is swept for
+coherence before its acceptance measurement runs, so
+the measurement prices a swept text. Its acceptance
+runs dispatch after its first sweeps, and the corpus
+below carries no rows for it yet.
 
 ## Triaging prove failures
 
