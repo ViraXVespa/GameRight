@@ -267,7 +267,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 38073,
+    "bytes": 38948,
     "raises": [
       {
         "from": 22672,
@@ -381,7 +381,7 @@
  },
  {
     "path": "docs/skills.md",
-    "bytes": 28575,
+    "bytes": 29106,
     "raises": [
       {
         "from": null,
@@ -507,7 +507,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 105538,
+    "bytes": 104298,
     "raises": [
       {
         "from": 63392,
@@ -610,12 +610,6 @@
         "to": 104298,
         "reason": "issue #722: the landing-check section of docs/status.md gains the issue-coverage read",
         "issue": "#722"
-      },
-      {
-        "from": 104298,
-        "to": 105538,
-        "reason": "docs/status.md grows by the friction section's #775 denominations: the fire-line contract and the both-routes receipt-silence rule the build adds",
-        "issue": "#775"
       }
     ]
   },

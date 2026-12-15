@@ -443,7 +443,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 36741,
+    "bytes": 36859,
     "raises": [
       {
         "from": 31698,
@@ -618,6 +618,12 @@
         "to": 36741,
         "reason": "issue #730 merge-in: definitions.py and mcp.py grew on both sides of the merge (the setup proof --run definition and classification here; the status pr-verify registration on main) \u2014 the merged file measures above either side's recorded claim",
         "issue": "#730"
+      },
+      {
+        "from": 36741,
+        "to": 36859,
+        "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
+        "issue": "#725"
       }
     ]
   },
@@ -1531,13 +1537,19 @@
  },
  {
     "path": "packages/gameright-core/tests/test_skills.py",
-    "bytes": 10296,
+    "bytes": 10934,
     "raises": [
       {
         "from": null,
         "to": 10296,
         "reason": "test_statuslanding.py carries the requester deciding-step fixtures; test_skills.py crosses the cap with the reduced-contract guard test",
         "issue": "#727"
+      },
+      {
+        "from": 10296,
+        "to": 10934,
+        "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
+        "issue": "#725"
       }
     ]
   },
@@ -2382,53 +2394,59 @@
     "bytes": 15371
   },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-  "bytes": 15264,
-  "raises": [
-   {
-    "from": 10352,
-    "to": 11530,
-    "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
-    "issue": "#545"
-   },
-   {
-    "from": 11530,
-    "to": 12068,
-    "reason": "Prove programme S2 (issue #545): the case runner's umbrella integration and the ledger-fed coverage read grow diffprove, casecoverage, prove, definitions and test_cases at family size; the new runner modules and their tests land under the floor",
-    "issue": "#545"
-   },
-   {
-    "from": 12068,
-    "to": 12121,
-    "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
-    "issue": "#545"
-   },
-   {
-    "from": 12121,
-    "to": 12677,
-    "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
-    "issue": "#545"
-   },
-   {
-    "from": 12677,
-    "to": 12745,
-    "reason": "Issue #551: bot-status gains the task-queue section (the queue measure, its docstring record and the staged-brief disposition) and its tests",
-    "issue": "#551"
-   },
-   {
-    "from": 12745,
-    "to": 13601,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   },
-   {
-    "from": 13601,
-    "to": 15264,
-    "reason": "Issue #640: the caption-correspondence registration (prove definitions), its handler and layout entry (prove.py), and its MCP read classification line (core mcp.py) \u2014 additive growth on the three composition files this command must touch",
-    "issue": "#640"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
+    "bytes": 17144,
+    "raises": [
+      {
+        "from": 10352,
+        "to": 11530,
+        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
+        "issue": "#545"
+      },
+      {
+        "from": 11530,
+        "to": 12068,
+        "reason": "Prove programme S2 (issue #545): the case runner's umbrella integration and the ledger-fed coverage read grow diffprove, casecoverage, prove, definitions and test_cases at family size; the new runner modules and their tests land under the floor",
+        "issue": "#545"
+      },
+      {
+        "from": 12068,
+        "to": 12121,
+        "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
+        "issue": "#545"
+      },
+      {
+        "from": 12121,
+        "to": 12677,
+        "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
+        "issue": "#545"
+      },
+      {
+        "from": 12677,
+        "to": 12745,
+        "reason": "Issue #551: bot-status gains the task-queue section (the queue measure, its docstring record and the staged-brief disposition) and its tests",
+        "issue": "#551"
+      },
+      {
+        "from": 12745,
+        "to": 13601,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 13601,
+        "to": 15264,
+        "reason": "Issue #640: the caption-correspondence registration (prove definitions), its handler and layout entry (prove.py), and its MCP read classification line (core mcp.py) \u2014 additive growth on the three composition files this command must touch",
+        "issue": "#640"
+      },
+      {
+        "from": 15264,
+        "to": 17144,
+        "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
+        "issue": "#725"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
   "bytes": 19635,
