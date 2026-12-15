@@ -295,12 +295,18 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 12364,
+    "bytes": 13527,
     "raises": [
       {
         "from": null,
         "to": 12364,
         "reason": "docs/skills.md grew by the Wave 3 sibling skill sections merged in mid-flight (PRs #636, #637, #642); the growth is their landed docs, banked at the merge that must carry it",
+        "issue": "#583"
+      },
+      {
+        "from": 12364,
+        "to": 13527,
+        "reason": "docs/skills.md grew by the resolve-dupes skill section (issue #583, the skills coverage series); the growth is the landed skill's own docs",
         "issue": "#583"
       }
     ]
