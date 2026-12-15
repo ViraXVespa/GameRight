@@ -61,7 +61,7 @@
  },
  {
     "path": "ROADMAP.md",
-    "bytes": 18724,
+    "bytes": 18750,
     "raises": [
       {
         "from": null,
@@ -98,6 +98,12 @@
         "to": 18750,
         "reason": "Merge-in regeneration for #729's landing: the roadmap renders re-derived on the merged tree carry the union of the in-flight landings' lines (#713/#663's and #729's); the render's size follows the tracked programme's size",
         "issue": "#729"
+      },
+      {
+        "from": 18724,
+        "to": 18750,
+        "reason": "ROADMAP.md restored to the stored-faithful render main carries (18750 bytes); the smaller size banked earlier in this landing belonged to the live-derived render this landing corrects",
+        "issue": "#725"
       }
     ]
   },
