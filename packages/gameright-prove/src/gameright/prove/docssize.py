@@ -204,6 +204,7 @@ def docs_size(
     }
     over_map = {rel: size for size, rel, _tier_name, _budget in over_rows}
     if save_baseline:
+        defect: list[str] = []
         if landing_with is not None:
             claims, problem = landing_claims(
                 root, save_baseline, landing_with
@@ -219,13 +220,24 @@ def docs_size(
                         "landing_with": landing_with,
                     },
                 )
-            refused = _write_size_baseline_at_landing(
+            refused, defect = _write_size_baseline_at_landing(
                 root, save_baseline, over_map, claims,
                 allowance=allow_raise,
             )
         else:
             refused = _write_size_baseline(
                 root, save_baseline, over_map, allowance=allow_raise
+            )
+        if defect:
+            return Found(
+                lines=lines + defect + ["Nothing was written."],
+                status="FAIL",
+                fields={
+                    **fields,
+                    "error": "landing-derivation-not-idempotent",
+                    "baseline": save_baseline,
+                    "landing_with": landing_with,
+                },
             )
         if refused:
             return Found(
@@ -243,7 +255,8 @@ def docs_size(
                 f"{landing_with} — wrote {len(over_map)} standing "
                 f"over-budget doc(s) to {save_baseline} from the "
                 "merged tree's measurements, judged against the "
-                "two landings' recorded claims"
+                "two landings' recorded claims, and verified "
+                "idempotent before writing"
             )
             return Found(
                 lines=lines,

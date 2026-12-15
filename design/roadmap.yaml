@@ -598,3 +598,21 @@ items:
       a build that exists. The remedy rides the warning: add the item through
       the roadmap's own machinery in the same landing, or record the
       exemption.
+  - id: roadmap-regeneration-at-landing
+    title: "Roadmap renders stop paying the gate tax: regeneration at landing"
+    pillar: P4
+    issue: 733
+    status: in-progress
+    want: >-
+      Derived content carries no decisions, so it pays no adjudication (the
+      direction on #731): the roadmap check stops failing a change for a
+      rendered surface behind its source — freshness becomes a regeneration
+      note denominated on the sitting judge's own basis (derived live / stored
+      blind), with the #563 causes named — and still fails authored defects,
+      including the surfaces the landing regeneration itself would refuse.
+      Diagnose keeps the stored-vs-derived divergence as its one failure:
+      authored source data no regeneration settles. The auto-render verifies
+      the regeneration idempotent on the landed tree — a second render pass
+      that moves anything fails the run and commits nothing. The DepthDriver
+      symptom carried here (DD #2099) is consumer evidence for the harness
+      fix; its consumer-side clearing is the consumer desk's landing act.

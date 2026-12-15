@@ -274,6 +274,7 @@ def script_cap(
     dupe_map = {name: list(paths) for name, paths in dupes}
     sliced = limit != SCRIPT_CAP_BYTES
     if save_baseline:
+        defect: list[str] = []
         if landing_with is not None:
             claims, problem = landing_claims(
                 root, save_baseline, landing_with
@@ -289,7 +290,7 @@ def script_cap(
                         "landing_with": landing_with,
                     },
                 )
-            refused = _write_cap_baseline_at_landing(
+            refused, defect = _write_cap_baseline_at_landing(
                 root, save_baseline, over_map, dupe_map, claims,
                 allowance=allow_raise,
             )
@@ -297,6 +298,17 @@ def script_cap(
             refused = _write_cap_baseline(
                 root, save_baseline, over_map, dupe_map,
                 allowance=allow_raise,
+            )
+        if defect:
+            return Found(
+                lines=lines + defect + ["Nothing was written."],
+                status="FAIL",
+                fields={
+                    **fields,
+                    "error": "landing-derivation-not-idempotent",
+                    "baseline": save_baseline,
+                    "landing_with": landing_with,
+                },
             )
         if refused:
             return Found(
@@ -315,7 +327,8 @@ def script_cap(
                 f"oversize script(s) and {len(dupe_map)} duplicate "
                 f"basename(s) to {save_baseline} from the merged "
                 "tree's measurements, judged against the two "
-                "landings' recorded claims"
+                "landings' recorded claims, and verified "
+                "idempotent before writing"
             )
         else:
             lines.append(
