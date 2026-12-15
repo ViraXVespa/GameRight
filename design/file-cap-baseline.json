@@ -2187,7 +2187,7 @@
   },
  {
     "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-    "bytes": 31079,
+    "bytes": 31569,
     "raises": [
       {
         "from": 28027,
@@ -2349,7 +2349,7 @@
  },
  {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 64189,
+    "bytes": 70401,
     "raises": [
       {
         "from": 40614,
@@ -2485,7 +2485,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 18818,
+    "bytes": 19943,
     "raises": [
       {
         "from": 10352,
@@ -2587,7 +2587,7 @@
  },
  {
     "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
-    "bytes": 21374,
+    "bytes": 21864,
     "raises": [
       {
         "from": 19304,
@@ -2605,7 +2605,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
-    "bytes": 18748,
+    "bytes": 19249,
     "raises": [
       {
         "from": 16143,
@@ -2797,7 +2797,7 @@
   },
  {
     "path": "packages/gameright-prove/tests/test_prove.py",
-    "bytes": 122548,
+    "bytes": 125438,
     "raises": [
       {
         "from": 105595,

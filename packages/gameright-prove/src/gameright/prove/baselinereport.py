@@ -18,6 +18,11 @@ banked, so the verdict after a save is the re-measurement's,
 not the save's say-so. A tree with no standing baselines is
 an INFO: nothing was examined, and that is not a PASS
 (issue #64's rule, carried to the set).
+
+With --save --landing-with REF the saves are #661's
+landing derivations, for every judged baseline (issue
+#735): the re-derivation stands on the ordinary landing
+path, not only on the watcher's reconcile path.
 """
 from __future__ import annotations
 
@@ -84,11 +89,18 @@ def baselines_report(
     *,
     save: bool = False,
     allowance: tuple[str, str] | None = None,
+    landing_with: str | None = None,
 ) -> Found:
     """The re-save operation over a tree's standing baselines:
     classify every one, and under --save bank what is bankable,
     refuse what raises without its pair, and re-judge every
-    save before calling it banked."""
+    save before calling it banked. Under landing_with the
+    save is the landing derivation instead (issue #735):
+    every judged baseline is re-derived over the merged tree
+    — current, bankable and raise alike, and one whose
+    working copy the merge left unreadable, whose claims the
+    derivation reads out of git — and only an unjudged
+    baseline (the check examined nothing) is not derived."""
     if not root.is_dir():
         return _missing_root(root, "baselines to judge")
     standing = _judge_mod.standing_members(root)
@@ -105,6 +117,8 @@ def baselines_report(
         )
     lines: list[str] = []
     fields: dict = {"baselines": len(standing)}
+    if landing_with is not None:
+        fields["landing_with"] = landing_with
     tally = {"current": 0, "bankable": 0, "raise": 0, "defect": 0, "unjudged": 0}
     saved = refused = 0
     clean = True
@@ -118,15 +132,23 @@ def baselines_report(
         if not save:
             clean = clean and verdict == "current"
             continue
-        if verdict == "current":
+        if landing_with is None and verdict == "current":
             lines.append(f"{check}: nothing to bank; no save run.")
             continue
-        if verdict in ("defect", "unjudged"):
+        if verdict == "unjudged" or (
+            landing_with is None and verdict == "defect"
+        ):
             lines.append(f"{check}: no save attempted — the baseline was not judged.")
             clean = False
             continue
-        pair = allowance if verdict == "raise" else None
-        result = _judge_mod.save(check, root, pair)
+        pair = (
+            allowance
+            if verdict == "raise" or landing_with is not None
+            else None
+        )
+        result = _judge_mod.save(
+            check, root, pair, landing_with=landing_with
+        )
         if result.status != "PASS":
             refused += 1
             clean = False
@@ -142,7 +164,13 @@ def baselines_report(
             ]
             continue
         saved += 1
-        wrote = [line for line in result.lines if line.startswith("baseline: wrote")]
+        wrote = [
+            line
+            for line in result.lines
+            if line.startswith(
+                ("baseline: wrote", "baseline: re-derived at landing")
+            )
+        ]
         lines += wrote or [f"{check}: the re-save wrote {rel}."]
         again, again_counts = _judge_mod.classify(_judge_mod.judge(check, root))
         if again == "unjudged" and _recorded_count(root, rel) == 0:
@@ -173,55 +201,13 @@ def baselines_report(
                 f"{check}: re-judged after the save — CURRENT; "
                 "the banked sizes stand as recorded debt."
             )
+            if landing_with is not None:
+                lines.append(
+                    f"{check}: the derivation stands "
+                    "idempotent — the writer verified it a "
+                    "fixed point before writing."
+                )
     fields.update(tally)
     if save:
         fields.update({"saved": saved, "refused": refused})
     return Found(lines=lines, status="PASS" if clean else "FAIL", fields=fields)
-
-
-def baselines_cmd(ctx) -> tuple[str, dict]:
-    """The registry handler: the raise pair is validated at the
-    boundary, in the #472 shape — a pair, and only with --save;
-    a half-pair or a pair with no save refuses before any write."""
-    from .prove import _emit, _root
-
-    save_flag = bool(getattr(ctx.args, "save", False))
-    reason = getattr(ctx.args, "allow_raise", None)
-    issue = getattr(ctx.args, "raise_issue", None)
-    allowance = None
-    if reason is not None or issue is not None:
-        if not save_flag:
-            return _emit(
-                ctx,
-                Found(
-                    lines=[
-                        "--allow-raise authorises a re-save's "
-                        "upward moves and records them on the "
-                        "entries it moves; without --save there "
-                        "is no re-save for it to authorise. "
-                        "Nothing was written."
-                    ],
-                    status="FAIL",
-                    fields={"error": "allow-raise-without-save"},
-                ),
-            )
-        if reason is None or issue is None:
-            return _emit(
-                ctx,
-                Found(
-                    lines=[
-                        "--allow-raise and --raise-issue are a "
-                        "pair: the reason the raise is deliberate "
-                        "and the issue that authorises it are "
-                        "both recorded on the entry. Supply both. "
-                        "Nothing was written."
-                    ],
-                    status="FAIL",
-                    fields={"error": "allow-raise-incomplete"},
-                ),
-            )
-        allowance = (reason, issue)
-    return _emit(
-        ctx,
-        baselines_report(_root(ctx), save=save_flag, allowance=allowance),
-    )

@@ -1282,6 +1282,22 @@ def baseline_base_problems(root: Path, rel: str, ref: str) -> list[str]:
 # origin/main, MERGE_HEAD while a merge stands uncommitted).
 # The committed form is unchanged — _store_baseline writes
 # what it always writes; only the derivation's inputs differ.
+#
+# Since issue #735 the derivation also stands on the ordinary
+# landing path, not only on the watcher's reconcile path:
+# `gameright prove baselines --save --landing-with REF`
+# performs it for every baseline that stands in a tree,
+# through the same writers. And a derivation is verified
+# before it writes: the payload is computed whole, then
+# derived a second time against itself as its own claims,
+# and written only when the second derivation returns the
+# same payload — regeneration clean and idempotent on the
+# landed tree, the property the landing checks (issue #731:
+# derived content pays no adjudication). A payload that is
+# not a fixed point of its own derivation is a defect in the
+# derivation, never a state the tree is left standing in:
+# the writers return it on a separate channel from the raise
+# refusals, and nothing is written.
 
 
 def _git_lines(root: Path, args: list[str]) -> tuple[int, str]:
@@ -1491,28 +1507,92 @@ def _landing_carry(
     return extras, raises
 
 
-def _write_size_baseline_at_landing(
-    root: Path,
-    rel: str,
-    over: dict[str, int],
-    claims: list[tuple[dict[str, dict], dict[str, dict]]],
-    allowance: tuple[str, str] | None = None,
+def _claims_from_payload(
+    payload: list,
+) -> list[tuple[dict[str, dict], dict[str, dict]]]:
+    """The claims a landed payload itself makes, in the
+    landing derivation's claims shape: the payload's records
+    standing as all three versions. Deriving against these
+    claims is deriving the landed baseline again — the
+    idempotence verification's second pass."""
+    sizes: dict[str, dict] = {}
+    dupes: dict[str, dict] = {}
+    for record in payload:
+        key = _entry_key(record)
+        if key is None:
+            continue
+        kind, name = key
+        (sizes if kind == "path" else dupes)[name] = record
+    return [(sizes, dupes), (sizes, dupes), (sizes, dupes)]
+
+
+def _landing_idempotence_defect(
+    rel: str, payload: list, second: list
 ) -> list[str]:
-    """Write the merged tree's measured over map as the
-    baseline at rel, derived at landing: each entry judged
-    against the union of the claims (see the section header),
-    its carried keys and raise records the union of what the
-    versions carried. Returns the refusal lines when the
-    derivation is refused — an upward move beyond every
-    claim, without (or with a malformed) allowance: an empty
-    list means the file was written."""
+    """The defect lines when a landing derivation's payload
+    is not a fixed point of its own derivation: the second
+    payload — derived against the first standing as its
+    claims — beside the first, every entry the second
+    derivation would change named. An empty list means the
+    derivation is idempotent: deriving the landed baseline
+    again changes nothing."""
+
+    def by_key(rows: list) -> dict:
+        keyed = {}
+        for record in rows:
+            key = _entry_key(record)
+            if key is not None:
+                keyed[key] = _canon(record)
+        return keyed
+
+    first, again = by_key(payload), by_key(second)
+    changed = sorted(
+        key[1]
+        for key in set(first) | set(again)
+        if first.get(key) != again.get(key)
+    )
+    if not changed:
+        return []
+    return [
+        f"{rel}: the landing derivation is not idempotent — "
+        "deriving the landed baseline again would change "
+        f"{len(changed)} "
+        f"{'entry' if len(changed) == 1 else 'entries'} "
+        f"({', '.join(changed)}), so the landed baseline "
+        "would not stand as derived. Nothing was written. "
+        "A derived baseline must be a fixed point of its "
+        "derivation; this is a defect in the derivation, "
+        "not in the tree."
+    ]
+
+
+def _landing_size_payload(
+    rel: str,
+    claims: list[tuple[dict[str, dict], dict[str, dict]]],
+    over: dict[str, int],
+    allowance: tuple[str, str] | None = None,
+    *,
+    verify: bool = True,
+) -> tuple[list | None, list[str], list[str]]:
+    """(payload, refusal lines, defect lines) — the landing
+    derivation of a size baseline, computed without writing:
+    each entry judged against the union of the claims (see
+    the section header), its carried keys and raise records
+    the union of what the versions carried. When the payload
+    is None exactly one line list is non-empty: the refusal
+    lines for an upward move beyond every claim (the standing
+    never-up words, or the malformed allowance's problem), or
+    the defect lines for a derivation that is not idempotent
+    — verified here, before anything is written, by deriving
+    the payload again against itself as its claims and
+    requiring the same payload back."""
     moves = _landing_size_moves(claims, over)
     if moves:
         if allowance is None:
-            return _raise_refusal_lines(rel, moves, [])
+            return None, _raise_refusal_lines(rel, moves, []), []
         problem = _allowance_problem(allowance)
         if problem:
-            return [problem]
+            return None, [problem], []
     moved = {path: (frm, to) for path, frm, to in moves}
     payload = []
     for path in sorted(over):
@@ -1525,31 +1605,68 @@ def _write_size_baseline_at_landing(
         if raises:
             record[RAISES_KEY] = raises
         payload.append(record)
-    _store_baseline(root, rel, payload)
-    return []
+    if verify:
+        second, refused, defect = _landing_size_payload(
+            rel, _claims_from_payload(payload), over, verify=False
+        )
+        if refused or defect or second is None:
+            return None, [], [
+                f"{rel}: the landing derivation could not be "
+                "verified idempotent — deriving its payload "
+                "again, against the payload standing as its "
+                "claims, refused where the first derivation "
+                "wrote. Nothing was written. This is a defect "
+                "in the derivation, not in the tree."
+            ]
+        defect = _landing_idempotence_defect(rel, payload, second)
+        if defect:
+            return None, [], defect
+    return payload, [], []
 
 
-def _write_cap_baseline_at_landing(
+def _write_size_baseline_at_landing(
     root: Path,
     rel: str,
     over: dict[str, int],
-    dupes: dict[str, list[str]],
     claims: list[tuple[dict[str, dict], dict[str, dict]]],
     allowance: tuple[str, str] | None = None,
-) -> list[str]:
-    """The cap writer's landing derivation: the size half as
-    in _write_size_baseline_at_landing, the dupe half judged
-    against the union of the paths any version recorded.
-    Returns the refusal lines; an empty list means the file
-    was written."""
+) -> tuple[list[str], list[str]]:
+    """Write the merged tree's measured over map as the
+    baseline at rel, derived at landing: (refusal lines,
+    defect lines) — both empty means the file was written,
+    the derivation verified idempotent before it wrote."""
+    payload, refusal, defect = _landing_size_payload(
+        rel, claims, over, allowance
+    )
+    if payload is None:
+        return refusal, defect
+    _store_baseline(root, rel, payload)
+    return [], []
+
+
+def _landing_cap_payload(
+    rel: str,
+    claims: list[tuple[dict[str, dict], dict[str, dict]]],
+    over: dict[str, int],
+    dupes: dict[str, list[str]],
+    allowance: tuple[str, str] | None = None,
+    *,
+    verify: bool = True,
+) -> tuple[list | None, list[str], list[str]]:
+    """(payload, refusal lines, defect lines) — the cap
+    writer's landing derivation, computed without writing:
+    the size half as in _landing_size_payload, the dupe half
+    judged against the union of the paths any version
+    recorded, the whole verified idempotent the same way
+    before anything is written."""
     size_moves = _landing_size_moves(claims, over)
     dupe_moves = _landing_dupe_moves(claims, dupes)
     if size_moves or dupe_moves:
         if allowance is None:
-            return _raise_refusal_lines(rel, size_moves, dupe_moves)
+            return None, _raise_refusal_lines(rel, size_moves, dupe_moves), []
         problem = _allowance_problem(allowance)
         if problem:
-            return [problem]
+            return None, [problem], []
     moved_sizes = {path: (frm, to) for path, frm, to in size_moves}
     moved_dupes = {base: (frm, to) for base, frm, to in dupe_moves}
     payload = []
@@ -1573,5 +1690,42 @@ def _write_cap_baseline_at_landing(
         if raises:
             record[RAISES_KEY] = raises
         payload.append(record)
+    if verify:
+        second, refused, defect = _landing_cap_payload(
+            rel, _claims_from_payload(payload), over, dupes, verify=False
+        )
+        if refused or defect or second is None:
+            return None, [], [
+                f"{rel}: the landing derivation could not be "
+                "verified idempotent — deriving its payload "
+                "again, against the payload standing as its "
+                "claims, refused where the first derivation "
+                "wrote. Nothing was written. This is a defect "
+                "in the derivation, not in the tree."
+            ]
+        defect = _landing_idempotence_defect(rel, payload, second)
+        if defect:
+            return None, [], defect
+    return payload, [], []
+
+
+def _write_cap_baseline_at_landing(
+    root: Path,
+    rel: str,
+    over: dict[str, int],
+    dupes: dict[str, list[str]],
+    claims: list[tuple[dict[str, dict], dict[str, dict]]],
+    allowance: tuple[str, str] | None = None,
+) -> tuple[list[str], list[str]]:
+    """Write the merged tree's measured over map and dupe
+    map as the baseline at rel, derived at landing:
+    (refusal lines, defect lines) — both empty means the
+    file was written, the derivation verified idempotent
+    before it wrote."""
+    payload, refusal, defect = _landing_cap_payload(
+        rel, claims, over, dupes, allowance
+    )
+    if payload is None:
+        return refusal, defect
     _store_baseline(root, rel, payload)
-    return []
+    return [], []

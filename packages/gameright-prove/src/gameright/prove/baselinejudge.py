@@ -75,7 +75,9 @@ def script_cap_fn():
     return getattr(module, "script_cap", None)
 
 
-def docs_judge(root: Path, *, save: bool = False, allowance=None) -> Found:
+def docs_judge(
+    root: Path, *, save: bool = False, allowance=None, landing_with=None
+) -> Found:
     """docs-size the way its own command runs it, judging or
     saving under the tree's declared tiers."""
     rules, problem = prove_ruleset(root)
@@ -110,6 +112,7 @@ def docs_judge(root: Path, *, save: bool = False, allowance=None) -> Found:
             tiers=entry["tiers"],
             save_baseline=DOCS_BASELINE,
             allow_raise=allowance,
+            landing_with=landing_with,
         )
     return docs_size(root, limit=entry["limit"], tiers=entry["tiers"])
 
@@ -134,17 +137,28 @@ def judge(check: str, root: Path) -> Found:
     return script_cap(root)
 
 
-def save(check: str, root: Path, allowance) -> Found:
+def save(check: str, root: Path, allowance, landing_with=None) -> Found:
     """One baseline's re-save, through the owning check's own
-    --save-baseline path — the only write route there is."""
+    --save-baseline path — the only write route there is.
+    With landing_with naming a merge's incoming ref the save
+    is the check's landing derivation (issue #735): the same
+    route, its derivation form."""
     if check == "file-cap":
         return file_cap(
-            root, save_baseline=FILE_CAP_BASELINE, allow_raise=allowance
+            root,
+            save_baseline=FILE_CAP_BASELINE,
+            allow_raise=allowance,
+            landing_with=landing_with,
         )
     if check == "docs-size":
-        return docs_judge(root, save=True, allowance=allowance)
+        return docs_judge(
+            root, save=True, allowance=allowance, landing_with=landing_with
+        )
     return script_cap_fn()(
-        root, save_baseline=SCRIPT_CAP_BASELINE, allow_raise=allowance
+        root,
+        save_baseline=SCRIPT_CAP_BASELINE,
+        allow_raise=allowance,
+        landing_with=landing_with,
     )
 
 
