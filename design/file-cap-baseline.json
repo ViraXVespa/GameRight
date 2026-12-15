@@ -1083,7 +1083,7 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 185153,
+    "bytes": 185208,
     "raises": [
       {
         "from": 177294,
@@ -1096,6 +1096,12 @@
         "to": 185153,
         "reason": "issue #613: the render's stored-status divergence naming and the --sync-stored write, with both modes pinned by tests",
         "issue": "#613"
+      },
+      {
+        "from": 185153,
+        "to": 185208,
+        "reason": "the #644 stale-line correction lengthens roadmap.py's remedy text and its pinning test",
+        "issue": "#644"
       }
     ]
   },
@@ -1145,7 +1151,7 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 116778,
+    "bytes": 117070,
     "raises": [
       {
         "from": 107507,
@@ -1158,6 +1164,12 @@
         "to": 116778,
         "reason": "issue #613: the render's stored-status divergence naming and the --sync-stored write, with both modes pinned by tests",
         "issue": "#613"
+      },
+      {
+        "from": 116778,
+        "to": 117070,
+        "reason": "the #644 stale-line correction lengthens roadmap.py's remedy text and its pinning test",
+        "issue": "#644"
       }
     ]
   },
