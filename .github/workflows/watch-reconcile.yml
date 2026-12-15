@@ -61,6 +61,18 @@ name: Watch reconcile
 #   acts can never race on one branch, and the persisted
 #   watch state is read and written by one run at a time.
 #
+# REGISTRATION AND STATE. Reconcile judges registered
+# PRs only, so the driver registers every PR it evaluates
+# in-run, before judging it, on every trigger path — the
+# polling carrier's proven shape, carried over whole. The
+# persisted state that rides the cache holds the verdict
+# and failure ledgers (what has already fired, so nothing
+# fires twice); registrations ride it as a convenience,
+# never as the gate: a run that restored an empty or
+# foreign state registers its targets fresh and judges
+# them in the same run. Restored state is a hint, never
+# the gate.
+#
 # THE CHECK TRIGGERS' LIMIT, AND THE FLOOR UNDER THEM.
 # The token rule cuts both ways: events caused by
 # GITHUB_TOKEN do not create workflow runs, and every
@@ -147,7 +159,14 @@ jobs:
             gameright-src/packages/gameright-img \
             gameright-src/packages/gameright-godot \
             gameright-src/packages/gameright-godot-shot
-          gameright watch list --state "$RUNNER_TEMP/watch-actions/state.json" || true
+          # The install proof names the family and touches
+          # no state: a state read here would print the
+          # pre-restore file (always empty at this point in
+          # the run) and read as a registration refusal in
+          # the log — the form's first live misreading came
+          # from exactly that line. Registrations are
+          # established by the driver, in-run, below.
+          gameright watch about
 
       - name: Restore the watch state
         uses: actions/cache/restore@v4
@@ -435,9 +454,22 @@ jobs:
               cr_file.write_text(json.dumps(check_runs_read(sha)),
                                  encoding="utf-8")
               pr_file.write_text(json.dumps(read), encoding="utf-8")
-              run(["gameright", "watch", "register", "--repo", REPO,
+              # Registration is established here, in-run, for
+              # every PR this run evaluates, on every path —
+              # the polling carrier's proven shape. The
+              # restored cache carries the verdict and
+              # failure ledgers only: a hint about what has
+              # already fired, never the registration gate.
+              # A registration failure names itself here
+              # rather than surfacing downstream as a
+              # reconcile refusal.
+              code, out, err = run(
+                  ["gameright", "watch", "register", "--repo", REPO,
                    "--pr", str(pr), "--destination", DESTINATION,
                    "--branch", branch, "--state", str(STATE)])
+              if code != 0:
+                  note(f"{tag}: registration failed: {err or out}")
+                  return
               before = sink_lines()
               code, out, err = run(
                   ["gameright", "watch", "reconcile", "--repo", REPO,
