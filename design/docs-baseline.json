@@ -294,6 +294,18 @@
     ]
   },
   {
+    "path": "docs/skills.md",
+    "bytes": 13024,
+    "raises": [
+      {
+        "from": null,
+        "to": 13024,
+        "reason": "docs/skills.md crosses its tier budget with the sweep-docs-budget skill's own documentation section (#583): deliberate, current content the skills page exists to carry",
+        "issue": "#583"
+      }
+    ]
+  },
+  {
     "path": "docs/status.md",
     "bytes": 73712,
     "raises": [
