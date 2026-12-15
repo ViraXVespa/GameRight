@@ -51,14 +51,21 @@ Four actions:
   by its position-to-be — the step the landing step assigns if the
   chain stands as read — and prints that position.
 - ``next`` — print the derived next version and whether it ships.
-  With ``--base-ref``, the derivation is anchored: the pending
-  pool and the base are read from that ref — the same base the
-  change check judges a change set against — instead of this
-  tree's pool alone. Every derivation names its scope at the
-  point of use: the pool it read, and that entries standing on
-  other in-flight branches are in no pool it can read, so under
-  the sequential mode they renumber the chain when they land
-  (issue #564).
+  The derivation is anchored to the base the change check judges
+  a change set against: with ``--base-ref``, that ref; without
+  one, the base ref discovered for this tree — the remote's
+  default branch (``origin/HEAD``, else ``origin/main``) — read
+  through the same batched base read the check uses, so the two
+  commands cannot disagree on a tree where both can read. A
+  tree with a remote but no discoverable base ref refuses in
+  plain words, naming the failure, instead of denominating a
+  version from this tree's partial pool; a tree with no remote
+  stands alone, and its own pool is the whole chain there is to
+  read. Every derivation names its scope at the point of use:
+  the pool it read, and that entries standing on other
+  in-flight branches are in no pool it can read, so under the
+  sequential mode they renumber the chain when they land
+  (issues #564, #783).
 - ``land`` — the landing step (``gameright.core.changelogland``):
   on a branch about to merge into a sequential repo, assign each
   versionless entry its chain number from the live chain at the
@@ -299,7 +306,9 @@ def expected_label(base: Version, pending: list[Entry], entry: Entry) -> Version
     return apply_bump(chain_head(base, pending), entry.bump)
 
 
-def _derivation_scope(mode: str, base_ref: str | None) -> str:
+def _derivation_scope(
+    mode: str, base_ref: str | None, standalone: bool = False
+) -> str:
     """The scope line a derivation prints at its point of use
     (#564): the pool the derivation read, and the blindness no
     single derivation escapes — entries standing on other
@@ -319,12 +328,67 @@ def _derivation_scope(mode: str, base_ref: str | None) -> str:
             f"branches are still not visible and {consequence} "
             "when they land"
         )
+    if standalone:
+        return (
+            "scope: no base ref stands for this tree (no remote "
+            "base could be discovered), so the derivation reads "
+            "this tree's pool — the only pool there is to read "
+            f"here; entries on other in-flight branches are not "
+            f"visible here and {consequence} when they land; "
+            "--base-ref <ref> names a base to derive against"
+        )
     return (
         "scope: derived from this tree's pool only — entries on "
         f"other in-flight branches are not visible here and "
         f"{consequence} when they land; --base-ref <ref> derives "
         "against that ref's pool, the base the change check judges"
     )
+
+
+def _ref_resolves(root: Path, ref: str) -> bool:
+    return (
+        _git_text(
+            root, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"
+        )
+        is not None
+    )
+
+
+def _discover_base_ref(root: Path) -> tuple[str | None, bool, str | None]:
+    """The base ref ``next`` anchors to when none is given (#783):
+    the base the change check judges against, discovered from the
+    tree's own remote — ``origin/HEAD`` (the remote's default
+    branch, the check's usual base) or, where the symref was
+    never set, ``origin/main``.
+
+    Returns (ref, standalone, problem). A tree with no remote at
+    all stands alone: no base pool exists anywhere else, so its
+    own pool is the whole chain and the local read is not a
+    partial one. A tree WITH a remote but no discoverable base
+    ref is the ambiguous state the witness hit — a chain stands
+    at the remote that this tree's pool only partially reads —
+    so the answer comes back as a problem to refuse with, never
+    a silent fall back to the partial pool."""
+    target = _git_text(root, "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD")
+    if target:
+        ref = target.strip().removeprefix("refs/remotes/")
+        if ref and _ref_resolves(root, ref):
+            return ref, False, None
+    if _ref_resolves(root, "origin/main"):
+        return "origin/main", False, None
+    remotes = _git_text(root, "remote")
+    if remotes and remotes.split():
+        names = ", ".join(sorted(remotes.split()))
+        return None, False, (
+            f"this tree has a remote ({names}) but no base ref "
+            "could be discovered for it: neither origin/HEAD nor "
+            "origin/main resolves, so the pending chain standing "
+            "at the base cannot be read from here. Refusing to "
+            "denominate a version from this tree's pool alone — "
+            "it is a partial read of that chain. Fetch the base "
+            "branch, or name the base with --base-ref <ref>."
+        )
+    return None, True, None
 
 
 def parse_diff(text: str) -> list[tuple[str, str]]:
@@ -1119,6 +1183,18 @@ def changelog(ctx) -> tuple[str, dict]:
             problems = [*problems, mode_problem]
         base_ref_arg = getattr(ctx.args, "base_ref", None)
         base_ref = str(base_ref_arg) if base_ref_arg else None
+        standalone = False
+        if base_ref is None:
+            # No anchor named: discover the base the change check
+            # judges against (#783) and derive from its pool, the
+            # same batched base read — never from this tree's pool
+            # alone while a chain stands at a remote this tree
+            # only partially reads. A tree with no remote stands
+            # alone and reads its own pool whole.
+            base_ref, standalone, anchor_problem = _discover_base_ref(root)
+            if anchor_problem:
+                ctx.out.line(anchor_problem)
+                return "FAIL", {"action": "next"}
         changelog_path = root / CHANGELOG_REL
         base_entries: list[Entry] = []
         own_entries: list[Entry] = []
@@ -1167,7 +1243,7 @@ def changelog(ctx) -> tuple[str, dict]:
             )
         else:
             ctx.out.line(f"pending entries: {len(entries)}")
-        ctx.out.line(_derivation_scope(derivation, base_ref))
+        ctx.out.line(_derivation_scope(derivation, base_ref, standalone))
         for problem in problems:
             ctx.out.line(f"problem: {problem}")
         if version is None:

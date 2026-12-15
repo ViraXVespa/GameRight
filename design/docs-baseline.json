@@ -18,50 +18,56 @@
   ]
  },
  {
-  "path": "README.md",
-  "bytes": 15933,
-  "raises": [
-   {
-    "from": 13434,
-    "to": 15157,
-    "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
-    "issue": "#543"
-   },
-   {
-    "from": 15157,
-    "to": 15308,
-    "reason": "README gains the front-door pointer to the new docs/job-cycle.md manual (issue #544), re-based on the merged tree after #555; the file stands over its door budget as recorded debt and the pointer is the deliberate growth",
-    "issue": "#544"
-   },
-   {
-    "from": 15308,
-    "to": 15871,
-    "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
-    "issue": "#569"
-   },
-   {
-    "from": 15871,
-    "to": 15904,
-    "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
-    "issue": "#582"
-   },
-   {
-    "from": 15904,
-    "to": 15932,
-    "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
-    "issue": "#586"
-   },
-   {
-    "from": 15932,
-    "to": 15933,
-    "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
-    "issue": "#611"
-   }
-  ]
- },
+    "path": "README.md",
+    "bytes": 15983,
+    "raises": [
+      {
+        "from": 13434,
+        "to": 15157,
+        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+        "issue": "#543"
+      },
+      {
+        "from": 15157,
+        "to": 15308,
+        "reason": "README gains the front-door pointer to the new docs/job-cycle.md manual (issue #544), re-based on the merged tree after #555; the file stands over its door budget as recorded debt and the pointer is the deliberate growth",
+        "issue": "#544"
+      },
+      {
+        "from": 15308,
+        "to": 15871,
+        "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
+        "issue": "#569"
+      },
+      {
+        "from": 15871,
+        "to": 15904,
+        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
+        "issue": "#582"
+      },
+      {
+        "from": 15904,
+        "to": 15932,
+        "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
+        "issue": "#586"
+      },
+      {
+        "from": 15932,
+        "to": 15933,
+        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
+        "issue": "#611"
+      },
+      {
+        "from": 15933,
+        "to": 15983,
+        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+        "issue": "#782"
+      }
+    ]
+  },
  {
     "path": "ROADMAP.md",
-    "bytes": 20321,
+    "bytes": 20864,
     "raises": [
       {
         "from": null,
@@ -116,12 +122,18 @@
         "to": 20379,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 20321,
+        "to": 20864,
+        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+        "issue": "#782"
       }
     ]
   },
  {
     "path": "docs/core.md",
-    "bytes": 23233,
+    "bytes": 24636,
     "raises": [
       {
         "from": 15484,
@@ -182,6 +194,12 @@
         "to": 23233,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 23233,
+        "to": 24636,
+        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+        "issue": "#782"
       }
     ]
   },
@@ -262,9 +280,17 @@
   "bytes": 13323
  },
  {
-  "path": "docs/godot-shot.md",
-  "bytes": 14504
- },
+    "path": "docs/godot-shot.md",
+    "bytes": 14514,
+    "raises": [
+      {
+        "from": 14504,
+        "to": 14514,
+        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+        "issue": "#782"
+      }
+    ]
+  },
  {
   "path": "docs/media.md",
   "bytes": 25448,
@@ -393,7 +419,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 14526,
+    "bytes": 14536,
     "raises": [
       {
         "from": null,
@@ -412,12 +438,18 @@
         "to": 14526,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 14526,
+        "to": 14536,
+        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+        "issue": "#782"
       }
     ]
   },
  {
     "path": "docs/skills.md",
-    "bytes": 29380,
+    "bytes": 29980,
     "raises": [
       {
         "from": null,
@@ -550,6 +582,24 @@
         "to": 29380,
         "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 29004,
+        "to": 29081,
+        "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
+        "issue": "#783"
+      },
+      {
+        "from": 29380,
+        "to": 29457,
+        "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
+        "issue": "#783"
+      },
+      {
+        "from": 29457,
+        "to": 29980,
+        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+        "issue": "#782"
       }
     ]
   },

@@ -311,7 +311,7 @@ items:
     title: "Skills coverage series: the candidate operations, each acceptance-measured"
     pillar: P4
     issue: 583
-    status: in-progress
+    status: planned
     group: skills
     want: >-
       The corpus's coverage series names fifteen candidate operations;
@@ -570,7 +570,7 @@ items:
     title: "Skill packs: skills measured in conjunction, configurations denominated"
     pillar: P4
     issue: 663
-    status: in-progress
+    status: planned
     group: skills
     want: >-
       Skills are tested not only singly but as packs — the landing pack, the
@@ -589,7 +589,7 @@ items:
     title: "Landing path: the build's issue coverage read on the landing-check verdict"
     pillar: P4
     issue: 722
-    status: in-progress
+    status: done
     want: >-
       Wire the landing-check's uncovered-set read into the landing path for
       new-issue builds: when a build names its issue (--issue), the gate reads
@@ -602,7 +602,7 @@ items:
     title: "Install route: upgrade semantics prescribed, the install read back and judged"
     pillar: P4
     issue: 782
-    status: in-progress
+    status: planned
     want: >-
       The documented install route denominates an upgrade, not a no-op: every
       prescribed name install carries pip install --upgrade, and the route's
@@ -615,7 +615,7 @@ items:
     title: "Roadmap renders stop paying the gate tax: regeneration at landing"
     pillar: P4
     issue: 733
-    status: in-progress
+    status: done
     want: >-
       Derived content carries no decisions, so it pays no adjudication (the
       direction on #731): the roadmap check stops failing a change for a
