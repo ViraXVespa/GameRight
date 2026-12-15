@@ -9,6 +9,14 @@ name: Changelog (PR check)
 on:
   pull_request:
     branches: [main]
+  # Issue #689: the watcher's re-trigger — a reconciled head
+  # is pushed with a workflow token, which does not
+  # retrigger workflows, so this check can be dispatched
+  # explicitly against the reconciled branch. Under a
+  # dispatch there is no PR event: the base falls back to
+  # main, the only base this workflow ever judges against
+  # (its pull_request trigger names no other).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,7 +37,7 @@ jobs:
       # the same step (gameright setup ci).
       - name: Fetch the base ref for the diff
         env:
-          BASE_BRANCH: ${{ github.base_ref }}
+          BASE_BRANCH: ${{ github.base_ref || 'main' }}
           HEAD_REF: ${{ github.ref }}
         run: |
           base="origin/$BASE_BRANCH"
@@ -57,7 +65,7 @@ jobs:
           echo "merge-base $base...HEAD = $prev"
       - name: Check the change set's changelog entry
         env:
-          BASE_REF: origin/${{ github.base_ref }}
+          BASE_REF: origin/${{ github.base_ref || 'main' }}
         run: |
           git diff --name-status "$BASE_REF...HEAD" > "$RUNNER_TEMP/change.diff"
           PYTHONPATH=src:packages/gameright-core/src python3 -m gameright doc changelog check \
