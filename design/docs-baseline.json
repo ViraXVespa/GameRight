@@ -411,7 +411,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 29004,
+    "bytes": 29380,
     "raises": [
       {
         "from": null,
@@ -538,6 +538,12 @@
         "to": 29004,
         "reason": "Issue #778: the registration paragraph in docs/skills.md's Adding-a-skill section denominates the new standing check \u2014 deliberate growth of the skills doc by the build that adds the law, re-derived at landing on the merged tree",
         "issue": "#778"
+      },
+      {
+        "from": 29004,
+        "to": 29380,
+        "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
+        "issue": "#734"
       }
     ]
   },
@@ -656,27 +662,33 @@
     ]
   },
  {
-  "path": "docs/watch.md",
-  "bytes": 16196,
-  "raises": [
-   {
-    "from": null,
-    "to": 14160,
-    "reason": "docs/watch.md grows with the label-stale condition's section",
-    "issue": "#669"
-   },
-   {
-    "from": 14160,
-    "to": 14529,
-    "reason": "docs/watch.md grows with the reconcile section's Actions-form note",
-    "issue": "#689"
-   },
-   {
-    "from": 14160,
-    "to": 16256,
-    "reason": "docs/watch.md grows with the Actions form's section",
-    "issue": "#689"
-   }
-  ]
- }
+    "path": "docs/watch.md",
+    "bytes": 16720,
+    "raises": [
+      {
+        "from": null,
+        "to": 14160,
+        "reason": "docs/watch.md grows with the label-stale condition's section",
+        "issue": "#669"
+      },
+      {
+        "from": 14160,
+        "to": 14529,
+        "reason": "docs/watch.md grows with the reconcile section's Actions-form note",
+        "issue": "#689"
+      },
+      {
+        "from": 14160,
+        "to": 16256,
+        "reason": "docs/watch.md grows with the Actions form's section",
+        "issue": "#689"
+      },
+      {
+        "from": 16196,
+        "to": 16720,
+        "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
+        "issue": "#734"
+      }
+    ]
+  }
 ]
