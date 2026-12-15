@@ -25,8 +25,8 @@ from gameright.core import sweepcut, sweepcore, sweepgrep
 from gameright.core.registry import Registry
 from gameright.core import definitions
 
-GRANT = "You have my standing authorization for that repo."
-RECORD = "standing authorization for that repo and the GameRight repo, too"
+GRANT = "You have my blanket approval for the Lantern archive."
+RECORD = "blanket approval for the Lantern archive and the Beacon archive, as well"
 CORPUS = f"grant\t{GRANT}\nrecord\t{RECORD}\n"
 PATTERNS, PROBLEM = sweepcore.parse_patterns(CORPUS)
 assert not PROBLEM
