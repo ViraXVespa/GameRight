@@ -119,6 +119,27 @@ After re-running the named steps, close with
 the steps still owed and rewrites their entries; PROVED
 steps are not re-run.
 
+**The closing run** performs the whole set in one
+command:
+
+```
+gameright setup proof --run --name <a fresh name> --keyword <a keyword>
+```
+
+The recorded steps stand under the record's discipline
+— owed steps run and are recorded, PROVED steps are not
+re-run — and the never-skipped steps run with the set:
+`prove deps`, the two lookups on the name and keyword
+the session names, and, on a shared tree, the three
+coordination checks. Without both choices the run
+refuses before anything runs: the lookups take the
+session's own arguments, and the set does not run in
+part. Each verdict prints as rendered, and the run
+closes PASS when every step that took part rendered
+healthy, FAIL naming the steps that did not — the run
+an adoption closes with, the set performed by the
+command rather than transcribed by hand.
+
 **Invalidation is a state, not a judgement.** A step is
 skippable exactly when its fingerprint recomputes equal
 *and* the recorded gameright version equals the installed

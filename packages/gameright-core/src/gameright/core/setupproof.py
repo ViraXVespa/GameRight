@@ -42,6 +42,19 @@ section states the same table — the two are the one
 definition in its two homes (code and prose), and the
 tests pin the code half.
 
+``--run`` runs the closing set whole (issue #730): the
+recorded steps under the record's discipline — the owed
+ones run and are recorded exactly as ``--record`` runs
+them, PROVED ones stand on their recorded verdicts — and
+the EXCLUDED steps run with it, through the CLI itself:
+``prove deps``, the two lookups on the session's own
+``--name``/``--keyword`` choices, and the recorded
+profile's coordination steps. Every verdict prints as
+rendered, and the run closes PASS when every step that
+took part rendered healthy, FAIL naming the steps that
+did not — the closing report an adoption's prose used to
+transcribe by hand, printed by the command instead.
+
 The closing set follows the tree's scenario (issue
 #556): the profile recorded in SETUP_NOTES.md's
 ``gameright-scenario`` block (scenarioprofile.py). The
@@ -112,6 +125,32 @@ EXCLUDED: tuple[tuple[str, str], ...] = (
         "always re-run",
     ),
 )
+
+
+# The never-skipped steps that take one of the session's
+# own choices as their positional: the step id maps to
+# the --run argument carrying the choice. Every other
+# never-skipped step's argv is its id alone — an excluded
+# step's id is its command's address (group, name).
+EXCLUDED_POSITIONAL: dict[str, str] = {
+    "look xref": "name",
+    "look context": "keyword",
+}
+
+
+def excluded_argv(
+    step_id: str, choices: dict[str, str | None]
+) -> list[str]:
+    """One never-skipped step's argv: its id is the
+    command's address; the lookups carry the session's
+    named choice after it. ``--root`` is appended at
+    dispatch when the command declares one, the recorded
+    steps' own dispatch rule."""
+    argv = step_id.split(" ")
+    positional = EXCLUDED_POSITIONAL.get(step_id)
+    if positional is not None:
+        argv = argv + [choices.get(positional) or ""]
+    return argv
 
 
 def closing_excluded(
@@ -493,6 +532,187 @@ def _render_states(
     return lines
 
 
+def _run_owed_steps(
+    ctx, root: Path, owed: list[dict], record: dict | None
+) -> tuple[list[tuple[str, str, int]], dict, str]:
+    """Run the owed recorded steps through the CLI itself
+    (the starter's ``_run_cli`` path) and compose the
+    record's new step entries: fresh verdicts and
+    fingerprints, computed after the runs over the tree as
+    the runs left it; PROVED steps keep the entries they
+    already had. The ``--record`` machinery, shared with
+    ``--run``'s recorded half. Returns (ran, new_steps,
+    instant) — ran is a list of (step id, verdict line,
+    exit code); the caller writes the block."""
+    from .starter import _result_line, _run_cli
+
+    new_steps: dict[str, dict] = {}
+    if record:
+        for step_id, entry in record["steps"].items():
+            if "fingerprint" in entry:
+                new_steps[step_id] = entry
+    ran: list[tuple[str, str, int]] = []
+    for state in owed:
+        argv = list(state["argv"])
+        command = ctx.registry.get(argv[0], argv[1])
+        if command is not None and any(a.name == "root" for a in command.args):
+            argv = argv + ["--root", str(root)]
+        code, out_lines = _run_cli(argv)
+        ran.append((state["step"], _result_line(out_lines), code))
+    instant = _now()
+    ran_by_step = {step: (v, c) for step, v, c in ran}
+    for state in owed:
+        digest, groups = fingerprint(root, state["key"], ctx.registry)
+        verdict, code = ran_by_step[state["step"]]
+        new_steps[state["step"]] = {
+            "verdict": f"{verdict} (exit {code}) @ {instant}",
+            "fingerprint": digest,
+            "inputs": _inputs_text(groups),
+        }
+    return ran, new_steps, instant
+
+
+def _run_closing(
+    ctx,
+    root: Path,
+    states: list[dict],
+    record: dict | None,
+    excluded: tuple[tuple[str, str], ...],
+    scenario_name: str | None,
+) -> tuple[str, dict]:
+    """``--run`` (issue #730): the closing set, run whole.
+    The recorded steps stand under the record's discipline
+    and the never-skipped steps run with the set; every
+    verdict prints as rendered and the run closes on the
+    set's own verdict."""
+    from .starter import _result_line, _run_cli
+
+    choices = {
+        "name": getattr(ctx.args, "name", None),
+        "keyword": getattr(ctx.args, "keyword", None),
+    }
+    known = {(c.group, c.name) for c in ctx.registry.commands()}
+    missing = [
+        (step_id, arg)
+        for step_id, arg in EXCLUDED_POSITIONAL.items()
+        if tuple(step_id.split(" ")) in known and not choices[arg]
+    ]
+    if missing:
+        named = "; ".join(
+            f"{step_id} takes the session's own choice, named with --{arg}"
+            for step_id, arg in missing
+        )
+        ctx.out.line(
+            "setup proof: --run runs the closing set whole, "
+            f"and {named} — a fresh name from the tree's own "
+            "code, a keyword the session chooses — and the "
+            "set does not run in part. Nothing ran and the "
+            "record was not touched."
+        )
+        return "FAIL", {"error": "run-arguments"}
+
+    lines: list[str] = []
+    if record is None:
+        lines.append(
+            "No proof block stands in SETUP_NOTES.md — this "
+            "run records the set as it goes."
+        )
+    if scenario_name is not None:
+        lines.append(
+            f"Scenario: the {scenario_name} profile is recorded "
+            "in SETUP_NOTES.md — the closing set below is that "
+            "profile's."
+        )
+
+    # The recorded half: owed steps run and are recorded;
+    # PROVED steps stand on their recorded verdicts.
+    owed = [s for s in states if s["state"] in ("STALE", "FAILED", "UNRECORDED")]
+    ran_by_step: dict[str, tuple[str, int]] = {}
+    if owed:
+        ran, new_steps, instant = _run_owed_steps(ctx, root, owed, record)
+        ran_by_step = {step: (v, c) for step, v, c in ran}
+        write_block(root / NOTES_REL, {
+            "version": __version__,
+            "recorded": instant,
+            "steps": new_steps,
+        }, excluded)
+    unhealthy: list[str] = []
+    for state in states:
+        step = state["step"]
+        kind = state["state"]
+        if kind == "ABSENT":
+            lines.append(
+                f"- {step}: ABSENT — this install carries no such "
+                "command; the step takes no part"
+            )
+            continue
+        if kind == "PROVED":
+            lines.append(
+                f"- {step}: PROVED — {state['verdict']} "
+                "(inputs unchanged; stood, not re-run)"
+            )
+            continue
+        verdict, code = ran_by_step[step]
+        lines.append(f"- {step}: ran — {verdict} (exit {code})")
+        if not _healthy(verdict):
+            unhealthy.append(step)
+    if owed:
+        lines.append(
+            f"Proof record rewritten in {NOTES_REL}: {len(owed)} "
+            "recorded step(s) ran; the PROVED steps were not re-run."
+        )
+    else:
+        lines.append(
+            "Every recorded step stands PROVED — none ran, "
+            "and the record was left untouched."
+        )
+
+    # The never-skipped half: each step the install
+    # carries runs now, through the CLI itself.
+    excluded_ran = 0
+    for step_id, _reason in excluded:
+        head = tuple(step_id.split(" "))
+        if head not in known:
+            lines.append(
+                f"- {step_id}: ABSENT — this install carries "
+                "no such command; the step takes no part"
+            )
+            continue
+        command = ctx.registry.get(*head)
+        argv = excluded_argv(step_id, choices)
+        if any(a.name == "root" for a in command.args):
+            argv = argv + ["--root", str(root)]
+        code, out_lines = _run_cli(argv)
+        verdict = _result_line(out_lines)
+        excluded_ran += 1
+        lines.append(f"- {step_id}: ran — {verdict} (exit {code})")
+        if not _healthy(verdict):
+            unhealthy.append(step_id)
+
+    fields = {
+        "ran": len(ran_by_step),
+        "excluded_ran": excluded_ran,
+        "failed": ", ".join(unhealthy),
+        "scenario": scenario_name or "none",
+    }
+    if unhealthy:
+        lines.append(
+            "The closing set does not read proved: "
+            + ", ".join(unhealthy)
+            + " did not render a healthy verdict — the "
+            "adoption is not proved while they stand."
+        )
+        ctx.out.extend(lines)
+        return "FAIL", fields
+    lines.append(
+        "The closing set reads proved: every step that "
+        "took part rendered a healthy verdict, as rendered "
+        "above; the steps named ABSENT took no part."
+    )
+    ctx.out.extend(lines)
+    return "PASS", fields
+
+
 def proof(ctx) -> tuple[str, dict]:
     """Handler for ``gameright setup proof``."""
     args = ctx.args
@@ -503,7 +723,8 @@ def proof(ctx) -> tuple[str, dict]:
         return found.status, dict(found.fields)
     check = bool(getattr(args, "check", False))
     record_flag = bool(getattr(args, "record", False))
-    if check and record_flag:
+    run_flag = bool(getattr(args, "run", False))
+    if check and record_flag and not run_flag:
         ctx.out.line(
             "setup proof: --check and --record are the two halves "
             "and do not combine — --check reads the record and "
@@ -511,6 +732,15 @@ def proof(ctx) -> tuple[str, dict]:
             "rewrites it. Name one."
         )
         return "FAIL", {"error": "check-and-record"}
+    if run_flag and (check or record_flag):
+        ctx.out.line(
+            "setup proof: --run is the closing run whole and "
+            "does not combine with --check or --record — "
+            "--check reads the record and runs nothing; "
+            "--record runs the owed recorded steps only; "
+            "--run runs the set. Name one."
+        )
+        return "FAIL", {"error": "run-combines"}
     scenario_name, scenario_problem = scenarioprofile.recorded_scenario(root)
     if scenario_problem:
         ctx.out.line(scenario_problem)
@@ -520,6 +750,11 @@ def proof(ctx) -> tuple[str, dict]:
     text = notes_path.read_text(encoding="utf-8") if notes_path.is_file() else ""
     record = parse_block(text) if text else None
     states = step_states(root, ctx.registry, record)
+
+    if run_flag:
+        return _run_closing(
+            ctx, root, states, record, excluded, scenario_name
+        )
 
     if not record_flag:
         lines = _render_states(states, record, excluded, scenario_name)
@@ -543,8 +778,6 @@ def proof(ctx) -> tuple[str, dict]:
 
     # --record: run the owed steps through the CLI itself
     # (the starter's path), never a PROVED one.
-    from .starter import _result_line, _run_cli
-
     owed = [s for s in states if s["state"] in ("STALE", "FAILED", "UNRECORDED")]
     if not owed:
         ctx.out.line(
@@ -553,35 +786,11 @@ def proof(ctx) -> tuple[str, dict]:
             "left untouched — nothing was re-proved."
         )
         return "PASS", {"ran": 0, "scenario": scenario_name or "none"}
-    lines = []
-    new_steps: dict[str, dict] = {}
-    if record:
-        for step_id, entry in record["steps"].items():
-            if "fingerprint" in entry:
-                new_steps[step_id] = entry
-    ran: list[tuple[str, str, int]] = []
-    for state in owed:
-        argv = list(state["argv"])
-        command = ctx.registry.get(argv[0], argv[1])
-        if command is not None and any(a.name == "root" for a in command.args):
-            argv = argv + ["--root", str(root)]
-        code, out_lines = _run_cli(argv)
-        verdict = _result_line(out_lines)
-        ran.append((state["step"], verdict, code))
-        lines.append(f"- {state['step']}: ran — {verdict} (exit {code})")
-    # Fingerprints are computed after the runs, over the
-    # tree as the runs left it; PROVED steps keep the
-    # entries they already had.
-    instant = _now()
-    ran_by_step = {step: (v, c) for step, v, c in ran}
-    for state in owed:
-        digest, groups = fingerprint(root, state["key"], ctx.registry)
-        verdict, code = ran_by_step[state["step"]]
-        new_steps[state["step"]] = {
-            "verdict": f"{verdict} (exit {code}) @ {instant}",
-            "fingerprint": digest,
-            "inputs": _inputs_text(groups),
-        }
+    ran, new_steps, instant = _run_owed_steps(ctx, root, owed, record)
+    lines = [
+        f"- {step}: ran — {verdict} (exit {code})"
+        for step, verdict, code in ran
+    ]
     write_block(notes_path, {
         "version": __version__,
         "recorded": instant,
