@@ -1,7 +1,7 @@
 [
   {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 51562,
+    "bytes": 57816,
     "raises": [
       {
         "from": 43454,
@@ -14,6 +14,36 @@
         "to": 51562,
         "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
         "issue": "#564"
+      },
+      {
+        "from": 51562,
+        "to": 57816,
+        "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
+        "issue": "#655"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/changelogland.py",
+    "bytes": 10008,
+    "raises": [
+      {
+        "from": null,
+        "to": 10008,
+        "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
+        "issue": "#655"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/changelogpool.py",
+    "bytes": 12733,
+    "raises": [
+      {
+        "from": null,
+        "to": 12733,
+        "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
+        "issue": "#655"
       }
     ]
   },
@@ -55,7 +85,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 69810,
+    "bytes": 70042,
     "raises": [
       {
         "from": 35011,
@@ -182,6 +212,12 @@
         "to": 69810,
         "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
         "issue": "#654"
+      },
+      {
+        "from": 69810,
+        "to": 70042,
+        "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
+        "issue": "#655"
       }
     ]
   },
@@ -555,7 +591,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusorient.py",
-    "bytes": 22491,
+    "bytes": 22690,
     "raises": [
       {
         "from": null,
@@ -568,6 +604,12 @@
         "to": 22491,
         "reason": "issue #659: the landing coverage read and the direct: grammar land in statuslanding.py, with their fixtures in its test file",
         "issue": "#659"
+      },
+      {
+        "from": 22491,
+        "to": 22690,
+        "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
+        "issue": "#655"
       }
     ]
   },
@@ -688,6 +730,18 @@
         "to": 74300,
         "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
         "issue": "#564"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_changelog_landing.py",
+    "bytes": 15673,
+    "raises": [
+      {
+        "from": null,
+        "to": 15673,
+        "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
+        "issue": "#655"
       }
     ]
   },
