@@ -406,5 +406,17 @@
         "issue": "#659"
       }
     ]
+  },
+  {
+    "path": "docs/watch.md",
+    "bytes": 14160,
+    "raises": [
+      {
+        "from": null,
+        "to": 14160,
+        "reason": "docs/watch.md grows with the label-stale condition's section",
+        "issue": "#669"
+      }
+    ]
   }
 ]
