@@ -100,6 +100,21 @@ the rendered report prints the section's plain-words lines
 in its Active Work area. The boards are read through the
 same ``gh`` seam step 1 uses — no new network surface.
 
+**The per-repo claims mode (issue #680).** The status
+config's ``claims_mode:`` setting declares, per repo,
+whether the ledger reads the board at all: ``read`` (the
+default, and the standing behaviour when nothing is
+declared) reads and gates it; ``off`` skips it — neither
+the packet's ledger nor the standalone check reads the
+board — and the section names it off, a verdict of its own
+beside ``read`` and ``unverified``: an off board is a
+declaration, an unread board is an unknown, and the two
+never stand in for each other. The mode governs the
+house's reading, never the act of claiming: a §3 claim
+comment on an off board is still a comment, and only the
+protocol's own discipline governs the act — the ledger
+simply does not read there.
+
 MCP classification (see ``gameright.core.mcp.ACCESS``):
 ``status claims-check`` is a **read** — it writes nothing
 and moves no watermark.
@@ -407,7 +422,10 @@ def compute_section(boards: list[dict], moment: datetime) -> dict:
     """The packet's ``claims`` section, from one board
     record per watched repo: ``{"repo", "issues", "problem"}``,
     a None ``issues`` marking the board that could not be
-    read. The section's state is ``collision`` when any
+    read, a ``"mode": "off"`` marking the board the config
+    declares off (issue #680) — not read, not gated, named
+    off in the section and standing outside the counts and
+    the state entirely. The section's state is ``collision`` when any
     issue stands under two live claims, ``partial`` when
     nothing collided but a board went unread, ``flagged``
     when lapsed or malformed claims stand and nothing
@@ -417,6 +435,13 @@ def compute_section(boards: list[dict], moment: datetime) -> dict:
     any_unread = False
     for board in boards:
         repo = board["repo"]
+        if board.get("mode") == "off":
+            # A board declared off is not read and not
+            # gated: it stands in the section named off,
+            # contributing nothing to the counts or the
+            # state — a declaration, not an unknown.
+            repos.append({"repo": repo, "verdict": "off", "issues": []})
+            continue
         issues = board.get("issues")
         problem = board.get("problem") or ""
         if issues is None:
@@ -456,15 +481,26 @@ def compute_section(boards: list[dict], moment: datetime) -> dict:
 
 
 def section_for_packet(
-    sections: list[dict], moment: datetime
+    sections: list[dict],
+    moment: datetime,
+    claims_modes: dict[str, str] | None = None,
 ) -> dict:
     """The claims ledger's section for one packet build: one
     claims read per repo whose packet read succeeded. A repo
     whose packet read failed carries its problem into the
-    ledger — the ledger judges it unknown, never zero."""
+    ledger — the ledger judges it unknown, never zero. A
+    repo whose claims mode is ``off`` (issue #680) is not
+    read at all: its entry names it off, whatever its packet
+    read did — the ledger does not read there."""
+    modes = claims_modes or {}
     boards: list[dict] = []
     for section in sections:
         repo = section["repo"]
+        if modes.get(repo) == "off":
+            boards.append(
+                {"repo": repo, "issues": [], "problem": "", "mode": "off"}
+            )
+            continue
         if section.get("read") != "ok":
             boards.append(
                 {
@@ -510,6 +546,15 @@ def section_lines(section: dict) -> list[str]:
     lines: list[str] = []
     for repo_entry in section["repos"]:
         name = _display(repo_entry["repo"])
+        if repo_entry["verdict"] == "off":
+            lines.append(
+                f"Claims check: {name}'s claims mode is off "
+                "in the status config, so the ledger does "
+                "not read that board — it stands named off "
+                "here, not missing, and not read as holding "
+                "no claims."
+            )
+            continue
         if repo_entry["verdict"] == "unverified":
             lines.append(
                 f"Claims check: {name}'s board could not be "
@@ -675,15 +720,25 @@ def run_claims_check(
         ), None
     boards: list[dict] = []
     for repo in watch.repos:
+        if watch.claims_mode_for(repo) == "off":
+            boards.append(
+                {"repo": repo, "issues": [], "problem": "", "mode": "off"}
+            )
+            continue
         entries, problem = _read_board(repo, moment)
         boards.append(
             {"repo": repo, "issues": entries, "problem": problem}
         )
     section = compute_section(boards, moment)
     counts = section["counts"]
+    off = sum(
+        1 for entry in section["repos"] if entry["verdict"] == "off"
+    )
     lines = [
         f"claims check for requester {watch.requester!r} "
-        f"({len(watch.repos)} repo(s), {counts['claims']} "
+        f"({len(watch.repos)} repo(s)"
+        + (f", {off} of them off" if off else "")
+        + f", {counts['claims']} "
         "claim(s) on the watched boards)",
     ]
     lines.extend(_ledger_lines(section))

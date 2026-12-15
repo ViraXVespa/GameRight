@@ -680,6 +680,40 @@ only source), writes nothing, moves no watermark, and
 fails on a collision or on a board it could not read. A
 lapse alone never fails it.
 
+**The per-repo claims mode.** A board can be declared out
+of the ledger's reading entirely. The status config's
+`claims_mode:` setting names, per repo, whether the
+ledger reads the board: `read` — the standing behaviour,
+the board is read and gated — or `off` — the board is
+skipped by the ledger and by claims-check, and the
+packet's claims section names it **off**, a verdict of its
+own beside `read` and `unverified`. An unread board and an
+off board are different states and the section says which:
+one is an unknown, the other a declaration. The setting
+takes the per-repo shape the roadmap read source already
+establishes in this config — a scalar naming the mode for
+the whole pool, or a map with a `default:` entry and one
+entry per repo it overrides, at the top level; a profile
+may name one scalar mode for its whole pool, which
+replaces the top-level map for its runs, exactly as a
+profile's `read:` does. A repo with no mode declared
+stands at `read` — the declaration's absence never changes
+a board's treatment:
+
+```yaml
+claims_mode:
+  default: read
+  acme/gadgets: off
+```
+
+The mode governs the house's **reading**, never the act of
+claiming. A claim comment in the §3 grammar on an off
+board is still a comment standing on that board; only the
+protocol's own discipline governs whether it is posted.
+What `off` switches off is the ledger's read of the board —
+its claims stand unread by this machinery, not read as
+none, and the packet says so on its face.
+
 ## The roadmap gauges: `gameright status gauges-check`
 
 Two surfaces publish a repo's roadmap progress, and they

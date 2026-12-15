@@ -597,7 +597,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
-    "bytes": 28601
+    "bytes": 31051,
+    "raises": [
+      {
+        "from": 28601,
+        "to": 31051,
+        "reason": "issue #680: the per-repo claims mode \u2014 config parsing in statuspacket.py, the ledger's off handling in statusclaims.py, and its tests",
+        "issue": "#680"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusdecisions.py",
@@ -669,7 +677,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 103199,
+    "bytes": 108209,
     "raises": [
       {
         "from": 98532,
@@ -694,6 +702,12 @@
         "to": 103199,
         "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
         "issue": "#665"
+      },
+      {
+        "from": 103199,
+        "to": 108209,
+        "reason": "issue #680: the per-repo claims mode \u2014 config parsing in statuspacket.py, the ledger's off handling in statusclaims.py, and its tests",
+        "issue": "#680"
       }
     ]
   },
@@ -1165,13 +1179,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusclaims.py",
-    "bytes": 25640,
+    "bytes": 33421,
     "raises": [
       {
         "from": 25072,
         "to": 25640,
         "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
         "issue": "#566"
+      },
+      {
+        "from": 25640,
+        "to": 33421,
+        "reason": "issue #680: the per-repo claims mode \u2014 config parsing in statuspacket.py, the ledger's off handling in statusclaims.py, and its tests",
+        "issue": "#680"
       }
     ]
   },

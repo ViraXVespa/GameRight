@@ -379,7 +379,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 79272,
+    "bytes": 80759,
     "raises": [
       {
         "from": 63392,
@@ -416,6 +416,12 @@
         "to": 79272,
         "reason": "docs/status.md grows by the bullets-gather section the new command's manual account requires",
         "issue": "#665"
+      },
+      {
+        "from": 79272,
+        "to": 80759,
+        "reason": "issue #680: docs/status.md documents the per-repo claims mode in the claims ledger section",
+        "issue": "#680"
       }
     ]
   },
