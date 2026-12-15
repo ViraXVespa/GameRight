@@ -107,6 +107,40 @@ class _Diff:
         self._old: dict[str, str | None] = {}
         self._new: dict[str, str | None] = {}
         self._files: list[str] | None = None
+        if self.head is not None:
+            self._preload(self.head, self._new)
+
+    def _preload(self, rev: str, store: dict) -> None:
+        """Read every in-scope file of a revision in one
+        cat-file batch (the demo's preload): the survivor scan
+        touches the whole tree, and a git-show per file would
+        make a range run on a real tree take minutes. Working-
+        tree texts need no preload — they read from disk."""
+        import subprocess
+
+        want = [p for p in self.files if _in_scope(p)]
+        if not want:
+            return
+        data = "".join(f"{rev}:{p}\n" for p in want).encode()
+        out = subprocess.run(
+            ["git", "cat-file", "--batch"],
+            cwd=self.root,
+            input=data,
+            capture_output=True,
+        ).stdout
+        i = 0
+        for path in want:
+            nl = out.index(b"\n", i)
+            header = out[i:nl].split()
+            if header[-1:] == [b"missing"]:
+                store[path] = None
+                i = nl + 1
+                continue
+            size = int(header[2])
+            store[path] = out[nl + 1 : nl + 1 + size].decode(
+                "utf-8", "replace"
+            )
+            i = nl + 1 + size + 1
 
     def _resolve(self, range_spec: str | None) -> tuple[str, str | None]:
         if not range_spec:
