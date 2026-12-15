@@ -237,7 +237,7 @@
   },
  {
     "path": "docs/prove.md",
-    "bytes": 38073,
+    "bytes": 38948,
     "raises": [
       {
         "from": 22672,
@@ -304,6 +304,12 @@
         "to": 38073,
         "reason": "Issue #640: the caption-correspondence section in docs/prove.md \u2014 the new check's manual entry",
         "issue": "#640"
+      },
+      {
+        "from": 38073,
+        "to": 38948,
+        "reason": "issue #725's landing: the prove baselines registration, its guard test, and the command's documentation in the prove and skills manuals",
+        "issue": "#725"
       }
     ]
   },
@@ -339,7 +345,7 @@
  },
  {
     "path": "docs/skills.md",
-    "bytes": 26340,
+    "bytes": 26871,
     "raises": [
       {
         "from": null,
@@ -418,6 +424,12 @@
         "to": 26340,
         "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
         "issue": "#713"
+      },
+      {
+        "from": 26340,
+        "to": 26871,
+        "reason": "issue #725's landing: the prove baselines registration, its guard test, and the command's documentation in the prove and skills manuals",
+        "issue": "#725"
       }
     ]
   },

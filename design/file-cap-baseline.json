@@ -1440,6 +1440,18 @@
     ]
   },
   {
+    "path": "packages/gameright-core/tests/test_skills.py",
+    "bytes": 10266,
+    "raises": [
+      {
+        "from": null,
+        "to": 10266,
+        "reason": "issue #725's landing: the prove baselines registration, its guard test, and the command's documentation in the prove and skills manuals",
+        "issue": "#725"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/tests/test_starter.py",
     "bytes": 44366,
     "raises": [
@@ -2245,7 +2257,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 15264,
+    "bytes": 17144,
     "raises": [
       {
         "from": 10352,
@@ -2288,6 +2300,12 @@
         "to": 15264,
         "reason": "Issue #640: the caption-correspondence registration (prove definitions), its handler and layout entry (prove.py), and its MCP read classification line (core mcp.py) \u2014 additive growth on the three composition files this command must touch",
         "issue": "#640"
+      },
+      {
+        "from": 15264,
+        "to": 17144,
+        "reason": "issue #725's landing: the prove baselines registration, its guard test, and the command's documentation in the prove and skills manuals",
+        "issue": "#725"
       }
     ]
   },
