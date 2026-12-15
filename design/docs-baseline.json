@@ -307,7 +307,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 21508,
+    "bytes": 21698,
     "raises": [
       {
         "from": null,
@@ -362,6 +362,12 @@
         "to": 21508,
         "reason": "docs/skills.md re-derived on the merged tree after #651 and #662 landed",
         "issue": "#583"
+      },
+      {
+        "from": 21508,
+        "to": 21698,
+        "reason": "Issue #655 (merged-tree re-derivation, second landing wave)",
+        "issue": "#655"
       }
     ]
   },
@@ -404,6 +410,18 @@
         "to": 79272,
         "reason": "docs/status.md grows by the bullets-gather section the new command's manual account requires",
         "issue": "#665"
+      }
+    ]
+  },
+  {
+    "path": "docs/watch.md",
+    "bytes": 14160,
+    "raises": [
+      {
+        "from": null,
+        "to": 14160,
+        "reason": "docs/watch.md grows with the label-stale condition's section",
+        "issue": "#669"
       }
     ]
   }

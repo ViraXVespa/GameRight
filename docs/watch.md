@@ -42,6 +42,13 @@ $ gameright watch reconcile --repo OWNER/REPO --pr 42 --check-runs read.json --s
   path; a saved PR read on the reconcile path), never folded into the
   verdict: the verdict judges the checks alone. An unreadable state
   stands `unknown`, never guessed clean.
+- **The label-staleness condition rides beside the verdict too.** A
+  waiting PR whose claimed changelog label a landing ahead of it has
+  taken learns it as its own named transition (below), read from the
+  live chain and the PR's entry set through the landing step's own
+  plan. It exists for claimed names only: an entry under the
+  versionless working name claims no number, so the chain can take
+  nothing from it — the condition retires with the claimed form.
 - **The verdict core is pure.** `gameright.core.watchverdict` judges a
   payload with no I/O: signature, settled or not, fire or hold, which
   run failed. The service, the replay command and the reconciler are
@@ -101,9 +108,12 @@ checkout of the PR's branch:
 2. re-derive the baselines at landing — the merge takes baseline
    conflicts by unioning both sides' banked entries (every entry's
    raise record survives), then each baseline's owning check re-saves
-   it over the merged tree;
-3. correct a claimed changelog label the chain has taken, re-derived
-   against the live chain;
+   it over the merged tree with `--landing-with` naming the incoming
+   side, so the recomputation is judged against the union of the two
+   landings' recorded claims;
+3. correct a claimed changelog label the chain has taken — the
+   corrections are read from the landing step's own plan
+   (`doc changelog land`'s machinery) against the live chain;
 4. push, and let CI re-settle on the reconciled head;
 5. record the act on the PR — the merge-in, what was re-derived or
    corrected, the new head — and emit a `reconciled` event record.
@@ -112,6 +122,44 @@ The routine main-moved case never reaches a human. The endpoint
 (`watch serve`) still never grows hands: it detects and records;
 the act is the desk-run command the transition triggers, the same
 shape as the `reconcile` fallback.
+
+## Entry label stale: the chain moved
+
+A PR not in an active landing loop can wait while a landing ahead of
+it takes the changelog label its entry claims. Under the sequential
+mode the collision otherwise surfaces only at merge time, as a red
+merged head and a manual rename. The watcher names it when it
+happens instead: `gameright watch label-check --repo OWNER/REPO
+--pr 42 --checkout DIR` reads the branch's claimed labels against
+the live chain — through the landing step's own plan, so the name
+reported stale is the name the landing step assigns — and fires its
+own named transition:
+
+```json
+{"kind": "watch-event", "version": 1, "repo": "OWNER/REPO", "pr": 42,
+ "head_sha": "…", "verdict": "", "mergeable": "unknown",
+ "transition": "entry-label-stale",
+ "title": "entry label stale: the chain moved",
+ "remedy": "the landing step corrects the label when the PR lands (doc changelog land); or the entry takes the versionless working name (next-<slug>.md) and claims nothing",
+ "stale": [{"name": "0.17.34-nodes.md", "claimed": "0.17.34", "assigned": "0.17.35"}],
+ "destination": "main-desk", "source": "label-check",
+ "fired_at": "2026-12-14T…Z"}
+```
+
+The read is the trigger: unlike the green-unmergeable pair, the
+staleness read completes the condition on its own, so no verdict is
+required and none is implied — the record stands beside the verdict.
+It dedups per (repo, PR, head, condition): a re-read at the same
+head fires nothing, and a new head whose claim still stands stale
+fires again. Surface and trigger only — the correction is the
+landing step's (`doc changelog land`) or the reconcile act's, never
+the watcher's; `label-check` renames, merges and pushes nothing.
+
+The condition exists for claimed names only. An entry in flight
+under the versionless working name (`next-<slug>.md`) claims no
+number and this condition has nothing to fire on; in a pooled repo,
+whose entries all name the one derived version, no plan stands and
+the read says so. The condition retires with the claimed form.
 
 ## Flags: valid issues only
 
@@ -220,7 +268,11 @@ reconciliation act is tested the same way one level down: over real
 local git trees (a local bare remote stands in for the host), with
 the PR record captured at its seam and the baseline re-derivation
 injected — the routine reconciliation, each flag class, and the
-label correction running the tree's own changelog machinery.
+label correction running the tree's own landing plan. The
+label-staleness read is tested over the same trees: a claimed label
+taken by a landing ahead fires the transition, a versionless entry
+under the same movement fires nothing, a label still free fires
+nothing, and the dedup holds per head.
 **The feature is not tested against
 live GitHub, by design**: it ships as an optional setup feature whose
 endpoint and secret are the adopter's, and the one live touch is the

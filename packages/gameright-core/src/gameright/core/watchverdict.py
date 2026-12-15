@@ -39,7 +39,24 @@ settled-green PR standing conflicting fires its own
 named transition, "green, unmergeable: main moved",
 with the remedy on the event. The watcher surfaces; the
 repair stays the owning desk's, under its own authority
-— this module never merges, pushes, or resolves."""
+— this module never merges, pushes, or resolves.
+
+Beside the verdict also rides the label-staleness
+condition (issue #669, #655 part 3): a waiting PR whose
+claimed changelog label a landing ahead of it has taken
+learns it as its own named transition, "entry label
+stale: the chain moved", with the remedy on the event.
+The fact is read from the live chain and the PR's entry
+set through the changelog machinery's own derivation
+(the read lives in ``watchact``, where the git hands
+are); this core only records the fact and fires on it.
+The condition exists for claimed names only: an entry
+under the versionless working name claims no number,
+so there is nothing for the chain to take — the
+condition retires with the claimed form. Surface and
+trigger only, here as everywhere in the watcher: the
+correction is the landing step's and the reconcile
+act's, never the watcher's."""
 from __future__ import annotations
 
 import hashlib
@@ -55,6 +72,14 @@ UNMERGEABLE_REMEDY = (
     "the reconciler merges the base branch in, re-derives "
     "what conflicts at landing, pushes, and lets a fresh "
     "CI round settle on the reconciled head"
+)
+LABEL_STALE = "entry-label-stale"
+LABEL_STALE_TITLE = "entry label stale: the chain moved"
+LABEL_STALE_REMEDY = (
+    "the landing step corrects the label when the PR "
+    "lands (doc changelog land); or the entry takes the "
+    "versionless working name (next-<slug>.md) and "
+    "claims nothing"
 )
 # The flag — reserved for valid issues (the Author's
 # amendment, 2026-12-14): the routine main-moved case is
@@ -183,6 +208,7 @@ def new_state() -> dict:
         "suites": {},
         "fired": [],
         "mergeable": {},
+        "label_stale": {},
         "reconciled": [],
         "reconcile_failures": {},
     }
@@ -287,6 +313,79 @@ def _unmergeable_transition(state, entry, sha, source, now) -> list[dict]:
             "transition": UNMERGEABLE,
             "title": UNMERGEABLE_TITLE,
             "remedy": UNMERGEABLE_REMEDY,
+            "destination": entry["destination"],
+            "source": source,
+            "fired_at": _iso(now),
+        }
+    ]
+
+
+def note_label_stale(state: dict, repo: str, pr: int, sha: str, stale: list) -> None:
+    """Record one label-staleness read for one PR: the
+    stale claimed labels the read found at ``sha`` —
+    each ``{name, claimed, assigned}``, the label the
+    chain has taken and the label the landing step's
+    plan assigns in its place. A read is a definite
+    answer for its head, so an empty list is recorded
+    too: it is the positive knowledge that no claim
+    stood stale at that head. A read at another head
+    answers nothing about this one."""
+    state.setdefault("label_stale", {})[f"{repo}|{int(pr)}"] = {
+        "sha": sha or "",
+        "stale": list(stale),
+    }
+
+
+def label_stale_for(state: dict, repo: str, pr: int, sha: str) -> list | None:
+    """The stale claims a read recorded for ``sha``, or
+    None when no read stands for that head — the read
+    has not run, or ran at another head."""
+    fact = (state.get("label_stale") or {}).get(f"{repo}|{int(pr)}")
+    if not fact or not sha or fact.get("sha") != sha:
+        return None
+    return fact.get("stale") or []
+
+
+def _label_stale_transition(state, entry, sha, source, now) -> list[dict]:
+    """The named transition — "entry label stale: the
+    chain moved" — as its own event record, or nothing.
+    It fires when a label-staleness read stands recorded
+    for this head with at least one stale claim: unlike
+    the green-unmergeable pair, the read completes the
+    condition on its own, so the read's door
+    (``watch label-check``) is the trigger. No verdict
+    is required and none is implied — the record stands
+    beside the verdict, in the mergeable condition's
+    family. Dedup is per (repo, pr, head, condition):
+    a re-read at the same head fires nothing; a new head
+    whose claim still stands stale is a new condition
+    and fires again. The event names each stale claim
+    and the remedy — surface and trigger only: the
+    correction is the landing step's (or the reconcile
+    act's), never the watcher's."""
+    repo, pr = entry["repo"], int(entry["pr"])
+    if not sha:
+        return []
+    stale = label_stale_for(state, repo, pr, sha)
+    if not stale:
+        return []
+    key = f"{repo}|{pr}|{sha}|{LABEL_STALE}"
+    if key in state["fired"]:
+        return []
+    state["fired"].append(key)
+    return [
+        {
+            "kind": EVENT_KIND,
+            "version": EVENT_VERSION,
+            "repo": repo,
+            "pr": pr,
+            "head_sha": sha,
+            "verdict": "",
+            "mergeable": mergeable_for(state, repo, pr, sha),
+            "transition": LABEL_STALE,
+            "title": LABEL_STALE_TITLE,
+            "remedy": LABEL_STALE_REMEDY,
+            "stale": stale,
             "destination": entry["destination"],
             "source": source,
             "fired_at": _iso(now),
