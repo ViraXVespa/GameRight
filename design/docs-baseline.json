@@ -198,20 +198,17 @@
   ]
  },
  {
-  "path": "docs/godot-ship.md",
-  "bytes": 13323,
-  "raises": []
- },
+    "path": "docs/godot-ship.md",
+    "bytes": 13323
+  },
  {
-  "path": "docs/godot-shot.md",
-  "bytes": 14504,
-  "raises": []
- },
+    "path": "docs/godot-shot.md",
+    "bytes": 14504
+  },
  {
-  "path": "docs/media.md",
-  "bytes": 24048,
-  "raises": []
- },
+    "path": "docs/media.md",
+    "bytes": 24048
+  },
  {
   "path": "docs/prove.md",
   "bytes": 35605,
@@ -381,105 +378,105 @@
   ]
  },
  {
-  "path": "docs/status.md",
-  "bytes": 91027,
-  "raises": [
-   {
-    "from": 63392,
-    "to": 67926,
-    "reason": "Issue #538: docs/status.md gains the landing-check section",
-    "issue": "#538"
-   },
-   {
-    "from": 67926,
-    "to": 68797,
-    "reason": "Issue #551: docs/status.md gains the bot-status task-queue section",
-    "issue": "#551"
-   },
-   {
-    "from": 68797,
-    "to": 69893,
-    "reason": "Issue #566: docs/status.md gains the packet's tool section in its field-by-field account",
-    "issue": "#566"
-   },
-   {
-    "from": 69893,
-    "to": 73712,
-    "reason": "Issue #615: docs/status.md gains the orientation bundle section",
-    "issue": "#615"
-   },
-   {
-    "from": 73712,
-    "to": 75610,
-    "reason": "issue #659: docs/status.md documents the direct: section and the coverage read",
-    "issue": "#659"
-   },
-   {
-    "from": 75610,
-    "to": 79272,
-    "reason": "docs/status.md grows by the bullets-gather section the new command's manual account requires",
-    "issue": "#665"
-   },
-   {
-    "from": 79272,
-    "to": 80759,
-    "reason": "issue #680: docs/status.md documents the per-repo claims mode in the claims ledger section",
-    "issue": "#680"
-   },
-   {
-    "from": 80759,
-    "to": 85403,
-    "reason": "issue #681: docs/status.md gains the release grammar and the claim act section beside the claims ledger it extends",
-    "issue": "#681"
-   },
-   {
-    "from": 80759,
-    "to": 82827,
-    "reason": "docs/status.md growth is the receipts-draft section, the new status command's manual account (issue #677)",
-    "issue": "#677"
-   },
-   {
-    "from": 85403,
-    "to": 87471,
-    "reason": "The merged tree carries both landings' manual growth: the claim act's section (issue #681, landed on main) and the receipts-draft section (issue #677)",
-    "issue": "#677"
-   },
-   {
-    "from": 85403,
-    "to": 88959,
-    "reason": "issue #675 adds the scripture-check command: docs/status.md gains the check's account",
-    "issue": "#675"
-   },
-   {
-    "from": 88959,
-    "to": 91027,
-    "reason": "the merged meeting of issues #675 and #677: docs/status.md carries both landings' accounts",
-    "issue": "#675"
-   }
-  ]
- },
+    "path": "docs/status.md",
+    "bytes": 91027,
+    "raises": [
+      {
+        "from": 63392,
+        "to": 67926,
+        "reason": "Issue #538: docs/status.md gains the landing-check section",
+        "issue": "#538"
+      },
+      {
+        "from": 67926,
+        "to": 68797,
+        "reason": "Issue #551: docs/status.md gains the bot-status task-queue section",
+        "issue": "#551"
+      },
+      {
+        "from": 68797,
+        "to": 69893,
+        "reason": "Issue #566: docs/status.md gains the packet's tool section in its field-by-field account",
+        "issue": "#566"
+      },
+      {
+        "from": 69893,
+        "to": 73712,
+        "reason": "Issue #615: docs/status.md gains the orientation bundle section",
+        "issue": "#615"
+      },
+      {
+        "from": 73712,
+        "to": 75610,
+        "reason": "issue #659: docs/status.md documents the direct: section and the coverage read",
+        "issue": "#659"
+      },
+      {
+        "from": 75610,
+        "to": 79272,
+        "reason": "docs/status.md grows by the bullets-gather section the new command's manual account requires",
+        "issue": "#665"
+      },
+      {
+        "from": 79272,
+        "to": 80759,
+        "reason": "issue #680: docs/status.md documents the per-repo claims mode in the claims ledger section",
+        "issue": "#680"
+      },
+      {
+        "from": 80759,
+        "to": 85403,
+        "reason": "issue #681: docs/status.md gains the release grammar and the claim act section beside the claims ledger it extends",
+        "issue": "#681"
+      },
+      {
+        "from": 85403,
+        "to": 88959,
+        "reason": "issue #675 adds the scripture-check command: docs/status.md gains the check's account",
+        "issue": "#675"
+      },
+      {
+        "from": 80759,
+        "to": 82827,
+        "reason": "docs/status.md growth is the receipts-draft section, the new status command's manual account (issue #677)",
+        "issue": "#677"
+      },
+      {
+        "from": 85403,
+        "to": 87471,
+        "reason": "The merged tree carries both landings' manual growth: the claim act's section (issue #681, landed on main) and the receipts-draft section (issue #677)",
+        "issue": "#677"
+      },
+      {
+        "from": 88959,
+        "to": 91027,
+        "reason": "the merged meeting of issues #675 and #677: docs/status.md carries both landings' accounts",
+        "issue": "#675"
+      }
+    ]
+  },
  {
-  "path": "docs/watch.md",
-  "bytes": 16256,
-  "raises": [
-   {
-    "from": null,
-    "to": 14160,
-    "reason": "docs/watch.md grows with the label-stale condition's section",
-    "issue": "#669"
-   },
-   {
-    "from": 14160,
-    "to": 16256,
-    "reason": "docs/watch.md grows with the Actions form's section",
-    "issue": "#689"
-   },
-   {
-    "from": 14160,
-    "to": 14529,
-    "reason": "docs/watch.md grows with the reconcile section's Actions-form note",
-    "issue": "#689"
-   }
-  ]
- }
+    "path": "docs/watch.md",
+    "bytes": 16196,
+    "raises": [
+      {
+        "from": null,
+        "to": 14160,
+        "reason": "docs/watch.md grows with the label-stale condition's section",
+        "issue": "#669"
+      },
+      {
+        "from": 14160,
+        "to": 14529,
+        "reason": "docs/watch.md grows with the reconcile section's Actions-form note",
+        "issue": "#689"
+      },
+      {
+        "from": 14160,
+        "to": 16256,
+        "reason": "docs/watch.md grows with the Actions form's section",
+        "issue": "#689"
+      }
+    ]
+  }
 ]
