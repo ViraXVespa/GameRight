@@ -43,7 +43,14 @@ tree, with no Godot runtime:
                 default ruleset (issue #277), and under a declared
                 ruleset a failing check's verdict line carries its
                 failure class (drift / claim / stale — the demo's
-                check_prove failure classes). The prove cases
+                check_prove failure classes). Among the checks the
+                umbrella selects are the diff-semantic detectors
+                themselves (issue #546): diff-drift, diff-claim and
+                diff-stale judge the change set — what it removed
+                that a file still names, what its new comments
+                claim about untouched modules, which untouched
+                dependents repeat its changed docstrings' words.
+                The prove cases
                 whose routes fire over the same change set —
                 declared and derived alike — run after the
                 built-in checks, judged and recorded in the
@@ -79,7 +86,8 @@ under this package — ``baselines`` (the size-baseline ratchet the
 two size checks share), ``docssize`` (docs-size and its --dupes
 mode), ``filecap``, ``loadgraph``, ``contracts``, ``catalogs``,
 ``selftests``, ``ruleset`` (the prove ruleset reader),
-``diffprove`` (the diff-driven selection engine), ``cases``
+``diffprove`` (the diff-driven selection engine),
+``diffsemantics`` (the diff-semantic detectors), ``cases``
 (the prove-cases declaration and its validation),
 ``casecoverage`` (the cases listing and the coverage read),
 ``caseledger`` (the verdict ledger, the case fingerprints
@@ -210,6 +218,7 @@ from .ruleset import (
     PROVE_CHECK_NAMES,
     DEFAULT_PROVE_RULES,
     _RULE_ENTRY_KEYS,
+    _ALLOW_CHECKS,
     _prove_rules_problem,
     _rules_entry,
     _rules_tiers,
@@ -264,6 +273,11 @@ from .diffprove import (
     _godot_missing,
     _changed_paths,
     prove_diff,
+)
+from .diffsemantics import (
+    diff_claim,
+    diff_drift,
+    diff_stale,
 )
 
 
