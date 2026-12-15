@@ -295,7 +295,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 14707,
+    "bytes": 15969,
     "raises": [
       {
         "from": null,
@@ -305,14 +305,20 @@
       },
       {
         "from": 12364,
-        "to": 13753,
-        "reason": "docs/skills.md grows by the triage-prove-failures skill section (#583)",
+        "to": 13627,
+        "reason": "docs/skills.md gains the install-and-adopt section",
         "issue": "#583"
       },
       {
-        "from": 13753,
-        "to": 14707,
-        "reason": "docs/skills.md grows by the attach-and-verify-mcp section this change adds",
+        "from": 13627,
+        "to": 15015,
+        "reason": "merged tree: docs/skills.md carries both the install-and-adopt and triage-prove-failures sections",
+        "issue": "#583"
+      },
+      {
+        "from": 15015,
+        "to": 15969,
+        "reason": "docs/skills.md grows by the attach-and-verify-mcp section, re-derived on the merged tree after #647/#650/#652 landed",
         "issue": "#583"
       }
     ]
