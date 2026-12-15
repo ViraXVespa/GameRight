@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 147 commands · sha256: 5667783cf9721f9a2a6fb0c605e064565eee463e7f26d36ef77eaf6430afff79
+Producer: gameright 0.3.2 · registry: 147 commands · sha256: fc55cb3754ee62f6d64a0a46fe9d4342270b4b59a05f8026e58dcc1d811bd32e
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1058,7 +1058,7 @@ Arguments: none.
 
 ### `gameright doc changelog`
 
-Changelog mechanics: check entries, derive the next version, land a change (assign its entry's sequential number at landing), assemble a release.
+Changelog mechanics: check entries, derive the next version, land a change (assign its entry's number at landing), assemble a release.
 
 Arguments:
 
