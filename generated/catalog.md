@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 131 commands · sha256: 0b458733648f3445bcfbbf02f7bebf11955f917fdfb0dc99cafd5cab969bf7e8
+Producer: gameright 0.3.2 · registry: 131 commands · sha256: d68303766fad692646298d1a101e85322f8204032862a72a96b11b20ad996566
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1010,17 +1010,17 @@ Arguments: none.
 
 ### `gameright doc changelog`
 
-Changelog mechanics: check entries, derive the next version, assemble a release.
+Changelog mechanics: check entries, derive the next version, land a change (assign its entry's sequential number at landing), assemble a release.
 
 Arguments:
 
-- `action` (positional, str) — What to do: check a change set, derive the next version, or assemble a release.
+- `action` (positional, str) — What to do: check a change set, derive the next version, land a change set, or assemble a release.
 - `--root` (option, str) — Repo tree to work on (default: the project tree the working directory is in).
 - `--diff` (option, str) — File holding `git diff --name-status` output for the change set (check only).
 - `--range` (option, str) — Git range to diff for the change set, e.g. origin/main...HEAD (check only).
-- `--base-ref` (option, str) — Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), or `next` derives against its pending pool and changelog instead of this tree's alone (next).
+- `--base-ref` (option, str) — Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), `next` derives against its pending pool and changelog instead of this tree's alone (next), or `land` assigns and corrects entry names against its live chain (land; required there).
 - `--date` (option, str) — Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today).
-- `--dry-run` (flag) — Preview the assembled release without writing anything (assemble only).
+- `--dry-run` (flag) — Preview without writing anything: the assembled release (assemble) or the landing step's assignments and corrections (land).
 
 ### `gameright doc code-map`
 

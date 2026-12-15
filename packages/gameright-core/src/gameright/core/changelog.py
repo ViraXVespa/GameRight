@@ -41,11 +41,15 @@ independent semver:
   derivation base is the changelog's newest heading, not the largest
   tag.)
 
-Three actions:
+Four actions:
 
 - ``check`` — validate the pending entries, or (with ``--diff`` /
   ``--range`` and ``--base-ref``, as CI runs it) one change set: exactly
-  one well-formed new entry, or a well-formed release.
+  one well-formed new entry, or a well-formed release. A sequential
+  change set's new entry may carry the versionless working name
+  (``next-<slug>.md``): it claims no number, so the check judges it
+  by its position-to-be — the step the landing step assigns if the
+  chain stands as read — and prints that position.
 - ``next`` — print the derived next version and whether it ships.
   With ``--base-ref``, the derivation is anchored: the pending
   pool and the base are read from that ref — the same base the
@@ -55,6 +59,12 @@ Three actions:
   other in-flight branches are in no pool it can read, so under
   the sequential mode they renumber the chain when they land
   (issue #564).
+- ``land`` — the landing step (``gameright.core.changelogland``):
+  on a branch about to merge into a sequential repo, assign each
+  versionless entry its chain number from the live chain at the
+  base ref, and verify-and-correct any claimed label the chain's
+  movement has taken — mechanically, as one commit — then the
+  merge proceeds (issue #655).
 - ``assemble`` — build a release in the tree (``--dry-run`` previews).
 
 The pure functions (entry parsing, version arithmetic, change-set
@@ -246,16 +256,18 @@ def base_from(tags: list[str], changelog_text: str) -> tuple[Version, str]:
 def sequential_version(entries: list[Entry]) -> Version | None:
     """The sequential chain's end; None when nothing pends. A
     declared reset wins outright; otherwise the highest entry
-    label — the last step of the chain the names record."""
+    label — the last step of the chain the names record. A
+    versionless working entry records no step: it claims no
+    number, so it moves no chain end (issue #655)."""
     if not entries:
         return None
     reset = declared_reset(entries)
     if reset is not None:
         return reset
-    return max(
-        (entry.label for entry in entries),
-        key=lambda v: (v.major, v.minor, v.patch),
-    )
+    labels = [entry.label for entry in entries if entry.label is not None]
+    if not labels:
+        return None
+    return max(labels, key=lambda v: (v.major, v.minor, v.patch))
 
 
 def derive_version(
@@ -367,6 +379,9 @@ class Verdict:
     ships: bool | None = None
     migrated: int = 0
     tolerated: int = 0  # release leftovers labelled for a later version (#152)
+    positions: dict[str, Version] = field(default_factory=dict)  # working
+    # entries' positions-to-be: entry name -> the label the landing step
+    # assigns if the chain stands as read (#655)
 
 
 def _is_entry_path(path: str) -> bool:
@@ -409,8 +424,21 @@ def _release_pending_scope(
         problems.append(f"a release leaves no entries pending, but found: {names}")
         return 0
 
+    unlabelled = [entry for entry in cs.pending if entry.unlabelled]
+    if unlabelled:
+        names = ", ".join(entry.name for entry in unlabelled)
+        problems.append(
+            f"a release assembles numbered entries, but found "
+            f"versionless working entries pending: {names} — a "
+            "working entry's number is assigned by its landing step "
+            "(doc changelog land) before it merges; one standing in "
+            "the pool was merged without it"
+        )
+
     def at_or_before(entry: Entry) -> bool:
         declared = declared_version(entry)
+        if declared is None:
+            return False  # already named above; it scopes as no version
         return (declared.major, declared.minor, declared.patch) <= (
             expected.major, expected.minor, expected.patch,
         )
@@ -422,7 +450,7 @@ def _release_pending_scope(
             f"a release leaves no entries pending that derive {expected} "
             f"or an earlier version, but found: {names}"
         )
-    return len(cs.pending) - len(blocking)
+    return len(cs.pending) - len(blocking) - len(unlabelled)
 
 
 def check_changeset(cs: ChangeSet) -> Verdict:
@@ -445,6 +473,14 @@ def check_changeset(cs: ChangeSet) -> Verdict:
         mode = "release"
         if cs.touched:
             problems.append("a release adds no new entry, but this change adds one")
+        for entry in cs.removed:
+            if entry.unlabelled:
+                problems.append(
+                    f"{entry.name}: a release consumes numbered entries — "
+                    "a versionless working entry has no number to release "
+                    "as; its landing step (doc changelog land) assigns "
+                    "one before it merges"
+                )
         derived = derive_version(cs.base, cs.removed, cs.derivation)
         restart = declared_reset(cs.removed)
         if (
@@ -495,6 +531,7 @@ def check_changeset(cs: ChangeSet) -> Verdict:
         )
         return Verdict(False, "invalid", problems)
     mode = "entry"
+    positions: dict[str, Version] = {}
     if len(cs.touched) == 0:
         problems.append("no changelog entry: every change adds exactly one "
                         f"entry file in {UNRELEASED_REL}/")
@@ -511,6 +548,18 @@ def check_changeset(cs: ChangeSet) -> Verdict:
             if entry.name not in cs.added_names:
                 continue  # a correction keeps its standing chain step
             expected = expected_label(cs.base, cs.base_pending, entry)
+            if entry.unlabelled:
+                # A versionless working entry claims no number, so
+                # there is nothing to refuse: the check judges it by
+                # its position-to-be — the step the landing step
+                # will assign from the live chain when it lands
+                # (#655) — and records that position on the verdict
+                # for the handler to print. A chain that moves
+                # before landing moves the position; the assignment
+                # is computed at landing, from the chain standing
+                # then, so no rename cycle can arise from it.
+                positions[entry.name] = expected
+                continue
             if entry.label != expected:
                 # The refusal names the pool the chain was read from
                 # (#564): a chain read from this tree cannot see
@@ -542,7 +591,10 @@ def check_changeset(cs: ChangeSet) -> Verdict:
                 )
     version = derive_version(cs.base, cs.pending, cs.derivation)
     ships = any(entry.ship for entry in cs.pending) if cs.pending else None
-    return Verdict(not problems, mode, problems, version, ships, len(cs.migrated))
+    return Verdict(
+        not problems, mode, problems, version, ships, len(cs.migrated),
+        0, positions,
+    )
 
 
 def render_section(version: Version, entries: list[Entry], date_str: str) -> str:
@@ -737,10 +789,12 @@ def gather_changeset(
     """
     pairs = parse_diff(diff_text)
     unreleased = root / UNRELEASED_REL
-    pending, problems = load_entries(unreleased)
     # The mode is the new tree's declaration: a change that switches
     # the repo's mode is judged under the mode it leaves standing.
+    # The pool is loaded under it, so a versionless working name is
+    # an entry only where the mode gives it meaning (#655).
     derivation, mode_problem = read_mode(unreleased.parent)
+    pending, problems = load_entries(unreleased, derivation)
     if mode_problem:
         problems.append(mode_problem)
     diff_added = {
@@ -859,17 +913,26 @@ def assemble(
     """
     _check_assemble_date(date_str)
     unreleased = root / UNRELEASED_REL
-    entries, problems = load_entries(unreleased)
+    derivation, mode_problem = read_mode(unreleased.parent)
+    if mode_problem:
+        raise EntryError(mode_problem)
+    entries, problems = load_entries(unreleased, derivation)
     if problems:
         raise EntryError("; ".join(problems))
     if not entries:
         raise EntryError(f"no pending entries in {UNRELEASED_REL}/")
+    unlabelled = [entry.name for entry in entries if entry.unlabelled]
+    if unlabelled:
+        raise EntryError(
+            "a release assembles numbered entries, but the pool holds "
+            f"versionless working entries: {', '.join(unlabelled)} — a "
+            "working entry's number is assigned by its landing step "
+            "(doc changelog land) before it merges; one standing in "
+            "the pool was merged without it"
+        )
     changelog_path = root / CHANGELOG_REL
     changelog_text = _read_changelog(changelog_path)
     base, _source = base_from(git_tags(root), changelog_text)
-    derivation, mode_problem = read_mode(unreleased.parent)
-    if mode_problem:
-        raise EntryError(mode_problem)
     version = derive_version(base, entries, derivation)
     assert version is not None  # entries is non-empty
     if declared_reset(entries) is None and version in changelog_versions(changelog_text):
@@ -1050,8 +1113,8 @@ def changelog(ctx) -> tuple[str, dict]:
     unreleased = root / UNRELEASED_REL
 
     if action == "next":
-        entries, problems = load_entries(unreleased)
         derivation, mode_problem = read_mode(unreleased.parent)
+        entries, problems = load_entries(unreleased, derivation)
         if mode_problem:
             problems = [*problems, mode_problem]
         base_ref_arg = getattr(ctx.args, "base_ref", None)
@@ -1156,6 +1219,58 @@ def changelog(ctx) -> tuple[str, dict]:
             "entries": count,
         }
 
+    if action == "land":
+        # The landing step (#655): its machinery lives in
+        # changelogland — derivation's consumer at merge time —
+        # and this branch is its surface: base ref required (the
+        # assignment is only as sound as the live chain it reads),
+        # steps printed as they were committed, dry run previewed.
+        from .changelogland import land
+
+        base_ref_arg = getattr(ctx.args, "base_ref", None)
+        if not base_ref_arg:
+            ctx.out.line(
+                "land needs --base-ref <ref>: the assignment is computed "
+                "from the live chain at that ref — the base the change "
+                "check judges against (origin/main in the landing loop)"
+            )
+            return "FAIL", {"action": "land"}
+        dry_run = bool(getattr(ctx.args, "dry_run", False))
+        try:
+            outcome = land(root, str(base_ref_arg), dry_run=dry_run)
+        except EntryError as exc:
+            ctx.out.line(str(exc))
+            return "FAIL", {"action": "land"}
+        plan = outcome.plan
+        for step in plan.steps:
+            verb = "assign" if step.kind == "assign" else "correct"
+            ctx.out.line(f"{verb}: {step.old_name} -> {step.new_name}")
+        if plan.standing:
+            ctx.out.line(
+                f"{plan.standing} entr"
+                f"{'y' if plan.standing == 1 else 'ies'} already "
+                "carrying the chain's step — no rename"
+            )
+        fields = {
+            "action": "land",
+            "base_ref": str(base_ref_arg),
+            "assigned": sum(1 for s in plan.steps if s.kind == "assign"),
+            "corrected": sum(1 for s in plan.steps if s.kind == "correct"),
+            "standing": plan.standing,
+        }
+        if not plan.steps:
+            ctx.out.line("nothing to land: no entry awaits a number")
+            return "PASS", fields
+        if outcome.dry_run:
+            ctx.out.line("(dry run — nothing written)")
+            return "PASS", {**fields, "committed": "no"}
+        ctx.out.line(
+            f"landed {len(plan.steps)} "
+            f"entr{'y' if len(plan.steps) == 1 else 'ies'} as one "
+            "mechanical commit; the merge proceeds"
+        )
+        return "PASS", {**fields, "committed": "yes"}
+
     # action == "check"
     try:
         diff_text = _diff_text(root, ctx)
@@ -1168,8 +1283,8 @@ def changelog(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"action": "check"}
     if diff_text is None:
-        entries, problems = load_entries(unreleased)
         _derivation, mode_problem = read_mode(unreleased.parent)
+        entries, problems = load_entries(unreleased, _derivation)
         if mode_problem:
             problems = [*problems, mode_problem]
         for problem in problems:
@@ -1202,9 +1317,21 @@ def changelog(ctx) -> tuple[str, dict]:
             "for a later version — the next pool, which a release may "
             "leave pending (issue #152)"
         )
+    for name, position in sorted(verdict.positions.items()):
+        ctx.out.line(
+            f"{name}: versionless working entry — judged by its "
+            f"position-to-be, {position}: the label the landing step "
+            "assigns if the chain stands as read. The assignment is "
+            "computed at landing, from the chain standing then."
+        )
     for problem in verdict.problems:
         ctx.out.line(f"problem: {problem}")
     fields: dict = {"action": "check", "mode": verdict.mode, "derivation": cs.derivation}
+    if verdict.positions:
+        fields["positions"] = ",".join(
+            f"{name}={position}"
+            for name, position in sorted(verdict.positions.items())
+        )
     if verdict.version is not None:
         fields["version"] = str(verdict.version)
     if verdict.ships is not None:
