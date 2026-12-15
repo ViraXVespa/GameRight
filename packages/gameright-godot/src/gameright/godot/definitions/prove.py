@@ -169,3 +169,15 @@ def register(registry: Registry) -> None:
             ),
         )
     )
+    registry.register(
+        Command(
+            name="depgraph",
+            group="prove",
+            help="Dependency-policy judgement (godot-qa kit): the tree's file dependency graph judged against the policy it declares in design/deps.yaml — dependency groups, forbidden cross-group dependencies, and a per-edge allowlist whose entries carry written reasons (an entry without a reason is refused). Not core's `prove deps`, which checks this machine against the toolsets' external-dependency manifests.",
+            handler="gameright.godot.prove:depgraph_cmd",
+            args=(
+                prove_root,
+                Arg("limit", type="int", default=24, help="Max finding rows printed; the counts always cover all (default 24)."),
+            ),
+        )
+    )

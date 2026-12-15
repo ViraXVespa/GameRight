@@ -69,4 +69,5 @@ checks:
   file-cap:
   script-cap:
   gd-load:
+  depgraph:
   selftests:

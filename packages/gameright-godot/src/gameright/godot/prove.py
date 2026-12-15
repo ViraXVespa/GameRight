@@ -9,7 +9,7 @@ root distribution's ``wdbtools`` into the Godot toolset in step 5:
     script-cap  duplicate .gd basenames, stray .gd outside the
                 tree's code roots, and the per-file size cap
                 (demo: script-cap)
-    dupes / unused / extract
+    dupes / unused / extract / depgraph
                 thin surfaces over the godot-qa kit, as the audit
                 slated. extract is the odd one out in shape only:
                 where dupes and unused sweep a whole tree, it
@@ -504,6 +504,33 @@ def unused_check(root: Path, *, limit: int = 24) -> Found:
     return Found(lines=rep.lines, status=rep.status, fields=rep.fields)
 
 
+def depgraph_check(root: Path, *, limit: int = 24) -> Found:
+    """Dependency-policy judgement over a tree, via the godot-qa
+    kit's depgraph checker: the reference graph's file edges judged
+    against the policy the tree declares in design/deps.yaml
+    (groups, forbidden cross-group dependencies, a reasoned
+    per-edge allowlist). A tree declaring no policy is the kit's
+    plain-words INFO."""
+    if limit < 0:
+        return Found(
+            lines=[
+                f"--limit must be 0 or more, got {limit}: a negative "
+                "limit slices from the end and invents elided rows "
+                "that do not exist. Nothing was judged."
+            ],
+            status="FAIL",
+            fields={"error": "negative-limit", "limit": limit},
+        )
+    if not root.is_dir():
+        return _missing_root(root, "a tree to judge against its dependency policy")
+    try:
+        from godot_qa import depgraph as _depgraph
+    except ImportError:
+        return _godot_qa_missing("prove depgraph")
+    rep = _depgraph.run(root, limit=limit)
+    return Found(lines=rep.lines, status=rep.status, fields=rep.fields)
+
+
 def extract_check(
     root: Path,
     *,
@@ -714,6 +741,16 @@ def unused_cmd(ctx) -> tuple[str, dict]:
     return _emit(
         ctx,
         unused_check(
+            _root(ctx),
+            limit=int(getattr(ctx.args, "limit", 24) or 24),
+        ),
+    )
+
+
+def depgraph_cmd(ctx) -> tuple[str, dict]:
+    return _emit(
+        ctx,
+        depgraph_check(
             _root(ctx),
             limit=int(getattr(ctx.args, "limit", 24) or 24),
         ),

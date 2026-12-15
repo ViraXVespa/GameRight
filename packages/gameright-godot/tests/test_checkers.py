@@ -11,8 +11,8 @@ import fixtures
 
 
 class Registry(unittest.TestCase):
-    def test_both_checkers_registered(self):
-        self.assertEqual(checkers.names(), ["dupes", "unused"])
+    def test_checkers_registered(self):
+        self.assertEqual(checkers.names(), ["depgraph", "dupes", "unused"])
 
     def test_get_unknown_raises(self):
         with self.assertRaises(KeyError):

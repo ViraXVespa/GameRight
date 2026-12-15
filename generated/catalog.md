@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 122 commands · sha256: b51b4493fb6f0db48d72909a251215cf5b1eeca8c0bd2a836e4cd34869135e6a
+Producer: gameright 0.3.2 · registry: 123 commands · sha256: 23ee2b218dfcaefcbd483cc3e3b665e2a22ab7fc36d68ba7dab0e463db2b3fa2
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -174,6 +174,15 @@ Count a tree's prove cases (declared in design/prove_cases.yaml, plus the cases 
 Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+
+### `gameright prove depgraph`
+
+Dependency-policy judgement (godot-qa kit): the tree's file dependency graph judged against the policy it declares in design/deps.yaml — dependency groups, forbidden cross-group dependencies, and a per-edge allowlist whose entries carry written reasons (an entry without a reason is refused). Not core's `prove deps`, which checks this machine against the toolsets' external-dependency manifests.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--limit` (option, int, default 24) — Max finding rows printed; the counts always cover all (default 24).
 
 ### `gameright prove deps`
 

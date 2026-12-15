@@ -139,3 +139,62 @@ static func lonely_fn() -> void:
     write(root, "tools/data/unused_hold.json",
           json.dumps({"hold": [{"path": "scripts/c.gd", "name": "held_fn", "why": "fixture hold"}]}))
     return root
+
+
+DEPS_POLICY = """# fixture dependency policy
+groups:
+  combat: ["scripts/combat/**"]
+  debug: ["scripts/debug/**"]
+  numbers: ["scripts/data/**"]
+  player: ["scripts/world/**"]
+forbidden:
+  combat:
+    - debug
+"""
+
+
+def deps_tree(root: Path, policy: str | None = DEPS_POLICY) -> Path:
+    """A tiny project with one cross-group edge the default policy
+    forbids (combat -> debug), one intra-group edge, one permitted
+    cross-group edge (player -> combat), a grouped leaf, and one
+    script no group claims. Tests rewrite the policy per case."""
+    write(root, "project.godot", """[application]
+run/main_scene="res://scenes/main.tscn"
+""")
+    write(root, "scripts/combat/hit.gd", """extends RefCounted
+const Util := preload("res://scripts/combat/util.gd")
+const Dbg := preload("res://scripts/debug/dbg.gd")
+
+static func land() -> void:
+\tUtil.help()
+\tDbg.note()
+""")
+    write(root, "scripts/combat/util.gd", """extends RefCounted
+
+static func help() -> void:
+\tpass
+""")
+    write(root, "scripts/debug/dbg.gd", """extends RefCounted
+
+static func note() -> void:
+\tpass
+""")
+    write(root, "scripts/world/player.gd", """extends RefCounted
+const Hit := preload("res://scripts/combat/hit.gd")
+
+static func act() -> void:
+\tHit.land()
+""")
+    write(root, "scripts/data/leaf.gd", """extends RefCounted
+
+static func value() -> int:
+\treturn 1
+""")
+    write(root, "scripts/misc.gd", """extends RefCounted
+
+static func loose() -> void:
+\tpass
+""")
+    if policy is not None:
+        write(root, "design/deps.yaml", policy)
+    return root

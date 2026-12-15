@@ -42,11 +42,12 @@ PROVE_RULES_FILE = "design/prove_rules.yaml"
 FAILURE_CLASSES = ("drift", "claim", "stale")
 
 # The checks the umbrella can select, in its long-standing run order.
-# script-cap and gd-load live on the Godot side; the umbrella reaches
-# them by name, so the ruleset names them too.
+# script-cap, gd-load and depgraph live on the Godot side; the
+# umbrella reaches them by name, so the ruleset names them too.
 PROVE_CHECK_NAMES = (
     "script-cap",
     "gd-load",
+    "depgraph",
     "file-cap",
     "load-graph",
     "docs-size",
@@ -66,6 +67,7 @@ PROVE_CHECK_NAMES = (
 DEFAULT_PROVE_RULES: dict[str, dict] = {
     "script-cap": {"classes": ()},
     "gd-load": {"classes": ()},
+    "depgraph": {"classes": ()},
     "file-cap": {"classes": ()},
     "load-graph": {"classes": ("claim", "drift")},
     "docs-size": {"classes": (), "limit": DOCS_SIZE_BYTES, "tiers": ()},

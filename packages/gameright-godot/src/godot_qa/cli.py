@@ -31,11 +31,15 @@ def _add_unused(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--limit", type=int, default=24, help="Max finding rows printed (the counts always cover all).")
 
 
-_BUILDERS = {"dupes": _add_dupes, "unused": _add_unused}
+def _add_depgraph(ap: argparse.ArgumentParser) -> None:
+    ap.add_argument("--limit", type=int, default=24, help="Max finding rows printed (the counts always cover all).")
+
+
+_BUILDERS = {"dupes": _add_dupes, "unused": _add_unused, "depgraph": _add_depgraph}
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="godot-qa", description="Standalone GDScript hygiene checkers (dupes, unused).")
+    ap = argparse.ArgumentParser(prog="godot-qa", description="Standalone GDScript hygiene checkers (dupes, unused, depgraph).")
     sub = ap.add_subparsers(dest="checker", required=True)
     for name in checkers.names() + ["all"]:
         sp = sub.add_parser(name, help=checkers.CHECKERS[name].purpose if name != "all" else "Run every checker.")
@@ -45,6 +49,10 @@ def main(argv: list[str] | None = None) -> int:
         elif name == "all":
             _add_dupes(sp)
             _add_unused(sp)
+            # depgraph's only option is the --limit _add_unused
+            # already put on this parser (argparse refuses the
+            # same option twice); the shared value reaches both
+            # checkers through the signature filter below.
     args = ap.parse_args(argv)
     root = Path(args.root)
     if not root.is_dir():

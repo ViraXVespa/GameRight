@@ -53,11 +53,14 @@ tree, with no Godot runtime:
 
 The prove group's Godot half lives in the Godot toolset
 (``gameright.godot``, step 5): ``script-cap`` and the godot-qa
-bridges (``dupes`` / ``unused``) in ``gameright.godot.prove``, and
+bridges (``dupes`` / ``unused`` / ``depgraph``) in
+``gameright.godot.prove``, and
 the Godot-runtime gates (gd-load, import, smoke, warnscan, build)
 in ``gameright.godot.gates``. The umbrella below still *selects*
-script-cap (and gd-load, under ``--gates``) for .gd changes, but
-both checks live on the Godot side, so it reaches them through a
+script-cap and depgraph (and gd-load, under ``--gates``) for .gd
+changes — depgraph also on a change to the tree's declared
+dependency policy, design/deps.yaml — but
+those checks live on the Godot side, so it reaches them through a
 lazy, optional import of ``gameright.godot`` — with the Godot
 toolset absent they degrade to a plain-words INFO result, the same
 shape as the godot-qa bridges' missing-package result. This package

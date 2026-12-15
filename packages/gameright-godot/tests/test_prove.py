@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
-from gameright.godot.prove import dupes_check, script_cap, unused_check
+from gameright.godot.prove import depgraph_check, dupes_check, script_cap, unused_check
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fixtures  # noqa: E402
@@ -541,6 +541,33 @@ class NegativeDisplayLimitTests(unittest.TestCase):
         found = unused_check(tree, limit=1)
         self.assertNotEqual(found.fields.get("error"), "negative-limit")
         self.assertIn("... ", "\n".join(found.lines))
+
+    def test_depgraph_negative_limit_refused(self):
+        tree = fixtures.deps_tree(self.base / "deps")
+        found = depgraph_check(tree, limit=-1)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "negative-limit")
+        code, text = fixtures.run_cli(
+            ["prove", "depgraph", "--limit", "-1", "--root", str(tree)], self.base)
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("--limit must be 0 or more", text)
+
+    def test_depgraph_dispatch_judges_the_fixture_policy(self):
+        tree = fixtures.deps_tree(self.base / "deps")
+        code, text = fixtures.run_cli(
+            ["prove", "depgraph", "--root", str(tree)], self.base)
+        self.assertEqual(code, 1, text)
+        self.assertIn("RESULT FAIL", text)
+        self.assertIn("forbids combat -> debug", text)
+        conforming = fixtures.deps_tree(
+            self.base / "deps-ok",
+            policy=fixtures.DEPS_POLICY.replace("  combat:\n    - debug\n", "  player:\n    - debug\n"),
+        )
+        code, text = fixtures.run_cli(
+            ["prove", "depgraph", "--root", str(conforming)], self.base)
+        self.assertEqual(code, 0, text)
+        self.assertIn("RESULT PASS", text)
 
 
 class NegativeThresholdTests(unittest.TestCase):

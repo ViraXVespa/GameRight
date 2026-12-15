@@ -935,7 +935,15 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/definitions/prove.py",
-    "bytes": 10216
+    "bytes": 10997,
+    "raises": [
+      {
+        "from": 10216,
+        "to": 10997,
+        "reason": "Issue #547 adds the depgraph dependency-policy checker: one new module (godot_qa/depgraph.py) and its wiring through the godot-qa registry and CLI, the prove bridges and command definitions, and the umbrella's ruleset and selection. The growth is the change itself; no entry shrank or resolved.",
+        "issue": "#547"
+      }
+    ]
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/gates.py",
@@ -959,11 +967,31 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-    "bytes": 28027
+    "bytes": 29380,
+    "raises": [
+      {
+        "from": 28027,
+        "to": 29380,
+        "reason": "Issue #547 adds the depgraph dependency-policy checker: one new module (godot_qa/depgraph.py) and its wiring through the godot-qa registry and CLI, the prove bridges and command definitions, and the umbrella's ruleset and selection. The growth is the change itself; no entry shrank or resolved.",
+        "issue": "#547"
+      }
+    ]
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/ship.py",
     "bytes": 67592
+  },
+  {
+    "path": "packages/gameright-godot/src/godot_qa/depgraph.py",
+    "bytes": 23937,
+    "raises": [
+      {
+        "from": null,
+        "to": 23937,
+        "reason": "Issue #547 adds the depgraph dependency-policy checker: one new module (godot_qa/depgraph.py) and its wiring through the godot-qa registry and CLI, the prove bridges and command definitions, and the umbrella's ruleset and selection. The growth is the change itself; no entry shrank or resolved.",
+        "issue": "#547"
+      }
+    ]
   },
   {
     "path": "packages/gameright-godot/src/godot_qa/dupes.py",
@@ -1003,7 +1031,15 @@
   },
   {
     "path": "packages/gameright-godot/tests/test_prove.py",
-    "bytes": 25058
+    "bytes": 26353,
+    "raises": [
+      {
+        "from": 25058,
+        "to": 26353,
+        "reason": "Issue #547 adds the depgraph dependency-policy checker: one new module (godot_qa/depgraph.py) and its wiring through the godot-qa registry and CLI, the prove bridges and command definitions, and the umbrella's ruleset and selection. The growth is the change itself; no entry shrank or resolved.",
+        "issue": "#547"
+      }
+    ]
   },
   {
     "path": "packages/gameright-godot/tests/test_ship.py",
@@ -1205,7 +1241,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
-    "bytes": 18043,
+    "bytes": 18820,
     "raises": [
       {
         "from": 12726,
@@ -1218,6 +1254,12 @@
         "to": 18043,
         "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
         "issue": "#545"
+      },
+      {
+        "from": 18043,
+        "to": 18820,
+        "reason": "Issue #547 adds the depgraph dependency-policy checker: one new module (godot_qa/depgraph.py) and its wiring through the godot-qa registry and CLI, the prove bridges and command definitions, and the umbrella's ruleset and selection. The growth is the change itself; no entry shrank or resolved.",
+        "issue": "#547"
       }
     ]
   },
@@ -1235,7 +1277,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 16333,
+    "bytes": 16454,
     "raises": [
       {
         "from": 13871,
@@ -1260,12 +1302,26 @@
         "to": 16333,
         "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
         "issue": "#545"
+      },
+      {
+        "from": 16333,
+        "to": 16454,
+        "reason": "Issue #547 adds the depgraph dependency-policy checker: one new module (godot_qa/depgraph.py) and its wiring through the godot-qa registry and CLI, the prove bridges and command definitions, and the umbrella's ruleset and selection. The growth is the change itself; no entry shrank or resolved.",
+        "issue": "#547"
       }
     ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
-    "bytes": 13965
+    "bytes": 14024,
+    "raises": [
+      {
+        "from": 13965,
+        "to": 14024,
+        "reason": "Issue #547 adds the depgraph dependency-policy checker: one new module (godot_qa/depgraph.py) and its wiring through the godot-qa registry and CLI, the prove bridges and command definitions, and the umbrella's ruleset and selection. The growth is the change itself; no entry shrank or resolved.",
+        "issue": "#547"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/tests/test_botstatus.py",

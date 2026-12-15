@@ -183,6 +183,19 @@ bridges to:
   CLI surfaces over the kit: duplicate-code detection and
   dead-code reporting for GDScript projects, imported lazily so
   a missing kit is a plain-words INFO, never a crash.
+- `gameright prove depgraph` is the kit's dependency-policy
+  judgement (issue #547, the policy half of the demo's gdhealth):
+  the tree's file dependency graph judged against the policy it
+  declares in `design/deps.yaml` — dependency groups claimed by
+  path patterns, forbidden cross-group dependencies (a violation
+  names the policy line that forbids it), and a per-edge
+  allowlist whose entries carry written reasons; an entry
+  without a reason is refused, and one matching no standing
+  violation is stale and fails. A tree declaring no policy gets
+  a plain-words INFO. The prove umbrella selects it on script
+  changes and on changes to the policy file itself. It is not
+  core's `gameright prove deps`, which checks the machine
+  against the toolsets' external-dependency manifests.
 - `gameright prove extract` is the kit's gated extract flow: name
   a dupes cluster (by the key `prove dupes --gate` prints) and
   one receiving owner, and it rules on the proposal — the

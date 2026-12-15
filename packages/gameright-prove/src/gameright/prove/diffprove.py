@@ -276,6 +276,19 @@ def prove_diff(
                 "gd-load",
                 gd_load(root, base=range_spec, timeout=timeout),
             )
+    # depgraph (issue #547) judges the tree's dependency graph
+    # against its declared policy: a script change can move an
+    # edge across a forbidden pair, and a policy change re-judges
+    # every standing edge — either selects it. Like script-cap it
+    # lives on the Godot side and degrades to a plain-words INFO
+    # without the toolset; a tree declaring no policy is the
+    # check's own INFO, not a failure.
+    if _selected("depgraph", has_gd or "design/deps.yaml" in changed):
+        depgraph = _godot_tool("gameright.godot.prove", "depgraph_check")
+        if depgraph is None:
+            run("depgraph", _godot_missing("depgraph"))
+        else:
+            run("depgraph", depgraph(root))
     if _selected("file-cap", has_cap):
         run("file-cap", file_cap(root))
     if _selected("load-graph", has_docs):
@@ -355,7 +368,8 @@ def prove_diff(
                     f"prove: {len(changed)} changed path(s) in the {scope}; "
                     "no checks selected for them.",
                     "Checks are selected by what changed: .gd -> script-cap "
-                    "(+ gd-load with --gates), a configured file type's "
+                    "+ depgraph (+ gd-load with --gates), design/deps.yaml "
+                    "-> depgraph, a configured file type's "
                     "extensions -> file-cap, design/docs -> load-graph + "
                     "docs-size, .py -> selftests (+ contracts/catalogs in a "
                     "tools-shaped tree).",

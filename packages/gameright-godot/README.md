@@ -20,7 +20,8 @@ yields a working CLI without these groups.
   others with script-cap and load-graph).
 - `gameright.godot.prove` — `prove script-cap` (duplicate .gd
   basenames, strays, the per-file size cap) and the godot-qa
-  bridges, `prove dupes` / `prove unused` / `prove extract`:
+  bridges, `prove dupes` / `prove unused` / `prove extract` /
+  `prove depgraph`:
   thin surfaces over the folded kit below, imported lazily so
   this module stays stdlib-only at import time and a missing
   kit is a plain-words INFO, never a crash.
@@ -59,7 +60,8 @@ yields a working CLI without these groups.
   | `dupes_clone` | The token-stream clone detector (verbatim from the demo). |
   | `extract` | The extract gate: one named extraction proposal (a dupes cluster key plus a receiving owner) judged against the demo's gated flow — measured duplication at the gate's bar, the do-not-merge list, the receiving owner's floor. Read-only; not a `checkers` sweep, since it judges a proposal, not a tree. |
   | `unused` | Dead-code report: unreachable files and functions/variables nothing reaches, by reference graph from the project's real roots (autoloads, the main scene, scene connections and signal names, flow data, lifecycle hooks). Report only — nothing is ever deleted. |
-  | `graph` | The reference-graph builder `unused` stands on: declarations, calls, scene/text roots, reachability, the hold file. |
+  | `depgraph` | Dependency-policy judgement: the reference graph's file edges judged against the policy the tree declares in `design/deps.yaml` — dependency groups claimed by path patterns, forbidden cross-group dependencies (each violation names the policy line that forbids it), and a per-edge allowlist whose entries carry written reasons (an entry without a reason is refused; one matching no standing violation is stale and fails). A tree declaring no policy is a plain-words INFO. |
+  | `graph` | The reference-graph builder `unused` and `depgraph` stand on: declarations, calls, scene/text roots, reachability, the hold file. |
   | `cli` | The standalone command line (`python -m godot_qa`, or the `godot-qa` console script this distribution installs). |
 
   The kit imports nothing from the toolset, the registry, or the
@@ -95,6 +97,7 @@ reports it), never a Python dependency.
 ```
 python -m godot_qa dupes --root /path/to/project
 python -m godot_qa unused --root /path/to/project
+python -m godot_qa depgraph --root /path/to/project
 python -m godot_qa all --root /path/to/project
 godot-qa dupes --root /path/to/project --gate
 ```
@@ -109,6 +112,11 @@ counts name every category (orphan_file, unused, shadowed,
 dead_chain, unused_var, write_only_var, init_only_var,
 arity_mismatch, debug_only, ambiguous, plus the decl/facade_auto
 legacy buckets and the apply_ready/apply_refused split).
+`depgraph` judges rather than reports: it ends `RESULT FAIL`
+while a forbidden cross-group edge stands unallowed (or an allow
+entry stands stale), `RESULT PASS` when every forbidden edge is
+absent or allowed with its reason on the record, and `RESULT
+INFO` on a tree that declares no policy in `design/deps.yaml`.
 
 Both checkers read a tree; neither writes to it. The demo tools'
 writer commands (apply, docfix, split, move) deliberately did
@@ -122,10 +130,12 @@ The checkers default to the layout the demo (and the new game)
 use: live GDScript under `scripts/` and `tools/data/`, Python
 under `tools/`, scenes and `project.godot` at the root, the dupes
 allow file at `tools/data/dupes_allow.json`, the unused hold file
-at `tools/data/unused_hold.json`. A different layout is
-configuration, not code: pass a `DupesConfig` / `UnusedConfig` to
-the checkers' `run()` (see the dataclasses in `dupes.py` and
-`unused.py`).
+at `tools/data/unused_hold.json`, the dependency policy at
+`design/deps.yaml`. A different layout is
+configuration, not code: pass a `DupesConfig` / `UnusedConfig` /
+`DepsConfig` to
+the checkers' `run()` (see the dataclasses in `dupes.py`,
+`unused.py` and `depgraph.py`).
 
 ## Tests
 
@@ -141,11 +151,15 @@ python3 -m unittest discover -s packages/gameright-godot/tests
   the whole tree is byte-for-byte unchanged afterwards.
 - `test_look.py` — the Godot third of look: scripts, scenes, facade.
 - `test_prove.py` — script-cap and the Godot half's dispatch.
-- `test_checkers.py` / `test_dupes.py` / `test_unused.py` — the
+- `test_checkers.py` / `test_dupes.py` / `test_unused.py` /
+  `test_deps.py` — the
   folded kit's own suite: the registry and Report shape, a fixture
   tree with planted duplicates (finder kinds, stable row keys, the
-  gate: fail → allow → pass → stale entry fails), and a fixture
-  Godot project with planted dead code.
+  gate: fail → allow → pass → stale entry fails), a fixture
+  Godot project with planted dead code, and a fixture project
+  whose declared dependency policy is judged (conforming passes,
+  a forbidden edge fails naming its policy line, an allowlisted
+  edge passes with its reason, a reasonless entry is refused).
 - `test_standalone.py` — subprocess proof that the kit imports and
   runs with only this package's src on `sys.path`, from an
   unrelated directory, with no `wdbtools` anywhere.
