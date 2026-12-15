@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 144 commands · sha256: c0f1a552277b668fb8afb3abc6b2d2c8f413485fdc377517aa2cb420149fc4fa
+Producer: gameright 0.3.2 · registry: 144 commands · sha256: 02e7b8806d616b9eb2d1482473e2b4a2223c041b0adc92ac40862eb15d240b8f
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1303,7 +1303,7 @@ Arguments:
 
 ### `gameright status claim`
 
-The §3 claims protocol's acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block (its Row keyed from the derivation record, never typed) and apply the board's claimed label in the same act. Another agent's live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead and remove the label when no live claim remains. Writes to the board.
+The §3 claims protocol's acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block (its Row keyed from the derivation record, never typed) and apply the board's claimed label in the same act. Another agent's live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead. Writes to the board.
 
 Arguments:
 
@@ -1347,7 +1347,7 @@ Arguments:
 
 ### `gameright status decisions-check`
 
-Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation and an Open entry whose subject stands decided is stale. An unread register or source is unverified, never a pass. Reads only.
+Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation; an Open entry whose subject stands decided is stale. An unread register is unverified, never a pass. Reads only.
 
 Arguments:
 
@@ -1367,7 +1367,7 @@ Arguments:
 
 ### `gameright status dispatch-check`
 
-Verify the dispatch store (--store, the dispatch: path, or dispatch.d at the root): every entry's authority quote resolves verbatim. The gates half compares each entry's named gates with the registry (--registry): a claimed RELEASED it reads otherwise is a named defect. An unread store or source is unverified, never a pass. Reads only.
+Verify the dispatch store (--store, the dispatch: path, or dispatch.d at the root): every entry's authority quote resolves verbatim; the gates half compares each entry's named gates with the registry (--registry). An unread store or source is unverified, never a pass. Reads only.
 
 Arguments:
 
@@ -1391,7 +1391,7 @@ Arguments:
 
 ### `gameright status gates-check`
 
-Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. An unread registry is unverified, never an empty pass. Reads only.
+Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. An unread registry is unverified. Reads only.
 
 Arguments:
 
@@ -1401,7 +1401,7 @@ Arguments:
 
 ### `gameright status gauges-check`
 
-Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is compared with the packet's recomputed figures — a divergence is named with both figures and fails the run; an unreadable badge leaves the gauge UNMEASURED, never a stale figure as current. Reads only.
+Cross-check the watched repos' roadmap gauges: each repo's committed roadmap-badge.json is compared with the packet's recomputed figures — a divergence is named with both figures and fails the run; an unreadable badge leaves the gauge UNMEASURED. Reads only.
 
 Arguments:
 
@@ -1411,7 +1411,7 @@ Arguments:
 
 ### `gameright status lag-check`
 
-Read the lag stamps on the surfaces named with --surface PATH (repeatable): each carries one stamp line naming when it was last reconciled, against what, and its bound; the run names each surface fresh, stale, unstamped or malformed, and an unreadable surface is unverified, never fresh. Reads only.
+Read the lag stamps on the surfaces named with --surface PATH (repeatable): each carries one stamp line naming when it was last reconciled, against what, and its bound; the run names each surface fresh, stale, unstamped or malformed. Reads only.
 
 Arguments:
 
@@ -1463,7 +1463,7 @@ Arguments:
 
 ### `gameright status pr-verify`
 
-Derive a pull request's merge verdict mechanically from the connector's canonical reads, saved as files: the check-runs read (--check-runs, the get_check_runs payload) judged by the fixed rules — dedupe by name keeping the newest cluster, settled runs only, an empty read is not a state — and the PR read (--pr-read) for mergeability, the two halves stated separately and the merge verdict their conjunction. A PR read standing merged turns the run into the landing verdict (with --issue-read, the closing issue's state judged beside it). An unreadable or misshapen read refuses in plain words; no verdict is fabricated. Reads only.
+Derive a PR's merge verdict from the connector's canonical reads saved as files: the check-runs read (--check-runs) judged by fixed rules — newest cluster per name, settled runs only, an empty read is not a state — and the PR read (--pr-read) for mergeability; a merged PR read makes the landing verdict. Reads only.
 
 Arguments:
 
@@ -1473,7 +1473,7 @@ Arguments:
 
 ### `gameright status receipts-check`
 
-Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive) derive through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form. An unread board leaves the run unverified, never complete. Reads only.
+Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until) derive through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form. An unread board leaves the run unverified, never complete. Reads only.
 
 Arguments:
 
@@ -1540,7 +1540,7 @@ Arguments:
 
 ### `gameright status verify-check`
 
-Verify the evidence records behind map-moving claims in the named sources: each claim must carry its evidence block. No block: unrecorded; partial: malformed. A re-readable substrate is re-read and compared (mismatch: disagrees); an unreadable one leaves the claim unresolved. No claims: unverified, never a vacuous pass. Reads only.
+Verify the evidence records behind map-moving claims in the named sources: each claim must carry its evidence block; a re-readable substrate is re-read and compared, an unreadable one leaves the claim unresolved. No claims: unverified, never a vacuous pass. Reads only.
 
 Arguments:
 
