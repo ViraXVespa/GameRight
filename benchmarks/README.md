@@ -698,6 +698,49 @@ reading their usage rows) are hub steps by design — the runner automates
 the mechanics (clone, reset, snapshot, check, record, render) and does
 not pretend to automate the rest.
 
+## Campaign state (derived, not transcribed)
+
+An external-runner campaign's accounting is derived, not composed
+(issue #674): `runner/campaign.py derive --staged-root <root>
+--campaign <declaration>` reads the staged root and produces one
+campaign-state record — cells by state, rows derived, gaps named —
+which the runner attaches to the campaign issues. The campaign
+briefs' reporting clauses ("report rows and outcomes…; if the quota
+runs short, every cell's state goes on the issue") are replaced by:
+**run the derivation, attach its output.**
+
+The declaration is the brief's matrix in machine form, written once
+when the campaign is staged: subject, the GameRight version the
+cells run at, the host's reported Godot version, and the cells
+(arm × prompt × replicates). Per cell, the state is read from the
+tree the protocol leaves under `runs/<subject>/<arm>/<prompt>/
+run-<N>/`: no tree is **not-started**; a tree with no usage record
+beside it is **started-unfinished** (the record shows a start and
+no finish); a finished tree with its usage record deposited is
+**complete**. The deposits are verbatim outputs of tooling the
+campaign already runs — `run-<N>.usage.json`, the runtime's usage
+payload for the cell's session (its figures map through
+`token_usage.py`, instrument named, never pooled), and, for
+with-arm cells, `run-<N>.check-env.json`, the evidence bundle
+`check-env` printed. A cell whose state cannot be derived (a tree
+path that is a file, an empty directory, an unreadable usage
+record, figures with no tree) is named a **gap**, never silently
+classed; trees the declaration does not name are listed as
+undeclared, never classed as cells. The owed-why is limited to
+what the record shows; a reason only the runner saw rides in the
+optional per-cell note (`--note`), carried beside the derived
+state in its own field.
+
+Rows are appended through the existing record path — `recordadd`,
+the recorder's own writer — to the campaign rows file
+(`<staged-root>/campaign-rows.jsonl`), and only when every fact
+the row contract needs is on the record and the scorer's verdict
+is given (`--verdict <cell>=yes|no` — success is the house's
+scored verdict, never derived from a tree). Otherwise the cell's
+figures stand in the state record with the blocker named. The
+derivation is re-runnable at any stop: a cell whose row already
+stands in the rows file is not appended twice.
+
 ## Scoring keys: scorer-side custody
 
 The checks' expected values are scorer-side data (owner's ruling,
@@ -874,6 +917,7 @@ benchmarks/
     recordrender.py          — render: the summary's figures and text
     recordvalidate.py        — validate: the record's vocabulary and rules
     skillrecord.py           — the skills corpus recorder: add / coverage / render
+    campaign.py              — derive a campaign's state and rows from its staged root
   token_usage.py             — read `grok usage` into a row fragment
   results/
     results.jsonl            — the results record (starts empty)
