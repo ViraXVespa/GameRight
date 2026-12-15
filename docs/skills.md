@@ -168,7 +168,18 @@ variant changes wording only. The agent steps' languages
 declare the routes they serve (`Routes: local, cloud`): the
 routes whose agents can work a tree.
 
-One of them states a contract rather than a procedure:
+`flow-gather-assembly` stands reduced (version 2, #723):
+its version-1 text stated the assembly arm's discipline
+as prose for a step no model runs, and the text now states
+the registered implementation's contract instead — targets
+derived from the task's own naming, one look-context
+packet per target, missing sources named on the packet's
+face. The flow corpus's rows stand as history: they
+measured pipelines carrying the version-1 text, and the
+version is the denomination that keeps the two texts from
+pooling.
+
+Another states a contract rather than a procedure:
 `flow-prove`. The prove step is a harness step — its
 verdicts come from the judging harness — so its language
 names the contract of the command that runs it,
@@ -181,6 +192,7 @@ not the prove step's. The prose was reduced to that
 contract under the shape audit's mechanization programme
 (issue #724): the step's operations were always the
 command's, and the language now says so.
+>>>>>>> origin/main
 
 ## The Prove setup skills
 
@@ -430,30 +442,41 @@ the runs stand in the corpus below.
 
 ## Installing GameRight into a project
 
-**install-and-adopt** carries the adoption operation
-whole: install the latest release into the project's
-own venv — the full metapackage, or only the generic
-toolsets for a project that will not be a Godot
-project — unpinned, with the resolved version carried
+**install-and-adopt** carries the adoption operation:
+classify the project — a Godot project, or an undecided
+one, takes the full metapackage; a project that will
+not be a Godot project takes the generic toolsets
+only — install the latest release into the project's
+own venv, unpinned, with the resolved version carried
 into the setup record; pass the deps gate
-(`gameright prove deps`) for the toolsets installed; lay
-down the starter and the CI workflow; and prove the
-adoption by running the closing set, recorded with
-`setup proof --record` (`--check` only re-reads it),
-completing `SETUP_NOTES.md` as the record.
-The skill states the operation's boundaries: differing
-files are refused, never overwritten; a
-tree already carrying a design/protocol corpus gets the
-`--classify` worksheet, not a migration — adoption
-converts no existing harness's records; simple adoption
-restructures nothing; and gdhealth is not part of
-GameRight and is not installed by it. This skill landed
-unmeasured, deliberately: under the prompt-sweep
-programme's sequencing, a skill's text is swept for
-coherence before its acceptance measurement runs, so
-the measurement prices a swept text. Its acceptance
-runs dispatch after its first sweeps; the corpus
-below carries no rows for it yet.
+(`gameright prove deps`) for the toolsets installed;
+lay down the starter and the CI workflow; and prove
+the adoption by running the closing set whole,
+completing `SETUP_NOTES.md` as the record. The closing
+run is the command's: `gameright setup proof --run`
+runs the recorded steps under the proof record's
+discipline and the never-skipped steps with it,
+printing every verdict as rendered and closing with
+the set's verdict — the execution and transcription
+the prose used to carry by hand. What the skill keeps
+is the operation's judgement residue, named in its
+text: the install classification, the deliberate-skip
+reasons, and the layout-seam notes in the record's
+authored half. The skill states the operation's
+boundaries: differing files are refused, never
+overwritten; a tree already carrying a design/protocol
+corpus gets the `--classify` worksheet, not a
+migration — adoption converts no existing harness's
+records; simple adoption restructures nothing; and
+gdhealth is not part of GameRight and is not installed
+by it. It was measured under the acceptance discipline
+on its Version 5 text, after its sweeps priced the
+swept text; the corpus below carries its rows. The
+reduction to Version 6 followed under the shape
+audit's mechanization programme (issue #730): the
+measurement stands as history, denominated as
+measuring the prose procedure whose closing run is
+now the command's.
 
 ## Triaging prove failures
 
