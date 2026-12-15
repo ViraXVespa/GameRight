@@ -304,44 +304,55 @@ Useful `set` facts: an empty `--issue ""`, `--manual ""`,
 field; an empty group flag (`--milestone ""`) moves the item
 back to the holding pen; `--stretch false` clears a stretch
 mark. Edits are surgical — comments and unrelated lines in
-the source survive. Run `check` in CI: it fails when a render
-disagrees with the derived state, which is how a hand-edited
-README block — or a roadmap frozen while its issues closed —
-gets caught.
+the source survive. Run `check` in CI: it fails on the
+source's own defects — a malformed item, a broken citation,
+a join that does not close — and on surfaces the landing
+regeneration itself would refuse (the README markers gone
+while the surfaces stand). A render that is merely *behind*
+the source is not a failure: the surfaces are derived
+content, and derived content pays no adjudication. The
+check names each behind surface as a **regeneration note**
+and passes; the auto-render workflow regenerates the
+surfaces at landing and verifies the regeneration is
+idempotent on the landed tree. You never owe a hand-render
+inside a change to keep CI green — run `render` in a change
+only when you want the refreshed surfaces reviewed as part
+of it.
 
-One CI subtlety the render now names for you: CI's `check`
-cannot read the board (no signed-in `gh` there), so it
-judges the surfaces against the source's **stored**
-statuses. When a render publishes a derived state over a
-disagreeing stored status, its output lists the item with
-both states and says exactly that — and `render
---sync-stored` brings the stored statuses along in the same
-render, so the tree passes under both judges. Watch for the
-"leaves stored status(es) behind" lines after a render; they
-are the difference between a green local check and a green
-CI one.
+One subtlety the notes name for you: a note is denominated
+on the sitting judge's own basis. CI's `check` cannot read
+the board (no signed-in `gh` there), so it judges the
+surfaces against the source's **stored** statuses; a local
+check with the board readable judges them against the
+**derived** state. A surface can therefore read current
+under one judge and behind under the other, and each note
+says which basis it was read on and why the surface is
+behind — the board moved since the render (the surfaces
+still agree with the source as stored; the lag is the
+stored statuses', and `render --sync-stored` is the bridge),
+or your own source edits left it behind. A note is a report,
+not a verdict: freshness never decides a check's outcome.
 
-When a check does fail stale, `diagnose` performs the
-reading the failure asks for:
+When you want the full reading — both judges at once —
+`diagnose` performs it:
 
 ```bash
-gameright doc roadmap diagnose        # name the cause and the remedy
+gameright doc roadmap diagnose        # both judges, causes named
 gameright doc roadmap diagnose --fix  # apply the remedies it performs
 ```
 
-It runs the check under both judges, names each stale
-surface's cause — the board moved under the branch, or
-your own change staled the render — with the remedy that
-cause prescribes, and lists any stored-vs-derived
-divergence item by item with both states. `--fix` applies
-the remedies the command performs (the render, and
-`render --sync-stored` for a divergence) and re-runs both
-judges over the fixed tree, so the report closes on the
-pair of verdicts a fix must satisfy together. The
-board-movement remedy is never applied: it starts with
-merging the base branch in, a git act, and the report
-names it as outstanding instead. When the board cannot be
-read, the diagnosis names no cause — the two cannot be
+It runs the check under both judges, names each surface's
+freshness on each judge's basis with its cause, and lists
+any stored-vs-derived divergence item by item with both
+states. The divergence is the one failure diagnose still
+names: a stored status the board has moved past is authored
+source data the landing regeneration renders *from*, so no
+regeneration settles it — `render --sync-stored` does, and
+`--fix` applies it (and the plain render, when a surface is
+behind on the stored basis) and re-runs both judges over
+the fixed tree, so the report closes on the pair of
+verdicts a fix must satisfy together. When the board cannot
+be read, the diagnosis names no cause — the two cannot be
 told apart offline — and reports the state UNMEASURED,
 exactly as `check` degrades.
 
@@ -446,8 +457,9 @@ days remaining, items remaining, and the rate needed, with no
 verdict. Nothing completed yet: "no pace yet", no invented
 date. Treat the read as what it says it is — a fussy
 estimation that counts pieces, not difficulty. The pace
-section of `ROADMAP.md` is a dated snapshot and is exempt from
-the staleness check; re-render to refresh it.
+section of `ROADMAP.md` is a dated snapshot and never counts
+as the document being behind; the landing regeneration
+refreshes it with the rest.
 
 ## If the source is lost
 

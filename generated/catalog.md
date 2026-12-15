@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 144 commands · sha256: aba4753d2ab8e4dc11224aa594124b24755de603af4f9e35d27fbed2e8f836d0
+Producer: gameright 0.3.2 · registry: 144 commands · sha256: 1590d645aa9176868ac95ce6534208750dfcff8e86fbbaab939e2be7c36ea6c5
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1134,7 +1134,7 @@ The design/roadmap.yaml single source of truth: init, pillar, milestone, add, se
 
 Arguments:
 
-- `action` (positional, str) — What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render; a render that publishes derived states diverging from the stored statuses names each one, and --sync-stored brings the stored statuses along in the same render), validate source and freshness (check), diagnose a staleness failure (diagnose; the check run under both judges — the board-reading one and the board-blind one — with each stale surface's cause and its prescribed remedy named, and the stored-vs-derived divergence listed; --fix applies the remedies the command performs and re-runs both judges), reconcile the roadmap with the repo's GitHub issues, read-only (issues), pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing), or assemble one code-map row's door-batch packet (batch; --row names the row).
+- `action` (positional, str) — What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render; a render that publishes derived states diverging from the stored statuses names each one, and --sync-stored brings the stored statuses along in the same render), validate the source (check; a rendered surface behind the source is named as a regeneration note denominated on the sitting judge's own basis, never a failure — the landing regeneration refreshes it), diagnose the surfaces' state (diagnose; the check run under both judges — the board-reading one and the board-blind one — with each surface's freshness and cause named on each judge's basis, and the stored-vs-derived divergence listed as the one failure a render cannot settle; --fix applies the remedies the command performs and re-runs both judges), reconcile the roadmap with the repo's GitHub issues, read-only (issues), pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing), or assemble one code-map row's door-batch packet (batch; --row names the row).
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--mode` (option, str) — Init only: the roadmap's shape — milestones (sequential groups) or pillars (parallel groups).
 - `--id` (option, str) — Group id (pillar/milestone), new item id (add), or the item/group id to show or set (show/set).
