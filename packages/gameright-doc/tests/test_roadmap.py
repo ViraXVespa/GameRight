@@ -2443,8 +2443,10 @@ class DerivationSurfaceTests(TreeCase):
         # readable, with states the stored fallback disagrees
         # with). The surfaces still agree with the source as
         # stored, so the stale line names the board as the
-        # cause — the branch did nothing wrong, and rebase +
-        # re-render is the whole remedy.
+        # cause — the branch did nothing wrong, and merging
+        # the base branch in + re-render is the whole remedy
+        # (#644: the line prescribes the house's merge, never
+        # a rebase).
         with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
             self.roadmap("render", repo="Owner/Repo")
         found = self.run_action("check", derive_gh())
@@ -2455,6 +2457,12 @@ class DerivationSurfaceTests(TreeCase):
             joined,
         )
         self.assertIn("this change did not stale it", joined)
+        self.assertIn(
+            "merge the base branch in and run "
+            "`gameright doc roadmap render`",
+            joined,
+        )
+        self.assertNotIn("rebase", joined)
         self.assertNotIn("your change staled the render", joined)
 
     def test_check_names_own_source_change_as_the_stale_cause(self):
