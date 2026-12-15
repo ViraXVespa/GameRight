@@ -1260,11 +1260,28 @@ def about_lines() -> list[str]:
     entry's own further compression — so
     the merged tree carries both new
     entries inside the budget.
+    The line and bytes ``pr-verify``'s entry costs
+    (issue #729) are paid from the ``read`` line
+    itself, folded into the ``requesters`` line
+    below as a clause — the read key's point
+    (checkout the default, github through gh,
+    either level may declare it, --read overrides
+    one run) and the mode key's point it already
+    carried ride that line in words, and the manual
+    carries both shapes in full — from the new
+    entry's own compressed help (the manual carries
+    the verdict's full account), and from sibling
+    helps whose detail the manual carries in full
+    (verify-check's claim-shape enumeration,
+    receipts-check's window gloss, claim's release
+    tail, dispatch-check's defect clause,
+    decisions-check's source gloss, gauges-check's
+    read-time clause, gates-check's empty-pass
+    tail, lag-check's unverified tail).
     The budget is spent deliberately, never silently."""
     return [
         *CONFIG_EXAMPLE.splitlines(),
-        "read — checkout (the default) reads the checkouts: copy; github reads the default branch through gh. Either level may declare it; --read overrides one run. mode: rolling keeps one status-packet.json, archive keeps one stamped file per run.",
-        "requesters — saved profiles: a profile declares only its own mode, repos and/or read; --requester <name> selects one. A profile's pool may name repos outside the default pool; a tree may carry several profiles. repos: names the default pool (a flow list or one `- owner/name` line each; block style, no YAML library, optional) — the example declares none; its pool is the hub profile's. Either level may declare: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:/receipts:, and signal: (shadow or binding); checkouts: owner/name → a checkout's path.",
+        "requesters — saved profiles: a profile declares only its own mode, repos and/or read; --requester <name> selects one. A profile's pool may name repos outside the default pool; a tree may carry several profiles. repos: names the default pool (a flow list or one `- owner/name` line each; optional) — the example declares none; its pool is the hub profile's. Either level may declare: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:/receipts:, and signal: (shadow or binding); checkouts: owner/name → a checkout's path. read: checkout (the default) reads the checkouts: copy; github reads the default branch through gh — either level may declare it, and --read overrides one run. mode: rolling keeps one status-packet.json, archive keeps one stamped file per run.",
     ]
 
 

@@ -966,7 +966,11 @@ benchmarks/
     recordrender.py          — render: the summary's figures and text
     recordvalidate.py        — validate: the record's vocabulary and rules
     skillrecord.py           — the skills corpus recorder: add / coverage / render
+    packrecord.py            — the pack programme's recorder: add / drain / compare / probe / render
     campaign.py              — derive a campaign's state and rows from its staged root; the isolation preflight and contamination verdict
+  fixtures/
+    packs/
+      landing/               — the landing pack's composite fixture (issue #663): builder, spec, ground truth, configurations
   token_usage.py             — read `grok usage` into a row fragment
   results/
     results.jsonl            — the results record (starts empty)
@@ -974,6 +978,8 @@ benchmarks/
     skills.jsonl             — the skills programme's run rows (issue #543)
     skills-coverage.jsonl    — the skills programme's coverage series
     SKILLS-SUMMARY.md        — the skills summary, rendered by skillrecord.py
+    packs.jsonl              — the pack programme's run and drain rows (issue #663)
+    PACKS-SUMMARY.md         — the pack summary, rendered by packrecord.py
 ```
 
 ## The skills corpus
@@ -994,3 +1000,24 @@ Rows from tree builds are programme evidence only — the
 publication rule below governs anything quoted publicly,
 and every row names the harness version it exercised so the
 distinction is never lost.
+
+## The pack programme
+
+The skills corpus measures one operation at a time; the pack
+programme (issue #663) measures the conjunction — a whole
+pack loaded over one composite job, against no pack, and
+against the sum of its singles on the same ground truth. Its
+fixtures live under `fixtures/packs/` — composite trees that
+decompose into the singles' fixtures, with their graded
+ground truth, their planted interaction states, and their
+configurations (a pack's member modifications, applied by
+the pack-configuration mechanism and denominated on every
+row from the product's load record). Its rows live in
+`results/packs.jsonl`, written through `runner/packrecord.py`
+alone: pack runs in the three arms under the widened schema
+(graded truth, steering, stops, downstream re-reads, every
+interaction observed in the eight classes), and drain rows
+on the fixed probe set v1 the recorder carries as data.
+`packrecord.py compare` prints the conjunction denomination
+per dimension — pack against no-pack against the sum of the
+singles — never as one blended score.

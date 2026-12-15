@@ -297,10 +297,10 @@ class PackHandlerTests(unittest.TestCase):
         ctx, out = _ctx(pack="landing")
         status, fields = skills_mod.skills(ctx)
         self.assertEqual(status, "PASS")
-        self.assertEqual(fields["members"], 5)
+        self.assertEqual(fields["members"], 4)
         self.assertEqual(fields["configured"], 0)
         text = "\n".join(out.buffered)
-        self.assertIn("verify-and-merge (v2) — form: base form — unmodified", text)
+        self.assertIn("verify-and-merge (v3) — form: base form — unmodified", text)
 
     def test_an_unmodified_member_prints_its_base_text(self):
         ctx, out = _ctx(name="verify-and-merge", pack="landing")
@@ -322,13 +322,16 @@ class PackHandlerTests(unittest.TestCase):
 
 class BundledPackTests(unittest.TestCase):
     def test_the_bundled_packs_carry_the_membership_663_fixed(self):
+        # The membership #663 fixed, reconciled at #726's
+        # landing: read-roadmap-staleness left the bundled set
+        # there (mechanized as `doc roadmap diagnose`), and a
+        # pack names only skills the store carries.
         packs = {pack.name: pack for pack in load_packs()}
         self.assertEqual(
             packs["landing"].members,
             (
                 "write-changelog-entry",
                 "re-save-baseline",
-                "read-roadmap-staleness",
                 "run-landing-check",
                 "verify-and-merge",
             ),

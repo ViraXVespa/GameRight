@@ -250,6 +250,7 @@ from pathlib import Path
 
 from . import codemap
 from . import docio
+from . import roadmap_diagnose
 from . import roadmap_doors
 from . import roadmap_labels
 from . import roadmap_rows
@@ -291,7 +292,7 @@ MODES = ("milestones", "pillars")
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}$")
 ID_RE = re.compile(r"[a-z0-9][a-z0-9-]*$")
 MID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*$")
-ACTIONS = ("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "issues", "sync", "batch")
+ACTIONS = ("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "diagnose", "issues", "sync", "batch")
 STATE_LABELS = {
     "planned": "Planned",
     "audited": "Audited",
@@ -3412,6 +3413,108 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     return _pass(lines, **fields)
 
 
+def _blind_check(root: Path, rm: Roadmap) -> Found:
+    """The check as the board-blind judge (CI) reads it: the
+    surfaces compared against the source as stored, the
+    derivation never attempted — constructed in-process, so
+    the judge's read is reproduced by construction rather
+    than by hiding `gh` from the shell."""
+    blind = Derivation(
+        rm=rm, live=False, note="the board-blind judge reads no board"
+    )
+    return _do_check(root, rm, blind)
+
+
+def _diagnose_pass(
+    root: Path, rm: Roadmap, d: Derivation,
+) -> tuple[list[str], str, dict, dict]:
+    """One diagnosis over the tree as it stands: the check
+    under both judges, the divergence read, and the composed
+    report (`roadmap_diagnose.compose`). When the board could
+    not be read the two judges are the same judge, and the
+    composed report says so."""
+    derived_found = _do_check(root, rm, d)
+    blind_found = (
+        _blind_check(root, rm) if d.live else derived_found
+    )
+    return roadmap_diagnose.compose(
+        live=d.live,
+        note=d.note,
+        cited=any(it.cited_issues for it in rm.items),
+        derived_status=derived_found.status,
+        derived_problems=roadmap_diagnose.problems_of(derived_found),
+        blind_status=blind_found.status,
+        blind_problem_count=int(blind_found.fields.get("problems", 0)),
+        divergence=_stored_divergence(d, rm),
+    )
+
+
+def _do_diagnose(
+    root: Path,
+    rm: Roadmap,
+    d: Derivation,
+    stored: tuple[Path, docio.TextFile, Roadmap],
+    opts: dict,
+) -> Found:
+    """`diagnose` (#726): the staleness protocol the retired
+    read-roadmap-staleness skill carried as prose, performed
+    as machinery — the check under both judges, each stale
+    surface's cause named from the check's own lines, the
+    remedy that cause prescribes, and the divergence listed
+    with its sync remedy. Read-only without `--fix`; with it,
+    the remedies this command performs (the render, and
+    `render --sync-stored` for a divergence) are applied and
+    both judges re-run over the fixed tree, their after
+    verdicts composing the second half of the report. The
+    board-movement remedy is never applied: it starts with
+    merging the base branch in, a git act this command does
+    not perform, and the render that follows the merge is not
+    run ahead of it."""
+    lines, status, fields, causes = _diagnose_pass(root, rm, d)
+    if not bool(opts.get("fix")):
+        return Found(lines=lines, status=status, fields=fields)
+    if status in ("PASS", "INFO"):
+        lines.append(
+            "fix: nothing to apply — no remedy this command "
+            "performs is owed"
+        )
+        return Found(lines=lines, status=status, fields=fields)
+    if causes[roadmap_diagnose.BOARD]:
+        lines.append(
+            "fix: nothing applied — the board-movement remedy "
+            "starts with merging the base branch in, a git act "
+            "this command does not perform; the render that "
+            "follows it is not run ahead of it"
+        )
+        return Found(lines=lines, status="FAIL", fields=fields)
+    divergence = _stored_divergence(d, rm)
+    if not roadmap_diagnose.fixable(causes, d.live, divergence):
+        lines.append(
+            "fix: nothing applied — the problem(s) standing are "
+            "not staleness this command remedies"
+        )
+        return Found(lines=lines, status=status, fields=fields)
+    rendered = _do_render(
+        root, d.rm, d, stored, sync_stored=bool(divergence)
+    )
+    lines.append(
+        "fix: applied `gameright doc roadmap render"
+        + (" --sync-stored" if divergence else "")
+        + "`:"
+    )
+    lines += rendered.lines
+    _path2, _before2, rm2 = _load(root)
+    d2 = _derive(root, rm2, opts)
+    lines2, status2, fields2, _causes2 = _diagnose_pass(root, rm2, d2)
+    lines.append("after the fix:")
+    lines += lines2
+    return Found(
+        lines=lines,
+        status=status2,
+        fields={**fields2, "changed": int(rendered.fields.get("changed", 0))},
+    )
+
+
 # ---------------------------------------------------------------------------
 # the GitHub drift read (the `issues` action) — read-only throughout:
 # it lists and views issues through the `gh` CLI and never writes to
@@ -4584,7 +4687,7 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     if action == "sync":
         return _do_sync(root, opts)
     _path, _before, rm = _load(root)
-    if action in ("render", "list", "show", "issues", "batch"):
+    if action in ("render", "list", "show", "issues", "batch", "diagnose"):
         _require_valid(rm)
     today = opts.get("today")
     if not isinstance(today, date):
@@ -4598,6 +4701,8 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     d = _derive(root, rm, opts)
     if action == "check":
         return _do_check(root, rm, d)
+    if action == "diagnose":
+        return _do_diagnose(root, rm, d, (_path, _before, rm), opts)
     if action == "batch":
         found = _do_batch(root, d, opts)
     elif action == "list":
@@ -4661,7 +4766,7 @@ def roadmap(ctx) -> tuple[str, dict]:
         (
             "id", "title", "milestone", "pillar", "status", "needs", "want",
             "issue", "manual", "repo", "mode", "stretch", "by", "dry_run",
-            "sync_stored", "triage", "row",
+            "sync_stored", "triage", "row", "fix",
         ),
         aliases={"group": "subgroup"},
     )

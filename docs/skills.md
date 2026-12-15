@@ -132,6 +132,24 @@ not stand together: the pack's configuration is the route
 authority for its members, and two authorities over one
 load would apply a configuration in part.
 
+### Measuring a pack
+
+A pack is measured the way it is loaded: in conjunction.
+The pack programme's fixtures (benchmarks/fixtures/packs/)
+are composite jobs — one tree, planted states crossing
+operation boundaries — that decompose into the singles'
+fixtures on the same ground truth, so a pack's figures
+stand against the sum of its singles' figures per dimension
+(tokens, steps, graded quality, stops), never as one
+blended score. Every pack row denominates its
+configuration from the load record above — the pack, its
+version, and per member the modifications applied or
+"unmodified" — so a configured run and an unmodified run
+are never silently the same cell, and a configuration's
+effect is measured apart from the conjunction's. The
+recorder is `benchmarks/runner/packrecord.py`; the drain
+measure runs on the fixed probe set it carries.
+
 ## The flow's step languages
 
 The store also carries the GUIP flow's step languages
@@ -150,7 +168,18 @@ variant changes wording only. The agent steps' languages
 declare the routes they serve (`Routes: local, cloud`): the
 routes whose agents can work a tree.
 
-One of them states a contract rather than a procedure:
+`flow-gather-assembly` stands reduced (version 2, #723):
+its version-1 text stated the assembly arm's discipline
+as prose for a step no model runs, and the text now states
+the registered implementation's contract instead — targets
+derived from the task's own naming, one look-context
+packet per target, missing sources named on the packet's
+face. The flow corpus's rows stand as history: they
+measured pipelines carrying the version-1 text, and the
+version is the denomination that keeps the two texts from
+pooling.
+
+Another states a contract rather than a procedure:
 `flow-prove`. The prove step is a harness step — its
 verdicts come from the judging harness — so its language
 names the contract of the command that runs it,
@@ -163,6 +192,7 @@ not the prove step's. The prose was reduced to that
 contract under the shape audit's mechanization programme
 (issue #724): the step's operations were always the
 command's, and the language now says so.
+>>>>>>> origin/main
 
 ## The Prove setup skills
 
@@ -196,51 +226,50 @@ batch dispatches after its first sweeps.
 
 ## Verifying and merging a pull request
 
-**verify-and-merge** carries the canonical PR-verification
-reads, so an agent handed a verify-and-merge task finds
-them in the surface it already loads instead of improvising
-them. Check state is one read — the GitHub connector's
-`pull_request_read` method `get_check_runs` — and any
-rollup is derived from the returned runs; there is no
-separate status call in the route. The skill names the two
-instrument artifacts a reader must not mistake for states:
-`get_status`'s permanent "pending" (it reads the legacy
-combined commit status, which check-run CI never feeds) and
-an empty `get_check_runs` read (transient — re-read, and
-treat only settled runs as verdicts). Mergeability is read
-through the same connector first, with the standing caveat
-that zero CI runs usually means merge conflicts. Raw `gh`
-stands in the skill as the named fallback for what the
-connector's surface does not cover — the merge itself,
-reruns, issue edits — so the boundary is written down at
-the point an agent would otherwise improvise it. The
-refusal is mechanical as well as written (issue #672):
-the skills store will not load a bundled skill that
-names `get_status` except on a line that refuses it, and
-it will not load verify-and-merge itself without the
-canonical read's name, the refusal, and the refusal's
-symptom — so a future skill revision cannot quietly
-route check state through the legacy read or retire the
-refusal by deleting it.
+**verify-and-merge** stood as the canonical PR-verification
+procedure until the shape audit denominated it mechanical
+and issue #729 mechanized its payload: the verdict
+derivation now stands in `gameright status pr-verify`,
+which judges the connector's two saved reads — the
+`get_check_runs` payload and the PR read — by the fixed
+rules the prose carried (dedupe to the newest cluster,
+settled runs only, an empty read is not a state,
+mergeability as its own half) and prints the merge
+verdict, or, over a merged PR read, the landing verdict.
+The skill stands reduced to the invocation and the
+judgement residue: making the two reads, the conflict
+resolution no verdict derives (merge the base in,
+regenerate, re-verify), the named `gh` boundary for what
+the connector's surface does not cover — the merge
+itself, reruns, issue edits, the branch-deletion read —
+and the landing's hand-close when auto-close misses. The
+refusal is mechanical as well as written (issue #672,
+amended by #729): the skills store will not load a
+bundled skill that names `get_status` except on a line
+that refuses it, and it will not load verify-and-merge
+itself without the command's name and the canonical
+read's name — nor the command's surface without the
+refusal and its symptom — so no revision of either
+surface can quietly route check state through the legacy
+read or retire the refusal by deleting it.
 
 ## Reading a roadmap staleness failure
 
-**read-roadmap-staleness** carries the roadmap check's
-diagnostic whole: a stale line names its own cause — the
-board moved under the branch, or the branch's own change
-staled the render — and each cause names its remedy. The
-skill teaches the two-judges fact behind the confusing
-cases: a cited item's state derives live from the board,
-while the board-blind judge (CI, with no signed-in `gh`)
-compares the surfaces against the source's stored
-statuses, so a tree can pass on a signed-in machine and
-fail in CI on the stored-vs-derived divergence alone. The
-remedy is `render --sync-stored`, and the proof is the
-check run under both judges. It was measured before it
-shipped, under the same acceptance discipline as the
-Prove setup skills: fresh agents with and without the
-skill faced a fixture tree carrying the real divergence,
-and the runs stand in the corpus.
+This operation has left the bundled set: the handling is
+a command now, not a skill. `gameright doc roadmap
+diagnose` runs the roadmap check under both judges — the
+board-reading one and the board-blind one (CI's) — names
+each stale surface's cause and the remedy that cause
+prescribes, and lists the stored-vs-derived divergence
+with its sync remedy; `--fix` applies the remedies the
+command performs and re-runs both judges. The skill's
+text was a cause→remedy table over causes the check
+itself names — tool-shaped work carried as prose — so it
+was mechanized and the prose retired (issue #726). Its
+benchmark measurement stands in the corpus as history,
+denominated as measuring a mechanical check performed by
+prose.
+
 ## Writing a changelog entry
 
 **write-changelog-entry** carries the changelog scheme's

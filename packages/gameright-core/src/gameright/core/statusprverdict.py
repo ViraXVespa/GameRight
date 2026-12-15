@@ -1,0 +1,247 @@
+"""The pr-verify verdicts (issue #729): the merge
+verdict and the landing verdict, built from the
+facts ``statusprjudge`` lifts from the handed reads.
+Each verdict states its halves separately before
+their conjunction, names every reason it rests on,
+and passes only on the state its name claims — no
+vacuous pass over an unread or unsettled half.
+"""
+from __future__ import annotations
+
+from .found import Found
+from .watchverdict import GREEN_CONCLUSIONS
+
+_GREEN = GREEN_CONCLUSIONS
+# GitHub's mergeable_state words that carry no
+# conflict (the watch verdict's clean set, minus
+# draft: a draft is the author's own hold, and a
+# merge gate names it rather than passing it).
+_MERGEABLE_STATES = ("clean", "unstable", "behind", "blocked", "has_hooks")
+
+
+def merge_verdict(kept: list[dict], pr: dict | None) -> Found:
+    if pr is not None and pr["state"] == "closed":
+        # Closed without a merge instant (the merged
+        # case is the landing verdict, judged before
+        # this): the PR was closed unmerged, and no
+        # check state makes it mergeable.
+        return Found(
+            lines=[
+                "PR verify: the PR read stands closed with no "
+                "merge instant — the PR was closed unmerged, and "
+                "there is nothing to merge."
+            ],
+            status="FAIL",
+            fields={"state": "closed-unmerged", "runs": len(kept)},
+        )
+    lines: list[str] = []
+    settled = [fact for fact in kept if fact["status"] == "completed"]
+    outstanding = [fact for fact in kept if fact["status"] != "completed"]
+    failing = [
+        fact
+        for fact in settled
+        if fact["conclusion"] not in _GREEN
+    ]
+    fields: dict = {
+        "runs": len(kept),
+        "settled": len(settled),
+        "outstanding": len(outstanding),
+        "failing": sorted(fact["name"] for fact in failing),
+    }
+    if pr is not None:
+        fields["mergeable_state"] = pr["mergeable_state"]
+    # The check half, stated on its own before the
+    # conjunction — the verdict never folds the two
+    # halves into one colour.
+    if not kept:
+        check_state = "empty"
+        lines.append(
+            "PR verify: the check-runs read carries no runs — an "
+            "empty read is not a state, and nothing is concluded "
+            "from it."
+        )
+    elif outstanding:
+        check_state = "unsettled"
+        names = ", ".join(sorted(fact["name"] for fact in outstanding))
+        lines.append(
+            f"PR verify: {len(outstanding)} of {len(kept)} kept "
+            f"run(s) stand unsettled ({names}) — a run in progress "
+            "is a wait, not a colour; only settled runs count as "
+            "verdicts."
+        )
+    elif failing:
+        check_state = "red"
+        detail = ", ".join(
+            f"{fact['name']} ({fact['conclusion']})"
+            for fact in sorted(failing, key=lambda fact: fact["name"])
+        )
+        lines.append(f"PR verify: the settled runs stand red — {detail}.")
+    else:
+        check_state = "green"
+        lines.append(
+            f"PR verify: all {len(settled)} kept run(s) stand "
+            "settled and green (success, or skipped/neutral by the "
+            "workflow's own design)."
+        )
+    if pr is not None and pr["head_sha"] and kept:
+        shas = {fact["head_sha"] for fact in kept if fact["head_sha"]}
+        if shas and pr["head_sha"] not in shas:
+            lines.append(
+                "PR verify: the check-runs read's head_sha does not "
+                "match the PR read's head — the reads may cover "
+                "different heads; re-read both before acting on "
+                "this verdict."
+            )
+    # The mergeability half.
+    if pr is None:
+        mergeable = "unread"
+        lines.append(
+            "PR verify: no PR read was handed — mergeability "
+            "stands unread, and an unread half certifies nothing."
+        )
+    elif pr["draft"]:
+        mergeable = "draft"
+        lines.append(
+            "PR verify: the PR stands as a draft — the author's "
+            "own hold, named rather than passed."
+        )
+    elif pr["mergeable_state"] == "dirty" or pr["mergeable"] is False:
+        mergeable = "conflicting"
+        lines.append(
+            "PR verify: the PR read stands conflicting "
+            "(mergeable_state: dirty) — the obstacle is the "
+            "branch, not the queue; zero CI runs beside a "
+            "conflict is the conflict's own shape, not a quiet "
+            "queue."
+        )
+    elif pr["mergeable_state"] in _MERGEABLE_STATES:
+        mergeable = "mergeable"
+        lines.append(
+            f"PR verify: the PR read stands mergeable "
+            f"(mergeable_state: {pr['mergeable_state']})."
+        )
+    else:
+        mergeable = "unknown"
+        lines.append(
+            "PR verify: the PR read's mergeable_state stands "
+            f"{pr['mergeable_state']!r} — not a state this "
+            "verdict can certify; re-read the PR before "
+            "concluding."
+        )
+    # The conjunction.
+    if check_state == "green" and mergeable == "mergeable":
+        state = "mergeable"
+        lines.append(
+            "PR verify: MERGEABLE — settled green and mergeable; "
+            "the merge may be made on this read."
+        )
+        status = "PASS"
+    elif mergeable == "conflicting":
+        state = "conflicting"
+        lines.append(
+            "PR verify: NOT MERGEABLE — the branch conflicts; "
+            "resolve on the branch (merge the base in, regenerate "
+            "what the tree generates, re-verify on fresh reads), "
+            "never merge around it."
+        )
+        status = "FAIL"
+    elif mergeable == "draft":
+        state = "draft"
+        lines.append("PR verify: NOT MERGEABLE — the PR is a draft.")
+        status = "FAIL"
+    elif check_state == "empty" and mergeable != "conflicting":
+        state = "empty-read"
+        lines.append(
+            "PR verify: NOT MERGEABLE — the empty read concludes "
+            "nothing; re-read the check state and re-run before "
+            "concluding anything."
+        )
+        status = "FAIL"
+    elif mergeable == "unread":
+        state = "unverified"
+        lines.append(
+            "PR verify: NOT MERGEABLE — mergeability was never "
+            "read; hand the PR read (--pr-read) and re-run."
+        )
+        status = "FAIL"
+    elif check_state == "unsettled":
+        state = "unsettled"
+        lines.append(
+            "PR verify: NOT MERGEABLE YET — the standing runs "
+            "have not settled; the wait is the verdict."
+        )
+        status = "FAIL"
+    elif check_state == "red":
+        state = "red"
+        lines.append(
+            "PR verify: NOT MERGEABLE — the settled runs stand "
+            "red, named above."
+        )
+        status = "FAIL"
+    else:
+        state = "unverified"
+        lines.append(
+            "PR verify: NOT MERGEABLE — a half of the verdict "
+            "stands uncertified, named above; re-read and re-run."
+        )
+        status = "FAIL"
+    fields["state"] = state
+    fields["checks"] = check_state
+    fields["mergeability"] = mergeable
+    return Found(lines=lines, status=status, fields=fields)
+
+
+def landing_verdict(pr: dict, issue_payload: object | None) -> Found:
+    lines = [
+        f"PR verify: the PR read stands closed with a merge "
+        f"instant ({pr['merged_at']}) — the PR stands merged"
+        + (
+            f" at {pr['merge_commit_sha']}."
+            if pr["merge_commit_sha"]
+            else "."
+        )
+    ]
+    fields: dict = {"state": "landed", "merged_at": pr["merged_at"]}
+    status = "PASS"
+    if issue_payload is not None:
+        if not isinstance(issue_payload, dict) or not isinstance(
+            issue_payload.get("state"), str
+        ):
+            lines.append(
+                "PR verify: the issue read handed is not an issue "
+                "read (no state at its head) — the landing's issue "
+                "half stands unread."
+            )
+            fields["state"] = "refused"
+            fields["error"] = "bad-issue-read"
+            return Found(lines=lines, status="FAIL", fields=fields)
+        issue_state = issue_payload["state"].lower()
+        fields["issue_state"] = issue_state
+        if issue_state == "closed":
+            lines.append(
+                "PR verify: the closing issue stands closed on "
+                "its read — the landing's record agrees with the "
+                "merge."
+            )
+        else:
+            lines.append(
+                "PR verify: the closing issue stands OPEN on its "
+                "read — auto-close can miss; close it by hand, "
+                "with the landing note, before this landing is "
+                "called verified."
+            )
+            fields["state"] = "landed-issue-open"
+            status = "FAIL"
+    else:
+        lines.append(
+            "PR verify: no issue read was handed — the landing's "
+            "issue half stands unread; hand it (--issue-read) to "
+            "verify the closure from the record."
+        )
+    lines.append(
+        "PR verify: the remote branch's deletion is no connector "
+        "read's field — it is verified through gh, the fallback "
+        "for what the connector's surface does not cover."
+    )
+    return Found(lines=lines, status=status, fields=fields)
+
