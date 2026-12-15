@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch serve``, ``sweep surface``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch serve``, ``sweep surface``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -470,7 +470,7 @@ def register(registry: Registry) -> None:
         Command(
             name="dispatch-check",
             group="status",
-            help="Verify the dispatch store (--store, the dispatch: path, or dispatch.d at the root): every entry's authority quote resolves verbatim. The gates half compares each entry's named gates with the registry (--registry): a claimed RELEASED it reads otherwise is a named defect. An unread store or source is unverified, never a pass. Reads only.",
+            help="Verify the dispatch store (--store, the dispatch: path, or dispatch.d at the root): every entry's authority quote resolves verbatim; the gates half compares each entry's named gates with the registry (--registry). An unread store or source is unverified, never a pass. Reads only.",
             handler="gameright.core.statusdispatch:dispatch_check",
             args=(
                 Arg(
@@ -496,7 +496,7 @@ def register(registry: Registry) -> None:
         Command(
             name="verify-check",
             group="status",
-            help="Verify the evidence records behind map-moving claims in the named sources: each claim must carry its evidence block. No block: unrecorded; partial: malformed. A re-readable substrate is re-read and compared (mismatch: disagrees); an unreadable one leaves the claim unresolved. No claims: unverified, never a vacuous pass. Reads only.",
+            help="Verify the evidence records behind map-moving claims in the named sources: each claim must carry its evidence block; a re-readable substrate is re-read and compared, an unreadable one leaves the claim unresolved. No claims: unverified, never a vacuous pass. Reads only.",
             handler="gameright.core.statusverify:verify_check",
             args=(
                 Arg(
@@ -511,6 +511,28 @@ def register(registry: Registry) -> None:
                     "claims",
                     many=True,
                     help="A claims source to verify, named directly (a receipts batch, the checkpoint, any file carrying claims); repeatable. Overrides the configured claims: list, and the config is not loaded at all.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="pr-verify",
+            group="status",
+            help="Derive a PR's merge verdict from the connector's canonical reads saved as files: the check-runs read (--check-runs) judged by fixed rules — newest cluster per name, settled runs only, an empty read is not a state — and the PR read (--pr-read) for mergeability; a merged PR read makes the landing verdict. Reads only.",
+            handler="gameright.core.statusprverify:pr_verify",
+            args=(
+                Arg(
+                    "check-runs",
+                    help="A file holding the check-runs read (JSON, the get_check_runs shape: a check_runs list; the connector's envelope is unwrapped one level).",
+                ),
+                Arg(
+                    "pr-read",
+                    help="A file holding the pull-request read (JSON, the pull_request_read shape) whose state, merge instant and mergeable_state the verdict judges from; without it mergeability stands unread and nothing certifies.",
+                ),
+                Arg(
+                    "issue-read",
+                    help="A file holding the closing issue's read (JSON), judged only when the PR read stands merged: the landing's issue half. Without it that half stands unread, named on the verdict.",
                 ),
             ),
         )
@@ -565,7 +587,7 @@ def register(registry: Registry) -> None:
         Command(
             name="claim",
             group="status",
-            help="The §3 claims protocol's acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block (its Row keyed from the derivation record, never typed) and apply the board's claimed label in the same act. Another agent's live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead and remove the label when no live claim remains. Writes to the board.",
+            help="The §3 claims protocol's acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block (its Row keyed from the derivation record, never typed) and apply the board's claimed label in the same act. Another agent's live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead. Writes to the board.",
             handler="gameright.core.statusclaim:claim",
             args=(
                 Arg(
@@ -628,7 +650,7 @@ def register(registry: Registry) -> None:
         Command(
             name="decisions-check",
             group="status",
-            help="Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation and an Open entry whose subject stands decided is stale. An unread register or source is unverified, never a pass. Reads only.",
+            help="Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation; an Open entry whose subject stands decided is stale. An unread register is unverified, never a pass. Reads only.",
             handler="gameright.core.statusdecisions:decisions_check",
             args=(
                 Arg(
@@ -655,7 +677,7 @@ def register(registry: Registry) -> None:
         Command(
             name="gauges-check",
             group="status",
-            help="Cross-check the watched repos' roadmap gauges at read time: each repo's committed roadmap-badge.json is compared with the packet's recomputed figures — a divergence is named with both figures and fails the run; an unreadable badge leaves the gauge UNMEASURED, never a stale figure as current. Reads only.",
+            help="Cross-check the watched repos' roadmap gauges: each repo's committed roadmap-badge.json is compared with the packet's recomputed figures — a divergence is named with both figures and fails the run; an unreadable badge leaves the gauge UNMEASURED. Reads only.",
             handler="gameright.core.statusgauges:gauges_check",
             args=(
                 Arg(
@@ -678,7 +700,7 @@ def register(registry: Registry) -> None:
         Command(
             name="lag-check",
             group="status",
-            help="Read the lag stamps on the surfaces named with --surface PATH (repeatable): each carries one stamp line naming when it was last reconciled, against what, and its bound; the run names each surface fresh, stale, unstamped or malformed, and an unreadable surface is unverified, never fresh. Reads only.",
+            help="Read the lag stamps on the surfaces named with --surface PATH (repeatable): each carries one stamp line naming when it was last reconciled, against what, and its bound; the run names each surface fresh, stale, unstamped or malformed. Reads only.",
             handler="gameright.core.statusdecisions:lag_check",
             args=(
                 Arg(
@@ -693,7 +715,7 @@ def register(registry: Registry) -> None:
         Command(
             name="receipts-check",
             group="status",
-            help="Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive) derive through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form. An unread board leaves the run unverified, never complete. Reads only.",
+            help="Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until) derive through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form. An unread board leaves the run unverified, never complete. Reads only.",
             handler="gameright.core.statusreceipts:receipts_check",
             args=(
                 Arg(
@@ -743,7 +765,7 @@ def register(registry: Registry) -> None:
         Command(
             name="gates-check",
             group="status",
-            help="Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. An unread registry is unverified, never an empty pass. Reads only.",
+            help="Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. An unread registry is unverified. Reads only.",
             handler="gameright.core.statusgates:gates_check",
             args=(
                 Arg(

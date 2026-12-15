@@ -214,32 +214,32 @@ batch dispatches after its first sweeps.
 
 ## Verifying and merging a pull request
 
-**verify-and-merge** carries the canonical PR-verification
-reads, so an agent handed a verify-and-merge task finds
-them in the surface it already loads instead of improvising
-them. Check state is one read — the GitHub connector's
-`pull_request_read` method `get_check_runs` — and any
-rollup is derived from the returned runs; there is no
-separate status call in the route. The skill names the two
-instrument artifacts a reader must not mistake for states:
-`get_status`'s permanent "pending" (it reads the legacy
-combined commit status, which check-run CI never feeds) and
-an empty `get_check_runs` read (transient — re-read, and
-treat only settled runs as verdicts). Mergeability is read
-through the same connector first, with the standing caveat
-that zero CI runs usually means merge conflicts. Raw `gh`
-stands in the skill as the named fallback for what the
-connector's surface does not cover — the merge itself,
-reruns, issue edits — so the boundary is written down at
-the point an agent would otherwise improvise it. The
-refusal is mechanical as well as written (issue #672):
-the skills store will not load a bundled skill that
-names `get_status` except on a line that refuses it, and
-it will not load verify-and-merge itself without the
-canonical read's name, the refusal, and the refusal's
-symptom — so a future skill revision cannot quietly
-route check state through the legacy read or retire the
-refusal by deleting it.
+**verify-and-merge** stood as the canonical PR-verification
+procedure until the shape audit denominated it mechanical
+and issue #729 mechanized its payload: the verdict
+derivation now stands in `gameright status pr-verify`,
+which judges the connector's two saved reads — the
+`get_check_runs` payload and the PR read — by the fixed
+rules the prose carried (dedupe to the newest cluster,
+settled runs only, an empty read is not a state,
+mergeability as its own half) and prints the merge
+verdict, or, over a merged PR read, the landing verdict.
+The skill stands reduced to the invocation and the
+judgement residue: making the two reads, the conflict
+resolution no verdict derives (merge the base in,
+regenerate, re-verify), the named `gh` boundary for what
+the connector's surface does not cover — the merge
+itself, reruns, issue edits, the branch-deletion read —
+and the landing's hand-close when auto-close misses. The
+refusal is mechanical as well as written (issue #672,
+amended by #729): the skills store will not load a
+bundled skill that names `get_status` except on a line
+that refuses it, and it will not load verify-and-merge
+itself without the command's name and the canonical
+read's name — nor the command's surface without the
+refusal and its symptom — so no revision of either
+surface can quietly route check state through the legacy
+read or retire the refusal by deleting it.
 
 ## Reading a roadmap staleness failure
 

@@ -339,6 +339,7 @@ ACCESS: dict[str, object] = {
     "status orient": "read",
     "status friction-scrape": lambda a: bool(a.get("record")) or _flag(a, "record_fired"),
     "status verify-check": "read",
+    "status pr-verify": "read",  # judges saved connector reads; writes nothing
     "status packet": lambda a: not _flag(a, "dry_run"),
     "status report": "write",
     # flow — the declaration reads: flow check reads the tree's
