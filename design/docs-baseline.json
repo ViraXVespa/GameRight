@@ -457,13 +457,19 @@
   },
   {
     "path": "docs/watch.md",
-    "bytes": 14160,
+    "bytes": 14529,
     "raises": [
       {
         "from": null,
         "to": 14160,
         "reason": "docs/watch.md grows with the label-stale condition's section",
         "issue": "#669"
+      },
+      {
+        "from": 14160,
+        "to": 14529,
+        "reason": "docs/watch.md grows with the reconcile section's Actions-form note",
+        "issue": "#689"
       }
     ]
   }
