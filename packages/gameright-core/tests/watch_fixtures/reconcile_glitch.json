@@ -1,0 +1,17 @@
+{
+ "total_count": 2,
+ "check_runs": [
+  {
+   "name": "tests",
+   "status": "in_progress",
+   "conclusion": "success",
+   "head_sha": "aaa111"
+  },
+  {
+   "name": "build",
+   "status": "completed",
+   "conclusion": "success",
+   "head_sha": "aaa111"
+  }
+ ]
+}

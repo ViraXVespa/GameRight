@@ -1,0 +1,85 @@
+{
+ "events": [
+  {
+   "type": "check_run",
+   "payload": {
+    "action": "completed",
+    "repository": {
+     "full_name": "example/repo"
+    },
+    "check_run": {
+     "id": 1,
+     "name": "build",
+     "status": "completed",
+     "conclusion": "success",
+     "head_sha": "aaa111",
+     "check_suite": {
+      "id": 9
+     },
+     "pull_requests": [
+      {
+       "number": 7,
+       "head": {
+        "ref": "feature",
+        "sha": "aaa111"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "type": "check_run",
+   "payload": {
+    "action": "completed",
+    "repository": {
+     "full_name": "example/repo"
+    },
+    "check_run": {
+     "id": 2,
+     "name": "tests",
+     "status": "completed",
+     "conclusion": "failure",
+     "head_sha": "aaa111",
+     "check_suite": {
+      "id": 9
+     },
+     "pull_requests": [
+      {
+       "number": 7,
+       "head": {
+        "ref": "feature",
+        "sha": "aaa111"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "type": "check_suite",
+   "payload": {
+    "action": "completed",
+    "repository": {
+     "full_name": "example/repo"
+    },
+    "check_suite": {
+     "id": 9,
+     "status": "completed",
+     "conclusion": "failure",
+     "head_sha": "aaa111",
+     "latest_check_runs_count": 2,
+     "pull_requests": [
+      {
+       "number": 7,
+       "head": {
+        "ref": "feature",
+        "sha": "aaa111"
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
