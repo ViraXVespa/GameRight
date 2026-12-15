@@ -17,8 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gameright.core import definitions, sweep, sweepapi
 from gameright.core.registry import Registry
 
-GRANT = "You have my standing authorization for that repo."
-RECORD = "standing authorization for that repo and the GameRight repo, too"
+GRANT = "You have my blanket approval for the Lantern archive."
+RECORD = "blanket approval for the Lantern archive and the Beacon archive, as well"
 CORPUS = f"grant\t{GRANT}\nrecord\t{RECORD}\n"
 
 
